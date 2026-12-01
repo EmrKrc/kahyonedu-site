@@ -179,6 +179,7 @@ dialog.sure select,dialog.sure input{font:500 16px var(--f-metin);padding:10px;b
 .ikili>.kart{align-content:start}
 @media (max-width:1000px){.ikili{grid-template-columns:1fr!important}}
 .hedefsag .ayarla{flex-wrap:nowrap}
+body.acilista{overflow:hidden}
 .veliust{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .cocuklar{display:flex;gap:6px;flex-wrap:wrap}
 .cocuklar button{font:600 14px var(--f-metin);padding:8px 14px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);cursor:pointer;min-height:40px}
@@ -458,12 +459,12 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
   function al(k,v){try{var x=localStorage.getItem('cm_'+k);return x?JSON.parse(x):v}catch(e){return v}}
   function koy(k,v){try{localStorage.setItem('cm_'+k,JSON.stringify(v))}catch(e){}}
   var SOZ=[
-    ["Ey yükselen yeni nesil! İstikbal sizsiniz. Cumhuriyeti biz kurduk; onu yükseltecek ve yaşatacak sizsiniz.","Mustafa Kemal Atatürk"],
     ["Dünyada her şey için, medeniyet için, hayat için, muvaffakiyet için en hakiki mürşit ilimdir, fendir.","Mustafa Kemal Atatürk, Samsun, 22 Eylül 1924"],
     ["İlim ilim bilmektir, ilim kendin bilmektir. Sen kendini bilmezsin, ya nice okumaktır.","Yunus Emre"],
     ["Öğretmenler! Yeni nesil sizin eseriniz olacaktır.","Mustafa Kemal Atatürk, 1924"],
     ["İlim ve fen nerede ise oradan alacağız ve her ferdin kafasına koyacağız.","Mustafa Kemal Atatürk, 1925"],
-    ["Benim manevi mirasım ilim ve akıldır.","Mustafa Kemal Atatürk"]
+    ["Benim manevi mirasım ilim ve akıldır.","Mustafa Kemal Atatürk"],
+    ["Ey yükselen yeni nesil! İstikbal sizsiniz. Cumhuriyeti biz kurduk; onu yükseltecek ve yaşatacak sizsiniz.","Mustafa Kemal Atatürk"]
   ];
 
   function iso(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
@@ -711,9 +712,9 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
   document.body.classList.add('acilista');
   function bitir(){ if(o.classList.contains('bitti')) return; o.classList.add('bitti'); document.body.classList.remove('acilista'); setTimeout(function(){ o.remove(); },1000); }
   if(az){ bitir(); return; }
-  // geç düğmesi yok: masa kurulur, imleçler dünün sözünü silip bugünün sözünü yazar, toplam 15 sn, sonra masa açılır
+  // geç düğmesi yok: masa kurulur, imleçler dünün sözünü silip bugünün sözünü yazar, dünün sözü 3 sn durur, yenisi yazılır, sonra 15 sn okunur, sonra masa açılır
   var S=window.__cmSoz, kutu=o.querySelector('.acsoz'), q=document.getElementById('acSoz'), kay=document.getElementById('acSozKaynak'), et=document.getElementById('acSozEtiket');
-  var T0=Date.now(); if(!S||!kutu||!q){ setTimeout(bitir,15000); return; }
+  var T0=Date.now(); if(!S||!kutu||!q){ setTimeout(bitir,18000); return; }
   function imlec(){ var s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox','0 0 12 16'); s.setAttribute('class','acimlec'); s.setAttribute('aria-hidden','true');
     s.innerHTML='<path d="M1 1 l0 13 l3.6 -3.6 l2.6 5.2 l1.8 -0.9 l-2.6 -5.2 l4.6 0z" fill="#5CCBA4" stroke="#0f171a" stroke-width="1"/>'; kutu.appendChild(s); return s; }
   function git(el,x,y){ el.style.transform='translate('+x+'px,'+y+'px)'; }
@@ -723,13 +724,13 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
   q.innerHTML='<span class="acsec"></span>'; var sp=q.firstChild; sp.textContent=S.dun[0]; kay.textContent=S.dun[1]; et.textContent=S.dunEtiket; kutu.style.borderLeftColor=S.dunRenk; kutu.style.transition='border-color .6s ease';
   var A=imlec(), B=imlec(), W=kutu.clientWidth, H=kutu.clientHeight;
   git(A,-60,H+40); git(B,W+40,-40);
-  setTimeout(function(){ var p=nokta(sp); A.style.opacity=1; git(A,p[0],p[1]); },3000);                     // A cümlenin başına gelir
-  setTimeout(function(){ var p=nokta(sp,1); git(A,p[0],p[1]); sp.classList.add('dolu'); },3600);            // sürükleyerek seçer
-  setTimeout(function(){ q.classList.add('acgit'); kay.classList.add('gizli'); et.classList.add('gizli'); git(A,W-30,H*.4); },4300); // seçili söz kayarak silinir
+  setTimeout(function(){ var p=nokta(sp); A.style.opacity=1; git(A,p[0],p[1]); },6000);                     // A cümlenin başına gelir
+  setTimeout(function(){ var p=nokta(sp,1); git(A,p[0],p[1]); sp.classList.add('dolu'); },6600);            // sürükleyerek seçer
+  setTimeout(function(){ q.classList.add('acgit'); kay.classList.add('gizli'); et.classList.add('gizli'); git(A,W-30,H*.4); },7300); // seçili söz kayarak silinir
   setTimeout(function(){ q.classList.remove('acgit'); q.innerHTML='<span></span><i class="accaret"></i>'; sp=q.firstChild; kay.textContent=S.bugun[1];
-    et.textContent=S.bugunEtiket; et.classList.remove('gizli'); kutu.style.borderLeftColor=S.bugunRenk; cik(A); B.style.opacity=1; var p=nokta(q.lastChild); git(B,p[0]+4,p[1]); },4800);
+    et.textContent=S.bugunEtiket; et.classList.remove('gizli'); kutu.style.borderLeftColor=S.bugunRenk; cik(A); B.style.opacity=1; var p=nokta(q.lastChild); git(B,p[0]+4,p[1]); },7800);
   setTimeout(function(){ var m=S.bugun[0], i=0, z=setInterval(function(){ i++; sp.textContent=m.slice(0,i); var p=nokta(q.lastChild); git(B,p[0]+4,p[1]);   // B yazar
-      if(i>=m.length){ clearInterval(z); setTimeout(function(){ var c=q.querySelector('.accaret'); if(c) c.remove(); kay.classList.remove('gizli'); cik(B); setTimeout(bitir,Math.max(0,15000-(Date.now()-T0))); },400); } },20); },5000);
+      if(i>=m.length){ clearInterval(z); setTimeout(function(){ var c=q.querySelector('.accaret'); if(c) c.remove(); kay.classList.remove('gizli'); cik(B); setTimeout(bitir,15000); },400); } },30); },8000);
 })();
 </script>
 </body>
