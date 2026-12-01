@@ -175,6 +175,8 @@ td.r,th.r{text-align:right;font-family:var(--f-rakam);font-variant-numeric:tabul
 #acilis .acsoz{max-width:520px;opacity:0;animation:ac-yuksel .9s ease 4.2s forwards;display:grid;gap:6px;margin-top:8px;padding:14px 18px;border-left:3px solid #C8102E;text-align:left;background:var(--kart);border-radius:0 10px 10px 0}
 #acilis .acsoz q{font:500 18px/1.5 var(--f-bas);quotes:"“" "”"}
 #acilis .acsoz span{color:var(--soluk);font-size:14px}
+#acilis .acsoz .acetiket{color:var(--yesil);font-weight:600;letter-spacing:.04em}
+#acilis .acsoz{border-left-color:var(--yesil)}
 #acilis .kmark{font:300 clamp(36px,8vw,58px)/1.1 Montserrat,"Segoe UI",sans-serif;letter-spacing:.28em;margin-right:-.28em;color:var(--yazi)}
 #acilis .kmark span{color:#9CF7DA;font-weight:500;text-shadow:0 0 12px rgba(156,247,218,.55)}
 #acilis .kalt{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px;font:600 14px var(--f-rakam);letter-spacing:.5em;margin-right:-.5em;color:var(--yesil)}
@@ -232,7 +234,7 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
     </svg>
     <div class="baslik"><div class="kmark">KAH<span>Y</span>ON</div><div class="kalt">ÇALIŞMA MASASI</div></div>
     <div class="alt2">Masan hazır. Bugün ne çalışacağını birlikte bulalım.</div>
-    <div class="acsoz"><q>Ey yükselen yeni nesil! İstikbal sizsiniz. Cumhuriyeti biz kurduk; onu yükseltecek ve yaşatacak sizsiniz.</q><span>Mustafa Kemal Atatürk</span></div>
+    <div class="acsoz"><span class="acetiket" id="acSozEtiket">Bugünün sözü</span><q id="acSoz"></q><span id="acSozKaynak"></span></div>
   </div>
 </div>
 <div class="sar">
@@ -383,6 +385,13 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
   };
   function al(k,v){try{var x=localStorage.getItem('cm_'+k);return x?JSON.parse(x):v}catch(e){return v}}
   function koy(k,v){try{localStorage.setItem('cm_'+k,JSON.stringify(v))}catch(e){}}
+  var SOZ=[
+    ["Dünyada her şey için, medeniyet için, hayat için, muvaffakiyet için en hakiki mürşit ilimdir, fendir.","Mustafa Kemal Atatürk, Samsun, 22 Eylül 1924"],
+    ["İlim ilim bilmektir, ilim kendin bilmektir. Sen kendini bilmezsin, ya nice okumaktır.","Yunus Emre"],
+    ["Öğretmenler! Yeni nesil sizin eseriniz olacaktır.","Mustafa Kemal Atatürk, 1924"],
+    ["İlim ve fen nerede ise oradan alacağız ve her ferdin kafasına koyacağız.","Mustafa Kemal Atatürk, 1925"],
+    ["Benim manevi mirasım ilim ve akıldır.","Mustafa Kemal Atatürk"]
+  ];
 
   function iso(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
   function trTarih(d){return (d||new Date()).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}
@@ -580,6 +589,7 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
   window.addEventListener('focus',gunDegisti);window.addEventListener('pageshow',gunDegisti);
   setInterval(gunDegisti,60000);
   hedefGoster(false);window.__hg=1;
+  (function(){var n=new Date(),yg=Math.floor((n-new Date(n.getFullYear(),0,0))/864e5),s=SOZ[yg%SOZ.length];if($('acSoz')){$('acSoz').textContent=s[0];$('acSozKaynak').textContent=s[1];$('acSozEtiket').textContent='Bugünün sözü · '+trTarih(n)}})();
   [].forEach.call(document.querySelectorAll('#sekmeler button'),function(b){b.onclick=function(){[].forEach.call(document.querySelectorAll('#sekmeler button'),function(x){x.setAttribute('aria-selected',x===b)});[].forEach.call(document.querySelectorAll('[data-b]'),function(sec){sec.hidden=sec.dataset.b!==b.dataset.s})}});
   ciz();
 })();
