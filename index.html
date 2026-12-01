@@ -151,6 +151,34 @@ td.r,th.r{text-align:right;font-family:var(--f-rakam);font-variant-numeric:tabul
 .sayac2 input{font:500 15px var(--f-metin);padding:7px 10px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);min-height:40px}
 .sayac2 b{font:600 18px var(--f-bas)}
 @media (max-width:380px){.hedef{grid-template-columns:1fr;justify-items:center}}
+
+.sinavust{display:grid;gap:8px;border:1px solid var(--cizgi);border-radius:12px;padding:12px 14px}
+.sinavust .buyuk{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sinavust .buyuk b{font:700 40px/1 var(--f-rakam);color:var(--yesil)}
+.sinavust .buyuk span{font-size:16px}
+.oturumlar{display:flex;flex-wrap:wrap;gap:6px}
+.oturumlar span{padding:4px 10px;border-radius:999px;border:1px solid var(--cizgi);font-size:14px}
+.oturumlar span.ilk{border-color:var(--yesil);color:var(--yesil)}
+.kaynak{color:var(--soluk);font-size:14px}
+.duzey{display:flex;gap:6px;flex-wrap:wrap}
+.duzey button{font:600 14px var(--f-metin);padding:6px 12px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);cursor:pointer;min-height:38px}
+.duzey button[aria-pressed="true"]{background:var(--yesil);border-color:var(--yesil);color:var(--bg)}
+.hafta7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;border-top:1px solid var(--cizgi);padding-top:10px}
+.hafta7 div{display:grid;gap:4px;justify-items:center;font-size:14px;color:var(--soluk)}
+.hafta7 i{display:block;width:100%;max-width:34px;border-radius:6px 6px 3px 3px;background:var(--yesil);min-height:4px}
+.hafta7 i.az{background:var(--cizgi)}.hafta7 i.din{background:transparent;border:1px dashed var(--soluk);height:20px}
+.hafta7 .bugun{color:var(--yazi);font-weight:600}
+.serisatir{grid-column:1/-1;justify-self:start!important;color:var(--yazi)!important}
+dialog.sure{border:1px solid var(--cizgi);border-radius:14px;background:var(--kart);color:var(--yazi);padding:18px;width:min(380px,92vw)}
+dialog.sure::backdrop{background:rgba(0,0,0,.55)}
+dialog.sure form{display:grid;gap:12px}
+dialog.sure label{display:grid;gap:6px;font-size:15px}
+dialog.sure select,dialog.sure input{font:500 16px var(--f-metin);padding:10px;border-radius:10px;border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi);min-height:44px}
+.hizli{display:flex;gap:6px;flex-wrap:wrap}
+.hizli button{font:600 14px var(--f-metin);padding:6px 12px;border-radius:10px;border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi);cursor:pointer;min-height:40px}
+.ikili>.kart{align-content:start}
+@media (max-width:1000px){.ikili{grid-template-columns:1fr!important}}
+.hedefsag .ayarla{flex-wrap:nowrap}
 .veliust{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .cocuklar{display:flex;gap:6px;flex-wrap:wrap}
 .cocuklar button{font:600 14px var(--f-metin);padding:8px 14px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);cursor:pointer;min-height:40px}
@@ -217,6 +245,8 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
 #acilis .dus{opacity:0;animation:ac-dus .55s cubic-bezier(.3,.7,.3,1) forwards}
 #acilis .kapak{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);animation:ac-ac .45s ease .85s forwards}
 #acilis .belir{opacity:0;animation:ac-belir .6s ease forwards}
+#acilis .yuzisik{opacity:0;animation:ac-belir .5s ease 1.6s forwards,ac-ekran 3s ease-in-out 2.1s infinite}
+@keyframes ac-ekran{0%,100%{opacity:.85}50%{opacity:.6}}
 #acilis .isik{opacity:0;animation:ac-belir .4s ease 1.35s forwards,ac-isik 2.4s ease-in-out 1.8s infinite}
 #acilis .imlec{opacity:0;transform-box:fill-box;transform-origin:center;animation:ac-imlec 1s ease forwards}
 @media (prefers-reduced-motion:reduce){#acilis{display:none}body.acilista .sar{opacity:1;transform:none}}
@@ -228,10 +258,14 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
 <div id="acilis" role="status" aria-label="Çalışma masası hazırlanıyor">
   <div class="sahne">
     <svg viewBox="0 0 400 230" aria-hidden="true">
+            <defs><radialGradient id="ekranIsik" cx="50%" cy="80%" r="60%"><stop offset="0" stop-color="#7FF5D0" stop-opacity="1"/><stop offset=".55" stop-color="#7FF5D0" stop-opacity=".55"/><stop offset="1" stop-color="#7FF5D0" stop-opacity="0"/></radialGradient>
+        <linearGradient id="yuzYansima" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7FF5D0" stop-opacity=".55"/><stop offset=".7" stop-color="#7FF5D0" stop-opacity="0"/></linearGradient>
+        <linearGradient id="kapakArka" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A3639"/><stop offset="1" stop-color="#1A2326"/></linearGradient>
+        <linearGradient id="lambaIsik" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4C8" stop-opacity=".85"/><stop offset="1" stop-color="#FFF4C8" stop-opacity=".15"/></linearGradient></defs>
       <line class="zemin" x1="30" y1="200" x2="370" y2="200" stroke="var(--cizgi)" stroke-width="2"/>
       <g class="dus" style="animation-delay:0.33s"><rect x="80" y="140" width="240" height="10" rx="2" fill="var(--kart)" stroke="var(--yesil)" stroke-width="2"/><rect x="92" y="150" width="8" height="50" fill="var(--yesil)" opacity=".7"/><rect x="300" y="150" width="8" height="50" fill="var(--yesil)" opacity=".7"/></g>
       <g class="dus" style="animation-delay:0.61s"><path d="M160 140 H244 L238 132 H166Z" fill="var(--kart)" stroke="var(--yesil)" stroke-width="2"/></g>
-      <path class="isik" d="M262 86 L222 140 H288 L276 84Z" fill="#FFF4C8" opacity="0" style="mix-blend-mode:screen"/>
+      <g class="isik"><path d="M259 79 L276 87 L292 140 H238Z" fill="url(#lambaIsik)" style="mix-blend-mode:screen"/><ellipse cx="265" cy="140" rx="28" ry="2.5" fill="#FFF4C8" opacity=".7"/></g>
       <g class="dus" style="animation-delay:1.3s">
         <rect x="181" y="66" width="42" height="44" rx="6" fill="var(--kart)" stroke="var(--yesil)" stroke-width="2"/>
         <path d="M181 94 L165 132 M223 94 L239 132" fill="none" stroke="#7FA7D9" stroke-width="5.5" stroke-linecap="round"/>
@@ -242,13 +276,15 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
         <path d="M191 62 A11 11 0 0 1 213 62 Q209 55 202 56 Q195 56 191 62Z" fill="#3B2F28" stroke="var(--yesil)" stroke-width="1"/>
         <circle cx="198" cy="64.5" r="1.3" fill="#1A2326"/><circle cx="206" cy="64.5" r="1.3" fill="#1A2326"/>
         <path d="M199 69 Q202 71.5 205 69" fill="none" stroke="#1A2326" stroke-width="1.2" stroke-linecap="round"/>
+        <circle class="yuzisik" cx="202" cy="63" r="11" fill="url(#yuzYansima)"/><rect class="yuzisik" x="198" y="72" width="8" height="10" fill="#7FF5D0" opacity=".35"/>
       </g>
-      <g class="kapak"><rect x="168" y="82" width="68" height="50" rx="4" fill="var(--koyu)" stroke="var(--yesil)" stroke-width="2"/></g>
+      <ellipse class="yuzisik" cx="202" cy="72" rx="17" ry="15" fill="url(#ekranIsik)" style="mix-blend-mode:screen"/>
+      <g class="kapak"><rect x="168" y="82" width="68" height="50" rx="4" fill="url(#kapakArka)" stroke="var(--yesil)" stroke-width="2"/><path d="M172 86 H232" stroke="#3A4A4E" stroke-width="1.2" stroke-linecap="round"/><rect x="176" y="129" width="52" height="4" rx="1.5" fill="#0F171A" stroke="var(--yesil)" stroke-width="1"/><path d="M170 84 Q202 76 234 84" fill="none" stroke="#9CF7DA" stroke-width="1.4" opacity=".55"/></g>
       <g class="belir" style="animation-delay:1.16s"><svg x="189" y="94" width="26" height="26" viewBox="2 2 44 44"><rect x="2" y="2" width="44" height="44" rx="11" fill="#4FE3B1"/><path d="M24 9.5 A14.5 14.5 0 0 0 24 38.5" fill="none" stroke="#021219" stroke-width="3.4" stroke-linecap="round"/><g fill="#021219"><circle cx="29.6" cy="10.6" r="1.85"/><circle cx="34.6" cy="13.8" r="1.85"/><circle cx="37.8" cy="18.7" r="1.85"/><circle cx="37.8" cy="29.3" r="1.85"/><circle cx="34.6" cy="34.2" r="1.85"/><circle cx="29.6" cy="37.4" r="1.85"/></g><circle cx="38.5" cy="24" r="2.15" fill="#fff"/><path d="M19.5 16 V32 M21 24.5 L28.5 16 M23.5 22.5 L29 32" fill="none" stroke="#021219" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></g>
       <g class="dus" style="animation-delay:0.83s"><rect x="100" y="128" width="46" height="12" rx="2" fill="#5CCBA4"/></g>
       <g class="dus" style="animation-delay:0.94s"><rect x="104" y="117" width="40" height="11" rx="2" fill="#DDB869"/></g>
       <g class="dus" style="animation-delay:1.04s"><rect x="98" y="107" width="44" height="10" rx="2" fill="#7FA7D9"/></g>
-      <g class="dus" style="animation-delay:1.21s"><path d="M286 140 V96 L270 82" fill="none" stroke="var(--yesil)" stroke-width="3" stroke-linecap="round"/><path d="M258 76 L282 72 L278 88Z" fill="var(--yesil)"/><rect x="278" y="136" width="18" height="4" rx="2" fill="var(--yesil)"/></g>
+      <g class="dus" style="animation-delay:1.21s"><path d="M290 140 V100 L276 80" fill="none" stroke="var(--yesil)" stroke-width="3" stroke-linecap="round"/><path d="M262 72 L282 76 L276 90 L256 82Z" fill="var(--yesil)"/><circle cx="276" cy="80" r="2.5" fill="var(--yesil)"/><rect x="282" y="136" width="18" height="4" rx="2" fill="var(--yesil)"/></g>
       <g class="dus" style="animation-delay:1.38s"><rect x="250" y="122" width="14" height="18" rx="2" fill="var(--kart)" stroke="var(--yesil)" stroke-width="1.5"/><path d="M253 122 L251 110 M257 122 V108 M261 122 L263 111" stroke="var(--soluk)" stroke-width="1.6"/></g>
       <g fill="var(--yesil)" stroke="var(--bg)" stroke-width="1">
         <path class="imlec" style="--x0:-120px;--y0:-60px;animation-delay:0.28s" d="M96 136 l0 14 l4 -4 l3 6 l2 -1 l-3 -6 l5 0z"/>
@@ -271,9 +307,9 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
     <div class="rozetler"><span class="rozet">Ücretsiz</span><span class="rozet">Üyelik isteğe bağlı</span><span class="rozet">Veri yalnız bu cihazda</span><span class="rozet">Reklam yok</span></div>
   </header>
 
-  <section class="kart ataturk" aria-label="Atatürk'ün gençliğe sözü">
-    <q>Ey yükselen yeni nesil! İstikbal sizsiniz. Cumhuriyeti biz kurduk; onu yükseltecek ve yaşatacak sizsiniz.</q>
-    <cite>Mustafa Kemal Atatürk</cite>
+  <section class="kart ataturk" aria-label="Bugünün sözü" id="serit">
+    <q id="seritSoz">Ey yükselen yeni nesil! İstikbal sizsiniz. Cumhuriyeti biz kurduk; onu yükseltecek ve yaşatacak sizsiniz.</q>
+    <cite id="seritKaynak">Mustafa Kemal Atatürk</cite>
   </section>
 
   <div class="not" role="note"><b>Demo · örnek verilerle.</b> Bu sayfa Kahyon Çalışma Masası'nın tanıtım demosudur; sayılar, ilanlar ve ders ağırlıkları örnektir. AGS ağırlıkları ÖSYM kılavuzuyla güncellenecektir.</div>
@@ -293,15 +329,24 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
     </section>
     <section class="kart" aria-label="Bugünkü hedefin">
       <h2><span id="hedefBaslik">Bugünkü hedefin</span><span class="yenigun sonuk" id="yeniGun" aria-live="polite"></span></h2>
+      <div class="sinavust" id="sinavUst"></div>
       <div class="hedef">
         <div class="halka"><svg viewBox="0 0 118 118" aria-hidden="true"><circle class="iz" cx="59" cy="59" r="50"/><circle class="dolu" id="halkaDolu" cx="59" cy="59" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><div><b id="halkaDk">0</b><small id="halkaAlt">/ 120 dk</small></div></div>
         <div class="hedefsag"><div id="hedefDurum"></div><div id="hedefTest"></div>
+          <div class="dugmeler"><button class="ana" type="button" id="sureAc">+ Çalıştığım süreyi ekle</button></div>
           <div class="ayarla"><span>Günlük hedef</span><button type="button" id="hedefAz" aria-label="Hedefi 15 dakika azalt">−</button><b id="hedefDeger">120 dk</b><button type="button" id="hedefCok" aria-label="Hedefi 15 dakika artır">+</button></div></div>
       </div>
+      <div class="hafta7" id="hafta7" aria-label="Son 7 gün"></div>
       <div class="tekrar" id="tekrar"></div>
-      <div class="sayac2" id="sinavSayac"></div>
-      <div class="not"><b>Demo notu:</b> Halka bugün çalıştığın süreyi gösterir; "Başladım"dan sonra "Bitirdim" deyince dolar. Gece 00.00'da halka sıfırlanır, yeni gün başlar. Tekrar listesi test kayıtlarından en çok yanlış yaptığın dersleri çıkarır. Sınav tarihini kendin girersin; resmî tarih ÖSYM/MEB takviminden kontrol edilir.</div>
+      <div class="not"><b>Demo notu:</b> Sınav tarihi seçtiğin sınava göre kendiliğinden gelir (ÖSYM ve MEB 2027 takvimleri), sayaç her gün kendiliğinden düşer; birden çok oturumu olan sınavda sıradaki oturum öne çıkar. KPSS'de lisans, önlisans ve ortaöğretim ayrı sayılır. Çalıştığın süreyi "Başladım → Bitirdim" ile ya da "+ Çalıştığım süreyi ekle" penceresinden kendin girersin. Gece 00.00'da halka sıfırlanır.</div>
     </section>
+    <dialog class="sure" id="sureDlg" aria-labelledby="sureBaslik"><form method="dialog" id="sureForm">
+      <h3 id="sureBaslik">Çalıştığın süreyi ekle</h3>
+      <label>Ders<select id="sureDers"></select></label>
+      <label>Süre (dakika)<input type="number" id="sureDk" min="5" max="600" step="5" value="30" inputmode="numeric"></label>
+      <div class="hizli" id="sureHizli"><button type="button" data-dk="15">15 dk</button><button type="button" data-dk="30">30 dk</button><button type="button" data-dk="45">45 dk</button><button type="button" data-dk="60">1 sa</button><button type="button" data-dk="90">1,5 sa</button></div>
+      <div class="dugmeler"><button class="ana" type="submit" value="ekle">Ekle</button><button class="ikinci" type="submit" value="vazgec" formnovalidate>Vazgeç</button></div>
+    </form></dialog>
   </div>
 
   <section class="kart" aria-label="Çalışma masası">
@@ -413,6 +458,7 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
   function al(k,v){try{var x=localStorage.getItem('cm_'+k);return x?JSON.parse(x):v}catch(e){return v}}
   function koy(k,v){try{localStorage.setItem('cm_'+k,JSON.stringify(v))}catch(e){}}
   var SOZ=[
+    ["Ey yükselen yeni nesil! İstikbal sizsiniz. Cumhuriyeti biz kurduk; onu yükseltecek ve yaşatacak sizsiniz.","Mustafa Kemal Atatürk"],
     ["Dünyada her şey için, medeniyet için, hayat için, muvaffakiyet için en hakiki mürşit ilimdir, fendir.","Mustafa Kemal Atatürk, Samsun, 22 Eylül 1924"],
     ["İlim ilim bilmektir, ilim kendin bilmektir. Sen kendini bilmezsin, ya nice okumaktır.","Yunus Emre"],
     ["Öğretmenler! Yeni nesil sizin eseriniz olacaktır.","Mustafa Kemal Atatürk, 1924"],
@@ -581,42 +627,77 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
   }
   function ciz(){sinavlar();bugun();konular();test();deneme();video();ilan();cikmis();veli();ogretmen();if(window.__hg)hedefGoster()}
 
-  var gunluk=al('gunluk',{}), hedefDk=al('hedefDk',120), sinavTarih=al('sinavTarih',{});
+  var TARIH={LGS:{k:'MEB 2027 sınav takvimi',L:[["2027-06-13","LGS"]]},
+    YKS:{k:'ÖSYM 2027 sınav takvimi',L:[["2027-06-19","TYT"],["2027-06-20","AYT · YDT"]]},
+    "KPSS-lisans":{k:'ÖSYM 2027 sınav takvimi',L:[["2027-09-12","Genel Yetenek · Genel Kültür"],["2027-09-18","Alan Bilgisi 1. gün"],["2027-09-19","Alan Bilgisi 2. gün"]]},
+    "KPSS-onlisans":{k:'ÖSYM 2027 sınav takvimi',L:[],yok:'KPSS Önlisans 2027 takviminde yok; bir sonraki sınav 2028\'de. ÖSYM tarihi açıklayınca sayaç kendiliğinden başlar.'},
+    "KPSS-ortaogretim":{k:'ÖSYM 2027 sınav takvimi',L:[],yok:'KPSS Ortaöğretim 2027 takviminde yok; bir sonraki sınav 2028\'de. ÖSYM tarihi açıklayınca sayaç kendiliğinden başlar.'},
+    AGS:{k:'ÖSYM 2027 sınav takvimi',L:[["2027-05-08","AGS"],["2027-05-09","ÖABT"]]},
+    ALES:{k:'ÖSYM 2027 sınav takvimi',L:[["2027-04-18","ALES/1"],["2027-07-11","ALES/2"],["2027-11-28","ALES/3"]]},
+    DGS:{k:'ÖSYM 2027 sınav takvimi',L:[["2027-07-18","DGS"]]},
+    YDS:{k:'ÖSYM 2027 sınav takvimi',L:[["2027-03-28","YDS/1"],["2027-11-21","YDS/2"]]},
+    "MSÜ":{k:'ÖSYM 2027 sınav takvimi',L:[["2027-03-20","MSÜ"]]}};
+  var gunluk=al('gunluk',{}), hedefDk=al('hedefDk',120), kpssDuzey=al('kpssDuzey','lisans');
+  if(!al('gunlukOrnek',0)){[60,95,0,120,45,80].forEach(function(m,i){var d=new Date();d.setDate(d.getDate()-6+i);var k=iso(d);if(gunluk[k]==null&&m)gunluk[k]=m});koy('gunluk',gunluk);koy('gunlukOrnek',1)}
   function bugunDk(){return (gunluk[iso()]||0)}
+  function gunFark(a,b){return Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/864e5)}
+  function uzunTarih(s){return new Date(s+'T00:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'long'})}
   function hedefGoster(anim){
-    var n=new Date(), dk=bugunDk(), nd=dinlenNeden('ben'), oran=Math.min(1,dk/hedefDk);
+    var n=new Date(), dk=bugunDk(), nd=dinlenNeden('ben'), oran=Math.min(1,dk/hedefDk), b=iso();
     $('hedefBaslik').textContent='Bugünkü hedefin · '+trTarih(n);
+    // sınav sayacı: tarih otomatik, her gün kendiliğinden düşer
+    var key=secili==='KPSS'?'KPSS-'+kpssDuzey:secili, T=TARIH[key]||{L:[]}, gel=T.L.filter(function(x){return x[0]>=b}), h='';
+    if(secili==='KPSS') h+='<div class="duzey" role="group" aria-label="KPSS düzeyi">'+[['lisans','Lisans'],['onlisans','Önlisans'],['ortaogretim','Ortaöğretim (lise)']].map(function(x){return '<button type="button" data-dz="'+x[0]+'" aria-pressed="'+(x[0]===kpssDuzey)+'">'+x[1]+'</button>'}).join('')+'</div>';
+    if(gel.length){var k=gunFark(gel[0][0],b);
+      h+='<div class="buyuk"><b>'+(k||'Bugün')+'</b><span>'+(k?'gün kaldı · ':'')+(secili==='KPSS'?'KPSS ':'')+gel[0][1]+' · '+uzunTarih(gel[0][0])+'</span></div>';
+      if(gel.length>1) h+='<div class="oturumlar">'+gel.map(function(x,i){return '<span'+(i?'':' class="ilk"')+'>'+x[1]+' · '+trTarih(new Date(x[0]+'T00:00:00'))+'</span>'}).join('')+'</div>';
+      if(k>0) h+='<div class="neden">Günde '+hedefDk+' dk çalışırsan sınava kadar yaklaşık '+Math.round(hedefDk*k/60)+' saat eder.</div>';
+    } else h+='<div class="neden">'+(T.yok||secili+' için 2027 takviminde kalan oturum yok; yeni takvim gelince sayaç kendiliğinden başlar.')+'</div>';
+    h+='<div class="kaynak">Kaynak: '+(T.k||'ÖSYM')+'. Resmî duyuruyu kontrol et.</div>';
+    $('sinavUst').innerHTML=h;
+    [].forEach.call(document.querySelectorAll('[data-dz]'),function(x){x.onclick=function(){kpssDuzey=x.dataset.dz;koy('kpssDuzey',kpssDuzey);hedefGoster()}});
+    // halka
     $('hedefDeger').textContent=hedefDk+' dk';
     $('halkaDk').textContent=nd?'—':dk; $('halkaAlt').textContent=nd?'dinlenme':'/ '+hedefDk+' dk';
     $('halkaDolu').style.strokeDashoffset=314.16*(1-(nd?0:oran));
     $('hedefDurum').innerHTML=nd?'<b>Bugün dinlenme günü.</b> Hedef yok, seri bozulmaz.':(dk>=hedefDk?'<b>Hedef tamam!</b> Bugünlük yeter, istersen biraz tekrar.':'<b>'+(hedefDk-dk)+' dk kaldı.</b> Yaklaşık '+Math.ceil((hedefDk-dk)/45)+' oturum.');
     var bt=('0'+n.getDate()).slice(-2)+'.'+('0'+(n.getMonth()+1)).slice(-2), tb=testler.filter(function(x){return x[0]===bt});
     $('hedefTest').textContent='Bugün '+tb.length+' test kaydı'+(tb.length?' · net '+tb.reduce(function(a,x){return a+net(x[2],x[3])},0).toFixed(2).replace('.',','):'');
+    // son 7 gün + seri
+    var G=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'], mx=Math.max(hedefDk,1), r7='', seri=0, kirik=false;
+    for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k2=iso(d),m=gunluk[k2]||0,rd=dinlenGun('ben',d);
+      r7+='<div'+(i?'':' class="bugun"')+' title="'+trTarih(d)+': '+(rd?'dinlenme':m+' dk')+'"><i class="'+(rd?'din':(m<hedefDk?'az':''))+'" style="height:'+(rd?20:Math.max(4,Math.round(Math.min(m,mx)/mx*60)))+'px'+(m&&m<hedefDk&&!rd?';background:var(--yesil);opacity:.55':'')+'"></i>'+(i?G[d.getDay()]:'Bugün')+'</div>'}
+    for(var j=1;j<60;j++){var d2=new Date();d2.setDate(d2.getDate()-j);if((gunluk[iso(d2)]||0)>0||dinlenGun('ben',d2))seri++;else break}
+    if(dk>0)seri++;
+    $('hafta7').innerHTML=r7+'<div class="serisatir">'+(seri?seri+' günlük çalışma serisi':'Bugün başlarsan seri başlar')+' · dinlenme günleri seriyi bozmaz</div>';
+    // tekrar listesi
     var top={};testler.slice(-12).forEach(function(x){var k=x[1].replace(' (çıkmış)','');var t=top[k]||(top[k]={d:0,s:0});t.d+=x[2];t.s+=x[2]+x[3]+x[4]});
     var L=Object.keys(top).filter(function(k){return top[k].s}).map(function(k){return [k,Math.round(top[k].d/top[k].s*100)]}).sort(function(a,b){return a[1]-b[1]}).slice(0,3);
     $('tekrar').innerHTML='<b>Bugün tekrar et</b>'+(L.length?L.map(function(x){return '<div>'+x[0]+'<span>son testlerde %'+x[1]+' doğru</span></div>'}).join(''):'<span>Test kaydı girdikçe burada en zayıf derslerin çıkar.</span>');
-    var st=sinavTarih[secili];
-    if(st){var kalan=Math.ceil((new Date(st+'T00:00:00')-new Date(iso()+'T00:00:00'))/864e5);
-      $('sinavSayac').innerHTML='<div style="flex:1 1 100%">'+secili+' sınavına <b>'+(kalan>0?kalan+' gün kaldı':kalan===0?'bugün':'tarih geçti')+'</b>'+(kalan>0?'<div class="neden">Günde '+hedefDk+' dk çalışırsan sınava kadar yaklaşık '+Math.round(hedefDk*kalan/60)+' saat eder.</div>':'')+'</div><button class="ikinci" type="button" id="sinavSil">Tarihi değiştir</button>';
-      $('sinavSil').onclick=function(){delete sinavTarih[secili];koy('sinavTarih',sinavTarih);hedefGoster()};
-    } else {
-      $('sinavSayac').innerHTML='<span>'+secili+' sınav tarihin:</span><input type="date" id="sinavGir" aria-label="Sınav tarihi" min="'+iso()+'"><button class="ikinci" type="button" id="sinavKaydet">Geri sayımı başlat</button>';
-      $('sinavKaydet').onclick=function(){var v=$('sinavGir').value;if(!v)return;sinavTarih[secili]=v;koy('sinavTarih',sinavTarih);hedefGoster()};
-    }
     if(anim){var y=$('yeniGun');y.textContent='Yeni gün · '+trTarih(n);y.classList.remove('sonuk');setTimeout(function(){y.classList.add('sonuk')},6000)}
   }
+  function dinlenGun(k,d){var r=dinlen[k];if(!r)return false;return r.tarihler.indexOf(iso(d))>=0||r.gunler.indexOf(d.getDay())>=0}
   var _bugun=bugun; bugun=function(){_bugun();if(window.__hg)hedefGoster()};
   var _test=test; test=function(){_test();if(window.__hg)hedefGoster()};
   $('hedefAz').onclick=function(){hedefDk=Math.max(15,hedefDk-15);koy('hedefDk',hedefDk);hedefGoster()};
   $('hedefCok').onclick=function(){hedefDk=Math.min(600,hedefDk+15);koy('hedefDk',hedefDk);hedefGoster()};
+  $('sureAc').onclick=function(){var dl=$('sureDlg');$('sureDers').innerHTML=Object.keys(SINAV[secili].dersler).map(function(d){return '<option>'+d+'</option>'}).join('');$('sureDk').value=30;if(dl.showModal)dl.showModal();else dl.setAttribute('open','')};
+  [].forEach.call(document.querySelectorAll('#sureHizli [data-dk]'),function(x){x.onclick=function(){$('sureDk').value=x.dataset.dk}});
+  $('sureForm').addEventListener('submit',function(ev){var sb=ev.submitter;if(!sb||sb.value!=='ekle')return;var m=Math.max(0,Math.min(600,Math.round(+$('sureDk').value||0)));if(!m)return;var d=$('sureDers').value;gunluk[iso()]=bugunDk()+m;koy('gunluk',gunluk);if(son[d]!=null)son[d]=0;$('bugunDurum').textContent=d+' · '+m+' dakika halkana eklendi.';bugun()});
   var gunAnahtar=iso();
-  function gunDegisti(){var g=iso();if(g===gunAnahtar)return;gunAnahtar=g;eskiTarihSil();hedefGoster(true);bugun();veli()}
+  function gunDegisti(){var g=iso();if(g===gunAnahtar)return;gunAnahtar=g;eskiTarihSil();seritGoster(true);hedefGoster(true);bugun();veli()}
   (function geceyiKur(){var n=new Date(),y=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,1);setTimeout(function(){gunDegisti();geceyiKur()},y-n)})();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)gunDegisti()});
   window.addEventListener('focus',gunDegisti);window.addEventListener('pageshow',gunDegisti);
   setInterval(gunDegisti,60000);
   hedefGoster(false);window.__hg=1;
-  (function(){var n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1),yg=Math.floor((n-new Date(n.getFullYear(),0,0))/864e5),L=SOZ.length,s=SOZ[yg%L],e=SOZ[(yg-1+L)%L];window.__cmSoz={bugun:s,dun:e,bugunEtiket:'Bugünün sözü · '+trTarih(n),dunEtiket:'Dünün sözü · '+trTarih(d)};if($('acSoz')){$('acSoz').textContent=s[0];$('acSozKaynak').textContent=s[1];$('acSozEtiket').textContent='Bugünün sözü · '+trTarih(n)}})();
+  var RENKLER=['#5CCBA4','#7FA7D9','#DDB869','#B79CE0','#5CC8D6','#E8A46A'];
+  function sozRengi(s,yg){return s[1].indexOf('Atatürk')>=0?'#C8102E':RENKLER[yg%RENKLER.length]}
+  function sozBul(gunKaydir){var n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+(gunKaydir||0)),yg=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),L=SOZ.length,s=SOZ[yg%L];return {s:s,renk:sozRengi(s,yg),d:d}}
+  function seritGoster(anim){var o=sozBul(0),e=$('serit');if(!e)return;function yaz(){$('seritSoz').textContent=o.s[0];$('seritKaynak').textContent=o.s[1];e.style.borderLeftColor=o.renk}
+    if(!anim){yaz();return}e.style.transition='opacity .6s ease';e.style.opacity=0;setTimeout(function(){yaz();e.style.opacity=1},650)}
+  seritGoster(false);
+  (function(){var b=sozBul(0),e=sozBul(-1);window.__cmSoz={bugun:b.s,dun:e.s,bugunRenk:b.renk,dunRenk:e.renk,bugunEtiket:'Bugünün sözü · '+trTarih(b.d),dunEtiket:'Dünün sözü · '+trTarih(e.d)};if($('acSoz')){$('acSoz').textContent=b.s[0];$('acSozKaynak').textContent=b.s[1];$('acSozEtiket').textContent='Bugünün sözü · '+trTarih(b.d)}})();
   [].forEach.call(document.querySelectorAll('#sekmeler button'),function(b){b.onclick=function(){[].forEach.call(document.querySelectorAll('#sekmeler button'),function(x){x.setAttribute('aria-selected',x===b)});[].forEach.call(document.querySelectorAll('[data-b]'),function(sec){sec.hidden=sec.dataset.b!==b.dataset.s})}});
   ciz();
 })();
@@ -630,25 +711,25 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
   document.body.classList.add('acilista');
   function bitir(){ if(o.classList.contains('bitti')) return; o.classList.add('bitti'); document.body.classList.remove('acilista'); setTimeout(function(){ o.remove(); },1000); }
   if(az){ bitir(); return; }
-  // geç düğmesi yok: masa kurulur, imleçler dünün sözünü silip bugünün sözünü yazar, toplam 10 sn, sonra masa açılır
+  // geç düğmesi yok: masa kurulur, imleçler dünün sözünü silip bugünün sözünü yazar, toplam 15 sn, sonra masa açılır
   var S=window.__cmSoz, kutu=o.querySelector('.acsoz'), q=document.getElementById('acSoz'), kay=document.getElementById('acSozKaynak'), et=document.getElementById('acSozEtiket');
-  var T0=Date.now(); if(!S||!kutu||!q){ setTimeout(bitir,10000); return; }
+  var T0=Date.now(); if(!S||!kutu||!q){ setTimeout(bitir,15000); return; }
   function imlec(){ var s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox','0 0 12 16'); s.setAttribute('class','acimlec'); s.setAttribute('aria-hidden','true');
     s.innerHTML='<path d="M1 1 l0 13 l3.6 -3.6 l2.6 5.2 l1.8 -0.9 l-2.6 -5.2 l4.6 0z" fill="#5CCBA4" stroke="#0f171a" stroke-width="1"/>'; kutu.appendChild(s); return s; }
   function git(el,x,y){ el.style.transform='translate('+x+'px,'+y+'px)'; }
   function cik(el){ el.style.transition='transform .8s cubic-bezier(.4,0,.2,1),opacity .8s ease'; el.style.transform+=' translateY(-22px) scale(.15)'; el.style.opacity=0; setTimeout(function(){ el.remove(); },1200); }
-  function nokta(span,son){ var r=span.getClientRects(), k=kutu.getBoundingClientRect(), b=son?r[r.length-1]:r[0]; return son?[b.right-k.left,b.top-k.top+b.height*.55]:[b.left-k.left,b.top-k.top+b.height*.55]; }
+  function nokta(span,son){ var r=span.getClientRects(), k=kutu.getBoundingClientRect(), b=son?r[r.length-1]:r[0]; if(!b) return [0,0]; return son?[b.right-k.left,b.top-k.top+b.height*.55]:[b.left-k.left,b.top-k.top+b.height*.55]; }
   // dünün sözü
-  q.innerHTML='<span class="acsec"></span>'; var sp=q.firstChild; sp.textContent=S.dun[0]; kay.textContent=S.dun[1]; et.textContent=S.dunEtiket;
+  q.innerHTML='<span class="acsec"></span>'; var sp=q.firstChild; sp.textContent=S.dun[0]; kay.textContent=S.dun[1]; et.textContent=S.dunEtiket; kutu.style.borderLeftColor=S.dunRenk; kutu.style.transition='border-color .6s ease';
   var A=imlec(), B=imlec(), W=kutu.clientWidth, H=kutu.clientHeight;
   git(A,-60,H+40); git(B,W+40,-40);
   setTimeout(function(){ var p=nokta(sp); A.style.opacity=1; git(A,p[0],p[1]); },3000);                     // A cümlenin başına gelir
   setTimeout(function(){ var p=nokta(sp,1); git(A,p[0],p[1]); sp.classList.add('dolu'); },3600);            // sürükleyerek seçer
   setTimeout(function(){ q.classList.add('acgit'); kay.classList.add('gizli'); et.classList.add('gizli'); git(A,W-30,H*.4); },4300); // seçili söz kayarak silinir
   setTimeout(function(){ q.classList.remove('acgit'); q.innerHTML='<span></span><i class="accaret"></i>'; sp=q.firstChild; kay.textContent=S.bugun[1];
-    et.textContent=S.bugunEtiket; et.classList.remove('gizli'); cik(A); B.style.opacity=1; var p=nokta(q.lastChild); git(B,p[0]+4,p[1]); },4800);
+    et.textContent=S.bugunEtiket; et.classList.remove('gizli'); kutu.style.borderLeftColor=S.bugunRenk; cik(A); B.style.opacity=1; var p=nokta(q.lastChild); git(B,p[0]+4,p[1]); },4800);
   setTimeout(function(){ var m=S.bugun[0], i=0, z=setInterval(function(){ i++; sp.textContent=m.slice(0,i); var p=nokta(q.lastChild); git(B,p[0]+4,p[1]);   // B yazar
-      if(i>=m.length){ clearInterval(z); setTimeout(function(){ var c=q.querySelector('.accaret'); if(c) c.remove(); kay.classList.remove('gizli'); cik(B); setTimeout(bitir,Math.max(0,10000-(Date.now()-T0))); },400); } },20); },5000);
+      if(i>=m.length){ clearInterval(z); setTimeout(function(){ var c=q.querySelector('.accaret'); if(c) c.remove(); kay.classList.remove('gizli'); cik(B); setTimeout(bitir,Math.max(0,15000-(Date.now()-T0))); },400); } },20); },5000);
 })();
 </script>
 </body>
