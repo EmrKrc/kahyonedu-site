@@ -10,7 +10,7 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 <title>Kahyon Çalışma Masası</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
 /* Düzen: üstte sınav seçimi + günün sözü, altında sekmeli çalışma masası; her bölümde "Demo notu" kutusu */
 :root{
@@ -112,6 +112,11 @@ td.r,th.r{text-align:right;font-family:var(--f-rakam);font-variant-numeric:tabul
 #acilis .acsoz{max-width:520px;opacity:0;animation:ac-yuksel .9s ease 4.2s forwards;display:grid;gap:6px;margin-top:8px;padding:14px 18px;border-left:3px solid #C8102E;text-align:left;background:var(--kart);border-radius:0 10px 10px 0}
 #acilis .acsoz q{font:500 18px/1.5 var(--f-bas);quotes:"“" "”"}
 #acilis .acsoz span{color:var(--soluk);font-size:14px}
+#acilis .kmark{font:300 clamp(36px,8vw,58px)/1.1 Montserrat,"Segoe UI",sans-serif;letter-spacing:.28em;margin-right:-.28em;color:var(--yazi)}
+#acilis .kmark span{color:#9CF7DA;font-weight:500;text-shadow:0 0 12px rgba(156,247,218,.55)}
+#acilis .kalt{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px;font:600 14px var(--f-rakam);letter-spacing:.5em;margin-right:-.5em;color:var(--yesil)}
+#acilis .kalt::before,#acilis .kalt::after{content:"";width:40px;height:1px;background:var(--yesil);opacity:.6}
+#acilis .alt2{font-size:16px}
 /* açılış: masa kurulur, ~5 sn sonra çalışma masasına geçilir */
 #acilis{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px));transition:opacity .9s ease,transform .9s ease}
 #acilis.bitti{opacity:0;transform:scale(1.08);pointer-events:none}
@@ -162,7 +167,7 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
         <path class="imlec" style="--x0:120px;--y0:-40px;animation-delay:2.1s" d="M286 92 l0 14 l4 -4 l3 6 l2 -1 l-3 -6 l5 0z"/>
       </g>
     </svg>
-    <div class="baslik">Kahyon Çalışma Masası</div>
+    <div class="baslik"><div class="kmark">KAH<span>Y</span>ON</div><div class="kalt">ÇALIŞMA MASASI</div></div>
     <div class="alt2">Masan hazır. Bugün ne çalışacağını birlikte bulalım.</div>
     <div class="acsoz"><q>Ey yükselen yeni nesil! İstikbal sizsiniz. Cumhuriyeti biz kurduk; onu yükseltecek ve yaşatacak sizsiniz.</q><span>Mustafa Kemal Atatürk</span></div>
   </div>
