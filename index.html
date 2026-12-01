@@ -105,6 +105,13 @@ td.r,th.r{text-align:right;font-family:var(--f-rakam);font-variant-numeric:tabul
 .optik button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--cizgi);background:var(--kart);color:var(--yazi);font:600 15px var(--f-metin);cursor:pointer}
 .optik button[aria-pressed="true"]{background:var(--yesil);border-color:var(--yesil);color:var(--bg)}
 
+
+.ataturk{position:relative;border-left:4px solid #C8102E;padding:18px 20px;gap:6px}
+.ataturk q{font:500 21px/1.45 var(--f-bas);quotes:"“" "”";text-wrap:balance}
+.ataturk cite{color:var(--soluk);font-style:normal;font-size:14px;letter-spacing:.04em}
+#acilis .acsoz{max-width:520px;opacity:0;animation:ac-yuksel .9s ease 4.2s forwards;display:grid;gap:6px;margin-top:8px;padding:14px 18px;border-left:3px solid #C8102E;text-align:left;background:var(--kart);border-radius:0 10px 10px 0}
+#acilis .acsoz q{font:500 18px/1.5 var(--f-bas);quotes:"“" "”"}
+#acilis .acsoz span{color:var(--soluk);font-size:14px}
 /* açılış: masa kurulur, ~5 sn sonra çalışma masasına geçilir */
 #acilis{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px));transition:opacity .9s ease,transform .9s ease}
 #acilis.bitti{opacity:0;transform:scale(1.08);pointer-events:none}
@@ -157,6 +164,7 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
     </svg>
     <div class="baslik">Kahyon Çalışma Masası</div>
     <div class="alt2">Masan hazır. Bugün ne çalışacağını birlikte bulalım.</div>
+    <div class="acsoz"><q>Ey yükselen yeni nesil! İstikbal sizsiniz. Cumhuriyeti biz kurduk; onu yükseltecek ve yaşatacak sizsiniz.</q><span>Mustafa Kemal Atatürk</span></div>
   </div>
   <button class="gec" type="button" id="acilisGec">Geç</button>
 </div>
@@ -166,6 +174,11 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
     <div class="ad"><h1>Kahyon Çalışma Masası</h1><small>Hangi dersten başlayacağını düşünme; bugün ne çalışacağını sana söyleyelim.</small></div>
     <div class="rozetler"><span class="rozet">Ücretsiz</span><span class="rozet">Hesap yok</span><span class="rozet">Veri yalnız bu cihazda</span><span class="rozet">Reklam yok</span></div>
   </header>
+
+  <section class="kart ataturk" aria-label="Atatürk'ün gençliğe sözü">
+    <q>Ey yükselen yeni nesil! İstikbal sizsiniz. Cumhuriyeti biz kurduk; onu yükseltecek ve yaşatacak sizsiniz.</q>
+    <cite>Mustafa Kemal Atatürk</cite>
+  </section>
 
   <div class="not" role="note"><b>Demo · örnek verilerle.</b> Bu sayfa Kahyon Çalışma Masası'nın tanıtım demosudur; sayılar, ilanlar ve ders ağırlıkları örnektir. AGS ağırlıkları ÖSYM kılavuzuyla güncellenecektir.</div>
   <section class="kart" aria-label="Sınav seçimi">
@@ -185,7 +198,7 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
     <section class="kart" aria-label="Günün sözü">
       <h2>Günün sözü</h2>
       <div class="soz"><q id="soz"></q><cite id="sozKaynak"></cite></div>
-      <div class="not"><b>Demo notu:</b> Her açılışta bir söz gelir. Yalnız kaynağı belli sözler kullanılır; uydurma alıntı yok.</div>
+      <div class="not"><b>Demo notu:</b> En üstte her zaman Atatürk'ün gençliğe sözü durur; bu kartta her gün kaynağı belli başka bir söz gelir. Uydurma alıntı yok.</div>
     </section>
   </div>
 
@@ -269,7 +282,7 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
     "Sayısal Yetenek":["Temel kavramlar","Problemler","Oran-orantı","Sayısal mantık"],
     "Mevzuat":["Milli Eğitim Temel Kanunu","Öğretmenlik Meslek Kanunu","Devlet Memurları Kanunu"]
   };
-  var SOZ=[["Ey yükselen yeni nesil! İstikbal sizsiniz.","Mustafa Kemal Atatürk"],
+  var SOZ=[
            ["Dünyada her şey için, medeniyet için, hayat için, muvaffakiyet için en hakiki mürşit ilimdir, fendir.","Mustafa Kemal Atatürk, Samsun, 22 Eylül 1924"]];
   function al(k,v){try{var x=localStorage.getItem('cm_'+k);return x?JSON.parse(x):v}catch(e){return v}}
   function koy(k,v){try{localStorage.setItem('cm_'+k,JSON.stringify(v))}catch(e){}}
@@ -380,7 +393,7 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
   function bitir(){ if(o.classList.contains('bitti')) return; o.classList.add('bitti'); document.body.classList.remove('acilista'); setTimeout(function(){ o.remove(); },1000); }
   if(az){ bitir(); return; }
   document.getElementById('acilisGec').onclick=bitir;
-  setTimeout(bitir,5000);
+  setTimeout(bitir,10000);
 })();
 </script>
 </body>
