@@ -176,7 +176,11 @@ td.r,th.r{text-align:right;font-family:var(--f-rakam);font-variant-numeric:tabul
 #acilis .acsoz q{font:500 18px/1.5 var(--f-bas);quotes:"“" "”"}
 #acilis .acsoz span{color:var(--soluk);font-size:14px}
 #acilis .acsoz .acetiket{color:var(--yesil);font-weight:600;letter-spacing:.04em}
-#acilis .acsoz{border-left-color:var(--yesil)}
+#acilis .acsoz{border-left-color:var(--yesil);width:100%;box-sizing:border-box}
+#acilis .kalt{white-space:nowrap}
+#acilis .sahne{min-width:0;max-width:100%}
+@media (max-width:400px){#acilis .kalt{letter-spacing:.2em;margin-right:-.2em}#acilis .kalt::before,#acilis .kalt::after{display:none}}
+@media (max-width:480px){#acilis .kalt{letter-spacing:.3em;margin-right:-.3em;gap:10px}#acilis .kalt::before,#acilis .kalt::after{width:22px}#acilis .acsoz q{font-size:17px}}
 #acilis .kmark{font:300 clamp(36px,8vw,58px)/1.1 Montserrat,"Segoe UI",sans-serif;letter-spacing:.28em;margin-right:-.28em;color:var(--yazi)}
 #acilis .kmark span{color:#9CF7DA;font-weight:500;text-shadow:0 0 12px rgba(156,247,218,.55)}
 #acilis .kalt{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px;font:600 14px var(--f-rakam);letter-spacing:.5em;margin-right:-.5em;color:var(--yesil)}
@@ -185,7 +189,7 @@ td.r,th.r{text-align:right;font-family:var(--f-rakam);font-variant-numeric:tabul
 /* açılış: masa kurulur, ~5 sn sonra çalışma masasına geçilir */
 #acilis{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px));transition:opacity .9s ease,transform .9s ease}
 #acilis.bitti{opacity:0;transform:scale(1.08);pointer-events:none}
-#acilis .sahne{width:min(560px,92vw);display:grid;gap:10px;justify-items:center;text-align:center}
+#acilis .sahne{width:min(560px,100%);display:grid;gap:10px;justify-items:center;text-align:center}
 #acilis svg{width:100%;height:auto;overflow:visible}
 #acilis .baslik{font:600 26px var(--f-bas);opacity:0;animation:ac-yuksel .7s ease 2.9s forwards}
 #acilis .alt2{color:var(--soluk);opacity:0;animation:ac-yuksel .7s ease 3.5s forwards}
@@ -197,14 +201,24 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
 @keyframes ac-ac{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes ac-belir{to{opacity:1}}
 @keyframes ac-yuksel{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes ac-imlec{0%{opacity:0;transform:translate(var(--x0),var(--y0))}20%{opacity:1}75%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes ac-imlec{0%{opacity:0;transform:translate(var(--x0),var(--y0))}20%{opacity:1}65%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px) scale(.15)}}
+
+#acilis .acsoz{position:relative}
+#acilis .acimlec{position:absolute;left:0;top:0;width:18px;height:24px;pointer-events:none;z-index:2;opacity:0;transition:transform .8s cubic-bezier(.3,.7,.3,1),opacity .4s ease}
+#acilis .acsec{background:linear-gradient(rgba(92,203,164,.38),rgba(92,203,164,.38)) no-repeat 0 0/0% 100%;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .8s linear}
+#acilis .acsec.dolu{background-size:100% 100%}
+#acilis .acgit{transition:opacity .5s ease,transform .5s ease;opacity:0!important;transform:translateX(28px)}
+#acilis .acsoz .acetiket,#acilis #acSozKaynak{transition:opacity .4s ease}
+#acilis .acsoz .gizli{opacity:0}
+#acilis .accaret{display:inline-block;width:2px;height:1.05em;background:var(--yesil);vertical-align:-3px;margin-left:1px;animation:ac-yanip .8s steps(1) infinite}
+@keyframes ac-yanip{50%{opacity:0}}
 @keyframes ac-isik{0%,100%{opacity:.55}50%{opacity:.8}}
 #acilis .zemin{stroke-dasharray:340;stroke-dashoffset:340;animation:ac-ciz .9s ease .1s forwards}
 #acilis .dus{opacity:0;animation:ac-dus .7s cubic-bezier(.3,.7,.3,1) forwards}
 #acilis .kapak{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);animation:ac-ac .6s ease 1.5s forwards}
 #acilis .belir{opacity:0;animation:ac-belir .6s ease forwards}
 #acilis .isik{opacity:0;animation:ac-belir .5s ease 2.4s forwards,ac-isik 2.4s ease-in-out 2.9s infinite}
-#acilis .imlec{opacity:0;animation:ac-imlec 1s ease forwards}
+#acilis .imlec{opacity:0;transform-box:fill-box;transform-origin:center;animation:ac-imlec 1.5s ease forwards}
 @media (prefers-reduced-motion:reduce){#acilis{display:none}body.acilista .sar{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -213,7 +227,7 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
 <body>
 <div id="acilis" role="status" aria-label="Çalışma masası hazırlanıyor">
   <div class="sahne">
-    <svg viewBox="0 0 400 230" aria-hidden="true">
+    <svg viewBox="10 0 390 230" aria-hidden="true">
       <line class="zemin" x1="30" y1="200" x2="370" y2="200" stroke="var(--cizgi)" stroke-width="2"/>
       <g class="dus" style="animation-delay:.6s"><rect x="80" y="140" width="240" height="10" rx="2" fill="var(--kart)" stroke="var(--yesil)" stroke-width="2"/><rect x="92" y="150" width="8" height="50" fill="var(--yesil)" opacity=".7"/><rect x="300" y="150" width="8" height="50" fill="var(--yesil)" opacity=".7"/></g>
       <g class="dus" style="animation-delay:1.1s"><path d="M160 140 H244 L238 132 H166Z" fill="var(--kart)" stroke="var(--yesil)" stroke-width="2"/></g>
@@ -225,10 +239,23 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
       <g class="dus" style="animation-delay:2.2s"><path d="M286 140 V96 L270 82" fill="none" stroke="var(--yesil)" stroke-width="3" stroke-linecap="round"/><path d="M258 76 L282 72 L278 88Z" fill="var(--yesil)"/><rect x="278" y="136" width="18" height="4" rx="2" fill="var(--yesil)"/></g>
       <path class="isik" d="M264 86 L232 140 H300 L276 84Z" fill="#FFF4C8" opacity="0" style="mix-blend-mode:screen"/>
       <g class="dus" style="animation-delay:2.5s"><rect x="250" y="122" width="14" height="18" rx="2" fill="var(--kart)" stroke="var(--yesil)" stroke-width="1.5"/><path d="M253 122 L251 110 M257 122 V108 M261 122 L263 111" stroke="var(--soluk)" stroke-width="1.6"/></g>
+      <g class="dus" style="animation-delay:2.3s"><path d="M30 120 V200 M30 160 H66 M64 160 V200 M34 160 V200" fill="none" stroke="var(--yesil)" stroke-width="2.5" stroke-linecap="round"/><rect x="28" y="156" width="40" height="5" rx="2" fill="var(--kart)" stroke="var(--yesil)" stroke-width="2"/></g>
+      <g class="dus" style="animation-delay:2.6s">
+        <path d="M50 154 H80 V194 H90" fill="none" stroke="#55666A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M48 154 L54 120" fill="none" stroke="#7FA7D9" stroke-width="12" stroke-linecap="round"/>
+        <path d="M56 122 L72 138 L96 136" fill="none" stroke="#7FA7D9" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="97" cy="136" r="3" fill="#E2B98F"/>
+        <rect x="55" y="108" width="6" height="6" rx="2" fill="#E2B98F"/>
+        <circle cx="60" cy="100" r="9.5" fill="#E2B98F"/>
+        <path d="M50.5 99 A9.5 9.5 0 0 1 69 96 Q62 93 57 96 Q54 100 52 104Z" fill="#3B2F28" stroke="var(--yesil)" stroke-width="1"/>
+        <circle cx="66" cy="101" r="1.2" fill="#1A2326"/>
+      </g>
       <g fill="var(--yesil)" stroke="var(--bg)" stroke-width="1">
         <path class="imlec" style="--x0:-120px;--y0:-60px;animation-delay:.5s" d="M96 136 l0 14 l4 -4 l3 6 l2 -1 l-3 -6 l5 0z"/>
         <path class="imlec" style="--x0:140px;--y0:-80px;animation-delay:1.3s" d="M200 128 l0 14 l4 -4 l3 6 l2 -1 l-3 -6 l5 0z"/>
         <path class="imlec" style="--x0:-90px;--y0:-90px;animation-delay:1.6s" d="M120 104 l0 14 l4 -4 l3 6 l2 -1 l-3 -6 l5 0z"/>
+        <path class="imlec" style="--x0:-110px;--y0:-70px;animation-delay:2.0s" d="M44 150 l0 14 l4 -4 l3 6 l2 -1 l-3 -6 l5 0z"/>
+        <path class="imlec" style="--x0:-140px;--y0:-30px;animation-delay:2.3s" d="M64 92 l0 14 l4 -4 l3 6 l2 -1 l-3 -6 l5 0z"/>
         <path class="imlec" style="--x0:120px;--y0:-40px;animation-delay:2.1s" d="M286 92 l0 14 l4 -4 l3 6 l2 -1 l-3 -6 l5 0z"/>
       </g>
     </svg>
@@ -589,7 +616,7 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
   window.addEventListener('focus',gunDegisti);window.addEventListener('pageshow',gunDegisti);
   setInterval(gunDegisti,60000);
   hedefGoster(false);window.__hg=1;
-  (function(){var n=new Date(),yg=Math.floor((n-new Date(n.getFullYear(),0,0))/864e5),s=SOZ[yg%SOZ.length];if($('acSoz')){$('acSoz').textContent=s[0];$('acSozKaynak').textContent=s[1];$('acSozEtiket').textContent='Bugünün sözü · '+trTarih(n)}})();
+  (function(){var n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1),yg=Math.floor((n-new Date(n.getFullYear(),0,0))/864e5),L=SOZ.length,s=SOZ[yg%L],e=SOZ[(yg-1+L)%L];window.__cmSoz={bugun:s,dun:e,bugunEtiket:'Bugünün sözü · '+trTarih(n),dunEtiket:'Dünün sözü · '+trTarih(d)};if($('acSoz')){$('acSoz').textContent=s[0];$('acSozKaynak').textContent=s[1];$('acSozEtiket').textContent='Bugünün sözü · '+trTarih(n)}})();
   [].forEach.call(document.querySelectorAll('#sekmeler button'),function(b){b.onclick=function(){[].forEach.call(document.querySelectorAll('#sekmeler button'),function(x){x.setAttribute('aria-selected',x===b)});[].forEach.call(document.querySelectorAll('[data-b]'),function(sec){sec.hidden=sec.dataset.b!==b.dataset.s})}});
   ciz();
 })();
@@ -603,8 +630,25 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
   document.body.classList.add('acilista');
   function bitir(){ if(o.classList.contains('bitti')) return; o.classList.add('bitti'); document.body.classList.remove('acilista'); setTimeout(function(){ o.remove(); },1000); }
   if(az){ bitir(); return; }
-  // geç düğmesi yok: her şey ~5 sn'de kurulur, söz 10 sn okunur, sonra masa açılır
-  setTimeout(bitir,15300);
+  // geç düğmesi yok: masa kurulur, imleçler dünün sözünü silip bugünün sözünü yazar, söz 10 sn okunur, sonra masa açılır
+  var S=window.__cmSoz, kutu=o.querySelector('.acsoz'), q=document.getElementById('acSoz'), kay=document.getElementById('acSozKaynak'), et=document.getElementById('acSozEtiket');
+  if(!S||!kutu||!q){ setTimeout(bitir,15300); return; }
+  function imlec(){ var s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox','0 0 12 16'); s.setAttribute('class','acimlec'); s.setAttribute('aria-hidden','true');
+    s.innerHTML='<path d="M1 1 l0 13 l3.6 -3.6 l2.6 5.2 l1.8 -0.9 l-2.6 -5.2 l4.6 0z" fill="#5CCBA4" stroke="#0f171a" stroke-width="1"/>'; kutu.appendChild(s); return s; }
+  function git(el,x,y){ el.style.transform='translate('+x+'px,'+y+'px)'; }
+  function cik(el){ el.style.transition='transform 1.1s cubic-bezier(.4,0,.2,1),opacity 1.1s ease'; el.style.transform+=' translateY(-22px) scale(.15)'; el.style.opacity=0; setTimeout(function(){ el.remove(); },1200); }
+  function nokta(span,son){ var r=span.getClientRects(), k=kutu.getBoundingClientRect(), b=son?r[r.length-1]:r[0]; return son?[b.right-k.left,b.top-k.top+b.height*.55]:[b.left-k.left,b.top-k.top+b.height*.55]; }
+  // dünün sözü
+  q.innerHTML='<span class="acsec"></span>'; var sp=q.firstChild; sp.textContent=S.dun[0]; kay.textContent=S.dun[1]; et.textContent=S.dunEtiket;
+  var A=imlec(), B=imlec(), W=kutu.clientWidth, H=kutu.clientHeight;
+  git(A,-60,H+40); git(B,W+40,-40);
+  setTimeout(function(){ var p=nokta(sp); A.style.opacity=1; git(A,p[0],p[1]); },5600);                     // A cümlenin başına gelir
+  setTimeout(function(){ var p=nokta(sp,1); git(A,p[0],p[1]); sp.classList.add('dolu'); },6500);            // sürükleyerek seçer
+  setTimeout(function(){ q.classList.add('acgit'); kay.classList.add('gizli'); et.classList.add('gizli'); git(A,W-30,H*.4); },7500); // seçili söz kayarak silinir
+  setTimeout(function(){ q.classList.remove('acgit'); q.innerHTML='<span></span><i class="accaret"></i>'; sp=q.firstChild; kay.textContent=S.bugun[1];
+    et.textContent=S.bugunEtiket; et.classList.remove('gizli'); cik(A); B.style.opacity=1; var p=nokta(q.lastChild); git(B,p[0]+4,p[1]); },8200);
+  setTimeout(function(){ var m=S.bugun[0], i=0, z=setInterval(function(){ i++; sp.textContent=m.slice(0,i); var p=nokta(q.lastChild); git(B,p[0]+4,p[1]);   // B yazar
+      if(i>=m.length){ clearInterval(z); setTimeout(function(){ var c=q.querySelector('.accaret'); if(c) c.remove(); kay.classList.remove('gizli'); cik(B); setTimeout(bitir,10000); },400); } },38); },8700);
 })();
 </script>
 </body>
