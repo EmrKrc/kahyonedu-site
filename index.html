@@ -180,6 +180,11 @@ dialog.sure select,dialog.sure input{font:500 16px var(--f-metin);padding:10px;b
 @media (max-width:1000px){.ikili{grid-template-columns:1fr!important}}
 .hedefsag .ayarla{flex-wrap:nowrap}
 body.acilista{overflow:hidden}
+.optik button.dogru{background:var(--yesil);border-color:var(--yesil);color:var(--bg)}
+.optik button.yanlis{background:var(--kirmizi);border-color:var(--kirmizi);color:var(--bg)}
+.optik button:disabled{cursor:default}
+.cozum{border-left:3px solid var(--cizgi);padding:8px 12px;border-radius:0 8px 8px 0;font-size:15px;line-height:1.55;background:var(--bg)}
+.cozum.iyi{border-left-color:var(--yesil)}.cozum.kotu{border-left-color:var(--kirmizi)}.cozum.bos{border-left-color:var(--amber)}
 .veliust{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .cocuklar{display:flex;gap:6px;flex-wrap:wrap}
 .cocuklar button{font:600 14px var(--f-metin);padding:8px 14px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);cursor:pointer;min-height:40px}
@@ -248,7 +253,14 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
 #acilis .belir{opacity:0;animation:ac-belir .6s ease forwards}
 #acilis .yuzisik{opacity:0;animation:ac-belir .6s ease 4.6s forwards,ac-ekran 3s ease-in-out 5.2s infinite}
 @keyframes ac-ekran{0%,100%{opacity:.85}50%{opacity:.6}}
-#acilis .isik{opacity:0;animation:ac-belir .6s ease 4.0s forwards,ac-isik 2.4s ease-in-out 4.6s infinite}
+#acilis .isik{opacity:0;animation:ac-yan .5s ease 5.8s forwards,ac-isik 2.4s ease-in-out 6.3s infinite}
+@keyframes ac-yan{0%{opacity:0}30%{opacity:.9}45%{opacity:.35}100%{opacity:1}}
+#acilis .sagkol{transform-box:view-box;transform-origin:223px 94px;animation:ac-uzan 1.6s ease-in-out 4.9s both}
+@keyframes ac-uzan{0%{transform:none}30%{transform:rotate(-50deg)}45%{transform:rotate(-45deg)}55%{transform:rotate(-50deg)}85%,100%{transform:none}}
+#acilis .ipcek{animation:ac-ipcek 1.6s ease-in-out 4.9s both}
+@keyframes ac-ipcek{0%,30%{transform:none}45%{transform:translateY(5px)}55%,100%{transform:none}}
+#acilis .ipsalla{transform-box:view-box;transform-origin:266px 86px;animation:ac-salla 2.6s ease-out 5.78s both}
+@keyframes ac-salla{0%{transform:rotate(0)}12%{transform:rotate(16deg)}28%{transform:rotate(-11deg)}44%{transform:rotate(7deg)}60%{transform:rotate(-4deg)}76%{transform:rotate(2deg)}100%{transform:rotate(0)}}
 #acilis .tasi,#acilis .tik{opacity:0;transform-box:fill-box;transform-origin:center}
 #acilis .tasi{animation:ac-tasi 1.8s ease forwards}
 #acilis .tik{animation:ac-tik 1.5s ease forwards}
@@ -274,8 +286,9 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
       <g class="isik"><path d="M259 79 L276 87 L292 140 H238Z" fill="url(#lambaIsik)" style="mix-blend-mode:screen"/><ellipse cx="265" cy="140" rx="28" ry="2.5" fill="#FFF4C8" opacity=".7"/></g>
       <g class="dus" style="animation-delay:3.9s">
         <rect x="181" y="66" width="42" height="44" rx="6" fill="var(--kart)" stroke="var(--yesil)" stroke-width="2"/>
-        <path d="M181 94 L165 132 M223 94 L239 132" fill="none" stroke="#7FA7D9" stroke-width="5.5" stroke-linecap="round"/>
-        <circle cx="164" cy="135" r="3.4" fill="#E2B98F"/><circle cx="240" cy="135" r="3.4" fill="#E2B98F"/>
+        <path d="M181 94 L165 132" fill="none" stroke="#7FA7D9" stroke-width="5.5" stroke-linecap="round"/>
+        <circle cx="164" cy="135" r="3.4" fill="#E2B98F"/>
+        <g class="sagkol"><path d="M223 94 L239 132" fill="none" stroke="#7FA7D9" stroke-width="5.5" stroke-linecap="round"/><circle cx="240" cy="135" r="3.4" fill="#E2B98F"/></g>
         <path d="M178 96 Q180 81 202 81 Q224 81 226 96 V110 H178Z" fill="#7FA7D9"/>
         <rect x="198" y="72" width="8" height="10" rx="2" fill="#E2B98F"/>
         <circle cx="202" cy="63" r="11" fill="#E2B98F"/>
@@ -290,7 +303,7 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
       <g class="dus" style="animation-delay:2.4s"><rect x="100" y="128" width="46" height="12" rx="2" fill="#5CCBA4"/></g>
       <g class="dus" style="animation-delay:2.7s"><rect x="104" y="117" width="40" height="11" rx="2" fill="#DDB869"/></g>
       <g class="dus" style="animation-delay:3.0s"><rect x="98" y="107" width="44" height="10" rx="2" fill="#7FA7D9"/></g>
-      <g class="dus" style="animation-delay:3.3s"><path d="M290 140 V100 L276 80" fill="none" stroke="var(--yesil)" stroke-width="3" stroke-linecap="round"/><path d="M262 72 L282 76 L276 90 L256 82Z" fill="var(--yesil)"/><circle cx="276" cy="80" r="2.5" fill="var(--yesil)"/><rect x="282" y="136" width="18" height="4" rx="2" fill="var(--yesil)"/></g>
+      <g class="dus" style="animation-delay:3.3s"><path d="M290 140 V100 L276 80" fill="none" stroke="var(--yesil)" stroke-width="3" stroke-linecap="round"/><path d="M262 72 L282 76 L276 90 L256 82Z" fill="var(--yesil)"/><circle cx="276" cy="80" r="2.5" fill="var(--yesil)"/><g class="ipsalla"><g class="ipcek"><path d="M266 86 V104" stroke="#CFE3DE" stroke-width="1.2" stroke-linecap="round"/><circle cx="266" cy="106" r="2.3" fill="#DDB869" stroke="#0F171A" stroke-width=".6"/></g></g><rect x="282" y="136" width="18" height="4" rx="2" fill="var(--yesil)"/></g>
       <g class="dus" style="animation-delay:3.6s"><rect x="250" y="122" width="14" height="18" rx="2" fill="var(--kart)" stroke="var(--yesil)" stroke-width="1.5"/><path d="M253 122 L251 110 M257 122 V108 M261 122 L263 111" stroke="var(--soluk)" stroke-width="1.6"/></g>
       <g id="imlecler" fill="var(--yesil)" stroke="var(--bg)" stroke-width="1"></g>
     </svg>
@@ -534,9 +547,9 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
 
   var KAYNAK={LGS:["MEB","https://www.meb.gov.tr/"],YKS:["ÖSYM","https://www.osym.gov.tr/"],KPSS:["ÖSYM","https://osym.gov.tr/TR,15071/kpss-cikmis-sorular.html"],AGS:["ÖSYM","https://www.osym.gov.tr/"],ALES:["ÖSYM","https://www.osym.gov.tr/"],DGS:["ÖSYM","https://www.osym.gov.tr/"],YDS:["ÖSYM","https://www.osym.gov.tr/"],"MSÜ":["ÖSYM","https://www.osym.gov.tr/"]};
   var ILK={LGS:2018,YKS:2010,KPSS:2012,AGS:2025,ALES:2012,DGS:2012,YDS:2013,"MSÜ":2019};
-  var ORNEK=[["Aşağıdakilerden hangisi Osmanlı Devleti'nin kuruluş döneminde fethedilen şehirlerden biridir?",["Bursa","Ankara","Konya","Trabzon","Erzurum"],0],
-             ["“Kitap okumak, insanın ufkunu genişletir.” cümlesinin yüklemi hangisidir?",["Kitap","okumak","insanın","ufkunu","genişletir"],4],
-             ["Bir sayının 3 katının 5 fazlası 26 ise bu sayı kaçtır?",["5","6","7","8","9"],2]];
+  var ORNEK=[["Aşağıdakilerden hangisi Osmanlı Devleti'nin kuruluş döneminde fethedilen şehirlerden biridir?",["Bursa","Kahire","Konya","Trabzon","Belgrad"],0,"Bursa 1326'da Orhan Bey döneminde alındı ve başkent oldu. Trabzon (1461) ve Konya (1467) Fatih, Kahire (1517) Yavuz, Belgrad (1521) Kanuni döneminde alındı; hepsi kuruluş döneminden sonradır."],
+             ["“Kitap okumak, insanın ufkunu genişletir.” cümlesinin yüklemi hangisidir?",["Kitap","okumak","insanın","ufkunu","genişletir"],4,"Yüklem cümlede yargıyı bildiren ögedir: “genişletir”. “Kitap okumak” özne, “insanın ufkunu” nesnedir."],
+             ["Bir sayının 3 katının 5 fazlası 26 ise bu sayı kaçtır?",["5","6","7","8","9"],2,"3x + 5 = 26 → 3x = 21 → x = 7."]];
   var cozulen=al('cozulen',{"KPSS 2024":"18D 6Y 6B","AGS 2025":"Yarım kaldı"});
   function cikmis(){
     var k=KAYNAK[secili], ilk=ILK[secili], son=2025, yillar=[];
@@ -550,18 +563,19 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
     [].forEach.call(document.querySelectorAll('[data-coz]'),function(b){b.onclick=function(){coz(b.dataset.coz)}});
   }
   function coz(key){
-    var cevap={}, sure=40*60, t0=Date.now(), zaman;
+    var cevap={}, sure=40*60, t0=Date.now(), zaman, bitti=false, H=['A','B','C','D','E'];
     function ciz2(){
       var html='<div class="cozucu"><div class="ust2"><b>'+key+' · deneme çözümü</b><span class="sayac" id="sayac">40:00</span></div>';
-      ORNEK.forEach(function(s,i){html+='<div class="soru"><p><b>'+(i+1)+'.</b> '+s[0]+'</p><div class="optik">'+['A','B','C','D','E'].map(function(h,j){return '<button type="button" aria-pressed="'+(cevap[i]===j)+'" data-s="'+i+'" data-j="'+j+'" aria-label="'+(i+1)+'. soru '+h+' şıkkı: '+s[1][j]+'">'+h+'</button>'}).join('')+'</div><div class="neden">'+s[1].map(function(x,j){return ['A','B','C','D','E'][j]+') '+x}).join(' · ')+'</div></div>'});
+      ORNEK.forEach(function(s,i){var c=cevap[i];html+='<div class="soru"><p><b>'+(i+1)+'.</b> '+s[0]+'</p><div class="optik">'+H.map(function(h,j){var sinif=bitti?(j===s[2]?' class="dogru"':(c===j?' class="yanlis"':'')):'';return '<button type="button"'+sinif+(bitti?' disabled':'')+' aria-pressed="'+(c===j)+'" data-s="'+i+'" data-j="'+j+'" aria-label="'+(i+1)+'. soru '+h+' şıkkı: '+s[1][j]+(bitti&&j===s[2]?' (doğru cevap)':'')+'">'+h+'</button>'}).join('')+'</div><div class="neden">'+s[1].map(function(x,j){return H[j]+') '+x}).join(' · ')+'</div>'
+          +(bitti?'<div class="cozum '+(c==null?'bos':(c===s[2]?'iyi':'kotu'))+'"><b>'+(c==null?'Boş bıraktın.':(c===s[2]?'Doğru!':'Yanlış. Senin cevabın '+H[c]+') '+s[1][c]+'.'))+'</b> Doğru cevap: '+H[s[2]]+') '+s[1][s[2]]+'.<br>'+s[3]+'</div>':'')+'</div>'});
       html+='<div class="dugmeler"><button class="ana" type="button" id="bitir">Bitir ve sonucu kaydet</button><button class="ikinci" type="button" id="kapat">Kapat</button></div><div class="neden" id="sonuc"></div></div>';
       $('cozucu').innerHTML=html;
       [].forEach.call(document.querySelectorAll('.optik button'),function(b){b.onclick=function(){var i=+b.dataset.s,j=+b.dataset.j;cevap[i]=cevap[i]===j?undefined:j;ciz2()}});
       $('kapat').onclick=function(){clearInterval(zaman);$('cozucu').innerHTML=''};
-      $('bitir').onclick=function(){clearInterval(zaman);var d=0,y=0,b=0;ORNEK.forEach(function(s,i){if(cevap[i]==null)b++;else if(cevap[i]===s[2])d++;else y++});
+      $('bitir').onclick=function(){if(bitti)return;clearInterval(zaman);bitti=true;var d=0,y=0,b=0;ORNEK.forEach(function(s,i){if(cevap[i]==null)b++;else if(cevap[i]===s[2])d++;else y++});
         var n=new Date();testler.push([('0'+n.getDate()).slice(-2)+'.'+('0'+(n.getMonth()+1)).slice(-2),key+' (çıkmış)',d,y,b]);koy('test',testler);
         cozulen[key]=d+'D '+y+'Y '+b+'B';koy('cozulen',cozulen);
-        $('sonuc').textContent='Sonuç: '+d+' doğru, '+y+' yanlış, '+b+' boş · net '+net(d,y).toFixed(2)+'. Test kaydına eklendi.';test();cikmis()};
+        ciz2();$('bitir').hidden=true;$('sonuc').textContent='Sonuç: '+d+' doğru, '+y+' yanlış, '+b+' boş · net '+net(d,y).toFixed(2).replace('.',',')+'. Doğru şıklar yeşil, yanlış işaretlediklerin kırmızı. Test kaydına eklendi.';test();cikmis()};
     }
     ciz2();
     zaman=setInterval(function(){var k=Math.max(0,sure-Math.floor((Date.now()-t0)/1000));var el=$('sayac');if(el)el.textContent=('0'+Math.floor(k/60)).slice(-2)+':'+('0'+k%60).slice(-2);if(!k)clearInterval(zaman)},1000);
