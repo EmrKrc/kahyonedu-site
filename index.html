@@ -398,7 +398,10 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
   function bitir(){ if(o.classList.contains('bitti')) return; o.classList.add('bitti'); document.body.classList.remove('acilista'); setTimeout(function(){ o.remove(); },1000); }
   if(az){ bitir(); return; }
   document.getElementById('acilisGec').onclick=bitir;
-  setTimeout(bitir,15000);
+  // her şey ~5. saniyede kurulur; sonra sözü okumak için 15 saniye geri sayım
+  var gec=document.getElementById('acilisGec');
+  setTimeout(function(){ var k=15; gec.textContent='Masaya geç · '+k;
+    var z=setInterval(function(){ k--; if(k<=0){ clearInterval(z); bitir(); } else gec.textContent='Masaya geç · '+k; },1000); },5300);
 })();
 </script>
 </body>
