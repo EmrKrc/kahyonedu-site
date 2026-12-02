@@ -267,6 +267,30 @@ body.acilista .sar{opacity:0;transform:translateY(18px)}
 @keyframes ac-tasi{0%{opacity:0;transform:translateY(-140px)}10%{opacity:1}50%{opacity:1;transform:none}72%{opacity:1;transform:none}100%{opacity:0;transform:translate(6px,-16px) scale(.12)}}
 @keyframes ac-tik{0%{opacity:0;transform:translate(-40px,-30px)}30%{opacity:1;transform:none}42%{transform:scale(.8)}54%{transform:none}72%{opacity:1;transform:none}100%{opacity:0;transform:translate(6px,-16px) scale(.12)}}
 #acilis .imlec{opacity:0;transform-box:fill-box;transform-origin:center;animation:ac-imlec 1s ease forwards}
+/* yatay telefon ve kısa ekran: açılış sahnesi ekran boyuna sığar, gerekirse kayar (02.12) */
+#acilis{overflow-y:auto;overscroll-behavior:contain;place-items:safe center}
+#acilis svg{max-height:min(62vh,340px)}
+dialog.sure{max-height:calc(100dvh - 24px);overflow-y:auto}
+@media (max-height:520px){
+  #acilis{padding:10px max(16px,env(safe-area-inset-left,0px)) 64px}
+  #acilis .sahne{gap:4px;width:min(760px,100%)}
+  #acilis svg{max-height:46vh}
+  #acilis .baslik{font-size:20px}
+  #acilis .alt2{font-size:15px}
+  #acilis .gec{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-height:380px){
+  #acilis svg{max-height:40vh}
+  #acilis .baslik{font-size:18px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  #acilis .sahne{width:min(880px,100%);grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:22px;row-gap:6px;align-items:center;justify-items:center}
+  #acilis .sahne > svg{grid-column:1;grid-row:1 / span 3;max-height:82vh}
+  #acilis .sahne > :not(svg){grid-column:2}
+  #acilis .acsoz{font-size:15px}
+  #acilis{padding-bottom:10px}
+  #acilis .gec{left:max(16px,env(safe-area-inset-left,0px));right:auto}
+}
 @media (prefers-reduced-motion:reduce){#acilis{display:none}body.acilista .sar{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
