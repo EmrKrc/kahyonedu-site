@@ -91,6 +91,15 @@
       var n = kap < 15 ? 0 : Math.max(1, Math.min(enCokBlok, Math.round(kap / ayar.blokDk)));
       kalan[g] = n; uzun[g] = n ? Math.max(15, bes(kap / n)) : 0; toplamBlok += n;
     });
+    // Öğrencinin seçtiği haftalık gün sayısı aşılmaz: fazla günler boş kalır (önce süresi en kısa, eşitse haftanın sonundaki gün).
+    var hedefGun = (V.al('profil', {}) || {}).haftaHedefGun; hedefGun = hedefGun >= 1 && hedefGun <= 7 ? Math.round(hedefGun) : 5;
+    var acik = SIRA.filter(function (g) { return kalan[g] > 0; }), bosGun = [];
+    if (acik.length > hedefGun) {
+      acik.slice().sort(function (g1, g2) { return kalan[g1] * uzun[g1] - kalan[g2] * uzun[g2] || SIRA.indexOf(g2) - SIRA.indexOf(g1); })
+        .slice(0, acik.length - hedefGun).forEach(function (g) { toplamBlok -= kalan[g]; kalan[g] = 0; bosGun.push(g); });
+      bosGun.sort(function (g1, g2) { return SIRA.indexOf(g1) - SIRA.indexOf(g2); });
+      notlar.push('Haftada ' + hedefGun + ' gün çalışmayı seçtiğin için ' + bosGun.map(function (g) { return T.GUN[g]; }).join(', ') + ' boş bırakıldı. Gün sayısını Ayarlar › Günlük hedef’ten değiştirebilirsin.');
+    }
     if (ayar.gunlukDk > tavan) notlar.push('Öneride bir güne en çok ' + T.dkYaz(tavan) + ' yazdım' + (lgs ? '; okul ve ödevin yanında bu yaşta daha fazlası yorucu olur' : '') + '. İstersen sonra elle artırabilirsin.');
     if (din.length) notlar.push('Dinlenme günlerin (' + din.map(function (g) { return T.GUN[g]; }).join(', ') + ') boş bırakıldı.');
     if (SIRA.some(function (g) { return sinir(g) != null && din.indexOf(g) < 0; })) notlar.push('Müsait olmadığını söylediğin günlerde sınırın aşılmadı.');
