@@ -1,1 +1,349 @@
-/* Kahyon Çalışma Masası · paylas ekranı — ikinci turda yazılacak (CM.ekran.kaydet ile kaydolur). */
+/* Kahyon Çalışma Masası · Paylaş ekranı (öğrenci → veli / öğretmen).
+   Sunucu yok: özet, öğrencinin ürettiği bağlantının # parçasında taşınır (CM.paylasim). Akış:
+   kime → (18 yaş altıysa: velinle birlikte karar) → satırlar → ön izleme (karşı tarafın göreceği ekranın aynısı) → bağlantı.
+   Koleksiyonlar: paylasimlar [{id, kime:'veli'|'ogretmen', tarih:'ISO', satirlar:[kod]}] (içerik saklanmaz),
+   profil.paylasimKimligi / on8Alti, dinlenme.veliOnerileri (yalnız listelenir; karar Bugün ekranındaki kartta).
+   Dışa açılan: CM.paylasDurum() → {veli:{son:'ISO'|null, gun:n|null}, ogretmen:{…}} */
+(function () {
+  'use strict';
+  var CM = window.CM, ui = CM.ui, el = ui.el, V = CM.veri, T = ui.tarih;
+
+  var DURUST = 'Veli ve öğretmen bağlantısı şimdilik öğrencinin paylaşım bağlantısıyla çalışır. Otomatik eşitleme, Türkiye\'deki sunucumuzda güvenlik kurulumu tamamlanınca gelecek.';
+  var KIME = {
+    veli: { ad: 'Velime', kisi: 'Velin', kod: 'v', tur: 'veli', varsayilan: { sure: 1, dinlenme: 1, dersSure: 1, konu: 1, odev: 1 } },
+    ogretmen: { ad: 'Öğretmenime', kisi: 'Öğretmenin', kod: 'o', tur: 'ogretmen', varsayilan: { sure: 1, dinlenme: 1, dersSure: 1, ihmal: 1, konu: 1, deneme: 1, test: 1, odev: 1, zayif: 1 } }
+  };
+  var akis = null;      // {kime, adim:'once'|'satir'|'onizleme'|'baglanti', satirlar:{kod:bool}, ozet, baglanti, veliBiliyor}
+  var odakBaslik = false;
+
+  /* ---------- ortak çizim dosyası (index.html'e bağlanana kadar buradan yüklenir) ---------- */
+  var yukleme = null;
+  function cizimYukle() {
+    if (CM.ozetCiz) return Promise.resolve(true);
+    if (yukleme) return yukleme;
+    yukleme = new Promise(function (coz) {
+      var s = document.createElement('script');
+      s.src = (CM.KOK || './') + 'js/cekirdek/ozetciz.js';
+      s.onload = function () { coz(!!CM.ozetCiz); };
+      s.onerror = function () { yukleme = null; coz(false); };
+      document.head.appendChild(s);
+    });
+    return yukleme;
+  }
+
+  /* ---------- veri yardımcıları ---------- */
+  function gecmis() { var L = V.al('paylasimlar', []); return Array.isArray(L) ? L : []; }
+  function sonPaylasim(kime) {
+    var son = null;
+    gecmis().forEach(function (p) { if (p && p.kime === kime && typeof p.tarih === 'string' && (!son || p.tarih > son.tarih)) son = p; });
+    return son;
+  }
+  function gunOnce(isoZaman) {
+    var d = new Date(isoZaman);
+    return isNaN(d.getTime()) ? null : Math.max(0, T.gunFark(T.bugun(), T.iso(d)));
+  }
+  function paylasDurum() {
+    var c = {};
+    ['veli', 'ogretmen'].forEach(function (k) {
+      var s = sonPaylasim(k);
+      c[k] = { son: s ? s.tarih : null, gun: s ? gunOnce(s.tarih) : null };
+    });
+    return c;
+  }
+  CM.paylasDurum = paylasDurum;
+
+  function satirTanim(kime) {
+    return (CM.ozetCiz ? CM.ozetCiz.SATIRLAR : []).filter(function (s) { return !s.yalniz || s.yalniz === KIME[kime].kod; });
+  }
+  function satirAd(kod) {
+    var L = CM.ozetCiz ? CM.ozetCiz.SATIRLAR : [], i;
+    for (i = 0; i < L.length; i++) if (L[i].kod === kod) return L[i].ad;
+    return kod;
+  }
+  function baslangicSatirlari(kime) {
+    var son = sonPaylasim(kime), c = {};
+    if (son && Array.isArray(son.satirlar) && son.satirlar.length) son.satirlar.forEach(function (k) { c[k] = true; });
+    else Object.keys(KIME[kime].varsayilan).forEach(function (k) { c[k] = true; });
+    return c;
+  }
+
+  function basla(kime) {
+    var p = V.al('profil', {}) || {};
+    akis = { kime: kime, adim: p.on8Alti === false ? 'satir' : 'once', satirlar: baslangicSatirlari(kime), ozet: null, baglanti: null, veliBiliyor: false };
+    adimGit(akis.adim);
+  }
+  function adimGit(adim) {
+    if (akis) akis.adim = adim;
+    odakBaslik = true;
+    CM.ekran.yenile();
+    window.scrollTo(0, 0);
+  }
+  function bitir() {
+    akis = null; odakBaslik = false;
+    if (CM.ekran.param()) CM.ekran.git('paylas'); else { CM.ekran.yenile(); window.scrollTo(0, 0); }
+  }
+  CM.olay.dinle('ekran', function (kod) { if (kod !== 'paylas') akis = null; });
+
+  /* ---------- akış adımları ---------- */
+  function adimBasligi(no, toplam, metin) {
+    var k = KIME[akis.kime];
+    var h = el('h2', { class: 'kart-baslik', tabindex: '-1' }, metin);
+    if (odakBaslik) { odakBaslik = false; setTimeout(function () { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }, 0); }
+    return el('div', { class: 'yigin sik' }, ui.etiket(k.ad + ' paylaşım' + (no ? ' · adım ' + no + ' / ' + toplam : ''), 'sakin'), h);
+  }
+
+  function onceAdimi(kap) {
+    var p = V.al('profil', {}) || {}, k = KIME[akis.kime];
+    var kart = el('section', { class: 'kart py-akis' });
+    if (p.on8Alti !== true) {
+      kart.appendChild(adimBasligi(0, 0, '18 yaşından küçük müsün?'));
+      kart.appendChild(el('p', 'Küçüksen, paylaşmadan önce bir adım daha gösteririz. Yanıtın yalnız bu cihazda kalır; Ayarlar’dan değiştirebilirsin.'));
+      function sec(v) { V.degistir('profil', function (x) { x.on8Alti = v; }, {}).then(function () { adimGit(v ? 'once' : 'satir'); }); }
+      kart.appendChild(el('div', { class: 'dugmeler' },
+        ui.dugme('Evet, küçüğüm', { tur: 'ikinci', tikla: function () { sec(true); } }),
+        ui.dugme('Hayır, 18 ya da üstüyüm', { tur: 'ikinci', tikla: function () { sec(false); } }),
+        ui.dugme('Vazgeç', { tur: 'sade', tikla: bitir })));
+      kap.appendChild(kart);
+      return;
+    }
+    kart.appendChild(adimBasligi(0, 0, 'Bu kararı velinle birlikte ver'));
+    if (akis.kime === 'veli') {
+      kart.appendChild(el('p', 'Özetini paylaşıp paylaşmamak senin kararın. 18 yaşından küçük olduğun için, neyin gideceğine velinle birlikte bakmanı öneririz: sonraki adımda satırları birlikte seçebilirsiniz.'));
+    } else {
+      kart.appendChild(el('p', 'Öğretmenine özet göndermeden önce velinin bundan haberi olsun. Neyin gideceğini sonraki adımda seçeceksin.'));
+      var kutu = el('input', { type: 'checkbox', checked: !!akis.veliBiliyor, onchange: function () { akis.veliBiliyor = this.checked; } });
+      kart.appendChild(el('label', { class: 'py-onay' }, kutu, el('span', 'Velim, öğretmenime özet gönderdiğimi biliyor.')));
+      kart.appendChild(el('p', { class: 'ikincil' }, 'Bu kutu bir hatırlatmadır; işaretlemeden de devam edebilirsin.'));
+    }
+    kart.appendChild(el('div', { class: 'dugmeler' },
+      ui.dugme('Devam', { tur: 'ana', tikla: function () { adimGit('satir'); } }),
+      ui.dugme('Vazgeç', { tur: 'sade', tikla: bitir })));
+    kap.appendChild(kart);
+  }
+
+  function satirAdimi(kap) {
+    var k = KIME[akis.kime], uyari = el('p', { class: 'uyari-satir', role: 'alert', hidden: true }, 'En az bir satır seç.');
+    var kart = el('section', { class: 'kart py-akis' }, adimBasligi(1, 3, 'Hangi satırlar gitsin?'),
+      el('p', k.kisi + ' yalnız açık bıraktığın satırları görür. Kapalı satır karşı tarafta “paylaşılmadı” diye görünür.'));
+    var liste = el('div');
+    satirTanim(akis.kime).forEach(function (s) {
+      liste.appendChild(el('div', { class: 'ayar-satir' },
+        el('div', el('b', s.ad), el('small', s.aciklama)),
+        ui.anahtar({ acik: !!akis.satirlar[s.kod], etiket: s.ad, degisti: function (v) { akis.satirlar[s.kod] = v; if (v) uyari.hidden = true; } })));
+    });
+    kart.appendChild(liste);
+    kart.appendChild(uyari);
+    kart.appendChild(el('div', { class: 'dugmeler' },
+      ui.dugme('Ön izlemeye geç', { tur: 'ana', tikla: function () {
+        var acik = satirTanim(akis.kime).some(function (s) { return akis.satirlar[s.kod]; });
+        if (!acik) { uyari.hidden = false; return; }
+        adimGit('onizleme');
+      } }),
+      ui.dugme('Vazgeç', { tur: 'sade', tikla: bitir })));
+    kap.appendChild(kart);
+    kap.appendChild(aslaKart());
+  }
+
+  function ozetHazirla() {
+    var st = {};
+    satirTanim(akis.kime).forEach(function (s) { st[s.kod] = akis.satirlar[s.kod] ? 1 : 0; });
+    return CM.paylasim.ozetUret({ kime: KIME[akis.kime].kod, satirlar: st });
+  }
+
+  function onizlemeAdimi(kap) {
+    var k = KIME[akis.kime], ozet = null;
+    try { ozet = ozetHazirla(); } catch (e) { ozet = null; }
+    akis.ozet = ozet;
+    var ust = el('section', { class: 'kart py-akis' }, adimBasligi(2, 3, k.kisi + ' tam olarak bunu görecek'));
+    if (!ozet) {
+      ust.appendChild(ui.bilgi('Özet hazırlanamadı. Sayfayı yenileyip yeniden dene; kayıtların yerinde duruyor.', 'uyari'));
+      ust.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Geri', { tur: 'ikinci', tikla: function () { adimGit('satir'); } })));
+      kap.appendChild(ust);
+      return;
+    }
+    ust.appendChild(el('p', 'Aşağıdaki çerçeve, karşı tarafın açacağı ekranın aynısıdır. İçinde olmayan hiçbir şey gitmez.'));
+    var hazirla = ui.dugme('Bağlantıyı hazırla', { tur: 'ana', simge: 'baglanti', tikla: function () {
+      hazirla.disabled = true;
+      CM.paylasim.kodla(akis.ozet).then(function (kod) {
+        akis.baglanti = CM.paylasim.baglanti(k.tur, kod);
+        var satirlar = satirTanim(akis.kime).filter(function (s) { return akis.satirlar[s.kod]; }).map(function (s) { return s.kod; });
+        return V.degistir('paylasimlar', function (L) {
+          L.push({ id: V.kimlik(), kime: akis.kime, tarih: new Date().toISOString(), satirlar: satirlar });
+          if (L.length > 60) L.splice(0, L.length - 60);
+        }, []);
+      }).then(function () { adimGit('baglanti'); }, function (e) {
+        hazirla.disabled = false;
+        ui.bildir((e && e.mesaj) || 'Bağlantı hazırlanamadı.', { tur: 'uyari' });
+      });
+    } });
+    function dugmeler() {
+      return el('div', { class: 'dugmeler' }, hazirla, ui.dugme('Satırları değiştir', { tur: 'ikinci', tikla: function () { adimGit('satir'); } }), ui.dugme('Vazgeç', { tur: 'sade', tikla: bitir }));
+    }
+    ust.appendChild(dugmeler());
+    kap.appendChild(ust);
+    var cerceve = el('div', { class: 'py-cerceve', role: 'region', 'aria-label': 'Ön izleme: karşı tarafın göreceği özet' });
+    CM.ozetCiz(cerceve, ozet, { kim: 'onizleme' });
+    kap.appendChild(cerceve);
+    kap.appendChild(aslaKart());
+    kap.appendChild(el('section', { class: 'kart dar' }, el('div', { class: 'dugmeler' },
+      ui.dugme('Bağlantıyı hazırla', { tur: 'ana', simge: 'baglanti', tikla: function () { hazirla.click(); } }),
+      ui.dugme('Satırları değiştir', { tur: 'ikinci', tikla: function () { adimGit('satir'); } }))));
+  }
+
+  function baglantiAdimi(kap) {
+    var k = KIME[akis.kime];
+    if (!akis.baglanti) { adimGit('onizleme'); return; }
+    var kart = el('section', { class: 'kart py-akis' }, adimBasligi(3, 3, 'Bağlantın hazır'),
+      ui.bilgi('Bu bağlantıyı açan herkes bu özeti görür. Yalnız güvendiğin kişiye gönder.', 'uyari'),
+      CM.ozetCiz.paylasKutu({
+        baglanti: akis.baglanti, siz: false,
+        baslik: 'Kahyon Çalışma Masası · haftalık özet',
+        metin: akis.kime === 'veli' ? 'Bu haftaki çalışma özetim:' : 'Bu haftaki çalışma özetim (öğretmenim için):'
+      }),
+      el('p', 'Bu bağlantı şu anki özetindir; kendiliğinden güncellenmez. Her hafta yenisini gönderirsin.'),
+      el('p', { class: 'ikincil' }, 'Bağlantıyı kendi seçtiğin yoldan (mesaj, e-posta ya da karekod) sen gönderirsin; uygulama kimseye bir şey göndermez. Özet, adresin # işaretinden sonraki parçasında durur ve sunucuya gitmez.'),
+      el('div', { class: 'dugmeler' },
+        ui.dugme('Bitti', { tur: 'ikinci', tikla: bitir }),
+        ui.dugme('Ön izlemeye dön', { tur: 'sade', tikla: function () { akis.baglanti = null; adimGit('onizleme'); } })));
+    kap.appendChild(kart);
+    kap.appendChild(el('p', { class: 'ikincil' }, DURUST));
+  }
+
+  /* ---------- ana görünüm kartları ---------- */
+  function aslaKart() {
+    return el('section', { class: 'kart sakin' }, el('h2', { class: 'kart-baslik' }, 'Asla paylaşılmayanlar'),
+      el('ul', { class: 'madde-liste py-asla' }, (CM.ozetCiz ? CM.ozetCiz.ASLA : []).map(function (m) { return el('li', ui.simge('kilit', { boyut: 20 }), el('span', m)); })),
+      el('p', { class: 'ikincil' }, 'Bunlar hangi satırı açarsan aç bağlantıya girmez. Adın, okulun, telefonun zaten hiç sorulmaz.'));
+  }
+
+  function kimeKart() {
+    var d = paylasDurum();
+    function alt(kime) {
+      var x = d[kime];
+      if (x.son === null || x.gun === null) return 'Henüz bağlantı hazırlamadın.';
+      if (x.gun >= 7) return 'Son özet ' + x.gun + ' gün önce hazırlandı; bu haftanınkini gönderebilirsin.';
+      return 'Son özet ' + (x.gun === 0 ? 'bugün' : x.gun === 1 ? 'dün' : x.gun + ' gün önce') + ' hazırlandı.';
+    }
+    return el('section', { class: 'kart vurgu' }, el('h2', { class: 'kart-baslik' }, 'Bu haftanın özetini paylaş'),
+      el('p', 'Neyin gideceğini sen seçersin; göndermeden önce karşı tarafın göreceği ekranı aynen görürsün.'),
+      el('div', { class: 'liste' },
+        ui.satir({ simge: 'kisi', baslik: 'Velime', alt: alt('veli'), tikla: function () { basla('veli'); } }),
+        ui.satir({ simge: 'kitap', baslik: 'Öğretmenime', alt: alt('ogretmen'), tikla: function () { basla('ogretmen'); } })),
+      ui.bilgi('Paylaştığın şey bir anlık görüntüdür: bağlantı o anki özetini taşır, kimse seni canlı izleyemez.'),
+      el('p', { class: 'ikincil' }, DURUST));
+  }
+
+  function oneriKart() {
+    var d = V.al('dinlenme', {}) || {}, L = Array.isArray(d.veliOnerileri) ? d.veliOnerileri.filter(function (x) { return x && T.gecerli(x.tarih); }) : [];
+    if (!L.length) return null;
+    var bugun = T.bugun(), bekleyen = false;
+    L = L.slice().sort(function (a, b) { return a.tarih < b.tarih ? 1 : -1; });
+    var kart = el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Velinden gelen dinlenme önerileri'));
+    kart.appendChild(el('div', { class: 'liste' }, L.map(function (o) {
+      var durum = o.durum === 'kabul' ? ui.rozet('kabul ettin', 'iyi') : o.durum === 'ret' ? ui.rozet('şimdi değil dedin')
+        : o.tarih < bugun ? ui.rozet('tarihi geçti') : ui.rozet('kararını bekliyor', 'sari');
+      if (o.durum === 'bekliyor' && o.tarih >= bugun) bekleyen = true;
+      return el('div', { class: 'satir py-oneri' },
+        el('span', { class: 'satir-simge' }, ui.simge('ay')),
+        el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, T.trTarih(o.tarih, { yil: true, gun: true })), el('span', { class: 'satir-alt' }, T.goreli(o.tarih))),
+        durum,
+        ui.dugme('', { tur: 'sade', simge: 'cop', sinif: 'simgeli', etiket: T.trTarih(o.tarih) + ' önerisini listeden kaldır', tikla: function () { oneriSil(o); } }));
+    })));
+    if (bekleyen) kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Bugün ekranında karar ver', { tur: 'ikinci', tikla: function () { CM.ekran.git('bugun'); } })));
+    kart.appendChild(el('p', { class: 'ikincil' }, 'Öneri yalnız bir öneridir; kabul edersen planına dinlenme günü olarak girer.'));
+    return kart;
+  }
+  function oneriSil(o) {
+    var yedek = { tarih: o.tarih, durum: o.durum };
+    V.degistir('dinlenme', function (d) {
+      d.veliOnerileri = (d.veliOnerileri || []).filter(function (x) { return !(x && x.tarih === yedek.tarih && x.durum === yedek.durum); });
+    }, { haftaGunleri: [], tarihler: [], veliOnerileri: [] }).then(function () {
+      CM.ekran.yenile();
+      ui.bildir('Öneri listeden kaldırıldı.', { geriAl: function () {
+        V.degistir('dinlenme', function (d) { if (!Array.isArray(d.veliOnerileri)) d.veliOnerileri = []; d.veliOnerileri.push(yedek); }, { haftaGunleri: [], tarihler: [], veliOnerileri: [] }).then(function () { CM.ekran.yenile(); });
+      } });
+    });
+  }
+
+  function gecmisKart() {
+    var L = gecmis().filter(function (p) { return p && KIME[p.kime]; }).slice().sort(function (a, b) { return String(a.tarih) < String(b.tarih) ? 1 : -1; });
+    var kart = el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Paylaşım geçmişi'));
+    if (!L.length) {
+      kart.appendChild(el('p', { class: 'ikincil' }, 'Hazırladığın bağlantılar burada listelenir: ne zaman, kime, hangi satırlar. Özetin içeriği saklanmaz.'));
+      return kart;
+    }
+    kart.appendChild(el('div', { class: 'liste' }, L.slice(0, 12).map(function (p) {
+      var d = new Date(p.tarih), gun = isNaN(d.getTime()) ? '' : T.trTarih(T.iso(d), { yil: true }) + ' ' + T.saat(d);
+      var adlar = (Array.isArray(p.satirlar) ? p.satirlar : []).map(satirAd).join(', ');
+      return el('div', { class: 'satir py-gecmis' },
+        el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, KIME[p.kime].ad + ' · ' + gun), el('span', { class: 'satir-alt' }, adlar || 'satır bilgisi yok')),
+        ui.dugme('', { tur: 'sade', simge: 'cop', sinif: 'simgeli', etiket: gun + ' kaydını sil', tikla: function () { gecmisSil(p); } }));
+    })));
+    if (L.length > 12) kart.appendChild(el('p', { class: 'ikincil' }, 'Son 12 kayıt gösteriliyor; toplam ' + L.length + '.'));
+    kart.appendChild(el('p', { class: 'ikincil' }, 'Burada yalnız ne zaman, kime ve hangi satırların hazırlandığı durur; özetin içeriği saklanmaz. Kaydı silmek gönderdiğin bağlantıyı geri almaz.'));
+    return kart;
+  }
+  function gecmisSil(p) {
+    var sira = gecmis().indexOf(p);
+    V.degistir('paylasimlar', function (L) { var i = L.indexOf(p); if (i >= 0) L.splice(i, 1); }, []).then(function () {
+      CM.ekran.yenile();
+      ui.bildir('Kayıt silindi.', { geriAl: function () {
+        V.degistir('paylasimlar', function (L) { L.splice(Math.max(0, Math.min(sira, L.length)), 0, p); }, []).then(function () { CM.ekran.yenile(); });
+      } });
+    });
+  }
+
+  function durdurKart() {
+    return el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Paylaşımı durdurmak'),
+      el('ul', { class: 'madde-liste' },
+        el('li', ui.simge('bilgi', { boyut: 20 }), el('span', 'Gönderdiğin bir bağlantı geri çağrılamaz; karşı cihazda kalır.')),
+        el('li', ui.simge('bilgi', { boyut: 20 }), el('span', 'Durdurmak, yeni bağlantı göndermemek demektir. Sen göndermedikçe kimse yeni bir şey göremez.')),
+        el('li', ui.simge('bilgi', { boyut: 20 }), el('span', 'İstersen karşı taraftan kayıtlı özetlerini silmesini isteyebilirsin; veli sayfasının ayarlarında bunun düğmesi var.'))),
+      ui.akordeon('Paylaşım kimliğimi yenile', [
+        el('p', 'Özetlerin, karşı tarafta aynı öğrencinin haftaları olarak birleşsin diye rastgele bir kimlik taşır (adınla ilgisi yoktur). Yenilersen bundan sonra göndereceğin özetler yeni bir öğrenci gibi görünür; eski kayıtlarla bağı kopar.'),
+        el('p', { class: 'ikincil' }, 'Daha önce gönderdiğin bağlantılar yine açılır; yenilemek onları silmez.'),
+        el('div', { class: 'dugmeler' }, ui.dugme('Kimliği yenile', { tur: 'ikinci', simge: 'tekrar', tikla: kimlikYenile }))
+      ]));
+  }
+  function kimlikYenile() {
+    ui.onayla({ baslik: 'Paylaşım kimliği yenilensin mi?', metin: 'Bundan sonraki özetlerin karşı tarafta yeni bir öğrenci gibi görünür.', evet: 'Yenile', hayir: 'Vazgeç' }).then(function (evet) {
+      if (!evet) return;
+      var eski = (V.al('profil', {}) || {}).paylasimKimligi;
+      V.degistir('profil', function (p) { p.paylasimKimligi = V.kimlik(); }, {}).then(function () {
+        ui.bildir('Paylaşım kimliğin yenilendi.', { geriAl: function () { V.degistir('profil', function (p) { p.paylasimKimligi = eski; }, {}); } });
+      });
+    });
+  }
+
+  /* ---------- ekran ---------- */
+  function ciz(kap, param) {
+    if (!CM.ozetCiz) {
+      kap.appendChild(el('p', { class: 'ikincil', role: 'status' }, 'Paylaşım ekranı hazırlanıyor…'));
+      cizimYukle().then(function (tamam) {
+        if (CM.ekran.aktif() !== 'paylas') return;
+        if (tamam) { CM.ekran.yenile(); return; }
+        ui.bosalt(kap);
+        kap.appendChild(ui.bos({ simge: 'uyari', baslik: 'Paylaşım ekranı açılamadı', metin: 'Bağlantın kopmuş olabilir. Kayıtların yerinde duruyor.', eylem: { ad: 'Yeniden dene', tikla: function () { CM.ekran.yenile(); } } }));
+      });
+      return;
+    }
+    if (!akis && (param === 'veli' || param === 'ogretmen')) {
+      var p = V.al('profil', {}) || {};
+      akis = { kime: param, adim: p.on8Alti === false ? 'satir' : 'once', satirlar: baslangicSatirlari(param), ozet: null, baglanti: null, veliBiliyor: false };
+    }
+    if (akis) {
+      kap.appendChild(el('div', el('button', { type: 'button', class: 'dugme sade', onclick: bitir }, ui.simge('oksol', { boyut: 20 }), 'Paylaş ekranına dön')));
+      if (akis.adim === 'once') onceAdimi(kap);
+      else if (akis.adim === 'satir') satirAdimi(kap);
+      else if (akis.adim === 'onizleme') onizlemeAdimi(kap);
+      else baglantiAdimi(kap);
+      return;
+    }
+    var sol = el('div', { class: 'yigin genis' }), sag = el('div', { class: 'yigin genis' });
+    [kimeKart(), oneriKart(), gecmisKart()].forEach(function (k) { if (k) sol.appendChild(k); });
+    [durdurKart(), aslaKart()].forEach(function (k) { if (k) sag.appendChild(k); });
+    kap.appendChild(el('div', { class: 'izgara iki py-ana' }, sol, sag));
+  }
+
+  CM.ekran.kaydet({ kod: 'paylas', ad: 'Paylaş', simge: 'paylas', sira: 150, grup: 'daha', ciz: ciz });
+})();

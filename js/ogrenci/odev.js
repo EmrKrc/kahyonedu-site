@@ -1,1 +1,190 @@
-/* Kahyon Çalışma Masası · odev ekranı — ikinci turda yazılacak (CM.ekran.kaydet ile kaydolur). */
+/* Kahyon Çalışma Masası · Ödevler ekranı.
+   Ödev, öğretmenin gönderdiği bağlantıyla gelir (#odev=<kod>; kabuk CM.gelen = {tur:'odev', kod} bırakır) ya da
+   kod elle yapıştırılır. Çözme ve şema denetimi CM.paylasim.coz(); kayıt biçimi CM.paylasim.odevKaydi().
+   Koleksiyon: odevler [{id, ogretmen, sinif, baslik, ders, konu, soru, dk, sonTarih, alindi, bitti:'YYYY-AA-GG'|null}].
+   Biten ödev öğretmene, öğrencinin bir sonraki özetindeki "ödev durumu" satırıyla yansır. */
+(function () {
+  'use strict';
+  var CM = window.CM, ui = CM.ui, el = ui.el, V = CM.veri, T = ui.tarih;
+
+  var bekleyen = null;     // çözülmüş ama henüz alınmamış ödev (v1 nesnesi)
+  var gelenHata = null;    // bağlantı okunamadıysa gösterilecek metin
+  var odakIste = null;     // yeniden çizimden sonra odaklanacak öğe seçicisi
+
+  function odevler() { var L = V.al('odevler', []); return Array.isArray(L) ? L : []; }
+  function yenile(odak) { odakIste = odak || null; if (CM.ekran.aktif() === 'odev') CM.ekran.yenile(); }
+
+  function kodAc(metin) {
+    return CM.paylasim.coz(metin, { tip: 'odev' }).then(function (n) { bekleyen = n; gelenHata = null; }, function (e) {
+      bekleyen = null;
+      gelenHata = e && e.kod === 'tur' ? 'Bu bağlantı bir ödev bağlantısı değil. Öğretmeninden ödev bağlantısını yeniden iste.'
+        : ((e && e.mesaj) || 'Ödev bağlantısı okunamadı.') + (e && e.kod === 'eksik' ? ' Öğretmeninden bağlantıyı yeniden göndermesini isteyebilirsin.' : '');
+    });
+  }
+  function gelenIsle() {
+    var g = CM.gelen;
+    if (!g || g.tur !== 'odev') return;
+    CM.gelen = null;
+    kodAc(g.kod).then(function () { yenile('[data-od-odak]'); });
+  }
+
+  function dersAd(kod) {
+    if (!kod) return null;
+    var ad = null;
+    try { ad = CM.sinav && CM.sinav.dersAd ? CM.sinav.dersAd(kod) : null; } catch (e) { ad = null; }
+    return ad || kod;
+  }
+  function konuAd(k) {
+    if (!k) return null;
+    var x = null;
+    try { x = CM.sinav && CM.sinav.konu ? CM.sinav.konu(k) : null; } catch (e) { x = null; }
+    return x && x.ad ? x.ad : k;
+  }
+  function kalan(sonTarih) {
+    if (!sonTarih || !T.gecerli(sonTarih)) return null;
+    var f = T.gunFark(sonTarih, T.bugun()), gun = T.trTarih(sonTarih, { gun: true });
+    if (f > 1) return 'Son gün ' + gun + ' · ' + f + ' gün var';
+    if (f === 1) return 'Son gün yarın (' + gun + ')';
+    if (f === 0) return 'Son gün bugün';
+    return 'Son gün ' + gun + ' idi; bitirdiğinde yine işaretleyebilirsin';
+  }
+  function ayrinti(o) {       // o: odevler kaydı
+    var r = [];
+    if (o.ders) r.push(ui.rozet(dersAd(o.ders), 'mavi'));
+    if (o.konu) r.push(ui.rozet(konuAd(o.konu)));
+    if (o.soru != null) r.push(ui.rozet(o.soru + ' soru'));
+    if (o.dk != null) r.push(ui.rozet(T.dkYaz(o.dk)));
+    return r.length ? el('div', { class: 'sira od-rozetler' }, r) : null;
+  }
+  function kimden(o) {
+    var p = [];
+    if (o.ogretmen) p.push(o.ogretmen);
+    if (o.sinif) p.push(o.sinif);
+    return p.join(' · ');
+  }
+
+  /* ---------- gelen ödevin ön izlemesi ---------- */
+  function gelenKart() {
+    if (!bekleyen && !gelenHata) return null;
+    var kart = el('section', { class: 'kart vurgu od-gelen', 'aria-label': 'Gelen ödev' });
+    if (gelenHata) {
+      kart.appendChild(el('h2', { class: 'kart-baslik', tabindex: '-1', 'data-od-odak': '' }, 'Ödev bağlantısı açılamadı'));
+      kart.appendChild(ui.bilgi(gelenHata, 'uyari'));
+      kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Tamam', { tur: 'ikinci', tikla: function () { gelenHata = null; yenile(); } })));
+      return kart;
+    }
+    var k = CM.paylasim.odevKaydi(bekleyen), varMi = odevler().some(function (o) { return o && o.id === k.id; });
+    kart.appendChild(el('div', { class: 'yigin sik' }, ui.etiket('Öğretmeninden ödev geldi'), el('h2', { class: 'kart-baslik', tabindex: '-1', 'data-od-odak': '' }, k.baslik)));
+    var bilgiler = [];
+    function satir(ad, deger) { if (deger != null && deger !== '') bilgiler.push(el('div', { class: 'od-bilgi' }, el('span', { class: 'ikincil' }, ad), el('span', String(deger)))); }
+    satir('Öğretmen', k.ogretmen); satir('Sınıf', k.sinif); satir('Ders', dersAd(k.ders)); satir('Konu', konuAd(k.konu));
+    satir('Soru sayısı', k.soru); satir('Süre', k.dk != null ? T.dkYaz(k.dk) : null);
+    satir('Son gün', k.sonTarih ? T.trTarih(k.sonTarih, { yil: true, gun: true }) : null);
+    kart.appendChild(el('div', { class: 'od-bilgiler' }, bilgiler));
+    var profil = V.al('profil', {}) || {};
+    if (bekleyen.pr && profil.program && bekleyen.pr !== profil.program) {
+      var pr = null;
+      try { pr = CM.sinav.program(bekleyen.pr); } catch (e) { pr = null; }
+      kart.appendChild(ui.bilgi('Bu ödev ' + ((pr && (pr.kisaAd || pr.ad)) || 'başka bir sınav') + ' için hazırlanmış; senin seçtiğin sınav farklı. Yine de alabilirsin.'));
+    }
+    if (varMi) {
+      kart.appendChild(ui.bilgi('Bu ödev zaten masanda; ikinci kez eklenmez.', 'iyi'));
+      kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Tamam', { tur: 'ana', tikla: function () { bekleyen = null; yenile(); } })));
+      return kart;
+    }
+    kart.appendChild(el('p', { class: 'ikincil' }, 'Bu bilgiler öğretmeninin bağlantısından okundu. Aldığında yalnız bu cihazdaki listene eklenir.'));
+    kart.appendChild(el('div', { class: 'dugmeler' },
+      ui.dugme('Ödevi masama al', { tur: 'ana', simge: 'tik', tikla: function () {
+        var kayit = k; kayit.alindi = T.bugun();
+        V.degistir('odevler', function (L) { if (!L.some(function (o) { return o && o.id === kayit.id; })) L.push(kayit); }, []).then(function () {
+          bekleyen = null; ui.bildir('Ödev masana eklendi.'); yenile();
+        });
+      } }),
+      ui.dugme('Alma', { tur: 'sade', tikla: function () { bekleyen = null; yenile(); } })));
+    return kart;
+  }
+
+  /* ---------- liste ---------- */
+  function isaretle(o, bitti) {
+    var eski = o.bitti || null;
+    V.degistir('odevler', function (L) { L.forEach(function (x) { if (x && x.id === o.id) x.bitti = bitti ? T.bugun() : null; }); }, []).then(function () {
+      yenile();
+      ui.bildir(bitti ? 'Ödev bitti olarak işaretlendi.' : 'Ödev yeniden bekleyenlere alındı.', { geriAl: function () {
+        V.degistir('odevler', function (L) { L.forEach(function (x) { if (x && x.id === o.id) x.bitti = eski; }); }, []).then(function () { yenile(); });
+      } });
+    });
+  }
+  function sil(o) {
+    var sira = odevler().indexOf(o);
+    V.degistir('odevler', function (L) { var i = L.indexOf(o); if (i >= 0) L.splice(i, 1); }, []).then(function () {
+      yenile();
+      ui.bildir('Ödev listenden silindi.', { geriAl: function () {
+        V.degistir('odevler', function (L) { L.splice(Math.max(0, Math.min(sira, L.length)), 0, o); }, []).then(function () { yenile(); });
+      } });
+    });
+  }
+  function oge(o) {
+    var biten = !!o.bitti, alt = kimden(o);
+    var govde = el('div', { class: 'yigin sik od-govde' },
+      el('h3', { class: 'od-baslik' }, o.baslik || 'Ödev'),
+      alt ? el('p', { class: 'ikincil' }, alt) : null,
+      ayrinti(o));
+    if (biten) govde.appendChild(el('p', { class: 'ikincil' }, T.gecerli(String(o.bitti).slice(0, 10)) ? T.trTarih(String(o.bitti).slice(0, 10), { gun: true }) + ' günü bitirdin.' : 'Bitirdin.'));
+    else { var k = kalan(o.sonTarih); if (k) govde.appendChild(el('p', { class: 'od-kalan' }, ui.simge('takvim', { boyut: 20 }), el('span', k))); }
+    var dugmeler = el('div', { class: 'dugmeler' });
+    if (!biten) dugmeler.appendChild(ui.dugme('Bitirdim', { tur: 'ana', simge: 'tik', tikla: function () { isaretle(o, true); } }));
+    if (o.ders && CM.ekran.var('test')) dugmeler.appendChild(ui.dugme('Test sonucunu gir', { tur: 'ikinci', tikla: function () { CM.ekran.git('test', { ders: o.ders, konu: o.konu || null }); } }));
+    if (biten) dugmeler.appendChild(ui.dugme('Bitmedi yap', { tur: 'sade', tikla: function () { isaretle(o, false); } }));
+    dugmeler.appendChild(ui.dugme('', { tur: 'sade', simge: 'cop', sinif: 'simgeli', etiket: (o.baslik || 'Ödev') + ' ödevini sil', tikla: function () { sil(o); } }));
+    return el('article', { class: 'od-oge' + (biten ? ' biten' : '') }, govde, dugmeler);
+  }
+
+  function yapistirKart() {
+    var girdi = ui.metinAlani({ satir: 3, en: 13000, yer: 'Öğretmeninin gönderdiği bağlantıyı ya da kodu buraya yapıştır' });
+    girdi.setAttribute('data-od-yapistir', '');
+    var hata = el('p', { class: 'uyari-satir', role: 'alert', hidden: true });
+    var ac = ui.dugme('Ödevi aç', { tur: 'ikinci', tikla: function () {
+      var m = girdi.value.trim();
+      if (!m) { hata.textContent = 'Önce bağlantıyı yapıştır.'; hata.hidden = false; girdi.focus(); return; }
+      ac.disabled = true;
+      kodAc(m).then(function () { yenile('[data-od-odak]'); window.scrollTo(0, 0); });
+    } });
+    return el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Ödev bağlantısı ekle'),
+      el('p', { class: 'ikincil' }, 'Öğretmenin ödevi bağlantıyla gönderir. Bağlantıya dokunduysan ödev kendiliğinden açılır; açılmadıysa buraya yapıştır.'),
+      ui.alan('Ödev bağlantısı ya da kodu', girdi), hata, el('div', { class: 'dugmeler' }, ac));
+  }
+  function ogretmenKart(bitenVar) {
+    var k = el('section', { class: 'kart sakin' }, el('h2', { class: 'kart-baslik' }, 'Öğretmenin ne zaman görür?'),
+      el('p', 'Öğretmenin, sen yeni özet gönderince görür. “Bitirdim” dediğin ödev, bir sonraki özetindeki ödev durumu satırıyla ona ulaşır; uygulama kendiliğinden bir şey göndermez.'));
+    if (CM.ekran.var('paylas')) k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Öğretmenime özet gönder', { tur: bitenVar ? 'ana' : 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'ogretmen'); } })));
+    return k;
+  }
+
+  function ciz(kap) {
+    gelenIsle();
+    var L = odevler().filter(function (o) { return o && typeof o.id === 'string'; });
+    var acik = L.filter(function (o) { return !o.bitti; }).sort(function (a, b) { return String(a.sonTarih || '9999') < String(b.sonTarih || '9999') ? -1 : 1; });
+    var biten = L.filter(function (o) { return !!o.bitti; }).sort(function (a, b) { return String(a.bitti) < String(b.bitti) ? 1 : -1; });
+
+    var sol = el('div', { class: 'yigin genis' }), sag = el('div', { class: 'yigin genis' });
+    var g = gelenKart();
+    if (g) sol.appendChild(g);
+    if (!L.length && !g) {
+      sol.appendChild(el('section', { class: 'kart' }, ui.bos({ simge: 'odev', baslik: 'Henüz ödevin yok', metin: 'Öğretmenin ödev bağlantısı gönderdiğinde ödevlerin burada toplanır.',
+        eylem: { ad: 'Ödev bağlantısı yapıştır', tikla: function () { var y = kap.querySelector('[data-od-yapistir]'); if (y) { y.focus(); y.scrollIntoView({ block: 'center' }); } } } })));
+    }
+    if (acik.length) sol.appendChild(el('section', { class: 'kart' }, el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Bekleyen ödevler'), ui.rozet(String(acik.length), 'sari')), el('div', { class: 'od-liste' }, acik.map(oge))));
+    else if (L.length) sol.appendChild(el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Bekleyen ödevler'), el('p', 'Bekleyen ödevin yok.')));
+    if (biten.length) sol.appendChild(el('section', { class: 'kart' }, el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Biten ödevler'), ui.rozet(String(biten.length), 'iyi')), el('div', { class: 'od-liste' }, biten.map(oge))));
+    sag.appendChild(yapistirKart());
+    sag.appendChild(ogretmenKart(biten.length > 0));
+    kap.appendChild(el('div', { class: 'izgara iki od-ana' }, sol, sag));
+
+    if (odakIste) {
+      var hedef = kap.querySelector(odakIste); odakIste = null;
+      if (hedef) setTimeout(function () { try { hedef.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }, 0);
+    }
+  }
+
+  CM.ekran.kaydet({ kod: 'odev', ad: 'Ödevler', simge: 'odev', sira: 120, grup: 'daha', ciz: ciz });
+})();

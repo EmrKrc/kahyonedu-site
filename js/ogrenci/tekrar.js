@@ -1,1 +1,346 @@
-/* Kahyon Çalışma Masası · tekrar ekranı — ikinci turda yazılacak (CM.ekran.kaydet ile kaydolur). */
+/* Kahyon Çalışma Masası · Tekrar ekranı — aralıklı tekrar (merdiven 1-3-7-14-30 gün).
+   İki parça: (1) CM.takip.hesap = saf işlevler (tarih ve kural hesabı; CM.veri/CM.sinav'a dokunmaz, birim denemesi
+   _deneme/takip-tekrar.html), (2) ekran ve kayıt işlemleri.
+   Konu kaydı: konular[id] = {d:0|1|2, b:0..5, son:'ISO', sonraki:'ISO'|null, el:1 (elle pekişti), o:{önceki kayıt}}.
+   b = tamamlanan tekrar sayısı; b. basamaktaki konu MERDIVEN[b] gün sonra yeniden sorulur; b 5 olunca konu pekişir. */
+(function () {
+  'use strict';
+  var CM = window.CM = window.CM || {};
+  var takip = CM.takip = CM.takip || {};
+
+  /* ════════ 1. saf hesap ════════ */
+  var MERDIVEN = [1, 3, 7, 14, 30], SON = MERDIVEN.length;
+  function iki(n) { return ('0' + n).slice(-2); }
+  function coz(iso) { var p = String(iso).slice(0, 10).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function isoYaz(d) { return d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate()); }
+  function ekle(iso, gun) { var d = coz(iso); d.setDate(d.getDate() + gun); return isoYaz(d); }
+  function fark(a, b) { var x = coz(a), y = coz(b); return Math.round((Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) - Date.UTC(y.getFullYear(), y.getMonth(), y.getDate())) / 864e5); }
+  function sayiMi(x) { return typeof x === 'number' && isFinite(x); }
+  function basamak(k) { var b = k ? Math.round(+k.b) : 0; return isFinite(b) ? Math.max(0, Math.min(SON, b)) : 0; }
+
+  var H = takip.hesap = {
+    MERDIVEN: MERDIVEN, SON: SON, ekle: ekle, fark: fark, basamak: basamak,
+
+    /* Basamağın aralığı. kalan = sınava kalan gün (bilinmiyorsa null → sınır yok).
+       Kural: aralık, sınava kalan günün beşte birini geçmez; sınava 14 günden az kala (sonDonem) uzun aralık açılmaz.
+       → {gun, taban, tavan|null, kisildi, sonDonem} */
+    aralik: function (b, kalan) {
+      var taban = MERDIVEN[Math.max(0, Math.min(SON - 1, Math.round(+b) || 0))], gun = taban, tavan = null, sonDonem = false;
+      if (sayiMi(kalan) && kalan >= 0) {
+        tavan = Math.max(1, Math.floor(kalan / 5));
+        if (kalan < 14) { sonDonem = true; tavan = Math.min(tavan, 3); }
+        gun = Math.min(taban, tavan);
+      }
+      return { gun: gun, taban: taban, tavan: tavan, kisildi: gun < taban, sonDonem: sonDonem };
+    },
+
+    /* Dinlenme gününe düşen tarih, dinlenme olmayan ilk güne kayar. dinlenmeMi(iso) → doğruysa dinlenme. */
+    kaydir: function (iso, dinlenmeMi) {
+      var i = 0;
+      if (typeof dinlenmeMi !== 'function') return iso;
+      while (i < 30 && dinlenmeMi(iso)) { iso = ekle(iso, 1); i++; }
+      return iso;
+    },
+
+    /* bugun'den "gun" gün sonrası (dinlenme kayması dahil). Sınav günü ya da sonrasına düşerse null: sınavdan önce başka tekrar yok. */
+    tarih: function (bugun, gun, s) {
+      s = s || {};
+      var iso = H.kaydir(ekle(bugun, gun), s.dinlenmeMi);
+      if (sayiMi(s.kalan) && s.kalan >= 0 && fark(iso, bugun) >= s.kalan) return null;
+      return iso;
+    },
+    /* b. basamaktaki konunun sıradaki tekrar günü. s = {kalan, dinlenmeMi} */
+    sonraki: function (bugun, b, s) { return H.tarih(bugun, H.aralik(b, s && s.kalan).gun, s); },
+
+    /* ── durum geçişleri: yeni konu kaydı döner, eskisini değiştirmez ── */
+    /* Konu "çalışıldı" işaretlendi: merdivenin başı, ilk tekrar 1 gün sonra. */
+    calisildi: function (bugun, s) { return { d: 1, b: 0, son: bugun, sonraki: H.sonraki(bugun, 0, s) }; },
+    /* "İyi hatırladım" ya da kısa test geçti: bir basamak yukarı; son basamak da geçildiyse pekişti. */
+    iyi: function (k, bugun, s) {
+      var b = Math.min(SON, basamak(k) + 1);
+      if (b >= SON) return { d: 2, b: SON, son: bugun, sonraki: null };
+      return { d: 1, b: b, son: bugun, sonraki: H.sonraki(bugun, b, s) };
+    },
+    /* "Zorlandım" ya da kısa test kaldı: bir basamak aşağı (sıfırın altına inmez), yarın yeniden. */
+    zor: function (k, bugun, s) { return { d: 1, b: Math.max(0, basamak(k) - 1), son: bugun, sonraki: H.tarih(bugun, 1, s) }; },
+    /* Kısa test sınırda: basamak aynı kalır, aynı aralık yeniden işler. */
+    ayni: function (k, bugun, s) { var b = Math.min(SON - 1, basamak(k)); return { d: 1, b: b, son: bugun, sonraki: H.sonraki(bugun, b, s) }; },
+    /* Kısa test sonucu: %70 ve üstü geçti · %50–70 sınırda · altı kaldı. Soru yoksa null. */
+    testSonucu: function (dogru, toplam) {
+      dogru = +dogru || 0; toplam = +toplam || 0;
+      if (toplam <= 0) return null;
+      var o = dogru / toplam;
+      return o >= 0.7 ? 'gecti' : o >= 0.5 ? 'sinirda' : 'kaldi';
+    },
+    /* "Bu konuyu zaten biliyorum": doğrudan pekişti; önceki kayıt "o" alanında saklanır (geri alınabilsin). */
+    pekistiElle: function (k, bugun) {
+      var o = k && k.d > 0 ? { d: k.d, b: basamak(k), son: k.son || null, sonraki: k.sonraki || null } : null;
+      return { d: 2, b: SON, son: (k && k.son) || bugun, sonraki: null, el: 1, o: o };
+    },
+    /* Elle verilen pekiştiyi geri al: önceki kayıt (yoksa null = başlanmadı). */
+    pekistiGeri: function (k) { return k && k.o ? { d: k.o.d, b: k.o.b, son: k.o.son, sonraki: k.o.sonraki } : null; },
+
+    /* ── listeler ── */
+    /* Tekrar zamanı gelenler. konular = {id:{d,b,son,sonraki}}; s = {sinir (günlük tavan, varsayılan 5), dinlenmeMi, gecerli(id)}
+       → {liste:[{id,b,son,sonraki}] (en çok sinir), sirada:[…], toplam, dinlenme:bool}
+       Sıra: tekrar günü en eski olan önce, eşitse basamağı düşük olan. Bugün dinlenme günüyse liste boş, hepsi sırada. */
+    bugunListe: function (konular, bugun, s) {
+      s = s || {};
+      var sinir = s.sinir > 0 ? s.sinir : 5, L = [];
+      Object.keys(konular || {}).forEach(function (id) {
+        var k = konular[id];
+        if (!k || +k.d !== 1 || typeof k.sonraki !== 'string' || k.sonraki > bugun) return;
+        if (s.gecerli && !s.gecerli(id)) return;
+        L.push({ id: id, b: basamak(k), son: k.son || null, sonraki: k.sonraki });
+      });
+      L.sort(function (x, y) { return x.sonraki < y.sonraki ? -1 : x.sonraki > y.sonraki ? 1 : x.b !== y.b ? x.b - y.b : x.id < y.id ? -1 : 1; });
+      var din = !!(s.dinlenmeMi && s.dinlenmeMi(bugun));
+      return { liste: din ? [] : L.slice(0, sinir), sirada: din ? L : L.slice(sinir), toplam: L.length, dinlenme: din };
+    },
+
+    /* Önümüzdeki günlerin tekrar sayıları (şu an planlı olanlar). Günlük tavanı aşan ve dinlenme gününe düşenler ertesi güne devreder.
+       → {gunler:[{iso, sayi, dinlenme}], tasan} */
+    takvim: function (konular, bugun, gunSayisi, s) {
+      s = s || {};
+      var sinir = s.sinir > 0 ? s.sinir : 5, say = {}, gec = 0, i, G = [], bekleyen = 0;
+      Object.keys(konular || {}).forEach(function (id) {
+        var k = konular[id];
+        if (!k || +k.d !== 1 || typeof k.sonraki !== 'string') return;
+        if (s.gecerli && !s.gecerli(id)) return;
+        if (k.sonraki < bugun) gec++; else say[k.sonraki] = (say[k.sonraki] || 0) + 1;
+      });
+      for (i = 0; i < gunSayisi; i++) {
+        var iso = ekle(bugun, i), gelen = (say[iso] || 0) + (i === 0 ? gec : 0);
+        if (s.dinlenmeMi && s.dinlenmeMi(iso)) { bekleyen += gelen; G.push({ iso: iso, sayi: 0, dinlenme: true }); continue; }
+        var t = bekleyen + gelen, n = Math.min(t, sinir);
+        bekleyen = t - n; G.push({ iso: iso, sayi: n, dinlenme: false });
+      }
+      return { gunler: G, tasan: bekleyen };
+    }
+  };
+
+  /* ════════ 2. ekran ve kayıt işlemleri (uygulama içinde) ════════ */
+  if (!CM.ekran || !CM.veri || !CM.sinav || !CM.ui) return;
+  var ui = CM.ui, el = ui.el, T = ui.tarih, V = CM.veri, S = CM.sinav;
+
+  function kopya(x) { return x == null ? x : JSON.parse(JSON.stringify(x)); }
+  function sinir() { return (V.al('profil', {}) || {}).program === 'lgs' ? 3 : 5; }
+  /* Hesap bağlamı: sınava kalan gün, dinlenme günleri, günlük tavan, geçerli konu denetimi. */
+  function baglam() {
+    var st = S.siradakiTarih(), G = takip.gecerliKonular ? takip.gecerliKonular() : null;
+    return {
+      kalan: st && sayiMi(st.gun) ? st.gun : null, sinavAd: st ? st.ad : null,
+      dinlenmeMi: function (iso) { return !!S.dinlenmeMi(iso); }, sinir: sinir(),
+      gecerli: G ? function (id) { return !!G[id]; } : function (id) { return !!S.konu(id); }
+    };
+  }
+  takip.baglam = baglam;
+
+  /* Bir konunun kaydını değiştirir (fn(eskiKayit) → yeni kayıt ya da null = başlanmadı), bildirir, "Geri al" sunar. */
+  function konuYaz(id, fn, mesaj, s) {
+    s = s || {};
+    var eski = kopya((V.al('konular', {}) || {})[id]), yeni = null;
+    return V.degistir('konular', function (K) { yeni = fn(K[id]); if (yeni) K[id] = yeni; else delete K[id]; }, {}).then(function () {
+      var m = typeof mesaj === 'function' ? mesaj(yeni) : mesaj;
+      if (m) ui.bildir(m, { geriAl: function () {
+        var is = V.degistir('konular', function (K) { if (eski) K[id] = eski; else delete K[id]; }, {});
+        if (s.geri) is = is.then(s.geri);
+        is.then(function () { CM.ekran.yenile(); });
+      } });
+      CM.ekran.yenile();
+      return yeni;
+    });
+  }
+  function konuAd(id) { var k = S.konu(id); return k ? k.ad : 'Konu'; }
+  function gunYaz(iso) { return T.trTarih(iso, { gun: true }); }
+  function yakinGun(iso, bugun) { return iso === T.ekle(bugun, 1) ? 'yarın' : gunYaz(iso) + ' günü'; }
+  function sonrakiCumle(y) {
+    if (!y) return '';
+    if (+y.d === 2) return ' Merdiven tamamlandı.';
+    return y.sonraki ? ' Sıradaki tekrar: ' + gunYaz(y.sonraki) + '.' : ' Sınavdan önce başka tekrar günü yok.';
+  }
+
+  takip.calisildiYap = function (id) {
+    var c = baglam(), bugun = T.bugun();
+    return konuYaz(id, function () { return H.calisildi(bugun, c); }, function (y) {
+      return konuAd(id) + ' çalışıldı olarak işaretlendi.' + (y.sonraki ? ' İlk tekrar: ' + gunYaz(y.sonraki) + '.' : ' Sınavdan önce tekrar günü yok.');
+    });
+  };
+  takip.baslanmadiYap = function (id) { return konuYaz(id, function () { return null; }, konuAd(id) + ' başlanmadı olarak işaretlendi.'); };
+  takip.pekistiYap = function (id) { var bugun = T.bugun(); return konuYaz(id, function (k) { return H.pekistiElle(k, bugun); }, konuAd(id) + ' pekişti olarak işaretlendi.'); };
+  takip.pekistiGeriAl = function (id) { return konuYaz(id, function (k) { return H.pekistiGeri(k); }, konuAd(id) + ' için pekişti işareti kaldırıldı.'); };
+  takip.tekrarIyi = function (id) {
+    var c = baglam(), bugun = T.bugun();
+    return konuYaz(id, function (k) { return H.iyi(k, bugun, c); }, function (y) {
+      return konuAd(id) + (+y.d === 2 ? ' pekişti.' : ': bir basamak yukarı.') + sonrakiCumle(y);
+    });
+  };
+  takip.tekrarZor = function (id) {
+    var c = baglam(), bugun = T.bugun();
+    return konuYaz(id, function (k) { return H.zor(k, bugun, c); }, function (y) {
+      return konuAd(id) + (y.sonraki ? ': ' + yakinGun(y.sonraki, bugun) + ' yeniden bakarız.' : ': not edildi. Sınavdan önce başka tekrar günü yok.');
+    });
+  };
+
+  /* Rozet kolu ve Bugün ekranı için: bugün tekrar zamanı gelen konular.
+     → {liste:[{id, ad, ders, dersAd, b, son, sonraki}], sirada:[…aynı biçim], toplam, sinir, dinlenme} */
+  takip.tekrarBugun = function () {
+    var c = baglam(), r = H.bugunListe(V.al('konular', {}) || {}, T.bugun(), c);
+    function zengin(x) { var k = S.konu(x.id) || {}; return { id: x.id, ad: k.ad || 'Konu', ders: k.ders || null, dersAd: k.dersAd || '', b: x.b, son: x.son, sonraki: x.sonraki }; }
+    return { liste: r.liste.map(zengin), sirada: r.sirada.map(zengin), toplam: r.toplam, sinir: c.sinir, dinlenme: r.dinlenme };
+  };
+
+  /* ---------- kısa test sonucu ---------- */
+  function testPencere(x) {
+    var c = baglam(), bugun = T.bugun();
+    var dyb = takip.dyb({ degisti: guncelle }), ozet = el('p', { class: 'tk-net', 'aria-live': 'polite' }), hata = el('p', { class: 'uyari-satir', role: 'alert' });
+    function guncelle() {
+      var v = dyb.al(), n = v.d + v.y + v.b, r = H.testSonucu(v.d, n);
+      ozet.textContent = !n ? 'Doğru, yanlış ve boş sayılarını gir.' :
+        n + ' soruda ' + v.d + ' doğru: %' + Math.round(v.d / n * 100) + ' · ' + (r === 'gecti' ? 'geçti, bir basamak yukarı' : r === 'sinirda' ? 'sınırda, aynı basamak yinelenir' : 'bir basamak aşağı, kısa süre sonra yeniden') + (n < 10 ? ' · 10 soruya tamamlarsan sonuç daha güvenilir olur' : '');
+    }
+    guncelle();
+    ui.pencere({
+      baslik: 'Kısa test sonucu',
+      icerik: [el('p', el('b', x.ad), x.dersAd ? ' · ' + x.dersAd : ''),
+        el('p', { class: 'ikincil' }, 'Bu konudan yaklaşık 10 soru çöz, sonucu yaz. %70 ve üstü geçti sayılır; sonuç test kayıtlarına da eklenir.'),
+        dyb, ozet, hata],
+      eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
+        var v = dyb.al(), n = v.d + v.y + v.b, r = H.testSonucu(v.d, n), testId = null;
+        if (!r) { hata.textContent = 'En az bir soru gir.'; return false; }
+        return takip.testEkle({ tarih: bugun, ders: x.ders, konu: x.id, d: v.d, y: v.y, b: v.b, dk: null, kaynak: 'Tekrar testi' }, { sessiz: true }).then(function (t) {
+          testId = t.id;
+          return konuYaz(x.id, function (k) { return r === 'gecti' ? H.iyi(k, bugun, c) : r === 'sinirda' ? H.ayni(k, bugun, c) : H.zor(k, bugun, c); }, function (y) {
+            return x.ad + ' · %' + Math.round(v.d / n * 100) + ': ' + (r === 'gecti' ? (+y.d === 2 ? 'pekişti.' : 'geçti.') : r === 'sinirda' ? 'sınırda, basamak aynı.' : y.sonraki ? yakinGun(y.sonraki, bugun) + ' yeniden bakarız.' : 'not edildi.') + (r === 'kaldi' ? '' : sonrakiCumle(y));
+          }, { geri: function () { return takip.testSil(testId, { sessiz: true }); } });
+        });
+      } }]
+    });
+  }
+
+  /* ---------- ekran parçaları ---------- */
+  function noktalar(b) {
+    return el('span', { class: 'tk-merdiven', role: 'img', 'aria-label': SON + ' tekrardan ' + b + ' tanesi tamam' },
+      MERDIVEN.map(function (g, i) { return el('i', { class: i < b ? 'dolu' : null }); }));
+  }
+  function ogeAlt(x, bugun) {
+    var p = [];
+    if (x.dersAd) p.push(x.dersAd);
+    if (x.son) p.push('son çalışma ' + T.goreli(x.son));
+    return p.join(' · ');
+  }
+  function eylemler(x) {
+    return el('div', { class: 'tk-tekrar-eylem' },
+      ui.dugme('İyi hatırladım', { tur: 'ana', simge: 'tik', etiket: x.ad + ': tekrar ettim, iyi hatırladım', tikla: function () { takip.tekrarIyi(x.id); } }),
+      ui.dugme('Zorlandım', { tur: 'ikinci', etiket: x.ad + ': tekrar ettim, zorlandım', tikla: function () { takip.tekrarZor(x.id); } }),
+      ui.dugme('Kısa test sonucu gir', { tur: 'sade', simge: 'test', etiket: x.ad + ': kısa test sonucu gir', tikla: function () { testPencere(x); } }));
+  }
+  function tekrarOge(x, bugun, vurgu) {
+    return el('div', { class: 'tk-tekrar-oge' + (vurgu ? ' vurgu' : ''), data: { id: x.id }, tabindex: vurgu ? '-1' : null },
+      el('div', { class: 'sira ara' }, el('h3', x.ad), noktalar(x.b)),
+      el('p', { class: 'ikincil' }, ogeAlt(x, bugun)),
+      eylemler(x));
+  }
+  function nasilCalisir(c) {
+    var p = [
+      el('p', 'Yeni öğrenilen bilgi ilk günlerde daha hızlı unutulur; araya zaman koyup yeniden bakmak onu daha kalıcı yapar. Tekrar merdiveni bu fikre dayanır.'),
+      el('p', 'Bir konuyu çalışıldı diye işaretlediğinde merdivene girer: 1, 3, 7, 14 ve 30 gün sonra yeniden sorarım. İyi hatırladıysan bir basamak çıkar, zorlandıysan bir basamak iner ve ertesi gün yeniden bakarız. Beş tekrarı tamamlayan konu pekişir.'),
+      el('p', 'Tekrar aralığı sınava kalan günün beşte birini geçmez; sınava 14 günden az kala uzun aralık açılmaz, konular kısa aralıklarla döner.'),
+      el('p', 'Günde en çok ' + c.sinir + ' konu öne çıkar; fazlası sırada bekler. Dinlenme gününe düşen tekrar ertesi güne kayar.'),
+      el('p', { class: 'ikincil' }, 'Dürüst not: 1-3-7-14-30 dizisi tek doğru dizi değildir; aralığı giderek açma fikrinin akılda kolay kalan bir uygulamasıdır. En iyi tekrar, konuya yeniden bakmak değil kısa bir test çözmektir.')
+    ];
+    return ui.akordeon('Tekrar nasıl çalışır?', p);
+  }
+
+  function ciz(kap, param) {
+    var bugun = T.bugun(), c = baglam(), K = V.al('konular', {}) || {};
+    if (!S.aktif()) {
+      kap.appendChild(ui.bos({ simge: 'tekrar', baslik: 'Önce sınavını seç', metin: 'Sınavını seçtiğinde konuların ve tekrar günlerin burada görünür.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Ayarlara git', tikla: function () { CM.ekran.git('ayarlar'); } } : null }));
+      return;
+    }
+    var r = takip.tekrarBugun(), merdivende = 0, pekisen = 0, basamaklar = [0, 0, 0, 0, 0];
+    Object.keys(K).forEach(function (id) {
+      if (!c.gecerli(id) || !K[id]) return;
+      if (+K[id].d === 1) { merdivende++; basamaklar[Math.min(SON - 1, basamak(K[id]))]++; } else if (+K[id].d >= 2) pekisen++;
+    });
+    if (!merdivende && !pekisen) {
+      kap.appendChild(ui.bos({ simge: 'tekrar', baslik: 'Tekrar edilecek konu henüz yok', metin: 'Bir konuyu çalışıldı diye işaretlediğinde, unutmaya başlamadan önce sana burada hatırlatırım.', eylem: { ad: 'Konulara git', tikla: function () { CM.ekran.git('konu'); } } }));
+      kap.appendChild(nasilCalisir(c));
+      return;
+    }
+    var sol = el('div', { class: 'yigin genis' }), sag = el('div', { class: 'yigin genis' });
+
+    /* bugün */
+    var kart = el('section', { class: 'kart', 'aria-label': 'Bugün tekrar edilecekler' },
+      el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Bugün tekrar edilecekler'), r.liste.length ? ui.rozet(r.liste.length + ' konu', 'iyi') : null));
+    var secili = typeof param === 'string' && param ? param : null, hepsi = r.liste.concat(r.sirada);
+    var seciliOge = secili ? hepsi.filter(function (x) { return x.id === secili; })[0] : null;
+    if (r.dinlenme) {
+      kart.appendChild(ui.bilgi(r.toplam ? 'Bugün dinlenme günün. ' + r.toplam + ' konunun tekrarı bir sonraki çalışma gününe kaydı.' : 'Bugün dinlenme günün; bekleyen tekrar da yok.', 'iyi'));
+    } else if (!r.liste.length) {
+      var yakin = null;
+      Object.keys(K).forEach(function (id) { var k = K[id]; if (k && +k.d === 1 && k.sonraki && c.gecerli(id) && (!yakin || k.sonraki < yakin)) yakin = k.sonraki; });
+      kart.appendChild(el('p', 'Bugün tekrar zamanı gelen konu yok.' + (yakin ? ' Sıradaki tekrar: ' + gunYaz(yakin) + '.' : '')));
+    } else {
+      kart.appendChild(el('p', { class: 'ikincil' }, 'Konuya kısaca bak ya da birkaç soru çöz, sonra nasıl geçtiğini işaretle.'));
+      var ust = r.liste.slice();
+      if (seciliOge && ust.indexOf(seciliOge) > 0) { ust.splice(ust.indexOf(seciliOge), 1); ust.unshift(seciliOge); }
+      kart.appendChild(el('div', { class: 'tk-tekrar-liste' }, ust.map(function (x) { return tekrarOge(x, bugun, seciliOge === x); })));
+    }
+    if (seciliOge && r.sirada.indexOf(seciliOge) >= 0 && !r.dinlenme) {
+      kart.appendChild(el('p', { class: 'ikincil' }, 'Seçtiğin konu sırada bekliyordu; istersen şimdi bak:'));
+      kart.appendChild(el('div', { class: 'tk-tekrar-liste' }, tekrarOge(seciliOge, bugun, true)));
+    }
+    if (secili && !seciliOge && S.konu(secili)) {
+      var sk = K[secili], sx = S.konu(secili);
+      kart.appendChild(ui.bilgi(sx.ad + ': ' + (!sk || !(sk.d > 0) ? 'bu konu henüz merdivende değil; önce Konular ekranında çalışıldı diye işaretle.' : +sk.d === 2 ? 'bu konu pekişti, tekrar günü yok.' : sk.sonraki ? 'tekrar günü ' + gunYaz(sk.sonraki) + '.' : 'sınavdan önce başka tekrar günü yok.')));
+    }
+    var sirada = r.sirada.filter(function (x) { return x !== seciliOge || r.dinlenme; });
+    if (sirada.length) {
+      kart.appendChild(ui.akordeon(r.dinlenme ? 'Yine de bakmak istersen (' + sirada.length + ' konu)' : 'Sırada ' + sirada.length + ' konu daha',
+        [el('p', { class: 'ikincil' }, r.dinlenme ? 'Zorunlu değil; dinlenmek de çalışmanın parçası.' : 'Önce yukarıdakiler. Bunlar sonraki günlere yayılır; vaktin varsa bugün de bakabilirsin.'),
+          el('div', { class: 'tk-tekrar-liste' }, sirada.slice(0, 30).map(function (x) { return tekrarOge(x, bugun, r.dinlenme && seciliOge === x); })),
+          sirada.length > 30 ? el('p', { class: 'ikincil' }, (sirada.length - 30) + ' konu daha var; bunlar bittikçe görünür.') : null],
+        { acik: !!(r.dinlenme && seciliOge) }));
+    }
+    if (c.kalan != null) {
+      var a = H.aralik(SON - 1, c.kalan);
+      if (a.kisildi) kart.appendChild(el('p', { class: 'ikincil' }, 'Sınava ' + c.kalan + ' gün var: tekrar aralıkları en çok ' + a.tavan + ' gün olur.' + (a.sonDonem ? ' Son iki haftada uzun aralık açılmaz.' : '')));
+    }
+    sol.appendChild(kart);
+
+    /* yaklaşan tekrarlar */
+    var tk = H.takvim(K, bugun, 14, c), top = tk.gunler.reduce(function (t, g) { return t + g.sayi; }, 0);
+    var takvimKart = ui.kart('Yaklaşan tekrarlar');
+    if (!top) takvimKart.appendChild(el('p', { class: 'ikincil' }, 'Önümüzdeki 14 gün için planlı tekrar yok.'));
+    else {
+      takvimKart.appendChild(ui.cubukGrafik({
+        baslik: 'Önümüzdeki 14 gün', birim: 'konu',
+        ozet: 'Şu an planlı ' + top + ' tekrar var' + (tk.tasan ? '; ' + tk.tasan + ' tanesi 14 günden sonraya kalıyor' : '') + '. Tekrar ettikçe yeni günler eklenir.',
+        veri: tk.gunler.map(function (g, i) {
+          return { ad: String(T.cozumle(g.iso).getDate()), uzunAd: gunYaz(g.iso) + (g.dinlenme ? ' (dinlenme)' : ''), deger: g.sayi, tur: g.dinlenme ? 'bos' : i === 0 ? 'vurgu' : null, not: g.dinlenme ? '–' : null };
+        })
+      }));
+      takvimKart.firstChild.nextSibling.classList.add('tk-takvim');
+      takvimKart.appendChild(el('p', { class: 'ikincil' }, 'Kesik çizgili günler dinlenme günlerin; o günlere tekrar konmaz.'));
+    }
+    sag.appendChild(takvimKart);
+
+    /* merdiven özeti */
+    sag.appendChild(ui.kart('Merdivendeki konular',
+      el('p', merdivende + ' konu merdivende' + (pekisen ? ', ' + pekisen + ' konu pekişti' : '') + '.'),
+      el('ul', { class: 'tk-basamak' }, MERDIVEN.map(function (g, i) {
+        return el('li', el('span', (i + 1) + '. basamak · ' + g + ' gün sonra'), el('b', { class: 'rakam' }, basamaklar[i] + ' konu'));
+      })),
+      el('div', ui.dugme('Konulara git', { tur: 'ikinci', simge: 'kitap', tikla: function () { CM.ekran.git('konu'); } }))));
+    sag.appendChild(nasilCalisir(c));
+
+    kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, sol, sag)));
+    if (seciliOge) setTimeout(function () {
+      var o = kap.querySelector('.tk-tekrar-oge.vurgu');
+      if (o) { try { o.scrollIntoView({ block: 'center' }); o.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+    }, 0);
+  }
+
+  CM.ekran.kaydet({ kod: 'tekrar', ad: 'Tekrar', simge: 'tekrar', sira: 70, grup: 'daha', ciz: ciz });
+})();

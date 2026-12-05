@@ -1,0 +1,113 @@
+/* css/ekran-ilan.css — Kamu ilanları (il-), Videolar (vd-), Notlar (nt-), Sınav takvimi (tk-).
+   Renkler yalnız masa.css değişkenleriyle; en küçük yazı 14 px; dokunma hedefi 44 px. */
+
+/* ───────── Kamu ilanları ───────── */
+.il-tazelik{display:grid;gap:10px;font-size:.9375rem}
+.il-tazelik p{margin:0}
+.il-bag,.tk-bag{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--vurgu-yazi);text-decoration:underline;text-underline-offset:3px;min-height:24px}
+.il-ozet-govde{display:grid;gap:12px;align-items:center}
+.il-ozet-sayi{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.il-ozet-govde p{margin:0}
+@media (min-width:768px){.il-ozet-govde{grid-template-columns:minmax(200px,auto) 1fr;gap:24px}.il-ozet-sayi{flex-direction:column;align-items:flex-start;gap:2px}}
+.il-suzgec .alan{min-width:0}
+.il-tam{grid-column:1/-1;margin:0}
+.il-izgara{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media (min-width:900px){.il-izgara{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
+@media (min-width:1700px){.il-izgara{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.il-liste-kap{display:grid;gap:16px;min-width:0}
+.il-not{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:.9375rem;color:var(--yazi2)}
+.il-daha{justify-content:center}
+.il-kart{background:var(--yuzey);border:1px solid var(--cizgi);border-left:4px solid var(--kenar);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0}
+.il-kart.il-s-aday{border-left-color:var(--vurgu)}
+.il-kart.il-s-oku,.il-kart.il-s-duzeltme,.il-kart.il-s-iptal{border-left-color:var(--sari-dolgu)}
+.il-kart.il-s-kacti,.il-kart.il-s-eksik{border-left-color:var(--kirmizi)}
+.il-kart.il-s-bilgi{border-left-color:var(--mavi)}
+.il-kart p{margin:0}
+.il-rozetler{display:flex;flex-wrap:wrap;gap:6px}
+.il-rozetler .rozet{white-space:normal}
+.il-kurum{margin:2px 0 0;font-size:1.0625rem;line-height:1.3;overflow-wrap:anywhere}
+.il-baslik{font-weight:600;overflow-wrap:anywhere}
+.il-gerekce{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.il-g{display:flex;gap:8px;align-items:flex-start;font-size:.9375rem;line-height:1.45}
+.il-g > .ik{flex:none;margin-top:2px}
+.il-g > span{min-width:0;overflow-wrap:anywhere}
+.il-g-kotu > .ik{color:var(--kirmizi)}
+.il-g-oku > .ik{color:var(--sari)}
+.il-g-iyi > .ik{color:var(--vurgu-yazi)}
+.il-g-bilgi > .ik{color:var(--mavi)}
+.il-alanlar{margin:0;display:grid;gap:0;font-size:.9375rem}
+.il-alan{display:grid;grid-template-columns:minmax(96px,34%) 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--cizgi)}
+.il-alan:first-child{border-top:0}
+.il-alan dt{color:var(--yazi2);font-size:.875rem}
+.il-alan dd{margin:0;overflow-wrap:anywhere}
+.il-eylem{align-items:center}
+.il-uyari{font-size:.875rem}
+.il-profil{display:grid;gap:16px;align-items:start}
+@media (min-width:1024px){.il-profil{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
+.il-profil-alt{display:grid;gap:10px;position:sticky;bottom:calc(var(--alt-boy) + var(--altg));background:var(--zemin);padding:12px 0;border-top:1px solid var(--cizgi);z-index:2}
+@media (min-width:1024px){.il-profil-alt{bottom:0}}
+.il-profil-alt .uyari-satir:empty{display:none}
+.il-ekle-satir{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.il-ekle-satir .girdi{flex:1 1 120px;min-width:0;max-width:340px}
+.il-on-ek{font-weight:700;font-size:1.0625rem}
+.il-on-ek + .girdi{flex:0 1 96px}
+.cip .ik{flex:none}
+
+/* ───────── Videolar ───────── */
+.vd-izgara{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.vd-izgara{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+.vd-kart{border:1px solid var(--cizgi);border-radius:var(--r2);padding:12px;display:grid;gap:10px;align-content:start;min-width:0;background:var(--yuzey2)}
+.vd-kart p{margin:0}
+.vd-ust{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.vd-govde{flex:1;min-width:0;display:grid;gap:2px;padding-top:2px}
+.vd-baslik{margin:0;font-size:1rem;line-height:1.35;overflow-wrap:anywhere}
+.vd-izlendi{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:2px solid var(--kenar);background:var(--yuzey);color:var(--vurgu-ustu);padding:0}
+.vd-izlendi[aria-checked="true"]{background:var(--vurgu);border-color:var(--vurgu)}
+.vd-kalinan{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.vd-kalinan .sayi{flex:0 1 auto}
+.vd-onay{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:600}
+.vd-kutu{flex:none;width:24px;height:24px;accent-color:var(--vurgu)}
+.vd-oynatici{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:var(--r2);overflow:hidden}
+.vd-cerceve{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* ───────── Notlar ───────── */
+.nt-arac{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.nt-ara{flex:1 1 200px;min-width:0}
+.nt-ara .girdi{width:100%}
+.nt-izgara{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));align-items:start}
+.nt-kart{display:grid;gap:8px;align-content:start;text-align:left;width:100%;min-height:88px;padding:14px 16px;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:var(--r);color:var(--yazi);min-width:0}
+.nt-kart:hover{background:var(--yuzey2)}
+.nt-kart.nt-sabit{border-color:var(--sari-dolgu)}
+.nt-ust{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;min-width:0}
+.nt-baslik{font-weight:700;font-size:1.0625rem;line-height:1.3;overflow-wrap:anywhere;min-width:0}
+.nt-igne{flex:none;color:var(--sari)}
+.nt-ozet{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere;font-size:.9375rem;line-height:1.5;color:var(--yazi)}
+.nt-alt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.nt-alt .rozet{white-space:normal}
+.nt-oku{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.0625rem;line-height:1.7;max-width:68ch}
+textarea.nt-metin-alani{min-height:200px;line-height:1.6}
+
+/* ───────── Sınav takvimi ───────── */
+.tk-duzen{display:grid;gap:16px;align-items:start;min-width:0}
+.tk-kol{display:grid;gap:16px;min-width:0}
+@media (min-width:1024px){.tk-duzen{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}.tk-kol{gap:20px}}
+.tk-ust-govde{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.tk-ust-sayi{display:flex;align-items:baseline;gap:8px}
+.tk-sonraki{list-style:none;margin:0;padding:0;display:grid}
+.tk-sonraki li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:8px 0;border-top:1px solid var(--cizgi)}
+.tk-donem{display:grid;gap:12px;min-width:0}
+.tk-donem + .tk-donem{border-top:1px solid var(--cizgi);padding-top:16px}
+.tk-donem-ad{margin:0;font-size:1.0625rem;overflow-wrap:anywhere}
+.tk-cizgi{list-style:none;margin:0;padding:0;display:grid}
+.tk-satir{position:relative;display:flex;align-items:flex-start;gap:12px;padding:0 0 16px 0;min-width:0}
+.tk-satir:last-child{padding-bottom:0}
+.tk-satir::before{content:"";position:absolute;left:7px;top:18px;bottom:-4px;width:2px;background:var(--cizgi)}
+.tk-satir:last-child::before{display:none}
+.tk-nokta{flex:none;width:16px;height:16px;margin-top:4px;border-radius:50%;border:3px solid var(--vurgu);background:var(--yuzey);position:relative;z-index:1}
+.tk-gecti .tk-nokta{border-color:var(--kenar);background:var(--kenar)}
+.tk-yakin .tk-nokta{border-color:var(--sari-dolgu);background:var(--sari-dolgu)}
+.tk-govde{flex:1;min-width:0;display:grid;gap:1px}
+.tk-etiket{font-size:.875rem;color:var(--yazi2);font-weight:600;overflow-wrap:anywhere}
+.tk-deger{font-weight:600;overflow-wrap:anywhere}
+.tk-satir > .rozet{flex:none;margin-top:2px;white-space:normal;text-align:right;max-width:46%}
+@media (max-width:560px){.tk-satir{flex-wrap:wrap;row-gap:6px}.tk-govde{flex:1 1 calc(100% - 28px)}.tk-satir > .rozet{margin:0 0 0 28px;max-width:none;text-align:left}}

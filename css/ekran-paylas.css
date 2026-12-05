@@ -1,0 +1,33 @@
+/* css/ekran-paylas.css — Paylaş (py-) ve Ödevler (od-) ekranları. Özet çizimi (CM.ozetCiz) yalnız masa.css kullanır. */
+
+/* ───────── Paylaş ───────── */
+.py-akis{max-width:760px}
+.py-akis .kart-baslik{font-size:1.25rem}
+.py-akis .kart-baslik:focus-visible{outline-offset:4px}
+.py-onay{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 12px;border:1px solid var(--kenar);border-radius:var(--r2);background:var(--yuzey);cursor:pointer}
+.py-onay input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--vurgu)}
+.py-cerceve{border:2px dashed var(--kenar);border-radius:calc(var(--r) + 4px);padding:10px;background:var(--zemin);min-width:0}
+.py-asla{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.py-asla li .ik{color:var(--yazi2)}
+.py-oneri,.py-gecmis{flex-wrap:wrap}
+.py-oneri .satir-govde,.py-gecmis .satir-govde{flex:1 1 180px}
+@media (min-width:768px){.py-cerceve{padding:16px}}
+@media (min-width:1024px){.py-ana{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
+
+/* ───────── Ödevler ───────── */
+.od-liste{display:grid}
+.od-oge{display:grid;gap:12px;padding:14px 0;min-width:0}
+.od-oge + .od-oge{border-top:1px solid var(--cizgi)}
+.od-oge:first-child{padding-top:0}
+.od-oge:last-child{padding-bottom:0}
+.od-baslik{font-size:1.0625rem}
+.od-kalan{display:flex;gap:8px;align-items:flex-start;color:var(--yazi);font-size:.9375rem}
+.od-kalan .ik{color:var(--yazi2);margin-top:1px}
+.od-rozetler{gap:6px}
+.od-rozetler .rozet{white-space:normal}
+.od-bilgiler{display:grid;gap:0;border:1px solid var(--cizgi);border-radius:var(--r2);overflow:hidden}
+.od-bilgi{display:grid;grid-template-columns:minmax(96px,32%) minmax(0,1fr);gap:12px;padding:10px 12px;background:var(--yuzey2)}
+.od-bilgi + .od-bilgi{border-top:1px solid var(--cizgi)}
+.od-gelen .kart-baslik{font-size:1.25rem}
+@media (min-width:1024px){.od-ana{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}}
+.od-oge .dugmeler .simgeli{margin-left:auto}

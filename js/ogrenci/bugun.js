@@ -171,10 +171,11 @@
     var sn = Math.max(0, Math.floor(ms / 1000)), s = Math.floor(sn / 3600), d = Math.floor((sn % 3600) / 60), k = sn % 60;
     return (s ? s + ':' + ('0' + d).slice(-2) : String(d)) + ':' + ('0' + k).slice(-2);
   }
-  function sayacBaslat(ders, dk) {
-    var n = Date.now();
-    V.koy('sayac', { ders: ders || null, ilk: n, t0: n, gecen: 0, hedefDk: dk > 0 ? dk : null });
-    V.degistir('ayarlar', function (a) { a.sonSure = dk > 0 ? dk : 0; }, {});
+  function sayacBaslat(ders, dk, bes) {      // bes: "Yalnız 5 dakika" başlangıcı (GİDİŞAT · destek.js)
+    var n = Date.now(), kayit = { ders: ders || null, ilk: n, t0: n, gecen: 0, hedefDk: dk > 0 ? dk : null };
+    if (bes) kayit.bes = true;
+    V.koy('sayac', kayit);
+    if (!bes) V.degistir('ayarlar', function (a) { a.sonSure = dk > 0 ? dk : 0; }, {});
     sonBiten = null;
     yenile('.b-ders [data-odak]');
   }
@@ -228,7 +229,7 @@
     guncelle();
     if (s.t0) tik = setInterval(guncelle, 1000);
     var ilkGun = T.iso(new Date(s.ilk));
-    return el('section', { class: 'kart vurgu b-ders', 'aria-label': 'Çalışma sayacı' },
+    var kart = el('section', { class: 'kart vurgu b-ders', 'aria-label': 'Çalışma sayacı' },
       el('span', { class: 'etiket' }, s.t0 ? 'Şimdi çalışıyorsun' : 'Sayaç duraklatıldı'),
       el('div', { class: 'b-ders-ad' }, dersAd(s.ders)),
       zaman, cubukEl, durum,
@@ -236,11 +237,19 @@
       el('div', { class: 'dugmeler' },
         ui.dugme('Bitir ve kaydet', { tur: 'ana', simge: 'tik', tikla: sayacBitir }),
         s.t0
-          ? el('button', { type: 'button', class: 'dugme ikinci', 'data-odak': '', onclick: function () { V.koy('sayac', { ders: s.ders, ilk: s.ilk, t0: null, gecen: gecenMs(s), hedefDk: s.hedefDk }); yenile('.b-ders [data-odak]'); } }, ui.simge('duraklat', { boyut: 20 }), 'Duraklat')
-          : el('button', { type: 'button', class: 'dugme ikinci', 'data-odak': '', onclick: function () { V.koy('sayac', { ders: s.ders, ilk: s.ilk, t0: Date.now(), gecen: s.gecen || 0, hedefDk: s.hedefDk }); yenile('.b-ders [data-odak]'); } }, ui.simge('oynat', { boyut: 20 }), 'Sürdür'),
+          ? el('button', { type: 'button', class: 'dugme ikinci', 'data-odak': '', onclick: function () { V.koy('sayac', { ders: s.ders, ilk: s.ilk, t0: null, gecen: gecenMs(s), hedefDk: s.hedefDk, bes: s.bes || undefined }); yenile('.b-ders [data-odak]'); } }, ui.simge('duraklat', { boyut: 20 }), 'Duraklat')
+          : el('button', { type: 'button', class: 'dugme ikinci', 'data-odak': '', onclick: function () { V.koy('sayac', { ders: s.ders, ilk: s.ilk, t0: Date.now(), gecen: s.gecen || 0, hedefDk: s.hedefDk, bes: s.bes || undefined }); yenile('.b-ders [data-odak]'); } }, ui.simge('oynat', { boyut: 20 }), 'Sürdür'),
         ui.dugme('Vazgeç', { tur: 'sade', tikla: function () {
           ui.onayla({ baslik: 'Sayaç silinsin mi?', metin: 'Bu oturumun süresi kaydedilmez.', evet: 'Sil', hayir: 'Sayaca dön', tehlike: true }).then(function (e) { if (e) { V.koy('sayac', undefined); yenile('.b-ders [data-odak]'); } });
         } })));
+    // GİDİŞAT · "Yalnız 5 dakika": süre dolunca "Devam et / Bugünlük yeter" seçimi (destek.js çizer)
+    if (s.bes && CM.destek && CM.destek.besSayac) {
+      CM.destek.besSayac(kart, s, {
+        bitir: sayacBitir,
+        devam: function () { V.koy('sayac', { ders: s.ders, ilk: s.ilk, t0: s.t0 || Date.now(), gecen: s.gecen || 0, hedefDk: null }); yenile('.b-ders [data-odak]'); }
+      });
+    }
+    return kart;
   }
 
   /* ---------- "Bugün senin dersin" kartı ---------- */
@@ -333,7 +342,10 @@
       el('div', { class: 'dugmeler' },
         el('button', { type: 'button', class: 'dugme ana', 'data-odak': '', onclick: function () { sayacBaslat(d.kod, seciliSure); } }, ui.simge('oynat', { boyut: 20 }), 'Başla'),
         ui.dugme('Başka zaman', { tur: 'ikinci', tikla: function () { ertele(d); } }),
-        ui.dugme('Başka ders seç', { tur: 'sade', tikla: dersSecPencere })));
+        CM.destek ? ui.dugme('Yalnız 5 dakika başla', { tur: 'ikinci', tikla: function () { sayacBaslat(d.kod, 5, true); } }) : null,   // GİDİŞAT
+        ui.dugme('Başka ders seç', { tur: 'sade', tikla: dersSecPencere })),
+      // GİDİŞAT · küçük bağlantılar: "Bugün zor geçiyor" · "Haftalık planım"
+      CM.destek && CM.destek.bugunAlt ? CM.destek.bugunAlt({ besBasla: function () { sayacBaslat(d.kod, 5, true); }, dinlenme: function () { dinlenmeBugun(true); } }) : null);
   }
 
   /* ---------- sınav sayacı ---------- */
@@ -369,7 +381,13 @@
 
   /* ---------- günlük hedef ---------- */
   function hedefKart() {
-    var bugun = T.bugun(), g = gunKaydi(bugun), dk = g.dk || 0, hedef = hedefDk(), din = S.dinlenmeMi(bugun);
+    var bugun = T.bugun(), g = gunKaydi(bugun), dk = g.dk || 0, asilHedef = hedefDk(), hedef = asilHedef, din = S.dinlenmeMi(bugun);
+    // GİDİŞAT · hafif gün: hedef yalnız bugünlük yarıya iner (destek.hafifGunler)
+    var hafif = !din && CM.destek && CM.destek.hafifMi && CM.destek.hafifMi(bugun);
+    if (hafif) hedef = CM.destek.hafifHedef(asilHedef);
+    // GİDİŞAT · deneme soruları günlük soru sayısına sayılır (testlere kopyalanmaz)
+    var denemeSoru = 0;
+    try { denemeSoru = CM.gidisat && CM.gidisat.denemeOzet ? (CM.gidisat.denemeOzet().gunSoru[bugun] || 0) : 0; } catch (e) { denemeSoru = 0; }
     var testler = (V.al('testler', []) || []).filter(function (t) { return t && String(t.tarih).slice(0, 10) === bugun; });
     var durum;
     if (din && !dk) durum = el('p', el('b', 'Bugün dinlenme günü.'), ' Hedef yok.');
@@ -390,6 +408,9 @@
         el('div', { class: 'b-hedef-sag' },
           durum,
           testler.length ? el('p', { class: 'ikincil' }, 'Bugün ' + testler.length + ' test kaydı · toplam net ' + ui.sayi(netTop, 2)) : null,
+          denemeSoru ? el('p', { class: 'ikincil' }, 'Bugün denemede ' + denemeSoru + ' soru çözdün; günlük soru sayına eklendi.') : null,
+          hafif ? el('p', { class: 'ikincil' }, 'Bugün hafif gün: hedefin bugünlük ' + T.dkYaz(hedef) + '. ',
+            el('button', { type: 'button', class: 'dugme sade kucuk', onclick: function () { CM.destek.hafifYap(false).then(function () { yenile(); }); } }, 'Geri al')) : null,
           el('div', el('button', { type: 'button', class: 'dugme ana', 'data-sure-ekle': '', onclick: function () { surePencere({}); } }, ui.simge('arti', { boyut: 20 }), 'Çalıştığım süreyi ekle')))),
       fren, gece,
       (g.oturumlar || []).length ? el('div', { class: 'yigin sik' },
@@ -404,7 +425,7 @@
       el('div', { class: 'b-hedef-ayar' },
         el('span', 'Günlük hedef'),
         ui.sayiAlani({
-          deger: hedef, min: 15, max: 600, adim: 15, etiket: 'Günlük hedef', birim: 'dk',
+          deger: asilHedef, min: 15, max: 600, adim: 15, etiket: 'Günlük hedef', birim: 'dk',
           degisti: function (v) { V.degistir('profil', function (p) { p.gunlukHedefDk = v; }, {}).then(function () { yenile('.b-hedef-ayar input'); }); }
         })));
   }
@@ -641,10 +662,14 @@
     [oneriKart(), dersKart(), hedefKart(), haftaKart()].forEach(function (k) { if (k) sol.appendChild(k); });
     var soz = CM.soz ? CM.soz.serit() : null; if (soz) soz.classList.add('b-soz');
     [sayacSinav(), soz, tekrarKart(), odevKart(), dinlenmeKart(), ilkGunKart(), yedekKart()].forEach(function (k) { if (k) sag.appendChild(k); });
+    // GİDİŞAT · isteğe bağlı küçük kartlar: "Bugün nasıldı?" (akşam, ilk kayıttan sonra) · "Buna neden başladın?" (ilk hafta)
+    if (CM.destek && CM.destek.bugunKartlar) CM.destek.bugunKartlar().forEach(function (k) { if (k) sag.appendChild(k); });
     kap.appendChild(kok);
     return function () { if (tik) { clearInterval(tik); tik = null; } };
   }
 
-  CM.bugun = { sureEkle: surePencere, oneri: oneri };
+  CM.bugun = { sureEkle: surePencere, oneri: oneri,
+    // GİDİŞAT · "Zor günler için" ekranından 5 dakikalık başlangıç (ders verilmezse günün önerisi)
+    besBasla: function (ders) { var o = ders ? null : oneri(); sayacBaslat(ders || (o && o.ders ? o.ders.kod : null), 5, true); } };
   CM.ekran.kaydet({ kod: 'bugun', ad: 'Bugün', simge: 'ev', sira: 10, grup: 'ana', ciz: ciz });
 })();

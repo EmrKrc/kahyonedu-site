@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/kahyon-favicon.ico?v=5" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" href="/kahyon-favicon.svg?v=5">
+<link rel="apple-touch-icon" href="/kahyon-k-180.png?v=5">
+<meta name="theme-color" content="#011a21">
+<meta name="description" content="Kahyon Çalışma Masası öğretmen ekranı: öğrencilerinizin kendi isteğiyle paylaştığı haftalık özetleri sınıf olarak görün, ödev verin. Veriler yalnız sizin cihazınızda kalır.">
+<title>Öğretmen ekranı · Kahyon Çalışma Masası</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../css/masa.css">
+<link rel="stylesheet" href="../css/ogretmen.css">
+</head>
+<body class="ogr">
+<a class="atla" href="#icerik">İçeriğe geç</a>
+
+<header class="ogr-ust">
+  <a class="marka" href="./" aria-label="Öğretmen ekranı ana sayfası">
+    <svg viewBox="2 2 44 44" aria-hidden="true" focusable="false"><rect x="2" y="2" width="44" height="44" rx="11" fill="#4FE3B1"/><path d="M24 9.5 A14.5 14.5 0 0 0 24 38.5" fill="none" stroke="#021219" stroke-width="3.4" stroke-linecap="round"/><g fill="#021219"><circle cx="29.6" cy="10.6" r="1.85"/><circle cx="34.6" cy="13.8" r="1.85"/><circle cx="37.8" cy="18.7" r="1.85"/><circle cx="37.8" cy="29.3" r="1.85"/><circle cx="34.6" cy="34.2" r="1.85"/><circle cx="29.6" cy="37.4" r="1.85"/></g><circle cx="38.5" cy="24" r="2.15" fill="#fff"/><path d="M19.5 16 V32 M21 24.5 L28.5 16 M23.5 22.5 L29 32" fill="none" stroke="#021219" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="marka-ad">Kahyon<small>Çalışma Masası</small></span>
+  </a>
+  <h1 id="ogrBaslik" tabindex="-1">Öğretmen ekranı</h1>
+</header>
+
+<main id="icerik" tabindex="-1">
+  <div id="ogrKap" class="ekran ogr-ekran" aria-busy="true">
+    <p class="ikincil" id="ogrBekle">Sayfa hazırlanıyor.</p>
+  </div>
+</main>
+
+<footer class="ogr-alt">
+  <p>Veli ve öğretmen bağlantısı şimdilik öğrencinin paylaşım bağlantısıyla çalışır. Otomatik eşitleme, Türkiye'deki sunucumuzda güvenlik kurulumu tamamlanınca gelecek.</p>
+  <p class="ogr-alt-sira">
+    <a href="../">Öğrenci misin?</a>
+    <a href="../veli/">Veli misiniz?</a>
+    <span>Her zaman ücretsiz. Kurum paneli ve mesajlaşma yoktur.</span>
+    <span id="ogrSurum"></span>
+  </p>
+</footer>
+
+<noscript><p class="noscript">Öğretmen ekranının açılması için tarayıcınızda JavaScript’in açık olması gerekir.</p></noscript>
+
+<script defer src="../js/cekirdek/surum.js"></script>
+<script defer src="../js/cekirdek/veri.js"></script>
+<script defer src="../js/cekirdek/paylasim.js"></script>
+<script defer src="../js/cekirdek/sinav.js"></script>
+<script defer src="../js/cekirdek/arayuz.js"></script>
+<script defer src="../js/cekirdek/qr.js"></script>
+<script defer src="../js/ogretmen/ogretmen.js"></script>
+</body>
+</html>

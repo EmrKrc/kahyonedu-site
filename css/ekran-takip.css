@@ -1,0 +1,117 @@
+/* css/ekran-takip.css · Takip kolu ekranları: Konular, Tekrar, Testler, Analiz, Çıkmış sorular (ön ek: tk-)
+   Kurallar masa.css ile aynı: en az 14 px yazı, 44 px dokunma hedefi, renk yalnız değişkenle, soluk metin yok. */
+
+/* ───────── ortak düzen: kap genişliğine göre iki sütun ───────── */
+.tk-kap{container-type:inline-size;min-width:0}
+.tk-iki{display:grid;gap:16px;align-items:start;min-width:0}
+.tk-iki > *{min-width:0}
+@container (min-width:700px){
+  .tk-iki{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px}
+  .tk-iki.ters{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+}
+.tk-tekrar-liste{display:grid;gap:12px}
+.tk-tekrar-oge,.tk-yanlis,.tk-analiz-oge{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--cizgi);border-radius:12px;background:var(--yuzey2);min-width:0}
+.tk-tekrar-oge.vurgu{border-color:var(--vurgu);border-width:2px}
+.tk-tekrar-oge h3,.tk-yanlis h3{min-width:0;flex:1 1 12rem}
+.tk-net{font-weight:650;font-variant-numeric:tabular-nums}
+
+/* ───────── Konular ───────── */
+.tk-konu{display:grid;gap:16px;min-width:0}
+.tk-konu > *{min-width:0}
+.tk-konu.tk-secili .tk-konu-sol{display:none}
+.tk-konu:not(.tk-secili) .tk-konu-sag{display:none}
+@container (min-width:700px){
+  .tk-konu{grid-template-columns:minmax(260px,4fr) minmax(0,7fr);gap:20px;align-items:start}
+  .tk-konu.tk-secili .tk-konu-sol,.tk-konu:not(.tk-secili) .tk-konu-sag{display:grid}
+  .tk-geri{display:none}
+}
+.tk-geri .dugme{margin-left:-12px}
+.tk-ders-liste{display:grid;gap:2px}
+.tk-grup{font-size:.9375rem;font-weight:650;color:var(--yazi2);margin-top:4px}
+.tk-ders{display:grid;gap:6px;width:100%;min-height:56px;padding:10px 12px;margin:0 -4px;width:calc(100% + 8px);border-radius:12px;border:1px solid transparent;background:none;color:var(--yazi);text-align:left}
+.tk-ders:hover{background:var(--yuzey2)}
+.tk-ders-ust{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
+.tk-ders-ust .satir-baslik{min-width:0}
+.tk-ders-ust .ikincil{flex:none;white-space:nowrap}
+@container (min-width:700px){.tk-ders[aria-current="true"]{background:var(--vurgu-zemin);border-color:var(--vurgu)}}
+.tk-unite .kart-ust{align-items:flex-start;flex-wrap:nowrap}
+.tk-unite .kart-ust h3{min-width:0;flex:1}
+.tk-unite .kart-ust .sira{flex:none;justify-content:flex-end;flex-direction:column;align-items:flex-end;gap:4px}
+.tk-konu-satir{display:flex;align-items:center;gap:6px;min-height:56px;padding:4px 0;min-width:0}
+.tk-hal-dugme{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:none;color:var(--yazi)}
+.tk-hal-dugme:hover,.tk-konu-govde:hover{background:var(--yuzey2)}
+.tk-hal{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--kenar);color:var(--vurgu-ustu)}
+.tk-hal.h1{border-color:var(--vurgu);background:linear-gradient(90deg,var(--vurgu) 50%,transparent 50%)}
+.tk-hal.h2{border-color:var(--vurgu);background:var(--vurgu)}
+.tk-hal .ik{stroke-width:2.6}
+.tk-konu-govde{flex:1;min-width:0;display:grid;gap:1px;min-height:44px;padding:6px 6px;border:0;border-radius:10px;background:none;color:var(--yazi);text-align:left}
+.tk-konu-satir .rozet{flex:none}
+
+/* ───────── Tekrar ───────── */
+.tk-merdiven{display:inline-flex;gap:4px;flex:none}
+.tk-merdiven i{width:18px;height:10px;border-radius:5px;border:1.5px solid var(--kenar)}
+.tk-merdiven i.dolu{background:var(--vurgu);border-color:var(--vurgu)}
+.tk-tekrar-eylem{display:flex;flex-wrap:wrap;gap:8px}
+.tk-tekrar-eylem .dugme.ana,.tk-tekrar-eylem .dugme.ikinci{flex:1 1 auto}
+.tk-takvim .cubuklar{gap:2px;height:150px}
+.tk-basamak{display:grid}
+.tk-basamak li{display:flex;justify-content:space-between;gap:12px;padding:8px 0}
+.tk-basamak li + li{border-top:1px solid var(--cizgi)}
+
+/* ───────── Testler ───────── */
+.tk-dyb{container-type:inline-size;min-width:0}
+.tk-dyb-ic{display:grid;gap:8px}
+.tk-dyb-kutu{display:grid;grid-template-columns:minmax(4.25rem,1fr) 48px minmax(60px,5.5rem) 48px;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey2)}
+.tk-dyb-ad{font-weight:650}
+.tk-dyb-kutu.d{border-color:var(--vurgu)}.tk-dyb-kutu.d .tk-dyb-ad{color:var(--vurgu-yazi)}
+.tk-dyb-kutu.y{border-color:var(--kirmizi)}.tk-dyb-kutu.y .tk-dyb-ad{color:var(--kirmizi)}
+.tk-dyb-kutu.b .tk-dyb-ad{color:var(--yazi2)}
+.tk-dyb-kutu .dugme.simgeli{width:48px;min-height:48px}
+.tk-dyb-kutu .girdi{min-width:0;text-align:center;font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;padding:6px 2px;-moz-appearance:textfield;appearance:textfield}
+.tk-dyb-kutu .girdi::-webkit-outer-spin-button,.tk-dyb-kutu .girdi::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+@container (min-width:500px){
+  .tk-dyb-ic{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tk-dyb-kutu{grid-template-columns:48px minmax(0,1fr) 48px;padding:8px;gap:6px}
+  .tk-dyb-ad{grid-column:1/-1;text-align:center}
+}
+.tk-ikili{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
+.tk-ikili .girdi{padding-left:10px;padding-right:8px}
+.tk-sure-ekle{padding:0}
+.tk-ozet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tk-ozet-kutu{display:grid;gap:2px;align-content:start;padding:12px 14px;border-radius:12px;background:var(--yuzey2);border:1px solid var(--cizgi);min-width:0}
+.tk-ozet-sayi{display:flex;align-items:baseline;gap:6px}
+.tk-ozet-sayi b{font-size:2rem;font-weight:700;line-height:1.15;color:var(--vurgu-yazi)}
+.tk-gun{display:grid;gap:2px;padding-top:12px;border-top:1px solid var(--cizgi)}
+.tk-gun-ust{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}
+.tk-gun .satir-sag{white-space:nowrap}
+.tk-dagilim{display:grid;grid-template-columns:minmax(6.5rem,auto) minmax(40px,1fr) auto;align-items:center;gap:10px}
+.tk-dagilim b{white-space:nowrap}
+.tk-yanlis-not{white-space:pre-wrap}
+
+/* ───────── Analiz ───────── */
+.tk-oneri{display:grid}
+.tk-oneri li{display:grid;gap:6px;padding:12px 0}
+.tk-oneri li:first-child{padding-top:0}
+.tk-oneri li:last-child{padding-bottom:0}
+.tk-oneri li + li{border-top:1px solid var(--cizgi)}
+.tk-ders-dagilim{display:grid;gap:14px}
+.tk-ders-oge{display:grid;gap:4px;min-width:0}
+.tk-ders-oge .sira{flex-wrap:nowrap;align-items:baseline}
+.tk-ders-oge .sira b{min-width:0}
+.tk-ders-oge .sira span{flex:none;white-space:nowrap}
+
+/* ───────── Çıkmış sorular ve alıştırma ───────── */
+.tk-dis{text-decoration:none}
+.tk-yok{background:var(--yuzey2);color:var(--yazi2)}
+.tk-soru{font-size:1.0625rem;font-weight:500;line-height:1.6;white-space:pre-wrap}
+.tk-soru.kucuk{font-size:1rem}
+.tk-sik{align-items:center}
+.tk-harf{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--kenar);font-weight:700;font-size:.9375rem}
+.secenek.tk-sik[aria-pressed="true"] .tk-harf{border-color:var(--vurgu);background:var(--vurgu);color:var(--vurgu-ustu)}
+.secenek.tk-sik[aria-disabled="true"]{cursor:default}
+.secenek.tk-sik.dogru{border-color:var(--vurgu);background:var(--vurgu-zemin);box-shadow:inset 0 0 0 1px var(--vurgu)}
+.secenek.tk-sik.dogru .tk-harf{border-color:var(--vurgu);background:var(--vurgu);color:var(--vurgu-ustu)}
+.secenek.tk-sik.yanlis,.secenek.tk-sik.yanlis[aria-pressed="true"]{border-color:var(--kirmizi);background:var(--kirmizi-zemin);box-shadow:inset 0 0 0 1px var(--kirmizi)}
+.secenek.tk-sik.yanlis .tk-harf{border-color:var(--kirmizi);background:var(--kirmizi);color:var(--kirmizi-ustu)}
+/* masa.css'te boş durum sınıfı (.bos) ile grafik sütunu türü (.cubuk-sutun.bos) aynı adı taşıyor; sütuna boş durumun iç boşluğu bulaşmasın. */
+.tk-takvim .cubuk-sutun.bos{padding:0;gap:4px}

@@ -8,9 +8,9 @@
   var DB_AD = 'kahyon-cm', DEPO = 'kv', HIZLI = 'cm2_hizli', KANAL = 'kahyon-cm';
   var IC_GUNLUK = '_gunluk', IC = '_ic';
 
-  var NESNE = ['profil', 'gunler', 'dinlenme', 'konular', 'plan', 'erteleme', 'rozetler', 'ilanProfil', 'ayarlar',
+  var NESNE = ['profil', 'haller', 'destek', 'takvimIsaret', 'gunler', 'dinlenme', 'konular', 'plan', 'erteleme', 'rozetler', 'ilanProfil', 'ayarlar',
     'sayac', 'ilkGun', 'veli_ayar'];
-  var DIZI = ['ozelKonular', 'gizliKonular', 'testler', 'denemeler', 'videolar', 'notlar', 'odevler', 'paylasimlar',
+  var DIZI = ['ozelKonular', 'yanlislar', 'gizliKonular', 'testler', 'denemeler', 'videolar', 'notlar', 'odevler', 'paylasimlar',
     'veli_ogrenciler', 'ogr_siniflar'];
 
   var bellek = {};            // ad → değer

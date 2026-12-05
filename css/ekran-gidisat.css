@@ -1,0 +1,109 @@
+/* Kahyon Çalışma Masası · GİDİŞAT ekranları: Denemeler, Hedef, Haftalık plan, Rozetler, Zor günler için
+   + Bugün ekranındaki küçük ekler. Ön ek: gd-. Renkler yalnız masa.css değişkenleriyle; en küçük yazı 14 px. */
+
+.gd-ust-hiza{align-items:start}
+.gd-orta{display:flex;justify-content:center}
+dl.gd-dl{margin:0;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:6px 14px}
+.gd-dl dt{color:var(--yazi2);font-size:.9375rem}
+.gd-dl dd{margin:0;font-weight:600;min-width:0}
+blockquote.gd-neden{margin:0;padding:10px 14px;border-left:4px solid var(--vurgu);background:var(--yuzey2);border-radius:0 var(--r2) var(--r2) 0;display:grid;gap:2px}
+.gd-neden p{font-size:1.0625rem;font-weight:500;text-wrap:pretty}
+
+/* ───────── deneme: sakin bakış ───────── */
+.gd-bakis-ust{display:grid;gap:4px}
+.gd-bakis-ust .buyuk-sayi{font-variant-numeric:tabular-nums}
+
+.gd-grafik{position:relative;overflow:hidden;padding:2px 8px 2px 0;min-width:0}
+
+/* ───────── deneme: giriş formu ───────── */
+.gd-db{display:grid;gap:8px;min-width:0}
+.gd-db-baslik{margin-top:10px;padding-top:12px;border-top:1px solid var(--cizgi)}
+.gd-db-baslik:first-child{margin-top:0;padding-top:0;border-top:0}
+.gd-db-test{margin-top:6px;font-weight:600}
+.gd-db-satir{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 8px;align-items:end;padding:10px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2)}
+.gd-db-satir.hata{border-color:var(--sari-dolgu)}
+.gd-db-ad{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0}
+.gd-db-k{display:grid;gap:2px;font-size:.875rem;font-weight:600;min-width:0}
+.gd-db-k.d span{color:var(--vurgu-yazi)}
+.gd-db-k.y span{color:var(--kirmizi)}
+.gd-db-k.b span{color:var(--yazi2)}
+.gd-db-k .girdi{text-align:center;font-weight:700;font-size:1.125rem;padding:8px 4px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.gd-db-k .girdi::-webkit-outer-spin-button,.gd-db-k .girdi::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.gd-db-k.d .girdi{border-color:var(--vurgu)}
+.gd-db-k .girdi::placeholder{font-weight:400}
+.gd-db-netkap{display:grid;gap:2px;text-align:center;min-width:0}
+.gd-db-net{display:grid;place-items:center;min-height:46px;font-weight:700;font-size:1.125rem}
+.gd-db-uyari{grid-column:1/-1}
+.gd-db-uyari:empty{display:none}
+.gd-db-alt{position:sticky;bottom:calc(var(--alt-boy) + var(--altg) + 8px);z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:10px 12px;border:1px solid var(--kenar);border-radius:var(--r2);background:var(--yuzey)}
+.gd-db-toplam{min-width:0}
+@media (min-width:720px){
+  .gd-db-satir{grid-template-columns:minmax(0,1fr) 84px 84px 84px 76px;align-items:center;padding:8px 12px}
+  .gd-db-ad{grid-column:auto;display:grid;gap:0}
+  .gd-db{grid-template-columns:1fr}
+}
+@media (min-width:1024px){.gd-db-alt{bottom:16px}}
+@media (min-width:1600px){.gd-db{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}.gd-db-baslik,.gd-db-test{grid-column:1/-1}}
+
+/* ───────── hedef ───────── */
+.gd-hedef-oturum{display:grid;gap:8px}
+.gd-hedef-oturum + .gd-hedef-oturum{margin-top:8px;padding-top:14px;border-top:1px solid var(--cizgi)}
+.gd-hedef-satir{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:6px 12px;align-items:center;padding:10px 12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2)}
+.gd-hedef-ad{display:grid;min-width:0}
+.gd-hedef-girdi{display:grid;gap:2px}
+.gd-hedef-girdi .girdi{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.gd-hedef-durum{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:.9375rem}
+.gd-hedef-satir .uyari-satir{grid-column:1/-1}
+.gd-hedef-satir .uyari-satir:empty{display:none}
+.gd-hedef-genel:empty{display:none}
+
+/* ───────── haftalık plan ───────── */
+.gd-plan-ders .cubuk{margin-top:6px}
+.gd-plan-ders .satir-sag{color:var(--yazi)}
+.gd-plan-ders .satir-sag .ik{color:var(--vurgu-yazi)}
+.gd-plan-gunler{display:grid;gap:12px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr))}
+.gd-plan-gun{display:grid;gap:8px;align-content:start;padding:12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2);min-width:0}
+.gd-plan-gun.gd-simdi{border-color:var(--vurgu);border-width:1.5px}
+.gd-plan-gun-ust{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.gd-plan-gun-ust h3{margin-right:auto}
+.gd-plan-bloklar{display:grid;gap:6px}
+.gd-plan-blok{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--kenar);border-radius:12px;background:var(--yuzey);color:var(--yazi);text-align:left}
+.gd-plan-blok:hover{background:var(--vurgu-zemin)}
+.gd-plan-blok-ad{font-weight:600;min-width:0}
+.gd-plan-blok-dk{color:var(--yazi2);white-space:nowrap}
+.gd-plan-blok .ikincil{grid-column:1/-1}
+.gd-plan-blok.ek{border-style:dashed}
+.gd-plan-gun > .dugme{justify-self:start}
+.gd-oneri-gunler{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+.gd-oneri-gun{display:grid;gap:4px;align-content:start;padding:10px 12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2);font-size:.9375rem}
+.gd-oneri-gun ul{display:grid;gap:2px}
+
+/* ───────── rozetler ───────── */
+.gd-rozetler{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.gd-rozet{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px dashed var(--kenar);border-radius:var(--r2);background:var(--yuzey2);min-width:0}
+.gd-rozet.kazanildi{border:1.5px solid var(--vurgu);background:var(--vurgu-zemin)}
+.gd-rozet-simge{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--yuzey);border:1px solid var(--cizgi);color:var(--yazi2)}
+.gd-rozet.kazanildi .gd-rozet-simge{background:var(--vurgu);border-color:var(--vurgu);color:var(--vurgu-ustu)}
+.gd-rozet-govde{display:grid;gap:2px;min-width:0}
+.gd-rozet.kazanildi .ikincil{color:var(--yazi)}
+
+/* ───────── zor günler için ───────── */
+.gd-hafta-hal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.gd-hafta-hal li{display:grid;gap:4px;justify-items:center;align-content:start;text-align:center;padding:8px 2px;border-radius:10px;border:1px solid var(--cizgi);background:var(--yuzey2);min-width:0}
+.gd-hafta-hal-gun{font-size:.875rem;color:var(--yazi2)}
+.gd-hafta-hal-deger{font-size:.875rem;font-weight:600;line-height:1.2;min-height:2.4em;overflow-wrap:anywhere}
+.gd-hafta-hal li.h4,.gd-hafta-hal li.h5{background:var(--vurgu-zemin);border-color:var(--vurgu)}
+.gd-hafta-hal li.h3{background:var(--mavi-zemin)}
+.gd-hafta-hal li.h1,.gd-hafta-hal li.h2{background:var(--sari-zemin)}
+.gd-hafta-hal li.gelecek{border-style:dashed;background:transparent}
+.gd-bes{padding:12px;border-radius:var(--r2);background:var(--vurgu-zemin)}
+
+/* ───────── Bugün ekranındaki ekler ───────── */
+.gd-alt-baglar{display:flex;flex-wrap:wrap;gap:0 4px;margin:-4px 0 -6px -12px}
+.gd-alt-baglar .dugme{font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.bugun .gd-hal{order:6}
+.bugun .gd-neden-kart{order:11}
+.gd-hal .kart-baslik{font-size:1.0625rem}
+@media (max-width:420px){.gd-hal-cipler .cip{padding:8px 10px}}
+
+@media (prefers-reduced-motion:reduce){.gd-plan-blok,.gd-rozet{transition:none}}
