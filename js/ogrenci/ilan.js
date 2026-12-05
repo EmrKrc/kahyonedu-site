@@ -178,7 +178,9 @@
     if (p.iller.length && Array.isArray(ilan.iller) && ilan.iller.length && !ilan.iller.some(function (i) { return p.iller.indexOf(i) >= 0; })) {
       ekle('bilgi', 'Görev yeri (kurum adından): ' + liste(ilan.iller) + '; tercih ettiğin iller arasında değil.');
     }
-    ekle('bilgi', 'Bölüm ya da alan şartı burada okunamıyor' + (p.bolum ? '; mezun olduğun bölümün (' + p.bolum + ') arandığını ilandan gör.' : '; ilandan bak.'));
+    /* bölüm şartı veride yok: tek, net cümle + resmî ilan bağlantısı (kartta gerekçenin yanında çizilir) */
+    G.push({ t: 'bilgi', p: 1, m: 'Bu ilanın bölüm şartını ilan metninden kontrol et' + (p.bolum ? ': bölümünün (' + p.bolum + ') arandığı burada okunamıyor.' : '; bu şart burada okunamıyor.'),
+      bag: typeof ilan.kaynakAdres === 'string' && /^https:\/\//.test(ilan.kaynakAdres) ? ilan.kaynakAdres : KAYNAK });
 
     var sinif = kotu.eksik ? 'eksik' : kotu.turyok ? 'turyok' : kotu.kacti ? 'kacti' : oku ? 'oku' : 'aday';
     if (sinif === 'aday') G.push({ t: 'iyi', p: -1, m: 'Bilinen şartlarla çelişki yok. Bu kesin uygunluk demek değil; kesin şartlar için resmî ilanı oku.' });
@@ -245,7 +247,7 @@
   /* ---------- ilan kartı ---------- */
   var GEREKCE_SIMGE = { kotu: 'carpi', oku: 'uyari', iyi: 'tik', bilgi: 'bilgi' };
   function gerekceOge(g) {
-    return el('li', { class: 'il-g il-g-' + g.t }, ui.simge(GEREKCE_SIMGE[g.t], { boyut: 18 }), el('span', g.m));
+    return el('li', { class: 'il-g il-g-' + g.t }, ui.simge(GEREKCE_SIMGE[g.t], { boyut: 18 }), el('span', g.m, g.bag ? ' ' : null, g.bag ? disBag(g.bag, 'Resmî ilanı aç') : null));
   }
   function alanTablo(i) {
     function sat(ad, deger, alan) { return el('div', { class: 'il-alan' }, el('dt', ad), el('dd', deger, alan && belirsizMi(i, alan) ? el('span', { class: 'ikincil' }, ' · kesin değil') : null)); }
@@ -260,7 +262,7 @@
       sat('Sürücü belgesi', i.ehliyet && i.ehliyet.length ? i.ehliyet.join(', ') + ' sınıfı' : yok, 'ehliyet'),
       sat('Belgeler', i.sertifika && i.sertifika.length ? liste(i.sertifika) : yok, 'sertifika'),
       sat('Görev yeri', i.iller && i.iller.length ? liste(i.iller) + ' (kurum adından)' : 'burada bilinmiyor'),
-      sat('Bölüm / alan', 'burada okunamıyor; ilandan bak'));
+      sat('Bölüm / alan', 'burada okunamıyor; ilan metninden kontrol et'));
   }
   function ilanKart(i, d, durum) {
     var izleniyor = durum.izlenen.indexOf(i.id) >= 0, gizli = durum.gizli.indexOf(i.id) >= 0;
