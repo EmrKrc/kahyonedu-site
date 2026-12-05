@@ -78,6 +78,7 @@
     ui.bildir('Yedek dosyası indirildi. Dosyayı kaybetmeyeceğin bir yere koy.');
     yenile('#yedekAlDugme');
   }
+  CM.yedekAl = yedekAl;
   function ozetSatirlari(veri) {
     var L = [], g = veri.gunler, say = function (x) { return Array.isArray(x) ? x.length : 0; };
     if (veri.profil && veri.profil.program) { var p = S.program(veri.profil.program); L.push('Sınav: ' + (p ? (p.kisaAd || p.ad) : veri.profil.program)); }

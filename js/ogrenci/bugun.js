@@ -679,14 +679,14 @@
     var ertele = V.ic('yedekErtele'); if (typeof ertele === 'string' && ertele > bugun) return null;
     var son = V.ic('sonYedek'), sonGun = typeof son === 'string' ? son.slice(0, 10) : null;
     var kurGun = String(p.kurulum).slice(0, 10);
-    var gerek = sonGun ? T.gunFark(bugun, sonGun) >= 30 : (T.gecerli(kurGun) && T.gunFark(bugun, kurGun) >= 14);
+    var gerek = sonGun ? T.gunFark(bugun, sonGun) >= 14 : (T.gecerli(kurGun) && T.gunFark(bugun, kurGun) >= 14);
     if (!gerek) return null;
     return el('section', { class: 'kart sakin b-yedek', 'aria-label': 'Yedek hatırlatması' },
-      el('h2', { class: 'kart-baslik' }, 'Yedek alma zamanı'),
-      el('p', sonGun ? 'Son yedeğin ' + T.trTarih(sonGun, { yil: true }) + ' tarihli. Kayıtların yalnız bu cihazda; ayda bir yedek almak onları korur.' : 'Kayıtların yalnız bu cihazda duruyor. Bir yedek dosyası indirirsen telefonun değişse de kaybolmaz.'),
+      el('h2', { class: 'kart-baslik' }, 'Kayıtların yalnız bu cihazda. Yedek al.'),
+      el('p', sonGun ? 'Son yedeğin ' + T.trTarih(sonGun, { yil: true }) + ' tarihli. Telefonun değişirse ya da tarayıcı temizlenirse kayıtların gider; iki haftada bir yedek almak onları korur.' : 'Henüz yedek almadın. Bir yedek dosyası indirirsen telefonun değişse de kayıtların kaybolmaz.'),
       el('div', { class: 'dugmeler' },
-        ui.dugme('Yedek al', { tur: 'ana', simge: 'indir', tikla: function () { CM.ekran.git('ayarlar', 'veri'); } }),
-        ui.dugme('Sonra hatırlat', { tur: 'sade', tikla: function () { V.ic('yedekErtele', T.ekle(bugun, 7)); yenile(); } })));
+        ui.dugme('Yedek al', { tur: 'ana', simge: 'indir', tikla: function () { if (CM.yedekAl) CM.yedekAl(); else CM.ekran.git('ayarlar', 'veri'); } }),
+        ui.dugme('Kapat', { tur: 'sade', etiket: 'Yedek hatırlatmasını kapat; 14 gün sonra yeniden hatırlatılır', tikla: function () { V.ic('yedekErtele', T.ekle(bugun, 14)); yenile(); } })));
   }
 
   function selam() {
