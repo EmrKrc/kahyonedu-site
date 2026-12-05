@@ -228,5 +228,5 @@
     alistirmaCiz(kutu);
   }
 
-  if (CM.ekran) CM.ekran.kaydet({ kod: 'cikmis', ad: 'Çıkmış sorular', kisaAd: 'Çıkmış', simge: 'arsiv', sira: 140, grup: 'daha', ciz: ciz });
+  if (CM.ekran) CM.ekran.kaydet({ kod: 'cikmis', ad: 'Alıştırma soruları', kisaAd: 'Alıştırma', simge: 'arsiv', sira: 140, grup: 'daha', ciz: ciz });
 })();
