@@ -659,6 +659,7 @@
     if (!alt || alt.firstChild) return;
     alt.appendChild(el('div', { class: 'vl-alt-ic' },
       el('p', 'Özet, öğrenci yeni bağlantı paylaştıkça güncellenir. Otomatik güncelleme Ocak’ta sunucumuzla gelecek.'),
+      el('p', 'Mesajlaşma ve kurum paneli bilinçli olarak yok: çocukların güvenliği için iletişim sizin kendi kanallarınızda kalır.'),
       el('nav', { class: 'vl-alt-baglar', 'aria-label': 'Diğer sayfalar' },
         el('a', { href: '../' }, 'Öğrenci misin? Çalışma Masası'),
         el('a', { href: '../ogretmen/' }, 'Öğretmen misiniz?'),
