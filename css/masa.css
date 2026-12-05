@@ -137,20 +137,25 @@ body.rehberde .kabuk{display:none}
   .ust .marka.kucuk,.ust #geriDugme{display:none}
   .ekran{padding:20px 32px 48px;max-width:calc(var(--en) + 64px)}
 }
-/* Alçak PC ekranı (1366×768 dizüstü): yan menü kaydırma istemeden sığar. Yalnız fare/dokunmatik yüzey; dokunmatik ekranda 44 px kalır. Yazı 14 px'in altına inmez. */
-@media (min-width:1024px) and (max-height:800px) and (hover:hover) and (pointer:fine){
-  .yan{gap:8px;padding:10px 16px}
-  .yan .marka{min-height:40px}
-  .yan-oge{min-height:30px;gap:10px;font-size:.875rem;line-height:1.3;border-radius:10px}
-  .yan-oge .ik{width:18px;height:18px}
-  .yan-grup{margin:3px 12px 0;padding-top:3px;line-height:1.3}
-  .yan-alt{line-height:1.3}
+/* Yan menü küçültülmez: yazı 16 px, satır 44 px. Alçak ekranda (ör. 1366×768) sığmayan menü kendi içinde kayar;
+   logo üstte sabit kalır, alttaki not menünün sonundadır. */
+@media (min-width:1024px){
+  .yan{padding:0 16px 16px;scrollbar-width:thin;scrollbar-color:var(--cizgi) transparent;overscroll-behavior:contain}
+  .yan::-webkit-scrollbar{width:8px}
+  .yan::-webkit-scrollbar-thumb{background:var(--cizgi);border-radius:8px}
+  .yan .marka{position:sticky;top:0;z-index:1;flex:none;padding:16px 8px 10px;background:var(--yuzey)}
+  .yan-menu{flex:none;gap:2px}
+  .yan-oge{font-size:1rem;line-height:1.3}
+  .yan-oge .ik{width:22px;height:22px}
+  .yan-grup{margin-top:8px;padding-top:10px;padding-bottom:2px}
+  .yan-alt{padding-top:12px;line-height:1.5}
 }
-@media (min-width:1024px) and (max-height:700px) and (hover:hover) and (pointer:fine){
-  .yan{gap:4px;padding:6px 16px}
-  .yan-oge{min-height:25px}
-  .yan-grup{margin:1px 12px 0;padding-top:2px;line-height:1.2}
-  .yan-alt{line-height:1.25}
+/* Yatay telefon ve alçak dar ekran: üst başlık sayfayla birlikte kayar, alt çubuk tek satır (simge + ad yan yana, 48 px);
+   içerik ezilmez, dokunma alanı 44 px'in altına inmez. */
+@media (max-width:1023.98px) and (max-height:520px) and (orientation:landscape){
+  :root{--alt-boy:48px}
+  .ust{position:static}
+  .alt-oge{grid-auto-flow:column;justify-content:center;align-items:center;gap:8px;padding:4px 6px}
 }
 @media (min-width:1600px){
   .kabuk{grid-template-columns:288px minmax(0,1fr)}
