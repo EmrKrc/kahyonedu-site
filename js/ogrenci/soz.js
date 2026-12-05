@@ -1,5 +1,5 @@
 /* Kahyon Çalışma Masası · günün sözü. Sözler yalnız veri/sozler.json dosyasından gelir
-   ({sozler:[{metin, kisi, kaynak, ataturk}]}); kodda gömülü söz yoktur. Dosya yoksa şerit hiç görünmez.
+   ({sozler:[{metin, kisi, kaynak, ataturk, aciklama? (eski sözcüklerin kısa anlamı)}]}); kodda gömülü söz yoktur. Dosya yoksa şerit hiç görünmez.
    Seçim tarihe göre sabittir: aynı gün herkes aynı sözü görür. */
 (function () {
   'use strict';
@@ -39,7 +39,8 @@
       var el = CM.ui.el;
       return el('section', { class: 'kart soz' + (s.ataturk ? ' ataturk' : ''), 'aria-label': 'Bugünün sözü' },
         el('q', s.metin),
-        el('cite', el('b', s.kisi), s.kaynak ? ' · ' + s.kaynak : null));
+        el('cite', el('b', s.kisi), s.kaynak ? ' · ' + s.kaynak : null),
+        typeof s.aciklama === 'string' && s.aciklama.trim() ? el('p', { class: 'soz-sozcuk' }, el('b', 'Sözcükler: '), s.aciklama) : null);
     }
   };
 })();

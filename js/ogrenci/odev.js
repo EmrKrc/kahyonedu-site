@@ -93,6 +93,17 @@
       kart.appendChild(ui.bilgi('Bu ödev ' + ((pr && (pr.kisaAd || pr.ad)) || 'başka bir sınav') + ' için hazırlanmış; senin seçtiğin sınav farklı. Yine de alabilirsin.'));
     }
     if (degisen) {
+      // Neyin değiştiğini açıkça söyle: öğrenci iki kartı karşılaştırmak zorunda kalmasın.
+      var AD = { ogretmen: 'öğretmen', sinif: 'sınıf', baslik: 'başlık', ders: 'ders', konu: 'konu', soru: 'soru sayısı', dk: 'süre', sonTarih: 'son gün' };
+      var yazim = function (a, v) {
+        if (v == null || v === '') return 'yok';
+        if (a === 'ders') return dersAd(v); if (a === 'konu') return konuAd(v);
+        if (a === 'dk') return T.dkYaz(v); if (a === 'sonTarih') return T.gecerli(v) ? T.trTarih(v, { gun: true }) : String(v);
+        return String(v);
+      };
+      var farklar = ALANLAR.filter(function (a) { return (eski[a] == null ? '' : String(eski[a])) !== (k[a] == null ? '' : String(k[a])); });
+      kart.appendChild(el('div', { class: 'yigin sik' }, el('p', el('b', 'Değişenler')),
+        el('ul', { class: 'madde-liste' }, farklar.map(function (a) { return el('li', el('span', AD[a] + ': ' + yazim(a, eski[a]) + ' → ' + yazim(a, k[a]))); }))));
       kart.appendChild(el('p', { class: 'ikincil' }, 'Bu ödev zaten masanda; öğretmenin bazı bilgilerini değiştirmiş. Güncellersen eski bilgilerin yerini yukarıdakiler alır' + (eski.bitti ? '; “bitti” işaretin yerinde kalır.' : '.')));
       kart.appendChild(el('div', { class: 'dugmeler' },
         ui.dugme('Ödevi güncelle', { tur: 'ana', simge: 'tik', tikla: function () {

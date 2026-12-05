@@ -153,7 +153,7 @@
     var d = o.ders, son = o.son !== undefined ? o.son : S.sonCalisma(d.kod), bugun = T.bugun(), c = [];
     if (o.neden === 'elle') c.push('Bugün için bu dersi sen seçtin.');
     if (o.neden === 'plan') c.push('Haftalık planında bugün bu ders var' + (o.planDk ? ' (' + T.dkYaz(o.planDk) + ').' : '.'));
-    if (o.neden === 'erteleme') c.push('Bu dersi ' + o.sayac + ' kez başka zamana bıraktın; bu yüzden öne aldım.');
+    if (o.neden === 'erteleme') c.push('Bu ders ' + o.sayac + ' kez başka zamana bırakıldı; bu yüzden öne aldım.');
     if (o.neden === 'pay' || o.neden === 'erteleme') {
       if (d.payBilinen) { var y = Math.round(d.pay * 100); c.push('Hazırlandığın testlerdeki payı yaklaşık %' + (y < 1 ? '1’den az' : y) + '.'); }
     }
@@ -321,13 +321,13 @@
       return el('section', { class: 'kart b-ders', 'aria-label': 'Bugün senin dersin' },
         el('h2', { class: 'kart-baslik' }, 'Bugün senin dersin'),
         biten,
-        el('p', { class: 'b-neden' }, 'Bugün bütün dersleri başka zamana bıraktın. İstersen birini kendin seç ya da bugünü dinlenme günü yap.'),
+        el('p', { class: 'b-neden' }, 'Bugün önerilen derslerin hepsi başka zamana bırakıldı. İstersen birini kendin seç ya da bugünü dinlenme günü yap.'),
         el('div', { class: 'dugmeler' },
           el('button', { type: 'button', class: 'dugme ana', 'data-odak': '', onclick: dersSecPencere }, 'Ders seç'),
           ui.dugme('Bugünü dinlenme günü yap', { tur: 'ikinci', simge: 'ay', tikla: function () { dinlenmeBugun(true); } })));
     }
     var d = o.ders, ayar = V.al('ayarlar', {}) || {};
-    if (seciliSure == null) seciliSure = typeof ayar.sonSure === 'number' ? ayar.sonSure : 45;
+    if (seciliSure == null) { var gh = profil().gunlukHedefDk; seciliSure = typeof ayar.sonSure === 'number' ? ayar.sonSure : (gh > 0 && gh < 40 ? 25 : gh > 0 && gh < 45 ? 40 : 45); }   // günlük hedefi 30 dk olana 45 dk önerme
     var sure = ui.cipSecim({
       etiket: 'Çalışma süresi', secili: seciliSure,
       secenekler: [{ deger: 25, ad: '25 dk' }, { deger: 40, ad: '40 dk' }, { deger: 45, ad: '45 dk' }, { deger: 60, ad: '60 dk' }, { deger: 0, ad: 'Serbest' }],
@@ -373,8 +373,8 @@
       kart.appendChild(el('div', ui.dugme('Tarihi kendin gir', { tur: 'ikinci', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } })));
     }
     if (!st.elle && prog.kaynaklar && prog.kaynaklar.takvim) {
-      kart.appendChild(el('p', { class: 'tam-satir ikincil' }, 'Tarih değişebilir; ',
-        el('a', { href: prog.kaynaklar.takvim, target: '_blank', rel: 'noopener noreferrer' }, 'resmî takvimi'), ' kontrol et.'));
+      kart.appendChild(el('p', { class: 'tam-satir ikincil' }, st.tarih ? 'Tarih değişebilir; ' : 'Yeni tarih için ',
+        el('a', { href: prog.kaynaklar.takvim, target: '_blank', rel: 'noopener noreferrer' }, 'resmî takvimi'), st.tarih ? ' kontrol et.' : ' ara sıra kontrol et.'));
     }
     return kart;
   }

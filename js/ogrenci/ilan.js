@@ -300,7 +300,7 @@
           function cevir() { return isaretDegistir(function (o) { var n = o.gizli.indexOf(i.id); if (n >= 0) o.gizli.splice(n, 1); else o.gizli.push(i.id); }).then(function () { CM.ekran.yenile(); }); }
           cevir().then(function () { ui.bildir(gizli ? 'İlan listeye geri geldi.' : 'İlan gizlendi.', gizli ? null : { geriAl: cevir }); });
         } })),
-      el('p', { class: 'ikincil il-uyari' }, 'Şartların tamamı için resmî ilanı oku. Bağlantı açılmazsa ', disBag(KAYNAK, 'kaynak ana sayfasında'), ' kurum adını ara.'));
+      el('p', { class: 'ikincil il-uyari' }, 'Şartların tamamı resmî ilandadır; başvurmadan önce oku.'));   // "bağlantı açılmazsa" yolu liste başında bir kez yazar (her kartta yinelenince liste duvar oluyordu)
   }
 
   /* ---------- liste ekranı ---------- */
@@ -450,7 +450,7 @@
         return a.kurum.localeCompare(b.kurum, 'tr');
       });
       ui.bosalt(listeKap);
-      sayac.textContent = L.length + ' ilan gösteriliyor' + (L.length !== gorunur.length ? ' (açık ' + gorunur.length + ' ilandan)' : '') + '.' + (suz.il === 'tercih' ? ' Görev yeri bilinmeyen ilanlar da listede.' : '');
+      sayac.textContent = L.length + ' ilan gösteriliyor' + (L.length !== gorunur.length ? ' (açık ' + gorunur.length + ' ilandan)' : '') + '.' + (suz.il === 'tercih' ? ' Görev yeri bilinmeyen ilanlar da listede.' : '') + (L.length ? ' Bir ilanın bağlantısı açılmazsa kaynak sitede (kamuilan.sbb.gov.tr) kurum adını ara.' : '');
       if (suz.il === 'tercih' && ilDisi) listeKap.appendChild(el('p', { class: 'il-not' }, ilDisi + ' ilan tercih ettiğin iller dışında olduğu için gizli. ', el('button', { type: 'button', class: 'dugme sade kucuk', onclick: function () { suz.il = ''; ilSec.value = ''; listeyiCiz(); } }, 'Bütün illeri göster')));
       if (!L.length) {
         listeKap.appendChild(ui.kart(null, ui.bos({ simge: 'ilan', baslik: 'Bu süzgeçle ilan çıkmadı', metin: 'Süzgeçleri temizleyince açık ilanların hepsi yeniden görünür.', eylem: { ad: 'Süzgeçleri temizle', tikla: function () { suz.ara = ''; suz.sinif = ''; suz.tur = ''; suz.ogrenim = ''; suz.il = ''; suz.adet = 30; CM.ekran.yenile(); } } })));

@@ -202,7 +202,7 @@
   function zorlanmaKart() {
     return el('section', { class: 'kart sakin', 'aria-label': 'Zorlandığında' },
       el('h2', { class: 'kart-baslik' }, 'Zorlandığında'),
-      el('p', 'Kendini çok yorgun ya da bunalmış hissediyorsan okulundaki rehber öğretmenle ya da güvendiğin bir yetişkinle konuş. Mola vermek geri kalmak değildir.'));
+      el('p', 'Kendini çok yorgun ya da bunalmış hissediyorsan ' + ((V.al('profil', {}) || {}).on8Alti === false ? 'güvendiğin biriyle ya da bir uzmanla' : 'okulundaki rehber öğretmenle ya da güvendiğin bir yetişkinle') + ' konuş. Mola vermek geri kalmak değildir.'));
   }
 
   function ciz(kap, param) {

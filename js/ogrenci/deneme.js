@@ -44,7 +44,7 @@
         var top = sor.reduce(function (x, y) { return x + (y || 0); }, 0);
         testler[t.kod] = { kod: t.kod, ad: t.ad, soru: num(t.soru) ? t.soru : null, oturum: o.kod };
         if (L.length > 1 && sor.every(function (x) { return x != null; }) && (!num(t.soru) || top === t.soru)) {
-          L.forEach(function (d, i) { B.push({ kod: d.kod, ad: dersAd[d.kod] || d.ad || d.kod, soru: sor[i], test: t.kod, testAd: t.ad, oturum: o.kod, tur: 'ders' }); });
+          L.forEach(function (d, i) { B.push({ kod: d.kod, ad: dersAd[d.kod] || d.ad || d.kod, soru: sor[i], yak: !num(d.soru), test: t.kod, testAd: t.ad, oturum: o.kod, tur: 'ders' }); });   // yak: sayı kılavuzdaki yaklaşık yüzdeden
         } else {
           var tek = L.length === 1, kod = tek ? L[0].kod : t.kod;
           B.push({ kod: kod, ad: tek ? (dersAd[kod] || t.ad) : t.ad, soru: num(t.soru) ? t.soru : (tek ? sor[0] : null), test: t.kod, testAd: t.ad, oturum: o.kod, tur: 'test' });
@@ -113,6 +113,9 @@
     if (!once.length) return null;
     var o = { onceki: once.length, ortNet: yuv(ort(once.map(function (x) { return x.toplamNet; }))), birimler: [] };
     o.fark = yuv(h.toplamNet - o.ortNet);
+    // Üst üste düşüş: son iki önceki deneme ve bu deneme, her adımda en az bir net aşağı.
+    var sonIki = once.slice(-2).map(function (x) { return x.toplamNet; });
+    o.ustUste = sonIki.length === 2 && sonIki[1] <= sonIki[0] - 1 && h.toplamNet <= sonIki[1] - 1;
     h.birimler.forEach(function (b) {
       var es = []; once.forEach(function (x) { x.birimler.forEach(function (y) { if (y.kod === b.kod) es.push(y.net); }); });
       if (!es.length) return;
@@ -212,15 +215,21 @@
         if (art.length) P.push(el('p', 'Farkı en çok ' + art.map(function (b) { return b.ad + ' (' + farkYaz(b.fark) + ')'; }).join(' ve ') + ' getirdi.'));
         if (az.length) P.push(el('p', { class: 'ikincil' }, 'Geride kalan: ' + az.map(function (b) { return b.ad + ' (' + farkYaz(b.fark) + ')'; }).join(', ') + '.'));
       } else if (kr.fark <= -1) {
-        P.push(el('p', 'Bu deneme ' + n + ' ', el('b', ui.sayi(-kr.fark) + ' net aşağıda'), '. Bir deneme tek bir günün fotoğrafıdır; gidişi tek deneme belirlemez.'));
+        // Üç deneme üst üste düştüyse "tek deneme" demek inandırıcı olmaz; düşüşü adıyla söyle, suçlamadan yol göster.
+        P.push(el('p', 'Bu deneme ' + n + ' ', el('b', ui.sayi(-kr.fark) + ' net aşağıda'), kr.ustUste
+          ? '. Son üç denemede netin her seferinde düştü. Bu, emeğinin boşa gittiğini göstermez: yorgunluk, uykusuzluk, denemenin zorluğu ya da yeni açılan konular da neti aşağı çeker.'
+          : '. Bir deneme tek bir günün fotoğrafıdır; gidişi tek deneme belirlemez.'));
+        if (kr.ustUste) P.push(el('p', 'Yeni bir denemeye girmeden önce birkaç günü aşağıdaki derslerin yanlışlarına ayırmak, üst üste deneme çözmekten daha çok işe yarar.'));
         if (az.length) {
           P.push(el('p', 'Farkın çoğu ' + (az.length === 1 ? 'şu dersten' : 'şu iki dersten') + ' geliyor:'));
           P.push(el('ul', { class: 'madde-liste' }, az.map(function (b) {
             var ok = okuma(b);
             return el('li', ui.simge('oksag', { boyut: 18 }), el('span', el('b', b.ad), ' ' + farkYaz(b.fark) + ' net (' + b.d + ' D, ' + b.y + ' Y, ' + b.b + ' B)' + (ok ? ' · ' + ok : '') + '.'));
           })));
-          var kalan = kr.birimler.length - az.length;
-          if (kalan > 0) P.push(el('p', { class: 'ikincil' }, 'Diğer ' + kalan + ' ders ortalamana yakın ya da üstünde.'));
+          // Geri kalanların hepsi "yakın ya da üstünde" olmayabilir: yarım netten çok düşenleri ayrı say (alttaki tabloyla çelişmesin).
+          var dusen = kr.birimler.filter(function (b) { return b.fark <= -0.5; }).length - az.length, kalan = kr.birimler.length - az.length - dusen;
+          if (dusen > 0) P.push(el('p', { class: 'ikincil' }, dusen + ' derste daha küçük bir düşüş var' + (kalan > 0 ? '; ' + kalan + ' ders ortalamana yakın ya da üstünde.' : '.')));
+          else if (kalan > 0) P.push(el('p', { class: 'ikincil' }, 'Diğer ' + kalan + ' ders ortalamana yakın ya da üstünde.'));
         }
         if (neden) P.push(el('blockquote', { class: 'gd-neden' }, el('span', { class: 'ikincil' }, 'Başlarken kendin yazmıştın:'), el('p', '“' + neden + '”')));
       } else {
@@ -381,7 +390,7 @@
           var D = kutu('D', 'Doğru', 'd', v.d), Yk = kutu('Y', 'Yanlış', 'y', v.y), B = kutu('B', 'Boş', 'b', v.b);
           var net = el('output', { class: 'gd-db-net rakam', 'aria-label': bi.ad + ' net' }, '—'), uy = el('span', { class: 'uyari-satir gd-db-uyari', role: 'alert' });
           var kok = el('div', { class: 'gd-db-satir', role: 'group', 'aria-label': bi.ad },
-            el('div', { class: 'gd-db-ad' }, el('b', bi.ad), el('span', { class: 'ikincil' }, bi.soru != null ? bi.soru + ' soru' : 'soru sayısı kılavuzda yok')),
+            el('div', { class: 'gd-db-ad' }, el('b', bi.ad), el('span', { class: 'ikincil' }, bi.soru != null ? (bi.yak ? 'yaklaşık ' : '') + bi.soru + ' soru' : 'soru sayısı kılavuzda yok')),
             D.kok, Yk.kok, B.kok, el('div', { class: 'gd-db-netkap' }, el('span', { class: 'ikincil', 'aria-hidden': 'true' }, 'Net'), net), uy);
           girisler[bi.kod] = { d: D.g, y: Yk.g, b: B.g, net: net, uyari: uy, kok: kok, birim: bi };
           satirKap.appendChild(kok);

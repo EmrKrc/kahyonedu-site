@@ -68,7 +68,10 @@
   function durustKutu(a) {
     var kurum = a.program.kurum || 'ÖSYM', kay = a.program.kaynaklar || {}, adres = kay.kilavuz || kay.kilavuzPdf;
     return ui.bilgi([
-      el('span', 'ÖSYM/MEB puanı, o sınava girenlerin sonuçlarına göre standart puanla hesaplar. Bu yüzden netten kesin puan hesaplanamaz; burada hedefini net olarak tutarız.'),
+      // Yanlışın doğruyu götürmediği sınavda (YDS) puan standart puanla hesaplanmaz; o cümle orada yanlış olurdu.
+      el('span', a.program.yanlisGoturur === 0
+        ? 'Bu sınavda yanlışlar doğruyu götürmez; netin doğru sayındır. Burada puan hesaplamayız; hedefini net olarak tutarız.'
+        : kurum + ', puanı o sınava girenlerin sonuçlarına göre standart puanla hesaplar. Bu yüzden netten kesin puan hesaplanamaz; burada hedefini net olarak tutarız.'),
       adres ? el('span', el('a', { href: adres, target: '_blank', rel: 'noopener noreferrer' }, kurum + ' ' + (a.program.kilavuzYili || '') + ' kılavuzu'), ' (resmî site, yeni sekmede açılır)') : null
     ]);
   }

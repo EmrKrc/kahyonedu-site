@@ -122,14 +122,14 @@ body.rehberde .kabuk{display:none}
 }
 @media (min-width:1024px){
   .kabuk{display:grid;grid-template-columns:264px minmax(0,1fr)}
-  .yan{display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;height:100dvh;padding:24px 16px;border-right:1px solid var(--cizgi);background:var(--yuzey);overflow-y:auto}
+  .yan{display:flex;flex-direction:column;gap:12px;position:sticky;top:0;height:100vh;height:100dvh;padding:16px 16px;border-right:1px solid var(--cizgi);background:var(--yuzey);overflow-y:auto}
   .yan .marka{padding:0 8px}
-  .yan-menu{display:grid;gap:2px}
-  .yan-oge{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:12px;color:var(--yazi);text-decoration:none;font-weight:500}
+  .yan-menu{display:grid;gap:0}
+  .yan-oge{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:var(--yazi);text-decoration:none;font-weight:500}
   .yan-oge:hover{background:var(--yuzey2)}
   .yan-oge[aria-current="page"]{background:var(--vurgu-zemin);color:var(--vurgu-yazi);font-weight:650}
   .yan-ayrac{border:0;border-top:1px solid var(--cizgi);margin:8px 12px}
-  .yan-grup{margin:12px 12px 2px;padding-top:10px;border-top:1px solid var(--cizgi);color:var(--yazi2);font-size:.875rem;font-weight:650}
+  .yan-grup{margin:4px 12px 0;padding-top:6px;border-top:1px solid var(--cizgi);color:var(--yazi2);font-size:.875rem;font-weight:650}
   .yan-alt{margin-top:auto;padding:0 12px;color:var(--yazi2);font-size:.875rem}
   .alt{display:none}
   .ust{position:static;border-bottom:0;background:transparent;min-height:0;padding:32px 32px 0;max-width:calc(var(--en) + 64px);width:100%;margin:0 auto}
@@ -347,6 +347,8 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .soz q{font-size:1.125rem;font-weight:500;line-height:1.5;quotes:"“" "”";text-wrap:pretty}
 .soz cite{font-style:normal;color:var(--yazi2);font-size:.875rem}
 .soz cite b{color:var(--yazi);font-weight:600}
+.soz-sozcuk{margin:2px 0 0;color:var(--yazi2);font-size:.875rem;line-height:1.5}
+.soz-sozcuk b{font-weight:600}
 
 /* ───────── ilk gün rehberi ───────── */
 .rehber{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;max-width:680px;margin:0 auto;padding:calc(12px + var(--ustg)) 20px calc(16px + var(--altg))}
@@ -366,14 +368,16 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .rehber-madde span{color:var(--yazi2)}
 .secenekler{display:grid;gap:8px}
 @media (min-width:600px){.secenekler.iki{grid-template-columns:1fr 1fr}}
+.secenekler > .ig-alt{grid-column:1/-1;padding:4px 2px 10px}
 @media (min-width:768px){.rehber{padding-top:40px}.rehber-govde h2{font-size:1.875rem}}
 
 /* ───────── Bugün ekranı ───────── */
 .bugun{display:flex;flex-direction:column;gap:16px}
 .bugun-kol{display:contents}
-.bugun .b-selam{order:1}.bugun .b-oneri{order:2}.bugun .b-sayac,.bugun .b-sayac-yok{order:3}.bugun .b-ders{order:4}.bugun .b-hedef{order:5}
-.bugun .b-soz{order:6}.bugun .b-hafta{order:7}.bugun .b-tekrar{order:8}.bugun .b-odev{order:9}.bugun .b-dinlenme{order:10}
-.bugun .b-ilkgun{order:11}.bugun .b-yedek{order:12}.bugun .b-not{order:13}
+/* Telefon sırası: önce "ne çalışacağım", sonra süresi olan şeyler (yaklaşan tarih, yedek, ödev, tekrar), en sonda bilgi kartları. Sırasız kart (order:0) selamın üstüne çıkar; her karta sıra ver. */
+.bugun .b-selam{order:1}.bugun .b-oneri{order:2}.bugun .b-ders{order:3}.bugun .b-yaklasan{order:4}.bugun .b-sayac,.bugun .b-sayac-yok{order:5}.bugun .b-hedef{order:6}
+.bugun .b-yedek{order:7}.bugun .b-ilkgun{order:8}.bugun .b-odev{order:9}.bugun .b-tekrar{order:10}.bugun .b-soz{order:12}.bugun .b-hafta{order:13}
+.bugun .b-paylas{order:14}.bugun .b-dinlenme{order:15}.bugun .b-not{order:17}
 .b-selam h2{font-size:1.5rem}
 .b-selam p{color:var(--yazi2)}
 .b-sayac{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 16px}

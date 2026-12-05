@@ -481,12 +481,13 @@
       s.ozet ? el('p', { class: 'grafik-ozet' }, s.ozet) : null,
       gizliTablo(s.baslik, ['', s.birim || 'Değer'], veri.map(function (v) { return [v.uzunAd || v.ad, v.not != null && !v.deger ? String(v.not) : yaz(+v.deger || 0) + (s.birim ? ' ' + s.birim : '')]; })));
   }
-  /* cizgiGrafik({baslik, veri:[{ad, deger}], seriler:[{ad, veri:[…]}], birim, hedef, ozet}) → <figure class="grafik"> */
+  /* cizgiGrafik({baslik, veri:[{ad, deger}], seriler:[{ad, veri:[…]}], birim, hedef, taban, enAz, ozet}) → <figure class="grafik"> */
   function cizgiGrafik(s) {
     var seriler = s.seriler || [{ ad: s.birim || 'Değer', veri: s.veri || [] }];
     var hepsi = [];
     seriler.forEach(function (r) { r.veri.forEach(function (v) { if (v.deger != null) hepsi.push(+v.deger); }); });
     if (s.hedef != null) hepsi.push(+s.hedef);
+    if (s.taban != null) hepsi.push(+s.taban);   // eksenin kapsayacağı taban değer (ör. 0); çizgi çizilmez
     var mn = hepsi.length ? Math.min.apply(null, hepsi) : 0, mx = hepsi.length ? Math.max.apply(null, hepsi) : 1;
     var pay = (mx - mn) * 0.15 || 1; mn = Math.max(s.enAz != null ? s.enAz : -Infinity, mn - pay); mx = mx + pay;
     var n = Math.max.apply(null, seriler.map(function (r) { return r.veri.length; }).concat([1]));

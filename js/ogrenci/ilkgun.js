@@ -67,9 +67,16 @@
             }), { ipucu: 'Seçersen alan testin de ders listene eklenir.' }));
           }
         }
-        if (alt.firstChild) kok.appendChild(alt);
+        // Alan / branş seçimi ve durum notu seçilen sınavın HEMEN altına gelir: listenin sonunda kalınca telefonda
+        // ekranın dışında kalıyor, öğrenci alanını seçmeden "Devam"a basıyordu.
+        if (alt.firstChild) {
+          alt.classList.add('ig-alt');
+          var secB = liste.querySelector('[data-kod="' + p.kod + '"]');
+          if (secB) secB.insertAdjacentElement('afterend', alt); else kok.appendChild(alt);
+          if (odakKod) setTimeout(function () { try { alt.scrollIntoView({ block: 'nearest' }); } catch (e) { /* yok say */ } }, 0);
+        }
       }
-      if (odakKod) { var o = kok.querySelector('[data-kod="' + odakKod + '"]'); if (o) o.focus(); }
+      if (odakKod) { var o = kok.querySelector('[data-kod="' + odakKod + '"]'); if (o) o.focus({ preventScroll: true }); }
     }
     ciz();
     return kok;
@@ -103,7 +110,9 @@
     }
     ciz();
     kok.appendChild(liste); kok.appendChild(elleAlan);
-    if (aciklanmayan.length) kok.appendChild(ui.bilgi(aciklanmayan.map(function (x) { return x.ad; }).join(', ') + ': tarih henüz açıklanmadı; açıklanınca eklenecek.', 'uyari'));
+    // Takvimde hiç olmayan sınavda (durumNotu) "henüz açıklanmadı" demek o yıl sınav varmış gibi okunur; verideki notu aynen göster.
+    if (p && p.durumNotu && !resmi.length) kok.appendChild(ui.bilgi(p.durumNotu + ' Hazırlığını yine burada tutabilirsin; istersen kendi hedef tarihini gir.', 'uyari'));
+    else if (aciklanmayan.length) kok.appendChild(ui.bilgi(aciklanmayan.map(function (x) { return x.ad; }).join(', ') + ': tarih henüz açıklanmadı; açıklanınca eklenecek.', 'uyari'));
     if (p && p.kaynaklar && p.kaynaklar.takvim) {
       kok.appendChild(el('p', { class: 'ikincil' }, 'Tarihler resmî takvimden alınmıştır; değişebilir. ',
         el('a', { href: p.kaynaklar.takvim, target: '_blank', rel: 'noopener noreferrer' }, 'Resmî takvimi aç'), ' (yeni sekmede, ' + (p.kurum || 'kurum') + ' sitesi).'));
@@ -118,7 +127,7 @@
     if (!(t.haftaHedefGun >= 1 && t.haftaHedefGun <= 7)) t.haftaHedefGun = 5;
     var sayi = ui.sayiAlani({ deger: t.gunlukHedefDk, min: 15, max: 600, adim: 15, etiket: 'Günlük hedef', birim: 'dakika', degisti: function (v) { t.gunlukHedefDk = v; hizli.koy(null); ozet(); if (degisti) degisti(); } });
     var hizli = ui.cipSecim({
-      etiket: 'Hazır süreler', secili: t.gunlukHedefDk, secenekler: (lgs ? [45, 60, 90, 120] : [60, 90, 120, 180, 240]).map(function (d) { return { deger: d, ad: T.dkYaz(d) }; }),
+      etiket: 'Hazır süreler', secili: t.gunlukHedefDk, secenekler: (lgs ? [45, 60, 90, 120] : [30, 60, 90, 120, 180, 240]).map(function (d) { return { deger: d, ad: T.dkYaz(d) }; }),
       degisti: function (v) { if (v == null) return; t.gunlukHedefDk = v; sayi.koy(v); ozet(); if (degisti) degisti(); }
     });
     var ozetEl = el('p', { class: 'ikincil', 'aria-live': 'polite' });
@@ -173,7 +182,16 @@
     var t = taslakAl(), adim = 0;
     var govde = el('div', { class: 'rehber-govde' }), noktalar = el('div', { class: 'rehber-adim', 'aria-hidden': 'true' });
     var geri = ui.dugme('Geri', { tur: 'ikinci', tikla: function () { git(adim - 1); } });
-    var ileri = ui.dugme('Devam', { tur: 'ana', tikla: function () { if (adim >= ADIM.length - 1) bitir(); else git(adim + 1); } });
+    var ileri = ui.dugme('Devam', { tur: 'ana', tikla: function () {
+      // Alanı olan sınavda (YKS) alan seçilmeden geçilmez: dersler ve testler alana göre gelir.
+      var pp = adim === 1 ? CM.sinav.program(t.program) : null;
+      if (pp && pp.alanlar && pp.alanlar.length && !t.alan) {
+        ui.bildir('Önce alanını seç (' + pp.alanlar.map(function (x) { return x.ad; }).join(', ') + '). Sonradan değiştirebilirsin.');
+        var ig = govde.querySelector('.ig-alt'); if (ig) { try { ig.scrollIntoView({ block: 'center' }); var ic = ig.querySelector('button'); if (ic) ic.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+        return;
+      }
+      if (adim >= ADIM.length - 1) bitir(); else git(adim + 1);
+    } });
     var gec = ui.dugme('Şimdilik geç', { tur: 'sade', tikla: function () { bitir(); } });
     var sayac = el('span', { class: 'ikincil' });
     var kok = el('div', { class: 'rehber', role: 'region', 'aria-label': 'İlk kurulum' },

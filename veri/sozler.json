@@ -4,6 +4,7 @@
  "sozler": [
   {
    "metin": "Dünyada her şey için, medeniyet için, hayat için, muvaffakiyet için en hakiki mürşit ilimdir, fendir.",
+   "aciklama": "muvaffakiyet = başarı · hakiki = gerçek · mürşit = yol gösterici",
    "kisi": "Mustafa Kemal Atatürk",
    "kaynak": "Samsun'da öğretmenlere konuşma, 22 Eylül 1924 · Atatürk'ün Söylev ve Demeçleri II",
    "ataturk": true,
@@ -11,6 +12,7 @@
   },
   {
    "metin": "Terbiyedir ki, bir milleti ya hür, müstakil, şanlı, âli bir heyet-i içtimaiye hâlinde yaşatır, ya bir milleti esaret ve sefalete terk eder.",
+   "aciklama": "terbiye = eğitim · müstakil = bağımsız · âli = yüce · heyet-i içtimaiye = toplum · esaret = tutsaklık · sefalet = yoksulluk",
    "kisi": "Mustafa Kemal Atatürk",
    "kaynak": "Samsun'da öğretmenlere konuşma, 22 Eylül 1924 · Atatürk'ün Söylev ve Demeçleri II",
    "ataturk": true,
@@ -18,6 +20,7 @@
   },
   {
    "metin": "Yeni nesli; Cumhuriyetin fedakâr muallim ve mürebbileri, sizler yetiştireceksiniz, yeni nesil, sizin eseriniz olacaktır.",
+   "aciklama": "nesil = kuşak · muallim = öğretmen · mürebbi = eğitici",
    "kisi": "Mustafa Kemal Atatürk",
    "kaynak": "Ankara, Muallimler Birliği Kongresi, 25 Ağustos 1924 · Atatürk'ün Söylev ve Demeçleri II",
    "ataturk": true,
@@ -25,6 +28,7 @@
   },
   {
    "metin": "Cumhuriyet; fikren, ilmen, fennen, bedenen kuvvetli ve yüksek seciyeli muhafızlar ister.",
+   "aciklama": "fikren, ilmen, fennen, bedenen = düşünce, bilim, fen ve beden bakımından · seciye = karakter · muhafız = koruyucu",
    "kisi": "Mustafa Kemal Atatürk",
    "kaynak": "Ankara, Muallimler Birliği Kongresi, 25 Ağustos 1924 · Atatürk'ün Söylev ve Demeçleri II",
    "ataturk": true,
@@ -32,6 +36,7 @@
   },
   {
    "metin": "İlim ve fen nerede ise oradan alacağız ve her ferd-i milletin kafasına koyacağız. İlim ve fen için kayıt ve şart yoktur.",
+   "aciklama": "ilim = bilim · ferd-i millet = milletin her bireyi",
    "kisi": "Mustafa Kemal Atatürk",
    "kaynak": "Bursa'da öğretmenlere konuşma, 27 Ekim 1922 · Atatürk'ün Söylev ve Demeçleri II",
    "ataturk": true,
@@ -39,6 +44,7 @@
   },
   {
    "metin": "Evet, milletimizin siyasi, içtimai hayatında, milletimizin fikrî terbiyesinde de rehberimiz ilim ve fen olacaktır.",
+   "aciklama": "içtimai = toplumsal · fikrî terbiye = düşünce eğitimi · rehber = yol gösteren",
    "kisi": "Mustafa Kemal Atatürk",
    "kaynak": "Bursa'da öğretmenlere konuşma, 27 Ekim 1922 · Atatürk'ün Söylev ve Demeçleri II",
    "ataturk": true,
@@ -46,6 +52,7 @@
   },
   {
    "metin": "Ey yükselen yeni nesil! İstikbal sizindir. Cumhuriyeti biz tesis ettik; onu ilâ ve idame edecek sizsiniz.",
+   "aciklama": "istikbal = gelecek · tesis etmek = kurmak · ilâ = yükseltme · idame = sürdürme",
    "kisi": "Mustafa Kemal Atatürk",
    "kaynak": "Dumlupınar konuşması, 30 Ağustos 1924 · Atatürk'ün Söylev ve Demeçleri II",
    "ataturk": true,
@@ -53,6 +60,7 @@
   },
   {
    "metin": "Gençler! Cesaretimizi takviye ve idame eden sizsiniz.",
+   "aciklama": "takviye = güçlendirme · idame = sürdürme",
    "kisi": "Mustafa Kemal Atatürk",
    "kaynak": "Dumlupınar konuşması, 30 Ağustos 1924 · Atatürk'ün Söylev ve Demeçleri II",
    "ataturk": true,
@@ -74,6 +82,7 @@
   },
   {
    "metin": "… zafer “zafer benimdir” diyebilenindir; muvaffakiyet, “muvaffak olacağım” diye başlayan ve “muvaffak oldum” diyebilenindir.",
+   "aciklama": "muvaffakiyet = başarı · muvaffak olmak = başarmak",
    "kisi": "Mustafa Kemal Atatürk",
    "kaynak": "Konya konuşması, 11 Ocak 1925 · Atatürk'ün Söylev ve Demeçleri III",
    "ataturk": true,
@@ -81,6 +90,7 @@
   },
   {
    "metin": "Küçük hanımlar, küçük beyler! Sizler hepiniz atinin bir gülü, yıldızı, bir nur-ı ikbalisiniz. … Kendinizin ne kadar mühim, kıymetli olduğunuzu düşünerek ona göre çalışınız.",
+   "aciklama": "ati = gelecek · nur = ışık · ikbal = baht açıklığı · mühim = önemli · kıymetli = değerli",
    "kisi": "Mustafa Kemal Atatürk",
    "kaynak": "Bursa'da çocuklara konuşma, 17 Ekim 1922 · Atatürk'ün Söylev ve Demeçleri II",
    "ataturk": true,
@@ -88,6 +98,7 @@
   },
   {
    "metin": "Çalışmak demek, boşuna yorulmak, terlemek değildir. İcabat-ı zamana göre ilim ve fen ve her türlü ihtiraat-ı medeniyeden azami derecede istifade etmek zaruridir.",
+   "aciklama": "icabat-ı zaman = zamanın gerekleri · ihtiraat-ı medeniye = uygarlığın buluşları · azami = en çok · istifade etmek = yararlanmak · zaruri = zorunlu",
    "kisi": "Mustafa Kemal Atatürk",
    "kaynak": "Akhisar konuşması, 5 Şubat 1923 · Atatürk'ün Söylev ve Demeçleri II",
    "ataturk": true,
@@ -102,6 +113,7 @@
   },
   {
    "metin": "Geçen zamana nispetle daha çok çalışacağız. Daha az zamanda, daha büyük işler başaracağız.",
+   "aciklama": "nispetle = oranla",
    "kisi": "Mustafa Kemal Atatürk",
    "kaynak": "Onuncu Yıl Nutku, Ankara, 29 Ekim 1933 · Atatürk'ün Söylev ve Demeçleri III",
    "ataturk": true,
@@ -109,6 +121,7 @@
   },
   {
    "metin": "Milletleri kurtaranlar yalnız ve ancak muallimlerdir.",
+   "aciklama": "muallim = öğretmen",
    "kisi": "Mustafa Kemal Atatürk",
    "kaynak": "İzmir Erkek Öğretmen Okulu'nda konuşma, 14 Ekim 1925 · Atatürk'ün Söylev ve Demeçleri III",
    "ataturk": true,
@@ -116,6 +129,7 @@
   },
   {
    "metin": "Biz cahil dediğimiz vakit mutlaka mektepte okumamış olanları kastetmiyoruz. Kastettiğim ilim, hakikati bilmektir.",
+   "aciklama": "mektep = okul · kastetmek = demek istemek · hakikat = gerçek",
    "kisi": "Mustafa Kemal Atatürk",
    "kaynak": "Tarsus'ta çiftçilere konuşma, 18 Mart 1923 · Atatürk'ün Söylev ve Demeçleri II",
    "ataturk": true,
@@ -137,6 +151,7 @@
   },
   {
    "metin": "Âtiyi karanlık görerek azmi bırakmak... / Alçak bir ölüm varsa, emînim, budur ancak.",
+   "aciklama": "âti = gelecek · azim = kararlılık",
    "kisi": "Mehmet Âkif Ersoy",
    "kaynak": "Safahat · “Âtiyi Karanlık Görerek Azmi Bırakmak”",
    "ataturk": false,
@@ -151,6 +166,7 @@
   },
   {
    "metin": "Ayînesi iştir kişinin lâfa bakılmaz / Şahsın görünür rütbe-i aklı eserinde",
+   "aciklama": "ayîne = ayna · rütbe-i akıl = aklın derecesi",
    "kisi": "Ziya Paşa",
    "kaynak": "Terkîb-i Bend",
    "ataturk": false,

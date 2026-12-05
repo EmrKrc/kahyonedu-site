@@ -16,6 +16,9 @@ body.veli .serit-kap{bottom:calc(16px + var(--altg));left:50%}
 
 .vl-cocuklar,.vl-hafta{max-width:520px}
 .vl-gelen .kart-baslik{font-size:1.25rem}
+.vl-guven{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;list-style:none}
+.vl-guven li{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--yazi)}
+.vl-guven li .ik{flex:none;color:var(--vurgu)}
 .vl-bekleyen{border-color:var(--sari-dolgu);background:var(--sari-zemin)}
 .vl-sorular{display:grid;gap:10px}
 .vl-sorular li{padding:12px 14px;border-radius:var(--r2);background:var(--vurgu-zemin);color:var(--yazi);font-size:1.0625rem;line-height:1.45}
@@ -44,10 +47,10 @@ body.veli .serit-kap{bottom:calc(16px + var(--altg));left:50%}
 }
 @media (min-width:1024px){
   body.veli .ekran{max-width:var(--en);padding:20px 24px 48px}
-  .vl-ana{grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr)}
+  .izgara.iki.vl-ana{grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr)}
   /* Sol sütun daraldığı için özetin içindeki ikili ızgara 1366'dan önce tek sütuna iner. */
   .vl-ana > :first-child .izgara.iki{grid-template-columns:minmax(0,1fr)}
 }
 @media (min-width:1366px){.vl-ana > :first-child .izgara.iki{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Tablet: iki sütun sıkışmasın; özet tam genişlikte, içindeki kartlar ikili. */
-@media (min-width:768px) and (max-width:1023px){.vl-ana{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:768px) and (max-width:1023px){.izgara.iki.vl-ana{grid-template-columns:minmax(0,1fr)}}

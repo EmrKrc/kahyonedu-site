@@ -199,7 +199,7 @@
     });
     var c = [];
     if (enCokDers) c.push('Son 30 günde en çok vakit verdiğin ders: ' + enCokDers.ad + ' (' + T.dkYaz(enCokDers.sure) + ').');
-    if (hic.length && (hepsiTest.length || enCokDers)) c.push('En az dokunduğun dersler, henüz hiç kayıt girilmeyenler: ' + hic.slice(0, 4).join(', ') + (hic.length > 4 ? ' ve ' + (hic.length - 4) + ' ders daha' : '') + '.');
+    if (hic.length && (hepsiTest.length || enCokDers)) c.push('Henüz hiç kayıt girmediğin dersler: ' + hic.slice(0, 4).join(', ') + (hic.length > 4 ? ' ve ' + (hic.length - 4) + ' ders daha' : '') + '.');
     else if (enEski && dersler.length > 1 && T.gunFark(T.bugun(), enEski.son) >= 3) c.push('En az dokunduğun ders: ' + enEski.ad + ' (son kayıt ' + T.goreli(enEski.son) + ').');
     if (c.length) kart.appendChild(ui.bilgi(c.map(function (x) { return el('p', x); })));
     return kart;

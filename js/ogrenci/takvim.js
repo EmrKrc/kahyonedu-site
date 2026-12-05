@@ -139,6 +139,14 @@
     sira.forEach(function (d) {
       var on = ortakOnEk(d.kayitlar.map(function (k) { return String(k.ad || ''); }));
       d.ad = on.length >= 4 ? on : (p.kisaAd || p.ad);
+      // "e-YDS 2027/7 Arapça/Rusça" + "e-YDS 2027/8 Almanca/Fransızca" → "e-YDS 2027/7–8" (yalnız "e-YDS" kalıp oturum numarası kaybolmasın)
+      var adlar = d.kayitlar.map(function (k) { return String(k.ad || ''); });
+      if (adlar.length > 1) {
+        var ham = adlar[0], hi;
+        adlar.forEach(function (x) { hi = 0; while (hi < ham.length && hi < x.length && ham[hi] === x[hi]) hi++; ham = ham.slice(0, hi); });
+        var nolar = adlar.map(function (x) { var m = /^(\d+)(?!\d)/.exec(x.slice(ham.length)); return m ? m[1] : null; });
+        if (/\/$/.test(ham) && nolar.every(Boolean)) d.ad = ham + nolar.join('–');
+      }
       var gunler = d.kayitlar.map(function (k) { return k.tarih; }).filter(isoGecerli).sort();
       d.ilk = gunler[0] || null; d.son = gunler[gunler.length - 1] || null;
       d.bitti = d.son ? d.son < T().bugun() : false;
@@ -341,6 +349,9 @@
     } else {
       var govde = [];
       if (program.durumNotu) govde.push(ui.bilgi(program.durumNotu, 'uyari'));
+      // Takvimde olmayan sınav (2027'de KPSS Lisans/Ön Lisans/Ortaöğretim): son uygulama günü veride varsa söyle, yol göster.
+      if (program.durumNotu && isoGecerli(program.sonUygulama) && !L.some(function (d) { return d.ilk; })) govde.push(el('p',
+        'Son sınav ' + t.trTarih(program.sonUygulama, { yil: true }) + ' günü yapıldı. Yeni tarih açıklanınca buraya eklenir; o zamana kadar aşağıdan kendi hedef tarihini ekleyip çalışmanı sürdürebilirsin.'));
       var gelecek = L.filter(function (d) { return !d.bitti; });
       if (L.length > 1) {
         var elleMi = isoGecerli(profil.sinavTarihi) && !sec.secilmis && profil.sinavTarihi >= bugun;

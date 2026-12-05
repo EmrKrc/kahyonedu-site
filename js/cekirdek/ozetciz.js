@@ -83,7 +83,9 @@
       k.appendChild(el('p', top > 0
         ? ad + (buHafta ? ' bu hafta ' : ' o hafta ') + calisilan + ' gün, toplam ' + T.dkYaz(top) + ' çalıştı.'
         : (buHafta ? 'Bu hafta için henüz çalışma kaydı girilmemiş.' : 'O hafta için çalışma kaydı girilmemiş.')));
-      k.appendChild(el('div', { class: 'sira', style: 'gap:12px 28px' },
+      // Hiç kayıt yoksa "0 / 7" ve "0 dk" kutuları yazılmaz: kayıt girilmemiş olması, çalışılmadığı anlamına gelmez.
+      if (top === 0) k.appendChild(el('p', { class: 'ikincil' }, 'Süreler uygulamaya elle girilir; kayıt olmaması o hafta çalışılmadığını göstermez.'));
+      else k.appendChild(el('div', { class: 'sira', style: 'gap:12px 28px' },
         olcu('Çalışılan gün', calisilan + ' / 7'),
         olcu('Toplam süre', T.dkYaz(top)),
         Array.isArray(o.dn) ? olcu('Dinlenme günü', String(dn.length)) : null));
@@ -100,8 +102,9 @@
       if (o.hd) aciklama.push('Kesik çizgi günlük hedefi gösterir: ' + T.dkYaz(o.hd) + '.');
       if (dn.length) aciklama.push('“ara” yazan günler planlı dinlenme günüdür.');
       if (!bitti) aciklama.push('Özet ' + T.GUN[(idx + 1) % 7] + ' günü hazırlandı' + (veri.some(function (v) { return v.not === '–'; }) ? '; “–” olan günler o sırada henüz gelmemişti.' : '.'));
-      k.appendChild(ui.cubukGrafik({ baslik: 'Günlere göre çalışma (dakika)', birim: 'dk', hedef: o.hd || 0, veri: veri, ozet: aciklama.join(' ') }));
-      if (o.og != null) {
+      if (top > 0) k.appendChild(ui.cubukGrafik({ baslik: 'Günlere göre çalışma (dakika)', birim: 'dk', hedef: o.hd || 0, veri: veri, ozet: aciklama.join(' ') }));
+      else if (!bitti) k.appendChild(el('p', { class: 'ikincil' }, 'Özet ' + T.GUN[(idx + 1) % 7] + ' günü hazırlandı; hafta henüz bitmemişti.'));
+      if (o.og != null && top > 0) {
         k.appendChild(el('p', { class: 'ikincil' }, bitti
           ? 'Bir önceki hafta toplam ' + T.dkYaz(o.og) + ', bu özetin haftası ' + T.dkYaz(top) + '.'
           : 'Bir önceki haftanın tamamı ' + T.dkYaz(o.og) + ' idi. Özet hafta bitmeden hazırlandığı için ikisi yan yana okunmaz.'));
@@ -129,7 +132,10 @@
       gunlu.length ? el('div', { class: 'liste' }, gunlu.map(function (x) {
         return ui.satir({ baslik: x[0], sag: 'son kayıt ' + x[1] + ' gün önce' });
       })) : null,
-      hic.length ? el('p', el('span', { class: 'ikincil' }, 'Henüz kaydı olmayan dersler: '), hic.map(function (x) { return x[0]; }).join(', ') + '.') : null,
+      hic.length ? el('p', el('span', { class: 'ikincil' }, 'Uygulamada henüz kaydı olmayan dersler: '),
+        hic.length > 5 ? hic.slice(0, 3).map(function (x) { return x[0]; }).join(', ') + ' ve ' + (hic.length - 3) + ' ders daha.'
+          : hic.map(function (x) { return x[0]; }).join(', ') + '.') : null,
+      hic.length ? el('p', { class: 'ikincil' }, 'Kayıt olmaması o derse hiç çalışılmadığını göstermez: kayıtlar uygulamaya elle girilir ve uygulama yeni kullanılmaya başlanmış olabilir.') : null,
       o.ih.length ? null : el('p', 'Son 7 günde bütün derslere bakılmış.'));
   }
   function konuKart(o) {
@@ -151,10 +157,15 @@
     }
     var son = L.slice(-3), fark = son[son.length - 1][2] - son[0][2];
     var yon = Math.abs(fark) < 1 ? 'yatay' : fark > 0 ? 'yukarı' : 'aşağı';
+    var enKucuk = L.reduce(function (m, x) { return Math.min(m, x[2]); }, 0);
     k.appendChild(ui.cizgiGrafik({
       baslik: 'Son ' + L.length + ' denemenin toplam neti', birim: 'net',
+      taban: 0, enAz: enKucuk,   // dikey eksen sıfırdan başlar: küçük bir fark büyük bir iniş ya da çıkış gibi görünmesin
       veri: L.map(function (x) { return { ad: T.trTarih(x[0], { kisa: true }), deger: x[2] }; }),
-      ozet: 'Son ' + (son.length === 3 ? 'üç' : 'iki') + ' denemede yön ' + yon + ' (' + ui.sayi(son[0][2]) + ' → ' + ui.sayi(son[son.length - 1][2]) + ' net).'
+      // İki deneme yön göstermez; yalnız iki sayı yazılır.
+      ozet: son.length === 3
+        ? 'Son üç denemede yön ' + yon + ' (' + ui.sayi(son[0][2]) + ' → ' + ui.sayi(son[2][2]) + ' net).'
+        : 'İki deneme: ' + ui.sayi(son[0][2]) + ' ve ' + ui.sayi(son[1][2]) + ' net. İki denemeyle yön söylenmez; denemelerin zorluğu da aynı olmayabilir.'
     }));
     k.appendChild(el('p', { class: 'ikincil' }, 'Tek bir deneme dalgalanabilir; birkaç denemenin yönü daha çok şey söyler. Netten puan hesaplanmaz.'));
     return k;
@@ -235,7 +246,7 @@
     return ui.svgEl('svg', { viewBox: '0 0 ' + t + ' ' + t, 'shape-rendering': 'crispEdges', role: 'img', 'aria-label': 'Paylaşım bağlantısının karekodu', style: 'width:100%;height:auto;display:block' },
       ui.svgEl('rect', { width: t, height: t, fill: '#fff' }), ui.svgEl('path', { fill: '#000', d: yol }));
   }
-  /* paylasKutu({baglanti, baslik, metin, siz:true (veli/öğretmen dili), eylemde(tur)}) */
+  /* paylasKutu({baglanti, baslik, metin, siz:true (veli/öğretmen dili), ne:'öneriyi' (karekod uyarısındaki nesne; varsayılan 'özeti'), eylemde(tur)}) */
   function paylasKutu(s) {
     var siz = !!s.siz, haberVer = function (tur) { if (s.eylemde) { try { s.eylemde(tur); } catch (e) { /* yok say */ } } };
     var girdi = el('input', { type: 'text', class: 'girdi', readOnly: true, value: s.baglanti, 'aria-label': 'Paylaşım bağlantısı', spellcheck: 'false',
@@ -248,7 +259,7 @@
         var svg = karekod(s.baglanti);
         if (svg) {
           qrKap.appendChild(el('div', { style: 'width:100%;min-width:min(280px,100%);max-width:360px;padding:8px;background:#fff;border-radius:12px;border:1px solid var(--cizgi)' }, svg));
-          qrKap.appendChild(el('p', { class: 'ikincil', style: 'text-align:center' }, 'Karekod okunmazsa bağlantıyı ' + (siz ? 'gönderin.' : 'gönder.') + ' Ekrandaki karekodu gören herkes özeti okuyabilir.'));
+          qrKap.appendChild(el('p', { class: 'ikincil', style: 'text-align:center' }, 'Karekod okunmazsa bağlantıyı ' + (siz ? 'gönderin.' : 'gönder.') + ' Ekrandaki karekodu gören herkes ' + (s.ne || 'özeti') + ' okuyabilir.'));
         } else {
           qrKap.appendChild(ui.bilgi('Bu bağlantı karekoda sığmıyor. Bağlantıyı ' + (siz ? 'kopyalayıp gönderebilirsiniz.' : 'kopyalayıp gönderebilirsin.'), 'uyari'));
         }

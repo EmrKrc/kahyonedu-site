@@ -838,12 +838,7 @@
   {
    "id": "gk-ede-01",
    "programlar": [
-    "kpss-lisans",
-    "kpss-onlisans",
-    "kpss-ortaogretim",
-    "ags",
-    "yks",
-    "msu"
+    "yks"
    ],
    "ders": "Edebiyat",
    "konu": "Eser-yazar",

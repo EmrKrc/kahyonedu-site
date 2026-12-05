@@ -108,7 +108,11 @@
     }
     kart.appendChild(adimBasligi(0, 0, 'Bu kararı velinle birlikte ver'));
     if (akis.kime === 'veli') {
-      kart.appendChild(el('p', 'Özetini paylaşıp paylaşmamak senin kararın. 18 yaşından küçük olduğun için, neyin gideceğine velinle birlikte bakmanı öneririz: sonraki adımda satırları birlikte seçebilirsiniz.'));
+      kart.appendChild(el('p', 'Özetini paylaşıp paylaşmamak senin kararın. 18 yaşından küçük olduğun için, neyin gideceğine velinle birlikte bakmanı öneririz.'));
+      kart.appendChild(el('ul', { class: 'madde-liste' },
+        el('li', ui.simge('kisi', { boyut: 20 }), el('span', 'Velin yanındaysa: sonraki adımda satırları birlikte seçin.')),
+        el('li', ui.simge('kisi', { boyut: 20 }), el('span', 'Yanında değilse: satırları sen seç. Ön izleme, velinin göreceği ekranın aynısıdır; istersen göndermeden önce ona gösterebilirsin.'))));
+      kart.appendChild(el('p', { class: 'ikincil' }, 'Velin de kendi sayfasında neyi görüp neyi göremeyeceğini okuyabilir.'));
     } else {
       kart.appendChild(el('p', 'Öğretmenine özet göndermeden önce velinin bundan haberi olsun. Neyin gideceğini sonraki adımda seçeceksin.'));
       var kutu = el('input', { type: 'checkbox', checked: !!akis.veliBiliyor, onchange: function () { akis.veliBiliyor = this.checked; } });

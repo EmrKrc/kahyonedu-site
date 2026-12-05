@@ -19,7 +19,7 @@ body.ogr .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .ogr-buyuk{font-size:1.5rem;font-weight:700;line-height:1.2}
 .ogr-yapmaz li .ik{color:var(--yazi2)}
 .ogr-tahta{font-size:1.125rem;font-weight:650;padding:12px 14px;border-radius:var(--r2);background:var(--vurgu-zemin);color:var(--yazi);border:1px dashed var(--vurgu)}
-.ogr-metin{margin:0;padding:12px 14px;border-radius:var(--r2);background:var(--yuzey2);border:1px solid var(--cizgi);font:inherit;font-size:.9375rem;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+.ogr-metin{margin:0;padding:12px 14px;border-radius:var(--r2);background:var(--yuzey2);border:1px solid var(--cizgi);font:inherit;font-size:.9375rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .ogr-orta{justify-items:center;text-align:center}
 
 /* sınıf başlığı */
@@ -52,6 +52,9 @@ body.ogr .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 body.ogr .kart-ust{min-width:0}
 .ogr-sirala-kap{flex-wrap:nowrap}
 .ogr-sirala{width:auto;min-width:0;max-width:100%}
+.ogr-tablo-arac{flex-wrap:wrap;justify-content:flex-end;gap:8px 12px;min-width:0}
+.ogr-ara{width:auto;flex:1 1 180px;max-width:260px;min-width:0}
+.ogr-tablo tr[hidden]{display:none}
 .ogr-tablo th[scope="row"],.ogr-takip th[scope="row"]{background:transparent;font-size:1rem;color:var(--yazi);white-space:normal;font-weight:400}
 .ogr-tablo td,.ogr-tablo th{vertical-align:top}
 .ogr-tablo td{padding-top:20px}
@@ -70,6 +73,8 @@ body.ogr .kart-ust{min-width:0}
   .ogr-tablo td.r{text-align:left}
   .ogr-tablo td[data-baslik]::before{content:attr(data-baslik) ": ";color:var(--yazi2);font-size:.875rem;flex:none}
   .ogr-tablo td .ogr-blok{display:inline}
+  .ogr-tablo td .ogr-blok::before{content:"· "}
+  .ogr-tablo td.ogr-bos{display:none}
 }
 @media (min-width:640px) and (max-width:1199px){
   .ogr-tablo tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -114,7 +119,17 @@ dialog.ogr-tam::backdrop{background:#fff}
 .ogr-tam-ic{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;justify-items:center;align-content:stretch;gap:10px;padding:max(16px,env(safe-area-inset-top,0px)) 20px max(16px,env(safe-area-inset-bottom,0px));text-align:center}
 .ogr-tam-ic h2{font-size:clamp(1.5rem,3.2vw,2.75rem);color:#000}
 .ogr-tam-ic p{font-size:clamp(1rem,1.8vw,1.5rem);color:#000;max-width:60ch}
+.ogr-tam-qr{min-height:0;min-width:0;height:100%;width:100%;display:grid;place-items:center}
 .ogr-tam-ic .ogr-qr{height:100%;width:auto;max-width:100%;min-height:0;border-radius:0}
+/* yatay ekran (sınıf tahtası, projeksiyon): karekod bütün yüksekliği alır, yazılar yanına geçer */
+@media (min-width:900px) and (min-aspect-ratio:4/3){
+  .ogr-tam-ic{grid-template-columns:min(100vh - 32px,58vw) minmax(0,1fr);grid-template-rows:1fr auto auto auto auto 1fr;column-gap:32px;justify-items:start;text-align:left}
+  .ogr-tam-qr{grid-column:1;grid-row:1 / -1}
+  .ogr-tam-ic > h2{grid-column:2;grid-row:2}
+  .ogr-tam-ayrinti{grid-column:2;grid-row:3}
+  .ogr-tam-okut{grid-column:2;grid-row:4}
+  .ogr-tam-kapat{grid-column:2;grid-row:5;margin-top:12px}
+}
 .ogr-tam-kapat{min-height:48px;padding:10px 28px;border-radius:12px;border:2px solid #000;background:#fff;color:#000;font-weight:650;font-size:1rem}
 .ogr-tam-kapat:focus-visible{outline:3px solid #0B6E99;outline-offset:3px}
 
@@ -150,3 +165,6 @@ dialog.ogr-tam::backdrop{background:#fff}
   .ogr-baski .tablo th,.ogr-baski .tablo td{border:1px solid #666;color:#000;background:#fff;padding:4px 6px}
   .ogr-baski p{font-size:10pt}
 }
+
+/* ilk açılış: forma atlama düğmesi yalnız tek sütunlu düzende */
+@media (min-width:1024px){.ogr-dar{display:none}}

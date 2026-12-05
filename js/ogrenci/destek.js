@@ -20,7 +20,7 @@
   function degistir(fn) { return V.degistir('destek', function (d) { fn(d); }, JSON.parse(JSON.stringify(D0))); }
   function bes(x) { return Math.max(5, Math.round(x / 5) * 5); }
   function hedefDk() { var h = profil().gunlukHedefDk; return h >= 15 ? h : 120; }
-  function gencMi() { var p = profil(); return p.on8Alti === true || p.program === 'lgs' || p.program === 'yks' || p.program === 'msu'; }
+  function gencMi() { var p = profil(); return p.on8Alti === true || (p.on8Alti !== false && (p.program === 'lgs' || p.program === 'yks' || p.program === 'msu')); }   // "18 yaşından küçük değilim" diyen mezuna okul/rehber öğretmen dili kullanılmaz
   function yenile() { CM.ekran.yenile(); }
   function nedenAl() { return String(destek().neden || '').trim(); }
   function nedenKutu(baslik) {
