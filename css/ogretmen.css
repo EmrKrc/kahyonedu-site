@@ -112,9 +112,12 @@ body.ogr .kart-ust{min-width:0}
 .ogr-qr{width:100%;height:auto;border-radius:8px}
 .ogr-qr-kutu{display:grid;gap:6px;justify-items:center;text-align:center;width:min(100%,240px);margin:0 auto}
 @media (min-width:700px){.ogr-odev-paylas{grid-template-columns:minmax(0,1fr) 220px}}
-/* tablet (768–1023 px): ödev satırı alt alta (bilgi, altında düğmeler); takip tablosu yana kaymaz, iki sütunlu kartlara döner */
+/* tablet (768–1023 px): ödev satırı alt alta (bilgi, altında düğmeler) */
 @media (min-width:768px) and (max-width:1023.98px){
   .ogr-odev{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+}
+/* 561–1023 px: takip tablosu yana kaymaz, iki sütunlu kartlara döner (≤560 px telefon düzeni yukarıda) */
+@media (min-width:561px) and (max-width:1023.98px){
   .ogr-takip.yigilir thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .ogr-takip.yigilir,.ogr-takip.yigilir tr,.ogr-takip.yigilir td,.ogr-takip.yigilir th[scope="row"]{display:block}
   .ogr-takip.yigilir tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}

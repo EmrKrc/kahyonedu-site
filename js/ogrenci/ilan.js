@@ -179,7 +179,7 @@
       ekle('bilgi', 'Görev yeri (kurum adından): ' + liste(ilan.iller) + '; tercih ettiğin iller arasında değil.');
     }
     /* bölüm şartı veride yok: tek, net cümle + resmî ilan bağlantısı (kartta gerekçenin yanında çizilir) */
-    G.push({ t: 'bilgi', p: 1, m: 'Bu ilanın bölüm şartını ilan metninden kontrol et' + (p.bolum ? ': bölümünün (' + p.bolum + ') arandığı burada okunamıyor.' : '; bu şart burada okunamıyor.'),
+    G.push({ t: 'bilgi', p: 1, bolum: 1, m: 'Bu ilanın bölüm şartını ilan metninden kontrol et' + (p.bolum ? ': bölümünün (' + p.bolum + ') arandığı burada okunamıyor.' : '; bu şart burada okunamıyor.'),
       bag: typeof ilan.kaynakAdres === 'string' && /^https:\/\//.test(ilan.kaynakAdres) ? ilan.kaynakAdres : KAYNAK });
 
     var sinif = kotu.eksik ? 'eksik' : kotu.turyok ? 'turyok' : kotu.kacti ? 'kacti' : oku ? 'oku' : 'aday';
@@ -267,9 +267,11 @@
   function ilanKart(i, d, durum) {
     var izleniyor = durum.izlenen.indexOf(i.id) >= 0, gizli = durum.gizli.indexOf(i.id) >= 0;
     var s = d.sinif ? SINIF[d.sinif] : null;
-    var one = d.gerekce.filter(function (g) { return g.t !== 'bilgi' || d.sinif === 'bilgi' || !d.sinif; }).slice(0, 2);
-    if (!one.length && d.gerekce.length && d.sinif) one = d.gerekce.slice(0, 1);
-    var kalanG = d.gerekce.filter(function (g) { return one.indexOf(g) < 0; });
+    var bolumG = d.gerekce.filter(function (g) { return g.bolum; })[0];
+    var gerekceler = d.gerekce.filter(function (g) { return !g.bolum; });
+    var one = gerekceler.filter(function (g) { return g.t !== 'bilgi' || d.sinif === 'bilgi' || !d.sinif; }).slice(0, 2);
+    if (!one.length && gerekceler.length && d.sinif) one = gerekceler.slice(0, 1);
+    var kalanG = gerekceler.filter(function (g) { return one.indexOf(g) < 0; });
     var metinli = i.ayristirma === 'metin';
     var meta = [i.tur, i.kontenjan != null ? i.kontenjan + ' kişi' : null, i.iller && i.iller.length ? liste(i.iller) : null].filter(Boolean).join(' · ');
     var ayrinti = (kalanG.length || metinli) ? ui.akordeon(metinli ? 'Bütün gerekçe ve okunan şartlar' : 'Bütün gerekçe', el('div', { class: 'yigin' },
@@ -288,6 +290,7 @@
       el('p', { class: 'il-baslik' }, i.baslik),
       el('p', { class: 'ikincil' }, 'Son başvuru: ', el('b', { class: 'rakam' }, T.trTarih(i.basvuru.bit, { yil: true, gun: true })), meta ? ' · ' + meta : ''),
       one.length ? el('ul', { class: 'il-gerekce' }, one.map(gerekceOge)) : null,
+      bolumG ? el('p', { class: 'ikincil il-bolum' }, bolumG.m, ' ', disBag(bolumG.bag, 'Resmî ilanı aç')) : null,
       ayniKurum.length ? el('p', { class: 'ikincil' }, 'Aynı kurumun listedeki ilanı: ' + ayniKurum.map(function (x) { return x.baslik; }).join(' · ')) : null,
       ayrinti,
       el('div', { class: 'dugmeler il-eylem' },
