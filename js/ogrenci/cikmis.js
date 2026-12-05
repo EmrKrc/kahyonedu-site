@@ -94,6 +94,7 @@
   }
   function kayitPencere(kutu) {
     var r = sonuc(), adlar = Object.keys(r.dersler), secimler = {}, hata = el('p', { class: 'uyari-satir', role: 'alert' });
+    var tarih = { value: T.bugun() };   // gece 00.00–04.00: kaydın günü sorulur
     var satirlar = adlar.map(function (ad) {
       var x = r.dersler[ad];
       secimler[ad] = takip.dersSecim({ secili: dersEsle(ad), bosAd: 'Bu dersi ekleme', etiket: ad + ' soruları hangi derse yazılsın' });
@@ -101,14 +102,14 @@
     });
     ui.pencere({
       baslik: 'Test kaydı olarak ekle',
-      icerik: [el('p', { class: 'ikincil' }, 'Her ders için bir test kaydı açılır. Soruların hangi dersine yazılacağını denetle.'), satirlar, hata],
+      icerik: [el('p', { class: 'ikincil' }, 'Her ders için bir test kaydı açılır. Soruların hangi dersine yazılacağını denetle.'), satirlar, (CM.bugun && CM.bugun.geceGunSec) ? CM.bugun.geceGunSec(tarih) : null, hata],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Ekle', tur: 'ana', tikla: function () {
         var secili = adlar.filter(function (ad) { return !!secimler[ad].value; });
         if (!secili.length) { hata.textContent = 'En az bir ders için hedef dersi seç.'; return false; }
         var is = Promise.resolve(), eklenen = [];
         secili.forEach(function (ad) {
           var x = r.dersler[ad];
-          is = is.then(function () { return takip.testEkle({ tarih: T.bugun(), ders: secimler[ad].value, konu: null, d: x.d, y: x.y, b: x.b, dk: null, kaynak: 'Kahyon alıştırma soruları' }); }).then(function (t) { eklenen.push(t.id); });
+          is = is.then(function () { return takip.testEkle({ tarih: tarih.value, ders: secimler[ad].value, konu: null, d: x.d, y: x.y, b: x.b, dk: null, kaynak: 'Kahyon alıştırma soruları' }); }).then(function (t) { eklenen.push(t.id); });
         });
         return is.then(function () {
           oturum.eklendi = true;

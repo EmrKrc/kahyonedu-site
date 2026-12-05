@@ -192,7 +192,7 @@
 
   /* ---------- kısa test sonucu ---------- */
   function testPencere(x) {
-    var c = baglam(), bugun = T.bugun();
+    var c = baglam(), bugun = T.bugun(), tarih = { value: bugun };   // gece 00.00–04.00: kaydın günü sorulur
     var dyb = takip.dyb({ degisti: guncelle }), ozet = el('p', { class: 'tk-net', 'aria-live': 'polite' }), hata = el('p', { class: 'uyari-satir', role: 'alert' });
     function guncelle() {
       var v = dyb.al(), n = v.d + v.y + v.b, r = H.testSonucu(v.d, n);
@@ -204,11 +204,11 @@
       baslik: 'Kısa test sonucu',
       icerik: [el('p', el('b', x.ad), x.dersAd ? ' · ' + x.dersAd : ''),
         el('p', { class: 'ikincil' }, 'Bu konudan yaklaşık 10 soru çöz, sonucu yaz. %70 ve üstü geçti sayılır; sonuç test kayıtlarına da eklenir.'),
-        dyb, ozet, hata],
+        dyb, (CM.bugun && CM.bugun.geceGunSec) ? CM.bugun.geceGunSec(tarih) : null, ozet, hata],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
         var v = dyb.al(), n = v.d + v.y + v.b, r = H.testSonucu(v.d, n), testId = null;
         if (!r) { hata.textContent = 'En az bir soru gir.'; return false; }
-        return takip.testEkle({ tarih: bugun, ders: x.ders, konu: x.id, d: v.d, y: v.y, b: v.b, dk: null, kaynak: 'Tekrar testi' }, { sessiz: true }).then(function (t) {
+        return takip.testEkle({ tarih: tarih.value, ders: x.ders, konu: x.id, d: v.d, y: v.y, b: v.b, dk: null, kaynak: 'Tekrar testi' }, { sessiz: true }).then(function (t) {
           testId = t.id;
           return konuYaz(x.id, function (k) { return r === 'gecti' ? H.iyi(k, bugun, c) : r === 'sinirda' ? H.ayni(k, bugun, c) : H.zor(k, bugun, c); }, function (y) {
             return x.ad + ' · %' + Math.round(v.d / n * 100) + ': ' + (r === 'gecti' ? (+y.d === 2 ? 'pekişti.' : 'geçti.') : r === 'sinirda' ? 'sınırda, basamak aynı.' : y.sonraki ? yakinGun(y.sonraki, bugun) + ' yeniden bakarız.' : 'not edildi.') + (r === 'kaldi' ? '' : sonrakiCumle(y));
