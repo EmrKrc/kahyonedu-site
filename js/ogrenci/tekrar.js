@@ -210,7 +210,10 @@
         if (!r) { hata.textContent = 'En az bir soru gir.'; return false; }
         return takip.testEkle({ tarih: tarih.value, ders: x.ders, konu: x.id, d: v.d, y: v.y, b: v.b, dk: null, kaynak: 'Tekrar testi' }, { sessiz: true }).then(function (t) {
           testId = t.id;
-          return konuYaz(x.id, function (k) { return r === 'gecti' ? H.iyi(k, bugun, c) : r === 'sinirda' ? H.ayni(k, bugun, c) : H.zor(k, bugun, c); }, function (y) {
+          /* Sonraki tekrar günü seçilen kayıt gününden sayılır (gün seçilmediyse bugün); sınava kalan gün de o güne göre. */
+          var kg = tarih.value || bugun, ck = c;
+          if (kg !== bugun && sayiMi(c.kalan)) { ck = {}; Object.keys(c).forEach(function (a) { ck[a] = c[a]; }); ck.kalan = c.kalan + fark(bugun, kg); }
+          return konuYaz(x.id, function (k) { return r === 'gecti' ? H.iyi(k, kg, ck) : r === 'sinirda' ? H.ayni(k, kg, ck) : H.zor(k, kg, ck); }, function (y) {
             return x.ad + ' · %' + Math.round(v.d / n * 100) + ': ' + (r === 'gecti' ? (+y.d === 2 ? 'pekişti.' : 'geçti.') : r === 'sinirda' ? 'sınırda, basamak aynı.' : y.sonraki ? yakinGun(y.sonraki, bugun) + ' yeniden bakarız.' : 'not edildi.') + (r === 'kaldi' ? '' : sonrakiCumle(y));
           }, { geri: function () { return takip.testSil(testId, { sessiz: true }); } });
         });
