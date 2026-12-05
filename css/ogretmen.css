@@ -112,6 +112,19 @@ body.ogr .kart-ust{min-width:0}
 .ogr-qr{width:100%;height:auto;border-radius:8px}
 .ogr-qr-kutu{display:grid;gap:6px;justify-items:center;text-align:center;width:min(100%,240px);margin:0 auto}
 @media (min-width:700px){.ogr-odev-paylas{grid-template-columns:minmax(0,1fr) 220px}}
+/* tablet (768–1023 px): ödev satırı alt alta (bilgi, altında düğmeler); takip tablosu yana kaymaz, iki sütunlu kartlara döner */
+@media (min-width:768px) and (max-width:1023.98px){
+  .ogr-odev{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+  .ogr-takip.yigilir thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .ogr-takip.yigilir,.ogr-takip.yigilir tr,.ogr-takip.yigilir td,.ogr-takip.yigilir th[scope="row"]{display:block}
+  .ogr-takip.yigilir tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ogr-takip.yigilir tr{padding:10px 12px;border-bottom:1px solid var(--cizgi);min-width:0}
+  .ogr-takip.yigilir tr:nth-child(odd){border-right:1px solid var(--cizgi)}
+  .ogr-takip.yigilir tr:last-child,.ogr-takip.yigilir tr:nth-last-child(2):nth-child(odd){border-bottom:0}
+  .ogr-takip.yigilir th[scope="row"]{padding:0;border:0}
+  .ogr-takip.yigilir td{border:0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:4px 0;text-align:left}
+  .ogr-takip.yigilir td[data-baslik]::before{content:attr(data-baslik) ": ";color:var(--yazi2);font-size:.875rem;flex:none}
+}
 
 /* karekodu tahtaya yansıt: tam ekran, beyaz zemin (karekodun okunması için renkler sabittir) */
 dialog.ogr-tam{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;color:#000}
