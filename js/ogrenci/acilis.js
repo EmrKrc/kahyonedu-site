@@ -1,7 +1,7 @@
 /* Kahyon Çalışma Masası · açılış sahnesi (css/acilis.css ile birlikte).
    Tam açılış: masa kurulur → öğrenci gelir → lamba ipi → ışık → dünün sözü silinir, bugününki yazılır → masa açılır.
    Kısa açılış: aynı sahne hızlı kurulur, bugünün sözü doğrudan görünür.
-   Her açılış tamdır (~6 sn kurulum, dünün sözü ~3 sn, silme + harf harf yazma, yazı bitince 10 sn okuma; toplam ~25 sn).
+   Her açılış tamdır (~5 sn kurulum, dünün sözü ~1,5 sn, silme + harf harf yazma ~2,5 sn, yazı bitince söz uzunluğuna göre 5–7 sn okuma; toplam ~15 sn).
    Görünür "geç" düğmesi yoktur; yalnız ekran okuyucu/klavye için görünmez atlama düğmesi ve Esc kalır.
    Yalnız Ayarlar'da "Açılışı kısa göster" açıksa kısa. Azaltılmış harekette sahne son hâliyle sakin durur. */
 (function () {
@@ -71,6 +71,7 @@
       }
 
       /* ---- tam açılış ---- */
+      function okuma(s) { return Math.max(5000, Math.min(7000, 5000 + (s.metin.length - 60) * 20)); }   // okuma süresi: söz uzadıkça 5 → 7 sn
       function imlec() {
         var s = document.createElementNS(SVGNS, 'svg'), p = document.createElementNS(SVGNS, 'path');
         s.setAttribute('viewBox', '0 0 12 16'); s.setAttribute('class', 'acimlec'); s.setAttribute('aria-hidden', 'true');
@@ -88,9 +89,9 @@
         if (bitti) return;
         var S = CM.soz ? CM.soz.gunun(0) : null, D = CM.soz ? CM.soz.gunun(-1) : null;
         var bugunEtiket = 'Bugünün sözü · ' + CM.ui.tarih.trTarih(bugun), dunEtiket = 'Dünün sözü · ' + CM.ui.tarih.trTarih(CM.ui.tarih.ekle(bugun, -1));
-        if (!S) { sonra(16000, bitir); return; }                      // söz dosyası yok: sahne oynar, söz kutusu gizli kalır
+        if (!S) { sonra(9000, bitir); return; }                      // söz dosyası yok: sahne oynar, söz kutusu gizli kalır
         if (!D || D.metin === S.metin) {                               // tek söz: değişim yok
-          sozYaz(S, bugunEtiket); kutu.hidden = false; sonra(13500, bitir); return;
+          sozYaz(S, bugunEtiket); kutu.hidden = false; sonra(5000 + okuma(S), bitir); return;
         }
         // dünün sözü görünür; imleç seçer, siler; bugünün sözü harf harf yazılır
         while (q.firstChild) q.removeChild(q.firstChild);
@@ -99,10 +100,10 @@
         kutu.hidden = false;
         var A = imlec(), B = imlec(), W = kutu.clientWidth, H = kutu.clientHeight, yazi, caret;
         git(A, -60, H + 40); git(B, W + 40, -40);
-        sonra(9100, function () { var p = nokta(sp); A.style.opacity = 1; git(A, p[0], p[1]); });                       // A cümlenin başına gelir
-        sonra(9700, function () { var p = nokta(sp, 1); git(A, p[0], p[1]); sp.classList.add('dolu'); });              // sürükleyerek seçer
-        sonra(10400, function () { q.classList.add('acgit'); kay.classList.add('gizli-an'); et.classList.add('gizli-an'); git(A, W - 30, H * 0.4); }); // seçili söz kayarak silinir
-        sonra(10900, function () {
+        sonra(5900, function () { var p = nokta(sp); A.style.opacity = 1; git(A, p[0], p[1]); });                       // A cümlenin başına gelir
+        sonra(6400, function () { var p = nokta(sp, 1); git(A, p[0], p[1]); sp.classList.add('dolu'); });              // sürükleyerek seçer
+        sonra(7000, function () { q.classList.add('acgit'); kay.classList.add('gizli-an'); et.classList.add('gizli-an'); git(A, W - 30, H * 0.4); }); // seçili söz kayarak silinir
+        sonra(7500, function () {
           q.classList.remove('acgit');
           while (q.firstChild) q.removeChild(q.firstChild);
           yazi = document.createElement('span'); yazi.className = 'acyazi'; caret = document.createElement('i'); caret.className = 'accaret';
@@ -110,15 +111,15 @@
           kay.textContent = CM.soz.kaynakYaz(S); et.textContent = bugunEtiket; et.classList.remove('gizli-an'); kutu.classList.toggle('ataturk', !!S.ataturk);
           cik(A); B.style.opacity = 1; var p = nokta(caret); git(B, p[0] + 4, p[1]);
         });
-        sonra(11100, function () {
-          var m = S.metin, i = 0, adim = Math.max(1, Math.ceil(m.length / 130));    // uzun söz de en çok ~4 sn'de yazılır
+        sonra(7700, function () {
+          var m = S.metin, i = 0, adim = Math.max(1, Math.ceil(m.length / 83));     // uzun söz de en çok ~2,5 sn'de yazılır
           var z = setInterval(function () {
             if (bitti) { clearInterval(z); return; }
             i = Math.min(m.length, i + adim); yazi.textContent = m.slice(0, i);
             var p = nokta(caret); git(B, p[0] + 4, p[1]);
             if (i >= m.length) {
               clearInterval(z);
-              sonra(400, function () { if (caret.parentNode) caret.parentNode.removeChild(caret); kay.classList.remove('gizli-an'); cik(B); sonra(10000, bitir); });
+              sonra(300, function () { if (caret.parentNode) caret.parentNode.removeChild(caret); kay.classList.remove('gizli-an'); cik(B); sonra(okuma(S), bitir); });
             }
           }, 30);
           zamanlar.push(z);

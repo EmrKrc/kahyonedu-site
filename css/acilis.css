@@ -1,9 +1,9 @@
 /* Kahyon Çalışma Masası · açılış sahnesi
    İmleçler masayı kurar, öğrenci gelir, lamba ipini çeker, ışık yanar; sonra günün sözü.
-   Süreler: her öğenin gecikmesi --g (saniye) ile verilir, --hiz ile ölçeklenir (kısa açılışta .35).
+   Süreler: her öğenin gecikmesi --g (saniye) ile verilir, --hiz ile ölçeklenir (tam açılışta .8: kurulum ~5 sn; kısa açılışta .35).
    Hareket yalnız transform/opacity (zemin çizgisi dışında). Azaltılmış harekette sahne son hâliyle durur. */
 #acilis{
-  --hiz:1;
+  --hiz:.8;
   --ac-zemin:var(--zemin); --ac-kart:var(--yuzey); --ac-cizgi:var(--kenar); --ac-yesil:var(--vurgu); --ac-soluk:var(--yazi2); --ac-ip:var(--yazi2);
   position:fixed;inset:0;z-index:50;background:var(--zemin);color:var(--yazi);display:grid;place-items:safe center;
   padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(76px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
