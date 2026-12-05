@@ -658,6 +658,7 @@
     var alt = document.getElementById('vlAlt');
     if (!alt || alt.firstChild) return;
     alt.appendChild(el('div', { class: 'vl-alt-ic' },
+      el('p', 'Özet, öğrenci yeni bağlantı paylaştıkça güncellenir. Otomatik güncelleme Ocak’ta sunucumuzla gelecek.'),
       el('nav', { class: 'vl-alt-baglar', 'aria-label': 'Diğer sayfalar' },
         el('a', { href: '../' }, 'Öğrenci misin? Çalışma Masası'),
         el('a', { href: '../ogretmen/' }, 'Öğretmen misiniz?'),
