@@ -174,29 +174,53 @@
     CM.olay.yay('kur', false);
   });
 
-  /* ---------- service worker + "Yeni sürüm hazır" şeridi ---------- */
+  /* ---------- service worker: yeni sürüm kendiliğinden etkinleşir ---------- */
+  var SW_VAR = ('serviceWorker' in navigator) && /^https?:$/.test(window.location.protocol);
+  var OTO_ANAHTAR = 'cm-oto-yenileme';
+  /* Açılış sahnesinden ÖNCE: yeni sürüm varsa kurulmasını bekler ve sayfayı bir kez sessizce yeniler.
+     Döngü olmaz: yenileme anı sessionStorage'a yazılır, 60 sn içinde ikinci kez yenilenmez; yazılamıyorsa hiç yenilenmez.
+     Yalnız sayfa yenilenir; yerel kayıtlara (IndexedDB) dokunulmaz. Söz her zaman çözülür (ağ yoksa en çok 3 sn). */
+  function surumDenetle() {
+    if (!SW_VAR || !navigator.serviceWorker.controller) return Promise.resolve();
+    var once = 0;
+    try { once = +window.sessionStorage.getItem(OTO_ANAHTAR) || 0; } catch (e) { return Promise.resolve(); }
+    if (Date.now() - once < 60000) return Promise.resolve();
+    return new Promise(function (coz) {
+      var bitti = false, z;
+      function son() { if (bitti) return; bitti = true; clearTimeout(z); coz(); }
+      function yenile() {
+        if (bitti) return;
+        try { window.sessionStorage.setItem(OTO_ANAHTAR, String(Date.now())); } catch (e) { son(); return; }
+        bitti = true; clearTimeout(z); window.location.reload();
+      }
+      navigator.serviceWorker.addEventListener('controllerchange', yenile);
+      z = setTimeout(son, 3000);
+      navigator.serviceWorker.getRegistration(CM.KOK).then(function (kayit) {
+        if (!kayit) return son();
+        return kayit.update().then(function () {
+          if (bitti) return;
+          if (kayit.installing || kayit.waiting) { clearTimeout(z); z = setTimeout(son, 12000); return; }   // kuruluyor: controllerchange beklenir
+          // Yeni sürüm bu sayfa yüklenirken çoktan etkinleşmiş olabilir: sayfanın sürümüne ait önbellek yoksa sayfa eskidir.
+          if (!window.caches) return son();
+          return window.caches.has(CM.SURUM).then(function (var_) { if (var_) son(); else yenile(); });
+        });
+      }).catch(son);
+    });
+  }
   function swKur() {
-    if (!('serviceWorker' in navigator) || !/^https?:$/.test(window.location.protocol)) return;
-    var kullaniciIstedi = false, yenilendi = false, serit = document.getElementById('surumSerit');
-    function bekleyen(isci) {
-      if (!serit) return;
-      ui.bosalt(serit);
-      serit.appendChild(el('span', 'Yeni sürüm hazır.'));
-      serit.appendChild(el('button', { type: 'button', class: 'dugme ana', onclick: function () { kullaniciIstedi = true; this.disabled = true; isci.postMessage({ tur: 'atla' }); } }, 'Yenile'));
-      serit.hidden = false;
-    }
-    navigator.serviceWorker.register(CM.KOK + 'sw.js', { scope: CM.KOK }).then(function (kayit) {
+    if (!SW_VAR) return;
+    var vardi = !!navigator.serviceWorker.controller, serit = document.getElementById('surumSerit');
+    navigator.serviceWorker.register(CM.KOK + 'sw.js', { scope: CM.KOK, updateViaCache: 'none' }).then(function (kayit) {
       CM.swKayit = kayit;
-      if (kayit.waiting && navigator.serviceWorker.controller) bekleyen(kayit.waiting);
-      kayit.addEventListener('updatefound', function () {
-        var y = kayit.installing; if (!y) return;
-        y.addEventListener('statechange', function () { if (y.state === 'installed' && navigator.serviceWorker.controller) bekleyen(y); });
-      });
       document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { kayit.update(); } catch (e) { /* yok say */ } } });
     }).catch(function () { /* çevrimdışı desteği kurulamadı; uygulama yine çalışır */ });
+    // Uygulama açıkken gelen yeni sürüm: çalışma yarıda kesilmez; şerit çıkar, kullanıcı hazır olunca yeniler.
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (!kullaniciIstedi || yenilendi) return;
-      yenilendi = true; window.location.reload();
+      if (!vardi || !serit || !serit.hidden) return;
+      ui.bosalt(serit);
+      serit.appendChild(el('span', 'Yeni sürüm hazır.'));
+      serit.appendChild(el('button', { type: 'button', class: 'dugme ana', onclick: function () { this.disabled = true; window.location.reload(); } }, 'Yenile'));
+      serit.hidden = false;
     });
   }
 
@@ -226,7 +250,7 @@
     if (!kap || !baslikEl) return;
     geriEl.addEventListener('click', function () { if (!CM.ekran.git('daha')) CM.ekran.git('bugun'); });
 
-    var acilisBitti = CM.acilis ? CM.acilis.baslat() : Promise.resolve();
+    var acilisBitti = surumDenetle().then(function () { return CM.acilis ? CM.acilis.baslat() : null; });
     var hazir = Promise.all([CM.veri.hazirla(), CM.sinav.yukle(), CM.soz ? CM.soz.yukle() : null]);
     var rehberGerek = false;
 

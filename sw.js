@@ -2,7 +2,7 @@
    Önbellek adı sürümden gelir (js/cekirdek/surum.js → CM.SURUM). Yeni yayında yalnız surum.js değişir;
    tarayıcı sw.js'i ve importScripts ile gelen surum.js'i her denetimde bayt bayt karşılaştırır.
    Strateji: gezinme ve statik dosyalar "önce önbellek + arkada güncelle"; veri/ilanlar.json "önce ağ".
-   Yalnız aynı kaynaktan (same-origin) GET istekleri önbelleğe alınır. skipWaiting yalnız kullanıcı "Yenile"ye basınca. */
+   Yalnız aynı kaynaktan (same-origin) GET istekleri önbelleğe alınır. Yeni sürüm kurulunca kendiliğinden etkinleşir (skipWaiting + clients.claim); sayfa açılışta bir kez sessizce yenilenir (kabuk.js). */
 importScripts('js/cekirdek/surum.js');
 
 var ONBELLEK = self.CM.SURUM;
@@ -68,15 +68,23 @@ var DOSYALAR = [
 function kendiKaynagi(adres) { return adres.origin === self.location.origin; }
 function saklanir(yanit) { return yanit && yanit.ok && yanit.type === 'basic'; }
 
+/* Geçiş: kendiliğinden güncellenmeyen eski sürümden (cm-2026.12.05-6 ve öncesi) gelen açık sayfalar bir kez yenilenir.
+   OTO_IZ önbelleği yalnız bir işarettir (içi boş, "cm-" ile başlamadığı için silinmez). Yerel veriye (IndexedDB) dokunulmaz. */
+var OTO_IZ = 'kahyon-oto-guncelleme';
+var gecis = false;
+
 self.addEventListener('install', function (olay) {
-  olay.waitUntil(caches.open(ONBELLEK).then(function (kasa) {
+  olay.waitUntil(caches.keys().then(function (adlar) {
+    gecis = adlar.indexOf(OTO_IZ) < 0 && adlar.some(function (ad) { return ad.indexOf(ON_EK) === 0; });
+    return caches.open(ONBELLEK);
+  }).then(function (kasa) {
     return Promise.all(DOSYALAR.map(function (yol) {
       var adres = new URL(yol, self.registration.scope).href;
       return fetch(new Request(adres, { cache: 'reload', credentials: 'same-origin' })).then(function (yanit) {
-        if (saklanir(yanit)) return kasa.put(adres, yanit);
-      }).catch(function () { /* eksik ya da çevrimdışı: kurulumu bozma */ });
+        if (saklanir(yanit)) return kasa.put(adres, yanit);   // eksik dosya (404) kurulumu bozmaz
+      });   // ağ hatası kurulumu bozar: yarım önbellekle eski sürümün yerine geçilmez, sonraki denetimde yeniden denenir
     }));
-  }));
+  }).then(function () { return self.skipWaiting(); }));   // yeni sürüm beklemeden etkinleşir
 });
 
 self.addEventListener('activate', function (olay) {
@@ -84,7 +92,15 @@ self.addEventListener('activate', function (olay) {
     return Promise.all(adlar.map(function (ad) {
       if (ad.indexOf(ON_EK) === 0 && ad !== ONBELLEK) return caches.delete(ad);
     }));
-  }).then(function () { return self.clients.claim(); }));
+  }).then(function () { return self.clients.claim(); }).then(function () {
+    return caches.open(OTO_IZ);
+  }).then(function () {
+    if (!gecis) return;
+    gecis = false;
+    return self.clients.matchAll({ type: 'window' }).then(function (L) {
+      return Promise.all(L.map(function (c) { return c.navigate(c.url).catch(function () { }); }));
+    });
+  }).catch(function () { }));
 });
 
 self.addEventListener('message', function (olay) {
