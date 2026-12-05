@@ -545,7 +545,13 @@
     }
 
     // Zayıf konular (yalnız öğretmene): son 30 günde ≥20 soru ve başarı < %50, en çok 5
-    if (st.zayif && kime === 'o') {
+    // Analiz ekranıyla aynı ölçüt (son 10 gün iki kat ağırlıklı): takip kolu yüklüyse CM.takip.zayifKonular().
+    var zkHazir = null;
+    if (st.zayif && kime === 'o' && !sec.simdi && CM.takip && typeof CM.takip.zayifKonular === 'function') {
+      try { zkHazir = CM.takip.zayifKonular().slice(0, 5).map(function (k) { return kes(k.ad, 60); }).filter(Boolean); } catch (e) { zkHazir = null; }
+    }
+    if (zkHazir) ozet.zk = zkHazir;
+    else if (st.zayif && kime === 'o') {
       var esik = gunYaz(gunEkle(bugun, -29)), konuToplam = {};
       testler.forEach(function (t) {
         var gun = t ? String(t.tarih || '').slice(0, 10) : '';

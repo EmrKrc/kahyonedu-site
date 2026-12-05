@@ -826,7 +826,7 @@
     kap.appendChild(el('section', { class: 'kart sakin' }, el('h2', { class: 'kart-baslik' }, 'Bu öğrenciyi sınıftan çıkar'),
       el('p', 'Öğrencinin bu cihazdaki bütün özetleri, verdiğiniz ad ve notunuz silinir. Öğrencinin kendi masasındaki kayıtlar etkilenmez.'),
       el('div', { class: 'dugmeler' }, ui.dugme('Sınıftan çıkar', { tur: 'tehlike', simge: 'cop', tikla: function () {
-        ui.onayla({ baslik: 'Öğrenci sınıftan çıkarılsın mı?', metin: gorunenAd(o) + ' için bu cihazda duran özetler ve notunuz silinir.', evet: 'Sınıftan çıkar', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
+        ui.onayla({ siz: true, baslik: 'Öğrenci sınıftan çıkarılsın mı?', metin: gorunenAd(o) + ' için bu cihazda duran özetler ve notunuz silinir.', evet: 'Sınıftan çıkar', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
           if (!evet) return;
           var yer = s.ogrenciler.indexOf(o);
           s.ogrenciler.splice(yer, 1);
@@ -1094,7 +1094,7 @@
       temiz = temizSiniflar(n.veri.ogr_siniflar);
       if (!temiz.length) { ui.bildir('Bu yedekte sınıf bilgisi yok. Öğrenci masasının yedeği olabilir; o dosya öğrenci uygulamasından yüklenir.', { tur: 'uyari', sure: 0 }); return; }
       var ogr = topla(temiz.map(function (s) { return s.ogrenciler.length; })), var_ = liste().length;
-      ui.onayla({ baslik: 'Yedek geri yüklensin mi?', evet: 'Geri yükle', hayir: 'Vazgeç', tehlike: var_ > 0,
+      ui.onayla({ siz: true, baslik: 'Yedek geri yüklensin mi?', evet: 'Geri yükle', hayir: 'Vazgeç', tehlike: var_ > 0,
         metin: 'Yedekte ' + temiz.length + ' sınıf ve ' + ogr + ' öğrenci var' + (typeof n.tarih === 'string' ? ' (' + T.trTarih(n.tarih.slice(0, 10), { yil: true }) + ' tarihli)' : '') + '.' +
           (var_ ? ' Bu cihazdaki ' + var_ + ' sınıf yedektekilerle değiştirilir.' : '') }).then(function (evet) {
         if (!evet) return;
@@ -1144,7 +1144,7 @@
           } })),
           aracSatir('Düz tablo', 'Sınıf özetini kopyalanabilir ve yazdırılabilir sade tablo olarak açar.', ui.dugme('Tabloyu aç', { simge: 'liste', kapali: !s.ogrenciler.length, tikla: function () { duzTablo(s); } })),
           aracSatir('Sınıfı sil', 'Bu sınıfın öğrencileri, özetleri, notlarınız ve ödev listesi bu cihazdan silinir.', ui.dugme('Sınıfı sil', { tur: 'tehlike', simge: 'cop', tikla: function () {
-            ui.onayla({ baslik: 'Sınıf silinsin mi?', metin: s.ad + ' sınıfı, ' + s.ogrenciler.length + ' öğrencinin özetleri ve notlarınızla birlikte bu cihazdan silinir.', evet: 'Sınıfı sil', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
+            ui.onayla({ siz: true, baslik: 'Sınıf silinsin mi?', metin: s.ad + ' sınıfı, ' + s.ogrenciler.length + ' öğrencinin özetleri ve notlarınızla birlikte bu cihazdan silinir.', evet: 'Sınıfı sil', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
               if (!evet) return;
               var LL = liste(), yer = LL.indexOf(s); LL.splice(yer, 1);
               V.koy(KOL, LL).then(function () { sonra(function () {

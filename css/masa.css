@@ -110,6 +110,8 @@ body.rehberde .kabuk{display:none}
 .alt-oge[aria-current="page"] .ik{stroke-width:2.1}
 .alt-oge:focus-visible{outline-offset:-3px}
 .surum-serit{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:8px 16px;background:var(--vurgu-zemin);color:var(--yazi);border-bottom:1px solid var(--cizgi);font-weight:600}
+.daha-bolum{display:grid;gap:10px}
+.daha-baslik{font-size:1rem;font-weight:650;color:var(--yazi2)}
 .daha-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
 .daha-oge{display:grid;gap:10px;justify-items:start;padding:16px;min-height:104px;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:var(--r);color:var(--yazi);text-decoration:none;font-weight:600}
 .daha-simge{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--vurgu-zemin);color:var(--vurgu-yazi)}
@@ -127,6 +129,7 @@ body.rehberde .kabuk{display:none}
   .yan-oge:hover{background:var(--yuzey2)}
   .yan-oge[aria-current="page"]{background:var(--vurgu-zemin);color:var(--vurgu-yazi);font-weight:650}
   .yan-ayrac{border:0;border-top:1px solid var(--cizgi);margin:8px 12px}
+  .yan-grup{margin:12px 12px 2px;padding-top:10px;border-top:1px solid var(--cizgi);color:var(--yazi2);font-size:.875rem;font-weight:650}
   .yan-alt{margin-top:auto;padding:0 12px;color:var(--yazi2);font-size:.875rem}
   .alt{display:none}
   .ust{position:static;border-bottom:0;background:transparent;min-height:0;padding:32px 32px 0;max-width:calc(var(--en) + 64px);width:100%;margin:0 auto}
@@ -289,6 +292,8 @@ button.satir:hover,a.satir:hover{background:var(--yuzey2)}
 .cubuk-govde i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:var(--kenar)}
 .cubuk-sutun.vurgu .cubuk-govde i{background:var(--vurgu)}
 .cubuk-sutun.vurgu .cubuk-ad{color:var(--yazi);font-weight:650}
+/* .bos (boş durum) ile aynı adı taşıyan sütun türü: boş durumun iç boşluğu ve ortalaması sütuna bulaşmasın. */
+.cubuk-sutun.bos{padding:0;gap:4px;text-align:left}
 .cubuk-sutun.bos .cubuk-govde{background:transparent;border:1.5px dashed var(--kenar)}
 .cubuk-sutun.bos .cubuk-govde i{background:transparent}
 .cubuk-hedef{position:absolute;left:0;right:0;border-top:2px dashed var(--sari-dolgu);pointer-events:none}
@@ -323,7 +328,7 @@ dialog.pencere::backdrop{background:var(--perde)}
 .pencere-alt{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:12px 20px calc(14px + var(--altg));border-top:1px solid var(--cizgi);background:var(--yuzey2)}
 @media (max-width:480px){.pencere-alt .dugme{flex:1 1 auto}}
 .serit-kap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--alt-boy) + var(--altg) + 12px);z-index:60;width:min(560px,calc(100vw - 24px));pointer-events:none}
-dialog .serit-kap{bottom:12px}
+dialog .serit-kap{bottom:12px;left:50%}
 .serit{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 16px;border-radius:14px;background:var(--yazi);color:var(--zemin);font-weight:500}
 .serit-metin{flex:1;min-width:0;padding:6px 0}
 .serit .dugme{color:var(--zemin);min-height:44px}
@@ -331,6 +336,10 @@ dialog .serit-kap{bottom:12px}
 .serit.uyari{background:var(--sari-zemin);color:var(--yazi);border:1px solid var(--sari-dolgu)}
 .serit.uyari .dugme{color:var(--yazi)}
 @media (min-width:1024px){.serit-kap{bottom:24px;left:calc(50% + 132px)}}
+@media (min-width:1600px){.serit-kap{left:calc(50% + 144px)}}
+/* Yan menüsü ve alt çubuğu olmayan sayfalar (veli, öğretmen): şerit sayfanın ortasında, alta yakın. */
+body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
+@media (min-width:1024px){body.kabuksuz .serit-kap{left:50%;bottom:24px}}
 
 /* ───────── günün sözü ───────── */
 .soz{border-left:4px solid var(--vurgu);padding:14px 16px 14px 18px;gap:6px}

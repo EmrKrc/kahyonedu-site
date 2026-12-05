@@ -34,6 +34,8 @@
     try { ad = CM.sinav && CM.sinav.dersAd ? CM.sinav.dersAd(kod) : null; } catch (e) { ad = null; }
     return ad || kod;
   }
+  /* Ödevdeki ders, ders kodu olabilir ya da öğretmenin serbest yazdığı bir metin. */
+  function dersKodMu(kod) { try { return !!(kod && CM.sinav && CM.sinav.dersAd && CM.sinav.dersAd(kod)); } catch (e) { return false; } }
   function konuAd(k) {
     if (!k) return null;
     var x = null;
@@ -73,8 +75,11 @@
       kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Tamam', { tur: 'ikinci', tikla: function () { gelenHata = null; yenile(); } })));
       return kart;
     }
-    var k = CM.paylasim.odevKaydi(bekleyen), varMi = odevler().some(function (o) { return o && o.id === k.id; });
-    kart.appendChild(el('div', { class: 'yigin sik' }, ui.etiket('Öğretmeninden ödev geldi'), el('h2', { class: 'kart-baslik', tabindex: '-1', 'data-od-odak': '' }, k.baslik)));
+    var k = CM.paylasim.odevKaydi(bekleyen), eski = odevler().filter(function (o) { return o && o.id === k.id; })[0] || null, varMi = !!eski;
+    // Öğretmen ödevi düzeltip aynı kimlikle yeniden gönderdiyse: ikinci kayıt açılmaz, eldeki kayıt güncellenir (bitti durumu korunur).
+    var ALANLAR = ['ogretmen', 'sinif', 'baslik', 'ders', 'konu', 'soru', 'dk', 'sonTarih'];
+    var degisen = varMi && ALANLAR.some(function (a) { return (eski[a] == null ? '' : String(eski[a])) !== (k[a] == null ? '' : String(k[a])); });
+    kart.appendChild(el('div', { class: 'yigin sik' }, ui.etiket(degisen ? 'Öğretmenin bu ödevi güncelledi' : 'Öğretmeninden ödev geldi'), el('h2', { class: 'kart-baslik', tabindex: '-1', 'data-od-odak': '' }, k.baslik)));
     var bilgiler = [];
     function satir(ad, deger) { if (deger != null && deger !== '') bilgiler.push(el('div', { class: 'od-bilgi' }, el('span', { class: 'ikincil' }, ad), el('span', String(deger)))); }
     satir('Öğretmen', k.ogretmen); satir('Sınıf', k.sinif); satir('Ders', dersAd(k.ders)); satir('Konu', konuAd(k.konu));
@@ -86,6 +91,17 @@
       var pr = null;
       try { pr = CM.sinav.program(bekleyen.pr); } catch (e) { pr = null; }
       kart.appendChild(ui.bilgi('Bu ödev ' + ((pr && (pr.kisaAd || pr.ad)) || 'başka bir sınav') + ' için hazırlanmış; senin seçtiğin sınav farklı. Yine de alabilirsin.'));
+    }
+    if (degisen) {
+      kart.appendChild(el('p', { class: 'ikincil' }, 'Bu ödev zaten masanda; öğretmenin bazı bilgilerini değiştirmiş. Güncellersen eski bilgilerin yerini yukarıdakiler alır' + (eski.bitti ? '; “bitti” işaretin yerinde kalır.' : '.')));
+      kart.appendChild(el('div', { class: 'dugmeler' },
+        ui.dugme('Ödevi güncelle', { tur: 'ana', simge: 'tik', tikla: function () {
+          V.degistir('odevler', function (L) {
+            L.forEach(function (o) { if (o && o.id === k.id) { ALANLAR.forEach(function (a) { o[a] = k[a]; }); o.guncellendi = T.bugun(); } });
+          }, []).then(function () { bekleyen = null; ui.bildir('Ödev güncellendi.'); yenile(); });
+        } }),
+        ui.dugme('Eskisi kalsın', { tur: 'sade', tikla: function () { bekleyen = null; yenile(); } })));
+      return kart;
     }
     if (varMi) {
       kart.appendChild(ui.bilgi('Bu ödev zaten masanda; ikinci kez eklenmez.', 'iyi'));
@@ -133,7 +149,7 @@
     else { var k = kalan(o.sonTarih); if (k) govde.appendChild(el('p', { class: 'od-kalan' }, ui.simge('takvim', { boyut: 20 }), el('span', k))); }
     var dugmeler = el('div', { class: 'dugmeler' });
     if (!biten) dugmeler.appendChild(ui.dugme('Bitirdim', { tur: 'ana', simge: 'tik', tikla: function () { isaretle(o, true); } }));
-    if (o.ders && CM.ekran.var('test')) dugmeler.appendChild(ui.dugme('Test sonucunu gir', { tur: 'ikinci', tikla: function () { CM.ekran.git('test', { ders: o.ders, konu: o.konu || null }); } }));
+    if (o.ders && dersKodMu(o.ders) && CM.ekran.var('test')) dugmeler.appendChild(ui.dugme('Test sonucunu gir', { tur: 'ikinci', tikla: function () { CM.ekran.git('test', { ders: o.ders, konu: o.konu && CM.sinav.konu(o.konu) ? o.konu : null }); } }));
     if (biten) dugmeler.appendChild(ui.dugme('Bitmedi yap', { tur: 'sade', tikla: function () { isaretle(o, false); } }));
     dugmeler.appendChild(ui.dugme('', { tur: 'sade', simge: 'cop', sinif: 'simgeli', etiket: (o.baslik || 'Ödev') + ' ödevini sil', tikla: function () { sil(o); } }));
     return el('article', { class: 'od-oge' + (biten ? ' biten' : '') }, govde, dugmeler);

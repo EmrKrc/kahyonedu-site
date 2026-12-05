@@ -204,6 +204,8 @@
       if (n < 0 || n > gun) return;
       C.push({ tur: 'ozel', ad: x.ad, tarih: x.tarih, gun: n, metin: x.ad + ' ' + kalan(n) + '.', kaynak: null });
     });
+    // İzlenen kamu ilanlarının son başvuru günleri (ilan.js yüklüyse)
+    if (typeof CM.ilanYaklasan === 'function') { try { C = C.concat(CM.ilanYaklasan(gun)); } catch (e) { /* ilan verisi yoksa yalnız sınav tarihleri */ } }
     C.sort(function (a, b) { return a.gun - b.gun; });
     return C;
   };

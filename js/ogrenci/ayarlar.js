@@ -53,7 +53,20 @@
       ui.alan('Yazı boyutu', ui.cipSecim({ etiket: 'Yazı boyutu', secili: a.yazi || 'normal', secenekler: [{ deger: 'normal', ad: 'Normal' }, { deger: 'buyuk', ad: 'Büyük' }], degisti: function (v) { if (v) ayarKoy('yazi', v); } })),
       el('div', { class: 'ayar-satir' },
         el('div', el('span', 'Açılışı kısa göster'), el('small', 'Masanın kuruluşu her açılışta kısa geçer. Kapalıyken günün ilk açılışında tam oynar.')),
-        ui.anahtar({ acik: !!a.acilisKisa, etiket: 'Açılışı kısa göster', degisti: function (v) { ayarKoy('acilisKisa', v); } })));
+        ui.anahtar({ acik: !!a.acilisKisa, etiket: 'Açılışı kısa göster', degisti: function (v) { ayarKoy('acilisKisa', v); } })),
+      videoOnaySatir(a));
+  }
+  /* Video oynatıcı onayı ("bir daha sorma" denmişse ya da tek tek videolara onay verilmişse): yeniden sorulsun. */
+  function videoOnaySatir(a) {
+    var videolar = V.al('videolar', []) || [], tekTek = videolar.some(function (v) { return v && v.gomOnay; });
+    if (!a.videoGomOnay && !tekTek) return null;
+    return el('div', { class: 'ayar-satir' },
+      el('div', el('span', 'Video oynatıcı onayı'), el('small', 'Videoları sayfanın içinde oynatmayı onaylamıştın. Yeniden sorulsun istersen sıfırla; oynatıcı açılmadan önce yine sorarız.')),
+      ui.dugme('Yeniden sor', { tur: 'ikinci', sinif: 'kucuk', etiket: 'Video oynatıcı onayını yeniden sor', tikla: function () {
+        var is = V.degistir('ayarlar', function (x) { delete x.videoGomOnay; }, {});
+        if (tekTek) is = is.then(function () { return V.degistir('videolar', function (L) { L.forEach(function (v) { if (v) delete v.gomOnay; }); }, []); });
+        is.then(function () { ui.bildir('Video oynatıcı onayı sıfırlandı; bir sonraki videoda yeniden sorulur.'); yenile(); });
+      } }));
   }
 
   /* ---------- veri ---------- */

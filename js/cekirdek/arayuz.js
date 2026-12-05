@@ -214,17 +214,18 @@
   }
   function pencereAcik() { return acikPencereler.length > 0; }
 
-  /* onayla({baslik, metin, evet:'Sil', hayir:'Vazgeç', tehlike:true, yazarak:'SİL'}) → Promise<bool> */
+  /* onayla({baslik, metin, evet:'Sil', hayir:'Vazgeç', tehlike:true, yazarak:'SİL', siz:true}) → Promise<bool>
+     siz:true → veli/öğretmen sayfaları için "siz" dili (varsayılan öğrenci dili: "sen"). yazarakEtiket ile etiket ayrıca verilebilir. */
   function onayla(o) {
     o = typeof o === 'string' ? { metin: o } : (o || {});
     var girdi = null, ana;
     var icerik = [typeof o.metin === 'string' ? el('p', o.metin) : o.metin];
     if (o.yazarak) {
-      girdi = el('input', { type: 'text', class: 'girdi', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': 'Onay için ' + o.yazarak + ' yaz' });
-      icerik.push(alan('Onaylamak için ' + o.yazarak + ' yaz', girdi));
+      girdi = el('input', { type: 'text', class: 'girdi', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': 'Onay için ' + o.yazarak + (o.siz ? ' yazın' : ' yaz') });
+      icerik.push(alan(o.yazarakEtiket || ('Onaylamak için ' + o.yazarak + (o.siz ? ' yazın' : ' yaz')), girdi));
     }
     var p = pencere({
-      baslik: o.baslik || 'Emin misin?', icerik: icerik,
+      baslik: o.baslik || (o.siz ? 'Emin misiniz?' : 'Emin misin?'), icerik: icerik,
       eylemler: [
         { ad: o.hayir || 'Vazgeç', tur: 'ikinci', deger: false },
         { ad: o.evet || 'Evet', tur: o.tehlike ? 'tehlike' : 'ana', deger: true, tikla: function () { if (girdi && girdi.value.trim().toLocaleUpperCase('tr') !== String(o.yazarak).toLocaleUpperCase('tr')) { girdi.focus(); return false; } } }
@@ -455,9 +456,11 @@
 
   /* ---------- grafikler (yazılar HTML, en az 14 px; ekran okuyucu için gizli tablo) ---------- */
   function gizliTablo(baslik, sutun, satirlar) {
-    return el('table', { class: 'gizli' }, el('caption', baslik || 'Grafik verisi'),
+    /* Tablo, .gizli'nin 1 px genişliğini dinlemez (içeriği kadar yer ister) ve dar ekranda sayfayı yana kaydırır;
+       bu yüzden kırpan bir div ile sarılır. */
+    return el('div', { class: 'gizli' }, el('table', el('caption', baslik || 'Grafik verisi'),
       el('thead', el('tr', sutun.map(function (s) { return el('th', { scope: 'col' }, s); }))),
-      el('tbody', satirlar.map(function (r) { return el('tr', r.map(function (h, i) { return i ? el('td', h) : el('th', { scope: 'row' }, h); })); })));
+      el('tbody', satirlar.map(function (r) { return el('tr', r.map(function (h, i) { return i ? el('td', h) : el('th', { scope: 'row' }, h); })); }))));
   }
   /* cubukGrafik({baslik, veri:[{ad, deger, uzunAd, tur:'vurgu|soluk|bos', not}], birim:'dk', hedef, ozet, degerYaz:fn}) → <figure class="grafik"> */
   function cubukGrafik(s) {

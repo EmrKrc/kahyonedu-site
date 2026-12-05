@@ -459,11 +459,13 @@
   }
   function haftaKart() {
     var bugun = T.bugun(), hedef = hedefDk(), gunler = [], enCok = hedef, i;
-    for (i = 6; i >= 0; i--) { var iso = T.ekle(bugun, -i), dk = S.gunDk(iso); gunler.push({ iso: iso, dk: dk, din: S.dinlenmeMi(iso) }); if (dk > enCok) enCok = dk; }
+    // Hafif gün (GİDİŞAT): o günün hedefi yarıdır; yarı tutturulduysa gün "hedef tamam" çizilir (Bugün kartıyla aynı ölçü).
+    function gunHedef(iso) { return CM.destek && CM.destek.hafifMi && CM.destek.hafifHedef && CM.destek.hafifMi(iso) ? CM.destek.hafifHedef(hedef) : hedef; }
+    for (i = 6; i >= 0; i--) { var iso = T.ekle(bugun, -i), dk = S.gunDk(iso); gunler.push({ iso: iso, dk: dk, din: S.dinlenmeMi(iso), hedef: gunHedef(iso) }); if (dk > enCok) enCok = dk; }
     var cubuklar = el('div', { class: 'gun7', role: 'group', 'aria-label': 'Son 7 gün' }, gunler.map(function (g) {
       var dinBos = g.din && !g.dk;
       return el('button', {
-        type: 'button', class: 'gun7-gun' + (g.dk >= hedef ? ' tam' : '') + (dinBos ? ' din' : '') + (g.iso === bugun ? ' simdi' : ''),
+        type: 'button', class: 'gun7-gun' + (g.dk >= g.hedef ? ' tam' : '') + (dinBos ? ' din' : '') + (g.iso === bugun ? ' simdi' : ''),
         'aria-label': T.trTarih(g.iso, { gun: true }) + ': ' + (dinBos ? 'dinlenme günü' : g.dk + ' dakika') + '. Ayrıntı için dokun.',
         onclick: function () { gunPencere(g.iso); }
       },
@@ -490,11 +492,22 @@
 
   /* ---------- bugün tekrar et ---------- */
   function tekrarKart() {
-    var bugun = T.bugun(), konular = V.al('konular', {}) || {}, sinir = lgsMi() ? 3 : 5;
-    var L = Object.keys(konular).filter(function (id) { var k = konular[id]; return k && typeof k.sonraki === 'string' && k.sonraki <= bugun; })
-      .map(function (id) { return { id: id, sonraki: konular[id].sonraki, konu: S.konu(id) }; }).filter(function (x) { return !!x.konu; })
-      .sort(function (a, b) { return a.sonraki < b.sonraki ? -1 : a.sonraki > b.sonraki ? 1 : 0; });
+    var bugun = T.bugun(), konular = V.al('konular', {}) || {}, sinir = lgsMi() ? 3 : 5, L, r = null;
     var kart = el('section', { class: 'kart b-tekrar', 'aria-label': 'Bugün tekrar et' }, el('h2', { class: 'kart-baslik' }, 'Bugün tekrar et'));
+    // Tekrar ekranıyla aynı liste (dinlenme günü, gizli konu, başka programın konuları, günlük tavan): CM.takip.tekrarBugun
+    try { r = CM.takip && typeof CM.takip.tekrarBugun === 'function' ? CM.takip.tekrarBugun() : null; } catch (e) { r = null; }
+    if (r && Array.isArray(r.liste)) {
+      if (r.dinlenme && r.toplam) {
+        kart.appendChild(el('p', { class: 'ikincil' }, 'Bugün dinlenme günün. ' + r.toplam + ' konunun tekrarı bir sonraki çalışma gününe kaydı.'));
+        return kart;
+      }
+      sinir = r.liste.length || sinir;
+      L = r.liste.concat(r.sirada || []).map(function (x) { return { id: x.id, sonraki: x.sonraki, konu: { ad: x.ad, dersAd: x.dersAd } }; });
+    } else {
+      L = Object.keys(konular).filter(function (id) { var k = konular[id]; return k && typeof k.sonraki === 'string' && k.sonraki <= bugun; })
+        .map(function (id) { return { id: id, sonraki: konular[id].sonraki, konu: S.konu(id) }; }).filter(function (x) { return !!x.konu; })
+        .sort(function (a, b) { return a.sonraki < b.sonraki ? -1 : a.sonraki > b.sonraki ? 1 : 0; });
+    }
     if (!L.length) {
       var calisilan = Object.keys(konular).some(function (id) { return konular[id] && konular[id].d > 0; });
       kart.appendChild(el('p', { class: 'ikincil' }, calisilan ? 'Bugün tekrar zamanı gelen konu yok.' : 'Bir konuyu çalıştım diye işaretlediğinde, tekrar zamanı gelince burada görünür.'));
@@ -558,6 +571,9 @@
     if (!CM.paylasim || !CM.paylasim.coz) { oneriHata = 'Öneri bağlantısı okunamadı.'; return; }
     CM.paylasim.coz(g.kod, { tip: 'oneri' }).then(function (n) {
       if (!n || !T.gecerli(n.tarih)) throw new Error('tarih');
+      // Öneri hangi öğrenci için hazırlandıysa ona aittir: kimlik uyuşmuyorsa kart açılmaz, nazik bir not düşülür.
+      var benim = profil().paylasimKimligi;
+      if (n.k && (!benim || n.k !== benim)) { oneriHata = 'Bu öneri başka bir öğrenci için hazırlanmış görünüyor. Velinden, senin paylaştığın özetten yeni bir öneri bağlantısı isteyebilirsin.'; return; }
       if (n.tarih < T.bugun()) { oneriHata = 'Bu dinlenme önerisinin tarihi geçmiş.'; return; }
       return V.degistir('dinlenme', function (d) {
         if (!Array.isArray(d.veliOnerileri)) d.veliOnerileri = [];
@@ -654,6 +670,38 @@
     return el('div', { class: 'b-selam' }, el('h2', m + (ad ? ', ' + ad : '')), el('p', T.trTarih(T.bugun(), { yil: true, gun: true })));
   }
 
+  /* ---------- bu haftanın özetini gönder (son paylaşımın üstünden 7 gün geçtiyse) ---------- */
+  function paylasKart() {
+    if (!CM.paylasDurum || !CM.ekran.var('paylas')) return null;
+    var d; try { d = CM.paylasDurum(); } catch (e) { return null; }
+    var L = [['veli', 'Velime gönder', 'velinle'], ['ogretmen', 'Öğretmenime gönder', 'öğretmeninle']].filter(function (x) { var k = d && d[x[0]]; return k && k.son !== null && k.gun >= 7; });
+    if (!L.length) return null;
+    var kim = L.length === 2 ? 'velinle ve öğretmeninle' : L[0][2], gun = Math.min.apply(null, L.map(function (x) { return d[x[0]].gun; }));
+    return el('section', { class: 'kart b-paylas', 'aria-label': 'Bu haftanın özetini gönder' },
+      el('h2', { class: 'kart-baslik' }, 'Bu haftanın özetini gönder'),
+      el('p', { class: 'ikincil' }, 'Son özetini ' + kim + ' ' + gun + ' gün önce paylaştın. İstersen bu haftanınkini de gönder; neyin gideceğini yine sen seçersin.'),
+      el('div', { class: 'dugmeler' }, L.map(function (x) { return ui.dugme(x[1], { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', x[0]); } }); })));
+  }
+
+  /* ---------- yaklaşan tarih (başvuru başlıyor / bitiyor, kendi tarihlerin, izlediğin ilanlar) ---------- */
+  function yaklasanKart() {
+    if (typeof CM.takvimYaklasan !== 'function') return null;
+    var L; try { L = CM.takvimYaklasan(7); } catch (e) { return null; }
+    if (!L || !L.length) return null;
+    var ilanVar = L.some(function (x) { return x.tur === 'ilan'; });
+    return el('section', { class: 'kart b-yaklasan', 'aria-label': 'Yaklaşan tarih' },
+      el('h2', { class: 'kart-baslik' }, L.length > 1 ? 'Yaklaşan tarihler' : 'Yaklaşan tarih'),
+      el('ul', { class: 'yigin sik' }, L.slice(0, 4).map(function (x) {
+        var https = typeof x.kaynak === 'string' && /^https:\/\//.test(x.kaynak);
+        return el('li', x.metin, https ? ' ' : null,
+          https ? el('a', { href: x.kaynak, target: '_blank', rel: 'noopener noreferrer', 'aria-label': x.ad + ': resmî kaynağı yeni sekmede aç' }, 'Resmî kaynak') : null);
+      })),
+      L.length > 4 ? el('p', { class: 'ikincil' }, (L.length - 4) + ' tarih daha var.') : null,
+      el('div', { class: 'dugmeler' },
+        CM.ekran.var('takvim') ? ui.dugme('Sınav takvimi', { tur: 'ikinci', simge: 'takvim', tikla: function () { CM.ekran.git('takvim'); } }) : null,
+        ilanVar && CM.ekran.var('ilan') ? ui.dugme('Kamu ilanları', { tur: 'sade', tikla: function () { CM.ekran.git('ilan'); } }) : null));
+  }
+
   function ciz(kap) {
     if (tik) { clearInterval(tik); tik = null; }
     gelenIsle();
@@ -661,7 +709,7 @@
     var kok = el('div', { class: 'bugun' }, selam(), sol, sag);
     [oneriKart(), dersKart(), hedefKart(), haftaKart()].forEach(function (k) { if (k) sol.appendChild(k); });
     var soz = CM.soz ? CM.soz.serit() : null; if (soz) soz.classList.add('b-soz');
-    [sayacSinav(), soz, tekrarKart(), odevKart(), dinlenmeKart(), ilkGunKart(), yedekKart()].forEach(function (k) { if (k) sag.appendChild(k); });
+    [sayacSinav(), yaklasanKart(), soz, tekrarKart(), odevKart(), paylasKart(), dinlenmeKart(), ilkGunKart(), yedekKart()].forEach(function (k) { if (k) sag.appendChild(k); });
     // GİDİŞAT · isteğe bağlı küçük kartlar: "Bugün nasıldı?" (akşam, ilk kayıttan sonra) · "Buna neden başladın?" (ilk hafta)
     if (CM.destek && CM.destek.bugunKartlar) CM.destek.bugunKartlar().forEach(function (k) { if (k) sag.appendChild(k); });
     kap.appendChild(kok);

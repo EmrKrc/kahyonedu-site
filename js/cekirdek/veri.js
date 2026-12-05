@@ -180,7 +180,18 @@
       kanal.onmessage = function (o) {
         var m = o.data || {};
         if (m.kimden === sekme) return;
-        if (m.tur === 'sil') { bellek = {}; haber('*', { dis: true }); return; }
+        if (m.tur === 'sil') { bellek = {}; V.degisiklikGunlugu = []; haber('*', { dis: true }); return; }
+        /* Başka sekmede yedek geri yüklendi: depoyu baştan oku (boş kalma). */
+        if (m.tur === 'yukle') {
+          if (!db) return;
+          hepsiniOku().then(function (hepsi) {
+            bellek = hepsi || {};
+            if (Array.isArray(bellek[IC_GUNLUK])) V.degisiklikGunlugu = bellek[IC_GUNLUK];
+            ayarYansit();
+            haber('*', { dis: true });
+          }, function () { /* okunamadı: eldeki bellek kalır */ });
+          return;
+        }
         if (m.tur === 'koy' && typeof m.ad === 'string') {
           birOku(m.ad).then(function (v) {
             if (v === undefined) delete bellek[m.ad]; else bellek[m.ad] = v;
@@ -308,7 +319,7 @@
       });
       ayarYansit();
       return yaz(islemler).then(function () {
-        yayinla({ tur: 'sil' });
+        yayinla({ tur: 'yukle' });
         haber('*', {});
         return s;
       });

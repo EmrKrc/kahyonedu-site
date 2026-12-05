@@ -304,7 +304,8 @@
   }
 
   /* ---------- liste ekranı ---------- */
-  var suz = { ara: '', sinif: '', tur: '', ogrenim: '', il: null, sirala: 'bit', sekme: 'liste', adet: 30 };
+  var suz = { ara: '', sinif: '', tur: '', ogrenim: '', il: null, sirala: 'bit', sekme: 'liste', adet: 30, akademik: false };
+  var AKADEMIK = 'akademik personel';
 
   function osymKutu(p) {
     var bana = p.ogrenim === 'ortaogretim' ? 'Ortaöğretim mezunusun: Tablo-1’e ve P94 puanına bakılır.' : p.ogrenim === 'onlisans' ? 'Ön lisans mezunusun: Tablo-2’ye ve P93 puanına bakılır.' : p.ogrenim === 'lisans' ? 'Lisans mezunusun: Tablo-3’e ve P3 puanına bakılır.' : null;
@@ -344,6 +345,11 @@
     var D = {}; hepsi.forEach(function (i) { D[i.id] = degerlendir(i, p, bugun); });
     var acik = hepsi.filter(function (i) { return !D[i.id].bitti; });
     var gorunur = acik.filter(function (i) { return is.gizli.indexOf(i.id) < 0; });
+    /* Akademik personel ilanları yalnız başlıkla listelenir (şartları okunamıyor); profil doluyken varsayılan görünümü
+       kalabalıklaştırmasın diye kapalı gelir, süzgeçteki çiple açılır. Profil boşken hepsi görünür. */
+    var akSay = gorunur.filter(function (i) { return i.tur === AKADEMIK; }).length;
+    var akGizli = dolu && !suz.akademik && akSay > 0;
+    if (akGizli) gorunur = gorunur.filter(function (i) { return i.tur !== AKADEMIK; });
     var durum = { izlenen: is.izlenen, gizli: is.gizli, yeniler: yeniler, hepsi: hepsi };
     var izlenenler = hepsi.filter(function (i) { return is.izlenen.indexOf(i.id) >= 0; });
     if (suz.il === null) suz.il = p.iller.length ? 'tercih' : '';
@@ -412,6 +418,11 @@
     var suzKart = el('section', { class: 'kart il-suzgec' },
       ui.alan('Ara', ara),
       sinifCipler(),
+      dolu && akSay ? el('div', { class: 'yigin sik' },
+        el('div', { class: 'cipler' }, el('button', { type: 'button', class: 'cip', 'aria-pressed': suz.akademik ? 'true' : 'false',
+          onclick: function () { suz.akademik = !suz.akademik; if (!suz.akademik && suz.tur === AKADEMIK) suz.tur = ''; suz.adet = 30; CM.ekran.yenile(); } },
+          'Akademik personel ilanları (' + akSay + ')')),
+        el('p', { class: 'ikincil' }, suz.akademik ? 'Akademik personel ilanları listede. Bu ilanların şartları buradan okunamıyor; yalnız başlıkla görünür.' : 'Akademik personel ilanları şimdilik listede yok; görmek için çipe dokun.')) : null,
       ui.akordeon('Tür, öğrenim, il ve sıralama', el('div', { class: 'form-izgara' }, ui.alan('Tür', turSec), ui.alan('Öğrenim', ogrSec), ui.alan('İl', ilSec), ui.alan('Sıra', sirSec), el('p', { class: 'ikincil il-tam' }, 'İl yalnız kurum adından bilinir; çoğu ilanda görev yeri burada yoktur.')), { acik: !!(suz.tur || suz.ogrenim || suz.il || suz.sirala !== 'bit') || window.innerWidth >= 900 }),
       sayac);
     kap.appendChild(suzKart);
@@ -595,6 +606,29 @@
     listeCiz(kap);
     return function () { kap.classList.remove('il-ekran'); };
   }
+
+  /* Bugün ekranındaki "Yaklaşan tarih" kartı için: izlenen ilanlardan son başvurusu `gun` gün içinde olanlar.
+     İlan verisi bellekte değilse ve izlenen ilan varsa arkadan yüklenir (aynı kaynaktan), gelince Bugün yeniden çizilir. */
+  CM.ilanYaklasan = function (gun) {
+    var is = isaretAl(), bugun = T.bugun(), C = [];
+    if (!is.izlenen.length) return C;
+    gun = gun == null ? 7 : gun;
+    if (!veri) {
+      if (!yukleme && Date.now() - sonDeneme > 20000) {
+        sonDeneme = Date.now();
+        yukle().then(function () { if (veri && CM.ekran.aktif() === 'bugun' && !ui.pencereAcik()) CM.ekran.yenile(); });
+      }
+      return C;
+    }
+    veri.ilanlar.forEach(function (i) {
+      if (is.izlenen.indexOf(i.id) < 0 || i.tur === 'iptal ilanı') return;
+      var n = T.gunFark(i.basvuru.bit, bugun);
+      if (n < 0 || n > gun) return;
+      C.push({ tur: 'ilan', ad: i.kurum, tarih: i.basvuru.bit, gun: n, kaynak: typeof i.kaynakAdres === 'string' && /^https:\/\//.test(i.kaynakAdres) ? i.kaynakAdres : KAYNAK,
+        metin: 'İzlediğin ilan: ' + i.kurum + ' başvurusunun son günü ' + (n === 0 ? 'bugün.' : (n === 1 ? 'yarın' : n + ' gün sonra') + ' (' + T.trTarih(i.basvuru.bit) + ').') });
+    });
+    return C;
+  };
 
   var kayit = { kod: 'ilan', ad: 'Kamu ilanları', kisaAd: 'İlanlar', simge: 'ilan', sira: 130, grup: 'daha', ciz: ciz, gizli: false };
   CM.ekran.kaydet(kayit);

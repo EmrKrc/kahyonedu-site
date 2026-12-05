@@ -22,6 +22,25 @@
   }
   function altta(kod) { return altListe().ogeler.some(function (e) { return e.kod === kod; }); }
 
+  /* "Daha" ekranları anlamlı bölümlerde toplanır (telefonda Daha sayfası, PC'de yan menü). Kayıtta e.bolum verilirse o geçerlidir;
+     listede olmayan ekran "Diğer" bölümüne düşer. Bölüm içi sıra yine `sira` iledir. */
+  var BOLUMLER = [
+    { ad: 'Çalışma', kodlar: ['plan', 'tekrar', 'analiz', 'hedef', 'video', 'notlar'] },
+    { ad: 'Sınav', kodlar: ['takvim', 'cikmis', 'ilan'] },
+    { ad: 'Paylaşım', kodlar: ['paylas', 'odev'] },
+    { ad: 'Ben', kodlar: ['destek', 'rozet', 'ayarlar'] }
+  ];
+  function bolumle(L) {
+    var C = BOLUMLER.map(function (b) { return { ad: b.ad, ogeler: [] }; }), diger = { ad: 'Diğer', ogeler: [] };
+    L.forEach(function (e) {
+      var i, hedef = null;
+      for (i = 0; i < BOLUMLER.length; i++) if (e.bolum ? e.bolum === BOLUMLER[i].ad : BOLUMLER[i].kodlar.indexOf(e.kod) >= 0) { hedef = C[i]; break; }
+      (hedef || diger).ogeler.push(e);
+    });
+    C.push(diger);
+    return C.filter(function (b) { return b.ogeler.length; });
+  }
+
   function menuOgesi(e, sinif) {
     return el('a', { href: '#/' + e.kod, class: sinif, 'aria-current': e.kod === aktifKod ? 'page' : null }, ui.simge(e.simge || 'bilgi'), el('span', e.kisaAd && sinif === 'alt-oge' ? e.kisaAd : e.ad));
   }
@@ -30,8 +49,10 @@
     ui.bosalt(yanEl); ui.bosalt(altEl);
     var ana = sirali('ana'), daha = sirali('daha');
     ana.forEach(function (e) { yanEl.appendChild(menuOgesi(e, 'yan-oge')); });
-    if (ana.length && daha.length) yanEl.appendChild(el('hr', { class: 'yan-ayrac' }));
-    daha.forEach(function (e) { yanEl.appendChild(menuOgesi(e, 'yan-oge')); });
+    bolumle(daha).forEach(function (b) {
+      yanEl.appendChild(el('p', { class: 'yan-grup' }, b.ad));
+      b.ogeler.forEach(function (e) { yanEl.appendChild(menuOgesi(e, 'yan-oge')); });
+    });
     var a = altListe();
     a.ogeler.forEach(function (e) { altEl.appendChild(menuOgesi(e, 'alt-oge')); });
     if (a.daha) altEl.appendChild(el('a', { href: '#/daha', class: 'alt-oge', 'aria-current': (aktifKod === 'daha' || (aktifKod && !altta(aktifKod))) ? 'page' : null }, ui.simge('daha'), el('span', 'Daha')));
@@ -48,9 +69,13 @@
 
   function dahaCiz(k) {
     var L = sirali().filter(function (e) { return !altta(e.kod); });
-    k.appendChild(el('div', { class: 'daha-izgara' }, L.map(function (e) {
-      return el('a', { href: '#/' + e.kod, class: 'daha-oge' }, el('span', { class: 'daha-simge' }, ui.simge(e.simge || 'bilgi')), el('span', e.ad));
-    })));
+    bolumle(L).forEach(function (b) {
+      k.appendChild(el('section', { class: 'daha-bolum', 'aria-label': b.ad },
+        el('h2', { class: 'daha-baslik' }, b.ad),
+        el('div', { class: 'daha-izgara' }, b.ogeler.map(function (e) {
+          return el('a', { href: '#/' + e.kod, class: 'daha-oge' }, el('span', { class: 'daha-simge' }, ui.simge(e.simge || 'bilgi')), el('span', e.ad));
+        }))));
+    });
   }
 
   function ciz(yeniden) {
@@ -115,8 +140,11 @@
 
   /* ---------- gelen bağlantılar: #odev=<kod> · #oneri=<kod> ---------- */
   function gelenOku() {
-    var m = /^#(odev|oneri)=(.+)$/.exec(window.location.hash || '');
-    if (!m) return false;
+    // Adres çözümü tek yerde: CM.paylasim.adrestenOku (yüzde kodlamasını ve boşlukları da temizler).
+    var g = CM.paylasim && CM.paylasim.adrestenOku ? CM.paylasim.adrestenOku(window.location.hash || '') : null, m;
+    if (g) m = [null, g.tur, g.kod];
+    else if (!CM.paylasim || !CM.paylasim.adrestenOku) m = /^#(odev|oneri)=(.+)$/.exec(window.location.hash || '');
+    if (!m || (m[1] !== 'odev' && m[1] !== 'oneri')) return false;
     CM.gelen = { tur: m[1], kod: m[2] };
     var hedef = m[1] === 'odev' && ekranlar.odev ? 'odev' : 'bugun';
     try { window.history.replaceState(null, '', window.location.pathname + window.location.search + '#/' + hedef); } catch (e) { window.location.hash = '#/' + hedef; }

@@ -504,7 +504,7 @@
 
   /* ---------- ayarlar ---------- */
   function cocukKaldir(c) {
-    ui.onayla({ baslik: cocukAd(c) + ' listeden kaldırılsın mı?', metin: 'Bu cihazda saklanan ' + ozetleri(c).length + ' haftalık özet silinir. Çocuğunuzun kendi kayıtlarına dokunulmaz.', evet: 'Kaldır', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
+    ui.onayla({ siz: true, baslik: cocukAd(c) + ' listeden kaldırılsın mı?', metin: 'Bu cihazda saklanan ' + ozetleri(c).length + ' haftalık özet silinir. Çocuğunuzun kendi kayıtlarına dokunulmaz.', evet: 'Kaldır', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
       if (!evet) return;
       var sira = cocuklar().indexOf(c);
       V.degistir('veli_ogrenciler', function (L) { var i = L.indexOf(c); if (i >= 0) L.splice(i, 1); }, []).then(function () {
@@ -551,7 +551,7 @@
     }, function () { ui.bildir('Dosya okunamadı.', { tur: 'uyari' }); });
   }
   function hepsiniSil() {
-    ui.onayla({ baslik: 'Bütün veli kayıtları silinsin mi?', metin: 'Bu cihazdaki bütün çocukların kayıtlı özetleri, hazırladığınız öneriler ve veli ayarları silinir. Bu işlem geri alınamaz; önce yedek indirebilirsiniz.', evet: 'Hepsini sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (evet) {
+    ui.onayla({ siz: true, baslik: 'Bütün veli kayıtları silinsin mi?', metin: 'Bu cihazdaki bütün çocukların kayıtlı özetleri, hazırladığınız öneriler ve veli ayarları silinir. Bu işlem geri alınamaz; önce yedek indirebilirsiniz.', evet: 'Hepsini sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (evet) {
       if (!evet) return;
       gelen = null; gelenHata = null; gosterilen = null; oneriSonuc = null;
       Promise.all([V.koy('veli_ogrenciler', undefined), V.koy('veli_ayar', undefined)]).then(function () {
