@@ -210,7 +210,7 @@
   }
   function hareketsiz() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } }
 
-  /* ciz(kap, rol): rol = 'ogrenci' | 'veli' | 'ogretmen'. Rolün kendi bölümü ile "Paylaşım ve karekod" açık gelir. */
+  /* ciz(kap, rol): rol = 'ogrenci' | 'veli' | 'ogretmen'. Bölümler kapalı başlar; gruba tıklanınca o grubun ilk sorusu açılır. */
   function ciz(kap, rol) {
     rol = rol === 'veli' || rol === 'ogretmen' ? rol : 'ogrenci';
     while (kap.firstChild) kap.removeChild(kap.firstChild);
@@ -223,14 +223,12 @@
       el('nav', { class: 'ns-atla', 'aria-label': 'Bölümlere git' }));
     kap.appendChild(giris);
     sira.forEach(function (g) {
-      var acik = g.kod === rol || g.kod === 'paylasim';
       var kutu = el('section', { class: 'kart ns-grup', tabindex: '-1', 'aria-label': g.ad },
         el('h2', { class: 'kart-baslik' }, g.ad), el('p', { class: 'ikincil' }, g.alt));
       g.bolumler.forEach(function (b, i) {
         var liste = el(b.sirali ? 'ol' : 'ul', { class: 'ns-liste' });
         b.m.forEach(function (m) { liste.appendChild(el('li', null, m)); });
         var d = el('details', { class: 'ns-bolum' }, el('summary', null, b.ad), liste);
-        if (acik) d.open = true;
         kutu.appendChild(d);
       });
       kutular[g.kod] = kutu;
@@ -240,9 +238,27 @@
     giris.lastChild.addEventListener('click', function (o) {
       var d = o.target && o.target.closest ? o.target.closest('[data-ns]') : null, k = d && kutular[d.getAttribute('data-ns')];
       if (!k) return;
+      var ilk = k.querySelector('details.ns-bolum');
+      if (ilk) ilk.open = true;
       k.scrollIntoView({ behavior: hareketsiz() ? 'auto' : 'smooth', block: 'start' });
       try { k.focus({ preventScroll: true }); } catch (e) { /* eski tarayıcı */ }
     });
+    var hepsi = el('button', { type: 'button', class: 'dugme ikinci ns-hepsi', 'aria-expanded': 'false' }, 'Tümünü aç');
+    giris.lastChild.appendChild(hepsi);
+    function bolumler() { return kap.querySelectorAll('details.ns-bolum'); }
+    function durum() {
+      var L = bolumler(), n = 0, i;
+      for (i = 0; i < L.length; i++) if (L[i].open) n++;
+      var tam = L.length > 0 && n === L.length;
+      hepsi.setAttribute('aria-expanded', tam ? 'true' : 'false');
+      hepsi.firstChild.nodeValue = tam ? 'Tümünü kapat' : 'Tümünü aç';
+    }
+    hepsi.addEventListener('click', function () {
+      var tam = hepsi.getAttribute('aria-expanded') === 'true', L = bolumler(), i;
+      for (i = 0; i < L.length; i++) L[i].open = !tam;
+      durum();
+    });
+    kap.addEventListener('toggle', durum, true);
     kap.appendChild(el('p', { class: 'ikincil ns-son' }, 'Kahyon Çalışma Masası · her zaman ücretsiz' + (CM.SURUM_AD ? ' · sürüm ' + CM.SURUM_AD : '')));
   }
 

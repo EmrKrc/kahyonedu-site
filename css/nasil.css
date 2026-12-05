@@ -2,6 +2,8 @@
 .ns-giris p{font-size:1rem;line-height:1.5}
 .ns-atla{display:flex;flex-wrap:wrap;gap:8px}
 .ns-atla .dugme{min-height:44px}
+.ns-atla .ns-hepsi{margin-left:auto}
+@media (max-width:560px){.ns-atla .ns-hepsi{margin-left:0;flex:1 1 100%}}
 .ns-grup{scroll-margin-top:calc(var(--ust-boy) + var(--ustg) + 12px);gap:8px}
 .ns-grup:focus{outline:none}
 .ns-grup:focus-visible{outline:3px solid var(--odak);outline-offset:2px}
