@@ -1,0 +1,97 @@
+/* Kahyon Çalışma Masası · açılış sahnesi
+   İmleçler masayı kurar, öğrenci gelir, lamba ipini çeker, ışık yanar; sonra günün sözü.
+   Süreler: her öğenin gecikmesi --g (saniye) ile verilir, --hiz ile ölçeklenir (kısa açılışta .35).
+   Hareket yalnız transform/opacity (zemin çizgisi dışında). Azaltılmış harekette sahne son hâliyle durur. */
+#acilis{
+  --hiz:1;
+  --ac-zemin:var(--zemin); --ac-kart:var(--yuzey); --ac-cizgi:var(--kenar); --ac-yesil:var(--vurgu); --ac-soluk:var(--yazi2); --ac-ip:var(--yazi2);
+  position:fixed;inset:0;z-index:50;background:var(--zemin);color:var(--yazi);display:grid;place-items:safe center;
+  padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(76px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  overflow-y:auto;overscroll-behavior:contain;transition:opacity .9s ease,transform .9s ease}
+#acilis.bitti{opacity:0;transform:scale(1.06);pointer-events:none}
+#acilis.kisa{--hiz:.35}
+#acilis .sahne{width:min(560px,100%);min-width:0;max-width:100%;display:grid;gap:10px;justify-items:center;text-align:center}
+#acilis .sahne > svg{width:100%;height:auto;overflow:visible;max-height:min(62vh,340px)}
+#acilis .baslik{opacity:0;animation:ac-yuksel .6s ease calc(4.8s*var(--hiz)) forwards}
+#acilis .kmark{font:300 clamp(2.25rem,8vw,3.625rem)/1.1 "Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:.28em;margin-right:-.28em;color:var(--yazi)}
+#acilis .kmark span{color:var(--vurgu-yazi);font-weight:500}
+#acilis .kalt{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px;font-weight:600;font-size:.875rem;letter-spacing:.5em;margin-right:-.5em;color:var(--vurgu-yazi);white-space:nowrap}
+#acilis .kalt::before,#acilis .kalt::after{content:"";width:40px;height:1px;background:var(--vurgu)}
+#acilis .alt2{font-size:1rem;color:var(--yazi2);opacity:0;animation:ac-yuksel .6s ease calc(5.1s*var(--hiz)) forwards}
+#acilis .acsoz{position:relative;width:100%;max-width:520px;box-sizing:border-box;display:grid;gap:6px;margin-top:8px;padding:14px 18px;border-left:3px solid var(--vurgu);text-align:left;background:var(--yuzey);border-radius:0 10px 10px 0;opacity:0;animation:ac-yuksel .7s ease calc(5.4s*var(--hiz)) forwards}
+#acilis .acsoz.ataturk{border-left-color:var(--ataturk)}
+#acilis .acsoz q{font-size:1.125rem;font-weight:500;line-height:1.5;quotes:"“" "”";transition:opacity .5s ease,transform .5s ease}
+#acilis .acsoz span{color:var(--yazi2);font-size:.875rem}
+#acilis .acsoz .acetiket{color:var(--vurgu-yazi);font-weight:600;letter-spacing:.02em}
+#acilis .acsoz .acetiket,#acilis #acSozKaynak{transition:opacity .4s ease}
+#acilis .acsoz .gizli-an{opacity:0}
+#acilis .acimlec{position:absolute;left:0;top:0;width:18px;height:24px;pointer-events:none;z-index:2;opacity:0;transition:transform .55s cubic-bezier(.3,.7,.3,1),opacity .4s ease}
+#acilis .acimlec.cik{transition:transform .8s cubic-bezier(.4,0,.2,1),opacity .8s ease}
+#acilis .acsec{background:linear-gradient(var(--vurgu-zemin),var(--vurgu-zemin)) no-repeat 0 0/0% 100%;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .6s linear;color:var(--yazi);font-size:inherit}
+#acilis .acsec.dolu{background-size:100% 100%}
+#acilis q.acgit{opacity:0;transform:translateX(28px)}
+#acilis .acyazi{color:var(--yazi);font-size:inherit}
+#acilis .accaret{display:inline-block;width:2px;height:1.05em;background:var(--vurgu);vertical-align:-3px;margin-left:1px;animation:ac-yanip .8s steps(1) infinite}
+#acilis .gec{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--kenar);background:var(--yuzey);color:var(--yazi);font-weight:600;font-size:1rem;opacity:0;animation:ac-belir .5s ease .9s forwards}
+
+/* sahne öğeleri */
+#acilis .zemin{stroke-dasharray:340;stroke-dashoffset:340;animation:ac-ciz calc(.9s*var(--hiz)) ease .1s forwards}
+#acilis .dus{opacity:0;animation:ac-dus calc(.9s*var(--hiz)) cubic-bezier(.3,.7,.3,1) calc(var(--g,0)*var(--hiz)*1s) forwards}
+#acilis .kapak{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);animation:ac-ac calc(.6s*var(--hiz)) ease calc(1.5s*var(--hiz)) forwards}
+#acilis .belir{opacity:0;animation:ac-belir calc(.6s*var(--hiz)) ease calc(var(--g,0)*var(--hiz)*1s) forwards}
+#acilis .yuzisik{opacity:0;animation:ac-belir .6s ease calc(4.6s*var(--hiz)) forwards,ac-ekran 3s ease-in-out calc(5.2s*var(--hiz) + .6s) infinite}
+#acilis .ekran-isik,#acilis .isik-koni{mix-blend-mode:screen}
+#acilis .isik{opacity:0;animation:ac-yan .5s ease calc(5.8s*var(--hiz)) forwards,ac-isik 2.4s ease-in-out calc(5.8s*var(--hiz) + .5s) infinite}
+#acilis .sagkol{transform-box:view-box;transform-origin:223px 94px;animation:ac-uzan calc(1.6s*var(--hiz)) ease-in-out calc(4.9s*var(--hiz)) both}
+#acilis .ipcek{animation:ac-ipcek calc(1.6s*var(--hiz)) ease-in-out calc(4.9s*var(--hiz)) both}
+#acilis .ipsalla{transform-box:view-box;transform-origin:266px 86px;animation:ac-salla 2.6s ease-out calc(5.78s*var(--hiz)) both}
+#acilis .tasi,#acilis .tik{opacity:0;transform-box:fill-box;transform-origin:center}
+#acilis .tasi{animation:ac-tasi calc(1.8s*var(--hiz)) ease calc(var(--g,0)*var(--hiz)*1s) forwards}
+#acilis .tik{animation:ac-tik calc(1.5s*var(--hiz)) ease calc(var(--g,0)*var(--hiz)*1s) forwards}
+
+@keyframes ac-ciz{to{stroke-dashoffset:0}}
+@keyframes ac-dus{0%{transform:translateY(-140px);opacity:0}60%{opacity:1}80%{transform:translateY(4px)}100%{transform:none;opacity:1}}
+@keyframes ac-ac{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes ac-belir{to{opacity:1}}
+@keyframes ac-yuksel{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes ac-yanip{50%{opacity:0}}
+@keyframes ac-isik{0%,100%{opacity:.55}50%{opacity:.8}}
+@keyframes ac-ekran{0%,100%{opacity:.85}50%{opacity:.6}}
+@keyframes ac-yan{0%{opacity:0}30%{opacity:.9}45%{opacity:.35}100%{opacity:1}}
+@keyframes ac-uzan{0%{transform:none}30%{transform:rotate(-50deg)}45%{transform:rotate(-45deg)}55%{transform:rotate(-50deg)}85%,100%{transform:none}}
+@keyframes ac-ipcek{0%,30%{transform:none}45%{transform:translateY(5px)}55%,100%{transform:none}}
+@keyframes ac-salla{0%{transform:rotate(0)}12%{transform:rotate(16deg)}28%{transform:rotate(-11deg)}44%{transform:rotate(7deg)}60%{transform:rotate(-4deg)}76%{transform:rotate(2deg)}100%{transform:rotate(0)}}
+@keyframes ac-tasi{0%{opacity:0;transform:translateY(-140px)}10%{opacity:1}50%{opacity:1;transform:none}72%{opacity:1;transform:none}100%{opacity:0;transform:translate(6px,-16px) scale(.12)}}
+@keyframes ac-tik{0%{opacity:0;transform:translate(-40px,-30px)}30%{opacity:1;transform:none}42%{transform:scale(.8)}54%{transform:none}72%{opacity:1;transform:none}100%{opacity:0;transform:translate(6px,-16px) scale(.12)}}
+
+@media (max-width:480px){
+  #acilis .kalt{letter-spacing:.3em;margin-right:-.3em;gap:10px}
+  #acilis .kalt::before,#acilis .kalt::after{width:22px}
+}
+@media (max-width:400px){
+  #acilis .kalt{letter-spacing:.2em;margin-right:-.2em}
+  #acilis .kalt::before,#acilis .kalt::after{display:none}
+}
+/* yatay telefon ve kısa ekran: sahne ekran boyuna sığar, gerekirse kayar */
+@media (max-height:520px){
+  #acilis{padding-top:10px;padding-bottom:64px}
+  #acilis .sahne{gap:4px;width:min(760px,100%)}
+  #acilis .sahne > svg{max-height:46vh}
+  #acilis .kmark{font-size:1.75rem}
+}
+@media (max-height:520px) and (orientation:landscape){
+  #acilis{padding-bottom:10px}
+  #acilis .sahne{width:min(880px,100%);grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:22px;row-gap:6px;align-items:center}
+  #acilis .sahne > svg{grid-column:1;grid-row:1 / span 3;max-height:82vh}
+  #acilis .sahne > :not(svg){grid-column:2}
+  #acilis .gec{left:max(16px,env(safe-area-inset-left,0px));right:auto}
+}
+
+/* Azaltılmış hareket: sahne kurulmuş, ışık yanmış, bugünün sözü yazılmış olarak durur. */
+#acilis.sakin *,#acilis.sakin *::before,#acilis.sakin *::after{animation:none!important;transition:none!important}
+#acilis.sakin{transition:none}
+#acilis.sakin .zemin{stroke-dashoffset:0}
+#acilis.sakin .dus,#acilis.sakin .belir,#acilis.sakin .isik,#acilis.sakin .baslik,#acilis.sakin .alt2,#acilis.sakin .acsoz,#acilis.sakin .gec{opacity:1}
+#acilis.sakin .yuzisik{opacity:.85}
+#acilis.sakin .kapak{transform:scaleY(1)}
+#acilis.sakin .tasi,#acilis.sakin .tik,#acilis.sakin .acimlec{display:none}

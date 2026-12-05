@@ -1,0 +1,23 @@
+{
+  "name": "Kahyon Çalışma Masası",
+  "short_name": "Çalışma Masası",
+  "description": "Sınava hazırlanan öğrenciler için her zaman ücretsiz çalışma takibi. Kayıtlar bu cihazda kalır.",
+  "lang": "tr",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#011a21",
+  "theme_color": "#011a21",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "../kahyon-k-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "../kahyon-k-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Bugün", "short_name": "Bugün", "url": "./#/bugun", "icons": [{ "src": "../kahyon-k-180.png", "sizes": "180x180", "type": "image/png" }] },
+    { "name": "Ayarlar ve yedek", "short_name": "Ayarlar", "url": "./#/ayarlar", "icons": [{ "src": "../kahyon-k-180.png", "sizes": "180x180", "type": "image/png" }] }
+  ]
+}

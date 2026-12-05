@@ -1,0 +1,209 @@
+/* Kahyon Çalışma Masası · Ayarlar — profil, görünüm, veri (yedek / geri yükle / sil), ana ekrana ekleme, hakkında ve gizlilik.
+   Adres: #/ayarlar · #/ayarlar/profil · #/ayarlar/veri · #/ayarlar/kur (ilgili bölüme iner). */
+(function () {
+  'use strict';
+  var CM = window.CM = window.CM || {};
+  var ui = CM.ui, el = ui.el, T = ui.tarih, V = CM.veri, S = CM.sinav;
+  var DURUST = 'Veli ve öğretmen bağlantısı şimdilik öğrencinin paylaşım bağlantısıyla çalışır. Otomatik eşitleme, Türkiye\'deki sunucumuzda güvenlik kurulumu tamamlanınca gelecek.';
+
+  function profil() { return V.al('profil', {}) || {}; }
+  function ayar() { return V.al('ayarlar', {}) || {}; }
+  function ayarKoy(k, v) { return V.degistir('ayarlar', function (a) { a[k] = v; }, {}); }
+  function yenile(odak) {
+    CM.ekran.yenile();
+    if (odak) { var o = document.querySelector('#ekranKap ' + odak); if (o) { try { o.focus({ preventScroll: true }); } catch (e) { /* yok say */ } } }
+  }
+
+  /* ---------- profil ---------- */
+  function duzenle(baslik, kur, not, odak) {
+    var t = CM.ilkgun.taslak();
+    ui.pencere({
+      baslik: baslik, genis: true,
+      icerik: [not ? ui.bilgi(not) : null, kur(t)],
+      eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Kaydet', tur: 'ana', tikla: function () { return CM.ilkgun.kaydet(t).then(function () { ui.bildir('Kaydedildi.'); yenile(odak); }); } }]
+    });
+  }
+  function profilKart() {
+    var p = profil(), prog = S.program(p.program), akt = prog ? S.aktif() : null, st = S.siradakiTarih();
+    var sinavAlt = !S.hazir ? 'Sınav bilgileri yüklenemedi.' : prog ? [akt && akt.alan ? akt.alan.ad : null, akt && akt.branslar.length ? akt.branslar.map(function (b) { return b.ad; }).join(', ') : null, akt ? akt.dersler.length + ' ders' : null].filter(Boolean).join(' · ') : 'Henüz seçilmedi';
+    return el('section', { class: 'kart', id: 'bolum-profil', 'aria-label': 'Profil' },
+      el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Profil'),
+      el('div', { class: 'liste' },
+        ui.satir({ simge: 'hedef', baslik: prog ? (prog.kisaAd || prog.ad) : 'Sınav', alt: sinavAlt, etiket: 'Sınavı ve alanı değiştir', tikla: function () {
+          duzenle('Sınav ve alan', function (t) { return CM.ilkgun.sinavSecici(t); }, p.program ? 'Sınavını değiştirirsen kayıtların silinmez: süre, test ve deneme kayıtların yerinde kalır. Yalnız ders listesi, konu ağacı ve öneriler yeni sınava göre gelir.' : null, '#bolum-profil .satir');
+        } }),
+        ui.satir({ simge: 'takvim', baslik: 'Sınav tarihi', alt: st.tarih ? T.trTarih(st.tarih, { yil: true, gun: true }) + (st.elle ? ' · kendi girdiğin' : (p.sinavTarihi ? '' : ' · sıradaki resmî tarih')) : (st.not || 'Tarih yok'), etiket: 'Sınav tarihini değiştir', tikla: function () {
+          duzenle('Sınav tarihi', function (t) { return CM.ilkgun.tarihSecici(t); }, null, '#bolum-profil .satir:nth-child(2)');
+        } }),
+        ui.satir({ simge: 'saat', baslik: 'Günlük hedef', alt: T.dkYaz(p.gunlukHedefDk >= 15 ? p.gunlukHedefDk : 120) + ' · haftada ' + (p.haftaHedefGun || 5) + ' gün', etiket: 'Günlük hedefi değiştir', tikla: function () {
+          duzenle('Günlük hedef', function (t) { return CM.ilkgun.hedefSecici(t); }, null, '#bolum-profil .satir:nth-child(3)');
+        } }),
+        ui.satir({ simge: 'kisi', baslik: 'Takma ad', alt: (p.takmaAd || 'Yazılmadı') + ' · 18 yaş altı: ' + (p.on8Alti === true ? 'evet' : p.on8Alti === false ? 'hayır' : 'belirtilmedi'), etiket: 'Takma adı ve yaş bilgisini değiştir', tikla: function () {
+          duzenle('Takma ad', function (t) { return CM.ilkgun.kimlikSecici(t); }, null, '#bolum-profil .satir:nth-child(4)');
+        } })),
+      S.hazir && S.veri() && S.veri().kaynakNotu ? el('p', { class: 'ikincil' }, S.veri().kaynakNotu) : null);
+  }
+
+  /* ---------- görünüm ---------- */
+  function gorunumKart() {
+    var a = ayar();
+    return el('section', { class: 'kart', 'aria-label': 'Görünüm' },
+      el('h2', { class: 'kart-baslik' }, 'Görünüm'),
+      ui.alan('Tema', ui.cipSecim({ etiket: 'Tema', secili: a.tema || 'oto', secenekler: [{ deger: 'oto', ad: 'Cihaza uy' }, { deger: 'acik', ad: 'Açık' }, { deger: 'koyu', ad: 'Koyu' }], degisti: function (v) { if (v) ayarKoy('tema', v); } })),
+      ui.alan('Yazı boyutu', ui.cipSecim({ etiket: 'Yazı boyutu', secili: a.yazi || 'normal', secenekler: [{ deger: 'normal', ad: 'Normal' }, { deger: 'buyuk', ad: 'Büyük' }], degisti: function (v) { if (v) ayarKoy('yazi', v); } })),
+      el('div', { class: 'ayar-satir' },
+        el('div', el('span', 'Açılışı kısa göster'), el('small', 'Masanın kuruluşu her açılışta kısa geçer. Kapalıyken günün ilk açılışında tam oynar.')),
+        ui.anahtar({ acik: !!a.acilisKisa, etiket: 'Açılışı kısa göster', degisti: function (v) { ayarKoy('acilisKisa', v); } })));
+  }
+
+  /* ---------- veri ---------- */
+  function yedekAl() {
+    var n = V.disaAktar();
+    ui.dosyaIndir('kahyon-calisma-masasi-yedek-' + T.bugun() + '.json', JSON.stringify(n));
+    V.ic('sonYedek', new Date().toISOString());
+    if (CM.ilkgun) CM.ilkgun.isaretle('yedek');
+    ui.bildir('Yedek dosyası indirildi. Dosyayı kaybetmeyeceğin bir yere koy.');
+    yenile('#yedekAlDugme');
+  }
+  function ozetSatirlari(veri) {
+    var L = [], g = veri.gunler, say = function (x) { return Array.isArray(x) ? x.length : 0; };
+    if (veri.profil && veri.profil.program) { var p = S.program(veri.profil.program); L.push('Sınav: ' + (p ? (p.kisaAd || p.ad) : veri.profil.program)); }
+    if (g && typeof g === 'object') L.push('Çalışma kaydı: ' + Object.keys(g).length + ' gün');
+    if (say(veri.testler)) L.push('Test kaydı: ' + say(veri.testler));
+    if (say(veri.denemeler)) L.push('Deneme: ' + say(veri.denemeler));
+    if (veri.konular && typeof veri.konular === 'object') L.push('İşaretli konu: ' + Object.keys(veri.konular).length);
+    if (say(veri.notlar)) L.push('Not: ' + say(veri.notlar));
+    if (say(veri.videolar)) L.push('Video: ' + say(veri.videolar));
+    return L;
+  }
+  function geriYukle() {
+    ui.dosyaSec({ kabul: '.json,application/json' }).then(function (d) {
+      if (!d) return;
+      var nesne, s;
+      try { nesne = JSON.parse(d.metin); s = V.dogrula(nesne); }
+      catch (e) { ui.pencere({ baslik: 'Yedek okunamadı', icerik: el('p', e instanceof SyntaxError ? 'Bu dosya bozuk ya da Kahyon Çalışma Masası yedeği değil.' : e.message), eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
+      var tarih = s.tarih && T.gecerli(s.tarih.slice(0, 10)) ? T.trTarih(s.tarih.slice(0, 10), { yil: true, gun: true }) : 'bilinmiyor';
+      var satirlar = ozetSatirlari(nesne.veri);
+      ui.pencere({
+        baslik: 'Yedekten geri yükle',
+        icerik: [
+          el('p', el('b', 'Yedek tarihi: '), tarih),
+          satirlar.length ? el('ul', { class: 'madde-liste' }, satirlar.map(function (m) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', m)); })) : null,
+          ui.bilgi('Bu cihazdaki bütün kayıtların yerine yedektekiler yazılacak. Bu işlem geri alınamaz; emin değilsen önce buradaki kayıtların yedeğini al.', 'uyari')],
+        eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Üstüne yaz', tur: 'tehlike', tikla: function () {
+          return V.iceAktar(nesne, { ustune: true }).then(function () {
+            V.ic('sonYedek', s.tarih || new Date().toISOString());
+            ui.bildir('Yedek geri yüklendi.');
+            CM.ekran.yenile();
+          }, function (e) { ui.bildir(e.message || 'Geri yüklenemedi.', { tur: 'uyari' }); });
+        } }]
+      });
+    }, function (e) { ui.bildir(e.message || 'Dosya okunamadı.', { tur: 'uyari' }); });
+  }
+  function hepsiniSil() {
+    var p = ui.pencere({
+      baslik: 'Tüm verimi sil',
+      icerik: [el('p', 'Profilin, çalışma süreleri, testler, denemeler, konu işaretleri, notlar ve ayarlar bu cihazdan silinir. Başka bir yerde kopyası yoktur; yedek almadıysan geri getirilemez.')],
+      eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Önce yedek al', tur: 'ikinci', tikla: function () { yedekAl(); return false; } }, { ad: 'Silmeye devam et', tur: 'tehlike', deger: 'devam' }]
+    });
+    p.bitti.then(function (v) {
+      if (v !== 'devam') return;
+      ui.onayla({ baslik: 'Son onay', metin: 'Bütün kayıtların kalıcı olarak silinecek.', evet: 'Hepsini sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (evet) {
+        if (!evet) return;
+        V.hepsiniSil().then(function () {
+          try { window.history.replaceState(null, '', window.location.pathname + window.location.search + '#/bugun'); } catch (e) { /* yok say */ }
+          window.location.reload();
+        });
+      });
+    });
+  }
+  function veriKart() {
+    var son = V.ic('sonYedek'), sonGun = typeof son === 'string' && T.gecerli(son.slice(0, 10)) ? son.slice(0, 10) : null;
+    var kalici = el('p', { class: 'ikincil', 'aria-live': 'polite' }, V.kalici ? 'Depolama durumu denetleniyor…' : 'Bu tarayıcı kayıt saklayamıyor (gizli sekme olabilir). Sayfayı kapatınca kayıtların gider.');
+    var kaliciDugme = el('div', { hidden: true }, ui.dugme('Korumayı yeniden iste', { tur: 'ikinci', tikla: function () { V.kaliciIste().then(function () { yenile('#bolum-veri h2'); }); } }));
+    if (V.kalici) V.kaliciDurum().then(function (v) {
+      if (v === true) kalici.textContent = 'Tarayıcı kayıtlarını kalıcı korumaya aldı: yer açmak için kendiliğinden silmez.';
+      else if (v === false) { kalici.textContent = 'Tarayıcı kalıcı koruma vermedi. Cihazda yer azalırsa kayıtları silebilir; düzenli yedek al' + (CM.kur.kurulu() ? '.' : ' ve uygulamayı ana ekrana ekle.'); kaliciDugme.hidden = false; }
+      else kalici.textContent = 'Bu tarayıcı depolama koruması bilgisini vermiyor; düzenli yedek al.';
+    });
+    var boyut = 0; try { boyut = JSON.stringify(V.disaAktar().veri).length; } catch (e) { /* yok say */ }
+    return el('section', { class: 'kart', id: 'bolum-veri', 'aria-label': 'Verin' },
+      el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Verin'),
+      el('p', 'Kayıtların yalnız bu cihazda durur. Yedek dosyası, onları başka bir yerde saklamanın tek yoludur.'),
+      el('p', { class: 'ikincil' }, (sonGun ? 'Son yedek: ' + T.trTarih(sonGun, { yil: true }) + ' (' + T.goreli(sonGun) + ').' : 'Henüz yedek alınmadı.') + ' Kayıtların yaklaşık ' + (boyut < 1024 ? boyut + ' bayt' : Math.round(boyut / 1024) + ' KB') + ' yer tutuyor.'),
+      el('div', { class: 'dugmeler' },
+        el('button', { type: 'button', class: 'dugme ana', id: 'yedekAlDugme', onclick: yedekAl }, ui.simge('indir', { boyut: 20 }), 'Yedek al'),
+        ui.dugme('Yedekten geri yükle', { tur: 'ikinci', simge: 'yukle', tikla: geriYukle })),
+      ui.akordeon('Cihaz değiştiriyorum', el('ol', { class: 'adimlar' },
+        el('li', el('span', 'Eski cihazında “Yedek al”a bas; inen dosyayı (kahyon-calisma-masasi-yedek-….json) kendine gönder ya da bulut klasörüne koy.')),
+        el('li', el('span', 'Yeni cihazında Çalışma Masası’nı aç, ilk kurulumu “Şimdilik geç” ile atla.')),
+        el('li', el('span', 'Ayarlar › Verin › “Yedekten geri yükle”ye bas ve dosyayı seç.')),
+        el('li', el('span', 'Kayıtlarını yeni cihazda gördükten sonra eski cihazdakileri silebilirsin.')))),
+      kalici, kaliciDugme,
+      CM.kur.ios && !CM.kur.kurulu() ? ui.bilgi('iPhone ve iPad’de Safari, yedi gün açılmayan sitelerin kayıtlarını silebilir. Uygulamayı ana ekrana eklemek ve ara sıra yedek almak kayıtlarını korur.', 'uyari') : null,
+      el('div', { class: 'ayar-satir' },
+        el('div', el('span', 'Tüm verimi sil'), el('small', 'Bu cihazdaki bütün kayıtları kalıcı olarak siler.')),
+        ui.dugme('Sil', { tur: 'tehlike', etiket: 'Tüm verimi sil', tikla: hepsiniSil })));
+  }
+
+  /* ---------- ana ekrana ekleme ---------- */
+  function kurKart() {
+    var govde;
+    if (CM.kur.kurulu()) govde = [ui.bilgi('Uygulama ana ekranından açılmış görünüyor. İnternet olmadan da çalışır.', 'iyi')];
+    else if (CM.kur.istem) govde = [
+      el('p', 'Ana ekrana eklersen uygulama gibi tek dokunuşla açılır, internet olmadan da çalışır.'),
+      el('div', ui.dugme('Ana ekrana ekle', { tur: 'ana', simge: 'telefon', tikla: function () { CM.kur.iste().then(function (t) { if (t && CM.ilkgun) CM.ilkgun.isaretle('anaEkran'); yenile('#bolum-kur h2'); }); } }))];
+    else if (CM.kur.ios) govde = [
+      el('p', 'iPhone ve iPad’de Safari ile:'),
+      el('ol', { class: 'adimlar' },
+        el('li', el('span', 'Ekranın altındaki (iPad’de üstündeki) Paylaş simgesine dokun: kare içinden yukarı çıkan ok.')),
+        el('li', el('span', '“Ana Ekrana Ekle”yi seç.')),
+        el('li', el('span', 'Sağ üstteki “Ekle”ye bas.'))),
+      ui.bilgi('Ana ekrandaki uygulama, Safari sekmesinden ayrı bir kayıt alanı kullanabilir. Daha önce kayıt girdiysen önce “Yedek al”, ekledikten sonra oradan “Yedekten geri yükle”.', 'uyari')];
+    else govde = [
+      el('p', 'Tarayıcının menüsünü aç (⋮ ya da ⋯) ve “Ana ekrana ekle” ya da “Uygulamayı yükle” seçeneğine bas. Bilgisayarda adres çubuğundaki yükle simgesi de aynı işi görür.'),
+      el('p', { class: 'ikincil' }, 'Seçenek görünmüyorsa tarayıcın bu özelliği desteklemiyor olabilir; uygulama sekmede de aynı şekilde çalışır.')];
+    return el('section', { class: 'kart', id: 'bolum-kur', 'aria-label': 'Ana ekrana ekle' },
+      el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Ana ekrana ekle'), govde,
+      !CM.kur.kurulu() ? el('div', ui.dugme('Ekledim', { tur: 'sade', tikla: function () { if (CM.ilkgun) CM.ilkgun.isaretle('anaEkran'); ui.bildir('Güzel. Listende işaretlendi.'); } })) : null);
+  }
+
+  /* ---------- hakkında ve gizlilik ---------- */
+  function hakkindaKart() {
+    function m(metin) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', metin)); }
+    return el('section', { class: 'kart', 'aria-label': 'Hakkında ve gizlilik' },
+      el('h2', { class: 'kart-baslik' }, 'Hakkında ve gizlilik'),
+      el('ul', { class: 'madde-liste' },
+        m('Her zaman ücretsiz.'),
+        m('Reklam, izleme ve mesajlaşma yok.'),
+        m('Kayıtların bu cihazda durur; hesap açman gerekmez. Okul, telefon, e-posta, doğum tarihi sormuyoruz.'),
+        m('Uygulama kendiliğinden dışarıya istek göndermez. Tek istisna: senin tıkladığın dış bağlantılar ve açıkça onayladığın video oynatıcı.'),
+        m('İnternet olmadan da çalışır.'),
+        m('Net hesabı sınavın kuralına göre yapılır; puan hesabı yapılmaz, çünkü puanı ÖSYM ve MEB o sınava girenlerin sonuçlarına göre hesaplar.')),
+      el('p', DURUST),
+      el('div', { class: 'dugmeler' },
+        el('a', { class: 'dugme ikinci', href: 'veli/' }, 'Veli misiniz?'),
+        el('a', { class: 'dugme ikinci', href: 'ogretmen/' }, 'Öğretmen misiniz?')),
+      el('p', { class: 'ikincil' }, 'Sürüm ' + CM.SURUM_AD + (S.veri() && S.veri().guncelleme ? ' · sınav bilgileri ' + T.trTarih(S.veri().guncelleme, { yil: true }) + ' tarihli' : '')));
+  }
+  function zorlanmaKart() {
+    return el('section', { class: 'kart sakin', 'aria-label': 'Zorlandığında' },
+      el('h2', { class: 'kart-baslik' }, 'Zorlandığında'),
+      el('p', 'Kendini çok yorgun ya da bunalmış hissediyorsan okulundaki rehber öğretmenle ya da güvendiğin bir yetişkinle konuş. Mola vermek geri kalmak değildir.'));
+  }
+
+  function ciz(kap, param) {
+    var sol = el('div', { class: 'yigin genis' }, profilKart(), gorunumKart(), kurKart());
+    var sag = el('div', { class: 'yigin genis' }, veriKart(), hakkindaKart(), zorlanmaKart());
+    kap.appendChild(el('div', { class: 'izgara iki' }, sol, sag));
+    if (param === 'veri' && CM.ilkgun && profil().kurulum) CM.ilkgun.isaretle('yedek');
+    if (param === 'profil' || param === 'veri' || param === 'kur') {
+      var b = document.getElementById('bolum-' + param);
+      if (b) setTimeout(function () {
+        try { b.scrollIntoView({ block: 'start' }); var h = b.querySelector('h2'); if (h) h.focus({ preventScroll: true }); } catch (e) { /* yok say */ }
+      }, 0);
+    }
+  }
+
+  CM.ekran.kaydet({ kod: 'ayarlar', ad: 'Ayarlar', simge: 'ayar', sira: 990, grup: 'daha', ciz: ciz });
+})();

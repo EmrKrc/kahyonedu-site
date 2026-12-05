@@ -1,0 +1,3908 @@
+{
+ "surum": "veri-2026.12.05-1",
+ "guncelleme": "2026-12-05",
+ "kaynakNotu": "Tarihler ÖSYM 2027 Sınav Takvimi ile MEB 2027 Yılı Sınav Uygulama Takviminden, 5 Aralık 2026'da okunmuştur. Sınav yapısı ve ağırlıklar 2026 kılavuzlarındandır; 2027 kılavuzları yayımlanınca güncellenecek. ÖSYM takvimi güncel gelişmelere göre yenilenebilir; sonuç tarihleri planlanan tarihlerdir.",
+ "programlar": [
+  {
+   "kod": "lgs",
+   "ad": "LGS – Sınavla Öğrenci Alacak Ortaöğretim Kurumlarına İlişkin Merkezî Sınav",
+   "kisaAd": "LGS",
+   "kurum": "MEB",
+   "yanlisGoturur": 3,
+   "durumNotu": null,
+   "alanlar": null,
+   "branslar": null,
+   "tarihler": [
+    {
+     "ad": "2027 Merkezî Sınav (8. sınıflar, 2027/MS)",
+     "tarih": "2027-06-13",
+     "saat": null,
+     "basvuru": null,
+     "gecBasvuru": null,
+     "sonuc": null,
+     "durum": "resmi",
+     "kaynak": "https://odsgm.meb.gov.tr/meb_iys_dosyalar/2026_10/6ae1f9bdee789687307821_2027_YILI_SINAV_UYGULAMA_TAKVIMI.pdf",
+     "duyuru": "https://odsgm.meb.gov.tr/www/lgs-kapsamindaki-merkezi-sinavin-tarihi-belli-oldu/icerik/1755/tr",
+     "oturumlar": [
+      "lgs-sozel",
+      "lgs-sayisal"
+     ]
+    }
+   ],
+   "oturumlar": [
+    {
+     "kod": "lgs-sozel",
+     "ad": "1. Oturum · Sözel Alan",
+     "sure": 75,
+     "testler": [
+      {
+       "kod": "lgs-turkce",
+       "ad": "Türkçe",
+       "soru": 20,
+       "dersler": [
+        {
+         "kod": "lgs-turkce",
+         "ad": "Türkçe",
+         "soru": 20,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "lgs-inkilap",
+       "ad": "T.C. İnkılap Tarihi ve Atatürkçülük",
+       "soru": 10,
+       "dersler": [
+        {
+         "kod": "lgs-inkilap",
+         "ad": "T.C. İnkılap Tarihi ve Atatürkçülük",
+         "soru": 10,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "lgs-din",
+       "ad": "Din Kültürü ve Ahlak Bilgisi",
+       "soru": 10,
+       "dersler": [
+        {
+         "kod": "lgs-din",
+         "ad": "Din Kültürü ve Ahlak Bilgisi",
+         "soru": 10,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "lgs-ingilizce",
+       "ad": "Yabancı Dil",
+       "soru": 10,
+       "dersler": [
+        {
+         "kod": "lgs-ingilizce",
+         "ad": "Yabancı Dil (İngilizce)",
+         "soru": 10,
+         "yuzde": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kod": "lgs-sayisal",
+     "ad": "2. Oturum · Sayısal Alan",
+     "sure": 80,
+     "testler": [
+      {
+       "kod": "lgs-matematik",
+       "ad": "Matematik",
+       "soru": 20,
+       "dersler": [
+        {
+         "kod": "lgs-matematik",
+         "ad": "Matematik",
+         "soru": 20,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "lgs-fen",
+       "ad": "Fen Bilimleri",
+       "soru": 20,
+       "dersler": [
+        {
+         "kod": "lgs-fen",
+         "ad": "Fen Bilimleri",
+         "soru": 20,
+         "yuzde": null
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "puanTurleri": [
+    {
+     "kod": "MSP",
+     "ad": "Merkezî Sınav Puanı (tek puan türü)",
+     "agirliklar": {
+      "lgs-turkce": 4,
+      "lgs-matematik": 4,
+      "lgs-fen": 4,
+      "lgs-inkilap": 1,
+      "lgs-din": 1,
+      "lgs-ingilizce": 1
+     },
+     "agirlikAdlari": {
+      "lgs-turkce": "Türkçe",
+      "lgs-matematik": "Matematik",
+      "lgs-fen": "Fen Bilimleri",
+      "lgs-inkilap": "T.C. İnkılap Tarihi ve Atatürkçülük",
+      "lgs-din": "Din Kültürü ve Ahlak Bilgisi",
+      "lgs-ingilizce": "Yabancı Dil"
+     },
+     "birim": "katsayi",
+     "not": "Değerler yüzde değil, alt test standart puanlarının çarpıldığı ağırlık katsayılarıdır (Tablo-2). Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "kaynak": "https://odsgm.meb.gov.tr/meb_iys_dosyalar/2026_04/69cfb9daaf8f2557696260_LGS_Basvuru_ve_Uygulama_K%C4%B1lavuzu_2026.pdf"
+    }
+   ],
+   "kaynaklar": {
+    "kilavuz": "https://odsgm.meb.gov.tr/meb_iys_dosyalar/2026_04/69cfb9daaf8f2557696260_LGS_Basvuru_ve_Uygulama_K%C4%B1lavuzu_2026.pdf",
+    "kilavuzPdf": "https://odsgm.meb.gov.tr/meb_iys_dosyalar/2026_04/69cfb9daaf8f2557696260_LGS_Basvuru_ve_Uygulama_K%C4%B1lavuzu_2026.pdf",
+    "takvim": "https://odsgm.meb.gov.tr/meb_iys_dosyalar/2026_10/6ae1f9bdee789687307821_2027_YILI_SINAV_UYGULAMA_TAKVIMI.pdf",
+    "cikmisSorular": "https://odsgm.meb.gov.tr/www/lgs-kapsamindaki-merkezi-sinavin-soru-kitapciklari-ve-cevap-anahtarlari-yayimlandi/icerik/1678",
+    "ornekSorular": "https://odsgm.meb.gov.tr/www/lgs-kapsamindaki-merkezi-sinava-yonelik-ornek-sorular-yayimlandi/icerik/1782/tr"
+   },
+   "kilavuzYili": 2026,
+   "notlar": [
+    "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
+    "2027 sınav tarihi (13 Haziran 2027 Pazar) MEB 2027 Yılı Sınav Uygulama Takvimi ve ODSGM duyurusundan (30.10.2026) doğrulandı.",
+    "2027 başvuru tarihleri, sınav saati ve sonuç tarihi açıklanmadı: 2027 Başvuru ve Uygulama Kılavuzu henüz yayımlanmadı.",
+    "Oturumlar, soru sayıları, süreler, 3 yanlış 1 doğru kuralı ve katsayılar 2026 kılavuzundan; 2027'de değişiklik olup olmadığı 2027 kılavuzu çıkmadan doğrulanamaz.",
+    "2026'da oturum saatleri: birinci oturum 09.30, ikinci oturum 11.30 (2026 kılavuzu). Her soru 4 seçenekli.",
+    "Net kuralı: her alt testte ham puan = doğru − yanlış/3 (2026 kılavuzu, md. 11-b).",
+    "Muafiyet: din kültürü alt testinden muaf öğrencide birinci oturum 60 dakika (2026 kılavuzu).",
+    "Örnek sorular MEBİ platformunda yayımlanıyor (ODSGM duyurusu 26.11.2026); çıkmış sorular bağlantısı 2026 sınavının ODSGM duyurusudur.",
+    "Taban puan/baraj kuralı 2026 kılavuzunda yok; MSP tek puan türüdür."
+   ]
+  },
+  {
+   "kod": "yks",
+   "ad": "YKS · Yükseköğretim Kurumları Sınavı (TYT, AYT, YDT)",
+   "kisaAd": "YKS",
+   "kurum": "ÖSYM",
+   "yanlisGoturur": 4,
+   "durumNotu": null,
+   "alanlar": [
+    {
+     "kod": "say",
+     "ad": "Sayısal",
+     "puanTuru": "SAY",
+     "oturumlar": [
+      "tyt",
+      "ayt"
+     ],
+     "testler": [
+      "tyt-turkce",
+      "tyt-sosyal",
+      "tyt-temel-matematik",
+      "tyt-fen",
+      "ayt-matematik-testi",
+      "ayt-fen"
+     ],
+     "dersler": [
+      "tyt-turkce",
+      "tyt-tarih",
+      "tyt-cografya",
+      "tyt-felsefe",
+      "tyt-din",
+      "tyt-matematik",
+      "tyt-geometri",
+      "tyt-fizik",
+      "tyt-kimya",
+      "tyt-biyoloji",
+      "ayt-matematik",
+      "ayt-geometri",
+      "ayt-fizik",
+      "ayt-kimya",
+      "ayt-biyoloji"
+     ]
+    },
+    {
+     "kod": "ea",
+     "ad": "Eşit Ağırlık",
+     "puanTuru": "EA",
+     "oturumlar": [
+      "tyt",
+      "ayt"
+     ],
+     "testler": [
+      "tyt-turkce",
+      "tyt-sosyal",
+      "tyt-temel-matematik",
+      "tyt-fen",
+      "ayt-tde-sos1",
+      "ayt-matematik-testi"
+     ],
+     "dersler": [
+      "tyt-turkce",
+      "tyt-tarih",
+      "tyt-cografya",
+      "tyt-felsefe",
+      "tyt-din",
+      "tyt-matematik",
+      "tyt-geometri",
+      "tyt-fizik",
+      "tyt-kimya",
+      "tyt-biyoloji",
+      "ayt-edebiyat",
+      "ayt-tarih1",
+      "ayt-cografya1",
+      "ayt-matematik",
+      "ayt-geometri"
+     ]
+    },
+    {
+     "kod": "soz",
+     "ad": "Sözel",
+     "puanTuru": "SOZ",
+     "oturumlar": [
+      "tyt",
+      "ayt"
+     ],
+     "testler": [
+      "tyt-turkce",
+      "tyt-sosyal",
+      "tyt-temel-matematik",
+      "tyt-fen",
+      "ayt-tde-sos1",
+      "ayt-sos2"
+     ],
+     "dersler": [
+      "tyt-turkce",
+      "tyt-tarih",
+      "tyt-cografya",
+      "tyt-felsefe",
+      "tyt-din",
+      "tyt-matematik",
+      "tyt-geometri",
+      "tyt-fizik",
+      "tyt-kimya",
+      "tyt-biyoloji",
+      "ayt-edebiyat",
+      "ayt-tarih1",
+      "ayt-cografya1",
+      "ayt-tarih2",
+      "ayt-cografya2",
+      "ayt-felsefe",
+      "ayt-psikoloji",
+      "ayt-sosyoloji",
+      "ayt-mantik",
+      "ayt-din"
+     ]
+    },
+    {
+     "kod": "dil",
+     "ad": "Dil",
+     "puanTuru": "DIL",
+     "oturumlar": [
+      "tyt",
+      "ydt"
+     ],
+     "testler": [
+      "tyt-turkce",
+      "tyt-sosyal",
+      "tyt-temel-matematik",
+      "tyt-fen",
+      "ydt"
+     ],
+     "dersler": [
+      "tyt-turkce",
+      "tyt-tarih",
+      "tyt-cografya",
+      "tyt-felsefe",
+      "tyt-din",
+      "tyt-matematik",
+      "tyt-geometri",
+      "tyt-fizik",
+      "tyt-kimya",
+      "tyt-biyoloji",
+      "ydt-ingilizce"
+     ]
+    }
+   ],
+   "branslar": null,
+   "tarihler": [
+    {
+     "ad": "2027-YKS 1. Oturum (TYT)",
+     "tarih": "2027-06-19",
+     "saat": null,
+     "basvuru": [
+      "2027-02-04",
+      "2027-03-02"
+     ],
+     "gecBasvuru": [
+      "2027-03-16",
+      "2027-03-18"
+     ],
+     "sonuc": "2027-07-21",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "oturumlar": [
+      "tyt"
+     ]
+    },
+    {
+     "ad": "2027-YKS 2. Oturum (AYT)",
+     "tarih": "2027-06-20",
+     "saat": null,
+     "basvuru": [
+      "2027-02-04",
+      "2027-03-02"
+     ],
+     "gecBasvuru": [
+      "2027-03-16",
+      "2027-03-18"
+     ],
+     "sonuc": "2027-07-21",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "oturumlar": [
+      "ayt"
+     ]
+    },
+    {
+     "ad": "2027-YKS 3. Oturum (YDT)",
+     "tarih": "2027-06-20",
+     "saat": null,
+     "basvuru": [
+      "2027-02-04",
+      "2027-03-02"
+     ],
+     "gecBasvuru": [
+      "2027-03-16",
+      "2027-03-18"
+     ],
+     "sonuc": "2027-07-21",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "oturumlar": [
+      "ydt"
+     ]
+    }
+   ],
+   "oturumlar": [
+    {
+     "kod": "tyt",
+     "ad": "TYT · Temel Yeterlilik Testi",
+     "sure": 165,
+     "testler": [
+      {
+       "kod": "tyt-turkce",
+       "ad": "Türkçe",
+       "soru": 40,
+       "dersler": [
+        {
+         "kod": "tyt-turkce",
+         "ad": "Türkçe",
+         "soru": 40,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "tyt-sosyal",
+       "ad": "Sosyal Bilimler",
+       "soru": 20,
+       "dersler": [
+        {
+         "kod": "tyt-tarih",
+         "ad": "Tarih",
+         "soru": 5,
+         "yuzde": null
+        },
+        {
+         "kod": "tyt-cografya",
+         "ad": "Coğrafya",
+         "soru": 5,
+         "yuzde": null
+        },
+        {
+         "kod": "tyt-felsefe",
+         "ad": "Felsefe",
+         "soru": 5,
+         "yuzde": null
+        },
+        {
+         "kod": "tyt-din",
+         "ad": "Din Kültürü ve Ahlak Bilgisi",
+         "soru": 5,
+         "yuzde": null,
+         "not": "Din Kültürü dersini almak zorunda olmayan ya da farklı müfredatla alan adaylar bu sorular yerine ilave Felsefe sorularını cevaplar."
+        }
+       ]
+      },
+      {
+       "kod": "tyt-temel-matematik",
+       "ad": "Temel Matematik",
+       "soru": 40,
+       "dersler": [
+        {
+         "kod": "tyt-matematik",
+         "ad": "Temel Matematik",
+         "soru": null,
+         "yuzde": null
+        },
+        {
+         "kod": "tyt-geometri",
+         "ad": "Geometri",
+         "soru": null,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "tyt-fen",
+       "ad": "Fen Bilimleri",
+       "soru": 20,
+       "dersler": [
+        {
+         "kod": "tyt-fizik",
+         "ad": "Fizik",
+         "soru": 7,
+         "yuzde": null
+        },
+        {
+         "kod": "tyt-kimya",
+         "ad": "Kimya",
+         "soru": 7,
+         "yuzde": null
+        },
+        {
+         "kod": "tyt-biyoloji",
+         "ad": "Biyoloji",
+         "soru": 6,
+         "yuzde": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kod": "ayt",
+     "ad": "AYT · Alan Yeterlilik Testleri",
+     "sure": 180,
+     "testler": [
+      {
+       "kod": "ayt-tde-sos1",
+       "ad": "Türk Dili ve Edebiyatı-Sosyal Bilimler-1",
+       "soru": 40,
+       "dersler": [
+        {
+         "kod": "ayt-edebiyat",
+         "ad": "Türk Dili ve Edebiyatı",
+         "soru": 24,
+         "yuzde": null
+        },
+        {
+         "kod": "ayt-tarih1",
+         "ad": "Tarih-1",
+         "soru": 10,
+         "yuzde": null
+        },
+        {
+         "kod": "ayt-cografya1",
+         "ad": "Coğrafya-1",
+         "soru": 6,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "ayt-sos2",
+       "ad": "Sosyal Bilimler-2",
+       "soru": 40,
+       "dersler": [
+        {
+         "kod": "ayt-tarih2",
+         "ad": "Tarih-2",
+         "soru": 11,
+         "yuzde": null
+        },
+        {
+         "kod": "ayt-cografya2",
+         "ad": "Coğrafya-2",
+         "soru": 11,
+         "yuzde": null
+        },
+        {
+         "kod": "ayt-felsefe",
+         "ad": "Felsefe",
+         "soru": null,
+         "yuzde": null,
+         "grup": "ayt-felsefe-grubu"
+        },
+        {
+         "kod": "ayt-psikoloji",
+         "ad": "Psikoloji",
+         "soru": null,
+         "yuzde": null,
+         "grup": "ayt-felsefe-grubu"
+        },
+        {
+         "kod": "ayt-sosyoloji",
+         "ad": "Sosyoloji",
+         "soru": null,
+         "yuzde": null,
+         "grup": "ayt-felsefe-grubu"
+        },
+        {
+         "kod": "ayt-mantik",
+         "ad": "Mantık",
+         "soru": null,
+         "yuzde": null,
+         "grup": "ayt-felsefe-grubu"
+        },
+        {
+         "kod": "ayt-din",
+         "ad": "Din Kültürü ve Ahlak Bilgisi",
+         "soru": 6,
+         "yuzde": null,
+         "not": "Din Kültürü dersini almak zorunda olmayan ya da farklı müfredatla alan adaylar bu sorular yerine ilave Felsefe Grubu sorularını cevaplar."
+        }
+       ],
+       "gruplar": [
+        {
+         "kod": "ayt-felsefe-grubu",
+         "ad": "Felsefe Grubu (Felsefe, Psikoloji, Sosyoloji, Mantık)",
+         "soru": 12,
+         "yuzde": null,
+         "dersler": [
+          "ayt-felsefe",
+          "ayt-psikoloji",
+          "ayt-sosyoloji",
+          "ayt-mantik"
+         ]
+        }
+       ]
+      },
+      {
+       "kod": "ayt-matematik-testi",
+       "ad": "Matematik",
+       "soru": 40,
+       "dersler": [
+        {
+         "kod": "ayt-matematik",
+         "ad": "Matematik",
+         "soru": null,
+         "yuzde": null
+        },
+        {
+         "kod": "ayt-geometri",
+         "ad": "Geometri",
+         "soru": null,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "ayt-fen",
+       "ad": "Fen Bilimleri",
+       "soru": 40,
+       "dersler": [
+        {
+         "kod": "ayt-fizik",
+         "ad": "Fizik",
+         "soru": 14,
+         "yuzde": null
+        },
+        {
+         "kod": "ayt-kimya",
+         "ad": "Kimya",
+         "soru": 13,
+         "yuzde": null
+        },
+        {
+         "kod": "ayt-biyoloji",
+         "ad": "Biyoloji",
+         "soru": 13,
+         "yuzde": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kod": "ydt",
+     "ad": "YDT · Yabancı Dil Testi",
+     "sure": 120,
+     "testler": [
+      {
+       "kod": "ydt",
+       "ad": "Yabancı Dil Testi",
+       "soru": 80,
+       "dersler": [
+        {
+         "kod": "ydt-ingilizce",
+         "ad": "İngilizce",
+         "soru": 80,
+         "yuzde": null
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "puanTurleri": [
+    {
+     "kod": "TYT",
+     "ad": "TYT Puanı",
+     "agirliklar": {
+      "tyt-turkce": 33,
+      "tyt-sosyal": 17,
+      "tyt-temel-matematik": 33,
+      "tyt-fen": 17
+     },
+     "agirlikAdlari": {
+      "tyt-turkce": "Türkçe",
+      "tyt-sosyal": "Sosyal Bilimler",
+      "tyt-temel-matematik": "Temel Matematik",
+      "tyt-fen": "Fen Bilimleri"
+     },
+     "birim": "yuzde",
+     "not": "Tablo 1C (%). A-TYT için Temel Matematik veya Türkçe testinden en az 0,5 ham puan gerekir; ağırlıklı puan 100–500 aralığına dönüştürülür. Yerleştirme puanına OBP×0,12 eklenir (OBP = diploma notu×5; 250–500). Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf"
+    },
+    {
+     "kod": "SAY",
+     "ad": "Sayısal",
+     "agirliklar": {
+      "tyt": 40,
+      "ayt-matematik-testi": 30,
+      "ayt-fizik": 10,
+      "ayt-kimya": 10,
+      "ayt-biyoloji": 10
+     },
+     "agirlikAdlari": {
+      "tyt": "TYT (bütün testler)",
+      "ayt-matematik-testi": "Matematik",
+      "ayt-fizik": "Fizik",
+      "ayt-kimya": "Kimya",
+      "ayt-biyoloji": "Biyoloji"
+     },
+     "birim": "yuzde",
+     "not": "Tablo 1E (%). TYT %40 + AYT %60. AYT Matematik veya Fen testinden en az 0,5 ham puan ve TYT puanı şart. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf"
+    },
+    {
+     "kod": "EA",
+     "ad": "Eşit Ağırlık",
+     "agirliklar": {
+      "tyt": 40,
+      "ayt-matematik-testi": 30,
+      "ayt-edebiyat": 18,
+      "ayt-tarih1": 7,
+      "ayt-cografya1": 5
+     },
+     "agirlikAdlari": {
+      "tyt": "TYT (bütün testler)",
+      "ayt-matematik-testi": "Matematik",
+      "ayt-edebiyat": "Türk Dili ve Edebiyatı",
+      "ayt-tarih1": "Tarih-1",
+      "ayt-cografya1": "Coğrafya-1"
+     },
+     "birim": "yuzde",
+     "not": "Tablo 1E (%). AYT Matematik veya TDE-Sosyal Bilimler-1 testinden en az 0,5 ham puan ve TYT puanı şart.",
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf"
+    },
+    {
+     "kod": "SOZ",
+     "ad": "Sözel",
+     "agirliklar": {
+      "tyt": 40,
+      "ayt-edebiyat": 18,
+      "ayt-tarih1": 7,
+      "ayt-cografya1": 5,
+      "ayt-tarih2": 8,
+      "ayt-cografya2": 8,
+      "ayt-felsefe-grubu": 9,
+      "ayt-din": 5
+     },
+     "agirlikAdlari": {
+      "tyt": "TYT (bütün testler)",
+      "ayt-edebiyat": "Türk Dili ve Edebiyatı",
+      "ayt-tarih1": "Tarih-1",
+      "ayt-cografya1": "Coğrafya-1",
+      "ayt-tarih2": "Tarih-2",
+      "ayt-cografya2": "Coğrafya-2",
+      "ayt-felsefe-grubu": "Felsefe Grubu (Felsefe, Psikoloji, Sosyoloji, Mantık)",
+      "ayt-din": "Din Kültürü ve Ahlak Bilgisi"
+     },
+     "birim": "yuzde",
+     "not": "Tablo 1E (%). TDE-Sosyal Bilimler-1 veya Sosyal Bilimler-2 testinden en az 0,5 ham puan ve TYT puanı şart.",
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf"
+    },
+    {
+     "kod": "DIL",
+     "ad": "Dil",
+     "agirliklar": {
+      "tyt": 40,
+      "ydt": 60
+     },
+     "agirlikAdlari": {
+      "tyt": "TYT (bütün testler)",
+      "ydt": "Yabancı Dil Testi"
+     },
+     "birim": "yuzde",
+     "not": "Tablo 1E (%). YDT'den en az 0,5 ham puan ve TYT puanı şart. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf"
+    }
+   ],
+   "kaynaklar": {
+    "kilavuz": "https://www.osym.gov.tr/2026yuksekogretim-kurumlari-sinavi-yks-kilavuzu",
+    "kilavuzPdf": "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf",
+    "takvim": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+    "cikmisSorular": "https://www.osym.gov.tr/SinavGrubu/Menu/323",
+    "ornekSorular": null
+   },
+   "kilavuzYili": 2026,
+   "notlar": [
+    "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
+    "2027 tarihleri ÖSYM 2027 Sınav Takviminden; takvimde saat yok. 2026'da TYT 10.15'te başladı (2026 kılavuzu).",
+    "Geç başvuru: 16–18 Mart 2027.",
+    "Standart puan ortalaması/sapması son sınıf düzeyindeki adayların ham puanlarından hesaplanır (2026 kılavuzu 3.10.1).",
+    "Baraj: 2026 kılavuzunda 150/180 puan barajı yok; ön lisans tercihi için TYT puanının hesaplanmış olması yeterli (Tablo 1F). Özel yetenek öğretmenlik programlarında TYT başarı sırası en düşük 800.000.",
+    "Din Kültürü dersinden muaf adaylar 5 Din Kültürü sorusu yerine 5 ilave Felsefe sorusu cevaplar; kitapçıkta Sosyal Bilimler 25 soru görünür, değerlendirilen 20'dir.",
+    "Takvimde saat yok. 2026'da AYT 10.15'te başladı.",
+    "Yerleştirme puanı = sınav puanı + OBP×0,12 (önceki yıl yerleşenlerde katsayı yarıya iner; meslek lisesi ek puanı OBP×0,06).",
+    "Baraj yok; lisans tercihi için ilgili puan türünün hesaplanmış olması gerekir. Başarı sırası şartları (Tablo 1G, 2026): Hukuk EA 100.000; Mühendislik SAY 300.000; Mimarlık SAY 250.000; Tıp SAY 50.000; Öğretmenlik ilgili puan türünde 300.000; Eczacılık SAY 100.000; Diş Hekimliği SAY 80.000.",
+    "Aday yalnız hedeflediği puan türünün testlerini cevaplar; süre 180 dakika tümü için ortaktır.",
+    "Sosyal Bilimler-2: Din Kültüründen muaf adaylar 6 Din Kültürü sorusu yerine 6 ilave Felsefe Grubu sorusu cevaplar (kitapçıkta 46 soru).",
+    "Takvimde saat yok. 2026'da YDT AYT ile aynı gün 15.45'te başladı.",
+    "YDT Almanca, Arapça, Fransızca, İngilizce ve Rusça yapılır; konu listesi yalnız İngilizce için hazırlanmıştır.",
+    "Temel Matematik ve AYT Matematik testlerinde matematik/geometri soru dağılımı resmî olarak açıklanmaz."
+   ]
+  },
+  {
+   "kod": "kpss-lisans",
+   "ad": "KPSS Lisans (B Grubu) – Genel Yetenek-Genel Kültür",
+   "kisaAd": "KPSS Lisans",
+   "kurum": "ÖSYM",
+   "yanlisGoturur": 4,
+   "durumNotu": "ÖSYM 2027 sınav takviminde bu sınav yok. Sonraki sınav tarihi açıklanınca eklenecek.",
+   "sonUygulama": "2026-09-06",
+   "alanlar": null,
+   "branslar": null,
+   "tarihler": [
+    {
+     "ad": "2027 KPSS Lisans (B Grubu)",
+     "tarih": null,
+     "saat": null,
+     "basvuru": null,
+     "gecBasvuru": null,
+     "sonuc": null,
+     "durum": "aciklanmadi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "aciklama": "ÖSYM 2027 Sınav Takviminde KPSS Lisans (B grubu) yok; 2027'de yalnız 'KPSS A Grubu' var.",
+     "oturumlar": null
+    }
+   ],
+   "oturumlar": [
+    {
+     "kod": "gygk",
+     "ad": "Genel Yetenek-Genel Kültür",
+     "sure": 130,
+     "testler": [
+      {
+       "kod": "kpss-gy",
+       "ad": "Genel Yetenek",
+       "soru": 60,
+       "dersler": [
+        {
+         "kod": "kpss-sozel",
+         "ad": "Genel Yetenek · Sözel Bölüm (Türkçe)",
+         "soru": null,
+         "yuzde": 50
+        },
+        {
+         "kod": "kpss-sayisal",
+         "ad": "Genel Yetenek · Sayısal Bölüm (Matematik-Geometri)",
+         "soru": null,
+         "yuzde": 50
+        }
+       ]
+      },
+      {
+       "kod": "kpss-gk",
+       "ad": "Genel Kültür",
+       "soru": 60,
+       "dersler": [
+        {
+         "kod": "kpss-tarih",
+         "ad": "Tarih",
+         "soru": null,
+         "yuzde": 45
+        },
+        {
+         "kod": "kpss-cografya",
+         "ad": "Türkiye Coğrafyası",
+         "soru": null,
+         "yuzde": 30
+        },
+        {
+         "kod": "kpss-vatandaslik",
+         "ad": "Temel Yurttaşlık Bilgisi",
+         "soru": null,
+         "yuzde": 15
+        },
+        {
+         "kod": "kpss-guncel",
+         "ad": "Türkiye ve Dünya ile İlgili Genel, Kültürel ve Sosyoekonomik Konular (Güncel)",
+         "soru": null,
+         "yuzde": 10
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "puanTurleri": [
+    {
+     "kod": "KPSSP1",
+     "ad": "KPSS P1",
+     "agirliklar": {
+      "kpss-gy": 70,
+      "kpss-gk": 30
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür"
+     },
+     "birim": "yuzde",
+     "not": "Tablo-2 (0,70/0,30).",
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP2",
+     "ad": "KPSS P2",
+     "agirliklar": {
+      "kpss-gy": 60,
+      "kpss-gk": 40
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür"
+     },
+     "birim": "yuzde",
+     "not": "Tablo-2 (0,60/0,40).",
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP3",
+     "ad": "KPSS P3 (lisans B grubu yerleştirme puanı)",
+     "agirliklar": {
+      "kpss-gy": 50,
+      "kpss-gk": 50
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür"
+     },
+     "birim": "yuzde",
+     "not": "Tablo-2 (0,50/0,50). Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    }
+   ],
+   "kaynaklar": {
+    "kilavuz": "https://www.osym.gov.tr/2026kpss-lisans-kilavuz-ve-basvuru-bilgileri",
+    "kilavuzPdf": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf",
+    "takvim": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+    "cikmisSorular": "https://www.osym.gov.tr/SinavGrubu/Menu/344",
+    "ornekSorular": null
+   },
+   "kilavuzYili": 2026,
+   "notlar": [
+    "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
+    "2027'de KPSS Lisans (B grubu) sınavı YOK: 2027 takviminde yalnız '2027-KPSS A Grubu' yer alıyor. Son lisans sınavı 6 Eylül 2026'da yapıldı (sonuç 7 Ekim 2026).",
+    "2026-KPSS sonuçları açıklanmasından itibaren iki yıl geçerli (2026 kılavuzu 1.11). Bir sonraki B grubu lisans sınavının tarihi açıklanmadı.",
+    "2026'da oturum 10.15'te başladı, 130 dakika, 120 soru (GY 60 + GK 60).",
+    "Genel Yetenek ve Genel Kültür alt bölümleri için kılavuz soru sayısı değil yaklaşık ağırlık (%) verir; bu yüzden ders başına soru sayısı gösterilmez.",
+    "KPSS: bir testte en az 1 ham puanı (net) olmayan adaya o test için standart puan ve ilgili KPSS puanı hesaplanmaz. KPSS Puanı = 70 + 30·[2(ASP−X)−S]/[2(B−X)−S] (ASP ağırlıklı standart puan, X ortalama, S standart sapma, B en yüksek ASP).",
+    "2026-KPSS Lisans kılavuzunda Eğitim Bilimleri ve ÖABT oturumu yoktur (öğretmenlik için MEB-AGS'ye bakınız)."
+   ]
+  },
+  {
+   "kod": "kpss-onlisans",
+   "ad": "KPSS Ön Lisans",
+   "kisaAd": "KPSS Ön Lisans",
+   "kurum": "ÖSYM",
+   "yanlisGoturur": 4,
+   "durumNotu": "ÖSYM 2027 sınav takviminde bu sınav yok. Sonraki sınav tarihi açıklanınca eklenecek.",
+   "sonUygulama": "2026-10-04",
+   "alanlar": null,
+   "branslar": null,
+   "tarihler": [
+    {
+     "ad": "2027 KPSS Ön Lisans",
+     "tarih": null,
+     "saat": null,
+     "basvuru": null,
+     "gecBasvuru": null,
+     "sonuc": null,
+     "durum": "aciklanmadi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "aciklama": "ÖSYM 2027 Sınav Takviminde KPSS Ön Lisans yok.",
+     "oturumlar": null
+    }
+   ],
+   "oturumlar": [
+    {
+     "kod": "gygk",
+     "ad": "Genel Yetenek-Genel Kültür",
+     "sure": 130,
+     "testler": [
+      {
+       "kod": "kpss-gy",
+       "ad": "Genel Yetenek",
+       "soru": 60,
+       "dersler": [
+        {
+         "kod": "kpss-sozel",
+         "ad": "Genel Yetenek · Sözel Bölüm (Türkçe)",
+         "soru": null,
+         "yuzde": 50
+        },
+        {
+         "kod": "kpss-sayisal",
+         "ad": "Genel Yetenek · Sayısal Bölüm (Matematik-Geometri)",
+         "soru": null,
+         "yuzde": 50
+        }
+       ]
+      },
+      {
+       "kod": "kpss-gk",
+       "ad": "Genel Kültür",
+       "soru": 60,
+       "dersler": [
+        {
+         "kod": "kpss-tarih",
+         "ad": "Tarih",
+         "soru": null,
+         "yuzde": 45
+        },
+        {
+         "kod": "kpss-cografya",
+         "ad": "Türkiye Coğrafyası",
+         "soru": null,
+         "yuzde": 30
+        },
+        {
+         "kod": "kpss-vatandaslik",
+         "ad": "Temel Yurttaşlık Bilgisi",
+         "soru": null,
+         "yuzde": 15
+        },
+        {
+         "kod": "kpss-guncel",
+         "ad": "Türkiye ve Dünya ile İlgili Genel, Kültürel ve Sosyoekonomik Konular (Güncel)",
+         "soru": null,
+         "yuzde": 10
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "puanTurleri": [
+    {
+     "kod": "KPSSP93",
+     "ad": "KPSSP93",
+     "agirliklar": {
+      "kpss-gy": 50,
+      "kpss-gk": 50
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür"
+     },
+     "birim": "yuzde",
+     "not": "Kılavuz: her iki testin ağırlığı 0,5. Puan için iki testin her birinden en az 1 ham puan (net) gerekir. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "kaynak": "https://dokuman.osym.gov.tr/web/2026/8/basvuru-kilavuzu-fqs59p-13083438.pdf"
+    }
+   ],
+   "kaynaklar": {
+    "kilavuz": "https://www.osym.gov.tr/2026-kpss-on-lisans-kilavuz-ve-basvuru-bilgileri",
+    "kilavuzPdf": "https://dokuman.osym.gov.tr/web/2026/8/basvuru-kilavuzu-fqs59p-13083438.pdf",
+    "takvim": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+    "cikmisSorular": "https://www.osym.gov.tr/SinavGrubu/Menu/344",
+    "ornekSorular": null
+   },
+   "kilavuzYili": 2026,
+   "notlar": [
+    "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
+    "2027'de KPSS Ön Lisans sınavı YOK (2027 ÖSYM takviminde yer almıyor). Son sınav 4 Ekim 2026 tarihinde yapıldı (sonuç 30 Ekim 2026; ÖSYM 2026 takvimi).",
+    "Sonuçlar açıklanmasından itibaren iki yıl geçerli (2026 kılavuzu 1.11). Bir sonraki sınavın tarihi açıklanmadı.",
+    "2026'da sınav 10.15'te başladı; 130 dakika; Genel Yetenek 60 + Genel Kültür 60 soru.",
+    "Genel Yetenek ve Genel Kültür alt bölümleri için kılavuz soru sayısı değil yaklaşık ağırlık (%) verir; bu yüzden ders başına soru sayısı gösterilmez.",
+    "KPSS: bir testte en az 1 ham puanı (net) olmayan adaya o test için standart puan ve ilgili KPSS puanı hesaplanmaz. KPSS Puanı = 70 + 30·[2(ASP−X)−S]/[2(B−X)−S] (ASP ağırlıklı standart puan, X ortalama, S standart sapma, B en yüksek ASP).",
+    "Konu listesi KPSS Lisans ile aynıdır; kılavuzdaki kapsam tablosu başlık ve yüzde olarak aynı, fark soruların düzeyindedir."
+   ]
+  },
+  {
+   "kod": "kpss-ortaogretim",
+   "ad": "KPSS Ortaöğretim",
+   "kisaAd": "KPSS Ortaöğretim",
+   "kurum": "ÖSYM",
+   "yanlisGoturur": 4,
+   "durumNotu": "ÖSYM 2027 sınav takviminde bu sınav yok. Sonraki sınav tarihi açıklanınca eklenecek.",
+   "sonUygulama": "2026-10-25",
+   "alanlar": null,
+   "branslar": null,
+   "tarihler": [
+    {
+     "ad": "2027 KPSS Ortaöğretim",
+     "tarih": null,
+     "saat": null,
+     "basvuru": null,
+     "gecBasvuru": null,
+     "sonuc": null,
+     "durum": "aciklanmadi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "aciklama": "ÖSYM 2027 Sınav Takviminde KPSS Ortaöğretim yok.",
+     "oturumlar": null
+    }
+   ],
+   "oturumlar": [
+    {
+     "kod": "gygk",
+     "ad": "Genel Yetenek-Genel Kültür",
+     "sure": 130,
+     "testler": [
+      {
+       "kod": "kpss-gy",
+       "ad": "Genel Yetenek",
+       "soru": 60,
+       "dersler": [
+        {
+         "kod": "kpss-sozel",
+         "ad": "Genel Yetenek · Sözel Bölüm (Türkçe)",
+         "soru": null,
+         "yuzde": 50
+        },
+        {
+         "kod": "kpss-sayisal",
+         "ad": "Genel Yetenek · Sayısal Bölüm (Matematik-Geometri)",
+         "soru": null,
+         "yuzde": 50
+        }
+       ]
+      },
+      {
+       "kod": "kpss-gk",
+       "ad": "Genel Kültür",
+       "soru": 60,
+       "dersler": [
+        {
+         "kod": "kpss-tarih",
+         "ad": "Tarih",
+         "soru": null,
+         "yuzde": 45
+        },
+        {
+         "kod": "kpss-cografya",
+         "ad": "Türkiye Coğrafyası",
+         "soru": null,
+         "yuzde": 30
+        },
+        {
+         "kod": "kpss-vatandaslik",
+         "ad": "Temel Yurttaşlık Bilgisi",
+         "soru": null,
+         "yuzde": 15
+        },
+        {
+         "kod": "kpss-guncel",
+         "ad": "Türkiye ve Dünya ile İlgili Genel, Kültürel ve Sosyoekonomik Konular (Güncel)",
+         "soru": null,
+         "yuzde": 10
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "puanTurleri": [
+    {
+     "kod": "KPSSP94",
+     "ad": "KPSSP94",
+     "agirliklar": {
+      "kpss-gy": 50,
+      "kpss-gk": 50
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür"
+     },
+     "birim": "yuzde",
+     "not": "Kılavuz: her iki testin ağırlığı 0,5. Puan için iki testin her birinden en az 1 ham puan (net) gerekir. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "kaynak": "https://dokuman.osym.gov.tr/web/2026/8/basvuru-kilavuzu-ci4pae-27090228.pdf"
+    }
+   ],
+   "kaynaklar": {
+    "kilavuz": "https://www.osym.gov.tr/2026-kpss-ortaogretim-kilavuz-ve-basvuru-bilgileri",
+    "kilavuzPdf": "https://dokuman.osym.gov.tr/web/2026/8/basvuru-kilavuzu-ci4pae-27090228.pdf",
+    "takvim": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+    "cikmisSorular": "https://www.osym.gov.tr/SinavGrubu/Menu/344",
+    "ornekSorular": null
+   },
+   "kilavuzYili": 2026,
+   "notlar": [
+    "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
+    "2027'de KPSS Ortaöğretim sınavı YOK (2027 ÖSYM takviminde yer almıyor). Son sınav 25 Ekim 2026 tarihinde yapıldı (sonuç 19 Kasım 2026; ÖSYM 2026 takvimi).",
+    "Sonuçlar açıklanmasından itibaren iki yıl geçerli (2026 kılavuzu 1.11). Bir sonraki sınavın tarihi açıklanmadı.",
+    "2026'da sınav 10.15'te başladı; 130 dakika; Genel Yetenek 60 + Genel Kültür 60 soru.",
+    "Genel Yetenek ve Genel Kültür alt bölümleri için kılavuz soru sayısı değil yaklaşık ağırlık (%) verir; bu yüzden ders başına soru sayısı gösterilmez.",
+    "KPSS: bir testte en az 1 ham puanı (net) olmayan adaya o test için standart puan ve ilgili KPSS puanı hesaplanmaz. KPSS Puanı = 70 + 30·[2(ASP−X)−S]/[2(B−X)−S] (ASP ağırlıklı standart puan, X ortalama, S standart sapma, B en yüksek ASP).",
+    "Konu listesi KPSS Lisans ile aynıdır; kılavuzdaki kapsam tablosu başlık ve yüzde olarak aynı, fark soruların düzeyindedir."
+   ]
+  },
+  {
+   "kod": "kpss-a",
+   "ad": "KPSS A Grubu – Genel Yetenek-Genel Kültür + Alan Bilgisi",
+   "kisaAd": "KPSS A Grubu",
+   "kurum": "ÖSYM",
+   "yanlisGoturur": 4,
+   "durumNotu": null,
+   "alanlar": null,
+   "branslar": [
+    {
+     "kod": "kamu-yonetimi",
+     "ad": "Kamu Yönetimi",
+     "dersKod": "kpss-a-kamu-yonetimi",
+     "testKod": "kpss-a-kamu-yonetimi",
+     "oturum": "alan-1-sabah",
+     "soru": 40,
+     "sure": 50
+    },
+    {
+     "kod": "uluslararasi-iliskiler",
+     "ad": "Uluslararası İlişkiler",
+     "dersKod": "kpss-a-uluslararasi-iliskiler",
+     "testKod": "kpss-a-uluslararasi-iliskiler",
+     "oturum": "alan-1-sabah",
+     "soru": 40,
+     "sure": 50
+    },
+    {
+     "kod": "calisma-ekonomisi",
+     "ad": "Çalışma Ekonomisi ve Endüstri İlişkileri",
+     "dersKod": "kpss-a-calisma-ekonomisi",
+     "testKod": "kpss-a-calisma-ekonomisi",
+     "oturum": "alan-1-sabah",
+     "soru": 40,
+     "sure": 50
+    },
+    {
+     "kod": "hukuk",
+     "ad": "Hukuk",
+     "dersKod": "kpss-a-hukuk",
+     "testKod": "kpss-a-hukuk",
+     "oturum": "alan-1-ogleden-sonra",
+     "soru": 40,
+     "sure": 50
+    },
+    {
+     "kod": "iktisat",
+     "ad": "İktisat",
+     "dersKod": "kpss-a-iktisat",
+     "testKod": "kpss-a-iktisat",
+     "oturum": "alan-1-ogleden-sonra",
+     "soru": 40,
+     "sure": 50
+    },
+    {
+     "kod": "maliye",
+     "ad": "Maliye",
+     "dersKod": "kpss-a-maliye",
+     "testKod": "kpss-a-maliye",
+     "oturum": "alan-1-ogleden-sonra",
+     "soru": 40,
+     "sure": 50
+    },
+    {
+     "kod": "isletme",
+     "ad": "İşletme",
+     "dersKod": "kpss-a-isletme",
+     "testKod": "kpss-a-isletme",
+     "oturum": "alan-2-sabah",
+     "soru": 40,
+     "sure": 50
+    },
+    {
+     "kod": "muhasebe",
+     "ad": "Muhasebe",
+     "dersKod": "kpss-a-muhasebe",
+     "testKod": "kpss-a-muhasebe",
+     "oturum": "alan-2-sabah",
+     "soru": 40,
+     "sure": 50
+    },
+    {
+     "kod": "istatistik",
+     "ad": "İstatistik",
+     "dersKod": "kpss-a-istatistik",
+     "testKod": "kpss-a-istatistik",
+     "oturum": "alan-2-sabah",
+     "soru": 40,
+     "sure": 60
+    }
+   ],
+   "tarihler": [
+    {
+     "ad": "2027-KPSS A Grubu (Genel Yetenek-Genel Kültür)",
+     "tarih": "2027-09-12",
+     "saat": null,
+     "basvuru": [
+      "2027-07-08",
+      "2027-07-19"
+     ],
+     "gecBasvuru": [
+      "2027-07-28",
+      "2027-07-29"
+     ],
+     "sonuc": "2027-10-13",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "oturumlar": [
+      "gygk"
+     ]
+    },
+    {
+     "ad": "2027-KPSS A Grubu (Alan Bilgisi) 1. gün",
+     "tarih": "2027-09-18",
+     "saat": null,
+     "basvuru": [
+      "2027-07-08",
+      "2027-07-19"
+     ],
+     "gecBasvuru": [
+      "2027-07-28",
+      "2027-07-29"
+     ],
+     "sonuc": "2027-10-13",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "oturumlar": null,
+     "aciklama": "Hangi alan testinin hangi gün ve saatte yapılacağı 2027 kılavuzunda açıklanacak; oturumlardaki sıra 2026 düzenidir."
+    },
+    {
+     "ad": "2027-KPSS A Grubu (Alan Bilgisi) 2. gün",
+     "tarih": "2027-09-19",
+     "saat": null,
+     "basvuru": [
+      "2027-07-08",
+      "2027-07-19"
+     ],
+     "gecBasvuru": [
+      "2027-07-28",
+      "2027-07-29"
+     ],
+     "sonuc": "2027-10-13",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "oturumlar": null,
+     "aciklama": "Hangi alan testinin hangi gün ve saatte yapılacağı 2027 kılavuzunda açıklanacak; oturumlardaki sıra 2026 düzenidir."
+    }
+   ],
+   "oturumlar": [
+    {
+     "kod": "gygk",
+     "ad": "Genel Yetenek-Genel Kültür",
+     "sure": 130,
+     "testler": [
+      {
+       "kod": "kpss-gy",
+       "ad": "Genel Yetenek",
+       "soru": 60,
+       "dersler": [
+        {
+         "kod": "kpss-sozel",
+         "ad": "Genel Yetenek · Sözel Bölüm (Türkçe)",
+         "soru": null,
+         "yuzde": 50
+        },
+        {
+         "kod": "kpss-sayisal",
+         "ad": "Genel Yetenek · Sayısal Bölüm (Matematik-Geometri)",
+         "soru": null,
+         "yuzde": 50
+        }
+       ]
+      },
+      {
+       "kod": "kpss-gk",
+       "ad": "Genel Kültür",
+       "soru": 60,
+       "dersler": [
+        {
+         "kod": "kpss-tarih",
+         "ad": "Tarih",
+         "soru": null,
+         "yuzde": 45
+        },
+        {
+         "kod": "kpss-cografya",
+         "ad": "Türkiye Coğrafyası",
+         "soru": null,
+         "yuzde": 30
+        },
+        {
+         "kod": "kpss-vatandaslik",
+         "ad": "Temel Yurttaşlık Bilgisi",
+         "soru": null,
+         "yuzde": 15
+        },
+        {
+         "kod": "kpss-guncel",
+         "ad": "Türkiye ve Dünya ile İlgili Genel, Kültürel ve Sosyoekonomik Konular (Güncel)",
+         "soru": null,
+         "yuzde": 10
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kod": "alan-1-sabah",
+     "ad": "Alan Bilgisi · 1. gün sabah (2026 düzeni)",
+     "sure": null,
+     "testler": [
+      {
+       "kod": "kpss-a-kamu-yonetimi",
+       "ad": "Kamu Yönetimi",
+       "soru": 40,
+       "sure": 50,
+       "dersler": [
+        {
+         "kod": "kpss-a-kamu-yonetimi",
+         "ad": "Kamu Yönetimi",
+         "soru": 40,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "kpss-a-uluslararasi-iliskiler",
+       "ad": "Uluslararası İlişkiler",
+       "soru": 40,
+       "sure": 50,
+       "dersler": [
+        {
+         "kod": "kpss-a-uluslararasi-iliskiler",
+         "ad": "Uluslararası İlişkiler",
+         "soru": 40,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "kpss-a-calisma-ekonomisi",
+       "ad": "Çalışma Ekonomisi ve Endüstri İlişkileri",
+       "soru": 40,
+       "sure": 50,
+       "dersler": [
+        {
+         "kod": "kpss-a-calisma-ekonomisi",
+         "ad": "Çalışma Ekonomisi ve Endüstri İlişkileri",
+         "soru": 40,
+         "yuzde": null
+        }
+       ]
+      }
+     ],
+     "secmeli": true
+    },
+    {
+     "kod": "alan-1-ogleden-sonra",
+     "ad": "Alan Bilgisi · 1. gün öğleden sonra (2026 düzeni)",
+     "sure": null,
+     "testler": [
+      {
+       "kod": "kpss-a-hukuk",
+       "ad": "Hukuk",
+       "soru": 40,
+       "sure": 50,
+       "dersler": [
+        {
+         "kod": "kpss-a-hukuk",
+         "ad": "Hukuk",
+         "soru": 40,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "kpss-a-iktisat",
+       "ad": "İktisat",
+       "soru": 40,
+       "sure": 50,
+       "dersler": [
+        {
+         "kod": "kpss-a-iktisat",
+         "ad": "İktisat",
+         "soru": 40,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "kpss-a-maliye",
+       "ad": "Maliye",
+       "soru": 40,
+       "sure": 50,
+       "dersler": [
+        {
+         "kod": "kpss-a-maliye",
+         "ad": "Maliye",
+         "soru": 40,
+         "yuzde": null
+        }
+       ]
+      }
+     ],
+     "secmeli": true
+    },
+    {
+     "kod": "alan-2-sabah",
+     "ad": "Alan Bilgisi · 2. gün sabah (2026 düzeni)",
+     "sure": null,
+     "testler": [
+      {
+       "kod": "kpss-a-isletme",
+       "ad": "İşletme",
+       "soru": 40,
+       "sure": 50,
+       "dersler": [
+        {
+         "kod": "kpss-a-isletme",
+         "ad": "İşletme",
+         "soru": 40,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "kpss-a-muhasebe",
+       "ad": "Muhasebe",
+       "soru": 40,
+       "sure": 50,
+       "dersler": [
+        {
+         "kod": "kpss-a-muhasebe",
+         "ad": "Muhasebe",
+         "soru": 40,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "kpss-a-istatistik",
+       "ad": "İstatistik",
+       "soru": 40,
+       "sure": 60,
+       "dersler": [
+        {
+         "kod": "kpss-a-istatistik",
+         "ad": "İstatistik",
+         "soru": 40,
+         "yuzde": null
+        }
+       ]
+      }
+     ],
+     "secmeli": true
+    }
+   ],
+   "puanTurleri": [
+    {
+     "kod": "KPSSP1",
+     "ad": "KPSS P1",
+     "agirliklar": {
+      "kpss-gy": 70,
+      "kpss-gk": 30
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür"
+     },
+     "birim": "yuzde",
+     "not": "Tablo-2 (0,70/0,30).",
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP2",
+     "ad": "KPSS P2",
+     "agirliklar": {
+      "kpss-gy": 60,
+      "kpss-gk": 40
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür"
+     },
+     "birim": "yuzde",
+     "not": "Tablo-2 (0,60/0,40).",
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP3",
+     "ad": "KPSS P3 (lisans B grubu yerleştirme puanı)",
+     "agirliklar": {
+      "kpss-gy": 50,
+      "kpss-gk": 50
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür"
+     },
+     "birim": "yuzde",
+     "not": "Tablo-2 (0,50/0,50). Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP4",
+     "ad": "KPSSP4",
+     "agirliklar": {
+      "kpss-gy": 20,
+      "kpss-gk": 20,
+      "kpss-a-hukuk": 60
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP5",
+     "ad": "KPSSP5",
+     "agirliklar": {
+      "kpss-gy": 15,
+      "kpss-gk": 15,
+      "kpss-a-hukuk": 50,
+      "kpss-a-iktisat": 20
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP6",
+     "ad": "KPSSP6",
+     "agirliklar": {
+      "kpss-gy": 15,
+      "kpss-gk": 15,
+      "kpss-a-hukuk": 40,
+      "kpss-a-kamu-yonetimi": 30
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-kamu-yonetimi": "Kamu Yönetimi"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP7",
+     "ad": "KPSSP7",
+     "agirliklar": {
+      "kpss-gy": 15,
+      "kpss-gk": 15,
+      "kpss-a-hukuk": 40,
+      "kpss-a-uluslararasi-iliskiler": 30
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-uluslararasi-iliskiler": "Uluslararası İlişkiler"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP8",
+     "ad": "KPSSP8",
+     "agirliklar": {
+      "kpss-gy": 15,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 35,
+      "kpss-a-iktisat": 20,
+      "kpss-a-maliye": 20
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-maliye": "Maliye"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP9",
+     "ad": "KPSSP9",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 35,
+      "kpss-a-iktisat": 15,
+      "kpss-a-maliye": 15,
+      "kpss-a-kamu-yonetimi": 15
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-maliye": "Maliye",
+      "kpss-a-kamu-yonetimi": "Kamu Yönetimi"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP11",
+     "ad": "KPSSP11",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 35,
+      "kpss-a-iktisat": 15,
+      "kpss-a-maliye": 15,
+      "kpss-a-uluslararasi-iliskiler": 15
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-maliye": "Maliye",
+      "kpss-a-uluslararasi-iliskiler": "Uluslararası İlişkiler"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP12",
+     "ad": "KPSSP12",
+     "agirliklar": {
+      "kpss-gy": 20,
+      "kpss-gk": 20,
+      "kpss-a-istatistik": 60
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-istatistik": "İstatistik"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP13",
+     "ad": "KPSSP13",
+     "agirliklar": {
+      "kpss-gy": 20,
+      "kpss-gk": 10,
+      "kpss-a-iktisat": 30,
+      "kpss-a-istatistik": 40
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-istatistik": "İstatistik"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP14",
+     "ad": "KPSSP14",
+     "agirliklar": {
+      "kpss-gy": 20,
+      "kpss-gk": 20,
+      "kpss-a-iktisat": 60
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-iktisat": "İktisat"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP15",
+     "ad": "KPSSP15",
+     "agirliklar": {
+      "kpss-gy": 15,
+      "kpss-gk": 15,
+      "kpss-a-hukuk": 20,
+      "kpss-a-iktisat": 50
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP16",
+     "ad": "KPSSP16",
+     "agirliklar": {
+      "kpss-gy": 15,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 15,
+      "kpss-a-iktisat": 40,
+      "kpss-a-maliye": 20
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-maliye": "Maliye"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP17",
+     "ad": "KPSSP17",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 15,
+      "kpss-a-iktisat": 30,
+      "kpss-a-maliye": 20,
+      "kpss-a-muhasebe": 15
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-maliye": "Maliye",
+      "kpss-a-muhasebe": "Muhasebe"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP18",
+     "ad": "KPSSP18",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 15,
+      "kpss-a-iktisat": 20,
+      "kpss-a-isletme": 15,
+      "kpss-a-maliye": 15,
+      "kpss-a-muhasebe": 15
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-isletme": "İşletme",
+      "kpss-a-maliye": "Maliye",
+      "kpss-a-muhasebe": "Muhasebe"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP19",
+     "ad": "KPSSP19",
+     "agirliklar": {
+      "kpss-gy": 20,
+      "kpss-gk": 20,
+      "kpss-a-maliye": 60
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-maliye": "Maliye"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP20",
+     "ad": "KPSSP20",
+     "agirliklar": {
+      "kpss-gy": 15,
+      "kpss-gk": 15,
+      "kpss-a-hukuk": 20,
+      "kpss-a-maliye": 50
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-maliye": "Maliye"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP21",
+     "ad": "KPSSP21",
+     "agirliklar": {
+      "kpss-gy": 15,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 15,
+      "kpss-a-iktisat": 20,
+      "kpss-a-maliye": 40
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-maliye": "Maliye"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP22",
+     "ad": "KPSSP22",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 15,
+      "kpss-a-iktisat": 20,
+      "kpss-a-maliye": 30,
+      "kpss-a-muhasebe": 15
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-maliye": "Maliye",
+      "kpss-a-muhasebe": "Muhasebe"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP23",
+     "ad": "KPSSP23",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 15,
+      "kpss-a-iktisat": 15,
+      "kpss-a-isletme": 15,
+      "kpss-a-maliye": 20,
+      "kpss-a-muhasebe": 15
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-isletme": "İşletme",
+      "kpss-a-maliye": "Maliye",
+      "kpss-a-muhasebe": "Muhasebe"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP24",
+     "ad": "KPSSP24",
+     "agirliklar": {
+      "kpss-gy": 20,
+      "kpss-gk": 20,
+      "kpss-a-isletme": 60
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-isletme": "İşletme"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP25",
+     "ad": "KPSSP25",
+     "agirliklar": {
+      "kpss-gy": 15,
+      "kpss-gk": 15,
+      "kpss-a-isletme": 50,
+      "kpss-a-muhasebe": 20
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-isletme": "İşletme",
+      "kpss-a-muhasebe": "Muhasebe"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP26",
+     "ad": "KPSSP26",
+     "agirliklar": {
+      "kpss-gy": 15,
+      "kpss-gk": 10,
+      "kpss-a-iktisat": 20,
+      "kpss-a-isletme": 40,
+      "kpss-a-muhasebe": 15
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-isletme": "İşletme",
+      "kpss-a-muhasebe": "Muhasebe"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP27",
+     "ad": "KPSSP27",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 15,
+      "kpss-a-iktisat": 20,
+      "kpss-a-isletme": 30,
+      "kpss-a-muhasebe": 15
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-isletme": "İşletme",
+      "kpss-a-muhasebe": "Muhasebe"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP28",
+     "ad": "KPSSP28",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 15,
+      "kpss-a-iktisat": 15,
+      "kpss-a-isletme": 20,
+      "kpss-a-maliye": 15,
+      "kpss-a-muhasebe": 15
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-isletme": "İşletme",
+      "kpss-a-maliye": "Maliye",
+      "kpss-a-muhasebe": "Muhasebe"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP29",
+     "ad": "KPSSP29",
+     "agirliklar": {
+      "kpss-gy": 20,
+      "kpss-gk": 20,
+      "kpss-a-kamu-yonetimi": 60
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-kamu-yonetimi": "Kamu Yönetimi"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP30",
+     "ad": "KPSSP30",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 30,
+      "kpss-a-kamu-yonetimi": 50
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-kamu-yonetimi": "Kamu Yönetimi"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP31",
+     "ad": "KPSSP31",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 25,
+      "kpss-a-iktisat": 15,
+      "kpss-a-kamu-yonetimi": 40
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-kamu-yonetimi": "Kamu Yönetimi"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP32",
+     "ad": "KPSSP32",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 20,
+      "kpss-a-iktisat": 15,
+      "kpss-a-maliye": 15,
+      "kpss-a-kamu-yonetimi": 30
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-maliye": "Maliye",
+      "kpss-a-kamu-yonetimi": "Kamu Yönetimi"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP33",
+     "ad": "KPSSP33",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 20,
+      "kpss-a-iktisat": 20,
+      "kpss-a-maliye": 15,
+      "kpss-a-kamu-yonetimi": 25
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-maliye": "Maliye",
+      "kpss-a-kamu-yonetimi": "Kamu Yönetimi"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP34",
+     "ad": "KPSSP34",
+     "agirliklar": {
+      "kpss-gy": 20,
+      "kpss-gk": 20,
+      "kpss-a-uluslararasi-iliskiler": 60
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-uluslararasi-iliskiler": "Uluslararası İlişkiler"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP35",
+     "ad": "KPSSP35",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 30,
+      "kpss-a-uluslararasi-iliskiler": 50
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-uluslararasi-iliskiler": "Uluslararası İlişkiler"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP36",
+     "ad": "KPSSP36",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 25,
+      "kpss-a-iktisat": 15,
+      "kpss-a-uluslararasi-iliskiler": 40
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-uluslararasi-iliskiler": "Uluslararası İlişkiler"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP37",
+     "ad": "KPSSP37",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 20,
+      "kpss-a-iktisat": 15,
+      "kpss-a-maliye": 15,
+      "kpss-a-uluslararasi-iliskiler": 30
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-maliye": "Maliye",
+      "kpss-a-uluslararasi-iliskiler": "Uluslararası İlişkiler"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP38",
+     "ad": "KPSSP38",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 20,
+      "kpss-a-iktisat": 20,
+      "kpss-a-maliye": 15,
+      "kpss-a-uluslararasi-iliskiler": 25
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-maliye": "Maliye",
+      "kpss-a-uluslararasi-iliskiler": "Uluslararası İlişkiler"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP39",
+     "ad": "KPSSP39",
+     "agirliklar": {
+      "kpss-gy": 20,
+      "kpss-gk": 20,
+      "kpss-a-calisma-ekonomisi": 60
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-calisma-ekonomisi": "Çalışma Ekonomisi ve Endüstri İlişkileri"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP40",
+     "ad": "KPSSP40",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 30,
+      "kpss-a-calisma-ekonomisi": 50
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-calisma-ekonomisi": "Çalışma Ekonomisi ve Endüstri İlişkileri"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP41",
+     "ad": "KPSSP41",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 25,
+      "kpss-a-iktisat": 15,
+      "kpss-a-calisma-ekonomisi": 40
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-calisma-ekonomisi": "Çalışma Ekonomisi ve Endüstri İlişkileri"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP42",
+     "ad": "KPSSP42",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 20,
+      "kpss-a-iktisat": 15,
+      "kpss-a-maliye": 15,
+      "kpss-a-calisma-ekonomisi": 30
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-maliye": "Maliye",
+      "kpss-a-calisma-ekonomisi": "Çalışma Ekonomisi ve Endüstri İlişkileri"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP43",
+     "ad": "KPSSP43",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 20,
+      "kpss-a-iktisat": 20,
+      "kpss-a-maliye": 15,
+      "kpss-a-calisma-ekonomisi": 25
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-maliye": "Maliye",
+      "kpss-a-calisma-ekonomisi": "Çalışma Ekonomisi ve Endüstri İlişkileri"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP44",
+     "ad": "KPSSP44",
+     "agirliklar": {
+      "kpss-gy": 20,
+      "kpss-gk": 20,
+      "kpss-a-muhasebe": 60
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-muhasebe": "Muhasebe"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP45",
+     "ad": "KPSSP45",
+     "agirliklar": {
+      "kpss-gy": 15,
+      "kpss-gk": 15,
+      "kpss-a-isletme": 20,
+      "kpss-a-muhasebe": 50
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-isletme": "İşletme",
+      "kpss-a-muhasebe": "Muhasebe"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP46",
+     "ad": "KPSSP46",
+     "agirliklar": {
+      "kpss-gy": 15,
+      "kpss-gk": 10,
+      "kpss-a-iktisat": 20,
+      "kpss-a-isletme": 15,
+      "kpss-a-muhasebe": 40
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-isletme": "İşletme",
+      "kpss-a-muhasebe": "Muhasebe"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP47",
+     "ad": "KPSSP47",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 15,
+      "kpss-a-iktisat": 20,
+      "kpss-a-maliye": 15,
+      "kpss-a-muhasebe": 30
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-maliye": "Maliye",
+      "kpss-a-muhasebe": "Muhasebe"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    },
+    {
+     "kod": "KPSSP48",
+     "ad": "KPSSP48",
+     "agirliklar": {
+      "kpss-gy": 10,
+      "kpss-gk": 10,
+      "kpss-a-hukuk": 20,
+      "kpss-a-iktisat": 20,
+      "kpss-a-maliye": 20,
+      "kpss-a-muhasebe": 20
+     },
+     "agirlikAdlari": {
+      "kpss-gy": "Genel Yetenek",
+      "kpss-gk": "Genel Kültür",
+      "kpss-a-hukuk": "Hukuk",
+      "kpss-a-iktisat": "İktisat",
+      "kpss-a-maliye": "Maliye",
+      "kpss-a-muhasebe": "Muhasebe"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+    }
+   ],
+   "kaynaklar": {
+    "kilavuz": "https://www.osym.gov.tr/2026kpss-lisans-kilavuz-ve-basvuru-bilgileri",
+    "kilavuzPdf": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf",
+    "takvim": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+    "cikmisSorular": "https://www.osym.gov.tr/SinavGrubu/Menu/344",
+    "ornekSorular": null
+   },
+   "kilavuzYili": 2026,
+   "notlar": [
+    "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
+    "2027 tarihleri ÖSYM 2027 Sınav Takviminden; takvimde saat yok.",
+    "2027-KPSS A Grubu kılavuzu yayımlanmadı; test yapısı 2026-KPSS Lisans kılavuzundan (aynı kılavuz A grubu alan oturumlarını kapsıyor). 2027'de oturum düzeni değişebilir.",
+    "Her alan testi 40 soru; süre 50 dakika, İstatistik 60 dakika. Her testin kitapçığı kendi süresi dolunca toplanır.",
+    "2026 saatleri: GY-GK 10.15; alan sabah 10.15, öğleden sonra 14.45.",
+    "Genel Yetenek ve Genel Kültür alt bölümleri için kılavuz soru sayısı değil yaklaşık ağırlık (%) verir; bu yüzden ders başına soru sayısı gösterilmez.",
+    "KPSS: bir testte en az 1 ham puanı (net) olmayan adaya o test için standart puan ve ilgili KPSS puanı hesaplanmaz. KPSS Puanı = 70 + 30·[2(ASP−X)−S]/[2(B−X)−S] (ASP ağırlıklı standart puan, X ortalama, S standart sapma, B en yüksek ASP).",
+    "Alan Bilgisi oturumlarının toplam süresi kılavuzda ayrıca yazmaz; her testin kendi süresi geçerlidir.",
+    "KPSSP4–KPSSP48 ağırlıkları 2026-KPSS Lisans Kılavuzu, Tablo-2 (s. 36-37). Tabloda KPSSP10 yoktur; KPSSP122–KPSSP124 Din Hizmetleri Alan Bilgisi Testi (DHBT) içindir ve burada yer almaz.",
+    "Kurumlar A grubu kadroları için farklı puan türleri kullanır; başvurmadan önce kurumun ilanındaki puan türüne bakmalısın."
+   ]
+  },
+  {
+   "kod": "ags",
+   "ad": "MEB-AGS – Millî Eğitim Akademisi Giriş Sınavı",
+   "kisaAd": "AGS",
+   "kurum": "ÖSYM",
+   "yanlisGoturur": 4,
+   "durumNotu": null,
+   "alanlar": null,
+   "branslar": [
+    {
+     "kod": "turkce",
+     "ad": "Türkçe",
+     "dersKod": "oabt-turkce",
+     "testKod": "oabt-turkce",
+     "oturum": "oabt",
+     "soru": 50,
+     "sure": 70
+    },
+    {
+     "kod": "ilkogretim-matematik",
+     "ad": "İlköğretim Matematik",
+     "dersKod": "oabt-ilkogretim-matematik",
+     "testKod": "oabt-ilkogretim-matematik",
+     "oturum": "oabt",
+     "soru": 50,
+     "sure": 90
+    },
+    {
+     "kod": "matematik",
+     "ad": "Matematik",
+     "dersKod": "oabt-matematik",
+     "testKod": "oabt-matematik",
+     "oturum": "oabt",
+     "soru": 50,
+     "sure": 90
+    },
+    {
+     "kod": "fen-bilimleri",
+     "ad": "Fen Bilimleri",
+     "dersKod": "oabt-fen-bilimleri",
+     "testKod": "oabt-fen-bilimleri",
+     "oturum": "oabt",
+     "soru": 50,
+     "sure": 90
+    },
+    {
+     "kod": "sosyal-bilgiler",
+     "ad": "Sosyal Bilgiler",
+     "dersKod": "oabt-sosyal-bilgiler",
+     "testKod": "oabt-sosyal-bilgiler",
+     "oturum": "oabt",
+     "soru": 50,
+     "sure": 70
+    },
+    {
+     "kod": "turk-dili-edebiyati",
+     "ad": "Türk Dili ve Edebiyatı",
+     "dersKod": "oabt-turk-dili-edebiyati",
+     "testKod": "oabt-turk-dili-edebiyati",
+     "oturum": "oabt",
+     "soru": 50,
+     "sure": 70
+    },
+    {
+     "kod": "tarih",
+     "ad": "Tarih",
+     "dersKod": "oabt-tarih",
+     "testKod": "oabt-tarih",
+     "oturum": "oabt",
+     "soru": 50,
+     "sure": 70
+    },
+    {
+     "kod": "cografya",
+     "ad": "Coğrafya",
+     "dersKod": "oabt-cografya",
+     "testKod": "oabt-cografya",
+     "oturum": "oabt",
+     "soru": 50,
+     "sure": 70
+    },
+    {
+     "kod": "fizik",
+     "ad": "Fizik",
+     "dersKod": "oabt-fizik",
+     "testKod": "oabt-fizik",
+     "oturum": "oabt",
+     "soru": 50,
+     "sure": 90
+    },
+    {
+     "kod": "kimya",
+     "ad": "Kimya/Kimya Teknolojisi",
+     "dersKod": "oabt-kimya",
+     "testKod": "oabt-kimya",
+     "oturum": "oabt",
+     "soru": 50,
+     "sure": 90
+    },
+    {
+     "kod": "biyoloji",
+     "ad": "Biyoloji",
+     "dersKod": "oabt-biyoloji",
+     "testKod": "oabt-biyoloji",
+     "oturum": "oabt",
+     "soru": 50,
+     "sure": 70
+    },
+    {
+     "kod": "rehberlik",
+     "ad": "Rehberlik",
+     "dersKod": "oabt-rehberlik",
+     "testKod": "oabt-rehberlik",
+     "oturum": "oabt",
+     "soru": 50,
+     "sure": 70
+    },
+    {
+     "kod": "sinif",
+     "ad": "Sınıf Öğretmenliği",
+     "dersKod": "oabt-sinif",
+     "testKod": "oabt-sinif",
+     "oturum": "oabt",
+     "soru": 50,
+     "sure": 70
+    },
+    {
+     "kod": "okul-oncesi",
+     "ad": "Okul Öncesi",
+     "dersKod": "oabt-okul-oncesi",
+     "testKod": "oabt-okul-oncesi",
+     "oturum": "oabt",
+     "soru": 50,
+     "sure": 70
+    },
+    {
+     "kod": "beden-egitimi",
+     "ad": "Beden Eğitimi",
+     "dersKod": "oabt-beden-egitimi",
+     "testKod": "oabt-beden-egitimi",
+     "oturum": "oabt",
+     "soru": 50,
+     "sure": 70
+    },
+    {
+     "kod": "ozel-egitim",
+     "ad": "Özel Eğitim",
+     "dersKod": "oabt-ozel-egitim",
+     "testKod": "oabt-ozel-egitim",
+     "oturum": "oabt",
+     "soru": 50,
+     "sure": 70
+    },
+    {
+     "kod": "dkab-ihl",
+     "ad": "Din Kültürü ve Ahlâk Bilgisi / İmam-Hatip Lisesi Meslek Dersleri",
+     "dersKod": "oabt-dkab-ihl",
+     "testKod": "oabt-dkab-ihl",
+     "oturum": "oabt",
+     "soru": 50,
+     "sure": 70
+    }
+   ],
+   "tarihler": [
+    {
+     "ad": "2027-MEB-AGS",
+     "tarih": "2027-05-08",
+     "saat": null,
+     "basvuru": [
+      "2027-03-19",
+      "2027-03-29"
+     ],
+     "gecBasvuru": [
+      "2027-04-06",
+      "2027-04-06"
+     ],
+     "sonuc": "2027-06-11",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "oturumlar": [
+      "ags"
+     ]
+    },
+    {
+     "ad": "2027-MEB-AGS-ÖABT",
+     "tarih": "2027-05-09",
+     "saat": null,
+     "basvuru": [
+      "2027-03-19",
+      "2027-03-29"
+     ],
+     "gecBasvuru": [
+      "2027-04-06",
+      "2027-04-06"
+     ],
+     "sonuc": "2027-06-11",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "oturumlar": [
+      "oabt"
+     ]
+    }
+   ],
+   "oturumlar": [
+    {
+     "kod": "ags",
+     "ad": "AGS · Akademi Giriş Sınavı",
+     "sure": 110,
+     "testler": [
+      {
+       "kod": "ags",
+       "ad": "Akademi Giriş Sınavı",
+       "soru": 80,
+       "dersler": [
+        {
+         "kod": "ags-sozel",
+         "ad": "Sözel Yetenek",
+         "soru": null,
+         "yuzde": 18.75
+        },
+        {
+         "kod": "ags-sayisal",
+         "ad": "Sayısal Yetenek",
+         "soru": null,
+         "yuzde": 18.75
+        },
+        {
+         "kod": "ags-tarih",
+         "ad": "Tarih",
+         "soru": null,
+         "yuzde": 7.5
+        },
+        {
+         "kod": "ags-cografya",
+         "ad": "Türkiye Coğrafyası",
+         "soru": null,
+         "yuzde": 7.5
+        },
+        {
+         "kod": "ags-egitim",
+         "ad": "Eğitim Bilimleri ve Türk Millî Eğitim Sistemi",
+         "soru": null,
+         "yuzde": 37.5
+        },
+        {
+         "kod": "ags-mevzuat",
+         "ad": "Mevzuat",
+         "soru": null,
+         "yuzde": 10
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kod": "oabt",
+     "ad": "ÖABT · Öğretmenlik Alan Bilgisi Testi",
+     "sure": null,
+     "secmeli": true,
+     "testler": [
+      {
+       "kod": "oabt-turkce",
+       "ad": "Türkçe",
+       "soru": 50,
+       "sure": 70,
+       "dersler": [
+        {
+         "kod": "oabt-turkce",
+         "ad": "Türkçe",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "oabt-ilkogretim-matematik",
+       "ad": "İlköğretim Matematik",
+       "soru": 50,
+       "sure": 90,
+       "dersler": [
+        {
+         "kod": "oabt-ilkogretim-matematik",
+         "ad": "İlköğretim Matematik",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "oabt-matematik",
+       "ad": "Matematik",
+       "soru": 50,
+       "sure": 90,
+       "dersler": [
+        {
+         "kod": "oabt-matematik",
+         "ad": "Matematik",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "oabt-fen-bilimleri",
+       "ad": "Fen Bilimleri",
+       "soru": 50,
+       "sure": 90,
+       "dersler": [
+        {
+         "kod": "oabt-fen-bilimleri",
+         "ad": "Fen Bilimleri",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "oabt-sosyal-bilgiler",
+       "ad": "Sosyal Bilgiler",
+       "soru": 50,
+       "sure": 70,
+       "dersler": [
+        {
+         "kod": "oabt-sosyal-bilgiler",
+         "ad": "Sosyal Bilgiler",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "oabt-turk-dili-edebiyati",
+       "ad": "Türk Dili ve Edebiyatı",
+       "soru": 50,
+       "sure": 70,
+       "dersler": [
+        {
+         "kod": "oabt-turk-dili-edebiyati",
+         "ad": "Türk Dili ve Edebiyatı",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "oabt-tarih",
+       "ad": "Tarih",
+       "soru": 50,
+       "sure": 70,
+       "dersler": [
+        {
+         "kod": "oabt-tarih",
+         "ad": "Tarih",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "oabt-cografya",
+       "ad": "Coğrafya",
+       "soru": 50,
+       "sure": 70,
+       "dersler": [
+        {
+         "kod": "oabt-cografya",
+         "ad": "Coğrafya",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "oabt-fizik",
+       "ad": "Fizik",
+       "soru": 50,
+       "sure": 90,
+       "dersler": [
+        {
+         "kod": "oabt-fizik",
+         "ad": "Fizik",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "oabt-kimya",
+       "ad": "Kimya/Kimya Teknolojisi",
+       "soru": 50,
+       "sure": 90,
+       "dersler": [
+        {
+         "kod": "oabt-kimya",
+         "ad": "Kimya/Kimya Teknolojisi",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "oabt-biyoloji",
+       "ad": "Biyoloji",
+       "soru": 50,
+       "sure": 70,
+       "dersler": [
+        {
+         "kod": "oabt-biyoloji",
+         "ad": "Biyoloji",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "oabt-rehberlik",
+       "ad": "Rehberlik",
+       "soru": 50,
+       "sure": 70,
+       "dersler": [
+        {
+         "kod": "oabt-rehberlik",
+         "ad": "Rehberlik",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "oabt-sinif",
+       "ad": "Sınıf Öğretmenliği",
+       "soru": 50,
+       "sure": 70,
+       "dersler": [
+        {
+         "kod": "oabt-sinif",
+         "ad": "Sınıf Öğretmenliği",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "oabt-okul-oncesi",
+       "ad": "Okul Öncesi",
+       "soru": 50,
+       "sure": 70,
+       "dersler": [
+        {
+         "kod": "oabt-okul-oncesi",
+         "ad": "Okul Öncesi",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "oabt-beden-egitimi",
+       "ad": "Beden Eğitimi",
+       "soru": 50,
+       "sure": 70,
+       "dersler": [
+        {
+         "kod": "oabt-beden-egitimi",
+         "ad": "Beden Eğitimi",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "oabt-ozel-egitim",
+       "ad": "Özel Eğitim",
+       "soru": 50,
+       "sure": 70,
+       "dersler": [
+        {
+         "kod": "oabt-ozel-egitim",
+         "ad": "Özel Eğitim",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "oabt-dkab-ihl",
+       "ad": "Din Kültürü ve Ahlâk Bilgisi / İmam-Hatip Lisesi Meslek Dersleri",
+       "soru": 50,
+       "sure": 70,
+       "dersler": [
+        {
+         "kod": "oabt-dkab-ihl",
+         "ad": "Din Kültürü ve Ahlâk Bilgisi / İmam-Hatip Lisesi Meslek Dersleri",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "puanTurleri": [
+    {
+     "kod": "MEB-AGS-P1",
+     "ad": "MEB-AGS-P1 (yalnız AGS)",
+     "agirliklar": {
+      "ags-sozel": 20,
+      "ags-sayisal": 20,
+      "ags-tarih": 15,
+      "ags-cografya": 10,
+      "ags-egitim": 25,
+      "ags-mevzuat": 10
+     },
+     "agirlikAdlari": {
+      "ags-sozel": "Sözel Yetenek",
+      "ags-sayisal": "Sayısal Yetenek",
+      "ags-tarih": "Tarih",
+      "ags-cografya": "Türkiye Coğrafyası",
+      "ags-egitim": "Eğitim Bilimleri ve Türk Millî Eğitim Sistemi",
+      "ags-mevzuat": "Mevzuat"
+     },
+     "birim": "yuzde",
+     "not": "ÖABT veya YDS/e-YDS yapılmayan öğretmenlik alanlarında esas alınır. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "kaynak": "https://dokuman.osym.gov.tr/web/2026/7/basvuru-kilavuzu-p9djhk-30105733.pdf"
+    },
+    {
+     "kod": "MEB-AGS-P2",
+     "ad": "MEB-AGS-P2 (AGS + ÖABT)",
+     "agirliklar": {
+      "ags-sozel": 10,
+      "ags-sayisal": 10,
+      "ags-tarih": 7.5,
+      "ags-cografya": 5,
+      "ags-egitim": 12.5,
+      "ags-mevzuat": 5,
+      "oabt": 50
+     },
+     "agirlikAdlari": {
+      "ags-sozel": "Sözel Yetenek",
+      "ags-sayisal": "Sayısal Yetenek",
+      "ags-tarih": "Tarih",
+      "ags-cografya": "Türkiye Coğrafyası",
+      "ags-egitim": "Eğitim Bilimleri ve Türk Millî Eğitim Sistemi",
+      "ags-mevzuat": "Mevzuat",
+      "oabt": "ÖABT (alan testi)"
+     },
+     "birim": "yuzde",
+     "not": "AGS %50 + ÖABT %50. Din Kültürü alanında ÖABT üç alt testle P2-16 / P2-17 olarak ayrı ağırlıklandırılır.",
+     "kaynak": "https://dokuman.osym.gov.tr/web/2026/7/basvuru-kilavuzu-p9djhk-30105733.pdf"
+    },
+    {
+     "kod": "MEB-AGS-P3",
+     "ad": "MEB-AGS-P3 (AGS + YDS/e-YDS; yabancı dil öğretmenlikleri)",
+     "agirliklar": {
+      "ags-sozel": 10,
+      "ags-sayisal": 10,
+      "ags-tarih": 7.5,
+      "ags-cografya": 5,
+      "ags-egitim": 12.5,
+      "ags-mevzuat": 5,
+      "yds": 50
+     },
+     "agirlikAdlari": {
+      "ags-sozel": "Sözel Yetenek",
+      "ags-sayisal": "Sayısal Yetenek",
+      "ags-tarih": "Tarih",
+      "ags-cografya": "Türkiye Coğrafyası",
+      "ags-egitim": "Eğitim Bilimleri ve Türk Millî Eğitim Sistemi",
+      "ags-mevzuat": "Mevzuat",
+      "yds": "YDS / e-YDS puanı"
+     },
+     "birim": "yuzde",
+     "not": "İlgili yılda AGS'den önce yapılan YDS/e-YDS sonucu kullanılır (en yüksek puan).",
+     "kaynak": "https://dokuman.osym.gov.tr/web/2026/7/basvuru-kilavuzu-p9djhk-30105733.pdf"
+    }
+   ],
+   "kaynaklar": {
+    "kilavuz": "https://www.osym.gov.tr/2026mebags-kilavuz-ve-basvuru-bilgileri",
+    "kilavuzPdf": "https://dokuman.osym.gov.tr/web/2026/7/basvuru-kilavuzu-p9djhk-30105733.pdf",
+    "takvim": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+    "cikmisSorular": "https://www.osym.gov.tr/SinavGrubu/Menu/1145",
+    "ornekSorular": null,
+    "ek": [
+     {
+      "ad": "2026 AGS ve ÖABT konu dağılımı (ÖSYM, 8 Ocak 2026)",
+      "adres": "https://dokuman.osym.gov.tr/pdfdokuman/2026/MEB-AGS/konudagilimi08012026.pdf"
+     },
+     {
+      "ad": "2026-MEB-AGS Kılavuzu (ÖSYM belge sunucusundaki ikinci adres)",
+      "adres": "https://dokuman.osym.gov.tr/pdfdokuman/2026/MEB-AGS/kilavuz-agsd03062026.pdf"
+     }
+    ]
+   },
+   "kilavuzYili": 2026,
+   "notlar": [
+    "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
+    "Geç başvuru: 6 Nisan 2027. Takvimde saat yok. 2026'da AGS 10.15, ÖABT 14.45 (aynı gün, 26 Temmuz 2026).",
+    "AGS'nin 6 konusu ayrı alt test olarak standart puana çevrilir. Kılavuz alt konular için soru sayısı değil yaklaşık yüzde verir.",
+    "AGS'de en az 1 ham puanı (net) olmayan adaya hiçbir sınav puanı hesaplanmaz. Sınav puanı 100 üzerinden dönüştürülür.",
+    "AGS, KPSS Eğitim Bilimleri/ÖABT'nin yerini aldı: 2026 KPSS kılavuzunda bu oturumlar yok; ÖABT, MEB-AGS kapsamında uygulanıyor.",
+    "ÖABT artık KPSS oturumu değil; ÖSYM takviminde 'MEB-AGS-ÖABT' adıyla yer alıyor. 2027'de AGS 8 Mayıs, ÖABT 9 Mayıs (ayrı günler); 2026'da ikisi aynı gün yapılmıştı (26 Temmuz 2026, ÖABT 14.45).",
+    "ÖABT'de en az 1 ham puanı olmayan adaya ilgili standart puan hesaplanmaz.",
+    "ÖABT'ye yalnız kendi alanında test bulunan adaylar girer (17 alan). ÖABT ya da YDS/e-YDS kullanılmayan alanlarda MEB-AGS-P1 puanı esas alınır.",
+    "Yabancı dil öğretmenliklerinde ÖABT yerine YDS/e-YDS puanı kullanılır (MEB-AGS-P3): Almanca, Arapça, Çince, Farsça, Fransızca, İngilizce, İspanyolca, İtalyanca, Japonca, Korece, Rusça.",
+    "KPSS Eğitim Bilimleri oturumu artık yapılmıyor (son uygulama 14 Temmuz 2024); bu yüzden ayrı bir sınav olarak listede yer almaz."
+   ]
+  },
+  {
+   "kod": "ales",
+   "ad": "ALES – Akademik Personel ve Lisansüstü Eğitimi Giriş Sınavı",
+   "kisaAd": "ALES",
+   "kurum": "ÖSYM",
+   "yanlisGoturur": 4,
+   "durumNotu": null,
+   "alanlar": null,
+   "branslar": null,
+   "tarihler": [
+    {
+     "ad": "2027-ALES/1",
+     "tarih": "2027-04-18",
+     "saat": null,
+     "basvuru": [
+      "2027-02-24",
+      "2027-03-04"
+     ],
+     "gecBasvuru": [
+      "2027-03-17",
+      "2027-03-17"
+     ],
+     "sonuc": "2027-05-07",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "oturumlar": [
+      "ales"
+     ]
+    },
+    {
+     "ad": "2027-ALES/2",
+     "tarih": "2027-07-11",
+     "saat": null,
+     "basvuru": [
+      "2027-05-25",
+      "2027-06-02"
+     ],
+     "gecBasvuru": [
+      "2027-06-09",
+      "2027-06-09"
+     ],
+     "sonuc": "2027-07-30",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "oturumlar": [
+      "ales"
+     ]
+    },
+    {
+     "ad": "2027-ALES/3",
+     "tarih": "2027-11-28",
+     "saat": null,
+     "basvuru": [
+      "2027-10-12",
+      "2027-10-20"
+     ],
+     "gecBasvuru": [
+      "2027-10-27",
+      "2027-10-27"
+     ],
+     "sonuc": "2027-12-17",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "oturumlar": [
+      "ales"
+     ]
+    }
+   ],
+   "oturumlar": [
+    {
+     "kod": "ales",
+     "ad": "ALES",
+     "sure": 150,
+     "testler": [
+      {
+       "kod": "ales-sayisal",
+       "ad": "Sayısal Testi",
+       "soru": 50,
+       "dersler": [
+        {
+         "kod": "ales-sayisal",
+         "ad": "Sayısal Testi",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "ales-sozel",
+       "ad": "Sözel Testi",
+       "soru": 50,
+       "dersler": [
+        {
+         "kod": "ales-sozel",
+         "ad": "Sözel Testi",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "puanTurleri": [
+    {
+     "kod": "SAY",
+     "ad": "ALES Sayısal Puanı",
+     "agirliklar": {
+      "ales-sayisal": 75,
+      "ales-sozel": 25
+     },
+     "agirlikAdlari": {
+      "ales-sayisal": "Sayısal Testi",
+      "ales-sozel": "Sözel Testi"
+     },
+     "birim": "yuzde",
+     "not": "Kılavuz 3.9 (0,75/0,25). Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "kaynak": "https://dokuman.osym.gov.tr/web/2026/10/basvuru-kilavuzu-pijez5-06105839.pdf"
+    },
+    {
+     "kod": "SOZ",
+     "ad": "ALES Sözel Puanı",
+     "agirliklar": {
+      "ales-sayisal": 25,
+      "ales-sozel": 75
+     },
+     "agirlikAdlari": {
+      "ales-sayisal": "Sayısal Testi",
+      "ales-sozel": "Sözel Testi"
+     },
+     "birim": "yuzde",
+     "not": "0,25/0,75.",
+     "kaynak": "https://dokuman.osym.gov.tr/web/2026/10/basvuru-kilavuzu-pijez5-06105839.pdf"
+    },
+    {
+     "kod": "EA",
+     "ad": "ALES Eşit Ağırlık Puanı",
+     "agirliklar": {
+      "ales-sayisal": 50,
+      "ales-sozel": 50
+     },
+     "agirlikAdlari": {
+      "ales-sayisal": "Sayısal Testi",
+      "ales-sozel": "Sözel Testi"
+     },
+     "birim": "yuzde",
+     "not": "0,50/0,50.",
+     "kaynak": "https://dokuman.osym.gov.tr/web/2026/10/basvuru-kilavuzu-pijez5-06105839.pdf"
+    }
+   ],
+   "kaynaklar": {
+    "kilavuz": "https://www.osym.gov.tr/2026-ales3-kilavuz-ve-basvuru-bilgileri",
+    "kilavuzPdf": "https://dokuman.osym.gov.tr/web/2026/10/basvuru-kilavuzu-pijez5-06105839.pdf",
+    "takvim": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+    "cikmisSorular": "https://www.osym.gov.tr/SinavGrubu/Index/5",
+    "ornekSorular": null
+   },
+   "kilavuzYili": 2026,
+   "notlar": [
+    "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
+    "2027'de üç oturum var (ALES/1, /2, /3). Takvimde saat yok; 2026'da 10.15, 150 dakika.",
+    "Net: doğru − yanlış/4 (kılavuz 3.9). ALES Puanı = 70 + 30·[2(AP−X)−S]/[2(B−X)−S]; 100 üzerinden.",
+    "Sonuçlar 5 yıl geçerli. En az puan: lisansüstü programlara başvuruda ilgili puan türünde en az 55 (tezsiz YL'de senato daha düşük belirleyebilir); lisans diplomasıyla doktoraya en az 80; öğretim/araştırma görevlisi kadroları için en az 70 (2026-ALES/3 kılavuzu 1.6–1.7)."
+   ]
+  },
+  {
+   "kod": "dgs",
+   "ad": "DGS – Dikey Geçiş Sınavı",
+   "kisaAd": "DGS",
+   "kurum": "ÖSYM",
+   "yanlisGoturur": 4,
+   "durumNotu": null,
+   "alanlar": null,
+   "branslar": null,
+   "tarihler": [
+    {
+     "ad": "2027-DGS",
+     "tarih": "2027-07-18",
+     "saat": null,
+     "basvuru": [
+      "2027-05-26",
+      "2027-06-03"
+     ],
+     "gecBasvuru": [
+      "2027-06-15",
+      "2027-06-15"
+     ],
+     "sonuc": "2027-08-12",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "oturumlar": [
+      "dgs"
+     ]
+    }
+   ],
+   "oturumlar": [
+    {
+     "kod": "dgs",
+     "ad": "DGS",
+     "sure": 135,
+     "testler": [
+      {
+       "kod": "dgs-sayisal",
+       "ad": "Sayısal Bölüm",
+       "soru": 50,
+       "dersler": [
+        {
+         "kod": "dgs-sayisal",
+         "ad": "Sayısal Bölüm",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "dgs-sozel",
+       "ad": "Sözel Bölüm",
+       "soru": 50,
+       "dersler": [
+        {
+         "kod": "dgs-sozel",
+         "ad": "Sözel Bölüm",
+         "soru": 50,
+         "yuzde": null
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "puanTurleri": [
+    {
+     "kod": "SAY",
+     "ad": "DGS Sayısal",
+     "agirliklar": {
+      "dgs-sayisal": 3,
+      "dgs-sozel": 0.6,
+      "obp": 0.6
+     },
+     "agirlikAdlari": {
+      "dgs-sayisal": "Sayısal Bölüm",
+      "dgs-sozel": "Sözel Bölüm",
+      "obp": "Ön Lisans Başarı Puanı (ÖBP)"
+     },
+     "birim": "katsayi",
+     "not": "Değerler yüzde değil KATSAYIDIR (Tablo-A): sayısal ve sözel standart puanlar ile Ön Lisans Başarı Puanı (ÖBP) bu katsayılarla çarpılıp toplanır. ÖBP = ön lisans not ortalaması (50–100) × 0,8 → 40–80. Önceki yıl DGS ile yerleşenlerde ÖBP katsayısı 0,45. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "kaynak": "https://dokuman.osym.gov.tr/web/2026/7/genel-bilgiler-temel-lke-ve-kurallar-q1jd4s-30102212.pdf"
+    },
+    {
+     "kod": "SOZ",
+     "ad": "DGS Sözel",
+     "agirliklar": {
+      "dgs-sayisal": 0.6,
+      "dgs-sozel": 3,
+      "obp": 0.6
+     },
+     "agirlikAdlari": {
+      "dgs-sayisal": "Sayısal Bölüm",
+      "dgs-sozel": "Sözel Bölüm",
+      "obp": "Ön Lisans Başarı Puanı (ÖBP)"
+     },
+     "birim": "katsayi",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/web/2026/7/genel-bilgiler-temel-lke-ve-kurallar-q1jd4s-30102212.pdf"
+    },
+    {
+     "kod": "EA",
+     "ad": "DGS Eşit Ağırlık",
+     "agirliklar": {
+      "dgs-sayisal": 1.8,
+      "dgs-sozel": 1.8,
+      "obp": 0.6
+     },
+     "agirlikAdlari": {
+      "dgs-sayisal": "Sayısal Bölüm",
+      "dgs-sozel": "Sözel Bölüm",
+      "obp": "Ön Lisans Başarı Puanı (ÖBP)"
+     },
+     "birim": "katsayi",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/web/2026/7/genel-bilgiler-temel-lke-ve-kurallar-q1jd4s-30102212.pdf"
+    }
+   ],
+   "kaynaklar": {
+    "kilavuz": "https://www.osym.gov.tr/2026dgs-kilavuz-ve-basvuru-bilgileri",
+    "kilavuzPdf": "https://dokuman.osym.gov.tr/web/2026/7/genel-bilgiler-temel-lke-ve-kurallar-q1jd4s-30102212.pdf",
+    "takvim": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+    "cikmisSorular": "https://www.osym.gov.tr/SinavGrubu/Menu/770",
+    "ornekSorular": null
+   },
+   "kilavuzYili": 2026,
+   "notlar": [
+    "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
+    "Takvimde saat yok; 2026'da 10.15, 135 dakika, 100 soru.",
+    "Net: doğru − yanlış/4. Taban puan yok; DGS puanı için her iki testten de en az 1 ham puan gerekir (kılavuz)."
+   ]
+  },
+  {
+   "kod": "yds",
+   "ad": "YDS – Yabancı Dil Bilgisi Seviye Tespit Sınavı (ve e-YDS)",
+   "kisaAd": "YDS",
+   "kurum": "ÖSYM",
+   "yanlisGoturur": 0,
+   "durumNotu": null,
+   "alanlar": null,
+   "branslar": null,
+   "tarihler": [
+    {
+     "ad": "2027-YDS/1",
+     "tarih": "2027-03-28",
+     "saat": null,
+     "basvuru": [
+      "2027-02-03",
+      "2027-02-11"
+     ],
+     "gecBasvuru": [
+      "2027-02-18",
+      "2027-02-18"
+     ],
+     "sonuc": "2027-04-21",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "tur": "yds",
+     "oturumlar": [
+      "yds"
+     ]
+    },
+    {
+     "ad": "2027-YDS/2",
+     "tarih": "2027-11-21",
+     "saat": null,
+     "basvuru": [
+      "2027-10-05",
+      "2027-10-13"
+     ],
+     "gecBasvuru": [
+      "2027-10-20",
+      "2027-10-20"
+     ],
+     "sonuc": "2027-12-10",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "tur": "yds",
+     "oturumlar": [
+      "yds"
+     ]
+    },
+    {
+     "ad": "e-YDS 2027/1 İngilizce",
+     "tarih": "2027-01-16",
+     "saat": null,
+     "basvuru": [
+      "2027-01-04",
+      "2027-01-07"
+     ],
+     "gecBasvuru": null,
+     "sonuc": "2027-01-16",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "tur": "e-yds",
+     "oturumlar": [
+      "yds"
+     ]
+    },
+    {
+     "ad": "e-YDS 2027/2 İngilizce",
+     "tarih": "2027-02-06",
+     "saat": null,
+     "basvuru": [
+      "2027-01-20",
+      "2027-01-28"
+     ],
+     "gecBasvuru": null,
+     "sonuc": "2027-02-06",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "tur": "e-yds",
+     "oturumlar": [
+      "yds"
+     ]
+    },
+    {
+     "ad": "e-YDS 2027/3 İspanyolca/İtalyanca",
+     "tarih": "2027-04-17",
+     "saat": null,
+     "basvuru": [
+      "2027-02-04",
+      "2027-04-08"
+     ],
+     "gecBasvuru": null,
+     "sonuc": "2027-04-17",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "tur": "e-yds",
+     "oturumlar": [
+      "yds"
+     ]
+    },
+    {
+     "ad": "e-YDS 2027/5 Farsça/Yunanca/Bulgarca",
+     "tarih": "2027-05-02",
+     "saat": null,
+     "basvuru": [
+      "2027-02-04",
+      "2027-04-21"
+     ],
+     "gecBasvuru": null,
+     "sonuc": "2027-05-02",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "tur": "e-yds",
+     "oturumlar": [
+      "yds"
+     ]
+    },
+    {
+     "ad": "e-YDS 2027/6 İngilizce",
+     "tarih": "2027-06-26",
+     "saat": null,
+     "basvuru": [
+      "2027-06-09",
+      "2027-06-17"
+     ],
+     "gecBasvuru": null,
+     "sonuc": "2027-06-26",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "tur": "e-yds",
+     "oturumlar": [
+      "yds"
+     ]
+    },
+    {
+     "ad": "e-YDS 2027/7 Arapça/Rusça",
+     "tarih": "2027-07-03",
+     "saat": null,
+     "basvuru": [
+      "2027-06-15",
+      "2027-06-24"
+     ],
+     "gecBasvuru": null,
+     "sonuc": "2027-07-03",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "tur": "e-yds",
+     "oturumlar": [
+      "yds"
+     ]
+    },
+    {
+     "ad": "e-YDS 2027/8 Almanca/Fransızca",
+     "tarih": "2027-07-04",
+     "saat": null,
+     "basvuru": [
+      "2027-06-15",
+      "2027-06-24"
+     ],
+     "gecBasvuru": null,
+     "sonuc": "2027-07-04",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "tur": "e-yds",
+     "oturumlar": [
+      "yds"
+     ]
+    },
+    {
+     "ad": "e-YDS 2027/9 İngilizce",
+     "tarih": "2027-08-21",
+     "saat": null,
+     "basvuru": [
+      "2027-08-04",
+      "2027-08-12"
+     ],
+     "gecBasvuru": null,
+     "sonuc": "2027-08-21",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "tur": "e-yds",
+     "oturumlar": [
+      "yds"
+     ]
+    },
+    {
+     "ad": "e-YDS 2027/10 İngilizce",
+     "tarih": "2027-09-25",
+     "saat": null,
+     "basvuru": [
+      "2027-09-08",
+      "2027-09-16"
+     ],
+     "gecBasvuru": null,
+     "sonuc": "2027-09-25",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "tur": "e-yds",
+     "oturumlar": [
+      "yds"
+     ]
+    },
+    {
+     "ad": "e-YDS 2027/11 Farsça/İngilizce",
+     "tarih": "2027-10-16",
+     "saat": null,
+     "basvuru": [
+      "2027-09-29",
+      "2027-10-07"
+     ],
+     "gecBasvuru": null,
+     "sonuc": "2027-10-16",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "tur": "e-yds",
+     "oturumlar": [
+      "yds"
+     ]
+    },
+    {
+     "ad": "e-YDS 2027/12 İngilizce",
+     "tarih": "2027-12-18",
+     "saat": "13:45",
+     "basvuru": [
+      "2027-12-01",
+      "2027-12-09"
+     ],
+     "gecBasvuru": null,
+     "sonuc": "2027-12-18",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "tur": "e-yds",
+     "oturumlar": [
+      "yds"
+     ]
+    }
+   ],
+   "oturumlar": [
+    {
+     "kod": "yds",
+     "ad": "YDS",
+     "sure": 180,
+     "testler": [
+      {
+       "kod": "yds",
+       "ad": "Yabancı Dil Testi (sözcük bilgisi, dil bilgisi, çeviri, okuduğunu anlama)",
+       "soru": 80,
+       "dersler": [
+        {
+         "kod": "yds-soru-turleri",
+         "ad": "Soru Türleri (İngilizce)",
+         "soru": null,
+         "yuzde": null
+        },
+        {
+         "kod": "yds-dil-bilgisi",
+         "ad": "Dil Bilgisi Çalışma Konuları (İngilizce)",
+         "soru": null,
+         "yuzde": null
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "puanTurleri": [
+    {
+     "kod": "YDS",
+     "ad": "YDS Puanı (100 üzerinden)",
+     "agirliklar": {
+      "yds": 100
+     },
+     "agirlikAdlari": {
+      "yds": "Yabancı Dil Testi (sözcük bilgisi, dil bilgisi, çeviri, okuduğunu anlama)"
+     },
+     "birim": "yuzde",
+     "not": "Standart puan yok: doğru cevap sayıları toplanarak 100 üzerinden puan hesaplanır; yanlışlar dikkate alınmaz.",
+     "kaynak": "https://dokuman.osym.gov.tr/web/2026/9/basvuru-kilavuzu-8g5h1l-29160339.pdf"
+    }
+   ],
+   "kaynaklar": {
+    "kilavuz": "https://www.osym.gov.tr/2026-yds2-kilavuz-ve-basvuru-bilgileri",
+    "kilavuzPdf": "https://dokuman.osym.gov.tr/web/2026/9/basvuru-kilavuzu-8g5h1l-29160339.pdf",
+    "takvim": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+    "cikmisSorular": "https://www.osym.gov.tr/SinavGrubu/Index/7",
+    "ornekSorular": null,
+    "ek": [
+     {
+      "ad": "2026 e-YDS Kılavuzu",
+      "adres": "https://dokuman.osym.gov.tr/web/2026/8/2026-elektronik-yabanci-dil-sinavi-2026-e-yds-kilavuzu-1zhshr-05113115.pdf"
+     }
+    ]
+   },
+   "kilavuzYili": 2026,
+   "notlar": [
+    "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
+    "Yanlış doğruyu GÖTÜRMEZ: 'yalnız doğru cevaplar dikkate alınacak, yanlış cevaplar dikkate alınmayacaktır' (YDS kılavuzu 3.8; e-YDS kılavuzu 3.6).",
+    "2027'de kâğıt YDS iki kez (YDS/1 ve YDS/2). Takvimde saat yok; 2026'da 10.15, 180 dakika.",
+    "e-YDS: 2027 takviminde 11 oturum listeli (2027/1–3, 5–12; '2027/4' numaralı oturum takvimde görünmüyor). e-YDS 80 soru, 180 dakika, 13.45 (2026 e-YDS kılavuzu); sonuç sınav günü açıklanıyor. Yalnız 2027/12 için saat takvimde yazılı.",
+    "e-YDS başvuruları e-Sınav merkezi kapasitesi dolunca erken kapanabilir (takvim açıklaması).",
+    "Baraj yok; geçerlilik süresini puanı kullanan kurum belirler (YDS kılavuzu 1.15).",
+    "Soru türü başına soru sayısı kılavuzda yazmaz; bu yüzden ders başına soru sayısı gösterilmez.",
+    "Konu listesi yalnız İngilizce için hazırlanmıştır."
+   ]
+  },
+  {
+   "kod": "msu",
+   "ad": "MSÜ – Millî Savunma Üniversitesi Askerî Öğrenci Aday Belirleme Sınavı",
+   "kisaAd": "MSÜ",
+   "kurum": "ÖSYM",
+   "yanlisGoturur": 4,
+   "durumNotu": null,
+   "alanlar": null,
+   "branslar": null,
+   "tarihler": [
+    {
+     "ad": "2027-MSÜ",
+     "tarih": "2027-03-20",
+     "saat": null,
+     "basvuru": [
+      "2027-01-13",
+      "2027-02-10"
+     ],
+     "gecBasvuru": [
+      "2027-02-16",
+      "2027-02-16"
+     ],
+     "sonuc": "2027-04-15",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "oturumlar": [
+      "msu"
+     ]
+    }
+   ],
+   "oturumlar": [
+    {
+     "kod": "msu",
+     "ad": "MSÜ Sınavı (1. seçim aşaması)",
+     "sure": 165,
+     "testler": [
+      {
+       "kod": "msu-turkce",
+       "ad": "Türkçe",
+       "soru": 40,
+       "dersler": [
+        {
+         "kod": "msu-turkce",
+         "ad": "Türkçe",
+         "soru": 40,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "msu-sosyal",
+       "ad": "Sosyal Bilimler",
+       "soru": 20,
+       "dersler": [
+        {
+         "kod": "msu-tarih",
+         "ad": "Tarih",
+         "soru": 5,
+         "yuzde": null
+        },
+        {
+         "kod": "msu-cografya",
+         "ad": "Coğrafya",
+         "soru": 5,
+         "yuzde": null
+        },
+        {
+         "kod": "msu-felsefe",
+         "ad": "Felsefe",
+         "soru": 5,
+         "yuzde": null
+        },
+        {
+         "kod": "msu-din",
+         "ad": "Din Kültürü ve Ahlak Bilgisi",
+         "soru": 5,
+         "yuzde": null,
+         "not": "Din Kültürü dersini almak zorunda olmayan ya da farklı müfredatla alan adaylar bu sorular yerine ilave Felsefe sorularını cevaplar."
+        }
+       ]
+      },
+      {
+       "kod": "msu-temel-matematik",
+       "ad": "Temel Matematik",
+       "soru": 40,
+       "dersler": [
+        {
+         "kod": "msu-matematik",
+         "ad": "Temel Matematik",
+         "soru": 40,
+         "yuzde": null
+        }
+       ]
+      },
+      {
+       "kod": "msu-fen",
+       "ad": "Fen Bilimleri",
+       "soru": 20,
+       "dersler": [
+        {
+         "kod": "msu-fizik",
+         "ad": "Fizik",
+         "soru": 7,
+         "yuzde": null
+        },
+        {
+         "kod": "msu-kimya",
+         "ad": "Kimya",
+         "soru": 7,
+         "yuzde": null
+        },
+        {
+         "kod": "msu-biyoloji",
+         "ad": "Biyoloji",
+         "soru": 6,
+         "yuzde": null
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "puanTurleri": [
+    {
+     "kod": "MSU-SA",
+     "ad": "MSÜ Sayısal",
+     "agirliklar": {
+      "msu-turkce": 25,
+      "msu-temel-matematik": 35,
+      "msu-fen": 30,
+      "msu-sosyal": 10
+     },
+     "agirlikAdlari": {
+      "msu-turkce": "Türkçe",
+      "msu-temel-matematik": "Temel Matematik",
+      "msu-fen": "Fen Bilimleri",
+      "msu-sosyal": "Sosyal Bilimler"
+     },
+     "birim": "yuzde",
+     "not": "Kılavuz tablosu (%). Türkçe veya Temel Matematik testinden en az 0,5 ham puan şart; puan 100–500. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/MSU/kilavuz_msd06012026.pdf"
+    },
+    {
+     "kod": "MSU-EA",
+     "ad": "MSÜ Eşit Ağırlık",
+     "agirliklar": {
+      "msu-turkce": 35,
+      "msu-temel-matematik": 35,
+      "msu-fen": 10,
+      "msu-sosyal": 20
+     },
+     "agirlikAdlari": {
+      "msu-turkce": "Türkçe",
+      "msu-temel-matematik": "Temel Matematik",
+      "msu-fen": "Fen Bilimleri",
+      "msu-sosyal": "Sosyal Bilimler"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/MSU/kilavuz_msd06012026.pdf"
+    },
+    {
+     "kod": "MSU-SO",
+     "ad": "MSÜ Sözel",
+     "agirliklar": {
+      "msu-turkce": 35,
+      "msu-temel-matematik": 20,
+      "msu-fen": 10,
+      "msu-sosyal": 35
+     },
+     "agirlikAdlari": {
+      "msu-turkce": "Türkçe",
+      "msu-temel-matematik": "Temel Matematik",
+      "msu-fen": "Fen Bilimleri",
+      "msu-sosyal": "Sosyal Bilimler"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/MSU/kilavuz_msd06012026.pdf"
+    },
+    {
+     "kod": "MSU-GN",
+     "ad": "MSÜ Genel",
+     "agirliklar": {
+      "msu-turkce": 33,
+      "msu-temel-matematik": 33,
+      "msu-fen": 17,
+      "msu-sosyal": 17
+     },
+     "agirlikAdlari": {
+      "msu-turkce": "Türkçe",
+      "msu-temel-matematik": "Temel Matematik",
+      "msu-fen": "Fen Bilimleri",
+      "msu-sosyal": "Sosyal Bilimler"
+     },
+     "birim": "yuzde",
+     "not": null,
+     "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/MSU/kilavuz_msd06012026.pdf"
+    }
+   ],
+   "kaynaklar": {
+    "kilavuz": "https://www.osym.gov.tr/2026msu-kilavuz-ve-basvuru-bilgileri",
+    "kilavuzPdf": "https://dokuman.osym.gov.tr/pdfdokuman/2026/MSU/kilavuz_msd06012026.pdf",
+    "takvim": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+    "cikmisSorular": "https://www.osym.gov.tr/SinavGrubu/Menu/1568",
+    "ornekSorular": null
+   },
+   "kilavuzYili": 2026,
+   "notlar": [
+    "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
+    "Sınavı ÖSYM uygular; sınav Millî Savunma Üniversitesi adına yapılır.",
+    "Takvimde saat yok; 2026'da 10.15, 165 dakika, 120 soru (TYT ile aynı dağılım).",
+    "Net: doğru − yanlış/4; standart puan tüm adayların ham puanlarından.",
+    "Sabit baraj yok: 2. seçim aşamasına çağrı taban puanını MSB belirler; ayrıca harp okulları için aynı yıl YKS'de TYT+AYT'ye, astsubay MYO için TYT'ye girmek zorunlu (2026 kılavuzu)."
+   ]
+  }
+ ]
+}
