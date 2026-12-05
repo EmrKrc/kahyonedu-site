@@ -661,6 +661,7 @@
       el('p', 'Özet, öğrenci yeni bağlantı paylaştıkça güncellenir. Otomatik güncelleme Ocak’ta sunucumuzla gelecek.'),
       el('p', 'Mesajlaşma ve kurum paneli bilinçli olarak yok: çocukların güvenliği için iletişim sizin kendi kanallarınızda kalır.'),
       el('nav', { class: 'vl-alt-baglar', 'aria-label': 'Diğer sayfalar' },
+        el('a', { href: '../nasil/#veli' }, 'Nasıl kullanılır?'),
         el('a', { href: '../' }, 'Öğrenci misin? Çalışma Masası'),
         el('a', { href: '../ogretmen/' }, 'Öğretmen misiniz?'),
         ui.dugme('Öneri ve hata bildir', { tur: 'sade', tikla: function () { ui.oneriAc({ rol: 'Veli', ekran: rota() === 'ayarlar' ? 'Ayarlar' : 'Özet', siz: true }); } })),

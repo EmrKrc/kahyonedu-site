@@ -1,0 +1,27 @@
+/* Kahyon Çalışma Masası · "Nasıl kullanılır?" (öğrenci ekranı + nasil/ sayfası). Gövde 16 px, ikincil 14 px, dokunma 44 px. */
+.ns-giris p{font-size:1rem;line-height:1.5}
+.ns-atla{display:flex;flex-wrap:wrap;gap:8px}
+.ns-atla .dugme{min-height:44px}
+.ns-grup{scroll-margin-top:calc(var(--ust-boy) + var(--ustg) + 12px);gap:8px}
+.ns-grup:focus{outline:none}
+.ns-grup:focus-visible{outline:3px solid var(--odak);outline-offset:2px}
+.ns-bolum{border-top:1px solid var(--cizgi)}
+.ns-bolum > summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 2px;font-size:1rem;font-weight:600;line-height:1.4;cursor:pointer;list-style:none;color:var(--yazi)}
+.ns-bolum > summary::-webkit-details-marker{display:none}
+.ns-bolum > summary::after{content:"";flex:none;width:10px;height:10px;margin-right:6px;border-right:2px solid var(--yazi2);border-bottom:2px solid var(--yazi2);transform:rotate(45deg)}
+.ns-bolum[open] > summary::after{transform:rotate(-135deg)}
+.ns-bolum > summary:focus-visible{outline:3px solid var(--odak);outline-offset:2px;border-radius:8px}
+.ns-liste{margin:0 0 14px;padding-left:1.5rem;display:grid;gap:8px;font-size:1rem;line-height:1.5;color:var(--yazi);max-width:70ch}
+.ns-liste li{padding-left:2px;overflow-wrap:break-word}
+ul.ns-liste{list-style:disc}
+ol.ns-liste{list-style:decimal}
+.ns-liste li::marker{color:var(--vurgu-yazi);font-weight:600}
+.ns-son{text-align:center}
+/* ayrı sayfa */
+body.ns-sayfa{background:var(--zemin);color:var(--yazi)}
+.ns-ust{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;max-width:calc(var(--en) + 64px);margin:0 auto;padding:calc(12px + var(--ustg)) 16px 0}
+.ns-ust h1{font-size:1.75rem;line-height:1.2;flex:1 1 100%}
+.ns-ust-baglar{display:flex;flex-wrap:wrap;gap:4px 20px;flex:1 1 100%}
+.ns-ust-baglar a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+body.ns-sayfa .ekran{padding-bottom:48px}
+@media (min-width:768px){.ns-ust{padding-left:24px;padding-right:24px}}

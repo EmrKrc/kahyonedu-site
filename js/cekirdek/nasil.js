@@ -1,0 +1,264 @@
+/* Kahyon Çalışma Masası · "Nasıl kullanılır?" — öğrenci, veli ve öğretmen için tek kaynak.
+   Öğrenci uygulamasında ekran olarak (#/nasil), veli ve öğretmen için ayrı sayfada (nasil/index.html) aynı içerik çizilir.
+   Yalnız kodda bulunan özellikler yazılır; yeni özellik eklenince buradaki ilgili madde de güncellenir.
+   Bağımlılık yok (CM.ui gerekmez): içerik yalnız metin düğümü olarak yazılır. */
+(function () {
+  'use strict';
+  var CM = window.CM = window.CM || {};
+
+  var GRUPLAR = [
+    { kod: 'ogrenci', ad: 'Öğrenci', alt: 'Masanı kurmaktan yedek almaya kadar.', bolumler: [
+      { ad: 'İlk gün: masanı kur', m: [
+        'İlk açılışta sırayla sınavını, sınav tarihini ve günlük çalışma hedefini seçersin. İstersen bir takma ad yazarsın.',
+        'Her adımı atlayabilirsin. Hepsini sonradan Ayarlar’dan değiştirirsin.',
+        'Adın, okulun, telefonun, e-postan ve doğum tarihin sorulmaz. Hesap açmazsın, parola yoktur.',
+        'Telefonda alttaki çubuktan, bilgisayarda soldaki menüden ekranlar arasında gezersin. Telefonda diğer ekranlar “Daha” altındadır.'
+      ] },
+      { ad: '“Bugün senin dersin” nasıl seçilir?', m: [
+        'Haftalık planında bugüne ders yazdıysan önce o gelir.',
+        'Plan boşsa iki şeye bakılır: dersin sınavdaki payı ve o derse en son ne zaman çalıştığın. Payı büyük olan ve uzun süredir bakmadığın ders öne çıkar.',
+        'Bugün çalıştığın ders geriye düşer. Bir dersi üç kez ertelersen o ders öne alınır.',
+        'Öneriyi beğenmezsen dersi kendin seçebilir ya da erteleyebilirsin. Karar her zaman senindir.'
+      ] },
+      { ad: 'Süre, test ve deneme kaydı', m: [
+        'Süre: Bugün ekranında sayacı başlatırsın ya da çalıştığın süreyi sonradan elle eklersin.',
+        'Test: Testler ekranında dersi (istersen konuyu) seçip doğru, yanlış ve boş sayını yazarsın. Yanlışlarını yanlış defterine alabilirsin.',
+        'Deneme: Denemeler ekranında her test için doğru, yanlış ve boş sayını girersin; netin kendiliğinden hesaplanır.',
+        'Yanlış girdiğin kaydı düzeltebilir ya da silebilirsin.'
+      ] },
+      { ad: 'Net nasıl hesaplanır?', m: [
+        'Net, sınavının kendi kuralıyla hesaplanır. Kural “4 yanlış 1 doğruyu götürür” ise: net = doğru − yanlış ÷ 4.',
+        'Kural 3 yanlış olan sınavda aynı hesap 3 ile yapılır. Yanlışın doğruyu götürmediği sınavda netin doğru sayındır.',
+        'Hangi kuralın geçerli olduğu deneme ekranında yazar.',
+        'Netten puan hesaplanmaz. Puan her yıl değişen katsayılara bağlıdır; yanlış bir sayı göstermek istemeyiz.'
+      ] },
+      { ad: 'Tekrar ve hedef', m: [
+        'Çalıştığın konu Tekrar ekranında 1, 3, 7, 14 ve 30 gün sonra yeniden karşına çıkar.',
+        'Beş tekrarı tamamlanan konu “pekişti” sayılır.',
+        'Hedefini net olarak yazarsın (örnek: Türkçe 30 net).',
+        'Hedef ekranı “şu anki durum” olarak son üç denemenin ortalamasını gösterir.'
+      ] },
+      { ad: 'Alıştırma soruları ile resmî çıkmış sorular', m: [
+        'Alıştırma soruları Kahyon’un hazırladığı sorulardır. Çıkmış soru değildir; konuyu pekiştirmek içindir.',
+        'Çıkmış sorular ÖSYM’ye ve MEB’e aittir. Bunları uygulamada göstermeyiz; yalnız resmî sayfanın bağlantısını veririz.',
+        'Resmî bağlantıya dokununca Kahyon’un dışına, kurumun kendi sitesine gidersin.',
+        'Bir sınavın resmî sayfası elimizde yoksa bu açıkça yazar; uydurma bağlantı konmaz.'
+      ] },
+      { ad: 'KPSS ilan profili', m: [
+        'Kamu ilanları ekranında öğrenim durumunu, puanını ve tercih ettiğin illeri girersin.',
+        'İlanlar bu profile göre süzülür. Hiçbir ilan için “uygunsun” denmez; son karar için her zaman resmî ilanı okursun.',
+        'Profilin yalnız bu cihazda durur. Veliye ya da öğretmene giden özete hiçbir zaman girmez.'
+      ] },
+      { ad: 'Yedek al ve geri yükle', m: [
+        'Ayarlar › Verin › “Yedek al”a basınca bütün kayıtların tek bir dosya olarak iner.',
+        'Dosyayı kaybetmeyeceğin bir yere koy: kendine gönder ya da bulut klasörüne at.',
+        'Geri yüklemek için Ayarlar › Verin › “Yedekten geri yükle”ye basıp dosyayı seçersin.',
+        'Geri yükleme, cihazdaki öğrenci kayıtlarının yerine yedektekileri yazar ve geri alınamaz. Emin değilsen önce buradaki kayıtların yedeğini al.'
+      ] },
+      { ad: 'Kayıtların nerede durur?', m: [
+        'Bütün kayıtların yalnız bu cihazda, bu tarayıcının içinde durur. Bizim sunucumuza gitmez.',
+        'Bu yüzden başka telefonda ya da başka tarayıcıda kayıtların kendiliğinden görünmez.',
+        'Tarayıcı verilerini (site verisi, geçmiş) silersen kayıtların da silinir. Yedek dosyası tek kopyandır.',
+        'iPhone ve iPad’de Safari, yedi gün açılmayan sitelerin kayıtlarını silebilir. Uygulamayı ana ekrana ekle ve ara sıra yedek al.'
+      ] }
+    ] },
+    { kod: 'paylasim', ad: 'Paylaşım ve karekod', alt: 'Özet velinize ya da öğretmeninize nasıl ulaşır?', bolumler: [
+      { ad: 'Öğrenci: özetini adım adım paylaş', sirali: true, m: [
+        'Menüden “Paylaş”ı aç; “Velime” ya da “Öğretmenime”yi seç.',
+        'Hangi satırların gideceğini sen seçersin. Kapattığın satır karşı tarafta “paylaşılmadı” diye görünür.',
+        'Ön izlemeye bak: karşı tarafın göreceği ekranın aynısıdır. İçinde olmayan hiçbir şey gitmez.',
+        'Bağlantıyı kopyalayıp mesajla ya da e-postayla gönder. Karşındaki yanındaysa “Karekod göster”e bas.',
+        'Uygulama kimseye kendiliğinden bir şey göndermez; bağlantıyı her zaman sen iletirsin.'
+      ] },
+      { ad: 'Karekod nedir, nasıl okutulur?', sirali: true, m: [
+        'Karekod, bağlantının resim hâlidir. İçinde bağlantıdan başka bir şey yoktur.',
+        'Öğrenci kendi ekranında “Karekod göster”e basar; ekranda siyah beyaz kare bir desen çıkar.',
+        'Veli ya da öğretmen kendi telefonunun kamerasını açar ve bu desene tutar. Ayrı bir uygulama gerekmez.',
+        'Telefonun ekranında bir bağlantı belirir. Ona dokununca özet, veli sayfasında ya da öğretmen ekranında açılır.',
+        'Kamera karekodu okumazsa ya da özet karekoda sığmayacak kadar uzunsa, bağlantıyı kopyalayıp mesajla göndermek aynı işi görür.'
+      ] },
+      { ad: 'Ne paylaşılır?', m: [
+        'Yalnız öğrencinin açık bıraktığı satırlar: haftalık süre grafiği, dinlenme günleri, ders süreleri, bir süredir bakılmayan dersler, konu ilerlemesi, deneme gidişi (yalnız toplam net), haftalık test toplamı ve ödev durumu.',
+        '“Zorlanılan konular” satırı yalnız öğretmene gönderilebilir.',
+        'Özet bir anlık görüntüdür: hazırlandığı andaki durumu taşır. Kimse öğrenciyi canlı izleyemez.'
+      ] },
+      { ad: 'Ne hiçbir zaman paylaşılmaz?', m: [
+        'Notlar ve hâl notları.',
+        'Video adresleri ve ilan profili.',
+        'Tek tek test kayıtları ve saat saat çalışma dökümü.',
+        'Ad, okul, telefon gibi kimlik bilgileri zaten hiç sorulmaz. Özet, öğrencinin adıyla ilgisi olmayan rastgele bir kimlik taşır.'
+      ] },
+      { ad: 'Özet ne zaman güncellenir?', m: [
+        'Bağlantı kendiliğinden güncellenmez. Öğrenci yeniden paylaşınca yeni özet gelir.',
+        'Önerilen düzen haftada bir paylaşmaktır. Karşı taraf aynı öğrencinin haftalarını alt alta görür.',
+        'Otomatik güncelleme Ocak’ta, Türkiye’deki ayrı sunucumuzla gelecek. O güne kadar düzen budur.'
+      ] },
+      { ad: 'Paylaşımı durdurmak ve geri almak', m: [
+        'Durdurmak, yeni bağlantı göndermemek demektir. Öğrenci göndermedikçe kimse yeni bir şey göremez.',
+        'Gönderilmiş bir bağlantı geri çağrılamaz; karşı cihazda kalır. Bunu göndermeden önce bilmek gerekir.',
+        'Öğrenci, karşı taraftan kayıtlı özetleri silmesini isteyebilir. Veli sayfasının Ayarlar bölümünde bunun düğmesi vardır.',
+        'Paylaş ekranında paylaşım kimliği yenilenebilir. Sonraki özetler karşı tarafta yeni bir öğrenci gibi görünür; eski kayıtlarla bağı kopar.',
+        'Bağlantıyı açan herkes özeti görür. Yalnız güvenilen kişiye gönderilmelidir.'
+      ] },
+      { ad: '18 yaşından küçükler: veliyle birlikte', m: [
+        'Paylaşıp paylaşmamak öğrencinin kararıdır.',
+        '18 yaşından küçük öğrenciye, paylaşmadan önce neyin gideceğine velisiyle birlikte bakması önerilir.',
+        'Öğretmene özet gönderilmeden önce velinin haberi olması istenir; ekranda bunu hatırlatan bir kutu çıkar.'
+      ] }
+    ] },
+    { kod: 'veli', ad: 'Veli', alt: 'Çocuğunuzun paylaştığı özeti nasıl görürsünüz?', bolumler: [
+      { ad: 'Bağlanma', sirali: true, m: [
+        'Çocuğunuz kendi Çalışma Masası’nda “Paylaş → Velime” ile bir bağlantı ya da karekod hazırlar.',
+        'Bağlantıya dokunursunuz ya da karekodu telefonunuzun kamerasıyla okutursunuz. Özet veli sayfasında açılır.',
+        '“Kaydet”e basarsanız özet sizin cihazınızda saklanır. Kaydetmezseniz sayfayı kapatınca gider.',
+        'Bağlantı açılmazsa kopyalayıp veli sayfasındaki kutuya yapıştırabilirsiniz.',
+        'Hesap açmazsınız, ücret ödemezsiniz, reklam görmezsiniz.'
+      ] },
+      { ad: 'Neyi görürsünüz, neyi görmezsiniz?', m: [
+        'Yalnız çocuğunuzun açık bıraktığı satırları görürsünüz. Kapalı satır “paylaşılmadı” diye görünür.',
+        'Notlarını, tek tek test kayıtlarını, saat saat çalışma dökümünü ve ilan profilini görmezsiniz.',
+        'Süreler çocuğunuzun kendi girdiği kayıtlardır. Okuldaki ders, etüt ya da kaydetmeyi unuttuğu çalışma burada görünmez.',
+        'Az görünen bir gün, az çalışılmış gün demek değildir. Süre tek başına başarı göstergesi sayılmamalıdır.'
+      ] },
+      { ad: 'Dinlenme günü önerisi', m: [
+        'Çocuğunuza bir dinlenme günü önerebilirsiniz. Sayfa bir bağlantı ve karekod üretir.',
+        'Bağlantıyı çocuğunuza kendiniz iletirsiniz (mesajla ya da karekodu göstererek).',
+        'Karar çocuğunuzundur. Kabul ederse o gün planına dinlenme günü olarak girer.',
+        'Yanıtı bu sayfaya kendiliğinden gelmez; kabul ettiyse o haftanın özetinde dinlenme günü olarak görünür.'
+      ] },
+      { ad: 'Pazar özeti', m: [
+        'Önerdiğimiz düzen: çocuğunuz haftanın özetini Pazar günü paylaşır, birlikte bakarsınız.',
+        'Kaydettiğiniz özetler hafta hafta alt alta durur (son 12 hafta).',
+        'Sayfa bildirim göndermez. İsterseniz telefonunuzun takvimine her Pazar tekrar eden bir hatırlatma ekleyebilirsiniz.'
+      ] },
+      { ad: 'Gizlilik', m: [
+        'Özet, bağlantının # işaretinden sonraki parçasında taşınır ve sunucumuza gitmez.',
+        'Kaydettiğiniz özetler yalnız sizin cihazınızda durur.',
+        'Kayıtlı özetleri veli sayfasının Ayarlar bölümünden silebilirsiniz.',
+        'Mesajlaşma bilinçli olarak yoktur; çocuğunuzla iletişim sizin kendi kanallarınızda kalır.'
+      ] }
+    ] },
+    { kod: 'ogretmen', ad: 'Öğretmen', alt: 'Sınıf özeti ve ödev.', bolumler: [
+      { ad: 'Öğrenciyi sınıfa ekleme', sirali: true, m: [
+        'Öğretmen ekranında bir sınıf oluşturursunuz.',
+        'Öğrenci kendi masasında “Paylaş → Öğretmenime” ile bağlantı ya da karekod hazırlar.',
+        'Bağlantıyı açarsınız ya da karekodu telefonunuzun kamerasıyla okutursunuz; öğrenciyi sınıfınıza eklersiniz.',
+        'Birçok bağlantıyı tek seferde de yapıştırabilirsiniz. Mesajlaşma uygulamasından kopyalanmış karışık metin olur; bağlantılar içinden ayıklanır.',
+        'Öğrenci onayı esastır: bağlantı göndermeyen öğrenci eklenmez.'
+      ] },
+      { ad: 'Sınıf özeti', m: [
+        'Öğrencilerin paylaştığı haftalık özetleri sınıf olarak tek ekranda görürsünüz.',
+        'Öğrenci her hafta yeni bağlantı gönderdikçe haftaları birikir (son 12 hafta).',
+        'Öğrenciye kendi verdiğiniz adı ve notunuzu yazabilirsiniz. Bunlar yalnız sizin cihazınızda durur; öğrenciye ya da başka bir yere gönderilmez.',
+        'Sınıf tablosunu kopyalayıp hesap tablosuna yapıştırabilirsiniz.'
+      ] },
+      { ad: 'Ödev verme ve takibi', sirali: true, m: [
+        'Sınıfın içinde ödevi yazarsınız: başlık, ders, konu, soru sayısı, süre ve son tarih.',
+        'Ekran bir ödev bağlantısı ve karekodu üretir. Bağlantıyı sınıf grubunuzda paylaşır ya da karekodu tahtaya yansıtırsınız.',
+        'Öğrenci bağlantıyı açınca ya da karekodu okutunca ödev kendi masasındaki Ödevler ekranına eklenir.',
+        'Ödevin durumu size öğrencinin bir sonraki özetindeki “ödev durumu” satırıyla döner. Anlık bildirim gelmez.'
+      ] },
+      { ad: 'Neyi görmezsiniz?', m: [
+        'Öğrencinin kapalı tuttuğu satırları, notlarını, tek tek test kayıtlarını ve saat saat çalışma dökümünü görmezsiniz.',
+        'Öğrencinin gerçek adı, okulu ve telefonu özetle gelmez; yalnız kendi seçtiği takma ad gelir.',
+        'Özet göndermeyen öğrencinin hiçbir verisi sizde olmaz.',
+        'Veriler yalnız sizin cihazınızda durur. Cihaz değiştirecekseniz öğretmen ekranından yedek alın.'
+      ] },
+      { ad: 'Mesajlaşma neden yok?', m: [
+        'Mesajlaşma ve kurum paneli bilinçli olarak yoktur.',
+        'Çocukların güvenliği için iletişim sizin kendi kanallarınızda (sınıf grubu, okul, veli) kalır.',
+        'Bu sayfa kimseye kendiliğinden bir şey göndermez; ödev bağlantısını siz iletirsiniz.'
+      ] }
+    ] },
+    { kod: 'sss', ad: 'Sık sorulanlar', alt: 'En çok sorulan altı soru.', bolumler: [
+      { ad: 'Telefon değişirse ne olur?', m: [
+        'Kayıtlar eski cihazda kalır; yeni cihaza kendiliğinden geçmez.',
+        'Eski cihazda Ayarlar › Verin › “Yedek al” ile dosyayı indirip kendinize gönderin.',
+        'Yeni cihazda Çalışma Masası’nı açıp “Yedekten geri yükle” ile dosyayı seçin.'
+      ] },
+      { ad: 'İnternet yoksa çalışır mı?', m: [
+        'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır.',
+        'İnternet gerektirenler: videolar, resmî sayfa bağlantıları, kamu ilanlarının güncellenmesi ve bağlantının karşı tarafa gönderilmesi.',
+        'Karekod yan yana iki cihaz arasında okutulabilir; karşı cihazın sayfayı açabilmesi için internet gerekebilir.'
+      ] },
+      { ad: 'Ücretli mi?', m: [
+        'Hayır. Çalışma Masası öğrencilere her zaman ücretsizdir.',
+        'Veli sayfası ve öğretmen ekranı da ücretsizdir. Reklam yoktur.'
+      ] },
+      { ad: 'Hesap açmak gerekir mi?', m: [
+        'Hayır. Hesap, parola, e-posta ya da telefon numarası istenmez.',
+        'Bu yüzden “şifremi unuttum” da yoktur; kayıtların güvencesi yedek dosyasıdır.'
+      ] },
+      { ad: 'Veriler kimde durur?', m: [
+        'Öğrencinin kayıtları öğrencinin cihazında durur.',
+        'Velinin ve öğretmenin kaydettiği özetler kendi cihazlarında durur.',
+        'Paylaşılan özet bağlantının içinde taşınır; bizim sunucumuzda saklanmaz.'
+      ] },
+      { ad: 'Öneri ya da hata nasıl iletilir?', m: [
+        'Öğrenci: Ayarlar ekranındaki “Öneri ve hata bildir” düğmesi.',
+        'Veli ve öğretmen: sayfanın en altındaki “Öneri ve hata bildir” düğmesi.',
+        'Düğme, yazdığınız metni e-posta uygulamanızda hazır açar. Göndermek sizin elinizdedir; siz göndermedikçe bize bir şey ulaşmaz.'
+      ] }
+    ] }
+  ];
+
+  function el(ad, oz) {
+    var e = document.createElement(ad), i, c;
+    if (oz) Object.keys(oz).forEach(function (k) { if (oz[k] !== null && oz[k] !== undefined) e.setAttribute(k, oz[k]); });
+    for (i = 2; i < arguments.length; i++) { c = arguments[i]; if (c === null || c === undefined) continue; e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }
+    return e;
+  }
+  function hareketsiz() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } }
+
+  /* ciz(kap, rol): rol = 'ogrenci' | 'veli' | 'ogretmen'. Rolün kendi bölümü ile "Paylaşım ve karekod" açık gelir. */
+  function ciz(kap, rol) {
+    rol = rol === 'veli' || rol === 'ogretmen' ? rol : 'ogrenci';
+    while (kap.firstChild) kap.removeChild(kap.firstChild);
+    var sira = GRUPLAR.slice().sort(function (a, b) { return (a.kod === rol ? 0 : 1) - (b.kod === rol ? 0 : 1); });
+    var kutular = {};
+    var giris = el('section', { class: 'kart ns-giris' },
+      el('p', null, rol === 'ogrenci'
+        ? 'Çalışma Masası’nın nasıl çalıştığı burada kısa maddelerle anlatılır. Velin ve öğretmenin için olan bölümler de aynı sayfadadır; istersen onlara gösterebilirsin.'
+        : 'Çalışma Masası’nın nasıl çalıştığı burada kısa maddelerle anlatılır. Öğrenci, veli ve öğretmen bölümleri aynı sayfadadır.'),
+      el('nav', { class: 'ns-atla', 'aria-label': 'Bölümlere git' }));
+    kap.appendChild(giris);
+    sira.forEach(function (g) {
+      var acik = g.kod === rol || g.kod === 'paylasim';
+      var kutu = el('section', { class: 'kart ns-grup', tabindex: '-1', 'aria-label': g.ad },
+        el('h2', { class: 'kart-baslik' }, g.ad), el('p', { class: 'ikincil' }, g.alt));
+      g.bolumler.forEach(function (b, i) {
+        var liste = el(b.sirali ? 'ol' : 'ul', { class: 'ns-liste' });
+        b.m.forEach(function (m) { liste.appendChild(el('li', null, m)); });
+        var d = el('details', { class: 'ns-bolum' }, el('summary', null, b.ad), liste);
+        if (acik) d.open = true;
+        kutu.appendChild(d);
+      });
+      kutular[g.kod] = kutu;
+      kap.appendChild(kutu);
+      giris.lastChild.appendChild(el('button', { type: 'button', class: 'dugme ikinci ns-git', 'data-ns': g.kod }, g.ad));
+    });
+    giris.lastChild.addEventListener('click', function (o) {
+      var d = o.target && o.target.closest ? o.target.closest('[data-ns]') : null, k = d && kutular[d.getAttribute('data-ns')];
+      if (!k) return;
+      k.scrollIntoView({ behavior: hareketsiz() ? 'auto' : 'smooth', block: 'start' });
+      try { k.focus({ preventScroll: true }); } catch (e) { /* eski tarayıcı */ }
+    });
+    kap.appendChild(el('p', { class: 'ikincil ns-son' }, 'Kahyon Çalışma Masası · her zaman ücretsiz' + (CM.SURUM_AD ? ' · sürüm ' + CM.SURUM_AD : '')));
+  }
+
+  CM.nasil = { ciz: ciz, GRUPLAR: GRUPLAR };
+
+  // Öğrenci uygulaması: menüde "Ben" grubunda, Ayarlar'ın hemen üstünde.
+  if (CM.ekran && typeof CM.ekran.kaydet === 'function') {
+    CM.ekran.kaydet({ kod: 'nasil', ad: 'Nasıl kullanılır?', kisaAd: 'Nasıl?', simge: 'bilgi', sira: 980, grup: 'daha', ciz: function (kap) { ciz(kap, 'ogrenci'); } });
+  }
+
+  // Ayrı sayfa (nasil/index.html): #veli ya da #ogretmen ile ilgili bölüm öne gelir.
+  document.addEventListener('DOMContentLoaded', function () {
+    var kap = document.getElementById('nsKap');
+    if (!kap) return;
+    function rol() { var h = (window.location.hash || '').replace('#', ''); return h === 'ogretmen' ? 'ogretmen' : h === 'ogrenci' ? 'ogrenci' : 'veli'; }
+    ciz(kap, rol());
+    window.addEventListener('hashchange', function () { ciz(kap, rol()); });
+  });
+})();
