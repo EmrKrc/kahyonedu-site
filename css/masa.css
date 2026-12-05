@@ -137,6 +137,21 @@ body.rehberde .kabuk{display:none}
   .ust .marka.kucuk,.ust #geriDugme{display:none}
   .ekran{padding:20px 32px 48px;max-width:calc(var(--en) + 64px)}
 }
+/* Alçak PC ekranı (1366×768 dizüstü): yan menü kaydırma istemeden sığar. Yalnız fare/dokunmatik yüzey; dokunmatik ekranda 44 px kalır. Yazı 14 px'in altına inmez. */
+@media (min-width:1024px) and (max-height:800px) and (hover:hover) and (pointer:fine){
+  .yan{gap:8px;padding:10px 16px}
+  .yan .marka{min-height:40px}
+  .yan-oge{min-height:30px;gap:10px;font-size:.875rem;line-height:1.3;border-radius:10px}
+  .yan-oge .ik{width:18px;height:18px}
+  .yan-grup{margin:3px 12px 0;padding-top:3px;line-height:1.3}
+  .yan-alt{line-height:1.3}
+}
+@media (min-width:1024px) and (max-height:700px) and (hover:hover) and (pointer:fine){
+  .yan{gap:4px;padding:6px 16px}
+  .yan-oge{min-height:25px}
+  .yan-grup{margin:1px 12px 0;padding-top:2px;line-height:1.2}
+  .yan-alt{line-height:1.25}
+}
 @media (min-width:1600px){
   .kabuk{grid-template-columns:288px minmax(0,1fr)}
   .ust{padding-top:40px}
