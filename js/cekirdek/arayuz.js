@@ -567,6 +567,66 @@
     return Promise.resolve(false);
   }
 
+  /* oneriAc({rol:'Öğrenci|Veli|Öğretmen', ekran, sinav, siz, kucuk}) → "Öneri ve hata bildir" penceresi.
+     Sunucu yok: ileti kişinin kendi e-posta uygulamasında açılır (mailto) ya da metin kopyalanır.
+     Otomatik eklenenler görünür ve tek tek silinebilir. Çalışma kaydı ve kişisel bilgi hiç eklenmez; cihazda hiçbir şey saklanmaz. */
+  var DESTEK = 'destek@kahyon.com.tr';
+  function oneriAc(o) {
+    o = o || {};
+    var siz = !!o.siz, tur = 'Hata', g = window.innerWidth || 0;
+    var ekler = [
+      ['Rol', o.rol || 'Öğrenci'], ['Ekran', o.ekran || ''], ['Sürüm', CM.SURUM_AD || ''], ['Sınav', o.sinav || ''],
+      ['Cihaz', g < 700 ? 'telefon' : g < 1100 ? 'tablet' : 'bilgisayar'], ['Çevrimdışı', navigator.onLine === false ? 'evet' : 'hayır']
+    ].filter(function (x) { return x[1]; });
+    var metin = metinAlani({ en: 500, satir: 5, yer: siz ? 'Ne oldu, ne bekliyordunuz? (en çok 500 harf)' : 'Ne oldu, ne bekliyordun? (en çok 500 harf)' });
+    metin.setAttribute('data-ilk-odak', '');
+    var eklerEl = el('ul', { class: 'madde-liste' }), onizle = el('pre', { class: 'ikincil', style: 'white-space:pre-wrap;margin:0' });
+    var gonder = el('a', { class: 'dugme ana', href: 'mailto:' + DESTEK }, 'E-posta uygulamasında aç');
+    function govdeMetni() {
+      var L = [tur, '', metin.value.trim().slice(0, 500), ''];
+      if (ekler.length) { L.push('—'); ekler.forEach(function (x) { L.push(x[0] + ': ' + x[1]); }); }
+      return L.join('\n');
+    }
+    function guncelle() {
+      bosalt(eklerEl);
+      ekler.forEach(function (x, i) {
+        eklerEl.appendChild(el('li',
+          el('span', x[0] + ': ' + x[1]),
+          el('button', { type: 'button', class: 'dugme sade kucuk', 'aria-label': x[0] + ' bilgisini iletiden çıkar', onclick: function () { ekler.splice(i, 1); guncelle(); } }, 'Çıkar')));
+      });
+      if (!ekler.length) eklerEl.appendChild(el('li', el('span', 'Otomatik eklenen bilgi kalmadı.')));
+      var m = govdeMetni();
+      onizle.textContent = m;
+      gonder.href = 'mailto:' + DESTEK + '?subject=' + encodeURIComponent('Çalışma Masası · ' + tur) + '&body=' + encodeURIComponent(m);
+    }
+    metin.addEventListener('input', guncelle);
+    guncelle();
+    var p = pencere({
+      baslik: 'Öneri ve hata bildir', genis: true,
+      icerik: [
+        alan('Konu', cipSecim({ etiket: 'Konu', secili: tur, secenekler: ['Hata', 'Öneri', 'Anlamadığım bir yer'].map(function (a) { return { deger: a, ad: a }; }), degisti: function (v) { if (v) { tur = v; guncelle(); } } })),
+        alan(siz ? 'İletiniz' : 'İletin', metin),
+        siz ? bilgi('Öğrencinin adını yazmayınız. Okul, sınıf ve not bilgisi de gerekmez.', 'uyari') : null,
+        el('div', { class: 'alan', role: 'group', 'aria-label': 'İletiye otomatik eklenenler' },
+          el('span', { class: 'alan-etiket' }, 'İletiye otomatik eklenenler'),
+          el('small', { class: 'alan-ipucu' }, siz ? 'Sorunu bulmamıza yarar. İstemediğinizi çıkarabilirsiniz.' : 'Sorunu bulmamıza yarar. İstemediğini çıkarabilirsin.'),
+          eklerEl),
+        akordeon(siz ? 'Gidecek metni görün' : 'Gidecek metni gör', onizle),
+        bilgi((siz
+          ? 'İleti kendi e-posta uygulamanızda açılır; göndermeden önce görür ve değiştirebilirsiniz. Ad, okul, sınıf, not, süre, net, ödev ve paylaşım bilgileri hiçbir zaman eklenmez. Bu cihazda iletiyle ilgili hiçbir şey saklanmaz.'
+          : 'İleti kendi e-posta uygulamanda açılır; göndermeden önce görür ve değiştirebilirsin. Adın, okulun, sınıfın, notların, sürelerin, netlerin, ödevlerin ve paylaşım bilgilerin hiçbir zaman eklenmez. Bu cihazda iletiyle ilgili hiçbir şey saklanmaz.')
+          + ' E-postan yalnız yanıt vermek için kullanılır.'.replace('E-postan', siz ? 'E-postanız' : 'E-postan')),
+        !siz && o.kucuk !== false ? bilgi('18 yaşından küçüksen göndermeden önce velinle birlikte bak.', 'uyari') : null,
+        el('div', { class: 'dugmeler' }, gonder,
+          dugme('Metni kopyala', { tur: 'ikinci', tikla: function () {
+            kopyala(govdeMetni()).then(function (t) { bildir(t ? 'Metin kopyalandı. ' + DESTEK + ' adresine gönderebilir' + (siz ? 'siniz.' : 'sin.') : 'Kopyalanamadı; metni “Gidecek metni gör” bölümünden elle seç.', t ? null : { tur: 'uyari' }); });
+          } })),
+        el('p', { class: 'ikincil' }, 'Adres: ' + DESTEK)],
+      eylemler: [{ ad: 'Kapat', tur: 'ikinci' }]
+    });
+    return p;
+  }
+
   CM.ui = {
     el: el, svgEl: svgEl, bosalt: bosalt, simge: simge, SIMGE: SIMGE, kimlik: kimlikUret,
     tarih: tarih, sayi: sayi,
@@ -575,7 +635,7 @@
     sekmeler: sekmeler, akordeon: akordeon, tablo: tablo, cubuk: cubuk, rozet: rozet, etiket: etiket,
     kart: kart, satir: satir, bos: bos, bilgi: bilgi, dugme: dugme,
     cubukGrafik: cubukGrafik, cizgiGrafik: cizgiGrafik, halka: halka,
-    dosyaIndir: dosyaIndir, dosyaSec: dosyaSec, kopyala: kopyala
+    dosyaIndir: dosyaIndir, dosyaSec: dosyaSec, kopyala: kopyala, oneriAc: oneriAc
   };
   CM.tarih = tarih;
 })();

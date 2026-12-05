@@ -1239,6 +1239,8 @@
     kap = document.getElementById('ogrKap');
     var surum = document.getElementById('ogrSurum');
     if (surum && CM.SURUM_AD) surum.textContent = 'Sürüm ' + CM.SURUM_AD;
+    var oneri = document.getElementById('ogrOneri');
+    if (oneri) oneri.addEventListener('click', function () { ui.oneriAc({ rol: 'Öğretmen', ekran: /^#\/s\//.test(window.location.hash || '') ? 'Sınıf' : 'Sınıflar', siz: true }); });
     Promise.all([V.hazirla(), S.yukle()]).then(function () {
       gelenOku();
       ciz();

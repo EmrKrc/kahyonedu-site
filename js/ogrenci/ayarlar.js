@@ -199,6 +199,17 @@
         el('a', { class: 'dugme ikinci', href: 'ogretmen/' }, 'Öğretmen misiniz?')),
       el('p', { class: 'ikincil' }, 'Sürüm ' + CM.SURUM_AD + (S.veri() && S.veri().guncelleme ? ' · sınav bilgileri ' + T.trTarih(S.veri().guncelleme, { yil: true }) + ' tarihli' : '')));
   }
+  function oneriAc() {
+    var p = profil(), kod = CM.ekran.aktif(), e = kod && CM.ekran.var(kod) ? kod : '';
+    ui.oneriAc({ rol: 'Öğrenci', ekran: e === 'ayarlar' ? 'Ayarlar' : (e || 'Daha'), sinav: p.program || '', kucuk: p.on8Alti !== false });
+  }
+  CM.oneriAc = oneriAc;
+  function oneriKart() {
+    return el('section', { class: 'kart', id: 'bolum-oneri', 'aria-label': 'Öneri ve hata bildir' },
+      el('h2', { class: 'kart-baslik' }, 'Öneri ve hata bildir'),
+      el('p', 'Bir hata gördüysen, bir önerin varsa ya da anlamadığın bir yer olduysa bize yaz. İleti kendi e-posta uygulamanda açılır; kayıtların eklenmez.'),
+      el('div', ui.dugme('Öneri ve hata bildir', { tur: 'ikinci', simge: 'bilgi', tikla: oneriAc })));
+  }
   function zorlanmaKart() {
     return el('section', { class: 'kart sakin', 'aria-label': 'Zorlandığında' },
       el('h2', { class: 'kart-baslik' }, 'Zorlandığında'),
@@ -207,7 +218,7 @@
 
   function ciz(kap, param) {
     var sol = el('div', { class: 'yigin genis' }, profilKart(), gorunumKart(), kurKart());
-    var sag = el('div', { class: 'yigin genis' }, veriKart(), hakkindaKart(), zorlanmaKart());
+    var sag = el('div', { class: 'yigin genis' }, veriKart(), hakkindaKart(), oneriKart(), zorlanmaKart());
     kap.appendChild(el('div', { class: 'izgara iki' }, sol, sag));
     if (param === 'veri' && CM.ilkgun && profil().kurulum) CM.ilkgun.isaretle('yedek');
     if (param === 'profil' || param === 'veri' || param === 'kur') {

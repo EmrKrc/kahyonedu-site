@@ -76,6 +76,7 @@
           return el('a', { href: '#/' + e.kod, class: 'daha-oge' }, el('span', { class: 'daha-simge' }, ui.simge(e.simge || 'bilgi')), el('span', e.ad));
         }))));
     });
+    if (CM.oneriAc) k.appendChild(el('div', { class: 'daha-bolum' }, ui.dugme('Öneri ve hata bildir', { tur: 'sade', simge: 'bilgi', tikla: CM.oneriAc })));
   }
 
   function ciz(yeniden) {

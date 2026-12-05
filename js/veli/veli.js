@@ -660,7 +660,8 @@
     alt.appendChild(el('div', { class: 'vl-alt-ic' },
       el('nav', { class: 'vl-alt-baglar', 'aria-label': 'Diğer sayfalar' },
         el('a', { href: '../' }, 'Öğrenci misin? Çalışma Masası'),
-        el('a', { href: '../ogretmen/' }, 'Öğretmen misiniz?')),
+        el('a', { href: '../ogretmen/' }, 'Öğretmen misiniz?'),
+        ui.dugme('Öneri ve hata bildir', { tur: 'sade', tikla: function () { ui.oneriAc({ rol: 'Veli', ekran: rota() === 'ayarlar' ? 'Ayarlar' : 'Özet', siz: true }); } })),
       el('p', { class: 'ikincil' }, 'Kahyon Çalışma Masası · her zaman ücretsiz · sürüm ' + (CM.SURUM_AD || ''))));
   }
   function ciz() {
