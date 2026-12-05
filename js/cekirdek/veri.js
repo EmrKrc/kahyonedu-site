@@ -287,9 +287,11 @@
 
     adlar: function () { return Object.keys(bellek).filter(function (k) { return !icMi(k); }); },
 
-    disaAktar: function () {
-      var veri = {};
-      V.adlar().forEach(function (k) { veri[k] = kopya(bellek[k]); });
+    /* Aynı tarayıcıda veli (veli_*) ve öğretmen (ogr_*) kayıtları da durabilir; kapsam:'ogrenci' bunlara dokunmaz. */
+    baskasininMi: function (k) { return /^(veli_|ogr_)/.test(k); },
+    disaAktar: function (secenek) {
+      var veri = {}, ogr = secenek && secenek.kapsam === 'ogrenci';
+      V.adlar().forEach(function (k) { if (ogr && V.baskasininMi(k)) return; veri[k] = kopya(bellek[k]); });
       return { uygulama: 'kahyon-cm', surum: CM.SURUM, tarih: new Date().toISOString(), veri: veri };
     },
 
@@ -312,7 +314,12 @@
       var s;
       try { s = V.dogrula(nesne); } catch (e) { return Promise.reject(e); }
       var ustune = !secenek || secenek.ustune !== false, islemler = [];
-      if (ustune) V.adlar().forEach(function (k) { if (s.yazilan.indexOf(k) < 0) { delete bellek[k]; islemler.push([k, undefined]); } });
+      var ogr = secenek && secenek.kapsam === 'ogrenci';
+      if (ogr) {
+        s.yazilan = s.yazilan.filter(function (k) { if (V.baskasininMi(k)) { s.atlanan.push(k); return false; } return true; });
+        if (!s.yazilan.length) return Promise.reject(new Error('Bu dosyada öğrenci kaydı yok. Veli ya da öğretmen yedeği kendi ekranından yüklenir.'));
+      }
+      if (ustune) V.adlar().forEach(function (k) { if (ogr && V.baskasininMi(k)) return; if (s.yazilan.indexOf(k) < 0) { delete bellek[k]; islemler.push([k, undefined]); } });
       s.yazilan = s.yazilan.filter(function (k) {
         if (!ustune && k in bellek) { s.atlanan.push(k); return false; }
         bellek[k] = kopya(nesne.veri[k]); islemler.push([k, bellek[k]]); return true;
@@ -323,6 +330,17 @@
         haber('*', {});
         return s;
       });
+    },
+
+    /* Yalnız öğrenci kayıtlarını siler; veli_* ve ogr_* koleksiyonları yerinde kalır. */
+    ogrenciSil: function () {
+      var islemler = [];
+      Object.keys(bellek).forEach(function (k) { if (V.baskasininMi(k)) return; delete bellek[k]; islemler.push([k, undefined]); });
+      V.degisiklikGunlugu = [];
+      eskiSil();
+      try { window.localStorage.removeItem(HIZLI); } catch (e) { /* yok say */ }
+      temaUygula();
+      return yaz(islemler).then(function (t) { yayinla({ tur: 'yukle' }); haber('*', {}); return t; });
     },
 
     hepsiniSil: function () {

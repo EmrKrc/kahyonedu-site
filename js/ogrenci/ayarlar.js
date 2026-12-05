@@ -71,7 +71,7 @@
 
   /* ---------- veri ---------- */
   function yedekAl() {
-    var n = V.disaAktar();
+    var n = V.disaAktar({ kapsam: 'ogrenci' });
     ui.dosyaIndir('kahyon-calisma-masasi-yedek-' + T.bugun() + '.json', JSON.stringify(n));
     V.ic('sonYedek', new Date().toISOString());
     if (CM.ilkgun) CM.ilkgun.isaretle('yedek');
@@ -102,9 +102,9 @@
         icerik: [
           el('p', el('b', 'Yedek tarihi: '), tarih),
           satirlar.length ? el('ul', { class: 'madde-liste' }, satirlar.map(function (m) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', m)); })) : null,
-          ui.bilgi('Bu cihazdaki bütün kayıtların yerine yedektekiler yazılacak. Bu işlem geri alınamaz; emin değilsen önce buradaki kayıtların yedeğini al.', 'uyari')],
+          ui.bilgi('Bu cihazdaki öğrenci kayıtlarının yerine yedektekiler yazılacak. Aynı tarayıcıda veli ya da öğretmen kaydı varsa onlara dokunulmaz. Bu işlem geri alınamaz; emin değilsen önce buradaki kayıtların yedeğini al.', 'uyari')],
         eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Üstüne yaz', tur: 'tehlike', tikla: function () {
-          return V.iceAktar(nesne, { ustune: true }).then(function () {
+          return V.iceAktar(nesne, { ustune: true, kapsam: 'ogrenci' }).then(function () {
             V.ic('sonYedek', s.tarih || new Date().toISOString());
             ui.bildir('Yedek geri yüklendi.');
             CM.ekran.yenile();
@@ -116,14 +116,14 @@
   function hepsiniSil() {
     var p = ui.pencere({
       baslik: 'Tüm verimi sil',
-      icerik: [el('p', 'Profilin, çalışma süreleri, testler, denemeler, konu işaretleri, notlar ve ayarlar bu cihazdan silinir. Başka bir yerde kopyası yoktur; yedek almadıysan geri getirilemez.')],
+      icerik: [el('p', 'Profilin, çalışma süreleri, testler, denemeler, konu işaretleri, notlar ve ayarlar bu cihazdan silinir. Başka bir yerde kopyası yoktur; yedek almadıysan geri getirilemez.'), el('p', 'Silinmeyenler: bu tarayıcıda veli ekranı ya da öğretmen ekranı kullanıldıysa oradaki kayıtlar yerinde kalır; onlar kendi ekranlarından silinir.')],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Önce yedek al', tur: 'ikinci', tikla: function () { yedekAl(); return false; } }, { ad: 'Silmeye devam et', tur: 'tehlike', deger: 'devam' }]
     });
     p.bitti.then(function (v) {
       if (v !== 'devam') return;
-      ui.onayla({ baslik: 'Son onay', metin: 'Bütün kayıtların kalıcı olarak silinecek.', evet: 'Hepsini sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (evet) {
+      ui.onayla({ baslik: 'Son onay', metin: 'Öğrenci kayıtlarının hepsi kalıcı olarak silinecek.', evet: 'Hepsini sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (evet) {
         if (!evet) return;
-        V.hepsiniSil().then(function () {
+        V.ogrenciSil().then(function () {
           try { window.history.replaceState(null, '', window.location.pathname + window.location.search + '#/bugun'); } catch (e) { /* yok say */ }
           window.location.reload();
         });
@@ -155,7 +155,7 @@
       kalici, kaliciDugme,
       CM.kur.ios && !CM.kur.kurulu() ? ui.bilgi('iPhone ve iPad’de Safari, yedi gün açılmayan sitelerin kayıtlarını silebilir. Uygulamayı ana ekrana eklemek ve ara sıra yedek almak kayıtlarını korur.', 'uyari') : null,
       el('div', { class: 'ayar-satir' },
-        el('div', el('span', 'Tüm verimi sil'), el('small', 'Bu cihazdaki bütün kayıtları kalıcı olarak siler.')),
+        el('div', el('span', 'Tüm verimi sil'), el('small', 'Bu cihazdaki öğrenci kayıtlarını kalıcı olarak siler. Veli ve öğretmen kayıtlarına dokunmaz.')),
         ui.dugme('Sil', { tur: 'tehlike', etiket: 'Tüm verimi sil', tikla: hepsiniSil })));
   }
 

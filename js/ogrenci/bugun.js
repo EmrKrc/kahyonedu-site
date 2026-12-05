@@ -48,6 +48,27 @@
     var n = new Date(), dk = n.getHours() * 60 + n.getMinutes();
     return dk >= (lgsMi() ? 22 * 60 + 30 : 23 * 60 + 30) || dk < 5 * 60;
   }
+  /* 00.00–04.00 arası girilen kayıt: sessizce yeni güne yazılmaz; kullanıcıya sorulur (varsayılan: dün). */
+  function geceSaati() { return new Date().getHours() < 4; }
+  function geceGunSec(tarih) {
+    if (!geceSaati()) return null;
+    var bugun = T.bugun(), dun = T.ekle(bugun, -1), bD, bB;
+    function sec(iso) { tarih.value = iso; bD.setAttribute('aria-pressed', String(iso === dun)); bB.setAttribute('aria-pressed', String(iso === bugun)); }
+    bD = el('button', { type: 'button', class: 'cip', 'aria-pressed': 'true', onclick: function () { sec(dun); } }, 'Dünün · ' + T.trTarih(dun));
+    bB = el('button', { type: 'button', class: 'cip', 'aria-pressed': 'false', onclick: function () { sec(bugun); } }, 'Bugünün · ' + T.trTarih(bugun));
+    tarih.value = dun;
+    return ui.bilgi([el('span', 'Saat gece yarısını geçti. Bu kayıt dünün mü, bugünün mü?'), el('div', { class: 'cipler', role: 'group', 'aria-label': 'Kaydın günü' }, bD, bB)]);
+  }
+  function geceGunSor() {
+    var bugun = T.bugun(), dun = T.ekle(bugun, -1);
+    if (!geceSaati()) return Promise.resolve(null);
+    var p = ui.pencere({
+      baslik: 'Bu kayıt dünün mü, bugünün mü?',
+      icerik: [el('p', 'Saat gece yarısını geçti. Çalışmanı hangi güne yazalım?')],
+      eylemler: [{ ad: 'Bugüne · ' + T.trTarih(bugun), tur: 'ikinci', deger: bugun }, { ad: 'Düne · ' + T.trTarih(dun), tur: 'ana', deger: dun }]
+    });
+    return p.bitti.then(function (v) { return v === bugun ? bugun : dun; });
+  }
   function geceAnahtar() { var n = new Date(); return n.getHours() < 5 ? T.ekle(T.bugun(), -1) : T.bugun(); }
 
   /* ---------- süre ekle / düzelt penceresi ---------- */
@@ -94,6 +115,7 @@
     return ui.pencere({
       baslik: duzenle ? 'Kaydı düzelt' : 'Çalıştığın süreyi ekle',
       icerik: [ui.alan('Ders', ders), ui.alan('Süre', el('div', { class: 'yigin' }, dk, hizli)),
+        (!duzenle && !s.iso) ? geceGunSec(tarih) : null,
         el('div', { class: 'form-izgara' }, ui.alan('Gün', tarih), ui.alan('Saat (isteğe bağlı)', saat)), hata],
       eylemler: eylemler
     });
@@ -180,9 +202,12 @@
     yenile('.b-ders [data-odak]');
   }
   function sayacYaz(s, dk) {
-    var d0 = new Date(s.ilk), iso = T.iso(d0);
+    var d0 = new Date(s.ilk), iso0 = T.iso(d0);
     V.koy('sayac', undefined);
-    return oturumEkle(iso, { ders: s.ders || null, dk: dk, saat: T.saat(d0), kaynak: 'sayac' }).then(function () {
+    return geceGunSor().then(function (secilen) {
+      var iso = secilen || iso0;
+      return oturumEkle(iso, { ders: s.ders || null, dk: dk, saat: T.saat(d0), kaynak: 'sayac' }).then(function () { if (secilen) ui.bildir('Kayıt ' + T.trTarih(iso) + ' gününe yazıldı.'); });
+    }).then(function () {
       if (geceMi()) V.ic('geceNot', geceAnahtar());
       sonBiten = { tarih: T.bugun(), ders: s.ders || null, dk: dk };
       yenile('.b-ders [data-odak]');
@@ -716,7 +741,7 @@
     return function () { if (tik) { clearInterval(tik); tik = null; } };
   }
 
-  CM.bugun = { sureEkle: surePencere, oneri: oneri,
+  CM.bugun = { geceGunSec: geceGunSec, sureEkle: surePencere, oneri: oneri,
     // GİDİŞAT · "Zor günler için" ekranından 5 dakikalık başlangıç (ders verilmezse günün önerisi)
     besBasla: function (ders) { var o = ders ? null : oneri(); sayacBaslat(ders || (o && o.ders ? o.ders.kod : null), 5, true); } };
   CM.ekran.kaydet({ kod: 'bugun', ad: 'Bugün', simge: 'ev', sira: 10, grup: 'ana', ciz: ciz });

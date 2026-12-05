@@ -425,6 +425,7 @@
     if (hatirlat) kap.appendChild(ui.bilgi([el('span', el('b', T.trTarih(hatirlat.tarih) + ' denemesinden kendine notun: '), '“' + hatirlat.metin + '”')]));
     kap.appendChild(el('section', { class: 'kart', 'aria-label': eski ? 'Denemeyi düzelt' : 'Yeni deneme' },
       el('h2', { class: 'kart-baslik' }, eski ? 'Denemeyi düzelt' : 'Yeni deneme'),
+      (!eski && CM.bugun && CM.bugun.geceGunSec) ? CM.bugun.geceGunSec(tarih) : null,
       el('div', { class: 'form-izgara' }, ui.alan('Tarih', tarih), ui.alan('Deneme adı (isteğe bağlı)', ad)),
       oturumSec ? ui.alan('Oturum', oturumSec) : null,
       el('p', { class: 'ikincil' }, 'Yalnız doğru ve yanlışı yaz; boş kendiliğinden hesaplanır. Çözmediğin dersi boş bırak, kayda girmez.'),

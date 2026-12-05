@@ -266,6 +266,7 @@
       ui.alan('Ders', ders),
       ui.alan('Konu (isteğe bağlı)', konu),
       el('div', { class: 'alan', role: 'group', 'aria-label': 'Doğru, yanlış, boş' }, dyb, net, el('small', { class: 'alan-ipucu' }, kuralCumle())),
+      (!k.id && !gunu(k) && CM.bugun && CM.bugun.geceGunSec) ? CM.bugun.geceGunSec(tarih) : null,
       el('div', { class: 'tk-ikili' }, ui.alan('Süre (isteğe bağlı)', sure), ui.alan('Gün', tarih)),
       sureSatir,
       ui.alan('Kaynak (isteğe bağlı)', el('div', { class: 'yigin sik' }, kaynak,
