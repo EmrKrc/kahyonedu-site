@@ -1,8 +1,9 @@
 /* Kahyon Çalışma Masası · açılış sahnesi (css/acilis.css ile birlikte).
    Tam açılış: masa kurulur → öğrenci gelir → lamba ipi → ışık → dünün sözü silinir, bugününki yazılır → masa açılır.
    Kısa açılış: aynı sahne hızlı kurulur, bugünün sözü doğrudan görünür.
-   Ne zaman tam: ilk kez ve her yeni günün ilk açılışında (söz o gün değişir). Aynı gün sonraki açılışlar ve
-   Ayarlar'da "Açılışı kısa göster" açıksa kısa. Azaltılmış harekette sahne son hâliyle sakin durur. */
+   Her açılış tamdır (~6 sn kurulum, dünün sözü ~3 sn, silme + harf harf yazma, yazı bitince 10 sn okuma; toplam ~25 sn).
+   Görünür "geç" düğmesi yoktur; yalnız ekran okuyucu/klavye için görünmez atlama düğmesi ve Esc kalır.
+   Yalnız Ayarlar'da "Açılışı kısa göster" açıksa kısa. Azaltılmış harekette sahne son hâliyle sakin durur. */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
@@ -14,7 +15,7 @@
       if (!o) { document.body.classList.remove('acilista'); return coz(); }
       var hizli = CM.veri.hizli, bugun = CM.ui.tarih.bugun();
       var az = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-      var kisa = !!hizli.al('acilisKisa', false) || hizli.al('sonAcilis', null) === bugun;
+      var kisa = !!hizli.al('acilisKisa', false);   // yalnız Ayarlar'daki açık tercih kısaltır; aynı gün yeniden açılış da tam oynar (02.12 kararı)
       var kip = az ? 'sakin' : (kisa ? 'kisa' : 'tam');
       var zamanlar = [], bitti = false;
       function sonra(ms, fn) { var z = setTimeout(function () { if (!bitti) fn(); }, ms); zamanlar.push(z); return z; }
@@ -87,7 +88,7 @@
         if (bitti) return;
         var S = CM.soz ? CM.soz.gunun(0) : null, D = CM.soz ? CM.soz.gunun(-1) : null;
         var bugunEtiket = 'Bugünün sözü · ' + CM.ui.tarih.trTarih(bugun), dunEtiket = 'Dünün sözü · ' + CM.ui.tarih.trTarih(CM.ui.tarih.ekle(bugun, -1));
-        if (!S) { sonra(9000, bitir); return; }                      // söz dosyası yok: sahne oynar, söz kutusu gizli kalır
+        if (!S) { sonra(16000, bitir); return; }                      // söz dosyası yok: sahne oynar, söz kutusu gizli kalır
         if (!D || D.metin === S.metin) {                               // tek söz: değişim yok
           sozYaz(S, bugunEtiket); kutu.hidden = false; sonra(13500, bitir); return;
         }

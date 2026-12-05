@@ -32,7 +32,7 @@
 #acilis q.acgit{opacity:0;transform:translateX(28px)}
 #acilis .acyazi{color:var(--yazi);font-size:inherit}
 #acilis .accaret{display:inline-block;width:2px;height:1.05em;background:var(--vurgu);vertical-align:-3px;margin-left:1px;animation:ac-yanip .8s steps(1) infinite}
-#acilis .gec{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--kenar);background:var(--yuzey);color:var(--yazi);font-weight:600;font-size:1rem;opacity:0;animation:ac-belir .5s ease .9s forwards}
+#acilis .gec{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}  /* görsel düğme yok: yalnız ekran okuyucu */
 
 /* sahne öğeleri */
 #acilis .zemin{stroke-dasharray:340;stroke-dashoffset:340;animation:ac-ciz calc(.9s*var(--hiz)) ease .1s forwards}
@@ -84,14 +84,13 @@
   #acilis .sahne{width:min(880px,100%);grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:22px;row-gap:6px;align-items:center}
   #acilis .sahne > svg{grid-column:1;grid-row:1 / span 3;max-height:82vh}
   #acilis .sahne > :not(svg){grid-column:2}
-  #acilis .gec{left:max(16px,env(safe-area-inset-left,0px));right:auto}
 }
 
 /* Azaltılmış hareket: sahne kurulmuş, ışık yanmış, bugünün sözü yazılmış olarak durur. */
 #acilis.sakin *,#acilis.sakin *::before,#acilis.sakin *::after{animation:none!important;transition:none!important}
 #acilis.sakin{transition:none}
 #acilis.sakin .zemin{stroke-dashoffset:0}
-#acilis.sakin .dus,#acilis.sakin .belir,#acilis.sakin .isik,#acilis.sakin .baslik,#acilis.sakin .alt2,#acilis.sakin .acsoz,#acilis.sakin .gec{opacity:1}
+#acilis.sakin .dus,#acilis.sakin .belir,#acilis.sakin .isik,#acilis.sakin .baslik,#acilis.sakin .alt2,#acilis.sakin .acsoz{opacity:1}
 #acilis.sakin .yuzisik{opacity:.85}
 #acilis.sakin .kapak{transform:scaleY(1)}
 #acilis.sakin .tasi,#acilis.sakin .tik,#acilis.sakin .acimlec{display:none}
