@@ -140,6 +140,28 @@
   }
   function hareketsiz() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } }
 
+
+  /* Açılış canlandırması (süs; aria-hidden): öğrenci → Paylaş → veli ve öğretmen → okul. 4–5 sn, bir kez, son karede durur.
+     Yalnız transform / opacity / stroke-dashoffset. Hareketsiz tercihte hiç hareket yok (son kare). Ekrandan çıkınca ve sekme gizliyken durur. */
+  var SAHNE = '<svg viewBox="0 0 480 200" focusable="false" aria-hidden="true">'
+    + '<rect x="1" y="1" width="478" height="198" rx="16" fill="#06262f" stroke="#17414b" stroke-width="2"/>'
+    + '<g class="a-okul" fill="none" stroke="#70E4C0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".4"><path d="M196 54 L240 26 L284 54Z"/><rect x="206" y="54" width="68" height="26"/><rect x="232" y="64" width="16" height="16"/><path d="M214 62 V72 M266 62 V72"/></g>'
+    + '<g class="a-masa" fill="none" stroke="#70E4C0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 170 H156"/><circle cx="46" cy="116" r="9"/><path d="M28 168 C28 138 64 138 64 168"/><rect x="72" y="110" width="56" height="38" rx="4" fill="#0a303a"/><path d="M64 152 H136"/></g>'
+    + '<g class="a-ekran"><rect x="78" y="117" width="44" height="18" rx="4" fill="#70E4C0" fill-opacity=".22" stroke="#70E4C0" stroke-width="1.5"/><path d="M84 124 H110 M84 129 H100" stroke="#F4F8F5" stroke-width="2" stroke-linecap="round"/></g>'
+    + '<g class="a-btn"><rect x="138" y="121" width="30" height="20" rx="10" fill="#70E4C0"/><path d="M147 131 L158 126 M147 131 L158 136" stroke="#021219" stroke-width="2" stroke-linecap="round"/><circle cx="147" cy="131" r="2.4" fill="#021219"/><circle cx="159" cy="126" r="2.4" fill="#021219"/><circle cx="159" cy="136" r="2.4" fill="#021219"/></g>'
+    + '<g fill="none" stroke="#70E4C0" stroke-width="2" stroke-linecap="round"><path class="a-cizgi" pathLength="1" d="M168 131 C236 131 282 150 350 150"/><path class="a-cizgi" pathLength="1" d="M168 131 C236 131 282 87 346 87"/></g>'
+    + '<g class="a-tablo" fill="none" stroke="#70E4C0" stroke-width="2" stroke-linecap="round"><rect x="346" y="48" width="108" height="66" rx="7" fill="#0a303a"/><path d="M356 60 H400"/><rect x="354" y="72" width="92" height="9" rx="3" stroke-opacity=".5" stroke-width="1.5"/><rect class="a-satir" x="354" y="83" width="92" height="9" rx="3" fill="#70E4C0" stroke-width="1.5"/><rect x="354" y="94" width="92" height="9" rx="3" stroke-opacity=".5" stroke-width="1.5"/></g>'
+    + '<g class="a-tel" fill="none" stroke="#70E4C0" stroke-width="2" stroke-linecap="round"><rect x="352" y="118" width="46" height="74" rx="9" fill="#0a303a"/><path d="M366 125 H384"/><g class="a-pkart"><rect x="358" y="136" width="34" height="26" rx="5" fill="#70E4C0" fill-opacity=".22"/><path d="M364 144 H384 M364 151 H376" stroke="#F4F8F5"/></g></g>'
+    + '</svg>';
+
+  function sahneYap() {
+    var k = el('div', { class: 'ks-sahne', 'aria-hidden': 'true' });
+    k.innerHTML = SAHNE;
+    var alt = el('div', { class: 'ks-alt' }, el('span', { class: 'ks-c1' }, 'Bugün senin dersin'), el('span', { class: 'ks-c2' }, 'Özetini sen paylaşırsın'));
+    k.appendChild(alt);
+    return k;
+  }
+
   var acik = false;
   CM.karsilama.ac = function (o) {
     o = o || {};
@@ -149,7 +171,7 @@
       var rol = ROLLER.some(function (r) { return r.kod === o.rol; }) ? o.rol : 'ogrenci';
       var url = adres();
       var onceki = document.activeElement;
-      var y0 = window.pageYOffset || 0, gozlem = null;
+      var y0 = window.pageYOffset || 0, gozlem = null, heroGoz = null, heroGor = null;
       var sekmeBtn = {}, panel;
       var kok = el('div', { id: 'karsilama', class: 'ks', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ksBaslik' });
       if (!hareketsiz()) kok.classList.add('ks-gecis');
@@ -176,8 +198,14 @@
       /* ---- ekran bölümü (yazdırmada gizlenir) ---- */
       var ekran = el('div', { class: 'ks-ekran' });
       ic.appendChild(ekran);
-      ekran.appendChild(el('header', { class: 'ks-ust' }, logo('ks-logo'),
-        el('div', null, el('h1', { id: 'ksBaslik', tabindex: '-1' }, 'Kahyon Çalışma Masası'), el('p', { class: 'ks-ana' }, ANA))));
+      var sahne = sahneYap();
+      var hareketli = !hareketsiz();
+      if (hareketli) sahne.classList.add('ks-anim');
+      ekran.appendChild(el('div', { class: 'ks-hero' },
+        el('header', { class: 'ks-ust' }, logo('ks-logo'),
+          el('div', null, el('h1', { id: 'ksBaslik', tabindex: '-1' }, 'Kahyon Çalışma Masası'), el('p', { class: 'ks-ana' }, ANA))),
+        sahne,
+        el('p', { class: 'ks-sahne-son' }, 'Herkes kendi yerinde, bilgi öğrencinin elinde.')));
 
       var sin = el('section', { 'aria-labelledby': 'ksSinav', class: 'ks-bolum', tabindex: '-1' });
       bolumler.sinav = sin;
@@ -278,6 +306,8 @@
         if (bitti) return; bitti = true; acik = false;
         document.removeEventListener('keydown', tus, true);
         if (gozlem) { gozlem.disconnect(); gozlem = null; }
+        if (heroGoz) { heroGoz.disconnect(); heroGoz = null; }
+        if (heroGor) document.removeEventListener('visibilitychange', heroGor);
         document.body.classList.remove('ks-acik');
         if (kok.parentNode) kok.parentNode.removeChild(kok);
         if (o.anahtar && CM.veri && CM.veri.hizli) CM.veri.hizli.koy(o.anahtar, new Date().toISOString().slice(0, 10));
@@ -302,6 +332,19 @@
       document.body.appendChild(kok);
       window.scrollTo(0, 0);
       sec(rol);
+      /* Canlandırma: ekranda görününce bir kez başlar; ekrandan çıkınca ya da sekme gizlenince durur. */
+      if (hareketli && 'IntersectionObserver' in window) {
+        var gorunur = false;
+        function durdur() { sahne.classList.toggle('ks-dur', !(gorunur && !document.hidden)); }
+        heroGoz = new IntersectionObserver(function (L) {
+          gorunur = L[L.length - 1].isIntersecting;
+          if (gorunur) sahne.classList.add('ks-oyna');
+          durdur();
+        }, { threshold: 0.35 });
+        heroGoz.observe(sahne);
+        heroGor = durdur;
+        document.addEventListener('visibilitychange', heroGor);
+      } else if (hareketli) { sahne.classList.add('ks-oyna'); }
       /* Okunan bölüm menüde etkin olur (hafif: IntersectionObserver, kaydırma dinleyicisi yok). */
       if ('IntersectionObserver' in window) {
         var gorunen = {};
