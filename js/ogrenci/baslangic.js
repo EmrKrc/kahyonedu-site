@@ -1,0 +1,61 @@
+/* Kahyon Çalışma Masası · "Başlangıç cümlen" (eğer–ise) ve gün sonu "yarın nereden devam edeceğim?" notu. Bugün ekranının başında görünür.
+   Kayıt: baslangic = {cumle:'', devam:{'YYYY-AA-GG':'metin'}, gorulen:'YYYY-AA-GG'}; yalnız bu cihazda, paylaşıma girmez. */
+(function () {
+  'use strict';
+  var CM = window.CM = window.CM || {};
+  var ui = CM.ui, el = ui.el, V = CM.veri, T = ui.tarih;
+  var BOS = { cumle: '', devam: {}, gorulen: '' };
+
+  function veri() { var b = V.al('baslangic', null); return b && typeof b === 'object' ? b : BOS; }
+  function yaz(fn) { return V.degistir('baslangic', function (b) { if (!b.devam || typeof b.devam !== 'object') b.devam = {}; fn(b); var k = Object.keys(b.devam).sort(); while (k.length > 14) delete b.devam[k.shift()]; }, JSON.parse(JSON.stringify(BOS))); }
+  function yenile() { if (CM.ekran.aktif() === 'bugun') CM.ekran.yenile(); }
+  function bugunCalisti() { var g = (V.al('gunler', {}) || {})[T.bugun()]; return !!(g && +g.dk > 0); }
+
+  function cumlePenceresi() {
+    var g = ui.girdi({ en: 140, deger: veri().cumle || '', yer: 'Akşam yemeğinden sonra, masada, 25 dk matematik' });
+    ui.pencere({ baslik: 'Başlangıç cümlen', icerik: [
+      el('p', 'Ne zaman, nerede ve ne kadar çalışacağını tek cümleyle yaz. Böyle önceden karar vermek, başlamayı kolaylaştırır.'),
+      ui.alan('Cümlen', g, { ipucu: 'Örnek: “Akşam yemeğinden sonra, masada, 25 dk matematik.” İstediğin zaman değiştirirsin.' })],
+      eylemler: [{ ad: 'Vazgeç', tur: 'sade' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
+        var m = g.value.trim().slice(0, 140);
+        return yaz(function (b) { b.cumle = m; }).then(function () { yenile(); });
+      } }] });
+    setTimeout(function () { try { g.focus(); } catch (e) { /* yok say */ } }, 60);
+  }
+  function devamPenceresi() {
+    var bugun = T.bugun(), g = ui.girdi({ en: 140, deger: veri().devam[bugun] || '', yer: 'Örnek: Üçgenlerde 12. sorudan devam' });
+    ui.pencere({ baslik: 'Yarın nereden devam edeceksin?', icerik: [
+      el('p', 'Bugünü bitirirken tek satır yaz. Yarın Bugün ekranının başında bu not seni karşılar; başlamak kolaylaşır.'),
+      ui.alan('Yarın devam noktan', g)],
+      eylemler: [{ ad: 'Vazgeç', tur: 'sade' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
+        var m = g.value.trim().slice(0, 140);
+        return yaz(function (b) { if (m) b.devam[bugun] = m; else delete b.devam[bugun]; }).then(function () { yenile(); });
+      } }] });
+    setTimeout(function () { try { g.focus(); } catch (e) { /* yok say */ } }, 60);
+  }
+
+  function kart() {
+    var b = veri(), bugun = T.bugun(), kart = el('section', { class: 'kart b-baslangic', 'aria-label': 'Başlangıç cümlen' }, el('h2', { class: 'kart-baslik' }, 'Bugün nasıl başlayacaksın?'));
+    // dünden (ya da son birkaç günden) kalan "nereden devam" notu
+    var gunler = Object.keys(b.devam || {}).filter(function (d) { return d < bugun && T.gunFark(bugun, d) <= 3; }).sort();
+    var son = gunler.length ? gunler[gunler.length - 1] : null;
+    if (son && b.gorulen !== bugun) {
+      kart.appendChild(ui.bilgi([el('span', (T.gunFark(bugun, son) === 1 ? 'Dün' : T.trTarih(son)) + ' kendine şunu yazmıştın: '), el('b', '“' + b.devam[son] + '”'),
+        el('div', ui.dugme('Tamam', { tur: 'sade', tikla: function () { yaz(function (x) { x.gorulen = bugun; }).then(yenile); } }))]));
+    }
+    if (b.cumle) {
+      kart.appendChild(el('p', el('b', '“' + b.cumle + '”')));
+      kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Cümleyi değiştir', { tur: 'sade', simge: 'kalem', tikla: cumlePenceresi })));
+    } else {
+      kart.appendChild(el('p', 'Ne zaman, nerede, ne kadar? Tek cümleyle karar ver; başlamak kolaylaşır.'));
+      kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Başlangıç cümlemi yaz', { tur: 'ikinci', simge: 'kalem', tikla: cumlePenceresi })));
+    }
+    if (bugunCalisti() || b.devam[bugun]) {
+      if (b.devam[bugun]) kart.appendChild(el('p', { class: 'ikincil' }, 'Yarın için notun: “' + b.devam[bugun] + '”'));
+      kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme(b.devam[bugun] ? 'Notu düzelt' : 'Yarın nereden devam edeceğim?', { tur: 'sade', simge: 'kalem', tikla: devamPenceresi })));
+    }
+    return kart;
+  }
+
+  CM.baslangic = { kart: kart };
+})();
