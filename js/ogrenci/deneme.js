@@ -270,6 +270,51 @@
         ui.dugme('Şimdi değil', { tur: 'sade', tikla: bitince })));
   }
 
+  /* ---------- yanlışların nedeni (ders ders) ----------
+     denemeler[i].neden = {dersKod: {n:'bilgi'|'dikkat'|'sure', konu:id|null, cumle:''}}. "Bilmiyordum" + konu → konu Tekrar listesine girer.
+     Yalnız bu cihazda durur; paylaşıma girmez. */
+  var YNEDEN = [{ deger: 'bilgi', ad: 'Bilmiyordum' }, { deger: 'dikkat', ad: 'Dikkatsizlik' }, { deger: 'sure', ad: 'Süre yetmedi' }];
+  function konuSecenekleri(kod) {
+    var agac = null, L = [];
+    try { agac = S.konuAgaci(kod); } catch (e) { agac = null; }
+    ((agac && agac.uniteler) || []).forEach(function (u) { (u.konular || []).forEach(function (k) { L.push({ deger: k.id, ad: k.ad }); }); });
+    return L;
+  }
+  function nedenKart(h, id) {
+    var ham = kayitBul(id), eski = (ham && ham.neden && typeof ham.neden === 'object') ? ham.neden : {};
+    var yanlis = h.birimler.filter(function (b) { return b.y > 0; });
+    var kart = el('section', { class: 'kart', 'aria-label': 'Yanlışların nedeni' }, el('h2', { class: 'kart-baslik' }, 'Yanlışların nedeni'));
+    if (!yanlis.length) { kart.appendChild(el('p', { class: 'ikincil' }, 'Bu denemede yanlışın yok; işaretlenecek bir şey kalmadı.')); return kart; }
+    kart.appendChild(el('p', { class: 'ikincil' }, 'İsteğe bağlı. Yanlışın olduğu her ders için nedenini seç; kayıplarının nerede olduğunu görürsün. Yalnız bu cihazda durur, kimseyle paylaşılmaz.'));
+    var satirlar = yanlis.map(function (b) {
+      var e = eski[b.kod] || {}, konular = konuSecenekleri(b.kod);
+      var sec = ui.cipSecim({ etiket: b.ad + ': yanlışların nedeni', secenekler: YNEDEN, secili: e.n || null, bosOlabilir: true, degisti: guncelle });
+      var konu = konular.length ? ui.secim({ etiket: b.ad + ': hangi konu', secenekler: konular, bosAd: 'Hangi konu? (isteğe bağlı)', secili: e.konu || '' }) : null;
+      var cumle = ui.girdi({ en: 140, deger: e.cumle || '', yer: 'Bir dahaki sefere şunu yapacağım: …' });
+      var konuKap = el('div', { class: 'yigin sik' }, konu ? ui.alan('Bu konu Tekrar listene eklensin', konu, { ipucu: 'Konuyu seçersen yarın tekrar sırasına girer.' }) : el('p', { class: 'ikincil' }, 'Bu ders için konu listesi yok; nedeni yine de kaydedebilirsin.'));
+      var cumleKap = el('div', { class: 'yigin sik' }, ui.alan('Bir dahaki sefere şunu yapacağım', cumle, { ipucu: 'Tek cümle: örneğin “Soruyu bitirmeden önce son cümleyi bir kez daha okuyacağım.”' }));
+      function guncelle() { var n = sec.al(); konuKap.hidden = n !== 'bilgi'; cumleKap.hidden = n !== 'dikkat'; }
+      guncelle();
+      return { b: b, sec: sec, konu: konu, cumle: cumle, oge: el('div', { class: 'yigin sik gu-neden-satir' }, el('h3', b.ad + ' · ' + b.y + ' yanlış'), sec, konuKap, cumleKap) };
+    });
+    satirlar.forEach(function (x) { kart.appendChild(x.oge); });
+    kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Kaydet', { tur: 'ana', tikla: function () {
+      var yeni = {}, girecek = [];
+      satirlar.forEach(function (x) {
+        var n = x.sec.al(); if (!n) return;
+        var o = { n: n, konu: n === 'bilgi' && x.konu && x.konu.value ? x.konu.value : null, cumle: n === 'dikkat' ? x.cumle.value.trim().slice(0, 140) : '' };
+        yeni[x.b.kod] = o; if (o.konu) girecek.push(o.konu);
+      });
+      V.degistir('denemeler', function (L) { L.forEach(function (k) { if (k && k.id === id) { if (Object.keys(yeni).length) k.neden = yeni; else delete k.neden; } }); }, []).then(function () {
+        return Promise.all(girecek.map(function (kid) { return (CM.takip && CM.takip.tekrarGir) ? CM.takip.tekrarGir(kid) : false; }));
+      }).then(function (r) {
+        var n = r.filter(Boolean).length;
+        ui.bildir(Object.keys(yeni).length ? 'Nedenler kaydedildi.' + (n ? ' ' + n + ' konu Tekrar listene eklendi.' : '') : 'İşaret kaldırıldı.');
+      });
+    } })));
+    return kart;
+  }
+
   /* ---------- ayrıntı ---------- */
   function ayrintiCiz(kap, id, Y) {
     var L = sirali(Y), h = null;
@@ -314,7 +359,7 @@
       el('div', { class: 'dugmeler' },
         ui.dugme('Düzelt', { tur: 'ikinci', simge: 'kalem', tikla: function () { CM.ekran.git('deneme', 'duzelt-' + id); } }),
         ui.dugme('Sil', { tur: 'sade', simge: 'cop', tikla: function () { sil(id, function () { CM.ekran.git('deneme'); }); } })));
-    var sol = el('div', { class: 'yigin genis' }, bakisKart, degKart), sag = el('div', { class: 'yigin genis' }, sonucKart);
+    var sol = el('div', { class: 'yigin genis' }, bakisKart, degKart, nedenKart(h, id)), sag = el('div', { class: 'yigin genis' }, sonucKart);
     if (sb.kr && sb.kr.birimler.length) {
       sag.appendChild(ui.kart('Önceki denemelerine göre', el('div', { class: 'liste' }, sb.kr.birimler.map(function (b) {
         var tur = b.fark >= 0.5 ? 'iyi' : b.fark <= -0.5 ? 'sari' : null;
