@@ -536,14 +536,32 @@
       }
       /* Soru ve öneri kanalı: e-posta uygulaması calisma@ adresine, konusu ve şablonu hazır açılır (sunucuya bir şey gitmez). */
       function bizeYaz() {
+        /* Bilgisayarda varsayılan e-posta uygulaması yoksa mailto hiçbir şey açmaz: düğmeye basınca altında
+           adres ve hazır metin kopyalanabilir biçimde çıkar; kişi kendi e-postasından yazar. */
         var ADR = 'calisma@kahyon.com.tr';
         function posta(konu, govde) { return 'mailto:' + ADR + '?subject=' + encodeURIComponent(konu) + '&body=' + encodeURIComponent(govde); }
-        var soru = el('a', { class: 'dugme ana', href: posta('Çalışma Masası · Soru', 'Sorum:\n\n\n(Ad, okul ya da telefon yazman gerekmez.)') }, 'Bize yaz');
-        var oneri = el('a', { class: 'dugme ikinci', href: posta('Çalışma Masası · Öneri', 'Ne olsun?\n\n\nHangi işini kolaylaştırır?\n\n\nHangi ekranda?\n\n\n(Ad, okul ya da telefon yazman gerekmez.)') }, 'Öneri ver');
+        var SORU = ['Çalışma Masası · Soru', 'Sorum:\n\n\n(Ad, okul ya da telefon yazman gerekmez.)'];
+        var ONERI = ['Çalışma Masası · Öneri', 'Ne olsun?\n\n\nHangi işini kolaylaştırır?\n\n\nHangi ekranda?\n\n\n(Ad, okul ya da telefon yazman gerekmez.)'];
+        var soru = el('a', { class: 'dugme ana', href: posta(SORU[0], SORU[1]) }, 'Bize yaz');
+        var oneri = el('a', { class: 'dugme ikinci', href: posta(ONERI[0], ONERI[1]) }, 'Öneri ver');
+        var durum = el('p', { class: 'ks-durum', role: 'status' });
+        var yedek = el('div', { class: 'ks-yaz-yedek', hidden: '' });
+        var secili = SORU;
+        var kAdr = el('button', { type: 'button', class: 'dugme ikinci' }, 'Adresi kopyala');
+        var kMetin = el('button', { type: 'button', class: 'dugme ikinci' }, 'Metni kopyala');
+        kAdr.addEventListener('click', function () { kopyala(ADR).then(function (t) { durum.textContent = t ? 'Adres kopyalandı: ' + ADR : 'Kopyalanamadı. Adres: ' + ADR; }); });
+        kMetin.addEventListener('click', function () { kopyala('Konu: ' + secili[0] + '\n\n' + secili[1]).then(function (t) { durum.textContent = t ? 'Konu ve metin kopyalandı; e-postana yapıştırabilirsin.' : 'Kopyalanamadı.'; }); });
+        yedek.appendChild(el('p', null, 'E-posta uygulaman açılmadıysa kendi e-postandan (Gmail, Outlook, okul e-postası) şu adrese yaz: ', el('b', null, ADR)));
+        yedek.appendChild(el('div', { class: 'dugmeler' }, kAdr, kMetin));
+        yedek.appendChild(durum);
+        function goster(x) { secili = x; durum.textContent = ''; yedek.hidden = false; }
+        soru.addEventListener('click', function () { goster(SORU); });
+        oneri.addEventListener('click', function () { goster(ONERI); });
         return el('div', { class: 'ks-yaz' },
           el('div', null, el('h3', null, 'Sorunun cevabı burada yok mu?'),
             el('p', null, 'Bize yaz ya da masaya ne eklememizi istediğini söyle. E-posta uygulaman ' + ADR + ' adresine açılır; cevabı bir insan verir. Sık gelen soruları bu listeye ekleriz.')),
-          el('div', { class: 'dugmeler' }, soru, oneri));
+          el('div', { class: 'dugmeler' }, soru, oneri),
+          yedek);
       }
       function payYap(h) {
         var pay = bolum(h || 'Öğretmenine ve velilere göster', 'ks-pay');

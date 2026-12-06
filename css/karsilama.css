@@ -211,6 +211,13 @@ body.ks-acik > *:not(#karsilama){display:none!important}
 .ks-soz-liste{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .ks-soz-liste .ks-kart{background:var(--vurgu-zemin);border-color:transparent}
 .ks-soz-liste h3{font-size:1.1875rem;color:var(--yazi)}
+/* Sözümüz: büyük söz ile açıklaması ince vurgu çizgisiyle ayrılır; alt-ızgara sayesinde yan yana kartlarda çizgiler aynı hizada */
+.ks-soz-liste{row-gap:0}
+.ks-soz-liste > .ks-kart{grid-row:span 2;grid-template-rows:subgrid;row-gap:0;margin-bottom:12px;padding:20px 20px 18px}
+.ks-soz-liste h3{position:relative;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--kenar);border-bottom-color:color-mix(in srgb,var(--vurgu-yazi) 45%,transparent)}
+.ks-soz-liste h3::after{content:"";position:absolute;left:0;bottom:-2px;width:44px;height:3px;border-radius:2px;background:var(--vurgu-yazi)}
+.ks-soz-liste p:last-child{margin-top:0}
+@supports not (grid-template-rows:subgrid){.ks-soz-liste > .ks-kart{grid-row:auto}}
 /* sayfa sonu: sıradaki sayfa + masaya geç */
 .ks-son{max-width:none;display:grid;gap:14px;justify-items:center;text-align:center;padding-top:8px;border-top:1px solid var(--cizgi)}
 .ks-ileri{display:grid;gap:2px;justify-items:start;width:100%;max-width:420px;min-height:64px;margin-top:20px;padding:12px 18px;border-radius:var(--r);border:1px solid var(--kenar);background:var(--yuzey);color:var(--yazi);text-align:left;cursor:pointer}
@@ -250,6 +257,10 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 .ks-yaz p{font-size:1rem;line-height:1.5;color:var(--yazi2);max-width:62ch;overflow-wrap:anywhere}
 .ks-yaz .dugmeler{display:flex;flex-wrap:wrap;gap:8px}
 .ks-yaz .dugme{min-height:48px;display:inline-flex;align-items:center;padding:10px 20px;text-decoration:none}
+.ks-yaz-yedek{flex:1 1 100%;display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--cizgi)}
+.ks-yaz-yedek[hidden]{display:none}
+.ks-yaz-yedek p{color:var(--yazi)}
+.ks-yaz-yedek .ks-durum{color:var(--yazi2);min-height:1.5em}
 @media (max-width:480px){.ks-yaz .dugmeler{width:100%}.ks-yaz .dugme{flex:1 1 140px;justify-content:center}}
 
 /* sık sorulanlar: numaralı kartlar (vitrin departman kartlarıyla aynı düzen) */
