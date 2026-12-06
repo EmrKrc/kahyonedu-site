@@ -137,7 +137,7 @@
     'Her zaman ücretsiz: masrafını Kahyon karşılar. Reklam yok, satılmaz.',
     'Öğrencinin bilgileri satılmaz, kimseyle paylaşılmaz. Kayıtlar öğrencinin cihazında durur; neyi kime göstereceğine öğrenci karar verir.',
     'Herkes kendi yolunda: sıralama, liste ve öğrenciler arası mesaj yok. Öğrenciler birbirinin bilgisini görmez.',
-    'Hedefimiz: Çalışma Masası’nı bir eğitim vakfına bağlayıp bu sözleri kalıcı kılmak.'
+    'Hedefimiz: Kahyon’un eğitim vakfını kurmak. Çalışma Masası bu vakfın çatısı altında hep ücretsiz kalacak; hiçbir zaman satılmayacak.'
   ];
 
 
@@ -191,45 +191,28 @@
     'Sunucu, alan adı ve geliştirme masrafını Kahyon kendi bütçesinden karşılar; öğrenciden, veliden ya da okuldan para alınmaz. Ücretli bölüm ya da reklam olursa öğrencinin dikkati satılan bir şeye dönüşür; masa, çalışmak için var.',
     'Hesap zorunlu değildir; kayıtlar öğrencinin cihazında durur. İleride hesap açan öğrencinin bilgisi de satılmaz, kimseyle paylaşılmaz. Paylaşım, öğrencinin kendi hazırladığı bağlantıyla olur.',
     'Kıyaslama çoğu zaman çalışma isteğini değil kaygıyı artırır. Her öğrenci yalnız kendi gidişatını görür.',
-    'Bir vakfa bağlanınca bu sözler tek bir kişinin ya da şirketin kararına bağlı kalmaz.'
+    'Çalışma Masası, Kahyon’un eğitim projesinin ilk adımıdır. İlerleyen yıllarda kuracağımız vakfın hedefi, imkânı kısıtlı gençlere de açık vakıf okulları ve bir vakıf üniversitesidir. Masa vakfın güvencesine girince bu sözler tek bir kişinin ya da şirketin kararına bağlı kalmaz; kalıcı olur.'
   ];
   /* Sınav grupları → sinavlar.json program kodları (tek kaynak: veri/sinavlar.json). */
   var GRUP = { LGS: ['lgs'], YKS: ['yks'], KPSS: ['kpss-lisans', 'kpss-onlisans', 'kpss-ortaogretim', 'kpss-a'], AGS: ['ags'], ALES: ['ales'], DGS: ['dgs'], YDS: ['yds'], 'MSÜ': ['msu'] };
   var SAYFALAR = [['ana', 'Ana sayfa'], ['sinav', 'Sınavlar'], ['ogrenci', 'Öğrenci'], ['yetiskin', 'Yetişkin'], ['veli', 'Veli'], ['ogretmen', 'Öğretmen'], ['yonetici', 'Okul'], ['soz', 'Sözümüz']];
-  /* Örgü yerleşim: kartlar sütunlara sırayla dağıtılır (01-04-07 / 02-05-08 / 03-06-09); açılan kart yalnız kendi sütununu iter,
-     yan kartların altında boşluk kalmaz, numara sırası bozulmaz. Sütun sayısı kabın CSS ızgarasından okunur, değişince yeniden dağıtılır. */
-  CM.orgu = function (kap, ara) {
-    var kartlar = [].slice.call(kap.children), n = 0;
-    kap.classList.add('orgu'); kap.style.setProperty('--orgu-ara', (ara || 14) + 'px');
+  /* Satır hizalı kart ızgarası: kartlar sırayla satır satır dizilir (01 02 03 / 04 05 06); ızgara alt-ızgarayla (subgrid)
+     aynı satırdaki kartların başlıklarını ve açık cevaplarını aynı boyda tutar. Son satırda tek kart kalmasın diye
+     gerekirse sütun azaltılır (4 kart 3+1 değil 2+2). Sütun sayısı CSS'ten okunur, genişlik değişince yeniden bakılır. */
+  CM.orgu = function (kap) {
+    var L = kap.children.length;
     function diz() {
       if (!kap.isConnected) return;
       kap.style.gridTemplateColumns = '';
       var m = getComputedStyle(kap).gridTemplateColumns.split(' ').filter(function (x) { return x && x !== 'none'; }).length || 1;
-      /* son satırda tek kart kalmasın: sütun azaltılır (satır sayısı en çok bir artarsa). 4 kart 3+1 değil 2+2 */
-      var L = kartlar.length, c = Math.min(m, Math.max(1, L)), k;
+      var c = Math.min(m, Math.max(1, L)), k;
       if (c === m && m > 2 && L % m === 1) { for (k = m - 1; k >= 2; k--) { if (L % k !== 1 && Math.ceil(L / k) - Math.ceil(L / m) <= 1) { c = k; break; } } }
       if (c !== m) kap.style.gridTemplateColumns = 'repeat(' + c + ',minmax(0,1fr))';
-      if (c === n) return; n = c; m = c;
-      while (kap.firstChild) kap.removeChild(kap.firstChild);
-      var S = [], i;
-      for (i = 0; i < n; i++) { var d = document.createElement('div'); d.className = 'orgu-sutun'; S.push(d); kap.appendChild(d); }
-      kartlar.forEach(function (k, i) { S[i % n].appendChild(k); });
     }
-    /* kapalı kartlar eşit boyda: başlık kısımları en uzun olana eşitlenir, satırlar hizalı durur */
-    var sonG = -1;
-    function esitle() {
-      if (!kap.isConnected) return;
-      var g = kap.clientWidth; if (g === sonG) return; sonG = g;
-      var B = kartlar.map(function (k) { return k.querySelector(':scope > button'); }).filter(Boolean);
-      B.forEach(function (b) { b.style.minHeight = ''; });
-      if (n < 2) return;
-      var m = 0; B.forEach(function (b) { m = Math.max(m, b.getBoundingClientRect().height); });
-      B.forEach(function (b) { b.style.minHeight = Math.ceil(m) + 'px'; });
-    }
-    var bekle = function () { setTimeout(function () { diz(); esitle(); }, 0); };
+    var bekle = function () { setTimeout(diz, 0); };
     if (window.ResizeObserver) new ResizeObserver(bekle).observe(kap); else window.addEventListener('resize', bekle);
     var dene = 0;
-    (function bekle() { if (kap.isConnected) { diz(); esitle(); return; } if (++dene < 200) setTimeout(bekle, 0); })();
+    (function ilk() { if (kap.isConnected) { diz(); return; } if (++dene < 200) setTimeout(ilk, 0); })();
   };
   CM.karsilama = { ICERIK: { ana: ANA, roller: ROLLER, soz: SOZ, sinavlar: SINAVLAR, sss: SSS } };
 
@@ -569,7 +552,14 @@
         var dk = el('button', { type: 'button', class: 'dugme ikinci' }, 'Bağlantıyı kopyala');
         dk.addEventListener('click', function () { kopyala(url).then(function (t) { durum.textContent = t ? 'Bağlantı kopyalandı.' : 'Kopyalanamadı. Adres: ' + url; }); });
         var yd = el('button', { type: 'button', class: 'dugme ikinci' }, 'Yazdır (toplantı için tek sayfa)');
-        yd.addEventListener('click', function () { try { window.print(); } catch (e) { durum.textContent = 'Bu tarayıcı yazdırmayı açamadı.'; } });
+        yd.addEventListener('click', function () {
+          /* yalnız tek sayfalık özet basılsın (CSS: body.ks-tek); yazdırma bitince sayfanın kendi baskısına dönülür */
+          document.body.classList.add('ks-tek');
+          var geri = function () { document.body.classList.remove('ks-tek'); window.removeEventListener('afterprint', geri); };
+          window.addEventListener('afterprint', geri);
+          try { window.print(); } catch (e) { geri(); durum.textContent = 'Bu tarayıcı yazdırmayı açamadı.'; }
+          setTimeout(geri, 60000);
+        });
         pay.appendChild(el('div', { class: 'ks-pay-ic' }, qrYap(url, 160), el('div', { class: 'ks-pay-yan' }, el('p', { class: 'ks-url' }, url), el('div', { class: 'dugmeler' }, dk, yd), durum)));
         return pay;
       }

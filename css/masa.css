@@ -468,3 +468,21 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .akordeon[open] > summary::after{transform:rotate(45deg)}
 .akordeon[open] > .akordeon-ic{border-top:1px solid var(--cizgi);padding-top:12px;margin:0 14px;padding-left:0;padding-right:0}
 @media (prefers-reduced-motion:reduce){.akordeon,.akordeon > summary,.akordeon > summary::after{transition:none}}
+
+/* ===== Yazdırma / PDF (masanın bütün ekranları) =====
+   Koyu tema da olsa kâğıda açık renklerle basılır; üst çubuk, yan menü, alt çubuk ve düğmeler basılmaz;
+   kart ve kutular sayfa sonunda ikiye bölünmez. Öğretmen tablosu gibi özel baskılar kendi kurallarını korur. */
+@media print{
+  @page{margin:14mm 14mm 16mm}
+  :root,:root[data-tema],:root:not([data-tema="acik"]){color-scheme:light;--zemin:#fff;--yuzey:#fff;--yuzey2:#fff;--cizgi:#cfcfcf;--kenar:#9a9a9a;--yazi:#111;--yazi2:#444;--vurgu:#0b6e55;--vurgu-yazi:#0b6e55;--vurgu-zemin:#fff;--vurgu-ustu:#fff;--ustg:0px;--altg:0px}
+  html,body{background:#fff!important;color:#111!important}
+  *,*::before,*::after{animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important}
+  .ust,.yan,.alt,.serit-kap,.atla,.sahne,.dugme,.dugmeler,.cip-secim,.ns-atla,button.ks-sk-tum{display:none!important}
+  .kabuk{opacity:1!important;transform:none!important;min-height:0!important}
+  main,.icerik,.ekran{padding:0!important;margin:0!important;max-width:none!important}
+  h1,h2,h3,h4{break-after:avoid;page-break-after:avoid;color:#111!important}
+  p,li{orphans:3;widows:3}
+  .kart,li,tr,.akordeon,.ks-sk-k{break-inside:avoid;page-break-inside:avoid}
+  .kart{border:1px solid #cfcfcf!important;background:#fff!important}
+  details{break-inside:avoid}
+}
