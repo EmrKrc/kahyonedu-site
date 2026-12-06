@@ -257,9 +257,9 @@
       var h = CM.veri.hizli;
       /* İnceleme adresi: ?karsilama ile her açılışta gösterilir (başkan 06.12, yenileyince görsün). */
       var inceleme = /[?&]karsilama\b/.test(location.search);
-      if (!CM.karsilama || (!inceleme && h.al('karsilamaOgrenci', null))) return null;
+      if (!CM.karsilama || (!inceleme && h.al('karsilamaOgrenci2', null))) return null;
       return CM.veri.hazirla().then(function () {
-        return CM.karsilama.ac({ anahtar: 'karsilamaOgrenci', rol: 'ogrenci' });
+        return CM.karsilama.ac({ anahtar: 'karsilamaOgrenci2', rol: 'ogrenci' });
       });
     }
     var acilisBitti = surumDenetle().then(karsilama).then(function () { return CM.acilis ? CM.acilis.baslat() : null; });
