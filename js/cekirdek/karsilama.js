@@ -418,14 +418,39 @@
       ADIM_ZAMAN.forEach(function (z, i) { if (t >= z[0] && t < z[1]) a = i; });
       li.forEach(function (x, i) { x.classList.toggle('etkin', i === a); });
     }
+    /* Sahne yalnız görünürken oynar: sekme gizliyse ya da sahne ekranın dışına kaydırıldıysa canlandırma ve işaretleme durur
+       (zayıf telefonlarda boşuna işlemci harcanmaz, sayfa takılmaz); görününce kaldığı yerden sürer. */
+    /* Görünürlük sahnenin ekrandaki konumundan hesaplanır (kaydırma/boyut değişince); sahne henüz sayfaya eklenmemişse oynar sayılır. */
+    var bekleyen = null;
+    function ekranda() {
+      if (!k.isConnected) return true;
+      var b = k.getBoundingClientRect(), h = window.innerHeight || document.documentElement.clientHeight;
+      return b.bottom > 0 && b.top < h && b.width > 0;
+    }
+    function ayarla() {
+      var oyna = ekranda() && !document.hidden;
+      try { if (oyna) svg.unpauseAnimations(); else svg.pauseAnimations(); } catch (e) { /* yok say */ }
+      if (oyna && !saat) { saat = setInterval(isaretle, 200); isaretle(); }
+      else if (!oyna && saat) { clearInterval(saat); saat = null; }
+    }
+    function kaydi() { if (bekleyen) return; bekleyen = setTimeout(function () { bekleyen = null; ayarla(); }, 150); }
     if (hareket) {
-      saat = setInterval(isaretle, 200);
-      gizli = function () { try { if (document.hidden) svg.pauseAnimations(); else svg.unpauseAnimations(); } catch (e) { /* yok say */ } };
+      gizli = ayarla;
       document.addEventListener('visibilitychange', gizli);
+      window.addEventListener('scroll', kaydi, { passive: true, capture: true });
+      window.addEventListener('resize', kaydi);
+      window.addEventListener('focus', kaydi);
+      window.addEventListener('pageshow', kaydi);
+      ayarla(); setTimeout(ayarla, 700);   /* sahne sayfaya yerleştikten sonra bir kez daha bakılır */
     } else {
       li.forEach(function (x) { x.classList.add('etkin'); });
     }
-    return { sahne: k, adimlar: ol, durdur: function () { if (saat) clearInterval(saat); if (gizli) document.removeEventListener('visibilitychange', gizli); } };
+    return { sahne: k, adimlar: ol, durdur: function () {
+      if (saat) clearInterval(saat); saat = null; if (bekleyen) clearTimeout(bekleyen);
+      window.removeEventListener('scroll', kaydi, { capture: true }); window.removeEventListener('resize', kaydi);
+      window.removeEventListener('focus', kaydi); window.removeEventListener('pageshow', kaydi);
+      if (gizli) document.removeEventListener('visibilitychange', gizli);
+    } };
   }
 
 

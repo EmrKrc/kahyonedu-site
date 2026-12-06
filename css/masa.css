@@ -209,7 +209,7 @@ textarea.girdi{min-height:104px;resize:vertical;line-height:1.5}
 .sayi .girdi::-webkit-outer-spin-button,.sayi .girdi::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .sayi-birim{color:var(--yazi2);font-size:.9375rem}
 .cipler{display:flex;flex-wrap:wrap;gap:8px}
-.cip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 13px;border-radius:999px;border:1px solid var(--kenar);background:var(--yuzey);color:var(--yazi);font-weight:600;font-size:.9375rem}
+.cip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:8px 13px;border-radius:999px;border:1px solid var(--kenar);background:var(--yuzey);color:var(--yazi);font-weight:600;font-size:.9375rem}
 .cip[aria-pressed="true"]{background:var(--vurgu);border-color:var(--vurgu);color:var(--vurgu-ustu)}
 .dyb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .dyb-kutu{display:grid;gap:4px;padding:8px;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey2);font-size:.875rem;font-weight:600;text-align:center}
