@@ -25,6 +25,8 @@
     { kod: 'deneme', ad: 'Deneme gidişi', alan: 'de', aciklama: 'Son altı denemenin toplam neti (doğru/yanlış ayrıntısı gitmez).' },
     { kod: 'test', ad: 'Haftalık test toplamı', alan: 'ts', aciklama: 'Bu hafta çözülen soru, doğru, yanlış, boş toplamı.' },
     { kod: 'odev', ad: 'Ödev durumu', alan: 'od', aciklama: 'Ödevlerin tamamlandı mı, sürüyor mu.' },
+    { kod: 'guclu', ad: 'Güçlü yanların', alan: 'gy', aciklama: 'Kayıtlarından çıkan olumlu cümleler ve kanıtları. Notların girmez; sıralama ya da karşılaştırma yoktur.' },
+    { kod: 'ilgi', ad: 'İlgi alanların', alan: 'il', aciklama: '“Kendini tanı”da en çok ilgi duyduğun alanlar. Puan değildir, bir test sonucu da değildir.' },
     { kod: 'zayif', ad: 'Zorlanılan konular', alan: 'zk', yalniz: 'o', aciklama: 'Son 30 günde en az 20 soru çözülüp doğru oranı yarının altında kalan konular.' }
   ];
   var ASLA = ['Notlar', 'Hâl notları', 'Video adresleri', 'İlan profili', 'Tek tek test kayıtları', 'Saat saat çalışma dökümü'];
@@ -194,12 +196,36 @@
         : el('p', 'Bu ölçüte giren konu yok.'));
   }
 
+  /* ---------- güçlü yanlar ve ilgi alanları ---------- */
+  function gucluKart(o, sen) {
+    if (!o || !Array.isArray(o.gy) || !o.gy.length || !CM.paylasim || !CM.paylasim.gyYaz) return null;
+    var L = o.gy.map(function (x) { return CM.paylasim.gyYaz(x, !!sen); }).filter(Boolean);
+    if (!L.length) return null;
+    return kart('Güçlü yanlar',
+      el('p', { class: 'ikincil' }, (o.kime === 'v' ? 'Çocuğunuzun' : 'Öğrencinin') + ' kendi çalışma kayıtlarından' + ' çıkan olumlu noktalar. Her cümlenin kanıtı altında yazar; sıralama ya da karşılaştırma yoktur.'),
+      el('ul', { class: 'gy-liste' }, L.map(function (x) {
+        return el('li', el('b', x.c), el('span', { class: 'ikincil' }, 'Kanıt: ' + x.k));
+      })));
+  }
+  function ilgiKart(o, sen) {
+    if (!o || !Array.isArray(o.il) || !o.il.length || !CM.paylasim || !CM.paylasim.ILGI) return null;
+    var alanlar = o.il.map(function (k) { return CM.paylasim.ILGI.filter(function (a) { return a.kod === k; })[0]; }).filter(Boolean);
+    if (!alanlar.length) return null;
+    return kart('İlgi alanları',
+      el('p', { class: 'ikincil' }, (o.kime === 'v' ? 'Çocuğunuzun' : 'Öğrencinin') + ' “Kendini tanı” bölümünde en çok ilgi duyduğu alanlar' + (T.gecerli(o.it) ? ' (' + T.trTarih(o.it, { yil: true }) + ')' : '') + '. Puan ya da tanı değildir; ilgi zamanla değişebilir.'),
+      el('ul', { class: 'gy-liste' }, alanlar.map(function (a) { return el('li', el('b', a.ad), el('span', { class: 'ikincil' }, sen ? a.s : a.o)); })),
+      el('p', { class: 'ikincil' }, 'Bu bir test değil, kendini tanıma aracıdır. Kesin yönlendirme için okulun rehber öğretmeniyle görüşülmesi önerilir.'));
+  }
+
   /* ---------- ana işlev ---------- */
   function ozetCiz(kap, o, sec) {
     var kim = (sec && sec.kim) || 'veli';
     var kok = el('div', { class: 'yigin genis' });
     if (!o || o.tip !== 'ozet') { kok.appendChild(ui.bilgi('Özet okunamadı.', 'uyari')); kap.appendChild(kok); return kok; }
     kok.appendChild(ustKart(o, kim));
+    var gk = gucluKart(o, false), ik = ilgiKart(o, false);
+    if (gk) kok.appendChild(gk);
+    if (ik) kok.appendChild(ik);
 
     var kartlar = [], eksik = [];
     function bolum(alan, ad, fn, not) {
@@ -293,5 +319,7 @@
   ozetCiz.haftaAd = haftaAd;
   ozetCiz.toplamDk = toplamDk;
   ozetCiz.paylasKutu = paylasKutu;
+  ozetCiz.gucluKart = gucluKart;
+  ozetCiz.ilgiKart = ilgiKart;
   CM.ozetCiz = ozetCiz;
 })();

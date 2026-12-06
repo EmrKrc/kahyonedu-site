@@ -12,7 +12,8 @@ body.ks-acik > *:not(#karsilama){display:none!important}
 .ks-sahne svg{display:block;width:100%;height:auto;max-height:min(220px,36vh)}
 .ks-sahne-son{grid-area:son;font-size:1.1875rem;line-height:1.45;font-weight:600;max-width:36ch;text-wrap:balance}
 .ks-alt{display:none}
-@media (min-width:700px){
+/* iki sütun yalnız geniş ekranda ve yatay telefonda; tablet dikeyde başlık üç satıra bölünmesin diye tek sütun */
+@media (min-width:1000px),(max-height:520px) and (min-width:700px){
   .ks-hero{grid-template-columns:minmax(0,1fr) minmax(0,440px);grid-template-areas:"ust sahne" "son sahne";gap:16px 36px}
   .ks-sahne{justify-self:end}
 }
@@ -29,7 +30,7 @@ body.ks-acik > *:not(#karsilama){display:none!important}
 @media (max-width:900px){.ks-bolum{scroll-margin-top:124px}}
 .ks-bolum:focus{outline:none}
 .ks-bolum > h2{font-size:1.375rem;font-weight:700}
-.ks-bar{position:sticky;top:0;z-index:5;background:var(--zemin);border-bottom:1px solid var(--cizgi);padding-top:var(--ustg)}
+.ks-bar{position:-webkit-sticky;position:sticky;top:0;z-index:5;background:var(--zemin);border-bottom:1px solid var(--cizgi);padding-top:var(--ustg)}
 .ks-bar-ic{max-width:1040px;margin:0 auto;padding:8px 20px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
 .ks-bar-ad{display:inline-flex;align-items:center;gap:10px;font-weight:650;font-size:1.0625rem;min-width:0;justify-self:start}
 .ks-logo-k{display:block;width:32px;height:32px;flex:none}.ks-logo-k svg{width:100%;height:100%}
@@ -80,7 +81,10 @@ body.ks-acik > *:not(#karsilama){display:none!important}
 .ks-baglar a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 @media (max-width:480px){.ks-bar-ic{padding-left:12px;padding-right:12px}.ks-bar-ad{font-size:1rem}.ks-gec-ust{padding:8px 16px}.ks-her{padding:16px}.ks-ic{padding-left:16px;padding-right:16px}.ks-logo{width:52px;height:52px}.ks-qr{width:150px;height:150px;margin:0 auto}.ks-pay-yan{flex-basis:100%}.ks-sekmeler button{flex:1 1 calc(50% - 8px)}}
 @media (prefers-reduced-motion:no-preference){.ks-gecis{animation:ksGir .45s ease both}@keyframes ksGir{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
+@page{size:A4;margin:15mm}
 @media print{
+  .ks,.ks *{animation:none!important;transition:none!important}
+  .ks{opacity:1!important;transform:none!important}
   body.ks-acik{overflow:visible}
   body.ks-acik > *:not(#karsilama){display:none!important}
   .ks{position:static;overflow:visible;background:#fff;color:#000}
@@ -92,7 +96,7 @@ body.ks-acik > *:not(#karsilama){display:none!important}
   .ks-yazdir h2{font-size:15pt;margin:16px 0 6px}
   .ks-yazdir li{font-size:12pt;line-height:1.45;margin:0 0 4px 18px;list-style:disc}
   .ks-yz-alt{display:flex;gap:16px;align-items:center;margin-top:20px;font-size:12pt}
-  .ks-yazdir .ks-qr{width:130px;height:130px}
+  .ks-yazdir .ks-qr{width:38mm;height:38mm}
 }
 .ns-kisa h3{font-size:1.0625rem;margin-top:8px}
 .ns-kisa .ns-liste{margin-bottom:6px}
@@ -155,4 +159,3 @@ body.ks-acik > *:not(#karsilama){display:none!important}
   .ks-bolum{scroll-margin-top:76px}
 }
 @media (max-height:520px) and (min-width:700px){.ks-logo{display:none}.ks-ust h1{font-size:1.75rem}.ks-ana{font-size:1rem;margin-top:4px}.ks-sahne-son{font-size:1.0625rem}}
-@media (min-width:700px) and (max-width:1000px){.ks-ust h1{font-size:2rem}.ks-logo{width:52px;height:52px}}

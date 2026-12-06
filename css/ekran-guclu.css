@@ -1,0 +1,16 @@
+/* css/ekran-guclu.css — Güçlü yanlarım ekranı (gu-) ve özet kartlarındaki güçlü yan / ilgi listeleri (gy-). Gövde 16 px, ikincil 14 px, dokunma 44 px. */
+.gu-giris{font-size:1.0625rem;line-height:1.5;max-width:62ch;margin-bottom:4px}
+.gu-kart{gap:12px}
+.gu-alt-baslik{font-size:1.0625rem;margin-top:4px}
+.gy-liste{display:grid;gap:14px;margin:0}
+.gy-liste li{display:grid;gap:3px;padding-left:18px;position:relative;font-size:1rem;line-height:1.5}
+.gy-liste li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--vurgu)}
+.gy-liste b{font-weight:650}
+.gu-soru{max-width:640px;margin:0 auto;gap:14px}
+.gu-soru-ust{color:var(--yazi2);font-size:1rem}
+.gu-soru-metin{font-size:1.375rem;line-height:1.35;font-weight:650;min-height:3.8em;text-wrap:balance}
+.gu-secenekler{display:grid;gap:10px}
+.gu-secenekler .dugme{min-height:52px;font-size:1.0625rem;justify-content:center}
+.anahtar[disabled]{cursor:not-allowed}
+.py-kilit{display:block;margin-top:6px;color:var(--yazi2);font-size:.875rem;line-height:1.45}
+@media (min-width:600px){.gu-secenekler{grid-template-columns:repeat(3,1fr)}}

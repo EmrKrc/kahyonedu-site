@@ -156,6 +156,47 @@
   }
   function var_(n, ad) { return Object.prototype.hasOwnProperty.call(n, ad) && n[ad] !== undefined && n[ad] !== null; }
 
+
+  /* ---------- Güçlü yanlar ve ilgi alanları (özetin isteğe bağlı bölümleri) ----------
+     Güçlü yan: [kod, parametreler…]. Metin iki tarafta da AYNI şablondan üretilir (öğrenci "sen", veli/öğretmen üçüncü kişi);
+     bağlantıda serbest metin yerine yalnız kod, sayı ve ders adı taşınır. Her cümlenin kanıtı vardır; olumsuz ya da kıyaslayan şablon yoktur.
+     İlgi alanı: altı alandan en çok 3'ü (RIASEC yaklaşımı; puan taşınmaz). */
+  function sy(n) { return String(n).replace('.', ','); }
+  var GY_SABLON = {
+    ist: { t: 'snn', f: function (p, sen) { return { c: p[0] + ' dersinde istikrarlı' + (sen ? 'sın.' : '.'), k: 'Son ' + p[2] + ' haftada bu derse ' + p[1] + ' hafta çalıştı' + (sen ? 'n.' : '.') }; } },
+    duz: { t: 'n', f: function (p, sen) { return { c: sen ? 'Düzenli çalışıyorsun.' : 'Düzenli çalışıyor.', k: 'Üst üste ' + p[0] + ' haftadır haftada en az 3 gün çalıştı' + (sen ? 'n.' : '.') }; } },
+    zor: { t: 'n', f: function (p, sen) { return sen
+      ? { c: 'Zor günlerde de masaya oturabiliyorsun.', k: 'Zor ya da hafif gün dediğin ' + p[0] + ' günde yine de çalıştın.' }
+      : { c: 'Zor günlerde de çalışmayı sürdürüyor.', k: 'Zor ya da hafif gün olarak işaretlediği ' + p[0] + ' günde yine de çalıştı.' }; } },
+    hiz: { t: 'sn', f: function (p, sen) { return { c: p[0] + ' konularında hızlı ilerli' + (sen ? 'yorsun.' : 'yor.'), k: 'Son 14 günde bu dersten ' + p[1] + ' konuyu çalıştı' + (sen ? 'n.' : '.') }; } },
+    tek: { t: 'n', f: function (p, sen) { return { c: sen ? 'Tekrarı aksatmıyorsun.' : 'Tekrarı aksatmıyor.', k: p[0] + ' konunun en az 2 tekrarını tamamla' + (sen ? 'dın.' : 'dı.') }; } },
+    din: { t: 'nn', f: function (p, sen) { return { c: sen ? 'Çalışmayı dinlenmeyle dengeliyorsun.' : 'Çalışmayı dinlenmeyle dengeliyor.', k: 'Haftalık planında ' + p[0] + ' dinlenme günü var; son 14 günde ' + p[1] + ' gün çalıştı' + (sen ? 'n.' : '.') }; } },
+    den: { t: 'snnn', f: function (p, sen) { return { c: sen ? p[0] + ' netin yükseliyor.' : p[0] + ' neti yükseliyor.', k: 'Son ' + p[3] + ' denemede ' + sy(p[1]) + ' → ' + sy(p[2]) + ' net.' }; } },
+    soru: { t: 'n', f: function (p, sen) { return { c: sen ? 'Soru çözmeyi alışkanlık edindin.' : 'Soru çözmeyi alışkanlık edinmiş.', k: 'Son 30 günde ' + p[0] + ' soru çözdü' + (sen ? 'n.' : '.') }; } },
+    hdf: { t: 'n', f: function (p, sen) { return { c: sen ? 'Günlük hedefine sık ulaşıyorsun.' : 'Günlük hedefine sık ulaşıyor.', k: 'Son 14 günün ' + p[0] + ' gününde hedefine ulaştı' + (sen ? 'n.' : '.') }; } }
+  };
+  /* gyYaz([kod, …], sen) → {c: cümle, k: kanıt} | null (tanınmayan ya da eksik parametre) */
+  function gyYaz(x, sen) {
+    var sb = Array.isArray(x) && GY_SABLON[x[0]];
+    if (!sb || x.length - 1 !== sb.t.length) return null;
+    var p = x.slice(1), i;
+    for (i = 0; i < p.length; i++) if ((sb.t.charAt(i) === 'n') !== (typeof p[i] === 'number')) return null;
+    return sb.f(p, !!sen);
+  }
+  var ILGI = [
+    { kod: 'uy', ad: 'Yapmak ve uygulamak', s: 'Elinle bir şey yapmaktan, onarmaktan, makine ya da doğayla uğraşmaktan hoşlanırsın.', o: 'Elle bir şey yapmaktan, onarmaktan, makine ya da doğayla uğraşmaktan hoşlanıyor.' },
+    { kod: 'ar', ad: 'Araştırmak ve merak etmek', s: 'Merak ettiğin şeyi araştırmaktan, deneyip nedenini anlamaktan hoşlanırsın.', o: 'Merak ettiği şeyi araştırmaktan, deneyip nedenini anlamaktan hoşlanıyor.' },
+    { kod: 'ya', ad: 'Yaratmak', s: 'Resim, yazı, müzik ya da tasarım gibi kendini anlattığın işlerden hoşlanırsın.', o: 'Resim, yazı, müzik ya da tasarım gibi kendini anlattığı işlerden hoşlanıyor.' },
+    { kod: 'yd', ad: 'İnsanlara yardım etmek', s: 'İnsanlara bir şey öğretmekten, onları dinlemekten ve destek olmaktan hoşlanırsın.', o: 'İnsanlara bir şey öğretmekten, onları dinlemekten ve destek olmaktan hoşlanıyor.' },
+    { kod: 'gi', ad: 'Girişim ve yönetim', s: 'Bir grubu yönlendirmekten, bir fikri anlatıp ikna etmekten, bir şey kurmaktan hoşlanırsın.', o: 'Bir grubu yönlendirmekten, bir fikri anlatıp ikna etmekten, bir şey kurmaktan hoşlanıyor.' },
+    { kod: 'du', ad: 'Düzen ve planlama', s: 'Düzenli kayıt tutmaktan, plan yapmaktan, liste ve tablolarla çalışmaktan hoşlanırsın.', o: 'Düzenli kayıt tutmaktan, plan yapmaktan, liste ve tablolarla çalışmaktan hoşlanıyor.' }
+  ];
+  var ILGI_KOD = {};
+  ILGI.forEach(function (x) { ILGI_KOD[x.kod] = true; });
+  /* Yaş kuralı: 18 yaşından küçük öğrencide güçlü yanlar ve ilgi alanları her paylaşımda yer alır (çıkarılamaz).
+     Yaş belirtilmemişse ya da 18 ve üstüyse bölümler varsayılan olarak dahildir ama öğrenci çıkarabilir. */
+  function kilitli(profil) { return !!profil && profil.on8Alti === true; }
+
   // Özet v1: yalnız bilinen alanlar, denetlenmiş olarak yeni nesneye alınır.
   function ozetDenetle(n) {
     var c = { v: 1, tip: 'ozet' };
@@ -207,6 +248,16 @@
       if (x[1] !== 'bitti' && x[1] !== 'surer') throw hata('sema', a);
       return [desenli(x[0], D_KIMLIK, a), x[1], x[2] === '' ? '' : tarih(x[2], a)];
     });
+    if (var_(n, 'gy')) c.gy = dizi(n.gy, 6, 'gy', function (x, a) {
+      var sb = Array.isArray(x) && x.length >= 1 && x.length <= 5 && typeof x[0] === 'string' && Object.prototype.hasOwnProperty.call(GY_SABLON, x[0]) ? GY_SABLON[x[0]] : null;
+      if (!sb || x.length - 1 !== sb.t.length) throw hata('sema', a);
+      return [x[0]].concat(x.slice(1).map(function (v, i) { return sb.t.charAt(i) === 'n' ? sayi(v, -1000, 100000, a) : metin(v, 40, a); }));
+    });
+    if (var_(n, 'il')) {
+      c.il = dizi(n.il, 3, 'il', function (x, a) { if (typeof x !== 'string' || !ILGI_KOD[x]) throw hata('sema', a); return x; });
+      c.il = c.il.filter(function (x, i) { return c.il.indexOf(x) === i; });
+    }
+    if (var_(n, 'it')) c.it = tarih(n.it, 'it');
     return c;
   }
 
@@ -568,6 +619,17 @@
       }).slice(0, 5).map(function (id) { return kes(konuAdi[id], 60); });
     }
 
+    // Güçlü yanlar (kanıtlı, olumlu) ve ilgi alanları (envanter yapıldıysa): yalnız öğrencinin kayıtlarından; notlar hiçbir zaman girmez.
+    if (st.guclu && CM.guclu && typeof CM.guclu.hesapla === 'function') {
+      try { var gy = CM.guclu.hesapla(simdi); if (gy.length) ozet.gy = gy; } catch (e) { /* güçlü yanlar hesaplanamadıysa özet yine gider */ }
+    }
+    if (st.ilgi && CM.ilgi && typeof CM.ilgi.sonuc === 'function') {
+      try {
+        var il = CM.ilgi.sonuc();
+        if (il && Array.isArray(il.a) && il.a.length) { ozet.il = il.a.slice(0, 3); if (D_TARIH.test(String(il.t || '').slice(0, 10))) ozet.it = String(il.t).slice(0, 10); }
+      } catch (e) { /* yok say */ }
+    }
+
     // Ödev durumu (son 10 ödev)
     if (st.odev) {
       ozet.od = (CM.veri.al('odevler', []) || []).filter(function (o) {
@@ -632,6 +694,9 @@
     oneriUret: oneriUret,
     baglanti: baglanti,
     adrestenOku: adrestenOku,
+    gyYaz: gyYaz,
+    ILGI: ILGI,
+    kilitli: kilitli,
     // Sınama için saf yardımcılar
     _b64url: b64url,
     _kokYol: kokYol,

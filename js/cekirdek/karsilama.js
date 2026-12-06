@@ -27,6 +27,7 @@
     { b: 'Test ve deneme', m: 'Doğru, yanlış, boşunu yazarsın; net, sınavın kendi kuralıyla hesaplanır.' },
     { b: 'Gidişat', m: 'Hangi konuda zorlandığını ve zamanını derslere nasıl böldüğünü görürsün.' },
     { b: 'Bugün senin dersin', m: 'Uzun süredir bakmadığın ders öne çıkar.' },
+    { b: 'Güçlü yanların', m: 'Kayıtlarından çıkan olumlu cümleleri kanıtlarıyla görürsün. İstersen “Kendini tanı” ile ilgi alanlarını da keşfedersin.' },
     { b: 'Geri sayım', m: 'Sınav tarihine kaç gün kaldığı hep görünür.' },
     { b: 'Tekrar', m: 'Çalıştığın konu 1, 3, 7, 14 ve 30 gün sonra yeniden önüne gelir.' },
     { b: 'Video ve oynatma listesi', m: 'İzlediğin dersleri ve kaldığın dakikayı kaydedersin.' },
@@ -41,20 +42,24 @@
       { t: 'Bugün senin dersin: uzun süredir bakmadığın ders öne çıkar. Son kararı sen verirsin.' },
       { t: 'Konu, test, deneme, video ve tekrar takibin tek yerde.' },
       { t: 'Hedefini sen koyarsın. Özetini istediğin kişiyle, istediğin zaman sen paylaşırsın.' },
+      { t: 'Kayıtlarından güçlü yanlarını görürsün. İstersen “Kendini tanı” ile ilgi alanlarını da keşfedersin; bu bir test değildir.' },
       { t: 'Kimse seni başkasıyla kıyaslamaz. Kayıtların cihazında durur; hesap açmazsın.' }
     ] },
-    { kod: 'veli', ad: 'Veliyim', baslik: 'Veli için', ozet: 'Veli: çocuğunun paylaştığı haftalık özetten ne kadar çalıştığını ve dinlenip dinlenemediğini görür.', m: [
+    { kod: 'veli', ad: 'Veliyim', baslik: 'Veli için', ozet: 'Veli: çocuğunun paylaştığı haftalık özetten ne kadar çalıştığını, dinlenip dinlenemediğini ve güçlü yanlarını görür.', m: [
       { t: 'Çocuğunuzun haftasını özet olarak görürsünüz: ne kadar çalıştı, hangi derse ne kadar zaman ayırdı, dinlenebildi mi.' },
       { t: 'Özeti çocuğunuz seçip paylaşır. Kendi notları ona kalır.' },
       { t: 'İsterseniz çocuğunuza dinlenme günü önerebilirsiniz; kabul etmek onun kararıdır.' },
+      { t: 'Çocuğunuz 18 yaşından küçükse, paylaştığı özette güçlü yanları ve ilgi alanları her zaman yer alır; onu doğru yönlendirebilirsiniz.' },
+      { t: 'Özetin size kendiliğinden ulaşması, Ocak’ta gelecek sunucuyla mümkün olacak.', y: true },
       { t: 'Çocuğunuz 18 yaşından küçükse bilgileri, siz onay vermeden hiçbir yere gitmez. Onayı dilediğiniz an geri alırsınız.', y: true }
     ] },
-    { kod: 'ogretmen', ad: 'Öğretmenim', baslik: 'Öğretmen için', ozet: 'Öğretmen: öğrencilerin paylaştığı özetlerle sınıfın gidişatını görür, ödev verir.', m: [
+    { kod: 'ogretmen', ad: 'Öğretmenim', baslik: 'Öğretmen için', ozet: 'Öğretmen: öğrencilerin paylaştığı özetlerle sınıfın gidişatını, öğrencilerin güçlü yanlarını ve ilgi alanlarını görür, ödev verir.', m: [
       { t: 'Öğrencilerin paylaştığı özetlerle sınıfın gidişatını tek tabloda görürsünüz.' },
       { t: 'Ödev verirsiniz; ödev öğrencinin Bugün ekranında görünür.' },
       { t: 'Okul onayıyla sınıf açarsınız.', y: true },
       { t: 'Soru paylaşırsınız.', y: true },
       { t: 'Zorlanan öğrenciye sessizce ek çalışma verirsiniz; öğrencinin ekranında sıradan bir ödev gibi görünür.', y: true },
+      { t: 'Öğrencinin güçlü yanlarını ve ilgi alanlarını sınıf tablonuzda ve öğrenci sayfasında görür, ona göre yönlendirirsiniz.' },
       { t: 'Öğrenciler birbirinin bilgisini görmez.' }
     ] },
     { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', ozet: 'Okul yöneticisi: ücretsiz ve reklamsızdır; öğrenci bilgisi satılmaz, öğrenciler birbirinin bilgisini görmez.', m: [
@@ -62,6 +67,7 @@
       { t: 'Ücretsizdir, reklam yoktur. Öğrenci bilgisi satılmaz, kimseyle paylaşılmaz.' },
       { t: 'Herkes kendi yolunda: sıralama, liste ve öğrenciler arası mesaj yoktur.' },
       { t: 'Öğrencinin bilgilerini yalnız kendisi, paylaştığı öğretmeni ve velisi görür.' },
+      { t: 'Rehber öğretmenleriniz, öğrencinin paylaştığı güçlü yanlar ve ilgi alanlarıyla görüşmeye hazırlanabilir. Bu bir test değil, kendini tanıma aracıdır.' },
       { t: 'Veli toplantısında anlatmanız için yazdırılabilir tek sayfa aşağıdadır.' }
     ] }
   ];
@@ -74,12 +80,15 @@
       { q: 'İnternet olmadan çalışır mı?', a: 'Bir kez açtıktan sonra çoğu bölüm internetsiz de açılır. Video ve resmî sayfa bağlantıları internet ister.' },
       { q: 'Hangi sınavı seçeceğim? Sonra değiştirebilir miyim?', a: 'İlk açılışta hazırlandığın sınavı seçersin; istersen bu adımı atlarsın. Ayarlar’dan istediğin zaman değiştirirsin.' },
       { q: 'Ücretli bir bölümü var mı?', a: 'Hayır. Hepsi ücretsiz, hiçbir yerde reklam yok.' },
+      { q: 'Güçlü yanlarım ve “Kendini tanı” bir test mi?', a: 'Hayır. Kendini tanıma aracıdır; doğru ya da yanlış cevap yok, puan da yok. Güçlü yanların yalnız kendi kayıtlarından çıkar. Kesin yönlendirme için rehber öğretmenle konuş.' },
+      { q: 'Güçlü yanlarımı ve ilgi alanlarımı kim görür?', a: 'Sen. Özet bağlantısı hazırlarsan, bağlantıyı açan kişi de görür. 18 yaşından küçüksen velin ve öğretmenin seni doğru yönlendirebilsin diye bu bölümler paylaştığın her özette yer alır. 18 yaşındaysan ya da büyüksen çıkarabilirsin. Notların hiçbir zaman gitmez.' },
       { q: 'Öğretmenim ya da ailem neyi görür?', a: 'Yalnız senin paylaştığını. Paylaş ekranında hangi bilgilerin gideceğini sen işaretlersin ve göndermeden önce özeti görürsün. Notların özete girmez.' }
     ],
     veli: [
       { q: 'Çocuğumun neyi paylaştığını nasıl görürüm?', a: 'Çocuğunuz “Paylaş → Velime” ile bir bağlantı ya da karekod hazırlar. Açtığınızda özette yalnız çocuğunuzun seçtiği bilgiler bulunur.' },
       { q: 'Özeti nasıl alırım?', a: 'Çocuğunuz bağlantıyı size mesajla gönderir ya da karekodu telefonunuzla okutursunuz. Hesap açmanız gerekmez. Önerimiz, haftada bir Pazar günü birlikte bakmanızdır.' },
       { q: 'Çocuğumun notlarını görebilir miyim?', a: 'Hayır. Notlar çocuğun kendi çalışma defteridir ve özete girmez; çocuk rahat yazsın diye böyle tasarlandı. Siz haftalık özeti görürsünüz.' },
+      { q: 'Güçlü yanlar ve ilgi alanları nedir? Görür müyüm?', a: 'Çocuğunuzun kendi çalışma kayıtlarından çıkan olumlu cümleler ve isteğe bağlı bir ilgi envanteri; puan, sıralama ve karşılaştırma yoktur. Çocuğunuz özet bağlantısını paylaştığında görürsünüz; 18 yaşından küçükse bu bölümler her paylaşımda yer alır. Özet kendiliğinden gelmez; bu, Ocak’ta gelecek sunucuyla mümkün olacak.', y: true },
       { q: 'Ücret ya da reklam var mı?', a: 'Hayır. Çalışma Masası her zaman ücretsizdir ve reklam göstermez.' },
       { q: 'Bilgiler satılıyor mu?', a: 'Hayır. Çocuğunuzun bilgileri satılmaz, kimseyle paylaşılmaz. Kayıtlar cihazlarda durur; bizim sunucumuza gitmez.' },
       { q: 'Çocuğum 18 yaşından küçükse?', a: 'Çocuk, paylaşmadan önce sizin bildiğinizi onaylar. Onayı sizin vermeniz ve dilediğinizde geri almanız yakında.', y: true }
@@ -88,6 +97,7 @@
       { q: 'Öğrencim tabloma nasıl eklenir?', a: 'Öğretmen ekranında sınıf oluşturursunuz. Öğrenci kendi masasında “Paylaş → Öğretmenime” ile bağlantı ya da karekod hazırlar; siz açınca öğrenci sınıfınıza eklenir. Bağlantı göndermeyen öğrenci eklenmez.' },
       { q: 'Ödevi nasıl veririm?', a: 'Ödevi hazırlayınca bir bağlantı oluşur; bunu öğrencilere mesajla gönderirsiniz. Öğrenci açınca ödev Bugün ekranında görünür. Bitirdiğinde sonraki özetinde size yansır.' },
       { q: 'Öğrencilerin özel bilgilerini görür müyüm?', a: 'Hayır. Yalnız öğrencinin sizinle paylaşmayı seçtiği özeti görürsünüz: çalışma süreleri, konu, test ve deneme özetleri gibi. Adı, okulu, telefonu ve notları özette yer almaz; öğrenciyi takma adıyla ya da sizin verdiğiniz adla görürsünüz.' },
+      { q: 'Güçlü yanları ve ilgi alanlarını nerede görürüm?', a: 'Öğrenci özetini size paylaşınca, sınıf tablosunda “İlgi alanları” sütununda ve öğrencinin sayfasında “Güçlü yanlar” ile “İlgi alanları” kartlarında. 18 yaşından küçük öğrencide bu bölümler her paylaşımda yer alır.' },
       { q: 'Ücret var mı?', a: 'Hayır. Çalışma Masası ücretsizdir ve reklam göstermez.' },
       { q: 'Sınıfım nerede durur, kaybolur mu?', a: 'Sınıfınız yalnız sizin cihazınızda, bu tarayıcıda durur. Tarayıcı verisini silerseniz silinir; öğretmen ekranından yedek alıp geri yükleyebilirsiniz.' },
       { q: 'Sınıf açmak için okul onayı gerekiyor mu?', a: 'Bugün sınıfı kendi cihazınızda hemen açarsınız. Okul onayıyla sınıf açma yakında.', y: true }
@@ -97,6 +107,7 @@
       { q: 'Velilere nasıl anlatırız?', a: 'Bu sayfanın en altındaki “Yazdır” düğmesi tek sayfalık bir özet hazırlar: sözümüz, kimler için olduğu ve karekod. Veli toplantısında dağıtabilirsiniz.' },
       { q: 'Öğrenci bilgisi nerede durur?', a: 'Öğrencinin kendi cihazında. Bizim sunucumuza gitmez, okula da kendiliğinden ulaşmaz. Öğretmen yalnız öğrencinin paylaştığını görür.' },
       { q: 'Kurumsal anlaşma ya da ödeme gerekir mi?', a: 'Hayır. Sözleşme, kayıt ya da ödeme yoktur; her zaman ücretsizdir.' },
+      { q: 'Rehber öğretmenlerimiz güçlü yanları ve ilgi alanlarını nasıl kullanır?', a: 'Öğrenci özetini rehber öğretmene de paylaşabilir. Bu bölümler görüşmeye başlamak için bir zemin sağlar; bir test ya da tanı değildir.' },
       { q: 'Öğrenciler birbirinin bilgisini görür mü?', a: 'Hayır. Sıralama, liste ve öğrenciler arası mesaj yoktur.' },
       { q: 'Öğretmen hesapları nasıl doğrulanır?', a: 'Okulun resmî e-postasıyla onay yakında. Bugün öğretmen ekranı hesap gerektirmez.', y: true }
     ]
@@ -354,7 +365,10 @@
           var k = null;
           adlar.forEach(function (x) { if (!k && gorunen[x[0]]) k = x[0]; });
           if (k === 'rol') k = rol;
-          if (k) isaret(k);
+          if (k) { isaret(k); return; }
+          // Hiçbir bölüm bandında değilken: sayfanın başındaysa ya da Sözümüz'ün altına inildiyse vurgu kalkar (bölümler arası boşlukta değişmez).
+          var ilk = bolumler.sinav.getBoundingClientRect(), son = bolumler.soz.getBoundingClientRect();
+          if (ilk.top > window.innerHeight * 0.4 || son.bottom < window.innerHeight * 0.3) isaret(null);
         }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
         adlar.forEach(function (x) { x[1].setAttribute('data-ks-b', x[0]); gozlem.observe(x[1]); });
       }
@@ -376,6 +390,10 @@
       d.addEventListener('click', function () { CM.karsilama.ac({ rol: d.getAttribute('data-ks-hakkinda') || 'ogrenci', son: 'Kapat' }); });
     });
   }
-  function basla() { dugmeBagla(); sayfaBaslat(); }
+  /* Yalnız yazdırma denetimi için: ?karsilama&yazdir adresi karşılamayı sayfa yüklenirken hemen açar (PDF çıktısı almak için). Ziyaretçiye görünmez. */
+  function yazdirKancasi() {
+    if (/[?&]karsilama/.test(window.location.search) && /[?&]yazdir/.test(window.location.search) && !document.body.getAttribute('data-ks')) CM.karsilama.ac({ rol: 'ogrenci', son: 'Kapat' });
+  }
+  function basla() { dugmeBagla(); sayfaBaslat(); yazdirKancasi(); }
   if (document.readyState === 'complete' || document.readyState === 'interactive') basla(); else document.addEventListener('DOMContentLoaded', basla);
 })();

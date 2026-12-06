@@ -9,7 +9,7 @@
   var IC_GUNLUK = '_gunluk', IC = '_ic';
 
   var NESNE = ['profil', 'haller', 'destek', 'takvimIsaret', 'gunler', 'dinlenme', 'konular', 'plan', 'erteleme', 'rozetler', 'ilanProfil', 'ayarlar',
-    'sayac', 'ilkGun', 'veli_ayar'];
+    'sayac', 'ilkGun', 'veli_ayar', 'ilgi'];
   var DIZI = ['ozelKonular', 'yanlislar', 'gizliKonular', 'testler', 'denemeler', 'videolar', 'notlar', 'odevler', 'paylasimlar',
     'veli_ogrenciler', 'ogr_siniflar'];
 

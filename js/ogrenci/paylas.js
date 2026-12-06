@@ -10,8 +10,8 @@
 
   var DURUST = 'Veli ve öğretmen bağlantısı şimdilik öğrencinin paylaşım bağlantısıyla çalışır. Otomatik eşitleme, Türkiye\'deki sunucumuzda güvenlik kurulumu tamamlanınca gelecek.';
   var KIME = {
-    veli: { ad: 'Velime', kisi: 'Velin', kod: 'v', tur: 'veli', varsayilan: { sure: 1, dinlenme: 1, dersSure: 1, konu: 1, odev: 1 } },
-    ogretmen: { ad: 'Öğretmenime', kisi: 'Öğretmenin', kod: 'o', tur: 'ogretmen', varsayilan: { sure: 1, dinlenme: 1, dersSure: 1, ihmal: 1, konu: 1, deneme: 1, test: 1, odev: 1, zayif: 1 } }
+    veli: { ad: 'Velime', kisi: 'Velin', kod: 'v', tur: 'veli', varsayilan: { sure: 1, dinlenme: 1, dersSure: 1, konu: 1, odev: 1, guclu: 1, ilgi: 1 } },
+    ogretmen: { ad: 'Öğretmenime', kisi: 'Öğretmenin', kod: 'o', tur: 'ogretmen', varsayilan: { sure: 1, dinlenme: 1, dersSure: 1, ihmal: 1, konu: 1, deneme: 1, test: 1, odev: 1, zayif: 1, guclu: 1, ilgi: 1 } }
   };
   var akis = null;      // {kime, adim:'once'|'satir'|'onizleme'|'baglanti', satirlar:{kod:bool}, ozet, baglanti, veliBiliyor}
   var odakBaslik = false;
@@ -52,8 +52,12 @@
   }
   CM.paylasDurum = paylasDurum;
 
+  /* Güçlü yanlar ve ilgi alanları: 18 yaşından küçük öğrencide her paylaşımda yer alır ve çıkarılamaz (kilitli);
+     diğerlerinde varsayılan dahildir, öğrenci çıkarabilir. İlgi satırı yalnız "Kendini tanı" yapıldıysa listelenir. */
+  function kilitli() { return !!(CM.paylasim && CM.paylasim.kilitli && CM.paylasim.kilitli(V.al('profil', {}) || {})); }
+  function ilgiVar() { return !!(CM.ilgi && CM.ilgi.sonuc && CM.ilgi.sonuc()); }
   function satirTanim(kime) {
-    return (CM.ozetCiz ? CM.ozetCiz.SATIRLAR : []).filter(function (s) { return !s.yalniz || s.yalniz === KIME[kime].kod; });
+    return (CM.ozetCiz ? CM.ozetCiz.SATIRLAR : []).filter(function (s) { return (!s.yalniz || s.yalniz === KIME[kime].kod) && (s.kod !== 'ilgi' || ilgiVar()); });
   }
   function satirAd(kod) {
     var L = CM.ozetCiz ? CM.ozetCiz.SATIRLAR : [], i;
@@ -64,6 +68,9 @@
     var son = sonPaylasim(kime), c = {};
     if (son && Array.isArray(son.satirlar) && son.satirlar.length) son.satirlar.forEach(function (k) { c[k] = true; });
     else Object.keys(KIME[kime].varsayilan).forEach(function (k) { c[k] = true; });
+    // Önceki bağlantı bu bölümlerden önce hazırlandıysa varsayılan dahildir; öğrenci daha önce bilerek çıkardıysa (g2) o seçim korunur.
+    if (!(son && son.g2)) { c.guclu = true; c.ilgi = true; }
+    if (kilitli()) { c.guclu = true; c.ilgi = true; }
     return c;
   }
 
@@ -131,9 +138,14 @@
       el('p', k.kisi + ' yalnız açık bıraktığın satırları görür. Kapalı satır karşı tarafta “paylaşılmadı” diye görünür.'));
     var liste = el('div');
     satirTanim(akis.kime).forEach(function (s) {
+      var kil = kilitli() && (s.kod === 'guclu' || s.kod === 'ilgi');
+      if (kil) akis.satirlar[s.kod] = true;
+      var dugme = ui.anahtar({ acik: !!akis.satirlar[s.kod], etiket: s.ad + (kil ? ' (her paylaşımda yer alır)' : ''), degisti: function (v) { akis.satirlar[s.kod] = v; if (v) uyari.hidden = true; } });
+      if (kil) { dugme.disabled = true; dugme.setAttribute('aria-disabled', 'true'); }
       liste.appendChild(el('div', { class: 'ayar-satir' },
-        el('div', el('b', s.ad), el('small', s.aciklama)),
-        ui.anahtar({ acik: !!akis.satirlar[s.kod], etiket: s.ad, degisti: function (v) { akis.satirlar[s.kod] = v; if (v) uyari.hidden = true; } })));
+        el('div', el('b', s.ad), el('small', s.aciklama),
+          kil ? el('small', { class: 'py-kilit' }, 'Velin ve öğretmenin seni doğru yönlendirebilsin diye bu bölüm her paylaşımda yer alır.') : null),
+        dugme));
     });
     kart.appendChild(liste);
     kart.appendChild(uyari);
@@ -151,6 +163,7 @@
   function ozetHazirla() {
     var st = {};
     satirTanim(akis.kime).forEach(function (s) { st[s.kod] = akis.satirlar[s.kod] ? 1 : 0; });
+    if (kilitli()) { st.guclu = 1; st.ilgi = 1; }
     return CM.paylasim.ozetUret({ kime: KIME[akis.kime].kod, satirlar: st });
   }
 
@@ -172,7 +185,7 @@
         akis.baglanti = CM.paylasim.baglanti(k.tur, kod);
         var satirlar = satirTanim(akis.kime).filter(function (s) { return akis.satirlar[s.kod]; }).map(function (s) { return s.kod; });
         return V.degistir('paylasimlar', function (L) {
-          L.push({ id: V.kimlik(), kime: akis.kime, tarih: new Date().toISOString(), satirlar: satirlar });
+          L.push({ id: V.kimlik(), kime: akis.kime, tarih: new Date().toISOString(), satirlar: satirlar, g2: 1 });
           if (L.length > 60) L.splice(0, L.length - 60);
         }, []);
       }).then(function () { adimGit('baglanti'); }, function (e) {

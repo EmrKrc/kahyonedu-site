@@ -75,6 +75,12 @@
     adGuncelle(o);
     return 'hafta';
   }
+  /* Güçlü yanlar ve ilgi alanları: öğrencinin bu alanları taşıyan en son özeti. */
+  function sonAlanli(o, alan) { var i; for (i = o.ozetler.length - 1; i >= 0; i--) if (Array.isArray(o.ozetler[i][alan]) && o.ozetler[i][alan].length) return o.ozetler[i]; return null; }
+  function ilgiAdlari(o) {
+    var oz = sonAlanli(o, 'il');
+    return oz ? oz.il.map(function (k) { var a = P.ILGI.filter(function (x) { return x.kod === k; })[0]; return a ? a.ad : null; }).filter(Boolean) : [];
+  }
   function adGuncelle(o) { var oz = sonOzet(o); if (oz && oz.a) o.takmaAd = oz.a; }
 
   // Karışık metinden (mesaj yığını) paylaşım kodlarını ayıklar; yinelenenler teke iner.
@@ -671,7 +677,7 @@
     sec.classList.add('ogr-sirala');
     var odevVar = s.odevler.length > 0;
     var tablo = el('table', { class: 'tablo yigilir ogr-tablo' }, el('caption', { class: 'gizli' }, s.ad + ' öğrenci tablosu'),
-      el('thead', el('tr', ['Öğrenci', 'Son özet', 'Haftalık süre', 'Gün', 'Önceki haftaya göre', 'Son deneme', 'Konu', 'Ödev', 'Durum'].map(function (b, i) {
+      el('thead', el('tr', ['Öğrenci', 'Son özet', 'Haftalık süre', 'Gün', 'Önceki haftaya göre', 'Son deneme', 'Konu', 'Ödev', 'İlgi alanları', 'Durum'].map(function (b, i) {
         return el('th', { scope: 'col', class: i >= 2 && i <= 3 || i === 6 ? 'r' : null }, b);
       }))),
       el('tbody', sirala(M).map(function (m) {
@@ -685,6 +691,7 @@
           td('Son deneme', !m.denemeVar ? paylasilmadi() : m.net == null ? ikincil('deneme yok') : [ui.sayi(m.net) + ' net', m.netOnce != null ? el('span', { class: 'ikincil ogr-blok' }, 'öncekine göre ' + fark(m.net - m.netOnce)) : null]),
           td('Konu', m.konu == null ? paylasilmadi() : '%' + Math.round(m.konu * 100), 'r'),
           td('Ödev', !odevVar ? ikincil('—') : (!m.odev.bitti && !m.odev.surer) ? ikincil('bilgi yok') : [m.odev.bitti + ' / ' + s.odevler.length + ' bitti', m.odev.yok ? el('span', { class: 'ikincil ogr-blok' }, m.odev.yok + ' ödevde bilgi yok') : null], odevVar ? null : 'ogr-bos'),
+          td('İlgi alanları', ilgiAdlari(o).length ? ilgiAdlari(o).join(', ') : ikincil('—')),
           td('Durum', durumHucre(m), durumBos(m) ? 'ogr-bos' : null));
       })));
     // Arama: satırları yeniden çizmeden gizler (odak ve yazılan metin yerinde kalır). Ok tuşları ad bağlantıları arasında gezer.
@@ -815,6 +822,12 @@
         veri: sonW.g.map(function (dk, i) { var g = (i + 1) % 7, ara = dn.indexOf(g) >= 0 && !dk, yok = i > hazirGun && !dk; return { ad: T.GUN_KISA[g], uzunAd: T.GUN[g] + (yok ? ' (özet hazırlandığında henüz gelmemişti)' : ''), deger: dk, tur: ara || yok ? 'bos' : null, not: yok ? '—' : ara ? 'ara' : null }; }),
         ozet: (sonW.sr != null ? sonW.sr : sonW.g.filter(function (x) { return x > 0; }).length) + ' gün çalışıldı' + (sonW.hd ? '; günlük hedefi ' + T.dkYaz(sonW.hd) + ' (kesikli çizgi)' : '') + (dn.length ? '; “ara” öğrencinin planlı dinlenme günüdür.' : '.') + (hazirGun < 6 ? ' Özet ' + T.GUN[(hazirGun + 1) % 7] + ' günü hazırlandı; sonraki günler henüz yaşanmamıştı (—).' : '') }));
     } else kS.appendChild(el('p', 'Öğrenci süre satırını paylaşmadı.'));
+    // güçlü yanlar ve ilgi alanları (öğrenci paylaştıysa; 18 yaşından küçüklerde her paylaşımda yer alır)
+    var gyOz = sonAlanli(o, 'gy'), ilOz = sonAlanli(o, 'il');
+    var gyKart = gyOz ? CM.ozetCiz.gucluKart(gyOz, false) : null, ilKart = ilOz ? CM.ozetCiz.ilgiKart(ilOz, false) : null;
+    if (gyKart) sol.appendChild(gyKart);
+    if (ilKart) sol.appendChild(ilKart);
+    if ((gyKart || ilKart) && (gyOz || ilOz) !== oz) sol.appendChild(ikincil('Bu bölümler ' + haftaAd((gyOz || ilOz).hb) + ' özetindendir.'));
     sol.appendChild(kS);
 
     // deneme
