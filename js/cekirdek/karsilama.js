@@ -189,7 +189,13 @@
       if (!hareketsiz()) kok.classList.add('ks-gecis');
       var ic = el('div', { class: 'ks-ic' });
       var bolumler = {};
-      function git(kod) { var h = bolumler[kod]; if (!h) return; h.scrollIntoView({ behavior: hareketsiz() ? 'auto' : 'smooth', block: 'start' }); try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+      function git(kod) {
+        var h = bolumler[kod]; if (!h) return;
+        // scroll-margin'e (eski Safari'de yok) güvenilmez: yapışkan çubuğun yüksekliği elle düşülür; behavior desteklenmezse anında kayar.
+        var cubuk = kok.querySelector('.ks-bar'), y = h.getBoundingClientRect().top + (window.pageYOffset || 0) - (cubuk ? cubuk.offsetHeight : 0) - 8;
+        try { window.scrollTo({ top: Math.max(0, y), behavior: hareketsiz() ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
+        try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ }
+      }
       var gec = el('button', { type: 'button', class: 'dugme ana ks-gec-ust' }, o.son || 'Masama geç');
       var nav = el('nav', { class: 'ks-nav', 'aria-label': 'Sayfa bölümleri' });
       var navDugme = {}, etkin = null;
