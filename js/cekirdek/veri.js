@@ -13,7 +13,7 @@
   var DIZI = ['ozelKonular', 'yanlislar', 'gizliKonular', 'testler', 'denemeler', 'videolar', 'notlar', 'odevler', 'paylasimlar',
     'veli_ogrenciler', 'ogr_siniflar'];
 
-  /* ---------- eski adresten taşıma (kahyon.com.tr/calisma → kahyonedu.com.tr) ----------
+  /* ---------- eski adresten taşıma (kahyon.com.tr/calisma → kahyonmasa.com.tr) ----------
      Eski adresteki köprü sayfası, o cihazdaki kayıtları sıkıştırıp adresin # kısmında getirir (#tasi=…&geri=…; # kısmı sunucuya gitmez).
      Bu dosya yüklenir yüklenmez # temizlenir ve asıl # (ör. veli özeti #p=…) geri konur; kayıtlar hazirla() içinde,
      yalnız bu cihazda yeni adreste henüz kayıt yoksa yazılır (yeni adresteki kayıtların üstüne asla yazılmaz). */
@@ -286,7 +286,7 @@
         if (V.tasima && V.tasima.durum !== 'hata') setTimeout(function () {
           if (!CM.ui || !CM.ui.bildir) return;
           CM.ui.bildir(V.tasima.durum === 'tasindi'
-            ? 'Masan yeni adresine taşındı: kahyonedu.com.tr. Kayıtların da seninle geldi.'
+            ? 'Masan yeni adresine taşındı: kahyonmasa.com.tr. Kayıtların da seninle geldi.'
             : 'Bu cihazda yeni adreste zaten kayıtların var; üstüne yazılmadı. Eski kayıtlar gerekirse eski adreste duruyor.');
         }, 1800);
         try {

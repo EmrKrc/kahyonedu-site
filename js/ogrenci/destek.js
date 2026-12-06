@@ -10,7 +10,7 @@
   'use strict';
   var CM = window.CM = window.CM || {};
   var ui = CM.ui, el = ui.el, T = ui.tarih, V = CM.veri, S = CM.sinav;
-  var ADRES = 'kahyonedu.com.tr';
+  var ADRES = 'kahyonmasa.com.tr';
   var HAL = [null, 'Çok zor', 'Zor', 'Orta', 'İyi', 'Çok iyi'];
   var D0 = { neden: '', hafifGunler: [], zorNot: {}, besDk: [] };
 
