@@ -182,6 +182,51 @@
     });
   };
 
+  /* "Kısmen hatırladım": basamak aynı kalır, aynı aralık yeniden işler. */
+  takip.tekrarAyni = function (id) {
+    var c = baglam(), bugun = T.bugun();
+    return konuYaz(id, function (k) { return H.ayni(k, bugun, c); }, function (y) {
+      return konuAd(id) + ': aynı basamakta kalır.' + sonrakiCumle(y);
+    });
+  };
+  /* Denemede "bilmiyordum" işaretli konu: henüz takipte değilse tekrar merdivenine girer (yarın). Takipteyse dokunulmaz. */
+  takip.tekrarGir = function (id) {
+    var c = baglam(), bugun = T.bugun(), k = (V.al('konular', {}) || {})[id];
+    if (k && +k.d >= 1) return Promise.resolve(false);
+    return konuYaz(id, function () { return { d: 1, b: 0, son: bugun, sonraki: H.tarih(bugun, 1, c) }; }, konuAd(id) + ' Tekrar listene eklendi.').then(function () { return true; });
+  };
+
+  /* "Önce hatırla, sonra bak": kitaba bakmadan aklında kalanı yaz (atlanabilir), sonra kontrol et ve kendini değerlendir. Yazılan metin kaydedilmez. */
+  function hatirlaPencere(x) {
+    var yaz = ui.metinAlani({ satir: 4, en: 600, yer: 'Aklında kalanlar: kavramlar, kurallar, örnekler…' });
+    var govde = el('div', { class: 'yigin' });
+    var p;
+    function bitir(fn) { return function () { p.kapat(); fn(x.id); }; }
+    function ilk() {
+      while (govde.firstChild) govde.removeChild(govde.firstChild);
+      govde.appendChild(el('p', el('b', x.ad), x.dersAd ? ' · ' + x.dersAd : ''));
+      govde.appendChild(el('p', 'Kitabına ya da notuna bakmadan, bu konuda aklında kalanları yaz ya da kendine söyle. Hatırlamaya çalışmak, tekrarı kalıcı yapar.'));
+      govde.appendChild(ui.alan('Aklımda kalanlar (isteğe bağlı)', yaz, { ipucu: 'Yazdıkların kaydedilmez; yalnız bu pencerede durur.' }));
+      govde.appendChild(el('div', { class: 'dugmeler' },
+        ui.dugme('Şimdi kontrol et', { tur: 'ana', tikla: ikinci }),
+        ui.dugme('Bu adımı atla', { tur: 'sade', tikla: ikinci })));
+    }
+    function ikinci() {
+      var yazilan = yaz.value.trim();
+      while (govde.firstChild) govde.removeChild(govde.firstChild);
+      govde.appendChild(el('p', 'Şimdi kitabına ya da notuna bak. Yazdıklarını kontrol et: neyi hatırladın, neyi unuttun?'));
+      if (yazilan) govde.appendChild(el('blockquote', { class: 'tk-hatirla-yazi' }, yazilan));
+      govde.appendChild(el('p', { class: 'ikincil' }, 'Ne kadar hatırladığını dürüstçe seç. “Hatırlamadım” demek kötü değildir; konu yakında yeniden önüne gelir.'));
+      govde.appendChild(el('div', { class: 'tk-hatirla-sec' },
+        ui.dugme('İyi hatırladım', { tur: 'ana', simge: 'tik', tikla: bitir(takip.tekrarIyi) }),
+        ui.dugme('Kısmen hatırladım', { tur: 'ikinci', tikla: bitir(takip.tekrarAyni) }),
+        ui.dugme('Hatırlamadım', { tur: 'ikinci', tikla: bitir(takip.tekrarZor) })));
+    }
+    ilk();
+    p = ui.pencere({ baslik: 'Önce hatırla, sonra bak', icerik: [govde], eylemler: [{ ad: 'Vazgeç', tur: 'sade' }] });
+    setTimeout(function () { try { yaz.focus(); } catch (e) { /* yok say */ } }, 60);
+  }
+
   /* Rozet kolu ve Bugün ekranı için: bugün tekrar zamanı gelen konular.
      → {liste:[{id, ad, ders, dersAd, b, son, sonraki}], sirada:[…aynı biçim], toplam, sinir, dinlenme} */
   takip.tekrarBugun = function () {
@@ -234,7 +279,8 @@
   }
   function eylemler(x) {
     return el('div', { class: 'tk-tekrar-eylem' },
-      ui.dugme('İyi hatırladım', { tur: 'ana', simge: 'tik', etiket: x.ad + ': tekrar ettim, iyi hatırladım', tikla: function () { takip.tekrarIyi(x.id); } }),
+      ui.dugme('Önce hatırla, sonra bak', { tur: 'ana', simge: 'tekrar', etiket: x.ad + ': önce hatırlamayı dene, sonra kontrol et', tikla: function () { hatirlaPencere(x); } }),
+      ui.dugme('İyi hatırladım', { tur: 'ikinci', simge: 'tik', etiket: x.ad + ': tekrar ettim, iyi hatırladım', tikla: function () { takip.tekrarIyi(x.id); } }),
       ui.dugme('Zorlandım', { tur: 'ikinci', etiket: x.ad + ': tekrar ettim, zorlandım', tikla: function () { takip.tekrarZor(x.id); } }),
       ui.dugme('Kısa test sonucu gir', { tur: 'sade', simge: 'test', etiket: x.ad + ': kısa test sonucu gir', tikla: function () { testPencere(x); } }));
   }

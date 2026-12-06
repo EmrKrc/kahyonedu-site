@@ -14,3 +14,6 @@
 .anahtar[disabled]{cursor:not-allowed}
 .py-kilit{display:block;margin-top:6px;color:var(--yazi2);font-size:.875rem;line-height:1.45}
 @media (min-width:600px){.gu-secenekler{grid-template-columns:repeat(3,1fr)}}
+.tk-hatirla-yazi{margin:0;padding:10px 14px;border-left:3px solid var(--vurgu);background:var(--yuzey2);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem;line-height:1.5}
+.tk-hatirla-sec{display:grid;gap:10px}
+@media (min-width:560px){.tk-hatirla-sec{grid-template-columns:repeat(3,auto);justify-content:start}}
