@@ -570,7 +570,7 @@
   /* oneriAc({rol:'Öğrenci|Veli|Öğretmen', ekran, sinav, siz, kucuk}) → "Öneri ve hata bildir" penceresi.
      Sunucu yok: ileti kişinin kendi e-posta uygulamasında açılır (mailto) ya da metin kopyalanır.
      Otomatik eklenenler görünür ve tek tek silinebilir. Çalışma kaydı ve kişisel bilgi hiç eklenmez; cihazda hiçbir şey saklanmaz. */
-  var DESTEK = 'destek@kahyon.com.tr';
+  var DESTEK = 'calisma@kahyon.com.tr';
   function oneriAc(o) {
     o = o || {};
     var siz = !!o.siz, tur = 'Hata', g = window.innerWidth || 0;

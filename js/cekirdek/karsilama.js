@@ -129,7 +129,7 @@
       { q: 'Hangi sınavları kapsıyor?', a: 'Ortaokulda LGS, lisede YKS ve MSÜ; mezun ve yetişkinler için KPSS, ALES, DGS, YDS ve AGS.' },
       { q: 'Okuldaki telefon kuralıyla çelişir mi?', a: 'Hayır. Çalışma Masası evde, öğrencinin kendi zamanında kullanılır; okulda telefon kuralınız aynen sürer.' },
       { q: 'Farklı ihtiyacı olan öğrenciler kullanabilir mi?', a: 'Evet. Ayarlar’dan yazı büyütülür ve tema seçilir; cihazda hareketi azaltma tercihi açıksa canlandırmalar durur. Ekran okuyucular için başlıklar ve etiketler eklenmiştir.' },
-      { q: 'Bir sorun ya da öneriyi nereye iletiriz?', a: 'Her sayfanın sık sorulanlar bölümündeki “Bize yaz” ile destek@kahyon.com.tr adresine yazabilirsiniz; cevabı bir insan verir.' }
+      { q: 'Bir sorun ya da öneriyi nereye iletiriz?', a: 'Her sayfanın sık sorulanlar bölümündeki “Bize yaz” ile calisma@kahyon.com.tr adresine yazabilirsiniz; cevabı bir insan verir.' }
     ]
   };
 
@@ -534,9 +534,9 @@
         k.appendChild(bizeYaz());
         return k;
       }
-      /* Soru ve öneri kanalı: e-posta uygulaması destek@ adresine, konusu ve şablonu hazır açılır (sunucuya bir şey gitmez). */
+      /* Soru ve öneri kanalı: e-posta uygulaması calisma@ adresine, konusu ve şablonu hazır açılır (sunucuya bir şey gitmez). */
       function bizeYaz() {
-        var ADR = 'destek@kahyon.com.tr';
+        var ADR = 'calisma@kahyon.com.tr';
         function posta(konu, govde) { return 'mailto:' + ADR + '?subject=' + encodeURIComponent(konu) + '&body=' + encodeURIComponent(govde); }
         var soru = el('a', { class: 'dugme ana', href: posta('Çalışma Masası · Soru', 'Sorum:\n\n\n(Ad, okul ya da telefon yazman gerekmez.)') }, 'Bize yaz');
         var oneri = el('a', { class: 'dugme ikinci', href: posta('Çalışma Masası · Öneri', 'Ne olsun?\n\n\nHangi işini kolaylaştırır?\n\n\nHangi ekranda?\n\n\n(Ad, okul ya da telefon yazman gerekmez.)') }, 'Öneri ver');
