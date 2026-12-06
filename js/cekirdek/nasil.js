@@ -210,6 +210,23 @@
   }
   function hareketsiz() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } }
 
+  /* En üstte karşılama sayfasının kısa hâli: Sözümüz + rol başına bir cümle + "Hakkında'yı aç". Metin CM.karsilama.ICERIK'ten gelir (tek kaynak). */
+  function kisaOzet(rol) {
+    var I = CM.karsilama && CM.karsilama.ICERIK;
+    if (!I) return document.createDocumentFragment();
+    var kart = el('section', { class: 'kart ns-kisa', 'aria-labelledby': 'nsKisaBaslik' }, el('h2', { id: 'nsKisaBaslik', class: 'kart-baslik' }, 'Kahyon Çalışma Masası'), el('p', null, I.ana));
+    var soz = el('ul', { class: 'ns-liste' });
+    I.soz.forEach(function (m) { soz.appendChild(el('li', null, m)); });
+    kart.appendChild(el('h3', null, 'Sözümüz')); kart.appendChild(soz);
+    var rl = el('ul', { class: 'ns-liste' });
+    I.roller.forEach(function (r) { rl.appendChild(el('li', null, r.ozet)); });
+    kart.appendChild(el('h3', null, 'Kimler için?')); kart.appendChild(rl);
+    var d = el('button', { type: 'button', class: 'dugme ikinci' }, 'Hakkında’yı aç');
+    d.addEventListener('click', function () { CM.karsilama.ac({ rol: rol === 'ogrenci' || rol === 'ogretmen' || rol === 'veli' ? rol : 'ogrenci', son: 'Kapat' }); });
+    kart.appendChild(el('div', { class: 'dugmeler' }, d));
+    return kart;
+  }
+
   /* ciz(kap, rol): rol = 'ogrenci' | 'veli' | 'ogretmen'. Bölümler kapalı başlar; gruba tıklanınca o grubun ilk sorusu açılır. */
   function ciz(kap, rol) {
     rol = rol === 'veli' || rol === 'ogretmen' ? rol : 'ogrenci';
@@ -221,6 +238,7 @@
         ? 'Çalışma Masası’nın nasıl çalıştığı burada kısa maddelerle anlatılır. Velin ve öğretmenin için olan bölümler de aynı sayfadadır; istersen onlara gösterebilirsin.'
         : 'Çalışma Masası’nın nasıl çalıştığı burada kısa maddelerle anlatılır. Öğrenci, veli ve öğretmen bölümleri aynı sayfadadır.'),
       el('nav', { class: 'ns-atla', 'aria-label': 'Bölümlere git' }));
+    kap.appendChild(kisaOzet(rol));
     kap.appendChild(giris);
     sira.forEach(function (g) {
       var kutu = el('section', { class: 'kart ns-grup', tabindex: '-1', 'aria-label': g.ad },

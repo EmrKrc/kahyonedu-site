@@ -13,9 +13,10 @@
 <title>Öğretmen ekranı · Kahyon Çalışma Masası</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="../css/masa.css">
+<link rel="stylesheet" href="../css/karsilama.css">
 <link rel="stylesheet" href="../css/ogretmen.css">
 </head>
-<body class="ogr kabuksuz">
+<body data-ks="ogretmen" class="ogr kabuksuz">
 <a class="atla" href="#icerik">İçeriğe geç</a>
 
 <header class="ogr-ust">
@@ -39,6 +40,7 @@
     <a href="../nasil/#ogretmen">Nasıl kullanılır?</a>
     <a href="../">Öğrenci misin?</a>
     <a href="../veli/">Veli misiniz?</a>
+    <button type="button" class="dugme sade" data-ks-hakkinda="ogretmen">Hakkında</button>
     <button type="button" class="dugme sade" id="ogrOneri">Öneri ve hata bildir</button>
     <span>Her zaman ücretsiz. Mesajlaşma yoktur.</span>
     <span id="ogrSurum"></span>
@@ -53,6 +55,7 @@
 <script defer src="../js/cekirdek/sinav.js"></script>
 <script defer src="../js/cekirdek/arayuz.js"></script>
 <script defer src="../js/cekirdek/qr.js"></script>
+<script defer src="../js/cekirdek/karsilama.js"></script>
 <script defer src="../js/ogretmen/ogretmen.js"></script>
 </body>
 </html>

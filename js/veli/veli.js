@@ -664,6 +664,7 @@
         el('a', { href: '../nasil/#veli' }, 'Nasıl kullanılır?'),
         el('a', { href: '../' }, 'Öğrenci misin? Çalışma Masası'),
         el('a', { href: '../ogretmen/' }, 'Öğretmen misiniz?'),
+        ui.dugme('Hakkında', { tur: 'sade', tikla: function () { if (CM.karsilama) CM.karsilama.ac({ rol: 'veli', son: 'Kapat' }); } }),
         ui.dugme('Öneri ve hata bildir', { tur: 'sade', tikla: function () { ui.oneriAc({ rol: 'Veli', ekran: rota() === 'ayarlar' ? 'Ayarlar' : 'Özet', siz: true }); } })),
       el('p', { class: 'ikincil' }, 'Kahyon Çalışma Masası · her zaman ücretsiz · sürüm ' + (CM.SURUM_AD || ''))));
   }

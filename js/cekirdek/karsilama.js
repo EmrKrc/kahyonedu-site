@@ -1,0 +1,271 @@
+/* Kahyon Çalışma Masası · karşılama sayfası (css/karsilama.css ile birlikte).
+   İlk ziyarette açılış sahnesinden ÖNCE gösterilir; "Hakkında" bağlantısıyla istenen zaman yeniden açılır.
+   Yalnız bugün kodda var olan özellikler yazılır; olmayanın yanına "Yakında" etiketi konur (özellik açılınca `yakinda` işareti kaldırılır).
+   Kayıt gerekmez; görüldü bilgisi cihazda (CM.veri.hizli) tutulur. Dış istek yok; karekod yerel üretilir (CM.qr).
+   CM.karsilama.ac({anahtar, rol, son}) → Promise (kapanınca çözülür) · CM.karsilama.ICERIK (nasil.js kısa özet için). */
+(function () {
+  'use strict';
+  var CM = window.CM = window.CM || {};
+
+  var ANA = 'Sınava hazırlanan herkes için ücretsiz çalışma masası. LGS’den KPSS’ye, uygulamadaki bütün sınavlar için.';
+
+  /* Sınav grupları: uygulamadaki gerçek listeye göre (veri/sinavlar.json programları). Tarih yazılmaz; tarihler uygulamada ÖSYM ve MEB takviminden gelir. */
+  var SINAVLAR = [
+    { ad: 'LGS', alt: '8. sınıf', m: 'Altı dersin konu listesi: Türkçe, Matematik, Fen, İnkılap, Din, İngilizce. Üç yanlış bir doğruyu götürür; net buna göre hesaplanır.' },
+    { ad: 'YKS', alt: 'TYT · AYT · YDT', m: 'Sayısal, Eşit Ağırlık, Sözel ve Dil alanlarına göre konu listeleri. Dört yanlış bir doğruyu götürür; net buna göre hesaplanır.' },
+    { ad: 'KPSS', alt: 'Lisans · Ön lisans · Ortaöğretim · A grubu', m: 'Genel Yetenek–Genel Kültür konu listeleri; A grubunda branşına göre. Kamu ilanlarını profiline göre süzer; “uygunsun” demez, resmî ilanı sen okursun.' },
+    { ad: 'AGS', alt: 'MEB-AGS · AGS-ÖABT', m: 'Branşına göre konu listeleri. İki sınavın tarihi de takvimde.' },
+    { ad: 'ALES', alt: 'ALES/1 · ALES/2 · ALES/3', m: 'Konu listeleri ve yaklaşan ALES döneminin tarihine geri sayım.' },
+    { ad: 'DGS', alt: 'Dikey Geçiş Sınavı', m: 'Konu listeleri ve sınav tarihine geri sayım.' },
+    { ad: 'YDS', alt: 'YDS · e-YDS', m: 'Yanlış doğruyu götürmez; net buna göre hesaplanır. YDS ve e-YDS tarihleri takvimde.' },
+    { ad: 'MSÜ', alt: 'Milli Savunma Üniversitesi', m: 'Askerî öğrenci aday belirleme sınavı için konu listeleri ve sınav tarihine geri sayım.' }
+  ];
+
+  /* Her sınavda masanın yaptıkları (hepsi uygulamada var). */
+  var HER_SINAV = [
+    { b: 'Konu listesi', m: 'Çalıştığın konuları işaretlersin.' },
+    { b: 'Test ve deneme', m: 'Doğru, yanlış, boşunu yazarsın; net, sınavın kendi kuralıyla hesaplanır.' },
+    { b: 'Gidişat', m: 'Hangi konuda zorlandığını ve zamanını derslere nasıl böldüğünü görürsün.' },
+    { b: 'Bugün senin dersin', m: 'Uzun süredir bakmadığın ders öne çıkar.' },
+    { b: 'Geri sayım', m: 'Sınav tarihine kaç gün kaldığı hep görünür.' },
+    { b: 'Tekrar', m: 'Çalıştığın konu 1, 3, 7, 14 ve 30 gün sonra yeniden önüne gelir.' },
+    { b: 'Video ve oynatma listesi', m: 'İzlediğin dersleri ve kaldığın dakikayı kaydedersin.' },
+    { b: 'Süre ve haftalık plan', m: 'Çalışma süreni kaydeder, haftanı planlarsın.' },
+    { b: 'Dinlenme günü', m: 'Mola vermek de planın bir parçasıdır.' },
+    { b: 'Hedef net', m: 'Hedefini yazarsın; son üç denemenle karşılaştırırsın. Puan tahmini yapılmaz.' }
+  ];
+
+  /* y: true → bugün henüz yok, "Yakında" etiketi alır. */
+  var ROLLER = [
+    { kod: 'ogrenci', ad: 'Öğrenciyim', baslik: 'Öğrenci için', ozet: 'Öğrenci: bugün hangi derse bakacağını görür; konu, test ve denemelerini tek yerde tutar.', m: [
+      { t: 'Bugün senin dersin: uzun süredir bakmadığın ders öne çıkar. Son kararı sen verirsin.' },
+      { t: 'Konu, test, deneme, video ve tekrar takibin tek yerde.' },
+      { t: 'Hedefini sen koyarsın. Özetini istediğin kişiyle, istediğin zaman sen paylaşırsın.' },
+      { t: 'Kimse seni başkasıyla kıyaslamaz. Kayıtların cihazında durur; hesap açmazsın.' }
+    ] },
+    { kod: 'veli', ad: 'Veliyim', baslik: 'Veli için', ozet: 'Veli: çocuğunun paylaştığı haftalık özetten ne kadar çalıştığını ve dinlenip dinlenemediğini görür.', m: [
+      { t: 'Çocuğunuzun haftasını özet olarak görürsünüz: ne kadar çalıştı, hangi derse ne kadar zaman ayırdı, dinlenebildi mi.' },
+      { t: 'Özeti çocuğunuz seçip paylaşır. Kendi notları ona kalır.' },
+      { t: 'İsterseniz çocuğunuza dinlenme günü önerebilirsiniz; kabul etmek onun kararıdır.' },
+      { t: 'Çocuğunuz 18 yaşından küçükse bilgileri, siz onay vermeden hiçbir yere gitmez. Onayı dilediğiniz an geri alırsınız.', y: true }
+    ] },
+    { kod: 'ogretmen', ad: 'Öğretmenim', baslik: 'Öğretmen için', ozet: 'Öğretmen: öğrencilerin paylaştığı özetlerle sınıfın gidişatını görür, ödev verir.', m: [
+      { t: 'Öğrencilerin paylaştığı özetlerle sınıfın gidişatını tek tabloda görürsünüz.' },
+      { t: 'Ödev verirsiniz; ödev öğrencinin Bugün ekranında görünür.' },
+      { t: 'Okul onayıyla sınıf açarsınız.', y: true },
+      { t: 'Soru paylaşırsınız.', y: true },
+      { t: 'Zorlanan öğrenciye sessizce ek çalışma verirsiniz; öğrencinin ekranında sıradan bir ödev gibi görünür.', y: true },
+      { t: 'Öğrenciler birbirinin bilgisini görmez.' }
+    ] },
+    { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', ozet: 'Okul yöneticisi: öğretmen hesapları okulun e-postasıyla onaylanır; ücretsiz, reklamsız, öğrenci bilgisi satılmaz.', m: [
+      { t: 'Öğretmen hesapları okulun resmî e-postasıyla onaylanır. Okulun haberi olmadan kimse öğretmen olamaz.', y: true },
+      { t: 'Ücretsizdir, reklam yoktur. Öğrenci bilgisi satılmaz, kimseyle paylaşılmaz.' },
+      { t: 'Herkes kendi yolunda: sıralama, liste ve öğrenciler arası mesaj yoktur.' },
+      { t: 'Öğrencinin bilgilerini yalnız kendisi, paylaştığı öğretmeni ve velisi görür.' },
+      { t: 'Veli toplantısında anlatmanız için yazdırılabilir tek sayfa aşağıdadır.' }
+    ] }
+  ];
+
+  var SOZ = [
+    'Her zaman ücretsiz. Reklam yok, satılmaz.',
+    'Öğrencinin bilgileri satılmaz, kimseyle paylaşılmaz. Kayıtlar öğrencinin cihazında durur; neyi kime göstereceğine öğrenci karar verir.',
+    'Herkes kendi yolunda: sıralama, liste ve öğrenciler arası mesaj yok. Öğrenciler birbirinin bilgisini görmez.',
+    'Hedefimiz: Çalışma Masası’nı bir eğitim vakfına bağlayıp bu sözleri kalıcı kılmak.'
+  ];
+
+  CM.karsilama = { ICERIK: { ana: ANA, roller: ROLLER, soz: SOZ, sinavlar: SINAVLAR } };
+
+  function el(ad, oz) {
+    var e = document.createElement(ad), i, c;
+    if (oz) Object.keys(oz).forEach(function (k) { if (oz[k] !== null && oz[k] !== undefined) e.setAttribute(k, oz[k]); });
+    for (i = 2; i < arguments.length; i++) { c = arguments[i]; if (c === null || c === undefined) continue; e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }
+    return e;
+  }
+  var LOGO = '<svg viewBox="2 2 44 44" aria-hidden="true" focusable="false"><rect x="2" y="2" width="44" height="44" rx="11" fill="#4FE3B1"/><path d="M24 9.5 A14.5 14.5 0 0 0 24 38.5" fill="none" stroke="#021219" stroke-width="3.4" stroke-linecap="round"/><g fill="#021219"><circle cx="29.6" cy="10.6" r="1.85"/><circle cx="34.6" cy="13.8" r="1.85"/><circle cx="37.8" cy="18.7" r="1.85"/><circle cx="37.8" cy="29.3" r="1.85"/><circle cx="34.6" cy="34.2" r="1.85"/><circle cx="29.6" cy="37.4" r="1.85"/></g><circle cx="38.5" cy="24" r="2.15" fill="#fff"/><path d="M19.5 16 V32 M21 24.5 L28.5 16 M23.5 22.5 L29 32" fill="none" stroke="#021219" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function logo(sinif) { var s = el('span', { class: sinif, 'aria-hidden': 'true' }); s.innerHTML = LOGO; return s; }
+  function adres() { return CM.KOK && /^https?:/.test(CM.KOK) ? CM.KOK : (window.location.origin + window.location.pathname.replace(/(veli|ogretmen|nasil)\/(index\.html)?$/, '')); }
+  function qrYap(url, boyut) {
+    var k = el('span', { class: 'ks-qr', role: 'img', 'aria-label': 'Çalışma Masası adresinin karekodu' });
+    var svg = CM.qr && CM.qr.svg ? CM.qr.svg(url, { kenar: 2, boyut: boyut, duzey: 'M' }) : null;
+    if (svg) k.innerHTML = svg; else k.hidden = true;
+    return k;
+  }
+  function kopyala(metin) {
+    return new Promise(function (coz) {
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(metin).then(function () { coz(true); }, function () { coz(yedek()); }); return; } } catch (e) { /* yedek yol */ }
+      coz(yedek());
+      function yedek() {
+        var t = el('textarea', { 'aria-hidden': 'true', tabindex: '-1', style: 'position:fixed;opacity:0;left:-9999px' }); t.value = metin;
+        document.body.appendChild(t); t.select(); var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(t); return ok;
+      }
+    });
+  }
+  function hareketsiz() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } }
+
+  var acik = false;
+  CM.karsilama.ac = function (o) {
+    o = o || {};
+    if (acik) return Promise.resolve();
+    acik = true;
+    return new Promise(function (coz) {
+      var rol = ROLLER.some(function (r) { return r.kod === o.rol; }) ? o.rol : 'ogrenci';
+      var url = adres();
+      var onceki = document.activeElement;
+      var yalitilan = [];
+      var sekmeBtn = {}, panel;
+      var kok = el('div', { id: 'karsilama', class: 'ks', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ksBaslik' });
+      if (!hareketsiz()) kok.classList.add('ks-gecis');
+      var ic = el('div', { class: 'ks-ic' });
+      var bolumler = {};
+      function git(kod) { var h = bolumler[kod]; if (!h) return; h.scrollIntoView({ behavior: hareketsiz() ? 'auto' : 'smooth', block: 'start' }); try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+      var gec = el('button', { type: 'button', class: 'dugme ana ks-gec-ust' }, o.son || 'Masama geç');
+      var nav = el('nav', { class: 'ks-nav', 'aria-label': 'Sayfa bölümleri' });
+      [['sinav', 'Sınavlar'], ['rol', 'Öğrenci'], ['veli', 'Veli'], ['ogretmen', 'Öğretmen'], ['yonetici', 'Okul'], ['soz', 'Sözümüz']].forEach(function (x) {
+        var d = el('button', { type: 'button', class: 'ks-nav-dugme' }, x[1]);
+        d.addEventListener('click', function () { if (x[0] === 'rol' || x[0] === 'veli' || x[0] === 'ogretmen' || x[0] === 'yonetici') { sec(x[0] === 'rol' ? 'ogrenci' : x[0]); git('rol'); } else git(x[0]); });
+        nav.appendChild(d);
+      });
+      kok.appendChild(el('div', { class: 'ks-bar' }, el('div', { class: 'ks-bar-ic' }, el('div', { class: 'ks-bar-ust' }, el('span', { class: 'ks-bar-ad' }, logo('ks-logo-k'), 'Kahyon Çalışma Masası'), gec), nav)));
+      kok.appendChild(ic);
+
+      /* ---- ekran bölümü (yazdırmada gizlenir) ---- */
+      var ekran = el('div', { class: 'ks-ekran' });
+      ic.appendChild(ekran);
+      ekran.appendChild(el('header', { class: 'ks-ust' }, logo('ks-logo'),
+        el('div', null, el('h1', { id: 'ksBaslik', tabindex: '-1' }, 'Kahyon Çalışma Masası'), el('p', { class: 'ks-ana' }, ANA))));
+
+      var sin = el('section', { 'aria-labelledby': 'ksSinav', class: 'ks-bolum', tabindex: '-1' });
+      bolumler.sinav = sin;
+      sin.appendChild(el('h2', { id: 'ksSinav' }, 'Hangi sınava hazırlanıyorsun?'));
+      var izg = el('ul', { class: 'ks-kartlar' });
+      SINAVLAR.forEach(function (x) { izg.appendChild(el('li', { class: 'ks-kart' }, el('h3', null, x.ad), el('p', { class: 'ks-kart-alt' }, x.alt), el('p', null, x.m))); });
+      sin.appendChild(izg);
+      sin.appendChild(el('p', { class: 'ks-not' }, 'Sınav tarihleri ÖSYM ve MEB takviminden alınır. Tarihi henüz açıklanmamış sınavlarda tarih, açıklanınca eklenir.'));
+      var her = el('div', { class: 'ks-her' }, el('h3', null, 'Her sınavda masa şunları yapar'));
+      var hl = el('ul', { class: 'ks-her-liste' });
+      HER_SINAV.forEach(function (x) { hl.appendChild(el('li', null, el('b', null, x.b), el('span', null, x.m))); });
+      her.appendChild(hl);
+      sin.appendChild(her);
+      sin.appendChild(el('p', { class: 'ks-not' }, 'Veli ve öğretmenle paylaşmak isteğe bağlıdır. 18 yaşından küçükler için velinin bilmesi istenir; yetişkin adaylarda bu adım yoktur.'));
+      ekran.appendChild(sin);
+
+      var sek = el('section', { 'aria-labelledby': 'ksKim', class: 'ks-bolum', tabindex: '-1' });
+      bolumler.rol = sek;
+      sek.appendChild(el('h2', { id: 'ksKim' }, 'Kimin için ne yapar?'));
+      var liste = el('div', { class: 'ks-sekmeler', role: 'tablist', 'aria-label': 'Kimsiniz' });
+      panel = el('div', { class: 'ks-panel', role: 'tabpanel', tabindex: '0' });
+      function sec(kod, odak) {
+        rol = kod;
+        ROLLER.forEach(function (r) { var b = sekmeBtn[r.kod]; b.setAttribute('aria-selected', r.kod === kod ? 'true' : 'false'); b.tabIndex = r.kod === kod ? 0 : -1; });
+        var r = ROLLER.filter(function (x) { return x.kod === kod; })[0];
+        while (panel.firstChild) panel.removeChild(panel.firstChild);
+        panel.setAttribute('aria-labelledby', 'ksSek-' + kod);
+        panel.appendChild(el('h3', null, r.baslik));
+        var ul = el('ul', { class: 'ks-madde' });
+        r.m.forEach(function (m) {
+          var li = el('li', null, el('span', null, m.t));
+          if (m.y) li.appendChild(el('span', { class: 'ks-yakinda' }, 'Yakında'));
+          ul.appendChild(li);
+        });
+        panel.appendChild(ul);
+        if (odak) sekmeBtn[kod].focus();
+      }
+      ROLLER.forEach(function (r) {
+        var b = el('button', { type: 'button', role: 'tab', id: 'ksSek-' + r.kod, 'aria-controls': 'ksPanel' }, r.ad);
+        b.addEventListener('click', function () { sec(r.kod); });
+        b.addEventListener('keydown', function (e) {
+          var i = ROLLER.map(function (x) { return x.kod; }).indexOf(r.kod), n = -1;
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % ROLLER.length;
+          else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i + ROLLER.length - 1) % ROLLER.length;
+          else if (e.key === 'Home') n = 0; else if (e.key === 'End') n = ROLLER.length - 1;
+          if (n >= 0) { e.preventDefault(); sec(ROLLER[n].kod, true); }
+        });
+        sekmeBtn[r.kod] = b; liste.appendChild(b);
+      });
+      panel.id = 'ksPanel';
+      sek.appendChild(liste); sek.appendChild(panel);
+      ekran.appendChild(sek);
+
+      var soz = el('section', { 'aria-labelledby': 'ksSoz', class: 'ks-bolum ks-soz', tabindex: '-1' }, el('h2', { id: 'ksSoz' }, 'Sözümüz'));
+      var sul = el('ul', { class: 'ks-madde' });
+      SOZ.forEach(function (s) { sul.appendChild(el('li', null, el('span', null, s))); });
+      soz.appendChild(sul);
+      bolumler.soz = soz;
+      ekran.appendChild(soz);
+
+      var pay = el('section', { 'aria-labelledby': 'ksPay', class: 'ks-bolum ks-pay' }, el('h2', { id: 'ksPay' }, 'Öğretmenine ve velilere göster'));
+      pay.appendChild(el('p', null, 'Bağlantıyı gönderin ya da karekodu telefonla okutun.'));
+      var durum = el('p', { class: 'ks-durum', role: 'status' });
+      var dk = el('button', { type: 'button', class: 'dugme ikinci' }, 'Bağlantıyı kopyala');
+      dk.addEventListener('click', function () { kopyala(url).then(function (t) { durum.textContent = t ? 'Bağlantı kopyalandı.' : 'Kopyalanamadı. Adres: ' + url; }); });
+      var yd = el('button', { type: 'button', class: 'dugme ikinci' }, 'Yazdır (toplantı için tek sayfa)');
+      yd.addEventListener('click', function () { try { window.print(); } catch (e) { durum.textContent = 'Bu tarayıcı yazdırmayı açamadı.'; } });
+      pay.appendChild(el('div', { class: 'ks-pay-ic' }, qrYap(url, 160), el('div', { class: 'ks-pay-yan' }, el('p', { class: 'ks-url' }, url), el('div', { class: 'dugmeler' }, dk, yd), durum)));
+      ekran.appendChild(pay);
+
+      var son = el('div', { class: 'ks-son' });
+      var gec2 = el('button', { type: 'button', class: 'dugme ana ks-gec' }, o.son || 'Masama geç');
+      son.appendChild(gec2);
+      son.appendChild(el('nav', { class: 'ks-baglar', 'aria-label': 'Diğer sayfalar' }, el('a', { href: CM.KOK ? CM.KOK + 'nasil/' : 'nasil/' }, 'Nasıl kullanılır?')));
+      ekran.appendChild(son);
+
+      /* ---- yazdırılabilir tek sayfa ---- */
+      var yz = el('div', { class: 'ks-yazdir' }, el('div', { class: 'ks-yz-ust' }, logo('ks-logo'), el('div', null, el('p', { class: 'ks-yz-ad' }, 'Kahyon Çalışma Masası'), el('p', null, ANA))));
+      yz.appendChild(el('h2', null, 'Sözümüz'));
+      var yul = el('ul', null); SOZ.forEach(function (s) { yul.appendChild(el('li', null, s)); }); yz.appendChild(yul);
+      yz.appendChild(el('h2', null, 'Kimler için?'));
+      var rul = el('ul', null); ROLLER.forEach(function (r) { rul.appendChild(el('li', null, r.ozet)); }); yz.appendChild(rul);
+      yz.appendChild(el('div', { class: 'ks-yz-alt' }, qrYap(url, 150), el('p', null, 'Karekodu telefonla okutun ya da şu adrese gidin: ', el('b', null, url))));
+      ic.appendChild(yz);
+
+      /* ---- aç / kapat ---- */
+      var bitti = false;
+      function kapat() {
+        if (bitti) return; bitti = true; acik = false;
+        document.removeEventListener('keydown', tus, true);
+        yalitilan.forEach(function (e) { e.removeAttribute('inert'); });
+        document.body.classList.remove('ks-acik');
+        if (kok.parentNode) kok.parentNode.removeChild(kok);
+        if (o.anahtar && CM.veri && CM.veri.hizli) CM.veri.hizli.koy(o.anahtar, new Date().toISOString().slice(0, 10));
+        if (onceki && onceki.focus && document.body.contains(onceki)) { try { onceki.focus(); } catch (e) { /* yok say */ } }
+        coz();
+      }
+      function tus(e) {
+        if (e.key === 'Escape') { e.preventDefault(); kapat(); return; }
+        if (e.key !== 'Tab') return;
+        var L = [].filter.call(kok.querySelectorAll('button:not([disabled]),a[href],[tabindex="0"]'), function (x) { return x.offsetParent !== null; });
+        if (!L.length) return;
+        var a = document.activeElement, i = L.indexOf(a);
+        if (e.shiftKey && (i <= 0)) { e.preventDefault(); L[L.length - 1].focus(); }
+        else if (!e.shiftKey && (i === L.length - 1 || i < 0)) { e.preventDefault(); L[0].focus(); }
+      }
+      gec.addEventListener('click', kapat); gec2.addEventListener('click', kapat);
+      document.addEventListener('keydown', tus, true);
+
+      [].forEach.call(document.body.children, function (e) { if (e.tagName !== 'SCRIPT' && e !== kok) { e.setAttribute('inert', ''); yalitilan.push(e); } });
+      document.body.classList.add('ks-acik');
+      document.body.appendChild(kok);
+      sec(rol);
+      try { var b1 = document.getElementById('ksBaslik'); b1.focus({ preventScroll: true }); } catch (e) { /* yok say */ }
+    });
+  };
+
+  /* Veli ve öğretmen sayfaları: ilk ziyarette kendiliğinden, ilgili sekme seçili. (Öğrenci uygulamasında kabuk.js çağırır.) */
+  function sayfaBaslat() {
+    var b = document.body && document.body.getAttribute('data-ks');
+    if (!b) return;
+    var anahtar = b === 'veli' ? 'karsilamaVeli' : 'karsilamaOgretmen';
+    if (CM.veri && CM.veri.hizli && CM.veri.hizli.al(anahtar, null)) return;
+    CM.karsilama.ac({ anahtar: anahtar, rol: b, son: b === 'veli' ? 'Veli sayfasına geç' : 'Öğretmen ekranına geç' });
+  }
+  /* "Hakkında" düğmeleri: data-ks-hakkinda="rol" */
+  function dugmeBagla() {
+    [].forEach.call(document.querySelectorAll('[data-ks-hakkinda]'), function (d) {
+      d.addEventListener('click', function () { CM.karsilama.ac({ rol: d.getAttribute('data-ks-hakkinda') || 'ogrenci', son: 'Kapat' }); });
+    });
+  }
+  function basla() { dugmeBagla(); sayfaBaslat(); }
+  if (document.readyState === 'complete' || document.readyState === 'interactive') basla(); else document.addEventListener('DOMContentLoaded', basla);
+})();

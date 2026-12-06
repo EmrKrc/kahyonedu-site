@@ -76,7 +76,9 @@
           return el('a', { href: '#/' + e.kod, class: 'daha-oge' }, el('span', { class: 'daha-simge' }, ui.simge(e.simge || 'bilgi')), el('span', e.ad));
         }))));
     });
-    if (CM.oneriAc) k.appendChild(el('div', { class: 'daha-bolum' }, ui.dugme('Öneri ve hata bildir', { tur: 'sade', simge: 'bilgi', tikla: CM.oneriAc })));
+    k.appendChild(el('div', { class: 'daha-bolum' },
+      CM.karsilama ? ui.dugme('Hakkında', { tur: 'sade', simge: 'bilgi', tikla: function () { CM.karsilama.ac({ rol: 'ogrenci', son: 'Kapat' }); } }) : null,
+      CM.oneriAc ? ui.dugme('Öneri ve hata bildir', { tur: 'sade', simge: 'bilgi', tikla: CM.oneriAc }) : null));
   }
 
   function ciz(yeniden) {
@@ -250,7 +252,17 @@
     if (!kap || !baslikEl) return;
     geriEl.addEventListener('click', function () { if (!CM.ekran.git('daha')) CM.ekran.git('bugun'); });
 
-    var acilisBitti = surumDenetle().then(function () { return CM.acilis ? CM.acilis.baslat() : null; });
+    /* İlk ziyarette karşılama sayfası, açılış sahnesinden ÖNCE. Cihazda zaten kurulu bir profil varsa (eski kullanıcı) gösterilmez, görüldü sayılır. */
+    function karsilama() {
+      var h = CM.veri.hizli;
+      if (!CM.karsilama || h.al('karsilamaOgrenci', null)) return null;
+      return CM.veri.hazirla().then(function () {
+        var p = CM.veri.al('profil');
+        if (p && p.kurulum) { h.koy('karsilamaOgrenci', ui.tarih.bugun()); return null; }
+        return CM.karsilama.ac({ anahtar: 'karsilamaOgrenci', rol: 'ogrenci' });
+      });
+    }
+    var acilisBitti = surumDenetle().then(karsilama).then(function () { return CM.acilis ? CM.acilis.baslat() : null; });
     var hazir = Promise.all([CM.veri.hazirla(), CM.sinav.yukle(), CM.soz ? CM.soz.yukle() : null]);
     var rehberGerek = false;
 
