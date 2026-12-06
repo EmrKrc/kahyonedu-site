@@ -184,6 +184,8 @@
      Yalnız sayfa yenilenir; yerel kayıtlara (IndexedDB) dokunulmaz. Söz her zaman çözülür (ağ yoksa en çok 3 sn). */
   function surumDenetle() {
     if (!SW_VAR || !navigator.serviceWorker.controller) return Promise.resolve();
+    // 06-10'dan sonra sayfa zaten ağdan, son hâliyle gelir; bekleme ve ek yenileme yok (yalnız eski önbellekli sürümden geçişte gerekir).
+    if (CM.AG_ONCE) { navigator.serviceWorker.getRegistration(CM.KOK).then(function (k) { if (k) k.update(); }).catch(function () { }); return Promise.resolve(); }
     var once = 0;
     try { once = +window.sessionStorage.getItem(OTO_ANAHTAR) || 0; } catch (e) { return Promise.resolve(); }
     if (Date.now() - once < 60000) return Promise.resolve();
@@ -219,11 +221,18 @@
     // Uygulama açıkken gelen yeni sürüm: çalışma yarıda kesilmez; şerit çıkar, kullanıcı hazır olunca yeniler.
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (!vardi || !serit || !serit.hidden) return;
+      // Sayfa zaten yayındaki sürümse (önce ağ ile geldi) şerit gereksiz: yalnız sayfa gerçekten eskiyse göster.
+      fetch(CM.KOK + 'js/cekirdek/surum.js', { cache: 'no-cache' }).then(function (y) { return y.text(); }).then(function (t) {
+        if (t.indexOf("'" + CM.SURUM + "'") < 0) seritGoster();
+      }).catch(function () { });
+    });
+    function seritGoster() {
+      if (!serit.hidden) return;
       ui.bosalt(serit);
       serit.appendChild(el('span', 'Yeni sürüm hazır.'));
       serit.appendChild(el('button', { type: 'button', class: 'dugme ana', onclick: function () { this.disabled = true; window.location.reload(); } }, 'Yenile'));
       serit.hidden = false;
-    });
+    }
   }
 
   /* ---------- gün değişimi ---------- */

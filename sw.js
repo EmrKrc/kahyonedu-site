@@ -1,7 +1,7 @@
 /* Kahyon Çalışma Masası · service worker
    Önbellek adı sürümden gelir (js/cekirdek/surum.js → CM.SURUM). Yeni yayında yalnız surum.js değişir;
    tarayıcı sw.js'i ve importScripts ile gelen surum.js'i her denetimde bayt bayt karşılaştırır.
-   Strateji: gezinme ve statik dosyalar "önce önbellek + arkada güncelle"; veri/ilanlar.json "önce ağ".
+   Strateji: her şey "önce ağ" (HTTP önbelleği atlanır, 3,5 sn içinde yanıt yoksa önbellek); ağ yoksa önbellekten çalışır.
    Yalnız aynı kaynaktan (same-origin) GET istekleri önbelleğe alınır. Yeni sürüm kurulunca kendiliğinden etkinleşir (skipWaiting + clients.claim); sayfa açılışta bir kez sessizce yenilenir (kabuk.js). */
 importScripts('js/cekirdek/surum.js');
 
@@ -119,13 +119,43 @@ self.addEventListener('message', function (olay) {
   if (olay.data && olay.data.tur === 'atla') self.skipWaiting();
 });
 
+/* Ağdan alırken tarayıcının HTTP önbelleği atlanır ("no-cache": sunucuya sorulur, değişmediyse 304 ile hızlı döner).
+   GitHub Pages dosyaları 10 dk önbelleğe aldırır; bu olmadan yeni yayın ilk yenilemede gelmezdi. */
 function agdanAlSakla(istek, kasaAnahtari) {
-  return fetch(istek).then(function (yanit) {
+  return fetch(istek, { cache: 'no-cache' }).then(function (yanit) {
     if (saklanir(yanit)) {
       var kopya = yanit.clone();
       caches.open(ONBELLEK).then(function (kasa) { return kasa.put(kasaAnahtari || istek, kopya); }).catch(function () { });
     }
     return yanit;
+  });
+}
+
+/* Ağ en çok BEKLE ms beklenir; yanıt gelmezse (zayıf bağlantı) önbellekteki kopya verilir, ağdan gelen arkada saklanır. */
+var BEKLE = 3500;
+function onceAg(olay, istek, anahtar) {
+  return caches.open(ONBELLEK).then(function (kasa) {
+    var agdan = agdanAlSakla(istek, anahtar);
+    olay.waitUntil(agdan.catch(function () { }));
+    function yedek() {
+      return kasa.match(anahtar, { ignoreSearch: true }).then(function (y) {
+        if (y) return y;
+        if (istek.mode === 'navigate') return kasa.match(new URL('./', self.registration.scope).href);
+        return null;
+      });
+    }
+    return new Promise(function (coz) {
+      var bitti = false;
+      function ver(y) { if (!bitti && y) { bitti = true; coz(y); } }
+      var z = setTimeout(function () { yedek().then(function (y) { ver(y); }); }, BEKLE);
+      agdan.then(function (y) {
+        if (y && (y.ok || y.status === 404)) { clearTimeout(z); ver(y); return; }
+        return yedek().then(function (k) { clearTimeout(z); ver(k || y); });
+      }).catch(function () {
+        clearTimeout(z);
+        yedek().then(function (k) { if (k) ver(k); else { bitti = true; coz(Response.error()); } });
+      });
+    });
   });
 }
 
@@ -138,25 +168,8 @@ self.addEventListener('fetch', function (olay) {
   var kapsamda = adres.pathname.indexOf(kapsam) === 0;
   var simge = /\/kahyon-[a-z0-9-]+\.(png|svg|ico)$/.test(adres.pathname);
   if (!kapsamda && !simge) return;
-
-  // İlanlar: önce ağ (güncel olsun), ağ yoksa önbellek
-  if (/\/veri\/ilanlar\.json$/.test(adres.pathname)) {
-    olay.respondWith(agdanAlSakla(istek).catch(function () {
-      return caches.match(istek, { ignoreSearch: true }).then(function (y) { return y || Response.error(); });
-    }));
-    return;
-  }
-
-  // Gezinme: sayfanın kendisi (sorgu dizgesi yok sayılır); statik dosyalar: önce önbellek + arkada güncelle
+  // Hepsi önce ağ: yenileyince her zaman yayındaki son hâl gelir. Ağ yoksa ya da yavaşsa önbellek (çevrimdışı çalışır).
+  // Gezinmede sorgu dizgesi anahtar dışı (?karsilama gibi).
   var anahtar = istek.mode === 'navigate' ? adres.origin + adres.pathname : istek;
-  olay.respondWith(caches.open(ONBELLEK).then(function (kasa) {
-    return kasa.match(anahtar, { ignoreSearch: true }).then(function (onbellekteki) {
-      var agdan = agdanAlSakla(istek, anahtar);
-      if (onbellekteki) { olay.waitUntil(agdan.catch(function () { })); return onbellekteki; }
-      return agdan.catch(function () {
-        if (istek.mode === 'navigate') return kasa.match(new URL('./', self.registration.scope).href).then(function (y) { return y || Response.error(); });
-        return Response.error();
-      });
-    });
-  }));
+  olay.respondWith(onceAg(olay, istek, anahtar));
 });

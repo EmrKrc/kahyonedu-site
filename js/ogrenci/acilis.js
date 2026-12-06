@@ -29,6 +29,8 @@
         coz();
       }
       document.body.classList.add('acilista');
+      // Güvenlik sınırı: ne olursa olsun (söz dosyası gelmedi, bir hata çıktı) açılış en çok 22 sn sürer, masa açılır.
+      setTimeout(function () { if (!bitti) bitir(); }, 22000);
       if (kip !== 'tam') o.classList.add(kip);
       var gec = document.getElementById('acGec');
       if (gec) gec.addEventListener('click', bitir);
@@ -56,7 +58,7 @@
         });
       }
 
-      var sozHazir = CM.soz ? CM.soz.yukle() : Promise.resolve(false);
+      var sozHazir = (CM.soz ? Promise.resolve().then(function () { return CM.soz.yukle(); }) : Promise.resolve(false)).catch(function () { return false; });
 
       if (kip === 'sakin') {
         sozHazir.then(function () { var s = CM.soz && CM.soz.gunun(0); if (s && !bitti) { sozYaz(s, 'Bugünün sözü · ' + CM.ui.tarih.trTarih(bugun)); kutu.hidden = false; } });
@@ -124,7 +126,7 @@
           }, 30);
           zamanlar.push(z);
         });
-      });
+      }).catch(function () { sonra(4000, bitir); });   // söz/imleç hatası: sahne kısa sürede kapanır
     });
   }
 
