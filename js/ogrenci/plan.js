@@ -365,6 +365,7 @@
       el('div', { class: 'yigin genis' }, sinirKart(), ui.bilgi('Plan bir çerçevedir, sınav değil. Tutmayan hafta, planın sana uymadığını gösterir; planı küçültmek de bir çözümdür.'))));
     kap.appendChild(sablonKart(hp));
     if (!hp.var) kap.appendChild(sinirKart());
+    if (hp.var && CM.hatirlat) { var hk = CM.hatirlat.kart(); if (hk) kap.appendChild(hk); }
   }
 
   if (V && V.hazirla) { try { V.hazirla().then(temizle, function () { }); } catch (e) { /* yok say */ } }
