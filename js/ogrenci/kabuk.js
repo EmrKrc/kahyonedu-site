@@ -270,7 +270,11 @@
       if (/[?&]karsilama=kapat\b/.test(q)) h.koy('karsilamaInceleme', false);
       else if (/[?&]karsilama\b/.test(q)) h.koy('karsilamaInceleme', true);
       var inceleme = !!h.al('karsilamaInceleme', false);
-      if (!CM.karsilama || (!inceleme && h.al('karsilamaOgrenci2', null))) return null;
+      /* ?tanitim: şirket sitesindeki düğmelerden gelen kişi, masayı daha önce açmış olsa da bu sefer önce tanıtım ana sayfasını görür.
+         Kalıcı değildir; işaret adresten hemen silinir, yenileyince ya da masayı doğrudan açınca masa açılır. */
+      var tek = /[?&]tanitim\b/.test(q);
+      if (tek) { try { window.history.replaceState(null, '', window.location.pathname + q.replace(/([?&])tanitim(=[^&]*)?(&|$)/, '$1').replace(/[?&]$/, '') + window.location.hash); } catch (e) { /* yok say */ } }
+      if (!CM.karsilama || (!inceleme && !tek && h.al('karsilamaOgrenci2', null))) return null;
       return CM.veri.hazirla().then(function () {
         return CM.karsilama.ac({ anahtar: 'karsilamaOgrenci2', rol: 'ogrenci' });
       });
