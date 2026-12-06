@@ -49,6 +49,41 @@
         'İlanlar bu profile göre süzülür. Hiçbir ilan için “uygunsun” denmez; son karar için her zaman resmî ilanı okursun.',
         'Profilin yalnız bu cihazda durur. Veliye ya da öğretmene giden özete hiçbir zaman girmez.'
       ] },
+      { ad: 'Güçlü yanlarım ve Kendini tanı', m: [
+        'Güçlü yanlarım ekranı (Daha › Ben), kendi kayıtlarından çıkan olumlu cümleleri kanıtlarıyla gösterir. Yeterli kayıt yoksa bir şey söylemez.',
+        'Zayıf yan listesi, sıralama ve başkasıyla karşılaştırma yoktur. Notların hiçbir yere girmez.',
+        '“Kendini tanı”, 30 maddelik isteğe bağlı bir ilgi envanteridir. Test değildir ve puan vermez; en çok ilgi duyduğun 2–3 alanı gösterir. Kesin yönlendirme için rehber öğretmenle konuş.',
+        '18 yaşından küçükse güçlü yanların ve ilgi alanların, velinle ve öğretmeninle paylaştığın her özette yer alır; böylece seni doğru yönlendirebilirler. 18 yaşındaysan ya da büyüksen Paylaş ekranında çıkarabilirsin.'
+      ] },
+      { ad: 'Tekrarda önce hatırla', m: [
+        'Tekrar sırası gelen konuda “Önce hatırla, sonra bak”a basarsın. Kitaba bakmadan aklında kalanı yazarsın; bu adım atlanabilir ve yazdıkların kaydedilmez.',
+        'Sonra kitabına ya da notuna bakıp kontrol edersin ve “İyi hatırladım”, “Kısmen hatırladım” ya da “Hatırlamadım” dersin.',
+        'Hatırlamadıysan konu yarın yeniden önüne gelir.'
+      ] },
+      { ad: 'Denemede yanlışların nedeni', m: [
+        'Deneme ayrıntısında, yanlışı olan her ders için nedeni işaretlersin: bilmiyordum, dikkatsizlik ya da süre yetmedi.',
+        'Dikkatsizlikte, bir dahaki sefere yapacağın tek şeyi yazarsın.',
+        '“Bilmiyordum” için konu seçersen o konu yarın Tekrar listene girer. Bu bilgiler yalnız cihazında durur.'
+      ] },
+      { ad: 'Bugün ne kadar vaktin var?', m: [
+        'Bugün ekranında 15, 30, 45, 60 ya da 90 dakikadan birini seçersin.',
+        'Önce sırası gelen tekrarlar, sonra Bugün senin dersin önerilir; 45 dakikadan uzun sürede kısa bir test de eklenir.',
+        'Vaktin azsa az bir süre de hiç yoktan iyidir.'
+      ] },
+      { ad: 'Başlangıç cümlesi ve yarın notu', m: [
+        'Bugün ekranının başında “Ne zaman, nerede, ne kadar?” sorusunu tek cümleyle yazarsın (örnek: “Akşam yemeğinden sonra, masada, 25 dk matematik”).',
+        'Gün sonunda “Yarın nereden devam edeceğim?” diye tek satır not bırakırsın; ertesi gün Bugün ekranının başında seni karşılar.'
+      ] },
+      { ad: 'Sınav haftası, uyku ve kaygı', m: [
+        'Daha › Sınav altındaki “Sınav haftası ve uyku” sayfasında sade öneriler, sınav sabahı listesi ve resmî kılavuz bağlantısı vardır. Sınava 7 gün kala Bugün ekranında da bir kart çıkar.',
+        'İstersen kaygını yazabilirsin. Yazdıkların yalnız cihazında durur, paylaşılmaz, istediğin zaman silersin. Yazmanın herkese iyi geleceğini söylemiyoruz; denemek istersen alan senin.',
+        'Gece 00.00–04.00 arasında çalışmaya başlarken, gece başına bir kez, yargılamadan bir uyku hatırlatması görürsün.'
+      ] },
+      { ad: 'Takvime hatırlatma ekleme', m: [
+        'Haftalık plan ekranının altındaki “Takvimine hatırlatma ekle” kartından, haftalık planın ve Pazar akşamı özet hatırlatması için bir takvim dosyası (.ics) indirirsin.',
+        'Telefonda indirilen dosyaya dokunup “Takvime ekle”yi seçersin; bilgisayarda dosyayı takvim uygulamanda açarsın. Hatırlatmayı takvim uygulaman yapar.',
+        'Çalışma Masası bildirim göndermez ve bu dosyayla ilgili hiçbir şey kaydetmez. Planı değiştirirsen dosyayı yeniden indirirsin; olaylar aynı kimlikle güncellenir.'
+      ] },
       { ad: 'Yedek al ve geri yükle', m: [
         'Ayarlar › Verin › “Yedek al”a basınca bütün kayıtların tek bir dosya olarak iner.',
         'Dosyayı kaybetmeyeceğin bir yere koy: kendine gönder ya da bulut klasörüne at.',
