@@ -11,7 +11,7 @@
       { ad: 'İlk gün: masanı kur', m: [
         'İlk açılışta sırayla sınavını, sınav tarihini ve günlük çalışma hedefini seçersin. İstersen bir takma ad yazarsın.',
         'Her adımı atlayabilirsin. Hepsini sonradan Ayarlar’dan değiştirirsin.',
-        'Adın, okulun, telefonun, e-postan ve doğum tarihin sorulmaz. Hesap açmazsın, parola yoktur.',
+        'Adın, okulun, telefonun, e-postan ve doğum tarihin sorulmaz. Hesap açman gerekmez, parola yoktur.',
         'Telefonda alttaki çubuktan, bilgisayarda soldaki menüden ekranlar arasında gezersin. Telefonda diğer ekranlar “Daha” altındadır.'
       ] },
       { ad: '“Bugün senin dersin” nasıl seçilir?', m: [
@@ -147,7 +147,7 @@
         'Bağlantıya dokunursunuz ya da karekodu telefonunuzun kamerasıyla okutursunuz. Özet veli sayfasında açılır.',
         '“Kaydet”e basarsanız özet sizin cihazınızda saklanır. Kaydetmezseniz sayfayı kapatınca gider.',
         'Bağlantı açılmazsa kopyalayıp veli sayfasındaki kutuya yapıştırabilirsiniz.',
-        'Hesap açmazsınız, ücret ödemezsiniz, reklam görmezsiniz.'
+        'Hesap açmanız gerekmez, ücret ödemezsiniz, reklam görmezsiniz.'
       ] },
       { ad: 'Neyi görürsünüz, neyi görmezsiniz?', m: [
         'Yalnız çocuğunuzun açık bıraktığı satırları görürsünüz. Kapalı satır “paylaşılmadı” diye görünür.',
@@ -221,7 +221,7 @@
         'Veli sayfası ve öğretmen ekranı da ücretsizdir. Reklam yoktur.'
       ] },
       { ad: 'Hesap açmak gerekir mi?', m: [
-        'Hayır. Hesap, parola, e-posta ya da telefon numarası istenmez.',
+        'Hayır. Hesap, parola, e-posta ya da telefon numarası istenmez. İsteyenler için hesap seçeneği gelecek; 18 yaşından küçüklerde yalnız veli onayıyla açılır.',
         'Bu yüzden “şifremi unuttum” da yoktur; kayıtların güvencesi yedek dosyasıdır.'
       ] },
       { ad: 'Veriler kimde durur?', m: [

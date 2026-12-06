@@ -37,12 +37,12 @@
       { t: 'Bugün senin dersin: uzun süredir bakmadığın ders öne çıkar. Son kararı sen verirsin.' },
       { t: 'Konu, test, deneme, video ve tekrar takibin tek yerde. Hedefini sen koyarsın.' },
       { t: 'Kayıtlarından güçlü yanlarını görürsün. İstersen “Kendini tanı” ile ilgi alanlarını da keşfedersin; bu bir test değildir.' },
-      { t: 'Özetini istediğin kişiyle sen paylaşırsın. Kimse seni kıyaslamaz; kayıtların cihazında durur, hesap açmazsın.' }
+      { t: 'Özetini istediğin kişiyle sen paylaşırsın. Kimse seni kıyaslamaz; kayıtların cihazında durur, hesap açman gerekmez.' }
     ] },
     { kod: 'yetiskin', ad: 'Yetişkin adayım', baslik: 'Yetişkin aday için', ozet: 'Yetişkin aday: KPSS, ALES, DGS, YDS ve AGS için, kısıtlı vaktine göre çalışma önerisi alır; veli onayı gerekmez.', m: [
       { t: 'Vaktin kısıtlıysa “Bugün ne kadar vaktin var?” diye sorar: 15 ile 90 dakikaya sığan tek bir yol çıkar. Az bir süre de hiç yoktan iyidir.' },
       { t: 'Kamu ilanlarını profiline göre süzersin. “Uygunsun” denmez; son karar için resmî ilanı sen okursun.' },
-      { t: 'Haftalık planın ve Pazar özeti için takvimine hatırlatma ekleyebilirsin. Bildirim ve hesap yoktur.' },
+      { t: 'Haftalık planın ve Pazar özeti için takvimine hatırlatma ekleyebilirsin. Bildirim yoktur; hesap gerekmez.' },
       { t: 'Veli onayı gerekmez. Özetini yalnız istersen paylaşırsın; güçlü yanların ve ilgi alanların da senin kararındır.' }
     ] },
     { kod: 'veli', ad: 'Veliyim', baslik: 'Veli için', ozet: 'Veli: çocuğunun paylaştığı haftalık özetten ne kadar çalıştığını, dinlenip dinlenemediğini ve güçlü yanlarını görür.', m: [
@@ -68,7 +68,7 @@
   /* Sık sorulanlar: uygulamanın bugünkü gerçeğine göre. y: true → bugün henüz yok, "Yakında" etiketi alır. */
   var SSS = {
     ogrenci: [
-      { q: 'Hesap açmam gerekir mi?', a: 'Hayır. Hesap, parola ya da e-posta yok. Adresi açar, kullanmaya başlarsın.' },
+      { q: 'Hesap açmam gerekir mi?', a: 'Hayır. Hesap, parola ya da e-posta gerekmez; adresi açar, kullanmaya başlarsın. İsteyenler için hesap seçeneği gelecek: kayıtlarını cihazlar arasında taşıyabileceksin. 18 yaşından küçüksen hesap yalnız velinin onayıyla açılır.', y: true },
       { q: 'Kayıtlarım nerede durur? Telefonumu değiştirirsem ne olur?', a: 'Kayıtların yalnız bu cihazda, tarayıcının içinde durur; bizim sunucumuza gitmez. Telefon değiştireceksen eski telefonda Ayarlar › Verin › “Yedek al” ile bir dosya indir. Yenisinde “Yedekten geri yükle” de.' },
       { q: 'İnternet olmadan çalışır mı?', a: 'Bir kez açtıktan sonra çoğu bölüm internetsiz de açılır. Video ve resmî sayfa bağlantıları internet ister.' },
       { q: 'Hangi sınavı seçeceğim? Sonra değiştirebilir miyim?', a: 'İlk açılışta hazırlandığın sınavı seçersin; istersen bu adımı atlarsın. Ayarlar’dan istediğin zaman değiştirirsin.' },
@@ -80,7 +80,7 @@
     ],
     yetiskin: [
       { q: 'Çalışıyorum, vaktim kısıtlı. Nasıl kullanırım?', a: 'Bugün ekranında 15, 30, 45, 60 ya da 90 dakikadan birini seçersin; o süreye sığan tek bir yol çıkar. Haftalık planını takvimine de ekleyebilirsin.' },
-      { q: 'Veli onayı ya da hesap gerekir mi?', a: 'Hayır. Hesap, parola ve veli onayı yoktur. Kayıtların yalnız bu cihazda durur; özetini yalnız istersen paylaşırsın.' },
+      { q: 'Veli onayı ya da hesap gerekir mi?', a: 'Hayır. Hesap, parola ve veli onayı gerekmez. Kayıtların yalnız bu cihazda durur; özetini yalnız istersen paylaşırsın. İstersen ileride hesap da açabileceksin.' },
       { q: 'Kamu ilanlarını nasıl kullanırım?', a: 'Öğrenim durumunu, puanını ve tercih ettiğin illeri girersin; ilanlar buna göre süzülür. “Uygunsun” denmez; son karar için resmî ilanı okursun.' },
       { q: 'Ücretli bir bölümü var mı?', a: 'Hayır. Hepsi ücretsiz, hiçbir yerde reklam yok.' },
       { q: 'Güçlü yanlar ve “Kendini tanı” bana ne sağlar?', a: 'Güçlü yanların kendi kayıtlarından çıkar; “Kendini tanı” ise isteğe bağlı bir ilgi envanteridir ve bir test değildir. Sonuçlar cihazında durur; paylaşmak senin kararındır.' }
@@ -127,7 +127,7 @@
   var NEDEN = [
     { b: 'Nereden başlayacağını bilmek', m: 'Sınava hazırlanmak çoğu zaman yalnız yapılan bir iş. Ne çalıştığını görmek ve bugün nereden başlayacağını bilmek yükü hafifletir. Masa bunun için var.' },
     { b: 'Herkese aynı imkân', m: 'Ücretli bir uygulamaya ya da kursa erişemeyen öğrenci de aynı düzenle çalışabilsin diye her zaman ücretsiz ve reklamsız.' },
-    { b: 'Bilgi öğrencinin elinde', m: 'Hesap açtırmıyoruz. Kayıtlar öğrencinin cihazında durur; neyin kime gideceğine öğrenci karar verir.' },
+    { b: 'Bilgi öğrencinin elinde', m: 'Hesap zorunlu değil. Kayıtlar öğrencinin cihazında durur; neyin kime gideceğine öğrenci karar verir.' },
     { b: 'Kıyas yok, kendi yolun var', m: 'Sıralama, liste ve öğrenciler arası mesaj yok. Herkes yalnız kendi dünüyle karşılaştırılır.' }
   ];
   var ADIMLAR = [
@@ -139,7 +139,7 @@
   /* Rol sayfaları: neden + nasıl başlanır (hepsi bugün uygulamada var). */
   var ROL_EK = {
     ogrenci: { neden: 'Sınava giden yolu, her gün atılabilecek küçük adımlara bölmek için.', adim: [
-      'Adresi aç. Hesap, parola ya da e-posta yok.',
+      'Adresi aç. Hesap, parola ya da e-posta gerekmez.',
       'Hazırlandığın sınavı seç; istersen sınav tarihini ve günlük hedefini de yaz.',
       'Her gün Bugün ekranından başla: önerilen dersi çalış, bitince kaydet.',
       'Haftada bir gidişatına ve güçlü yanlarına bak; istersen özetini paylaş.'
@@ -171,7 +171,7 @@
   };
   var SOZ_NEDEN = [
     'Sunucu, alan adı ve geliştirme masrafını Kahyon kendi bütçesinden karşılar; öğrenciden, veliden ya da okuldan para alınmaz. Ücretli bölüm ya da reklam olursa öğrencinin dikkati satılan bir şeye dönüşür; masa, çalışmak için var.',
-    'Hesap açtırmadığımız için elimizde öğrenci bilgisi yoktur; satılacak bir şey de yoktur. Paylaşım, öğrencinin kendi hazırladığı bağlantıyla olur.',
+    'Hesap zorunlu değildir; kayıtlar öğrencinin cihazında durur. İleride hesap açan öğrencinin bilgisi de satılmaz, kimseyle paylaşılmaz. Paylaşım, öğrencinin kendi hazırladığı bağlantıyla olur.',
     'Kıyaslama çoğu zaman çalışma isteğini değil kaygıyı artırır. Her öğrenci yalnız kendi gidişatını görür.',
     'Bir vakfa bağlanınca bu sözler tek bir kişinin ya da şirketin kararına bağlı kalmaz.'
   ];
@@ -506,7 +506,7 @@
         gizliDinle = sh.durdur;
         s.appendChild(el('div', { class: 'ks-hero' },
           el('div', { class: 'ks-hero-yazi' },
-            el('div', { class: 'ks-ust' }, logo('ks-logo'), el('p', { class: 'ks-ust-etiket' }, 'Her zaman ücretsiz · reklamsız · hesapsız')),
+            el('div', { class: 'ks-ust' }, logo('ks-logo'), el('p', { class: 'ks-ust-etiket' }, 'Her zaman ücretsiz · reklamsız · hesap gerekmez')),
             el('h1', { class: 'ks-h1 ks-h1-buyuk', tabindex: '-1' }, 'Kahyon Çalışma Masası'),
             el('p', { class: 'ks-ana' }, ANA),
             el('p', { class: 'ks-amac' }, 'Amacımız: her öğrencinin, nereden başlayacağını bilerek ve kimseyle kıyaslanmadan, kendi masasında düzenli çalışabilmesi.'),
