@@ -35,7 +35,9 @@ body.ks-acik > *:not(#karsilama){display:none!important}
 .ks-bar-ad{display:inline-flex;align-items:center;gap:10px;font-weight:650;font-size:1.0625rem;min-width:0;justify-self:start}
 .ks-logo-k{display:block;width:32px;height:32px;flex:none}.ks-logo-k svg{width:100%;height:100%}
 .ks-gec-ust{justify-self:end;min-height:44px;padding:8px 22px;white-space:nowrap}
-.ks-nav{position:relative;display:flex;justify-content:center;gap:6px;min-width:0}
+.ks-nav{position:relative;display:flex;justify-content:flex-start;gap:6px;min-width:0}
+/* Ortalama kenar boşluğuyla: sığarsa ortada durur, taşarsa soldan başlar ve kaydırılır (justify-content:center taşınca ilk düğmeyi keser). */
+.ks-nav>:first-child{margin-left:auto}.ks-nav>:last-child{margin-right:auto}
 .ks-nav-dugme{flex:none;min-height:44px;padding:8px 14px;border-radius:999px;border:0;background:transparent;color:var(--yazi2);font-weight:500;font-size:1rem;transition:background .2s,color .2s}
 .ks-nav-dugme:hover{background:var(--vurgu-zemin);color:var(--yazi)}
 .ks-nav-dugme[aria-current="true"]{background:var(--vurgu);color:var(--vurgu-ustu);font-weight:600}
@@ -150,7 +152,7 @@ body.ks-acik > *:not(#karsilama){display:none!important}
 /* yatay telefon: üst çubuk tek satır, canlandırma ekranı doldurmaz */
 @media (max-height:520px) and (min-width:700px){
   .ks-bar-ic{grid-template-columns:auto 1fr auto;gap:8px 12px;padding-bottom:8px}
-  .ks-nav{grid-column:auto;grid-row:auto;justify-content:center;overflow-x:auto;margin:0}
+  .ks-nav{grid-column:auto;grid-row:auto;justify-content:flex-start;overflow-x:auto;margin:0}
   .ks-bar-alt{display:none}
   .ks-ic{padding-top:20px}
   .ks-hero{gap:10px 28px}
@@ -159,4 +161,4 @@ body.ks-acik > *:not(#karsilama){display:none!important}
   .ks-bolum{scroll-margin-top:76px}
 }
 @media (max-height:520px) and (min-width:700px){.ks-logo{display:none}.ks-ust h1{font-size:1.75rem}.ks-ana{font-size:1rem;margin-top:4px}.ks-sahne-son{font-size:1.0625rem}}
-@media (min-width:700px) and (max-width:1100px){.ks-nav{justify-content:center}}
+

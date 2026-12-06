@@ -4,7 +4,7 @@
 /* ───────── Kamu ilanları ───────── */
 .il-tazelik{display:grid;gap:10px;font-size:.9375rem}
 .il-tazelik p{margin:0}
-.il-bag,.tk-bag{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--vurgu-yazi);text-decoration:underline;text-underline-offset:3px;min-height:24px}
+.il-bag,.tk-bag{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--vurgu-yazi);text-decoration:underline;text-underline-offset:3px;min-height:44px}
 .il-ozet-govde{display:grid;gap:12px;align-items:center}
 .il-ozet-sayi{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .il-ozet-govde p{margin:0}
