@@ -210,26 +210,160 @@
   function hareketsiz() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } }
 
 
-  /* Açılış canlandırması (süs; aria-hidden): öğrenci → Paylaş → veli ve öğretmen → okul. 4–5 sn, bir kez, son karede durur.
-     Yalnız transform / opacity / stroke-dashoffset. Hareketsiz tercihte hiç hareket yok (son kare). Ekrandan çıkınca ve sekme gizliyken durur. */
-  var SAHNE = '<svg viewBox="0 0 480 200" focusable="false" aria-hidden="true">'
-    + '<rect x="1" y="1" width="478" height="198" rx="16" fill="#06262f" stroke="#17414b" stroke-width="2"/>'
-    + '<g class="a-okul" fill="none" stroke="#70E4C0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".4"><path d="M196 54 L240 26 L284 54Z"/><rect x="206" y="54" width="68" height="26"/><rect x="232" y="64" width="16" height="16"/><path d="M214 62 V72 M266 62 V72"/></g>'
-    + '<g class="a-masa" fill="none" stroke="#70E4C0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 170 H156"/><circle cx="46" cy="116" r="9"/><path d="M28 168 C28 138 64 138 64 168"/><rect x="72" y="110" width="56" height="38" rx="4" fill="#0a303a"/><path d="M64 152 H136"/></g>'
-    + '<g class="a-ekran"><rect x="78" y="117" width="44" height="18" rx="4" fill="#70E4C0" fill-opacity=".22" stroke="#70E4C0" stroke-width="1.5"/><path d="M84 124 H110 M84 129 H100" stroke="#F4F8F5" stroke-width="2" stroke-linecap="round"/></g>'
-    + '<g class="a-btn"><rect x="138" y="121" width="30" height="20" rx="10" fill="#70E4C0"/><path d="M147 131 L158 126 M147 131 L158 136" stroke="#021219" stroke-width="2" stroke-linecap="round"/><circle cx="147" cy="131" r="2.4" fill="#021219"/><circle cx="159" cy="126" r="2.4" fill="#021219"/><circle cx="159" cy="136" r="2.4" fill="#021219"/></g>'
-    + '<g fill="none" stroke="#70E4C0" stroke-width="2" stroke-linecap="round"><path class="a-cizgi" pathLength="1" d="M168 131 C236 131 282 150 350 150"/><path class="a-cizgi" pathLength="1" d="M168 131 C236 131 282 87 346 87"/></g>'
-    + '<g class="a-tablo" fill="none" stroke="#70E4C0" stroke-width="2" stroke-linecap="round"><rect x="346" y="48" width="108" height="66" rx="7" fill="#0a303a"/><path d="M356 60 H400"/><rect x="354" y="72" width="92" height="9" rx="3" stroke-opacity=".5" stroke-width="1.5"/><rect class="a-satir" x="354" y="83" width="92" height="9" rx="3" fill="#70E4C0" stroke-width="1.5"/><rect x="354" y="94" width="92" height="9" rx="3" stroke-opacity=".5" stroke-width="1.5"/></g>'
-    + '<g class="a-tel" fill="none" stroke="#70E4C0" stroke-width="2" stroke-linecap="round"><rect x="352" y="118" width="46" height="74" rx="9" fill="#0a303a"/><path d="M366 125 H384"/><g class="a-pkart"><rect x="358" y="136" width="34" height="26" rx="5" fill="#70E4C0" fill-opacity=".22"/><path d="M364 144 H384 M364 151 H376" stroke="#F4F8F5"/></g></g>'
-    + '</svg>';
+  /* Ana sayfa sahnesi (süs; aria-hidden): öğrenci masasında çalışır → ekrandan çıkan akış sırayla üç kartı açar
+     (Bugün listesi tiklenir · gidişat çubukları yükselir · güçlü yan yıldızı parlar) → Paylaş → veli (telefon) ve öğretmen (tablet).
+     12 sn'lik döngü, SVG'nin kendi zamanıyla (SMIL; Safari dahil). Hareketsiz tercihte animasyon öğeleri hiç eklenmez: sahne son karede durur.
+     Sahnenin altındaki 4 adım (HTML, okunur yazı) aynı saate bağlıdır (svg.getCurrentTime). Sekme gizliyken saat durur. */
+  var DONGU = 12;
+  var ADIM_ZAMAN = [[1.4, 3.1], [3.1, 5.0], [5.0, 6.5], [6.5, 11.3]];
+  var SAHNE_ADIM = ['Bugün ne çalışacağını görürsün', 'Çalışır, kaydedersin; gidişatın görünür', 'Güçlü yanını keşfedersin', 'İstersen veline ve öğretmenine gösterirsin'];
+  function sahneSvg(hareket) {
+    var T = DONGU;
+    function kt(L) { return L.map(function (x) { return (Math.round(x / T * 10000) / 10000).toString(); }).join(';'); }
+    /* a: belirip kalan öğe (opaklık). bas: görünme anı, sonda hepsi birlikte söner. */
+    function bel(bas, sure) {
+      if (!hareket) return '';
+      sure = sure || 0.4;
+      return '<animate attributeName="opacity" dur="' + T + 's" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="' + kt([0, bas, bas + sure, 11.2, 11.7, T]) + '"/>';
+    }
+    function kay(bas, dy) {
+      if (!hareket) return '';
+      return '<animateTransform attributeName="transform" type="translate" dur="' + T + 's" repeatCount="indefinite" values="0 ' + dy + ';0 ' + dy + ';0 0;0 0;0 ' + dy + '" keyTimes="' + kt([0, bas, bas + 0.45, 11.7, T]) + '"/>';
+    }
+    function ciz(bas, sure) {   // çizgi çizilir (pathLength=1)
+      if (!hareket) return '';
+      return '<animate attributeName="stroke-dashoffset" dur="' + T + 's" repeatCount="indefinite" values="1;1;0;0;1;1" keyTimes="' + kt([0, bas, bas + sure, 11.2, 11.7, T]) + '"/>';
+    }
+    function nokta(yol, bas, sure) {   // akış ışığı yol boyunca gider
+      if (!hareket) return '';
+      return '<circle r="6" fill="#B8FFE6"><animate attributeName="opacity" dur="' + T + 's" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="' + kt([0, bas, bas + 0.05, bas + sure, bas + sure + 0.15, T]) + '"/>'
+        + '<animateMotion dur="' + T + 's" repeatCount="indefinite" path="' + yol + '" keyPoints="0;0;1;1" keyTimes="' + kt([0, bas, bas + sure, T]) + '" calcMode="linear"/></circle>';
+    }
+    function cubuk(x, h, bas) {
+      var y = 108 - h;
+      var a = hareket ? '<animate attributeName="height" dur="' + T + 's" repeatCount="indefinite" values="0;0;' + h + ';' + h + ';0" keyTimes="' + kt([0, bas, bas + 0.5, 11.7, T]) + '"/>'
+        + '<animate attributeName="y" dur="' + T + 's" repeatCount="indefinite" values="108;108;' + y + ';' + y + ';108" keyTimes="' + kt([0, bas, bas + 0.5, 11.7, T]) + '"/>' : '';
+      return '<rect x="' + x + '" y="' + y + '" width="14" height="' + h + '" rx="3" fill="#70E4C0">' + a + '</rect>';
+    }
+    function tik(x, y, bas) {
+      return '<g opacity="1">' + bel(bas, 0.25) + '<circle cx="' + x + '" cy="' + y + '" r="7" fill="#70E4C0"/><path d="M' + (x - 3.5) + ' ' + y + ' l2.5 2.6 l4.6 -5" fill="none" stroke="#032027" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    }
+    var L1 = 'M318 258 C 350 258, 362 190, 418 128';
+    var L2 = 'M474 82 L 496 82';
+    var L3 = 'M610 82 L 632 82';
+    var L4 = 'M688 128 C 690 185, 640 214, 566 214';
+    var L5 = 'M532 214 C 512 218, 504 236, 503 264';
+    var L6 = 'M566 228 C 610 236, 640 248, 662 270';
+    var yaz = function (bas) {   // dizüstü ekranı: satırlar sırayla dolar
+      return bel(bas, 0.3);
+    };
+    var s = '<svg viewBox="0 0 760 410" focusable="false" aria-hidden="true">'
+      + '<defs><radialGradient id="ksLamba" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#FFF4C8" stop-opacity=".35"/><stop offset="1" stop-color="#FFF4C8" stop-opacity="0"/></radialGradient>'
+      + '<radialGradient id="ksIsik" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#B8FFE6" stop-opacity=".55"/><stop offset="1" stop-color="#B8FFE6" stop-opacity="0"/></radialGradient></defs>'
+      + '<rect x="1" y="1" width="758" height="408" rx="22" fill="#06262f" stroke="#17414b" stroke-width="2"/>'
+      // pencere, gece
+      + '<g><rect x="40" y="34" width="132" height="96" rx="8" fill="#03191f" stroke="#17414b" stroke-width="2"/><path d="M106 34 V130 M40 82 H172" stroke="#17414b" stroke-width="2"/>'
+      + '<circle cx="146" cy="58" r="10" fill="#F2C46B" opacity=".85"/><circle cx="141" cy="55" r="9" fill="#03191f"/>'
+      + '<circle cx="62" cy="54" r="1.8" fill="#C9FBEA">' + (hareket ? '<animate attributeName="opacity" dur="3s" repeatCount="indefinite" values=".2;1;.2"/>' : '') + '</circle>'
+      + '<circle cx="84" cy="104" r="1.5" fill="#C9FBEA">' + (hareket ? '<animate attributeName="opacity" dur="2.4s" repeatCount="indefinite" values="1;.2;1"/>' : '') + '</circle>'
+      + '<circle cx="128" cy="108" r="1.6" fill="#C9FBEA">' + (hareket ? '<animate attributeName="opacity" dur="3.6s" repeatCount="indefinite" values=".4;1;.4"/>' : '') + '</circle></g>'
+      + '<path d="M24 392 H736" stroke="#17414b" stroke-width="2"/>'
+      // lamba ışığı
+      + '<path d="M332 232 L300 300 H366Z" fill="url(#ksLamba)"/>'
+      // sandalye
+      + '<g fill="#0a303a" stroke="#70E4C0" stroke-width="2"><rect x="62" y="226" width="9" height="84" rx="3"/><rect x="62" y="304" width="78" height="9" rx="3"/></g><path d="M72 313 V390 M132 313 V390" stroke="#70E4C0" stroke-width="2.5" stroke-linecap="round"/>'
+      // öğrenci: bacaklar
+      + '<path d="M96 300 H176" stroke="#2C4A6B" stroke-width="17" stroke-linecap="round"/><path d="M178 304 V382" stroke="#2C4A6B" stroke-width="14" stroke-linecap="round"/><ellipse cx="190" cy="387" rx="15" ry="5.5" fill="#3B5560"/>'
+      // gövde
+      + '<path d="M90 304 C 84 272, 96 246, 120 242 L 138 244 C 152 258, 152 284, 148 304 Z" fill="#7FA7D9"/><path d="M110 246 L 118 262 L 126 246" fill="none" stroke="#5E86B8" stroke-width="2"/>'
+      // baş
+      + '<rect x="122" y="228" width="11" height="14" rx="4" fill="#E2B98F"/><circle cx="130" cy="214" r="20" fill="#E2B98F"/>'
+      + '<path d="M110 214 C 108 192, 126 186, 140 190 C 150 193, 154 201, 152 209 C 145 203, 135 202, 127 206 C 122 210, 118 218, 114 226 Z" fill="#3B2F28"/>'
+      + '<circle cx="142" cy="215" r="1.8" fill="#1A2326"/><path d="M140 224 Q 144 227 148 224" fill="none" stroke="#1A2326" stroke-width="1.5" stroke-linecap="round"/>'
+      // masa
+      + '<rect x="150" y="300" width="214" height="10" rx="3" fill="#0a303a" stroke="#70E4C0" stroke-width="2"/><path d="M164 310 V392 M350 310 V392" stroke="#70E4C0" stroke-width="5" stroke-linecap="round" opacity=".55"/>'
+      // kitaplar
+      + '<rect x="300" y="288" width="40" height="11" rx="2" fill="#5CCBA4"/><rect x="304" y="278" width="34" height="10" rx="2" fill="#DDB869"/>'
+      // lamba
+      + '<path d="M352 300 V250 L 336 232" fill="none" stroke="#70E4C0" stroke-width="3" stroke-linecap="round"/><path d="M322 224 L 344 228 L 338 242 L 318 236 Z" fill="#70E4C0"/><rect x="342" y="296" width="20" height="4" rx="2" fill="#70E4C0"/>'
+      // dizüstü
+      + '<rect x="196" y="293" width="104" height="7" rx="2" fill="#0a303a" stroke="#70E4C0" stroke-width="2"/>'
+      + '<rect x="226" y="226" width="92" height="66" rx="6" fill="#0a303a" stroke="#70E4C0" stroke-width="2.5"/>'
+      + '<rect x="236" y="236" width="40" height="5" rx="2.5" fill="#70E4C0" opacity=".9"/>'
+      + '<rect x="236" y="248" width="72" height="8" rx="3" fill="#70E4C0" opacity=".35">' + yaz(0.2) + '</rect>'
+      + '<rect x="236" y="260" width="60" height="8" rx="3" fill="#70E4C0" opacity=".35">' + yaz(0.5) + '</rect>'
+      + '<rect x="236" y="272" width="66" height="8" rx="3" fill="#70E4C0" opacity=".35">' + yaz(0.8) + '</rect>'
+      + '<circle cx="272" cy="259" r="44" fill="url(#ksIsik)" opacity=".45"/>'
+      // kol (yazıyor)
+      + '<path d="M128 254 L 160 284" stroke="#7FA7D9" stroke-width="12" stroke-linecap="round"/>'
+      + '<g>' + (hareket ? '<animateTransform attributeName="transform" type="rotate" dur=".55s" repeatCount="indefinite" values="0 160 284;-4 160 284;0 160 284"/>' : '') + '<path d="M160 284 L 206 292" stroke="#7FA7D9" stroke-width="10" stroke-linecap="round"/><circle cx="210" cy="292" r="5.5" fill="#E2B98F"/></g>'
+      // akış çizgileri
+      + '<g fill="none" stroke="#70E4C0" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="0">'
+      + '<path pathLength="1" d="' + L1 + '">' + ciz(0.8, 0.7) + '</path><path pathLength="1" d="' + L2 + '">' + ciz(3.1, 0.25) + '</path>'
+      + '<path pathLength="1" d="' + L3 + '">' + ciz(4.9, 0.25) + '</path><path pathLength="1" d="' + L4 + '">' + ciz(6.5, 0.8) + '</path>'
+      + '<path pathLength="1" d="' + L5 + '">' + ciz(7.6, 0.7) + '</path><path pathLength="1" d="' + L6 + '">' + ciz(7.6, 0.7) + '</path></g>'
+      // kart 1: Bugün listesi
+      + '<g>' + bel(1.4) + '<g>' + kay(1.4, 10) + '<rect x="360" y="40" width="114" height="88" rx="12" fill="#0a303a" stroke="#70E4C0" stroke-width="2"/>'
+      + '<rect x="372" y="52" width="46" height="6" rx="3" fill="#70E4C0"/>'
+      + '<rect x="392" y="70" width="70" height="7" rx="3" fill="#70E4C0" opacity=".35"/><rect x="392" y="88" width="58" height="7" rx="3" fill="#70E4C0" opacity=".35"/><rect x="392" y="106" width="64" height="7" rx="3" fill="#70E4C0" opacity=".35"/>'
+      + tik(379, 73, 2.0) + tik(379, 91, 2.4) + tik(379, 109, 2.8) + '</g></g>'
+      // kart 2: gidişat
+      + '<g>' + bel(3.2) + '<g>' + kay(3.2, 10) + '<rect x="496" y="40" width="114" height="88" rx="12" fill="#0a303a" stroke="#70E4C0" stroke-width="2"/>'
+      + '<rect x="508" y="52" width="40" height="6" rx="3" fill="#70E4C0"/><path d="M508 108 H598" stroke="#17414b" stroke-width="2"/>'
+      + cubuk(512, 18, 3.6) + cubuk(533, 28, 3.85) + cubuk(554, 24, 4.1) + cubuk(575, 40, 4.35) + '</g></g>'
+      // kart 3: güçlü yan
+      + '<g>' + bel(5.0) + '<g>' + kay(5.0, 10) + '<rect x="632" y="40" width="112" height="88" rx="12" fill="#0a303a" stroke="#F2C46B" stroke-width="2"/>'
+      + '<rect x="644" y="52" width="44" height="6" rx="3" fill="#F2C46B"/>'
+      + '<g>' + (hareket ? '<animateTransform attributeName="transform" type="rotate" dur="' + T + 's" repeatCount="indefinite" values="0 688 92;0 688 92;72 688 92;72 688 92" keyTimes="' + kt([0, 5.4, 6.1, T]) + '"/>' : '')
+      + '<path d="M688 70 L694 85 L710 86 L697 96 L702 112 L688 103 L674 112 L679 96 L666 86 L682 85 Z" fill="#F2C46B"/></g>'
+      + '<circle cx="714" cy="66" r="2.5" fill="#FFF4C8">' + bel(5.9, 0.2) + '</circle><circle cx="662" cy="114" r="2" fill="#FFF4C8">' + bel(6.0, 0.2) + '</circle></g></g>'
+      // paylaş düğümü
+      + '<g>' + bel(6.9, 0.3) + '<circle cx="549" cy="214" r="18" fill="#70E4C0"/><path d="M542 214 L556 206 M542 214 L556 222" stroke="#032027" stroke-width="2.4" stroke-linecap="round"/><circle cx="542" cy="214" r="3.4" fill="#032027"/><circle cx="557" cy="206" r="3.4" fill="#032027"/><circle cx="557" cy="222" r="3.4" fill="#032027"/>'
+      + (hareket ? '<circle cx="549" cy="214" r="18" fill="none" stroke="#70E4C0" stroke-width="2"><animate attributeName="r" dur="' + T + 's" repeatCount="indefinite" values="18;18;34;34" keyTimes="' + kt([0, 7.2, 7.9, T]) + '"/><animate attributeName="opacity" dur="' + T + 's" repeatCount="indefinite" values="0;0;.9;0;0" keyTimes="' + kt([0, 7.2, 7.25, 7.9, T]) + '"/></circle>' : '') + '</g>'
+      // veli: telefon elinde
+      + '<g transform="translate(48 0)"><circle cx="404" cy="262" r="14" fill="#E2B98F"/><path d="M390 262 C 388 246, 404 240, 416 248 C 420 252, 420 258, 418 262 C 412 254, 400 254, 394 262 Z" fill="#6B4A36"/>'
+      + '<path d="M386 300 C 386 284, 394 278, 404 278 C 414 278, 422 284, 422 300 L 426 350 H 382 Z" fill="#DDB869"/><path d="M394 350 V388 M414 350 V388" stroke="#2C4A6B" stroke-width="7" stroke-linecap="round"/>'
+      + '<path d="M420 296 L 438 306" stroke="#DDB869" stroke-width="8" stroke-linecap="round"/>'
+      + '<rect x="436" y="266" width="38" height="66" rx="8" fill="#0a303a" stroke="#70E4C0" stroke-width="2.5"/>'
+      + '<rect x="442" y="278" width="26" height="40" rx="4" fill="#70E4C0" opacity=".85">' + bel(8.3, 0.35) + '</rect>'
+      + '<path d="M448 300 l4 4 l8 -9" fill="none" stroke="#032027" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + bel(8.6, 0.3) + '</path></g>'
+      // öğretmen: tablet elinde
+      + '<g><rect x="646" y="270" width="78" height="56" rx="7" fill="#0a303a" stroke="#70E4C0" stroke-width="2.5"/>'
+      + '<rect x="654" y="278" width="62" height="40" rx="4" fill="#70E4C0" opacity=".85">' + bel(8.3, 0.35) + '</rect>'
+      + '<g>' + bel(8.6, 0.3) + '<rect x="660" y="285" width="34" height="5" rx="2.5" fill="#032027"/><rect x="660" y="296" width="48" height="5" rx="2.5" fill="#032027" opacity=".6"/><rect x="660" y="307" width="40" height="5" rx="2.5" fill="#032027" opacity=".6"/></g>'
+      + '<circle cx="728" cy="250" r="14" fill="#C9966E"/><path d="M714 248 C 714 236, 728 230, 740 238 L 742 246 C 734 242, 722 242, 716 252 Z" fill="#2A2A2A"/>'
+      + '<g fill="none" stroke="#1A2326" stroke-width="1.6"><circle cx="722" cy="251" r="4"/><circle cx="733" cy="251" r="4"/><path d="M726 251 H729"/></g>'
+      + '<path d="M712 300 C 712 280, 718 266, 728 266 C 740 266, 746 280, 746 300 L 748 350 H 710 Z" fill="#7FA7D9"/><path d="M720 350 V388 M738 350 V388" stroke="#2C4A6B" stroke-width="7" stroke-linecap="round"/>'
+      + '<path d="M714 296 L 722 306" stroke="#7FA7D9" stroke-width="8" stroke-linecap="round"/></g>'
+      // akış ışıkları
+      + nokta(L1, 0.8, 0.7) + nokta(L2, 3.1, 0.25) + nokta(L3, 4.9, 0.25) + nokta(L4, 6.5, 0.8) + nokta(L5, 7.6, 0.7) + nokta(L6, 7.6, 0.7)
+      + '</svg>';
+    return s;
+  }
 
   function sahneYap() {
+    var hareket = !hareketsiz();
     var k = el('div', { class: 'ks-sahne', 'aria-hidden': 'true' });
-    k.innerHTML = SAHNE;
-    var alt = el('div', { class: 'ks-alt' }, el('span', { class: 'ks-c1' }, 'Bugün senin dersin'), el('span', { class: 'ks-c2' }, 'Özetini sen paylaşırsın'));
-    k.appendChild(alt);
-    return k;
+    k.innerHTML = sahneSvg(hareket);
+    var ol = el('ol', { class: 'ks-akis', 'aria-label': 'Çalışma Masası nasıl işler' });
+    var li = SAHNE_ADIM.map(function (t, i) { var x = el('li', null, el('span', { class: 'ks-akis-no', 'aria-hidden': 'true' }, String(i + 1)), el('span', null, t)); ol.appendChild(x); return x; });
+    var svg = k.querySelector('svg'), saat = null, gizli = null;
+    function isaretle() {
+      if (!svg || !svg.getCurrentTime) return;
+      var t = svg.getCurrentTime() % DONGU, a = -1;
+      ADIM_ZAMAN.forEach(function (z, i) { if (t >= z[0] && t < z[1]) a = i; });
+      li.forEach(function (x, i) { x.classList.toggle('etkin', i === a); });
+    }
+    if (hareket) {
+      saat = setInterval(isaretle, 200);
+      gizli = function () { try { if (document.hidden) svg.pauseAnimations(); else svg.unpauseAnimations(); } catch (e) { /* yok say */ } };
+      document.addEventListener('visibilitychange', gizli);
+    } else {
+      li.forEach(function (x) { x.classList.add('etkin'); });
+    }
+    return { sahne: k, adimlar: ol, durdur: function () { if (saat) clearInterval(saat); if (gizli) document.removeEventListener('visibilitychange', gizli); } };
   }
+
 
   var acik = false;
   function trTarih(s) {
@@ -340,12 +474,8 @@
       /* ---- sayfalar ---- */
       var CIZ = {};
       CIZ.ana = function (s) {
-        var sahne = sahneYap();
-        if (!hareketsiz()) {
-          sahne.classList.add('ks-anim', 'ks-oyna');
-          gizliDinle = function () { sahne.classList.toggle('ks-dur', document.hidden); };
-          document.addEventListener('visibilitychange', gizliDinle);
-        }
+        var sh = sahneYap();
+        gizliDinle = sh.durdur;
         s.appendChild(el('div', { class: 'ks-hero' },
           el('div', { class: 'ks-hero-yazi' },
             el('div', { class: 'ks-ust' }, logo('ks-logo'), el('p', { class: 'ks-ust-etiket' }, 'Her zaman ücretsiz · reklamsız · hesapsız')),
@@ -353,7 +483,7 @@
             el('p', { class: 'ks-ana' }, ANA),
             el('p', { class: 'ks-amac' }, 'Amacımız: her öğrencinin, nereden başlayacağını bilerek ve kimseyle kıyaslanmadan, kendi masasında düzenli çalışabilmesi.'),
             (function () { var d = el('div', { class: 'ks-hero-dugme' }); var a = el('button', { type: 'button', class: 'dugme ana' }, o.son || 'Masama geç'); a.addEventListener('click', kapat); var b = el('button', { type: 'button', class: 'dugme ikinci' }, 'Sınavları incele'); b.addEventListener('click', function () { sayfaAc('sinav', true); }); d.appendChild(a); d.appendChild(b); return d; })()),
-          el('div', { class: 'ks-hero-sahne' }, sahne, el('p', { class: 'ks-sahne-son' }, 'Herkes kendi yerinde, bilgi öğrencinin elinde.'))));
+          el('div', { class: 'ks-hero-sahne' }, sh.sahne, sh.adimlar)));
 
         var n = bolum('Neden yaptık?');
         var nk = el('ul', { class: 'ks-kartlar ks-kartlar-4' });
@@ -490,7 +620,7 @@
         Object.keys(navDugme).forEach(function (x) { if (x === kod) navDugme[x].setAttribute('aria-current', 'page'); else navDugme[x].removeAttribute('aria-current'); });
         var d = navDugme[kod];
         if (d && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = d.offsetLeft - (nav.clientWidth - d.offsetWidth) / 2;
-        if (gizliDinle) { document.removeEventListener('visibilitychange', gizliDinle); gizliDinle = null; }
+        if (gizliDinle) { gizliDinle(); gizliDinle = null; }
         while (ekran.firstChild) ekran.removeChild(ekran.firstChild);
         var s = el('div', { class: 'ks-sayfa ks-sayfa-' + kod });
         CIZ[kod](s);
@@ -515,7 +645,7 @@
       function kapat() {
         if (bitti) return; bitti = true; acik = false;
         document.removeEventListener('keydown', tus, true);
-        if (gizliDinle) document.removeEventListener('visibilitychange', gizliDinle);
+        if (gizliDinle) gizliDinle();
         document.body.classList.remove('ks-acik');
         if (kok.parentNode) kok.parentNode.removeChild(kok);
         if (o.anahtar && CM.veri && CM.veri.hizli) CM.veri.hizli.koy(o.anahtar, new Date().toISOString().slice(0, 10));

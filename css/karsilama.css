@@ -169,12 +169,12 @@ body.ks-acik > *:not(#karsilama){display:none!important}
 .ks-amac{font-size:clamp(1.0625rem,1.5vw,1.1875rem);line-height:1.55;max-width:52ch;padding:14px 16px;border-left:3px solid var(--vurgu);background:var(--yuzey);border-radius:0 12px 12px 0}
 .ks-hero-dugme{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
 .ks-hero-dugme .dugme{min-height:52px;padding:10px 24px;font-size:1.0625rem}
-.ks-hero-sahne{display:grid;gap:10px;justify-items:center;min-width:0}
-.ks-sahne{position:relative;width:100%;max-width:640px}
+.ks-hero-sahne{display:grid;gap:14px;justify-items:center;min-width:0}
+.ks-sahne{position:relative;width:100%;max-width:780px}
 .ks-sahne svg{display:block;width:100%;height:auto}
 .ks-sahne-son{font-size:1.125rem;line-height:1.45;font-weight:600;text-align:center;text-wrap:balance}
-@media (min-width:900px){
-  .ks-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;min-height:min(62vh,560px)}
+@media (min-width:1100px){
+  .ks-hero{grid-template-columns:minmax(0,.82fr) minmax(0,1.3fr);gap:44px;min-height:min(66vh,600px)}
 }
 @media (max-height:520px) and (min-width:640px){
   .ks-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;min-height:0}
@@ -258,3 +258,13 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
   .ks-sayfa{gap:32px}
 }
 .ks-bar-ad > span{white-space:nowrap}
+
+/* ana sahne altındaki 4 adım: sahneyle aynı saatte yanar */
+.ks-akis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:780px;margin:0;padding:0;list-style:none}
+.ks-akis li{display:flex;gap:10px;align-items:center;min-height:52px;padding:8px 12px;border:1px solid var(--cizgi);border-radius:12px;background:var(--yuzey);color:var(--yazi2);font-size:.9375rem;line-height:1.35;transition:border-color .35s,background .35s,color .35s}
+.ks-akis li.etkin{border-color:var(--vurgu);background:var(--vurgu-zemin);color:var(--yazi)}
+.ks-akis-no{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--vurgu);color:var(--vurgu-yazi);font-weight:700;font-size:.9375rem;transition:background .35s,color .35s}
+.ks-akis li.etkin .ks-akis-no{background:var(--vurgu);color:var(--vurgu-ustu)}
+.ks-sahne svg{max-height:none}
+@media (max-width:420px){.ks-akis{grid-template-columns:1fr}.ks-akis li{min-height:44px}}
+@media (max-height:520px) and (min-width:640px){.ks-sahne{max-width:460px}.ks-sahne svg{max-height:52vh}.ks-akis{grid-template-columns:1fr}.ks-akis li{min-height:44px;padding:6px 10px}}
