@@ -199,6 +199,11 @@
     V.koy('sayac', kayit);
     if (!bes) V.degistir('ayarlar', function (a) { a.sonSure = dk > 0 ? dk : 0; }, {});
     sonBiten = null;
+    // 00.00–04.00 arası çalışma başlarken, gece başına bir kez, yargılamadan nazik hatırlatma. Gece sonundaki "Geç oldu" notuyla birleşir: çift uyarı çıkmaz.
+    if (geceSaati() && V.ic('geceHatir') !== geceAnahtar()) {
+      V.ic('geceHatir', geceAnahtar()); V.ic('geceNotKapandi', geceAnahtar());
+      ui.bildir('Saat gece yarısını geçti. İstersen çalışmaya devam et; uyku da öğrendiklerini yerine oturtur. Dinlenmek istediğinde sayacı durdurabilirsin.', { sure: 9000 });
+    }
     yenile('.b-ders [data-odak]');
   }
   function sayacYaz(s, dk) {
