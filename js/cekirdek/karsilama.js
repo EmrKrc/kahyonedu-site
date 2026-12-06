@@ -210,6 +210,38 @@
   function hareketsiz() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } }
 
 
+  /* Pencere saate duyarlıdır (cihazın yerel saati): sabah 06–11, gündüz 11–17, akşam 17–20, gece 20–06. */
+  function vakitBul() {
+    var h = new Date().getHours();
+    return h >= 6 && h < 11 ? 'sabah' : h >= 11 && h < 17 ? 'gunduz' : h >= 17 && h < 20 ? 'aksam' : 'gece';
+  }
+  function pencere(v, hareket) {
+    var GOK = { sabah: ['#8FD3F2', '#FBE3B4'], gunduz: ['#5DB7E8', '#BFE7F8'], aksam: ['#6A5AA6', '#F5A46E'], gece: ['#03191f', '#062a33'] }[v];
+    function bulut(x, y, s, sure) {
+      var b = '<g opacity=".92"><path d="M' + x + ' ' + y + ' a' + (7 * s) + ' ' + (7 * s) + ' 0 0 1 ' + (12 * s) + ' -6 a' + (9 * s) + ' ' + (9 * s) + ' 0 0 1 ' + (16 * s) + ' 4 a' + (6 * s) + ' ' + (6 * s) + ' 0 0 1 ' + (4 * s) + ' ' + (10 * s) + ' h-' + (32 * s) + ' z" fill="#FFFFFF"/>';
+      if (hareket) b += '<animateTransform attributeName="transform" type="translate" dur="' + sure + 's" repeatCount="indefinite" values="-30 0;150 0"/>';
+      return b + '</g>';
+    }
+    function yildiz(x, y, r, sure, ilk) {
+      return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#C9FBEA">' + (hareket ? '<animate attributeName="opacity" dur="' + sure + 's" repeatCount="indefinite" values="' + ilk + '"/>' : '') + '</circle>';
+    }
+    var ic = '';
+    if (v === 'sabah') {
+      ic = '<circle cx="74" cy="112" r="22" fill="#FFE7A3" opacity=".55"/><circle cx="74" cy="112" r="12" fill="#FFC95C"/>' + bulut(120, 62, 0.9, 40);
+    } else if (v === 'gunduz') {
+      ic = '<circle cx="146" cy="56" r="20" fill="#FFF3B0" opacity=".5"/><circle cx="146" cy="56" r="11" fill="#FFD95C"/>' + bulut(56, 60, 1, 34) + bulut(96, 104, 0.8, 46);
+    } else if (v === 'aksam') {
+      ic = '<circle cx="92" cy="128" r="26" fill="#FFB26B" opacity=".45"/><circle cx="92" cy="128" r="15" fill="#FF9A4A"/>' + yildiz(150, 50, 1.4, 3.2, '.2;.9;.2');
+    } else {
+      ic = '<circle cx="146" cy="58" r="10" fill="#F2C46B" opacity=".85"/><circle cx="141" cy="55" r="9" fill="' + GOK[0] + '"/>'
+        + yildiz(62, 54, 1.8, 3, '.2;1;.2') + yildiz(84, 104, 1.5, 2.4, '1;.2;1') + yildiz(128, 108, 1.6, 3.6, '.4;1;.4');
+    }
+    return '<defs><clipPath id="ksPencere"><rect x="40" y="34" width="132" height="96" rx="8"/></clipPath>'
+      + '<linearGradient id="ksGok" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + GOK[0] + '"/><stop offset="1" stop-color="' + GOK[1] + '"/></linearGradient></defs>'
+      + '<g clip-path="url(#ksPencere)"><rect x="40" y="34" width="132" height="96" fill="url(#ksGok)"/>' + ic + '</g>'
+      + '<rect x="40" y="34" width="132" height="96" rx="8" fill="none" stroke="#17414b" stroke-width="3"/><path d="M106 34 V130 M40 82 H172" stroke="#17414b" stroke-width="3"/>';
+  }
+
   /* Ana sayfa sahnesi (süs; aria-hidden): öğrenci masasında çalışır → ekrandan çıkan akış sırayla üç kartı açar
      (Bugün listesi tiklenir · gidişat çubukları yükselir · güçlü yan yıldızı parlar) → Paylaş → veli (telefon) ve öğretmen (tablet).
      12 sn'lik döngü, SVG'nin kendi zamanıyla (SMIL; Safari dahil). Hareketsiz tercihte animasyon öğeleri hiç eklenmez: sahne son karede durur.
@@ -217,7 +249,7 @@
   var DONGU = 12;
   var ADIM_ZAMAN = [[1.4, 3.1], [3.1, 5.0], [5.0, 6.5], [6.5, 11.3]];
   var SAHNE_ADIM = ['Bugün ne çalışacağını görürsün', 'Çalışır, kaydedersin; gidişatın görünür', 'Güçlü yanını keşfedersin', 'İstersen veline ve öğretmenine gösterirsin'];
-  function sahneSvg(hareket) {
+  function sahneSvg(hareket, vakit) {
     var T = DONGU;
     function kt(L) { return L.map(function (x) { return (Math.round(x / T * 10000) / 10000).toString(); }).join(';'); }
     /* a: belirip kalan öğe (opaklık). bas: görünme anı, sonda hepsi birlikte söner. */
@@ -261,15 +293,11 @@
       + '<defs><radialGradient id="ksLamba" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#FFF4C8" stop-opacity=".35"/><stop offset="1" stop-color="#FFF4C8" stop-opacity="0"/></radialGradient>'
       + '<radialGradient id="ksIsik" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#B8FFE6" stop-opacity=".55"/><stop offset="1" stop-color="#B8FFE6" stop-opacity="0"/></radialGradient></defs>'
       + '<rect x="1" y="1" width="758" height="408" rx="22" fill="#06262f" stroke="#17414b" stroke-width="2"/>'
-      // pencere, gece
-      + '<g><rect x="40" y="34" width="132" height="96" rx="8" fill="#03191f" stroke="#17414b" stroke-width="2"/><path d="M106 34 V130 M40 82 H172" stroke="#17414b" stroke-width="2"/>'
-      + '<circle cx="146" cy="58" r="10" fill="#F2C46B" opacity=".85"/><circle cx="141" cy="55" r="9" fill="#03191f"/>'
-      + '<circle cx="62" cy="54" r="1.8" fill="#C9FBEA">' + (hareket ? '<animate attributeName="opacity" dur="3s" repeatCount="indefinite" values=".2;1;.2"/>' : '') + '</circle>'
-      + '<circle cx="84" cy="104" r="1.5" fill="#C9FBEA">' + (hareket ? '<animate attributeName="opacity" dur="2.4s" repeatCount="indefinite" values="1;.2;1"/>' : '') + '</circle>'
-      + '<circle cx="128" cy="108" r="1.6" fill="#C9FBEA">' + (hareket ? '<animate attributeName="opacity" dur="3.6s" repeatCount="indefinite" values=".4;1;.4"/>' : '') + '</circle></g>'
+      // pencere: cihazın saatine göre sabah / gündüz / akşam / gece
+      + pencere(vakit, hareket)
       + '<path d="M24 392 H736" stroke="#17414b" stroke-width="2"/>'
-      // lamba ışığı
-      + '<path d="M332 232 L300 300 H366Z" fill="url(#ksLamba)"/>'
+      // lamba ışığı: yalnız akşam ve gece
+      + (vakit === 'aksam' || vakit === 'gece' ? '<path d="M332 232 L300 300 H366Z" fill="url(#ksLamba)"/>' : '')
       // sandalye
       + '<g fill="#0a303a" stroke="#70E4C0" stroke-width="2"><rect x="62" y="226" width="9" height="84" rx="3"/><rect x="62" y="304" width="78" height="9" rx="3"/></g><path d="M72 313 V390 M132 313 V390" stroke="#70E4C0" stroke-width="2.5" stroke-linecap="round"/>'
       // öğrenci: bacaklar
@@ -344,7 +372,7 @@
   function sahneYap() {
     var hareket = !hareketsiz();
     var k = el('div', { class: 'ks-sahne', 'aria-hidden': 'true' });
-    k.innerHTML = sahneSvg(hareket);
+    k.innerHTML = sahneSvg(hareket, vakitBul());
     var ol = el('ol', { class: 'ks-akis', 'aria-label': 'Çalışma Masası nasıl işler' });
     var li = SAHNE_ADIM.map(function (t, i) { var x = el('li', null, el('span', { class: 'ks-akis-no', 'aria-hidden': 'true' }, String(i + 1)), el('span', null, t)); ol.appendChild(x); return x; });
     var svg = k.querySelector('svg'), saat = null, gizli = null;
