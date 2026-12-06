@@ -111,3 +111,9 @@ textarea.nt-metin-alani{min-height:200px;line-height:1.6}
 .tk-deger{font-weight:600;overflow-wrap:anywhere}
 .tk-satir > .rozet{flex:none;margin-top:2px;white-space:normal;text-align:right;max-width:46%}
 @media (max-width:560px){.tk-satir{flex-wrap:wrap;row-gap:6px}.tk-govde{flex:1 1 calc(100% - 28px)}.tk-satir > .rozet{margin:0 0 0 28px;max-width:none;text-align:left}}
+
+/* Videolar · oynatma listesi kartı ve toplu ekleme */
+.vd-liste-simge{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--vurgu-zemin);color:var(--vurgu-yazi);border:1px solid var(--cizgi)}
+.vd-durum{margin:0;font-size:1rem;color:var(--yazi)}
+.vd-not{margin:-4px 0 0;padding:10px 12px;border-radius:10px;background:var(--yuzey2);border:1px solid var(--cizgi)}
+.vd-grup-alt{margin-top:4px}
