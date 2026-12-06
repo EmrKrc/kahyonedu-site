@@ -66,6 +66,42 @@
     ] }
   ];
 
+  /* Sık sorulanlar: uygulamanın bugünkü gerçeğine göre. y: true → bugün henüz yok, "Yakında" etiketi alır. */
+  var SSS = {
+    ogrenci: [
+      { q: 'Hesap açmam gerekir mi?', a: 'Hayır. Hesap, parola ya da e-posta yok. Adresi açar, kullanmaya başlarsın.' },
+      { q: 'Kayıtlarım nerede durur? Telefonumu değiştirirsem ne olur?', a: 'Kayıtların yalnız bu cihazda, tarayıcının içinde durur; bizim sunucumuza gitmez. Telefon değiştireceksen eski telefonda Ayarlar › Verin › “Yedek al” ile bir dosya indir. Yenisinde “Yedekten geri yükle” de.' },
+      { q: 'İnternet olmadan çalışır mı?', a: 'Bir kez açtıktan sonra çoğu bölüm internetsiz de açılır. Video ve resmî sayfa bağlantıları internet ister.' },
+      { q: 'Hangi sınavı seçeceğim? Sonra değiştirebilir miyim?', a: 'İlk açılışta hazırlandığın sınavı seçersin; istersen bu adımı atlarsın. Ayarlar’dan istediğin zaman değiştirirsin.' },
+      { q: 'Ücretli bir bölümü var mı?', a: 'Hayır. Hepsi ücretsiz, hiçbir yerde reklam yok.' },
+      { q: 'Öğretmenim ya da ailem neyi görür?', a: 'Yalnız senin paylaştığını. Paylaş ekranında hangi bilgilerin gideceğini sen işaretlersin ve göndermeden önce özeti görürsün. Notların özete girmez.' }
+    ],
+    veli: [
+      { q: 'Çocuğumun neyi paylaştığını nasıl görürüm?', a: 'Çocuğunuz “Paylaş → Velime” ile bir bağlantı ya da karekod hazırlar. Açtığınızda özette yalnız çocuğunuzun seçtiği bilgiler bulunur.' },
+      { q: 'Özeti nasıl alırım?', a: 'Çocuğunuz bağlantıyı size mesajla gönderir ya da karekodu telefonunuzla okutursunuz. Hesap açmanız gerekmez. Önerimiz, haftada bir Pazar günü birlikte bakmanızdır.' },
+      { q: 'Çocuğumun notlarını görebilir miyim?', a: 'Hayır. Notlar çocuğun kendi çalışma defteridir ve özete girmez; çocuk rahat yazsın diye böyle tasarlandı. Siz haftalık özeti görürsünüz.' },
+      { q: 'Ücret ya da reklam var mı?', a: 'Hayır. Çalışma Masası her zaman ücretsizdir ve reklam göstermez.' },
+      { q: 'Bilgiler satılıyor mu?', a: 'Hayır. Çocuğunuzun bilgileri satılmaz, kimseyle paylaşılmaz. Kayıtlar cihazlarda durur; bizim sunucumuza gitmez.' },
+      { q: 'Çocuğum 18 yaşından küçükse?', a: 'Çocuk, paylaşmadan önce sizin bildiğinizi onaylar. Onayı sizin vermeniz ve dilediğinizde geri almanız yakında.', y: true }
+    ],
+    ogretmen: [
+      { q: 'Öğrencim tabloma nasıl eklenir?', a: 'Öğretmen ekranında sınıf oluşturursunuz. Öğrenci kendi masasında “Paylaş → Öğretmenime” ile bağlantı ya da karekod hazırlar; siz açınca öğrenci sınıfınıza eklenir. Bağlantı göndermeyen öğrenci eklenmez.' },
+      { q: 'Ödevi nasıl veririm?', a: 'Ödevi hazırlayınca bir bağlantı oluşur; bunu öğrencilere mesajla gönderirsiniz. Öğrenci açınca ödev Bugün ekranında görünür. Bitirdiğinde sonraki özetinde size yansır.' },
+      { q: 'Öğrencilerin özel bilgilerini görür müyüm?', a: 'Hayır. Yalnız öğrencinin sizinle paylaşmayı seçtiği özeti görürsünüz: çalışma süreleri, konu, test ve deneme özetleri gibi. Adı, okulu, telefonu ve notları özette yer almaz; öğrenciyi takma adıyla ya da sizin verdiğiniz adla görürsünüz.' },
+      { q: 'Ücret var mı?', a: 'Hayır. Çalışma Masası ücretsizdir ve reklam göstermez.' },
+      { q: 'Sınıfım nerede durur, kaybolur mu?', a: 'Sınıfınız yalnız sizin cihazınızda, bu tarayıcıda durur. Tarayıcı verisini silerseniz silinir; öğretmen ekranından yedek alıp geri yükleyebilirsiniz.' },
+      { q: 'Sınıf açmak için okul onayı gerekiyor mu?', a: 'Bugün sınıfı kendi cihazınızda hemen açarsınız. Okul onayıyla sınıf açma yakında.', y: true }
+    ],
+    yonetici: [
+      { q: 'Okulumuzda nasıl kullanılır?', a: 'Öğrenciler adresi kendi telefon ya da bilgisayarından açar; kurulum, okul sunucusu ya da hesap gerekmez. Öğretmenler ayrı bir ekran kullanır; veliler çocuklarından gelen bağlantıyla bakar.' },
+      { q: 'Velilere nasıl anlatırız?', a: 'Bu sayfanın en altındaki “Yazdır” düğmesi tek sayfalık bir özet hazırlar: sözümüz, kimler için olduğu ve karekod. Veli toplantısında dağıtabilirsiniz.' },
+      { q: 'Öğrenci bilgisi nerede durur?', a: 'Öğrencinin kendi cihazında. Bizim sunucumuza gitmez, okula da kendiliğinden ulaşmaz. Öğretmen yalnız öğrencinin paylaştığını görür.' },
+      { q: 'Kurumsal anlaşma ya da ödeme gerekir mi?', a: 'Hayır. Sözleşme, kayıt ya da ödeme yoktur; her zaman ücretsizdir.' },
+      { q: 'Öğrenciler birbirinin bilgisini görür mü?', a: 'Hayır. Sıralama, liste ve öğrenciler arası mesaj yoktur.' },
+      { q: 'Öğretmen hesapları nasıl doğrulanır?', a: 'Okulun resmî e-postasıyla onay yakında. Bugün öğretmen ekranı hesap gerektirmez.', y: true }
+    ]
+  };
+
   var SOZ = [
     'Her zaman ücretsiz. Reklam yok, satılmaz.',
     'Öğrencinin bilgileri satılmaz, kimseyle paylaşılmaz. Kayıtlar öğrencinin cihazında durur; neyi kime göstereceğine öğrenci karar verir.',
@@ -73,7 +109,7 @@
     'Hedefimiz: Çalışma Masası’nı bir eğitim vakfına bağlayıp bu sözleri kalıcı kılmak.'
   ];
 
-  CM.karsilama = { ICERIK: { ana: ANA, roller: ROLLER, soz: SOZ, sinavlar: SINAVLAR } };
+  CM.karsilama = { ICERIK: { ana: ANA, roller: ROLLER, soz: SOZ, sinavlar: SINAVLAR, sss: SSS } };
 
   function el(ad, oz) {
     var e = document.createElement(ad), i, c;
@@ -113,7 +149,7 @@
       var rol = ROLLER.some(function (r) { return r.kod === o.rol; }) ? o.rol : 'ogrenci';
       var url = adres();
       var onceki = document.activeElement;
-      var yalitilan = [];
+      var y0 = window.pageYOffset || 0, gozlem = null;
       var sekmeBtn = {}, panel;
       var kok = el('div', { id: 'karsilama', class: 'ks', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ksBaslik' });
       if (!hareketsiz()) kok.classList.add('ks-gecis');
@@ -122,12 +158,19 @@
       function git(kod) { var h = bolumler[kod]; if (!h) return; h.scrollIntoView({ behavior: hareketsiz() ? 'auto' : 'smooth', block: 'start' }); try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
       var gec = el('button', { type: 'button', class: 'dugme ana ks-gec-ust' }, o.son || 'Masama geç');
       var nav = el('nav', { class: 'ks-nav', 'aria-label': 'Sayfa bölümleri' });
-      [['sinav', 'Sınavlar'], ['rol', 'Öğrenci'], ['veli', 'Veli'], ['ogretmen', 'Öğretmen'], ['yonetici', 'Okul'], ['soz', 'Sözümüz']].forEach(function (x) {
+      var navDugme = {}, etkin = null;
+      function isaret(k) {
+        if (k === etkin) return; etkin = k;
+        Object.keys(navDugme).forEach(function (x) { if (x === k) navDugme[x].setAttribute('aria-current', 'true'); else navDugme[x].removeAttribute('aria-current'); });
+        var d = navDugme[k];
+        if (d && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = d.offsetLeft - (nav.clientWidth - d.offsetWidth) / 2;   // dar ekranda etkin düğme görünür kalır; sayfayı kaydırmaz
+      }
+      [['sinav', 'Sınavlar'], ['ogrenci', 'Öğrenci'], ['veli', 'Veli'], ['ogretmen', 'Öğretmen'], ['yonetici', 'Okul'], ['soz', 'Sözümüz']].forEach(function (x) {
         var d = el('button', { type: 'button', class: 'ks-nav-dugme' }, x[1]);
-        d.addEventListener('click', function () { if (x[0] === 'rol' || x[0] === 'veli' || x[0] === 'ogretmen' || x[0] === 'yonetici') { sec(x[0] === 'rol' ? 'ogrenci' : x[0]); git('rol'); } else git(x[0]); });
-        nav.appendChild(d);
+        d.addEventListener('click', function () { if (x[0] === 'sinav' || x[0] === 'soz') { git(x[0]); isaret(x[0]); } else { sec(x[0]); git('rol'); isaret(x[0]); } });
+        navDugme[x[0]] = d; nav.appendChild(d);
       });
-      kok.appendChild(el('div', { class: 'ks-bar' }, el('div', { class: 'ks-bar-ic' }, el('div', { class: 'ks-bar-ust' }, el('span', { class: 'ks-bar-ad' }, logo('ks-logo-k'), 'Kahyon Çalışma Masası'), gec), nav)));
+      kok.appendChild(el('div', { class: 'ks-bar' }, el('div', { class: 'ks-bar-ic' }, el('span', { class: 'ks-bar-ad' }, logo('ks-logo-k'), el('span', null, 'Kahyon', el('span', { class: 'ks-bar-alt' }, ' Çalışma Masası'))), nav, gec)));
       kok.appendChild(ic);
 
       /* ---- ekran bölümü (yazdırmada gizlenir) ---- */
@@ -139,6 +182,7 @@
       var sin = el('section', { 'aria-labelledby': 'ksSinav', class: 'ks-bolum', tabindex: '-1' });
       bolumler.sinav = sin;
       sin.appendChild(el('h2', { id: 'ksSinav' }, 'Hangi sınava hazırlanıyorsun?'));
+      sin.appendChild(el('p', { class: 'ks-not' }, 'Nasıl başlarım? Masayı açıp sınavını seçersin. İstersen sınav tarihini ve günlük hedefini de yazarsın. Her adım atlanabilir.'));
       var izg = el('ul', { class: 'ks-kartlar' });
       SINAVLAR.forEach(function (x) { izg.appendChild(el('li', { class: 'ks-kart' }, el('h3', null, x.ad), el('p', { class: 'ks-kart-alt' }, x.alt), el('p', null, x.m))); });
       sin.appendChild(izg);
@@ -170,6 +214,14 @@
           ul.appendChild(li);
         });
         panel.appendChild(ul);
+        var ss = el('div', { class: 'ks-ss-kap' }, el('h4', null, 'Sık sorulanlar'));
+        (SSS[kod] || []).forEach(function (x) {
+          var cvp = el('p', null, x.a);
+          if (x.y) cvp.appendChild(el('span', { class: 'ks-yakinda' }, 'Yakında'));
+          ss.appendChild(el('details', { class: 'ks-ss' }, el('summary', null, x.q), cvp));
+        });
+        panel.appendChild(ss);
+        if (etkin && etkin !== 'sinav' && etkin !== 'soz') isaret(kod);
         if (odak) sekmeBtn[kod].focus();
       }
       ROLLER.forEach(function (r) {
@@ -225,11 +277,12 @@
       function kapat() {
         if (bitti) return; bitti = true; acik = false;
         document.removeEventListener('keydown', tus, true);
-        yalitilan.forEach(function (e) { e.removeAttribute('inert'); });
+        if (gozlem) { gozlem.disconnect(); gozlem = null; }
         document.body.classList.remove('ks-acik');
         if (kok.parentNode) kok.parentNode.removeChild(kok);
         if (o.anahtar && CM.veri && CM.veri.hizli) CM.veri.hizli.koy(o.anahtar, new Date().toISOString().slice(0, 10));
-        if (onceki && onceki.focus && document.body.contains(onceki)) { try { onceki.focus(); } catch (e) { /* yok say */ } }
+        window.scrollTo(0, y0);
+        if (onceki && onceki.focus && document.body.contains(onceki)) { try { onceki.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
         coz();
       }
       function tus(e) {
@@ -244,10 +297,24 @@
       gec.addEventListener('click', kapat); gec2.addEventListener('click', kapat);
       document.addEventListener('keydown', tus, true);
 
-      [].forEach.call(document.body.children, function (e) { if (e.tagName !== 'SCRIPT' && e !== kok) { e.setAttribute('inert', ''); yalitilan.push(e); } });
+      /* Karşılama belgenin kendi kaydırmasını kullanır: açıkken uygulama gövdesi gizlidir (CSS: body.ks-acik), kapanınca eski düzen ve kaydırma konumu geri gelir. */
       document.body.classList.add('ks-acik');
       document.body.appendChild(kok);
+      window.scrollTo(0, 0);
       sec(rol);
+      /* Okunan bölüm menüde etkin olur (hafif: IntersectionObserver, kaydırma dinleyicisi yok). */
+      if ('IntersectionObserver' in window) {
+        var gorunen = {};
+        var adlar = [['sinav', bolumler.sinav], ['rol', bolumler.rol], ['soz', bolumler.soz]];
+        gozlem = new IntersectionObserver(function (L) {
+          L.forEach(function (g) { gorunen[g.target.getAttribute('data-ks-b')] = g.isIntersecting; });
+          var k = null;
+          adlar.forEach(function (x) { if (!k && gorunen[x[0]]) k = x[0]; });
+          if (k === 'rol') k = rol;
+          if (k) isaret(k);
+        }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
+        adlar.forEach(function (x) { x[1].setAttribute('data-ks-b', x[0]); gozlem.observe(x[1]); });
+      }
       try { var b1 = document.getElementById('ksBaslik'); b1.focus({ preventScroll: true }); } catch (e) { /* yok say */ }
     });
   };
