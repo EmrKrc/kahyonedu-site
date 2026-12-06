@@ -178,6 +178,25 @@
   /* Sınav grupları → sinavlar.json program kodları (tek kaynak: veri/sinavlar.json). */
   var GRUP = { LGS: ['lgs'], YKS: ['yks'], KPSS: ['kpss-lisans', 'kpss-onlisans', 'kpss-ortaogretim', 'kpss-a'], AGS: ['ags'], ALES: ['ales'], DGS: ['dgs'], YDS: ['yds'], 'MSÜ': ['msu'] };
   var SAYFALAR = [['ana', 'Ana sayfa'], ['sinav', 'Sınavlar'], ['ogrenci', 'Öğrenci'], ['yetiskin', 'Yetişkin'], ['veli', 'Veli'], ['ogretmen', 'Öğretmen'], ['yonetici', 'Okul'], ['soz', 'Sözümüz']];
+  /* Örgü yerleşim: kartlar sütunlara sırayla dağıtılır (01-04-07 / 02-05-08 / 03-06-09); açılan kart yalnız kendi sütununu iter,
+     yan kartların altında boşluk kalmaz, numara sırası bozulmaz. Sütun sayısı kabın CSS ızgarasından okunur, değişince yeniden dağıtılır. */
+  CM.orgu = function (kap, ara) {
+    var kartlar = [].slice.call(kap.children), n = 0;
+    kap.classList.add('orgu'); kap.style.setProperty('--orgu-ara', (ara || 14) + 'px');
+    function diz() {
+      if (!kap.isConnected) return;
+      var m = getComputedStyle(kap).gridTemplateColumns.split(' ').filter(function (x) { return x && x !== 'none'; }).length || 1;
+      if (m === n) return; n = m;
+      while (kap.firstChild) kap.removeChild(kap.firstChild);
+      var S = [], i;
+      for (i = 0; i < n; i++) { var d = document.createElement('div'); d.className = 'orgu-sutun'; S.push(d); kap.appendChild(d); }
+      kartlar.forEach(function (k, i) { S[i % n].appendChild(k); });
+    }
+    var bekle = function () { setTimeout(diz, 0); };
+    if (window.ResizeObserver) new ResizeObserver(bekle).observe(kap); else window.addEventListener('resize', bekle);
+    var dene = 0;
+    (function bekle() { if (kap.isConnected) { diz(); return; } if (++dene < 200) setTimeout(bekle, 0); })();
+  };
   CM.karsilama = { ICERIK: { ana: ANA, roller: ROLLER, soz: SOZ, sinavlar: SINAVLAR, sss: SSS } };
 
   function el(ad, oz) {
@@ -494,6 +513,7 @@
         });
         tum.addEventListener('click', function () { var d = tum.getAttribute('aria-pressed') !== 'true'; kartlar.forEach(function (x) { ac(x, d); }); tumYaz(); });
         k.appendChild(izg);
+        CM.orgu(izg, 14);
         k.appendChild(bizeYaz());
         return k;
       }

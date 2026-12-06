@@ -309,3 +309,8 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 
 .ns-grup .ks-sk-ic .ns-liste{margin:0 16px;padding:12px 0 16px 20px;border-top:1px solid var(--cizgi)}
 .ks-sk-k.ns-bolum{border-top:0}
+
+/* örgü yerleşim (CM.orgu): sütunlar; açılan kart yalnız kendi sütununu iter, numara sırası korunur */
+.ks-sk.orgu{row-gap:0;align-items:start}
+.ks-sk .orgu-sutun{display:flex;flex-direction:column;gap:var(--orgu-ara,14px);min-width:0}
+.ks-sk .orgu-sutun > .ks-sk-k{display:block;grid-row:auto;margin-bottom:0}

@@ -292,6 +292,7 @@
         izg.appendChild(kart);
       });
       kutu.appendChild(izg);
+      if (CM.orgu) CM.orgu(izg, 14);
       kutular[g.kod] = kutu;
       kap.appendChild(kutu);
       giris.lastChild.appendChild(el('button', { type: 'button', class: 'dugme ikinci ns-git', 'data-ns': g.kod }, g.ad));
