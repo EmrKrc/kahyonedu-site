@@ -255,7 +255,9 @@
     /* Karşılama sayfası, açılış sahnesinden ÖNCE, her cihazda bir kez (başkan 06.12: mevcut kullanıcılar da bir kez görsün). */
     function karsilama() {
       var h = CM.veri.hizli;
-      if (!CM.karsilama || h.al('karsilamaOgrenci', null)) return null;
+      /* İnceleme adresi: ?karsilama ile her açılışta gösterilir (başkan 06.12, yenileyince görsün). */
+      var inceleme = /[?&]karsilama\b/.test(location.search);
+      if (!CM.karsilama || (!inceleme && h.al('karsilamaOgrenci', null))) return null;
       return CM.veri.hazirla().then(function () {
         return CM.karsilama.ac({ anahtar: 'karsilamaOgrenci', rol: 'ogrenci' });
       });
