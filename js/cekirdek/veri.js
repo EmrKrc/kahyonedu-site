@@ -13,6 +13,48 @@
   var DIZI = ['ozelKonular', 'yanlislar', 'gizliKonular', 'testler', 'denemeler', 'videolar', 'notlar', 'odevler', 'paylasimlar',
     'veli_ogrenciler', 'ogr_siniflar'];
 
+  /* ---------- eski adresten taşıma (kahyon.com.tr/calisma → kahyonedu.com.tr) ----------
+     Eski adresteki köprü sayfası, o cihazdaki kayıtları sıkıştırıp adresin # kısmında getirir (#tasi=…&geri=…; # kısmı sunucuya gitmez).
+     Bu dosya yüklenir yüklenmez # temizlenir ve asıl # (ör. veli özeti #p=…) geri konur; kayıtlar hazirla() içinde,
+     yalnız bu cihazda yeni adreste henüz kayıt yoksa yazılır (yeni adresteki kayıtların üstüne asla yazılmaz). */
+  var tasiYuk = null;
+  (function () {
+    var h = window.location.hash || '', m = /^#tasi=([A-Za-z0-9_-]+)(?:&geri=(.*))?$/.exec(h);
+    if (!m) return;
+    tasiYuk = m[1];
+    var geri = ''; try { geri = m[2] ? decodeURIComponent(m[2]) : ''; } catch (e) { geri = ''; }
+    try { window.history.replaceState(null, '', window.location.pathname + window.location.search + (geri && geri.charAt(0) === '#' ? geri : '')); } catch (e) { window.location.hash = geri || ''; }
+  })();
+  function tasiCoz(yuk) {
+    var b = yuk.replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
+    var ikili = atob(b), u = new Uint8Array(ikili.length), i;
+    for (i = 0; i < ikili.length; i++) u[i] = ikili.charCodeAt(i);
+    var ak = new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Response(ak).text().then(function (t) { return JSON.parse(t); });
+  }
+  function tasiUygula() {
+    if (!tasiYuk || typeof DecompressionStream === 'undefined') return Promise.resolve();
+    var yuk = tasiYuk; tasiYuk = null;
+    return tasiCoz(yuk).then(function (n) {
+      if (!n || n.uygulama !== 'kahyon-cm-tasi' || !n.veri || typeof n.veri !== 'object') return;
+      var dolu = Object.keys(bellek).some(function (k) { return !icMi(k); });
+      if (dolu) { V.tasima = { durum: 'atlandi' }; return; }
+      var islemler = [];
+      Object.keys(n.veri).forEach(function (k) {
+        if (!/^_?[a-zA-Z][A-Za-z0-9_]{0,40}$/.test(k)) return;
+        var v = n.veri[k]; if (v === null || typeof v !== 'object') return;
+        bellek[k] = v; islemler.push([k, v]);
+      });
+      if (n.ls && typeof n.ls === 'object') Object.keys(n.ls).forEach(function (k) {
+        if (/^cm2?_[A-Za-z0-9_]{1,40}$/.test(k) && typeof n.ls[k] === 'string') { try { window.localStorage.setItem(k, n.ls[k]); } catch (e) { /* yok say */ } }
+      });
+      temaUygula();
+      if (Array.isArray(bellek[IC_GUNLUK])) V.degisiklikGunlugu = bellek[IC_GUNLUK];
+      V.tasima = { durum: 'tasindi', say: islemler.length };
+      return yaz(islemler);
+    }).catch(function () { V.tasima = { durum: 'hata' }; });
+  }
+
   var bellek = {};            // ad → değer
   var db = null;
   var dinleyenler = [];
@@ -237,10 +279,16 @@
         if (Array.isArray(bellek[IC_GUNLUK])) V.degisiklikGunlugu = bellek[IC_GUNLUK];
       }).catch(function () {
         db = null; V.kalici = false; bellek = {};
-      }).then(function () {
+      }).then(tasiUygula).then(function () {
         var goc = eskiGoc();
         if (goc.length) yaz(goc);
         kanalKur();
+        if (V.tasima && V.tasima.durum !== 'hata') setTimeout(function () {
+          if (!CM.ui || !CM.ui.bildir) return;
+          CM.ui.bildir(V.tasima.durum === 'tasindi'
+            ? 'Masan yeni adresine taşındı: kahyonedu.com.tr. Kayıtların da seninle geldi.'
+            : 'Bu cihazda yeni adreste zaten kayıtların var; üstüne yazılmadı. Eski kayıtlar gerekirse eski adreste duruyor.');
+        }, 1800);
         try {
           if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(function (v) { V.kaliciIzin = !!v; }, function () { });
         } catch (e) { /* yok say */ }
