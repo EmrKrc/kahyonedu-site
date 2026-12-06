@@ -264,8 +264,12 @@
     /* Karşılama sayfası, açılış sahnesinden ÖNCE, her cihazda bir kez (başkan 06.12: mevcut kullanıcılar da bir kez görsün). */
     function karsilama() {
       var h = CM.veri.hizli;
-      /* İnceleme adresi: ?karsilama ile her açılışta gösterilir (başkan 06.12, yenileyince görsün). */
-      var inceleme = /[?&]karsilama\b/.test(location.search);
+      /* İnceleme kipi (kurucuların cihazı, başkan 06.12 "yenileyince direk gelsin"): bir kez ?karsilama ile açılınca
+         bu cihazda kalıcı olur, düz /calisma/ yenilemesinde de karşılama gelir. Kapatmak: ?karsilama=kapat. Öğrencide açılmaz. */
+      var q = location.search;
+      if (/[?&]karsilama=kapat\b/.test(q)) h.koy('karsilamaInceleme', false);
+      else if (/[?&]karsilama\b/.test(q)) h.koy('karsilamaInceleme', true);
+      var inceleme = !!h.al('karsilamaInceleme', false);
       if (!CM.karsilama || (!inceleme && h.al('karsilamaOgrenci2', null))) return null;
       return CM.veri.hazirla().then(function () {
         return CM.karsilama.ac({ anahtar: 'karsilamaOgrenci2', rol: 'ogrenci' });
