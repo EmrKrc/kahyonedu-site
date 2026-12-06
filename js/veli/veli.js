@@ -218,17 +218,27 @@
       else if (bitti && o.og > 0 && top < o.og * 0.5) S.push('Bu hafta daha sakin geçmiş gibi. Önümüzdeki hafta için sana ne iyi gelir?');
       else if (sr >= 5) S.push('Bu hafta çoğu gün masaya oturmuşsun. Seni en çok ne yordu, ne iyi geldi?');
     }
-    if (Array.isArray(o.ih) && o.ih.length) S.push('Başlaması sana en zor gelen ders hangisi? Başlamayı kolaylaştırmak için ne yapabiliriz?');
+    if (Array.isArray(o.ih) && o.ih.length) S.push(o.ih[0][0] ? o.ih[0][0] + ' dersi bu hafta biraz geride kalmış görünüyor. Başlamayı kolaylaştırmak için ne yapabiliriz?' : 'Başlaması sana en zor gelen ders hangisi? Başlamayı kolaylaştırmak için ne yapabiliriz?');
+    if (Array.isArray(o.gy) && o.gy.length && P.gyYaz) {
+      var gc = P.gyYaz(o.gy[0], false);
+      if (gc) S.push('Kayıtlarında “' + gc.c.replace(/\.$/, '') + '” gibi bir güçlü yan görünüyor. Sen bunu nasıl görüyorsun?');
+    }
+    if (Array.isArray(o.il) && o.il.length && P.ILGI) {
+      var ia = P.ILGI.filter(function (x) { return x.kod === o.il[0]; })[0];
+      if (ia) S.push('En çok hoşlandığın işlerden biri “' + ia.ad.toLocaleLowerCase('tr') + '” çıkmış. Bunu hayatında nerede kullanmak isterdin?');
+    }
     if (Array.isArray(o.od) && o.od.some(function (x) { return x[1] === 'surer'; })) S.push('Ödevlerinde takıldığın bir yer var mı? Benim kolaylaştırabileceğim bir şey olur mu?');
     if (Array.isArray(o.ko) && o.ko.length) S.push('Bu hafta çalıştığın konulardan en çok hangisi hoşuna gitti?');
     var hb = T.gecerli(o.hb) ? T.cozumle(o.hb) : new Date();
     var haftaNo = Math.floor(Date.UTC(hb.getFullYear(), hb.getMonth(), hb.getDate()) / 6048e5);
-    var c = [];
-    if (S.length) c.push(S[haftaNo % Math.min(S.length, 2)]);
-    var g = GENEL_SORU[haftaNo % GENEL_SORU.length];
-    if (c.indexOf(g) < 0) c.push(g);
-    if (c.length < 2) c.push(GENEL_SORU[(haftaNo + 3) % GENEL_SORU.length]);
-    return c.slice(0, 2);
+    // Özetteki veriye göre en çok 3 soru (hafta numarasına göre dönen başlangıçla), ardından genel bir soru: toplam 3–4.
+    var c = [], i, n = Math.min(S.length, 3);
+    for (i = 0; i < n; i++) c.push(S[(haftaNo + i) % S.length]);
+    for (i = 0; c.length < (S.length ? 4 : 3) && i < GENEL_SORU.length; i++) {
+      var g = GENEL_SORU[(haftaNo + i) % GENEL_SORU.length];
+      if (c.indexOf(g) < 0) c.push(g);
+    }
+    return c.slice(0, 4);
   }
 
   /* ---------- ortak kartlar ---------- */
@@ -347,7 +357,7 @@
   function sohbetKart(o, eski) {
     if (eski) o = { v: 1, tip: 'ozet', hb: T.haftaBasi(), ut: new Date().toISOString() };
     return el('section', { class: 'kart vl-sohbet' }, el('h2', { class: 'kart-baslik' }, 'Çocuğunuzla konuşurken'),
-      el('p', { class: 'ikincil' }, 'Rakamı sormak (“neden bu kadar?”) yerine bu iki sorudan biriyle başlayabilirsiniz. Öneridir; kendi cümlenizle sormanız en iyisidir.'),
+      el('p', { class: 'ikincil' }, 'Rakamı sormak (“neden bu kadar?”) yerine bu sorulardan biriyle başlayabilirsiniz. Amaç sorgulamak değil, dinlemektir; kendi cümlenizle sormanız en iyisidir.'),
       el('ul', { class: 'vl-sorular' }, sohbetSorulari(o).map(function (s) { return el('li', '“' + s + '”'); })),
       el('p', { class: 'ikincil' }, 'Sık sorgulanmak ve başkalarıyla kıyaslanmak çoğu çocukta kaygıyı artırır; ilgi ve güven çalışmayı kolaylaştırır.'));
   }
