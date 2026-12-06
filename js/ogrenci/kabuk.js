@@ -26,7 +26,7 @@
      listede olmayan ekran "Diğer" bölümüne düşer. Bölüm içi sıra yine `sira` iledir. */
   var BOLUMLER = [
     { ad: 'Çalışma', kodlar: ['plan', 'tekrar', 'analiz', 'hedef', 'video', 'notlar'] },
-    { ad: 'Sınav', kodlar: ['takvim', 'cikmis', 'ilan'] },
+    { ad: 'Sınav', kodlar: ['takvim', 'sinavhaftasi', 'cikmis', 'ilan'] },
     { ad: 'Paylaşım', kodlar: ['paylas', 'odev'] },
     { ad: 'Ben', kodlar: ['guclu', 'destek', 'rozet', 'nasil', 'ayarlar'] }
   ];

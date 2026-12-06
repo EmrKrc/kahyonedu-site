@@ -21,3 +21,6 @@
 .vk-liste li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2)}
 .vk-liste li > div{display:grid;gap:2px;min-width:0;flex:1 1 220px}
 .vk-alt{overflow-wrap:anywhere}
+.sh-liste{display:grid;gap:4px;margin:0}
+.sh-liste label{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:6px 0;font-size:1rem;line-height:1.5;cursor:pointer}
+.sh-liste input{flex:none;width:24px;height:24px;margin-top:2px;accent-color:var(--vurgu)}
