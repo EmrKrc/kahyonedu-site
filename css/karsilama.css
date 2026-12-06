@@ -260,7 +260,10 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 .ks-yaz-yedek{flex:1 1 100%;display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--cizgi)}
 .ks-yaz-yedek[hidden]{display:none}
 .ks-yaz-yedek p{color:var(--yazi)}
-.ks-yaz-yedek .ks-durum{color:var(--yazi2);min-height:1.5em}
+.ks-yaz-yedek .ks-durum{color:var(--yazi2)}
+.ks-yaz-yedek .ks-durum:empty{display:none}
+.ks-yaz-yedek .ks-yaz-kapat{margin-left:auto}
+@media (max-width:480px){.ks-yaz-yedek .ks-yaz-kapat{margin-left:0}}
 @media (max-width:480px){.ks-yaz .dugmeler{width:100%}.ks-yaz .dugme{flex:1 1 140px;justify-content:center}}
 
 /* sık sorulanlar: numaralı kartlar (vitrin departman kartlarıyla aynı düzen) */

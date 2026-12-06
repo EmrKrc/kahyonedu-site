@@ -552,11 +552,19 @@
         kAdr.addEventListener('click', function () { kopyala(ADR).then(function (t) { durum.textContent = t ? 'Adres kopyalandı: ' + ADR : 'Kopyalanamadı. Adres: ' + ADR; }); });
         kMetin.addEventListener('click', function () { kopyala('Konu: ' + secili[0] + '\n\n' + secili[1]).then(function (t) { durum.textContent = t ? 'Konu ve metin kopyalandı; e-postana yapıştırabilirsin.' : 'Kopyalanamadı.'; }); });
         yedek.appendChild(el('p', null, 'E-posta uygulaman açılmadıysa kendi e-postandan (Gmail, Outlook, okul e-postası) şu adrese yaz: ', el('b', null, ADR)));
-        yedek.appendChild(el('div', { class: 'dugmeler' }, kAdr, kMetin));
+        var kapatD = el('button', { type: 'button', class: 'dugme sade ks-yaz-kapat', 'aria-label': 'Kutuyu kapat' }, 'Kapat ✕');
+        yedek.appendChild(el('div', { class: 'dugmeler' }, kAdr, kMetin, kapatD));
         yedek.appendChild(durum);
-        function goster(x) { secili = x; durum.textContent = ''; yedek.hidden = false; }
-        soru.addEventListener('click', function () { goster(SORU); });
-        oneri.addEventListener('click', function () { goster(ONERI); });
+        /* Aynı düğmeye ikinci kez basmak kutuyu kapatır (e-posta uygulaması yeniden açılmaz); diğer düğme kutuyu o konuya çevirir. */
+        function kapa() { yedek.hidden = true; durum.textContent = ''; soru.removeAttribute('aria-expanded'); oneri.removeAttribute('aria-expanded'); }
+        function tikla(x, d, e) {
+          if (!yedek.hidden && secili === x) { e.preventDefault(); kapa(); return; }
+          secili = x; durum.textContent = ''; yedek.hidden = false;
+          soru.setAttribute('aria-expanded', d === soru ? 'true' : 'false'); oneri.setAttribute('aria-expanded', d === oneri ? 'true' : 'false');
+        }
+        kapatD.addEventListener('click', function () { kapa(); (secili === ONERI ? oneri : soru).focus(); });
+        soru.addEventListener('click', function (e) { tikla(SORU, soru, e); });
+        oneri.addEventListener('click', function (e) { tikla(ONERI, oneri, e); });
         return el('div', { class: 'ks-yaz' },
           el('div', null, el('h3', null, 'Sorunun cevabı burada yok mu?'),
             el('p', null, 'Bize yaz ya da masaya ne eklememizi istediğini söyle. E-posta uygulaman ' + ADR + ' adresine açılır; cevabı bir insan verir. Sık gelen soruları bu listeye ekleriz.')),
