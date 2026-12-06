@@ -4,7 +4,7 @@
 (function (g) {
   'use strict';
   var CM = g.CM = g.CM || {};
-  CM.SURUM = 'cm-2026.12.06-11';          // önbellek adı
+  CM.SURUM = 'cm-2026.12.06-12';          // önbellek adı
   CM.AG_ONCE = true;                     // sw.js 'önce ağ' çalışır: sayfa her açılışta yayındaki son hâlle gelir (06-10)
   CM.SURUM_AD = CM.SURUM.replace(/^cm-/, ''); // ekranda görünen sürüm adı
   // CM.KOK: calisma/ klasörünün tam adresi (sonu "/"). veli/ ve ogretmen/ sayfalarında da doğru çıkar,

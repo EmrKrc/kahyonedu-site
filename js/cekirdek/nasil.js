@@ -173,7 +173,7 @@
         'Mesajlaşma bilinçli olarak yoktur; çocuğunuzla iletişim sizin kendi kanallarınızda kalır.'
       ] }
     ] },
-    { kod: 'ogretmen', ad: 'Öğretmen', alt: 'Sınıf özeti ve ödev.', bolumler: [
+    { kod: 'ogretmen', ad: 'Öğretmen', alt: 'Sınıf özeti ve isteğe bağlı ek çalışma.', bolumler: [
       { ad: 'Öğrenciyi sınıfa ekleme', sirali: true, m: [
         'Öğretmen ekranında bir sınıf oluşturursunuz.',
         'Öğrenci kendi masasında “Paylaş → Öğretmenime” ile bağlantı ya da karekod hazırlar.',
@@ -188,10 +188,10 @@
         'Sınıf tablosunu kopyalayıp hesap tablosuna yapıştırabilirsiniz.'
       ] },
       { ad: 'Ödev verme ve takibi', sirali: true, m: [
-        'Sınıfın içinde ödevi yazarsınız: başlık, ders, konu, soru sayısı, süre ve son tarih.',
-        'Ekran bir ödev bağlantısı ve karekodu üretir. Bağlantıyı sınıf grubunuzda paylaşır ya da karekodu tahtaya yansıtırsınız.',
-        'Öğrenci bağlantıyı açınca ya da karekodu okutunca ödev kendi masasındaki Ödevler ekranına eklenir.',
-        'Ödevin durumu size öğrencinin bir sonraki özetindeki “ödev durumu” satırıyla döner. Anlık bildirim gelmez.'
+        'Sınıfın içinde isteğe bağlı bir ek çalışma yazarsınız: başlık, ders, konu, soru sayısı, süre ve son tarih.',
+        'Ekran bir bağlantı ve karekod üretir. Karekodu sınıfta tahtaya yansıtırsınız; isteyen öğrenci okutur. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; mesajlaşma grubundan ödev gönderilmez (MEB 2026-2027 genelgesi).',
+        'Öğrenci karekodu okutunca çalışma kendi masasındaki Ödevler ekranına eklenir.',
+        'Çalışmanın durumu size öğrencinin bir sonraki özetindeki “ödev durumu” satırıyla döner. Anlık bildirim gelmez.'
       ] },
       { ad: 'Neyi görmezsiniz?', m: [
         'Öğrencinin kapalı tuttuğu satırları, notlarını, tek tek test kayıtlarını ve saat saat çalışma dökümünü görmezsiniz.',
@@ -202,7 +202,7 @@
       { ad: 'Mesajlaşma neden yok?', m: [
         'Mesajlaşma ve kurum paneli bilinçli olarak yoktur.',
         'Çocukların güvenliği için iletişim sizin kendi kanallarınızda (sınıf grubu, okul, veli) kalır.',
-        'Bu sayfa kimseye kendiliğinden bir şey göndermez; ödev bağlantısını siz iletirsiniz.'
+        'Bu sayfa kimseye kendiliğinden bir şey göndermez; ek çalışma karekodunu siz gösterirsiniz.'
       ] }
     ] },
     { kod: 'sss', ad: 'Sık sorulanlar', alt: 'En çok sorulan altı soru.', bolumler: [

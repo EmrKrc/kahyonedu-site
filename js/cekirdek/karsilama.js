@@ -51,11 +51,11 @@
       { t: 'Özette, sorgulamadan konuşmaya başlamanız için hazır sorular vardır. Dinlenme günü de önerebilirsiniz; kabul etmek çocuğun kararıdır.' },
       { t: 'Onayınızı vermeniz ve özetin size kendiliğinden ulaşması, Ocak’ta gelecek sunucuyla mümkün olacak.', y: true }
     ] },
-    { kod: 'ogretmen', ad: 'Öğretmenim', baslik: 'Öğretmen için', ozet: 'Öğretmen: öğrencilerin paylaştığı özetlerle sınıfın gidişatını, öğrencilerin güçlü yanlarını ve ilgi alanlarını görür, ödev verir.', m: [
+    { kod: 'ogretmen', ad: 'Öğretmenim', baslik: 'Öğretmen için', ozet: 'Öğretmen: öğrencilerin paylaştığı özetlerle sınıfın gidişatını, öğrencilerin güçlü yanlarını ve ilgi alanlarını görür, isteğe bağlı ek çalışma önerir.', m: [
       { t: 'Öğrencilerin paylaştığı özetlerle sınıfın gidişatını, güçlü yanlarını ve ilgi alanlarını tek tabloda görürsünüz. Öğrenciler birbirinin bilgisini görmez.' },
-      { t: 'Ödev verirsiniz; ödev öğrencinin Bugün ekranında görünür.' },
+      { t: 'İsteğe bağlı ek çalışma önerirsiniz; öğrencinin Bugün ekranında görünür. Bu, okulun resmî ödevinin yerine geçmez.' },
       { t: 'Okul onayıyla sınıf açarsınız ve soru paylaşırsınız.', y: true },
-      { t: 'Zorlanan öğrenciye sessizce ek çalışma verirsiniz; öğrencinin ekranında sıradan bir ödev gibi görünür.', y: true }
+      { t: 'Zorlanan öğrenciye sessizce ek çalışma verirsiniz; öğrencinin ekranında sıradan bir ek çalışma gibi görünür.', y: true }
     ] },
     { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', ozet: 'Okul yöneticisi: öğretmen hesapları okulun e-postasıyla onaylanır; ücretsiz, reklamsız, öğrenci bilgisi satılmaz.', m: [
       { t: 'Öğretmen hesapları okulun resmî e-postasıyla onaylanır. Okulun haberi olmadan kimse öğretmen olamaz.', y: true },
@@ -96,7 +96,7 @@
     ],
     ogretmen: [
       { q: 'Öğrencim tabloma nasıl eklenir?', a: 'Öğretmen ekranında sınıf oluşturursunuz. Öğrenci kendi masasında “Paylaş → Öğretmenime” ile bağlantı ya da karekod hazırlar; siz açınca öğrenci sınıfınıza eklenir. Bağlantı göndermeyen öğrenci eklenmez.' },
-      { q: 'Ödevi nasıl veririm?', a: 'Ödevi hazırlayınca bir bağlantı oluşur; bunu öğrencilere mesajla gönderirsiniz. Öğrenci açınca ödev Bugün ekranında görünür. Bitirdiğinde sonraki özetinde size yansır.' },
+      { q: 'Ek çalışma nasıl öneririm? Bu bir ödev mi?', a: 'Öğretmen ekranında ek çalışma hazırlayınca bir karekod ve bağlantı oluşur; sınıfta karekodu gösterirsiniz, isteyen öğrenci okutur ve çalışma Bugün ekranında görünür. Bitirdiğinde sonraki özetinde size yansır. Bu, okulun resmî ödevi değildir. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; mesajlaşma grubundan ödev gönderilmez (MEB 2026-2027 genelgesi).' },
       { q: 'Öğrencilerin özel bilgilerini görür müyüm?', a: 'Hayır. Yalnız öğrencinin sizinle paylaşmayı seçtiği özeti görürsünüz: çalışma süreleri, konu, test ve deneme özetleri gibi. Adı, okulu, telefonu ve notları özette yer almaz; öğrenciyi takma adıyla ya da sizin verdiğiniz adla görürsünüz.' },
       { q: 'Güçlü yanları ve ilgi alanlarını nerede görürüm?', a: 'Öğrenci özetini size paylaşınca, sınıf tablosunda “İlgi alanları” sütununda ve öğrencinin sayfasında “Güçlü yanlar” ile “İlgi alanları” kartlarında. 18 yaşından küçük öğrencide bu bölümler her paylaşımda yer alır.' },
       { q: 'Ücret var mı?', a: 'Hayır. Çalışma Masası ücretsizdir ve reklam göstermez.' },
@@ -110,6 +110,7 @@
       { q: 'Kurumsal anlaşma ya da ödeme gerekir mi?', a: 'Hayır. Sözleşme, kayıt ya da ödeme yoktur; her zaman ücretsizdir.' },
       { q: 'Rehber öğretmenlerimiz güçlü yanları ve ilgi alanlarını nasıl kullanır?', a: 'Öğrenci özetini rehber öğretmene de paylaşabilir. Bu bölümler görüşmeye başlamak için bir zemin sağlar; bir test ya da tanı değildir.' },
       { q: 'Öğrenciler birbirinin bilgisini görür mü?', a: 'Hayır. Sıralama, liste ve öğrenciler arası mesaj yoktur.' },
+      { q: 'MEB genelgesiyle nasıl bir arada kullanılır?', a: 'Çalışma Masası öğrencinin kendi çalışma aracıdır; okulun resmî ödev ve duyuru kanalının yerine geçmez. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; mesajlaşma grubundan ödev gönderilmez (MEB 2026-2027 genelgesi).' },
       { q: 'Öğretmen hesapları nasıl doğrulanır?', a: 'Okulun resmî e-postasıyla onay yakında. Bugün öğretmen ekranı hesap gerektirmez.', y: true }
     ]
   };
@@ -159,7 +160,7 @@
       'Öğretmen ekranını açıp bir sınıf oluşturursunuz (aşağıdaki bağlantı).',
       'Öğrenci kendi masasında “Paylaş › Öğretmenime” ile bağlantı hazırlayıp size gönderir.',
       'Sınıf tablosunda gidişatı, güçlü yanları ve ilgi alanlarını görürsünüz.',
-      'Ödev bağlantısı hazırlayıp öğrencilere gönderirsiniz; ödev öğrencinin Bugün ekranına düşer.'
+      'İsterseniz ek çalışma hazırlayıp karekodunu sınıfta gösterirsiniz; okutan öğrencinin Bugün ekranına düşer. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; mesajlaşma grubundan ödev gönderilmez (MEB 2026-2027 genelgesi).'
     ] },
     yonetici: { neden: 'Okulunuz kurulum, sözleşme ve ücret olmadan öğrencilerine düzenli bir çalışma aracı sunabilsin diye.', adim: [
       'Adresi ya da karekodu öğrencilerle paylaşın.',
