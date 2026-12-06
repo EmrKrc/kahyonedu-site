@@ -732,7 +732,7 @@
     gelenIsle();
     var sol = el('div', { class: 'bugun-kol' }), sag = el('div', { class: 'bugun-kol' });
     var kok = el('div', { class: 'bugun' }, selam(), sol, sag);
-    [oneriKart(), dersKart(), hedefKart(), haftaKart()].forEach(function (k) { if (k) sol.appendChild(k); });
+    [oneriKart(), CM.vakit ? CM.vakit.kart() : null, dersKart(), hedefKart(), haftaKart()].forEach(function (k) { if (k) sol.appendChild(k); });
     var soz = CM.soz ? CM.soz.serit() : null; if (soz) soz.classList.add('b-soz');
     [sayacSinav(), yaklasanKart(), soz, tekrarKart(), odevKart(), CM.guclu ? CM.guclu.bugunKart() : null, paylasKart(), dinlenmeKart(), ilkGunKart(), yedekKart()].forEach(function (k) { if (k) sag.appendChild(k); });
     // GİDİŞAT · isteğe bağlı küçük kartlar: "Bugün nasıldı?" (akşam, ilk kayıttan sonra) · "Buna neden başladın?" (ilk hafta)
@@ -741,7 +741,7 @@
     return function () { if (tik) { clearInterval(tik); tik = null; } };
   }
 
-  CM.bugun = { geceGunSec: geceGunSec, sureEkle: surePencere, oneri: oneri,
+  CM.bugun = { geceGunSec: geceGunSec, sureEkle: surePencere, oneri: oneri, sayacBaslat: function (ders, dk) { sayacBaslat(ders, dk); },
     // GİDİŞAT · "Zor günler için" ekranından 5 dakikalık başlangıç (ders verilmezse günün önerisi)
     besBasla: function (ders) { var o = ders ? null : oneri(); sayacBaslat(ders || (o && o.ders ? o.ders.kod : null), 5, true); } };
   CM.ekran.kaydet({ kod: 'bugun', ad: 'Bugün', simge: 'ev', sira: 10, grup: 'ana', ciz: ciz });

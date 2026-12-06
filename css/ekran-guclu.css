@@ -17,3 +17,7 @@
 .tk-hatirla-yazi{margin:0;padding:10px 14px;border-left:3px solid var(--vurgu);background:var(--yuzey2);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem;line-height:1.5}
 .tk-hatirla-sec{display:grid;gap:10px}
 @media (min-width:560px){.tk-hatirla-sec{grid-template-columns:repeat(3,auto);justify-content:start}}
+.vk-liste{display:grid;gap:12px;margin:0}
+.vk-liste li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2)}
+.vk-liste li > div{display:grid;gap:2px;min-width:0;flex:1 1 220px}
+.vk-alt{overflow-wrap:anywhere}
