@@ -252,13 +252,11 @@
     if (!kap || !baslikEl) return;
     geriEl.addEventListener('click', function () { if (!CM.ekran.git('daha')) CM.ekran.git('bugun'); });
 
-    /* İlk ziyarette karşılama sayfası, açılış sahnesinden ÖNCE. Cihazda zaten kurulu bir profil varsa (eski kullanıcı) gösterilmez, görüldü sayılır. */
+    /* Karşılama sayfası, açılış sahnesinden ÖNCE, her cihazda bir kez (başkan 06.12: mevcut kullanıcılar da bir kez görsün). */
     function karsilama() {
       var h = CM.veri.hizli;
       if (!CM.karsilama || h.al('karsilamaOgrenci', null)) return null;
       return CM.veri.hazirla().then(function () {
-        var p = CM.veri.al('profil');
-        if (p && p.kurulum) { h.koy('karsilamaOgrenci', ui.tarih.bugun()); return null; }
         return CM.karsilama.ac({ anahtar: 'karsilamaOgrenci', rol: 'ogrenci' });
       });
     }
