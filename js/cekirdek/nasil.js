@@ -263,6 +263,7 @@
   }
 
   /* ciz(kap, rol): rol = 'ogrenci' | 'veli' | 'ogretmen'. Bölümler kapalı başlar; gruba tıklanınca o grubun ilk sorusu açılır. */
+  function ac(kart, d) { kart.classList.toggle('acik', d); kart.firstChild.setAttribute('aria-expanded', d ? 'true' : 'false'); }
   function ciz(kap, rol) {
     rol = rol === 'veli' || rol === 'ogretmen' ? rol : 'ogrenci';
     while (kap.firstChild) kap.removeChild(kap.firstChild);
@@ -278,12 +279,19 @@
     sira.forEach(function (g) {
       var kutu = el('section', { class: 'kart ns-grup', tabindex: '-1', 'aria-label': g.ad },
         el('h2', { class: 'kart-baslik' }, g.ad), el('p', { class: 'ikincil' }, g.alt));
+      /* Bölümler, karşılamadaki sık sorulanlar gibi numaralı kartlardır; her kart yalnız kendisi açılır. */
+      var izg = el('div', { class: 'ks-sk' });
       g.bolumler.forEach(function (b, i) {
         var liste = el(b.sirali ? 'ol' : 'ul', { class: 'ns-liste' });
         b.m.forEach(function (m) { liste.appendChild(el('li', null, m)); });
-        var d = el('details', { class: 'ns-bolum' }, el('summary', null, b.ad), liste);
-        kutu.appendChild(d);
+        var id = 'ns-' + g.kod + '-' + i;
+        var dug = el('button', { type: 'button', 'aria-expanded': 'false', 'aria-controls': id },
+          el('span', { class: 'ks-sk-no' }, ('0' + (i + 1)).slice(-2)), el('span', { class: 'ks-sk-q' }, b.ad), el('span', { class: 'ks-sk-arti', 'aria-hidden': 'true' }));
+        var kart = el('article', { class: 'ks-sk-k ns-bolum' }, dug, el('div', { class: 'ks-sk-ic', id: id }, el('div', null, liste)));
+        dug.addEventListener('click', function () { ac(kart, !kart.classList.contains('acik')); durum(); });
+        izg.appendChild(kart);
       });
+      kutu.appendChild(izg);
       kutular[g.kod] = kutu;
       kap.appendChild(kutu);
       giris.lastChild.appendChild(el('button', { type: 'button', class: 'dugme ikinci ns-git', 'data-ns': g.kod }, g.ad));
@@ -291,27 +299,26 @@
     giris.lastChild.addEventListener('click', function (o) {
       var d = o.target && o.target.closest ? o.target.closest('[data-ns]') : null, k = d && kutular[d.getAttribute('data-ns')];
       if (!k) return;
-      var ilk = k.querySelector('details.ns-bolum');
-      if (ilk) ilk.open = true;
+      var ilk = k.querySelector('.ns-bolum');
+      if (ilk) { ac(ilk, true); durum(); }
       k.scrollIntoView({ behavior: hareketsiz() ? 'auto' : 'smooth', block: 'start' });
       try { k.focus({ preventScroll: true }); } catch (e) { /* eski tarayıcı */ }
     });
     var hepsi = el('button', { type: 'button', class: 'dugme ikinci ns-hepsi', 'aria-expanded': 'false' }, 'Tümünü aç');
     giris.lastChild.appendChild(hepsi);
-    function bolumler() { return kap.querySelectorAll('details.ns-bolum'); }
+    function bolumler() { return kap.querySelectorAll('.ns-bolum'); }
     function durum() {
       var L = bolumler(), n = 0, i;
-      for (i = 0; i < L.length; i++) if (L[i].open) n++;
+      for (i = 0; i < L.length; i++) if (L[i].classList.contains('acik')) n++;
       var tam = L.length > 0 && n === L.length;
       hepsi.setAttribute('aria-expanded', tam ? 'true' : 'false');
       hepsi.firstChild.nodeValue = tam ? 'Tümünü kapat' : 'Tümünü aç';
     }
     hepsi.addEventListener('click', function () {
       var tam = hepsi.getAttribute('aria-expanded') === 'true', L = bolumler(), i;
-      for (i = 0; i < L.length; i++) L[i].open = !tam;
+      for (i = 0; i < L.length; i++) ac(L[i], !tam);
       durum();
     });
-    kap.addEventListener('toggle', durum, true);
     kap.appendChild(el('p', { class: 'ikincil ns-son' }, 'Kahyon Çalışma Masası · her zaman ücretsiz' + (CM.SURUM_AD ? ' · sürüm ' + CM.SURUM_AD : '')));
   }
 

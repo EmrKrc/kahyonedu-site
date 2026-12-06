@@ -417,7 +417,21 @@
       var gizliDinle = null;
       var kok = el('div', { id: 'karsilama', class: 'ks', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Kahyon Çalışma Masası tanıtımı' });
       var ic = el('div', { class: 'ks-ic' });
-      var gec = el('button', { type: 'button', class: 'dugme ana ks-gec-ust' }, o.son || 'Masama geç');
+      /* "Geç" düğmeleri okunan sekmeye göre değişir: Veli → veli sayfası, Öğretmen → öğretmen ekranı, öğrenci sekmeleri → masa.
+         Gidilecek yer bulunduğumuz sayfaysa karşılama kapanır; değilse o sayfaya gidilir (veli öğretmen ekranına yönlendirilmez). */
+      var EV = (document.body && document.body.getAttribute('data-ks')) || 'masa';
+      var ETIKET = { masa: 'Masama geç', veli: 'Veli sayfasına geç', ogretmen: 'Öğretmen ekranına geç' };
+      function hedefi(kod) { return kod === 'veli' ? 'veli' : kod === 'ogretmen' ? 'ogretmen' : (kod === 'yonetici' || kod === 'soz') ? EV : 'masa'; }
+      function gecis2(kod) {
+        var h = hedefi(kod);
+        if (h === EV) return { ad: o.son || ETIKET[h], f: function () { kapat(); } };
+        return { ad: ETIKET[h], f: function () {
+          try { if (o.anahtar && CM.veri && CM.veri.hizli) CM.veri.hizli.koy(o.anahtar, new Date().toISOString().slice(0, 10)); } catch (e) { /* yok say */ }
+          window.location.href = (CM.KOK || './') + (h === 'masa' ? '' : h + '/');
+        } };
+      }
+      var gec = el('button', { type: 'button', class: 'dugme ana ks-gec-ust' }, o.son || ETIKET[EV]);
+      var gecF = function () { kapat(); };
       var nav = el('nav', { class: 'ks-nav', 'aria-label': 'Sayfalar' });
       var navDugme = {}, etkin = null;
       SAYFALAR.forEach(function (x) {
@@ -459,14 +473,40 @@
         });
         return ul;
       }
+      /* Sık sorulanlar: vitrindeki departman kartları gibi numaralı kartlar; her kart yalnız kendisi açılır, "Tümünü aç" hepsini açar. */
+      var skSay = 0;
       function sss(L, h) {
-        var k = el('div', { class: 'ks-ss-kap' }, el('h2', null, h || 'Sık sorulanlar'));
-        L.forEach(function (x) {
+        var k = el('div', { class: 'ks-ss-kap' });
+        var tum = el('button', { type: 'button', class: 'ks-sk-tum', 'aria-pressed': 'false' }, 'Tümünü aç');
+        k.appendChild(el('div', { class: 'ks-sk-bas' }, el('div', null, el('h2', null, h || 'Sık sorulanlar'), el('p', { class: 'ks-not' }, 'Bir soruya dokunun; yalnız o kart açılır.')), tum));
+        var izg = el('div', { class: 'ks-sk' }), kartlar = [];
+        function ac(kart, d) { kart.classList.toggle('acik', d); kart.firstChild.setAttribute('aria-expanded', d ? 'true' : 'false'); }
+        function tumYaz() { var hep = kartlar.every(function (x) { return x.classList.contains('acik'); }); tum.setAttribute('aria-pressed', hep ? 'true' : 'false'); tum.textContent = hep ? 'Tümünü kapat' : 'Tümünü aç'; }
+        L.forEach(function (x, i) {
+          var id = 'ksSk' + (++skSay), no = ('0' + (i + 1)).slice(-2);
           var cvp = el('p', null, x.a);
           if (x.y) cvp.appendChild(el('span', { class: 'ks-yakinda' }, 'Yakında'));
-          k.appendChild(el('details', { class: 'ks-ss' }, el('summary', null, x.q), cvp));
+          var dug = el('button', { type: 'button', 'aria-expanded': 'false', 'aria-controls': id },
+            el('span', { class: 'ks-sk-no' }, no), el('span', { class: 'ks-sk-q' }, x.q), el('span', { class: 'ks-sk-arti', 'aria-hidden': 'true' }));
+          var kart = el('article', { class: 'ks-sk-k' }, dug, el('div', { class: 'ks-sk-ic', id: id }, el('div', null, cvp)));
+          dug.addEventListener('click', function () { ac(kart, !kart.classList.contains('acik')); tumYaz(); });
+          kartlar.push(kart); izg.appendChild(kart);
         });
+        tum.addEventListener('click', function () { var d = tum.getAttribute('aria-pressed') !== 'true'; kartlar.forEach(function (x) { ac(x, d); }); tumYaz(); });
+        k.appendChild(izg);
+        k.appendChild(bizeYaz());
         return k;
+      }
+      /* Soru ve öneri kanalı: e-posta uygulaması destek@ adresine, konusu ve şablonu hazır açılır (sunucuya bir şey gitmez). */
+      function bizeYaz() {
+        var ADR = 'destek@kahyon.com.tr';
+        function posta(konu, govde) { return 'mailto:' + ADR + '?subject=' + encodeURIComponent(konu) + '&body=' + encodeURIComponent(govde); }
+        var soru = el('a', { class: 'dugme ana', href: posta('Çalışma Masası · Soru', 'Sorum:\n\n\n(Ad, okul ya da telefon yazman gerekmez.)') }, 'Bize yaz');
+        var oneri = el('a', { class: 'dugme ikinci', href: posta('Çalışma Masası · Öneri', 'Ne olsun?\n\n\nHangi işini kolaylaştırır?\n\n\nHangi ekranda?\n\n\n(Ad, okul ya da telefon yazman gerekmez.)') }, 'Öneri ver');
+        return el('div', { class: 'ks-yaz' },
+          el('div', null, el('h3', null, 'Sorunun cevabı burada yok mu?'),
+            el('p', null, 'Bize yaz ya da masaya ne eklememizi istediğini söyle. E-posta uygulaman ' + ADR + ' adresine açılır; cevabı bir insan verir. Sık gelen soruları bu listeye ekleriz.')),
+          el('div', { class: 'dugmeler' }, soru, oneri));
       }
       function payYap(h) {
         var pay = bolum(h || 'Öğretmenine ve velilere göster', 'ks-pay');
@@ -488,8 +528,8 @@
         var i = SAYFALAR.map(function (x) { return x[0]; }).indexOf(kod);
         var son = el('div', { class: 'ks-son' });
         if (i >= 0 && i < SAYFALAR.length - 1) son.appendChild(gecis(SAYFALAR[i + 1]));
-        var gec2 = el('button', { type: 'button', class: 'dugme ana ks-gec' }, o.son || 'Masama geç');
-        gec2.addEventListener('click', kapat);
+        var g2 = gecis2(kod), gec2 = el('button', { type: 'button', class: 'dugme ana ks-gec' }, g2.ad);
+        gec2.addEventListener('click', g2.f);
         son.appendChild(gec2);
         son.appendChild(el('nav', { class: 'ks-baglar', 'aria-label': 'Diğer sayfalar' },
           el('a', { href: (CM.KOK || '') + 'nasil/' }, 'Nasıl kullanılır?'),
@@ -510,7 +550,7 @@
             el('h1', { class: 'ks-h1 ks-h1-buyuk', tabindex: '-1' }, 'Kahyon Çalışma Masası'),
             el('p', { class: 'ks-ana' }, ANA),
             el('p', { class: 'ks-amac' }, 'Amacımız: her öğrencinin, nereden başlayacağını bilerek ve kimseyle kıyaslanmadan, kendi masasında düzenli çalışabilmesi.'),
-            (function () { var d = el('div', { class: 'ks-hero-dugme' }); var a = el('button', { type: 'button', class: 'dugme ana' }, o.son || 'Masama geç'); a.addEventListener('click', kapat); var b = el('button', { type: 'button', class: 'dugme ikinci' }, 'Sınavları incele'); b.addEventListener('click', function () { sayfaAc('sinav', true); }); d.appendChild(a); d.appendChild(b); return d; })()),
+            (function () { var d = el('div', { class: 'ks-hero-dugme' }); var g1 = gecis2('ana'), a = el('button', { type: 'button', class: 'dugme ana' }, g1.ad); a.addEventListener('click', g1.f); var b = el('button', { type: 'button', class: 'dugme ikinci' }, 'Sınavları incele'); b.addEventListener('click', function () { sayfaAc('sinav', true); }); d.appendChild(a); d.appendChild(b); return d; })()),
           el('div', { class: 'ks-hero-sahne' }, sh.sahne, sh.adimlar)));
 
         var n = bolum('Neden yaptık?');
@@ -645,6 +685,7 @@
       function sayfaAc(kod, odak) {
         if (!CIZ[kod]) kod = 'ana';
         etkin = kod;
+        var gg = gecis2(kod); gec.textContent = gg.ad; gecF = gg.f; satirDenetle();
         Object.keys(navDugme).forEach(function (x) { if (x === kod) navDugme[x].setAttribute('aria-current', 'page'); else navDugme[x].removeAttribute('aria-current'); });
         var d = navDugme[kod];
         if (d && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = d.offsetLeft - (nav.clientWidth - d.offsetWidth) / 2;
@@ -673,6 +714,7 @@
       function kapat() {
         if (bitti) return; bitti = true; acik = false;
         document.removeEventListener('keydown', tus, true);
+        window.removeEventListener('resize', satirDenetle);
         if (gizliDinle) gizliDinle();
         document.body.classList.remove('ks-acik');
         if (kok.parentNode) kok.parentNode.removeChild(kok);
@@ -690,8 +732,15 @@
         if (e.shiftKey && (i <= 0)) { e.preventDefault(); L[L.length - 1].focus(); }
         else if (!e.shiftKey && (i === L.length - 1 || i < 0)) { e.preventDefault(); L[0].focus(); }
       }
-      gec.addEventListener('click', kapat);
+      gec.addEventListener('click', function () { gecF(); });
       document.addEventListener('keydown', tus, true);
+      /* Menü tek satıra sığmıyorsa (uzun düğme yazısı, yakın görünüm) ikinci satıra iner; sığdığı sürece tek satırda kalır. */
+      function satirDenetle() {
+        var bar = kok.querySelector('.ks-bar'); if (!bar) return;
+        bar.classList.remove('ks-bar-iki');
+        if (nav.scrollWidth > nav.clientWidth + 1) bar.classList.add('ks-bar-iki');
+      }
+      window.addEventListener('resize', satirDenetle);
 
       /* Karşılama belgenin kendi kaydırmasını kullanır: açıkken uygulama gövdesi gizlidir (CSS: body.ks-acik), kapanınca eski düzen ve kaydırma konumu geri gelir. */
       document.body.classList.add('ks-acik');

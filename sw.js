@@ -1,7 +1,7 @@
 /* Kahyon Çalışma Masası · service worker
    Önbellek adı sürümden gelir (js/cekirdek/surum.js → CM.SURUM). Yeni yayında yalnız surum.js değişir;
    tarayıcı sw.js'i ve importScripts ile gelen surum.js'i her denetimde bayt bayt karşılaştırır.
-   Strateji: her şey "önce ağ" (HTTP önbelleği atlanır, 3,5 sn içinde yanıt yoksa önbellek); ağ yoksa önbellekten çalışır.
+   Strateji: her şey "önce ağ" (HTTP önbelleği atlanır, 8 sn içinde yanıt yoksa önbellek); ağ yoksa önbellekten çalışır.
    Yalnız aynı kaynaktan (same-origin) GET istekleri önbelleğe alınır. Yeni sürüm kurulunca kendiliğinden etkinleşir (skipWaiting + clients.claim); sayfa açılışta bir kez sessizce yenilenir (kabuk.js). */
 importScripts('js/cekirdek/surum.js');
 
@@ -132,7 +132,7 @@ function agdanAlSakla(istek, kasaAnahtari) {
 }
 
 /* Ağ en çok BEKLE ms beklenir; yanıt gelmezse (zayıf bağlantı) önbellekteki kopya verilir, ağdan gelen arkada saklanır. */
-var BEKLE = 3500;
+var BEKLE = 8000;
 function onceAg(olay, istek, anahtar) {
   return caches.open(ONBELLEK).then(function (kasa) {
     var agdan = agdanAlSakla(istek, anahtar);
