@@ -4,7 +4,7 @@
 (function (g) {
   'use strict';
   var CM = g.CM = g.CM || {};
-  CM.SURUM = 'cm-2026.12.06-08';          // önbellek adı
+  CM.SURUM = 'cm-2026.12.06-09';          // önbellek adı
   CM.SURUM_AD = CM.SURUM.replace(/^cm-/, ''); // ekranda görünen sürüm adı
   // CM.KOK: calisma/ klasörünün tam adresi (sonu "/"). veli/ ve ogretmen/ sayfalarında da doğru çıkar,
   // çünkü bu betiğin kendi adresinden hesaplanır (…/calisma/js/cekirdek/surum.js → …/calisma/).

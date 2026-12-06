@@ -11,64 +11,57 @@
 
   /* Sınav grupları: uygulamadaki gerçek listeye göre (veri/sinavlar.json programları). Tarih yazılmaz; tarihler uygulamada ÖSYM ve MEB takviminden gelir. */
   var SINAVLAR = [
-    { ad: 'LGS', alt: '8. sınıf', m: 'Altı dersin konu listesi: Türkçe, Matematik, Fen, İnkılap, Din, İngilizce. Üç yanlış bir doğruyu götürür; net buna göre hesaplanır.' },
-    { ad: 'YKS', alt: 'TYT · AYT · YDT', m: 'Sayısal, Eşit Ağırlık, Sözel ve Dil alanlarına göre konu listeleri. Dört yanlış bir doğruyu götürür; net buna göre hesaplanır.' },
-    { ad: 'KPSS', alt: 'Lisans · Ön lisans · Ortaöğretim · A grubu', m: 'Genel Yetenek–Genel Kültür konu listeleri; A grubunda branşına göre. Kamu ilanlarını profiline göre süzer; “uygunsun” demez, resmî ilanı sen okursun.' },
-    { ad: 'AGS', alt: 'MEB-AGS · AGS-ÖABT', m: 'Branşına göre konu listeleri. İki sınavın tarihi de takvimde.' },
+    { ad: 'LGS', alt: '8. sınıf', m: 'Altı dersin konu listesi. Üç yanlış bir doğruyu götürür; net buna göre hesaplanır.' },
+    { ad: 'YKS', alt: 'TYT · AYT · YDT', m: 'Sayısal, Eşit Ağırlık, Sözel ve Dil alanlarına göre konu listeleri. Dört yanlış bir doğruyu götürür.' },
+    { ad: 'KPSS', alt: 'Lisans · Ön lisans · Ortaöğretim · A grubu', m: 'Genel Yetenek–Genel Kültür konuları; A grubunda branşına göre. Kamu ilanlarını profiline göre süzer.' },
+    { ad: 'AGS', alt: 'MEB-AGS · AGS-ÖABT', m: 'Branşına göre konu listeleri; iki sınavın tarihi de takvimde.' },
     { ad: 'ALES', alt: 'ALES/1 · ALES/2 · ALES/3', m: 'Konu listeleri ve yaklaşan ALES döneminin tarihine geri sayım.' },
     { ad: 'DGS', alt: 'Dikey Geçiş Sınavı', m: 'Konu listeleri ve sınav tarihine geri sayım.' },
-    { ad: 'YDS', alt: 'YDS · e-YDS', m: 'Yanlış doğruyu götürmez; net buna göre hesaplanır. YDS ve e-YDS tarihleri takvimde.' },
-    { ad: 'MSÜ', alt: 'Milli Savunma Üniversitesi', m: 'Askerî öğrenci aday belirleme sınavı için konu listeleri ve sınav tarihine geri sayım.' }
+    { ad: 'YDS', alt: 'YDS · e-YDS', m: 'Yanlış doğruyu götürmez; net buna göre hesaplanır. İki sınavın tarihi takvimde.' },
+    { ad: 'MSÜ', alt: 'Milli Savunma Üniversitesi', m: 'Askerî öğrenci aday belirleme sınavı için konu listeleri ve geri sayım.' }
   ];
 
   /* Her sınavda masanın yaptıkları (hepsi uygulamada var). */
   var HER_SINAV = [
-    { b: 'Konu listesi', m: 'Çalıştığın konuları işaretlersin.' },
-    { b: 'Test ve deneme', m: 'Doğru, yanlış, boşunu yazarsın; net, sınavın kendi kuralıyla hesaplanır.' },
-    { b: 'Gidişat', m: 'Hangi konuda zorlandığını ve zamanını derslere nasıl böldüğünü görürsün.' },
-    { b: 'Bugün senin dersin', m: 'Uzun süredir bakmadığın ders öne çıkar.' },
-    { b: 'Güçlü yanların', m: 'Kayıtlarından çıkan olumlu cümleleri kanıtlarıyla görürsün. İstersen “Kendini tanı” ile ilgi alanlarını da keşfedersin.' },
-    { b: 'Geri sayım', m: 'Sınav tarihine kaç gün kaldığı hep görünür.' },
-    { b: 'Tekrar', m: 'Çalıştığın konu 1, 3, 7, 14 ve 30 gün sonra yeniden önüne gelir.' },
-    { b: 'Video ve oynatma listesi', m: 'İzlediğin dersleri ve kaldığın dakikayı kaydedersin.' },
-    { b: 'Süre ve haftalık plan', m: 'Çalışma süreni kaydeder, haftanı planlarsın.' },
-    { b: 'Dinlenme günü', m: 'Mola vermek de planın bir parçasıdır.' },
-    { b: 'Hedef net', m: 'Hedefini yazarsın; son üç denemenle karşılaştırırsın. Puan tahmini yapılmaz.' }
+    { b: 'Konu listesi ve tekrar', m: 'Çalıştığın konuları işaretlersin; tekrar günleri kendiliğinden önüne gelir.' },
+    { b: 'Test ve deneme', m: 'Doğru, yanlış, boşunu yazarsın; net, sınavın kendi kuralıyla hesaplanır. Yanlışlarının nedenini işaretlersin.' },
+    { b: 'Bugün senin dersin', m: 'Uzun süredir bakmadığın ders öne çıkar. Vaktin kısıtlıysa vaktine göre öneri alırsın.' },
+    { b: 'Güçlü yanların', m: 'Kayıtlarından çıkan olumlu cümleleri kanıtlarıyla görürsün. İstersen “Kendini tanı” ile ilgi alanlarını keşfedersin.' },
+    { b: 'Sınav haftası ve uyku', m: 'Sınava yaklaşırken sade öneriler, isteğe bağlı kaygı notu ve sınav sabahı listesi. Sınava kalan gün hep görünür.' },
+    { b: 'Süre, hedef ve hatırlatma', m: 'Çalışma süreni, hedef netini ve haftalık planını tutarsın; takvimine hatırlatma ekleyebilirsin.' }
   ];
 
   /* y: true → bugün henüz yok, "Yakında" etiketi alır. */
   var ROLLER = [
     { kod: 'ogrenci', ad: 'Öğrenciyim', baslik: 'Öğrenci için', ozet: 'Öğrenci: bugün hangi derse bakacağını görür; konu, test ve denemelerini tek yerde tutar.', m: [
       { t: 'Bugün senin dersin: uzun süredir bakmadığın ders öne çıkar. Son kararı sen verirsin.' },
-      { t: 'Konu, test, deneme, video ve tekrar takibin tek yerde.' },
-      { t: 'Hedefini sen koyarsın. Özetini istediğin kişiyle, istediğin zaman sen paylaşırsın.' },
+      { t: 'Konu, test, deneme, video ve tekrar takibin tek yerde. Hedefini sen koyarsın.' },
       { t: 'Kayıtlarından güçlü yanlarını görürsün. İstersen “Kendini tanı” ile ilgi alanlarını da keşfedersin; bu bir test değildir.' },
-      { t: 'Kimse seni başkasıyla kıyaslamaz. Kayıtların cihazında durur; hesap açmazsın.' }
+      { t: 'Özetini istediğin kişiyle sen paylaşırsın. Kimse seni kıyaslamaz; kayıtların cihazında durur, hesap açmazsın.' }
+    ] },
+    { kod: 'yetiskin', ad: 'Yetişkin adayım', baslik: 'Yetişkin aday için', ozet: 'Yetişkin aday: KPSS, ALES, DGS, YDS ve AGS için, kısıtlı vaktine göre çalışma önerisi alır; veli onayı gerekmez.', m: [
+      { t: 'Vaktin kısıtlıysa “Bugün ne kadar vaktin var?” diye sorar: 15 ile 90 dakikaya sığan tek bir yol çıkar. Az bir süre de hiç yoktan iyidir.' },
+      { t: 'Kamu ilanlarını profiline göre süzersin. “Uygunsun” denmez; son karar için resmî ilanı sen okursun.' },
+      { t: 'Haftalık planın ve Pazar özeti için takvimine hatırlatma ekleyebilirsin. Bildirim ve hesap yoktur.' },
+      { t: 'Veli onayı gerekmez. Özetini yalnız istersen paylaşırsın; güçlü yanların ve ilgi alanların da senin kararındır.' }
     ] },
     { kod: 'veli', ad: 'Veliyim', baslik: 'Veli için', ozet: 'Veli: çocuğunun paylaştığı haftalık özetten ne kadar çalıştığını, dinlenip dinlenemediğini ve güçlü yanlarını görür.', m: [
       { t: 'Çocuğunuzun haftasını özet olarak görürsünüz: ne kadar çalıştı, hangi derse ne kadar zaman ayırdı, dinlenebildi mi.' },
-      { t: 'Özeti çocuğunuz seçip paylaşır. Kendi notları ona kalır.' },
-      { t: 'İsterseniz çocuğunuza dinlenme günü önerebilirsiniz; kabul etmek onun kararıdır.' },
-      { t: 'Çocuğunuz 18 yaşından küçükse, paylaştığı özette güçlü yanları ve ilgi alanları her zaman yer alır; onu doğru yönlendirebilirsiniz.' },
-      { t: 'Özetin size kendiliğinden ulaşması, Ocak’ta gelecek sunucuyla mümkün olacak.', y: true },
-      { t: 'Çocuğunuz 18 yaşından küçükse bilgileri, siz onay vermeden hiçbir yere gitmez. Onayı dilediğiniz an geri alırsınız.', y: true }
+      { t: 'Özeti çocuğunuz seçip paylaşır. Kendi notları ona kalır. 18 yaşından küçükse güçlü yanları ve ilgi alanları özette her zaman yer alır; onu doğru yönlendirebilirsiniz.' },
+      { t: 'Özette, sorgulamadan konuşmaya başlamanız için hazır sorular vardır. Dinlenme günü de önerebilirsiniz; kabul etmek çocuğun kararıdır.' },
+      { t: 'Onayınızı vermeniz ve özetin size kendiliğinden ulaşması, Ocak’ta gelecek sunucuyla mümkün olacak.', y: true }
     ] },
     { kod: 'ogretmen', ad: 'Öğretmenim', baslik: 'Öğretmen için', ozet: 'Öğretmen: öğrencilerin paylaştığı özetlerle sınıfın gidişatını, öğrencilerin güçlü yanlarını ve ilgi alanlarını görür, ödev verir.', m: [
-      { t: 'Öğrencilerin paylaştığı özetlerle sınıfın gidişatını tek tabloda görürsünüz.' },
+      { t: 'Öğrencilerin paylaştığı özetlerle sınıfın gidişatını, güçlü yanlarını ve ilgi alanlarını tek tabloda görürsünüz. Öğrenciler birbirinin bilgisini görmez.' },
       { t: 'Ödev verirsiniz; ödev öğrencinin Bugün ekranında görünür.' },
-      { t: 'Okul onayıyla sınıf açarsınız.', y: true },
-      { t: 'Soru paylaşırsınız.', y: true },
-      { t: 'Zorlanan öğrenciye sessizce ek çalışma verirsiniz; öğrencinin ekranında sıradan bir ödev gibi görünür.', y: true },
-      { t: 'Öğrencinin güçlü yanlarını ve ilgi alanlarını sınıf tablonuzda ve öğrenci sayfasında görür, ona göre yönlendirirsiniz.' },
-      { t: 'Öğrenciler birbirinin bilgisini görmez.' }
+      { t: 'Okul onayıyla sınıf açarsınız ve soru paylaşırsınız.', y: true },
+      { t: 'Zorlanan öğrenciye sessizce ek çalışma verirsiniz; öğrencinin ekranında sıradan bir ödev gibi görünür.', y: true }
     ] },
-    { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', ozet: 'Okul yöneticisi: ücretsiz ve reklamsızdır; öğrenci bilgisi satılmaz, öğrenciler birbirinin bilgisini görmez.', m: [
+    { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', ozet: 'Okul yöneticisi: öğretmen hesapları okulun e-postasıyla onaylanır; ücretsiz, reklamsız, öğrenci bilgisi satılmaz.', m: [
       { t: 'Öğretmen hesapları okulun resmî e-postasıyla onaylanır. Okulun haberi olmadan kimse öğretmen olamaz.', y: true },
       { t: 'Ücretsizdir, reklam yoktur. Öğrenci bilgisi satılmaz, kimseyle paylaşılmaz.' },
-      { t: 'Herkes kendi yolunda: sıralama, liste ve öğrenciler arası mesaj yoktur.' },
-      { t: 'Öğrencinin bilgilerini yalnız kendisi, paylaştığı öğretmeni ve velisi görür.' },
-      { t: 'Rehber öğretmenleriniz, öğrencinin paylaştığı güçlü yanlar ve ilgi alanlarıyla görüşmeye hazırlanabilir. Bu bir test değil, kendini tanıma aracıdır.' },
-      { t: 'Veli toplantısında anlatmanız için yazdırılabilir tek sayfa aşağıdadır.' }
+      { t: 'Sıralama, liste ve öğrenciler arası mesaj yoktur. Öğrencinin bilgilerini yalnız kendisi, paylaştığı öğretmeni ve velisi görür.' },
+      { t: 'Rehber öğretmenleriniz, öğrencinin paylaştığı güçlü yanlar ve ilgi alanlarıyla görüşmeye hazırlanabilir. Veli toplantısı için aşağıda yazdırılabilir tek sayfa var.' }
     ] }
   ];
 
@@ -79,10 +72,18 @@
       { q: 'Kayıtlarım nerede durur? Telefonumu değiştirirsem ne olur?', a: 'Kayıtların yalnız bu cihazda, tarayıcının içinde durur; bizim sunucumuza gitmez. Telefon değiştireceksen eski telefonda Ayarlar › Verin › “Yedek al” ile bir dosya indir. Yenisinde “Yedekten geri yükle” de.' },
       { q: 'İnternet olmadan çalışır mı?', a: 'Bir kez açtıktan sonra çoğu bölüm internetsiz de açılır. Video ve resmî sayfa bağlantıları internet ister.' },
       { q: 'Hangi sınavı seçeceğim? Sonra değiştirebilir miyim?', a: 'İlk açılışta hazırlandığın sınavı seçersin; istersen bu adımı atlarsın. Ayarlar’dan istediğin zaman değiştirirsin.' },
+      { q: 'Sınav kaygısı ve uyku için bir şey var mı?', a: 'Evet. “Sınav haftası ve uyku” sayfasında sade öneriler, isteğe bağlı bir kaygı notu (cihazında kalır, istediğinde silersin) ve sınav sabahı listesi var. Gece geç çalışırken seni bir kez, yargılamadan hatırlatır. Bugün ekranından ya da Daha menüsünden ulaşırsın.' },
       { q: 'Ücretli bir bölümü var mı?', a: 'Hayır. Hepsi ücretsiz, hiçbir yerde reklam yok.' },
       { q: 'Güçlü yanlarım ve “Kendini tanı” bir test mi?', a: 'Hayır. Kendini tanıma aracıdır; doğru ya da yanlış cevap yok, puan da yok. Güçlü yanların yalnız kendi kayıtlarından çıkar. Kesin yönlendirme için rehber öğretmenle konuş.' },
       { q: 'Güçlü yanlarımı ve ilgi alanlarımı kim görür?', a: 'Sen. Özet bağlantısı hazırlarsan, bağlantıyı açan kişi de görür. 18 yaşından küçüksen velin ve öğretmenin seni doğru yönlendirebilsin diye bu bölümler paylaştığın her özette yer alır. 18 yaşındaysan ya da büyüksen çıkarabilirsin. Notların hiçbir zaman gitmez.' },
       { q: 'Öğretmenim ya da ailem neyi görür?', a: 'Yalnız senin paylaştığını. Paylaş ekranında hangi bilgilerin gideceğini sen işaretlersin ve göndermeden önce özeti görürsün. Notların özete girmez.' }
+    ],
+    yetiskin: [
+      { q: 'Çalışıyorum, vaktim kısıtlı. Nasıl kullanırım?', a: 'Bugün ekranında 15, 30, 45, 60 ya da 90 dakikadan birini seçersin; o süreye sığan tek bir yol çıkar. Haftalık planını takvimine de ekleyebilirsin.' },
+      { q: 'Veli onayı ya da hesap gerekir mi?', a: 'Hayır. Hesap, parola ve veli onayı yoktur. Kayıtların yalnız bu cihazda durur; özetini yalnız istersen paylaşırsın.' },
+      { q: 'Kamu ilanlarını nasıl kullanırım?', a: 'Öğrenim durumunu, puanını ve tercih ettiğin illeri girersin; ilanlar buna göre süzülür. “Uygunsun” denmez; son karar için resmî ilanı okursun.' },
+      { q: 'Ücretli bir bölümü var mı?', a: 'Hayır. Hepsi ücretsiz, hiçbir yerde reklam yok.' },
+      { q: 'Güçlü yanlar ve “Kendini tanı” bana ne sağlar?', a: 'Güçlü yanların kendi kayıtlarından çıkar; “Kendini tanı” ise isteğe bağlı bir ilgi envanteridir ve bir test değildir. Sonuçlar cihazında durur; paylaşmak senin kararındır.' }
     ],
     veli: [
       { q: 'Çocuğumun neyi paylaştığını nasıl görürüm?', a: 'Çocuğunuz “Paylaş → Velime” ile bir bağlantı ya da karekod hazırlar. Açtığınızda özette yalnız çocuğunuzun seçtiği bilgiler bulunur.' },
@@ -198,7 +199,7 @@
         var d = navDugme[k];
         if (d && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = d.offsetLeft - (nav.clientWidth - d.offsetWidth) / 2;   // dar ekranda etkin düğme görünür kalır; sayfayı kaydırmaz
       }
-      [['sinav', 'Sınavlar'], ['ogrenci', 'Öğrenci'], ['veli', 'Veli'], ['ogretmen', 'Öğretmen'], ['yonetici', 'Okul'], ['soz', 'Sözümüz']].forEach(function (x) {
+      [['sinav', 'Sınavlar'], ['ogrenci', 'Öğrenci'], ['yetiskin', 'Yetişkin'], ['veli', 'Veli'], ['ogretmen', 'Öğretmen'], ['yonetici', 'Okul'], ['soz', 'Sözümüz']].forEach(function (x) {
         var d = el('button', { type: 'button', class: 'ks-nav-dugme' }, x[1]);
         d.addEventListener('click', function () { if (x[0] === 'sinav' || x[0] === 'soz') { git(x[0]); isaret(x[0]); } else { sec(x[0]); git('rol'); isaret(x[0]); } });
         navDugme[x[0]] = d; nav.appendChild(d);
@@ -225,13 +226,12 @@
       var izg = el('ul', { class: 'ks-kartlar' });
       SINAVLAR.forEach(function (x) { izg.appendChild(el('li', { class: 'ks-kart' }, el('h3', null, x.ad), el('p', { class: 'ks-kart-alt' }, x.alt), el('p', null, x.m))); });
       sin.appendChild(izg);
-      sin.appendChild(el('p', { class: 'ks-not' }, 'Sınav tarihleri ÖSYM ve MEB takviminden alınır. Tarihi henüz açıklanmamış sınavlarda tarih, açıklanınca eklenir.'));
       var her = el('div', { class: 'ks-her' }, el('h3', null, 'Her sınavda masa şunları yapar'));
       var hl = el('ul', { class: 'ks-her-liste' });
       HER_SINAV.forEach(function (x) { hl.appendChild(el('li', null, el('b', null, x.b), el('span', null, x.m))); });
       her.appendChild(hl);
       sin.appendChild(her);
-      sin.appendChild(el('p', { class: 'ks-not' }, 'Veli ve öğretmenle paylaşmak isteğe bağlıdır. 18 yaşından küçükler için velinin bilmesi istenir; yetişkin adaylarda bu adım yoktur.'));
+      sin.appendChild(el('p', { class: 'ks-not' }, 'Sınav tarihleri ÖSYM ve MEB takviminden alınır; açıklanmamış tarih, açıklanınca eklenir. Özet paylaşmak öğrencinin kendi kararıdır. 18 yaşından küçüklerde güçlü yanlar ve ilgi alanları paylaşılan özette her zaman yer alır; yetişkin adaylarda hepsi isteğe bağlıdır.'));
       ekran.appendChild(sin);
 
       var sek = el('section', { 'aria-labelledby': 'ksKim', class: 'ks-bolum', tabindex: '-1' });
