@@ -439,7 +439,7 @@
       /* "Geç" düğmeleri okunan sekmeye göre değişir: Veli → veli sayfası, Öğretmen → öğretmen ekranı, öğrenci sekmeleri → masa.
          Gidilecek yer bulunduğumuz sayfaysa karşılama kapanır; değilse o sayfaya gidilir (veli öğretmen ekranına yönlendirilmez). */
       var EV = (document.body && document.body.getAttribute('data-ks')) || 'masa';
-      var ETIKET = { masa: 'Masama geç', veli: 'Veli sayfasına geç', ogretmen: 'Öğretmen ekranına geç' };
+      var ETIKET = { masa: 'Masama geç', veli: 'Veli sayfası →', ogretmen: 'Öğretmen ekranı →' };
       function hedefi(kod) { return kod === 'veli' ? 'veli' : kod === 'ogretmen' ? 'ogretmen' : (kod === 'yonetici' || kod === 'soz') ? EV : 'masa'; }
       function gecis2(kod) {
         var h = hedefi(kod);
@@ -757,7 +757,11 @@
       /* Menü tek satıra sığmıyorsa (uzun düğme yazısı, yakın görünüm) ikinci satıra iner; sığdığı sürece tek satırda kalır. */
       function satirDenetle() {
         var bar = kok.querySelector('.ks-bar'); if (!bar) return;
-        bar.classList.remove('ks-bar-iki');
+        bar.classList.remove('ks-bar-iki', 'ks-bar-sik');
+        if (nav.scrollWidth <= nav.clientWidth + 1) return;
+        bar.classList.add('ks-bar-sik');
+        /* yatay telefon (alçak ekran): yükseklik az, tek satırda kalır; menü yana kaydırılır */
+        if (window.innerHeight <= 520 && window.innerWidth >= 640) return;
         if (nav.scrollWidth > nav.clientWidth + 1) bar.classList.add('ks-bar-iki');
       }
       window.addEventListener('resize', satirDenetle);
@@ -776,7 +780,7 @@
     if (!b) return;
     var anahtar = b === 'veli' ? 'karsilamaVeli' : 'karsilamaOgretmen';
     if (CM.veri && CM.veri.hizli && CM.veri.hizli.al(anahtar, null)) return;
-    CM.karsilama.ac({ anahtar: anahtar, rol: b, sayfa: b, son: b === 'veli' ? 'Veli sayfasına geç' : 'Öğretmen ekranına geç' });
+    CM.karsilama.ac({ anahtar: anahtar, rol: b, sayfa: b, son: b === 'veli' ? 'Veli sayfası →' : 'Öğretmen ekranı →' });
   }
   /* "Hakkında" düğmeleri: data-ks-hakkinda="rol" */
   function dugmeBagla() {
