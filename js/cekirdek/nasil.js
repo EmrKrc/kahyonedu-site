@@ -113,7 +113,7 @@
         'Kamera karekodu okumazsa ya da özet karekoda sığmayacak kadar uzunsa, bağlantıyı kopyalayıp mesajla göndermek aynı işi görür.'
       ] },
       { ad: 'Ne paylaşılır?', m: [
-        'Yalnız öğrencinin açık bıraktığı satırlar: haftalık süre grafiği, dinlenme günleri, ders süreleri, bir süredir bakılmayan dersler, konu ilerlemesi, deneme gidişi (yalnız toplam net), haftalık test toplamı ve ödev durumu.',
+        'Yalnız öğrencinin açık bıraktığı satırlar: haftalık süre grafiği, dinlenme günleri, ders süreleri, bir süredir bakılmayan dersler, konu ilerlemesi, deneme gidişi (yalnız toplam net), haftalık test toplamı ve ek çalışma durumu.',
         '“Zorlanılan konular” satırı yalnız öğretmene gönderilebilir.',
         'Özet bir anlık görüntüdür: hazırlandığı andaki durumu taşır. Kimse öğrenciyi canlı izleyemez.'
       ] },
@@ -187,11 +187,11 @@
         'Öğrenciye kendi verdiğiniz adı ve notunuzu yazabilirsiniz. Bunlar yalnız sizin cihazınızda durur; öğrenciye ya da başka bir yere gönderilmez.',
         'Sınıf tablosunu kopyalayıp hesap tablosuna yapıştırabilirsiniz.'
       ] },
-      { ad: 'Ödev verme ve takibi', sirali: true, m: [
+      { ad: 'Ek çalışma önerme ve takibi', sirali: true, m: [
         'Sınıfın içinde isteğe bağlı bir ek çalışma yazarsınız: başlık, ders, konu, soru sayısı, süre ve son tarih.',
-        'Ekran bir bağlantı ve karekod üretir. Karekodu sınıfta tahtaya yansıtırsınız; isteyen öğrenci okutur. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; mesajlaşma grubundan ödev gönderilmez (MEB 2026-2027 genelgesi).',
-        'Öğrenci karekodu okutunca çalışma kendi masasındaki Ödevler ekranına eklenir.',
-        'Çalışmanın durumu size öğrencinin bir sonraki özetindeki “ödev durumu” satırıyla döner. Anlık bildirim gelmez.'
+        'Ekran bir bağlantı ve karekod üretir. Karekodu sınıfta tahtaya yansıtırsınız; isteyen öğrenci okutur. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; mesajlaşma grubundan ek çalışma gönderilmez (MEB 2026-2027 genelgesi).',
+        'Öğrenci karekodu okutunca çalışma kendi masasındaki Ek çalışmalar ekranına eklenir.',
+        'Çalışmanın durumu size öğrencinin bir sonraki özetindeki “ek çalışma durumu” satırıyla döner. Anlık bildirim gelmez.'
       ] },
       { ad: 'Neyi görmezsiniz?', m: [
         'Öğrencinin kapalı tuttuğu satırları, notlarını, tek tek test kayıtlarını ve saat saat çalışma dökümünü görmezsiniz.',

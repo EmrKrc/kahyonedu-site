@@ -24,7 +24,7 @@
     { kod: 'konu', ad: 'Konu ilerlemesi', alan: 'ko', aciklama: 'Ders ders, çalışılan konu sayısı.' },
     { kod: 'deneme', ad: 'Deneme gidişi', alan: 'de', aciklama: 'Son altı denemenin toplam neti (doğru/yanlış ayrıntısı gitmez).' },
     { kod: 'test', ad: 'Haftalık test toplamı', alan: 'ts', aciklama: 'Bu hafta çözülen soru, doğru, yanlış, boş toplamı.' },
-    { kod: 'odev', ad: 'Ödev durumu', alan: 'od', aciklama: 'Ödevlerin tamamlandı mı, sürüyor mu.' },
+    { kod: 'odev', ad: 'Ek çalışma durumu', alan: 'od', aciklama: 'Ek çalışmaların tamamlandı mı, sürüyor mu.' },
     { kod: 'guclu', ad: 'Güçlü yanların', alan: 'gy', aciklama: 'Kayıtlarından çıkan olumlu cümleler ve kanıtları. Notların girmez; sıralama ya da karşılaştırma yoktur.' },
     { kod: 'ilgi', ad: 'İlgi alanların', alan: 'il', aciklama: '“Kendini tanı”da en çok ilgi duyduğun alanlar. Puan değildir, bir test sonucu da değildir.' },
     { kod: 'zayif', ad: 'Zorlanılan konular', alan: 'zk', yalniz: 'o', aciklama: 'Son 30 günde en az 20 soru çözülüp doğru oranı yarının altında kalan konular.' }
@@ -182,11 +182,11 @@
   }
   function odevKart(o) {
     var biten = o.od.filter(function (x) { return x[1] === 'bitti'; }), suren = o.od.length - biten.length;
-    var k = kart('Ödev durumu');
-    if (!o.od.length) { k.appendChild(el('p', 'Kayıtlı ödev yok.')); return k; }
+    var k = kart('Ek çalışma durumu');
+    if (!o.od.length) { k.appendChild(el('p', 'Kayıtlı ek çalışma yok.')); return k; }
     k.appendChild(el('div', { class: 'sira', style: 'gap:12px 28px' }, olcu('Tamamlanan', String(biten.length)), olcu('Süren', String(suren))));
     var sonBiten = biten.map(function (x) { return x[2]; }).filter(Boolean).sort().pop();
-    if (sonBiten) k.appendChild(el('p', { class: 'ikincil' }, 'Son tamamlanan ödev: ' + T.trTarih(sonBiten) + '.'));
+    if (sonBiten) k.appendChild(el('p', { class: 'ikincil' }, 'Son tamamlanan ek çalışma: ' + T.trTarih(sonBiten) + '.'));
     return k;
   }
   function zayifKart(o) {
@@ -237,7 +237,7 @@
     bolum('ko', 'Konu ilerlemesi', konuKart, 'paylaşılmadı ya da henüz kayıt yok');
     bolum('de', 'Deneme gidişi', denemeKart, 'paylaşılmadı ya da henüz kayıt yok');
     bolum('ts', 'Haftalık test toplamı', testKart);
-    bolum('od', 'Ödev durumu', odevKart);
+    bolum('od', 'Ek çalışma durumu', odevKart);
     if (o.kime === 'o' && kim !== 'veli') bolum('zk', 'Zorlanılan konular', zayifKart);
     if (o.g === undefined) eksik.unshift({ ad: 'Haftalık süre grafiği' });
     if (o.dn === undefined) eksik.push({ ad: 'Dinlenme günleri' });

@@ -613,8 +613,8 @@
           eklerEl),
         akordeon(siz ? 'Gidecek metni görün' : 'Gidecek metni gör', onizle),
         bilgi((siz
-          ? 'İleti kendi e-posta uygulamanızda açılır; göndermeden önce görür ve değiştirebilirsiniz. Ad, okul, sınıf, not, süre, net, ödev ve paylaşım bilgileri hiçbir zaman eklenmez. Bu cihazda iletiyle ilgili hiçbir şey saklanmaz.'
-          : 'İleti kendi e-posta uygulamanda açılır; göndermeden önce görür ve değiştirebilirsin. Adın, okulun, sınıfın, notların, sürelerin, netlerin, ödevlerin ve paylaşım bilgilerin hiçbir zaman eklenmez. Bu cihazda iletiyle ilgili hiçbir şey saklanmaz.')
+          ? 'İleti kendi e-posta uygulamanızda açılır; göndermeden önce görür ve değiştirebilirsiniz. Ad, okul, sınıf, not, süre, net, ek çalışma ve paylaşım bilgileri hiçbir zaman eklenmez. Bu cihazda iletiyle ilgili hiçbir şey saklanmaz.'
+          : 'İleti kendi e-posta uygulamanda açılır; göndermeden önce görür ve değiştirebilirsin. Adın, okulun, sınıfın, notların, sürelerin, netlerin, ek çalışmaların ve paylaşım bilgilerin hiçbir zaman eklenmez. Bu cihazda iletiyle ilgili hiçbir şey saklanmaz.')
           + ' E-postan yalnız yanıt vermek için kullanılır.'.replace('E-postan', siz ? 'E-postanız' : 'E-postan')),
         !siz && o.kucuk !== false ? bilgi('18 yaşından küçüksen göndermeden önce velinle birlikte bak.', 'uyari') : null,
         el('div', { class: 'dugmeler' }, gonder,

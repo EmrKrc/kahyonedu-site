@@ -227,7 +227,7 @@
       var ia = P.ILGI.filter(function (x) { return x.kod === o.il[0]; })[0];
       if (ia) S.push('En çok hoşlandığın işlerden biri “' + ia.ad.toLocaleLowerCase('tr') + '” çıkmış. Bunu hayatında nerede kullanmak isterdin?');
     }
-    if (Array.isArray(o.od) && o.od.some(function (x) { return x[1] === 'surer'; })) S.push('Ödevlerinde takıldığın bir yer var mı? Benim kolaylaştırabileceğim bir şey olur mu?');
+    if (Array.isArray(o.od) && o.od.some(function (x) { return x[1] === 'surer'; })) S.push('Ek çalışmalarında takıldığın bir yer var mı? Benim kolaylaştırabileceğim bir şey olur mu?');
     if (Array.isArray(o.ko) && o.ko.length) S.push('Bu hafta çalıştığın konulardan en çok hangisi hoşuna gitti?');
     var hb = T.gecerli(o.hb) ? T.cozumle(o.hb) : new Date();
     var haftaNo = Math.floor(Date.UTC(hb.getFullYear(), hb.getMonth(), hb.getDate()) / 6048e5);
@@ -318,7 +318,7 @@
       el('p', { class: 'ikincil' }, 'Her bağlantı o haftanın anlık görüntüsüdür ve kendiliğinden güncellenmez; çocuğunuz her hafta yenisini gönderir.')));
     sol.appendChild(baglantiEkleKart('Elinizde bir bağlantı varsa'));
     sag.appendChild(el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Neyi görürsünüz?'),
-      el('ul', { class: 'madde-liste' }, ['Haftanın hangi günlerinde, kabaca ne kadar çalışıldığı', 'Dinlenme günleri', 'Ders süreleri ve konu ilerlemesi', 'Çocuğunuz açtıysa: deneme gidişi, test toplamı, ödev durumu'].map(function (m) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', m)); })),
+      el('ul', { class: 'madde-liste' }, ['Haftanın hangi günlerinde, kabaca ne kadar çalışıldığı', 'Dinlenme günleri', 'Ders süreleri ve konu ilerlemesi', 'Çocuğunuz açtıysa: deneme gidişi, test toplamı, ek çalışma durumu'].map(function (m) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', m)); })),
       el('h3', 'Neyi görmezsiniz?'),
       el('ul', { class: 'madde-liste vl-gorunmez' }, ['Notları ve kişisel ayrıntıları', 'Tek tek yanlışları ve test kayıtlarını', 'Saat saat ne zaman çalıştığını', 'Çocuğunuzun paylaşmayı seçmediği satırları'].map(function (m) { return el('li', ui.simge('kilit', { boyut: 20 }), el('span', m)); })),
       el('p', { class: 'ikincil' }, 'Hangi satırların gideceğini çocuğunuz seçer ve göndermeden önce sizin göreceğiniz ekranı aynen görür. 18 yaşından küçükse uygulama, satırlara sizinle birlikte bakmasını önerir.')));

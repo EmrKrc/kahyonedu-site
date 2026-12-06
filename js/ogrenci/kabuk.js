@@ -185,7 +185,7 @@
   function surumDenetle() {
     if (!SW_VAR || !navigator.serviceWorker.controller) return Promise.resolve();
     // 06-10'dan sonra sayfa zaten ağdan, son hâliyle gelir; bekleme ve ek yenileme yok (yalnız eski önbellekli sürümden geçişte gerekir).
-    if (CM.AG_ONCE) { navigator.serviceWorker.getRegistration(CM.KOK).then(function (k) { if (k) k.update(); }).catch(function () { }); return Promise.resolve(); }
+    if (CM.AG_ONCE) { navigator.serviceWorker.getRegistration(CM.KOK).then(function (k) { if (k) return k.update(); }).catch(function () { }); return Promise.resolve(); }
     var once = 0;
     try { once = +window.sessionStorage.getItem(OTO_ANAHTAR) || 0; } catch (e) { return Promise.resolve(); }
     if (Date.now() - once < 60000) return Promise.resolve();
@@ -216,7 +216,7 @@
     var vardi = !!navigator.serviceWorker.controller, serit = document.getElementById('surumSerit');
     navigator.serviceWorker.register(CM.KOK + 'sw.js', { scope: CM.KOK, updateViaCache: 'none' }).then(function (kayit) {
       CM.swKayit = kayit;
-      document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { kayit.update(); } catch (e) { /* yok say */ } } });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { kayit.update().catch(function () { }); } catch (e) { /* yok say */ } } });
     }).catch(function () { /* çevrimdışı desteği kurulamadı; uygulama yine çalışır */ });
     // Uygulama açıkken gelen yeni sürüm: çalışma yarıda kesilmez; şerit çıkar, kullanıcı hazır olunca yeniler.
     navigator.serviceWorker.addEventListener('controllerchange', function () {

@@ -1,5 +1,5 @@
 /* Kahyon Çalışma Masası · CM.paylasim
-   Sürümlü paylaşım şeması (v1): özet, ödev, dinlenme önerisi.
+   Sürümlü paylaşım şeması (v1): özet, ek çalışma, dinlenme önerisi.
    Kod biçimi: "1.d.<base64url>" (deflate-raw sıkıştırılmış JSON) ya da "1.j.<base64url>" (düz JSON).
    Veri adresin # parçasında taşınır; sunucuya gitmez. Şema belgesi: Ogrenci/paylasim_semasi_v1.md
 
@@ -630,7 +630,7 @@
       } catch (e) { /* yok say */ }
     }
 
-    // Ödev durumu (son 10 ödev)
+    // Ek çalışma durumu (son 10 ek çalışma)
     if (st.odev) {
       ozet.od = (CM.veri.al('odevler', []) || []).filter(function (o) {
         return o && typeof o.id === 'string' && D_KIMLIK.test(o.id);
@@ -644,8 +644,8 @@
     return dogrula(ozet);
   }
 
-  /* ================= Ödev ve öneri üretimi ================= */
-  /* odevUret({id?, ogretmen, sinif, baslik, pr?, ders?, konu?, soru?, dk?, sonTarih?}) → ödev v1 nesnesi.
+  /* ================= Ek çalışma ve öneri üretimi ================= */
+  /* odevUret({id?, ogretmen, sinif, baslik, pr?, ders?, konu?, soru?, dk?, sonTarih?}) → ek çalışma v1 nesnesi.
      Kısa adlar (og, sn, bs, son) da kabul edilir. Geçersiz alanda hata fırlatır (kod 'uretim'). */
   function odevUret(o) {
     o = o || {};

@@ -1,6 +1,6 @@
 /* Kahyon Çalışma Masası · Bugün ekranı — uygulamanın kalbi.
    Sınav sayacı, günün sözü, "Bugün senin dersin" (+ çalışma sayacı, erteleme), günlük hedef halkası, süre ekleme,
-   son 7 gün ve haftalık düzen, bugün tekrar et, dinlenme günü, ödev ve veli önerisi kartları, ilk gün listesi.
+   son 7 gün ve haftalık düzen, bugün tekrar et, dinlenme günü, ek çalışma ve veli önerisi kartları, ilk gün listesi.
    Bütün veri CM.veri üzerinden; sınav bilgisi CM.sinav'dan. Uydurma sayı yoktur. */
 (function () {
   'use strict';
@@ -637,20 +637,20 @@
     return kart;
   }
 
-  /* ---------- ödevler ---------- */
+  /* ---------- ek çalışmalar ---------- */
   function odevKart() {
     var L = (V.al('odevler', []) || []).filter(function (o) { return o && !o.bitti; });
     var gelenOdev = CM.gelen && CM.gelen.tur === 'odev' && !CM.ekran.var('odev');
     if (!L.length && !gelenOdev) return null;
-    var kart = el('section', { class: 'kart b-odev', 'aria-label': 'Ödevlerin' }, el('h2', { class: 'kart-baslik' }, 'Ödevlerin'));
-    if (gelenOdev) kart.appendChild(ui.bilgi('Bir ödev bağlantısı açtın ama ödev ekranı yüklenemedi. Sayfayı yenileyip bağlantıyı yeniden aç.', 'uyari'));
+    var kart = el('section', { class: 'kart b-odev', 'aria-label': 'Ek çalışmaların' }, el('h2', { class: 'kart-baslik' }, 'Ek çalışmaların'));
+    if (gelenOdev) kart.appendChild(ui.bilgi('Bir ek çalışma bağlantısı açtın ama ek çalışma ekranı yüklenemedi. Sayfayı yenileyip bağlantıyı yeniden aç.', 'uyari'));
     L.sort(function (a, b) { return String(a.sonTarih || '9') < String(b.sonTarih || '9') ? -1 : 1; });
     var git = CM.ekran.var('odev') ? function () { CM.ekran.git('odev'); } : null;
     if (L.length) kart.appendChild(el('div', { class: 'liste' }, L.slice(0, 3).map(function (o) {
       var alt = [o.ders ? S.dersAd(o.ders) || null : null, T.gecerli(o.sonTarih) ? 'son gün ' + T.trTarih(o.sonTarih) : null].filter(Boolean).join(' · ');
-      return ui.satir({ simge: 'odev', baslik: o.baslik || 'Ödev', alt: alt, tikla: git });
+      return ui.satir({ simge: 'odev', baslik: o.baslik || 'Ek çalışma', alt: alt, tikla: git });
     })));
-    if (L.length > 3) kart.appendChild(el('p', { class: 'ikincil' }, 've ' + (L.length - 3) + ' ödev daha'));
+    if (L.length > 3) kart.appendChild(el('p', { class: 'ikincil' }, 've ' + (L.length - 3) + ' ek çalışma daha'));
     return kart;
   }
 
