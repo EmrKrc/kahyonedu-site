@@ -95,6 +95,18 @@
         'Bu yüzden başka telefonda ya da başka tarayıcıda kayıtların kendiliğinden görünmez.',
         'Tarayıcı verilerini (site verisi, geçmiş) silersen kayıtların da silinir. Yedek dosyası tek kopyandır.',
         'iPhone ve iPad’de Safari, yedi gün açılmayan sitelerin kayıtlarını silebilir. Uygulamayı ana ekrana ekle ve ara sıra yedek al.'
+      ] },
+      { ad: 'Rozetler', m: [
+        'Rozetler az ve sadedir; her biri bir kez kazanılır. Yönteme ve düzene verilir: ilk kayıt, haftayı kurmak, bir konunun pekişmesi, ilk yedek gibi.',
+        'Süre yarışına, günlük seriye, puana ya da sıralamaya rozet yoktur. Bir gün çalışamazsan hiçbir rozetin gitmez.',
+        'Örnek: “Zor günde başladın” rozeti, içinden gelmeyen bir gün “Yalnız 5 dakika” ile başlayınca gelir.',
+        'Rozetlerini menüde Daha › Rozetler ekranında görürsün; kimseyle paylaşılmaz.'
+      ] },
+      { ad: 'Öğretmeninden gelen ek çalışma', sirali: true, m: [
+        'Öğretmenin sınıfta isteğe bağlı bir ek çalışmanın karekodunu gösterir; istersen telefonunun kamerasıyla okutursun.',
+        'Çalışma, menüde Daha › Ek çalışmalar ekranına eklenir: başlık, ders, konu, soru sayısı ve son gün görünür.',
+        'Bitirince “Bitirdim”e basarsın. Öğretmenin bunu ancak sen bir sonraki özetini paylaşınca görür.',
+        'Ek çalışma isteğe bağlıdır; okulun resmî ödevleri okulun kendi kanalından gelir.'
       ] }
     ] },
     { kod: 'paylasim', ad: 'Paylaşım ve karekod', alt: 'Özet velinize ya da öğretmeninize nasıl ulaşır?', bolumler: [
@@ -112,16 +124,12 @@
         'Telefonun ekranında bir bağlantı belirir. Ona dokununca özet, veli sayfasında ya da öğretmen ekranında açılır.',
         'Kamera karekodu okumazsa ya da özet karekoda sığmayacak kadar uzunsa, bağlantıyı kopyalayıp mesajla göndermek aynı işi görür.'
       ] },
-      { ad: 'Ne paylaşılır?', m: [
-        'Yalnız öğrencinin açık bıraktığı satırlar: haftalık süre grafiği, dinlenme günleri, ders süreleri, bir süredir bakılmayan dersler, konu ilerlemesi, deneme gidişi (yalnız toplam net), haftalık test toplamı ve ek çalışma durumu.',
+      { ad: 'Ne paylaşılır, ne hiç paylaşılmaz?', m: [
+        'Yalnız öğrencinin açık bıraktığı satırlar gider: haftalık süre grafiği, dinlenme günleri, ders süreleri, bir süredir bakılmayan dersler, konu ilerlemesi, deneme gidişi (yalnız toplam net), haftalık test toplamı ve ek çalışma durumu.',
         '“Zorlanılan konular” satırı yalnız öğretmene gönderilebilir.',
+        'Hiç gitmeyenler: notlar ve hâl notları, video adresleri, ilan profili, tek tek test kayıtları ve saat saat çalışma dökümü.',
+        'Ad, okul, telefon gibi kimlik bilgileri zaten hiç sorulmaz. Özet, öğrencinin adıyla ilgisi olmayan rastgele bir kimlik taşır.',
         'Özet bir anlık görüntüdür: hazırlandığı andaki durumu taşır. Kimse öğrenciyi canlı izleyemez.'
-      ] },
-      { ad: 'Ne hiçbir zaman paylaşılmaz?', m: [
-        'Notlar ve hâl notları.',
-        'Video adresleri ve ilan profili.',
-        'Tek tek test kayıtları ve saat saat çalışma dökümü.',
-        'Ad, okul, telefon gibi kimlik bilgileri zaten hiç sorulmaz. Özet, öğrencinin adıyla ilgisi olmayan rastgele bir kimlik taşır.'
       ] },
       { ad: 'Özet ne zaman güncellenir?', m: [
         'Bağlantı kendiliğinden güncellenmez. Öğrenci yeniden paylaşınca yeni özet gelir.',
@@ -171,6 +179,12 @@
         'Kaydettiğiniz özetler yalnız sizin cihazınızda durur.',
         'Kayıtlı özetleri veli sayfasının Ayarlar bölümünden silebilirsiniz.',
         'Mesajlaşma bilinçli olarak yoktur; çocuğunuzla iletişim sizin kendi kanallarınızda kalır.'
+      ] },
+      { ad: 'Birden fazla çocuk', m: [
+        'Her çocuğunuzun bağlantısını aynı veli sayfasında açıp kaydedebilirsiniz; her biri ayrı listelenir.',
+        'Sayfanın üstündeki “Hangi çocuğunuz?” seçimiyle aralarında geçersiniz.',
+        'Her çocuğa listede görünecek bir ad verebilirsiniz. Bu ad yalnız sizin cihazınızda durur.',
+        'Kardeşler birbirinin özetini görmez; her özet yalnız sizin cihazınızda bir araya gelir.'
       ] }
     ] },
     { kod: 'ogretmen', ad: 'Öğretmen', alt: 'Sınıf özeti ve isteğe bağlı ek çalışma.', bolumler: [
@@ -186,6 +200,13 @@
         'Öğrenci her hafta yeni bağlantı gönderdikçe haftaları birikir (son 12 hafta).',
         'Öğrenciye kendi verdiğiniz adı ve notunuzu yazabilirsiniz. Bunlar yalnız sizin cihazınızda durur; öğrenciye ya da başka bir yere gönderilmez.',
         'Sınıf tablosunu kopyalayıp hesap tablosuna yapıştırabilirsiniz.'
+      ] },
+      { ad: 'Desteğe ihtiyacı olanı fark etme', m: [
+        'Ekran, öğrencinin kendi düzenine göre iki yumuşak işaret gösterir: “Göz atın” ve “Görüşmek iyi olabilir”.',
+        'İşaret yalnız en az iki özeti olan ve son özeti güncel olan öğrenci için hesaplanır. Karşılaştırma sınıfla değil, öğrencinin kendi önceki haftalarıyla yapılır.',
+        'Üç sinyale bakılır: haftalık sürenin belirgin düşmesi, son günü geçmiş ek çalışmanın sürmesi, son denemelerde netin üst üste düşmesi. Biri varsa “Göz atın”, süreyle birlikte bir diğeri varsa “Görüşmek iyi olabilir”.',
+        '“Görüştüm” dediğinizde işaret bir süre gizlenir ve notunuza tarihle yazılır.',
+        'Bu bir tahmindir, karar değildir: öğrenciyle konuşmadan sonuç çıkarmayın ve öğrenciye ya da veliye “sistem böyle gösterdi” diye aktarmayın.'
       ] },
       { ad: 'Ek çalışma önerme ve takibi', sirali: true, m: [
         'Sınıfın içinde isteğe bağlı bir ek çalışma yazarsınız: başlık, ders, konu, soru sayısı, süre ve son tarih.',

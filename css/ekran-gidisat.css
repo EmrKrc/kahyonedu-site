@@ -61,7 +61,7 @@ blockquote.gd-neden{margin:0;padding:10px 14px;border-left:4px solid var(--vurgu
 .gd-plan-ders .cubuk{margin-top:6px}
 .gd-plan-ders .satir-sag{color:var(--yazi)}
 .gd-plan-ders .satir-sag .ik{color:var(--vurgu-yazi)}
-.gd-plan-gunler{display:grid;gap:12px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr))}
+.gd-plan-gunler{display:grid;gap:12px;align-items:stretch;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr))}
 .gd-plan-gun{display:grid;gap:8px;align-content:start;padding:12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2);min-width:0}
 .gd-plan-gun.gd-simdi{border-color:var(--vurgu);border-width:1.5px}
 .gd-plan-gun-ust{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}

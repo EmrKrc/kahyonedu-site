@@ -11,7 +11,7 @@
 @media (min-width:768px){.il-ozet-govde{grid-template-columns:minmax(200px,auto) 1fr;gap:24px}.il-ozet-sayi{flex-direction:column;align-items:flex-start;gap:2px}}
 .il-suzgec .alan{min-width:0}
 .il-tam{grid-column:1/-1;margin:0}
-.il-izgara{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+.il-izgara{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:stretch}
 @media (min-width:900px){.il-izgara{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
 @media (min-width:1700px){.il-izgara{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .il-liste-kap{display:grid;gap:16px;min-width:0}

@@ -76,14 +76,18 @@
       { q: 'Ücretli bir bölümü var mı? Masrafı kim karşılıyor?', a: 'Hayır. Hepsi ücretsiz, hiçbir yerde reklam yok. Masrafını Kahyon karşılar.' },
       { q: 'Güçlü yanlarım ve “Kendini tanı” bir test mi?', a: 'Hayır. Kendini tanıma aracıdır; doğru ya da yanlış cevap yok, puan da yok. Güçlü yanların yalnız kendi kayıtlarından çıkar. Kesin yönlendirme için rehber öğretmenle konuş.' },
       { q: 'Güçlü yanlarımı ve ilgi alanlarımı kim görür?', a: 'Sen. Özet bağlantısı hazırlarsan, bağlantıyı açan kişi de görür. 18 yaşından küçüksen velin ve öğretmenin seni doğru yönlendirebilsin diye bu bölümler paylaştığın her özette yer alır. 18 yaşındaysan ya da büyüksen çıkarabilirsin. Notların hiçbir zaman gitmez.' },
-      { q: 'Öğretmenim ya da ailem neyi görür?', a: 'Yalnız senin paylaştığını. Paylaş ekranında hangi bilgilerin gideceğini sen işaretlersin ve göndermeden önce özeti görürsün. Notların özete girmez.' }
+      { q: 'Öğretmenim ya da ailem neyi görür?', a: 'Yalnız senin paylaştığını. Paylaş ekranında hangi bilgilerin gideceğini sen işaretlersin ve göndermeden önce özeti görürsün. Notların özete girmez.' },
+      { q: 'Günde ne kadar çalışmalıyım?', a: 'Bunu sen belirlersin. İlk gün günlük hedefini yazarsın; Plan ekranı haftalık vaktini derslere dengeli dağıtır ve yaşına göre fazla yüklemez. Haftada bir dinlenme günü de önerilir.' },
+      { q: 'Bir gün çalışamazsam ne olur?', a: 'Hiçbir şey kaybolmaz; puan düşmez, kimse uyarılmaz. Ertesi gün Bugün ekranı kaldığın yerden önerir, tekrar sırası gelen konular sıraya girer. İçinden gelmeyen bir günde “Yalnız 5 dakika” ile başlayabilirsin.' },
+      { q: 'Telefonuma uygulama gibi kurabilir miyim?', a: 'Evet. Tarayıcının menüsünden “Ana ekrana ekle”yi seçersen masa telefonunda uygulama gibi açılır; mağazadan indirmen gerekmez.' }
     ],
     yetiskin: [
       { q: 'Çalışıyorum, vaktim kısıtlı. Nasıl kullanırım?', a: 'Bugün ekranında 15, 30, 45, 60 ya da 90 dakikadan birini seçersin; o süreye sığan tek bir yol çıkar. Haftalık planını takvimine de ekleyebilirsin.' },
       { q: 'Veli onayı ya da hesap gerekir mi?', a: 'Hayır. Hesap, parola ve veli onayı gerekmez. Kayıtların yalnız bu cihazda durur; özetini yalnız istersen paylaşırsın. İstersen ileride hesap da açabileceksin.' },
       { q: 'Kamu ilanlarını nasıl kullanırım?', a: 'Öğrenim durumunu, puanını ve tercih ettiğin illeri girersin; ilanlar buna göre süzülür. “Uygunsun” denmez; son karar için resmî ilanı okursun.' },
       { q: 'Ücretli bir bölümü var mı?', a: 'Hayır. Hepsi ücretsiz, hiçbir yerde reklam yok.' },
-      { q: 'Güçlü yanlar ve “Kendini tanı” bana ne sağlar?', a: 'Güçlü yanların kendi kayıtlarından çıkar; “Kendini tanı” ise isteğe bağlı bir ilgi envanteridir ve bir test değildir. Sonuçlar cihazında durur; paylaşmak senin kararındır.' }
+      { q: 'Güçlü yanlar ve “Kendini tanı” bana ne sağlar?', a: 'Güçlü yanların kendi kayıtlarından çıkar; “Kendini tanı” ise isteğe bağlı bir ilgi envanteridir ve bir test değildir. Sonuçlar cihazında durur; paylaşmak senin kararındır.' },
+      { q: 'Hangi sınavlara hazırlanabilirim?', a: 'KPSS (Lisans, Ön lisans, Ortaöğretim ve A grubu), ALES, DGS, YDS ve AGS. Her birinin konu listesi, net kuralı ve resmî takvimden gelen tarihi masada hazırdır.' }
     ],
     veli: [
       { q: 'Çocuğumun neyi paylaştığını nasıl görürüm?', a: 'Çocuğunuz “Paylaş → Velime” ile bir bağlantı ya da karekod hazırlar. Açtığınızda özette yalnız çocuğunuzun seçtiği bilgiler bulunur.' },
@@ -92,7 +96,12 @@
       { q: 'Güçlü yanlar ve ilgi alanları nedir? Görür müyüm?', a: 'Çocuğunuzun kendi çalışma kayıtlarından çıkan olumlu cümleler ve isteğe bağlı bir ilgi envanteri; puan, sıralama ve karşılaştırma yoktur. Çocuğunuz özet bağlantısını paylaştığında görürsünüz; 18 yaşından küçükse bu bölümler her paylaşımda yer alır. Özet kendiliğinden gelmez; bu, Ocak’ta gelecek sunucuyla mümkün olacak.', y: true },
       { q: 'Ücret ya da reklam var mı?', a: 'Hayır. Çalışma Masası her zaman ücretsizdir ve reklam göstermez.' },
       { q: 'Bilgiler satılıyor mu?', a: 'Hayır. Çocuğunuzun bilgileri satılmaz, kimseyle paylaşılmaz. Kayıtlar cihazlarda durur; bizim sunucumuza gitmez.' },
-      { q: 'Çocuğum 18 yaşından küçükse?', a: 'Çocuk, paylaşmadan önce sizin bildiğinizi onaylar. Onayı sizin vermeniz ve dilediğinizde geri almanız yakında.', y: true }
+      { q: 'Çocuğum 18 yaşından küçükse?', a: 'Çocuk, paylaşmadan önce sizin bildiğinizi onaylar. Onayı sizin vermeniz ve dilediğinizde geri almanız yakında.', y: true },
+      { q: 'Çocuğuma nasıl destek olabilirim?', a: 'Özetteki hazır sorularla, sorgulamadan konuşmaya başlayabilirsiniz. Yorgun görünüyorsa dinlenme günü önerebilirsiniz; sınav yaklaşırken uyku ve sakin bir sabah, ek çalışmadan daha çok işe yarar.' },
+      { q: 'Özete ne sıklıkla bakmalıyım?', a: 'Haftada bir yeterli; Pazar günü birlikte bakmanızı öneririz. Her gün kontrol etmek çocuğunuzu baskı altında hissettirebilir.' },
+      { q: 'Çocuğum az çalışıyor görünüyorsa ne yapmalıyım?', a: 'Önce nedenini dinleyin: okul sınavı, yorgunluk ya da kaygı olabilir. Veli sayfasındaki “Ne zaman destek istemeli?” bölümü yol gösterir; gerekirse okulun rehber öğretmeniyle görüşün.' },
+      { q: 'Hesap ya da uygulama gerekir mi?', a: 'Hayır. Çocuğunuzun gönderdiği bağlantıyı açmanız yeterli; özet tarayıcıda açılır. İsterseniz özetleri bu cihazda saklarsınız.' },
+      { q: 'Birden fazla çocuğum var, olur mu?', a: 'Evet. Her çocuğunuzun gönderdiği özet ayrı saklanır; veli sayfasında hepsini ayrı ayrı görürsünüz.' }
     ],
     ogretmen: [
       { q: 'Öğrencim tabloma nasıl eklenir?', a: 'Öğretmen ekranında sınıf oluşturursunuz. Öğrenci kendi masasında “Paylaş → Öğretmenime” ile bağlantı ya da karekod hazırlar; siz açınca öğrenci sınıfınıza eklenir. Bağlantı göndermeyen öğrenci eklenmez.' },
@@ -101,7 +110,12 @@
       { q: 'Güçlü yanları ve ilgi alanlarını nerede görürüm?', a: 'Öğrenci özetini size paylaşınca, sınıf tablosunda “İlgi alanları” sütununda ve öğrencinin sayfasında “Güçlü yanlar” ile “İlgi alanları” kartlarında. 18 yaşından küçük öğrencide bu bölümler her paylaşımda yer alır.' },
       { q: 'Ücret var mı?', a: 'Hayır. Çalışma Masası ücretsizdir ve reklam göstermez.' },
       { q: 'Sınıfım nerede durur, kaybolur mu?', a: 'Sınıfınız yalnız sizin cihazınızda, bu tarayıcıda durur. Tarayıcı verisini silerseniz silinir; öğretmen ekranından yedek alıp geri yükleyebilirsiniz.' },
-      { q: 'Sınıf açmak için okul onayı gerekiyor mu?', a: 'Bugün sınıfı kendi cihazınızda hemen açarsınız. Okul onayıyla sınıf açma yakında.', y: true }
+      { q: 'Sınıf açmak için okul onayı gerekiyor mu?', a: 'Bugün sınıfı kendi cihazınızda hemen açarsınız. Okul onayıyla sınıf açma yakında.', y: true },
+      { q: 'Hangi öğrencinin desteğe ihtiyacı olduğunu nasıl anlarım?', a: 'Sınıf tablosu, öğrencinin kendi düzenine göre üç sinyale bakar: haftalık sürenin belirgin düşmesi, son günü geçmiş ek çalışma ve üst üste düşen denemeler. Birden çok sinyal varsa “Görüşmek iyi olabilir”, biri varsa “Göz atın” yazar. Bu bir not değil, konuşmaya başlamak için bir işarettir.' },
+      { q: 'Birden fazla sınıfım var, olur mu?', a: 'Evet. İstediğiniz kadar sınıf açarsınız; her sınıfın öğrencileri ve ek çalışmaları ayrı durur.' },
+      { q: 'Öğrenci özet göndermeyi bırakırsa ne olur?', a: 'Tabloda bir süredir özet gelmediği görünür. Paylaşım öğrencinin kararıdır; onu zorlayamazsınız, ama sınıfta nazikçe hatırlatabilirsiniz.' },
+      { q: 'Sınıf tablosunu dışa aktarabilir miyim?', a: 'Evet. Tabloyu kopyalayıp bir hesap tablosuna yapıştırabilir ya da öğretmen ekranından yedek alabilirsiniz.' },
+      { q: 'Öğrencilerle mesajlaşabilir miyim?', a: 'Hayır, mesajlaşma bilerek yoktur. Öğrenciler de birbirine yazamaz. İletişim okulun resmî kanalından sürer; MEB genelgesi de mesajlaşma grubundan ödev gönderilmemesini ister.' }
     ],
     yonetici: [
       { q: 'Okulumuzda nasıl kullanılır?', a: 'Öğrenciler adresi kendi telefon ya da bilgisayarından açar; kurulum, okul sunucusu ya da hesap gerekmez. Öğretmenler ayrı bir ekran kullanır; veliler çocuklarından gelen bağlantıyla bakar.' },
@@ -111,7 +125,11 @@
       { q: 'Rehber öğretmenlerimiz güçlü yanları ve ilgi alanlarını nasıl kullanır?', a: 'Öğrenci özetini rehber öğretmene de paylaşabilir. Bu bölümler görüşmeye başlamak için bir zemin sağlar; bir test ya da tanı değildir.' },
       { q: 'Öğrenciler birbirinin bilgisini görür mü?', a: 'Hayır. Sıralama, liste ve öğrenciler arası mesaj yoktur.' },
       { q: 'MEB genelgesiyle nasıl bir arada kullanılır?', a: 'Çalışma Masası öğrencinin kendi çalışma aracıdır; okulun resmî ödev ve duyuru kanalının yerine geçmez. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; mesajlaşma grubundan ek çalışma gönderilmez (MEB 2026-2027 genelgesi).' },
-      { q: 'Öğretmen hesapları nasıl doğrulanır?', a: 'Okulun resmî e-postasıyla onay yakında. Bugün öğretmen ekranı hesap gerektirmez.', y: true }
+      { q: 'Öğretmen hesapları nasıl doğrulanır?', a: 'Okulun resmî e-postasıyla onay yakında. Bugün öğretmen ekranı hesap gerektirmez.', y: true },
+      { q: 'Hangi sınavları kapsıyor?', a: 'Ortaokulda LGS, lisede YKS ve MSÜ; mezun ve yetişkinler için KPSS, ALES, DGS, YDS ve AGS.' },
+      { q: 'Okuldaki telefon kuralıyla çelişir mi?', a: 'Hayır. Çalışma Masası evde, öğrencinin kendi zamanında kullanılır; okulda telefon kuralınız aynen sürer.' },
+      { q: 'Farklı ihtiyacı olan öğrenciler kullanabilir mi?', a: 'Evet. Ayarlar’dan yazı büyütülür ve tema seçilir; cihazda hareketi azaltma tercihi açıksa canlandırmalar durur. Ekran okuyucular için başlıklar ve etiketler eklenmiştir.' },
+      { q: 'Bir sorun ya da öneriyi nereye iletiriz?', a: 'Her sayfanın sık sorulanlar bölümündeki “Bize yaz” ile destek@kahyon.com.tr adresine yazabilirsiniz; cevabı bir insan verir.' }
     ]
   };
 
@@ -185,8 +203,13 @@
     kap.classList.add('orgu'); kap.style.setProperty('--orgu-ara', (ara || 14) + 'px');
     function diz() {
       if (!kap.isConnected) return;
+      kap.style.gridTemplateColumns = '';
       var m = getComputedStyle(kap).gridTemplateColumns.split(' ').filter(function (x) { return x && x !== 'none'; }).length || 1;
-      if (m === n) return; n = m;
+      /* son satırda tek kart kalmasın: sütun azaltılır (satır sayısı en çok bir artarsa). 4 kart 3+1 değil 2+2 */
+      var L = kartlar.length, c = Math.min(m, Math.max(1, L)), k;
+      if (c === m && m > 2 && L % m === 1) { for (k = m - 1; k >= 2; k--) { if (L % k !== 1 && Math.ceil(L / k) - Math.ceil(L / m) <= 1) { c = k; break; } } }
+      if (c !== m) kap.style.gridTemplateColumns = 'repeat(' + c + ',minmax(0,1fr))';
+      if (c === n) return; n = c; m = c;
       while (kap.firstChild) kap.removeChild(kap.firstChild);
       var S = [], i;
       for (i = 0; i < n; i++) { var d = document.createElement('div'); d.className = 'orgu-sutun'; S.push(d); kap.appendChild(d); }
@@ -450,7 +473,7 @@
       /* "Geç" düğmeleri okunan sekmeye göre değişir: Veli → veli sayfası, Öğretmen → öğretmen ekranı, öğrenci sekmeleri → masa.
          Gidilecek yer bulunduğumuz sayfaysa karşılama kapanır; değilse o sayfaya gidilir (veli öğretmen ekranına yönlendirilmez). */
       var EV = (document.body && document.body.getAttribute('data-ks')) || 'masa';
-      var ETIKET = { masa: 'Masama geç', veli: 'Veli sayfası →', ogretmen: 'Öğretmen ekranı →' };
+      var ETIKET = { masa: 'Masama geç →', veli: 'Veli sayfası →', ogretmen: 'Öğretmen ekranı →' };
       function hedefi(kod) { return kod === 'veli' ? 'veli' : kod === 'ogretmen' ? 'ogretmen' : (kod === 'yonetici' || kod === 'soz') ? EV : 'masa'; }
       function gecis2(kod) {
         var h = hedefi(kod);
@@ -602,7 +625,7 @@
         });
         k.appendChild(kk); s.appendChild(k);
 
-        s.appendChild(sss([SSS.ogrenci[0], SSS.ogrenci[1], SSS.ogrenci[2], SSS.ogrenci[5]], 'Önce bunları merak edebilirsiniz'));
+        s.appendChild(sss([SSS.ogrenci[0], SSS.ogrenci[1], SSS.ogrenci[2], SSS.ogrenci[3], SSS.ogrenci[5], SSS.ogrenci[8]], 'Önce bunları merak edebilirsiniz'));
       };
 
       CIZ.sinav = function (s) {
