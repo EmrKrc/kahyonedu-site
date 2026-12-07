@@ -58,6 +58,8 @@
         });
       }
 
+      o.classList.add('oyna');   // CSS sahnesi ancak şimdi başlar (karşılama arkasında önceden oynamasın)
+
       var sozHazir = (CM.soz ? Promise.resolve().then(function () { return CM.soz.yukle(); }) : Promise.resolve(false)).catch(function () { return false; });
 
       if (kip === 'sakin') {

@@ -9,6 +9,8 @@
   padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(76px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
   overflow-y:auto;overscroll-behavior:contain;transition:opacity .9s ease,transform .9s ease}
 #acilis.bitti{opacity:0;transform:scale(1.06);pointer-events:none}
+/* Sahne, açılış gerçekten başlayana kadar (karşılama/tanıtım açıkken) donuk bekler; yoksa kurulum karşılamanın arkasında oynayıp biter (07.12 hata). */
+#acilis:not(.oyna),#acilis:not(.oyna) *{animation-play-state:paused!important}
 #acilis.kisa{--hiz:.35}
 #acilis .sahne{width:min(560px,100%);min-width:0;max-width:100%;display:grid;gap:10px;justify-items:center;text-align:center}
 #acilis .sahne > svg{width:100%;height:auto;overflow:visible;max-height:min(62vh,340px)}
