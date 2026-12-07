@@ -672,7 +672,7 @@
   }
   function td(baslik, icerik, sinif) { return el('td', { 'data-baslik': baslik, class: sinif || null }, icerik); }
   function tabloKart(s, M) {
-    var sec = ui.secim({ etiket: 'Sıralama', secili: siralama, secenekler: [['ad', 'Ada göre'], ['ozet', 'Son özete göre (eskiden yeniye)'], ['sure', 'Haftalık süreye göre (azdan çoğa)'], ['durum', 'Uyarısı olanlar önce']],
+    var sec = ui.secim({ etiket: 'Sıralama', secili: siralama, secenekler: [['ad', 'Ada göre'], ['ozet', 'Son özete göre (eskiden yeniye)'], ['sure', 'Haftalık süreye göre (azdan çoğa)'], ['durum', 'Görüşmek iyi olabilecekler önce']],
       degisti: function (v) { siralama = v; ciz(); } });
     sec.classList.add('ogr-sirala');
     var odevVar = s.odevler.length > 0;

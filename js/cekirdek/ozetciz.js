@@ -27,7 +27,7 @@
     { kod: 'odev', ad: 'Ek çalışma durumu', alan: 'od', aciklama: 'Ek çalışmaların tamamlandı mı, sürüyor mu.' },
     { kod: 'guclu', ad: 'Güçlü yanların', alan: 'gy', aciklama: 'Kayıtlarından çıkan olumlu cümleler ve kanıtları. Notların girmez; sıralama ya da karşılaştırma yoktur.' },
     { kod: 'ilgi', ad: 'İlgi alanların', alan: 'il', aciklama: '“Kendini tanı”da en çok ilgi duyduğun alanlar. Puan değildir, bir test sonucu da değildir.' },
-    { kod: 'zayif', ad: 'Zorlanılan konular', alan: 'zk', yalniz: 'o', aciklama: 'Son 30 günde en az 20 soru çözülüp doğru oranı yarının altında kalan konular.' }
+    { kod: 'zayif', ad: 'Zorlanılan konular', alan: 'zk', yalniz: 'o', aciklama: 'Son 30 günde en az 20 soru çözülüp doğru oranı yüzde 50’nin altında kalan konular.' }
   ];
   var ASLA = ['Notlar', 'Hâl notları', 'Video adresleri', 'İlan profili', 'Tek tek test kayıtları', 'Saat saat çalışma dökümü'];
 
@@ -191,7 +191,7 @@
   }
   function zayifKart(o) {
     return kart('Zorlanılan konular',
-      el('p', { class: 'ikincil' }, 'Son 30 günde en az 20 soru çözülmüş ve doğru oranı yarının altında kalan konular.'),
+      el('p', { class: 'ikincil' }, 'Son 30 günde en az 20 soru çözülmüş ve doğru oranı yüzde 50’nin altında kalan konular.'),
       o.zk.length ? el('ul', { class: 'madde-liste' }, o.zk.map(function (x) { return el('li', ui.simge('kitap', { boyut: 20 }), el('span', x)); }))
         : el('p', 'Bu ölçüte giren konu yok.'));
   }

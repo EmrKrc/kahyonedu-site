@@ -28,7 +28,7 @@
       ] },
       { ad: 'Net nasıl hesaplanır?', m: [
         'Net, sınavının kendi kuralıyla hesaplanır. Kural “4 yanlış 1 doğruyu götürür” ise: net = doğru − yanlış ÷ 4.',
-        'Kural 3 yanlış olan sınavda aynı hesap 3 ile yapılır. Yanlışın doğruyu götürmediği sınavda netin doğru sayındır.',
+        'Kural “3 yanlış 1 doğruyu götürür” ise aynı hesap 3 ile yapılır: net = doğru − yanlış ÷ 3. Yanlışın doğruyu götürmediği sınavda netin, doğru sayındır.',
         'Hangi kuralın geçerli olduğu deneme ekranında yazar.',
         'Netten puan hesaplanmaz. Puan her yıl değişen katsayılara bağlıdır; yanlış bir sayı göstermek istemeyiz.'
       ] },
@@ -134,9 +134,9 @@
       { ad: 'Özet ne zaman güncellenir?', m: [
         'Bağlantı kendiliğinden güncellenmez. Öğrenci yeniden paylaşınca yeni özet gelir.',
         'Önerilen düzen haftada bir paylaşmaktır. Karşı taraf aynı öğrencinin haftalarını alt alta görür.',
-        'Otomatik güncelleme Ocak’ta, Türkiye’deki ayrı sunucumuzla gelecek. O güne kadar düzen budur.'
+        'Otomatik güncellemenin Ocak ayında, Türkiye’deki ayrı sunucumuzla gelmesini hedefliyoruz. O güne kadar düzen budur.'
       ] },
-      { ad: 'Paylaşımı durdurmak ve geri almak', m: [
+      { ad: 'Paylaşımı durdurmak ve silinmesini istemek', m: [
         'Durdurmak, yeni bağlantı göndermemek demektir. Öğrenci göndermedikçe kimse yeni bir şey göremez.',
         'Gönderilmiş bir bağlantı geri çağrılamaz; karşı cihazda kalır. Bunu göndermeden önce bilmek gerekir.',
         'Öğrenci, karşı taraftan kayıtlı özetleri silmesini isteyebilir. Veli sayfasının Ayarlar bölümünde bunun düğmesi vardır.',

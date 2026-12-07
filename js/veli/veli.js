@@ -213,12 +213,12 @@
       else if (f >= 3) S.push('Son denemede sana iyi gelen neydi? Farklı yaptığın bir şey var mıydı?');
     }
     if (top !== null && sr !== null) {
-      if (sr >= 7 && Array.isArray(o.dn) && !o.dn.length) S.push('Bu hafta hiç ara vermemişsin. Hangi gün biraz dinlenmek sana iyi gelir?');
+      if (sr >= 7 && Array.isArray(o.dn) && !o.dn.length) S.push('Bu hafta her gün çalışma yazılmış. Dinlenmek için hangi gün sana uygun olur?');
       else if (bitti && sr <= 2) S.push('Bu hafta senin için nasıl geçti? Seni yoran bir şey oldu mu?');
       else if (bitti && o.og > 0 && top < o.og * 0.5) S.push('Bu hafta daha sakin geçmiş gibi. Önümüzdeki hafta için sana ne iyi gelir?');
       else if (sr >= 5) S.push('Bu hafta çoğu gün masaya oturmuşsun. Seni en çok ne yordu, ne iyi geldi?');
     }
-    if (Array.isArray(o.ih) && o.ih.length) S.push(o.ih[0][0] ? o.ih[0][0] + ' dersi bu hafta biraz geride kalmış görünüyor. Başlamayı kolaylaştırmak için ne yapabiliriz?' : 'Başlaması sana en zor gelen ders hangisi? Başlamayı kolaylaştırmak için ne yapabiliriz?');
+    if (Array.isArray(o.ih) && o.ih.length) S.push(o.ih[0][0] ? o.ih[0][0] + ' dersine bu hafta daha az süre yazılmış. Bu ders senin için nasıl gidiyor?' : 'Başlaması sana en zor gelen ders hangisi? Başlamayı kolaylaştırmak için ne yapabiliriz?');
     if (Array.isArray(o.gy) && o.gy.length && P.gyYaz) {
       var gc = P.gyYaz(o.gy[0], false);
       if (gc) S.push('Kayıtlarında “' + gc.c.replace(/\.$/, '') + '” gibi bir güçlü yan görünüyor. Sen bunu nasıl görüyorsun?');
@@ -668,7 +668,7 @@
     var alt = document.getElementById('vlAlt');
     if (!alt || alt.firstChild) return;
     alt.appendChild(el('div', { class: 'vl-alt-ic' },
-      el('p', 'Özet, öğrenci yeni bağlantı paylaştıkça güncellenir. Otomatik güncelleme Ocak’ta sunucumuzla gelecek.'),
+      el('p', 'Özet, öğrenci yeni bağlantı paylaştıkça güncellenir. Otomatik güncellemenin Ocak ayında sunucumuzla gelmesini hedefliyoruz.'),
       el('p', 'Mesajlaşma ve kurum paneli bilinçli olarak yok: çocukların güvenliği için iletişim sizin kendi kanallarınızda kalır.'),
       el('nav', { class: 'vl-alt-baglar', 'aria-label': 'Diğer sayfalar' },
         el('a', { href: '../nasil/#veli' }, 'Nasıl kullanılır?'),

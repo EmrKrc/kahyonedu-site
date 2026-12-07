@@ -459,7 +459,7 @@
         k.tarih = iso; k.ad = ad.value.trim(); k.oturum = oturum; k.sonuc = sonuc; k.program = Y.program; k.kural = kural;
         if (k.bakis && k.bakis.takildi && !sonuc[k.bakis.takildi]) k.bakis.takildi = null;
       }, []).then(function () {
-        ui.bildir(eski ? 'Deneme düzeltildi.' : 'Deneme kaydedildi. Soruları bugünkü soru sayına eklendi, test kayıtlarına ayrıca yazılmadı.');
+        ui.bildir(eski ? 'Deneme düzeltildi.' : 'Deneme kaydedildi. Soruların bugünkü soru sayına eklendi; test kayıtlarına ayrıca yazılmadı.');
         if (!eski) yeniKayit = kid;
         CM.ekran.git('deneme', kid);
       });

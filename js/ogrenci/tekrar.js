@@ -242,7 +242,7 @@
     function guncelle() {
       var v = dyb.al(), n = v.d + v.y + v.b, r = H.testSonucu(v.d, n);
       ozet.textContent = !n ? 'Doğru, yanlış ve boş sayılarını gir.' :
-        n + ' soruda ' + v.d + ' doğru: %' + Math.round(v.d / n * 100) + ' · ' + (r === 'gecti' ? 'geçti, bir basamak yukarı' : r === 'sinirda' ? 'sınırda, aynı basamak yinelenir' : 'bir basamak aşağı, kısa süre sonra yeniden') + (n < 10 ? ' · 10 soruya tamamlarsan sonuç daha güvenilir olur' : '');
+        n + ' soruda ' + v.d + ' doğru: %' + Math.round(v.d / n * 100) + ' · ' + (r === 'gecti' ? 'geçti, bir basamak yukarı' : r === 'sinirda' ? 'sınırda, aynı basamak yinelenir' : 'bir basamak aşağı, kısa süre sonra yeniden') + (n < 10 ? ' · Soru sayısını 10’a tamamlarsan sonuç daha güvenilir olur' : '');
     }
     guncelle();
     ui.pencere({

@@ -163,7 +163,7 @@
   /* ---------- ana ekrana ekleme ---------- */
   function kurKart() {
     var govde;
-    if (CM.kur.kurulu()) govde = [ui.bilgi('Uygulama ana ekranından açılmış görünüyor. İnternet olmadan da çalışır.', 'iyi')];
+    if (CM.kur.kurulu()) govde = [ui.bilgi('Uygulama ana ekranından açılmış görünüyor. Bir kez açtıktan sonra çoğu bölüm internetsiz çalışır.', 'iyi')];
     else if (CM.kur.istem) govde = [
       el('p', 'Ana ekrana eklersen uygulama gibi tek dokunuşla açılır, internet olmadan da çalışır.'),
       el('div', ui.dugme('Ana ekrana ekle', { tur: 'ana', simge: 'telefon', tikla: function () { CM.kur.iste().then(function (t) { if (t && CM.ilkgun) CM.ilkgun.isaretle('anaEkran'); yenile('#bolum-kur h2'); }); } }))];
@@ -191,8 +191,8 @@
         m('Her zaman ücretsiz.'),
         m('Reklam, izleme ve mesajlaşma yok.'),
         m('Kayıtların bu cihazda durur; hesap açman gerekmez. Okul, telefon, e-posta, doğum tarihi sormuyoruz.'),
-        m('Uygulama kendiliğinden dışarıya istek göndermez. Tek istisna: senin tıkladığın dış bağlantılar ve açıkça onayladığın video oynatıcı.'),
-        m('İnternet olmadan da çalışır.'),
+        m('Uygulama kendiliğinden yalnız kendi sayfalarımızdaki sınav ve soru bilgisini yükler; kayıtların hiçbir yere gönderilmez. Bunun dışındaki tek istisna: senin tıkladığın dış bağlantılar ve açıkça onayladığın video oynatıcı.'),
+        m('Bir kez açtıktan sonra çoğu bölüm internetsiz çalışır.'),
         m('Net hesabı sınavın kuralına göre yapılır; puan hesabı yapılmaz, çünkü puanı ÖSYM ve MEB o sınava girenlerin sonuçlarına göre hesaplar.')),
       el('p', DURUST),
       el('div', { class: 'dugmeler' },
