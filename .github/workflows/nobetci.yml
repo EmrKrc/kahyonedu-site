@@ -2,7 +2,7 @@ name: Site nöbetçisi
 # Saatte bir: alan adı kayıtları, HTTPS, içerik bütünlüğü. Sorun varsa "nobetci" etiketli konu açar.
 on:
   schedule:
-    - cron: '23 * * * *'
+    - cron: '7 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
