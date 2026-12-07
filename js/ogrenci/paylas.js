@@ -115,13 +115,13 @@
     }
     kart.appendChild(adimBasligi(0, 0, 'Bu kararı velinle birlikte ver'));
     if (akis.kime === 'veli') {
-      kart.appendChild(el('p', 'Özetini paylaşıp paylaşmamak senin kararın. 18 yaşından küçük olduğun için, neyin gideceğine velinle birlikte bakmanı öneririz.'));
+      kart.appendChild(el('p', '18 yaşından küçük olduğun için özetini velinle birlikte hazırla: neyin gideceğine birlikte bakın. Ailen de neler yaptığını bilmek ister; bu karar yalnız sana kalmaz.'));
       kart.appendChild(el('ul', { class: 'madde-liste' },
         el('li', ui.simge('kisi', { boyut: 20 }), el('span', 'Velin yanındaysa: sonraki adımda satırları birlikte seçin.')),
         el('li', ui.simge('kisi', { boyut: 20 }), el('span', 'Yanında değilse: satırları sen seç. Ön izleme, velinin göreceği ekranın aynısıdır; istersen göndermeden önce ona gösterebilirsin.'))));
       kart.appendChild(el('p', { class: 'ikincil' }, 'Velin de kendi sayfasında neyi görüp neyi göremeyeceğini okuyabilir.'));
     } else {
-      kart.appendChild(el('p', 'Öğretmenine özet göndermeden önce velinin bundan haberi olsun. Neyin gideceğini sonraki adımda seçeceksin.'));
+      kart.appendChild(el('p', 'Öğretmenine özet göndermeden önce velin de bilsin. Neyin gideceğine sonraki adımda birlikte bakabilirsiniz.'));
       var kutu = el('input', { type: 'checkbox', checked: !!akis.veliBiliyor, onchange: function () { akis.veliBiliyor = this.checked; } });
       kart.appendChild(el('label', { class: 'py-onay' }, kutu, el('span', 'Velim, öğretmenime özet gönderdiğimi biliyor.')));
       kart.appendChild(el('p', { class: 'ikincil' }, 'Bu kutu bir hatırlatmadır; işaretlemeden de devam edebilirsin.'));

@@ -145,8 +145,8 @@
       ] },
       { ad: '18 yaşından küçükler: veliyle birlikte', m: [
         'Paylaşıp paylaşmamak öğrencinin kararıdır.',
-        '18 yaşından küçük öğrenciye, paylaşmadan önce neyin gideceğine velisiyle birlikte bakması önerilir.',
-        'Öğretmene özet gönderilmeden önce velinin haberi olması istenir; ekranda bunu hatırlatan bir kutu çıkar.'
+        '18 yaşından küçük öğrenciden, paylaşmadan önce neyin gideceğine velisiyle birlikte bakması istenir; bu karar yalnız öğrenciye kalmaz.',
+        'Öğretmene özet gönderilmeden önce velinin de bilmesi istenir; ekranda bunu hatırlatan bir kutu çıkar.'
       ] }
     ] },
     { kod: 'veli', ad: 'Veli', alt: 'Çocuğunuzun paylaştığı özeti nasıl görürsünüz?', bolumler: [

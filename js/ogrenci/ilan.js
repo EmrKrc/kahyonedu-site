@@ -24,9 +24,9 @@
   var SINIF = {
     aday: { ad: 'Aday olabilirsin', rozet: 'iyi' },
     oku: { ad: 'Kararsız: ilanı oku', rozet: 'sari' },
-    kacti: { ad: 'Bu puanla kaçtı', rozet: 'kirmizi' },
-    turyok: { ad: 'Puan türün geçmiyor', rozet: '' },
-    eksik: { ad: 'Şu şart eksik', rozet: 'kirmizi' },
+    kacti: { ad: 'Puan şartı karşılanmıyor', rozet: 'sari' },
+    turyok: { ad: 'Başka puan türü isteniyor', rozet: '' },
+    eksik: { ad: 'Şu şart eksik', rozet: 'sari' },
     bilgi: { ad: 'Bilgi eksik', rozet: 'mavi' },
     duzeltme: { ad: 'Düzeltme ilanı', rozet: 'sari' },
     iptal: { ad: 'İptal ilanı', rozet: 'sari' }
@@ -123,7 +123,7 @@
         /* A grubu puan türü listeleri tablo hücrelerinden eksik okunabiliyor: lisans türü puanı olan adayda eleme yapılmaz. */
         var kariyer = (ilan.tur === 'uzman yardımcısı / kariyer meslek' || sartlar.some(function (s) { return s.tur !== 'P3' && s.tur !== 'P93' && s.tur !== 'P94'; })) && benimTurler.some(function (t) { return t !== 'P93' && t !== 'P94'; });
         if (kpssBelirsiz || kariyer) ekle('oku', 'Puan türün (' + liste(benimTurler) + ') okunan listede yok (okunan: ' + gecen + '). Bu ilanda puan türü listesi eksik okunmuş olabilir; ilanı oku.');
-        else { kotu.turyok = true; ekle('kotu', 'Puan türün (' + liste(benimTurler) + ') bu ilanda geçmiyor; ilanda geçen: ' + gecen + '.'); }
+        else { kotu.turyok = true; ekle('kotu', 'Bu ilan ' + gecen + ' puan türünü istiyor; senin puan türün: ' + liste(benimTurler) + '.'); }
       } else {
         var gecti = false, alti = [], tabansiz = false;
         eslesen.forEach(function (s) {
@@ -364,7 +364,7 @@
     if (!dolu) {
       kap.appendChild(el('section', { class: 'kart vurgu' },
         el('h2', { class: 'kart-baslik' }, 'Profilini gir, sana göre ayıralım'),
-        el('p', 'Öğrenim düzeyini ve KPSS puanını yazarsan her ilanın yanında “aday olabilirsin”, “bu puanla kaçtı” gibi bir sonuç ve gerekçesi görünür. Şimdilik ' + gorunur.length + ' açık ilanın hepsi sırayla listeleniyor.'),
+        el('p', 'Öğrenim düzeyini ve KPSS puanını yazarsan her ilanın yanında “aday olabilirsin”, “puan şartı karşılanmıyor” gibi bir sonuç ve gerekçesi görünür. Şimdilik ' + gorunur.length + ' açık ilanın hepsi sırayla listeleniyor.'),
         el('div', { class: 'dugmeler' }, ui.dugme('Profilimi gir', { tur: 'ana', simge: 'kisi', tikla: function () { CM.ekran.git('ilan', 'profil'); } })),
         el('p', { class: 'ikincil' }, 'Bu bilgiler yalnız bu cihazda durur, hiçbir paylaşıma girmez.')));
     } else {
@@ -381,7 +381,7 @@
             el('p', { class: 'ikincil' }, 'Profilin: ' + ozet))),
         el('div', { class: 'dugmeler' },
           adaylar.length ? ui.dugme('Aday olabileceklerimi göster', { tur: 'ana', tikla: function () { suz.sinif = 'aday'; suz.sekme = 'liste'; suz.adet = 30; CM.ekran.yenile(); } }) : null),
-        el('p', { class: 'ikincil' }, '“Aday olabilirsin” kesin uygunluk değildir: bölüm şartı ve kadroya özel şartlar burada okunamıyor. Başvurmadan önce resmî ilanı oku.')));
+        el('p', { class: 'ikincil' }, '“Aday olabilirsin” kesin uygunluk değildir: bölüm şartı ve kadroya özel şartlar burada okunamıyor. Başvurmadan önce resmî ilanı oku. Bir ilanın şartı tutmuyorsa bu senin değerini göstermez; her dönem yeni ilanlar çıkar.')));
     }
 
     /* sekmeler */
