@@ -195,6 +195,13 @@
     'Kıyaslama çoğu zaman çalışma isteğini değil kaygıyı artırır. Her öğrenci yalnız kendi gidişatını görür.',
     'Çalışma Masası, Kahyon’un eğitim projesinin ilk adımıdır. İlerleyen yıllarda kuracağımız vakfın hedefi, imkânı kısıtlı gençlere de açık vakıf okulları ve bir vakıf üniversitesidir. Masa vakfın güvencesine girince bu sözler tek bir kişinin ya da şirketin kararına bağlı kalmaz; kalıcı olur.'
   ];
+  var MEKTUP = [
+    'Ben de sınavlara hazırlandım. En zor anlarımdan biri, masaya oturup “bugün hangi dersten başlayacağım?” sorusuna cevap bulamamaktı. Sevdiğim derse kayıyor, ötekini erteliyordum; emeğimin nereye gittiğini göremiyordum.',
+    'Çalışma Masası’nı bunun için kurduk. Her gün nereden başlayacağını göstersin, emeğin kaybolmasın, ama düşünmek ve karar vermek hep sende kalsın.',
+    'Herkesin dershaneye, özel derse imkânı yok; biliyorum. Bu yüzden masa her zaman ücretsiz kalacak. Reklam yok, satılmayacak, bilgilerin senin cihazında duracak.',
+    'Hedefimiz büyük: bir gün bu masayı, imkânı kısıtlı gençlere de açık bir eğitim vakfının çatısı altına taşımak.',
+    'Sana kolay gelsin. Yolun açık olsun.'
+  ];
   /* Sınav grupları → sinavlar.json program kodları (tek kaynak: veri/sinavlar.json). */
   var GRUP = { LGS: ['lgs'], YKS: ['yks'], KPSS: ['kpss-lisans', 'kpss-onlisans', 'kpss-ortaogretim', 'kpss-a'], AGS: ['ags'], ALES: ['ales'], DGS: ['dgs'], YDS: ['yds'], 'MSÜ': ['msu'] };
   var SAYFALAR = [['ana', 'Ana sayfa'], ['sinav', 'Sınavlar'], ['ogrenci', 'Öğrenci'], ['yetiskin', 'Yetişkin'], ['veli', 'Veli'], ['ogretmen', 'Öğretmen'], ['yonetici', 'Okul'], ['soz', 'Sözümüz']];
@@ -777,6 +784,10 @@
         var ul = el('ul', { class: 'ks-soz-liste' });
         SOZ.forEach(function (x, i) { ul.appendChild(el('li', { class: 'ks-kart' }, el('h3', null, x), el('p', null, SOZ_NEDEN[i] || ''))); });
         s.appendChild(ul);
+        var mk = el('section', { class: 'ks-kart ks-mektup', 'aria-labelledby': 'ksMektupB' }, el('h3', { id: 'ksMektupB' }, 'Masayı neden kurduk'));
+        MEKTUP.forEach(function (x) { mk.appendChild(el('p', null, x)); });
+        mk.appendChild(el('p', null, el('b', null, 'Emirhan Karaca'), el('br'), 'Kurucu, Kahyon'));
+        s.appendChild(mk);
         s.appendChild(payYap());
       };
 
