@@ -347,3 +347,13 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
   .ks-yz-alt{display:flex;gap:16px;align-items:center;margin-top:20px;font-size:12pt}
   .ks-yazdir .ks-qr{width:38mm;height:38mm}
 }
+
+/* Kurucu mektubu (08.12): Sözümüz sayfasında ortalı, mektup gibi */
+.ks-mektup{max-width:720px;margin:24px auto 8px;padding:32px 34px 26px;gap:0;border:1px solid var(--cizgi)}
+.ks-mektup h3{text-align:center;font-size:1.375rem;margin-bottom:18px}
+.ks-mektup p{font-size:1.0625rem;line-height:1.75;margin:0 0 14px;color:var(--yazi2)}
+.ks-mektup p:first-of-type{font-size:1.1875rem;line-height:1.6;color:var(--yazi)}
+.ks-mektup p.ks-vurgu{color:var(--yazi);border-left:3px solid var(--vurgu);padding-left:16px;margin:20px 0}
+.ks-mektup p:last-child{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--cizgi);color:var(--yazi2)}
+.ks-mektup p:last-child b{color:var(--yazi)}
+@media (max-width:600px){.ks-mektup{padding:24px 20px 20px}.ks-mektup p{font-size:1rem}.ks-mektup p:first-of-type{font-size:1.0625rem}}

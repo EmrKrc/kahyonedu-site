@@ -785,7 +785,7 @@
         SOZ.forEach(function (x, i) { ul.appendChild(el('li', { class: 'ks-kart' }, el('h3', null, x), el('p', null, SOZ_NEDEN[i] || ''))); });
         s.appendChild(ul);
         var mk = el('section', { class: 'ks-kart ks-mektup', 'aria-labelledby': 'ksMektupB' }, el('h3', { id: 'ksMektupB' }, 'Masayı neden kurduk'));
-        MEKTUP.forEach(function (x) { mk.appendChild(el('p', null, x)); });
+        MEKTUP.forEach(function (x) { mk.appendChild(el('p', /^Herkesin dershaneye/.test(x) ? { class: 'ks-vurgu' } : null, x)); });
         mk.appendChild(el('p', null, el('b', null, 'Emirhan Karaca'), el('br'), 'Kurucu, Kahyon'));
         s.appendChild(mk);
         s.appendChild(payYap());
