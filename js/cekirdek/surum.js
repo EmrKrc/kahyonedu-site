@@ -4,9 +4,11 @@
 (function (g) {
   'use strict';
   var CM = g.CM = g.CM || {};
-  CM.SURUM = 'cm-2026.12.08-06';          // önbellek adı
+  CM.SURUM = 'cm-2026.12.08-07';          // önbellek adı
   CM.AG_ONCE = true;                     // sw.js 'önce ağ' çalışır: sayfa her açılışta yayındaki son hâlle gelir (06-10)
   CM.SURUM_AD = CM.SURUM.replace(/^cm-/, ''); // ekranda görünen sürüm adı
+  // Açılışta gerekmeyen ekran stilleri ilk boyamayı bekletmesin (index.html: media="print" data-gec); betik çalışınca hepsi açılır.
+  if (g.document) { try { [].forEach.call(g.document.querySelectorAll('link[data-gec]'), function (l) { l.media = 'all'; }); } catch (e) { /* yok say */ } }
   // CM.KOK: calisma/ klasörünün tam adresi (sonu "/"). veli/ ve ogretmen/ sayfalarında da doğru çıkar,
   // çünkü bu betiğin kendi adresinden hesaplanır (…/calisma/js/cekirdek/surum.js → …/calisma/).
   if (g.document && g.document.currentScript && g.document.currentScript.src) {
