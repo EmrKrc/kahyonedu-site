@@ -233,7 +233,7 @@
         'Yeni cihazda Çalışma Masası’nı açıp “Yedekten geri yükle” ile dosyayı seçin.'
       ] },
       { ad: 'İnternet yoksa çalışır mı?', m: [
-        'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır.',
+        'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. İlk açılışta 1 MB’tan az veri indirir; kısıtlı internet paketinde de rahat kullanılır.',
         'İnternet gerektirenler: videolar, resmî sayfa bağlantıları, kamu ilanlarının güncellenmesi ve bağlantının karşı tarafa gönderilmesi.',
         'Karekod yan yana iki cihaz arasında okutulabilir; karşı cihazın sayfayı açabilmesi için internet gerekebilir.'
       ] },

@@ -70,7 +70,7 @@
     ogrenci: [
       { q: 'Hesap açmam gerekir mi?', a: 'Hayır. Hesap, parola ya da e-posta gerekmez; adresi açar, kullanmaya başlarsın. İsteyenler için hesap seçeneği gelecek: kayıtlarını cihazlar arasında taşıyabileceksin. 18 yaşından küçüksen hesap yalnız velinin onayıyla açılır.', y: true },
       { q: 'Kayıtlarım nerede durur? Telefonumu değiştirirsem ne olur?', a: 'Kayıtların yalnız bu cihazda, tarayıcının içinde durur; bizim sunucumuza gitmez. Telefon değiştireceksen eski telefonda Ayarlar › Verin › “Yedek al” ile bir dosya indir. Yenisinde “Yedekten geri yükle” de.' },
-      { q: 'İnternet olmadan çalışır mı?', a: 'Bir kez açtıktan sonra çoğu bölüm internetsiz de açılır. Video ve resmî sayfa bağlantıları internet ister.' },
+      { q: 'İnternet olmadan çalışır mı?', a: 'Bir kez açtıktan sonra çoğu bölüm internetsiz de açılır. Masa hafiftir: ilk açılışta 1 MB’tan az veri indirir, eski telefonlarda da çalışır. Video ve resmî sayfa bağlantıları internet ister.' },
       { q: 'Hangi sınavı seçeceğim? Sonra değiştirebilir miyim?', a: 'İlk açılışta hazırlandığın sınavı seçersin; istersen bu adımı atlarsın. Ayarlar’dan istediğin zaman değiştirirsin.' },
       { q: 'Sınav kaygısı ve uyku için bir şey var mı?', a: 'Evet. “Sınav haftası ve uyku” sayfasında sade öneriler, isteğe bağlı bir kaygı notu (cihazında kalır, istediğinde silersin) ve sınav sabahı listesi var. Gece geç çalışırken seni bir kez, yargılamadan hatırlatır. Bugün ekranından ya da Daha menüsünden ulaşırsın.' },
       { q: 'Ücretli bir bölümü var mı? Masrafı kim karşılıyor?', a: 'Hayır. Hepsi ücretsiz, hiçbir yerde reklam yok. Masrafını Kahyon karşılar.' },
