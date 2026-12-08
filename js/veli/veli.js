@@ -323,7 +323,7 @@
       el('ul', { class: 'madde-liste vl-gorunmez' }, ['Notları ve kişisel ayrıntıları', 'Tek tek yanlışları ve test kayıtlarını', 'Saat saat ne zaman çalıştığını', 'Çocuğunuzun paylaşmayı seçmediği satırları'].map(function (m) { return el('li', ui.simge('kilit', { boyut: 20 }), el('span', m)); })),
       el('p', { class: 'ikincil' }, 'Göndermeden önce çocuğunuz, sizin göreceğiniz ekranı aynen görür. 18 yaşından küçükse uygulama, satırlara sizinle birlikte bakmasını ister.')));
     sag.appendChild(el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Ücretsiz, hesapsız, reklamsız'),
-      el('p', 'Hesap açmazsınız, ücret ödemezsiniz, reklam görmezsiniz. Kayıtlar sizin cihazınızda saklanır.'),
+      el('p', 'Hesap açmazsınız, ücret ödemezsiniz, reklam görmezsiniz. Kayıtlar sizin cihazınızda saklanır. Masa çocuğunuzun yerine düşünmez ve soru çözmez; kendi başına düzenli çalışma alışkanlığı kazanmasına yardım eder.'),
       el('p', { class: 'ikincil' }, 'Sayfa bildirim göndermez. İsterseniz özet kaydettikten sonra telefonunuzun takvimine haftalık bir hatırlatma ekleyebilirsiniz.')));
     sag.appendChild(el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Çocuğunuz henüz kullanmıyorsa'),
       el('p', 'Çalışma Masası; LGS, YKS, KPSS ve benzeri sınavlara hazırlananlar için ücretsiz bir çalışma takip uygulamasıdır. Çocuğunuz kendi cihazında açıp kullanmaya başlayabilir.'),
