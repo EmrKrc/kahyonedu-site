@@ -4,7 +4,7 @@
 (function (g) {
   'use strict';
   var CM = g.CM = g.CM || {};
-  CM.SURUM = 'cm-2026.12.08-08';          // önbellek adı
+  CM.SURUM = 'cm-2026.12.08-09';          // önbellek adı
   CM.AG_ONCE = true;                     // sw.js 'önce ağ' çalışır: sayfa her açılışta yayındaki son hâlle gelir (06-10)
   CM.SURUM_AD = CM.SURUM.replace(/^cm-/, ''); // ekranda görünen sürüm adı
   // Açılışta gerekmeyen ekran stilleri ilk boyamayı bekletmesin (index.html: media="print" data-gec); betik çalışınca hepsi açılır.
