@@ -7,7 +7,7 @@
   'use strict';
   var CM = window.CM = window.CM || {};
 
-  var ANA = 'Sınava hazırlanan herkes için çalışma masası. Şu an ücretsiz. LGS’den KPSS’ye, uygulamadaki bütün sınavlar için.';
+  var ANA = 'Sınava hazırlanan herkes için çalışma masası. LGS’den KPSS’ye, uygulamadaki bütün sınavlar için.';
 
   /* Sınav grupları: uygulamadaki gerçek listeye göre (veri/sinavlar.json programları). Tarih yazılmaz; tarihler uygulamada ÖSYM ve MEB takviminden gelir. */
   var SINAVLAR = [
@@ -805,11 +805,13 @@
         var ucl = el('ul', { class: 'ks-madde' });
         UCRET.maddeler.forEach(function (x) { ucl.appendChild(el('li', null, el('b', null, x[0] + ' '), x[1])); });
         uc.appendChild(ucl);
-        s.appendChild(uc);
+        var ikili = el('div', { class: 'ks-soz-ikili' });
+        ikili.appendChild(uc);
         var mk = el('section', { class: 'ks-kart ks-mektup', 'aria-labelledby': 'ksMektupB' }, el('h3', { id: 'ksMektupB' }, 'Masayı neden kurduk'));
         MEKTUP.forEach(function (x) { mk.appendChild(el('p', /^Herkesin dershaneye/.test(x) ? { class: 'ks-vurgu' } : null, x)); });
         mk.appendChild(el('p', null, el('b', null, 'Emirhan Karaca'), el('br'), 'Kurucu, Kahyon'));
-        s.appendChild(mk);
+        ikili.appendChild(mk);
+        s.appendChild(ikili);
         s.appendChild(payYap());
       };
 
