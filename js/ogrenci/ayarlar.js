@@ -188,7 +188,7 @@
     return el('section', { class: 'kart', 'aria-label': 'Hakkında ve gizlilik' },
       el('h2', { class: 'kart-baslik' }, 'Hakkında ve gizlilik'),
       el('ul', { class: 'madde-liste' },
-        m('Her zaman ücretsiz.'),
+        m('Şu an ücretsiz; ileride yıllık bir ücret gelirse önceden duyurulur, kayıtların kilitlenmez.'),
         m('Reklam, izleme ve mesajlaşma yok.'),
         m('Kayıtların bu cihazda durur; hesap açman gerekmez. Okul, telefon, e-posta, doğum tarihi sormuyoruz.'),
         m('Uygulama kendiliğinden yalnız kendi sayfalarımızdaki sınav ve soru bilgisini yükler; kayıtların hiçbir yere gönderilmez. Bunun dışındaki tek istisna: senin tıkladığın dış bağlantılar ve açıkça onayladığın video oynatıcı.'),

@@ -155,7 +155,7 @@
         'Bağlantıya dokunursunuz ya da karekodu telefonunuzun kamerasıyla okutursunuz. Özet veli sayfasında açılır.',
         '“Kaydet”e basarsanız özet sizin cihazınızda saklanır. Kaydetmezseniz sayfayı kapatınca gider.',
         'Bağlantı açılmazsa kopyalayıp veli sayfasındaki kutuya yapıştırabilirsiniz.',
-        'Hesap açmanız gerekmez, ücret ödemezsiniz, reklam görmezsiniz.'
+        'Hesap açmanız gerekmez, veli sayfası için ücret ödemezsiniz, reklam görmezsiniz.'
       ] },
       { ad: 'Neyi görürsünüz, neyi görmezsiniz?', m: [
         'Yalnız çocuğunuzun açık bıraktığı satırları görürsünüz. Kapalı satır “paylaşılmadı” diye görünür.',
@@ -238,8 +238,8 @@
         'Karekod yan yana iki cihaz arasında okutulabilir; karşı cihazın sayfayı açabilmesi için internet gerekebilir.'
       ] },
       { ad: 'Ücretli mi?', m: [
-        'Hayır. Çalışma Masası öğrencilere her zaman ücretsizdir.',
-        'Veli sayfası ve öğretmen ekranı da ücretsizdir. Reklam yoktur.'
+        'Şu an ücretsiz. İleride öğrenci masası için herkese aynı, yıllık bir ücret gelecek; en az üç ay önceden duyururuz, kayıtların kilitlenmez. Veli sayfası ve öğretmen ekranı hep ücretsizdir. Reklam yoktur.',
+        'Ödemesen de eski kayıtlarını her zaman görür, yedeğini alırsın; yeni kayıt ve plan özellikleri üyelikle açılır. Ücret başlayınca ilk 7 gün ücretsiz deneyebilirsin.'
       ] },
       { ad: 'Hesap açmak gerekir mi?', m: [
         'Hayır. Hesap, parola, e-posta ya da telefon numarası istenmez. İsteyenler için hesap seçeneği gelecek; 18 yaşından küçüklerde yalnız veli onayıyla açılır.',
@@ -341,7 +341,7 @@
       for (i = 0; i < L.length; i++) ac(L[i], !tam);
       durum();
     });
-    kap.appendChild(el('p', { class: 'ikincil ns-son' }, 'Kahyon Çalışma Masası · her zaman ücretsiz' + (CM.SURUM_AD ? ' · sürüm ' + CM.SURUM_AD : '')));
+    kap.appendChild(el('p', { class: 'ikincil ns-son' }, 'Kahyon Çalışma Masası · şu an ücretsiz' + (CM.SURUM_AD ? ' · sürüm ' + CM.SURUM_AD : '')));
   }
 
   CM.nasil = { ciz: ciz, GRUPLAR: GRUPLAR };

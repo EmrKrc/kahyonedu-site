@@ -210,7 +210,7 @@
             madde('lamba', 'Bugün hangi ders?', 'Sınavındaki payı büyük, bir süredir bakmadığın dersi öne alır.'),
             madde('duzen', 'Ne kadar çalıştın?', 'Süreni, testlerini ve denemelerini kaydeder; gidişini sade grafiklerle gösterir.'),
             madde('tekrar', 'Ne zaman tekrar?', 'Çalıştığın konuları aralıklarla yeniden önüne getirir.')),
-          ui.bilgi('Kayıtların yalnız bu cihazda kalır, hesap açman gerekmez. Her zaman ücretsiz; reklam ve izleme yok.', 'iyi')];
+          ui.bilgi('Kayıtların yalnız bu cihazda kalır, hesap açman gerekmez. Şu an ücretsiz; reklam ve izleme yok.', 'iyi')];
       },
       function () {
         return [el('h2', { tabindex: '-1' }, 'Hangi sınava hazırlanıyorsun?'),

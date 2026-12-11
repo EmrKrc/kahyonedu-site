@@ -244,7 +244,7 @@
   /* ---------- ortak kartlar ---------- */
   /* Kısa güven satırı: ilk bakışta okunur; ayrıntısı Gizlilik kartında. */
   function guvenSatiri() {
-    return el('ul', { class: 'vl-guven', 'aria-label': 'Kısaca' }, ['Ücretsiz', 'Hesap gerekmez', 'Kayıtlar yalnız sizin cihazınızda'].map(function (m) {
+    return el('ul', { class: 'vl-guven', 'aria-label': 'Kısaca' }, ['Veli sayfası ücretsiz', 'Hesap gerekmez', 'Kayıtlar yalnız sizin cihazınızda'].map(function (m) {
       return el('li', ui.simge('tik', { boyut: 20 }), el('span', m));
     }));
   }
@@ -252,7 +252,7 @@
     return el('section', { class: 'kart sakin' }, el('h2', { class: 'kart-baslik' }, 'Gizlilik'),
       el('ul', { class: 'madde-liste' },
         el('li', ui.simge('kilit', { boyut: 20 }), el('span', 'Özetler yalnız sizin cihazınızda saklanır; bize ya da başka bir sunucuya gönderilmez.')),
-        el('li', ui.simge('kilit', { boyut: 20 }), el('span', 'Hesap, reklam ve izleme yok. Sayfa her zaman ücretsizdir.')),
+        el('li', ui.simge('kilit', { boyut: 20 }), el('span', 'Hesap, reklam ve izleme yok. Veli sayfası hep ücretsizdir.')),
         el('li', ui.simge('kilit', { boyut: 20 }), el('span', 'Açtığınız bağlantıdaki bilgi adres çubuğundan hemen silinir; yine de bağlantının kendisi mesajlaşma uygulamanızda durur.'))),
       el('p', { class: 'ikincil' }, DURUST));
   }
@@ -323,10 +323,10 @@
       el('ul', { class: 'madde-liste vl-gorunmez' }, ['Notları ve kişisel ayrıntıları', 'Tek tek yanlışları ve test kayıtlarını', 'Saat saat ne zaman çalıştığını', 'Çocuğunuzun paylaşmayı seçmediği satırları'].map(function (m) { return el('li', ui.simge('kilit', { boyut: 20 }), el('span', m)); })),
       el('p', { class: 'ikincil' }, 'Göndermeden önce çocuğunuz, sizin göreceğiniz ekranı aynen görür. 18 yaşından küçükse uygulama, satırlara sizinle birlikte bakmasını ister.')));
     sag.appendChild(el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Ücretsiz, hesapsız, reklamsız'),
-      el('p', 'Hesap açmazsınız, ücret ödemezsiniz, reklam görmezsiniz. Kayıtlar sizin cihazınızda saklanır. Masa çocuğunuzun yerine düşünmez ve soru çözmez; kendi başına düzenli çalışma alışkanlığı kazanmasına yardım eder.'),
+      el('p', 'Hesap açmazsınız, reklam görmezsiniz; veli sayfası için ücret ödemezsiniz. Kayıtlar sizin cihazınızda saklanır. Masa çocuğunuzun yerine düşünmez ve soru çözmez; kendi başına düzenli çalışma alışkanlığı kazanmasına yardım eder.'),
       el('p', { class: 'ikincil' }, 'Sayfa bildirim göndermez. İsterseniz özet kaydettikten sonra telefonunuzun takvimine haftalık bir hatırlatma ekleyebilirsiniz.')));
     sag.appendChild(el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Çocuğunuz henüz kullanmıyorsa'),
-      el('p', 'Çalışma Masası; LGS, YKS, KPSS ve benzeri sınavlara hazırlananlar için ücretsiz bir çalışma takip uygulamasıdır. Çocuğunuz kendi cihazında açıp kullanmaya başlayabilir.'),
+      el('p', 'Çalışma Masası; LGS, YKS, KPSS ve benzeri sınavlara hazırlananlar için bütçe dostu bir çalışma takip uygulamasıdır (şu an ücretsiz). Çocuğunuz kendi cihazında açıp kullanmaya başlayabilir.'),
       el('div', { class: 'dugmeler' }, el('a', { class: 'dugme ikinci', href: '../' }, 'Çalışma Masası’nı aç'))));
     sag.appendChild(gizlilikKart());
     return el('div', { class: 'izgara iki vl-karsilama' }, sol, sag);
@@ -676,7 +676,7 @@
         el('a', { href: '../ogretmen/' }, 'Öğretmen misiniz?'),
         ui.dugme('Hakkında', { tur: 'sade', tikla: function () { if (CM.karsilama) CM.karsilama.ac({ rol: 'veli', son: 'Kapat' }); } }),
         ui.dugme('Öneri ve hata bildir', { tur: 'sade', tikla: function () { ui.oneriAc({ rol: 'Veli', ekran: rota() === 'ayarlar' ? 'Ayarlar' : 'Özet', siz: true }); } })),
-      el('p', { class: 'ikincil' }, 'Kahyon Çalışma Masası · her zaman ücretsiz · sürüm ' + (CM.SURUM_AD || ''))));
+      el('p', { class: 'ikincil' }, 'Kahyon Çalışma Masası · şu an ücretsiz · sürüm ' + (CM.SURUM_AD || ''))));
   }
   function ciz() {
     var r = rota(), y = window.scrollY;

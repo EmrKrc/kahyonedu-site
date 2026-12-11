@@ -488,7 +488,7 @@
       '- 18 yaşından küçüksen velinle birlikte karar ver.',
       '- Özet yalnız haftalık toplamları taşır; notların ve tek tek yanlışların gönderilmez.',
       '- Bağlantıyı açan herkes özeti görebilir; bu yüzden gruba değil, yalnız bana gönder.',
-      '- Uygulama ücretsizdir; ad, okul, telefon sormaz.'].concat(s.ogretmen ? ['', s.ogretmen] : []).join('\n');
+      '- Uygulama şu an ücretsizdir; ad, okul, telefon sormaz.'].concat(s.ogretmen ? ['', s.ogretmen] : []).join('\n');
   }
   function kopyaDugme(ad, metinAl) {
     return ui.dugme(ad, { simge: 'liste', tikla: function () {
