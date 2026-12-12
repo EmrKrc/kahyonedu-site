@@ -512,3 +512,7 @@ body.odak-acik{overflow:hidden}
 .odak-cubuk{width:100%}
 .odak-dugme{justify-content:center}
 .odak-not{margin:0;max-width:44ch}
+
+/* ───────── Mektuplarım (madde 8) ───────── */
+.mk-oge{display:flex;flex-direction:column;gap:6px}
+.mk-metin{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.0625rem;line-height:1.6;padding:12px 14px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2)}
