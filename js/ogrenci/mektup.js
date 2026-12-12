@@ -28,7 +28,11 @@
   M.hazirSayi = function () { return liste().filter(function (m) { return !m.acildi && m.ac != null && m.ac <= T.bugun(); }).length; };
   function tur(m) { return m.tur === 'aile' ? (m.yon === 'aileye' ? 'Aileme mektup' : 'Aile mektubu') : 'Geleceğime mektup'; }
 
-  var DURUST = 'Mektup yalnız bu cihazda durur; velinin ve öğretmenin özetine, paylaşım bağlantısına ya da başka bir yere gitmez. Kilit, mektubu açılış gününe kadar ekranda göstermemektir; dosya şifrelemesi değildir. Yedek dosyası mektupları açık metin olarak içerir: o dosyayı kimseyle paylaşma.';
+  /* Kısa, korkutmayan uyarı; teknik ayrıntı katlanır satırda (12.12 görsel dil). */
+  function gizlilikKutu() {
+    return ui.kutu('ipucu', 'Mektupların yalnız bu cihazda', 'Kimseye gitmez; zarf açılış gününe kadar kapalı durur.',
+      { nedenAd: 'Ayrıntı', neden: 'Veli ve öğretmen özetine ya da paylaşım bağlantısına girmez. Kilit, mektubu ekranda göstermemektir; dosya şifrelemesi değildir. Yedek dosyanda mektuplar okunabilir durur; o dosyayı kimseyle paylaşma.' });
+  }
 
   /* ════════ yaz ════════ */
   function yazPencere(t) {
@@ -52,9 +56,9 @@
     gor();
     ui.pencere({
       baslik: aileye ? 'Aileme mektup yaz' : aile ? 'Aile mektubu yaz' : 'Geleceğime mektup yaz', genis: true,
-      icerik: [el('p', null, aileye ? 'Ailene bir mektup bırak; ne zaman açılacağını sen seçersin. Mektup açılış gününe kadar kapalı kalır, yalnız bu cihazda durur.' : aile ? 'Ailenden biri sana yazacaksa telefonu ona uzat; yazdıktan sonra sen açılma gününü seç. Mektup açılış gününe kadar kapalı kalır.' : 'Sınav günü ya da zor bir hafta için kendine bir mektup bırak. Açılış gününü sen seçersin.'),
+      icerik: [el('p', null, aileye ? 'Ailene bir mektup bırak; açılacağı günü sen seç.' : aile ? 'Telefonu ailenden birine uzat; o yazsın, açılacağı günü sen seç.' : 'Sınav günü ya da zor bir hafta için kendine birkaç satır bırak.'),
         aile ? ui.alan(aileye ? 'Kime (isteğe bağlı)' : 'Yazan kişi (isteğe bağlı)', yazan) : null, ui.alan('Mektup', metin), ui.alan('Ne zaman açılsın', secim), tarihAlan, not,
-        ui.bilgi(DURUST), hata],
+        gizlilikKutu(), hata],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Zarfı kapat ve sakla', tur: 'ana', tikla: function () {
         var m = metin.value.trim();
         if (m.length < 5) { hata.textContent = 'Mektuba birkaç cümle yaz.'; metin.focus(); return false; }
@@ -108,7 +112,7 @@
     if (m.acildi) alt = gunYaz(m.acildi) + ' günü açıldı';
     var baslik = tur(m) + (m.yazan ? ' · ' + m.yazan : '');
     return el('div', { class: 'mk-oge' },
-      ui.satir({ simge: kapali ? 'kilit' : 'kalp', baslik: baslik, alt: alt, sag: hazir ? 'Aç' : null, etiket: baslik + ': ' + alt + (kapali ? '. Aç' : '. Oku'), tikla: function () { ac(m); } }),
+      ui.satir({ simge: kapali ? 'zarf' : 'kalp', baslik: baslik, alt: alt, sag: hazir ? 'Aç' : null, etiket: baslik + ': ' + alt + (kapali ? '. Aç' : '. Oku'), tikla: function () { ac(m); } }),
       el('div', { class: 'dugmeler' }, ui.dugme('Sil', { tur: 'sade', simge: 'cop', etiket: baslik + ': mektubu sil', tikla: function () { sil(m); } })));
   }
 
@@ -123,20 +127,44 @@
   };
 
   /* ════════ ekran ════════ */
+  function zarfCizim() {
+    var s = ui.svgEl;
+    return s('svg', { class: 'mk-cizim', viewBox: '0 0 96 72', 'aria-hidden': 'true', focusable: 'false' },
+      s('rect', { class: 'mk-c-govde', x: 10, y: 12, width: 76, height: 50, rx: 8 }),
+      s('path', { class: 'mk-c-cizgi', d: 'M13 17l35 24 35-24' }),
+      s('path', { class: 'mk-c-kalp', d: 'M48 57l-6.6-6.4a4.4 4.4 0 0 1 6.2-6.2l.4.4.4-.4a4.4 4.4 0 0 1 6.2 6.2z' }));
+  }
+  /* Üç görsel kart: her birinde tek cümle örnek ve ne zaman açılacağı. */
+  var TURLER = [
+    { t: 'gelecek', simge: 'zarf', ad: 'Geleceğindeki sana', ornek: '“Bugün elinden geleni yaptın.”', zaman: 'Sınav sabahı aç', dugme: 'Kendime yaz' },
+    { t: 'aile', simge: 'kalp', ad: 'Ailenden sana', ornek: 'Telefonu ailene uzat; o yazsın.', zaman: 'Açılacağı günü sen seç', dugme: 'Ailem yazsın' },
+    { t: 'aileye', simge: 'konus', ad: 'Senden ailene', ornek: '“İyi ki yanımdasınız.”', zaman: 'Açılacağı günü sen seç', dugme: 'Aileme yaz' }
+  ];
+  function turKart(x, i) {
+    return el('article', { class: 'mk-kart mk-kart-' + (i + 1) },
+      el('span', { class: 'mk-kart-simge' }, ui.simge(x.simge, { boyut: 24 })),
+      el('h3', x.ad),
+      el('p', { class: 'mk-ornek' }, x.ornek),
+      el('span', { class: 'mk-zaman' }, ui.simge('saat', { boyut: 18 }), x.zaman),
+      ui.dugme(x.dugme, { tur: i === 0 ? 'ana' : 'ikinci', simge: 'kalem', etiket: x.ad + ': ' + x.dugme, tikla: function () { yazPencere(x.t); } }));
+  }
   function ciz(kap) {
     var L = liste().sort(function (a, b) { return (a.ac || '9999') < (b.ac || '9999') ? -1 : 1; });
     var kapali = L.filter(function (m) { return !m.acildi; }), acik = L.filter(function (m) { return m.acildi; });
-    var ust = el('section', { class: 'kart', 'aria-label': 'Mektuplarım' }, el('h2', { class: 'kart-baslik' }, 'Mektuplarım'),
-      el('p', { class: 'ikincil' }, 'Kendine, ailenden birinin sana ya da senin ailene yazdığın mektuplar. Açılış gününe kadar kapalı kalır.'),
-      ui.bilgi(DURUST),
-      el('div', { class: 'dugmeler' }, ui.dugme('Geleceğime mektup yaz', { tur: 'ana', simge: 'kalem', tikla: function () { yazPencere('gelecek'); } }), ui.dugme('Aile mektubu yaz', { tur: 'ikinci', simge: 'kalp', tikla: function () { yazPencere('aile'); } }), ui.dugme('Aileme mektup yaz', { tur: 'ikinci', simge: 'kalp', tikla: function () { yazPencere('aileye'); } })));
-    var sol = el('div', { class: 'yigin genis' }, ust);
-    if (!L.length) sol.appendChild(ui.kart(null, ui.bos({ simge: 'kalp', baslik: 'Henüz mektubun yok', metin: 'Sınav sabahı okuyacağın bir mektup, zor bir günde sana güç verir.' })));
-    else {
-      sol.appendChild(ui.kart('Kapalı zarflar (' + kapali.length + ')', kapali.length ? el('div', { class: 'yigin' }, kapali.map(oge)) : el('p', { class: 'ikincil' }, 'Kapalı zarfın yok.')));
-      if (acik.length) sol.appendChild(ui.akordeon('Açtıklarım (' + acik.length + ')', el('div', { class: 'yigin' }, acik.map(oge))));
+    var govde = el('div', { class: 'yigin genis' },
+      el('p', { class: 'gu-giris' }, 'Bugün yaz, zamanı gelince aç.'),
+      el('div', { class: 'mk-kartlar', role: 'group', 'aria-label': 'Mektup yaz' }, TURLER.map(turKart)));
+    if (!L.length) {
+      govde.appendChild(ui.kart(null, el('div', { class: 'mk-bos' }, zarfCizim(),
+        el('p', 'İlk mektubunu sınav sabahına yaz.'),
+        ui.dugme('İlk mektubu yaz', { tur: 'ikinci', simge: 'kalem', tikla: function () { yazPencere('gelecek'); } }))));
+    } else {
+      govde.appendChild(ui.kart(ui.baslik('zarf', 'Kapalı zarflar (' + kapali.length + ')'),
+        kapali.length ? el('div', { class: 'mk-zarflar' }, kapali.map(oge)) : ui.davet({ simge: 'zarf', metin: 'Kapalı zarfın kalmadı.', eylem: { ad: 'Yeni mektup yaz', simge: 'kalem', tikla: function () { yazPencere('gelecek'); } } })));
+      if (acik.length) govde.appendChild(ui.akordeon('Açtıklarım (' + acik.length + ')', el('div', { class: 'mk-zarflar' }, acik.map(oge))));
     }
-    kap.appendChild(el('div', { class: 'tk-kap' }, sol));
+    govde.appendChild(gizlilikKutu());
+    kap.appendChild(el('div', { class: 'tk-kap' }, govde));
   }
 
   CM.ekran.kaydet({ kod: 'mektup', ad: 'Mektuplarım', kisaAd: 'Mektup', simge: 'kalp', sira: 95, grup: 'daha', bolum: 'Ben', ciz: ciz });

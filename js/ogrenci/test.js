@@ -424,14 +424,14 @@
     var bugun = T.bugun(), hepsi = testler().filter(function (t) { return t && T.gecerli(gunu(t)); });
     var sol = el('div', { class: 'yigin genis' }, yeniKart()), sag = el('div', { class: 'yigin genis' });
     if (!hepsi.length) {
-      sag.appendChild(el('section', { class: 'kart' }, ui.bos({ simge: 'test', baslik: 'Henüz test kaydın yok', metin: 'Çözdüğün her testin doğru, yanlış ve boş sayısını yaz; netini, günlük toplamını ve hangi konuya bakman gerektiğini buradan izlersin.' })));
+      sag.appendChild(el('section', { class: 'kart' }, ui.bos({ simge: 'test', baslik: 'Henüz test kaydın yok', metin: 'Çözdüğün testi yaz; netini ve dönmen gereken konuyu burada gör.', eylem: { ad: 'İlk testi yaz', tikla: function () { var g = document.querySelector('#ekranKap .tk-iki input, #ekranKap .tk-iki select'); if (g) { try { g.focus(); } catch (e) { /* yok say */ } } } } })));
     } else {
       var hb = T.haftaBasi(bugun);
       sag.appendChild(el('section', { class: 'kart', 'aria-label': 'Günlük ve haftalık toplam' },
         el('div', { class: 'tk-ozet' },
           ozetKutu('Bugün', toplam(hepsi.filter(function (t) { return gunu(t) === bugun; }))),
           ozetKutu('Bu hafta', toplam(hepsi.filter(function (t) { return gunu(t) >= hb && gunu(t) <= bugun; })))),
-        el('p', { class: 'ikincil' }, 'Başarı yüzdesi = doğru / (doğru + yanlış + boş). ' + kuralCumle())));
+        ui.neden(null, 'Başarı yüzdesi = doğru / (doğru + yanlış + boş). ' + kuralCumle(), { ad: 'Nasıl hesaplanır?' })));
       sag.appendChild(listeKart(hepsi));
     }
     kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, sol, sag)));

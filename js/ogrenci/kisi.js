@@ -11,6 +11,31 @@
   var KILIT_NOT = 'Şifre dosyaları şifrelemez; kayıtların bu telefonun tarayıcısında durur. Şifre, masayı açarken kardeşinin ya da bir başkasının yanlışlıkla bakmasını engeller. Gerçek gizlilik için telefonun ekran kilidini de kullan. Şifreni unutursan geri getirilemez; bu yüzden yedek almayı unutma.';
   var BASIT = 'Bu şifre kolay tahmin edilir; başka bir şifre seç.';
 
+  /* Kapı tercihleri (yalnız bu cihazda, profil kayıtlarının dışında):
+     SON_ANAHTAR = {profilId: 'YYYY-AA-GG'} profilin son açıldığı gün (kapıda "Son: dün" yazısı için).
+     ATLA_ANAHTAR = '1' → "Her açılışta sorma, son profille aç": kapı profil listesini atlar, son profilin ŞİFRE ekranıyla açılır. Şifre her zaman sorulur. */
+  var SON_ANAHTAR = 'cm2_kapi_son', ATLA_ANAHTAR = 'cm2_kapi_atla', LISTE_ISTE = 'cm-kapi-liste';
+  function sonOku() { try { var o = JSON.parse(window.localStorage.getItem(SON_ANAHTAR) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  function sonYaz(id) {
+    try {
+      var o = sonOku(), var_ = {}, y = {};
+      K.liste().forEach(function (p) { var_[p.id] = true; });
+      Object.keys(o).forEach(function (k) { if (var_[k] && typeof o[k] === 'string') y[k] = o[k]; });   // silinen profilin kaydı kalmasın
+      y[id] = ui.tarih.bugun();
+      window.localStorage.setItem(SON_ANAHTAR, JSON.stringify(y));
+    } catch (e) { /* yok say */ }
+  }
+  function sonMetin(p, son) {
+    var t = son[p.id], L = [];
+    if (typeof t === 'string' && ui.tarih.gecerli(t) && t <= ui.tarih.bugun()) L.push('Son: ' + ui.tarih.goreli(t));
+    if (!p.kilitli) L.push('Önce şifre belirlenir');
+    return L.join(' · ') || 'Şifre ile açılır';
+  }
+  function atlaAcik() { try { return window.localStorage.getItem(ATLA_ANAHTAR) === '1'; } catch (e) { return false; } }
+  function atlaYaz(a) { try { if (a) window.localStorage.setItem(ATLA_ANAHTAR, '1'); else window.localStorage.removeItem(ATLA_ANAHTAR); } catch (e) { /* yok say */ } }
+  /* "Profil değiştir" ile gelindiyse liste gösterilir (bir kez). */
+  function listeIstendi() { try { var v = window.sessionStorage.getItem(LISTE_ISTE) === '1'; window.sessionStorage.removeItem(LISTE_ISTE); return v; } catch (e) { return false; } }
+
   /* 4 haneli şifre alanı: yalnız rakam, şifre yöneticisi önermesin, ekran okuyucu etiketi. */
   function sifreGirdi(etiket, ilk) {
     var g = ui.girdi({ tur: 'password', inputmode: 'numeric', pattern: '[0-9]*', en: 4, autocomplete: 'off', 'aria-label': etiket });
@@ -83,6 +108,7 @@
         if (sayacZaman) { clearInterval(sayacZaman); sayacZaman = null; }
         if (kok.parentNode) kok.parentNode.removeChild(kok);
         inertler.forEach(function (e) { e.removeAttribute('inert'); });
+        var acilan = K.aktif(); if (acilan) sonYaz(acilan.id);
         coz();
       }
       function ciz() {
@@ -90,15 +116,21 @@
         var L = K.liste();
         var kutu = el('div', { class: 'kk-kutu' },
           el('h1', { id: 'kkBaslik', tabindex: '-1' }, 'Kim çalışıyor?'),
-          el('p', { class: 'kk-aciklama' }, 'Her profilin kendi şifresi var; şifreni kimseyle paylaşma. Kayıtlar ayrı durur; profiller birbirini görmez.'));
+          secili ? null : el('p', { class: 'kk-aciklama' }, 'Bu cihazı kardeşinle paylaşıyorsan her biriniz kendi masasını açar.'));
         if (!secili) {
-          var ul = el('ul', { class: 'kk-liste' });
-          L.forEach(function (p) {
+          var ul = el('ul', { class: 'kk-liste' }), son = sonOku();
+          L.forEach(function (p, i) {
             ul.appendChild(el('li', el('button', { type: 'button', class: 'dugme ikinci kk-profil', onclick: function () { sec(p); } },
-              el('span', { class: 'kk-rozet', 'aria-hidden': 'true' }, String(p.ad || '?').trim().charAt(0).toLocaleUpperCase('tr')), el('span', { class: 'kk-ad' }, p.ad),
-              el('small', { class: 'kk-kilit' }, ui.simge('kilit', { boyut: 16 }), p.kilitli ? 'Şifre ile açılır' : 'Önce şifre belirlenir'))));
+              el('span', { class: 'kk-rozet kk-r' + (i % 4), 'aria-hidden': 'true' }, String(p.ad || '?').trim().charAt(0).toLocaleUpperCase('tr')),
+              el('span', { class: 'kk-govde' }, el('span', { class: 'kk-ad' }, p.ad), el('small', { class: 'kk-son' }, sonMetin(p, son))),
+              el('span', { class: 'kk-kilit', 'aria-hidden': 'true' }, ui.simge('kilit', { boyut: 18 })))));
           });
           kutu.appendChild(ul);
+          if (L.some(function (p) { return p.kilitli; })) {
+            kutu.appendChild(el('div', { class: 'kk-secenek' },
+              el('span', { class: 'kk-secenek-metin' }, el('span', 'Her açılışta sorma, son profille aç'), el('small', 'Şifren yine sorulur.')),
+              ui.anahtar({ acik: atlaAcik(), etiket: 'Her açılışta sorma, son profille aç. Şifren yine sorulur.', degisti: atlaYaz })));
+          }
           kutu.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Yeni profil', { tur: 'sade', simge: 'arti', tikla: function () { yeniProfil(false); } })));
           if (CM.esitle && CM.esitle.destek) kutu.appendChild(el('p', { class: 'ikincil' }, el('button', { type: 'button', class: 'dugme sade kucuk', onclick: function () { yeniProfil(true); } }, 'Başka cihazımdaki masamı getir')));
         } else {
@@ -202,6 +234,8 @@
       }
       inertler.forEach(function (e) { e.setAttribute('inert', ''); });
       document.body.appendChild(kok);
+      /* "Son profille aç": liste atlanır, son profilin şifre ekranı gelir (şifresiz geçiş yok; "Geri" listeye döner). */
+      if (atlaAcik() && !listeIstendi()) { var sonP = K.liste().filter(function (p) { return p.son && p.kilitli; })[0]; if (sonP) secili = sonP; }
       ciz();
     });
   }
@@ -285,7 +319,7 @@
           : [ui.dugme('Sil', { tur: 'tehlike', sinif: 'kucuk', etiket: p.ad + ' profilini sil', tikla: function () { sil(p); } })])));
     });
     k.appendChild(ul);
-    k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Profil ekle', { tur: 'ikinci', simge: 'arti', tikla: ekle }), ui.dugme('Profil değiştir', { tur: 'ana', simge: 'kisi', tikla: function () { K.degistir(); } })));
+    k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Profil ekle', { tur: 'ikinci', simge: 'arti', tikla: ekle }), ui.dugme('Profil değiştir', { tur: 'ana', simge: 'kisi', tikla: function () { try { window.sessionStorage.setItem(LISTE_ISTE, '1'); } catch (e) { /* yok say */ } K.degistir(); } })));
     k.appendChild(el('p', { class: 'ikincil' }, 'Yedek al, yedekten geri yükle ve “Tüm verimi sil” yalnız şu an açık profilin kayıtlarını kapsar; her profil kendi yedeğini almalı. Açık profili silmek için önce başka profile geç.'));
     k.appendChild(otoKart());
     k.appendChild(ui.bilgi(KILIT_NOT, 'uyari'));
@@ -346,5 +380,5 @@
 
   CM.kisi = { kapi: kapiGerekirse, kart: kart, KILIT_NOT: KILIT_NOT, otoKilitGerekli: otoKilitGerekli, kilitle: kilitle };
   CM.olay.dinle('ekran', function () { kisiDugmeKur(); otoKilitKur(); });
-  CM.olay.dinle('acilis-bitti', function () { kisiDugmeKur(); otoKilitKur(); });
+  CM.olay.dinle('acilis-bitti', function () { kisiDugmeKur(); otoKilitKur(); var a = K.var() ? K.aktif() : null; if (a) sonYaz(a.id); });
 })();

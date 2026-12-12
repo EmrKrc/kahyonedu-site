@@ -92,24 +92,26 @@
   function karneKart(o) {
     var kart = el('section', { class: 'kart kr-kart', 'aria-label': 'Haftalık karne' },
       el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Haftalık karne'), ui.rozet(aralikYaz(o), 'mavi')));
-    if (o.dk <= 0 && !o.soru && !o.konu) {
-      kart.appendChild(el('p', null, 'Bu hafta kayıt girilmemiş. Sorun yok; yeni hafta temiz bir sayfa.'));
+    var bos = o.dk <= 0 && !o.soru && !o.konu && !o.biten.length;
+    if (bos) {
+      /* Boş hafta: sıfırlarla dolu tablo yerine tek cümle davet + tek düğme */
+      kart.appendChild(ui.davet({ simge: 'filiz', metin: 'Bu hafta kayıt yok. Yeni hafta temiz bir sayfa.', eylem: CM.ekran.var('bugun') ? { ad: 'Bugüne git', simge: 'oksag', tikla: function () { CM.ekran.git('bugun'); } } : null }));
     } else {
-      kart.appendChild(el('p', null, 'Bu hafta ' + (o.gun ? o.gun + ' gün ' : '') + 'masanın başına oturdun ve ' + T.dkYaz(o.dk) + ' çalıştın. Bu emeğin hepsi birikiyor.'));
+      kart.appendChild(el('p', null, 'Bu hafta ' + (o.gun ? o.gun + ' gün, ' : '') + T.dkYaz(o.dk) + ' çalıştın. Bu emeğin hepsi birikiyor.'));
     }
-    kart.appendChild(el('div', { class: 'kr-izgara' },
+    if (!bos) kart.appendChild(el('div', { class: 'kr-izgara' },
       kutu('Çalışma süresi', T.dkYaz(o.dk), o.gun + ' gün'),
       kutu('Çözülen soru', say(o.soru), o.test ? o.test + ' test' : 'test kaydı yok'),
       kutu('Konu', say(o.konu), 'çalıştığın ya da tekrar ettiğin'),
       kutu('Biten kaynak', say(o.biten.length), o.kapananYanlis ? o.kapananYanlis + ' yanlış kapandı' : null)));
-    if (o.biten.length) kart.appendChild(ui.bilgi(el('span', 'Bu hafta bitirdiğin: ' + o.biten.map(function (k) { return '“' + k.ad + '”'; }).join(', ') + '. Emeğine sağlık.'), 'iyi'));
+    if (o.biten.length) kart.appendChild(ui.kutu('iyi', 'Bu hafta bitirdiğin kaynak', o.biten.map(function (k) { return '“' + k.ad + '”'; }).join(', ') + '. Emeğine sağlık.'));
     if (o.dersler.length) {
       var en = o.dersler[0].dk || 1;
       kart.appendChild(el('div', { class: 'yigin sik', role: 'group', 'aria-label': 'Derslere göre süre' }, o.dersler.slice(0, 4).map(function (d) {
         return el('div', { class: 'tk-dagilim' }, el('span', d.ad), ui.cubuk(d.dk / en, { etiket: d.ad + ': ' + T.dkYaz(d.dk) }), el('b', { class: 'rakam' }, T.dkYaz(d.dk)));
       })));
     }
-    kart.appendChild(el('div', { class: 'kr-oneri' }, el('h3', 'Gelecek haftaya tek öneri'), el('p', o.oneri)));
+    kart.appendChild(ui.kutu('ipucu', 'Gelecek haftaya tek öneri', o.oneri));
     return kart;
   }
 
@@ -124,7 +126,7 @@
       el('div', { class: 'dugmeler' },
         ui.dugme('Velimle paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { paylas(o); } }),
         ui.dugme('Yazdır', { tur: 'sade', simge: 'indir', tikla: function () { window.print(); } })),
-      el('p', { class: 'ikincil' }, 'Paylaşım yalnız sayıları ve öneriyi içerir; senin başlattığın bir paylaşımdır, masa kendiliğinden hiçbir şey göndermez. 18 yaşından küçüksen paylaşmadan önce velinle birlikte bak. Karne kimseyle kıyaslanmaz.'));
+      ui.kutu('ipucu', 'Paylaşım senin elinde', 'Yalnız sayılar ve öneri gider. 18 yaşından küçüksen önce velinle birlikte bak.', { neden: 'Masa kendiliğinden hiçbir şey göndermez; paylaşımı sen başlatırsın. Karne kimseyle kıyaslanmaz.' }));
     kap.appendChild(el('div', { class: 'tk-kap' }, govde));
   }
 

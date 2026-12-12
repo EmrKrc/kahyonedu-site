@@ -168,7 +168,7 @@
     ui.pencere({
       baslik: 'Planı benim için öner', genis: true,
       icerik: [
-        el('p', { class: 'ikincil' }, 'Günlük süren, dinlenme günlerin, derslerin sınavdaki payı ve son iki haftadaki çalışman kullanılır. Onaylamadan hiçbir şey yazılmaz; sonra her bloğu elle değiştirebilirsin.'),
+        ui.neden('Onaylamadan hiçbir şey yazılmaz; sonra her bloğu değiştirebilirsin.', 'Öneri; günlük süreni, dinlenme günlerini, derslerin sınavdaki payını ve son iki haftadaki çalışmanı kullanır.', { ad: 'Nasıl önerilir?' }),
         el('div', { class: 'form-izgara' }, ui.alan('Günlük çalışma süresi', gunluk), ui.alan('Bir blok', blok)),
         sonuc],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: mevcut ? 'Planımın yerine koy' : 'Bu planı kullan', tur: 'ana', tikla: function () {
@@ -218,7 +218,7 @@
       icerik = [el('p', u.eksik.length ? 'Geçen günlerden kalan süre var ama haftanın kalan günlerinde yer yok. Sorun değil; yeni hafta Pazartesi başlar.' : 'Haftanın geçen günlerinde planından geride kalan bir ders yok.')];
     } else {
       icerik = [
-        el('p', 'Haftanın geçen günlerinde planda olup yapılamayan süre, kalan günlere küçük bloklar olarak eklenir. Şablonun değişmez; bu bloklar yalnız bu hafta geçerlidir.'),
+        ui.neden('Yapılamayan süre, kalan günlere küçük bloklar olarak eklenir.', 'Şablonun değişmez; bu bloklar yalnız bu hafta geçerlidir.', { ad: 'Şablonum değişir mi?' }),
         el('ul', { class: 'madde-liste' }, u.ekler.map(function (e) { return el('li', ui.simge('arti', { boyut: 18 }), el('span', el('b', T.gunAd(e.iso) + ': '), dersAd(e.ders) + ' · ' + e.dk + ' dk')); })),
         u.sigmadi >= 10 ? el('p', { class: 'ikincil' }, T.dkYaz(u.sigmadi) + ' bu haftaya sığmadı. Sorun değil; yeni hafta Pazartesi başlar.') : null];
     }
@@ -299,9 +299,9 @@
     if (D.length > 6) kart.appendChild(ui.akordeon('Diğer ' + (D.length - 6) + ' ders', el('div', { class: 'liste' }, D.slice(6).map(dersSatir))));
     if (hp.planDisi.length) kart.appendChild(el('p', { class: 'ikincil' }, 'Plan dışında çalıştıkların: ' + hp.planDisi.map(function (d) { return d.ad + ' ' + T.dkYaz(d.dk); }).join(', ') + '.'));
     if (hp.gecmisEksik >= 15 && bugunIdx <= 6) {
-      kart.appendChild(ui.bilgi([
-        el('span', 'Haftanın geçen günlerinden ' + T.dkYaz(bes(hp.gecmisEksik)) + ' planda kaldı. Plan bir çerçevedir; istersen kalanı önündeki günlere dağıtalım.'),
-        el('div', ui.dugme('Planı bu haftaya uyarla', { tur: 'ikinci', simge: 'duzen', tikla: uyarlaPencere }))]));
+      kart.appendChild(ui.kutu('ipucu', T.dkYaz(bes(hp.gecmisEksik)) + ' planda kaldı', el('div', { class: 'yigin sik' },
+        el('p', 'İstersen kalanı önündeki günlere dağıtalım.'),
+        el('div', ui.dugme('Planı bu haftaya uyarla', { tur: 'ikinci', simge: 'duzen', tikla: uyarlaPencere })))));
     } else if (hp.planDk) kart.appendChild(el('p', { class: 'ikincil' }, 'Haftanın geçen günlerinde planından geride kalan ders yok.'));
     return kart;
   }
@@ -309,7 +309,7 @@
     var bugun = T.bugun(), din = dinlenmeGunleri();
     var kart = el('section', { class: 'kart', 'aria-label': 'Haftalık şablon' },
       el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Haftalık şablonun'), ui.rozet('Haftada ' + T.dkYaz(hp.planDk))),
-      el('p', { class: 'ikincil' }, 'Bir bloğa dokun: dersini, süresini değiştir, başka güne taşı ya da sil. Bugün ekranı sıradaki bloğu buradan okur.'));
+      el('p', { class: 'ikincil' }, 'Bir bloğa dokun: değiştir, taşı ya da sil.'));
     kart.appendChild(el('div', { class: 'gd-plan-gunler' }, hp.gunler.map(function (g) {
       var p = planAl()[g.gun], asim = g.sinir != null && g.planDk > g.sinir, dinGun = din.indexOf(g.gun) >= 0;
       return el('div', { class: 'gd-plan-gun' + (g.iso === bugun ? ' gd-simdi' : ''), role: 'group', 'aria-label': T.GUN[g.gun] },
@@ -353,7 +353,7 @@
     var S0 = sinirlar(), dolu = SIRA.some(function (g) { return sinir(g) != null; });
     var sec = [['', 'Sınır yok'], ['0', 'Hiç müsait değilim'], ['30', '30 dk'], ['45', '45 dk'], ['60', '1 saat'], ['90', '1 sa 30 dk'], ['120', '2 saat'], ['180', '3 saat'], ['240', '4 saat']];
     return ui.akordeon('Müsait olmadığım günler (okul, iş, kurs)', [
-      el('p', { class: 'ikincil' }, 'Bir güne en çok ne kadar çalışabileceğini yaz. Öneri bu sınırı aşmaz; elle eklediğin bloklar aşarsa o günde küçük bir not görürsün.'),
+      ui.neden('Bir günde en çok ne kadar çalışabileceğini seç.', 'Öneri bu sınırı aşmaz; elle eklediğin bloklar aşarsa o günde küçük bir not görürsün.'),
       el('div', { class: 'form-izgara' }, SIRA.map(function (g) {
         return ui.alan(T.GUN[g], ui.secim({ secenekler: sec, secili: S0[g] != null ? String(S0[g]) : '', degisti: function (v) {
           V.degistir('destek', function (d) { if (!d.planSinir || typeof d.planSinir !== 'object') d.planSinir = {}; if (v === '') delete d.planSinir[g]; else d.planSinir[g] = +v; }, {}).then(function () { CM.ekran.yenile(); });
@@ -364,7 +364,7 @@
   function ciz(kap) {
     temizle();
     if (!S.hazir) {
-      kap.appendChild(ui.bilgi([el('span', 'Sınav bilgileri yüklenemedi. İnternete bağlıyken yeniden dene.'), el('div', ui.dugme('Yeniden dene', { tikla: function () { S.yenidenYukle().then(function () { CM.ekran.yenile(); }); } }))], 'uyari'));
+      kap.appendChild(ui.kutu('dikkat', 'Sınav bilgileri yüklenemedi', el('div', { class: 'yigin sik' }, el('p', 'İnternete bağlıyken yeniden dene.'), el('div', ui.dugme('Yeniden dene', { tikla: function () { S.yenidenYukle().then(function () { CM.ekran.yenile(); }); } })))));
       return;
     }
     if (!S.aktif()) {
@@ -374,17 +374,17 @@
     var hp = G.haftaPlani();
     if (!hp.var && !elleAcik) {
       kap.appendChild(ui.kart(null,
-        ui.bos({ simge: 'takvim', baslik: 'Haftanı bir kez kur', metin: 'Hangi gün hangi derse ne kadar çalışacağını bir kez yazarsın; her gün ne çalışacağını düşünmek zorunda kalmazsın.', eylem: { ad: 'Planı benim için öner', tikla: onerPencere } }),
+        ui.bos({ simge: 'takvim', baslik: 'Haftanı bir kez kur', metin: 'Hangi gün hangi derse çalışacağını bir kez yaz; her gün yeniden düşünme.', eylem: { ad: 'Planı benim için öner', tikla: onerPencere } }),
         el('div', { class: 'gd-orta' }, ui.dugme('Günleri kendim doldurayım', { tur: 'sade', tikla: function () { elleAcik = true; CM.ekran.yenile(); } }))));
       if (hp.disAdet) kap.appendChild(disDersKart(hp));
       kap.appendChild(sinirKart());
       return;
     }
+    var hk = hp.var && CM.hatirlat ? CM.hatirlat.kart() : null;   // geniş ekranda sağ sütun boş kalmasın: hatırlatma kartı sağda durur
     if (hp.var) kap.appendChild(el('div', { class: 'izgara iki gd-ust-hiza gd-plan-ust' }, haftaKart(hp),
-      el('div', { class: 'yigin genis' }, sinirKart(), ui.bilgi('Plan bir çerçevedir, sınav değil. Tutmayan hafta, planın sana uymadığını gösterir; planı küçültmek de bir çözümdür.'))));
+      el('div', { class: 'yigin genis' }, sinirKart(), ui.kutu('ipucu', 'Plan bir çerçevedir, sınav değil', 'Tutmayan haftada planı küçültmek de bir çözümdür.', { neden: 'Tutmayan hafta, planın sana uymadığını gösterir; küçük ama tutan plan daha çok işe yarar.' }), hk)));
     kap.appendChild(sablonKart(hp));
     if (!hp.var) kap.appendChild(sinirKart());
-    if (hp.var && CM.hatirlat) { var hk = CM.hatirlat.kart(); if (hk) kap.appendChild(hk); }
   }
 
   if (V && V.hazirla) { try { V.hazirla().then(temizle, function () { }); } catch (e) { /* yok say */ } }

@@ -289,7 +289,7 @@
     var yanlis = h.birimler.filter(function (b) { return b.y > 0; });
     var kart = el('section', { class: 'kart', 'aria-label': 'Yanlışların nedeni' }, el('h2', { class: 'kart-baslik' }, 'Yanlışların nedeni'));
     if (!yanlis.length) { kart.appendChild(el('p', { class: 'ikincil' }, 'Bu denemede yanlışın yok; işaretlenecek bir şey kalmadı.')); return kart; }
-    kart.appendChild(el('p', { class: 'ikincil' }, 'İsteğe bağlı. Yanlışın olduğu her ders için nedenini seç; kayıplarının nerede olduğunu görürsün. Yalnız bu cihazda durur, kimseyle paylaşılmaz.'));
+    kart.appendChild(ui.neden('İsteğe bağlı: yanlışın olduğu derste nedenini seç.', 'Kayıplarının nerede olduğunu görürsün. Yalnız bu cihazda durur, kimseyle paylaşılmaz.'));
     var satirlar = yanlis.map(function (b) {
       var e = eski[b.kod] || {}, konular = konuSecenekleri(b.kod);
       var sec = ui.cipSecim({ etiket: b.ad + ': yanlışların nedeni', secenekler: YNEDEN, secili: e.n || null, bosOlabilir: true, degisti: guncelle });
@@ -347,7 +347,7 @@
           bk.degisim ? [el('dt', 'Bir dahaki sefere'), el('dd', bk.degisim)] : null));
         degKart.appendChild(el('div', ui.dugme('Düzelt', { tur: 'sade', simge: 'kalem', tikla: function () { degCiz(true); } })));
       } else {
-        degKart.appendChild(el('p', { class: 'ikincil' }, 'Süre yetti mi, en çok nerede takıldın, bir dahaki sefere neyi değiştireceksin? Yazarsan sonraki denemende hatırlatırız.'));
+        degKart.appendChild(ui.neden('Üç kısa soru: süre, takıldığın yer, bir dahaki değişiklik.', 'Yazarsan sonraki denemende kendi notunu sana hatırlatırız.'));
         degKart.appendChild(el('div', ui.dugme('Değerlendirmeyi yaz', { tur: 'ikinci', simge: 'kalem', tikla: function () { degCiz(true); } })));
       }
     }
@@ -372,7 +372,7 @@
         return el('div', { class: 'satir' }, el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, b.ad),
           el('span', { class: 'satir-alt' }, 'bu deneme ' + netYaz(b.net) + ' · önceki ortalama ' + netYaz(b.ort))),
           ui.rozet(tur === 'iyi' ? 'yükseldi ' + farkYaz(b.fark) : tur === 'sari' ? 'geriledi ' + farkYaz(b.fark) : 'aynı düzey', tur));
-      })), el('p', { class: 'ikincil' }, 'Karşılaştırma aynı oturum türündeki önceki ' + (sb.kr.onceki === 1 ? 'denemenle' : sb.kr.onceki + ' denemenin ortalamasıyla') + ' yapılır. Yarım netten küçük fark “aynı düzey” sayılır.')));
+      })), ui.neden(null, 'Karşılaştırma aynı oturum türündeki önceki ' + (sb.kr.onceki === 1 ? 'denemenle' : sb.kr.onceki + ' denemenin ortalamasıyla') + ' yapılır. Yarım netten küçük fark “aynı düzey” sayılır.', { ad: 'Nasıl karşılaştırılır?' })));
     }
     kap.appendChild(el('div', { class: 'izgara iki gd-ust-hiza' }, sol, sag));
   }
@@ -475,7 +475,7 @@
     var oturumSec = secenekler.length > 1 ? ui.cipSecim({ etiket: 'Oturum', secenekler: secenekler, secili: oturum, degisti: function (v) { if (v) { oturum = v; satirlariCiz(); } } }) : null;
     var hatirlat = eski ? null : sonNot(null);
     kap.appendChild(geri());
-    if (hatirlat) kap.appendChild(ui.bilgi([el('span', el('b', T.trTarih(hatirlat.tarih) + ' denemesinden kendine notun: '), '“' + hatirlat.metin + '”')]));
+    if (hatirlat) kap.appendChild(ui.kutu('ipucu', T.trTarih(hatirlat.tarih) + ' denemesinden kendine notun', '“' + hatirlat.metin + '”'));
     kap.appendChild(el('section', { class: 'kart', 'aria-label': eski ? 'Denemeyi düzelt' : 'Yeni deneme' },
       el('h2', { class: 'kart-baslik' }, eski ? 'Denemeyi düzelt' : 'Yeni deneme'),
       (!eski && CM.bugun && CM.bugun.geceGunSec) ? CM.bugun.geceGunSec(tarih) : null,
@@ -503,7 +503,7 @@
     ];
     var not = sonNot(null);
     return ui.akordeon('Denemeden önce: kısa hazırlık', [
-      not ? ui.bilgi([el('span', el('b', 'Bu denemede deneyeceğin tek değişiklik: '), '“' + not.metin + '”')], 'iyi') : null,
+      not ? ui.kutu('iyi', 'Bu denemede deneyeceğin tek değişiklik', '“' + not.metin + '”') : null,
       el('ul', { class: 'madde-liste' }, M.map(function (m) { return el('li', ui.simge(m[0], { boyut: 20 }), el('span', el('b', m[1] + ': '), m[2])); }))
     ]);
   }
@@ -523,7 +523,7 @@
     var L = sirali(Y), baska = denemeler().filter(function (k) { return k && k.id && !buProgramMi(k, Y); });
     var yeniDugme = function (tur) { return ui.dugme('Deneme gir', { tur: tur || 'ana', simge: 'arti', tikla: function () { CM.ekran.git('deneme', 'yeni'); } }); };
     if (!L.length) {
-      kap.appendChild(ui.kart(null, ui.bos({ simge: 'test', baslik: 'Henüz deneme kaydın yok', metin: 'Deneme sonucunu ders ders gir; netin hesaplansın, gidişin burada görünsün.', eylem: { ad: 'İlk denemeni gir', tikla: function () { CM.ekran.git('deneme', 'yeni'); } } })));
+      kap.appendChild(ui.kart(null, ui.bos({ simge: 'test', baslik: 'Henüz deneme kaydın yok', metin: 'Sonucu ders ders gir; netin ve gidişin burada görünsün.', eylem: { ad: 'İlk denemeni gir', tikla: function () { CM.ekran.git('deneme', 'yeni'); } } })));
       kap.appendChild(hazirlik(Y));
       baskaKart(kap, baska, Y);
       return;
@@ -561,7 +561,7 @@
         ozet: 'Son ' + G10.length + ' denemede en düşük ' + netYaz(Math.min.apply(null, netler)) + ', en yüksek ' + netYaz(Math.max.apply(null, netler)) + '; son deneme ' + netYaz(son.toplamNet) + '.' + (hedef != null ? ' Kesik çizgi hedefin (' + netYaz(hedef) + ').' : '')
       })));
       grafikKart.appendChild(el('p', el('b', 'En iyi denemen: '), en.gorunenAd + ' · ' + T.trTarih(en.tarih, { yil: true }) + ' · ' + netYaz(en.toplamNet) + ' net.'));
-      if (D.length >= 4) grafikKart.appendChild(el('p', { class: 'ikincil' }, 'Mavi çizgi son üç denemenin ortalamasıdır; tek bir denemenin iniş çıkışından az etkilenir.'));
+      if (D.length >= 4) grafikKart.appendChild(ui.neden('Mavi çizgi son üç denemenin ortalamasıdır.', 'Ortalama, tek bir denemenin iniş çıkışından az etkilenir; gidişini daha doğru gösterir.'));
     }
 
     // grafik: ders bazında
@@ -610,7 +610,7 @@
 
   function ciz(kap, param) {
     if (!S.hazir) {
-      kap.appendChild(ui.bilgi([el('span', 'Sınav bilgileri yüklenemedi. İnternete bağlıyken yeniden dene.'), el('div', ui.dugme('Yeniden dene', { tikla: function () { S.yenidenYukle().then(function () { CM.ekran.yenile(); }); } }))], 'uyari'));
+      kap.appendChild(ui.kutu('dikkat', 'Sınav bilgileri yüklenemedi', el('div', { class: 'yigin sik' }, el('p', 'İnternete bağlıyken yeniden dene.'), el('div', ui.dugme('Yeniden dene', { tikla: function () { S.yenidenYukle().then(function () { CM.ekran.yenile(); }); } })))));
       return;
     }
     var Y = yapi();

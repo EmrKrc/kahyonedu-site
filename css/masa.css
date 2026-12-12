@@ -809,3 +809,70 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
   html[data-yan="dar"] .yan-oge{justify-content:center;padding:0}
   html[data-yan="dar"] .yan-oge span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
+
+/* ───────── Görsel dil 12.12 (2. aşama · 1. grup): davet, katlanır neden, Mektuplarım, Rozetler, Dışarıdan dersler, profil kapısı, yarım video ───────── */
+.dv{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.dv-simge{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--vurgu-zemin);color:var(--vurgu-yazi)}
+.dv-metin{flex:1 1 200px;min-width:0;line-height:1.45}
+.nd{display:grid;gap:2px;min-width:0}
+.nd > p{line-height:1.5}
+.gz-not{display:flex;align-items:flex-start;gap:8px;font-size:.875rem;line-height:1.45;color:var(--yazi2)}
+.gz-not .ik{flex:none;margin-top:1px}
+/* Mektuplarım */
+.mk-kartlar{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@container (min-width:600px){.mk-kartlar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mk-kart{display:grid;gap:8px;align-content:start;justify-items:start;grid-template-rows:auto auto 1fr auto auto;padding:16px;border-radius:var(--r);border:1px solid var(--cizgi);border-top:5px solid var(--mk-renk);background:var(--yuzey);min-width:0}
+.mk-kart-1{--mk-renk:var(--vurgu-yazi)}.mk-kart-2{--mk-renk:var(--mavi)}.mk-kart-3{--mk-renk:var(--resmi)}
+.mk-kart-simge{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--yuzey2);color:var(--mk-renk);box-shadow:inset 0 0 0 2px var(--mk-renk)}
+.mk-kart h3{font-size:1.125rem;line-height:1.3;margin:0}
+.mk-ornek{font-style:italic;line-height:1.45}
+.mk-zaman{display:inline-flex;align-items:center;gap:6px;font-size:.875rem;color:var(--yazi2)}
+.mk-zaman .ik{flex:none}
+.mk-zarflar{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.mk-bos{display:grid;justify-items:center;gap:10px;text-align:center;padding:16px 12px}
+.mk-cizim{width:96px;height:72px;color:var(--vurgu-yazi)}
+.mk-c-govde{fill:var(--vurgu-zemin);stroke:currentColor;stroke-width:2.5}
+.mk-c-cizgi{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.mk-c-kalp{fill:var(--kirmizi);stroke:var(--vurgu-zemin);stroke-width:1.5}
+/* Rozetler: madalya biçimi; kilitli = kesik çizgi (yazı soluklaşmaz), kazanılan = dolu renk + tarih */
+.rz-izgara{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.rz{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:14px;border-radius:var(--r2);border:1.5px dashed var(--kenar);background:var(--yuzey);min-width:0;list-style:none}
+.rz.kazanildi{border:1.5px solid var(--rz-renk);background:var(--yuzey2)}
+.rz-g1{--rz-renk:var(--vurgu-yazi)}.rz-g2{--rz-renk:var(--mavi)}.rz-g3{--rz-renk:var(--resmi)}.rz-g4{--rz-renk:var(--sari)}
+.rz-madalya{flex:none;display:block;width:56px;height:72px}
+.rz-kurdele{fill:none;stroke:var(--rz-renk);stroke-width:2;stroke-linejoin:round;stroke-dasharray:4 3}
+.rz-daire{fill:var(--yuzey);stroke:var(--rz-renk);stroke-width:2.5;stroke-dasharray:5 4}
+.rz-ic{fill:none;stroke:none}
+.rz-simge{fill:none;stroke:var(--rz-renk);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rz-kilit circle{fill:var(--yuzey);stroke:var(--kenar);stroke-width:1.5}
+.rz-kilit path{fill:none;stroke:var(--yazi);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.kazanildi .rz-kurdele{fill:var(--rz-renk);stroke-dasharray:none}
+.kazanildi .rz-daire{fill:var(--rz-renk);stroke-dasharray:none}
+.kazanildi .rz-ic{stroke:var(--yuzey);stroke-width:1.5;stroke-dasharray:2 3}
+.kazanildi .rz-simge{stroke:var(--yuzey)}
+.rz-govde{display:grid;gap:6px;min-width:0;justify-items:start}
+.rz-ad{font-size:1.0625rem;line-height:1.3}
+.rz-eylem{line-height:1.45}
+.rz-durum{display:inline-flex;align-items:center;gap:6px;font-size:.875rem;font-weight:600;color:var(--yazi)}
+.rz-durum .ik{flex:none;color:var(--rz-renk)}
+.rz-sira{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.rz-sira .rz-govde{gap:8px;justify-items:stretch}
+.rz-sira-say{font-weight:700;color:var(--vurgu-yazi)}
+/* Dışarıdan dersler: boş durum örneği */
+.dd-ornek{display:grid;gap:4px;padding:14px;border:1.5px dashed var(--kenar);border-radius:var(--r2);background:var(--yuzey2)}
+.dd-ornek b{font-size:1.0625rem}
+.dd-kazanc{display:grid;gap:10px;margin:0;padding:0}
+.dd-kazanc li{display:flex;align-items:center;gap:10px;list-style:none;min-width:0;line-height:1.4}
+.dd-kazanc .ik{flex:none;color:var(--vurgu-yazi)}
+/* Profil kapısı: baş harf rozeti + son kullanım + "son profille aç" */
+.kk-profil .kk-govde{display:grid;gap:2px;min-width:0;flex:1}
+.kk-profil .kk-son{margin-left:0;font-size:.875rem;color:var(--yazi2)}
+.kk-profil .kk-kilit{margin-left:auto;flex:none;color:var(--yazi2)}
+.kk-rozet.kk-r1{background:var(--mavi)}.kk-rozet.kk-r2{background:var(--sari)}.kk-rozet.kk-r3{background:#F3B0C8}
+.kk-secenek{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding-top:10px;border-top:1px solid var(--cizgi)}
+.kk-secenek-metin{display:grid;gap:2px;min-width:0}
+.kk-secenek-metin small{font-size:.875rem;color:var(--yazi2)}
+/* Bugün: yarım kalan video */
+.bugun .b-video{order:3}
+.b-video-ad{overflow-wrap:anywhere;line-height:1.35}
+@media (prefers-reduced-motion:reduce){.kt-neden summary .ik,.yd-halka,.ls-kutu::before,.ls-kutu .ik{transition:none}}

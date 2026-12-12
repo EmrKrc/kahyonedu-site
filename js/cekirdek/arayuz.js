@@ -120,7 +120,8 @@
     nefes: 'M3.5 12c2.5-4 5-4 7 0s4.5 4 7 0M3.5 17c2.5-4 5-4 7 0s4.5 4 7 0M3.5 7c2.5-4 5-4 7 0s4.5 4 7 0',
     konus: 'M4.5 5.5h15v10h-7l-4.5 4v-4h-3.5zM8.5 10.5h7',
     kaynak: 'M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3zM9 9h5M9 12.5h5',
-    zil: 'M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5zM10 20.5h4'
+    zil: 'M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5zM10 20.5h4',
+    zarf: 'M3.5 6.5h17v11h-17zM4 7.5l8 6 8-6'
   };
   Object.keys(EK).forEach(function (k) { if (!SIMGE[k]) SIMGE[k] = EK[k]; });
   /* simge('ev') ya da simge('M4 4h16…') — süs öğesidir (aria-hidden). */
@@ -668,7 +669,7 @@
     var ic = el('div', { class: 'kt-ic' },
       baslik ? el('b', { class: 'kt-baslik' }, baslik) : null,
       icerik != null && icerik !== '' ? (typeof icerik === 'string' ? el('p', icerik) : icerik) : null);
-    if (s.neden) ic.appendChild(el('details', { class: 'kt-neden' }, el('summary', 'Neden?', simge('okasagi', { boyut: 18 })), el('div', { class: 'kt-neden-ic' }, typeof s.neden === 'string' ? el('p', s.neden) : s.neden)));
+    if (s.neden) ic.appendChild(el('details', { class: 'kt-neden' }, el('summary', s.nedenAd || 'Neden?', simge('okasagi', { boyut: 18 })), el('div', { class: 'kt-neden-ic' }, typeof s.neden === 'string' ? el('p', s.neden) : s.neden)));
     return el('div', { class: 'kt kt-' + ad, role: 'note', 'aria-label': k.ad }, el('span', { class: 'kt-simge' }, simge(k.simge, { boyut: 22 })), ic);
   }
   /* liste([{simge, metin, alt, anahtar}], {ilerleme:true, isaretli:[anahtar…], degisti:fn(anahtar, acik), etiket})
@@ -724,6 +725,19 @@
     if (oz) Object.keys(oz).forEach(function (k) { o[k] = oz[k]; });
     return el('h2', o, el('span', { class: 'kb-simge' }, simge(sim, { boyut: 20 })), el('span', metin));
   }
+  /* davet({simge, metin, eylem:{ad, tikla, simge, tur}}) → boş durum: küçük simge + tek cümle + tek düğme (kart içinde tek satır). */
+  function davet(s) {
+    return el('div', { class: 'dv' },
+      el('span', { class: 'dv-simge' }, simge(s.simge || 'bilgi', { boyut: 22 })),
+      el('p', { class: 'dv-metin' }, s.metin),
+      s.eylem ? dugme(s.eylem.ad, { tur: s.eylem.tur || 'ikinci', simge: s.eylem.simge, sinif: 'kucuk', tikla: s.eylem.tikla }) : null);
+  }
+  /* neden('tek cümle' | null, 'ayrıntı' | öğe, {ad:'Neden?'}) → tek cümle + katlanır ayrıntı (uzun gerekçe burada durur). */
+  function neden(cumle, ayrinti, s) {
+    return el('div', { class: 'nd' }, cumle ? el('p', cumle) : null,
+      el('details', { class: 'kt-neden' }, el('summary', (s && s.ad) || 'Neden?', simge('okasagi', { boyut: 18 })),
+        el('div', { class: 'kt-neden-ic' }, typeof ayrinti === 'string' ? el('p', ayrinti) : ayrinti)));
+  }
   /* sutunlu([kart, kart…]) → iki sütuna yükseklik dengeli dağılan kartlar (CSS sütunları; okuma sırası = DOM sırası). */
   function sutunlu(cocuklar) { return el('div', { class: 'sutunlu' }, cocuklar); }
   /* Klavye mi, işaretçi mi? (tabindex=-1 başlıklardaki odak çerçevesi yalnız klavyede görünür.) */
@@ -739,7 +753,7 @@
     pencere: pencere, pencereAcik: pencereAcik, onayla: onayla, bildir: bildir,
     alan: alan, girdi: girdi, metinAlani: metinAlani, secim: secim, sayiAlani: sayiAlani, cipSecim: cipSecim, dyb: dyb, anahtar: anahtar,
     sekmeler: sekmeler, akordeon: akordeon, tablo: tablo, cubuk: cubuk, rozet: rozet, etiket: etiket,
-    kart: kart, satir: satir, bos: bos, bilgi: bilgi, dugme: dugme, kutu: kutu, baslik: baslik, liste: liste, yardim: yardim, sutunlu: sutunlu,
+    kart: kart, satir: satir, bos: bos, bilgi: bilgi, dugme: dugme, kutu: kutu, baslik: baslik, liste: liste, yardim: yardim, sutunlu: sutunlu, davet: davet, neden: neden,
     cubukGrafik: cubukGrafik, cizgiGrafik: cizgiGrafik, halka: halka,
     dosyaIndir: dosyaIndir, dosyaSec: dosyaSec, kopyala: kopyala, oneriAc: oneriAc
   };

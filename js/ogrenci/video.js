@@ -535,8 +535,37 @@
     return kart;
   }
 
-  function ciz(kap) {
+  /* Bugün › "Yarım kalan video": en yeni bitmemiş konum kaydı ve ait olduğu video → {v, k, gom} ya da null.
+     Önce konum kayıtlarına bakılır; kayıt yoksa video listesi hiç taranmaz. */
+  function yarimKalan() {
+    var o = V.al('videoKonum', {}) || {}, adaylar = [];
+    Object.keys(o).forEach(function (a) {
+      var k = K.oku(o[a]);
+      if (!k || k.bitti || (k.sira === null && k.sn < K.EN_AZ)) return;
+      adaylar.push({ a: a, k: k });
+    });
+    if (!adaylar.length) return null;
+    adaylar.sort(function (x, y) { return (x.k.z || '') < (y.k.z || '') ? 1 : -1; });
+    var harita = {};
+    (V.al('videolar', []) || []).forEach(function (v) { if (!v || v.izlendi) return; var a = konumAnahtar(v); if (a && !harita[a]) harita[a] = v; });
+    for (var i = 0; i < adaylar.length; i++) {
+      var v = harita[adaylar[i].a];
+      if (v) { var c = adresCoz(v.adres); return { v: v, k: adaylar[i].k, gom: !!(c && c.yt && gomIzinli()) }; }
+    }
+    return null;
+  }
+  /* Bugün'deki "Devam et": Videolar ekranını açar; oynatıcı (veri tasarrufu ve YouTube onayı sorularıyla) kaldığı yerden başlar. */
+  function devam(id) { CM.ekran.git('video', { ac: id }); }
+
+  function ciz(kap, param) {
     var L = V.al('videolar', []) || [];
+    if (param && typeof param === 'object' && param.ac) {
+      var hedef = L.filter(function (x) { return x && x.id === param.ac; })[0];
+      if (hedef) {
+        suz.ders = ''; suz.kaynak = ''; if (hedef.liste) suz.acikGrup[hedef.liste] = true;
+        if (adresCoz(hedef.adres) && adresCoz(hedef.adres).yt && gomIzinli()) setTimeout(function () { if (CM.ekran.aktif() === 'video' && !ui.pencereAcik()) buradaOynat(hedef); }, 80);
+      }
+    }
     if (!L.length) {
       kap.appendChild(ui.kart(null, ui.bos({ simge: 'video', baslik: 'Henüz video eklemedin', metin: 'İzlediğin ders videolarını ekle; hangisinde, kaçıncı dakikada kaldığını burada tut. Tek video, bütün bir YouTube oynatma listesi ya da tek seferde çok sayıda bağlantı ekleyebilirsin.', eylem: { ad: 'İlk videonu ekle', tikla: function () { videoPencere(null); } } })));
       kap.appendChild(el('div', { class: 'dugmeler' },
@@ -606,5 +635,5 @@
   }
 
   CM.ekran.kaydet({ kod: 'video', ad: 'Videolar', simge: 'video', sira: 60, grup: 'daha', ciz: ciz });
-  CM.video = { adresCoz: adresCoz, devamAdresi: devamAdresi, gomAdresi: gomAdresi };
+  CM.video = { adresCoz: adresCoz, devamAdresi: devamAdresi, gomAdresi: gomAdresi, yarimKalan: yarimKalan, devam: devam };
 })();

@@ -300,38 +300,48 @@
 
   /* ════════ ekran ════════ */
   function ciz(kap) {
-    var bugun = T.bugun(), hb = T.haftaBasi(bugun), L = liste(), h = D.haftaOzet(hb), sol = el('div', { class: 'yigin genis' }, null), sag = el('div', { class: 'yigin genis' });
+    var bugun = T.bugun(), hb = T.haftaBasi(bugun), L = liste(), h = D.haftaOzet(hb), kartlar = [];
     var ust = el('section', { class: 'kart', 'aria-label': 'Dışarıdan derslerim' },
-      el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Dışarıdan aldığım dersler'), h.adet ? ui.rozet('Bu hafta ' + sureYaz(h.dk), 'mavi') : null),
-      el('p', { class: 'ikincil' }, 'Özel ders, kurs, etüt, okulun destek kursu ya da online canlı ders. Saatleri plana sabit blok olarak girer, o saatler çalışmaya ayrılmaz. Ücret, ödeme ve hoca telefonu yazılmaz.'));
+      el('div', { class: 'kart-ust' }, ui.baslik('kisi', 'Derslerim'), h.adet ? ui.rozet('Bu hafta ' + sureYaz(h.dk), 'mavi') : null));
     var gorunen = L.filter(function (x) { return x.tekrar !== 'tek' || x.tarih >= bugun; });
-    if (!gorunen.length) ust.appendChild(ui.bos({ simge: 'kisi', baslik: 'Henüz dışarıdan dersin yok', metin: 'Aldığın bir ders varsa ekle: Bugün ekranında ders günü hatırlatılır, hocaya soracakların hazır bekler.', eylem: { ad: 'Ders ekle', tikla: D.dersEkle } }));
-    else {
+    if (!gorunen.length) {
+      /* Boş durum: örnek kart + ne kazandıracağı (3 simgeli madde) + tek düğme */
+      ust.appendChild(el('div', { class: 'dd-ornek' }, el('span', { class: 'etiket sakin' }, 'Örnek'), el('b', 'Salı 18.00 · Matematik'), el('span', 'Özel ders · 1 sa')));
+      ust.appendChild(el('ul', { class: 'dd-kazanc' },
+        el('li', ui.simge('zil', { boyut: 22 }), el('span', 'Ders günü hatırlatılır')),
+        el('li', ui.simge('konus', { boyut: 22 }), el('span', 'Hocaya soruların hazır bekler')),
+        el('li', ui.simge('odev', { boyut: 22 }), el('span', 'Ödevin Bugün’e düşer'))));
+      ust.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Ders ekle', { tur: 'ana', simge: 'arti', tikla: D.dersEkle })));
+    } else {
       ust.appendChild(el('div', { class: 'liste' }, gorunen.map(function (x) {
         var alt = x.tekrar === 'tek' ? gunYaz(x.tarih) + ' · tek seferlik' : 'Her ' + T.GUN[x.gun].toLocaleLowerCase('tr');
         return ui.satir({ simge: 'kisi', baslik: baslik(x), alt: alt + ' · ' + x.saat + '–' + bitis(x.saat, x.sure) + (x.hoca ? ' · ' + x.hoca : ''), etiket: baslik(x) + ', ' + alt + ': düzelt ya da sil', tikla: function () { dersPencere(x); } });
       })));
-      ust.appendChild(el('div', ui.dugme('Ders ekle', { tur: 'ikinci', simge: 'arti', tikla: D.dersEkle })));
+      ust.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Ders ekle', { tur: 'ikinci', simge: 'arti', tikla: D.dersEkle })));
     }
-    sol.appendChild(ust);
+    ust.appendChild(el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', el('b', 'Gizlilik: '), 'ücret, ödeme ve hoca telefonu yazılmaz.')));
+    kartlar.push(ust);
 
     var yakin = D.olaylar(bugun, T.ekle(bugun, 13));
-    if (yakin.length) sol.appendChild(ui.kart('Önümüzdeki 14 gün', el('div', { class: 'liste' }, yakin.slice(0, 10).map(function (o) {
+    if (yakin.length) kartlar.push(ui.kart(ui.baslik('takvim', 'Önümüzdeki 14 gün'), el('div', { class: 'liste' }, yakin.slice(0, 10).map(function (o) {
       return ui.satir({ simge: 'takvim', baslik: baslik(o.ders), alt: (o.tarih === bugun ? 'Bugün' : gunYaz(o.tarih)) + ' · ' + o.saat + '–' + bitis(o.saat, o.sure) + (o.tasindi ? ' · ertelendi' : ''), etiket: baslik(o.ders) + ' ' + gunYaz(o.tarih) + ': soruları gör, not yaz, iptal ya da ertele', tikla: function () { D.dersPencere(o); } });
-    })), el('p', { class: 'ikincil' }, 'Bir derse dokun: soruların, ders sonu notu, iptal ve erteleme. İptal ya da erteleyince o haftanın planı kendini düzeltir.')));
+    })), ui.neden('Bir derse dokun: sorular, ders notu, iptal ve erteleme.', 'İptal ya da erteleyince o haftanın planı kendini düzeltir.')));
 
     var S0 = acikSorular(null);
-    sag.appendChild(ui.kart('Hocaya soracaklarım (' + S0.length + ')', S0.length ? el('div', { class: 'tk-tekrar-liste' }, S0.slice(0, 40).map(function (s) { return soruOge(s); })) : el('p', { class: 'ikincil' }, 'Soru işaretlemediysin. Yanlış defterinde, test kaydında ve konu penceresinde “Hocaya soracaklarıma ekle” düğmesi var.')));
+    kartlar.push(ui.kart(ui.baslik('konus', 'Hocaya soracaklarım (' + S0.length + ')'), S0.length ? el('div', { class: 'tk-tekrar-liste' }, S0.slice(0, 40).map(function (s) { return soruOge(s); }))
+      : ui.davet({ simge: 'soru', metin: 'Takıldığın soruyu yanlış defterinden buraya gönder.', eylem: CM.ekran.var('test') ? { ad: 'Yanlış defterine git', simge: 'oksag', tikla: function () { CM.ekran.git('test', 'yanlis'); } } : null })));
     var O = D.acikOdevler();
-    sag.appendChild(ui.kart('Ders ödevlerim (' + O.length + ')', O.length ? el('div', { class: 'liste' }, O.map(odevSatir)) : el('p', { class: 'ikincil' }, 'Bekleyen ders ödevin yok. Ödev, ders sonu notuna yazılınca burada, Bugün ekranında ve Takvim’de görünür.')));
+    kartlar.push(ui.kart(ui.baslik('odev', 'Ders ödevlerim (' + O.length + ')'), O.length ? el('div', { class: 'liste' }, O.map(odevSatir))
+      : ui.davet({ simge: 'tik', metin: 'Ders sonu notuna yazdığın ödev burada görünür.', eylem: CM.ekran.var('takvim') ? { ad: 'Takvime git', simge: 'oksag', tikla: function () { CM.ekran.git('takvim'); } } : null })));
     var N = notlar().sort(function (a, b) { return a.tarih < b.tarih ? 1 : -1; }).slice(0, 8);
-    if (N.length) sag.appendChild(ui.akordeon('Son ders notlarım (' + N.length + ')', el('div', { class: 'yigin' }, N.map(function (n) {
+    if (N.length) kartlar.push(ui.akordeon('Son ders notlarım (' + N.length + ')', el('div', { class: 'yigin' }, N.map(function (n) {
       var x = L.filter(function (d) { return d.id === n.dersId; })[0];
       return el('div', { class: 'tk-yanlis' }, el('h3', (x ? baslik(x) : 'Ders') + ' · ' + gunYaz(n.tarih)),
         n.islendi ? el('p', el('b', 'İşlenen: '), n.islendi) : null, n.odev ? el('p', el('b', 'Ödev: '), n.odev + (n.teslim ? ' (teslim ' + gunYaz(n.teslim) + ')' : '') + (n.odevBitti ? ' · yapıldı' : '')) : null,
         n.sonraki ? el('p', el('b', 'Derse kadar: '), n.sonraki) : null);
     }))));
-    kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, sol, sag)));
+    kap.appendChild(el('p', { class: 'gu-giris' }, 'Özel ders, kurs ya da etüt aldığın saatleri ekle; plan o saatleri boş bırakır.'));
+    kap.appendChild(el('div', { class: 'tk-kap' }, ui.sutunlu(kartlar)));
   }
 
   CM.ekran.kaydet({ kod: 'disders', ad: 'Dışarıdan dersler', kisaAd: 'Dersler', simge: 'kisi', sira: 55, grup: 'daha', ciz: ciz });

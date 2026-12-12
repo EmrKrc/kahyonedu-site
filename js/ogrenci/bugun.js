@@ -742,12 +742,26 @@
         ilanVar && CM.ekran.var('ilan') ? ui.dugme('Kamu ilanları', { tur: 'sade', tikla: function () { CM.ekran.git('ilan'); } }) : null));
   }
 
+  /* Yarım kalan video: en yeni bitmemiş konum kaydı (CM.video.yarimKalan); kayıt yoksa kart çıkmaz. */
+  function videoKart() {
+    if (!CM.video || !CM.video.yarimKalan || !CM.videoKonum || !CM.ekran.var('video')) return null;
+    var y = null; try { y = CM.video.yarimKalan(); } catch (e) { y = null; }
+    if (!y) return null;
+    var et = CM.videoKonum.etiket(y.k), o = CM.videoKonum.oran(y.k);
+    return el('section', { class: 'kart b-video', 'aria-label': 'Yarım kalan video' },
+      ui.baslik('video', 'Yarım kalan video'),
+      el('p', { class: 'b-video-ad' }, el('b', y.v.baslik)),
+      et ? el('p', { class: 'rakam' }, et.charAt(0).toLocaleUpperCase('tr') + et.slice(1) + '.') : null,
+      y.k.sure ? ui.cubuk(o, { etiket: y.v.baslik + ' ilerlemesi' }) : null,
+      el('div', { class: 'dugmeler' }, ui.dugme('Devam et', { tur: 'ana', simge: 'oynat', etiket: y.v.baslik + ': kaldığın yerden devam et', tikla: function () { CM.video.devam(y.v.id); } })));
+  }
+
   function ciz(kap) {
     if (tik) { clearInterval(tik); tik = null; }
     gelenIsle();
     var sol = el('div', { class: 'bugun-kol' }), sag = el('div', { class: 'bugun-kol' });
     var kok = el('div', { class: 'bugun' }, selam(), sol, sag);
-    [CM.karne ? CM.karne.bugunKart() : null, CM.mektup ? CM.mektup.bugunKart() : null, CM.baslangic ? CM.baslangic.kart() : null, oneriKart(), CM.vakit ? CM.vakit.kart() : null, CM.disders ? CM.disders.bugunKart() : null, dersKart(), hedefKart(), haftaKart()].forEach(function (k) { if (k) sol.appendChild(k); });
+    [CM.karne ? CM.karne.bugunKart() : null, CM.mektup ? CM.mektup.bugunKart() : null, CM.baslangic ? CM.baslangic.kart() : null, oneriKart(), CM.vakit ? CM.vakit.kart() : null, CM.disders ? CM.disders.bugunKart() : null, dersKart(), videoKart(), hedefKart(), haftaKart()].forEach(function (k) { if (k) sol.appendChild(k); });
     var soz = CM.soz ? CM.soz.serit() : null; if (soz) soz.classList.add('b-soz');
     [CM.aile ? CM.aile.pazarKart() : null, sayacSinav(), CM.sinavHaftasi ? CM.sinavHaftasi.bugunKart() : null, yaklasanKart(), soz, tekrarKart(), odevKart(), CM.guclu ? CM.guclu.bugunKart() : null, paylasKart(), dinlenmeKart(), ilkGunKart(), yedekKart()].forEach(function (k) { if (k) sag.appendChild(k); });
     // GİDİŞAT · isteğe bağlı küçük kartlar: "Bugün nasıldı?" (akşam, ilk kayıttan sonra) · "Buna neden başladın?" (ilk hafta)

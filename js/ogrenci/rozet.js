@@ -53,23 +53,35 @@
     try { var d = CM.gidisat && CM.gidisat.hedefDurum ? CM.gidisat.hedefDurum() : null; return !!(d && d.testler.length && d.testler.every(function (t) { return t.hedef != null; })); } catch (e) { return false; }
   }
 
+  function planGunSayisi() { var p = nesne('plan'), n = 0; [0, 1, 2, 3, 4, 5, 6].forEach(function (g) { if (Array.isArray(p[g]) && p[g].some(function (b) { return b && b.dk > 0 && !b.hafta; })) n++; }); return n; }
+  function hedefIlerleme() {
+    try { var d = CM.gidisat && CM.gidisat.hedefDurum ? CM.gidisat.hedefDurum() : null; if (d && d.testler.length) return [d.testler.filter(function (t) { return t.hedef != null; }).length, d.testler.length]; } catch (e) { /* bilinmiyor */ }
+    return null;
+  }
+
+  /* g = grup (1 Başlangıç · 2 Düzen · 3 Tekrar · 4 Kendine iyi bak) · eylem = kısa eylem cümlesi · git = [ekran, param, düğme adı]
+     ilerle() = [yapılan, gereken] (yalnız kendi ilerlemen; "Sıradaki rozetin" kartı için, yoksa 0/1 sayılır). */
+  var GRUPLAR = [null, { ad: 'Başlangıç', simge: 'filiz' }, { ad: 'Düzen', simge: 'takvim' }, { ad: 'Tekrar', simge: 'tekrar' }, { ad: 'Kendine iyi bak', simge: 'kalp' }];
   var ROZETLER = [
-    { kod: 'ilk-kayit', ad: 'İlk kayıt', simge: 'tik', nasil: 'İlk çalışma süreni ya da ilk test kaydını gir.',
+    { kod: 'ilk-kayit', g: 1, ad: 'İlk kayıt', simge: 'tik', eylem: 'İlk çalışma süreni ya da test kaydını gir.', git: ['bugun', null, 'Bugüne git'],
       kosul: function () { return Object.keys(nesne('gunler')).length > 0 || dizi('testler').length > 0; } },
-    { kod: 'ilk-plan', ad: 'Haftayı kurdun', simge: 'takvim', nasil: 'Haftalık planında en az üç güne blok yaz.',
-      kosul: function () { var p = nesne('plan'), n = 0; [0, 1, 2, 3, 4, 5, 6].forEach(function (g) { if (Array.isArray(p[g]) && p[g].some(function (b) { return b && b.dk > 0 && !b.hafta; })) n++; }); return n >= 3; } },
-    { kod: 'hedef-net', ad: 'Hedefini yazdın', simge: 'hedef', nasil: 'Hedef ekranında bütün testlerin için hedef net yaz.', kosul: hedefTam },
-    { kod: 'deneme-bakis', ad: 'Denemeye sakin bakış', simge: 'grafik', nasil: 'Bir denemeden sonra üç soruluk değerlendirmeyi yaz.',
+    { kod: 'ilk-plan', g: 2, ad: 'Haftayı kurdun', simge: 'takvim', eylem: 'Planında en az üç güne blok yaz.', git: ['plan', null, 'Plana git'],
+      ilerle: function () { return [planGunSayisi(), 3]; }, kosul: function () { return planGunSayisi() >= 3; } },
+    { kod: 'hedef-net', g: 1, ad: 'Hedefini yazdın', simge: 'hedef', eylem: 'Bütün testlerin için hedef net yaz.', git: ['hedef', null, 'Hedefe git'], ilerle: hedefIlerleme, kosul: hedefTam },
+    { kod: 'deneme-bakis', g: 2, ad: 'Denemeye sakin bakış', simge: 'grafik', eylem: 'Bir denemeden sonra üç soruluk değerlendirmeyi yaz.', git: ['deneme', null, 'Denemelere git'],
       kosul: function () { return dizi('denemeler').some(function (k) { return k && k.bakis && (k.bakis.sure || k.bakis.takildi || k.bakis.degisim); }); } },
-    { kod: 'konu-pekisti', ad: 'Bir konu pekişti', simge: 'kitap', nasil: 'Bir konuyu tekrarlarıyla “pekişti” durumuna getir.',
+    { kod: 'konu-pekisti', g: 3, ad: 'Bir konu pekişti', simge: 'kitap', eylem: 'Bir konuyu tekrarlarıyla pekiştir.', git: ['konu', null, 'Konulara git'],
       kosul: function () { var K = nesne('konular'); return Object.keys(K).some(function (id) { return K[id] && K[id].d >= 2; }); } },
-    { kod: 'tekrar-10', ad: 'On tekrar', simge: 'tekrar', nasil: 'Tekrar merdiveninde toplam on basamak çık.', kosul: function () { return tekrarSayisi() >= 10; } },
-    { kod: 'yanlis-10', ad: 'On yanlış kapandı', simge: 'not', nasil: 'Yanlış defterinden on soruyu yeniden çözüp kapat.', kosul: function () { return kapananYanlis() >= 10; } },
-    { kod: 'ilk-yedek', ad: 'İlk yedek', simge: 'indir', nasil: 'Ayarlar’dan bir yedek dosyası indir.', kosul: function () { return typeof V.ic('sonYedek') === 'string'; } },
-    { kod: 'dinlenme', ad: 'Dinlenmeyi bildin', simge: 'ay', nasil: 'Çalıştığın bir haftada dinlenme gününü gerçekten dinlenerek geçir.', kosul: dinlenmeUyumu },
-    { kod: 'bes-dakika', ad: 'Zor günde başladın', simge: 'oynat', nasil: 'İçinden gelmeyen bir gün “Yalnız 5 dakika” ile başla.',
+    { kod: 'tekrar-10', g: 3, ad: 'On tekrar', simge: 'tekrar', eylem: 'Tekrar merdiveninde on basamak çık.', git: ['tekrar', null, 'Tekrara git'],
+      ilerle: function () { return [tekrarSayisi(), 10]; }, kosul: function () { return tekrarSayisi() >= 10; } },
+    { kod: 'yanlis-10', g: 3, ad: 'On yanlış kapandı', simge: 'not', eylem: 'Yanlış defterinden on soruyu yeniden çöz.', git: ['test', 'yanlis', 'Yanlış defterine git'],
+      ilerle: function () { return [kapananYanlis(), 10]; }, kosul: function () { return kapananYanlis() >= 10; } },
+    { kod: 'ilk-yedek', g: 1, ad: 'İlk yedek', simge: 'indir', eylem: 'Ayarlar’dan bir yedek dosyası indir.', git: ['ayarlar', 'veri', 'Yedek al'], kosul: function () { return typeof V.ic('sonYedek') === 'string'; } },
+    { kod: 'dinlenme', g: 4, ad: 'Dinlenmeyi bildin', simge: 'ay', eylem: 'Dinlenme gününde gerçekten dinlen.', git: ['bugun', null, 'Bugüne git'], kosul: dinlenmeUyumu },
+    { kod: 'bes-dakika', g: 4, ad: 'Zor günde başladın', simge: 'oynat', eylem: 'İçinden gelmeyen bir gün 5 dakikayla başla.', git: ['destek', null, 'Zor günlere git'],
       kosul: function () { return (nesne('destek').besDk || []).some(function (x) { return x && x.sonuc; }); } },
-    { kod: 'dort-hafta', ad: 'Dört hafta düzen', simge: 'duzen', nasil: 'Haftalık gün hedefini dört hafta üst üste tut.', kosul: function () { return enUzunDuzen() >= 4; } }
+    { kod: 'dort-hafta', g: 2, ad: 'Dört hafta düzen', simge: 'duzen', eylem: 'Haftalık gün hedefini dört hafta üst üste tut.', git: ['plan', null, 'Plana git'],
+      ilerle: function () { return [enUzunDuzen(), 4]; }, kosul: function () { return enUzunDuzen() >= 4; } }
   ];
 
   /* ---------- denetim ---------- */
@@ -101,24 +113,61 @@
   if (CM.olay) CM.olay.dinle('acilis-bitti', planla);
 
   /* ---------- ekran ---------- */
+  /* Madalya: kilitliyken kesik çizgi + küçük kilit (yazı soluklaşmaz); kazanılınca grubunun rengiyle dolu. */
+  function madalya(r, kazanildi) {
+    var s = ui.svgEl;
+    return s('svg', { class: 'rz-madalya', viewBox: '0 0 56 72', width: 56, height: 72, 'aria-hidden': 'true', focusable: 'false' },
+      s('path', { class: 'rz-kurdele', d: 'M17 42l-5 26 9-6 6 8 4-24zM39 42l5 26-9-6-6 8-4-24z' }),
+      s('circle', { class: 'rz-daire', cx: 28, cy: 28, r: 24 }),
+      s('circle', { class: 'rz-ic', cx: 28, cy: 28, r: 19 }),
+      s('path', { class: 'rz-simge', d: ui.SIMGE[r.simge] || ui.SIMGE.rozet, transform: 'translate(16 16)' }),
+      kazanildi ? null : s('g', { class: 'rz-kilit', transform: 'translate(36 38)' }, s('circle', { cx: 9, cy: 9, r: 9.5 }), s('path', { d: 'M5.2 8.4h7.6v5.6H5.2zM6.6 8.4V6.8a2.4 2.4 0 0 1 4.8 0v1.6' })));
+  }
+  function gitDugme(r, tur) {
+    if (!r.git || !CM.ekran.var(r.git[0])) return null;
+    return ui.dugme(r.git[2], { tur: tur || 'ikinci', sinif: 'kucuk', simge: 'oksag', etiket: r.ad + ': ' + r.git[2], tikla: function () { CM.ekran.git(r.git[0], r.git[1] || undefined); } });
+  }
+  function ilerleme(r) {
+    var p = null; try { p = r.ilerle ? r.ilerle() : null; } catch (e) { p = null; }
+    if (!p || !(p[1] > 0)) return { n: 0, t: 1 };
+    return { n: Math.max(0, Math.min(+p[0] || 0, p[1])), t: p[1] };
+  }
   function ciz(kap) {
     denetle(true);
     var R = nesne('rozetler');
-    var kazanilan = ROZETLER.filter(function (r) { return R[r.kod]; }).sort(function (a, b) { return R[a.kod] < R[b.kod] ? 1 : -1; });
-    var kalan = ROZETLER.filter(function (r) { return !R[r.kod]; });
-    kap.appendChild(el('section', { class: 'kart sakin', 'aria-label': 'Rozetler hakkında' },
-      el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Rozetlerin'), ui.rozet(kazanilan.length + ' / ' + ROZETLER.length, kazanilan.length ? 'iyi' : null)),
-      el('p', 'Rozetler süreye ya da kesintisiz güne değil, iyi çalışma alışkanlıklarına verilir. Her biri bir kez kazanılır; puan, sıralama ve sürpriz ödül yoktur.')));
-    function kutu(r, tarih) {
-      return el('li', { class: 'gd-rozet' + (tarih ? ' kazanildi' : '') },
-        el('span', { class: 'gd-rozet-simge', 'aria-hidden': 'true' }, ui.simge(r.simge, { boyut: 26 })),
-        el('span', { class: 'gd-rozet-govde' },
-          el('b', r.ad),
-          tarih ? el('span', { class: 'ikincil' }, (T.gecerli(tarih) ? T.trTarih(tarih, { yil: true }) + ' · ' : '') + 'kazanıldı') : el('span', { class: 'ikincil' }, 'Nasıl kazanılır: ' + r.nasil)));
+    var kazanilan = ROZETLER.filter(function (r) { return R[r.kod]; }), kalan = ROZETLER.filter(function (r) { return !R[r.kod]; });
+    function oge(r) {
+      var tarih = R[r.kod];
+      return el('li', { class: 'rz rz-g' + r.g + (tarih ? ' kazanildi' : '') }, madalya(r, !!tarih),
+        el('div', { class: 'rz-govde' }, el('b', { class: 'rz-ad' }, r.ad),
+          tarih ? el('span', { class: 'rz-durum' }, ui.simge('tik', { boyut: 18 }), T.gecerli(tarih) ? T.trTarih(tarih, { yil: true }) + ' · kazandın' : 'Kazandın')
+            : [el('span', { class: 'gizli' }, 'Kilitli. '), el('span', { class: 'rz-eylem' }, r.eylem), gitDugme(r)]));
     }
-    if (kazanilan.length) kap.appendChild(ui.kart('Kazandıkların', el('ul', { class: 'gd-rozetler' }, kazanilan.map(function (r) { return kutu(r, R[r.kod]); }))));
-    else kap.appendChild(ui.kart(null, ui.bos({ simge: 'rozet', baslik: 'Henüz rozetin yok', metin: 'İlk rozet, ilk çalışma süreni ya da ilk test kaydını girdiğinde gelir.', eylem: { ad: 'Bugün ekranına git', tikla: function () { CM.ekran.git('bugun'); } } })));
-    if (kalan.length) kap.appendChild(ui.kart('Sıradakiler', el('ul', { class: 'gd-rozetler' }, kalan.map(function (r) { return kutu(r, null); }))));
+    var kartlar = [el('section', { class: 'kart sakin', 'aria-label': 'Rozetler hakkında' },
+      el('div', { class: 'kart-ust' }, ui.baslik('rozet', 'Rozetlerin'), ui.rozet(kazanilan.length + ' / ' + ROZETLER.length, kazanilan.length ? 'iyi' : null)),
+      ui.cubuk(kazanilan.length / ROZETLER.length, { etiket: 'Rozetler: ' + ROZETLER.length + ' rozetten ' + kazanilan.length + ' tanesi kazanıldı' }),
+      ui.neden('İyi alışkanlıklara verilir; her biri bir kez kazanılır.', 'Süre yarışı, kesintisiz gün serisi, puan, sıralama ve sürpriz ödül yoktur. Yalnız kendi ilerlemeni görürsün.'))];
+    /* Sıradaki rozet: yalnız kendi ilerlemen; en yakın olan, eşitlikte listedeki ilk rozet. */
+    if (kalan.length) {
+      var sec = null, enOran = -1;
+      kalan.forEach(function (r) { var p = ilerleme(r), o = p.n / p.t; if (o > enOran) { enOran = o; sec = { r: r, p: p }; } });
+      kartlar.push(el('section', { class: 'kart vurgu', 'aria-label': 'Sıradaki rozet' },
+        ui.baslik('yildiz', enOran >= 0.5 ? 'Sıradaki rozetine çok az kaldı' : kazanilan.length ? 'Sıradaki rozetin' : 'İlk rozetin seni bekliyor'),
+        el('div', { class: 'rz-sira rz-g' + sec.r.g }, madalya(sec.r, false),
+          el('div', { class: 'rz-govde' }, el('b', { class: 'rz-ad' }, sec.r.ad), el('span', { class: 'rz-eylem' }, sec.r.eylem),
+            sec.p.t > 1 ? [ui.cubuk(enOran, { etiket: sec.r.ad + ' ilerlemesi' }), el('span', { class: 'rz-sira-say rakam' }, sec.p.n + ' / ' + sec.p.t)] : null)),
+        el('div', { class: 'dugmeler' }, gitDugme(sec.r, 'ana'))));
+    } else {
+      kartlar.push(ui.kart(null, ui.kutu('iyi', 'Bütün rozetleri kazandın', 'Alışkanlıkların yerinde; aynı düzenle devam.')));
+    }
+    GRUPLAR.forEach(function (g, i) {
+      if (!g) return;
+      var L = ROZETLER.filter(function (r) { return r.g === i; }), k = L.filter(function (r) { return R[r.kod]; }).length;
+      kartlar.push(el('section', { class: 'kart', 'aria-label': g.ad + ' rozetleri' },
+        el('div', { class: 'kart-ust' }, ui.baslik(g.simge, g.ad), ui.rozet(k + ' / ' + L.length, k ? 'iyi' : null)),
+        el('ul', { class: 'rz-izgara' }, L.map(oge))));
+    });
+    kap.appendChild(ui.sutunlu(kartlar));
   }
 
   CM.ekran.kaydet({ kod: 'rozet', ad: 'Rozetler', simge: 'rozet', sira: 110, grup: 'daha', ciz: ciz });
