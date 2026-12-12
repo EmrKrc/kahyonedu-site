@@ -1,8 +1,9 @@
-/* Kahyon Çalışma Masası · Tekrar ekranı — aralıklı tekrar (merdiven 1-3-7-14-30 gün).
+/* Kahyon Çalışma Masası · Tekrar ekranı — aralıklı tekrar (FSRS-5, js/ogrenci/fsrs.js; 12.12'den önce sabit merdiven 1-3-7-14-30 gün).
    İki parça: (1) CM.takip.hesap = saf işlevler (tarih ve kural hesabı; CM.veri/CM.sinav'a dokunmaz, birim denemesi
    _deneme/takip-tekrar.html), (2) ekran ve kayıt işlemleri.
-   Konu kaydı: konular[id] = {d:0|1|2, b:0..5, son:'ISO', sonraki:'ISO'|null, el:1 (elle pekişti), o:{önceki kayıt}}.
-   b = tamamlanan tekrar sayısı; b. basamaktaki konu MERDIVEN[b] gün sonra yeniden sorulur; b 5 olunca konu pekişir. */
+   Konu kaydı: konular[id] = {d:0|1|2, b:0..5, son:'ISO', sonraki:'ISO'|null, f:{s,z,n,l} (FSRS kartı; eski kayıtta yok), el:1 (elle pekişti), o:{önceki kayıt}}.
+   Dört değerlendirme: 1 Unuttum · 2 Zor · 3 İyi · 4 Kolay. b = önerilen aralığın 3/7/14/30/60 gün eşiklerinden kaçını geçtiği; b 5 olunca konu pekişir.
+   Eski kayıtlar bozulmaz: f yoksa kart, eski basamaktan türetilir. */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
@@ -10,6 +11,7 @@
 
   /* ════════ 1. saf hesap ════════ */
   var MERDIVEN = [1, 3, 7, 14, 30], SON = MERDIVEN.length;
+  var BANT = ['aralık 1–2 gün', 'aralık 3–6 gün', 'aralık 7–13 gün', 'aralık 14–29 gün', 'aralık 30–59 gün'];   // FSRS önerisine göre kalıcılık bantları
   function iki(n) { return ('0' + n).slice(-2); }
   function coz(iso) { var p = String(iso).slice(0, 10).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function isoYaz(d) { return d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate()); }
@@ -53,18 +55,21 @@
     sonraki: function (bugun, b, s) { return H.tarih(bugun, H.aralik(b, s && s.kalan).gun, s); },
 
     /* ── durum geçişleri: yeni konu kaydı döner, eskisini değiştirmez ── */
-    /* Konu "çalışıldı" işaretlendi: merdivenin başı, ilk tekrar 1 gün sonra. */
-    calisildi: function (bugun, s) { return { d: 1, b: 0, son: bugun, sonraki: H.sonraki(bugun, 0, s) }; },
-    /* "İyi hatırladım" ya da kısa test geçti: bir basamak yukarı; son basamak da geçildiyse pekişti. */
-    iyi: function (k, bugun, s) {
-      var b = Math.min(SON, basamak(k) + 1);
-      if (b >= SON) return { d: 2, b: SON, son: bugun, sonraki: null };
-      return { d: 1, b: b, son: bugun, sonraki: H.sonraki(bugun, b, s) };
+    /* Konu "çalışıldı" işaretlendi: kalıcılık 1 gün, ilk tekrar yarın. */
+    calisildi: function (bugun, s) { var f = CM.fsrs.konuIlk(); f.son = bugun; return { d: 1, b: 0, son: bugun, sonraki: H.sonraki(bugun, 0, s), f: f }; },
+    /* Dört dereceli değerlendirme (FSRS-5): gr 1 Unuttum · 2 Zor · 3 İyi · 4 Kolay.
+       Sonraki tarih, önerilen aralığın sınava kalan güne göre kısıtlanmış ve dinlenme gününe kaymış hâlidir. */
+    derecele: function (k, gr, bugun, s) {
+      var F = CM.fsrs, kart = F.konuKarti(k), yeni = F.isle(kart, gr, bugun), ham = F.aralikHam(yeni.s), b = F.basamakOf(ham);
+      var f = { s: Math.round(yeni.s * 1000) / 1000, z: Math.round(yeni.z * 1000) / 1000, n: yeni.n, l: yeni.l };
+      if (b >= SON) return { d: 2, b: SON, son: bugun, sonraki: null, f: f };
+      var gun = F.sinirliGun(Math.max(1, Math.round(ham)), s && s.kalan).gun;
+      return { d: 1, b: b, son: bugun, sonraki: H.tarih(bugun, gun, s), f: f };
     },
-    /* "Zorlandım" ya da kısa test kaldı: bir basamak aşağı (sıfırın altına inmez), yarın yeniden. */
-    zor: function (k, bugun, s) { return { d: 1, b: Math.max(0, basamak(k) - 1), son: bugun, sonraki: H.tarih(bugun, 1, s) }; },
-    /* Kısa test sınırda: basamak aynı kalır, aynı aralık yeniden işler. */
-    ayni: function (k, bugun, s) { var b = Math.min(SON - 1, basamak(k)); return { d: 1, b: b, son: bugun, sonraki: H.sonraki(bugun, b, s) }; },
+    /* Eski adlar: "İyi hatırladım" = 3 · "Zorlandım" (eski anlam: unuttum) = 1 · "Kısmen" = 2 */
+    iyi: function (k, bugun, s) { return H.derecele(k, 3, bugun, s); },
+    zor: function (k, bugun, s) { return H.derecele(k, 1, bugun, s); },
+    ayni: function (k, bugun, s) { return H.derecele(k, 2, bugun, s); },
     /* Kısa test sonucu: %70 ve üstü geçti · %50–70 sınırda · altı kaldı. Soru yoksa null. */
     testSonucu: function (dogru, toplam) {
       dogru = +dogru || 0; toplam = +toplam || 0;
@@ -169,26 +174,25 @@
   takip.baslanmadiYap = function (id) { return konuYaz(id, function () { return null; }, konuAd(id) + ' başlanmadı olarak işaretlendi.'); };
   takip.pekistiYap = function (id) { var bugun = T.bugun(); return konuYaz(id, function (k) { return H.pekistiElle(k, bugun); }, konuAd(id) + ' pekişti olarak işaretlendi.'); };
   takip.pekistiGeriAl = function (id) { return konuYaz(id, function (k) { return H.pekistiGeri(k); }, konuAd(id) + ' için pekişti işareti kaldırıldı.'); };
-  takip.tekrarIyi = function (id) {
+  /* Dört dereceli değerlendirme: 1 Unuttum · 2 Zor · 3 İyi · 4 Kolay (FSRS-5). */
+  var DERECE_AD = { 1: 'unuttum', 2: 'zor', 3: 'iyi', 4: 'kolay' };
+  takip.tekrarDerece = function (id, gr, s) {
+    s = s || {};
     var c = baglam(), bugun = T.bugun();
-    return konuYaz(id, function (k) { return H.iyi(k, bugun, c); }, function (y) {
-      return konuAd(id) + (+y.d === 2 ? ' pekişti.' : ': bir basamak yukarı.') + sonrakiCumle(y);
+    return konuYaz(id, function (k) { return H.derecele(k, gr, bugun, c); }, function (y) {
+      var ad = konuAd(id);
+      if (s.tahmin) return ad + ': tahminle bulunan doğru öğrenilmiş sayılmaz. ' + (y.sonraki ? 'Konu ' + yakinGun(y.sonraki, bugun) + ' yeniden gelir.' : 'Sınavdan önce başka tekrar günü yok.');
+      if (+y.d === 2) return ad + ' pekişti.' + sonrakiCumle(y);
+      if (gr === 1) return ad + ': ' + (y.sonraki ? yakinGun(y.sonraki, bugun) + ' yeniden bakarız.' : 'not edildi. Sınavdan önce başka tekrar günü yok.');
+      return ad + ': ' + DERECE_AD[gr] + (gr === 2 ? ', kısa aralıkla yeniden gelir.' : gr === 4 ? ', aralık açıldı.' : ', bir basamak ilerledi.') + sonrakiCumle(y);
     });
   };
-  takip.tekrarZor = function (id) {
-    var c = baglam(), bugun = T.bugun();
-    return konuYaz(id, function (k) { return H.zor(k, bugun, c); }, function (y) {
-      return konuAd(id) + (y.sonraki ? ': ' + yakinGun(y.sonraki, bugun) + ' yeniden bakarız.' : ': not edildi. Sınavdan önce başka tekrar günü yok.');
-    });
-  };
+  takip.tekrarIyi = function (id) { return takip.tekrarDerece(id, 3); };
+  takip.tekrarZor = function (id) { return takip.tekrarDerece(id, 1); };
+  takip.tekrarAyni = function (id) { return takip.tekrarDerece(id, 2); };
+  /* "Tahminle buldum": doğru bile olsa öğrenilmedi sayılır, konu yarın yeniden gelir. */
+  takip.tekrarTahmin = function (id) { return takip.tekrarDerece(id, 1, { tahmin: true }); };
 
-  /* "Kısmen hatırladım": basamak aynı kalır, aynı aralık yeniden işler. */
-  takip.tekrarAyni = function (id) {
-    var c = baglam(), bugun = T.bugun();
-    return konuYaz(id, function (k) { return H.ayni(k, bugun, c); }, function (y) {
-      return konuAd(id) + ': aynı basamakta kalır.' + sonrakiCumle(y);
-    });
-  };
   /* Denemede "bilmiyordum" işaretli konu: henüz takipte değilse tekrar merdivenine girer (yarın). Takipteyse dokunulmaz. */
   takip.tekrarGir = function (id) {
     var c = baglam(), bugun = T.bugun(), k = (V.al('konular', {}) || {})[id];
@@ -218,9 +222,11 @@
       if (yazilan) govde.appendChild(el('blockquote', { class: 'tk-hatirla-yazi' }, yazilan));
       govde.appendChild(el('p', { class: 'ikincil' }, 'Ne kadar hatırladığını dürüstçe seç. “Hatırlamadım” demek kötü değildir; konu yakında yeniden önüne gelir.'));
       govde.appendChild(el('div', { class: 'tk-hatirla-sec' },
+        ui.dugme('Kolaydı', { tur: 'ikinci', tikla: bitir(function (i) { takip.tekrarDerece(i, 4); }) }),
         ui.dugme('İyi hatırladım', { tur: 'ana', simge: 'tik', tikla: bitir(takip.tekrarIyi) }),
         ui.dugme('Kısmen hatırladım', { tur: 'ikinci', tikla: bitir(takip.tekrarAyni) }),
-        ui.dugme('Hatırlamadım', { tur: 'ikinci', tikla: bitir(takip.tekrarZor) })));
+        ui.dugme('Hatırlamadım', { tur: 'ikinci', tikla: bitir(takip.tekrarZor) }),
+        ui.dugme('Tahminle buldum', { tur: 'sade', tikla: bitir(takip.tekrarTahmin) })));
     }
     ilk();
     p = ui.pencere({ baslik: 'Önce hatırla, sonra bak', icerik: [govde], eylemler: [{ ad: 'Vazgeç', tur: 'sade' }] });
@@ -242,7 +248,7 @@
     function guncelle() {
       var v = dyb.al(), n = v.d + v.y + v.b, r = H.testSonucu(v.d, n);
       ozet.textContent = !n ? 'Doğru, yanlış ve boş sayılarını gir.' :
-        n + ' soruda ' + v.d + ' doğru: %' + Math.round(v.d / n * 100) + ' · ' + (r === 'gecti' ? 'geçti, bir basamak yukarı' : r === 'sinirda' ? 'sınırda, aynı basamak yinelenir' : 'bir basamak aşağı, kısa süre sonra yeniden') + (n < 10 ? ' · Soru sayısını 10’a tamamlarsan sonuç daha güvenilir olur' : '');
+        n + ' soruda ' + v.d + ' doğru: %' + Math.round(v.d / n * 100) + ' · ' + (r === 'gecti' ? 'geçti (İyi)' : r === 'sinirda' ? 'sınırda (Zor)' : 'kaldı (Unuttum), kısa süre sonra yeniden') + (n < 10 ? ' · Soru sayısını 10’a tamamlarsan sonuç daha güvenilir olur' : '');
     }
     guncelle();
     ui.pencere({
@@ -258,8 +264,8 @@
           /* Sonraki tekrar günü seçilen kayıt gününden sayılır (gün seçilmediyse bugün); sınava kalan gün de o güne göre. */
           var kg = tarih.value || bugun, ck = c;
           if (kg !== bugun && sayiMi(c.kalan)) { ck = {}; Object.keys(c).forEach(function (a) { ck[a] = c[a]; }); ck.kalan = c.kalan + fark(bugun, kg); }
-          return konuYaz(x.id, function (k) { return r === 'gecti' ? H.iyi(k, kg, ck) : r === 'sinirda' ? H.ayni(k, kg, ck) : H.zor(k, kg, ck); }, function (y) {
-            return x.ad + ' · %' + Math.round(v.d / n * 100) + ': ' + (r === 'gecti' ? (+y.d === 2 ? 'pekişti.' : 'geçti.') : r === 'sinirda' ? 'sınırda, basamak aynı.' : y.sonraki ? yakinGun(y.sonraki, bugun) + ' yeniden bakarız.' : 'not edildi.') + (r === 'kaldi' ? '' : sonrakiCumle(y));
+          return konuYaz(x.id, function (k) { return H.derecele(k, r === 'gecti' ? 3 : r === 'sinirda' ? 2 : 1, kg, ck); }, function (y) {
+            return x.ad + ' · %' + Math.round(v.d / n * 100) + ': ' + (r === 'gecti' ? (+y.d === 2 ? 'pekişti.' : 'geçti.') : r === 'sinirda' ? 'sınırda, kısa aralıkla yeniden gelir.' : y.sonraki ? yakinGun(y.sonraki, bugun) + ' yeniden bakarız.' : 'not edildi.') + (r === 'kaldi' ? '' : sonrakiCumle(y));
           }, { geri: function () { return takip.testSil(testId, { sessiz: true }); } });
         });
       } }]
@@ -268,7 +274,7 @@
 
   /* ---------- ekran parçaları ---------- */
   function noktalar(b) {
-    return el('span', { class: 'tk-merdiven', role: 'img', 'aria-label': SON + ' tekrardan ' + b + ' tanesi tamam' },
+    return el('span', { class: 'tk-merdiven', role: 'img', 'aria-label': 'Kalıcılık basamağı: ' + SON + ' basamaktan ' + b + ' tanesi tamam' },
       MERDIVEN.map(function (g, i) { return el('i', { class: i < b ? 'dolu' : null }); }));
   }
   function ogeAlt(x, bugun) {
@@ -280,8 +286,12 @@
   function eylemler(x) {
     return el('div', { class: 'tk-tekrar-eylem' },
       ui.dugme('Önce hatırla, sonra bak', { tur: 'ana', simge: 'tekrar', etiket: x.ad + ': önce hatırlamayı dene, sonra kontrol et', tikla: function () { hatirlaPencere(x); } }),
-      ui.dugme('İyi hatırladım', { tur: 'ikinci', simge: 'tik', etiket: x.ad + ': tekrar ettim, iyi hatırladım', tikla: function () { takip.tekrarIyi(x.id); } }),
-      ui.dugme('Zorlandım', { tur: 'ikinci', etiket: x.ad + ': tekrar ettim, zorlandım', tikla: function () { takip.tekrarZor(x.id); } }),
+      el('div', { class: 'tk-derece', role: 'group', 'aria-label': x.ad + ': nasıl geçti?' },
+        ui.dugme('Unuttum', { tur: 'ikinci', etiket: x.ad + ': unuttum', tikla: function () { takip.tekrarDerece(x.id, 1); } }),
+        ui.dugme('Zor', { tur: 'ikinci', etiket: x.ad + ': zor hatırladım', tikla: function () { takip.tekrarDerece(x.id, 2); } }),
+        ui.dugme('İyi', { tur: 'ikinci', simge: 'tik', etiket: x.ad + ': iyi hatırladım', tikla: function () { takip.tekrarDerece(x.id, 3); } }),
+        ui.dugme('Kolay', { tur: 'ikinci', etiket: x.ad + ': kolaydı', tikla: function () { takip.tekrarDerece(x.id, 4); } })),
+      ui.dugme('Tahminle buldum', { tur: 'sade', etiket: x.ad + ': tahminle buldum, öğrenilmiş sayılmasın', tikla: function () { takip.tekrarTahmin(x.id); } }),
       ui.dugme('Kısa test sonucu gir', { tur: 'sade', simge: 'test', etiket: x.ad + ': kısa test sonucu gir', tikla: function () { testPencere(x); } }));
   }
   function tekrarOge(x, bugun, vurgu) {
@@ -292,11 +302,12 @@
   }
   function nasilCalisir(c) {
     var p = [
-      el('p', 'Yeni öğrenilen bilgi ilk günlerde daha hızlı unutulur; araya zaman koyup yeniden bakmak onu daha kalıcı yapar. Tekrar merdiveni bu fikre dayanır.'),
-      el('p', 'Bir konuyu çalışıldı diye işaretlediğinde merdivene girer: 1, 3, 7, 14 ve 30 gün sonra yeniden sorarım. İyi hatırladıysan bir basamak çıkar, zorlandıysan bir basamak iner ve ertesi gün yeniden bakarız. Beş tekrarı tamamlayan konu pekişir.'),
+      el('p', 'Yeni öğrenilen bilgi ilk günlerde daha hızlı unutulur; araya zaman koyup yeniden bakmak onu daha kalıcı yapar. Tekrarın zamanını FSRS adlı, açık kaynaklı bir zamanlayıcının kuralı belirler (FSRS-5, hedef: bilgiyi yaklaşık %90 hatırlıyor olman).'),
+      el('p', 'Bir konuyu çalışıldı diye işaretlediğinde yarın ilk tekrarına gelir. Tekrardan sonra nasıl geçtiğini söylersin: Unuttum, Zor, İyi ya da Kolay. İyi hatırladıkça aralık açılır (günler, haftalar, aylar); unuttuysan konu yakında yeniden gelir. Aralık yeterince uzayınca (60 günü geçince) konu pekişir.'),
+      el('p', '“Tahminle buldum” dersen doğru bile olsa öğrenilmiş sayılmaz; konu yarın yeniden gelir.'),
       el('p', 'Tekrar aralığı sınava kalan günün beşte birini geçmez; sınava 14 günden az kala uzun aralık açılmaz, konular kısa aralıklarla döner.'),
       el('p', 'Günde en çok ' + c.sinir + ' konu öne çıkar; fazlası sırada bekler. Dinlenme gününe düşen tekrar ertesi güne kayar.'),
-      el('p', { class: 'ikincil' }, 'Dürüst not: 1-3-7-14-30 dizisi tek doğru dizi değildir; aralığı giderek açma fikrinin akılda kolay kalan bir uygulamasıdır. En iyi tekrar, konuya yeniden bakmak değil kısa bir test çözmektir.')
+      el('p', { class: 'ikincil' }, 'Dürüst not: FSRS’nin parametreleri genel varsayılanlardır; senin verinle ayarlanmaz (verilerin cihazından çıkmaz). Zamanlayıcı bir tahmindir; en iyi tekrar, konuya yeniden bakmak değil kısa bir test çözmektir.')
     ];
     return ui.akordeon('Tekrar nasıl çalışır?', p);
   }
@@ -312,7 +323,9 @@
       if (!c.gecerli(id) || !K[id]) return;
       if (+K[id].d === 1) { merdivende++; basamaklar[Math.min(SON - 1, basamak(K[id]))]++; } else if (+K[id].d >= 2) pekisen++;
     });
+    var yanlisKart = takip.yanlisKart ? takip.yanlisKart() : null;
     if (!merdivende && !pekisen) {
+      if (yanlisKart) kap.appendChild(yanlisKart);
       kap.appendChild(ui.bos({ simge: 'tekrar', baslik: 'Tekrar edilecek konu henüz yok', metin: 'Bir konuyu çalışıldı diye işaretlediğinde, unutmaya başlamadan önce sana burada hatırlatırım.', eylem: { ad: 'Konulara git', tikla: function () { CM.ekran.git('konu'); } } }));
       kap.appendChild(nasilCalisir(c));
       return;
@@ -357,6 +370,7 @@
       if (a.kisildi) kart.appendChild(el('p', { class: 'ikincil' }, 'Sınava ' + c.kalan + ' gün var: tekrar aralıkları en çok ' + a.tavan + ' gün olur.' + (a.sonDonem ? ' Son iki haftada uzun aralık açılmaz.' : '')));
     }
     sol.appendChild(kart);
+    if (yanlisKart) sol.appendChild(yanlisKart);
 
     /* yaklaşan tekrarlar */
     var tk = H.takvim(K, bugun, 14, c), top = tk.gunler.reduce(function (t, g) { return t + g.sayi; }, 0);
@@ -379,7 +393,7 @@
     sag.appendChild(ui.kart('Merdivendeki konular',
       el('p', merdivende + ' konu merdivende' + (pekisen ? ', ' + pekisen + ' konu pekişti' : '') + '.'),
       el('ul', { class: 'tk-basamak' }, MERDIVEN.map(function (g, i) {
-        return el('li', el('span', (i + 1) + '. basamak · ' + g + ' gün sonra'), el('b', { class: 'rakam' }, basamaklar[i] + ' konu'));
+        return el('li', el('span', (i + 1) + '. basamak · ' + BANT[i]), el('b', { class: 'rakam' }, basamaklar[i] + ' konu'));
       })),
       el('div', ui.dugme('Konulara git', { tur: 'ikinci', simge: 'kitap', tikla: function () { CM.ekran.git('konu'); } }))));
     sag.appendChild(nasilCalisir(c));

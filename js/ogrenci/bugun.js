@@ -522,6 +522,14 @@
 
   /* ---------- bugün tekrar et ---------- */
   function tekrarKart() {
+    var kart = tekrarKartKonu(), y = null;
+    try { y = CM.takip && CM.takip.yanlisBugun ? CM.takip.yanlisBugun() : null; } catch (e) { y = null; }
+    if (y && y.liste.length) {
+      kart.appendChild(el('div', { class: 'liste' }, ui.satir({ simge: 'not', baslik: 'Yanlış defterinden ' + y.liste.length + ' soru', alt: 'Kendi sorunu yeniden çöz', tikla: CM.ekran.var('tekrar') ? function () { CM.ekran.git('tekrar'); } : null })));
+    }
+    return kart;
+  }
+  function tekrarKartKonu() {
     var bugun = T.bugun(), konular = V.al('konular', {}) || {}, sinir = lgsMi() ? 3 : 5, L, r = null;
     var kart = el('section', { class: 'kart b-tekrar', 'aria-label': 'Bugün tekrar et' }, el('h2', { class: 'kart-baslik' }, 'Bugün tekrar et'));
     // Tekrar ekranıyla aynı liste (dinlenme günü, gizli konu, başka programın konuları, günlük tavan): CM.takip.tekrarBugun

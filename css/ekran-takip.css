@@ -115,3 +115,15 @@
 .secenek.tk-sik.yanlis .tk-harf{border-color:var(--kirmizi);background:var(--kirmizi);color:var(--kirmizi-ustu)}
 /* masa.css'te boş durum sınıfı (.bos) ile grafik sütunu türü (.cubuk-sutun.bos) aynı adı taşıyor; sütuna boş durumun iç boşluğu bulaşmasın. */
 .tk-takvim .cubuk-sutun.bos{padding:0;gap:4px}
+
+/* ───────── FSRS dereceleri ve yanlış soruların dört durağı (12.12) ───────── */
+.tk-derece{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tk-derece .dugme{min-width:0;padding-inline:6px;white-space:normal;text-align:center;line-height:1.2}
+@media (max-width:480px){.tk-derece{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tk-durak{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
+.tk-durak li{display:grid;justify-items:center;gap:4px;text-align:center;padding:6px 2px;border-radius:10px;color:var(--yazi2);font-size:14px;min-width:0}
+.tk-durak-nokta{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--kenar);font-weight:700;font-size:14px;color:var(--yazi)}
+.tk-durak li.bitti .tk-durak-nokta{background:var(--vurgu);border-color:var(--vurgu);color:var(--vurgu-ustu)}
+.tk-durak li.simdi{background:var(--vurgu-zemin);color:var(--vurgu-yazi);font-weight:700}
+.tk-durak li.simdi .tk-durak-nokta{border-color:var(--vurgu);color:var(--vurgu-yazi)}
+.tk-durak-ad{overflow-wrap:anywhere}

@@ -1,6 +1,6 @@
 /* Kahyon Çalışma Masası · Testler ekranı — soru bankası / test kaydı ve yanlış defteri.
    Kayıt: testler[] = {id, tarih, ders, konu|null, d, y, b, dk|null, kaynak|null, neden|null, sureEklendi?}
-   Yanlış defteri: yanlislar[] = {id, tarih, ders, konu|null, neden, not, cozuldu:'ISO'|null, test? (bağlı test), adet?}
+   Yanlış defteri: yanlislar[] = {id, tarih, ders, konu|null, neden, not, cozuldu:'ISO'|null, test? (bağlı test), adet?, durak?, foto?} (ayrıntı: yanlis.js)
    Test süresi çalışma süresine eklenirse gunler[tarih].oturumlar içine {…, kaynak:'elle', test:<testId>} yazılır (çift sayım olmasın
    diye yalnız onay kutusu açıksa); test silinince ya da düzeltilince bu oturum da güncellenir. */
 (function () {
@@ -167,7 +167,7 @@
       return V.degistir('yanlislar', function (L) {
         var e = null; L.forEach(function (x) { if (x && x.test === t.id) e = x; });
         if (e) e.neden = neden;
-        else L.push({ id: V.kimlik(), tarih: gunu(t), ders: t.ders || null, konu: t.konu || null, neden: neden, not: '', cozuldu: null, test: t.id, adet: +t.y || 1 });
+        else L.push(takip.yeniYanlis({ tarih: gunu(t), ders: t.ders || null, konu: t.konu || null, neden: neden, not: '', test: t.id, adet: +t.y || 1 }));
       }, []);
     });
   }
@@ -405,57 +405,7 @@
     kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, sol, sag)));
   }
 
-  /* ════════ yanlış defteri ════════ */
-  function yanlisPencere(k) {
-    var bugun = T.bugun(), yeni = !k;
-    k = k || { ders: taslak.ders || '', konu: '', neden: 'bilgi', not: '', tarih: bugun };
-    var konu = konuSecim(k.ders || '', k.konu || '');
-    var ders = takip.dersSecim({ secili: k.ders || '', bosAd: 'Ders seç', degisti: function (v) { konu.dersDegisti(v); } });
-    var neden = ui.cipSecim({ etiket: 'Neden', secenekler: NEDEN, secili: nedenAd(k.neden) ? k.neden : 'bilgi' });
-    var not = ui.metinAlani({ deger: k.not || '', satir: 3, en: 300, yer: 'Kısa not: nerede takıldın, doğrusu neydi?' });
-    var hata = el('p', { class: 'uyari-satir', role: 'alert' });
-    var eylemler = [{ ad: 'Vazgeç', tur: 'ikinci' }];
-    if (!yeni) eylemler.push({ ad: 'Sil', tur: 'sade', tikla: function () {
-      var yedek = kopya(k);
-      return V.degistir('yanlislar', function (L) { for (var i = L.length - 1; i >= 0; i--) if (L[i] && L[i].id === k.id) L.splice(i, 1); }, []).then(function () {
-        ui.bildir('Yanlış defteri kaydı silindi.', { geriAl: function () { V.degistir('yanlislar', function (L) { L.push(yedek); }, []).then(yenile); } });
-        yenile();
-      });
-    } });
-    eylemler.push({ ad: yeni ? 'Ekle' : 'Kaydet', tur: 'ana', tikla: function () {
-      if (!ders.value) { hata.textContent = 'Önce dersi seç.'; ders.focus(); return false; }
-      var v = { ders: ders.value, konu: konu.al(), neden: neden.al() || 'bilgi', not: not.value.trim().slice(0, 300) };
-      return V.degistir('yanlislar', function (L) {
-        if (yeni) L.push({ id: V.kimlik(), tarih: bugun, ders: v.ders, konu: v.konu, neden: v.neden, not: v.not, cozuldu: null });
-        else L.forEach(function (x) { if (x && x.id === k.id) { x.ders = v.ders; x.konu = v.konu; x.neden = v.neden; x.not = v.not; } });
-      }, []).then(function () {
-        if (!yeni && k.test) return V.degistir('testler', function (L) { L.forEach(function (x) { if (x && x.id === k.test) x.neden = v.neden; }); }, []);
-      }).then(function () { ui.bildir(yeni ? 'Yanlış defterine eklendi.' : 'Kayıt düzeltildi.'); yenile(); });
-    } });
-    ui.pencere({
-      baslik: yeni ? 'Yanlış ekle' : 'Yanlış kaydını düzelt',
-      icerik: [ui.alan('Ders', ders), ui.alan('Konu (isteğe bağlı)', konu), ui.alan('Neden', neden), ui.alan('Not (isteğe bağlı)', not), hata],
-      eylemler: eylemler
-    });
-  }
-  function cozulduYaz(k, deger) {
-    return V.degistir('yanlislar', function (L) { L.forEach(function (x) { if (x && x.id === k.id) x.cozuldu = deger; }); }, []);
-  }
-  function yanlisOge(k, bugun) {
-    var baslik = konuAd(k.konu) || dersAd(k.ders), alt = [];
-    if (konuAd(k.konu)) alt.push(dersAd(k.ders));
-    alt.push(T.gecerli(gunu(k)) ? T.trTarih(gunu(k), { yil: gunu(k).slice(0, 4) !== bugun.slice(0, 4) }) : '');
-    if (k.adet > 1) alt.push(k.adet + ' yanlış');
-    return el('div', { class: 'tk-yanlis' },
-      el('div', { class: 'sira ara' }, el('h3', baslik), ui.rozet(nedenAd(k.neden) || 'Neden yok', k.neden === 'bilgi' ? 'mavi' : 'sari')),
-      el('p', { class: 'ikincil' }, alt.filter(Boolean).join(' · ')),
-      k.not ? el('p', { class: 'tk-yanlis-not' }, k.not) : null,
-      el('div', { class: 'dugmeler' },
-        ui.dugme('Yeniden çözdüm, oldu', { tur: 'ikinci', simge: 'tik', etiket: baslik + ': yeniden çözdüm, oldu', tikla: function () {
-          cozulduYaz(k, bugun).then(function () { ui.bildir(baslik + ' kapatıldı.', { geriAl: function () { cozulduYaz(k, null).then(yenile); } }); yenile(); });
-        } }),
-        ui.dugme(k.not ? 'Düzelt' : 'Not ekle', { tur: 'sade', simge: 'kalem', etiket: baslik + ': ' + (k.not ? 'düzelt' : 'not ekle'), tikla: function () { yanlisPencere(k); } })));
-  }
+  /* ════════ yanlış defteri: durak, kayıt penceresi ve ekran js/ogrenci/yanlis.js'te; burada yalnız neden dağılımı ════════ */
   function nedenDagilim(L, baslik) {
     var say = {}, top = 0;
     L.forEach(function (k) { if (!nedenAd(k.neden)) return; var n = k.adet > 0 ? +k.adet : 1; say[k.neden] = (say[k.neden] || 0) + n; top += n; });
@@ -467,32 +417,6 @@
       }));
   }
   takip.nedenDagilim = nedenDagilim;
-  function yanlisSekme(kap) {
-    var bugun = T.bugun(), L = yanlislar().filter(Boolean), acik = L.filter(function (k) { return !k.cozuldu; }), kapali = L.filter(function (k) { return !!k.cozuldu; });
-    if (!L.length) {
-      kap.appendChild(el('section', { class: 'kart' }, ui.bos({ simge: 'not', baslik: 'Yanlış defterin boş', metin: 'Test kaydında yanlışın olduğunda nedenini tek dokunuşla seçersin; burada birikir ve yeniden çözünce kapanır.', eylem: { ad: 'Yanlış ekle', tikla: function () { yanlisPencere(null); } } })));
-      return;
-    }
-    function sirala(A) { return A.slice().sort(function (x, y) { return gunu(x) < gunu(y) ? 1 : gunu(x) > gunu(y) ? -1 : 0; }); }
-    var sol = el('div', { class: 'yigin genis' }), sag = el('div', { class: 'yigin genis' });
-    var kart = el('section', { class: 'kart', 'aria-label': 'Yeniden çözülecekler' },
-      el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Yeniden çözülecekler'), ui.rozet(acik.length + ' kayıt')),
-      acik.length ? el('div', { class: 'tk-tekrar-liste' }, sirala(acik).slice(0, 60).map(function (k) { return yanlisOge(k, bugun); })) : el('p', 'Açık kayıt kalmadı. Yeni yanlışlar test kaydından sonra buraya düşer.'),
-      acik.length > 60 ? el('p', { class: 'ikincil' }, (acik.length - 60) + ' kayıt daha var; bunlar kapandıkça görünür.') : null,
-      el('div', ui.dugme('Yanlış ekle', { tur: 'ikinci', simge: 'arti', tikla: function () { yanlisPencere(null); } })));
-    sol.appendChild(kart);
-    var dag = nedenDagilim(L, 'Yanlış nedeni dağılımı');
-    sag.appendChild(ui.kart('Yanlışların nedeni', dag || el('p', { class: 'ikincil' }, 'Neden seçilmiş kayıt yok.'),
-      el('p', { class: 'ikincil' }, 'Bütün kayıtların dağılımı. Bilgi eksiği çoksa konuya dön; dikkat ve süre çoksa süre tutarak çözmeyi dene.')));
-    if (kapali.length) sag.appendChild(ui.akordeon('Kapananlar (' + kapali.length + ')', el('div', { class: 'liste' }, sirala(kapali).slice(0, 100).map(function (k) {
-      var baslik = konuAd(k.konu) || dersAd(k.ders);
-      return el('div', { class: 'satir' },
-        el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, baslik), el('span', { class: 'satir-alt' }, (nedenAd(k.neden) || '') + ' · ' + T.trTarih(String(k.cozuldu).slice(0, 10)) + ' günü kapandı')),
-        ui.dugme('Geri aç', { tur: 'sade', etiket: baslik + ': geri aç', tikla: function () { cozulduYaz(k, null).then(function () { ui.bildir(baslik + ' yeniden açıldı.'); yenile(); }); } }));
-    }))));
-    kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, sol, sag)));
-  }
-
   function ciz(kap, param) {
     if (param && typeof param === 'object') {
       taslak.ders = param.ders || ''; taslak.konu = param.konu || ''; taslak.sayactan = !!param.ders && !param.kaynak;
@@ -510,7 +434,7 @@
       degisti: function (k) { CM.ekran.git('test', k === 'yanlis' ? 'yanlis' : undefined); odakla('.sekme[aria-selected="true"]'); }
     }));
     var govde = el('div', { class: 'yigin genis', role: 'tabpanel', 'aria-label': sekme === 'yanlis' ? 'Yanlış defteri' : 'Test kayıtları' });
-    if (sekme === 'yanlis') yanlisSekme(govde); else testSekme(govde);
+    if (sekme === 'yanlis') takip.yanlisSekme(govde); else testSekme(govde);
     kap.appendChild(govde);
   }
 
