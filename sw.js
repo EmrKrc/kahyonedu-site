@@ -1,7 +1,7 @@
 /* Kahyon Çalışma Masası · service worker
    Önbellek adı sürümden gelir (js/cekirdek/surum.js → CM.SURUM). Yeni yayında yalnız surum.js değişir;
    tarayıcı sw.js'i ve importScripts ile gelen surum.js'i her denetimde bayt bayt karşılaştırır.
-   Strateji: her şey "önce ağ" (HTTP önbelleği atlanır, 8 sn içinde yanıt yoksa önbellek); ağ yoksa önbellekten çalışır.
+   Strateji (12.12): önce kayıtlı kopya (bu sürümün önbelleği), yoksa önce ağ (8 sn içinde yanıt yoksa önbellek). veri/*.json arkada yenilenir.
    Yalnız aynı kaynaktan (same-origin) GET istekleri önbelleğe alınır. Yeni sürüm kurulunca kendiliğinden etkinleşir (skipWaiting + clients.claim); sayfa açılışta bir kez sessizce yenilenir (kabuk.js). */
 importScripts('js/cekirdek/surum.js');
 
@@ -172,5 +172,22 @@ self.addEventListener('fetch', function (olay) {
   // Hepsi önce ağ: yenileyince her zaman yayındaki son hâl gelir. Ağ yoksa ya da yavaşsa önbellek (çevrimdışı çalışır).
   // Gezinmede sorgu dizgesi anahtar dışı (?karsilama gibi).
   var anahtar = istek.mode === 'navigate' ? adres.origin + adres.pathname : istek;
-  olay.respondWith(onceAg(olay, istek, anahtar));
+  // 12.12 hız: önce kayıtlı kopya. Bu sürümün önbelleğinde varsa hemen verilir (ağ beklenmez).
+  // Sayfa ve betikler sürüme bağlıdır: yenisi sw.js/surum.js değişince kurulur, sayfa "Yeni sürüm hazır" der.
+  // Aynı sürümün önbelleğine yeni yayının dosyası karışmasın diye arkada yalnız veri/*.json yenilenir.
+  // Önbellekte yoksa (ilk ziyaret, listede olmayan dosya) eskisi gibi önce ağ.
+  var veri = /\/veri\/[^/]+\.json$/.test(adres.pathname);
+  olay.respondWith(caches.open(ONBELLEK).then(function (kasa) {
+    return kasa.match(anahtar, { ignoreSearch: true }).then(function (kayitli) {
+      if (!kayitli) return onceAg(olay, istek, anahtar);
+      if (veri) olay.waitUntil(arkadaYenile(istek, anahtar, kasa));
+      return kayitli;
+    });
+  }).catch(function () { return onceAg(olay, istek, anahtar); }));
 });
+
+function arkadaYenile(istek, anahtar, kasa) {
+  return fetch(istek, { cache: 'no-cache' }).then(function (yanit) {
+    if (saklanir(yanit)) return kasa.put(anahtar, yanit);
+  }).catch(function () { });
+}

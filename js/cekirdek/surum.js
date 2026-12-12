@@ -4,8 +4,8 @@
 (function (g) {
   'use strict';
   var CM = g.CM = g.CM || {};
-  CM.SURUM = 'cm-2026.12.11-11';          // önbellek adı
-  CM.AG_ONCE = true;                     // sw.js 'önce ağ' çalışır: sayfa her açılışta yayındaki son hâlle gelir (06-10)
+  CM.SURUM = 'cm-2026.12.12-1';          // önbellek adı
+  CM.AG_ONCE = true;                     // açılış yeni sürümü BEKLEMEZ (06-10); 12.12'den beri sw.js önce kayıtlı kopyayı verir, yeni sürüm arkada kurulur ve şeritle bildirilir
   CM.SURUM_AD = CM.SURUM.replace(/^cm-/, ''); // ekranda görünen sürüm adı
   // Açılışta gerekmeyen ekran stilleri ilk boyamayı bekletmesin (index.html: media="print" data-gec); betik çalışınca hepsi açılır.
   if (g.document) { try { [].forEach.call(g.document.querySelectorAll('link[data-gec]'), function (l) { l.media = 'all'; }); } catch (e) { /* yok say */ } }
