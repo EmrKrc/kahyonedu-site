@@ -266,11 +266,15 @@
     ui.oneriAc({ rol: 'Öğrenci', ekran: e === 'ayarlar' ? 'Ayarlar' : (e || 'Daha'), sinav: p.program || '', kucuk: p.on8Alti !== false });
   }
   CM.oneriAc = oneriAc;
+  function sorunAc() { var e = CM.ekran.aktif(); CM.sorun.ac({ ekran: e && CM.ekran.var(e) ? e : '', kucuk: profil().on8Alti !== false }); }
   function oneriKart() {
     return el('section', { class: 'kart', id: 'bolum-oneri', 'aria-label': 'Öneri ve hata bildir' },
       el('h2', { class: 'kart-baslik' }, 'Öneri ve hata bildir'),
       el('p', 'Bir hata gördüysen, bir önerin varsa ya da anlamadığın bir yer olduysa bize yaz. İleti kendi e-posta uygulamanda açılır; kayıtların eklenmez.'),
-      el('div', ui.dugme('Öneri ve hata bildir', { tur: 'ikinci', simge: 'bilgi', tikla: oneriAc })));
+      el('div', { class: 'dugmeler' },
+        ui.dugme('Öneri ve hata bildir', { tur: 'ikinci', simge: 'bilgi', tikla: oneriAc }),
+        CM.sorun ? ui.dugme('Sorun bildir', { tur: 'ikinci', simge: 'uyari', tikla: sorunAc }) : null),
+      el('p', { class: 'ikincil' }, (CM.sorun && CM.sorun.SOZ) || ''));
   }
   function zorlanmaKart() {
     return el('section', { class: 'kart sakin', 'aria-label': 'Zorlandığında' },

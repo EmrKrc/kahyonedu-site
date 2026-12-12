@@ -611,3 +611,18 @@ body.okuma-satir :where(h1,h2,h3){line-height:1.4}
 /* Evdeki destek: Pazar 10 dakikası ve ağ durumu */
 .b-pazar textarea.girdi{min-height:88px}
 .ag-canli{margin:0 0 6px}
+/* Sorun bildir penceresi (js/cekirdek/sorun.js) */
+.sb-grup{border:1px solid var(--cizgi);border-radius:14px;padding:10px 14px 12px;margin:0;min-width:0;display:grid;gap:4px}
+.sb-grup legend{font-weight:650;padding:0 6px}
+.sb-satir{display:flex;gap:12px;align-items:center;min-height:44px;padding:4px 0;cursor:pointer;overflow-wrap:anywhere}
+.sb-satir input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--vurgu)}
+.sb-not{font-size:.875rem;line-height:1.5;color:var(--yazi2);margin:0}
+.sb-soz{margin:0;font-weight:600}
+.sb-kayip{border:1px solid var(--vurgu);border-radius:14px;padding:12px 16px;display:grid;gap:10px}
+.sb-kayip[hidden]{display:none}
+.sb-kayip h3{font-size:1rem;margin:0}
+.sb-adim{margin:0;padding-left:22px;display:grid;gap:8px}
+.sb-detay summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.sb-onizle{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:10px 12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey2);font:inherit;font-size:.875rem;line-height:1.5}
+.sb-pencere .pencere-alt .dugme{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none}
+.sb-yan{display:flex;gap:8px;flex-wrap:wrap}

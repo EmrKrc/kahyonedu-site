@@ -27,3 +27,5 @@ body.ns-sayfa{background:var(--zemin);color:var(--yazi)}
 .ns-ust-baglar a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 body.ns-sayfa .ekran{padding-bottom:48px}
 @media (min-width:768px){.ns-ust{padding-left:24px;padding-right:24px}}
+.ns-iletisim{display:grid;gap:10px}
+.ns-soz{font-weight:600;margin:0}

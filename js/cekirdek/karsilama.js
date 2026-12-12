@@ -129,7 +129,7 @@
       { q: 'Hangi sınavları kapsıyor?', a: 'Ortaokulda LGS, lisede YKS ve MSÜ; mezun ve yetişkinler için KPSS, ALES, DGS, YDS ve AGS.' },
       { q: 'Okuldaki telefon kuralıyla çelişir mi?', a: 'Hayır. Çalışma Masası evde, öğrencinin kendi zamanında kullanılır; okulda telefon kuralınız aynen sürer.' },
       { q: 'Farklı ihtiyacı olan öğrenciler kullanabilir mi?', a: 'Evet. Ayarlar’dan yazı büyütülür ve tema seçilir; cihazda hareketi azaltma tercihi açıksa canlandırmalar durur. Ekran okuyucular için başlıklar ve etiketler eklenmiştir.' },
-      { q: 'Bir sorun ya da öneriyi nereye iletiriz?', a: 'Her sayfanın sık sorulanlar bölümündeki “Bize yaz” ile calisma@kahyon.com.tr adresine yazabilirsiniz; cevabı bir insan verir.' }
+      { q: 'Bir sorun ya da öneriyi nereye iletiriz?', a: 'Her sayfanın sık sorulanlar bölümündeki “Bize yaz” ile calisma@kahyon.com.tr adresine yazabilirsiniz; Ekibimiz ilgilenir; en geç 24 saat içinde cevap veririz.' }
     ]
   };
 
@@ -618,8 +618,9 @@
         oneri.addEventListener('click', function (e) { tikla(ONERI, oneri, e); });
         return el('div', { class: 'ks-yaz' },
           el('div', null, el('h3', null, 'Sorunun cevabı burada yok mu?'),
-            el('p', null, 'Bize yaz ya da masaya ne eklememizi istediğini söyle. E-posta uygulaman ' + ADR + ' adresine açılır; cevabı bir insan verir. Sık gelen soruları bu listeye ekleriz.')),
-          el('div', { class: 'dugmeler' }, soru, oneri),
+            el('p', null, 'Bize yaz ya da masaya ne eklememizi istediğini söyle. E-posta uygulaman ' + ADR + ' adresine açılır; Ekibimiz ilgilenir; en geç 24 saat içinde cevap veririz. Sık gelen soruları bu listeye ekleriz.')),
+          el('div', { class: 'dugmeler' }, soru, oneri, CM.sorun ? CM.sorun.dugme({ sinif: 'dugme ikinci' }) : null),
+          el('p', { class: 'ks-yaz-soz' }, 'Ekibimiz ilgilenir; en geç 24 saat içinde cevap veririz.'),
           yedek);
       }
       function payYap(h) {
@@ -657,7 +658,8 @@
           el('a', { href: (CM.KOK || '') + 'veli/' }, 'Veli sayfası'),
           el('a', { href: (CM.KOK || '') + 'ogretmen/' }, 'Öğretmen ekranı'),
           el('a', { href: (CM.KOK || '') + 'gizlilik/' }, 'Gizlilik ve KVKK'),
-          el('a', { href: (CM.KOK || '') + 'kullanim/' }, 'Kullanım koşulları')));
+          el('a', { href: (CM.KOK || '') + 'kullanim/' }, 'Kullanım koşulları'),
+          el('a', { href: (CM.KOK || '') + 'yenilikler/' }, 'Yenilikler ve bilinen sorunlar')));
         return son;
       }
       function rolBul(kod) { return ROLLER.filter(function (x) { return x.kod === kod; })[0]; }

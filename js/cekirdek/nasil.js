@@ -327,9 +327,10 @@
         'Paylaşılan özet bağlantının içinde taşınır; bizim sunucumuzda saklanmaz.'
       ] },
       { ad: 'Öneri ya da hata nasıl iletilir?', m: [
-        'Öğrenci: Ayarlar ekranındaki “Öneri ve hata bildir” düğmesi.',
+        'Öğrenci: Ayarlar ekranındaki “Sorun bildir” ve “Öneri ve hata bildir” düğmeleri.',
         'Veli ve öğretmen: sayfanın en altındaki “Öneri ve hata bildir” düğmesi.',
-        'Düğme, yazdığınız metni e-posta uygulamanızda hazır açar. Göndermek sizin elinizdedir; siz göndermedikçe bize bir şey ulaşmaz.'
+        'Düğme, yazdığınız metni e-posta uygulamanızda hazır açar. Göndermek sizin elinizdedir; siz göndermedikçe bize bir şey ulaşmaz.',
+        'Ekibimiz ilgilenir; en geç 24 saat içinde cevap veririz.'
       ] }
     ] }
   ];
@@ -417,6 +418,14 @@
       for (i = 0; i < L.length; i++) ac(L[i], !tam);
       durum();
     });
+    var ilet = el('section', { class: 'kart ns-iletisim', 'aria-label': 'Bize ulaş' },
+      el('h2', { class: 'kart-baslik' }, 'Bir sorun mu yaşıyorsun?'),
+      el('p', null, 'Sorunu kısaca yaz; e-postaya hangi teknik bilginin ekleneceğini önce sen görür ve seçersin. Kayıtların, notların ve sınav sonuçların hiçbir zaman eklenmez.'),
+      el('p', { class: 'ns-soz' }, 'Ekibimiz ilgilenir; en geç 24 saat içinde cevap veririz.'),
+      el('div', { class: 'dugmeler' },
+        CM.sorun ? CM.sorun.dugme({ sinif: 'dugme ana' }) : null,
+        el('a', { class: 'dugme ikinci', href: (CM.KOK || '../') + 'yenilikler/' }, 'Yenilikler ve bilinen sorunlar')));
+    kap.appendChild(ilet);
     kap.appendChild(el('p', { class: 'ikincil ns-son' }, 'Kahyon Çalışma Masası · şu an ücretsiz' + (CM.SURUM_AD ? ' · sürüm ' + CM.SURUM_AD : '')));
   }
 
