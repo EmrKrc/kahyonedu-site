@@ -84,11 +84,11 @@
   /* Tema ve yazı boyutu: sayfa boyanmadan uygulanır (bu dosya yüklenir yüklenmez). */
   function temaUygula() {
     var kok = document.documentElement, t = hizli.al('tema', 'oto'), y = hizli.al('yazi', 'normal');
-    if (t === 'acik' || t === 'koyu') kok.setAttribute('data-tema', t); else kok.removeAttribute('data-tema');
+    if (t === 'acik' || t === 'koyu' || t === 'kontrast') kok.setAttribute('data-tema', t); else kok.removeAttribute('data-tema');
     if (y === 'buyuk') kok.setAttribute('data-yazi', 'buyuk'); else kok.removeAttribute('data-yazi');
-    var koyu = t === 'koyu' || (t !== 'acik' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var koyu = t === 'koyu' || (t !== 'acik' && t !== 'kontrast' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', koyu ? '#011a21' : '#F2F5F3');
+    if (m) m.setAttribute('content', t === 'kontrast' ? '#000000' : (koyu ? '#011a21' : '#F2F5F3'));
   }
   temaUygula();
   if (window.matchMedia) {

@@ -555,3 +555,28 @@ body.odak-acik{overflow:hidden}
   .kg-yazdir .kg-sayfa{page:kagit;width:auto;margin:0;break-after:page;page-break-after:always}
   .kg-yazdir .kg-sayfa:last-child{break-after:auto;page-break-after:auto}
 }
+
+/* ───────── Erişilebilirlik (madde 11): yüksek kontrast teması + sesli okuma düğmesi ─────────
+   Siyah zemin, beyaz yazı, sarı vurgu, 2 px beyaz çerçeve. Yalnız ekranda; yazdırmada ışık teması kalır. */
+@media screen{
+  :root[data-tema="kontrast"]{
+    color-scheme:dark;
+    --zemin:#000000; --yuzey:#000000; --yuzey2:#0d0d0d; --cizgi:#ffffff; --kenar:#ffffff;
+    --yazi:#ffffff; --yazi2:#ffffff;
+    --vurgu:#ffe600; --vurgu-ustu:#000000; --vurgu-zemin:#1c1a00; --vurgu-yazi:#ffe600;
+    --sari:#ffd400; --sari-zemin:#1c1600; --sari-dolgu:#ffd400;
+    --kirmizi:#ff9a90; --kirmizi-zemin:#2a0000; --kirmizi-ustu:#000000;
+    --mavi:#8fd8ff; --mavi-zemin:#001d30;
+    --ataturk:#ff4d4d; --odak:#00ffff; --perde:rgba(0,0,0,.88);
+  }
+  :root[data-tema="kontrast"] .kart,:root[data-tema="kontrast"] .girdi,:root[data-tema="kontrast"] .cip,
+  :root[data-tema="kontrast"] .dugme.ikinci,:root[data-tema="kontrast"] .dugme.ana,:root[data-tema="kontrast"] .dugme.tehlike,
+  :root[data-tema="kontrast"] dialog.pencere,:root[data-tema="kontrast"] .bilgi{border-width:2px;border-style:solid;border-color:#fff}
+  :root[data-tema="kontrast"] a{text-decoration:underline;text-decoration-thickness:2px}
+  :root[data-tema="kontrast"] :focus-visible{outline:4px solid #00ffff;outline-offset:3px}
+  :root[data-tema="kontrast"] .dugme.ana{background:#ffe600;color:#000;border-color:#ffe600}
+  :root[data-tema="kontrast"] .cip[aria-pressed="true"]{background:#ffe600;color:#000;border-color:#ffe600}
+}
+.ust #sesliDugme{margin-left:auto;flex:none}
+.ust #sesliDugme[aria-pressed="true"]{background:var(--vurgu);color:var(--vurgu-ustu)}
+.er-durum{margin:0}

@@ -49,12 +49,30 @@
     var a = ayar();
     return el('section', { class: 'kart', 'aria-label': 'Görünüm' },
       el('h2', { class: 'kart-baslik' }, 'Görünüm'),
-      ui.alan('Tema', ui.cipSecim({ etiket: 'Tema', secili: a.tema || 'oto', secenekler: [{ deger: 'oto', ad: 'Cihaza uy' }, { deger: 'acik', ad: 'Açık' }, { deger: 'koyu', ad: 'Koyu' }], degisti: function (v) { if (v) ayarKoy('tema', v); } })),
+      ui.alan('Tema', ui.cipSecim({ etiket: 'Tema', secili: a.tema || 'oto', secenekler: [{ deger: 'oto', ad: 'Cihaza uy' }, { deger: 'acik', ad: 'Açık' }, { deger: 'koyu', ad: 'Koyu' }, { deger: 'kontrast', ad: 'Yüksek kontrast' }], degisti: function (v) { if (v) ayarKoy('tema', v); } })),
       ui.alan('Yazı boyutu', ui.cipSecim({ etiket: 'Yazı boyutu', secili: a.yazi || 'normal', secenekler: [{ deger: 'normal', ad: 'Normal' }, { deger: 'buyuk', ad: 'Büyük' }], degisti: function (v) { if (v) ayarKoy('yazi', v); } })),
       el('div', { class: 'ayar-satir' },
         el('div', el('span', 'Açılışı kısa göster'), el('small', 'Masanın kuruluşu her açılışta kısa geçer. Kapalıyken günün ilk açılışında tam oynar.')),
         ui.anahtar({ acik: !!a.acilisKisa, etiket: 'Açılışı kısa göster', degisti: function (v) { ayarKoy('acilisKisa', v); } })),
       videoOnaySatir(a));
+  }
+  /* ---------- erişilebilirlik (madde 11) ---------- */
+  function erisKart() {
+    var a = ayar(), durum = el('p', { class: 'ikincil er-durum', 'aria-live': 'polite' });
+    function durumYaz() { if (CM.sesli) durum.textContent = CM.sesli.durumMetin(); else durum.textContent = 'Sesli okuma bu sayfada yüklenemedi.'; }
+    durumYaz();
+    var iptal = CM.olay.dinle('sesler', durumYaz);
+    setTimeout(durumYaz, 1200);
+    var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduce = false; }
+    return el('section', { class: 'kart', id: 'bolum-erisim', 'aria-label': 'Erişilebilirlik' },
+      el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Erişilebilirlik'),
+      el('p', { class: 'ikincil' }, 'Yüksek kontrast için Görünüm › Tema › “Yüksek kontrast”ı seç; yazıyı büyütmek için “Yazı boyutu”nu kullan.'),
+      el('div', { class: 'ayar-satir' },
+        el('div', el('span', 'Sesli okuma'), el('small', 'Açıkken üst çubukta “Bu ekranı sesli oku” düğmesi çıkar. Okuma cihazının kendi Türkçe sesiyle yapılır; hiçbir şey dışarı gönderilmez.')),
+        ui.anahtar({ acik: a.sesli === true, etiket: 'Sesli okuma', degisti: function (v) { ayarKoy('sesli', v); } })),
+      durum,
+      el('div', { class: 'dugmeler' }, ui.dugme('Sesi dene', { tur: 'ikinci', simge: 'ses', tikla: function () { if (CM.sesli) CM.sesli.oku('Merhaba. Çalışma Masası sesli okuma çalışıyor.'); } })),
+      el('p', { class: 'ikincil' }, 'Hareket: cihazının “hareketi azalt” ayarı ' + (reduce ? 'açık; masa animasyonları kapalı çalışıyor.' : 'kapalı. Cihazında açarsan masa animasyonları kendiliğinden azalır.')));
   }
   /* Video oynatıcı onayı ("bir daha sorma" denmişse ya da tek tek videolara onay verilmişse): yeniden sorulsun. */
   function videoOnaySatir(a) {
@@ -221,7 +239,7 @@
   }
 
   function ciz(kap, param) {
-    var sol = el('div', { class: 'yigin genis' }, profilKart(), gorunumKart(), kurKart());
+    var sol = el('div', { class: 'yigin genis' }, profilKart(), gorunumKart(), erisKart(), kurKart());
     var sag = el('div', { class: 'yigin genis' }, veriKart(), hakkindaKart(), oneriKart(), zorlanmaKart());
     kap.appendChild(el('div', { class: 'izgara iki' }, sol, sag));
     if (param === 'veri' && CM.ilkgun && profil().kurulum) CM.ilkgun.isaretle('yedek');
