@@ -88,7 +88,8 @@
         'Ayarlar › Verin › “Yedek al”a basınca bütün kayıtların tek bir dosya olarak iner.',
         'Dosyayı kaybetmeyeceğin bir yere koy: kendine gönder ya da bulut klasörüne at.',
         'Geri yüklemek için Ayarlar › Verin › “Yedekten geri yükle”ye basıp dosyayı seçersin.',
-        'Geri yükleme, cihazdaki öğrenci kayıtlarının yerine yedektekileri yazar ve geri alınamaz. Emin değilsen önce buradaki kayıtların yedeğini al.'
+        'Geri yükleme, cihazdaki öğrenci kayıtlarının yerine yedektekileri yazar ve geri alınamaz. Emin değilsen önce buradaki kayıtların yedeğini al.',
+        'Yanlış defterindeki soru fotoğrafları yalnız bu cihazda durur, yedeğe girmez: yedekten dönersen ya da cihaz değiştirirsen fotoğraflar gelmez, yazılı kayıtlar gelir.'
       ] },
       { ad: 'Kayıtların nerede durur?', m: [
         'Bütün kayıtların yalnız bu cihazda, bu tarayıcının içinde durur. Bizim sunucumuza gitmez.',

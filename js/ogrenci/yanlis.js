@@ -73,12 +73,20 @@
 
   /* Kayıtsız kalan fotoğrafları siler (kayıt silinmiş, yedek geri yüklenmiş…). Yalnız sayfa açılışından sonra bir kez; yeni silinenler "Geri al" için korunur. */
   var korunan = {};
+  /* Ana veri tabanı açılamadıysa (V.kalici false) ya da kayıt listesi okunmadıysa hiçbir fotoğraf silinmez; kayıtsız fotoğraf en az 7 gün yetim kaldıktan sonra silinir. */
   function fotoSupur() {
-    if (!V.foto) return;
+    if (!V.foto) return Promise.resolve([]);
+    if (V.kalici !== true) return Promise.resolve([]);   // ana veri tabanı açılamadı: kayıtlar okunmadı, hiçbir şey silinmez
     var kullanilan = {};
     yanlislar().forEach(function (y) { if (y && y.foto) kullanilan[y.foto] = 1; });
-    V.foto.adlar().then(function (L) { L.forEach(function (id) { if (!kullanilan[id] && !korunan[id]) V.foto.sil(id); }); });
+    return V.foto.adlar().then(function (L) {
+      var k = F.fotoKarar({ saglikli: true, adlar: L, kullanilan: kullanilan, korunan: korunan, yetim: V.ic('fotoYetim') || {}, bugun: T.bugun(), gun: 7 });
+      V.ic('fotoYetim', k.yetim);
+      k.sil.forEach(function (id) { V.foto.sil(id); });
+      return k.sil;
+    });
   }
+  takip.fotoSupur = fotoSupur;
   setTimeout(function () { V.hazirla().then(function () { fotoSupur(); }); }, 20000);
 
   /* Yeni yanlış kaydı (bugün durağından başlar). alan: {ders, konu, neden, not, test?, adet?, ...} */
@@ -88,12 +96,19 @@
     return k;
   };
 
+  /* Kayıttaki durak; sınav sınırı yüzünden sonraki:null kalmışsa ve artık yarın planlanabiliyorsa (sınav tarihi değişti ya da geçti) bugün sıraya girer. */
+  function durakGuncel(y, bugun) {
+    var d = F.durakAl(y, bugun);
+    if (d.i < 4 && !d.sonraki && planla(bugun, 1)) return { i: d.i, sonraki: bugun, f: d.f };
+    return d;
+  }
+
   /* Bugün yeniden bakılacak yanlışlar: {liste (en çok SINIR), sirada, toplam, dinlenme} */
   takip.yanlisBugun = function () {
     var bugun = T.bugun(), c = baglam(), L = [], din = !!(c.dinlenmeMi && c.dinlenmeMi(bugun));
     yanlislar().forEach(function (y) {
       if (!y || y.cozuldu) return;
-      var d = F.durakAl(y, bugun);
+      var d = durakGuncel(y, bugun);
       if (d.i >= 4 || !d.sonraki || d.sonraki > bugun) return;
       L.push({ y: y, d: d });
     });
@@ -114,7 +129,7 @@
 
   /* Bir durağın sonucu: 'oku' · 1 Yine yanlış · 2 Zor çözdüm · 3 Çözdüm · 4 Kolay çözdüm · 'tahmin' */
   function isle(y, sonuc, benzer) {
-    var bugun = T.bugun(), d = F.durakAl(y, bugun), yeni = F.durakIsle(d, sonuc, bugun, { tarih: planla }), ad = baslik(y);
+    var bugun = T.bugun(), d = durakGuncel(y, bugun), yeni = F.durakIsle(d, sonuc, bugun, { tarih: planla }), ad = baslik(y);
     var m;
     if (yeni.bitti) m = ad + ': son kontrol tamam, kayıt kapandı.';
     else if (yeni.basaDon) m = ad + (sonuc === 'tahmin' ? ': tahminle bulunan doğru öğrenilmiş sayılmaz. ' : ': bu sefer olmadı. ') + 'Döngü baştan: bugün doğrusuna bir kez daha bak.';
@@ -173,7 +188,7 @@
   /* Bir yanlış kaydı. secenek: {eylem:true → durak eylemleri görünür} */
   function oge(y, secenek) {
     secenek = secenek || {};
-    var bugun = T.bugun(), d = F.durakAl(y, bugun), ad = baslik(y), alt = [];
+    var bugun = T.bugun(), d = durakGuncel(y, bugun), ad = baslik(y), alt = [];
     if (konuAd(y.konu)) alt.push(dersAd(y.ders));
     alt.push(T.gecerli(gunu(y)) ? T.trTarih(gunu(y), { yil: gunu(y).slice(0, 4) !== bugun.slice(0, 4) }) : '');
     if (y.adet > 1) alt.push(y.adet + ' yanlış');

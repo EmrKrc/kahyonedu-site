@@ -103,7 +103,7 @@
         icerik: [
           el('p', el('b', 'Yedek tarihi: '), tarih),
           satirlar.length ? el('ul', { class: 'madde-liste' }, satirlar.map(function (m) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', m)); })) : null,
-          ui.bilgi('Bu cihazdaki öğrenci kayıtlarının yerine yedektekiler yazılacak. Aynı tarayıcıda veli ya da öğretmen kaydı varsa onlara dokunulmaz. Bu işlem geri alınamaz; emin değilsen önce buradaki kayıtların yedeğini al.', 'uyari')],
+          ui.bilgi('Bu cihazdaki öğrenci kayıtlarının yerine yedektekiler yazılacak. Aynı tarayıcıda veli ya da öğretmen kaydı varsa onlara dokunulmaz. Bu işlem geri alınamaz; emin değilsen önce buradaki kayıtların yedeğini al. Fotoğraflar yedeğe girmez; yedek yüklenince bu cihazda kaydı kalmayan soru fotoğrafları silinir. Yedekte kaydı olan sorunun fotoğrafı bu cihazda yoksa kayıt fotoğrafsız gelir.', 'uyari')],
         eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Üstüne yaz', tur: 'tehlike', tikla: function () {
           return V.iceAktar(nesne, { ustune: true, kapsam: 'ogrenci' }).then(function () {
             V.ic('sonYedek', s.tarih || new Date().toISOString());
@@ -144,6 +144,7 @@
     return el('section', { class: 'kart', id: 'bolum-veri', 'aria-label': 'Verin' },
       el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Verin'),
       el('p', 'Kayıtların yalnız bu cihazda durur. Yedek dosyası, onları başka bir yerde saklamanın tek yoludur.'),
+      el('p', { class: 'ikincil' }, 'Yanlış defterine eklediğin soru fotoğrafları yalnız bu cihazda durur ve yedek dosyasına girmez. Cihaz değiştirirsen ya da kayıtları silersen fotoğraflar gelmez.'),
       el('p', { class: 'ikincil' }, (sonGun ? 'Son yedek: ' + T.trTarih(sonGun, { yil: true }) + ' (' + T.goreli(sonGun) + ').' : 'Henüz yedek alınmadı.') + ' Kayıtların yaklaşık ' + (boyut < 1024 ? boyut + ' bayt' : Math.round(boyut / 1024) + ' KB') + ' yer tutuyor.'),
       el('div', { class: 'dugmeler' },
         el('button', { type: 'button', class: 'dugme ana', id: 'yedekAlDugme', onclick: yedekAl }, ui.simge('indir', { boyut: 20 }), 'Yedek al'),

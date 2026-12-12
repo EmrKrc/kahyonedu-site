@@ -10,8 +10,8 @@
 
   var DURUST = 'Veli ve öğretmen bağlantısı şimdilik öğrencinin paylaşım bağlantısıyla çalışır. Otomatik eşitleme, Türkiye\'deki sunucumuzda güvenlik kurulumu tamamlanınca gelecek.';
   var KIME = {
-    veli: { ad: 'Velime', kisi: 'Velin', kod: 'v', tur: 'veli', varsayilan: { sure: 1, dinlenme: 1, dersSure: 1, konu: 1, odev: 1, dis: 1, guclu: 1, ilgi: 1 } },
-    ogretmen: { ad: 'Öğretmenime', kisi: 'Öğretmenin', kod: 'o', tur: 'ogretmen', varsayilan: { sure: 1, dinlenme: 1, dersSure: 1, ihmal: 1, konu: 1, deneme: 1, test: 1, odev: 1, dis: 1, zayif: 1, guclu: 1, ilgi: 1 } }
+    veli: { ad: 'Velime', kisi: 'Velin', kod: 'v', tur: 'veli', varsayilan: { sure: 1, dinlenme: 1, dersSure: 1, konu: 1, odev: 1, guclu: 1, ilgi: 1 } },
+    ogretmen: { ad: 'Öğretmenime', kisi: 'Öğretmenin', kod: 'o', tur: 'ogretmen', varsayilan: { sure: 1, dinlenme: 1, dersSure: 1, ihmal: 1, konu: 1, deneme: 1, test: 1, odev: 1, zayif: 1, guclu: 1, ilgi: 1 } }
   };
   var akis = null;      // {kime, adim:'once'|'satir'|'onizleme'|'baglanti', satirlar:{kod:bool}, ozet, baglanti, veliBiliyor}
   var odakBaslik = false;

@@ -35,8 +35,9 @@
     return { s: Math.min(EN_COK_S, baslangicS(gr)), z: zSinir(baslangicZ(gr)), n: 1, l: gr === 1 ? 1 : 0, son: bugun };
   }
   /* Var olan kartın yeni değerlendirmesi → yeni kart (eskisini değiştirmez) */
+  function gecerliKart(k) { return !!k && typeof k.s === 'number' && isFinite(k.s) && k.s > 0 && typeof k.z === 'number' && isFinite(k.z) && typeof k.son === 'string' && /^\d{4}-\d{2}-\d{2}/.test(k.son) && !isNaN(coz(k.son).getTime()); }
   function isle(k, gr, bugun) {
-    if (!k) return baslat(gr, bugun);
+    if (!gecerliKart(k)) return baslat(gr, bugun);   // bozuk kart (yedek, elle düzenleme): baştan türet
     var t = Math.max(0, fark(bugun, k.son || bugun)), r = hatirlama(t, k.s), s;
     if (t < 1) {
       s = k.s * Math.exp(W[17] * (gr - 3 + W[18]));
@@ -110,7 +111,7 @@
      → {i, sonraki, f, bitti, basaDon, ileri} */
   function durakIsle(d, sonuc, bugun, ayar) {
     var planla = ayar && ayar.tarih ? ayar.tarih : function (b, gun) { return ekle(b, gun); };
-    var kart = d.f ? { s: d.f.s, z: d.f.z, n: d.f.n, l: d.f.l, son: d.f.son } : null;
+    var kart = gecerliKart(d.f) ? { s: d.f.s, z: d.f.z, n: d.f.n, l: d.f.l, son: d.f.son } : null;
     if (sonuc === 'oku') {
       var k0 = isle(kart, 1, bugun);                 // hata yapıldı: ilk görülme "Unuttum" sayılır
       return { i: 1, sonraki: planla(bugun, 1), f: k0, bitti: false, ileri: true };
@@ -129,6 +130,21 @@
     return { i: yeni, sonraki: planla(bugun, araGun(aralik(k), OLAGAN[yeni])), f: k, bitti: false, ileri: true };
   }
 
+  /* Kayıtsız (yetim) fotoğraf süpürme kararı — saf işlev.
+     girdi: {saglikli (ana veri tabanı gerçekten okundu), adlar (foto deposundaki kimlikler), kullanilan {kimlik:1}, korunan {kimlik:1}, yetim {kimlik:'ISO'} önceki işaretler, bugun 'ISO', gun (en az yetim kalma süresi, varsayılan 7)}
+     → {sil:[kimlik], yetim:{kimlik:'ISO'}}. Veri tabanı sağlıksızsa hiçbir şey silinmez ve işaretler olduğu gibi kalır. */
+  function fotoKarar(g) {
+    var onceki = g.yetim || {}, yeni = {}, sil = [], gun = g.gun > 0 ? g.gun : 7;
+    if (!g.saglikli) return { sil: [], yetim: onceki };
+    (g.adlar || []).forEach(function (id) {
+      if ((g.kullanilan || {})[id] || (g.korunan || {})[id]) return;
+      var ilk = onceki[id] || g.bugun;
+      yeni[id] = ilk;
+      if (onceki[id] && fark(g.bugun, ilk) >= gun) sil.push(id);
+    });
+    return { sil: sil, yetim: yeni };
+  }
+  g.CM.fsrs.fotoKarar = fotoKarar;
   g.CM.fsrs.DURAK = DURAK;
   g.CM.fsrs.durakIlk = durakIlk;
   g.CM.fsrs.durakAl = durakAl;
