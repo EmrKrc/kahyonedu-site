@@ -269,7 +269,7 @@
         m('Şu an ücretsiz; ileride yıllık bir ücret gelirse önceden duyurulur, kayıtların kilitlenmez.'),
         m('Reklam, izleme ve mesajlaşma yok.'),
         m('Kayıtların bu cihazda durur; hesap açman gerekmez. Okul, telefon, e-posta, doğum tarihi sormuyoruz.'),
-        m('Uygulama kendiliğinden yalnız kendi sayfalarımızdaki sınav ve soru bilgisini yükler; kayıtların hiçbir yere gönderilmez. Bunun dışındaki tek istisna: senin tıkladığın dış bağlantılar ve açıkça onayladığın video oynatıcı.'),
+        m('Uygulama kendiliğinden yalnız kendi sayfalarımızdaki sınav ve soru bilgisini yükler; kayıtların, eşitlemeyi açmadıkça hiçbir yere gönderilmez; açarsan yalnız kilitli olarak gider. Bunların dışında yalnız senin tıkladığın dış bağlantılar ve açıkça onayladığın video oynatıcı vardır.'),
         m('Bir kez açtıktan sonra çoğu bölüm internetsiz çalışır.'),
         m('Net hesabı sınavın kuralına göre yapılır; puan hesabı yapılmaz, çünkü puanı ÖSYM ve MEB o sınava girenlerin sonuçlarına göre hesaplar.')),
       el('p', DURUST),
