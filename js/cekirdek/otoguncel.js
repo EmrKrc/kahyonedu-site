@@ -36,9 +36,19 @@
     var once = 0;
     try { once = +window.sessionStorage.getItem(ANAHTAR) || 0; } catch (e) { return; }      // yazılamıyorsa döngü riski: yenileme yok
     if (Date.now() - once < 60000) return;
-    try { window.sessionStorage.setItem(ANAHTAR, String(Date.now())); window.sessionStorage.setItem(BILDIR, '1'); } catch (e) { return; }
+    try { window.sessionStorage.setItem(ANAHTAR, String(Date.now())); window.sessionStorage.setItem(BILDIR, '1'); window.sessionStorage.setItem('cm-oto-sessiz', '1'); } catch (e) { return; }
     yenileniyor = true;
-    window.location.reload();                                                                // adres (hash) aynen korunur
+    /* Tarayıcının HTTP önbelleği (service worker yoksa ya da henüz kurulmadıysa) eski dosyaları vermesin diye
+       sayfanın kendi dosyaları önce ağdan tazelenir, sonra yenilenir (13.12: tazelemeden yenilenen sayfa eski sürümü açıyordu). */
+    var adresler = [window.location.pathname || CM.KOK || '/'];
+    [].forEach.call(document.querySelectorAll('script[src],link[rel="stylesheet"][href]'), function (e) {
+      var u = e.getAttribute('src') || e.getAttribute('href');
+      try { var t = new URL(u, window.location.href); if (t.origin === window.location.origin) adresler.push(t.pathname + t.search); } catch (x) { /* yok say */ }
+    });
+    var bitti = false;
+    function git() { if (bitti) return; bitti = true; window.location.reload(); }               // adres (hash) aynen korunur
+    setTimeout(git, 8000);
+    Promise.all(adresler.map(function (u) { return fetch(u, { cache: 'reload', credentials: 'same-origin' }).catch(function () { }); })).then(git, git);
   }
   function bekle() {
     if (bekleyen) return;
@@ -51,7 +61,11 @@
     if (!cevrimici() || !CM.KOK || !CM.SURUM) return Promise.resolve();
     return fetch(CM.KOK + 'js/cekirdek/surum.js', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
       var m = /CM\.SURUM\s*=\s*'([^']+)'/.exec(t || '');
-      if (m && m[1] !== CM.SURUM) bekle();
+      if (!m || m[1] === CM.SURUM) return;
+      var denendi = ''; try { denendi = window.sessionStorage.getItem(ANAHTAR + '-surum') || ''; } catch (e) { return; }
+      if (denendi === m[1]) return;                                                       // bu sürüm için bu oturumda zaten denendi: döngü yok
+      try { window.sessionStorage.setItem(ANAHTAR + '-surum', m[1]); } catch (e) { return; }
+      bekle();
     }).catch(function () { /* ağ yok: sessiz */ });
   }
   function denetle() {
