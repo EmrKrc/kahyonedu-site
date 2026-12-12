@@ -14,6 +14,7 @@
     { ad: 'Çıkmış sorular', dosya: 'veri/sorular.json', ne: 'Soru ekranı açılınca okunur.' },
     { ad: 'Kamu ilanları', dosya: 'veri/ilanlar.json', ne: 'İlan ekranı açılınca (veri tasarrufu ayarına göre) güncellenir.' },
     { ad: 'Yeni sürüm denetimi', dosya: 'js/cekirdek/surum.js', ne: 'Masa yeni sürüm olup olmadığına bakar; yalnız bu dosya okunur.' },
+    { ad: 'Sessiz kütüphane sayacı', dosya: 'api.kahyonmasa.com.tr', ne: 'Yalnız odak sayacı açıkken ve ayar açıksa, dakikada bir “bir masa açık” bilgisi gider; ad, cihaz, konum gitmez, kaydedilmez. Ayarlar’dan kapatılabilir.' },
     { ad: 'Çevrimdışı kopya', dosya: 'masanın kendi dosyaları', ne: 'Masanın dosyaları internetsiz açılsın diye cihaza kaydedilir.' }
   ];
   var DIS = 'Masa, kendi sitesi dışındaki bir adrese yalnız sen istersen bağlanır: “Burada oynat” dediğin videoda YouTube’un çerezsiz oynatıcısı (youtube-nocookie.com) yüklenir; dış bağlantıları sen tıklayınca kurumun sitesi yeni sekmede açılır.';
@@ -44,13 +45,16 @@
   baslat();
 
   function benimHost() { return window.location.host; }
-  function digerleri() { var b = benimHost(); return Object.keys(sayim.sunucular).filter(function (h) { return h !== b; }); }
+  var SAYAC = 'api.kahyonmasa.com.tr';   // masanın kendi sayaç sunucusu (Sessiz kütüphane); “başka adres” sayılmaz
+  function digerleri() { var b = benimHost(); return Object.keys(sayim.sunucular).filter(function (h) { return h !== b && h !== SAYAC; }); }
 
   function canliMetin() {
     if (!sayim.destek) return { tur: 'bilinmiyor', metin: 'Bu tarayıcı istek kaydını göstermiyor; aşağıdaki liste kodda bulunan isteklerin tamamıdır.' };
     var d = digerleri(), b = benimHost();
+    var s = sayim.sunucular[SAYAC] || 0;
+    if (!d.length && s) return { tur: 'temiz', metin: 'Bu oturumda ' + sayim.toplam + ' istek yapıldı; ' + (sayim.toplam - s) + ' tanesi ' + b + ' adresine, ' + s + ' tanesi masanın kendi sayaç sunucusuna (' + SAYAC + ') gitti.' };
     if (!d.length) return { tur: 'temiz', metin: 'Bu oturumda ' + sayim.toplam + ' istek yapıldı; hepsi ' + b + ' adresine gitti.' };
-    return { tur: 'baska', metin: 'Bu oturumda ' + sayim.toplam + ' istek yapıldı. ' + (sayim.toplam - (sayim.sunucular[b] || 0)) + ' tanesi başka bir adrese gitti: ' + d.join(', ') + '. (Genellikle “Burada oynat” dediğin bir video.)' };
+    return { tur: 'baska', metin: 'Bu oturumda ' + sayim.toplam + ' istek yapıldı. ' + (sayim.toplam - (sayim.sunucular[b] || 0) - s) + ' tanesi başka bir adrese gitti: ' + d.join(', ') + '. (Genellikle “Burada oynat” dediğin bir video.)' };
   }
 
   /* ciz(kap) — kap içine göstergeyi yazar. Ayarlar ve Gizlilik sayfası aynı işlevi kullanır. */

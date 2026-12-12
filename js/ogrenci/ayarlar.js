@@ -108,6 +108,16 @@
       el('p', { class: 'ikincil' }, simdi),
       el('p', { class: 'ikincil' }, 'Çalışma kayıtların zaten internetsiz tutulur; bu ayar yalnız dışarıdan veri çeken iki özelliğe bakar.'));
   }
+  /* ---------- sessiz kütüphane ---------- */
+  function kutuphaneKart() {
+    var a = ayar();
+    return el('section', { class: 'kart', id: 'bolum-kutuphane', 'aria-label': 'Sessiz kütüphane' },
+      el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Sessiz kütüphane'),
+      el('p', 'Odak sayacı açıkken masa, kaç kişinin aynı anda çalıştığını saymak için sunucuya yalnız “bir masa açık” bilgisi gönderir. Adın, cihazın, konumun gitmez; hiçbir şey kaydedilmez.'),
+      el('div', { class: 'ayar-satir' },
+        el('div', el('span', 'Sessiz kütüphane'), el('small', 'Kapalıyken hiçbir istek gitmez ve sayı da gösterilmez.')),
+        ui.anahtar({ acik: a.kutuphane !== false, etiket: 'Sessiz kütüphane', degisti: function (v) { ayarKoy('kutuphane', !!v).then(function () { if (CM.kutuphane) CM.kutuphane.yenile(); }); } })));
+  }
   /* Video oynatıcı onayı ("bir daha sorma" denmişse ya da tek tek videolara onay verilmişse): yeniden sorulsun. */
   function videoOnaySatir(a) {
     var videolar = V.al('videolar', []) || [], tekTek = videolar.some(function (v) { return v && v.gomOnay; });
@@ -283,7 +293,7 @@
   }
 
   function ciz(kap, param) {
-    var sol = el('div', { class: 'yigin genis' }, profilKart(), CM.kisi ? CM.kisi.kart() : null, gorunumKart(), okumaKart(), erisKart(), tasarrufKart(), kurKart());
+    var sol = el('div', { class: 'yigin genis' }, profilKart(), CM.kisi ? CM.kisi.kart() : null, gorunumKart(), okumaKart(), erisKart(), tasarrufKart(), kutuphaneKart(), kurKart());
     var sag = el('div', { class: 'yigin genis' }, veriKart(), hakkindaKart(), agKart(), oneriKart(), zorlanmaKart());
     kap.appendChild(el('div', { class: 'izgara iki' }, sol, sag));
     if (param === 'veri' && CM.ilkgun && profil().kurulum) CM.ilkgun.isaretle('yedek');

@@ -38,6 +38,7 @@ var DOSYALAR = [
   'js/cekirdek/qr.js',
   'js/cekirdek/sinav.js',
   'js/cekirdek/sorun.js',
+  'js/cekirdek/kutuphane.js',
   'js/cekirdek/surum.js',
   'js/cekirdek/veri.js',
   'js/ogrenci/kabuk.js',

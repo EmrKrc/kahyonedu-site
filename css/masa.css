@@ -626,3 +626,4 @@ body.okuma-satir :where(h1,h2,h3){line-height:1.4}
 .sb-onizle{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:10px 12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey2);font:inherit;font-size:.875rem;line-height:1.5}
 .sb-pencere .pencere-alt .dugme{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none}
 .sb-yan{display:flex;gap:8px;flex-wrap:wrap}
+.odak-kut{margin:0;max-width:44ch}

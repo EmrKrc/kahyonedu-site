@@ -95,6 +95,13 @@
     n.textContent = kilitVar === 'yok' ? 'Bu cihaz ekranı açık tutmayı desteklemiyor;' + uzat : kilitVar === 'red' ? 'Tarayıcı ekranı açık tutma isteğini kabul etmedi;' + uzat : kilitVar === true ? 'Ekran bu sırada açık kalır.' : '';
   }
 
+  /* Sessiz kütüphane satırı: yanıt yoksa boş ve gizli (aria-live yok; her dakika okunmaz) */
+  function kutYaz() {
+    var n = kok && kok.querySelector('.odak-kut'); if (!n) return;
+    var m = CM.kutuphane ? CM.kutuphane.metin() : ''; n.textContent = m; n.hidden = !m;
+  }
+  if (CM.kutuphane) CM.kutuphane.dinle(kutYaz);
+
   /* ════════ tam ekran katmanı ════════ */
   function tamEkran() {
     try { if (kok && kok.requestFullscreen && !document.fullscreenElement) kok.requestFullscreen().catch(function () { /* destek yok ya da reddedildi */ }); } catch (e) { /* yok say */ }
@@ -116,6 +123,7 @@
   }
   function katmanKapat() {
     if (tik) { clearInterval(tik); tik = null; }
+    if (CM.kutuphane) CM.kutuphane.durdur();
     kilitBirak(); tamEkranBirak();
     document.removeEventListener('visibilitychange', gorunurluk);
     if (kok && kok.parentNode) kok.parentNode.removeChild(kok);
@@ -231,9 +239,11 @@
     }
     var dg = dugmeler(d);
     if (dg.length) govde.appendChild(el('div', { class: 'dugmeler odak-dugme' }, dg));
+    govde.appendChild(el('p', { class: 'odak-kut ikincil' }));
     govde.appendChild(el('p', { class: 'odak-not ikincil', role: 'status' }));
     kok.appendChild(govde);
-    durumYaz();
+    durumYaz(); kutYaz();
+    if (CM.kutuphane) { if (d.faz === 'calis' && d.duraklat == null) CM.kutuphane.baslat(); else CM.kutuphane.durdur(); }
     if (tik) clearInterval(tik);
     tik = (d.faz === 'calis' || d.faz === 'mola') ? setInterval(tikla, 500) : null;
     tikla();
