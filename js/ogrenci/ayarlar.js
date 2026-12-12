@@ -105,7 +105,7 @@
         icerik: [
           el('p', el('b', 'Yedek tarihi: '), tarih),
           satirlar.length ? el('ul', { class: 'madde-liste' }, satirlar.map(function (m) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', m)); })) : null,
-          ui.bilgi('Bu cihazdaki öğrenci kayıtlarının yerine yedektekiler yazılacak. Aynı tarayıcıda veli ya da öğretmen kaydı varsa onlara dokunulmaz. Bu işlem geri alınamaz; emin değilsen önce buradaki kayıtların yedeğini al. Yedekte kaynak kitabı ya da mektup bölümü yoksa bu cihazdakiler korunur. Fotoğraflar yedeğe girmez; yedek yüklenince bu cihazda kaydı kalmayan soru fotoğrafları silinir. Yedekte kaydı olan sorunun fotoğrafı bu cihazda yoksa kayıt fotoğrafsız gelir.', 'uyari')],
+          ui.bilgi('Bu cihazdaki öğrenci kayıtlarının yerine yedektekiler yazılacak. Aynı tarayıcıda veli ya da öğretmen kaydı varsa onlara dokunulmaz. Bu işlem geri alınamaz; emin değilsen önce buradaki kayıtların yedeğini al. Yedekte kaynak kitabı ya da mektup bölümü yoksa bu cihazdakiler korunur; başka birinin yedeğini yüklüyorsan önce bu cihazdaki kitap ve mektuplarını kontrol et. Fotoğraflar yedeğe girmez; yedek yüklenince bu cihazda kaydı kalmayan soru fotoğrafları silinir. Yedekte kaydı olan sorunun fotoğrafı bu cihazda yoksa kayıt fotoğrafsız gelir.', 'uyari')],
         eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Üstüne yaz', tur: 'tehlike', tikla: function () {
           return V.iceAktar(nesne, { ustune: true, kapsam: 'ogrenci' }).then(function () {
             V.ic('sonYedek', s.tarih || new Date().toISOString());

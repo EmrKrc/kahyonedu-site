@@ -542,6 +542,8 @@ body.odak-acik{overflow:hidden}
 .kg-not{border-left:.75pt dotted #000;padding:1.5mm 0 0 2mm;font-size:10pt}
 .kg-alt{display:flex;gap:5mm;align-items:center;margin-top:3mm;border-top:1.5pt solid #000;padding-top:2mm}
 .kg-olc{position:absolute;left:-9999px;top:0;width:182mm}
+/* Ekrandaki önizleme 14 px altına inmesin (10 pt = 13,3 px); yalnız görünüm büyür, ölçüm (.kg-olc) ve baskı değişmez */
+.kg-onizleme .kg-sayfa:not(.kg-olc){zoom:1.06}
 .kg-qr-kap{flex:none;width:28mm}
 .kg-qr{display:block;width:28mm;height:28mm}
 .kg-alt-yazi{min-width:0}
