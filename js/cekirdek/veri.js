@@ -5,7 +5,10 @@
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
-  var DB_AD = 'kahyon-cm', DEPO = 'kv', HIZLI = 'cm2_hizli', KANAL = 'kahyon-cm';
+  var DEPO = 'kv';
+  /* Aşağıdaki dört ad AKTİF PROFİLE göre belirlenir (bkz. "profiller"). İlk/tek profil ve profil kaydı olmayan eski düzen HEP eski adları kullanır:
+     kahyon-cm · kahyon-cm-foto · cm2_hizli · kahyon-cm kanalı. Bu yüzden eski tek kullanıcının verisi hiçbir yere TAŞINMAZ. */
+  var DB_AD = 'kahyon-cm', FOTO_DB = 'kahyon-cm-foto', HIZLI = 'cm2_hizli', KANAL = 'kahyon-cm';
   var IC_GUNLUK = '_gunluk', IC = '_ic';
   /* "Üstüne yükle"de yedekte anahtarı olmayan bu koleksiyonlar silinmez (eski yedekte hiç yoktu; geri alınamaz içerik: mektup, kaynak kitabı). */
   var KORU = ['kitaplar', 'mektuplar'];
@@ -35,7 +38,7 @@
     return new Response(ak).text().then(function (t) { return JSON.parse(t); });
   }
   function tasiUygula() {
-    if (!tasiYuk || typeof DecompressionStream === 'undefined') return Promise.resolve();
+    if (!tasiYuk || typeof DecompressionStream === 'undefined' || (aktifId && aktifId !== TEMEL_ID)) return Promise.resolve();
     var yuk = tasiYuk; tasiYuk = null;
     return tasiCoz(yuk).then(function (n) {
       if (!n || n.uygulama !== 'kahyon-cm-tasi' || !n.veri || typeof n.veri !== 'object') return;
@@ -68,6 +71,109 @@
   function kopya(x) { return x === undefined ? undefined : JSON.parse(JSON.stringify(x)); }
   function nesneMi(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function icMi(ad) { return ad.charAt(0) === '_'; }
+
+  /* ---------- PROFİLLER (madde 13: kardeşler aynı telefonda) ----------
+     Her profilin kendi IndexedDB'si, fotoğraf DB'si, hızlı ayar anahtarı ve sekme kanalı vardır; profiller birbirinin verisine hiç dokunmaz.
+     Profil kaydı (yalnız ad + isteğe bağlı kilit özeti) localStorage 'cm2_profiller' içindedir: DB açılmadan ÖNCE bilinmesi gerekir.
+     "p1" = ilk profil = eski tek kullanıcının kayıtları: eski DB adları, taşıma yok, kayıpsız.
+     Kilit: 4 haneli PIN, tuzlu SHA-256 özeti (crypto.subtle yoksa basit özet). ŞİFRELEME DEĞİLDİR; yalnız masayı açarken merak/yanlışlıkla bakmayı engeller.
+     veli/ ve ogretmen/ sayfaları HEP ilk profilin DB'sini kullanır (veli_* ve ogr_* kayıtları orada durur). */
+  var P_KAYIT = 'cm2_profiller', P_SEC = 'cm2_aktif_profil', P_ACIK = 'cm2_acik_profil', P_HATA = 'cm2_pin_hata', TEMEL_ID = 'p1';
+  var aktifId = null, secimCoz = null, secimSozu = Promise.resolve();
+  var SABIT_TEMEL = /\/(veli|ogretmen)\//.test(window.location.pathname || '');
+  function profilAdlari(id) {
+    if (!id || id === TEMEL_ID) return { db: 'kahyon-cm', foto: 'kahyon-cm-foto', hizli: 'cm2_hizli', kanal: 'kahyon-cm' };
+    return { db: 'kahyon-cm-' + id, foto: 'kahyon-cm-foto-' + id, hizli: 'cm2_hizli_' + id, kanal: 'kahyon-cm-' + id };
+  }
+  function kayitOku() {
+    try {
+      var o = JSON.parse(window.localStorage.getItem(P_KAYIT) || 'null');
+      if (!nesneMi(o) || !Array.isArray(o.liste)) return { liste: [], son: null };
+      var gor = {};
+      var L = o.liste.filter(function (p) { return nesneMi(p) && typeof p.id === 'string' && /^p[a-z0-9]{1,12}$/.test(p.id) && typeof p.ad === 'string' && p.ad.trim() && !gor[p.id] && (gor[p.id] = 1); })
+        .map(function (p) {
+          var k = nesneMi(p.kilit) && typeof p.kilit.tuz === 'string' && typeof p.kilit.ozet === 'string' ? { tuz: p.kilit.tuz, ozet: p.kilit.ozet, y: p.kilit.y === 'c53' ? 'c53' : 's256' } : null;
+          return { id: p.id, ad: p.ad.trim().slice(0, 24), kilit: k, olusma: typeof p.olusma === 'string' ? p.olusma.slice(0, 10) : null };
+        });
+      return { liste: L, son: typeof o.son === 'string' ? o.son : null };
+    } catch (e) { return { liste: [], son: null }; }
+  }
+  function kayitYaz(k) {
+    try { window.localStorage.setItem(P_KAYIT, JSON.stringify({ v: 1, liste: k.liste, son: k.son })); return true; } catch (e) { return false; }
+  }
+  function profilUygula(id) {
+    var a = profilAdlari(id);
+    aktifId = id || null; DB_AD = a.db; FOTO_DB = a.foto; HIZLI = a.hizli; KANAL = a.kanal;
+  }
+  function oturumYaz(id, acik) {
+    try { window.sessionStorage.setItem(P_SEC, id); if (acik) window.sessionStorage.setItem(P_ACIK, id); else window.sessionStorage.removeItem(P_ACIK); } catch (e) { /* yok say */ }
+  }
+  (function () {
+    var k = kayitOku();
+    if (SABIT_TEMEL || !k.liste.length) { profilUygula(null); return; }
+    var sec = null, acik = null;
+    try { sec = window.sessionStorage.getItem(P_SEC); acik = window.sessionStorage.getItem(P_ACIK); } catch (e) { /* yok say */ }
+    var p = k.liste.filter(function (x) { return x.id === sec; })[0];
+    if (p && (!p.kilit || acik === p.id)) { profilUygula(p.id); return; }
+    if (k.liste.length === 1 && !k.liste[0].kilit) { profilUygula(k.liste[0].id); oturumYaz(k.liste[0].id, true); return; }
+    profilUygula(null);      // seçim bekleniyor: hiçbir DB açılmaz (hazirla() beklemede)
+    secimSozu = new Promise(function (c) { secimCoz = c; });
+  })();
+  function c53(m) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57, i, ch;
+    for (i = 0; i < m.length; i++) { ch = m.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+  }
+  function pinOzet(tuz, pin, yontem) {
+    var m = tuz + ':' + pin;
+    return new Promise(function (coz) {
+      if (yontem !== 'c53') {
+        try {
+          if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+            window.crypto.subtle.digest('SHA-256', new window.TextEncoder().encode(m)).then(function (b) {
+              var u = new Uint8Array(b), s = '', i; for (i = 0; i < u.length; i++) s += ('0' + u[i].toString(16)).slice(-2);
+              coz({ y: 's256', ozet: s });
+            }, function () { coz(yontem === 's256' ? null : { y: 'c53', ozet: c53(m) }); });
+            return;
+          }
+        } catch (e) { /* yok say */ }
+        if (yontem === 's256') { coz(null); return; }
+      }
+      coz({ y: 'c53', ozet: c53(m) });
+    });
+  }
+  function rastgeleTuz() { var a = new Uint8Array(8), s = '', i; (window.crypto || window.msCrypto).getRandomValues(a); for (i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2); return s; }
+  function pinHatalari() { try { var o = JSON.parse(window.localStorage.getItem(P_HATA) || '{}'); return nesneMi(o) ? o : {}; } catch (e) { return {}; } }
+  function pinHataYaz(o) { try { window.localStorage.setItem(P_HATA, JSON.stringify(o)); } catch (e) { /* yok say */ } }
+  function dbSilBekle(ad) {
+    return new Promise(function (c) {
+      var bitti = false; function son() { if (!bitti) { bitti = true; c(); } }
+      try { var i = window.indexedDB.deleteDatabase(ad); i.onsuccess = i.onerror = i.onblocked = son; setTimeout(son, 3000); } catch (e) { son(); }
+    });
+  }
+  /* İlk profil: veli_* ve ogr_* kayıtları AYNI DB'de durduğu için DB silinmez; yalnız öğrenci kayıtları silinir. */
+  function temelOgrenciSil() {
+    return new Promise(function (c) {
+      var bitti = false; function son(x) { if (!bitti) { bitti = true; c(x); } }
+      try {
+        var ist = window.indexedDB.open('kahyon-cm', 1);
+        ist.onupgradeneeded = function () { if (!ist.result.objectStoreNames.contains(DEPO)) ist.result.createObjectStore(DEPO); };
+        ist.onerror = ist.onblocked = function () { son(false); };
+        ist.onsuccess = function () {
+          var d = ist.result;
+          try {
+            var tx = d.transaction(DEPO, 'readwrite'), o = tx.objectStore(DEPO), q = o.openCursor();
+            q.onsuccess = function () { var cur = q.result; if (cur) { if (!/^(veli_|ogr_)/.test(String(cur.key))) cur.delete(); cur.continue(); } };
+            tx.oncomplete = function () { d.close(); son(true); };
+            tx.onerror = tx.onabort = function () { d.close(); son(false); };
+          } catch (e) { d.close(); son(false); }
+        };
+        setTimeout(function () { son(false); }, 6000);
+      } catch (e) { son(false); }
+    });
+  }
 
   /* ---------- hızlı ayar (localStorage, yalnız burada) ---------- */
   var hizli = {
@@ -273,7 +379,7 @@
 
     hazirla: function () {
       if (hazirSoz) return hazirSoz;
-      hazirSoz = dbAc().then(function (d) {
+      hazirSoz = secimSozu.then(dbAc).then(function (d) {
         db = d; V.kalici = true;
         return hepsiniOku();
       }).then(function (hepsi) {
@@ -282,7 +388,7 @@
       }).catch(function () {
         db = null; V.kalici = false; bellek = {};
       }).then(tasiUygula).then(function () {
-        var goc = eskiGoc();
+        var goc = !aktifId || aktifId === TEMEL_ID ? eskiGoc() : [];
         if (goc.length) yaz(goc);
         kanalKur();
         if (V.tasima && V.tasima.durum !== 'hata') setTimeout(function () {
@@ -342,7 +448,9 @@
     disaAktar: function (secenek) {
       var veri = {}, ogr = secenek && secenek.kapsam === 'ogrenci';
       V.adlar().forEach(function (k) { if (ogr && V.baskasininMi(k)) return; veri[k] = kopya(bellek[k]); });
-      return { uygulama: 'kahyon-cm', surum: CM.SURUM, tarih: new Date().toISOString(), veri: veri };
+      var cikti = { uygulama: 'kahyon-cm', surum: CM.SURUM, tarih: new Date().toISOString(), veri: veri };
+      var pa = V.kisi.aktif(); if (pa && ogr) cikti.profilAd = pa.ad;     // yedek PROFİL BAŞINA; adı yalnız bilgi içindir (geri yüklemede uyarı)
+      return cikti;
     },
 
     /* Doğrular; hata varsa Türkçe iletili Error fırlatır (Promise reddi). Döner: {yazilan:[ad], atlanan:[ad]} */
@@ -441,10 +549,124 @@
     }
   };
 
+
+  /* ---------- profil API'si: CM.veri.kisi (öğrencinin sınav "profil" koleksiyonuyla karışmasın diye "kisi") ---------- */
+  function adGecerli(ad, haricId) {
+    ad = String(ad == null ? '' : ad).replace(/\s+/g, ' ').trim();
+    if (!ad) return { hata: 'Bir ad yaz.' };
+    if (ad.length > 20) return { hata: 'Ad en çok 20 harf olabilir.' };
+    var kucuk = ad.toLocaleLowerCase('tr');
+    if (kayitOku().liste.some(function (p) { return p.id !== haricId && p.ad.toLocaleLowerCase('tr') === kucuk; })) return { hata: 'Bu adda bir profil zaten var.' };
+    return { ad: ad };
+  }
+  V.kisi = {
+    TEMEL_ID: TEMEL_ID,
+    /* Profil kaydı var mı (birden çok kişi düzeni)? false → eski tek kullanıcı düzeni, hiçbir şey değişmemiş. */
+    var: function () { return kayitOku().liste.length > 0; },
+    bekliyor: function () { return !!secimCoz; },
+    aktif: function () {
+      if (!aktifId) return null;
+      var p = kayitOku().liste.filter(function (x) { return x.id === aktifId; })[0];
+      return p ? { id: p.id, ad: p.ad, kilitli: !!p.kilit, temel: p.id === TEMEL_ID } : null;
+    },
+    /* Kilit özeti ve DB adları dışarı verilmez. */
+    liste: function () {
+      var k = kayitOku();
+      return k.liste.map(function (p) { return { id: p.id, ad: p.ad, kilitli: !!p.kilit, aktif: p.id === aktifId, son: p.id === k.son, temel: p.id === TEMEL_ID, olusma: p.olusma }; });
+    },
+    adGecerli: adGecerli,
+    /* Kayıt yokken ilk kez profil eklenirken: şu anki (eski) kayıtlar "p1" olarak adlandırılır; DB'ye dokunulmaz. ilkAd = ilk profilin adı. */
+    ekle: function (ad, ilkAd) {
+      var k = kayitOku(), g = adGecerli(ad), bugun = new Date().toISOString().slice(0, 10), id, ilkKez = !k.liste.length;
+      if (g.hata) return { hata: g.hata };
+      if (SABIT_TEMEL) return { hata: 'Bu sayfadan profil eklenemez.' };
+      if (!k.liste.length) {
+        var g1 = adGecerli(ilkAd);
+        if (g1.hata) return { hata: 'İlk profilin adı: ' + g1.hata };
+        if (g1.ad.toLocaleLowerCase('tr') === g.ad.toLocaleLowerCase('tr')) return { hata: 'İki profilin adı farklı olmalı.' };
+        k.liste.push({ id: TEMEL_ID, ad: g1.ad, kilit: null, olusma: bugun });
+        if (!aktifId) { aktifId = TEMEL_ID; }
+        k.son = TEMEL_ID;
+      }
+      do { id = 'p' + rastgeleTuz().slice(0, 8); } while (k.liste.some(function (p) { return p.id === id; }));
+      k.liste.push({ id: id, ad: g.ad, kilit: null, olusma: bugun });
+      if (!kayitYaz(k)) return { hata: 'Bu tarayıcı profil bilgisini saklayamıyor (gizli sekme olabilir).' };
+      oturumYaz(aktifId || TEMEL_ID, true);          // şu an açık olan profil açık kalır
+      return { id: id, ilkKez: ilkKez };
+    },
+    adDegistir: function (id, ad) {
+      var k = kayitOku(), g = adGecerli(ad, id), p = k.liste.filter(function (x) { return x.id === id; })[0];
+      if (!p) return { hata: 'Profil bulunamadı.' };
+      if (g.hata) return { hata: g.hata };
+      p.ad = g.ad; if (!kayitYaz(k)) return { hata: 'Kaydedilemedi.' };
+      return { tamam: true };
+    },
+    pinGecerli: function (pin) { return /^\d{4}$/.test(String(pin)); },
+    /* Promise<{tamam:true}|{tamam:false, bekle:saniye}|{tamam:false, hata}> ; 5 yanlıştan sonra 60 sn beklenir (yalnız nezaket, güvenlik değil) */
+    pinDene: function (id, pin) {
+      var k = kayitOku(), p = k.liste.filter(function (x) { return x.id === id; })[0], h = pinHatalari(), t = h[id] || { n: 0, bit: 0 }, su = Date.now();
+      if (!p) return Promise.resolve({ tamam: false, hata: 'Profil bulunamadı.' });
+      if (!p.kilit) return Promise.resolve({ tamam: true });
+      if (t.bit && t.bit > su) return Promise.resolve({ tamam: false, bekle: Math.ceil((t.bit - su) / 1000) });
+      return pinOzet(p.kilit.tuz, String(pin), p.kilit.y).then(function (o) {
+        if (!o) return { tamam: false, hata: 'Bu tarayıcı kilidi doğrulayamıyor.' };
+        if (o.ozet === p.kilit.ozet) { delete h[id]; pinHataYaz(h); return { tamam: true }; }
+        t.n = (t.n || 0) + 1; if (t.n >= 5) { t.bit = Date.now() + 60000; t.n = 0; } h[id] = t; pinHataYaz(h);
+        return { tamam: false, bekle: t.bit && t.bit > Date.now() ? 60 : 0 };
+      });
+    },
+    kilitKoy: function (id, pin) {
+      var k = kayitOku(), p = k.liste.filter(function (x) { return x.id === id; })[0];
+      if (!p || !V.kisi.pinGecerli(pin)) return Promise.resolve({ hata: 'PIN tam 4 rakam olmalı.' });
+      var tuz = rastgeleTuz();
+      return pinOzet(tuz, String(pin), null).then(function (o) {
+        p.kilit = { tuz: tuz, ozet: o.ozet, y: o.y };
+        return kayitYaz(k) ? { tamam: true } : { hata: 'Kaydedilemedi.' };
+      });
+    },
+    kilitKaldir: function (id) {
+      var k = kayitOku(), p = k.liste.filter(function (x) { return x.id === id; })[0];
+      if (!p) return { hata: 'Profil bulunamadı.' };
+      p.kilit = null; return kayitYaz(k) ? { tamam: true } : { hata: 'Kaydedilemedi.' };
+    },
+    /* Kapıdan sonra çağrılır (PIN UI tarafında doğrulanmıştır). */
+    sec: function (id, pinDogrulandi) {
+      var k = kayitOku(), p = k.liste.filter(function (x) { return x.id === id; })[0];
+      if (!p || !secimCoz) return false;
+      if (p.kilit && !pinDogrulandi) return false;
+      profilUygula(p.id); oturumYaz(p.id, true); k.son = p.id; kayitYaz(k);
+      temaUygula();
+      var c = secimCoz; secimCoz = null; c();
+      return true;
+    },
+    /* Başka profile geç: oturum seçimi silinir, sayfa yenilenir, kapı açılır. Kayıtlara dokunulmaz. */
+    degistir: function () {
+      try { window.sessionStorage.removeItem(P_SEC); window.sessionStorage.removeItem(P_ACIK); } catch (e) { /* yok say */ }
+      window.location.reload();
+    },
+    /* Profili ve KAYITLARINI siler. Açık profil silinmez (önce başka profile geçilir). Promise<{tamam}|{hata}> */
+    sil: function (id) {
+      var k = kayitOku(), p = k.liste.filter(function (x) { return x.id === id; })[0];
+      if (!p) return Promise.resolve({ hata: 'Profil bulunamadı.' });
+      if (id === aktifId) return Promise.resolve({ hata: 'Açık profil silinmez; önce başka profile geç.' });
+      var a = profilAdlari(id);
+      var is = id === TEMEL_ID ? Promise.all([temelOgrenciSil(), dbSilBekle(a.foto)]) : Promise.all([dbSilBekle(a.db), dbSilBekle(a.foto)]);
+      return is.then(function (r) {
+        if (id === TEMEL_ID && r[0] === false) return { hata: 'Profilin kayıtları silinemedi (başka bir sekmede açık olabilir). Diğer sekmeleri kapatıp yeniden dene.' };
+        try { window.localStorage.removeItem(a.hizli); } catch (e) { /* yok say */ }
+        var h = pinHatalari(); delete h[id]; pinHataYaz(h);
+        k.liste = k.liste.filter(function (x) { return x.id !== id; });
+        if (k.son === id) k.son = null;
+        if (k.liste.length) kayitYaz(k); else { try { window.localStorage.removeItem(P_KAYIT); } catch (e) { /* yok say */ } }
+        return { tamam: true };
+      });
+    }
+  };
+
   /* ---------- fotoğraf deposu (yalnız bu cihaz) ----------
      Ayrı bir IndexedDB ("kahyon-cm-foto" / "foto"): ana kayıtlarla belleğe yüklenmez, yedek dosyasına girmez, hiçbir yere gönderilmez.
      Değer: sıkıştırılmış JPEG "data:" adresi (metin). Ana veri tabanının sürümüne dokunmaz. */
-  var FOTO_DB = 'kahyon-cm-foto', FOTO_DEPO = 'foto', fotoSoz = null;
+  var FOTO_DEPO = 'foto', fotoSoz = null;
   function fotoAc() {
     if (fotoSoz) return fotoSoz;
     fotoSoz = new Promise(function (coz) {

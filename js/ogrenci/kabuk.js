@@ -281,8 +281,10 @@
         return CM.karsilama.ac({ anahtar: 'karsilamaOgrenci2', rol: 'ogrenci', sayfa: ilkSayfa || undefined });
       });
     }
-    var acilisBitti = surumDenetle().then(karsilama).then(function () { return CM.acilis ? CM.acilis.baslat() : null; });
-    var hazir = Promise.all([CM.veri.hazirla(), CM.sinav.yukle(), CM.soz ? CM.soz.yukle() : null]);
+    /* Birden çok profil varsa (kardeşler aynı telefonda) önce "Kim çalışıyor?" kapısı; seçilene kadar hiçbir kayıt açılmaz (madde 13). */
+    var kapi = CM.kisi && CM.kisi.kapi ? CM.kisi.kapi() : Promise.resolve();
+    var acilisBitti = kapi.then(surumDenetle).then(karsilama).then(function () { return CM.acilis ? CM.acilis.baslat() : null; });
+    var hazir = kapi.then(function () { return Promise.all([CM.veri.hazirla(), CM.sinav.yukle(), CM.soz ? CM.soz.yukle() : null]); });
     var rehberGerek = false;
 
     hazir.then(function () {

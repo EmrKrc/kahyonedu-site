@@ -580,3 +580,24 @@ body.odak-acik{overflow:hidden}
 .ust #sesliDugme{margin-left:auto;flex:none}
 .ust #sesliDugme[aria-pressed="true"]{background:var(--vurgu);color:var(--vurgu-ustu)}
 .er-durum{margin:0}
+
+/* ───────── Profiller (madde 13) ───────── */
+#kisiKapi{position:fixed;inset:0;z-index:3000;background:var(--zemin);color:var(--yazi);display:grid;place-items:safe center;padding:16px;overflow:auto}
+#kisiKapi .kk-kutu{width:100%;max-width:420px;display:grid;gap:14px;align-content:start}
+#kisiKapi h1{font-size:1.5rem}
+.kk-liste{display:grid;gap:10px}
+.kk-profil{width:100%;justify-content:flex-start;min-height:56px;text-align:left}
+.kk-profil .kk-ad{font-weight:650;min-width:0;overflow-wrap:anywhere}
+.kk-profil small{margin-left:auto;color:var(--yazi2)}
+.kk-hata{margin:0;min-height:1.5em;color:var(--kirmizi);font-weight:600}
+.kk-ayar-liste{display:grid;gap:10px}
+.kk-ayar-satir{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--cizgi)}
+.kk-ayar-satir:last-child{border-bottom:0}
+.kk-ayar-ad{display:grid;gap:2px;min-width:0}
+.kk-ayar-ad b{overflow-wrap:anywhere}
+.kk-ayar-ad small{color:var(--yazi2)}
+.ust #kisiDugme{flex:none;max-width:6.5rem;margin-left:auto;padding-left:10px;padding-right:10px;gap:6px}
+@media (min-width:600px){.ust #kisiDugme{max-width:11rem}}
+.ust #kisiDugme .kisi-ad{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ust #sesliDugme ~ #kisiDugme,.ust #kisiDugme ~ #sesliDugme{margin-left:0}
+.kk-ayar-satir .dugme{min-width:44px;min-height:44px}

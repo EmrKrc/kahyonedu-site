@@ -74,6 +74,7 @@ var DOSYALAR = [
   'js/ogrenci/hatirlat.js',
   'js/ogrenci/sesli.js',
   'js/ogrenci/ag.js',
+  'js/ogrenci/kisi.js',
   'js/ogrenci/ayarlar.js',
   'js/veli/veli.js',
   'js/ogretmen/ogretmen.js',

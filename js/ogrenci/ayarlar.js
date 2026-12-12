@@ -101,7 +101,8 @@
   /* ---------- veri ---------- */
   function yedekAl() {
     var n = V.disaAktar({ kapsam: 'ogrenci' });
-    ui.dosyaIndir('kahyon-calisma-masasi-yedek-' + T.bugun() + '.json', JSON.stringify(n));
+    var pa = V.kisi.aktif(), pAd = pa ? '-' + pa.ad.toLocaleLowerCase('tr').replace(/[^a-z0-9çğıöşü]+/g, '-').replace(/^-+|-+$/g, '') : '';
+    ui.dosyaIndir('kahyon-calisma-masasi-yedek' + pAd + '-' + T.bugun() + '.json', JSON.stringify(n));
     V.ic('sonYedek', new Date().toISOString());
     if (CM.ilkgun) CM.ilkgun.isaretle('yedek');
     ui.bildir('Yedek dosyası indirildi. Dosyayı kaybetmeyeceğin bir yere koy.');
@@ -128,10 +129,14 @@
       try { nesne = JSON.parse(d.metin); s = V.dogrula(nesne); }
       catch (e) { ui.pencere({ baslik: 'Yedek okunamadı', icerik: el('p', e instanceof SyntaxError ? 'Bu dosya bozuk ya da Kahyon Çalışma Masası yedeği değil.' : e.message), eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
       var tarih = s.tarih && T.gecerli(s.tarih.slice(0, 10)) ? T.trTarih(s.tarih.slice(0, 10), { yil: true, gun: true }) : 'bilinmiyor';
-      var satirlar = ozetSatirlari(nesne.veri);
+      var satirlar = ozetSatirlari(nesne.veri), pa = V.kisi.aktif();
+      var profilNot = !pa ? null : (typeof nesne.profilAd === 'string' && nesne.profilAd !== pa.ad
+        ? ui.bilgi('Bu yedek “' + nesne.profilAd + '” profilinden alınmış; şu an “' + pa.ad + '” profilindesin. Devam edersen “' + pa.ad + '” profilinin kayıtları yedektekilerle değişir; diğer profillere dokunulmaz.', 'uyari')
+        : ui.bilgi('Yedek yalnız şu an açık olan “' + pa.ad + '” profilinin kayıtlarının yerine yazılır; diğer profillere dokunulmaz.'));
       ui.pencere({
         baslik: 'Yedekten geri yükle',
         icerik: [
+          profilNot,
           el('p', el('b', 'Yedek tarihi: '), tarih),
           satirlar.length ? el('ul', { class: 'madde-liste' }, satirlar.map(function (m) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', m)); })) : null,
           ui.bilgi('Bu cihazdaki öğrenci kayıtlarının yerine yedektekiler yazılacak. Aynı tarayıcıda veli ya da öğretmen kaydı varsa onlara dokunulmaz. Bu işlem geri alınamaz; emin değilsen önce buradaki kayıtların yedeğini al. Yedekte kaynak kitabı ya da mektup bölümü yoksa bu cihazdakiler korunur; başka birinin yedeğini yüklüyorsan önce bu cihazdaki kitap ve mektuplarını kontrol et. Fotoğraflar yedeğe girmez; yedek yüklenince bu cihazda kaydı kalmayan soru fotoğrafları silinir. Yedekte kaydı olan sorunun fotoğrafı bu cihazda yoksa kayıt fotoğrafsız gelir.', 'uyari')],
@@ -175,6 +180,7 @@
     return el('section', { class: 'kart', id: 'bolum-veri', 'aria-label': 'Verin' },
       el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Verin'),
       el('p', 'Kayıtların yalnız bu cihazda durur. Yedek dosyası, onları başka bir yerde saklamanın tek yoludur.'),
+      V.kisi.aktif() ? el('p', { class: 'ikincil' }, 'Şu an “' + V.kisi.aktif().ad + '” profilindesin: yedek, geri yükleme ve silme yalnız bu profilin kayıtlarını kapsar. Her profil kendi yedeğini almalı.') : null,
       el('p', { class: 'ikincil' }, 'Yanlış defterine eklediğin soru fotoğrafları yalnız bu cihazda durur ve yedek dosyasına girmez. Cihaz değiştirirsen ya da kayıtları silersen fotoğraflar gelmez.'),
       el('p', { class: 'ikincil' }, (sonGun ? 'Son yedek: ' + T.trTarih(sonGun, { yil: true }) + ' (' + T.goreli(sonGun) + ').' : 'Henüz yedek alınmadı.') + ' Kayıtların yaklaşık ' + (boyut < 1024 ? boyut + ' bayt' : Math.round(boyut / 1024) + ' KB') + ' yer tutuyor.'),
       el('div', { class: 'dugmeler' },
@@ -250,11 +256,11 @@
   }
 
   function ciz(kap, param) {
-    var sol = el('div', { class: 'yigin genis' }, profilKart(), gorunumKart(), erisKart(), tasarrufKart(), kurKart());
+    var sol = el('div', { class: 'yigin genis' }, profilKart(), CM.kisi ? CM.kisi.kart() : null, gorunumKart(), erisKart(), tasarrufKart(), kurKart());
     var sag = el('div', { class: 'yigin genis' }, veriKart(), hakkindaKart(), oneriKart(), zorlanmaKart());
     kap.appendChild(el('div', { class: 'izgara iki' }, sol, sag));
     if (param === 'veri' && CM.ilkgun && profil().kurulum) CM.ilkgun.isaretle('yedek');
-    if (param === 'profil' || param === 'veri' || param === 'kur') {
+    if (param === 'profil' || param === 'veri' || param === 'kur' || param === 'profiller') {
       var b = document.getElementById('bolum-' + param);
       if (b) setTimeout(function () {
         try { b.scrollIntoView({ block: 'start' }); var h = b.querySelector('h2'); if (h) h.focus({ preventScroll: true }); } catch (e) { /* yok say */ }
