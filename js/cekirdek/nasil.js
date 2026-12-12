@@ -150,9 +150,9 @@
         'Yanlış defterindeki soru fotoğrafları yalnız bu cihazda durur, yedeğe girmez: yedekten dönersen ya da cihaz değiştirirsen fotoğraflar gelmez, yazılı kayıtlar gelir.'
       ] },
       { ad: 'Kardeşler aynı telefonda: profiller', m: [
-        'Ayarlar › Bu telefondaki profiller: her kardeş için ayrı profil açarsınız. Her profilin kayıtları, planı, yanlış defteri, soru fotoğrafları, mektupları ve ayarları ayrı durur; profiller birbirinin kayıtlarını görmez (ama kilitsiz bir profil kapıda herkese açıktır; PIN koymak senin elinde). Şu anki kayıtların “ilk profil” olarak aynen kalır, hiçbiri silinmez ya da taşınmaz.',
-        'Birden fazla profil varsa masa her açılışta “Kim çalışıyor?” diye sorar. İstersen profilini 4 haneli bir PIN ile kilitlersin. Bu kilit şifreleme değildir: yalnız masayı açarken yanlışlıkla ya da merakla bakmayı engeller; telefonun ekran kilidi yerine geçmez.',
-        'PIN’i unutursan geri getirilemez; tek yol o profili ve kayıtlarını silmektir. Bu yüzden her profilin düzenli yedek alması iyi olur. Profil silmek her zaman senden açık onay ister.'
+        'Ayarlar › Bu telefondaki profiller: her kardeş için ayrı profil açarsınız. Her profilin kayıtları, planı, yanlış defteri, soru fotoğrafları, mektupları ve ayarları ayrı durur; profiller birbirinin kayıtlarını görmez (her profilin kendi şifresi vardır). Şu anki kayıtların “ilk profil” olarak aynen kalır, hiçbiri silinmez ya da taşınmaz.',
+        'Birden fazla profil varsa masa her açılışta “Kim çalışıyor?” diye sorar. Her profil 4 haneli bir şifreyle açılır; şifreyi kimseyle paylaşma. Şifre dosyaları şifrelemez: yalnız masayı açarken yanlışlıkla ya da merakla bakmayı engeller; telefonun ekran kilidi yerine geçmez.',
+        'Şifreni unutursan geri getirilemez; kayıtların silinmeden yenilemenin yolu, bu telefondaki başka bir profilin sahibinin kendi şifresini girmesidir. O da yoksa tek yol profili ve kayıtlarını silmektir. Bu yüzden her profilin düzenli yedek alması iyi olur. Profil silmek her zaman senden açık onay ister.'
       ] },
       { ad: 'Erişilebilirlik', m: [
         'Ayarlar › Görünüm: tema olarak “Yüksek kontrast” (siyah zemin, beyaz yazı, sarı vurgu) ve “Yazı boyutu: Büyük” seçilebilir. Cihazının “hareketi azalt” ayarı açıksa masa animasyonları azalır.',
@@ -299,7 +299,7 @@
         'Şu an ücretsiz. İleride herkese aynı, uygun bir yıllık ücret olacak; olursa en az üç ay önce duyurulur.',
         'Masa soruyu çözmez, ders anlatmaz. Çalışmanı, tekrarını ve yanlışlarını düzenler; düşünmeyi sen yaparsın, masa kolaylaştırır.',
         'Verilerin telefonundan çıkmaz. Kayıtların, fotoğrafların ve mektupların yalnız cihazında durur; hesap istenmez.',
-        'Kardeşlerin profilleri ayrıdır: aynı telefonu paylaşırsanız her biriniz kendi kayıtlarını görür, birbirinizi görmezsiniz. Kilit koymadığın profil kapıda herkese açıktır: PIN koymazsan kardeşin profilini açabilir.',
+        'Kardeşlerin profilleri ayrıdır: aynı telefonu paylaşırsanız her biriniz kendi kayıtlarını görür, birbirinizi görmezsiniz. Her profil şifreyle açılır; şifreni kimseyle paylaşma.',
         'Kâğıt masa vardır: haftalık planını tek sayfa A4 olarak yazdırıp kâğıtta çalışabilir, karekodla telefonda işaretleyebilirsin.'
       ] },
       { ad: 'Telefon değişirse ne olur?', m: [

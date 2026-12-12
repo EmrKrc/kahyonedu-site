@@ -93,7 +93,7 @@
       var gor = {};
       var L = o.liste.filter(function (p) { return nesneMi(p) && typeof p.id === 'string' && /^p[a-z0-9]{1,12}$/.test(p.id) && typeof p.ad === 'string' && p.ad.trim() && !gor[p.id] && (gor[p.id] = 1); })
         .map(function (p) {
-          var k = nesneMi(p.kilit) && typeof p.kilit.tuz === 'string' && typeof p.kilit.ozet === 'string' ? { tuz: p.kilit.tuz, ozet: p.kilit.ozet, y: p.kilit.y === 'c53' ? 'c53' : 's256' } : null;
+          var k = nesneMi(p.kilit) && typeof p.kilit.tuz === 'string' && typeof p.kilit.ozet === 'string' ? { tuz: p.kilit.tuz, ozet: p.kilit.ozet, y: p.kilit.y === 'c53' ? 'c53' : (p.kilit.y === 'p600' ? 'p600' : 's256') } : null;
           return { id: p.id, ad: p.ad.trim().slice(0, 24), kilit: k, olusma: typeof p.olusma === 'string' ? p.olusma.slice(0, 10) : null };
         });
       return { liste: L, son: typeof o.son === 'string' ? o.son : null };
@@ -127,25 +127,50 @@
     h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
     return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
   }
+  /* Şifre özeti. yontem: 'p600' (PBKDF2-SHA256, 600.000 yineleme, tuz = 16 bayt onaltılık) · 's256' / 'c53' (eski; yalnız doğrulama) · 'yeni' (yeni özet: p600, olmazsa s256/c53).
+     Çıktı {y, ozet}; kullanılamayan yöntemde null. Şifre hiçbir yerde saklanmaz ya da yazdırılmaz. */
+  var PB_YINELEME = 600000;
+  function hexBayt(h) { var u = new Uint8Array(Math.floor(h.length / 2)), i; for (i = 0; i < u.length; i++) u[i] = parseInt(h.substr(i * 2, 2), 16); return u; }
+  function hexYaz(b) { var u = new Uint8Array(b), s = '', i; for (i = 0; i < u.length; i++) s += ('0' + u[i].toString(16)).slice(-2); return s; }
+  /* Sabit zamanlı karşılaştırma: her karakter XOR'lanıp toplanır, erken çıkış yok. */
+  function sabitEsit(a, b) {
+    a = String(a); b = String(b);
+    var f = a.length ^ b.length, i, n = Math.max(a.length, b.length);
+    for (i = 0; i < n; i++) f |= (a.charCodeAt(i % (a.length || 1)) || 0) ^ (b.charCodeAt(i % (b.length || 1)) || 0);
+    return f === 0;
+  }
   function pinOzet(tuz, pin, yontem) {
-    var m = tuz + ':' + pin;
+    var m = tuz + ':' + pin, sb = window.crypto && window.crypto.subtle && window.TextEncoder;
     return new Promise(function (coz) {
-      if (yontem !== 'c53') {
-        try {
-          if (window.crypto && window.crypto.subtle && window.TextEncoder) {
-            window.crypto.subtle.digest('SHA-256', new window.TextEncoder().encode(m)).then(function (b) {
-              var u = new Uint8Array(b), s = '', i; for (i = 0; i < u.length; i++) s += ('0' + u[i].toString(16)).slice(-2);
-              coz({ y: 's256', ozet: s });
-            }, function () { coz(yontem === 's256' ? null : { y: 'c53', ozet: c53(m) }); });
+      if (yontem === 'p600' || yontem === 'yeni') {
+        if (sb) {
+          try {
+            var enc = new window.TextEncoder();
+            window.crypto.subtle.importKey('raw', enc.encode(String(pin)), 'PBKDF2', false, ['deriveBits']).then(function (anahtar) {
+              return window.crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: hexBayt(tuz), iterations: PB_YINELEME }, anahtar, 256);
+            }).then(function (bits) { coz({ y: 'p600', ozet: hexYaz(bits) }); }, function () { if (yontem === 'p600') coz(null); else eski(null); });
             return;
-          }
-        } catch (e) { /* yok say */ }
-        if (yontem === 's256') { coz(null); return; }
+          } catch (e) { /* yok say */ }
+        }
+        if (yontem === 'p600') { coz(null); return; }
+        eski(null); return;
       }
-      coz({ y: 'c53', ozet: c53(m) });
+      eski(yontem);
+      function eski(y) {
+        if (y !== 'c53') {
+          try {
+            if (sb) {
+              window.crypto.subtle.digest('SHA-256', new window.TextEncoder().encode(m)).then(function (b) { coz({ y: 's256', ozet: hexYaz(b) }); }, function () { coz(y === 's256' ? null : { y: 'c53', ozet: c53(m) }); });
+              return;
+            }
+          } catch (e) { /* yok say */ }
+          if (y === 's256') { coz(null); return; }
+        }
+        coz({ y: 'c53', ozet: c53(m) });
+      }
     });
   }
-  function rastgeleTuz() { var a = new Uint8Array(8), s = '', i; (window.crypto || window.msCrypto).getRandomValues(a); for (i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2); return s; }
+  function rastgeleTuz() { var a = new Uint8Array(16), s = '', i; (window.crypto || window.msCrypto).getRandomValues(a); for (i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2); return s; }
   function pinHatalari() { try { var o = JSON.parse(window.localStorage.getItem(P_HATA) || '{}'); return nesneMi(o) ? o : {}; } catch (e) { return {}; } }
   function pinHataYaz(o) { try { window.localStorage.setItem(P_HATA, JSON.stringify(o)); } catch (e) { /* yok say */ } }
   function dbSilBekle(ad) {
@@ -617,38 +642,57 @@
       return { tamam: true };
     },
     pinGecerli: function (pin) { return /^\d{4}$/.test(String(pin)); },
-    /* Promise<{tamam:true}|{tamam:false, bekle:saniye}|{tamam:false, hata}> ; 5 yanlıştan sonra 60 sn beklenir (yalnız nezaket, güvenlik değil) */
+    /* Kolay tahmin edilen şifreler: aynı dört rakam, ardışık (artan/azalan), yinelenen çift (1212). Promise değil, doğrudan bool. */
+    pinBasit: function (pin) {
+      var s = String(pin), i, art = true, azal = true;
+      if (!/^\d{4}$/.test(s)) return false;
+      if (/^(\d)\1{3}$/.test(s)) return true;
+      if (/^(\d\d)\1$/.test(s)) return true;
+      for (i = 1; i < 4; i++) { if (+s[i] !== +s[i - 1] + 1) art = false; if (+s[i] !== +s[i - 1] - 1) azal = false; }
+      return art || azal;
+    },
+    /* Kalan bekleme saniyesi (0: beklemesi yok) */
+    bekleme: function (id) { var t = pinHatalari()[id], su = Date.now(); return t && t.bit && t.bit > su ? Math.ceil((t.bit - su) / 1000) : 0; },
+    /* Promise<{tamam:true}|{tamam:false, bekle:saniye}|{tamam:false, hata}> ; 5 yanlıştan sonra 30 sn, sonra her 5 yanlışta iki katı (60, 120 … en çok 1 saat) */
     pinDene: function (id, pin) {
-      var k = kayitOku(), p = k.liste.filter(function (x) { return x.id === id; })[0], h = pinHatalari(), t = h[id] || { n: 0, bit: 0 }, su = Date.now();
+      var k = kayitOku(), p = k.liste.filter(function (x) { return x.id === id; })[0], h = pinHatalari(), t = h[id] || { n: 0, bit: 0, k: 0 }, su = Date.now();
       if (!p) return Promise.resolve({ tamam: false, hata: 'Profil bulunamadı.' });
-      if (!p.kilit) return Promise.resolve({ tamam: true });
+      if (!p.kilit) return Promise.resolve({ tamam: true, sifresiz: true });
       if (t.bit && t.bit > su) return Promise.resolve({ tamam: false, bekle: Math.ceil((t.bit - su) / 1000) });
       return pinOzet(p.kilit.tuz, String(pin), p.kilit.y).then(function (o) {
-        if (!o) return { tamam: false, hata: 'Bu tarayıcı kilidi doğrulayamıyor.' };
-        if (o.ozet === p.kilit.ozet) { delete h[id]; pinHataYaz(h); return { tamam: true }; }
-        t.n = (t.n || 0) + 1; if (t.n >= 5) { t.bit = Date.now() + 60000; t.n = 0; } h[id] = t; pinHataYaz(h);
-        return { tamam: false, bekle: t.bit && t.bit > Date.now() ? 60 : 0 };
+        if (!o) return { tamam: false, hata: 'Bu tarayıcı şifreyi doğrulayamıyor.' };
+        if (sabitEsit(o.ozet, p.kilit.ozet)) {
+          delete h[id]; pinHataYaz(h);
+          if (p.kilit.y !== 'p600' && String(pin).length === 4) {     // eski özet: doğru şifre girildi → sessizce PBKDF2'ye yükselt
+            var tz = rastgeleTuz(), pn = String(pin);
+            return pinOzet(tz, pn, 'yeni').then(function (n) { if (n && n.y === 'p600') { var k2 = kayitOku(), p2 = k2.liste.filter(function (x) { return x.id === id; })[0]; if (p2 && p2.kilit && p2.kilit.ozet === p.kilit.ozet) { p2.kilit = { tuz: tz, ozet: n.ozet, y: 'p600' }; kayitYaz(k2); } } return { tamam: true }; });
+          }
+          return { tamam: true };
+        }
+        t.n = (t.n || 0) + 1; var bekle = 0;
+        if (t.n >= 5) { bekle = Math.min(3600, 30 * Math.pow(2, t.k || 0)); t.k = (t.k || 0) + 1; t.bit = Date.now() + bekle * 1000; t.n = 0; }
+        h[id] = t; pinHataYaz(h);
+        return { tamam: false, bekle: bekle };
       });
     },
+    /* Şifre koy ya da değiştir. Kolay şifreler reddedilir. */
     kilitKoy: function (id, pin) {
       var k = kayitOku(), p = k.liste.filter(function (x) { return x.id === id; })[0];
-      if (!p || !V.kisi.pinGecerli(pin)) return Promise.resolve({ hata: 'PIN tam 4 rakam olmalı.' });
+      if (!p || !V.kisi.pinGecerli(pin)) return Promise.resolve({ hata: 'Şifre tam 4 rakam olmalı.' });
+      if (V.kisi.pinBasit(pin)) return Promise.resolve({ hata: 'Bu şifre kolay tahmin edilir; başka bir şifre seç.' });
       var tuz = rastgeleTuz();
-      return pinOzet(tuz, String(pin), null).then(function (o) {
+      return pinOzet(tuz, String(pin), 'yeni').then(function (o) {
+        if (!o) return { hata: 'Bu tarayıcı şifreyi kaydedemiyor.' };
         p.kilit = { tuz: tuz, ozet: o.ozet, y: o.y };
+        var h = pinHatalari(); delete h[id]; pinHataYaz(h);
         return kayitYaz(k) ? { tamam: true } : { hata: 'Kaydedilemedi.' };
       });
-    },
-    kilitKaldir: function (id) {
-      var k = kayitOku(), p = k.liste.filter(function (x) { return x.id === id; })[0];
-      if (!p) return { hata: 'Profil bulunamadı.' };
-      p.kilit = null; return kayitYaz(k) ? { tamam: true } : { hata: 'Kaydedilemedi.' };
     },
     /* Kapıdan sonra çağrılır (PIN UI tarafında doğrulanmıştır). */
     sec: function (id, pinDogrulandi) {
       var k = kayitOku(), p = k.liste.filter(function (x) { return x.id === id; })[0];
       if (!p || !secimCoz) return false;
-      if (p.kilit && !pinDogrulandi) return false;
+      if (!p.kilit || !pinDogrulandi) return false;           // şifresiz profil açılmaz: önce şifre belirlenir
       profilUygula(p.id); oturumYaz(p.id, true); k.son = p.id; kayitYaz(k);
       temaUygula();
       var c = secimCoz; secimCoz = null; c();

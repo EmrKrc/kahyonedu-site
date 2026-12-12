@@ -315,6 +315,7 @@
       onTanitim = true;
       try { window.history.replaceState(null, '', window.location.pathname + q.replace(/([?&])tanitim(=[^&]*)?(&|$)/, '$1').replace(/[?&]$/, '') + window.location.hash); } catch (e) { /* yok say */ }
       var ilk = sm && /^(ana|sinav|ogrenci|yetiskin|veli|ogretmen|yonetici|soz)$/.test(sm[1]) ? sm[1] : undefined;
+      try { window.localStorage.setItem('cm2_karsilama_cihaz', '1'); } catch (e) { /* özel gezinme */ }   // bu cihaz tanıtımı gördü: ana ekrandaki uygulamada yeniden çıkmaz
       onceki = CM.karsilama.ac({ rol: 'ogrenci', sayfa: ilk });
     })();
     var kapi = onceki.then(function () { return CM.kisi && CM.kisi.kapi ? CM.kisi.kapi() : null; });

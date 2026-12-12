@@ -26,6 +26,8 @@
   function gecerli(d) {
     return d && typeof d === 'object' && (d.mod === 'odak' || d.mod === 'deneme') && (d.faz === 'calis' || d.faz === 'mola' || d.faz === 'bekle' || d.faz === 'bitti') && d.toplamMs > 0;
   }
+  /* Sayaç şu an işliyor mu (çalışma ya da mola, duraklatılmamış)? Otomatik kilit bu sırada devreye girmez. */
+  O.calisiyor = function () { var d = V.ic(IC); return gecerli(d) && (d.faz === 'calis' || d.faz === 'mola') && d.duraklat == null; };
   O.devamVar = function () { var d = V.ic(IC); return gecerli(d) && d.faz !== 'bitti'; };
 
   /* ════════ günlük kayıt ════════ */
