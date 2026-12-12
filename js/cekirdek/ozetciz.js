@@ -25,6 +25,7 @@
     { kod: 'deneme', ad: 'Deneme gidişi', alan: 'de', aciklama: 'Son altı denemenin toplam neti (doğru/yanlış ayrıntısı gitmez).' },
     { kod: 'test', ad: 'Haftalık test toplamı', alan: 'ts', aciklama: 'Bu hafta çözülen soru, doğru, yanlış, boş toplamı.' },
     { kod: 'odev', ad: 'Ek çalışma durumu', alan: 'od', aciklama: 'Ek çalışmaların tamamlandı mı, sürüyor mu.' },
+    { kod: 'dis', ad: 'Dışarıdan ders', alan: 'dd', aciklama: 'Bu hafta dışarıdan aldığın ders süresi ve bekleyen ders ödevi sayısı. Hoca adı, ders içeriği ve ödev metni gitmez.' },
     { kod: 'guclu', ad: 'Güçlü yanların', alan: 'gy', aciklama: 'Kayıtlarından çıkan olumlu cümleler ve kanıtları. Notların girmez; sıralama ya da karşılaştırma yoktur.' },
     { kod: 'ilgi', ad: 'İlgi alanların', alan: 'il', aciklama: '“Kendini tanı”da en çok ilgi duyduğun alanlar. Puan değildir, bir test sonucu da değildir.' },
     { kod: 'zayif', ad: 'Zorlanılan konular', alan: 'zk', yalniz: 'o', aciklama: 'Son 30 günde en az 20 soru çözülüp doğru oranı yüzde 50’nin altında kalan konular.' }
@@ -189,6 +190,11 @@
     if (sonBiten) k.appendChild(el('p', { class: 'ikincil' }, 'Son tamamlanan ek çalışma: ' + T.trTarih(sonBiten) + '.'));
     return k;
   }
+  function disKart(o) {
+    var dk = o.dd[0], od = o.dd[1];
+    return kart('Dışarıdan ders', el('div', { class: 'sira', style: 'gap:12px 28px' }, olcu('Haftada', dk > 0 ? T.dkYaz(dk) : '–'), olcu('Bekleyen ödev', String(od))),
+      el('p', { class: 'ikincil' }, 'Özel ders, kurs ya da etüt süresidir; çalışma süresine katılmaz. Hoca adı, işlenen konu ve ödevin metni paylaşılmaz.'));
+  }
   function zayifKart(o) {
     return kart('Zorlanılan konular',
       el('p', { class: 'ikincil' }, 'Son 30 günde en az 20 soru çözülmüş ve doğru oranı yüzde 50’nin altında kalan konular.'),
@@ -238,6 +244,7 @@
     bolum('de', 'Deneme gidişi', denemeKart, 'paylaşılmadı ya da henüz kayıt yok');
     bolum('ts', 'Haftalık test toplamı', testKart);
     bolum('od', 'Ek çalışma durumu', odevKart);
+    if (o.dd) kartlar.push(disKart(o));
     if (o.kime === 'o' && kim !== 'veli') bolum('zk', 'Zorlanılan konular', zayifKart);
     if (o.g === undefined) eksik.unshift({ ad: 'Haftalık süre grafiği' });
     if (o.dn === undefined) eksik.push({ ad: 'Dinlenme günleri' });

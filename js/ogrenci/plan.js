@@ -42,11 +42,12 @@
       dersler:[{ders, ad, planDk, yapilanDk}], planDisi:[{ders, ad, dk}], gecmisEksik: dk} */
   G.haftaPlani = function () {
     var bugun = T.bugun(), hb = T.haftaBasi(bugun), p = planAl(), h = S.haftaDk(hb), bugunIdx = T.gunFark(bugun, hb);
-    var o = { var: planVar(p), hb: hb, planDk: 0, yapilanDk: h.toplam, gunler: [], dersler: [], planDisi: [], gecmisEksik: 0 }, dm = {}, gecmis = {};
+    var o = { var: planVar(p), hb: hb, planDk: 0, disDk: 0, disAdet: 0, yapilanDk: h.toplam, gunler: [], dersler: [], planDisi: [], gecmisEksik: 0 }, dm = {}, gecmis = {};
     SIRA.forEach(function (g, i) {
       var iso = T.ekle(hb, i), L = p[g].filter(function (b) { return !b.hafta || b.hafta === hb; });
-      var gun = { gun: g, iso: iso, bloklar: L.map(function (b) { return { ders: b.ders || null, dersAd: dersAd(b.ders), dk: b.dk, hafta: b.hafta || null }; }), planDk: gunTop(L), yapilanDk: h.gunler[i], dinlenme: !!S.dinlenmeMi(iso), sinir: sinir(g) };
-      o.planDk += gun.planDk; o.gunler.push(gun);
+      var dis = CM.disders ? CM.disders.olaylar(iso, iso) : [];
+      var gun = { gun: g, iso: iso, dis: dis, disDk: dis.reduce(function (a, d) { return a + d.sure; }, 0), bloklar: L.map(function (b) { return { ders: b.ders || null, dersAd: dersAd(b.ders), dk: b.dk, hafta: b.hafta || null }; }), planDk: gunTop(L), yapilanDk: h.gunler[i], dinlenme: !!S.dinlenmeMi(iso), sinir: sinir(g) };
+      o.planDk += gun.planDk; o.disDk += gun.disDk; o.disAdet += dis.length; o.gunler.push(gun);
       L.forEach(function (b) {
         var k = b.ders || '_genel';
         dm[k] = (dm[k] || 0) + b.dk;
@@ -87,7 +88,7 @@
     SIRA.forEach(function (g) {
       gunler[g] = [];
       if (din.indexOf(g) >= 0) { kalan[g] = 0; return; }
-      var s = sinir(g), kap = Math.min(ayar.gunlukDk, tavan, s != null ? s : 9999);
+      var s = sinir(g), dis = CM.disders ? CM.disders.sablonDk(g) : 0, kap = Math.max(0, Math.min(ayar.gunlukDk, tavan, s != null ? s : 9999) - dis);   // dışarıdan ders saatleri "müsait değilim" sayılır
       var n = kap < 15 ? 0 : Math.max(1, Math.min(enCokBlok, Math.round(kap / ayar.blokDk)));
       kalan[g] = n; uzun[g] = n ? Math.max(15, bes(kap / n)) : 0; toplamBlok += n;
     });
@@ -102,6 +103,7 @@
     }
     if (ayar.gunlukDk > tavan) notlar.push('Öneride bir güne en çok ' + T.dkYaz(tavan) + ' yazdım' + (lgs ? '; okul ve ödevin yanında bu yaşta daha fazlası yorucu olur' : '') + '. İstersen sonra elle artırabilirsin.');
     if (din.length) notlar.push('Dinlenme günlerin (' + din.map(function (g) { return T.GUN[g]; }).join(', ') + ') boş bırakıldı.');
+    if (CM.disders && SIRA.some(function (g) { return CM.disders.sablonDk(g) > 0; })) notlar.push('Dışarıdan dersin olduğu günlerde çalışma süresi, ders süresi kadar azaltıldı; dersin kendisi çalışma süresine sayılmaz.');
     if (SIRA.some(function (g) { return sinir(g) != null && din.indexOf(g) < 0; })) notlar.push('Müsait olmadığını söylediğin günlerde sınırın aşılmadı.');
     notlar.push('Plan yalnız çalışma süresini sayar. Bloklar arasına ' + (lgs ? '10' : '10–15') + ' dakika mola koy.');
     if (!dersler.length || !toplamBlok) return { gunler: gunler, aciklama: [], notlar: notlar, disarda: [], toplamDk: 0 };
@@ -191,7 +193,7 @@
     hp.gunler.forEach(function (g, i) {
       if (i < bugunIdx || g.dinlenme) return;
       var sabit = g.bloklar.filter(function (b) { return !b.hafta; }).reduce(function (a, b) { return a + b.dk; }, 0);
-      var ust = Math.min(g.sinir != null ? g.sinir : 9999, gunTavan);
+      var ust = Math.max(0, Math.min(g.sinir != null ? g.sinir : 9999, gunTavan) - (g.disDk || 0));
       kap[i] = Math.max(0, Math.min(ekTavan, ust - Math.max(sabit, i === bugunIdx ? g.yapilanDk : 0)));
     });
     eksik.forEach(function (e) {
@@ -284,6 +286,7 @@
     var planli = hp.dersler.reduce(function (a, d) { return a + Math.min(d.planDk, d.yapilanDk); }, 0);
     kart.appendChild(el('p', 'Planın ', el('b', T.dkYaz(hp.planDk)), '; şimdiye kadar ', el('b', T.dkYaz(hp.yapilanDk)), ' çalıştın.' + (bugunIdx < 6 ? ' Haftanın bitmesine ' + (6 - bugunIdx) + ' gün var.' : '')));
     kart.appendChild(ui.cubuk(hp.planDk ? planli / hp.planDk : 0, { etiket: 'Planın gerçekleşen bölümü' }));
+    if (hp.disAdet) kart.appendChild(el('p', { class: 'gd-plan-dis' }, ui.simge('kisi', { boyut: 18 }), el('span', el('b', 'Dışarıdan ders: ' + T.dkYaz(hp.disDk)), ' (' + hp.disAdet + ' ders). Ayrı satırdır; çalışma süreni ve plan oranını etkilemez.')));
     function dersSatir(d) {
       var tamam = d.yapilanDk >= d.planDk;
       return el('div', { class: 'satir gd-plan-ders' },
@@ -315,6 +318,11 @@
           g.iso === bugun ? ui.rozet('bugün', 'iyi') : null,
           dinGun ? ui.rozet('dinlenme', 'mavi') : null,
           el('span', { class: 'ikincil' }, g.planDk ? T.dkYaz(g.planDk) : 'boş')),
+        g.dis && g.dis.length ? el('div', { class: 'gd-plan-bloklar' }, g.dis.map(function (o) {
+          var ad = o.ders && o.ders.ders ? dersAd(o.ders.ders) : null, tur = CM.disders.turAd(o.ders);
+          return el('button', { type: 'button', class: 'gd-plan-blok dis', 'aria-label': T.GUN[g.gun] + ', ' + o.saat + ', ' + tur.toLocaleLowerCase('tr') + (ad ? ', ' + ad : '') + ', ' + o.sure + ' dakika: aç', onclick: function () { CM.disders.dersPencere(o); } },
+            el('span', { class: 'gd-plan-blok-ad' }, o.saat + ' · ' + tur + (ad ? ' · ' + ad : '')), el('span', { class: 'gd-plan-blok-dk rakam' }, o.sure + ' dk'), el('span', { class: 'ikincil' }, 'dışarıdan ders'));
+        })) : null,
         g.sinir != null ? el('span', { class: asim ? 'uyari-satir' : 'ikincil' }, asim ? 'Sınırın ' + g.sinir + ' dk; plan ' + g.planDk + ' dk.' : 'Sınır ' + g.sinir + ' dk') : null,
         p.length ? el('div', { class: 'gd-plan-bloklar' }, p.map(function (b, i) {
           if (b.hafta && b.hafta !== hp.hb) return null;
@@ -329,6 +337,16 @@
         var yedek = JSON.parse(JSON.stringify(V.al('plan', {}) || {}));
         V.koy('plan', {}).then(function () { elleAcik = false; ui.bildir('Haftalık plan temizlendi.', { geriAl: function () { V.koy('plan', yedek).then(function () { CM.ekran.yenile(); }); } }); CM.ekran.yenile(); });
       } }) : null));
+    return kart;
+  }
+  /* Çalışma planı yokken de dışarıdan dersler haftada sabit blok olarak görünür */
+  function disDersKart(hp) {
+    var kart = el('section', { class: 'kart', 'aria-label': 'Bu hafta dışarıdan derslerin' },
+      el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Dışarıdan derslerin'), ui.rozet('Bu hafta ' + T.dkYaz(hp.disDk), 'mavi')),
+      el('p', { class: 'ikincil' }, 'Bu saatler sabittir; öneri ve plan bu saatlerde çalışma yazmaz.'));
+    kart.appendChild(el('div', { class: 'liste' }, [].concat.apply([], hp.gunler.map(function (g) { return g.dis; })).map(function (o) {
+      return ui.satir({ simge: 'kisi', baslik: CM.disders.turAd(o.ders) + (o.ders.ders ? ' · ' + dersAd(o.ders.ders) : ''), alt: T.gunAd(o.tarih) + ' · ' + o.saat + ' · ' + o.sure + ' dk', tikla: function () { CM.disders.dersPencere(o); } });
+    })));
     return kart;
   }
   function sinirKart() {
@@ -358,6 +376,7 @@
       kap.appendChild(ui.kart(null,
         ui.bos({ simge: 'takvim', baslik: 'Haftanı bir kez kur', metin: 'Hangi gün hangi derse ne kadar çalışacağını bir kez yazarsın; her gün ne çalışacağını düşünmek zorunda kalmazsın.', eylem: { ad: 'Planı benim için öner', tikla: onerPencere } }),
         el('div', { class: 'gd-orta' }, ui.dugme('Günleri kendim doldurayım', { tur: 'sade', tikla: function () { elleAcik = true; CM.ekran.yenile(); } }))));
+      if (hp.disAdet) kap.appendChild(disDersKart(hp));
       kap.appendChild(sinirKart());
       return;
     }

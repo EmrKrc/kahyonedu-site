@@ -132,3 +132,10 @@
 .tk-foto.static{cursor:default}
 .tk-foto img{display:block;max-width:100%;max-height:200px;width:auto;height:auto;border-radius:8px;object-fit:contain;margin-inline:auto}
 .tk-foto-buyuk{display:block;max-width:100%;max-height:70vh;width:auto;height:auto;margin-inline:auto;border-radius:8px;object-fit:contain;background:#fff}
+
+/* ───────── Dışarıdan dersler (12.12) ───────── */
+.gd-plan-blok.dis{border-color:var(--vurgu);background:var(--vurgu-zemin)}
+.gd-plan-dis{display:flex;gap:8px;align-items:flex-start;margin:0}
+.gd-plan-dis .ik{flex:none;margin-top:2px}
+.dd-odev .dugme{flex:none}
+.dd-soru{margin:0}

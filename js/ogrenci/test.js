@@ -325,8 +325,18 @@
     if (t.y > 0) nedenSatir = el('div', { class: 'sira ara' },
       el('span', { class: 'ikincil' }, t.neden ? 'Yanlış nedeni: ' + nedenAd(t.neden) : 'Yanlış nedeni seçilmedi.'),
       ui.dugme(t.neden ? 'Değiştir' : 'Nedenini seç', { tur: 'sade', tikla: function () { p.kapat(); nedenPencere(t); } }));
+    var hocaDugme = null;
+    if (CM.disders) {
+      var hv = CM.disders.hocayaVarMi('test', t.id);
+      hocaDugme = ui.dugme(hv ? 'Hocaya soracaklarımdan çıkar' : 'Hocaya soracaklarıma ekle', { tur: 'sade', simge: 'kisi', tikla: function () {
+        CM.disders.hocayaIsaretle({ kaynak: 'test', ref: t.id, ders: t.ders, konu: t.konu, metin: dersAd(t.ders) + (konuAd(t.konu) ? ' · ' + konuAd(t.konu) : '') + ' testi · ' + T.trTarih(gunu(t)) + ' · ' + t.y + ' yanlış' }).then(function (s) {
+          p.kapat(); ui.bildir(s === 'eklendi' ? 'Hocaya soracaklarına eklendi.' : 'Hocaya soracaklarından çıkarıldı.'); yenile();
+        });
+        return false;
+      } });
+    }
     p = ui.pencere({
-      baslik: 'Test kaydını düzelt', icerik: [f.oge, nedenSatir],
+      baslik: 'Test kaydını düzelt', icerik: [f.oge, nedenSatir, hocaDugme],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' },
         { ad: 'Sil', tur: 'sade', tikla: function () { return takip.testSil(t.id); } },
         { ad: 'Kaydet', tur: 'ana', tikla: function () {

@@ -512,12 +512,14 @@
     var ek = [];
     if (d.suren >= 2) ek.push(d.suren + ' haftadır düzenin sürüyor.');
     if (d.enUzun >= 2 && d.enUzun > d.suren) ek.push('En uzun düzenin ' + d.enUzun + ' hafta.');
+    var disSatir = CM.disders ? CM.disders.haftaSatiri(hb) : null;
     return el('section', { class: 'kart b-hafta', 'aria-label': 'Son 7 gün ve haftalık düzen' },
       el('h2', { class: 'kart-baslik' }, 'Son 7 gün'),
       cubuklar,
       el('p', { class: 'ikincil' }, 'Bir güne dokun: kayıtlarını gör, düzelt. Kesik çizgili gün dinlenme günüdür.'),
       el('div', { class: 'sira' }, noktalar, el('span', { class: 'ikincil' }, 'Pzt – Paz')),
-      el('p', cumle + (ek.length ? ' ' + ek.join(' ') : '')));
+      el('p', cumle + (ek.length ? ' ' + ek.join(' ') : '')),
+      disSatir ? el('p', { class: 'ikincil' }, disSatir) : null);
   }
 
   /* ---------- bugün tekrar et ---------- */
@@ -745,7 +747,7 @@
     gelenIsle();
     var sol = el('div', { class: 'bugun-kol' }), sag = el('div', { class: 'bugun-kol' });
     var kok = el('div', { class: 'bugun' }, selam(), sol, sag);
-    [CM.baslangic ? CM.baslangic.kart() : null, oneriKart(), CM.vakit ? CM.vakit.kart() : null, dersKart(), hedefKart(), haftaKart()].forEach(function (k) { if (k) sol.appendChild(k); });
+    [CM.baslangic ? CM.baslangic.kart() : null, oneriKart(), CM.vakit ? CM.vakit.kart() : null, CM.disders ? CM.disders.bugunKart() : null, dersKart(), hedefKart(), haftaKart()].forEach(function (k) { if (k) sol.appendChild(k); });
     var soz = CM.soz ? CM.soz.serit() : null; if (soz) soz.classList.add('b-soz');
     [sayacSinav(), CM.sinavHaftasi ? CM.sinavHaftasi.bugunKart() : null, yaklasanKart(), soz, tekrarKart(), odevKart(), CM.guclu ? CM.guclu.bugunKart() : null, paylasKart(), dinlenmeKart(), ilkGunKart(), yedekKart()].forEach(function (k) { if (k) sag.appendChild(k); });
     // GİDİŞAT · isteğe bağlı küçük kartlar: "Bugün nasıldı?" (akşam, ilk kayıttan sonra) · "Buna neden başladın?" (ilk hafta)

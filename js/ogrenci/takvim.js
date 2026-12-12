@@ -398,7 +398,8 @@
         program && program.kaynaklar && program.kaynaklar.takvim ? disBag(program.kaynaklar.takvim, 'Resmî sınav takvimi') : null
       ]));
 
-    var sol = el('div', { class: 'tk-kol' }, ustKart, resmiKart), sag = el('div', { class: 'tk-kol' }, ozelKart, notKart);
+    var disKart = CM.disders ? CM.disders.takvimKart() : null;
+    var sol = el('div', { class: 'tk-kol' }, ustKart, resmiKart), sag = el('div', { class: 'tk-kol' }, ozelKart, disKart, notKart);
     kap.appendChild(el('div', { class: 'tk-duzen' }, sol, sag));
   }
 

@@ -109,7 +109,7 @@
     var bilgiler = [el('p', { class: 'sira' }, halSimge(h), el('b', durumAd(h)), k && k.el && h === 2 ? el('span', { class: 'ikincil' }, '· kendin işaretledin') : null)];
     if (h === 1) {
       var b = H.basamak(k);
-      bilgiler.push(el('p', { class: 'ikincil' }, 'Tekrar merdiveni: ' + H.SON + ' tekrardan ' + b + ' tanesi tamam. ' +
+      bilgiler.push(el('p', { class: 'ikincil' }, 'Kalıcılık basamağı: ' + H.SON + ' basamaktan ' + b + ' tanesi tamam. ' +
         (k.sonraki ? (k.sonraki <= bugun ? 'Tekrar zamanı geldi.' : 'Sıradaki tekrar: ' + T.trTarih(k.sonraki, { gun: true }) + '.') : 'Sınavdan önce başka tekrar günü yok.')));
     }
     if (h > 0 && k.son) bilgiler.push(el('p', { class: 'ikincil' }, 'Son çalışma: ' + T.trTarih(k.son, { yil: k.son.slice(0, 4) !== bugun.slice(0, 4) }) + ' (' + T.goreli(k.son) + ').'));
@@ -122,12 +122,18 @@
     if (h < 2) dugme('Bu konuyu zaten biliyorum', { tur: 'ikinci', tikla: yap(function () { takip.pekistiYap(konu.id); }) });
     if (h === 2 && k.el) dugme('Pekişti işaretini geri al', { tur: 'ikinci', tikla: yap(function () { takip.pekistiGeriAl(konu.id); }) });
     if (h > 0) dugme('Başlanmadı olarak işaretle', { tur: 'sade', tikla: yap(function () { takip.baslanmadiYap(konu.id); }) });
+    if (CM.disders) {
+      var hv = CM.disders.hocayaVarMi('konu', konu.id);
+      dugme(hv ? 'Hocaya soracaklarımdan çıkar' : 'Hocaya soracaklarıma ekle', { tur: 'sade', simge: 'kisi', tikla: yap(function () {
+        CM.disders.hocayaIsaretle({ kaynak: 'konu', ref: konu.id, ders: ders, konu: konu.id, metin: konu.ad }).then(function (s) { ui.bildir(s === 'eklendi' ? 'Hocaya soracaklarına eklendi.' : 'Hocaya soracaklarından çıkarıldı.'); });
+      }) });
+    }
     if (konu.ozel) {
       dugme('Adını düzelt', { tur: 'sade', simge: 'kalem', tikla: yap(function () { ozelPencere(ders, konu); }) });
       dugme('Bu konuyu sil', { tur: 'sade', simge: 'cop', tikla: yap(function () { ozelSil(konu); }) });
     } else dugme('Bu konuyu gizle', { tur: 'sade', tikla: yap(function () { gizle(konu); }) });
-    if (h === 2 && !k.el) bilgiler.push(el('p', { class: 'ikincil' }, 'Beş tekrarı tamamladın; bu konu merdivenden çıktı.'));
-    if (h < 2) bilgiler.push(el('p', { class: 'ikincil' }, 'Pekişti durumu tekrar merdiveni bitince kendiliğinden gelir. Konuyu önceden biliyorsan doğrudan işaretleyebilirsin; sonra geri alınabilir.'));
+    if (h === 2 && !k.el) bilgiler.push(el('p', { class: 'ikincil' }, 'Tekrar aralığı 60 günü geçti; bu konu pekişti, tekrar listesinden çıktı.'));
+    if (h < 2) bilgiler.push(el('p', { class: 'ikincil' }, 'Pekişti durumu tekrar aralığı yeterince uzayınca kendiliğinden gelir. Konuyu önceden biliyorsan doğrudan işaretleyebilirsin; sonra geri alınabilir.'));
     p = ui.pencere({ baslik: konu.ad, icerik: [el('div', { class: 'yigin sik' }, bilgiler), el('div', { class: 'yigin sik' }, D)], eylemler: [{ ad: 'Kapat', tur: 'ikinci' }] });
   }
 

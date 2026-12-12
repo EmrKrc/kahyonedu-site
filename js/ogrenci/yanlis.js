@@ -160,6 +160,16 @@
       ui.dugme('Tahminle buldum', { tur: 'sade', etiket: ad + ': tahminle buldum, öğrenilmiş sayılmasın', tikla: function () { isle(y, 'tahmin'); } }));
   }
 
+  /* "Hocaya soracaklarıma ekle" (dışarıdan ders varsa ders gününde hazır bekler) */
+  function hocayaDugme(y, ad) {
+    var D = CM.disders, var_ = D.hocayaVarMi('yanlis', y.id);
+    return ui.dugme(var_ ? 'Hocaya soracaklarımdan çıkar' : 'Hocaya soracaklarıma ekle', { tur: 'sade', simge: 'kisi', etiket: ad + ': ' + (var_ ? 'hocaya soracaklarımdan çıkar' : 'hocaya soracaklarıma ekle'), tikla: function () {
+      D.hocayaIsaretle({ kaynak: 'yanlis', ref: y.id, ders: y.ders, konu: y.konu, metin: ad }).then(function (s) {
+        ui.bildir(s === 'eklendi' ? 'Hocaya soracaklarına eklendi.' : 'Hocaya soracaklarından çıkarıldı.'); yenile();
+      });
+    } });
+  }
+
   /* Bir yanlış kaydı. secenek: {eylem:true → durak eylemleri görünür} */
   function oge(y, secenek) {
     secenek = secenek || {};
@@ -179,6 +189,7 @@
       secenek.eylem ? eylemAlani(y, d) : null,
       el('div', { class: 'dugmeler' },
         ui.dugme(y.not ? 'Düzelt' : 'Not ekle', { tur: 'sade', simge: 'kalem', etiket: ad + ': ' + (y.not ? 'düzelt' : 'not ekle'), tikla: function () { takip.yanlisPencere(y); } }),
+        CM.disders ? hocayaDugme(y, ad) : null,
         ui.dugme('Artık gerek yok, kapat', { tur: 'sade', simge: 'tik', etiket: ad + ': kaydı kapat', tikla: function () {
           yaz(y, function (x) { x.cozuldu = bugun; }, ad + ' kapatıldı.');
         } })));

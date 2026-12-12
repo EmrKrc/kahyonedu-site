@@ -125,7 +125,7 @@
         'Kamera karekodu okumazsa ya da özet karekoda sığmayacak kadar uzunsa, bağlantıyı kopyalayıp mesajla göndermek aynı işi görür.'
       ] },
       { ad: 'Ne paylaşılır, ne hiç paylaşılmaz?', m: [
-        'Yalnız öğrencinin açık bıraktığı satırlar gider: haftalık süre grafiği, dinlenme günleri, ders süreleri, bir süredir bakılmayan dersler, konu ilerlemesi, deneme gidişi (yalnız toplam net), haftalık test toplamı ve ek çalışma durumu.',
+        'Yalnız öğrencinin açık bıraktığı satırlar gider: haftalık süre grafiği, dinlenme günleri, ders süreleri, bir süredir bakılmayan dersler, konu ilerlemesi, deneme gidişi (yalnız toplam net), haftalık test toplamı, ek çalışma durumu ve (varsa) dışarıdan aldığı derslerin haftalık süresi.',
         '“Zorlanılan konular” satırı yalnız öğretmene gönderilebilir.',
         'Hiç gitmeyenler: notlar ve hâl notları, video adresleri, ilan profili, tek tek test kayıtları ve saat saat çalışma dökümü.',
         'Ad, okul, telefon gibi kimlik bilgileri zaten hiç sorulmaz. Özet, öğrencinin adıyla ilgisi olmayan rastgele bir kimlik taşır.',

@@ -248,6 +248,7 @@
       if (x[1] !== 'bitti' && x[1] !== 'surer') throw hata('sema', a);
       return [desenli(x[0], D_KIMLIK, a), x[1], x[2] === '' ? '' : tarih(x[2], a)];
     });
+    if (var_(n, 'dd')) { if (!Array.isArray(n.dd) || n.dd.length !== 2) throw hata('sema', 'dd'); c.dd = [tam(n.dd[0], 0, 10080, 'dd'), tam(n.dd[1], 0, 99, 'dd')]; }
     if (var_(n, 'gy')) c.gy = dizi(n.gy, 6, 'gy', function (x, a) {
       var sb = Array.isArray(x) && x.length >= 1 && x.length <= 5 && typeof x[0] === 'string' && Object.prototype.hasOwnProperty.call(GY_SABLON, x[0]) ? GY_SABLON[x[0]] : null;
       if (!sb || x.length - 1 !== sb.t.length) throw hata('sema', a);
@@ -639,6 +640,11 @@
         if (gun && !(D_TARIH.test(gun) && gunOku(gun) && gunGecerli(+gun.slice(0, 4), +gun.slice(5, 7), +gun.slice(8, 10)))) gun = '';
         return [o.id, o.bitti ? 'bitti' : 'surer', gun];
       });
+    }
+
+    // Dışarıdan ders: yalnız haftalık süre ve bekleyen ödev sayısı (hoca adı, konu ve ödev metni girmez)
+    if (st.dis && CM.disders && typeof CM.disders.ozetBilgi === 'function') {
+      try { var db = CM.disders.ozetBilgi(); if (db) ozet.dd = [db.dk, db.od]; } catch (e) { /* özet dışarıdan ders satırı olmadan gider */ }
     }
 
     return dogrula(ozet);
