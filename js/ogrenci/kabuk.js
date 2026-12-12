@@ -288,6 +288,7 @@
       /* Tanıtım CİHAZ başına bir kez: hızlı ayarlar profile özel olduğundan ikinci profil (kardeş) ya da yeni profil
          tanıtımı yeniden görmesin diye ayrıca cihaz geneli işaret tutulur (12.12, başkan: profil seçince tanıtım açılıyordu). */
       var cihazGordu = false; try { cihazGordu = window.localStorage.getItem('cm2_karsilama_cihaz') === '1' || /"karsilamaOgrenci2"\s*:\s*[^n]/.test(window.localStorage.getItem('cm2_hizli') || ''); } catch (e) { /* özel gezinme */ }
+      if (onTanitim) return null;                                                     // tanıtım profil seçiminden önce zaten gösterildi
       if (!CM.karsilama || (!inceleme && !tek && (cihazGordu || h.al('karsilamaOgrenci2', null)))) return null;
       return CM.veri.hazirla().then(function () {
         return CM.karsilama.ac({ anahtar: 'karsilamaOgrenci2', rol: 'ogrenci', sayfa: ilkSayfa || undefined }).then(function (s) {
@@ -297,7 +298,20 @@
       });
     }
     /* Birden çok profil varsa (kardeşler aynı telefonda) önce "Kim çalışıyor?" kapısı; seçilene kadar hiçbir kayıt açılmaz (madde 13). */
-    var kapi = CM.kisi && CM.kisi.kapi ? CM.kisi.kapi() : Promise.resolve();
+    /* Şirket sitesinden ya da paylaşılan bağlantıdan (?tanitim) gelen, cihazda birden çok profil olsa bile ÖNCE tanıtımı görür;
+       "Masama geç" deyince profil seçimi gelir (13.12 başkan: "burada ana sayfa gelsin, masama geç deyince profilim gözüksün").
+       Tanıtım profil verisine dokunmaz (anahtar verilmez); profil seçilene kadar hiçbir kayıt açılmaz kuralı korunur. */
+    var onTanitim = false;
+    var onceki = Promise.resolve();
+    (function () {
+      var q = location.search, sm = /[?&]tanitim=([a-z]+)/.exec(q);
+      if (!/[?&]tanitim\b/.test(q) || !CM.karsilama || !CM.veri.kisi || !CM.veri.kisi.bekliyor()) return;
+      onTanitim = true;
+      try { window.history.replaceState(null, '', window.location.pathname + q.replace(/([?&])tanitim(=[^&]*)?(&|$)/, '$1').replace(/[?&]$/, '') + window.location.hash); } catch (e) { /* yok say */ }
+      var ilk = sm && /^(ana|sinav|ogrenci|yetiskin|veli|ogretmen|yonetici|soz)$/.test(sm[1]) ? sm[1] : undefined;
+      onceki = CM.karsilama.ac({ rol: 'ogrenci', sayfa: ilk });
+    })();
+    var kapi = onceki.then(function () { return CM.kisi && CM.kisi.kapi ? CM.kisi.kapi() : null; });
     var acilisBitti = kapi.then(surumDenetle).then(karsilama).then(function () { return CM.acilis ? CM.acilis.baslat() : null; });
     var hazir = kapi.then(function () { return Promise.all([CM.veri.hazirla(), CM.sinav.yukle(), CM.soz ? CM.soz.yukle() : null]); });
     var rehberGerek = false;
