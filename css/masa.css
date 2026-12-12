@@ -601,3 +601,13 @@ body.odak-acik{overflow:hidden}
 .ust #kisiDugme .kisi-ad{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ust #sesliDugme ~ #kisiDugme,.ust #kisiDugme ~ #sesliDugme{margin-left:0}
 .kk-ayar-satir .dugme{min-width:44px;min-height:44px}
+
+/* ---------- Okuma kolaylığı (Ayarlar): body.okuma-harf / body.okuma-satir ---------- */
+body.okuma-harf{letter-spacing:.05em;word-spacing:.12em}
+body.okuma-harf :where(button,input,select,textarea,.dugme){letter-spacing:inherit;word-spacing:inherit}
+body.okuma-satir{line-height:1.9}
+body.okuma-satir :where(p,li,small,td,th,label,.ikincil,.satir-alt,.alan-ipucu,.satir-baslik){line-height:1.9}
+body.okuma-satir :where(h1,h2,h3){line-height:1.4}
+/* Evdeki destek: Pazar 10 dakikası ve ağ durumu */
+.b-pazar textarea.girdi{min-height:88px}
+.ag-canli{margin:0 0 6px}

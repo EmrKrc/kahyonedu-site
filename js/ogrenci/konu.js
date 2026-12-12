@@ -279,6 +279,25 @@
     });
   }
 
+  /* Ücretsiz resmî kaynaklar: yalnız bağlantı. Masa MEBİ'ye bağlanmaz, oradan veri almaz; bağlantılar yeni sekmede açılır.
+     MEBİ ve MEB ana sayfaları ile ÖSYM/MEB çıkmış soru sayfaları 12.12.2026'da kontrol edildi (çıkmış soru adresi veri/sinavlar.json "kaynaklar.cikmisSorular"). */
+  function resmiKaynakKart() {
+    var pr = (V.al('profil', {}) || {}).program || '', P = null, L = [];
+    try { P = pr ? S.program(pr) : null; } catch (e) { P = null; }
+    var cik = P && P.kaynaklar && typeof P.kaynaklar.cikmisSorular === 'string' && /^https:\/\//.test(P.kaynaklar.cikmisSorular) ? P.kaynaklar.cikmisSorular : null;
+    if (pr === 'lgs' || pr === 'yks' || pr === 'msu') L.push({ ad: 'MEBİ (MEB’in ücretsiz platformu)', adres: 'https://mebi.eba.gov.tr/', not: 'Ders ve konu çalışması için Milli Eğitim Bakanlığı’nın kendi sitesi.' });
+    if (cik) L.push({ ad: (pr === 'lgs' ? 'MEB' : 'ÖSYM') + ' · çıkmış sorular ve cevap anahtarları', adres: cik, not: 'Geçmiş sınav soruları kurumun kendi sayfasında yayımlanır.' });
+    if (!L.length && pr) L.push({ ad: 'ÖSYM ana sayfası', adres: 'https://www.osym.gov.tr/', not: 'Resmî duyurular ve sınav soruları.' });
+    if (pr === 'lgs' || pr === 'ags') L.push({ ad: 'Milli Eğitim Bakanlığı', adres: 'https://www.meb.gov.tr/', not: 'Resmî duyurular.' });
+    if (!L.length) return null;
+    return el('section', { class: 'kart sakin', 'aria-label': 'Ücretsiz resmî kaynak' },
+      el('h2', { class: 'kart-baslik' }, 'Ücretsiz resmî kaynak'),
+      el('ul', { class: 'yigin sik' }, L.map(function (x) {
+        return el('li', el('a', { href: x.adres, target: '_blank', rel: 'noopener noreferrer' }, x.ad, el('span', { class: 'gizli' }, ' (yeni sekmede açılır)')), el('span', { class: 'ikincil' }, ' · ' + x.not));
+      })),
+      el('p', { class: 'ikincil' }, 'Bu bağlantılar sen tıklayınca kurumun kendi sitesini açar. Masa oraya bilgi göndermez, oradan bilgi almaz.'));
+  }
+
   function ciz(kap, param) {
     var bugun = T.bugun();
     if (!S.aktif()) {
@@ -324,6 +343,7 @@
     kok.appendChild(sol);
     if (varsayilan) kok.appendChild(el('div', { class: 'tk-konu-sag' }, dersGorunum(varsayilan, K, basari, bugun)));
     kap.appendChild(el('div', { class: 'tk-kap' }, kok));
+    var rk = resmiKaynakKart(); if (rk) kap.appendChild(rk);
 
     if (odakKonu) {
       var hedef = odakKonu; odakKonu = null;

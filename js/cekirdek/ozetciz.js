@@ -28,6 +28,8 @@
     { kod: 'dis', ad: 'Dışarıdan ders', alan: 'dd', aciklama: 'Bu hafta dışarıdan aldığın ders süresi ve bekleyen ders ödevi sayısı. Hoca adı, ders içeriği ve ödev metni gitmez.' },
     { kod: 'guclu', ad: 'Güçlü yanların', alan: 'gy', aciklama: 'Kayıtlarından çıkan olumlu cümleler ve kanıtları. Notların girmez; sıralama ya da karşılaştırma yoktur.' },
     { kod: 'ilgi', ad: 'İlgi alanların', alan: 'il', aciklama: '“Kendini tanı”da en çok ilgi duyduğun alanlar. Puan değildir, bir test sonucu da değildir.' },
+    { kod: 'destek', ad: 'Bu hafta senden isteklerim', alan: 'bd', yalniz: 'v', aciklama: '“Bu hafta bana nasıl destek olabilirsin?” kartında seçtiklerin ve yazdığın kısa not. Seçmediysen bu satır çıkmaz.' },
+    { kod: 'pazar', ad: 'Pazar 10 dakikası cevapların', alan: 'pz', yalniz: 'v', aciklama: 'Üç soruya yazdığın cevaplar. Cevap yazmadıysan bu satır çıkmaz; boş bıraktığın soru karşı tarafta boş görünür.' },
     { kod: 'zayif', ad: 'Zorlanılan konular', alan: 'zk', yalniz: 'o', aciklama: 'Son 30 günde en az 20 soru çözülüp doğru oranı yüzde 50’nin altında kalan konular.' }
   ];
   var ASLA = ['Notlar', 'Hâl notları', 'Video adresleri', 'İlan profili', 'Tek tek test kayıtları', 'Saat saat çalışma dökümü'];
@@ -223,6 +225,27 @@
       el('p', { class: 'ikincil' }, 'Bu bir test değil, kendini tanıma aracıdır. Kesin yönlendirme için okulun rehber öğretmeniyle görüşülmesi önerilir.'));
   }
 
+  /* ---------- bu hafta destek isteği ve Pazar 10 dakikası (yalnız veli özeti) ---------- */
+  function destekKart(o) {
+    if (!o || o.kime !== 'v' || !CM.paylasim || !CM.paylasim.DESTEK) return null;
+    var ad = {}; CM.paylasim.DESTEK.forEach(function (x) { ad[x.kod] = x.ad; });
+    var L = (Array.isArray(o.bd) ? o.bd : []).filter(function (k) { return ad[k]; });
+    if (!L.length && !o.bn) return null;
+    return kart('Öğrenciniz bu hafta şunu istiyor',
+      el('p', { class: 'ikincil' }, 'Öğrencinin kendi seçtiği, bu hafta sizden isteği olan destekler. Hepsi bir rica ve bir sohbet başlangıcıdır; karar ve konuşma sizindir.'),
+      L.length ? el('ul', { class: 'madde-liste' }, L.map(function (k) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', ad[k])); })) : null,
+      o.bn ? el('p', el('b', 'Öğrencinin notu: '), '“' + o.bn + '”') : null);
+  }
+  function pazarKart(o) {
+    if (!o || o.kime !== 'v' || !Array.isArray(o.pz) || !CM.paylasim || !CM.paylasim.PAZAR_SORU) return null;
+    var S = CM.paylasim.PAZAR_SORU;
+    return kart('Pazar 10 dakikası',
+      el('p', { class: 'ikincil' }, 'Öğrencinin bu üç soruya yazdığı cevaplar. Puan ya da kıyas yoktur; amaç dinlemektir.'),
+      el('div', { class: 'yigin' }, S.map(function (s, i) {
+        return el('div', { class: 'yigin sik' }, el('b', s), o.pz[i] ? el('p', '“' + o.pz[i] + '”') : el('p', { class: 'ikincil' }, 'Bu soru boş bırakıldı.'));
+      })));
+  }
+
   /* ---------- ana işlev ---------- */
   function ozetCiz(kap, o, sec) {
     var kim = (sec && sec.kim) || 'veli';
@@ -232,6 +255,9 @@
     var gk = gucluKart(o, false), ik = ilgiKart(o, false);
     if (gk) kok.appendChild(gk);
     if (ik) kok.appendChild(ik);
+    var dk = destekKart(o), pk = pazarKart(o);
+    if (dk) kok.appendChild(dk);
+    if (pk) kok.appendChild(pk);
 
     var kartlar = [], eksik = [];
     function bolum(alan, ad, fn, not) {
@@ -328,5 +354,7 @@
   ozetCiz.paylasKutu = paylasKutu;
   ozetCiz.gucluKart = gucluKart;
   ozetCiz.ilgiKart = ilgiKart;
+  ozetCiz.destekKart = destekKart;
+  ozetCiz.pazarKart = pazarKart;
   CM.ozetCiz = ozetCiz;
 })();

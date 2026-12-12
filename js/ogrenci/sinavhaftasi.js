@@ -87,6 +87,44 @@
     return kart;
   }
 
+  /* ---------- Sınav haftası denge kartı: önceki gece ve sabah için sakin liste ----------
+     Resmî kural değil; yalnız hazırlığı hafifleten hatırlatmalar. Kalem, su, eşya gibi kurallar sınavdan sınava değiştiği için "kılavuza bak" der;
+     kesin kurallar yukarıdaki resmî liste ve kılavuzdadır. İşaretler yalnız bu cihazda durur. */
+  var DENGE = [
+    { grup: 'Önceki gece', ogeler: [
+      { id: 'dg-belge', m: 'Giriş belgen ve kimliğin hazır mı? Kılavuzda yazan belgeleri bir yere, tek bir yere koy.' },
+      { id: 'dg-kalem', m: 'Kalem ve silgi: kılavuza bak. Kurum veriyorsa getirmen gerekmez; senin getirmen gerekiyorsa şimdi hazırla.' },
+      { id: 'dg-yol', m: 'Yol planı: nereden, kaçta çıkacağını ve yolun ne kadar süreceğini bir kâğıda yaz. Biraz erken çıkmayı planla.' },
+      { id: 'dg-su', m: 'Su: kılavuz izin veriyorsa şişeni hazırla; izin vermiyorsa sabah evde için.' },
+      { id: 'dg-uyku', m: 'Her zamankinden biraz erken yat. Hemen uyuyamazsan sorun değil; uzanıp dinlenmek de iyi gelir.' }
+    ] },
+    { grup: 'Sınav sabahı', ogeler: [
+      { id: 'dg-kahvalti', m: 'Sakin bir kahvaltı yap ve acele etme.' },
+      { id: 'dg-kontrol', m: 'Belgelerini bir kez daha kontrol et; sonra bir daha bakma.' },
+      { id: 'dg-cikis', m: 'Planladığın saatte çık. Yolda yeni bir konuya bakmak zorunda değilsin.' }
+    ] }
+  ];
+  function dengeIsaretli() { var o = V.ic('sinavDenge'); return o && typeof o === 'object' && Array.isArray(o.k) ? o.k : []; }
+  function dengeKoy(id, acik) {
+    var k = dengeIsaretli().slice(), i = k.indexOf(id);
+    if (acik && i < 0) k.push(id); else if (!acik && i >= 0) k.splice(i, 1);
+    V.ic('sinavDenge', { k: k });
+  }
+  function dengeKart() {
+    var sec = dengeIsaretli();
+    return ui.kart('Sınav haftası dengesi',
+      el('p', 'Sınavdan önceki gece ve sabah için sakin bir liste. İstediğini işaretle; hepsini yapmak zorunda değilsin.'),
+      DENGE.map(function (g) {
+        return el('div', { class: 'yigin sik' }, el('h3', g.grup),
+          el('ul', { class: 'sh-liste' }, g.ogeler.map(function (x) {
+            var kutu = el('input', { type: 'checkbox', id: x.id, checked: sec.indexOf(x.id) >= 0 });
+            kutu.addEventListener('change', function () { dengeKoy(x.id, kutu.checked); });
+            return el('li', el('label', { for: x.id }, kutu, el('span', x.m)));
+          })));
+      }),
+      el('p', { class: 'ikincil' }, 'Bunlar resmî kural değil, genel hatırlatmalardır; geçerli olan sınav kılavuzudur. İşaretlerin yalnız bu cihazda durur.'));
+  }
+
   function oneriKart(gun) {
     var yakin = gun !== null && gun <= 7;
     return ui.kart(yakin ? 'Sınav haftasında' : 'Sınava yaklaşırken',
@@ -141,7 +179,7 @@
     else ust.appendChild(el('p', (t.ad ? t.ad + ': ' : '') + (gun === 0 ? 'sınav bugün.' : gun + ' gün kaldı.') + (gun <= 7 ? ' Sınav haftasındasın; yeni bir şeye girmek yerine pekiştirmenin zamanı.' : '')));
     kap.appendChild(el('p', { class: 'gu-giris' }, 'Sınav öncesi için sade öneriler. Hepsi isteğe bağlı; yalnız sana yarayanı al.'));
     kap.appendChild(el('div', { class: 'izgara iki' },
-      el('div', { class: 'yigin genis' }, ust, oneriKart(gun), uykuKart()),
+      el('div', { class: 'yigin genis' }, ust, dengeKart(), oneriKart(gun), uykuKart()),
       el('div', { class: 'yigin genis' }, gunKart(), listeKart(), kaygiKart(),
         CM.ekran.var('destek') ? ui.kart('Zor bir gün mü?', el('p', 'Yalnız 5 dakika başlamak ya da hafif bir gün yapmak için “Zor günler için” ekranına bak.'), el('div', { class: 'dugmeler' }, ui.dugme('Zor günler için', { tur: 'ikinci', simge: 'kalp', tikla: function () { CM.ekran.git('destek'); } }))) : null)));
   }

@@ -56,6 +56,29 @@
         ui.anahtar({ acik: !!a.acilisKisa, etiket: 'Açılışı kısa göster', degisti: function (v) { ayarKoy('acilisKisa', v); } })),
       videoOnaySatir(a));
   }
+  /* ---------- okuma kolaylığı ---------- */
+  function okumaKart() {
+    var a = ayar();
+    function satir(ad, ac, acik, degisti) {
+      return el('div', { class: 'ayar-satir' }, el('div', el('span', ad), el('small', ac)), ui.anahtar({ acik: acik, etiket: ad, degisti: degisti }));
+    }
+    return el('section', { class: 'kart', id: 'bolum-okuma', 'aria-label': 'Okuma kolaylığı' },
+      el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Okuma kolaylığı'),
+      el('p', { class: 'ikincil' }, 'Yazıyı okumayı kolaylaştıran seçenekler. Seçimlerin yalnız bu cihazda durur, istediğin an kapatırsın.'),
+      satir('Daha geniş harf aralığı', 'Harfler ve sözcükler arasındaki boşluk artar.', a.harfGenis === true, function (v) { ayarKoy('harfGenis', v); }),
+      satir('Daha geniş satır aralığı', 'Satırlar arası boşluk artar.', a.satirGenis === true, function (v) { ayarKoy('satirGenis', v); }),
+      satir('Yüksek karşıtlık', 'Yazı ve zemin arasındaki fark artar (Görünüm › Tema › “Yüksek kontrast” ile aynıdır).', a.tema === 'kontrast', function (v) { ayarKoy('tema', v ? 'kontrast' : 'oto').then(function () { yenile(); }); }),
+      satir('Büyük yazı', 'Bütün yazılar büyür (Görünüm › Yazı boyutu “Büyük” ile aynıdır).', a.yazi === 'buyuk', function (v) { ayarKoy('yazi', v ? 'buyuk' : 'normal').then(function () { yenile(); }); }));
+  }
+  /* ---------- ağ durumu: masa neye bağlanıyor? ---------- */
+  var agTemizle = null;
+  function agKart() {
+    var govde = el('div', { class: 'yigin sik' });
+    var kart = el('section', { class: 'kart', id: 'bolum-ag', 'aria-label': 'Masa neye bağlanıyor?' }, el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Masa neye bağlanıyor?'), govde);
+    if (CM.agDurum) agTemizle = CM.agDurum.ciz(govde);
+    else govde.appendChild(el('p', 'Ağ durumu bu sayfada yüklenemedi.'));
+    return kart;
+  }
   /* ---------- erişilebilirlik (madde 11) ---------- */
   function erisKart() {
     var a = ayar(), durum = el('p', { class: 'ikincil er-durum', 'aria-live': 'polite' });
@@ -256,8 +279,8 @@
   }
 
   function ciz(kap, param) {
-    var sol = el('div', { class: 'yigin genis' }, profilKart(), CM.kisi ? CM.kisi.kart() : null, gorunumKart(), erisKart(), tasarrufKart(), kurKart());
-    var sag = el('div', { class: 'yigin genis' }, veriKart(), hakkindaKart(), oneriKart(), zorlanmaKart());
+    var sol = el('div', { class: 'yigin genis' }, profilKart(), CM.kisi ? CM.kisi.kart() : null, gorunumKart(), okumaKart(), erisKart(), tasarrufKart(), kurKart());
+    var sag = el('div', { class: 'yigin genis' }, veriKart(), hakkindaKart(), agKart(), oneriKart(), zorlanmaKart());
     kap.appendChild(el('div', { class: 'izgara iki' }, sol, sag));
     if (param === 'veri' && CM.ilkgun && profil().kurulum) CM.ilkgun.isaretle('yedek');
     if (param === 'profil' || param === 'veri' || param === 'kur' || param === 'profiller') {
@@ -266,6 +289,7 @@
         try { b.scrollIntoView({ block: 'start' }); var h = b.querySelector('h2'); if (h) h.focus({ preventScroll: true }); } catch (e) { /* yok say */ }
       }, 0);
     }
+    return function () { if (agTemizle) { agTemizle(); agTemizle = null; } };
   }
 
   CM.ekran.kaydet({ kod: 'ayarlar', ad: 'Ayarlar', simge: 'ayar', sira: 990, grup: 'daha', ciz: ciz });

@@ -750,7 +750,7 @@
     var kok = el('div', { class: 'bugun' }, selam(), sol, sag);
     [CM.karne ? CM.karne.bugunKart() : null, CM.mektup ? CM.mektup.bugunKart() : null, CM.baslangic ? CM.baslangic.kart() : null, oneriKart(), CM.vakit ? CM.vakit.kart() : null, CM.disders ? CM.disders.bugunKart() : null, dersKart(), hedefKart(), haftaKart()].forEach(function (k) { if (k) sol.appendChild(k); });
     var soz = CM.soz ? CM.soz.serit() : null; if (soz) soz.classList.add('b-soz');
-    [sayacSinav(), CM.sinavHaftasi ? CM.sinavHaftasi.bugunKart() : null, yaklasanKart(), soz, tekrarKart(), odevKart(), CM.guclu ? CM.guclu.bugunKart() : null, paylasKart(), dinlenmeKart(), ilkGunKart(), yedekKart()].forEach(function (k) { if (k) sag.appendChild(k); });
+    [CM.aile ? CM.aile.pazarKart() : null, sayacSinav(), CM.sinavHaftasi ? CM.sinavHaftasi.bugunKart() : null, yaklasanKart(), soz, tekrarKart(), odevKart(), CM.guclu ? CM.guclu.bugunKart() : null, paylasKart(), dinlenmeKart(), ilkGunKart(), yedekKart()].forEach(function (k) { if (k) sag.appendChild(k); });
     // GİDİŞAT · isteğe bağlı küçük kartlar: "Bugün nasıldı?" (akşam, ilk kayıttan sonra) · "Buna neden başladın?" (ilk hafta)
     if (CM.destek && CM.destek.bugunKartlar) CM.destek.bugunKartlar().forEach(function (k) { if (k) sag.appendChild(k); });
     kap.appendChild(kok);

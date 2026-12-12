@@ -21,6 +21,10 @@
   function netYaz(n) { return ui.sayi(yuv(n)); }
   function farkYaz(f) { return (f > 0 ? '+' : f < 0 ? '−' : '') + ui.sayi(Math.abs(yuv(f))); }
   function kisaAd(ad) { return String(ad || '').split(' · ')[0].split(' – ')[0].trim(); }
+  /* Deneme kaynağı (isteğe bağlı; eski kayıtlarda alan yoktur → "belirtilmedi"). Yalnız cihazda durur, paylaşıma girmez. */
+  var KAYNAKLAR = [{ deger: 'mebi', ad: 'MEBİ' }, { deger: 'okul', ad: 'Okul' }, { deger: 'yayin', ad: 'Yayınevi' }, { deger: 'diger', ad: 'Diğer' }];
+  function kaynakKodu(x) { for (var i = 0; i < KAYNAKLAR.length; i++) if (KAYNAKLAR[i].deger === x) return x; return null; }
+  function kaynakAd(x) { for (var i = 0; i < KAYNAKLAR.length; i++) if (KAYNAKLAR[i].deger === x) return KAYNAKLAR[i].ad; return 'belirtilmedi'; }
   function denemeler() { var L = V.al('denemeler', []); return Array.isArray(L) ? L : []; }
 
   /* ---------- sınav yapısı: deneme hangi birimlerle girilir ---------- */
@@ -84,7 +88,7 @@
   function hesap(k, Y) {
     var kural = k.kural !== undefined ? k.kural : (Y ? Y.kural : null), sonuc = k.sonuc || {};
     var o = { id: k.id, tarih: String(k.tarih || '').slice(0, 10), ad: k.ad || '', oturum: k.oturum || null, oturumAd: oturumAd(Y, k.oturum),
-      toplamNet: 0, d: 0, y: 0, b: 0, soru: 0, birimler: [], testler: {}, bakis: k.bakis || null, not: k.not || '' };
+      toplamNet: 0, d: 0, y: 0, b: 0, soru: 0, birimler: [], testler: {}, bakis: k.bakis || null, not: k.not || '', kaynak: kaynakKodu(k.kaynak) };
     var sira = Y ? oturumBirimleri(Y, 'tum').map(function (b) { return b.kod; }) : [];
     Object.keys(sonuc).sort(function (a, b) {
       var i = sira.indexOf(a), j = sira.indexOf(b); if (i < 0) i = 9999; if (j < 0) j = 9999; return i - j;
@@ -354,7 +358,9 @@
         .concat([[el('b', 'Toplam'), String(h.d), String(h.y), String(h.b), el('b', netYaz(h.toplamNet))]])
     });
     var hamKural = (kayitBul(id) || {}).kural;
+    var kaynakNot = el('p', { class: 'ikincil' }, 'Kaynak: ' + kaynakAd(h.kaynak) + (h.kaynak ? '' : ' (Düzelt ile ekleyebilirsin)') + '.');
     var sonucKart = ui.kart('Ders ders sonuç', tablo,
+      kaynakNot,
       el('p', { class: 'ikincil' }, 'Net = doğru − yanlış' + kuralYaz(hamKural !== undefined ? hamKural : Y.kural) + ' Bu ekranda puan hesaplanmaz.'),
       el('div', { class: 'dugmeler' },
         ui.dugme('Düzelt', { tur: 'ikinci', simge: 'kalem', tikla: function () { CM.ekran.git('deneme', 'duzelt-' + id); } }),
@@ -380,6 +386,7 @@
     var oturum = eski && secenekler.some(function (s) { return s.deger === eski.oturum; }) ? eski.oturum : (secOturum && secenekler.some(function (s) { return s.deger === secOturum; }) ? secOturum : secenekler[0].deger);
     var tarih = ui.girdi({ tur: 'date', deger: eski ? String(eski.tarih).slice(0, 10) : bugun, max: bugun, min: T.ekle(bugun, -1500) });
     var ad = ui.girdi({ en: 60, deger: eski ? (eski.ad || '') : '', yer: 'Yayın ya da deneme adı' });
+    var kaynakSec = ui.cipSecim({ etiket: 'Kaynak', secenekler: KAYNAKLAR, secili: eski ? kaynakKodu(eski.kaynak) : null, bosOlabilir: true });
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
     var satirKap = el('div', { class: 'gd-db' });
     var toplam = el('div', { class: 'gd-db-toplam', role: 'status', 'aria-live': 'polite' });
@@ -457,6 +464,7 @@
         var k = null; L.forEach(function (x) { if (x && x.id === kid) k = x; });
         if (!k) { k = { id: kid, not: '' }; L.push(k); }
         k.tarih = iso; k.ad = ad.value.trim(); k.oturum = oturum; k.sonuc = sonuc; k.program = Y.program; k.kural = kural;
+        var kay = kaynakSec.al(); if (kay) k.kaynak = kay; else delete k.kaynak;
         if (k.bakis && k.bakis.takildi && !sonuc[k.bakis.takildi]) k.bakis.takildi = null;
       }, []).then(function () {
         ui.bildir(eski ? 'Deneme düzeltildi.' : 'Deneme kaydedildi. Soruların bugünkü soru sayına eklendi; test kayıtlarına ayrıca yazılmadı.');
@@ -473,6 +481,7 @@
       (!eski && CM.bugun && CM.bugun.geceGunSec) ? CM.bugun.geceGunSec(tarih) : null,
       el('div', { class: 'form-izgara' }, ui.alan('Tarih', tarih), ui.alan('Deneme adı (isteğe bağlı)', ad)),
       oturumSec ? ui.alan('Oturum', oturumSec) : null,
+      ui.alan('Kaynak (isteğe bağlı)', kaynakSec, { ipucu: 'Denemeyi nereden aldın? Yalnız bu cihazda durur; velinle ya da öğretmeninle paylaştığın özete girmez.' }),
       el('p', { class: 'ikincil' }, 'Yalnız doğru ve yanlışı yaz; boş kendiliğinden hesaplanır. Çözmediğin dersi boş bırak, kayda girmez.'),
       satirKap, hata,
       el('div', { class: 'gd-db-alt' }, toplam, el('div', { class: 'dugmeler' },
@@ -580,8 +589,8 @@
     var listeKart = el('section', { class: 'kart', 'aria-label': 'Deneme kayıtları' },
       el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Deneme kayıtların'), ui.rozet(D.length + ' kayıt')),
       el('div', { class: 'liste' }, D.slice().reverse().map(function (h) {
-        return ui.satir({ simge: 'test', baslik: h.gorunenAd, alt: T.trTarih(h.tarih, { yil: true }) + ' · ' + h.d + ' D, ' + h.y + ' Y, ' + h.b + ' B', sag: netYaz(h.toplamNet),
-          etiket: h.gorunenAd + ', ' + T.trTarih(h.tarih, { yil: true }) + ', ' + netYaz(h.toplamNet) + ' net: ayrıntı, düzelt ya da sil', tikla: function () { CM.ekran.git('deneme', h.id); } });
+        return ui.satir({ simge: 'test', baslik: h.gorunenAd, alt: T.trTarih(h.tarih, { yil: true }) + ' · ' + h.d + ' D, ' + h.y + ' Y, ' + h.b + ' B · Kaynak: ' + kaynakAd(h.kaynak), sag: netYaz(h.toplamNet),
+          etiket: h.gorunenAd + ', ' + T.trTarih(h.tarih, { yil: true }) + ', kaynak ' + kaynakAd(h.kaynak) + ', ' + netYaz(h.toplamNet) + ' net: ayrıntı, düzelt ya da sil', tikla: function () { CM.ekran.git('deneme', h.id); } });
       })),
       siklikNotu(L));
     kap.appendChild(el('div', { class: 'izgara iki gd-ust-hiza' },

@@ -89,6 +89,21 @@
         'İlanlar bu profile göre süzülür. Hiçbir ilan için “uygunsun” denmez; son karar için her zaman resmî ilanı okursun.',
         'Profilin yalnız bu cihazda durur. Veliye ya da öğretmene giden özete hiçbir zaman girmez.'
       ] },
+      { ad: 'Bu hafta bana nasıl destek olabilirsin?', m: [
+        'Daha › Paylaş ekranında, evdekilerden bu hafta ne istediğini hazır seçeneklerden seçersin (ör. akşamları sessiz bir ortam, deneme kitabı, Cumartesi dinlenme); istersen kısa bir not yazarsın.',
+        'Seçimin yalnız bu cihazda durur. Velinle paylaştığın özette “Bu hafta senden isteklerim” satırını açarsan velin sayfasında “Öğrenciniz bu hafta şunu istiyor” kartı çıkar; açmazsan velin görmez. Her hafta yeniden seçersin.'
+      ] },
+      { ad: 'Pazar 10 dakikası', m: [
+        'Pazar günü Bugün ekranında üç soru çıkar: “Bu hafta neyi başardın?”, “Neyi zor buldun?”, “Gelecek hafta benden ne istersin?”. Puan ve kıyas yoktur; boş bırakabilirsin.',
+        'Cevapların cihazında kalır. Velinle yalnız “Pazar 10 dakikası cevapların” satırını kendin açarsan paylaşılır. Velin sayfasında Pazar günü aynı üç soru, konuşmaya başlamak için görünür.'
+      ] },
+      { ad: 'Sınavdan sonra', m: [
+        'Daha › Sınavdan sonra: sonuç tarihi, resmî kılavuz bağlantısı ve (KPSS için) kamu ilanları ile ilan profilin tek kartta toplanır. Yeni bilgi eklemez; var olan ekranlara kısa yollar verir.'
+      ] },
+      { ad: 'Okuma kolaylığı ve ağ durumu', m: [
+        'Ayarlar › Okuma kolaylığı: daha geniş harf aralığı, daha geniş satır aralığı, yüksek karşıtlık ve büyük yazı. Seçimlerin yalnız bu cihazda durur.',
+        'Ayarlar › “Masa neye bağlanıyor?” (ve Gizlilik sayfası): masanın yaptığı ağ okumalarının listesi ve bu oturumda tarayıcının kaydettiği isteklerin hangi adrese gittiği.'
+      ] },
       { ad: 'Güçlü yanlarım ve Kendini tanı', m: [
         'Güçlü yanlarım ekranı (Daha › Ben), kendi kayıtlarından çıkan olumlu cümleleri kanıtlarıyla gösterir. Yeterli kayıt yoksa bir şey söylemez.',
         'Zayıf yan listesi, sıralama ve başkasıyla karşılaştırma yoktur. Notların hiçbir yere girmez.',

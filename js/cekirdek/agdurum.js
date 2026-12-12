@@ -1,0 +1,86 @@
+/* Kahyon Çalışma Masası · ağ durumu göstergesi (Gizlilik sayfası ve Ayarlar).
+   İki parça:
+   1) Kodda gerçekten bulunan ağ isteklerinin listesi (aşağıdaki ISTEKLER; yeni fetch eklenince bu listeye de eklenir).
+   2) Bu sayfa oturumundaki istekler: PerformanceObserver (resource) ile tarayıcının kendi kaydı sayılır; hangi adrese gittiği gösterilir.
+      Bu kayıt yalnız bu sayfanın yüklemelerini görür; service worker'ın arka planda yaptığı sürüm denetimi bu sayıda görünmeyebilir.
+   Bu dosya CM.ui'ye bağlı değildir (Gizlilik sayfasında da çalışır); yalnız metin düğümü yazar. */
+(function () {
+  'use strict';
+  var CM = window.CM = window.CM || {};
+
+  var ISTEKLER = [
+    { ad: 'Sınav, konu ve takvim bilgisi', dosya: 'veri/sinavlar.json, veri/konular.json', ne: 'Masa açılırken okunur; sınav tarihleri ve konu listeleri buradadır.' },
+    { ad: 'Günün sözü', dosya: 'veri/sozler.json', ne: 'Söz listesi okunur.' },
+    { ad: 'Çıkmış sorular', dosya: 'veri/sorular.json', ne: 'Soru ekranı açılınca okunur.' },
+    { ad: 'Kamu ilanları', dosya: 'veri/ilanlar.json', ne: 'İlan ekranı açılınca (veri tasarrufu ayarına göre) güncellenir.' },
+    { ad: 'Yeni sürüm denetimi', dosya: 'js/cekirdek/surum.js', ne: 'Masa yeni sürüm olup olmadığına bakar; yalnız bu dosya okunur.' },
+    { ad: 'Çevrimdışı kopya', dosya: 'masanın kendi dosyaları', ne: 'Masanın dosyaları internetsiz açılsın diye cihaza kaydedilir.' }
+  ];
+  var DIS = 'Masa, kendi sitesi dışındaki bir adrese yalnız sen istersen bağlanır: “Burada oynat” dediğin videoda YouTube’un çerezsiz oynatıcısı (youtube-nocookie.com) yüklenir; dış bağlantıları sen tıklayınca kurumun sitesi yeni sekmede açılır.';
+
+  function metin(tag, s, sinif, id) { var e = document.createElement(tag); e.textContent = s; if (sinif) e.className = sinif; if (id) e.id = id; return e; }
+
+  var sayim = { toplam: 0, sunucular: {}, destek: false };
+  var dinleyenler = [], gozlemci = null;
+
+  function kaydet(g) {
+    var ad = '';
+    try { ad = new URL(g.name, window.location.href).host; } catch (e) { return; }
+    if (!ad) return;
+    sayim.toplam++; sayim.sunucular[ad] = (sayim.sunucular[ad] || 0) + 1;
+  }
+  function baslat() {
+    if (gozlemci || typeof PerformanceObserver !== 'function') { return; }
+    try {
+      if (!(PerformanceObserver.supportedEntryTypes || []).some(function (t) { return t === 'resource'; })) return;
+      gozlemci = new PerformanceObserver(function (liste) {
+        liste.getEntries().forEach(kaydet);
+        dinleyenler.forEach(function (f) { try { f(); } catch (e) { /* yok say */ } });
+      });
+      gozlemci.observe({ type: 'resource', buffered: true });
+      sayim.destek = true;
+    } catch (e) { gozlemci = null; }
+  }
+  baslat();
+
+  function benimHost() { return window.location.host; }
+  function digerleri() { var b = benimHost(); return Object.keys(sayim.sunucular).filter(function (h) { return h !== b; }); }
+
+  function canliMetin() {
+    if (!sayim.destek) return { tur: 'bilinmiyor', metin: 'Bu tarayıcı istek kaydını göstermiyor; aşağıdaki liste kodda bulunan isteklerin tamamıdır.' };
+    var d = digerleri(), b = benimHost();
+    if (!d.length) return { tur: 'temiz', metin: 'Bu oturumda ' + sayim.toplam + ' istek yapıldı; hepsi ' + b + ' adresine gitti.' };
+    return { tur: 'baska', metin: 'Bu oturumda ' + sayim.toplam + ' istek yapıldı. ' + (sayim.toplam - (sayim.sunucular[b] || 0)) + ' tanesi başka bir adrese gitti: ' + d.join(', ') + '. (Genellikle “Burada oynat” dediğin bir video.)' };
+  }
+
+  /* ciz(kap) — kap içine göstergeyi yazar. Ayarlar ve Gizlilik sayfası aynı işlevi kullanır. */
+  function ciz(kap) {
+    var baslik = metin('p', 'Masa şu an hiçbir yere kişisel veri göndermiyor.', 'ag-baslik');
+    baslik.style.cssText = 'font-weight:700;margin:0 0 6px';
+    var canli = metin('p', '', 'ag-canli');
+    canli.setAttribute('role', 'status'); canli.setAttribute('aria-live', 'polite');
+    function guncelle() { canli.textContent = canliMetin().metin; }
+    guncelle();
+    dinleyenler.push(guncelle);
+    var liste = document.createElement('ul');
+    ISTEKLER.forEach(function (x) {
+      var li = document.createElement('li');
+      var b = document.createElement('b'); b.textContent = x.ad + ': '; li.appendChild(b);
+      li.appendChild(document.createTextNode(x.ne + ' (' + x.dosya + ') Hepsi ' + benimHost() + ' adresinden okunur.'));
+      liste.appendChild(li);
+    });
+    kap.appendChild(baslik);
+    kap.appendChild(canli);
+    kap.appendChild(metin('p', 'Masanın kendi kodunun yaptığı okumalar (sayfa dosyalarının kendisi hariç); kodda bulunanların tamamı:'));
+    kap.appendChild(liste);
+    kap.appendChild(metin('p', DIS));
+    kap.appendChild(metin('p', 'Bu isteklerde kayıtların, notların ya da adın gönderilmez: yalnız dosya okunur. Sitenin barındırıcısı (GitHub Pages) her istekte teknik erişim kaydı (ör. IP adresi, saat) tutabilir; bunu masa değiştiremez. Yukarıdaki sayı tarayıcının kendi kaydından gelir.', 'ikincil'));
+    return function () { var i = dinleyenler.indexOf(guncelle); if (i >= 0) dinleyenler.splice(i, 1); };
+  }
+
+  /* Gizlilik sayfasında #ag-kap varsa göstergeyi kendiliğinden yazar. */
+  function otomatik() { var k = document.getElementById('ag-kap'); if (k) { k.textContent = ''; ciz(k); } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', otomatik); else otomatik();
+
+  CM.agDurum = { ciz: ciz, istekler: ISTEKLER, sayim: function () { return JSON.parse(JSON.stringify(sayim)); } };
+})();

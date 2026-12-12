@@ -14,7 +14,7 @@
   var KORU = ['kitaplar', 'mektuplar'];
 
   var NESNE = ['profil', 'haller', 'destek', 'takvimIsaret', 'gunler', 'dinlenme', 'konular', 'plan', 'erteleme', 'rozetler', 'ilanProfil', 'ayarlar',
-    'sayac', 'ilkGun', 'veli_ayar', 'ilgi', 'kaygi', 'baslangic'];
+    'sayac', 'ilkGun', 'veli_ayar', 'ilgi', 'kaygi', 'baslangic', 'destekIstek', 'pazar10'];
   var DIZI = ['ozelKonular', 'yanlislar', 'gizliKonular', 'testler', 'denemeler', 'videolar', 'notlar', 'odevler', 'paylasimlar',
     'veli_ogrenciler', 'ogr_siniflar', 'disDersler', 'disDersNot', 'hocayaSor', 'kurallar', 'kitaplar', 'mektuplar'];
 
@@ -193,6 +193,9 @@
     var kok = document.documentElement, t = hizli.al('tema', 'oto'), y = hizli.al('yazi', 'normal');
     if (t === 'acik' || t === 'koyu' || t === 'kontrast') kok.setAttribute('data-tema', t); else kok.removeAttribute('data-tema');
     if (y === 'buyuk') kok.setAttribute('data-yazi', 'buyuk'); else kok.removeAttribute('data-yazi');
+    // Okuma kolaylığı (Ayarlar): daha geniş harf ve satır aralığı body'ye sınıf olarak uygulanır.
+    var gv = document.body;
+    if (gv && gv.classList) { gv.classList.toggle('okuma-harf', hizli.al('harf', false) === true); gv.classList.toggle('okuma-satir', hizli.al('satirAralik', false) === true); }
     var koyu = t === 'koyu' || (t !== 'acik' && t !== 'kontrast' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute('content', t === 'kontrast' ? '#000000' : (koyu ? '#011a21' : '#F2F5F3'));
@@ -366,6 +369,7 @@
   function ayarYansit() {
     var a = bellek.ayarlar || {};
     hizli.koy('tema', a.tema || 'oto'); hizli.koy('yazi', a.yazi || 'normal'); hizli.koy('acilisKisa', !!a.acilisKisa);
+    hizli.koy('harf', a.harfGenis === true); hizli.koy('satirAralik', a.satirGenis === true);
     temaUygula();
   }
 

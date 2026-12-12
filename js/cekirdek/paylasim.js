@@ -191,6 +191,18 @@
     { kod: 'gi', ad: 'Girişim ve yönetim', s: 'Bir grubu yönlendirmekten, bir fikri anlatıp ikna etmekten, bir şey kurmaktan hoşlanırsın.', o: 'Bir grubu yönlendirmekten, bir fikri anlatıp ikna etmekten, bir şey kurmaktan hoşlanıyor.' },
     { kod: 'du', ad: 'Düzen ve planlama', s: 'Düzenli kayıt tutmaktan, plan yapmaktan, liste ve tablolarla çalışmaktan hoşlanırsın.', o: 'Düzenli kayıt tutmaktan, plan yapmaktan, liste ve tablolarla çalışmaktan hoşlanıyor.' }
   ];
+  /* "Bu hafta bana nasıl destek olabilirsin?" (yalnız veli özetinde, öğrenci açarsa): hazır seçenekler + en çok 120 karakterlik serbest not.
+     Seçenek metinleri iki tarafta aynıdır; bağlantıda yalnız kod taşınır. "Pazar 10 dakikası": üç soru sabittir, bağlantıda yalnız öğrencinin cevapları gider. */
+  var DESTEK = [
+    { kod: 'sessiz', ad: 'Akşamları evde sessiz bir ortam' },
+    { kod: 'kitap', ad: 'Deneme kitabı ya da kaynak' },
+    { kod: 'servis', ad: 'Servise ya da okula bırakılma' },
+    { kod: 'cumartesi', ad: 'Cumartesi günü dinlenme' },
+    { kod: 'pazar', ad: 'Pazar günü 10 dakikalık sakin bir sohbet' }
+  ];
+  var DESTEK_KOD = {};
+  DESTEK.forEach(function (x) { DESTEK_KOD[x.kod] = true; });
+  var PAZAR_SORU = ['Bu hafta neyi başardın?', 'Neyi zor buldun?', 'Gelecek hafta benden ne istersin?'];
   var ILGI_KOD = {};
   ILGI.forEach(function (x) { ILGI_KOD[x.kod] = true; });
   /* Yaş kuralı: 18 yaşından küçük öğrencide güçlü yanlar ve ilgi alanları her paylaşımda yer alır (çıkarılamaz).
@@ -259,6 +271,18 @@
       c.il = c.il.filter(function (x, i) { return c.il.indexOf(x) === i; });
     }
     if (var_(n, 'it')) c.it = tarih(n.it, 'it');
+    // Destek isteği ve Pazar 10 dakikası yalnız veli özetinde taşınır; öğretmen özetinde gelirse atılır.
+    if (c.kime === 'v') {
+      if (var_(n, 'bd')) {
+        c.bd = dizi(n.bd, 6, 'bd', function (x, a) { if (typeof x !== 'string' || !DESTEK_KOD[x]) throw hata('sema', a); return x; });
+        c.bd = c.bd.filter(function (x, i) { return c.bd.indexOf(x) === i; });
+      }
+      if (var_(n, 'bn')) c.bn = metin(n.bn, 120, 'bn', true);
+      if (var_(n, 'pz')) {
+        if (!Array.isArray(n.pz) || n.pz.length !== 3) throw hata('sema', 'pz');
+        c.pz = n.pz.map(function (x) { return metin(x, 300, 'pz', true); });
+      }
+    }
     return c;
   }
 
@@ -631,6 +655,23 @@
       } catch (e) { /* yok say */ }
     }
 
+    // Bu hafta destek isteği ve Pazar 10 dakikası (yalnız veli özeti, yalnız bu haftanın kaydı)
+    if (kime === 'v' && st.destek) {
+      var di = CM.veri.al('destekIstek', {}) || {};
+      if (di.hafta === hbYazi) {
+        var kodlar = (Array.isArray(di.secim) ? di.secim : []).filter(function (x, i, A) { return typeof x === 'string' && DESTEK_KOD[x] && A.indexOf(x) === i; });
+        var bnot = kes(di.not, 120);
+        if (kodlar.length) ozet.bd = kodlar;
+        if (bnot) ozet.bn = bnot;
+      }
+    }
+    if (kime === 'v' && st.pazar) {
+      var pz = CM.veri.al('pazar10', {}) || {};
+      if (pz.hafta === hbYazi && Array.isArray(pz.cevap) && pz.cevap.some(function (x) { return typeof x === 'string' && x.trim(); })) {
+        ozet.pz = [0, 1, 2].map(function (i) { return kes(pz.cevap[i], 300); });
+      }
+    }
+
     // Ek çalışma durumu (son 10 ek çalışma)
     if (st.odev) {
       ozet.od = (CM.veri.al('odevler', []) || []).filter(function (o) {
@@ -702,6 +743,8 @@
     adrestenOku: adrestenOku,
     gyYaz: gyYaz,
     ILGI: ILGI,
+    DESTEK: DESTEK,
+    PAZAR_SORU: PAZAR_SORU,
     kilitli: kilitli,
     // Sınama için saf yardımcılar
     _b64url: b64url,

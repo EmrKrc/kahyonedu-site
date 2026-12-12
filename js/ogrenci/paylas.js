@@ -57,7 +57,7 @@
   function kilitli() { return !!(CM.paylasim && CM.paylasim.kilitli && CM.paylasim.kilitli(V.al('profil', {}) || {})); }
   function ilgiVar() { return !!(CM.ilgi && CM.ilgi.sonuc && CM.ilgi.sonuc()); }
   function satirTanim(kime) {
-    return (CM.ozetCiz ? CM.ozetCiz.SATIRLAR : []).filter(function (s) { return (!s.yalniz || s.yalniz === KIME[kime].kod) && (s.kod !== 'ilgi' || ilgiVar()) && (s.kod !== 'dis' || !!(CM.disders && CM.disders.var())); });
+    return (CM.ozetCiz ? CM.ozetCiz.SATIRLAR : []).filter(function (s) { return (!s.yalniz || s.yalniz === KIME[kime].kod) && (s.kod !== 'ilgi' || ilgiVar()) && (s.kod !== 'dis' || !!(CM.disders && CM.disders.var())) && (s.kod !== 'destek' || !!(CM.aile && CM.aile.destekVar())) && (s.kod !== 'pazar' || !!(CM.aile && CM.aile.pazarVar())); });
   }
   function satirAd(kod) {
     var L = CM.ozetCiz ? CM.ozetCiz.SATIRLAR : [], i;
@@ -357,7 +357,7 @@
       return;
     }
     var sol = el('div', { class: 'yigin genis' }), sag = el('div', { class: 'yigin genis' });
-    [kimeKart(), oneriKart(), gecmisKart()].forEach(function (k) { if (k) sol.appendChild(k); });
+    [kimeKart(), CM.aile ? CM.aile.destekKart() : null, oneriKart(), gecmisKart()].forEach(function (k) { if (k) sol.appendChild(k); });
     [durdurKart(), aslaKart()].forEach(function (k) { if (k) sag.appendChild(k); });
     kap.appendChild(el('div', { class: 'izgara iki py-ana' }, sol, sag));
   }

@@ -318,7 +318,7 @@
       el('p', { class: 'ikincil' }, 'Her bağlantı o haftanın anlık görüntüsüdür ve kendiliğinden güncellenmez; çocuğunuz her hafta yenisini gönderir.')));
     sol.appendChild(baglantiEkleKart('Elinizde bir bağlantı varsa'));
     sag.appendChild(el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Neyi görürsünüz?'),
-      el('ul', { class: 'madde-liste' }, ['Haftanın hangi günlerinde, kabaca ne kadar çalışıldığı', 'Dinlenme günleri', 'Ders süreleri ve konu ilerlemesi', 'Çocuğunuz açtıysa: deneme gidişi, test toplamı, ek çalışma durumu, dışarıdan aldığı derslerin haftalık süresi (hoca adı ve ders içeriği gitmez)', 'Çocuğunuz 18 yaşından küçükse: güçlü yanları ve ilgi alanları (her özette)'].map(function (m) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', m)); })),
+      el('ul', { class: 'madde-liste' }, ['Haftanın hangi günlerinde, kabaca ne kadar çalışıldığı', 'Dinlenme günleri', 'Ders süreleri ve konu ilerlemesi', 'Çocuğunuz açtıysa: deneme gidişi, test toplamı, ek çalışma durumu, dışarıdan aldığı derslerin haftalık süresi (hoca adı ve ders içeriği gitmez)', 'Çocuğunuz açtıysa: bu hafta sizden istediği destekler ve Pazar 10 dakikası cevapları', 'Çocuğunuz 18 yaşından küçükse: güçlü yanları ve ilgi alanları (her özette)'].map(function (m) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', m)); })),
       el('h3', 'Neyi görmezsiniz?'),
       el('ul', { class: 'madde-liste vl-gorunmez' }, ['Notları ve kişisel ayrıntıları', 'Tek tek yanlışları ve test kayıtlarını', 'Saat saat ne zaman çalıştığını', 'Çocuğunuzun paylaşmayı seçmediği satırları'].map(function (m) { return el('li', ui.simge('kilit', { boyut: 20 }), el('span', m)); })),
       el('p', { class: 'ikincil' }, 'Göndermeden önce çocuğunuz, sizin göreceğiniz ekranı aynen görür. 18 yaşından küçükse uygulama, satırlara sizinle birlikte bakmasını ister.')));
@@ -359,7 +359,15 @@
     return el('section', { class: 'kart vl-sohbet' }, el('h2', { class: 'kart-baslik' }, 'Çocuğunuzla konuşurken'),
       el('p', { class: 'ikincil' }, 'Rakamı sormak (“neden bu kadar?”) yerine bu sorulardan biriyle başlayabilirsiniz. Amaç sorgulamak değil, dinlemektir; kendi cümlenizle sormanız en iyisidir.'),
       el('ul', { class: 'vl-sorular' }, sohbetSorulari(o).map(function (s) { return el('li', '“' + s + '”'); })),
+      pazarSorulari(o),
       el('p', { class: 'ikincil' }, 'Sık sorgulanmak ve başkalarıyla kıyaslanmak çoğu çocukta kaygıyı artırır; ilgi ve güven çalışmayı kolaylaştırır.'));
+  }
+  /* Pazar 10 dakikası: Pazar günü öğrencinin Bugün ekranındaki üç soruyla aynı sorular. Cevaplar özette paylaşıldıysa ayrı bir kartta görünür; yoksa burada yalnız sorular durur. */
+  function pazarSorulari(o) {
+    if (new Date().getDay() !== 0 || (o && Array.isArray(o.pz)) || !P.PAZAR_SORU) return null;
+    return el('div', { class: 'yigin sik vl-pazar' }, el('h3', 'Pazar 10 dakikası'),
+      el('p', { class: 'ikincil' }, 'Bugün Pazar. Çocuğunuz da Çalışma Masası’nda aynı üç soruyu görüyor. Puan ve kıyas yok; on dakika yeter.'),
+      el('ul', { class: 'vl-sorular' }, P.PAZAR_SORU.map(function (s) { return el('li', '“' + s + '”'); })));
   }
   /* Özet, haftası bitmeden (Pazar'dan önce) hazırlandıysa o haftanın toplamı eksiktir. */
   function yarim(o) { var gun = OC.utGun(o); return T.gecerli(gun) && T.gunFark(gun, o.hb) < 6; }
