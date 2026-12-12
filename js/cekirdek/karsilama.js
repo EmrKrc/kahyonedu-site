@@ -812,7 +812,7 @@
         ikili.appendChild(uc);
         var mk = el('section', { class: 'ks-kart ks-mektup', 'aria-labelledby': 'ksMektupB' }, el('h3', { id: 'ksMektupB' }, 'Masayı neden kurduk'));
         MEKTUP.forEach(function (x) { mk.appendChild(el('p', /^Herkesin dershaneye/.test(x) ? { class: 'ks-vurgu' } : null, x)); });
-        mk.appendChild(el('p', null, el('b', null, 'Emirhan Karaca'), el('br'), 'Kurucu, Kahyon'));
+        mk.appendChild(el('p', null, el('b', null, 'Kahyon Çalışma Masası ekibi')));
         ikili.appendChild(mk);
         s.appendChild(ikili);
         s.appendChild(payYap());
