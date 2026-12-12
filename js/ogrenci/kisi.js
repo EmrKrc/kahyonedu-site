@@ -15,23 +15,25 @@
     return new Promise(function (coz) {
       var inertler = [document.getElementById('acilis'), document.getElementById('uygulama')].filter(Boolean);
       var kok = el('div', { id: 'kisiKapi', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'kkBaslik' });
-      var secili = null;
+      var secili = null, ic = el('div', { class: 'kk-ic' });
+      if (CM.sahne) CM.sahne.ekle(kok);
+      kok.appendChild(ic);
       function bitir() {
         if (kok.parentNode) kok.parentNode.removeChild(kok);
         inertler.forEach(function (e) { e.removeAttribute('inert'); });
         coz();
       }
       function ciz() {
-        ui.bosalt(kok);
+        ui.bosalt(ic);
         var L = K.liste();
         var kutu = el('div', { class: 'kk-kutu' },
           el('h1', { id: 'kkBaslik', tabindex: '-1' }, 'Kim çalışıyor?'),
-          el('p', { class: 'ikincil' }, 'Her profilin kayıtları ayrıdır; profiller birbirini görmez.'));
+          el('p', { class: 'kk-aciklama' }, 'Bu telefonu kardeşinle paylaşıyorsan her biriniz kendi masasını açar. Kayıtlar ayrı durur; profiller birbirini görmez.'));
         if (!secili) {
           var ul = el('ul', { class: 'kk-liste' });
           L.forEach(function (p) {
             ul.appendChild(el('li', el('button', { type: 'button', class: 'dugme ikinci kk-profil', onclick: function () { sec(p); } },
-              ui.simge(p.kilitli ? 'kilit' : 'kisi', { boyut: 22 }), el('span', { class: 'kk-ad' }, p.ad), el('small', p.kilitli ? 'PIN ile açılır' : ''))));
+              el('span', { class: 'kk-rozet', 'aria-hidden': 'true' }, String(p.ad || '?').trim().charAt(0).toLocaleUpperCase('tr')), el('span', { class: 'kk-ad' }, p.ad), p.kilitli ? el('small', { class: 'kk-kilit' }, ui.simge('kilit', { boyut: 16 }), 'PIN ile açılır') : null)));
           });
           kutu.appendChild(ul);
           kutu.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Yeni profil', { tur: 'sade', simge: 'arti', tikla: yeniProfil })));
@@ -56,7 +58,7 @@
           kutu.appendChild(el('div', { class: 'dugmeler' }, acBtn, ui.dugme('Geri', { tur: 'ikinci', tikla: function () { secili = null; ciz(); } })));
           kutu.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('PIN’imi unuttum', { tur: 'sade', tikla: unuttum })));
         }
-        kok.appendChild(kutu);
+        ic.appendChild(kutu);
         var h = kok.querySelector('[data-ilk-odak]') || kok.querySelector('#kkBaslik');
         if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
       }
@@ -176,7 +178,7 @@
   }
   function kart() {
     var L = K.liste();
-    var k = el('section', { class: 'kart', id: 'bolum-profiller', 'aria-label': 'Bu telefondaki profiller' }, el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Bu telefondaki profiller'));
+    var k = el('section', { class: 'kart', id: 'bolum-profiller', 'aria-label': 'Bu telefondaki profiller' }, ui.baslik('kisi', 'Bu telefondaki profiller', { tabindex: '-1' }));
     if (!L.length) {
       k.appendChild(el('p', 'Şu an bu telefonda tek kişi var. Kardeşin de kullanacaksa her biriniz için ayrı profil aç: kayıtlar, plan, yanlış defteri, soru fotoğrafları ve mektuplar birbirinden ayrı durur; profiller birbirini görmez.'));
       k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Profil ekle', { tur: 'ana', simge: 'arti', tikla: ekle })));

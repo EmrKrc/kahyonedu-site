@@ -97,6 +97,32 @@
     liste: 'M8.5 7h11M8.5 12h11M8.5 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01',
     kupa: 'M7.5 4.5h9v5a4.5 4.5 0 0 1-9 0zM7.5 6H4.5v1.5a3 3 0 0 0 3 3M16.5 6h3v1.5a3 3 0 0 1-3 3M12 14v3.5M8.5 20h7M9.5 17.5h5'
   };
+  /* 12.12 görsel dil: kontrol listesi, kutu ve ekran başlığı için ek simgeler (aynı 24×24 çizgi dili) */
+  var EK = {
+    kimlik: 'M3.5 6h17v12h-17zM8.5 12.2a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5.8 16c.4-1.5 1.4-2.3 2.7-2.3s2.3.8 2.7 2.3M14 9.5h4M14 13h3',
+    yol: 'M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10zM12 13a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z',
+    su: 'M12 3.5s-5.5 6-5.5 10a5.5 5.5 0 0 0 11 0c0-4-5.5-10-5.5-10zM9.5 14a2.6 2.6 0 0 0 2 2.4',
+    alarm: 'M12 20a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 9.5V13l2.2 1.4M4.5 5.5 6.8 3.5M19.5 5.5 17.2 3.5',
+    yasak: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM6 6l12 12',
+    goz: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+    hava: 'M3.5 9h10a2.5 2.5 0 1 0-2.5-2.5M3.5 14h14a2.5 2.5 0 1 1-2.5 2.5M3.5 11.5h6',
+    fincan: 'M5 8.5h11v5.5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h1.5a2 2 0 0 1 0 4H16M8 4.5v1.5M11.5 4.5v1.5',
+    canta: 'M6 8.5h12l1 11.5H5zM9 8.5V7a3 3 0 0 1 6 0v1.5',
+    belge: 'M6.5 3.5h8l3.5 3.5v13.5h-11.5zM14 3.5V7h3.5M9.5 12h5M9.5 15.5h5',
+    yildiz: 'M12 3.5l2.2 5.3 5.8.5-4.4 3.8 1.4 5.6L12 15.6 7 18.7l1.4-5.6L4 9.3l5.8-.5z',
+    bina: 'M3.5 9.5 12 4l8.5 5.5M5.5 10v8M9.5 10v8M14.5 10v8M18.5 10v8M3.5 20h17',
+    soru: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.7.4-1 .9-1 1.6M12 16.5h.01',
+    filiz: 'M12 20v-8M12 12c0-4 2.5-6.5 7-6.5 0 4-2.5 6.5-7 6.5zM12 14.5c0-3-2-5-5.5-5 0 3 2 5 5.5 5z',
+    gunes: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4',
+    kure: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM3.5 12h17M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.3-3.5-8.5s1.1-6.1 3.5-8.5z',
+    erisim: 'M12 6a1.7 1.7 0 1 0 0-3.4A1.7 1.7 0 0 0 12 6zM5 8.5l7 1.6 7-1.6M12 10.1v4.4M9 21l3-6.5 3 6.5',
+    ayak: 'M8 20.5c-1.4 0-2.5-1.3-2.5-3.2 0-2.5 1.2-5.8 3-5.8 1.4 0 2.2 1.4 2.2 3.4 0 3-1 5.6-2.7 5.6zM16 17.5c-1.4 0-2.5-1.3-2.5-3.2 0-2.5 1.2-5.8 3-5.8 1.4 0 2.2 1.4 2.2 3.4 0 3-1 5.6-2.7 5.6z',
+    nefes: 'M3.5 12c2.5-4 5-4 7 0s4.5 4 7 0M3.5 17c2.5-4 5-4 7 0s4.5 4 7 0M3.5 7c2.5-4 5-4 7 0s4.5 4 7 0',
+    konus: 'M4.5 5.5h15v10h-7l-4.5 4v-4h-3.5zM8.5 10.5h7',
+    kaynak: 'M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3zM9 9h5M9 12.5h5',
+    zil: 'M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5zM10 20.5h4'
+  };
+  Object.keys(EK).forEach(function (k) { if (!SIMGE[k]) SIMGE[k] = EK[k]; });
   /* simge('ev') ya da simge('M4 4h16…') — süs öğesidir (aria-hidden). */
   function simge(ad, secenek) {
     var d = SIMGE[ad] || (typeof ad === 'string' && /^[Mm]/.test(ad) ? ad : SIMGE.bilgi);
@@ -627,13 +653,93 @@
     return p;
   }
 
+  /* ---------- 12.12 görsel dil: kutu, simgeli liste, ekran yardımı, dengeli sütun ---------- */
+  var KUTU = {
+    ipucu: { simge: 'lamba', ad: 'İpucu' },
+    dikkat: { simge: 'uyari', ad: 'Dikkat' },
+    iyi: { simge: 'yildiz', ad: 'İyi haber' },
+    resmi: { simge: 'bina', ad: 'Resmî kaynak' }
+  };
+  /* kutu('ipucu|dikkat|iyi|resmi', 'Kısa başlık', 'tek cümle' | öğe, {neden:'ayrıntı' | öğe}) → .kt
+     Simge + kalın başlık + tek cümle; "Neden?" katlanır satırı isteğe bağlıdır (details/summary, klavyeyle açılır). */
+  function kutu(tur, baslik, icerik, s) {
+    var k = KUTU[tur] || KUTU.ipucu, ad = KUTU[tur] ? tur : 'ipucu';
+    s = s || {};
+    var ic = el('div', { class: 'kt-ic' },
+      baslik ? el('b', { class: 'kt-baslik' }, baslik) : null,
+      icerik != null && icerik !== '' ? (typeof icerik === 'string' ? el('p', icerik) : icerik) : null);
+    if (s.neden) ic.appendChild(el('details', { class: 'kt-neden' }, el('summary', 'Neden?', simge('okasagi', { boyut: 18 })), el('div', { class: 'kt-neden-ic' }, typeof s.neden === 'string' ? el('p', s.neden) : s.neden)));
+    return el('div', { class: 'kt kt-' + ad, role: 'note', 'aria-label': k.ad }, el('span', { class: 'kt-simge' }, simge(k.simge, { boyut: 22 })), ic);
+  }
+  /* liste([{simge, metin, alt, anahtar}], {ilerleme:true, isaretli:[anahtar…], degisti:fn(anahtar, acik), etiket})
+     Simgeli kontrol listesi. İşaretlerin nerede saklanacağı çağıran ekrana bırakılır (isaretli ile okunur, degisti ile yazılır). */
+  function liste(ogeler, s) {
+    s = s || {};
+    var isl = Array.isArray(s.isaretli) ? s.isaretli : [], onek = kimlikUret('ls'), toplam = ogeler.length, girdiler = [];
+    var say = s.ilerleme ? el('span', { class: 'ls-say', role: 'status' }) : null;
+    var cb = s.ilerleme ? cubuk(0, { etiket: (s.etiket || 'Kontrol listesi') + ' ilerlemesi' }) : null;
+    function guncelle() {
+      var n = girdiler.filter(function (g) { return g.checked; }).length;
+      if (say) say.textContent = n + '/' + toplam + ' hazır';
+      if (cb) { cb.firstChild.style.transform = 'scaleX(' + (toplam ? n / toplam : 0) + ')'; cb.setAttribute('aria-valuenow', toplam ? Math.round(100 * n / toplam) : 0); }
+      return n;
+    }
+    var ul = el('ul', { class: 'ls-liste' });
+    ogeler.forEach(function (o, i) {
+      var id = onek + '-' + i;
+      var g = el('input', { type: 'checkbox', id: id, class: 'ls-girdi', checked: isl.indexOf(o.anahtar) >= 0 });
+      g.addEventListener('change', function () { guncelle(); if (s.degisti) s.degisti(o.anahtar, g.checked); });
+      girdiler.push(g);
+      ul.appendChild(el('li', { class: 'ls-oge' }, el('label', { for: id, class: 'ls-etiket' },
+        g, el('span', { class: 'ls-kutu', 'aria-hidden': 'true' }, simge('tik', { boyut: 18 })),
+        o.simge ? el('span', { class: 'ls-simge' }, simge(o.simge, { boyut: 22 })) : null,
+        el('span', { class: 'ls-metin' }, o.metin, o.alt ? el('small', { class: 'ls-alt' }, o.alt) : null))));
+    });
+    guncelle();
+    return el('div', { class: 'ls' }, s.ilerleme ? el('div', { class: 'ls-ust' }, say, cb) : null, ul);
+  }
+  /* yardim('bugun') → ekran başlığının yanına konan "?" düğmesi + açılan 3 satırlık balon; rehber tablosunda (CM.rehber.EKRAN) yoksa null. */
+  function yardim(anahtar) {
+    var R = window.CM && CM.rehber && CM.rehber.EKRAN ? CM.rehber.EKRAN[anahtar] : null;
+    if (!R) return null;
+    var id = kimlikUret('yr'), acik = false;
+    var satirlar = [['Bu ekran ne işe yarar?', R.ne], ['Neden burada?', R.neden], R.baglanti ? ['Buradaki bağlantılar neden var?', R.baglanti] : null].filter(function (x) { return x && x[1]; });
+    var panel = el('div', { class: 'yardim-balon', id: id, role: 'region', 'aria-label': 'Bu ekran hakkında', hidden: true },
+      satirlar.map(function (x) { return el('div', { class: 'yb-satir' }, el('b', x[0]), el('p', x[1])); }));
+    var dugme = el('button', { type: 'button', class: 'yardim-dugme', 'aria-label': 'Bu ekran hakkında yardım', 'aria-expanded': 'false', 'aria-controls': id }, el('span', { class: 'yd-halka', 'aria-hidden': 'true' }, '?'));
+    var kok = el('span', { class: 'yardim' }, dugme, panel);
+    function disTik(e) { if (!kok.isConnected) { degis(false); return; } if (!kok.contains(e.target)) degis(false); }
+    function tus(e) { if (e.key === 'Escape') { degis(false); try { dugme.focus(); } catch (x) { /* yok say */ } } }
+    function degis(a) {
+      acik = a; panel.hidden = !a; dugme.setAttribute('aria-expanded', a ? 'true' : 'false');
+      document.removeEventListener('click', disTik, true); document.removeEventListener('keydown', tus, true);
+      if (a) { document.addEventListener('click', disTik, true); document.addEventListener('keydown', tus, true); }
+    }
+    dugme.addEventListener('click', function () { degis(!acik); });
+    return kok;
+  }
+  /* baslik('ayar', 'Görünüm', {tabindex:'-1'}) → simgeli kart başlığı (h2.kart-baslik.kb) */
+  function baslik(sim, metin, oz) {
+    var o = { class: 'kart-baslik kb' };
+    if (oz) Object.keys(oz).forEach(function (k) { o[k] = oz[k]; });
+    return el('h2', o, el('span', { class: 'kb-simge' }, simge(sim, { boyut: 20 })), el('span', metin));
+  }
+  /* sutunlu([kart, kart…]) → iki sütuna yükseklik dengeli dağılan kartlar (CSS sütunları; okuma sırası = DOM sırası). */
+  function sutunlu(cocuklar) { return el('div', { class: 'sutunlu' }, cocuklar); }
+  /* Klavye mi, işaretçi mi? (tabindex=-1 başlıklardaki odak çerçevesi yalnız klavyede görünür.) */
+  (function () {
+    var d = document.documentElement;
+    document.addEventListener('keydown', function (e) { if (e.key === 'Tab' || (e.key && e.key.indexOf('Arrow') === 0)) d.setAttribute('data-girdi', 'klavye'); }, true);
+    document.addEventListener('pointerdown', function () { d.setAttribute('data-girdi', 'isaret'); }, true);
+  })();
+
   CM.ui = {
     el: el, svgEl: svgEl, bosalt: bosalt, simge: simge, SIMGE: SIMGE, kimlik: kimlikUret,
     tarih: tarih, sayi: sayi,
     pencere: pencere, pencereAcik: pencereAcik, onayla: onayla, bildir: bildir,
     alan: alan, girdi: girdi, metinAlani: metinAlani, secim: secim, sayiAlani: sayiAlani, cipSecim: cipSecim, dyb: dyb, anahtar: anahtar,
     sekmeler: sekmeler, akordeon: akordeon, tablo: tablo, cubuk: cubuk, rozet: rozet, etiket: etiket,
-    kart: kart, satir: satir, bos: bos, bilgi: bilgi, dugme: dugme,
+    kart: kart, satir: satir, bos: bos, bilgi: bilgi, dugme: dugme, kutu: kutu, baslik: baslik, liste: liste, yardim: yardim, sutunlu: sutunlu,
     cubukGrafik: cubukGrafik, cizgiGrafik: cizgiGrafik, halka: halka,
     dosyaIndir: dosyaIndir, dosyaSec: dosyaSec, kopyala: kopyala, oneriAc: oneriAc
   };

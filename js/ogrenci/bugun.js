@@ -135,7 +135,7 @@
     p = ui.pencere({
       baslik: T.trTarih(iso, { gun: true }),
       icerik: [
-        din ? ui.bilgi(din === 'hafta' ? 'Haftalık dinlenme günün.' : 'Dinlenme günü.', 'iyi') : null,
+        din ? ui.kutu('iyi', din === 'hafta' ? 'Haftalık dinlenme günün' : 'Dinlenme günü') : null,
         g.oturumlar && g.oturumlar.length ? el('p', el('b', 'Toplam ' + T.dkYaz(g.dk))) : el('p', { class: 'ikincil' }, 'Bu güne yazılmış çalışma yok.'),
         g.oturumlar && g.oturumlar.length ? liste : null
       ],
@@ -318,10 +318,9 @@
   function bitenNotu() {
     if (!sonBiten || sonBiten.tarih !== T.bugun()) return null;
     var b = sonBiten;
-    return ui.bilgi([
-      el('span', el('b', dersAd(b.ders) + ' · ' + T.dkYaz(b.dk) + ' kaydedildi.'), ' Kısa bir mola iyi gelir.'),
-      CM.ekran.var('test') ? el('div', ui.dugme('Test kaydı gir', { tur: 'ikinci', simge: 'test', tikla: function () { CM.ekran.git('test', { ders: b.ders }); } })) : null
-    ], 'iyi');
+    return ui.kutu('iyi', dersAd(b.ders) + ' · ' + T.dkYaz(b.dk) + ' kaydedildi', el('div', { class: 'yigin sik' },
+      el('p', 'Kısa bir mola iyi gelir.'),
+      CM.ekran.var('test') ? el('div', ui.dugme('Test kaydı gir', { tur: 'ikinci', simge: 'test', tikla: function () { CM.ekran.git('test', { ders: b.ders }); } })) : null));
   }
   function dersKart() {
     var s = sayacAl();
@@ -341,7 +340,7 @@
       return el('section', { class: 'kart b-ders', 'aria-label': 'Bugün senin dersin' },
         el('span', { class: 'etiket' }, 'Bugün'),
         el('div', { class: 'b-ders-ad' }, 'Dinlenme günü'),
-        el('p', { class: 'b-neden' }, 'Bugün ders önerisi yok. Dinlenmek de çalışmanın parçası; yarın masan seni bekliyor. Dinlenme günleri haftalık düzenini bozmaz.'),
+        el('p', { class: 'b-neden' }, 'Bugün ders önerisi yok. Dinlenmek de çalışmanın parçası; yarın masan seni bekliyor.'),
         biten,
         el('div', { class: 'dugmeler' },
           din === 'tarih' ? el('button', { type: 'button', class: 'dugme ikinci', 'data-odak': '', onclick: function () { dinlenmeBugun(false); } }, 'Dinlenme gününü kaldır') : null,
@@ -352,7 +351,7 @@
       return el('section', { class: 'kart b-ders', 'aria-label': 'Bugün senin dersin' },
         el('h2', { class: 'kart-baslik' }, 'Bugün senin dersin'),
         biten,
-        el('p', { class: 'b-neden' }, 'Bugün önerilen derslerin hepsi başka zamana bırakıldı. İstersen birini kendin seç ya da bugünü dinlenme günü yap.'),
+        el('p', { class: 'b-neden' }, 'Önerilen derslerin hepsini başka zamana bıraktın. Birini kendin seçebilir ya da bugünü dinlenme günü yapabilirsin.'),
         el('div', { class: 'dugmeler' },
           el('button', { type: 'button', class: 'dugme ana', 'data-odak': '', onclick: dersSecPencere }, 'Ders seç'),
           ui.dugme('Bugünü dinlenme günü yap', { tur: 'ikinci', simge: 'ay', tikla: function () { dinlenmeBugun(true); } })));
@@ -426,9 +425,9 @@
     else if (!dk) durum = el('p', el('b', 'Hedefin ' + T.dkYaz(hedef) + '.'), ' İlk süreni eklediğinde halka dolmaya başlar.');
     else durum = el('p', el('b', T.dkYaz(hedef - dk) + ' kaldı.'), ' Şimdiye kadar ' + T.dkYaz(dk) + '.');
     var netTop = testler.reduce(function (a, t) { return a + S.net(t.d, t.y); }, 0);
-    var fren = dk >= (lgsMi() ? 240 : 480) ? ui.bilgi('Bugün çok çalıştın. Mola ve yarın için enerji de planın parçası.') : null;
+    var fren = dk >= (lgsMi() ? 240 : 480) ? ui.kutu('ipucu', 'Bugün çok çalıştın', 'Mola ve yarın için enerji de planın parçası.') : null;
     var gece = (V.ic('geceNot') === geceAnahtar() && geceMi() && V.ic('geceNotKapandi') !== geceAnahtar())
-      ? ui.bilgi([el('span', 'Geç oldu; uyku, bugün öğrendiğini yerine oturtur.'), el('div', ui.dugme('Tamam', { tur: 'sade', tikla: function () { V.ic('geceNotKapandi', geceAnahtar()); yenile(); } }))]) : null;
+      ? ui.kutu('ipucu', 'Geç oldu', el('div', { class: 'yigin sik' }, el('p', 'Uyku, bugün öğrendiğini yerine oturtur.'), el('div', ui.dugme('Tamam', { tur: 'sade', tikla: function () { V.ic('geceNotKapandi', geceAnahtar()); yenile(); } })))) : null;
     return el('section', { class: 'kart b-hedef', 'aria-label': 'Bugünkü hedefin' },
       el('h2', { class: 'kart-baslik' }, 'Bugünkü hedefin'),
       el('div', { class: 'b-hedef-govde' },

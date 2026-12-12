@@ -59,6 +59,16 @@
     altEl.style.setProperty('--n', String(a.ogeler.length + (a.daha ? 1 : 0)));
   }
 
+  /* Ekran başlığının yanına "?" yardımı (CM.rehber.EKRAN'da kaydı olan ekranlarda). */
+  function yardimKur(kod) {
+    var eski = document.getElementById('yardimKap');
+    if (eski && eski.parentNode) eski.parentNode.removeChild(eski);
+    var y = ui.yardim ? ui.yardim(kod) : null;
+    if (!y || !baslikEl.parentNode) return;
+    y.id = 'yardimKap';
+    baslikEl.parentNode.insertBefore(y, baslikEl.nextSibling);
+  }
+
   function adresCoz() {
     var m = /^#\/([a-z0-9-]+)(?:\/(.*))?$/.exec(window.location.hash || '');
     if (!m) return { kod: 'bugun', param: null };
@@ -98,6 +108,7 @@
     ui.bosalt(kap);
     kap.setAttribute('data-ekran', e.kod);
     baslikEl.textContent = e.ad;
+    yardimKur(e.kod);
     document.title = (e.kod === 'bugun' ? '' : e.ad + ' · ') + 'Kahyon Çalışma Masası';
     geriEl.hidden = altta(e.kod) || e.kod === 'daha' || !altListe().daha;
     menuCiz();
@@ -220,7 +231,7 @@
     }).catch(function () { /* çevrimdışı desteği kurulamadı; uygulama yine çalışır */ });
     // Uygulama açıkken gelen yeni sürüm: çalışma yarıda kesilmez; şerit çıkar, kullanıcı hazır olunca yeniler.
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (!vardi || !serit || !serit.hidden) return;
+      if (!vardi || !serit || !serit.hidden || CM.otoGuncel) return;   // otoguncel.js güvenli anda sessizce yeniler; şerit gerekmez
       // Sayfa zaten yayındaki sürümse (önce ağ ile geldi) şerit gereksiz: yalnız sayfa gerçekten eskiyse göster.
       fetch(CM.KOK + 'js/cekirdek/surum.js', { cache: 'no-cache' }).then(function (y) { return y.text(); }).then(function (t) {
         if (t.indexOf("'" + CM.SURUM + "'") < 0) seritGoster();
@@ -264,12 +275,10 @@
     /* Karşılama sayfası, açılış sahnesinden ÖNCE, her cihazda bir kez (başkan 06.12: mevcut kullanıcılar da bir kez görsün). */
     function karsilama() {
       var h = CM.veri.hizli;
-      /* İnceleme kipi (kurucuların cihazı, başkan 06.12 "yenileyince direk gelsin"): bir kez ?karsilama ile açılınca
-         bu cihazda kalıcı olur, düz /calisma/ yenilemesinde de karşılama gelir. Kapatmak: ?karsilama=kapat. Öğrencide açılmaz. */
+      /* İnceleme kipi: yalnız adreste ?karsilama varken geçerlidir (12.12: kalıcı olmaz; düz /calisma/ açılışında karşılama gelmez). */
       var q = location.search;
-      if (/[?&]karsilama=kapat\b/.test(q)) h.koy('karsilamaInceleme', false);
-      else if (/[?&]karsilama\b/.test(q)) h.koy('karsilamaInceleme', true);
-      var inceleme = !!h.al('karsilamaInceleme', false);
+      if (h.al('karsilamaInceleme', false)) h.koy('karsilamaInceleme', false);   // eski sürümlerin bıraktığı kalıcı işaret temizlenir
+      var inceleme = /[?&]karsilama\b/.test(q) && !/[?&]karsilama=kapat\b/.test(q);   // yalnız bu adreste ?karsilama varken; kalıcı değildir
       /* ?tanitim: şirket sitesindeki düğmelerden gelen kişi, masayı daha önce açmış olsa da bu sefer önce tanıtım ana sayfasını görür.
          Kalıcı değildir; işaret adresten hemen silinir, yenileyince ya da masayı doğrudan açınca masa açılır. */
       /* ?tanitim=veli|ogretmen|ogrenci|yetiskin|yonetici|sinav|soz: tanıtım o sayfasıyla açılır (şirket sitesindeki rol düğmeleri). */

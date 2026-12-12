@@ -27,7 +27,7 @@
     var p = profil(), prog = S.program(p.program), akt = prog ? S.aktif() : null, st = S.siradakiTarih();
     var sinavAlt = !S.hazir ? 'Sınav bilgileri yüklenemedi.' : prog ? [akt && akt.alan ? akt.alan.ad : null, akt && akt.branslar.length ? akt.branslar.map(function (b) { return b.ad; }).join(', ') : null, akt ? akt.dersler.length + ' ders' : null].filter(Boolean).join(' · ') : 'Henüz seçilmedi';
     return el('section', { class: 'kart', id: 'bolum-profil', 'aria-label': 'Profil' },
-      el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Profil'),
+      ui.baslik('kisi', 'Profil', { tabindex: '-1' }),
       el('div', { class: 'liste' },
         ui.satir({ simge: 'hedef', baslik: prog ? (prog.kisaAd || prog.ad) : 'Sınav', alt: sinavAlt, etiket: 'Sınavı ve alanı değiştir', tikla: function () {
           duzenle('Sınav ve alan', function (t) { return CM.ilkgun.sinavSecici(t); }, p.program ? 'Sınavını değiştirirsen kayıtların silinmez: süre, test ve deneme kayıtların yerinde kalır. Yalnız ders listesi, konu ağacı ve öneriler yeni sınava göre gelir.' : null, '#bolum-profil .satir');
@@ -48,7 +48,7 @@
   function gorunumKart() {
     var a = ayar();
     return el('section', { class: 'kart', 'aria-label': 'Görünüm' },
-      el('h2', { class: 'kart-baslik' }, 'Görünüm'),
+      ui.baslik('gunes', 'Görünüm'),
       ui.alan('Tema', ui.cipSecim({ etiket: 'Tema', secili: a.tema || 'oto', secenekler: [{ deger: 'oto', ad: 'Cihaza uy' }, { deger: 'acik', ad: 'Açık' }, { deger: 'koyu', ad: 'Koyu' }, { deger: 'kontrast', ad: 'Yüksek kontrast' }], degisti: function (v) { if (v) ayarKoy('tema', v); } })),
       ui.alan('Yazı boyutu', ui.cipSecim({ etiket: 'Yazı boyutu', secili: a.yazi || 'normal', secenekler: [{ deger: 'normal', ad: 'Normal' }, { deger: 'buyuk', ad: 'Büyük' }], degisti: function (v) { if (v) ayarKoy('yazi', v); } })),
       el('div', { class: 'ayar-satir' },
@@ -63,7 +63,7 @@
       return el('div', { class: 'ayar-satir' }, el('div', el('span', ad), el('small', ac)), ui.anahtar({ acik: acik, etiket: ad, degisti: degisti }));
     }
     return el('section', { class: 'kart', id: 'bolum-okuma', 'aria-label': 'Okuma kolaylığı' },
-      el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Okuma kolaylığı'),
+      ui.baslik('kitap', 'Okuma kolaylığı', { tabindex: '-1' }),
       el('p', { class: 'ikincil' }, 'Yazıyı okumayı kolaylaştıran seçenekler. Seçimlerin yalnız bu cihazda durur, istediğin an kapatırsın.'),
       satir('Daha geniş harf aralığı', 'Harfler ve sözcükler arasındaki boşluk artar.', a.harfGenis === true, function (v) { ayarKoy('harfGenis', v); }),
       satir('Daha geniş satır aralığı', 'Satırlar arası boşluk artar.', a.satirGenis === true, function (v) { ayarKoy('satirGenis', v); }),
@@ -74,7 +74,7 @@
   var agTemizle = null;
   function agKart() {
     var govde = el('div', { class: 'yigin sik' });
-    var kart = el('section', { class: 'kart', id: 'bolum-ag', 'aria-label': 'Masa neye bağlanıyor?' }, el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Masa neye bağlanıyor?'), govde);
+    var kart = el('section', { class: 'kart', id: 'bolum-ag', 'aria-label': 'Masa neye bağlanıyor?' }, ui.baslik('kure', 'Masa neye bağlanıyor?', { tabindex: '-1' }), govde);
     if (CM.agDurum) agTemizle = CM.agDurum.ciz(govde);
     else govde.appendChild(el('p', 'Ağ durumu bu sayfada yüklenemedi.'));
     return kart;
@@ -88,7 +88,7 @@
     setTimeout(durumYaz, 1200);
     var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduce = false; }
     return el('section', { class: 'kart', id: 'bolum-erisim', 'aria-label': 'Erişilebilirlik' },
-      el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Erişilebilirlik'),
+      ui.baslik('erisim', 'Erişilebilirlik', { tabindex: '-1' }),
       el('p', { class: 'ikincil' }, 'Yüksek kontrast için Görünüm › Tema › “Yüksek kontrast”ı seç; yazıyı büyütmek için “Yazı boyutu”nu kullan.'),
       el('div', { class: 'ayar-satir' },
         el('div', el('span', 'Sesli okuma'), el('small', 'Açıkken üst çubukta “Bu ekranı sesli oku” düğmesi çıkar. Okuma cihazının kendi Türkçe sesiyle yapılır; hiçbir şey dışarı gönderilmez.')),
@@ -97,25 +97,31 @@
       el('div', { class: 'dugmeler' }, ui.dugme('Sesi dene', { tur: 'ikinci', simge: 'ses', tikla: function () { if (CM.sesli) CM.sesli.oku('Merhaba. Çalışma Masası sesli okuma çalışıyor.'); } })),
       el('p', { class: 'ikincil' }, 'Hareket: cihazının “hareketi azalt” ayarı ' + (reduce ? 'açık; masa animasyonları kapalı çalışıyor.' : 'kapalı. Cihazında açarsan masa animasyonları kendiliğinden azalır.')));
   }
+  /* Tek cümle + katlanır "Neden?" (ayrıntı gerekçesi) */
+  function nedenSatir(metin) {
+    return el('details', { class: 'kt-neden' }, el('summary', 'Neden?', ui.simge('okasagi', { boyut: 18 })), el('div', { class: 'kt-neden-ic' }, el('p', metin)));
+  }
   /* ---------- veri tasarrufu (madde 12) ---------- */
   function tasarrufKart() {
     var a = ayar(), g = CM.ag ? CM.ag.tur() : 'bilinmiyor';
-    var simdi = { wifi: 'Şu an Wi-Fi (ya da kablolu bağlantı) görünüyor.', mobil: 'Şu an mobil veri görünüyor.', tasarruf: 'Tarayıcının veri tasarrufu modu açık görünüyor.', bilinmiyor: 'Bu tarayıcı bağlantı türünü söylemiyor. Bilgisayarda sormayız; telefon ya da tablette video ve ilan güncellemesinden önce bir kez sorarız (“bir daha sorma” dersen “Her bağlantıda”ya geçer).' }[g];
+    var simdi = { wifi: 'Şu an Wi-Fi (ya da kablolu bağlantı) görünüyor.', mobil: 'Şu an mobil veri görünüyor.', tasarruf: 'Tarayıcının veri tasarrufu modu açık görünüyor.', bilinmiyor: 'Bu tarayıcı bağlantı türünü söylemiyor; telefon ya da tablette video ve ilandan önce bir kez sorarız.' }[g];
     return el('section', { class: 'kart', id: 'bolum-tasarruf', 'aria-label': 'Veri tasarrufu' },
-      el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Veri tasarrufu'),
-      el('p', 'Video oynatıcısı ve kamu ilanlarının güncellenmesi çok veri harcayabilir. Varsayılan olarak yalnız Wi-Fi’da yapılır; mobil veride önce sorulur ya da son kayıtlı kopya gösterilir. Ama sınav, söz ve konu listeleri gibi küçük veri dosyaları mobil veride de arka planda güncellenebilir; bu ayar onları kapsamaz.'),
+      ui.baslik('indir', 'Veri tasarrufu', { tabindex: '-1' }),
+      el('p', 'Video ve kamu ilanı güncellemesi çok veri harcayabilir; varsayılan olarak yalnız Wi-Fi’da yapılır.'),
+      nedenSatir('Mobil veride önce sorulur ya da son kayıtlı kopya gösterilir. Sınav, söz ve konu listeleri gibi küçük veri dosyaları mobil veride de arka planda güncellenebilir; bu ayar onları kapsamaz. Bilgisayarda bağlantı türü sorulmaz; “bir daha sorma” dersen seçenek “Her bağlantıda”ya geçer.'),
       ui.alan('Ne zaman?', ui.cipSecim({ etiket: 'Veri tasarrufu', secili: a.veriKip === 'her' ? 'her' : 'wifi', secenekler: [{ deger: 'wifi', ad: 'Yalnız Wi-Fi’da (önerilen)' }, { deger: 'her', ad: 'Her bağlantıda' }], degisti: function (v) { if (v) ayarKoy('veriKip', v); } })),
       el('p', { class: 'ikincil' }, simdi),
-      el('p', { class: 'ikincil' }, 'Çalışma kayıtların zaten internetsiz tutulur; bu ayar yalnız dışarıdan veri çeken iki özelliğe bakar.'));
+      el('p', { class: 'ikincil' }, 'Kayıtların zaten internetsiz tutulur; bu ayar yalnız video ve ilana bakar.'));
   }
   /* ---------- sessiz kütüphane ---------- */
   function kutuphaneKart() {
     var a = ayar();
     return el('section', { class: 'kart', id: 'bolum-kutuphane', 'aria-label': 'Sessiz kütüphane' },
-      el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Sessiz kütüphane'),
-      el('p', 'Odak sayacı açıkken masa, kaç kişinin aynı anda çalıştığını saymak için sunucuya yalnız “bir masa açık” bilgisi gönderir. Adın, cihazın, konumun gitmez; hiçbir şey kaydedilmez.'),
+      ui.baslik('kaynak', 'Sessiz kütüphane', { tabindex: '-1' }),
+      el('p', 'Odak sayacı açıkken masa, kaç kişinin çalıştığını saymak için yalnız “bir masa açık” bilgisi gönderir.'),
+      nedenSatir('Adın, cihazın ve konumun gitmez; hiçbir şey kaydedilmez. Ayarı kapatırsan hiçbir istek gitmez ve sayı da gösterilmez.'),
       el('div', { class: 'ayar-satir' },
-        el('div', el('span', 'Sessiz kütüphane'), el('small', 'Kapalıyken hiçbir istek gitmez ve sayı da gösterilmez.')),
+        el('div', el('span', 'Sessiz kütüphane'), el('small', 'Kapalıyken istek gitmez, sayı görünmez.')),
         ui.anahtar({ acik: a.kutuphane !== false, etiket: 'Sessiz kütüphane', degisti: function (v) { ayarKoy('kutuphane', !!v).then(function () { if (CM.kutuphane) CM.kutuphane.yenile(); }); } })));
   }
   /* Video oynatıcı onayı ("bir daha sorma" denmişse ya da tek tek videolara onay verilmişse): yeniden sorulsun. */
@@ -211,7 +217,7 @@
     });
     var boyut = 0; try { boyut = JSON.stringify(V.disaAktar().veri).length; } catch (e) { /* yok say */ }
     return el('section', { class: 'kart', id: 'bolum-veri', 'aria-label': 'Verin' },
-      el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Verin'),
+      ui.baslik('arsiv', 'Verin', { tabindex: '-1' }),
       el('p', 'Kayıtların yalnız bu cihazda durur. Yedek dosyası, onları başka bir yerde saklamanın tek yoludur.'),
       V.kisi.aktif() ? el('p', { class: 'ikincil' }, 'Şu an “' + V.kisi.aktif().ad + '” profilindesin: yedek, geri yükleme ve silme yalnız bu profilin kayıtlarını kapsar. Her profil kendi yedeğini almalı.') : null,
       el('p', { class: 'ikincil' }, 'Yanlış defterine eklediğin soru fotoğrafları yalnız bu cihazda durur ve yedek dosyasına girmez. Cihaz değiştirirsen ya da kayıtları silersen fotoğraflar gelmez.'),
@@ -249,7 +255,7 @@
       el('p', 'Tarayıcının menüsünü aç (⋮ ya da ⋯) ve “Ana ekrana ekle” ya da “Uygulamayı yükle” seçeneğine bas. Bilgisayarda adres çubuğundaki yükle simgesi de aynı işi görür.'),
       el('p', { class: 'ikincil' }, 'Seçenek görünmüyorsa tarayıcın bu özelliği desteklemiyor olabilir; uygulama sekmede de aynı şekilde çalışır.')];
     return el('section', { class: 'kart', id: 'bolum-kur', 'aria-label': 'Ana ekrana ekle' },
-      el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Ana ekrana ekle'), govde,
+      ui.baslik('telefon', 'Ana ekrana ekle', { tabindex: '-1' }), govde,
       !CM.kur.kurulu() ? el('div', ui.dugme('Ekledim', { tur: 'sade', tikla: function () { if (CM.ilkgun) CM.ilkgun.isaretle('anaEkran'); ui.bildir('Güzel. Listende işaretlendi.'); } })) : null);
   }
 
@@ -257,7 +263,7 @@
   function hakkindaKart() {
     function m(metin) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', metin)); }
     return el('section', { class: 'kart', 'aria-label': 'Hakkında ve gizlilik' },
-      el('h2', { class: 'kart-baslik' }, 'Hakkında ve gizlilik'),
+      ui.baslik('kilit', 'Hakkında ve gizlilik'),
       el('ul', { class: 'madde-liste' },
         m('Şu an ücretsiz; ileride yıllık bir ücret gelirse önceden duyurulur, kayıtların kilitlenmez.'),
         m('Reklam, izleme ve mesajlaşma yok.'),
@@ -279,7 +285,7 @@
   function sorunAc() { var e = CM.ekran.aktif(); CM.sorun.ac({ ekran: e && CM.ekran.var(e) ? e : '', kucuk: profil().on8Alti !== false }); }
   function oneriKart() {
     return el('section', { class: 'kart', id: 'bolum-oneri', 'aria-label': 'Öneri ve hata bildir' },
-      el('h2', { class: 'kart-baslik' }, 'Öneri ve hata bildir'),
+      ui.baslik('konus', 'Öneri ve hata bildir'),
       el('p', 'Bir hata gördüysen, bir önerin varsa ya da anlamadığın bir yer olduysa bize yaz. İleti kendi e-posta uygulamanda açılır; kayıtların eklenmez.'),
       el('div', { class: 'dugmeler' },
         ui.dugme('Öneri ve hata bildir', { tur: 'ikinci', simge: 'bilgi', tikla: oneriAc }),
@@ -288,14 +294,12 @@
   }
   function zorlanmaKart() {
     return el('section', { class: 'kart sakin', 'aria-label': 'Zorlandığında' },
-      el('h2', { class: 'kart-baslik' }, 'Zorlandığında'),
+      ui.baslik('kalp', 'Zorlandığında'),
       el('p', 'Kendini çok yorgun ya da bunalmış hissediyorsan ' + ((V.al('profil', {}) || {}).on8Alti === false ? 'güvendiğin biriyle ya da bir uzmanla' : 'okulundaki rehber öğretmenle ya da güvendiğin bir yetişkinle') + ' konuş. Mola vermek geri kalmak değildir.'));
   }
 
   function ciz(kap, param) {
-    var sol = el('div', { class: 'yigin genis' }, profilKart(), CM.kisi ? CM.kisi.kart() : null, gorunumKart(), okumaKart(), erisKart(), tasarrufKart(), kutuphaneKart(), kurKart());
-    var sag = el('div', { class: 'yigin genis' }, veriKart(), hakkindaKart(), agKart(), oneriKart(), zorlanmaKart());
-    kap.appendChild(el('div', { class: 'izgara iki' }, sol, sag));
+    kap.appendChild(ui.sutunlu([profilKart(), CM.kisi ? CM.kisi.kart() : null, gorunumKart(), okumaKart(), erisKart(), tasarrufKart(), kutuphaneKart(), agKart(), veriKart(), kurKart(), hakkindaKart(), oneriKart(), zorlanmaKart()]));
     if (param === 'veri' && CM.ilkgun && profil().kurulum) CM.ilkgun.isaretle('yedek');
     if (param === 'profil' || param === 'veri' || param === 'kur' || param === 'profiller') {
       var b = document.getElementById('bolum-' + param);

@@ -29,6 +29,7 @@
         coz();
       }
       document.body.classList.add('acilista');
+      if (CM.sahne) CM.sahne.ekle(o);   // tüm ekranı kaplayan, günün saatine uyan sakin arka plan
       // Güvenlik sınırı: ne olursa olsun (söz dosyası gelmedi, bir hata çıktı) açılış en çok 22 sn sürer, masa açılır.
       setTimeout(function () { if (!bitti) bitir(); }, 22000);
       if (kip !== 'tam') o.classList.add(kip);

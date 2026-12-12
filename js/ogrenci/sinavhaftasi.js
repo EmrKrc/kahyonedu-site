@@ -63,45 +63,46 @@
     if (acik && i < 0) k.push(id); else if (!acik && i >= 0) k.splice(i, 1);
     V.ic('sinavListe', { p: prog, k: k });
   }
+  var GUN_SIMGE = { belge: 'belge', kimlik: 'kimlik', esya: 'yasak', kalem: 'kalem', su: 'su', zaman: 'alarm', cikis: 'ayak', yer: 'yol' };
   function gunKart() {
     var pr = profil().program, K = KURALLAR[pr], adres = resmiAdres(), P = null;
     try { P = S.program(pr); } catch (e) { P = null; }
+    var bas = ui.baslik('belge', 'Sınav günü kontrol listesi');
+    var kilavuz = adres ? el('p', el('a', { href: adres, target: '_blank', rel: 'noopener noreferrer' }, 'Resmî sınav kılavuzu (yeni sekmede açılır)')) : null;
     if (!K) {
-      return ui.kart('Sınav günü kontrol listesi',
-        el('p', pr && P ? (P.kisaAd || P.ad) + ' için sınav günü kurallarını buraya yazmadık; çünkü yalnız resmî kılavuzdan okuyup doğruladığımız kuralları yazıyoruz.' : 'Önce sınavını seçersen, o sınav için kılavuz bağlantısı burada görünür.'),
-        el('p', 'Kılavuzda şunlara bak: sınava giriş belgesi ve kimlik belgesi, yanına alabileceğin ve alamayacağın eşyalar (kalem ve silgiyi kurum mu veriyor, sen mi getiriyorsun), binaya giriş ve salondan çıkış saatleri.'),
-        adres ? el('p', el('a', { href: adres, target: '_blank', rel: 'noopener noreferrer' }, 'Resmî sınav kılavuzu (yeni sekmede açılır)')) : el('p', { class: 'ikincil' }, 'Bu sınav için resmî kılavuz bağlantısı elimizde yok; kurumun resmî duyurusuna bak.'),
-        el('p', { class: 'ikincil' }, 'Kılavuzu kontrol et: geçerli kural her zaman kılavuzda yazandır.'));
+      return ui.kart(bas,
+        el('p', pr && P ? (P.kisaAd || P.ad) + ' için sınav günü kurallarını buraya yazmadık; yalnız resmî kılavuzdan okuyup doğruladığımız kuralları yazıyoruz.' : 'Önce sınavını seçersen, o sınav için kılavuz bağlantısı burada görünür.'),
+        ui.kutu('resmi', 'Kılavuzda şunlara bak', 'Giriş belgesi ve kimlik, yanına alabileceğin ve alamayacağın eşyalar (kalemi kurum mu veriyor, sen mi getiriyorsun), binaya giriş ve salondan çıkış saatleri.', { neden: 'Geçerli kural her zaman kılavuzda yazandır; kılavuzu sınavdan önce kontrol et.' }),
+        kilavuz || el('p', { class: 'ikincil' }, 'Bu sınav için resmî kılavuz bağlantısı elimizde yok; kurumun resmî duyurusuna bak.'));
     }
     var is = isaretli(), sec = is.p === pr ? is.k : [];
-    var kart = ui.kart('Sınav günü kontrol listesi',
+    var kk = ui.kart(bas,
       el('p', 'Hazır olduğunu işaretle; işaretlerin yalnız bu cihazda durur.'),
-      el('ul', { class: 'sh-liste sg-liste' }, K.maddeler.map(function (m) {
-        var kutu = el('input', { type: 'checkbox', id: 'sg-' + m.id, checked: sec.indexOf(m.id) >= 0 });
-        kutu.addEventListener('change', function () { isaretKoy(pr, m.id, kutu.checked); });
-        return el('li', el('label', { for: 'sg-' + m.id }, kutu, el('span', el('span', m.m), el('small', { class: 'sg-kaynak ikincil' }, 'Kaynak: ' + K.kurum + ', ' + K.belge + ', ' + m.k + ' · son kontrol: ' + SON_KONTROL))));
-      })),
-      ui.bilgi('Bu kurallar ' + K.belge + 'ndan okunarak yazıldı (son kontrol: ' + SON_KONTROL + '). Kılavuz her yıl yenilenir; bu yılın kılavuzu yayımlanınca kuralları yeniden kontrol edeceğiz. Sen de sınavdan önce kılavuzu oku: geçerli olan her zaman kılavuzdur, burada eksik ya da farklı bir şey olabilir.', 'uyari'),
-      adres ? el('p', el('a', { href: adres, target: '_blank', rel: 'noopener noreferrer' }, 'Resmî sınav kılavuzu (yeni sekmede açılır)')) : null,
+      ui.liste(K.maddeler.map(function (m) {
+        return { anahtar: m.id, simge: GUN_SIMGE[m.id] || 'tik', metin: m.m, alt: 'Kaynak: ' + K.kurum + ', ' + K.belge + ', ' + m.k + ' · son kontrol: ' + SON_KONTROL };
+      }), { ilerleme: true, etiket: 'Sınav günü listesi', isaretli: sec, degisti: function (id, acik) { isaretKoy(pr, id, acik); } }),
+      ui.kutu('resmi', 'Geçerli olan her zaman kılavuzdur', 'Bu kurallar ' + K.belge + 'ndan okunarak yazıldı (son kontrol: ' + SON_KONTROL + ').', { neden: 'Kılavuz her yıl yenilenir; bu yılın kılavuzu yayımlanınca kuralları yeniden kontrol edeceğiz. Burada eksik ya da farklı bir şey olabilir; sınavdan önce kılavuzu sen de oku.' }),
+      kilavuz,
       CM.oneriAc ? el('div', { class: 'dugmeler' }, ui.dugme('Yanlış ya da eksik bir bilgi mi var?', { tur: 'sade', simge: 'bilgi', tikla: CM.oneriAc })) : null);
-    return kart;
+    kk.classList.add('parcali');   // uzun liste iki sütun arasında bölünebilir (sütunlar dengeli kalsın)
+    return kk;
   }
 
   /* ---------- Sınav haftası denge kartı: önceki gece ve sabah için sakin liste ----------
      Resmî kural değil; yalnız hazırlığı hafifleten hatırlatmalar. Kalem, su, eşya gibi kurallar sınavdan sınava değiştiği için "kılavuza bak" der;
      kesin kurallar yukarıdaki resmî liste ve kılavuzdadır. İşaretler yalnız bu cihazda durur. */
   var DENGE = [
-    { grup: 'Önceki gece', ogeler: [
-      { id: 'dg-belge', m: 'Giriş belgen ve kimliğin hazır mı? Kılavuzda yazan belgeleri bir yere, tek bir yere koy.' },
-      { id: 'dg-kalem', m: 'Kalem ve silgi: kılavuza bak. Kurum veriyorsa getirmen gerekmez; senin getirmen gerekiyorsa şimdi hazırla.' },
-      { id: 'dg-yol', m: 'Yol planı: nereden, kaçta çıkacağını ve yolun ne kadar süreceğini bir kâğıda yaz. Biraz erken çıkmayı planla.' },
-      { id: 'dg-su', m: 'Su: kılavuz izin veriyorsa şişeni hazırla; izin vermiyorsa sabah evde için.' },
-      { id: 'dg-uyku', m: 'Her zamankinden biraz erken yat. Hemen uyuyamazsan sorun değil; uzanıp dinlenmek de iyi gelir.' }
+    { grup: 'Önceki gece', simge: 'ay', ogeler: [
+      { id: 'dg-belge', simge: 'kimlik', m: 'Giriş belgen ve kimliğin tek bir yerde hazır.' },
+      { id: 'dg-kalem', simge: 'kalem', m: 'Kalem ve silgi: kılavuza bak. Kurum veriyorsa getirmen gerekmez.' },
+      { id: 'dg-yol', simge: 'yol', m: 'Yol planını bir kâğıda yaz: nereden, kaçta çıkacağın. Biraz erken çık.' },
+      { id: 'dg-su', simge: 'su', m: 'Su: kılavuz izin veriyorsa şişeni hazırla; vermiyorsa sabah evde iç.' },
+      { id: 'dg-uyku', simge: 'ay', m: 'Her zamankinden biraz erken yat. Uyuyamazsan sorun değil; uzanıp dinlenmek de iyi gelir.' }
     ] },
-    { grup: 'Sınav sabahı', ogeler: [
-      { id: 'dg-kahvalti', m: 'Sakin bir kahvaltı yap ve acele etme.' },
-      { id: 'dg-kontrol', m: 'Belgelerini bir kez daha kontrol et; sonra bir daha bakma.' },
-      { id: 'dg-cikis', m: 'Planladığın saatte çık. Yolda yeni bir konuya bakmak zorunda değilsin.' }
+    { grup: 'Sınav sabahı', simge: 'gunes', ogeler: [
+      { id: 'dg-kahvalti', simge: 'fincan', m: 'Sakin bir kahvaltı yap; acele etme.' },
+      { id: 'dg-kontrol', simge: 'belge', m: 'Belgelerini bir kez daha kontrol et; sonra bir daha bakma.' },
+      { id: 'dg-cikis', simge: 'alarm', m: 'Planladığın saatte çık. Yolda yeni bir konuya bakmak zorunda değilsin.' }
     ] }
   ];
   function dengeIsaretli() { var o = V.ic('sinavDenge'); return o && typeof o === 'object' && Array.isArray(o.k) ? o.k : []; }
@@ -112,38 +113,40 @@
   }
   function dengeKart() {
     var sec = dengeIsaretli();
-    return ui.kart('Sınav haftası dengesi',
-      el('p', 'Sınavdan önceki gece ve sabah için sakin bir liste. İstediğini işaretle; hepsini yapmak zorunda değilsin.'),
+    var dk = ui.kart(ui.baslik('liste', 'Sınav haftası dengesi'),
+      el('p', 'Önceki gece ve sabah için sakin bir liste. Hepsini yapmak zorunda değilsin.'),
       DENGE.map(function (g) {
-        return el('div', { class: 'yigin sik' }, el('h3', g.grup),
-          el('ul', { class: 'sh-liste' }, g.ogeler.map(function (x) {
-            var kutu = el('input', { type: 'checkbox', id: x.id, checked: sec.indexOf(x.id) >= 0 });
-            kutu.addEventListener('change', function () { dengeKoy(x.id, kutu.checked); });
-            return el('li', el('label', { for: x.id }, kutu, el('span', x.m)));
-          })));
+        return el('div', { class: 'yigin sik' }, el('h3', { class: 'kb' }, el('span', { class: 'kb-simge' }, ui.simge(g.simge, { boyut: 20 })), el('span', g.grup)),
+          ui.liste(g.ogeler.map(function (x) { return { anahtar: x.id, simge: x.simge, metin: x.m }; }), { ilerleme: true, etiket: g.grup, isaretli: sec, degisti: dengeKoy }));
       }),
-      el('p', { class: 'ikincil' }, 'Bunlar resmî kural değil, genel hatırlatmalardır; geçerli olan sınav kılavuzudur. İşaretlerin yalnız bu cihazda durur.'));
+      el('p', { class: 'ikincil' }, 'Resmî kural değil, genel hatırlatmadır; geçerli olan sınav kılavuzudur.'));
+    dk.classList.add('parcali');
+    return dk;
   }
 
   function oneriKart(gun) {
     var yakin = gun !== null && gun <= 7;
-    return ui.kart(yakin ? 'Sınav haftasında' : 'Sınava yaklaşırken',
-      el('ul', { class: 'gy-liste' },
-        el('li', el('b', 'Yeni konu yerine tekrar'), el('span', { class: 'ikincil' }, 'Son günlerde yeni konuya girmek yerine bildiklerini pekiştir ve test yanlışlarına dön.')),
-        el('li', el('b', 'Düzenli uyku'), el('span', { class: 'ikincil' }, 'Her gün yaklaşık aynı saatte yat ve kalk. Uyku, öğrendiğini yerine oturtur.')),
-        el('li', el('b', 'Son gece'), el('span', { class: 'ikincil' }, 'Bütün gece çalışmak yerine kısa bir tekrar yapıp uyumak çoğu kişiye daha iyi gelir.')),
-        el('li', el('b', 'Kendi hızın'), el('span', { class: 'ikincil' }, 'Başkalarının ne kadar çalıştığına bakma; kendi planına dön.'))),
+    function mini(n, sim, b, m) { return el('div', { class: 'mini mini-' + n }, el('span', { class: 'mini-simge' }, ui.simge(sim, { boyut: 22 })), el('b', b), el('p', m)); }
+    return ui.kart(ui.baslik('yildiz', yakin ? 'Sınav haftasında' : 'Sınava yaklaşırken'),
+      el('div', { class: 'mini-izgara' },
+        mini(1, 'tekrar', 'Yeni konu yerine tekrar', 'Bildiklerini pekiştir, test yanlışlarına dön.'),
+        mini(2, 'ay', 'Düzenli uyku', 'Her gün yaklaşık aynı saatte yat ve kalk.'),
+        mini(3, 'alarm', 'Son gece', 'Kısa bir tekrar yapıp uyumak çoğu kişiye daha iyi gelir.'),
+        mini(4, 'hedef', 'Kendi hızın', 'Başkalarına bakma; kendi planına dön.')),
       CM.ekran.var('tekrar') ? el('div', { class: 'dugmeler' }, ui.dugme('Tekrarlara git', { tur: 'ikinci', simge: 'tekrar', tikla: function () { CM.ekran.git('tekrar'); } })) : null);
   }
   function uykuKart() {
-    return ui.kart('Uyku',
-      el('p', 'Genel sağlık önerileri, yetişkinlerde en az 7 saat, gençlerde 8–10 saat uykuyu önerir; ihtiyaç kişiden kişiye değişir.'),
-      el('p', { class: 'ikincil' }, 'Gece geç saatte çalışırken Çalışma Masası seni bir kez, yargılamadan hatırlatır; karar her zaman senindir.'));
+    return ui.kart(ui.baslik('ay', 'Uyku'),
+      ui.kutu('ipucu', 'Uyku, öğrendiğini yerine oturtur',
+        el('div', { class: 'yigin sik' },
+          el('p', 'Yetişkinlerde en az 7 saat, gençlerde 8–10 saat önerilir; ihtiyaç kişiden kişiye değişir.'),
+          el('small', { class: 'kt-kaynak' }, 'Kaynak: genel sağlık önerileri.')),
+        { neden: 'Gece geç saatte çalışırken Çalışma Masası seni bir kez, yargılamadan hatırlatır; karar her zaman senindir.' }));
   }
   function kaygiKart() {
     var k = V.al('kaygi', null), metin = ui.metinAlani({ satir: 5, en: 1500, deger: k && k.metin ? k.metin : '', yer: 'Sınavla ilgili aklını kurcalayanları buraya yazabilirsin…' });
-    var kart = ui.kart('Kaygını yaz (isteğe bağlı)',
-      el('p', 'Sınavdan önce içindekileri yazmak bazı kişilere iyi gelir. Sonuç vaat etmiyoruz; denemek istersen alan senin.'),
+    var kart = ui.kart(ui.baslik('not', 'Kaygını yaz (isteğe bağlı)'),
+      el('p', 'İçindekileri yazmak bazı kişilere iyi gelir. Denemek istersen alan senin.'),
       ui.alan('Yazdıkların', metin, { ipucu: 'Yalnız bu cihazda durur. Kimseyle paylaşılmaz, özete girmez. İstediğin zaman silersin.' }),
       el('div', { class: 'dugmeler' },
         ui.dugme('Kaydet', { tur: 'ana', tikla: function () {
@@ -163,25 +166,19 @@
     return kart;
   }
   function listeKart() {
-    var kart = ui.kart('Kendi hazırlığın',
-      el('p', { class: 'ikincil' }, 'Bunlar resmî kural değil, genel hatırlatmalardır.'),
-      el('ul', { class: 'sh-liste' }, LISTE.map(function (m, i) {
-        var kutu = el('input', { type: 'checkbox', id: 'shl' + i });
-        return el('li', el('label', { for: 'shl' + i }, kutu, el('span', m)));
-      })));
-    return kart;
+    return ui.kart(ui.baslik('tik', 'Kendi hazırlığın'),
+      el('p', { class: 'ikincil' }, 'Resmî kural değil, genel hatırlatmadır.'),
+      ui.liste(LISTE.map(function (m, i) { return { anahtar: 'shl' + i, simge: ['yol', 'goz', 'alarm'][i] || 'tik', metin: m }; }), { ilerleme: true, etiket: 'Kendi hazırlığın' }));
   }
 
   function ciz(kap) {
     var t = siradaki(), gun = kalanGun();
-    var ust = el('section', { class: 'kart' + (gun !== null && gun <= 7 ? ' vurgu' : '') }, el('h2', { class: 'kart-baslik' }, 'Sınavına kalan'));
-    if (gun === null) ust.appendChild(el('p', 'Sınav tarihin henüz belli değil. Takvim ekranından sınavını seçince burada kalan gün görünür.'));
-    else ust.appendChild(el('p', (t.ad ? t.ad + ': ' : '') + (gun === 0 ? 'sınav bugün.' : gun + ' gün kaldı.') + (gun <= 7 ? ' Sınav haftasındasın; yeni bir şeye girmek yerine pekiştirmenin zamanı.' : '')));
-    kap.appendChild(el('p', { class: 'gu-giris' }, 'Sınav öncesi için sade öneriler. Hepsi isteğe bağlı; yalnız sana yarayanı al.'));
-    kap.appendChild(el('div', { class: 'izgara iki' },
-      el('div', { class: 'yigin genis' }, ust, dengeKart(), oneriKart(gun), uykuKart()),
-      el('div', { class: 'yigin genis' }, gunKart(), listeKart(), kaygiKart(),
-        CM.ekran.var('destek') ? ui.kart('Zor bir gün mü?', el('p', 'Yalnız 5 dakika başlamak ya da hafif bir gün yapmak için “Zor günler için” ekranına bak.'), el('div', { class: 'dugmeler' }, ui.dugme('Zor günler için', { tur: 'ikinci', simge: 'kalp', tikla: function () { CM.ekran.git('destek'); } }))) : null)));
+    var ust = el('section', { class: 'kart' + (gun !== null && gun <= 7 ? ' vurgu' : '') }, ui.baslik('takvim', 'Sınavına kalan'));
+    if (gun === null) ust.appendChild(el('p', 'Sınav tarihin henüz belli değil. Takvim ekranından sınavını seçince kalan gün burada görünür.'));
+    else ust.appendChild(el('p', (t.ad ? t.ad + ': ' : '') + (gun === 0 ? 'sınav bugün.' : gun + ' gün kaldı.') + (gun <= 7 ? ' Yeni şeylere girmek yerine pekiştirme zamanı.' : '')));
+    kap.appendChild(el('p', { class: 'gu-giris' }, 'Sınav öncesi için sade öneriler. Yalnız sana yarayanı al.'));
+    kap.appendChild(ui.sutunlu([ust, gunKart(), dengeKart(), oneriKart(gun), uykuKart(), listeKart(), kaygiKart(),
+      CM.ekran.var('destek') ? ui.kart(ui.baslik('kalp', 'Zor bir gün mü?'), el('p', '5 dakikayla başlamak ya da hafif bir gün yapmak için Zor günler ekranına bak.'), el('div', { class: 'dugmeler' }, ui.dugme('Zor günler için', { tur: 'ikinci', simge: 'kalp', tikla: function () { CM.ekran.git('destek'); } }))) : null]));
   }
 
   /* Bugün: sınava ≤ 7 gün kala tam kart; her zaman tek satır erişim. */
@@ -191,10 +188,10 @@
     if (gun !== null && gun <= 7) {
       return el('section', { class: 'kart vurgu b-sinavhaftasi', 'aria-label': 'Sınav haftası' },
         el('h2', { class: 'kart-baslik' }, gun === 0 ? 'Sınav günü' : 'Sınav haftası · ' + gun + ' gün kaldı'),
-        el('p', 'Yeni konu yerine tekrar, düzenli uyku ve sakin bir sabah. İstersen kaygını da yazabilirsin.'),
+        el('p', 'Yeni konu yerine tekrar, düzenli uyku, sakin bir sabah.'),
         el('div', { class: 'dugmeler' }, ui.dugme('Sınav haftası sayfası', { tur: 'ana', simge: 'ay', tikla: function () { CM.ekran.git('sinavhaftasi'); } })));
     }
-    return el('div', { class: 'liste b-sinavsatir' }, ui.satir({ simge: 'ay', baslik: 'Sınav kaygısı ve uyku', alt: 'Sınav günü kontrol listesi (resmî kılavuzdan), kaygını yazma, sınav haftası önerileri', tikla: function () { CM.ekran.git('sinavhaftasi'); } }));
+    return el('div', { class: 'liste b-sinavsatir' }, ui.satir({ simge: 'ay', baslik: 'Sınav kaygısı ve uyku', alt: 'Sınav günü listesi, uyku ve kaygı notu', tikla: function () { CM.ekran.git('sinavhaftasi'); } }));
   }
 
   CM.sinavHaftasi = { bugunKart: bugunKart, kalan: kalanGun };

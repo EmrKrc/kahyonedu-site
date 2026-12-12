@@ -13,7 +13,7 @@
     { ad: 'Günün sözü', dosya: 'veri/sozler.json', ne: 'Söz listesi okunur.' },
     { ad: 'Çıkmış sorular', dosya: 'veri/sorular.json', ne: 'Soru ekranı açılınca okunur.' },
     { ad: 'Kamu ilanları', dosya: 'veri/ilanlar.json', ne: 'İlan ekranı açılınca (veri tasarrufu ayarına göre) güncellenir.' },
-    { ad: 'Yeni sürüm denetimi', dosya: 'js/cekirdek/surum.js', ne: 'Masa yeni sürüm olup olmadığına bakar; yalnız bu dosya okunur.' },
+    { ad: 'Yeni sürüm denetimi', dosya: 'js/cekirdek/surum.js', ne: 'Masa açılırken ve açık kaldığı sürede ara sıra yeni sürüm olup olmadığına bakar; yalnız bu dosya okunur.' },
     { ad: 'Sessiz kütüphane sayacı', dosya: 'api.kahyonmasa.com.tr', ne: 'Yalnız odak sayacı açıkken ve ayar açıksa, dakikada bir “bir masa açık” bilgisi gider; ad, cihaz, konum gitmez, kaydedilmez. Ayarlar’dan kapatılabilir.' },
     { ad: 'Çevrimdışı kopya', dosya: 'masanın kendi dosyaları', ne: 'Masanın dosyaları internetsiz açılsın diye cihaza kaydedilir.' }
   ];
@@ -70,15 +70,20 @@
     ISTEKLER.forEach(function (x) {
       var li = document.createElement('li');
       var b = document.createElement('b'); b.textContent = x.ad + ': '; li.appendChild(b);
-      li.appendChild(document.createTextNode(x.ne + ' (' + x.dosya + ') Hepsi ' + benimHost() + ' adresinden okunur.'));
+      li.appendChild(document.createTextNode(x.ne + ' (' + x.dosya + ')'));
       liste.appendChild(li);
     });
+    /* Görünür yalnız iki satır (başlık + canlı oturum cümlesi); istek listesi "Ayrıntıları göster" içindedir. */
+    var ayrinti = document.createElement('details'); ayrinti.className = 'ag-ayrinti';
+    var ozet = metin('summary', 'Ayrıntıları göster'); ozet.style.cssText = 'cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600';
+    ayrinti.appendChild(ozet);
+    ayrinti.appendChild(metin('p', 'Masanın kendi kodunun yaptığı okumalar (sayfa dosyalarının kendisi hariç). Hepsi ' + benimHost() + ' adresinden okunur; yalnız sessiz kütüphane sayacı masanın kendi sayaç sunucusuna gider. Kodda bulunanların tamamı:'));
+    ayrinti.appendChild(liste);
+    ayrinti.appendChild(metin('p', DIS));
+    ayrinti.appendChild(metin('p', 'Bu isteklerde kayıtların, notların ya da adın gönderilmez: yalnız dosya okunur. Sitenin barındırıcısı (GitHub Pages) her istekte teknik erişim kaydı (ör. IP adresi, saat) tutabilir; bunu masa değiştiremez. Yukarıdaki sayı tarayıcının kendi kaydından gelir.', 'ikincil'));
     kap.appendChild(baslik);
     kap.appendChild(canli);
-    kap.appendChild(metin('p', 'Masanın kendi kodunun yaptığı okumalar (sayfa dosyalarının kendisi hariç); kodda bulunanların tamamı:'));
-    kap.appendChild(liste);
-    kap.appendChild(metin('p', DIS));
-    kap.appendChild(metin('p', 'Bu isteklerde kayıtların, notların ya da adın gönderilmez: yalnız dosya okunur. Sitenin barındırıcısı (GitHub Pages) her istekte teknik erişim kaydı (ör. IP adresi, saat) tutabilir; bunu masa değiştiremez. Yukarıdaki sayı tarayıcının kendi kaydından gelir.', 'ikincil'));
+    kap.appendChild(ayrinti);
     return function () { var i = dinleyenler.indexOf(guncelle); if (i >= 0) dinleyenler.splice(i, 1); };
   }
 

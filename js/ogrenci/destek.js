@@ -233,14 +233,14 @@
       G.push({ iso: iso, k: k });
       if (k && k.h) { top += k.h; n++; if (!en || k.h > en.k.h) en = { iso: iso, k: k }; }
     }
-    var kart = el('section', { class: 'kart', 'aria-label': 'Kendine bakış' }, el('h2', { class: 'kart-baslik' }, 'Kendine bakış · bu hafta'));
+    var kart = el('section', { class: 'kart', 'aria-label': 'Kendine bakış' }, ui.baslik('analiz', 'Kendine bakış · bu hafta'));
     kart.appendChild(el('ul', { class: 'gd-hafta-hal', 'aria-label': 'Bu haftanın günleri' }, G.map(function (x) {
       var gelecek = x.iso > bugun;
       return el('li', { class: x.k && x.k.h ? 'h' + x.k.h : (gelecek ? 'gelecek' : 'yok') },
         el('span', { class: 'gd-hafta-hal-gun' }, T.gunAd(x.iso, true)),
         el('span', { class: 'gd-hafta-hal-deger' }, x.k && x.k.h ? HAL[x.k.h] : (gelecek ? '' : '—')));
     })));
-    if (!n) kart.appendChild(el('p', { class: 'ikincil' }, 'Bu hafta henüz not düşmedin. Aşağıdan bugünü işaretleyebilirsin; birkaç gün birikince burada haftanı görürsün.'));
+    if (!n) kart.appendChild(el('p', { class: 'ikincil' }, 'Bu hafta henüz not düşmedin. Aşağıdan bugünü işaretle; birkaç gün birikince haftanı burada görürsün.'));
     else {
       var ortH = top / n;
       kart.appendChild(el('p', 'Bu hafta ' + n + ' gün not düştün.' + (n >= 3 ? ' Ortalaman 5 üzerinden ' + ui.sayi(Math.round(ortH * 10) / 10) + ' (' + HAL[Math.max(1, Math.min(5, Math.round(ortH)))].toLocaleLowerCase('tr') + ' dolayı).' : ' Ortalama için en az üç gün gerekir.')));
@@ -248,7 +248,7 @@
     }
     var oy = ortakYan();
     if (oy) kart.appendChild(ui.bilgi(oy, 'iyi'));
-    else if (n) kart.appendChild(el('p', { class: 'ikincil' }, 'İyi günlerinin ortak yanını söyleyebilmem için daha çok güne ihtiyaç var; veri azken tahmin yürütmem.'));
+    else if (n) kart.appendChild(el('p', { class: 'ikincil' }, 'İyi günlerinin ortak yanını söyleyebilmek için daha çok güne ihtiyaç var.'));
     kart.appendChild(el('h3', 'Bugün nasıldı?'));
     kart.appendChild(halGirisi(bugun, function () { yenile(); }));
     var notlar = Object.keys(H).filter(function (iso) { return iso < hb && H[iso] && (H[iso].not || H[iso].h); }).sort().reverse().slice(0, 14);
@@ -302,8 +302,8 @@
     var bugun = T.bugun(), din = S.dinlenmeMi(bugun), hafif = hafifMi(bugun), asil = hedefDk(), bd = (destek().besDk || []).filter(function (x) { return x && x.tarih === bugun; });
     var durum = din ? 'Bugün dinlenme günün.' : hafif ? 'Bugün hafif gün: hedefin ' + T.dkYaz(hafifHedef(asil)) + '.' : 'Bugünkü hedefin ' + T.dkYaz(asil) + '.';
     return el('section', { class: 'kart vurgu', 'aria-label': 'Bugün için' },
-      el('span', { class: 'etiket' }, 'Bugün için'),
-      el('p', durum + ' Çalışmak içinden gelmiyorsa bu, tembellik demek değildir; yorgunluk, kaygı ya da nereden başlayacağını bilememek olabilir.'),
+      ui.baslik('gunes', 'Bugün için'),
+      el('p', durum), el('p', el('b', 'Bugün zor mu? Sorun değil.'), ' 5 dakikayla başla.'),
       bd.length ? el('p', { class: 'ikincil' }, 'Bugün “Yalnız 5 dakika” ile ' + bd.length + ' kez başladın.') : null,
       el('div', { class: 'dugmeler' },
         ui.dugme('Bugün zor geçiyor', { tur: 'ana', tikla: function () { zorGun(); } }),
@@ -311,11 +311,11 @@
   }
   function nedenEkranKarti() {
     var n = nedenAl(), acik = !n;
-    var kart = el('section', { class: 'kart', 'aria-label': 'Neden başladım' }, el('h2', { class: 'kart-baslik' }, 'Neden başladım'));
+    var kart = el('section', { class: 'kart', 'aria-label': 'Neden başladım' }, ui.baslik('hedef', 'Neden başladım'));
     function ciz() {
       while (kart.childNodes.length > 1) kart.removeChild(kart.lastChild);
       if (acik) {
-        kart.appendChild(el('p', { class: 'ikincil' }, 'Bu sınava neden hazırlandığını kendi cümlenle yaz. Zor bir günde ve bir deneme düşük geldiğinde sana hazır bir söz değil, bunu gösteririz.'));
+        kart.appendChild(el('p', { class: 'ikincil' }, 'Bu sınava neden hazırlandığını kendi cümlenle yaz. Zor günde sana hazır bir söz değil, bunu gösteririz.'));
         kart.appendChild(nedenFormu(yenile, false));
       } else {
         kart.appendChild(nedenKutu('Kendi cümlen:'));
@@ -332,35 +332,31 @@
   }
   function molaKarti() {
     var M = [
-      ['Gözünü dinlendir', 'Yirmi dakikada bir, yirmi saniye boyunca uzak bir yere bak.'],
-      ['Kalk, yürü', 'Molada ekrana bakmak yerine kalkıp birkaç dakika yürü ya da esne.'],
-      ['Su iç', 'Masanda su bulunsun; molada bir bardak iç.'],
-      ['Hava al', 'Pencereyi aç, odayı havalandır.'],
-      ['Molanın sonunu önceden belirle', 'On dakika dediysen on dakika. Sayaç kurmak işini kolaylaştırır.']
+      ['goz', 'Gözünü dinlendir', 'Yirmi dakikada bir, yirmi saniye uzağa bak.'],
+      ['ayak', 'Kalk, yürü', 'Molada ekran yerine birkaç dakika yürü ya da esne.'],
+      ['su', 'Su iç', 'Masanda su bulunsun; molada bir bardak iç.'],
+      ['hava', 'Hava al', 'Pencereyi aç, odayı havalandır.'],
+      ['alarm', 'Molanın sonunu belirle', 'On dakika dediysen on dakika; sayaç kurmak kolaylaştırır.']
     ];
-    var uyku = gencMi()
-      ? '13–18 yaş için önerilen uyku süresi gecede 8–10 saattir (Amerikan Uyku Tıbbı Akademisi).'
-      : 'Yetişkinler için önerilen uyku süresi gecede en az 7 saattir (Amerikan Uyku Tıbbı Akademisi).';
-    return ui.kart('Mola ve uyku',
-      el('ul', { class: 'madde-liste' }, M.map(function (m) { return el('li', ui.simge('tik', { boyut: 18 }), el('span', el('b', m[0] + ': '), m[1])); })),
-      ui.bilgi([el('span', el('b', 'Uyku: '), uyku + ' Uyku, gün içinde öğrendiğini yerine oturtur.')]));
+    var uyku = gencMi() ? 'Gecede 8–10 saat uyku önerilir (13–18 yaş).' : 'Gecede en az 7 saat uyku önerilir (yetişkin).';
+    return ui.kart(ui.baslik('nefes', 'Mola ve uyku'),
+      el('ul', { class: 'madde-liste' }, M.map(function (m) { return el('li', ui.simge(m[0], { boyut: 22 }), el('span', el('b', m[1] + ': '), m[2])); })),
+      ui.kutu('ipucu', 'Uyku', el('div', { class: 'yigin sik' }, el('p', uyku + ' Öğrendiğin şey uykuda yerine oturur.'), el('small', { class: 'kt-kaynak' }, 'Kaynak: Amerikan Uyku Tıbbı Akademisi.'))));
   }
   function yalnizlikKarti() {
-    return ui.kart('Yalnız çalışmak zor gelirse',
-      el('p', 'Yalnız değilsin. Odak sayacını açınca kaç kişinin seninle aynı anda çalıştığını görürsün; kimse kimseyi görmez, mesaj yok. İstersen bir arkadaşını da aynı saatte çalışmaya çağır.'),
+    return ui.kart(ui.baslik('kisi', 'Yalnız çalışmak zor gelirse'),
+      el('p', 'Odak sayacını açınca kaç kişinin seninle çalıştığını görürsün; kimse kimseyi görmez.'),
       el('div', ui.dugme('Birlikte çalışma daveti hazırla', { tur: 'ikinci', simge: 'paylas', tikla: davetPencere })));
   }
   function konusKarti() {
-    var kim = gencMi() ? 'Okulundaki rehber öğretmen ve ailen, bunu konuşabileceğin ilk kişilerdir.' : 'Güvendiğin bir yakının ya da bir uzman, bunu konuşabileceğin ilk kişilerdir; öğrenciysen okulunun rehberlik birimine de gidebilirsin.';
+    var kim = gencMi() ? 'Okulundaki rehber öğretmen ve ailen, konuşabileceğin ilk kişilerdir.' : 'Güvendiğin bir yakının ya da bir uzman, konuşabileceğin ilk kişilerdir; öğrenciysen okulunun rehberlik birimine de gidebilirsin.';
     return el('section', { class: 'kart sakin', 'aria-label': 'Biriyle konuşmak iyi gelir' },
-      el('h2', { class: 'kart-baslik' }, 'Biriyle konuşmak iyi gelir'),
-      el('p', 'Sınav kaygısı çoğu öğrencinin yaşadığı bir şeydir. Kaygı uykunu, iştahını ya da günlük hayatını haftalardır etkiliyorsa bunu tek başına taşımak zorunda değilsin. ' + kim),
-      el('p', { class: 'ikincil' }, 'Bu uygulama bir sağlık hizmeti değildir; tanı koymaz, tedavi önermez. Acil bir durumda 112 Acil Çağrı Merkezi’ni arayabilirsin.'));
+      ui.baslik('konus', 'Biriyle konuşmak iyi gelir'),
+      el('p', 'Kaygı uykunu, iştahını ya da günlük hayatını haftalardır etkiliyorsa tek başına taşımak zorunda değilsin. ' + kim),
+      el('p', { class: 'ikincil' }, 'Bu uygulama bir sağlık hizmeti değildir; tanı koymaz, tedavi önermez. Acil durumda 112 Acil Çağrı Merkezi’ni arayabilirsin.'));
   }
   function ciz(kap) {
-    kap.appendChild(el('div', { class: 'izgara iki gd-ust-hiza' },
-      el('div', { class: 'yigin genis' }, bugunKarti(), nedenEkranKarti(), bakisKart()),
-      el('div', { class: 'yigin genis' }, yalnizlikKarti(), molaKarti(), konusKarti())));
+    kap.appendChild(ui.sutunlu([bugunKarti(), nedenEkranKarti(), bakisKart(), yalnizlikKarti(), molaKarti(), konusKarti()]));
   }
 
   CM.destek = {
