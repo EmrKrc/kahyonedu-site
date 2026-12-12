@@ -238,7 +238,8 @@
     s = s || {};
     var bugun = T.bugun(), yeni = !k;
     k = k || { ders: taslak.ders, konu: taslak.konu, kaynak: taslak.kaynak, tarih: bugun };
-    var ders = takip.dersSecim({ secili: k.ders || '', bosAd: 'Ders seç', degisti: function (v) { konu.dersDegisti(v); if (yeni) { taslak.ders = v; taslak.konu = ''; } sureGuncelle(); kuralGuncelle(); } });
+    var kitapKutu = null;
+    var ders = takip.dersSecim({ secili: k.ders || '', bosAd: 'Ders seç', degisti: function (v) { konu.dersDegisti(v); if (kitapKutu) kitapKutu.yenile(); if (yeni) { taslak.ders = v; taslak.konu = ''; } sureGuncelle(); kuralGuncelle(); } });
     var konu = konuSecim(k.ders || '', k.konu || '');
     var kuralKutu = el('div', { 'aria-live': 'polite' });
     function kuralGuncelle() {
@@ -254,6 +255,7 @@
     var sure = ui.girdi({ tur: 'number', deger: k.dk > 0 ? k.dk : '', min: 0, max: 600, step: 1, inputmode: 'numeric', yer: 'dakika' });
     var lid = 'tk-kaynak-' + V.kimlik(), kaynaklar = sonKaynaklar();
     var kaynak = ui.girdi({ deger: k.kaynak && IC_KAYNAK.indexOf(k.kaynak) < 0 ? k.kaynak : (yeni ? '' : (k.kaynak || '')), en: 60, yer: 'Kitap ya da yayın adı', list: lid, autocomplete: 'off' });
+    kitapKutu = CM.kaynak ? CM.kaynak.cipler(kaynak, function () { return ders.value || null; }) : null;
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
     var elleSure = false, sureAcik = yeni ? true : !!k.sureEklendi;
     var anahtar = ui.anahtar({ acik: sureAcik, etiket: 'Bu süreyi çalışma süreme ekle', degisti: function (v) { sureAcik = v; elleSure = true; } });
@@ -282,7 +284,7 @@
       (yeni && CM.bugun && CM.bugun.geceGunSec) ? CM.bugun.geceGunSec(tarih) : null,
       el('div', { class: 'tk-ikili' }, ui.alan('Süre (isteğe bağlı)', sure), ui.alan('Gün', tarih)),
       sureSatir,
-      ui.alan('Kaynak (isteğe bağlı)', el('div', { class: 'yigin sik' }, kaynak,
+      ui.alan('Kaynak (isteğe bağlı)', el('div', { class: 'yigin sik' }, kaynak, kitapKutu,
         el('datalist', { id: lid }, kaynaklar.map(function (x) { return el('option', { value: x }); })),
         yeni && kaynaklar.length ? el('div', { class: 'cipler', role: 'group', 'aria-label': 'Son kullandığın kaynaklar' }, kaynaklar.slice(0, 3).map(function (x) {
           return el('button', { type: 'button', class: 'cip', onclick: function () { kaynak.value = x; } }, x);
@@ -316,9 +318,12 @@
       mesgul = true;
       takip.testEkle(r.kayit, { sureEkle: r.sureEkle }).then(function (t) {
         taslak.ders = t.ders || ''; taslak.konu = ''; taslak.kaynak = t.kaynak || ''; taslak.sayactan = false;
-        ui.bildir(dersAd(t.ders) + ' · ' + (t.d + t.y + t.b) + ' soru · net ' + ui.sayi(S.net(t.d, t.y), 2) + ' kaydedildi.' + (t.sureEklendi ? ' ' + T.dkYaz(t.dk) + ' çalışma sürene eklendi.' : ''),
-          { geriAl: function () { takip.testSil(t.id, { sessiz: true }).then(yenile); } });
-        yenile(); odakla('.tk-form select');
+        var kn = CM.kaynak ? CM.kaynak.testSonrasi(t) : Promise.resolve(null);
+        kn.then(function (kc) {
+          ui.bildir(dersAd(t.ders) + ' · ' + (t.d + t.y + t.b) + ' soru · net ' + ui.sayi(S.net(t.d, t.y), 2) + ' kaydedildi.' + (t.sureEklendi ? ' ' + T.dkYaz(t.dk) + ' çalışma sürene eklendi.' : '') + (kc ? ' ' + kc + '.' : ''),
+            { geriAl: function () { takip.testSil(t.id, { sessiz: true }).then(yenile); } });
+          yenile(); odakla('.tk-form select');
+        });
         var sonra = r.tahmin > 0 ? V.degistir('yanlislar', function (L) { L.push(takip.yeniYanlis({ tarih: t.tarih, ders: t.ders || null, konu: t.konu || null, neden: 'tahmin', not: '', adet: r.tahmin, tahminTest: t.id })); }, []).then(function () { ui.bildir('Tahminle bulduğun ' + r.tahmin + ' doğru, yanlış defterine düştü.'); yenile(); }) : Promise.resolve();
         if (t.y > 0) sonra.then(function () { nedenPencere(t); });
         else if (r.tahmin > 0 && takip.kuralTeklifi) sonra.then(function () { takip.sonra(takip.kuralTeklifi); });

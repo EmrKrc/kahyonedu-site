@@ -49,6 +49,7 @@ var DOSYALAR = [
   'js/ogrenci/test.js',
   'js/ogrenci/yanlis.js',
   'js/ogrenci/disders.js',
+  'js/ogrenci/kaynak.js',
   'js/ogrenci/analiz.js',
   'js/ogrenci/deneme.js',
   'js/ogrenci/hedef.js',
