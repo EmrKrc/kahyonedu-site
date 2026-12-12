@@ -163,7 +163,7 @@
         el('div', { class: 'alan' }, el('label', { class: 'alan-etiket', for: uid + 'm' }, 'Sorunu birkaç cümleyle yaz'), metin,
           el('small', { class: 'alan-ipucu' }, 'En çok 800 harf. Adını, okulunu ya da telefonunu yazman gerekmez.')),
         tekKap,
-        el('p', { class: 'sb-not' }, 'İstersen ekran görüntüsü de ekleyebilirsin (e-posta uygulanda). Önce üzerinde adın, okulun ya da notların görünmediğinden emin ol.'),
+        el('p', { class: 'sb-not' }, 'İstersen ekran görüntüsü de ekleyebilirsin (e-posta uygulamanda). Önce üzerinde adın, okulun ya da notların görünmediğinden emin ol.'),
         el('details', { class: 'sb-detay' }, el('summary', null, 'Gidecek metni gör'), onizle),
         el('p', { class: 'sb-soz' }, SOZ),
         o.kucuk === false ? null : el('p', { class: 'sb-not' }, '18 yaşından küçüksen göndermeden önce velinle birlikte bakabilirsin.'),

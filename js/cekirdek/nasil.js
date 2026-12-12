@@ -181,7 +181,7 @@
       { ad: 'Öğrenci: özetini adım adım paylaş', sirali: true, m: [
         'Menüden “Paylaş”ı aç; “Velime” ya da “Öğretmenime”yi seç.',
         'Hangi satırların gideceğini sen seçersin. Kapattığın satır karşı tarafta “paylaşılmadı” diye görünür.',
-        'Ön izlemeye bak: karşı tarafın göreceği ekranın aynısıdır. İçinde olmayan hiçbir şey gitmez.',
+        'Önizlemeye bak: karşı tarafın göreceği ekranın aynısıdır. İçinde olmayan hiçbir şey gitmez.',
         'Bağlantıyı kopyalayıp mesajla ya da e-postayla gönder. Karşındaki yanındaysa “Karekod göster”e bas.',
         'Uygulama kimseye kendiliğinden bir şey göndermez; bağlantıyı her zaman sen iletirsin.'
       ] },
@@ -219,7 +219,7 @@
     ] },
     { kod: 'veli', ad: 'Veli', alt: 'Çocuğunuzun paylaştığı özeti nasıl görürsünüz?', bolumler: [
       { ad: 'Bağlanma', sirali: true, m: [
-        'Çocuğunuz kendi Çalışma Masası’nda “Paylaş → Velime” ile bir bağlantı ya da karekod hazırlar.',
+        'Çocuğunuz kendi Çalışma Masası’nda “Paylaş › Velime” ile bir bağlantı ya da karekod hazırlar.',
         'Bağlantıya dokunursunuz ya da karekodu telefonunuzun kamerasıyla okutursunuz. Özet veli sayfasında açılır.',
         '“Kaydet”e basarsanız özet sizin cihazınızda saklanır. Kaydetmezseniz sayfayı kapatınca gider.',
         'Bağlantı açılmazsa kopyalayıp veli sayfasındaki kutuya yapıştırabilirsiniz.',
@@ -235,7 +235,7 @@
         'Çocuğunuza bir dinlenme günü önerebilirsiniz. Sayfa bir bağlantı ve karekod üretir.',
         'Bağlantıyı çocuğunuza kendiniz iletirsiniz (mesajla ya da karekodu göstererek).',
         'Karar çocuğunuzundur. Kabul ederse o gün planına dinlenme günü olarak girer.',
-        'Yanıtı bu sayfaya kendiliğinden gelmez; kabul ettiyse o haftanın özetinde dinlenme günü olarak görünür.'
+        'Yanıt bu sayfaya kendiliğinden gelmez; kabul ettiyse o haftanın özetinde dinlenme günü olarak görünür.'
       ] },
       { ad: 'Pazar özeti', m: [
         'Önerdiğimiz düzen: çocuğunuz haftanın özetini Pazar günü paylaşır, birlikte bakarsınız.',
@@ -258,7 +258,7 @@
     { kod: 'ogretmen', ad: 'Öğretmen', alt: 'Sınıf özeti ve isteğe bağlı ek çalışma.', bolumler: [
       { ad: 'Öğrenciyi sınıfa ekleme', sirali: true, m: [
         'Öğretmen ekranında bir sınıf oluşturursunuz.',
-        'Öğrenci kendi masasında “Paylaş → Öğretmenime” ile bağlantı ya da karekod hazırlar.',
+        'Öğrenci kendi masasında “Paylaş › Öğretmenime” ile bağlantı ya da karekod hazırlar.',
         'Bağlantıyı açarsınız ya da karekodu telefonunuzun kamerasıyla okutursunuz; öğrenciyi sınıfınıza eklersiniz.',
         'Birçok bağlantıyı tek seferde de yapıştırabilirsiniz. Mesajlaşma uygulamasından kopyalanmış karışık metin olur; bağlantılar içinden ayıklanır.',
         'Öğrenci onayı esastır: bağlantı göndermeyen öğrenci eklenmez.'
@@ -299,13 +299,13 @@
         'Şu an ücretsiz. İleride herkese aynı, uygun bir yıllık ücret olacak; olursa en az üç ay önce duyurulur.',
         'Masa soruyu çözmez, ders anlatmaz. Çalışmanı, tekrarını ve yanlışlarını düzenler; düşünmeyi sen yaparsın, masa kolaylaştırır.',
         'Verilerin telefonundan çıkmaz. Kayıtların, fotoğrafların ve mektupların yalnız cihazında durur; hesap istenmez.',
-        'Kardeşlerin profilleri ayrıdır: aynı telefonu paylaşırsanız her biriniz kendi kayıtlarını görür, birbirinizi görmezsiniz. Kilit koymadığınız profil kapıda herkese açıktır: PIN koymazsan kardeşin profilini açabilir.',
+        'Kardeşlerin profilleri ayrıdır: aynı telefonu paylaşırsanız her biriniz kendi kayıtlarını görür, birbirinizi görmezsiniz. Kilit koymadığın profil kapıda herkese açıktır: PIN koymazsan kardeşin profilini açabilir.',
         'Kâğıt masa vardır: haftalık planını tek sayfa A4 olarak yazdırıp kâğıtta çalışabilir, karekodla telefonda işaretleyebilirsin.'
       ] },
       { ad: 'Telefon değişirse ne olur?', m: [
         'Kayıtlar eski cihazda kalır; yeni cihaza kendiliğinden geçmez.',
-        'Eski cihazda Ayarlar › Verin › “Yedek al” ile dosyayı indirip kendinize gönderin.',
-        'Yeni cihazda Çalışma Masası’nı açıp “Yedekten geri yükle” ile dosyayı seçin.'
+        'Eski cihazda Ayarlar › Verin › “Yedek al” ile dosyayı indirip kendine gönder.',
+        'Yeni cihazda Çalışma Masası’nı açıp “Yedekten geri yükle” ile dosyayı seç.'
       ] },
       { ad: 'İnternet yoksa çalışır mı?', m: [
         'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. İlk açılışta yaklaşık 1,1 MB veri iner (sıkıştırılmış hâliyle; yayındaki dosyaların boyutları toplanarak hesaplandı). Yeni bir sürüm yayımlanınca uygulama dosyaları (yaklaşık 0,7 MB) bir kez yeniden iner.',

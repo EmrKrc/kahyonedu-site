@@ -271,7 +271,7 @@
         sureAcik = !(taslak.sayactan || sayacDk > 0);
         anahtar.setAttribute('aria-checked', sureAcik ? 'true' : 'false');
       }
-      sureNot.textContent = sayacDk > 0 ? 'O gün bu derse sayaçla ' + T.dkYaz(sayacDk) + ' yazdın; aynı süre iki kez sayılmasın.' : taslak.sayactan && yeni ? 'Sayaçla kaydettiğin süre zaten yazıldı; aynı süre iki kez sayılmasın.' : 'Sayaç ya da "süre ekle" ile yazmadıysan açık kalsın.';
+      sureNot.textContent = sayacDk > 0 ? 'O gün bu derse sayaçla ' + T.dkYaz(sayacDk) + ' yazdın; aynı süre iki kez sayılmasın.' : taslak.sayactan && yeni ? 'Sayaçla kaydettiğin süre zaten yazıldı; aynı süre iki kez sayılmasın.' : 'Sayaç ya da “süre ekle” ile yazmadıysan açık kalsın.';
     }
     sure.addEventListener('input', sureGuncelle); tarih.addEventListener('change', sureGuncelle);
     netGuncelle(); sureGuncelle(); kuralGuncelle();
@@ -303,7 +303,7 @@
         var th = tahmin ? Math.round(+tahmin.value) || 0 : 0;
         if (th < 0 || th > v.d) { hata.textContent = 'Tahminle bulduğun doğru sayısı, doğru sayından fazla olamaz.'; tahmin.focus(); return null; }
         var ekle = dk > 0 && sureAcik;
-        if (ekle && !sureSigar(iso, dk, k.id)) { hata.textContent = 'Bu süre eklenirse o gün 24 saati aşıyor. Süreyi düzelt ya da "çalışma süreme ekle"yi kapat.'; sure.focus(); return null; }
+        if (ekle && !sureSigar(iso, dk, k.id)) { hata.textContent = 'Bu süre eklenirse o gün 24 saati aşıyor. Süreyi düzelt ya da “çalışma süreme ekle”yi kapat.'; sure.focus(); return null; }
         return { kayit: { tarih: iso, ders: ders.value, konu: konu.al(), d: v.d, y: v.y, b: v.b, dk: dk, kaynak: kaynak.value }, sureEkle: ekle, tahmin: th };
       }
     };

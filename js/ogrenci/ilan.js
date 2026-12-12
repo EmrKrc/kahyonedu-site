@@ -115,7 +115,7 @@
     else if (!benimTurler.length) {
       var istenen = sartlar.slice(0, 6).map(sartYaz).join(' · ') + (sartlar.length > 6 ? ' …' : '');
       if (p.puanYok && !kpssBelirsiz) { kotu.eksik = true; ekle('kotu', 'Bu ilan KPSS puanı istiyor (' + istenen + '); profilinde KPSS puanın yok.'); }
-      else ekle('oku', 'Bu ilan KPSS puanı istiyor (' + istenen + '). Puanını profiline girersen tabanla karşılaştırırım.');
+      else ekle('oku', 'Bu ilan KPSS puanı istiyor (' + istenen + '). Puanını profiline girersen tabanla karşılaştırırız.');
     } else {
       var eslesen = sartlar.filter(function (s) { return p.puanlar[s.tur] != null; });
       if (!eslesen.length) {
@@ -154,7 +154,7 @@
       else if (ustSinirda || altSinirda) ekle('oku', 'Yaş sınırı: ' + sinir + '. ' + ben + '. İlanın hangi tarihi esas aldığı burada bilinmiyor; sınırdasın, ilanı oku.');
       else ekle('iyi', 'Yaş sınırı: ' + sinir + '. ' + ben + '; sınırın içinde.');
     } else if (y && (y.enCok != null || y.enAz != null)) {
-      ekle('bilgi', 'Yaş sınırı' + (belirsizMi(ilan, 'yas') ? ' (kesin okunamadı)' : '') + ': ' + (y.enAz != null ? 'en az ' + y.enAz + ' ' : '') + (y.enCok != null ? 'en çok ' + y.enCok : '') + '. Doğum yılını profiline girersen karşılaştırırım.');
+      ekle('bilgi', 'Yaş sınırı' + (belirsizMi(ilan, 'yas') ? ' (kesin okunamadı)' : '') + ': ' + (y.enAz != null ? 'en az ' + y.enAz + ' ' : '') + (y.enCok != null ? 'en çok ' + y.enCok : '') + '. Doğum yılını profiline girersen karşılaştırırız.');
     }
 
     /* sürücü belgesi: alan ilan düzeyinde; çok kadrolu ilanda her kadro istemeyebilir */
@@ -163,7 +163,7 @@
       var birebir = ilan.ehliyet.some(function (s) { return p.ehliyet.indexOf(s) >= 0; });
       var denk = ilan.ehliyet.some(function (s) { return ehliyetKarsilar(s, p.ehliyet); });
       if (belirsizMi(ilan, 'ehliyet')) ekle(denk ? 'bilgi' : 'oku', 'Sürücü belgesi şartı kesin okunamadı (okunan: ' + siniflar + '); ilandan bak.');
-      else if (!bildirdi) ekle('bilgi', 'İlanda sürücü belgesi geçiyor (' + siniflar + ' sınıfı). Ehliyet bilgini profiline girersen karşılaştırırım.');
+      else if (!bildirdi) ekle('bilgi', 'İlanda sürücü belgesi geçiyor (' + siniflar + ' sınıfı). Ehliyet bilgini profiline girersen karşılaştırırız.');
       else if (birebir) ekle('iyi', 'Sürücü belgesi: ilanda ' + siniflar + ' sınıfı geçiyor; sende ' + ilan.ehliyet.filter(function (s) { return p.ehliyet.indexOf(s) >= 0; }).join(', ') + ' var.' + (ilan.ehliyet.length > 1 ? ' Hangi kadronun hangisini istediğini ilandan gör.' : ''));
       else if (denk) ekle('bilgi', 'Sürücü belgesi: ilanda ' + siniflar + ' sınıfı geçiyor. ÖSYM tercih kılavuzundaki denkliğe göre senin belgen (' + p.ehliyet.join(', ') + ') bunu karşılar; kurumun kabul ettiğini ilandan gör.');
       else if (ilan.kontenjan === 1 && !belirsizMi(ilan, 'kontenjan')) { kotu.eksik = true; ekle('kotu', 'İstenen sürücü belgesi (' + siniflar + ' sınıfı) sende yok.'); }
@@ -334,8 +334,8 @@
 
   function osymKutu(p) {
     var bana = p.ogrenim === 'ortaogretim' ? 'Ortaöğretim mezunusun: Tablo-1’e ve P94 puanına bakılır.' : p.ogrenim === 'onlisans' ? 'Ön lisans mezunusun: Tablo-2’ye ve P93 puanına bakılır.' : p.ogrenim === 'lisans' ? 'Lisans mezunusun: Tablo-3’e ve P3 puanına bakılır.' : null;
-    return ui.akordeon('ÖSYM merkezi yerleştirme (KPSS tercih dönemi) bu listede yok', el('div', { class: 'yigin' },
-      el('p', 'Bu liste kurumların kendi ilanlarıdır. ÖSYM’nin merkezi yerleştirmesi ayrı bir yoldur: kurumlar boş kadrolarını ÖSYM’ye bildirir, ÖSYM tercih kılavuzunda yayımlar; sen ÖSYM’nin sistemi üzerinden tercih yaparsın, yerleştirme yalnız KPSS puanına ve tercih sırasına göre yapılır.'),
+    return ui.akordeon('ÖSYM merkezî yerleştirme (KPSS tercih dönemi) bu listede yok', el('div', { class: 'yigin' },
+      el('p', 'Bu liste kurumların kendi ilanlarıdır. ÖSYM’nin merkezî yerleştirmesi ayrı bir yoldur: kurumlar boş kadrolarını ÖSYM’ye bildirir, ÖSYM tercih kılavuzunda yayımlar; sen ÖSYM’nin sistemi üzerinden tercih yaparsın, yerleştirme yalnız KPSS puanına ve tercih sırasına göre yapılır.'),
       el('ul', { class: 'madde-liste' },
         el('li', ui.simge('tik', { boyut: 18 }), el('span', 'Puan türü: ortaöğretim P94, ön lisans P93, lisans P3.')),
         el('li', ui.simge('tik', { boyut: 18 }), el('span', 'Kılavuzdaki tablolarda her kadronun yanında nitelik kodları yazar; en çok 30 tercih yapılır.')),

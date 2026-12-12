@@ -34,7 +34,7 @@
       el('p', { class: 'ikincil' }, (P.kisaAd || P.ad) + ' için'),
       el('div', { class: 'liste' }, satirlar),
       kil ? el('p', el('a', { href: kil, target: '_blank', rel: 'noopener noreferrer' }, 'Resmî kılavuz', el('span', { class: 'gizli' }, ' (yeni sekmede açılır)')), el('span', { class: 'ikincil' }, ' · ' + (kpss ? 'Tercih ve yerleştirme kuralları kılavuzda ve ÖSYM duyurularında yazar.' : 'Başvuru, tercih ve yerleştirme kuralları kılavuzda yazar.'))) : null,
-      kpss ? el('p', { class: 'ikincil' }, 'ÖSYM’nin merkezî yerleştirmesi (KPSS tercih dönemi) kamu ilanları listesinde yoktur; açıklaması Kamu ilanları ekranındaki “ÖSYM merkezi yerleştirme” bölümündedir.') : el('p', { class: 'ikincil' }, 'Tercih ve yerleştirme tarihleri açıklanınca resmî duyurudan takip et; kuralı her zaman kılavuz belirler.'));
+      kpss ? el('p', { class: 'ikincil' }, 'ÖSYM’nin merkezî yerleştirmesi (KPSS tercih dönemi) kamu ilanları listesinde yoktur; açıklaması Kamu ilanları ekranındaki “ÖSYM merkezî yerleştirme” bölümündedir.') : el('p', { class: 'ikincil' }, 'Tercih ve yerleştirme tarihleri açıklanınca resmî duyurudan takip et; kuralı her zaman kılavuz belirler.'));
     kap.appendChild(kart);
   }
 

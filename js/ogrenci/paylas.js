@@ -8,7 +8,7 @@
   'use strict';
   var CM = window.CM, ui = CM.ui, el = ui.el, V = CM.veri, T = ui.tarih;
 
-  var DURUST = 'Veli ve öğretmen bağlantısı şimdilik öğrencinin paylaşım bağlantısıyla çalışır. Otomatik eşitleme, Türkiye\'deki sunucumuzda güvenlik kurulumu tamamlanınca gelecek.';
+  var DURUST = 'Veli ve öğretmen bağlantısı şimdilik öğrencinin paylaşım bağlantısıyla çalışır. Otomatik eşitleme, Türkiye’deki sunucumuzda güvenlik kurulumu tamamlanınca gelecek.';
   var KIME = {
     veli: { ad: 'Velime', kisi: 'Velin', kod: 'v', tur: 'veli', varsayilan: { sure: 1, dinlenme: 1, dersSure: 1, konu: 1, odev: 1, guclu: 1, ilgi: 1 } },
     ogretmen: { ad: 'Öğretmenime', kisi: 'Öğretmenin', kod: 'o', tur: 'ogretmen', varsayilan: { sure: 1, dinlenme: 1, dersSure: 1, ihmal: 1, konu: 1, deneme: 1, test: 1, odev: 1, zayif: 1, guclu: 1, ilgi: 1 } }
@@ -118,7 +118,7 @@
       kart.appendChild(el('p', '18 yaşından küçük olduğun için özetini velinle birlikte hazırla: neyin gideceğine birlikte bakın. Ailen de neler yaptığını bilmek ister; bu karar yalnız sana kalmaz.'));
       kart.appendChild(el('ul', { class: 'madde-liste' },
         el('li', ui.simge('kisi', { boyut: 20 }), el('span', 'Velin yanındaysa: sonraki adımda satırları birlikte seçin.')),
-        el('li', ui.simge('kisi', { boyut: 20 }), el('span', 'Yanında değilse: satırları sen seç. Ön izleme, velinin göreceği ekranın aynısıdır; istersen göndermeden önce ona gösterebilirsin.'))));
+        el('li', ui.simge('kisi', { boyut: 20 }), el('span', 'Yanında değilse: satırları sen seç. Önizleme, velinin göreceği ekranın aynısıdır; istersen göndermeden önce ona gösterebilirsin.'))));
       kart.appendChild(el('p', { class: 'ikincil' }, 'Velin de kendi sayfasında neyi görüp neyi göremeyeceğini okuyabilir.'));
     } else {
       kart.appendChild(el('p', 'Öğretmenine özet göndermeden önce velin de bilsin. Neyin gideceğine sonraki adımda birlikte bakabilirsiniz.'));
@@ -150,7 +150,7 @@
     kart.appendChild(liste);
     kart.appendChild(uyari);
     kart.appendChild(el('div', { class: 'dugmeler' },
-      ui.dugme('Ön izlemeye geç', { tur: 'ana', tikla: function () {
+      ui.dugme('Önizlemeye geç', { tur: 'ana', tikla: function () {
         var acik = satirTanim(akis.kime).some(function (s) { return akis.satirlar[s.kod]; });
         if (!acik) { uyari.hidden = false; return; }
         adimGit('onizleme');
@@ -198,7 +198,7 @@
     }
     ust.appendChild(dugmeler());
     kap.appendChild(ust);
-    var cerceve = el('div', { class: 'py-cerceve', role: 'region', 'aria-label': 'Ön izleme: karşı tarafın göreceği özet' });
+    var cerceve = el('div', { class: 'py-cerceve', role: 'region', 'aria-label': 'Önizleme: karşı tarafın göreceği özet' });
     CM.ozetCiz(cerceve, ozet, { kim: 'onizleme' });
     kap.appendChild(cerceve);
     kap.appendChild(aslaKart());
@@ -221,7 +221,7 @@
       el('p', { class: 'ikincil' }, 'Bağlantıyı kendi seçtiğin yoldan (mesaj, e-posta ya da karekod) sen gönderirsin; uygulama kimseye bir şey göndermez. Özet, adresin # işaretinden sonraki parçasında durur ve sunucuya gitmez.'),
       el('div', { class: 'dugmeler' },
         ui.dugme('Bitti', { tur: 'ikinci', tikla: bitir }),
-        ui.dugme('Ön izlemeye dön', { tur: 'sade', tikla: function () { akis.baglanti = null; adimGit('onizleme'); } })));
+        ui.dugme('Önizlemeye dön', { tur: 'sade', tikla: function () { akis.baglanti = null; adimGit('onizleme'); } })));
     kap.appendChild(kart);
     kap.appendChild(el('p', { class: 'ikincil' }, DURUST));
   }

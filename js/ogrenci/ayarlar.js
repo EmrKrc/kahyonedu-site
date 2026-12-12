@@ -4,7 +4,7 @@
   'use strict';
   var CM = window.CM = window.CM || {};
   var ui = CM.ui, el = ui.el, T = ui.tarih, V = CM.veri, S = CM.sinav;
-  var DURUST = 'Veli ve öğretmen bağlantısı şimdilik öğrencinin paylaşım bağlantısıyla çalışır. Otomatik eşitleme, Türkiye\'deki sunucumuzda güvenlik kurulumu tamamlanınca gelecek.';
+  var DURUST = 'Veli ve öğretmen bağlantısı şimdilik öğrencinin paylaşım bağlantısıyla çalışır. Otomatik eşitleme, Türkiye’deki sunucumuzda güvenlik kurulumu tamamlanınca gelecek.';
 
   function profil() { return V.al('profil', {}) || {}; }
   function ayar() { return V.al('ayarlar', {}) || {}; }

@@ -9,7 +9,7 @@
   'use strict';
   var CM = window.CM, ui = CM.ui, el = ui.el, V = CM.veri, T = ui.tarih, P = CM.paylasim, OC = CM.ozetCiz;
 
-  var DURUST = 'Veli ve öğretmen bağlantısı şimdilik öğrencinin paylaşım bağlantısıyla çalışır. Otomatik eşitleme, Türkiye\'deki sunucumuzda güvenlik kurulumu tamamlanınca gelecek.';
+  var DURUST = 'Veli ve öğretmen bağlantısı şimdilik öğrencinin paylaşım bağlantısıyla çalışır. Otomatik eşitleme, Türkiye’deki sunucumuzda güvenlik kurulumu tamamlanınca gelecek.';
   var EN_COK_OZET = 12;
   var kap, baslikEl;
   var gelen = null;         // {ozet, ogretmenIcin} — açılan ama henüz kaydedilmemiş özet
@@ -284,7 +284,7 @@
     var kayitli = cocuklar().filter(function (c) { return c.kimlik === o.k; })[0];
     kart.appendChild(el('div', { class: 'yigin sik' }, ui.etiket('Yeni özet açıldı'),
       el('h2', { class: 'kart-baslik', tabindex: '-1', 'data-vl-odak': '' }, (kayitli ? cocukAd(kayitli) : ad) + ' · ' + (T.gecerli(gun) ? T.trTarih(gun, { yil: true }) + ' tarihli özet' : 'özet'))));
-    if (gelen.ogretmenIcin) kart.appendChild(ui.bilgi('Bu özet öğretmen için hazırlanmış görünüyor. Yine de açabilirsiniz; çocuğunuz size “Paylaş → Velime” ile ayrı bir özet de gönderebilir.', 'uyari'));
+    if (gelen.ogretmenIcin) kart.appendChild(ui.bilgi('Bu özet öğretmen için hazırlanmış görünüyor. Yine de açabilirsiniz; çocuğunuz size “Paylaş › Velime” ile ayrı bir özet de gönderebilir.', 'uyari'));
     var ayniHafta = kayitli ? ozetleri(kayitli).some(function (x) { return x.hb === o.hb; }) : false;
     if (!kayitli && !cocuklar().length) {
       // İlk kez gelen veli: bu sayfa nedir, güvenli mi — tek bakışta.
@@ -312,7 +312,7 @@
       guvenSatiri(),
       el('h3', 'Nasıl bağlanılır?'),
       el('ol', { class: 'adimlar' },
-        el('li', el('span', 'Çocuğunuz kendi Çalışma Masası’nda “Paylaş → Velime” ile bir bağlantı üretir.')),
+        el('li', el('span', 'Çocuğunuz kendi Çalışma Masası’nda “Paylaş › Velime” ile bir bağlantı üretir.')),
         el('li', el('span', 'Bağlantıyı size kendi seçtiği yoldan gönderir: mesaj, e-posta ya da karekod.')),
         el('li', el('span', 'Siz bağlantıyı açarsınız; özet bu sayfada görünür. İsterseniz cihazınıza kaydedersiniz.'))),
       el('p', { class: 'ikincil' }, 'Her bağlantı o haftanın anlık görüntüsüdür ve kendiliğinden güncellenmez; çocuğunuz her hafta yenisini gönderir.')));

@@ -111,7 +111,7 @@
     }
     if (O.length < 3) {
       var az = konular.filter(function (k) { return k.durum === 'veriaz'; }).sort(function (a, b) { return a.eksik - b.eksik; })[0];
-      if (az) O.push({ baslik: az.ad + ' için ' + az.eksik + ' soru daha', neden: az.dersAd + ' · son 30 günde ' + az.soru + ' soru kaydın var. ' + ESIK + ' soruya ulaşınca bu konuyu değerlendirebilirim.',
+      if (az) O.push({ baslik: az.ad + ' için ' + az.eksik + ' soru daha', neden: az.dersAd + ' · son 30 günde ' + az.soru + ' soru kaydın var. ' + ESIK + ' soruya ulaşınca bu konuyu değerlendirebiliriz.',
         eylemler: [['Test kaydı gir', 'test', testeGit(az)]] });
     }
     return O.slice(0, 3);
@@ -131,7 +131,7 @@
     var kart = el('section', { class: 'kart', 'aria-label': 'Konu başarısı' }, el('h2', { class: 'kart-baslik' }, 'Konu başarısı'));
     kart.appendChild(el('p', { class: 'ikincil' }, 'Başarı = doğru / (doğru + yanlış + boş). Yalnız son 30 günde en az ' + ESIK + ' sorusu olan konu değerlendirilir; son 10 günün kayıtları iki kat sayılır. %50 altı öncelikli, %50–70 gelişiyor, %70 ve üstü iyi.'));
     if (!konular.length) {
-      kart.appendChild(ui.bilgi('Son 30 günde konusu seçilmiş test kaydın yok. Test kaydında konuyu da seçersen konu konu değerlendirebilirim; bir konuda ' + ESIK + ' soru birikince sonuç burada görünür.'));
+      kart.appendChild(ui.bilgi('Son 30 günde konusu seçilmiş test kaydın yok. Test kaydında konuyu da seçersen konu konu değerlendirebiliriz; bir konuda ' + ESIK + ' soru birikince sonuç burada görünür.'));
       return kart;
     }
     var onc = konular.filter(function (k) { return k.durum === 'oncelikli'; }), gel = konular.filter(function (k) { return k.durum === 'gelisiyor'; }),
@@ -157,9 +157,9 @@
       if (L.length > 12) kart.appendChild(el('p', { class: 'ikincil' }, (L.length - 12) + ' konu daha bu grupta.'));
     }
     grup('Gelişiyor', gel, null); grup('İyi', iyi, 'iyi');
-    if (!onc.length && !gel.length && !iyi.length) kart.appendChild(ui.bilgi('Henüz ' + ESIK + ' soruya ulaşan konu yok; bu yüzden etiket vermiyorum. Aşağıda hangi konuda kaç soru kaldığını görebilirsin.'));
+    if (!onc.length && !gel.length && !iyi.length) kart.appendChild(ui.bilgi('Henüz ' + ESIK + ' soruya ulaşan konu yok; bu yüzden etiket vermiyoruz. Aşağıda hangi konuda kaç soru kaldığını görebilirsin.'));
     if (az.length) kart.appendChild(ui.akordeon('Veri az (' + az.length + ' konu)', [
-      el('p', { class: 'ikincil' }, 'Az soruyla yüzde çok oynar; ' + ESIK + ' soruya ulaşmadan bu konulara etiket vermiyorum.'),
+      el('p', { class: 'ikincil' }, 'Az soruyla yüzde çok oynar; ' + ESIK + ' soruya ulaşmadan bu konulara etiket vermiyoruz.'),
       el('div', { class: 'liste' }, az.slice(0, 40).map(function (k) {
         return ui.satir({ baslik: k.ad, alt: k.dersAd + ' · ' + k.soru + ' soru · ' + k.eksik + ' soru daha gerekir', etiket: k.ad + ': ' + k.soru + ' soru var, ' + k.eksik + ' soru daha gerekir. Test kaydı gir', tikla: testeGit(k) });
       }))], { acik: !onc.length && !gel.length && !iyi.length }));
@@ -223,7 +223,7 @@
     var dolu = veri.filter(function (v) { return v.deger != null; });
     while (veri.length > 2 && veri[0].deger == null) veri.shift();
     if (dolu.length < 2) {
-      kart.appendChild(el('p', { class: 'ikincil' }, 'Eğilim çizebilmem için en az iki ayrı haftada 10’ar soru kaydı gerekir.' + (dolu.length === 1 ? ' Şimdilik bir hafta var: ' + yuz(dolu[0].deger / 100) + '.' : '')));
+      kart.appendChild(el('p', { class: 'ikincil' }, 'Eğilim çizebilmemiz için en az iki ayrı haftada 10’ar soru kaydı gerekir.' + (dolu.length === 1 ? ' Şimdilik bir hafta var: ' + yuz(dolu[0].deger / 100) + '.' : '')));
       return kart;
     }
     var s1 = dolu[dolu.length - 1], s0 = dolu[dolu.length - 2];

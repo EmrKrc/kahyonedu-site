@@ -281,8 +281,8 @@
       icerik: el('div', { class: 'yigin' },
         el('div', { class: 'vd-oynatici' }, cerceve),
         el('p', { class: 'ikincil' }, listeMi(v)
-        ? 'Liste YouTube’dan oynatılıyor' + (v.izlenenSay ? '; ' + (v.izlenenSay + 1) + '. videoya oynatıcının liste düğmesinden geçebilirsin' : '') + '. Kapatınca kaç video izlediğini soracağım.'
-        : 'Video YouTube’dan oynatılıyor. Kapatınca kaç dakikada kaldığını soracağım.')),
+        ? 'Liste YouTube’dan oynatılıyor' + (v.izlenenSay ? '; ' + (v.izlenenSay + 1) + '. videoya oynatıcının liste düğmesinden geçebilirsin' : '') + '. Kapatınca kaç video izlediğini soracağız.'
+        : 'Video YouTube’dan oynatılıyor. Kapatınca kaç dakikada kaldığını soracağız.')),
       eylemler: [{ ad: 'Kapat', tur: 'ana' }]
     });
     p.bitti.then(function () {

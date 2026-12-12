@@ -262,7 +262,7 @@
     return el('div', { class: 'yigin' },
       ui.alan('Süre yetti mi?', sure),
       ui.alan('En çok nerede takıldın?', takildi),
-      ui.alan('Bir dahaki sefere tek değişiklik', degisim, { ipucu: 'Tek ve küçük bir şey yaz. Bir sonraki denemeni girerken sana hatırlatırım.' }),
+      ui.alan('Bir dahaki sefere tek değişiklik', degisim, { ipucu: 'Tek ve küçük bir şey yaz. Bir sonraki denemeni girerken sana hatırlatırız.' }),
       el('div', { class: 'dugmeler' },
         ui.dugme('Kaydet', { tur: 'ana', tikla: function () {
           var yeni = { sure: sure.al() || null, takildi: takildi.al() || null, degisim: degisim.value.trim(), zaman: new Date().toISOString() };
@@ -347,7 +347,7 @@
           bk.degisim ? [el('dt', 'Bir dahaki sefere'), el('dd', bk.degisim)] : null));
         degKart.appendChild(el('div', ui.dugme('Düzelt', { tur: 'sade', simge: 'kalem', tikla: function () { degCiz(true); } })));
       } else {
-        degKart.appendChild(el('p', { class: 'ikincil' }, 'Süre yetti mi, en çok nerede takıldın, bir dahaki sefere neyi değiştireceksin? Yazarsan sonraki denemende hatırlatırım.'));
+        degKart.appendChild(el('p', { class: 'ikincil' }, 'Süre yetti mi, en çok nerede takıldın, bir dahaki sefere neyi değiştireceksin? Yazarsan sonraki denemende hatırlatırız.'));
         degKart.appendChild(el('div', ui.dugme('Değerlendirmeyi yaz', { tur: 'ikinci', simge: 'kalem', tikla: function () { degCiz(true); } })));
       }
     }

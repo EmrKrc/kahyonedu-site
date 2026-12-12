@@ -327,7 +327,7 @@
     var yanlisKart = takip.yanlisKart ? takip.yanlisKart() : null;
     if (!merdivende && !pekisen) {
       if (yanlisKart) kap.appendChild(yanlisKart);
-      kap.appendChild(ui.bos({ simge: 'tekrar', baslik: 'Tekrar edilecek konu henüz yok', metin: 'Bir konuyu çalışıldı diye işaretlediğinde, unutmaya başlamadan önce sana burada hatırlatırım.', eylem: { ad: 'Konulara git', tikla: function () { CM.ekran.git('konu'); } } }));
+      kap.appendChild(ui.bos({ simge: 'tekrar', baslik: 'Tekrar edilecek konu henüz yok', metin: 'Bir konuyu çalışıldı diye işaretlediğinde, unutmaya başlamadan önce sana burada hatırlatırız.', eylem: { ad: 'Konulara git', tikla: function () { CM.ekran.git('konu'); } } }));
       kap.appendChild(nasilCalisir(c));
       return;
     }

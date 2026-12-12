@@ -140,7 +140,7 @@
   /* ---------- gizle / özel konu ---------- */
   function gizle(konu) {
     V.degistir('gizliKonular', function (L) { if (L.indexOf(konu.id) < 0) L.push(konu.id); }, []).then(function () {
-      ui.bildir(konu.ad + ' gizlendi. Dersin altındaki "Gizlenen konular"dan geri getirebilirsin.', { geriAl: function () { goster(konu.id, true); } });
+      ui.bildir(konu.ad + ' gizlendi. Dersin altındaki “Gizlenen konular”dan geri getirebilirsin.', { geriAl: function () { goster(konu.id, true); } });
       yenile();
     });
   }
@@ -214,7 +214,7 @@
     }
     if (a && (a.kaynak || a.kaynakNotu)) bas.appendChild(el('p', { class: 'ikincil tk-kaynak' }, el('b', 'Kaynak: '), [a.kaynak, a.kaynakNotu].filter(Boolean).join('. ')));
     if (!a || !toplam) bas.appendChild(ui.bilgi('Bu ders için hazır bir konu listemiz yok. Kendi konularını ekleyip aynı şekilde takip edebilirsin.'));
-    else if (toplam <= 10) bas.appendChild(ui.bilgi('Bu derste resmî kılavuz yalnız ' + toplam + ' ana başlık veriyor. Çalıştığın alt konuları "Konu ekle" ile kendi listene katabilirsin.'));
+    else if (toplam <= 10) bas.appendChild(ui.bilgi('Bu derste resmî kılavuz yalnız ' + toplam + ' ana başlık veriyor. Çalıştığın alt konuları “Konu ekle” ile kendi listene katabilirsin.'));
     bas.appendChild(el('div', { class: 'dugmeler' },
       ui.dugme('Konu ekle', { tur: 'ikinci', simge: 'arti', tikla: function () { ozelPencere(ders, null); } }),
       CM.ekran.var('test') ? ui.dugme('Test kaydı gir', { tur: 'sade', simge: 'test', tikla: function () { CM.ekran.git('test', { ders: ders }); } }) : null));
@@ -285,10 +285,10 @@
     var pr = (V.al('profil', {}) || {}).program || '', P = null, L = [];
     try { P = pr ? S.program(pr) : null; } catch (e) { P = null; }
     var cik = P && P.kaynaklar && typeof P.kaynaklar.cikmisSorular === 'string' && /^https:\/\//.test(P.kaynaklar.cikmisSorular) ? P.kaynaklar.cikmisSorular : null;
-    if (pr === 'lgs' || pr === 'yks' || pr === 'msu') L.push({ ad: 'MEBİ (MEB’in ücretsiz platformu)', adres: 'https://mebi.eba.gov.tr/', not: 'Ders ve konu çalışması için Milli Eğitim Bakanlığı’nın kendi sitesi.' });
+    if (pr === 'lgs' || pr === 'yks' || pr === 'msu') L.push({ ad: 'MEBİ (MEB’in ücretsiz platformu)', adres: 'https://mebi.eba.gov.tr/', not: 'Ders ve konu çalışması için Millî Eğitim Bakanlığı’nın kendi sitesi.' });
     if (cik) L.push({ ad: (pr === 'lgs' ? 'MEB' : 'ÖSYM') + ' · çıkmış sorular ve cevap anahtarları', adres: cik, not: 'Geçmiş sınav soruları kurumun kendi sayfasında yayımlanır.' });
     if (!L.length && pr) L.push({ ad: 'ÖSYM ana sayfası', adres: 'https://www.osym.gov.tr/', not: 'Resmî duyurular ve sınav soruları.' });
-    if (pr === 'lgs' || pr === 'ags') L.push({ ad: 'Milli Eğitim Bakanlığı', adres: 'https://www.meb.gov.tr/', not: 'Resmî duyurular.' });
+    if (pr === 'lgs' || pr === 'ags') L.push({ ad: 'Millî Eğitim Bakanlığı', adres: 'https://www.meb.gov.tr/', not: 'Resmî duyurular.' });
     if (!L.length) return null;
     return el('section', { class: 'kart sakin', 'aria-label': 'Ücretsiz resmî kaynak' },
       el('h2', { class: 'kart-baslik' }, 'Ücretsiz resmî kaynak'),
@@ -326,7 +326,7 @@
         siradaki ? el('p', 'Sıradaki konu: ', el('b', siradaki.ad)) : el('p', { class: 'ikincil' }, 'Bu dersin bütün konularına başladın.'),
         el('div', ui.dugme(siradaki ? 'Devam et' : 'Derse git', { tur: 'ana', simge: 'oksag', tikla: function () { suzgec = 'hepsi'; odakKonu = (siradaki || ozet.son).id; CM.ekran.git('konu', ozet.son.ders); } }))));
     } else {
-      sol.appendChild(ui.bilgi('Bir konuyu bitirdiğinde yanındaki halkaya dokun. Tekrar günlerini ben hatırlatırım; beş tekrardan sonra konu pekişir.'));
+      sol.appendChild(ui.bilgi('Bir konuyu bitirdiğinde yanındaki halkaya dokun. Tekrar günlerini masa hatırlatır; beş tekrardan sonra konu pekişir.'));
     }
 
     /* genel ilerleme + ders listesi */

@@ -187,7 +187,7 @@
         ui.dugme('Kaydet', { tur: 'ana', tikla: function () {
           var m = g.value.trim();
           if (!m && ilk) { g.focus(); return; }
-          degistir(function (d) { d.neden = m; d.nedenSoruldu = d.nedenSoruldu || T.bugun(); }).then(function () { ui.bildir(m ? 'Cümlen kaydedildi. Zor bir günde sana bunu gösteririm.' : 'Cümlen silindi.'); sonra(); });
+          degistir(function (d) { d.neden = m; d.nedenSoruldu = d.nedenSoruldu || T.bugun(); }).then(function () { ui.bildir(m ? 'Cümlen kaydedildi. Zor bir günde sana bunu gösteririz.' : 'Cümlen silindi.'); sonra(); });
         } }),
         ilk ? ui.dugme('Şimdi değil', { tur: 'sade', tikla: function () { degistir(function (d) { d.nedenSoruldu = T.bugun(); }).then(sonra); } }) : null));
   }
@@ -199,7 +199,7 @@
     if (!Object.keys(V.al('gunler', {}) || {}).length) return null;      // önce bir kayıt olsun
     return el('section', { class: 'kart sakin gd-neden-kart', 'aria-label': 'Neden başladın' },
       el('h2', { class: 'kart-baslik' }, 'Buna neden başladın?'),
-      el('p', { class: 'ikincil' }, 'Kendi cümlenle yaz. Zor bir günde sana yalnız bunu gösteririm; başka kimse görmez.'),
+      el('p', { class: 'ikincil' }, 'Kendi cümlenle yaz. Zor bir günde sana yalnız bunu gösteririz; başka kimse görmez.'),
       nedenFormu(yenile, true));
   }
 
@@ -315,7 +315,7 @@
     function ciz() {
       while (kart.childNodes.length > 1) kart.removeChild(kart.lastChild);
       if (acik) {
-        kart.appendChild(el('p', { class: 'ikincil' }, 'Bu sınava neden hazırlandığını kendi cümlenle yaz. Zor bir günde ve bir deneme düşük geldiğinde sana hazır bir söz değil, bunu gösteririm.'));
+        kart.appendChild(el('p', { class: 'ikincil' }, 'Bu sınava neden hazırlandığını kendi cümlenle yaz. Zor bir günde ve bir deneme düşük geldiğinde sana hazır bir söz değil, bunu gösteririz.'));
         kart.appendChild(nedenFormu(yenile, false));
       } else {
         kart.appendChild(nedenKutu('Kendi cümlen:'));
@@ -347,7 +347,7 @@
   }
   function yalnizlikKarti() {
     return ui.kart('Yalnız çalışmak zor gelirse',
-      el('p', 'Burada mesajlaşma ve “şu an kaç kişi çalışıyor” gibi sayılar yok; çünkü kayıtların yalnız senin cihazında. Ama bir arkadaşınla aynı saatte, herkes kendi masasında çalışmak işe yarayabilir.'),
+      el('p', 'Yalnız değilsin. Odak sayacını açınca kaç kişinin seninle aynı anda çalıştığını görürsün; kimse kimseyi görmez, mesaj yok. İstersen bir arkadaşını da aynı saatte çalışmaya çağır.'),
       el('div', ui.dugme('Birlikte çalışma daveti hazırla', { tur: 'ikinci', simge: 'paylas', tikla: davetPencere })));
   }
   function konusKarti() {

@@ -300,7 +300,7 @@
     if (hp.planDisi.length) kart.appendChild(el('p', { class: 'ikincil' }, 'Plan dışında çalıştıkların: ' + hp.planDisi.map(function (d) { return d.ad + ' ' + T.dkYaz(d.dk); }).join(', ') + '.'));
     if (hp.gecmisEksik >= 15 && bugunIdx <= 6) {
       kart.appendChild(ui.bilgi([
-        el('span', 'Haftanın geçen günlerinden ' + T.dkYaz(bes(hp.gecmisEksik)) + ' planda kaldı. Plan bir çerçevedir; istersen kalanı önündeki günlere dağıtayım.'),
+        el('span', 'Haftanın geçen günlerinden ' + T.dkYaz(bes(hp.gecmisEksik)) + ' planda kaldı. Plan bir çerçevedir; istersen kalanı önündeki günlere dağıtalım.'),
         el('div', ui.dugme('Planı bu haftaya uyarla', { tur: 'ikinci', simge: 'duzen', tikla: uyarlaPencere }))]));
     } else if (hp.planDk) kart.appendChild(el('p', { class: 'ikincil' }, 'Haftanın geçen günlerinde planından geride kalan ders yok.'));
     return kart;

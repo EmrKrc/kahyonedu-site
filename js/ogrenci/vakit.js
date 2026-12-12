@@ -30,7 +30,7 @@
     var cip = ui.cipSecim({ etiket: 'Bugünkü vaktin', secenekler: SECENEKLER.map(function (m) { return { deger: m, ad: T.dkYaz(m) }; }), secili: secili, bosOlabilir: true, degisti: function (v) { secili = v; ciz(); } });
     function ciz() {
       while (sonuc.firstChild) sonuc.removeChild(sonuc.firstChild);
-      if (!secili) { sonuc.appendChild(el('p', { class: 'ikincil' }, 'Vaktini seç; sana o süreye sığan tek bir yol önereyim. Az bir süre de hiç yoktan iyidir.')); return; }
+      if (!secili) { sonuc.appendChild(el('p', { class: 'ikincil' }, 'Vaktini seç; sana o süreye sığan tek bir yol önerelim. Az bir süre de hiç yoktan iyidir.')); return; }
       var P = plan(secili, liste.length, !!ders), ul = el('ul', { class: 'vk-liste' });
       P.forEach(function (x) {
         var ad, alt = null, eylem = null;

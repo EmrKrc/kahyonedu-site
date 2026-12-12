@@ -176,7 +176,7 @@
     var d = o.ders, son = o.son !== undefined ? o.son : S.sonCalisma(d.kod), bugun = T.bugun(), c = [];
     if (o.neden === 'elle') c.push('Bugün için bu dersi sen seçtin.');
     if (o.neden === 'plan') c.push('Haftalık planında bugün bu ders var' + (o.planDk ? ' (' + T.dkYaz(o.planDk) + ').' : '.'));
-    if (o.neden === 'erteleme') c.push('Bu ders ' + o.sayac + ' kez başka zamana bırakıldı; bu yüzden öne aldım.');
+    if (o.neden === 'erteleme') c.push('Bu ders ' + o.sayac + ' kez başka zamana bırakıldı; bu yüzden öne aldık.');
     if (o.neden === 'pay' || o.neden === 'erteleme') {
       if (d.payBilinen) { var y = Math.round(d.pay * 100); c.push('Hazırlandığın testlerdeki payı yaklaşık %' + (y < 1 ? '1’den az' : y) + '.'); }
     }
@@ -334,7 +334,7 @@
       kh.classList.add('b-ders'); return kh;
     }
     if (!S.aktif()) {
-      var k0 = ui.kart('Bugün senin dersin', ui.bos({ simge: 'hedef', baslik: 'Önce sınavını seç', metin: 'Hangi sınava hazırlandığını söylersen her gün nereden başlayacağını gösteririm.', eylem: { ad: 'Sınavını seç', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } }));
+      var k0 = ui.kart('Bugün senin dersin', ui.bos({ simge: 'hedef', baslik: 'Önce sınavını seç', metin: 'Hangi sınava hazırlandığını söylersen her gün nereden başlayacağını gösteririz.', eylem: { ad: 'Sınavını seç', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } }));
       k0.classList.add('b-ders'); return k0;
     }
     if (din) {

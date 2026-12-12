@@ -151,7 +151,7 @@
                 g.farkli ? ui.rozet('farklı sınav: ' + programAd(g.farkli), 'sari') : null))));
         })));
       }
-      if (veli) govde.appendChild(ui.bilgi('Veli için hazırlanmış özet zorlanılan konular satırını taşımaz. Yine de ekleyebilirsiniz; öğrenciden “Paylaş → Öğretmenime” seçeneğiyle yenisini isteyebilirsiniz.', 'uyari'));
+      if (veli) govde.appendChild(ui.bilgi('Veli için hazırlanmış özet zorlanılan konular satırını taşımaz. Yine de ekleyebilirsiniz; öğrenciden “Paylaş › Öğretmenime” seçeneğiyle yenisini isteyebilirsiniz.', 'uyari'));
       if (farkliVar)
         govde.appendChild(ui.bilgi('Bazı özetler bu sınıfın sınavından (' + programAd(s.program) + ') farklı bir sınav için hazırlanmış. Eklerseniz ders adları sınıf ortalamalarıyla örtüşmeyebilir; bu öğrencinin netleri deneme ortancasına katılmaz.', 'uyari'));
       if (hatali.length) {
@@ -1025,7 +1025,7 @@
         el('div', { class: 'form-izgara' }, el('div', { class: 'yigin sik' }, ui.alan('Ders', dersSec), dersYaz), el('div', { class: 'yigin sik' }, ui.alan('Konu', konuSec), konuYaz)),
         el('div', { class: 'form-izgara' }, ui.alan('Soru sayısı', soru), ui.alan('Süre (dakika)', dk), ui.alan('Son gün', son)),
         yuk,
-        s.program === 'lgs' ? ikincil('LGS’ye hazırlanan öğrenciler 13-14 yaşında. Kısa, tek konuya odaklı ve son günü belli ek çalışmalar daha kolay tamamlanır; hafta içi günlük toplam yükü gözetmeniz iyi olur.')
+        s.program === 'lgs' ? ikincil('LGS’ye hazırlanan öğrenciler 13–14 yaşında. Kısa, tek konuya odaklı ve son günü belli ek çalışmalar daha kolay tamamlanır; hafta içi günlük toplam yükü gözetmeniz iyi olur.')
           : ikincil('Süreyi gerçekçi yazmanız öğrencinin haftasını planlamasına yardım eder. Öğrencinin başka derslerden de işi olabilir.'),
         uyari
       ],
