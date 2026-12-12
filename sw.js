@@ -73,6 +73,7 @@ var DOSYALAR = [
   'js/ogrenci/takvim.js',
   'js/ogrenci/hatirlat.js',
   'js/ogrenci/sesli.js',
+  'js/ogrenci/ag.js',
   'js/ogrenci/ayarlar.js',
   'js/veli/veli.js',
   'js/ogretmen/ogretmen.js',

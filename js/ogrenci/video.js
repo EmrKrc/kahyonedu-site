@@ -291,7 +291,12 @@
       if (guncel) setTimeout(function () { if (listeMi(guncel)) listeIlerle(guncel); else durduPencere(guncel, true); }, 60);
     });
   }
+  /* Veri tasarrufu (madde 12): mobil veride ya da bağlantı türü bilinmezken oynatıcı açılmadan önce sorulur. */
   function buradaOynat(v) {
+    if (CM.ag && CM.ag.izin() !== 'evet') { CM.ag.onayIste('video').then(function (e) { if (e) buradaOynatAsil(v); }); return; }
+    buradaOynatAsil(v);
+  }
+  function buradaOynatAsil(v) {
     var ayar = V.al('ayarlar', {}) || {};
     if (ayar.videoGomOnay || v.gomOnay) { oynat(v); return; }
     var sorma = el('input', { type: 'checkbox', class: 'vd-kutu' });

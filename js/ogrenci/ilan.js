@@ -188,19 +188,39 @@
   }
 
   /* ---------- veri ---------- */
-  var veri = null, yukleme = null, yuklemeHata = false, sonDeneme = 0;
-  function yukle() {
+  var veri = null, yukleme = null, yuklemeHata = false, sonDeneme = 0, kayitliKopya = false, wifiBekliyor = false;
+  function ilanBicim(j) {
+    if (!j || !Array.isArray(j.ilanlar)) throw new Error('ilan biçimi');
+    j.ilanlar = j.ilanlar.filter(function (i) { return i && i.id && i.kurum && i.basvuru && T.gecerli(i.basvuru.bit); });
+    return j;
+  }
+  /* Veri tasarrufu (madde 12): mobil veride ya da bağlantı türü bilinmezken ağa gitmez; sürümün önbelleğindeki son kayıtlı kopyayı gösterir.
+     zorla = kullanıcı "Şimdi güncelle" dedi. */
+  function yukle(zorla) {
     if (yukleme) return yukleme;
-    yukleme = fetch(CM.KOK + 'veri/ilanlar.json', { cache: 'no-cache' }).then(function (r) {
-      if (!r.ok) throw new Error('ilan ' + r.status);
-      return r.json();
-    }).then(function (j) {
-      if (!j || !Array.isArray(j.ilanlar)) throw new Error('ilan biçimi');
-      j.ilanlar = j.ilanlar.filter(function (i) { return i && i.id && i.kurum && i.basvuru && T.gecerli(i.basvuru.bit); });
+    var ag = !CM.ag || zorla || CM.ag.izin() === 'evet';
+    var is = ag
+      ? fetch(CM.KOK + 'veri/ilanlar.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('ilan ' + r.status); return r.json(); }).then(function (j) { kayitliKopya = false; wifiBekliyor = false; return ilanBicim(j); })
+      : CM.ag.kayitli('veri/ilanlar.json').then(function (j) { if (!j) { wifiBekliyor = true; throw new Error('wifi bekleniyor'); } kayitliKopya = true; wifiBekliyor = false; return ilanBicim(j); });
+    yukleme = is.then(function (j) {
       veri = j; yuklemeHata = false;
     }).catch(function () { veri = null; yuklemeHata = true; yukleme = null; });
     return yukleme;
   }
+  function kendiliginden() { return !!CM.ag && CM.ag.tur() !== 'bilinmiyor'; }
+  function simdiGuncelle() {
+    CM.ag.onayIste('ilan').then(function (e) {
+      if (!e) return;
+      veri = null; yukleme = null; yuklemeHata = false;
+      yukle(true).then(function () { if (CM.ekran.aktif() === 'ilan') CM.ekran.yenile(); });
+    });
+  }
+  if (CM.olay) CM.olay.dinle('ag', function () {
+    // Wi-Fi'ya geçildi: kayıtlı kopya gösteriliyorsa ya da liste bekliyorsa güncelle.
+    if (!(kayitliKopya || wifiBekliyor) || !CM.ag || CM.ag.izin() !== 'evet') return;
+    veri = null; yukleme = null; yuklemeHata = false;
+    yukle().then(function () { if (CM.ekran.aktif() === 'ilan' && CM.ekran.param() !== 'profil' && !ui.pencereAcik()) CM.ekran.yenile(); });
+  });
   function isaretAl() {
     var o = V.al('takvimIsaret', {}) || {};
     return { gizli: Array.isArray(o.gizli) ? o.gizli : [], izlenen: Array.isArray(o.izlenen) ? o.izlenen : [], gorulen: o.gorulen && typeof o.gorulen === 'object' ? o.gorulen : null };
@@ -332,8 +352,9 @@
 
     if (!veri || !veri.ilanlar.length) {
       kap.appendChild(ui.kart(null, ui.bos({ simge: 'ilan', baslik: yukleme && !yuklemeHata && !veri ? 'İlanlar yükleniyor' : 'İlanlar yakında',
-        metin: yukleme && !yuklemeHata && !veri ? 'Birazdan burada olacak.' : 'İlan listesi şu an açılamadı. Profilini şimdiden doldurabilirsin; liste gelince sana göre ayrılır.',
+        metin: yukleme && !yuklemeHata && !veri ? 'Birazdan burada olacak.' : (wifiBekliyor ? 'Veri tasarrufu açık: ilan listesi Wi-Fi’da yüklenir. ' + (kendiliginden() ? 'Wi-Fi’ya bağlanınca kendiliğinden gelir; istersen şimdi de yükleyebilirsin.' : 'Bu tarayıcı bağlantı türünü söylemiyor; Wi-Fi’dayken “Şimdi yükle”ye bas.') + ' Profilini şimdiden doldurabilirsin.' : 'İlan listesi şu an açılamadı. Profilini şimdiden doldurabilirsin; liste gelince sana göre ayrılır.'),
         eylem: { ad: dolu ? 'Profilimi düzelt' : 'Profilimi gir', tikla: function () { CM.ekran.git('ilan', 'profil'); } } }),
+        wifiBekliyor ? el('div', { class: 'dugmeler' }, ui.dugme('Şimdi yükle', { tur: 'ikinci', simge: 'indir', tikla: simdiGuncelle })) : null,
         el('p', { class: 'ikincil' }, 'En güncel liste: ', disBag(KAYNAK, 'kamuilan.sbb.gov.tr'))));
       kap.appendChild(osymKutu(p));
       return;
@@ -344,6 +365,8 @@
     var saat = isNaN(gun) ? '' : ' ' + ('0' + gun.getHours()).slice(-2) + '.' + ('0' + gun.getMinutes()).slice(-2);
     kap.appendChild(el('div', { class: 'il-tazelik' },
       el('p', el('b', 'Son güncelleme: ' + (gunIso ? T.trTarih(gunIso, { yil: true }) + saat : 'bilinmiyor')), ' · İlanlar resmî kaynaktan belirli aralıklarla alınır; anlık değildir. En güncel liste: ', disBag(KAYNAK, 'kamuilan.sbb.gov.tr')),
+      kayitliKopya ? ui.bilgi('Veri tasarrufu açık: liste internetten güncellenmedi, cihazdaki son kayıtlı kopya gösteriliyor. ' + (kendiliginden() ? 'Wi-Fi’ya bağlanınca kendiliğinden güncellenir.' : 'Wi-Fi’dayken “Şimdi güncelle”ye bas.'), 'uyari') : null,
+      kayitliKopya ? el('div', { class: 'dugmeler' }, ui.dugme('Şimdi güncelle', { tur: 'ikinci', simge: 'tekrar', tikla: simdiGuncelle })) : null,
       yas != null && yas > 10 ? ui.bilgi('Bu liste ' + yas + ' gündür güncellenmedi. Arada yeni ilanlar çıkmış, bazı tarihler değişmiş olabilir; başvurusu geçen ilanlar listeden kendiliğinden düştü. Güncel liste için resmî kaynağa bak.', 'uyari') : null));
 
     var hepsi = veri.ilanlar, yeniler = goruleniIsle(hepsi, bugun);
