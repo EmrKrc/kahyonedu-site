@@ -656,7 +656,8 @@
           el('a', { href: (CM.KOK || '') + 'nasil/' }, 'Nasıl kullanılır?'),
           el('a', { href: (CM.KOK || '') + 'veli/' }, 'Veli sayfası'),
           el('a', { href: (CM.KOK || '') + 'ogretmen/' }, 'Öğretmen ekranı'),
-          el('a', { href: (CM.KOK || '') + 'gizlilik/' }, 'Gizlilik ve KVKK')));
+          el('a', { href: (CM.KOK || '') + 'gizlilik/' }, 'Gizlilik ve KVKK'),
+          el('a', { href: (CM.KOK || '') + 'kullanim/' }, 'Kullanım koşulları')));
         return son;
       }
       function rolBul(kod) { return ROLLER.filter(function (x) { return x.kod === kod; })[0]; }

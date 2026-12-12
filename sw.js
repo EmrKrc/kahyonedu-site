@@ -16,6 +16,7 @@ var DOSYALAR = [
   'ogretmen/',
   'nasil/',
   'gizlilik/',
+  'kullanim/',
   'manifest.webmanifest',
   'css/acilis.css',
   'css/ekran-gidisat.css',
