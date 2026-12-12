@@ -78,7 +78,7 @@
     var bos = !!o.bos, hb = o.hb, st = S.siradakiTarih ? S.siradakiTarih() : null;
     var url = adres() + '#/kagit/' + hb, qr = bos ? null : karekod(url);
     var alt = bos
-      ? el('div', { class: 'kg-alt' }, el('div', { class: 'kg-alt-yazi' }, el('p', null, 'Bu hafta toplam çalıştığım süre: ______ saat ______ dk'), el('p', { class: 'kg-ince' }, 'Kahyon Çalışma Masası · ücretsiz · kayıtlar öğrencinin kendi cihazında durur.')))
+      ? el('div', { class: 'kg-alt' }, el('div', { class: 'kg-alt-yazi' }, el('p', null, 'Bu hafta toplam çalıştığım süre: ______ saat ______ dk'), el('p', { class: 'kg-ince' }, 'Kahyon Çalışma Masası · şu an ücretsiz · kayıtlar öğrencinin kendi cihazında durur.')))
       : el('div', { class: 'kg-alt' },
         qr ? el('div', { class: 'kg-qr-kap' }, qr) : null,
         el('div', { class: 'kg-alt-yazi' },

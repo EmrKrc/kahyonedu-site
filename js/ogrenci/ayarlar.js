@@ -77,10 +77,10 @@
   /* ---------- veri tasarrufu (madde 12) ---------- */
   function tasarrufKart() {
     var a = ayar(), g = CM.ag ? CM.ag.tur() : 'bilinmiyor';
-    var simdi = { wifi: 'Şu an Wi-Fi (ya da kablolu bağlantı) görünüyor.', mobil: 'Şu an mobil veri görünüyor.', tasarruf: 'Tarayıcının veri tasarrufu modu açık görünüyor.', bilinmiyor: 'Bu tarayıcı bağlantı türünü söylemiyor; bu yüzden video ve ilan güncellemesinden önce sana sorarız.' }[g];
+    var simdi = { wifi: 'Şu an Wi-Fi (ya da kablolu bağlantı) görünüyor.', mobil: 'Şu an mobil veri görünüyor.', tasarruf: 'Tarayıcının veri tasarrufu modu açık görünüyor.', bilinmiyor: 'Bu tarayıcı bağlantı türünü söylemiyor. Bilgisayarda sormayız; telefon ya da tablette video ve ilan güncellemesinden önce bir kez sorarız (“bir daha sorma” dersen “Her bağlantıda”ya geçer).' }[g];
     return el('section', { class: 'kart', id: 'bolum-tasarruf', 'aria-label': 'Veri tasarrufu' },
       el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Veri tasarrufu'),
-      el('p', 'Video oynatıcısı ve kamu ilanlarının güncellenmesi çok veri harcayabilir. Varsayılan olarak yalnız Wi-Fi’da yapılır; mobil veride önce sorulur ya da son kayıtlı kopya gösterilir.'),
+      el('p', 'Video oynatıcısı ve kamu ilanlarının güncellenmesi çok veri harcayabilir. Varsayılan olarak yalnız Wi-Fi’da yapılır; mobil veride önce sorulur ya da son kayıtlı kopya gösterilir. Ama sınav, söz ve konu listeleri gibi küçük veri dosyaları mobil veride de arka planda güncellenebilir; bu ayar onları kapsamaz.'),
       ui.alan('Ne zaman?', ui.cipSecim({ etiket: 'Veri tasarrufu', secili: a.veriKip === 'her' ? 'her' : 'wifi', secenekler: [{ deger: 'wifi', ad: 'Yalnız Wi-Fi’da (önerilen)' }, { deger: 'her', ad: 'Her bağlantıda' }], degisti: function (v) { if (v) ayarKoy('veriKip', v); } })),
       el('p', { class: 'ikincil' }, simdi),
       el('p', { class: 'ikincil' }, 'Çalışma kayıtların zaten internetsiz tutulur; bu ayar yalnız dışarıdan veri çeken iki özelliğe bakar.'));

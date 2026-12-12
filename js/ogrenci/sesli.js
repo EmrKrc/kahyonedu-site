@@ -46,7 +46,16 @@
       });
       if (akim.trim()) out.push(akim.trim());
     });
-    return out;
+    /* 200 karakteri aşan noktasız parçalar boşlukta zorla bölünür (bazı tarayıcılar uzun metni yarıda keser). */
+    var son = [];
+    out.forEach(function (p) {
+      while (p.length > 200) {
+        var k = p.lastIndexOf(' ', 200); if (k < 100) k = 200;
+        son.push(p.slice(0, k).trim()); p = p.slice(k).trim();
+      }
+      if (p) son.push(p);
+    });
+    return son;
   }
   function ekranMetni() {
     var kap = document.getElementById('ekranKap'); if (!kap) return '';

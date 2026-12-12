@@ -38,7 +38,8 @@
     return new Response(ak).text().then(function (t) { return JSON.parse(t); });
   }
   function tasiUygula() {
-    if (!tasiYuk || typeof DecompressionStream === 'undefined' || (aktifId && aktifId !== TEMEL_ID)) return Promise.resolve();
+    if (tasiYuk && aktifId && aktifId !== TEMEL_ID) { tasiYuk = null; V.tasima = { durum: 'profil' }; return Promise.resolve(); }   // başka profil açıkken sessizce atılmaz: kullanıcıya söylenir
+    if (!tasiYuk || typeof DecompressionStream === 'undefined') return Promise.resolve();
     var yuk = tasiYuk; tasiYuk = null;
     return tasiCoz(yuk).then(function (n) {
       if (!n || n.uygulama !== 'kahyon-cm-tasi' || !n.veri || typeof n.veri !== 'object') return;
@@ -51,7 +52,7 @@
         bellek[k] = v; islemler.push([k, v]);
       });
       if (n.ls && typeof n.ls === 'object') Object.keys(n.ls).forEach(function (k) {
-        if (/^cm2?_[A-Za-z0-9_]{1,40}$/.test(k) && typeof n.ls[k] === 'string') { try { window.localStorage.setItem(k, n.ls[k]); } catch (e) { /* yok say */ } }
+        if (/^cm2?_[A-Za-z0-9_]{1,40}$/.test(k) && !/^cm2_(profiller|aktif_profil|acik_profil|pin_hata)/.test(k) && typeof n.ls[k] === 'string') { try { window.localStorage.setItem(k, n.ls[k]); } catch (e) { /* yok say */ } }
       });
       temaUygula();
       if (Array.isArray(bellek[IC_GUNLUK])) V.degisiklikGunlugu = bellek[IC_GUNLUK];
@@ -330,6 +331,14 @@
       kanal.onmessage = function (o) {
         var m = o.data || {};
         if (m.kimden === sekme) return;
+        if (m.tur === 'profilsil') {
+          if (!aktifId || SABIT_TEMEL) return;   /* bu profil başka bir sekmeden silindi: yazma durur, sayfa yenilenip kapıya döner */
+          try { if (db) db.close(); } catch (e) { /* yok say */ }
+          db = null; V.kalici = false; bellek = {};
+          if (CM.ui && CM.ui.bildir) CM.ui.bildir('Bu profil başka bir sekmede silindi. Sayfa yenileniyor.', { tur: 'uyari', sure: 0 });
+          setTimeout(function () { window.location.reload(); }, 1500);
+          return;
+        }
         if (m.tur === 'sil') { bellek = {}; V.degisiklikGunlugu = []; haber('*', { dis: true }); return; }
         /* Başka sekmede yedek geri yüklendi: depoyu baştan oku (boş kalma). */
         if (m.tur === 'yukle') {
@@ -395,7 +404,9 @@
           if (!CM.ui || !CM.ui.bildir) return;
           CM.ui.bildir(V.tasima.durum === 'tasindi'
             ? 'Masan yeni adresine taşındı: kahyonmasa.com.tr. Kayıtların da seninle geldi.'
-            : 'Bu cihazda yeni adreste zaten kayıtların var; üstüne yazılmadı. Eski kayıtlar gerekirse eski adreste duruyor.');
+            : V.tasima.durum === 'profil'
+              ? 'Eski adresten taşıma bağlantısı geldi ama şu an ilk profil açık değil; kayıtlar hiçbir profile alınmadı. İlk profili açıp eski adresteki bağlantıyı yeniden aç.'
+              : 'Bu cihazda yeni adreste zaten kayıtların var; üstüne yazılmadı. Eski kayıtlar gerekirse eski adreste duruyor.');
         }, 1800);
         try {
           if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(function (v) { V.kaliciIzin = !!v; }, function () { });
@@ -650,6 +661,7 @@
       if (!p) return Promise.resolve({ hata: 'Profil bulunamadı.' });
       if (id === aktifId) return Promise.resolve({ hata: 'Açık profil silinmez; önce başka profile geç.' });
       var a = profilAdlari(id);
+      try { if ('BroadcastChannel' in window) { var bc = new window.BroadcastChannel(a.kanal); bc.postMessage({ tur: 'profilsil', kimden: '-' }); setTimeout(function () { bc.close(); }, 200); } } catch (e) { /* yok say */ }
       var is = id === TEMEL_ID ? Promise.all([temelOgrenciSil(), dbSilBekle(a.foto)]) : Promise.all([dbSilBekle(a.db), dbSilBekle(a.foto)]);
       return is.then(function (r) {
         if (id === TEMEL_ID && r[0] === false) return { hata: 'Profilin kayıtları silinemedi (başka bir sekmede açık olabilir). Diğer sekmeleri kapatıp yeniden dene.' };

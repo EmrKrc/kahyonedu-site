@@ -18,6 +18,14 @@
     if (c.type === 'cellular') return 'mobil';
     return 'bilinmiyor';
   }
+  /* Telefon / tablet mi? Bağlantı türü bilinmediğinde yalnız bunlarda sorulur; bilgisayarda (PC öncelikli) sorulmaz. */
+  function mobilAygit() {
+    try {
+      if (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean') return navigator.userAgentData.mobile;
+      var ua = navigator.userAgent || '';
+      return /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    } catch (e) { return true; }
+  }
   function kip() { var a = V.al('ayarlar', {}) || {}; return a.veriKip === 'her' ? 'her' : 'wifi'; }
   /* 'evet' (hemen yapılabilir) | 'hayir' (mobil / tasarruf modu) | 'sor' (tür bilinmiyor) */
   function izin() {
@@ -25,7 +33,7 @@
     var t = tur();
     if (t === 'wifi') return 'evet';
     if (t === 'mobil' || t === 'tasarruf') return 'hayir';
-    return 'sor';
+    return mobilAygit() ? 'sor' : 'evet';   // tür bilinmiyor: bilgisayarda sorma, telefonda güvenli varsayılan (sor)
   }
   var METIN = {
     mobil: 'Şu an mobil veri kullanıyor görünüyorsun.',
@@ -37,10 +45,17 @@
     var i = izin();
     if (i === 'evet') return Promise.resolve(true);
     var ad = ne === 'video' ? 'Video internetten yüklenir ve çok veri harcayabilir.' : 'İlan listesi internetten güncellenir.';
+    var hatirla = ui.el('input', { type: 'checkbox', class: 'vd-kutu' });
+    var t = tur(), baslik = t === 'bilinmiyor' ? (ne === 'video' ? 'Video internetten yüklensin mi?' : 'Şimdi güncellensin mi?') : (ne === 'video' ? 'Mobil veriyle video açılsın mı?' : 'Şimdi güncellensin mi?');
     return ui.onayla({
-      baslik: ne === 'video' ? 'Mobil veriyle video açılsın mı?' : 'Şimdi güncellensin mi?',
-      metin: METIN[tur()] + ' ' + ad + ' Veri tasarrufu açık olduğu için bunu Wi-Fi’da yapmanı öneririz. Wi-Fi’dayım ya da harcamayı kabul ediyorum diyorsan devam et; kararı sen verirsin. Ayarlar › Veri tasarrufu’ndan her bağlantıda izin de verebilirsin.',
+      baslik: baslik,
+      metin: ui.el('div', { class: 'yigin' },
+        ui.el('p', METIN[t] + ' ' + ad + ' Veri tasarrufu açık olduğu için bunu Wi-Fi’da yapmanı öneririz. Wi-Fi’dayım ya da harcamayı kabul ediyorum diyorsan devam et; kararı sen verirsin.'),
+        ui.el('label', { class: 'vd-onay' }, hatirla, ui.el('span', 'Bir daha sorma (Ayarlar › Veri tasarrufu’ndan değiştirebilirsin)'))),
       evet: 'Devam et', hayir: 'Vazgeç'
+    }).then(function (e) {
+      if (e && hatirla.checked) V.degistir('ayarlar', function (a) { a.veriKip = 'her'; }, {});
+      return e;
     });
   }
   /* Sürümün önbelleğindeki kayıtlı kopyayı ağa gitmeden okur (servis çalışanını da atlar, arka plan yenilemesi tetiklenmez). */
@@ -51,7 +66,7 @@
       .then(function (y) { return y ? y.json() : null; }).catch(function () { return null; });
   }
 
-  CM.ag = { tur: tur, kip: kip, izin: izin, onayIste: onayIste, kayitli: kayitli, METIN: METIN };
+  CM.ag = { mobilAygit: mobilAygit, tur: tur, kip: kip, izin: izin, onayIste: onayIste, kayitli: kayitli, METIN: METIN };
 
   var c = baglanti();
   if (c && c.addEventListener) { try { c.addEventListener('change', function () { CM.olay.yay('ag', tur()); }); } catch (e) { /* yok say */ } }

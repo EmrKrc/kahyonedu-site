@@ -135,13 +135,13 @@
         'Yanlış defterindeki soru fotoğrafları yalnız bu cihazda durur, yedeğe girmez: yedekten dönersen ya da cihaz değiştirirsen fotoğraflar gelmez, yazılı kayıtlar gelir.'
       ] },
       { ad: 'Kardeşler aynı telefonda: profiller', m: [
-        'Ayarlar › Bu telefondaki profiller: her kardeş için ayrı profil açarsınız. Her profilin kayıtları, planı, yanlış defteri, soru fotoğrafları, mektupları ve ayarları ayrı durur; profiller birbirini görmez. Şu anki kayıtların “ilk profil” olarak aynen kalır, hiçbiri silinmez ya da taşınmaz.',
+        'Ayarlar › Bu telefondaki profiller: her kardeş için ayrı profil açarsınız. Her profilin kayıtları, planı, yanlış defteri, soru fotoğrafları, mektupları ve ayarları ayrı durur; profiller birbirinin kayıtlarını görmez (ama kilitsiz bir profil kapıda herkese açıktır; PIN koymak senin elinde). Şu anki kayıtların “ilk profil” olarak aynen kalır, hiçbiri silinmez ya da taşınmaz.',
         'Birden fazla profil varsa masa her açılışta “Kim çalışıyor?” diye sorar. İstersen profilini 4 haneli bir PIN ile kilitlersin. Bu kilit şifreleme değildir: yalnız masayı açarken yanlışlıkla ya da merakla bakmayı engeller; telefonun ekran kilidi yerine geçmez.',
         'PIN’i unutursan geri getirilemez; tek yol o profili ve kayıtlarını silmektir. Bu yüzden her profilin düzenli yedek alması iyi olur. Profil silmek her zaman senden açık onay ister.'
       ] },
       { ad: 'Erişilebilirlik', m: [
         'Ayarlar › Görünüm: tema olarak “Yüksek kontrast” (siyah zemin, beyaz yazı, sarı vurgu) ve “Yazı boyutu: Büyük” seçilebilir. Cihazının “hareketi azalt” ayarı açıksa masa animasyonları azalır.',
-        'Ayarlar › Erişilebilirlik › Sesli okuma: açarsan üst çubukta “Bu ekranı sesli oku” düğmesi çıkar. Okuma cihazının kendi Türkçe sesiyle yapılır; internet gerekmez ve hiçbir şey dışarı gönderilmez. Cihazında Türkçe ses yoksa masa bunu açıkça söyler; başka dilde bir sesle Türkçe okutmaz.'
+        'Ayarlar › Erişilebilirlik › Sesli okuma: açarsan üst çubukta “Bu ekranı sesli oku” düğmesi çıkar. Okuma cihazının kendi Türkçe sesiyle yapılır; hiçbir şey dışarı gönderilmez. Ses cihazda (yerel) üretiliyorsa internet gerekmez; cihazındaki Türkçe ses internet kullanıyorsa internetsizken çalışmayabilir, masa bunu ekranda söyler. Cihazında Türkçe ses yoksa masa bunu açıkça söyler; başka dilde bir sesle Türkçe okutmaz.'
       ] },
       { ad: 'Kayıtların nerede durur?', m: [
         'Bütün kayıtların yalnız bu cihazda, bu tarayıcının içinde durur. Bizim sunucumuza gitmez. Aynı telefonu paylaşan kardeşler için her profil ayrı bir kayıt alanıdır.',
@@ -284,7 +284,7 @@
         'Şu an ücretsiz. İleride herkese aynı, uygun bir yıllık ücret olacak; olursa en az üç ay önce duyurulur.',
         'Masa soruyu çözmez, ders anlatmaz. Çalışmanı, tekrarını ve yanlışlarını düzenler; düşünmeyi sen yaparsın, masa kolaylaştırır.',
         'Verilerin telefonundan çıkmaz. Kayıtların, fotoğrafların ve mektupların yalnız cihazında durur; hesap istenmez.',
-        'Kardeşlerin profilleri ayrıdır: aynı telefonu paylaşırsanız her biriniz kendi kayıtlarını görür, birbirinizi görmezsiniz.',
+        'Kardeşlerin profilleri ayrıdır: aynı telefonu paylaşırsanız her biriniz kendi kayıtlarını görür, birbirinizi görmezsiniz. Kilit koymadığınız profil kapıda herkese açıktır: PIN koymazsan kardeşin profilini açabilir.',
         'Kâğıt masa vardır: haftalık planını tek sayfa A4 olarak yazdırıp kâğıtta çalışabilir, karekodla telefonda işaretleyebilirsin.'
       ] },
       { ad: 'Telefon değişirse ne olur?', m: [
@@ -294,12 +294,12 @@
       ] },
       { ad: 'İnternet yoksa çalışır mı?', m: [
         'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. İlk açılışta yaklaşık 1,1 MB veri iner (sıkıştırılmış hâliyle; yayındaki dosyaların boyutları toplanarak hesaplandı). Yeni bir sürüm yayımlanınca uygulama dosyaları (yaklaşık 0,7 MB) bir kez yeniden iner.',
-        'Veri tasarrufu: video oynatıcısı ve kamu ilanlarının güncellenmesi varsayılan olarak yalnız Wi-Fi’da yapılır (Ayarlar › Veri tasarrufu). Tarayıcın bağlantı türünü söylemiyorsa ya da mobil veri görünüyorsa önce sana sorarız; kararı sen verirsin.',
+        'Veri tasarrufu: video oynatıcısı ve kamu ilanlarının güncellenmesi varsayılan olarak yalnız Wi-Fi’da yapılır (Ayarlar › Veri tasarrufu). Tarayıcın bağlantı türünü söylemiyorsa: bilgisayarda sormayız, telefonda ve tablette bir kez sorarız ve “bir daha sorma” dersen hatırlarız (Ayarlar’dan değiştirirsin). Mobil veri görünüyorsa önce sana sorarız; kararı sen verirsin. Sınav, söz ve konu listeleri gibi küçük veri dosyaları ise mobil veride de arka planda güncellenebilir (birkaç yüz KB).',
         'İnternet gerektirenler: videolar, resmî sayfa bağlantıları, kamu ilanlarının güncellenmesi ve bağlantının karşı tarafa gönderilmesi.',
         'Karekod yan yana iki cihaz arasında okutulabilir; karşı cihazın sayfayı açabilmesi için internet gerekebilir.'
       ] },
       { ad: 'Ücretli mi?', m: [
-        'Şu an ücretsiz. İleride öğrenci masası için herkese aynı, uygun bir yıllık ücret olacak; en az üç ay önceden duyururuz, kayıtların kilitlenmez. Veli sayfası ve öğretmen ekranı hep ücretsizdir. Reklam yoktur.',
+        'Şu an ücretsiz. İleride öğrenci masası için herkese aynı, uygun bir yıllık ücret olacak; en az üç ay önceden duyururuz, eski kayıtların kilitlenmez. Veli sayfası ve öğretmen ekranı hep ücretsizdir. Reklam yoktur.',
         'Ödemesen de eski kayıtlarını her zaman görür, yedeğini alırsın; yeni kayıt ve plan özellikleri üyelikle açılır. Ücret başlayınca ilk 7 gün ücretsiz deneyebilirsin.'
       ] },
       { ad: 'Hesap açmak gerekir mi?', m: [
