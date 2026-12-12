@@ -213,9 +213,9 @@
     'Yanlış bir tarih ya da yanlış bir bilgi, aylarca emeği boşa çıkarabilir. Bu yüzden sınav tarihlerini ÖSYM ve MEB takviminden, ilanları resmî kaynaktan alırız; günün sözünün kaynağı yazılıdır. Kesin olmayanı kesinmiş gibi göstermeyiz; başvurudan önce resmî duyuruyu okumanı her zaman hatırlatırız.'
   ];
   var MEKTUP = [
-    'Ben de sınavlara hazırlandım. En zor anlarımdan biri, masaya oturup “bugün hangi dersten başlayacağım?” sorusuna cevap bulamamaktı. Sevdiğim derse kayıyor, ötekini erteliyordum; emeğimin nereye gittiğini göremiyordum.',
+    'Biz de sınavlara hazırlandık. En zor anlarımızdan biri, masaya oturup “bugün hangi dersten başlayacağım?” sorusuna cevap bulamamaktı. Sevdiğimiz derse kayıyor, ötekini erteliyorduk; emeğimizin nereye gittiğini göremiyorduk.',
     'Çalışma Masası’nı bunun için kurduk. Her gün nereden başlayacağını göstersin, emeğin kaybolmasın, ama düşünmek ve karar vermek hep sende kalsın.',
-    'Herkesin dershaneye, özel derse imkânı yok; biliyorum. Bu yüzden masa bütçe dostu kalacak: bugün ücretsiz, ileride bir ücret gelse bile herkesin karşılayabileceği kadar. Reklam yok, bu masa hiçbir şirkete satılmayacak, bilgilerin senin cihazında duracak.',
+    'Herkesin dershaneye, özel derse imkânı yok; biliyoruz. Bu yüzden masa bütçe dostu kalacak: bugün ücretsiz, ileride bir ücret gelse bile herkesin karşılayabileceği kadar. Reklam yok, bu masa hiçbir şirkete satılmayacak, bilgilerin senin cihazında duracak.',
     'Hedefimiz büyük: bir gün bu masayı, imkânı kısıtlı gençlere de açık bir eğitim vakfının çatısı altına taşımak.',
     'Sana kolay gelsin. Yolun açık olsun.'
   ];
@@ -812,7 +812,7 @@
         ikili.appendChild(uc);
         var mk = el('section', { class: 'ks-kart ks-mektup', 'aria-labelledby': 'ksMektupB' }, el('h3', { id: 'ksMektupB' }, 'Masayı neden kurduk'));
         MEKTUP.forEach(function (x) { mk.appendChild(el('p', /^Herkesin dershaneye/.test(x) ? { class: 'ks-vurgu' } : null, x)); });
-        mk.appendChild(el('p', null, el('b', null, 'Kahyon Çalışma Masası ekibi')));
+        mk.appendChild(el('p', null, el('b', null, 'Kahyon Çalışma Masası Ekibi')));
         ikili.appendChild(mk);
         s.appendChild(ikili);
         s.appendChild(payYap());

@@ -362,11 +362,11 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 @media (min-width:980px){.ks-soz-liste{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:640px) and (max-width:979.98px){.ks-soz-liste{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-.ks-ucret{max-width:720px;margin:12px auto 8px;padding:24px 28px 18px;border:1px solid var(--cizgi)}
-.ks-ucret h3{font-size:1.375rem;margin-bottom:10px}
+.ks-ucret{max-width:720px;margin:12px auto 8px;padding:32px 34px 26px;border:1px solid var(--cizgi)}
+.ks-ucret h3{text-align:center;font-size:1.375rem;margin-bottom:18px}
 .ks-ucret > p{font-size:1.0625rem;line-height:1.6;color:var(--yazi2);margin:0 0 14px}
 .ks-ucret .ks-madde li b{color:var(--yazi)}
-@media (max-width:600px){.ks-ucret{padding:20px 18px 14px}}
+@media (max-width:600px){.ks-ucret{padding:24px 20px 20px}}
 
 /* Sözümüz: Ücret sözümüz + Masayı neden kurduk geniş ekranda yan yana, eşit yükseklik (11.12) */
 .ks-soz-ikili{display:grid;gap:20px;margin:24px 0 8px;align-items:stretch}
