@@ -795,3 +795,23 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
 /* anahtar (aç/kapa): görünür boy 32 px, dokunma alanı 44 px */
 .anahtar{position:relative}
 .anahtar::after{content:"";position:absolute;left:-4px;right:-4px;top:-6px;bottom:-6px}
+
+/* ---- Sol menü daralt / genişlet (13.12) ---- */
+.yan-daralt{display:none}
+@media (min-width:1024px){
+  .yan{position:sticky}
+  .yan-daralt{display:inline-flex;align-items:center;justify-content:center;position:absolute;top:18px;right:10px;z-index:2;width:44px;height:44px;border:1px solid var(--cizgi);border-radius:12px;background:var(--yuzey);color:var(--yazi2);cursor:pointer}
+  .yan-daralt:hover{background:var(--yuzey2);color:var(--yazi)}
+  .yan-daralt .ik{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
+  .yan .marka{padding-right:56px}
+  html[data-yan="dar"] .kabuk{grid-template-columns:84px minmax(0,1fr)}
+  html[data-yan="dar"] .yan{padding-left:10px;padding-right:10px;align-items:center}
+  html[data-yan="dar"] .yan .marka{padding:16px 0 10px;justify-content:center}
+  html[data-yan="dar"] .marka-ad,html[data-yan="dar"] .yan-grup,html[data-yan="dar"] .yan-alt,html[data-yan="dar"] .yan-hakkinda{display:none}
+  html[data-yan="dar"] .yan-daralt{position:static;margin:0 auto 6px}
+  html[data-yan="dar"] .yan-daralt .ik{transform:scaleX(-1)}
+  html[data-yan="dar"] .yan-menu{width:100%}
+  html[data-yan="dar"] .yan-oge{justify-content:center;padding:0}
+  html[data-yan="dar"] .yan-oge span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){.yan-daralt .ik{transition:none}}
