@@ -33,10 +33,50 @@
         'Netten puan hesaplanmaz. Puan her yıl değişen katsayılara bağlıdır; yanlış bir sayı göstermek istemeyiz.'
       ] },
       { ad: 'Tekrar ve hedef', m: [
-        'Çalıştığın konu Tekrar ekranında 1, 3, 7, 14 ve 30 gün sonra yeniden karşına çıkar.',
-        'Beş tekrarı tamamlanan konu “pekişti” sayılır.',
-        'Hedefini net olarak yazarsın (örnek: Türkçe 30 net).',
-        'Hedef ekranı “şu anki durum” olarak son üç denemenin ortalamasını gösterir.'
+        'Çalıştığın konu Tekrar ekranında sırası gelince karşına çıkar. Konuyu hatırlayıp hatırlamadığına göre “Unuttum”, “Zor”, “İyi” ya da “Kolay”a basarsın; bir sonraki tekrar tarihi buna göre ayarlanır (FSRS adlı, herkese açık bir aralıklı tekrar yöntemi; genel ayarlarla çalışır, sana özel öğrenmez).',
+        '“Tahminle buldum” düğmesi, doğru bilsen bile konuyu öğrenilmemiş sayar ve yarın yeniden önüne koyar. Tahminle bulunan, bilinen değildir.',
+        'Tekrar aralığı uzun bir süreye ulaşınca konu “pekişti” sayılır.',
+        'Hedefini net olarak yazarsın (örnek: Türkçe 30 net). Hedef ekranı “şu anki durum” olarak son üç denemenin ortalamasını gösterir.'
+      ] },
+      { ad: 'Yanlış defteri ve 4 durak', m: [
+        'Testler › Yanlış defteri: test kaydındaki yanlışlarını ya da “Yanlış ekle” ile tek tek sorularını yazarsın. İstersen sorunun fotoğrafını eklersin; fotoğraf yalnız cihazında durur, yedeğe girmez.',
+        'Yanlışın nedenini seçersin: bilgi eksiği, kavram karıştı, işlem hatası, dikkat ya da okuma, süre yetmedi, tahmin.',
+        'Her yanlış dört durak geçer: bugün, 1 gün sonra, 1 hafta sonra (kendi sorunu yeniden çözersin) ve 1 ay sonra son kontrol. Durak tarihlerini tekrar yöntemi ayarlar. Yine yanlış yaparsan ya da tahminle bulursan döngü baştan başlar.',
+        'İlk durakta “kitabından bu konuya benzer bir soru bul, sayfasını yaz” denir. Masa soru önermez, soru çözmez ve ders anlatmaz; düşünmeni kolaylaştırır.'
+      ] },
+      { ad: 'Kendi kuralın', m: [
+        'Aynı nedenle aynı konuda üç yanlışa ulaşınca “Bu üç hatada ortak olan ne?” diye sorulur. Tek cümleyle kendi kuralını yazarsın ya da “Şimdi değil” dersin.',
+        'Yazdığın kural, o konunun bir sonraki test kaydından önce karşına çıkar. Kurallarını Yanlış defteri sekmesinde düzeltir ya da silersin.',
+        'İstersen kaynaklı çalışma ipuçlarına bakarsın; hiçbir yöntem herkes için garanti değildir.'
+      ] },
+      { ad: 'Dışarıdan aldığım dersler', m: [
+        'Daha › Dışarıdan dersler: özel ders, kurs ya da dershane, etüt, okulun destek kursu ve online canlı dersini yazarsın (haftalık ya da tek seferlik; gün, saat, süre). Ücret, ödeme ve hoca telefonu yazılmaz.',
+        'Ders saatleri planına sabit blok olarak girer; o saatler “müsait değilim” sayılır. Ders iptalini ya da ertelemeni tek dokunuşla yaparsın, plan kendini düzeltir.',
+        '“Hocaya soracaklarım”: yanlış defterinden, testten ya da konudan tek dokunuşla soru işaretlersin; ders gününde Bugün ekranında hazır sorularını görürsün. Ders sonunda üç satır yazarsın: ne işlendi, verilen ödev ve teslim günü, bir sonraki derse kadar.',
+        'Velin ya da öğretmenin özetinde yalnız “haftada şu kadar dışarıdan ders, bir ödev bekliyor” gibi bir satır olur (istersen kapatırsın); hoca adı hiçbir yere gitmez.'
+      ] },
+      { ad: 'Kaynak kitaplarım ve ücretsiz resmî kaynaklar', m: [
+        'Daha › Kaynak kitaplarım: soru bankanı ya da kitabını (ad, ders, toplam test ya da sayfa) yazarsın. Test kaydında kaynağı seçince ilerleme dolar; bitince sakin bir kutlama görürsün. Sıralama ya da puan yoktur.',
+        'Yeni bir kaynak eklerken elinde yarım kalan bir kaynak varsa “önce onu bitirmek ister misin?” diye sakin bir not çıkar; karar senindir.',
+        'Aynı ekranda ücretsiz resmî kaynaklara (MEB ölçme değerlendirme, EBA, ÖSYM) bağlantılar vardır. Soru metni kopyalanmaz; bağlantılar kurumların kendi sitesine gider. Kitap takası ya da alım satım yoktur.'
+      ] },
+      { ad: 'Haftalık karne', m: [
+        'Daha › Haftalık karne: Pazar akşamından itibaren Bugün ekranında hazır olur. Çalışma süren, çözdüğün soru, tekrar ettiğin konu, biten kaynak ve gelecek hafta için tek bir öneri yazar.',
+        'Dil cesaret vericidir; kimseyle ya da önceki haftanla kıyas yoktur. İstersen velinle paylaşırsın: paylaşılan metinde yalnız sayılar ve genel bir öneri olur; ad, kaynak adı ve ders bilgisi girmez.'
+      ] },
+      { ad: 'Odak modu', m: [
+        'Daha › Odak modu: tam ekran bir sayaç ve mola. Çalışma süresini (25, 45, 60 ya da 90 dakika) ve molayı seçersin. Tarayıcı destekliyorsa ekran açık kalır; desteklemiyorsa ekranda bunu yazar.',
+        'Masa bildirim göndermez ve telefonunun “rahatsız etme” modunu açamaz; onu sen açarsın.',
+        'Deneme kipinde mola ve duraklatma yoktur; sınavın gerçek süresi işler. Biten süre, sen istersen o günün çalışma süresine eklenir.'
+      ] },
+      { ad: 'Mektuplar', m: [
+        'Daha › Mektuplarım: geleceğine ya da ailene mektup yazarsın; ailenden biri de sana yazabilir (telefonu ona uzatırsın). Mektup, senin seçtiğin anda açılır: seçtiğin gün, sınavdan 7 gün önce, sınav sabahı ya da sen istediğinde.',
+        'Mektuplar yalnız cihazında durur ve hiçbir özete ya da paylaşım bağlantısına girmez. Kapalı zarf şifreleme değildir: yedek dosyası mektupları açık metin olarak içerir, dosyayı kimseye vermeden önce bunu bil.'
+      ] },
+      { ad: 'Kâğıt masa', m: [
+        'Daha › Kâğıt masa: haftalık planını tek sayfa A4, siyah-beyaz olarak yazdırırsın; dışarıdan derslerin de kâğıtta görünür. Sayfadaki karekodu okutunca telefonda o haftanın ekranı açılır ve işaretlediğin blok günlük kaydına yazılır.',
+        'Plan bir sayfaya sığmayacak kadar yoğunsa birkaç sayfaya bölünür; her sayfada başlık ve karekod olur.',
+        'Öğretmen için aynı ekrandan 1–30 kopya boş çizelge tek yazdırma işi olarak hazırlanır; öğrenci bilgisi içermez.'
       ] },
       { ad: 'Alıştırma soruları ile resmî çıkmış sorular', m: [
         'Alıştırma soruları Kahyon’un hazırladığı sorulardır. Çıkmış soru değildir; konuyu pekiştirmek içindir.',
@@ -57,8 +97,8 @@
       ] },
       { ad: 'Tekrarda önce hatırla', m: [
         'Tekrar sırası gelen konuda “Önce hatırla, sonra bak”a basarsın. Kitaba bakmadan aklında kalanı yazarsın; bu adım atlanabilir ve yazdıkların kaydedilmez.',
-        'Sonra kitabına ya da notuna bakıp kontrol edersin ve “İyi hatırladım”, “Kısmen hatırladım” ya da “Hatırlamadım” dersin.',
-        'Hatırlamadıysan konu yarın yeniden önüne gelir.'
+        'Sonra kitabına ya da notuna bakıp kontrol edersin ve “Kolaydı”, “İyi hatırladım”, “Kısmen hatırladım”, “Hatırlamadım” ya da “Tahminle buldum” dersin.',
+        'Hatırlamadıysan ya da tahminle bulduysan konu yarın yeniden önüne gelir.'
       ] },
       { ad: 'Denemede yanlışların nedeni', m: [
         'Deneme ayrıntısında, yanlışı olan her ders için nedeni işaretlersin: bilmiyordum, dikkatsizlik ya da süre yetmedi.',
@@ -74,8 +114,10 @@
         'Bugün ekranının başında “Ne zaman, nerede, ne kadar?” sorusunu tek cümleyle yazarsın (örnek: “Akşam yemeğinden sonra, masada, 25 dk matematik”).',
         'Gün sonunda “Yarın nereden devam edeceğim?” diye tek satır not bırakırsın; ertesi gün Bugün ekranının başında seni karşılar.'
       ] },
-      { ad: 'Sınav haftası, uyku ve kaygı', m: [
-        'Daha › Sınav altındaki “Sınav haftası ve uyku” sayfasında sade öneriler, sınav sabahı listesi ve resmî kılavuz bağlantısı vardır. Sınava 7 gün kala Bugün ekranında da bir kart çıkar.',
+      { ad: 'Sınav haftası, sınav günü listesi ve kaygı', m: [
+        'Daha › Sınav altındaki “Sınav haftası ve uyku” sayfasında sade öneriler, kaygını yazma alanı ve sınav günü kontrol listesi vardır. Sınava 7 gün kala Bugün ekranında da bir kart çıkar.',
+        'Sınav günü kontrol listesi (şu an YKS ve LGS için): giriş belgesi, kimlik, yanına alabileceğin ve alamayacağın eşyalar, kalem ve silgi, binaya giriş ve salondan çıkış saatleri. Kurallar yalnız resmî kılavuzdan (ÖSYM, MEB) yazılır; her kuralın yanında kaynak maddesi ve son kontrol tarihi görünür.',
+        'Kılavuzdan doğrulayamadığımız ya da henüz yazmadığımız sınavlar için kural uydurmayız; o sınavın resmî kılavuzuna bağlanırız. Kurallar her yıl değişebilir: geçerli olan her zaman kılavuzdur, listeyi sınavdan önce kılavuzla karşılaştır.',
         'İstersen kaygını yazabilirsin. Yazdıkların yalnız cihazında durur, paylaşılmaz, istediğin zaman silersin. Yazmanın herkese iyi geleceğini söylemiyoruz; denemek istersen alan senin.',
         'Gece 00.00–04.00 arasında çalışmaya başlarken, gece başına bir kez, yargılamadan bir uyku hatırlatması görürsün.'
       ] },
@@ -89,10 +131,20 @@
         'Dosyayı kaybetmeyeceğin bir yere koy: kendine gönder ya da bulut klasörüne at.',
         'Geri yüklemek için Ayarlar › Verin › “Yedekten geri yükle”ye basıp dosyayı seçersin.',
         'Geri yükleme, cihazdaki öğrenci kayıtlarının yerine yedektekileri yazar ve geri alınamaz. Emin değilsen önce buradaki kayıtların yedeğini al.',
+        'Birden fazla profil varsa yedek yalnız o anda açık olan profilin kayıtlarını kapsar; her profil kendi yedeğini almalıdır.',
         'Yanlış defterindeki soru fotoğrafları yalnız bu cihazda durur, yedeğe girmez: yedekten dönersen ya da cihaz değiştirirsen fotoğraflar gelmez, yazılı kayıtlar gelir.'
       ] },
+      { ad: 'Kardeşler aynı telefonda: profiller', m: [
+        'Ayarlar › Bu telefondaki profiller: her kardeş için ayrı profil açarsınız. Her profilin kayıtları, planı, yanlış defteri, soru fotoğrafları, mektupları ve ayarları ayrı durur; profiller birbirini görmez. Şu anki kayıtların “ilk profil” olarak aynen kalır, hiçbiri silinmez ya da taşınmaz.',
+        'Birden fazla profil varsa masa her açılışta “Kim çalışıyor?” diye sorar. İstersen profilini 4 haneli bir PIN ile kilitlersin. Bu kilit şifreleme değildir: yalnız masayı açarken yanlışlıkla ya da merakla bakmayı engeller; telefonun ekran kilidi yerine geçmez.',
+        'PIN’i unutursan geri getirilemez; tek yol o profili ve kayıtlarını silmektir. Bu yüzden her profilin düzenli yedek alması iyi olur. Profil silmek her zaman senden açık onay ister.'
+      ] },
+      { ad: 'Erişilebilirlik', m: [
+        'Ayarlar › Görünüm: tema olarak “Yüksek kontrast” (siyah zemin, beyaz yazı, sarı vurgu) ve “Yazı boyutu: Büyük” seçilebilir. Cihazının “hareketi azalt” ayarı açıksa masa animasyonları azalır.',
+        'Ayarlar › Erişilebilirlik › Sesli okuma: açarsan üst çubukta “Bu ekranı sesli oku” düğmesi çıkar. Okuma cihazının kendi Türkçe sesiyle yapılır; internet gerekmez ve hiçbir şey dışarı gönderilmez. Cihazında Türkçe ses yoksa masa bunu açıkça söyler; başka dilde bir sesle Türkçe okutmaz.'
+      ] },
       { ad: 'Kayıtların nerede durur?', m: [
-        'Bütün kayıtların yalnız bu cihazda, bu tarayıcının içinde durur. Bizim sunucumuza gitmez.',
+        'Bütün kayıtların yalnız bu cihazda, bu tarayıcının içinde durur. Bizim sunucumuza gitmez. Aynı telefonu paylaşan kardeşler için her profil ayrı bir kayıt alanıdır.',
         'Bu yüzden başka telefonda ya da başka tarayıcıda kayıtların kendiliğinden görünmez.',
         'Tarayıcı verilerini (site verisi, geçmiş) silersen kayıtların da silinir. Yedek dosyası tek kopyandır.',
         'iPhone ve iPad’de Safari, yedi gün açılmayan sitelerin kayıtlarını silebilir. Uygulamayı ana ekrana ekle ve ara sıra yedek al.'
@@ -227,7 +279,14 @@
         'Bu sayfa kimseye kendiliğinden bir şey göndermez; ek çalışma karekodunu siz gösterirsiniz.'
       ] }
     ] },
-    { kod: 'sss', ad: 'Sık sorulanlar', alt: 'En çok sorulan altı soru.', bolumler: [
+    { kod: 'sss', ad: 'Sık sorulanlar', alt: 'Farkımız ve en çok sorulan sorular.', bolumler: [
+      { ad: 'Çalışma Masası’nın farkı nedir?', m: [
+        'Şu an ücretsiz. İleride herkese aynı, uygun bir yıllık ücret olacak; olursa en az üç ay önce duyurulur.',
+        'Masa soruyu çözmez, ders anlatmaz. Çalışmanı, tekrarını ve yanlışlarını düzenler; düşünmeyi sen yaparsın, masa kolaylaştırır.',
+        'Verilerin telefonundan çıkmaz. Kayıtların, fotoğrafların ve mektupların yalnız cihazında durur; hesap istenmez.',
+        'Kardeşlerin profilleri ayrıdır: aynı telefonu paylaşırsanız her biriniz kendi kayıtlarını görür, birbirinizi görmezsiniz.',
+        'Kâğıt masa vardır: haftalık planını tek sayfa A4 olarak yazdırıp kâğıtta çalışabilir, karekodla telefonda işaretleyebilirsin.'
+      ] },
       { ad: 'Telefon değişirse ne olur?', m: [
         'Kayıtlar eski cihazda kalır; yeni cihaza kendiliğinden geçmez.',
         'Eski cihazda Ayarlar › Verin › “Yedek al” ile dosyayı indirip kendinize gönderin.',
@@ -240,7 +299,7 @@
         'Karekod yan yana iki cihaz arasında okutulabilir; karşı cihazın sayfayı açabilmesi için internet gerekebilir.'
       ] },
       { ad: 'Ücretli mi?', m: [
-        'Şu an ücretsiz. İleride öğrenci masası için herkese aynı, yıllık bir ücret gelecek; en az üç ay önceden duyururuz, kayıtların kilitlenmez. Veli sayfası ve öğretmen ekranı hep ücretsizdir. Reklam yoktur.',
+        'Şu an ücretsiz. İleride öğrenci masası için herkese aynı, uygun bir yıllık ücret olacak; en az üç ay önceden duyururuz, kayıtların kilitlenmez. Veli sayfası ve öğretmen ekranı hep ücretsizdir. Reklam yoktur.',
         'Ödemesen de eski kayıtlarını her zaman görür, yedeğini alırsın; yeni kayıt ve plan özellikleri üyelikle açılır. Ücret başlayınca ilk 7 gün ücretsiz deneyebilirsin.'
       ] },
       { ad: 'Hesap açmak gerekir mi?', m: [

@@ -84,7 +84,7 @@
         el('div', { class: 'kg-alt-yazi' },
           el('p', null, el('b', 'Planlı çalışma: '), T.dkYaz(tp.toplam) + (tp.dis ? ' · dışarıdan ders: ' + T.dkYaz(tp.dis) : '')),
           el('p', null, 'Kâğıtta yaptıklarını işaretle; sonra karekodu telefonla okut, aynı kutuları masada tek dokunuşla işaretle. Karekod yalnız senin cihazında işe yarar.'),
-          el('p', { class: 'kg-ince' }, 'Kahyon Çalışma Masası · ücretsiz · kayıtlar yalnız öğrencinin cihazında durur.')));
+          el('p', { class: 'kg-ince' }, 'Kahyon Çalışma Masası · şu an ücretsiz · kayıtlar yalnız öğrencinin cihazında durur.')));
     return el('section', { class: 'kg-sayfa', 'aria-label': (bos ? 'Boş haftalık çalışma çizelgesi' : 'Haftalık plan') + (say > 1 ? ', sayfa ' + no + '/' + say : '') },
       el('header', { class: 'kg-ust' },
         el('div', null, el('h2', { class: 'kg-baslik' }, 'Haftalık çalışma planı' + (say > 1 ? ' · sayfa ' + no + '/' + say : '')),
