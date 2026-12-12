@@ -501,3 +501,14 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .kr-oneri h3{margin:0 0 4px}
 .kr-oneri p{margin:0}
 @media (min-width:760px){.kr-izgara{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* ───────── Odak modu (madde 7) ───────── */
+body.odak-acik{overflow:hidden}
+.odak-kap{position:fixed;inset:0;z-index:50;background:var(--zemin);color:var(--yazi);display:flex;align-items:center;justify-content:center;padding:max(24px,var(--ustg)) 24px max(24px,var(--altg));overflow-y:auto;text-align:center}
+.odak-ic{width:min(560px,100%);display:flex;flex-direction:column;align-items:center;gap:20px}
+.odak-faz{margin:0;font-size:1.25rem;font-weight:600;color:var(--vurgu-yazi)}
+.odak-sure{font-size:clamp(4rem,26vw,9rem);line-height:1.05;font-weight:700;letter-spacing:.02em;color:var(--yazi)}
+.odak-mesaj{margin:0;font-size:1.125rem}
+.odak-cubuk{width:100%}
+.odak-dugme{justify-content:center}
+.odak-not{margin:0;max-width:44ch}
