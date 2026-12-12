@@ -18,7 +18,7 @@
     { ad: 'Cihazlar arası eşitleme (yalnız açarsan)', dosya: 'api.kahyonmasa.com.tr', ne: 'Kayıtların cihazında kilitlenip api.kahyonmasa.com.tr’ye gider; anahtar sende kalır, biz okuyamayız. Açmazsan hiçbir şey gitmez; Ayarlar’dan kapatınca sunucudaki kayıt içeriği silinir.' },
     { ad: 'Çevrimdışı kopya', dosya: 'masanın kendi dosyaları', ne: 'Masanın dosyaları internetsiz açılsın diye cihaza kaydedilir.' }
   ];
-  var DIS = 'Masa, kendi sitesi dışındaki bir adrese yalnız sen istersen bağlanır: “Burada oynat” dediğin videoda YouTube’un çerezsiz oynatıcısı (youtube-nocookie.com) yüklenir; dış bağlantıları sen tıklayınca kurumun sitesi yeni sekmede açılır.';
+  var DIS = 'Masa, kendi sitesi dışındaki bir adrese yalnız sen istersen bağlanır: “Burada oynat” dediğin videoda YouTube’un çerezsiz oynatıcısı (youtube-nocookie.com) yüklenir, kaldığın yer yalnız cihazında (eşitleme açıksa kilitli olarak diğer cihazlarında) tutulur; dış bağlantıları sen tıklayınca kurumun sitesi yeni sekmede açılır.';
 
   function metin(tag, s, sinif, id) { var e = document.createElement(tag); e.textContent = s; if (sinif) e.className = sinif; if (id) e.id = id; return e; }
 

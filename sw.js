@@ -67,6 +67,7 @@ var DOSYALAR = [
   'js/ogrenci/analiz.js',
   'js/ogrenci/deneme.js',
   'js/ogrenci/hedef.js',
+  'js/ogrenci/videokonum.js',
   'js/ogrenci/video.js',
   'js/ogrenci/notlar.js',
   'js/ogrenci/rozet.js',

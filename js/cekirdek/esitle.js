@@ -9,7 +9,7 @@
                        · silme: taban'da olup bir yanda silinmiş ve öbür yanda değişmemiş kayıt silinir; öbür yanda değişmişse kayıt KALIR (düzenleme silmeyi yener);
                          mezar taşı (id → zaman, içerik özeti) tabanı olmayan cihazda dirilmeyi önler;
                        · nesne koleksiyonları anahtar anahtar birleşir; çakışmada koleksiyonun son değişiklik zamanı yeniyi seçer; gün kayıtlarında oturumlar birleşir;
-                       · 'videoKonum' (video id → saniye) için en büyük saniye kazanır.
+                       · 'videoKonum' (video id → {sn, sure, z} ya da saniye) için yeni yazılan (z) kazanır; z yoksa ya da eşitse en büyük saniye.
                        GÜVENLİK KİLİDİ: birleşik sonuç yerelden (silme kuralları dışında) kayıt eksiltiyorsa hiçbir şey yazılmaz.
    4) Motor          : aç → /surum → gerekirse /oku → birleştir → yerelde uygula (öncesinde yedek, en çok 3) → /yaz (409 ise en çok 3 kez yeniden).
                        Çözülemeyen/bilinmeyen sürümlü uzak veri için hiçbir şey yazılmaz.
@@ -28,7 +28,7 @@
   var BICIM_DUZ = 0, BICIM_SIKISIK = 1, PAKET_SURUM = 1;
   var MAX_B64 = 5600000, HIZLI_B64 = 60000;
   var DISLA = ['ayarlar', 'sayac'];                             // eşitlenmeyen koleksiyonlar
-  var EK_NESNE = ['videoKonum'];                                // veri.js listesinde olmayan, birleştirme kuralı burada yazılı
+  var EK_NESNE = ['videoKonum'];                                // veri.js listesi yüklenmese de eşitlenir; birleştirme kuralı burada yazılı
   var MEZAR_GUN = 180, MEZAR_EN = 1000, YEDEK_EN = 3;
   var KALDI_ARALIK = 5 * 60000;
 
@@ -163,7 +163,7 @@
 
   function koleksiyonlar() {
     var K = g.CM && CM.veri && CM.veri.koleksiyonlar ? CM.veri.koleksiyonlar : { nesne: [], dizi: [] };
-    var nesne = K.nesne.concat(EK_NESNE).filter(function (a) { return DISLA.indexOf(a) < 0; });
+    var nesne = K.nesne.concat(EK_NESNE).filter(function (a, i, L) { return DISLA.indexOf(a) < 0 && L.indexOf(a) === i; });
     var di = K.dizi.filter(function (a) { return DISLA.indexOf(a) < 0; });
     return { nesne: nesne, dizi: di, hepsi: di.concat(nesne) };
   }
@@ -299,11 +299,16 @@
     return { v: out };
   }
   function konumSayi(x) { return typeof x === 'number' ? x : (duz(x) && typeof x.sn === 'number' ? x.sn : null); }
+  function konumZaman(x) { return duz(x) && typeof x.z === 'string' ? x.z : ''; }
   function ozelKural(ad) {
     return function (yol, b, l, r, ctx) {
       if (ad === 'videoKonum' && yol.length === 2) {
         var a = konumSayi(l), c = konumSayi(r);
-        if (a !== null && c !== null) return { v: c > a ? r : l };     // video başına en büyük izlenen saniye
+        if (a !== null && c !== null) {
+          var za = konumZaman(l), zc = konumZaman(r);
+          if (za && zc && za !== zc) return { v: zc > za ? r : l };      // son yazılan konum (başa sarıp yeniden izleme de korunur)
+          return { v: c > a ? r : l };                                   // zaman yoksa: en büyük izlenen saniye
+        }
       }
       if (ad === 'gunler' && yol.length === 2) return gunBirlestir(b, l, r, ctx);
       return undefined;

@@ -69,6 +69,10 @@
 .vd-kutu{flex:none;width:24px;height:24px;accent-color:var(--vurgu)}
 .vd-oynatici{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:var(--r2);overflow:hidden}
 .vd-cerceve{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vd-kart .cubuk.vd-ince{height:6px}
+.vd-konum{margin:0;font-size:.875rem;color:var(--yazi2)}
+.vd-oyn-alt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+.vd-oyn-alt p{margin:0;flex:1 1 240px}
 
 /* ───────── Notlar ───────── */
 .nt-arac{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
