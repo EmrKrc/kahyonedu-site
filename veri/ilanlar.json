@@ -1,1665 +1,9 @@
 {
  "surum": 1,
- "sonGuncelleme": "2026-12-05T03:35:58+03:00",
+ "sonGuncelleme": "2026-12-13T00:46:43+03:00",
  "kaynak": "https://kamuilan.sbb.gov.tr/",
  "aciklama": "Cumhurbaşkanlığı kamu ilan sayfasından (kamuilan.sbb.gov.tr) otomatik derlenmiştir. Alanlar ilan metninden kural tabanlı çıkarılmıştır; ilanın tamamı için geçerlidir, pozisyon bazında değildir; null = ilan metninde / okunamadı. Yanlış ya da eksik olabilir. Şartların tamamı için resmî ilanı okuyun; başvuru yalnız kurumun kendi kanalından yapılır.",
  "ilanlar": [
-  {
-   "id": "c2aae6dcdb99",
-   "kurum": "BARTIN ÜNİVERSİTESİ",
-   "baslik": "1 SÖZLEŞMELİ PERSONEL ALACAK",
-   "tur": "sözleşmeli personel",
-   "yayin": "2026-11-20",
-   "basvuru": {
-    "bas": "2026-11-20",
-    "bit": "2026-12-05",
-    "metin": "20 Kasım - 5 Aralık"
-   },
-   "kontenjan": 1,
-   "ogrenim": [
-    "onlisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P93",
-      "enAz": 60
-     }
-    ]
-   },
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": [
-    "Bartın"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=dPRVY%2fsqOKvbLWmH5zxGX0iDSCA1sqZfDGvlAzbMYuLZxo9xU5YPDdP3zx85raKkfS71dna4JzU2LF%2bPyY9ZgZGjjyZb66LX7Dw52aXoGObhY3Y951KpW6VYnW8AVeij",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "6557cf5f9c7e",
-   "kurum": "ADLİ TIP KURUMU BAŞKANLIĞI",
-   "baslik": "181 SÖZLEŞMELİ PERSONEL ALACAK",
-   "tur": "sözleşmeli personel",
-   "yayin": "2026-11-20",
-   "basvuru": {
-    "bas": "2026-11-30",
-    "bit": "2026-12-06",
-    "metin": "30 Kasım - 6 Aralık"
-   },
-   "kontenjan": 181,
-   "ogrenim": [
-    "ortaogretim",
-    "onlisans",
-    "lisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P3",
-      "enAz": 70
-     },
-     {
-      "tur": "P93",
-      "enAz": 70
-     },
-     {
-      "tur": "P94",
-      "enAz": 70
-     }
-    ]
-   },
-   "yas": {
-    "enCok": 30,
-    "enAz": 18
-   },
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "ehliyet",
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=agBI3LEjFfxaemWR9uNUbqY5mXKg1jdXuLGqRClWQ6GDF%2bsmn93%2b653gfoYvYg066U9uzB%2fq0dv2zzvTtxq901ol4BlcA5FXI8CbQmWoIL87Uxsx27kaFTBdM%2bdrbNk8",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "bd28c1393a9f",
-   "kurum": "DOĞU KARADENİZ KALKINMA AJANSI",
-   "baslik": "1 UZMAN ALACAK",
-   "tur": "diğer",
-   "yayin": "2026-11-02",
-   "basvuru": {
-    "bas": "2026-11-23",
-    "bit": "2026-12-06",
-    "metin": "23 Kasım - 6 Aralık"
-   },
-   "kontenjan": 1,
-   "ogrenim": [
-    "lisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P12",
-      "enAz": 80
-     },
-     {
-      "tur": "P14",
-      "enAz": 80
-     },
-     {
-      "tur": "P24",
-      "enAz": 80
-     },
-     {
-      "tur": "P29",
-      "enAz": 80
-     },
-     {
-      "tur": "P34",
-      "enAz": 80
-     }
-    ]
-   },
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": [
-    "yabancı dil belgesi (YDS/YÖKDİL)"
-   ],
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=GP%2fwryhXh73MPpJlf7DKxSr%2fMVTkDtRwX71tY2cBnhsJukrKPms84squEogaeGWzYDDXLLunwhAmzaongCPUcr62WEZqzEJQGGRWbAZ6lPE7uhdbMO1erI7UJtEMRz%2br",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "d07807b3fbdd",
-   "kurum": "ANKARA YILDIRIM BEYAZIT ÜNİVERSİTESİ",
-   "baslik": "1 SÖZLEŞMELİ BİLİŞİM PERSONELİ ALACAK",
-   "tur": "sözleşmeli personel",
-   "yayin": "2026-11-23",
-   "basvuru": {
-    "bas": "2026-11-23",
-    "bit": "2026-12-07",
-    "metin": "23 Kasım - 7 Aralık"
-   },
-   "kontenjan": 1,
-   "ogrenim": [
-    "lisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P3",
-      "enAz": null
-     }
-    ]
-   },
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": [
-    "yabancı dil belgesi (YDS/YÖKDİL)"
-   ],
-   "iller": [
-    "Ankara"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "kpss.enAz",
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=vWYMEcxIOkqRN01RR%2bBimlxWjxLGkPQDcnNkecbthVmtXP0zaZcu98VTcvVoO%2bDAHnPb7bUvHHLpRxervnoFioRXRlXCz%2f1AK6Ev7emF3mNl9%2bwReOwQS4vjzs13Acr1",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "7d43101dbc1b",
-   "kurum": "BOZKÖY BELEDİYE BAŞKANLIĞI",
-   "baslik": "İPTAL İLANI",
-   "tur": "iptal ilanı",
-   "yayin": "2026-11-27",
-   "basvuru": {
-    "bas": "2026-11-27",
-    "bit": "2026-12-07",
-    "metin": "27 Kasım - 7 Aralık"
-   },
-   "kontenjan": null,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=89I%2bXqaFEN0cXCKQKhXv8k1yhVrES2jR8lE1%2fNvQGMNT7D3M%2fKd0OfgMS2rMZWYKFodx9ySxmxoUw2kpePeaIzT%2bvSYjfK%2fIUNYn9EkPu48rSq2%2fTR3Fh12uPkjN1yQY",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "0ea0ff466d6d",
-   "kurum": "DÜZCE ÜNİVERSİTESİ",
-   "baslik": "Düzeltme İlanı Öğretim Üyesi",
-   "tur": "düzeltme ilanı",
-   "yayin": "2026-11-26",
-   "basvuru": {
-    "bas": "2026-11-26",
-    "bit": "2026-12-07",
-    "metin": "26 Kasım - 7 Aralık"
-   },
-   "kontenjan": null,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=tAVDxlKBSEP%2b6QhonQvPtpuOEdq5Hyw%2blTm%2bHxmEGng8cger5PA7ZqufAvAqFjGJGXccLvSQgRjywy%2bEC4ufUYse1IAUn%2b6o85BX49%2bNtwkowhMTOfkroGgcqKN4OiPW",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "ca610b818a76",
-   "kurum": "DÜZCE ÜNİVERSİTESİ",
-   "baslik": "Düzeltme İlanı Öğretim Görevlisi",
-   "tur": "düzeltme ilanı",
-   "yayin": "2026-11-26",
-   "basvuru": {
-    "bas": "2026-11-26",
-    "bit": "2026-12-07",
-    "metin": "26 Kasım - 7 Aralık"
-   },
-   "kontenjan": null,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=3Uv%2bLMrCSCCnL9lK6YYuShU1BT1VCwRFNG%2bkdl84B2Km2yEgG0Gy%2fjnUHEHz9dIYnxeWB6Cfzru%2fWi8dWGCRzWtotnCqGirU9eBUPqpTzo9yTacNuNBtBSZBdxfwyXHH",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "90e313748473",
-   "kurum": "DÜZCE ÜNİVERSİTESİ",
-   "baslik": "4 ÖĞRETİM ÜYESİ ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-23",
-   "basvuru": {
-    "bas": "2026-11-23",
-    "bit": "2026-12-07",
-    "metin": "23 Kasım - 7 Aralık"
-   },
-   "kontenjan": 4,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": [
-    "Düzce"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=x9Mp2tt6TUuq7joa1SqnIoT%2bpaiwriYZEtEiKzh%2b%2bMri21M7Pz7cNNhLBtsGkGFFU3xiAY8fi7FQ9CL1RwAHTT3q7bfUEVZ0dmb9rmwfM%2bf5AldhSBJwqvzhcg%2bJ5Q58",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "1ccba20f53ca",
-   "kurum": "DÜZCE ÜNİVERSİTESİ",
-   "baslik": "5 ÖĞRETİM ÜYESİ ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-23",
-   "basvuru": {
-    "bas": "2026-11-23",
-    "bit": "2026-12-07",
-    "metin": "23 Kasım - 7 Aralık"
-   },
-   "kontenjan": 5,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": [
-    "Düzce"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=VlIScc%2bLNpScgjDBcrBG%2bxVVHK4S1PvH9p0iW7qk7Pxt%2bQ40IuGCJnpAUQBTIS2MxjZLdci81ZKX7JPH7Tis7KpL3sP8c1Ip1hWL4v%2fRe5YvQg0OGnGqtN7Mt2pUKb0u",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "0de45dd69632",
-   "kurum": "ET VE SÜT KURUMU GENEL MÜDÜRLÜĞÜ",
-   "baslik": "11 SüREKLİ İŞÇİ ALACAK",
-   "tur": "işçi alımı",
-   "yayin": "2026-12-02",
-   "basvuru": {
-    "bas": "2026-12-02",
-    "bit": "2026-12-07",
-    "metin": "2 Aralık - 7 Aralık"
-   },
-   "kontenjan": 11,
-   "ogrenim": [
-    "ortaogretim"
-   ],
-   "kpss": {
-    "gerekli": false,
-    "sartlar": []
-   },
-   "yas": null,
-   "ehliyet": [
-    "CE"
-   ],
-   "sertifika": [
-    "SRC belgesi",
-    "psikoteknik belgesi"
-   ],
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "ogrenim",
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=HJyTo0ILNK4m6L6iunZi6mmSKlBDFxrEV%2bC1qzaMkM3KL7clqJvDbdUPXOdPfck2V%2f283UDbgFYU63oRYMBSnXBzKTM4uZBuEhVZMVvQKnDKiddxp3pTBhH2YDHZdpIw",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "582edb19e0b1",
-   "kurum": "ET VE SÜT KURUMU GENEL MÜDÜRLÜĞÜ",
-   "baslik": "2 ENGELLİ İŞÇİ ALACAK",
-   "tur": "işçi alımı",
-   "yayin": "2026-12-02",
-   "basvuru": {
-    "bas": "2026-12-02",
-    "bit": "2026-12-07",
-    "metin": "2 Aralık - 7 Aralık"
-   },
-   "kontenjan": 2,
-   "ogrenim": [
-    "ortaogretim"
-   ],
-   "kpss": {
-    "gerekli": false,
-    "sartlar": []
-   },
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": [
-    "engelli"
-   ],
-   "belirsiz": [
-    "ogrenim",
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=MzcgIrpJjsXB2mf%2buIWfQcmCrAtOt%2b2oPXNPGfb7TPwXNEJxt7gVjP8Obv%2bTnsEYfFgGseCMYH%2baAXXXZO6QpXVA%2bDuKt5XqMnueKVDW8Yijlvs%2bY5Gl%2fEUzWPiK5qgC",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "62a0e9b347e6",
-   "kurum": "ET VE SÜT KURUMU GENEL MÜDÜRLÜĞÜ",
-   "baslik": "2 ESKİ HüKüMLÜ İŞÇİ ALACAK",
-   "tur": "işçi alımı",
-   "yayin": "2026-12-02",
-   "basvuru": {
-    "bas": "2026-12-02",
-    "bit": "2026-12-07",
-    "metin": "2 Aralık - 7 Aralık"
-   },
-   "kontenjan": 2,
-   "ogrenim": [
-    "ortaogretim"
-   ],
-   "kpss": {
-    "gerekli": false,
-    "sartlar": []
-   },
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": [
-    "eski hükümlü"
-   ],
-   "belirsiz": [
-    "ogrenim",
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=kD%2flJnXN%2fGvjJfz7H56Td8p68JFgmf2CU630uBU648HPsovKuOnxb1T3Eo1pWvhY6Tp6FjYvJxTGHDiO2oIb8xFnXZTwz%2b5jN8rwNzF44gGkSu2tZkGdRoVI%2fYg3tryX",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "dc8e46f80171",
-   "kurum": "GAZİANTEP İSLAM BİLİM VE TEKNOLOJİ ÜNİVERSİTESİ",
-   "baslik": "1ADET DOKTOR ÖĞRETİM ÜYESİ İPTAL İLANI",
-   "tur": "iptal ilanı",
-   "yayin": "2026-11-28",
-   "basvuru": {
-    "bas": "2026-11-28",
-    "bit": "2026-12-07",
-    "metin": "28 Kasım - 7 Aralık"
-   },
-   "kontenjan": null,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=gWHXB6A7QGE9HHvwLWLF7CXEcAPe%2b%2ftoozZMhvR2qp%2bOEHyZ3yNU9aP97OzhFbl4yv45r7tkXMKB0gRV4aBMgMsC1hPHPqp9vP0YUxNZb5CmcK44vDXTzbiZwj%2b1fEYy",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "3894f29294e6",
-   "kurum": "JANDARMA GENEL KOMUTANLIĞI",
-   "baslik": "9000 UZMAN ERBAŞ TEMİN EDİLECEKTİR.",
-   "tur": "askerî personel",
-   "yayin": "2026-11-23",
-   "basvuru": {
-    "bas": "2026-11-23",
-    "bit": "2026-12-07",
-    "metin": "23 Kasım - 7 Aralık"
-   },
-   "kontenjan": 9000,
-   "ogrenim": [
-    "ortaogretim",
-    "onlisans",
-    "lisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P3",
-      "enAz": 50
-     },
-     {
-      "tur": "P93",
-      "enAz": 50
-     },
-     {
-      "tur": "P94",
-      "enAz": 50
-     }
-    ]
-   },
-   "yas": {
-    "enCok": 27,
-    "enAz": null
-   },
-   "ehliyet": [
-    "G"
-   ],
-   "sertifika": [
-    "MEB onaylı sertifika/belge",
-    "mesleki yeterlilik belgesi (MYK)",
-    "ustalık belgesi",
-    "kalfalık belgesi",
-    "iş makinesi operatör belgesi"
-   ],
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "kpss.enAz",
-    "yas",
-    "ehliyet",
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=SrVNhWeakjC%2fUEbk0wZ1okMBriBwP5A04KvpPfHAbq97gKzlg7mUUuzjjt4nzov4b5Lv1GyiuwDfePiBP64Rf2A4%2bgVPDQ2SCXv%2bZ8geH0gNe00CfpAJGgPITZ5X%2bpvo",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "86324f6680fc",
-   "kurum": "KÜTAHYA DUMLUPINAR ÜNİVERSİTESİ",
-   "baslik": "21 ÖĞRETİM ÜYESİ ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-23",
-   "basvuru": {
-    "bas": "2026-11-23",
-    "bit": "2026-12-07",
-    "metin": "23 Kasım - 7 Aralık"
-   },
-   "kontenjan": 21,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": [
-    "Kütahya"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=Ow2xjVPbNEAKN%2f2W8jDzKTQ7sINkR2Y0mg0SKnqOFjfFUsDwvWeVoW2L9ZLitqSBYLbyz8SRH%2bhzZ%2fgAuXhAcBP1UvnJWKp4qLmmXZP3t4Gu0tv9rsT4p8dLEHLDijLl",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "c7a409e3aae5",
-   "kurum": "SAKARYA ÜNİVERSİTESİ",
-   "baslik": "İPTAL İLANI",
-   "tur": "iptal ilanı",
-   "yayin": "2026-11-26",
-   "basvuru": {
-    "bas": "2026-11-26",
-    "bit": "2026-12-07",
-    "metin": "26 Kasım - 7 Aralık"
-   },
-   "kontenjan": null,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=Zs3B%2bvKSSmyK7d8eeyIAraV8J3x9WfBZBfTLQnLkWlUdd4rGFe9IqUJfxqWyXac1%2by7m%2fnztmxcPGjaieeWprTWdFeEW2RFQRLG4ZNxypbwEyU8ctDQ8hen9fMz9Zdoy",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "b93abbfe3a45",
-   "kurum": "TARSUS ÜNİVERSİTESİ",
-   "baslik": "3 ÖĞRETİM ELEMANI ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-23",
-   "basvuru": {
-    "bas": "2026-11-23",
-    "bit": "2026-12-07",
-    "metin": "23 Kasım - 7 Aralık"
-   },
-   "kontenjan": 3,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=zI0n9inKyThbPv02qW4wihF4ceQSf22jBhPJWlcB486QvduO0F6EUHSe4mQYXazm2BH6DC5yXozpAs8gwMmgWydqWMipu2L8QSi17jOm87GttIzyGRyw98jdz9G0WCRZ",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "b6943171f8f6",
-   "kurum": "TÜRK AKREDİTASYON KURUMU",
-   "baslik": "3 SÖZLEŞMELİ KORUMA VE GÜVENLİK PERSONELİ ALACAK",
-   "tur": "sözleşmeli personel",
-   "yayin": "2026-11-23",
-   "basvuru": {
-    "bas": "2026-11-23",
-    "bit": "2026-12-07",
-    "metin": "23 Kasım - 7 Aralık"
-   },
-   "kontenjan": 3,
-   "ogrenim": [
-    "onlisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P93",
-      "enAz": 70
-     }
-    ]
-   },
-   "yas": {
-    "enCok": 35,
-    "enAz": 18
-   },
-   "ehliyet": null,
-   "sertifika": [
-    "özel güvenlik görevlisi kimlik kartı"
-   ],
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=oVVT%2bG2MHwbDFbeUHpeybnKg34AYpr4zYYX3oMM39i0eAHSYrOlIAYg3008J9F%2fRFMySuU4r0wipDToWKl5HRTifvt3EHd4u3cYXd9v4g9rb4yXd%2fL4Sph7m0%2bimiJse",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "7ad65db3b99d",
-   "kurum": "İSTANBUL MEDENİYET ÜNİVERSİTESİ",
-   "baslik": "27 ÖĞRETİM ÜYESİ ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-21",
-   "basvuru": {
-    "bas": "2026-11-21",
-    "bit": "2026-12-07",
-    "metin": "21 Kasım - 7 Aralık"
-   },
-   "kontenjan": 27,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": [
-    "İstanbul"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=Jd8RGd5Ri6qNfXZ4i5Dw0fqx04SDv%2fH%2b7pBmdI2z4kdYc0oiKp5966HMoER5AxLHFRFoEMUjLLWpohIla%2fdHiGwiRvZKz%2brzI%2bi2%2faH4oOgsw7UNntMsq06b4tYWylQ5",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "879efe179257",
-   "kurum": "İÇİŞLERİ BAKANLIĞI",
-   "baslik": "60 KAYMAKAM ADAYI ALACAK",
-   "tur": "uzman yardımcısı / kariyer meslek",
-   "yayin": "2026-11-19",
-   "basvuru": {
-    "bas": "2026-12-01",
-    "bit": "2026-12-07",
-    "metin": "1 Aralık - 7 Aralık"
-   },
-   "kontenjan": 60,
-   "ogrenim": [
-    "lisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P32",
-      "enAz": 70
-     }
-    ]
-   },
-   "yas": {
-    "enCok": 35,
-    "enAz": null
-   },
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=Itl7RlpstneneKSKhvIjX5LrrRF8aHDRZTGyttscGfTWVayIrY3vAsKJXAS3coBiWxkY91eawzk0t7L2d9rWTENDUdqq3jrPn7frxsxFPITEM6L8wvzExKP0nLmS6ZqV",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "8bda565585fc",
-   "kurum": "ESKİŞEHİR TEKNİK ÜNİVERSİTESİ",
-   "baslik": "3 ADET ÖĞRETİM ÜYESİ ALIMI",
-   "tur": "akademik personel",
-   "yayin": "2026-09-25",
-   "basvuru": {
-    "bas": "2026-09-25",
-    "bit": "2026-12-08",
-    "metin": "25 Eylül - 8 Aralık"
-   },
-   "kontenjan": 3,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": [
-    "Eskişehir"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=9NNndcRTzLs0kPxaD8PP%2f5l0zxlwkThoAnTnLc1Hm8dWk3GQEd%2bOnrbDDEpNPRKN6vTZN5kHwyz0fQ5xty7B%2fOTt1LBqyTCls8MrUi8jYqydAoIBYPJvtlRw3wVTKK3c",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "1c14cdb87a24",
-   "kurum": "MARMARA ÜNİVERSİTESİ",
-   "baslik": "4 ÖĞRETİM ELEMANI ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-24",
-   "basvuru": {
-    "bas": "2026-11-24",
-    "bit": "2026-12-08",
-    "metin": "24 Kasım - 8 Aralık"
-   },
-   "kontenjan": 4,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=pQIrYhEPibIj36Mz7d23Qvye%2fm6ZEpSYmC%2fWGmIx1A9NH19HsJk4iIFofjnQHa63bEzMyiJDFRtNLW%2b8I4DYfO9Qc2cFrIt0K%2bhPI%2fZpEOXTaY%2bmFhEYjAaYCUcziqCE",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "1b4b412809b8",
-   "kurum": "MARMARA ÜNİVERSİTESİ",
-   "baslik": "7 ÖĞRETİM ÜYESİ ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-24",
-   "basvuru": {
-    "bas": "2026-11-24",
-    "bit": "2026-12-08",
-    "metin": "24 Kasım - 8 Aralık"
-   },
-   "kontenjan": 7,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=2y%2fa5jgKkJ%2flVr5JZXVFSye1vhXv7WHdfa2Gv%2byLeg0x3BddLaA12F36YFg1OfPGsXpBY1XpGLLn6u7MGkLKUnSNgAdZsH9%2fyeabfUYmaB5i9tsGY68UqJZ%2fNVMzXaok",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "38bbd69351d5",
-   "kurum": "ÇANAKKALE ONSEKİZ MART ÜNİVERSİTESİ",
-   "baslik": "23 ÖĞRETİM ÜYESİ ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-24",
-   "basvuru": {
-    "bas": "2026-11-24",
-    "bit": "2026-12-08",
-    "metin": "24 Kasım - 8 Aralık"
-   },
-   "kontenjan": 23,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": [
-    "Çanakkale"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=8IeibxMi6METNwiAaeoxgiJeKL7B7lkc6XHUrAy1ahEtxxMGr1bM2Awb9kgP56Ww8U%2fu9cZoEJveGC8qssfoG0C1UA7LjeyUm2svJDaFRGruRt4WOgUbu83y7Ssa2%2bat",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "fbc36f982ed8",
-   "kurum": "ÇANAKKALE ONSEKİZ MART ÜNİVERSİTESİ",
-   "baslik": "ÇANAKKALE ONSEKİZ MART ÜNİVERSİTESİ 2 ÖĞRETİM ELEMANI ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-24",
-   "basvuru": {
-    "bas": "2026-11-24",
-    "bit": "2026-12-08",
-    "metin": "24 Kasım - 8 Aralık"
-   },
-   "kontenjan": null,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": [
-    "Çanakkale"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "kontenjan"
-   ],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=8EKOE%2by70kGvSwctN1DuRajVEFa%2fWc5M89On7jO77bFneONUuSnXB5yE6P7juaIp%2bGOkymHi4SgUt2UVMxUwzGM9VYyB%2b3R1LmNpAt034a%2bnVVCzZiakr0QnGOOXQ%2bBN",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "1dbea0a90b1c",
-   "kurum": "ELAZIĞ İL ÖZEL İDARESİ",
-   "baslik": "3 SÖZLEŞMELİ PERSONEL ALACAK",
-   "tur": "sözleşmeli personel",
-   "yayin": "2026-10-28",
-   "basvuru": {
-    "bas": "2026-11-30",
-    "bit": "2026-12-09",
-    "metin": "30 Kasım - 9 Aralık"
-   },
-   "kontenjan": 3,
-   "ogrenim": [
-    "lisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P3",
-      "enAz": 60
-     }
-    ]
-   },
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": [
-    "Elazığ"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=ikIbr72InqFjyOsoOukGnoYWaW6wk%2fjGeJ6zTTfeJe2kco9x1cZ2iXjBC1C6a7RESAooeLpi8xaIEX4kFWSrrH4dZkCKUzhvGqja5RGtjavzBYEK0ic0oeJKWSlh%2fsau",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "f0adecaef054",
-   "kurum": "GELİR İDARESİ BAŞKANLIĞI",
-   "baslik": "22 SÖZLEŞMELİ AVUKAT ALACAK",
-   "tur": "sözleşmeli personel",
-   "yayin": "2026-11-27",
-   "basvuru": {
-    "bas": "2026-12-02",
-    "bit": "2026-12-09",
-    "metin": "2 Aralık - 9 Aralık"
-   },
-   "kontenjan": 22,
-   "ogrenim": [
-    "lisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P3",
-      "enAz": 70
-     }
-    ]
-   },
-   "yas": {
-    "enCok": 35,
-    "enAz": null
-   },
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=huTm0a9NUMkoJJrNWtO8eUUhQcNi7kAQacFGkkEN9kDjTb578JqyRG7eTT5XIJREV3T95wwnldZm%2fx4%2fAv69bQp%2fo41ymT2QJkRQZbA7wdo%2bv6WCx2dkPVLjUbaA6PQ%2f",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "5f744ee87f1e",
-   "kurum": "GELİR İDARESİ BAŞKANLIĞI",
-   "baslik": "45 SÖZLEŞMELİ DESTEK PERSONELİ (HİZMETLİ) ALACAK",
-   "tur": "sözleşmeli personel",
-   "yayin": "2026-11-27",
-   "basvuru": {
-    "bas": "2026-12-02",
-    "bit": "2026-12-09",
-    "metin": "2 Aralık - 9 Aralık"
-   },
-   "kontenjan": 45,
-   "ogrenim": [
-    "ortaogretim"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P94",
-      "enAz": 70
-     }
-    ]
-   },
-   "yas": {
-    "enCok": 35,
-    "enAz": null
-   },
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=3%2bXehzyiduV%2fZwqSeS0U2Zil6VnNJ3KM6nezT%2bVR15680Tqdzy0dGi76emjs3H8R%2f45z4UuyCTsTuDxJF7N%2fVLXCdO8i1lOE0GVnx%2bJBLr4JrE3eR1B6UMtFrnYGM9%2fL",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "0d7771dc197a",
-   "kurum": "GELİR İDARESİ BAŞKANLIĞI",
-   "baslik": "27 SÖZLEŞMELİ DESTEK PERSONELİ (ŞOFÖR) ALACAK",
-   "tur": "sözleşmeli personel",
-   "yayin": "2026-11-27",
-   "basvuru": {
-    "bas": "2026-12-02",
-    "bit": "2026-12-09",
-    "metin": "2 Aralık - 9 Aralık"
-   },
-   "kontenjan": 27,
-   "ogrenim": [
-    "onlisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P93",
-      "enAz": 70
-     }
-    ]
-   },
-   "yas": {
-    "enCok": 35,
-    "enAz": null
-   },
-   "ehliyet": [
-    "D"
-   ],
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=hxjXgQ6CNnhfPQo%2fzbDoy5kP8wevfZ%2bglTBskTcHsqkMxbLablgL6vRdFMCySGI03dsmoeBrHieYpdNffLAQSc6OVCHXa7FXb2C1aaNXKuBOp9apAcMNeKubrhO7nAhl",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "d35372a34317",
-   "kurum": "GELİR İDARESİ BAŞKANLIĞI",
-   "baslik": "21 SÖZLEŞMELİ KORUMA VE GÜVENLİK GÖREVLİSİ ALACAK",
-   "tur": "sözleşmeli personel",
-   "yayin": "2026-11-27",
-   "basvuru": {
-    "bas": "2026-12-02",
-    "bit": "2026-12-09",
-    "metin": "2 Aralık - 9 Aralık"
-   },
-   "kontenjan": 21,
-   "ogrenim": [
-    "onlisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P93",
-      "enAz": 70
-     }
-    ]
-   },
-   "yas": {
-    "enCok": 35,
-    "enAz": null
-   },
-   "ehliyet": null,
-   "sertifika": [
-    "özel güvenlik görevlisi kimlik kartı"
-   ],
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=JYcSdZh009cMcJSeLLawStxkhaNBk%2bMohPlFX%2bgkslNBnQ%2f56%2fgTS5pcywA83WJL%2bU%2fyeq7YwaF%2fJiMNdpiWUzfX85%2fnMgkhHaxFkEFCqZ%2be87mpLxUagvR3XirHKyh0",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "a3140698a5ab",
-   "kurum": "GELİR İDARESİ BAŞKANLIĞI",
-   "baslik": "23 SÖZLEŞMELİ TEKNİKER ALACAK",
-   "tur": "sözleşmeli personel",
-   "yayin": "2026-11-27",
-   "basvuru": {
-    "bas": "2026-12-02",
-    "bit": "2026-12-09",
-    "metin": "2 Aralık - 9 Aralık"
-   },
-   "kontenjan": 23,
-   "ogrenim": [
-    "onlisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P93",
-      "enAz": 70
-     }
-    ]
-   },
-   "yas": {
-    "enCok": 35,
-    "enAz": null
-   },
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=xUKPvUehqeLosxaxwZU%2fn7jt%2fr2G6%2fLbPp0rId%2bG905vI6fXURICShS1KzuQZ%2b1VONGh%2bwbFdONuQVEjTxyTEzyi8LlXuBx5%2fJgEVMgAMERVkfzpdpBNeC%2bTq4sR%2f4lr",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "2447fc3d759c",
-   "kurum": "MANİSA CELAL BAYAR ÜNİVERSİTESİ",
-   "baslik": "22 ÖĞRETİM ELEMANI ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-25",
-   "basvuru": {
-    "bas": "2026-11-25",
-    "bit": "2026-12-09",
-    "metin": "25 Kasım - 9 Aralık"
-   },
-   "kontenjan": 22,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": [
-    "Manisa"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=epCzwr%2f6cnnSjX5WGehwuyGhAaia%2bTmaZbin%2bdy3cDzS0Xb49r7i%2fUrkSs1JMSN3x6zDKox2SgdNErKeMYDrcokhXjzP0%2fAvDjICd1%2f7LV3nMUBiFVkzt0dJ4kJrt8Tq",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "723a35d1032f",
-   "kurum": "AFYONKARAHİSAR SAĞLIK BİLİMLERİ ÜNİVERSİTESİ",
-   "baslik": "3 ÖĞRETİM ELEMANI ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-26",
-   "basvuru": {
-    "bas": "2026-11-26",
-    "bit": "2026-12-10",
-    "metin": "26 Kasım - 10 Aralık"
-   },
-   "kontenjan": 3,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": [
-    "Afyonkarahisar"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=TPSY%2fQ%2f2216k2wEnioX0k8vFOv%2fIf4av3FJIoPJtY8yzX9J8SC0Fao5Az3ehZy6pHKYqY%2fo%2bbncRcWltpA%2fW6CtQS%2fm1ZLTtJ9%2fOCZKoC8NzI2%2frJ8d7iuAOOMMR5h98",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "936721dafd41",
-   "kurum": "AFYONKARAHİSAR SAĞLIK BİLİMLERİ ÜNİVERSİTESİ",
-   "baslik": "19 ÖĞRETİM ÜYESİ ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-26",
-   "basvuru": {
-    "bas": "2026-11-26",
-    "bit": "2026-12-10",
-    "metin": "26 Kasım - 10 Aralık"
-   },
-   "kontenjan": 19,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": [
-    "Afyonkarahisar"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=RxpwQ3uwly5ekQLiX4hQc7wRTBkUi%2bupbgU6blT5TExQAI3GuME2ts1L3XszGaTjbjHQLpn7v7mIPjnF5ggWFw908R%2bFuyWfINQhgjlyOLdZb%2f5m2AvYOw9gYvntj8c7",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "c51112106846",
-   "kurum": "BOĞAZİÇİ ÜNİVERSİTESİ",
-   "baslik": "4 ÖĞRETİM ELEMANI ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-26",
-   "basvuru": {
-    "bas": "2026-11-26",
-    "bit": "2026-12-10",
-    "metin": "26 Kasım - 10 Aralık"
-   },
-   "kontenjan": 4,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=ewIoCYjxEdAD0E%2bpbddAYPa04m0QeyU0erobWw0lwVlBCP2hND1vMt9ByFpeunBzABk1YKUKgIScPtwCSqHSuIxWMOP8dhwO3uhu7hAE37oLok2RYv0xc510rv5nGNzS",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "97a68d42f002",
-   "kurum": "EYYÜBİYE BELEDİYE BAŞKANLIĞI",
-   "baslik": "9 MEMUR ALACAK",
-   "tur": "memur alımı",
-   "yayin": "2026-10-28",
-   "basvuru": {
-    "bas": "2026-12-07",
-    "bit": "2026-12-10",
-    "metin": "7 Aralık - 10 Aralık"
-   },
-   "kontenjan": 9,
-   "ogrenim": [
-    "lisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P3",
-      "enAz": 60
-     }
-    ]
-   },
-   "yas": {
-    "enCok": 30,
-    "enAz": null
-   },
-   "ehliyet": [
-    "B"
-   ],
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "yas",
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=G0iGYYFJ2iULNQIZe%2bZE6j1wPLTsQSCWGPtwP2WJQaO7BzpfFAPFUjONNmj8x%2feLb4Qgq4GnFoJklG2wTx547t9LFheTBuK2JcgFPyw3VBaID97eV0iPKr%2b3tJoEkouF",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "5e988fd69209",
-   "kurum": "KAHRAMANMARAŞ SÜTÇÜ İMAM ÜNİVERSİTESİ",
-   "baslik": "55 ÖĞRETİM ELEMANI ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-26",
-   "basvuru": {
-    "bas": "2026-11-26",
-    "bit": "2026-12-10",
-    "metin": "26 Kasım - 10 Aralık"
-   },
-   "kontenjan": 55,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": [
-    "Kahramanmaraş"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=crVuqOKTrfNZSrXvSyxuIvwal1lVHNQrrrQWRwGLRM9psNWminrR0ORvTdN1xyZNUts6Q2w5TdaFaxrCokkJjXwKX08JwKsHh5KHtJLy7t4YNnOwCStCBsVqb2Gk1Zgr",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "166a42376fb2",
-   "kurum": "MERSİN ÜNİVERSİTESİ",
-   "baslik": "1 ADET SÖZLEŞMELİ BİLİŞİM PERSONELİ ALACAK",
-   "tur": "sözleşmeli personel",
-   "yayin": "2026-11-26",
-   "basvuru": {
-    "bas": "2026-11-26",
-    "bit": "2026-12-10",
-    "metin": "26 Kasım - 10 Aralık"
-   },
-   "kontenjan": 1,
-   "ogrenim": [
-    "lisans"
-   ],
-   "kpss": {
-    "gerekli": null,
-    "sartlar": [
-     {
-      "tur": "P3",
-      "enAz": null
-     }
-    ]
-   },
-   "yas": {
-    "enCok": 45,
-    "enAz": null
-   },
-   "ehliyet": null,
-   "sertifika": [
-    "yabancı dil belgesi (YDS/YÖKDİL)"
-   ],
-   "iller": [
-    "Mersin"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "kpss",
-    "yas",
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=Hgry8cjneyuDqsPyqN4XLvY0qU2iHzllb8ieG7138cUjmXe%2frcGvB70JrDFyb5%2fPI5qtzz4Fu694oQ%2flMcly%2bRrM6jv4Bfv44zzVm4sM8fJAzj3Ite2XYZ9OOWnM%2fVWG",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "82b3c74a70a9",
-   "kurum": "AKHİSAR BELEDİYE BAŞKANLIĞI",
-   "baslik": "1 MEMUR ALACAK",
-   "tur": "memur alımı",
-   "yayin": "2026-10-21",
-   "basvuru": {
-    "bas": "2026-11-30",
-    "bit": "2026-12-11",
-    "metin": "30 Kasım - 11 Aralık"
-   },
-   "kontenjan": 1,
-   "ogrenim": [
-    "lisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P3",
-      "enAz": 70
-     }
-    ]
-   },
-   "yas": null,
-   "ehliyet": [
-    "B"
-   ],
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=8m10hF7vagnXMp19yelz6wrSya%2fGWTaMR3iIaAw%2fgo80KuEnXPi3n%2foGF5kIjP0Ive7EdesDqdU%2fSEC7wEsbePfPwU%2b7CTTqvN3z6nafgS1pEC05POrFjPXIjqo9H2R8",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "b9f32e146d30",
-   "kurum": "BERGAMA BELEDİYE BAŞKANLIĞI",
-   "baslik": "DÜZELTME İLANI",
-   "tur": "düzeltme ilanı",
-   "yayin": "2026-12-03",
-   "basvuru": {
-    "bas": "2026-12-09",
-    "bit": "2026-12-11",
-    "metin": "9 Aralık - 11 Aralık"
-   },
-   "kontenjan": null,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=CVZ%2bDkqkaSsrjGwRz8bWZzKCRDUKO861to4TqrAyCtOUzj1oN1ZIwEfNfRl2CAhYXaIiB2okodGn71XX2ykf0%2fMGshX780Cey4IV%2bPD9S9McxfzDZgl%2fzT3Pe9E7tmNa",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "269af929d01c",
-   "kurum": "BERGAMA BELEDİYE BAŞKANLIĞI",
-   "baslik": "4 MEMUR ALACAK",
-   "tur": "memur alımı",
-   "yayin": "2026-10-26",
-   "basvuru": {
-    "bas": "2026-12-09",
-    "bit": "2026-12-11",
-    "metin": "9 Aralık - 11 Aralık"
-   },
-   "kontenjan": 4,
-   "ogrenim": [
-    "lisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P3",
-      "enAz": 80
-     }
-    ]
-   },
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=RBMJhjbGQ4NsvT6wEixTceO5nQnmmwc%2faSfKLqUs3QkOQzlUwCsrk7oMOnjn%2b7g567Wz4irspkwnJLT%2fZ7YFmLysIQpzxzg%2bxiMWdI%2bjyAR9zGitn2tZB23eOAemufXm",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "8714a92c2a15",
-   "kurum": "ELEŞKİRT BELEDİYE BAŞKANLIĞI",
-   "baslik": "1 MEMUR ALACAK",
-   "tur": "memur alımı",
-   "yayin": "2026-11-03",
-   "basvuru": {
-    "bas": "2026-12-09",
-    "bit": "2026-12-11",
-    "metin": "9 Aralık - 11 Aralık"
-   },
-   "kontenjan": 1,
-   "ogrenim": [
-    "lisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P3",
-      "enAz": 70
-     }
-    ]
-   },
-   "yas": {
-    "enCok": 30,
-    "enAz": null
-   },
-   "ehliyet": [
-    "B"
-   ],
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "yas",
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=irTxPsHSTLRC6iGERtqp0dD0Gjhrc6xqLhrutagakU0ukoHDVIHINcCTXy7TE2uLN3NeUUm8fcj5AZ9FN6KJoWRAViCvY2v8mwlXJOMBdmTM8%2fvpqic3eXN7qpNNOIDm",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "45846c67bb6a",
-   "kurum": "ETİ MADEN İŞLETMELERİ GENEL MÜDÜRLÜĞÜ",
-   "baslik": "7 ENGELLİ VE 6 ESKİ HÜKÜMLÜ İŞÇİ ALACAK",
-   "tur": "işçi alımı",
-   "yayin": "2026-11-30",
-   "basvuru": {
-    "bas": "2026-12-07",
-    "bit": "2026-12-11",
-    "metin": "7 Aralık - 11 Aralık"
-   },
-   "kontenjan": 13,
-   "ogrenim": [
-    "ortaogretim"
-   ],
-   "kpss": {
-    "gerekli": false,
-    "sartlar": []
-   },
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": [
-    "engelli",
-    "eski hükümlü"
-   ],
-   "belirsiz": [
-    "ogrenim",
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=md3z8zSzX5FEbIJpNU2XgxNd7mXYTEWM94eHDqSRE70QwB6wX4PrG4HRMCchKTfGNFWywLtslrs7mV2tKY0aL%2byJUCqEt0Tm14kpyJRkthbD7K3yhJ8JD3P%2bwh1cKfUH",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "e5afd1bf4042",
-   "kurum": "GAZİANTEP İSLAM BİLİM VE TEKNOLOJİ ÜNİVERSİTESİ",
-   "baslik": "9 ÖĞRETİM ELEMANI ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-27",
-   "basvuru": {
-    "bas": "2026-11-27",
-    "bit": "2026-12-11",
-    "metin": "27 Kasım - 11 Aralık"
-   },
-   "kontenjan": 9,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": [
-    "Gaziantep"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=5rg1sb8XItq%2f0ncPvOsNyadF214s%2bxe%2bxAAmkdmqfbYp2GA%2b%2fR%2bbBAqUfwX1Ob4xhSWxDLt0WrrTwuFoXpPfb3S4D5RyvGD68mLcRXZ8yvpu8Bt2d%2fuQsS8xPGw39b5V",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "737f108b1952",
-   "kurum": "GAZİOSMANPAŞA BELEDİYE BAŞKANLIĞI",
-   "baslik": "36 ZABITA MEMURU ALACAK",
-   "tur": "memur alımı",
-   "yayin": "2026-10-28",
-   "basvuru": {
-    "bas": "2026-12-07",
-    "bit": "2026-12-11",
-    "metin": "7 Aralık - 11 Aralık"
-   },
-   "kontenjan": 36,
-   "ogrenim": [
-    "onlisans",
-    "lisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P3",
-      "enAz": 65
-     },
-     {
-      "tur": "P93",
-      "enAz": 65
-     }
-    ]
-   },
-   "yas": {
-    "enCok": 30,
-    "enAz": null
-   },
-   "ehliyet": [
-    "B"
-   ],
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=BGBJ%2f%2bw3CHr3u3nOPCtS1DmTJQ%2bs%2ffKVofbZAw86Ut8nNwqDq4X77ZuVJRkUUvAJChVF6FS1Q7bE%2fHz6%2fXu%2fFL8tI%2bb0u%2b0%2b2GEh4fxXifMG%2bejVtd7y3Ejb1P3BLAIQ",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "5bdddc2f2914",
-   "kurum": "TÜRKİYE ULUSLARARASI İSLAM, BİLİM VE TEKNOLOJİ ÜNİVERSİTESİ",
-   "baslik": "1 ÖĞRETİM ÜYESİ ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-27",
-   "basvuru": {
-    "bas": "2026-11-27",
-    "bit": "2026-12-11",
-    "metin": "27 Kasım - 11 Aralık"
-   },
-   "kontenjan": 1,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=CcEC2vlgJQyISSJzl6heDLL1Rc29nHoWulN31RBPTEeRJDbjagwlhqlvU%2fXJ2EqwLue8PpBw5yY0LSzrunM%2f63%2frdjHmTNA90OM%2bsTI5eu0BtS3yI5NNzU1NPns3ZLPJ",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "5cdb513c414e",
-   "kurum": "YOZGAT BOZOK ÜNİVERSİTESİ",
-   "baslik": "7 ÖĞRETİM ÜYESİ ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-23",
-   "basvuru": {
-    "bas": "2026-11-23",
-    "bit": "2026-12-11",
-    "metin": "23 Kasım - 11 Aralık"
-   },
-   "kontenjan": 7,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": [
-    "Yozgat"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=3vpOaSym5k8thfYapNiJT447VUmZIHnXdHU3gUdmYq94oqP%2bVET1TbgdttCdDX4gfuHjubCGtRJLk%2b0C99OFVYnFjQklWEcu1OBcWe9HIZYtPWNWZVb4R4Y9lBhUdTwN",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "237a1fa6d3c6",
-   "kurum": "İÇİŞLERİ BAKANLIĞI",
-   "baslik": "1170 SÖZLEŞMELİ PERSONEL ALACAK",
-   "tur": "sözleşmeli personel",
-   "yayin": "2026-11-23",
-   "basvuru": {
-    "bas": "2026-12-07",
-    "bit": "2026-12-11",
-    "metin": "7 Aralık - 11 Aralık"
-   },
-   "kontenjan": 1170,
-   "ogrenim": [
-    "ortaogretim",
-    "onlisans",
-    "lisans"
-   ],
-   "kpss": {
-    "gerekli": true,
-    "sartlar": [
-     {
-      "tur": "P3",
-      "enAz": 60
-     },
-     {
-      "tur": "P93",
-      "enAz": 60
-     },
-     {
-      "tur": "P94",
-      "enAz": 60
-     }
-    ]
-   },
-   "yas": {
-    "enCok": 35,
-    "enAz": 18
-   },
-   "ehliyet": [
-    "B"
-   ],
-   "sertifika": [
-    "özel güvenlik görevlisi kimlik kartı",
-    "kalfalık belgesi",
-    "yabancı dil belgesi (YDS/YÖKDİL)"
-   ],
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [
-    "bolumler"
-   ],
-   "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=7pMCgXDLn2775nqSIaCME1%2b7gKUFw%2f0%2bPePxkae5LeucrRoZI0%2fDvu4CNuuzNWcIIm9YFcs1GxM3PUI%2fhltUWQSCoOfvZiy4TO8XaSlDQqG9IfCfB%2fKh77wig1KXFnRH",
-   "ilkGoruldu": "2026-12-05"
-  },
   {
    "id": "3f77ce941406",
    "kurum": "DOĞA KORUMA VE MİLLİ PARKLAR GENEL MÜDÜRLÜĞÜ",
@@ -1710,7 +54,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=gEhIUqcwF2IHRz5dAkpBIn0Q6oxaJiBpm03ycjKaZ4%2f1vfSLEyyweri27DW6xMYp7yxM%2fes7YrIyCwvs2Yn%2f3omdW0uvZAclbx92rJfxMfp12mKR2nLiyZM2BkyNH0tD",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=WhPMNHv4eXBTTL9pJLJSAcoMjWvsZJ7umx2gTs23NPShPhmLxyGRSH4OrFE36AO70WSvbxgeipHnGJQqKtbJSgvIl1x%2bGBNhHzv3CSO3Cb%2f4HecUs8yytckIvvxaT8H%2b",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -1737,7 +81,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=Z4RXS1kJqdIOonlGD%2btovXslfl%2fAoBZH7TTwKaVf1v4yHoqRzD10ME2B1Oy8zmYjeDpI23PRlv36NMoWj3rmY66jYDRkLzRTbtAVXNC1ZHY9TSMffYhYXuI3iy3vlyMZ",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=Rhjg9vZ8FvtA6vOf4e9K%2b0tPk7AVm4zDnSQ1jCZiqBaPc5nXUvyrsnfPPalbBjcgGv27X0hd3QBz99wPrtqyfAoHXqsMD8socixoSBQ61r9FLSrtLahlIiJ6HnbR9H%2br",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -1764,7 +108,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=eJOG3l3yKjyrzC%2bydJmbNlVxkwoBT4WQJESKPvFg%2fkpGYXL3hJJkpVuqaxKNkeCLCIwqOtp%2f9BR4PaiPysPfcwvi6D4H7FnK526ccoPmt1%2f2UH3E3nDFtHIv6EOJJeOa",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=%2bbPZz8NPMfRsRTqFtuZfXLTLivwymMUjNohHv6bBzgnGBfxaLPaeSfUqDOADJrecHwQBYs8FBaw2LL3Kq3jjHesLbCAyD3OxWBTcFQE1Y7orRUM914KmXq3vehHNC4Gg",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -1808,7 +152,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=v4YTvlugHfjCNF9VosYIee34r22KoGVciHiTAAewMsgAt0TBoiqdijSOZHRbEhNFx1A1WqWlky5iy%2bPJ%2b6cBmgJtOY4oa5tjRWXX53Z99c8eLnwfYx3PeelsP%2bjX42WN",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=B8WQ8va71h4dTSLvOAYJchFOE2SH3w0%2fcAHFIaAvXi%2bvgQh7qOTh1FIx7k7T9Wqdd70Ty3RWjWztiB4f8eWjNj29OIDXvbROO8XNMEvZjwBvdaqG67XfsqUkOYPZC1ik",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -1835,7 +179,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=5WKXxrMC3Q5%2fgzKvjsM40rW4dZzm8sI%2b%2bVOoXNgmoYKwqb9PCAeY6k0E7FsunYXZLFOaaZ79AW933MacZsOdMM3DRJ4oaKEhvs%2f0rtb9PIsNPy6MLhs3ttPJQbjy77u%2b",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=AfycEnwLzbJP8Vxt2jmIMjsSPEMrZNc%2bg8w5x8JdSKflDTGwvPJFP5LF4ioU7rGYFaXInf3mHETQwgH%2fwudLMKLySzg7yElrLVNSUCWS%2fRMJ33pE%2ftWliS%2fxdIFlF4Kq",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -1862,7 +206,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=J9HFoyeAF6BzSCOeyxOpmd0%2fmwHhNNBvHeliIUdvXIiHlfBnUbIsKX7IyvnuXmO9VpCj3c4RmnS4mVfjCeP8IJWqGPZ7Ao7lM5Kuh8vrRDdbyOrZvK%2bpd%2b%2fsZxLDG6yV",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=7%2f7gfdXHwFayYwzna1QSVVcszIzBKneQe6hj0j0pMd0%2ffjX2bLgtw81DHlHiI46dGfsMVcxwbnUI8Nl1abAQSyQw9NNRRlxW09BRVUKa6lDn%2fQEb5raSYKM05e22GCF%2f",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -1889,7 +233,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=cDY0r3ReO1g42gkJC5B8%2fuALntZgWYiAvyX3iaQ23TDIrsLfs2nGlCIX2cGvV90lu9EsfBnqd8zBDl%2bz3GfhwD%2fIzvRPdiLYiuD4mWaXYzcxjUvz2UCZzkpLPuYtNSW1",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=%2fqDSOt5fqO6%2bSW8sC01Qt0eLPbz9eSwcarEfxHQtfiLsKPeGN1nSKWO4%2baKMUUhtDySvHUWsWZMBqK%2bZhRZeXjrLtwSLYj2enChIptD1poluR31NW8TpWlajdBDfv8wC",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -1916,8 +260,33 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=st5XyZGmWbS3MfU4FhuEThZ11%2byRLuEthtCbWWFQtHXKn1dWMGkZD%2bbEZhmWJslFJwHK%2fyu8DpoaykV6jY%2fcMWiEMReG%2btlUptk1U51EemOZHS4PUh0XoSZd6BXn6%2fb6",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=FZ237%2fp0JlQS%2fwFF%2fDzdIeer8osvGZjV5QnWKUf%2f0HJBWGLHhr9QhvZFZB8%2fMCLqNca2TidHnLCb7Y3mQhW2BiC1d72KvvkfGC76MI72sp%2bNnM477PVpd5LDZR3viCEw",
    "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "06d0b512a00f",
+   "kurum": "KÜTAHYA SAĞLIK BİLİMLERİ ÜNİVERSİTESİ",
+   "baslik": "ÖĞRETİM ÜYESİ İPTAL İLANI",
+   "tur": "iptal ilanı",
+   "yayin": "2026-12-08",
+   "basvuru": {
+    "bas": "2026-12-08",
+    "bit": "2026-12-14",
+    "metin": "8 Aralık - 14 Aralık"
+   },
+   "kontenjan": null,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=jbH2no%2f7cHcLwYPhQgI1J1e0J5c20fglE8kKxFkUc61IdwN3BoxIfPOn4mdai9IZiMLemh9qWLv2dnSHboH2yZF2MzBY%2b6KkxIDbcoCoylsZV4xY82c2jiruUbkxAzQN",
+   "ilkGoruldu": "2026-12-13"
   },
   {
    "id": "792c8c57fe25",
@@ -1943,7 +312,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=KIIdkjB89N03yoo3FCu4xRm7IABTVXIzXbQhMA0NfHFsXjySk3N4qL86344LZY0k%2fTGXvLZgdtzKzOUhj5tH%2fTS%2fEH0jwxoPxgpkGuH94U99TQzSxerhYn82fNeDb%2fr5",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=HSmjtFtFVkB5YZJKroHt3YUl6vcx%2bm9tmpmXFYTomyYHZqo4%2fha8DLNtUKAuO59vQw%2fST6bQxig11ihgkUfSjaUcHh3I%2f04pbaqy%2biCAwBlWu5XS4gUoNxmG1Vo%2frmkd",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -1970,7 +339,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=0XxM14sWoVg%2fI5BN7YkfkeLiVmaSa6J8vf0MQ5TKRwySuAoAUQAopxKvAtWNKS9mvoXqaACweRCCSnB8IhcCo5%2bYdXYa62tAxNGsCDcEQ5JBHcz2K8wB2cz06eRn0mrc",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=aUfsSW%2fBE5Mi5R5v5RwCUsBHjArK2DSdPtCMX1%2fWoX58VGEbgNv14U8XyX7Ga5Ah4bZ7fM4uLcrBuS5%2bcN2VquybS1XH1D0jrozkH%2fwdhRjnkdn6VxnBY7N5KoNcEUT7",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -1997,7 +366,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=ei69JhE6MZFHHyTsPxzpH0UDy7NQkkL88BBVYL7JJORS7ZFL6zxEzGTp8IkC9jC4nVA2nLasrj3MQvgbRgVYLjjwtU8wJXtBhnkCwrHTCHutN46OD8BTkdix6t5h2NJC",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=runqj07RDgSxX7tVdeFqWCj9PIOGhNS2ORqi3PvaHn5RNaMJPZYHbH%2f1QIaLI3p%2buHrDuIzkamX59tnX5TMSBLdyydAa%2bSOZ5fWyOzjnJPou7ts8gjhHPJ70BLGSIj4A",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2024,8 +393,33 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=sTPuiCEBZ6QMzQd4X0kMzio%2f7wKGrVkIF7EAhe%2fGeLlFmNY45fKzMV6jFxaAsqejET5dM9RVLo%2fylgUmQwKmLFoWC5FNLPIOwXNtgOtU0CnxVwM9353c7kZ%2fWVNp%2forT",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=jD65xSLlB678r9ZGso1bV6vq2imbVW0sM9Sa9JXoDMYhysKq27DYrKDnK6CVuwmeGJTLF66EhNF5JNjbLOr3zCq3OdsUrJQxkbgTQEf38Vu2nBIBYklKx1WDIF2GRTvU",
    "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "43ca5ac0ce25",
+   "kurum": "SAĞLIK BİLİMLERİ ÜNİVERSİTESİ",
+   "baslik": "ÖĞRETİM ÜYESİ ALIMI DÜZELTME & İPTAL İLANI",
+   "tur": "iptal ilanı",
+   "yayin": "2026-12-11",
+   "basvuru": {
+    "bas": "2026-12-11",
+    "bit": "2026-12-14",
+    "metin": "11 Aralık - 14 Aralık"
+   },
+   "kontenjan": null,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=pQrVtALYON0zXLrnveQPilQ07ImXrv%2b2ptSGHZ8FPiklHCk37%2bV5tKLxWW3wxcB7qjfAKx6ZUYoS11JrAKYlZw%2bE9ZP6z3LRZ0dq5AxUyAws6MyvCTPBtxo4otv%2b4G7v",
+   "ilkGoruldu": "2026-12-13"
   },
   {
    "id": "3ea456d6c785",
@@ -2051,7 +445,7 @@
     "kontenjan"
    ],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=5L1L6iHHqZ14Zbb%2frIAZxjyLjYcnJDHAoY05NTvIj%2fkew4FlDnJJA%2b1p5d2vHFpByfhY0UVydfca0290qbIeOJVZb05IBvwE0QOG6N%2b10nseMRqvZcAQd8ifSUhEThR2",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=CNZCczGyL4dZvFkzuSO5LZbWR083OIePJOFocqkZoZNLR%2b%2b8dWuZcT2%2bGgIVCfqJnNXWHs4Un8z7iS3mTljPtDiMRzkAVJlHCgvD2Ab6nZOvlOkRo9KWN6ERh%2flp284h",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2091,7 +485,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=jf0LuO%2fCkmcbTrpHivfpNkuit5cJi%2fQVUJOiClVOJFXyIpNXfOfYq4CvkBgInWzVyQXT%2bvQ%2bhRyXd3yHgkHDZJCA9w7DKu18zUqfQRJTJzlITxmekQi9RFFkfUC3ItV5",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=pDoo%2fIgU05MhVfmaX8HX6YBz3TqYuJAmFwJwVBAiGwA8L0prntN0K08Apa35IfiKTKplupf18vXOHzvbChucgTeTRNAasdVNMDJlq6MkkgzwolTuRNGAFvOotptu9FV5",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2131,7 +525,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=EwoC7XzhXeMlSeTBWSDNw5gQ8cu5LpLde%2bg4UWi1hv8cmbqwyQekwSdyolOhmsYhfNk5AIBNa3qKRMgopLC08D8b1oRo3x8kQc5H2CveES4DCm8s47v%2fAXu57i3qQXde",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=VBYkl7XXOjaeGM1V%2bAiDPTJVQ5nbJZejxv5x2vHsfoFjOHaR3frOqURt6B5iLdHoMUIdiPtb23VnvK6v3L6hkN6xfnyxAgjH5WQz7K84tpRpo9OZS4%2fWLFkmn9cdZp3g",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2170,34 +564,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=jMHqQLsyUi%2fMfyFIEJp29bB4VZnXl6vHmndBhUf6BXAy78hS3sfoN7BOJntlsp4HtDLKDxt2VI9YKfWemeiRGW8ayzmp5yqlE16WXy1twnFXl70A3CV49yTL%2bLhcz8my",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "f795c13fab47",
-   "kurum": "UŞAK ÜNİVERSİTESİ",
-   "baslik": "9 ÖĞRETİM ELEMANI ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-11-27",
-   "basvuru": {
-    "bas": "2026-11-27",
-    "bit": "2026-12-14",
-    "metin": "27 Kasım - 14 Aralık"
-   },
-   "kontenjan": 9,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": [
-    "Uşak"
-   ],
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=sIwTMb45Hq9oycHa4mghde6iHCDFNNa891U3iCgok%2bKNuQwObQVwf2qU1wqHPOOxP9apFELdJko%2bKnldB87A7jNGB8pnQKAoR3NhDsGU6DepRGLjfqjLLHrEsQyPkJye",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=vuHn14Q6I%2fdTDO%2b10cRbjfL%2fUy9NmIj8dPh%2fqNACpDzp4qSNaUeMeeAM8xvQYF8mcefivDUfrHpLqPyKHgP1ztUP11VblX%2fjzw2PfzEaPevQ7Bg3YNVM2O67240iofsO",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2224,7 +591,34 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=hvtXoRpqHRpZYOgPTvYLxCa2Lptedp7Gw%2bZumU90NnCnm3qLFhbj0e7%2bxTtJnPskCbScD0R0gA415lSzuvFXVOX09DlUHqw3igIfnbJ%2fBzciUiUI7op0rTh%2blxvbo6JF",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=uJH9pnLzPod8SRynmg3wDeFv%2fsW%2bN0eTpvcGSTbSw2y58qZuCBB5XvybuMvdfNrKg%2bEP2dAYsXVhOwtFvQmpN1%2bkHyZIKJ15UCRjRojKhSFVp59wcrhfE%2b66u0s5ajQZ",
+   "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "f795c13fab47",
+   "kurum": "UŞAK ÜNİVERSİTESİ",
+   "baslik": "9 ÖĞRETİM ELEMANI ALACAK",
+   "tur": "akademik personel",
+   "yayin": "2026-11-27",
+   "basvuru": {
+    "bas": "2026-11-27",
+    "bit": "2026-12-14",
+    "metin": "27 Kasım - 14 Aralık"
+   },
+   "kontenjan": 9,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": [
+    "Uşak"
+   ],
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=DmI5m7nNKVaJkyVUnGWL9DGqJMu120dWSd6j6fb%2bfZKBZ99QOtWYckNw5DgqweawuulgvRfy3AijdIFdh%2bHDZ8BO7gQSVg4AY2XcNkO9KMydXWnowuLMb5KlRAyj%2foio",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2288,7 +682,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=8rdPUXNYmrBjojFHqB64KR%2brjQJ1DXO7ukqH%2biSAU4NUKwifcsJYkHV1pBTaWJwEzsQlgYwtlFzk%2f7kiCM%2fSSrctH2jtrsBo0HEXEVg9Q8X%2fntzkZPwW2MQrVQx1joiC",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=Rxg2MmttkPBe4vgEiQvyfIpRA3Iwlx9rF1UAXzCdDOK8iSj9nbnM5cvNBsABEVDejyb9YWOrs3NOgz9tlNBOuPn8uyjERZX5%2fFn6AyP5S5M23IkAK5XwzIlMC5mLQbvb",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2392,7 +786,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=G4og9CGjLlkQuboT9yG8QynpqwLrVhC3IL9jq0Y6%2fnOtjMVjYp2MNh1jiozv8IqudMc8eGqTaLpPQoBjbrKjAV%2fxL%2fIL8cD3eeakdyQO7B4NOAE9cPbeoEFinEgSZBww",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=9kZwP5TqpQdIsD2GPBTikSmlZRmjFbdy2Ag6Y%2bdlBueT97AZhh%2fIpqFdJiAAcyVscB1cU1Cic25C5fW9X8SWevAIWwsJiuqeTQEMk1AejeJP%2boUKQwx1kddYUhZVplQT",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2417,7 +811,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=ht9E1Pt7UDCRuaqzjDXGFcdOvOKgTfMnELPsdic4EWJhcCE5EhJqO6%2fs2xjz9ECuSMBczEyjql79V%2fWuz1C9O25IxRKSzUzPNkI61X2MilVnAA6wmPqQLuXhvjDr1yl%2b",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=6G0FGTqXNGhVpeW%2b%2bqIn9Qak8Wps%2fsigELAmCB7v%2fqr%2bXbUL1T%2bB8W40n1RCg4ncp38k1WCPidXgaAgA%2bBzn6HgP3YxO3q%2bj767w%2fsMk34aDJQ0XoGnYoEuYJrcfENIx",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2456,7 +850,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=IsTmFgNa9yonvF4pCl%2fvlHz%2fyslgUCJ1fqFecGRH9lIPKjXvrYHUhEI%2fmNldh52E9vklHUKx7xPC5M1LHw8HjGoEul%2fJcctgeekSireDHukzRowRNKlqeLbSdM9B6e1U",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=fyiQV9%2fD4drh%2fCeJYmyaEJ%2fGGEFEqX3JlJu1%2fjDgWBgzheqUGc7OcAMUSXN%2ba%2brZgAm7RgKNY0ir7KNFl%2fhqObVkxTXg3f6l1gLPVQL%2fHaoHGNOvqOZzxtbq6Ugl6PM0",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2483,7 +877,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=tvc6FA9EfsqV8SrGAw1Z9RFIRdsWSSWInoq8sYGrNk5vM7Lmxc23aCfihvBD1Le0EfUFyTBq9XWU8t0EMKcSlY2c8Nwm43gAxP4gmoi8bRB1%2bZgS94Cikcjbzmm3Opc%2b",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=wzndNJAsy5BlDgjnbN%2fkJNTmYB1PO6oxb9XfOX1hJuO5E3FOyHGsP%2bS3f2ur4RZaqRQKfopbymWTVIUBUgWDh%2fufNkhJpyGIpiEKxZDvUtYhYCHu71Hb7OtMyZR%2bT%2b5i",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2508,7 +902,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=3WG3yLGwsukigqd%2fkKZdMgcgSi9fhI8pM0%2fGCJahF8ZWinRYIRi%2b5oQ6G0uuETzdx%2bTjaz7vx8yJksTh9NWYpzKZr2TsQdZePj%2beAQ7g%2bEHU00DSluFU9Al%2fjBPVJjnN",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=XA3xG0mB3E9wy4tpRAWCiZ3Ancdl%2f9QuKGmbfA7MmogYyPUhBNOrir9t7SDvqqlV8OZmhoKaIALXza82m4HQCcT6Llxh950tZouCUTiAqS4eJY0gOA3VRq%2blwcmbajPf",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2535,32 +929,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=UNkGkpya2iX9Nv3eL8Y1e4%2fBIWknAJa795Ki9ct1S5JPzNLBIE%2bTshyUsewh432%2bruLJ5Eii9OblioQV01DuU7WNMiOb78bDIZ19dMCP%2f5apB60hC0v0dGPJUfhdrehs",
-   "ilkGoruldu": "2026-12-05"
-  },
-  {
-   "id": "976612c46c0d",
-   "kurum": "BANDIRMA ONYEDİ EYLÜL ÜNİVERSİTESİ",
-   "baslik": "3 ÖĞRETİM ELEMANI ALACAK",
-   "tur": "akademik personel",
-   "yayin": "2026-12-03",
-   "basvuru": {
-    "bas": "2026-12-03",
-    "bit": "2026-12-17",
-    "metin": "3 Aralık - 17 Aralık"
-   },
-   "kontenjan": 3,
-   "ogrenim": null,
-   "kpss": null,
-   "yas": null,
-   "ehliyet": null,
-   "sertifika": null,
-   "iller": null,
-   "bolumler": null,
-   "ozelGrup": null,
-   "belirsiz": [],
-   "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=yGWlj2B1zNIcgUeh5eG%2fZPxvn476GdHLpDneVdsT87L4AmtVEmeU7mUWhVpoEwxtnzwJygrnkHsSjZYmbWK%2bon8CyzTD%2fhMRztjCaZ%2bPiMbctStMnjhmDz8jFTbImK9%2b",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=5ZPzEMlzuH2smSsdhzk6LqnyWCUyGj5wYEsZGZ69VP%2fVZWUHdD03Sd0m0bKAKsgwp%2bKg7X3r69cazdnF0uvv0vrWsf%2f6bGPPZm%2bSLJNGWJrNqtplYE7%2bqdmdaH%2ba%2bO3C",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2585,7 +954,32 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=s5w%2f5wB6Ls0OoEy6vki3Np%2b5zpj9Alpl06VFUG2MSWcZG%2b4xkM58K0eaDo295lZU3LEydaBf4vgSVZcoSQXu%2bGRjgUvyf2zVaPemoCag%2fdxdDiv4aIcebda7vxzLEHWW",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=F7NDdlR52pPbPuYj4DRB2fKmcvkmzo1qFiDmMjCSj9meeaABz8Gq4Moo%2b1GeRIJtguY6pR%2fQ3icUrxv9A3Y6nssZxPEpD1XlojJUlcHBeTjy4LnwK2ThmF0O%2bmgSs8AT",
+   "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "976612c46c0d",
+   "kurum": "BANDIRMA ONYEDİ EYLÜL ÜNİVERSİTESİ",
+   "baslik": "3 ÖĞRETİM ELEMANI ALACAK",
+   "tur": "akademik personel",
+   "yayin": "2026-12-03",
+   "basvuru": {
+    "bas": "2026-12-03",
+    "bit": "2026-12-17",
+    "metin": "3 Aralık - 17 Aralık"
+   },
+   "kontenjan": 3,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=ad6Q%2fWHmexEAAj6od7JWMwzmwpNG6nAXCjUMYoMC8vi6S6RuGZsZ2h2m5d16JkSL4zE9nGmCaR7PZNe%2f7dgxB%2bsJfyHrOEojZhOc3uvrASZ8XstfgYubxjExLxZ9q8tn",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2610,7 +1004,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=0AJsBHF%2fBdepRJ7Q9s2LVFmL0N4EE8r3PWc43E9D9NJRn0FFuRZDuRIisIZRaraAcB41s6l6X%2fG0q1T%2fBJzdnT%2fjNH3oSORYiXR%2fquH1YiA0KEtNwizgBlyye5OPi5up",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=1K6nOF4dDLxpP9flHvGd1OcMWJ9nkdJX4HPNnNENvkrW7Fz4N0vPQIZMJlnUfK41Hlg0UWLkTDiQ9xzQXms1febJOItyQfVHPPbzMfqFpXkbEpOMunukqWv%2fqKWTbBAp",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2642,8 +1036,83 @@
     "bolumler"
    ],
    "ayristirma": "metin_yok",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=KhukQ03ngTKxwHAER4oYrceoWJQM9IaHIN3ySLYup5RtPL1fUMsIjOJnzfzi%2bP3k17xB%2fGNRTKOqHkxdGMTthQ99rUq1I%2fXgwd2psTA6N0MRVkD1SLCKCMkyBEX%2fAjP8",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=Uh3KqvhW%2fMpRSsuLChSEAcs9fO%2b%2bZ3356ZdRmIB6QYs08G6MB%2bckKb8CnabdPTb78VzTKXjmqDCGm%2fN9W9BHNSeXVn3ZZOvkXAt2BvBC95hwEkzRpclF%2fkJ04%2bIOeLvX",
    "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "8368390172bd",
+   "kurum": "MERSİN ÜNİVERSİTESİ",
+   "baslik": "İPTAL İLANI",
+   "tur": "iptal ilanı",
+   "yayin": "2026-12-10",
+   "basvuru": {
+    "bas": "2026-12-10",
+    "bit": "2026-12-17",
+    "metin": "10 Aralık - 17 Aralık"
+   },
+   "kontenjan": null,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=wGA%2bXIQxk6fEbGYBNPBeHD8UwSrYFVlgxSBxUJjVMPRr0chMLiMo8ucIl5a%2fbn7DSnrunYWOiNPSW9wZLvujuhCR3cecJkkZz8QZ%2fstRlBtGfPfGET00GOi3v%2ftmPiuf",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "8a5d7e60f9cb",
+   "kurum": "MERSİN ÜNİVERSİTESİ",
+   "baslik": "DÜZELTME İLANI",
+   "tur": "düzeltme ilanı",
+   "yayin": "2026-12-10",
+   "basvuru": {
+    "bas": "2026-12-10",
+    "bit": "2026-12-17",
+    "metin": "10 Aralık - 17 Aralık"
+   },
+   "kontenjan": null,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=LLwFvhgvUiud5PSkmRVL0tguxy7KIuAH8QhjTKmEtZXCVpR0PAKhzB6u%2bAg1lR9gWr77DNhf9FoRYo85uHkZh04bAfDjaq89Wv5FfVWVWdf7EOCmwzAxQUChgpFVBsS%2b",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "d647a94119bf",
+   "kurum": "MERSİN ÜNİVERSİTESİ",
+   "baslik": "DÜZELTME İLANI",
+   "tur": "düzeltme ilanı",
+   "yayin": "2026-12-08",
+   "basvuru": {
+    "bas": "2026-12-08",
+    "bit": "2026-12-17",
+    "metin": "8 Aralık - 17 Aralık"
+   },
+   "kontenjan": null,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=pAWelphJ97dclya6Q87E4ux89l6VNhos8DQeUFexMjCDYeCqGXSsne%2baSdbHUJLFv2QfUJIQ4l%2f028N9tJxpYn%2bSSXCdYRylLho%2fqwyklA6XRs2MF3dtO6GGCkyVApWj",
+   "ilkGoruldu": "2026-12-13"
   },
   {
    "id": "a2d89b99db07",
@@ -2667,7 +1136,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=vzqQE6EClOXyujgO9bovgDE%2fhPFCYA7wBimTz2hlVrv2J1qzhyNFFMKxq7uWDsg%2bbPnnt9B5gBQ9yJTIaLXvEsMSoVrkldG85dLEqpXTAHgiHWJ0wAZLrBtBjUmZLtlO",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=2uQ%2beMSEpNart7k1viwq6aCyJGNsj64KZ%2fUnk5lZXdQRDqV84%2fRmXAOnJWw5xJYe4ELJmnZhOwMTgFvMbfG2vGDNmhXIegyoUE8PrSgfRDPHAWgwnq44KbCVlx5dKwFo",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2694,7 +1163,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=%2f50w8MLyp0%2fYO6LxqqjivXJ2swqMZe9qVlM%2bHMxhcTGcKIR0g7rmbMskA7Qh7hQDvfEPtDWn3Say0kiT%2finPrzZCY38JT4I5it6X9sdaE967czNrJPqsn%2fMDS2zXlDgT",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=%2f5tedkx0TtQx5tNBfOjbmM20vFOMFmq3P5FAEf5vqr0bW9Aq2EsdCme6q3KwXPHgnIBhbSFzr%2f9gv%2bACkgMpi%2fm9MenOzdoss52zRsvovPQViZgFFTLnYox2zAC07WNx",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2721,7 +1190,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=UC%2ffXn6Il8qisc8LaRBSK2NXQvc2n6O8Ft9%2fasXVE7SlAjDkbiOmWcvSH3zb1kftCaS1GzHqynGUCR8iC%2baGaEtDZdJcyJbQPQYDAe63KrSqp26MbIFalIpugaZVzIBb",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=qx49DxgTPTMnqBMM6xFHKGd%2fKMUcas9R%2f2RqP%2bKverLggWIoP3WzuuqMqLENczjTY%2flGguyEqxK1REdfq9xKuiFI9jHu%2bw8%2fv87%2bpwcFL2BVInlnPVDvm9kYENxnoAnA",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2748,7 +1217,7 @@
     "kontenjan"
    ],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=qIbcwkyIcYnQNTripMTrcUuxbM1uFEvcYBEjCE081IJTMF9GmduJyvxpFAtvuaQCQi5sPmD3PbT3s8R0CwGGpzErwJVWEpH7QBB5h%2faiPy%2bLWrk6UcwDEipIaOiPmIuW",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=gnngf%2f4OYOEs%2fCkiuan0vCznlwSdPCvp9owtk05Wz%2b0PUVvgGDIqQFxWAldVDhbHBAZtSDn6mJTl8L2%2fOT6tGf0GA66xUa5snRcD1nUxTu2zTNQ7%2bKC5gjrVFzlF0q3h",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2773,7 +1242,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=V0IfpEca8eAbY4iTkbq5L2KaRfxDKdWNDQKWVrhKeY9ooj5uV%2fzK%2f1JXSJvtnzWsw0WdCqj50lk9JKPbA%2bW7isa6VCMN78r%2fVLxlcVWy7BJQLpabGJ9oxrBhgRiuik44",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=6AT8eyPLzVq6oig%2fAJKnQ1XfOr6jhYhSODL7CDj4jWU%2f4iB%2bnvC0rW1r2UmMUPoiGKI%2fQOMy1AXY0U4ER%2bVrcrpDMCF858m1OfjUwn7w3A996HM212KBNjIsaeOa5Xah",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2798,7 +1267,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=vH%2bnaY9NFk%2bf9mR%2fmt2RNf76yR76mC0Gcv%2fbhULouBKfDNaWz8%2b8P7zr4IIvqDcGFsoDZylVGlQFGfggA%2bjx9aJ8304SBsz5D7YXXPRKvsA0GAkOjEKIwXKnvtIFmnVe",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=T6U1K8mX3coMnFsZqK77Yi36ipleAyi18RVwQBcUQAGbfoCF5HUz5klqrlGFOY0TsQ3RKWZhI7XcTy9Ubw6%2fjRcdqhdsrwpSporbuTAY%2fkiD9bdqx6ZiUky57npTp5uN",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2825,7 +1294,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=uV7%2bsCfR8m2wVvbCyfD6BW%2bXy8q4bDVTqXTH8SgLRHiaCoYIVpbI%2bVoDgMRpKotUPbEsJtRcLRw7pKjkdT7shJoPygsL7asd5boySTeqtFmnUdaVe8z6yXjhgWL5oFXc",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=NcyzAkUPntfBojEUwtWUyHEFU2HgaHhwlO7C2yOIVzxNeLGN1ogAvhOxUFXBKfdD%2f42falZLSOSmnSFC5auQv%2bpVhnAEgMjpqkrJLVv8BLa%2fSJvpQImbMQdoYnPkFqTe",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2852,7 +1321,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=wy4JGfI2yeFVQjGUdxnnxy%2fYnLrqB7qu4%2bYrU8bGxyL0FsOJsxyv6wo0EjfX3zz%2fGU1SlVBjM72AWMrYnyCmQ9uPDS%2fzVI15mtw16Hx%2fC7r%2f%2fCfEZYLr3glT4NrY14A3",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=iS3wigLMGfmd6uy%2b5PsJyHmIS2E%2fvj18vjfGC3PIN%2b8vEeXvzAn2RO7eozY5Aj%2ffZJXnkWoSk8Io7LtMI0MUN%2bOwu9tBLXEj7Pcew7k9%2bMlY37Tmxn%2fhTrz9UFOU8wd%2b",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -2971,7 +1440,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=lfKx2OcKT3dksdNyZuY8zinP%2bZWI4GZgcEJEp8bxJn9Mpmjt%2fOIfjALraPZku2nTy9WULY3pVrZtc5G%2bEpWXlDqIaJuJafeY46nL5No5Mq1or7n%2fTYZiJk%2f4R8vLMlXb",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=064pcseI5d5xsUaXRfNk%2f7kfJ2fbZGMo4S%2bLLYJoF2AUwaiF%2fOA17pexmcj2j6c6WI4rlQlaHCUZjO5PW1RCf%2bSH2hkazCfPG9WRyoS2pYE%2fVGqVHnqGPM1fHNdp3cNE",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -3002,8 +1471,33 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=ZglT7v6tB%2fD20m6xFMVpwnsXMKTqXM6W5IhwwFQ9voJw0Lcx4jRt32W8CHW1H%2f3P9vdysLeOt2XmZAQbp2o3rAEBd8cNp01HVWjF4bJDzAtMLkYXdW2WF1%2fHNM%2fBJxcZ",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=gaN6gDTj%2bbSptIhXqRDitxVOQyaNQ11U4rgA0UXCue484z6gO83XlTSf0kCkwdZaoKMwdbauZHGvrAHK2S%2bxaQcgOb%2f4m6DOgthtQK8e%2bAPejvaSlCBob6esB6Ije%2b8a",
    "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "3975e09c7253",
+   "kurum": "GİRESUN ÜNİVERSİTESİ",
+   "baslik": "İPTAL İLANI",
+   "tur": "iptal ilanı",
+   "yayin": "2026-12-08",
+   "basvuru": {
+    "bas": "2026-12-08",
+    "bit": "2026-12-18",
+    "metin": "8 Aralık - 18 Aralık"
+   },
+   "kontenjan": null,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=KIk0UG7H6hPn%2bkOKi%2bmLCk43PQctGbysUgDEMiW9q33iCa2p1jPAL%2fhF5zTjrce691llOgXwEg%2fhrkLQgPEM2VV6OO8xYqMYTqC9htqEcfljFyFsnK5bXZrkg%2bl7xGTP",
+   "ilkGoruldu": "2026-12-13"
   },
   {
    "id": "f6f45a22bad8",
@@ -3029,7 +1523,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=J3k7n3Smn7tJhR5w9rLTDU0BsgCrfAYzi1mHAgla78D4Okv%2b%2b9PkOLetIeFMhVJyL6qyCoOEzQzfeQ0ErTjhc6xqVHzJRUa02WzYD%2bKuyp%2fdDsk9HamoYDH9BsLuwXyP",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=BpHuCPOeSWYXlD9twNT6aIFDshuRyLJgrDUdKkBhH5eDdghBjIMmDKnSxaL86tOOsWqGF2pMQqVNVXlJKNdWXlKpT0rcoax0OnMRp%2fUtGqGMf%2fo%2fA0v3HLpErvCZWYXn",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -3082,7 +1576,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=0nw9npzp8oPn4FIOkuxdlYT3faWinPad7UHO8VM12Qc2F1MPCn9ZwZKzLZp1SF7OP6vnlAamTpZ3nxVeVOsG8xVoTAt6mGZM04Mxirdw36wKmowyPzHLu21cFE7Bg1NF",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=Urasc4hh6h2UDgnX%2b9X2r45WU9t33sh%2bhP4xH76Uj8ZmTouZQBg7u3wUxR8ar2DpibF%2bXwyGySdeKcrs8VU7N8jlsTAZ%2bL6EoiZiPv%2bEGmwTW19Oodre8%2ffD0iYNIsZ5",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -3107,7 +1601,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=fE5puNOyVUuwLwQONF98QOFU34sTAhTO5Zv4h5USPTCYfxnQbKERhC7eCm%2feSFDxg95A409ZPQJdinCLHtepPI3p2ordPu38XEN6fM2wq0oIKCW1xAv2b7A4FCaugpFM",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=5ZOCkS%2fRiIPnnoABQXKd7FnivFVXTCWLIQtyWjrDtqHibSVfO2NpJgO5J70HL6ZzlpDnVIJpc2BbMyRs4PyV5IWZSee0JImDsRQ56qmT3vCR4OtPQR2JRHIy7QoTAcCl",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -3132,7 +1626,7 @@
    "ozelGrup": null,
    "belirsiz": [],
    "ayristirma": "yalniz_baslik",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=Rw89RJVrt9k43IjKfn1rFoRW1rq%2f%2fhgO1q3JWLRYm18GQWMGiqOgc1LAVyOZYmDVYEoh1hZbPbY8S7l%2baLJJLgUk%2faKZGopZ1rsmC4aZ%2fa3CGs07rNRtvc3AmX8oDeAl",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=A3VkM%2fOhAhqBg9lbvVuBXFvM22b4jvvyYLwMolWWZj2iBj%2bWJP0dZS2xAhUVHxOyvTNVSOnXBnGP%2fHLthdant6tbggC%2fH3Fh3yk9JSI2kdGHP6p6teoP8V7ToZjzKCv%2b",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -3175,8 +1669,55 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=2X23pshYyGasOoynFybQY%2bvzgTv6Y3H8WEjSyGXnWAWKjBSKI%2blj3g3zuD1O6RtHuUSVmtDELDBv%2fy9fAhnjBlvqxHGxpMOr9K8t7rc4lqa%2bRXXjeVWsPhWL6au4xyS%2f",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=KYZ%2bOO1TQh8ruoDrxMTV7r%2feuohlO7ZoptvIekNLD9uwinUP3e0FFw6ihFOWGu4JrkRwbJe4rhtBpIQN0vGBf34SDSUKVkaPguIoF4vVLunwt9ty%2f201AP5zZSl6efza",
    "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "0c008bf92b53",
+   "kurum": "KARAYOLLARI GENEL MÜDÜRLÜĞÜ",
+   "baslik": "2 MÜFETTİŞ YARDIMCISI ALACAK",
+   "tur": "uzman yardımcısı / kariyer meslek",
+   "yayin": "2026-12-07",
+   "basvuru": {
+    "bas": "2026-12-07",
+    "bit": "2026-12-18",
+    "metin": "7 Aralık - 18 Aralık"
+   },
+   "kontenjan": 2,
+   "ogrenim": [
+    "lisans"
+   ],
+   "kpss": {
+    "gerekli": true,
+    "sartlar": [
+     {
+      "tur": "P2",
+      "enAz": null
+     },
+     {
+      "tur": "P48",
+      "enAz": 80
+     }
+    ]
+   },
+   "yas": {
+    "enCok": 35,
+    "enAz": null
+   },
+   "ehliyet": null,
+   "sertifika": [
+    "yabancı dil belgesi (YDS/YÖKDİL)"
+   ],
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "kpss.enAz",
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=%2foqjFy%2bAE4Th0YwXh70lD%2f1j0FpMgLndnaJoSozuD55I%2flcfccLhDVa6l5zj4G4bMPFCLs9%2bC%2fAoWt6JvInaZovqWeLTKn6Otex1A87L3f63lKc1eOzYk%2btPp54RBGPb",
+   "ilkGoruldu": "2026-12-13"
   },
   {
    "id": "82cdff47d8b3",
@@ -3219,7 +1760,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=nMP6qAAfsdUx7jGh9OY%2bZeGvLy%2fw5v6EciQg8qJgUNHvjmLOYPyL5MDL1vvtc6TSDcYhwi2EabSJADhenpe1ktZmprJX%2b8%2bRlc5zb3jPuKU6IGJF7J7vkwmAziEpfl4U",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=k%2biXgnrknnuUbPAscZDg%2bN4pR6KV5EVqp2pw6a0gh5x5BlmEjSs%2fJ%2bELu9S4k9CYHEcBGoBLljY9I%2f%2fOK6VwmI8opJ8gtKwS0nAa7%2b%2b4%2fqrzEeVD6hGEx9BA6RSWQbn%2b",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -3258,8 +1799,159 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=e82RrR4sx7u5MBFtjIImNFARztlrZYDKctnAK0nqd15DPW%2fBuOvkehMqC%2bhs4ekFQqmLbLnnzbbruVH0mC0vAZd7osu3mXGXLu46FjbyhWXxrjA7JtlMH%2f6lWh0JBlRY",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=BiOEXSonD6fOxpGZfgjLIZEtt%2b2KnnhRMYEQw8MI9hq0N4YSR8Zrztu9Jg2GlpoVKFwXEUJt5AUAxO3Y93tcSSqourEXx5k4Zee6RMBsnXBkgQ%2bX1Dz8QjGVHwpn52dC",
    "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "8a30b72868ac",
+   "kurum": "ADANA ALPARSLAN TÜRKEŞ BİLİM VE TEKNOLOJİ ÜNİVERSİTESİ",
+   "baslik": "16 ÖĞRETİM ÜYESİ ALACAK",
+   "tur": "akademik personel",
+   "yayin": "2026-12-06",
+   "basvuru": {
+    "bas": "2026-12-06",
+    "bit": "2026-12-20",
+    "metin": "6 Aralık - 20 Aralık"
+   },
+   "kontenjan": 16,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": [
+    "Adana"
+   ],
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=Q1oc3QZkA4dP30Xeu6KF%2bDnlqe7EeJXppZHVc%2f6q5VI7SffW1OA2vcGFNO1N5ZsbaW8bQgJ98LLAkmW9FkCfNu52ggOvZkyn0L%2bij%2bsEW7vm4CmWjdcnN%2bFgtZ5vtJMd",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "9cf48ec74c84",
+   "kurum": "TARIM VE ORMAN BAKANLIĞI",
+   "baslik": "128 SÖZLEŞMELİ PERSONEL ALACAK",
+   "tur": "sözleşmeli personel",
+   "yayin": "2026-12-11",
+   "basvuru": {
+    "bas": "2026-12-14",
+    "bit": "2026-12-20",
+    "metin": "14 Aralık - 20 Aralık"
+   },
+   "kontenjan": 128,
+   "ogrenim": [
+    "ortaogretim",
+    "onlisans",
+    "lisans"
+   ],
+   "kpss": {
+    "gerekli": true,
+    "sartlar": [
+     {
+      "tur": "P3",
+      "enAz": null
+     },
+     {
+      "tur": "P93",
+      "enAz": null
+     },
+     {
+      "tur": "P94",
+      "enAz": null
+     }
+    ]
+   },
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "kpss.enAz",
+    "yas",
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=GOhsou5CJiHn6F64kSEFW8ItFcDvrBb3aAiruzArSlVthnRdxEazMwc1v%2bqqOUUhuZbrVWmQASRrWYKx84P%2fNa1KLzckCE3moq8wZrvMxm3SFGBeRFBBuJIrB9ow9f0K",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "b331b98d2dbc",
+   "kurum": "AKDENİZ ÜNİVERSİTESİ",
+   "baslik": "20 ÖĞRETİM ÜYESİ ALACAK",
+   "tur": "akademik personel",
+   "yayin": "2026-12-07",
+   "basvuru": {
+    "bas": "2026-12-07",
+    "bit": "2026-12-21",
+    "metin": "7 Aralık - 21 Aralık"
+   },
+   "kontenjan": 20,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=KBfduWjurt0xVdBFFJgfJTfff0%2bPDRJIFycSD7omWzzNswQofaVtDawRxeo58yKL34dKV1DIy67cMXMbLSy0YBbGijDIv823cOW1mnnQZ%2f9rTBWO2C0H%2bSWYvyDDtWfj",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "7234617aac73",
+   "kurum": "GEBZE TEKNİK ÜNİVERSİTESİ",
+   "baslik": "5 ADET ÖĞRETİM ÜYESİ ALACAK",
+   "tur": "akademik personel",
+   "yayin": "2026-12-07",
+   "basvuru": {
+    "bas": "2026-12-07",
+    "bit": "2026-12-21",
+    "metin": "7 Aralık - 21 Aralık"
+   },
+   "kontenjan": 5,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=WvpcdpG%2fHQJ3qMZFXS2VxhvN18bA%2blR6zZpcczjOsOUWCFMarNXe0hNdppCMnaAo90sE6egTUKbVsbb%2bj%2foq1K1LHHPbsuQBEehJ2XjgnPpPBrMfqfVtBdKO2Rv7sb8M",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "7bc6a368b910",
+   "kurum": "GEBZE TEKNİK ÜNİVERSİTESİ",
+   "baslik": "4 ADET ÖĞRETİM ELEMANI ALACAK",
+   "tur": "akademik personel",
+   "yayin": "2026-12-07",
+   "basvuru": {
+    "bas": "2026-12-07",
+    "bit": "2026-12-21",
+    "metin": "7 Aralık - 21 Aralık"
+   },
+   "kontenjan": 4,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=nhmLwiS9DUSw%2fg68Cef%2fKc46D%2f6Keyj%2bdsJl8IpuRnOhFpooLrdTdt4uEyl6vxSI2fEHsCsjzLFDv81syQDwn5L5%2fOPdCBjhuwD3wFaPR%2fRXhIhI2MGKdIj1j5PCpyoY",
+   "ilkGoruldu": "2026-12-13"
   },
   {
    "id": "6ee28457c62f",
@@ -3370,7 +2062,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=zdfKTECPvEOPC4oLJ2x82j8AOqFHBJ%2fT6UpdoTmjyQTjSSTsqi7Bf1cdw00F%2bj0lfotr3F1bcm5K5imvWtDfIbUyx5JcLf2CijCqRHx4gmILY%2br4DqFZhmK76yUVQlT%2b",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=HvOvS0wwaFzdxF69hw3vao%2fRSMSuIv6upGCpcjpNXE90vkYjA8CznagK%2b67epP9mbG7MmKvDd2GDZKFQqSbPeHyZP887tb6QY53Iovj2DuP9TRMPpPr4%2bTgtBc7NS0Z4",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -3408,7 +2100,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=ETZdP3qeQCc9jnz6IhocfzOPvblsdepcta3cBUimKu8Ugy%2fFJLJbsOngFh0sKYsUsEDTiNynXM%2bZsl6dg%2bOEqaMZfi7RYfD0AsF064jdA%2bZ8F%2fsKiblZNXbce%2flzLvhl",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=RV1UMSL%2bP8vuT1Jc1Et%2faAXtjnpUhd33Lc%2fe2k8euGpoVGhzmJCXs2U%2fAxPN1Z3EyLzWk%2b325W26UMY10aA8JaGBEM%2frHYOOi9pdGA8dGVQ9yq4M6XxH5xUnCQMg0K%2fS",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -3459,8 +2151,164 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=oidJ%2bnElEIM4D8mnAgDqW9mHmgETRTUuDcynuqjHGPDmnZyVuB5sXPPcfqhIHWthtXb9USchY3Kh4N823rmgRxxwW1%2fqP5AXZU8U%2bUoB5X716Xf4FEo5y1wnlbWx6Z90",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=3RdCl8L9FWBOYqwQ8mp7mVlbR%2bGIn0rkWgy%2fRedoizubRA7j01loji897cZimNvDwaWlQrVxhIb47qho7jE3%2bYkWvK7oVWfcpkLhWvDwEACzdZC3XtelaFsjYvn1Mk8F",
    "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "c264bab52225",
+   "kurum": "ALANYA ALAADDİN KEYKUBAT ÜNİVERSİTESİ",
+   "baslik": "23 SÖZLEŞMELİ PERSONEL ALACAK",
+   "tur": "sözleşmeli personel",
+   "yayin": "2026-12-08",
+   "basvuru": {
+    "bas": "2026-12-08",
+    "bit": "2026-12-22",
+    "metin": "8 Aralık - 22 Aralık"
+   },
+   "kontenjan": 23,
+   "ogrenim": [
+    "ortaogretim",
+    "onlisans",
+    "lisans"
+   ],
+   "kpss": {
+    "gerekli": true,
+    "sartlar": [
+     {
+      "tur": "P3",
+      "enAz": null
+     },
+     {
+      "tur": "P93",
+      "enAz": null
+     },
+     {
+      "tur": "P94",
+      "enAz": null
+     }
+    ]
+   },
+   "yas": {
+    "enCok": 35,
+    "enAz": null
+   },
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "kpss.enAz",
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=O9suOLy7u%2fJTRQhburfKT%2bB81XzD9LCXQjgCrFV685TkrITSJSnlyrpe4ECntzrwLd%2f7GPefxVavZSBeQbe2qOo0dt%2fUPYl7MPJk%2byi07pdO4VRKH%2fbNSDU%2baBYi5oH6",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "2098af6b5fd2",
+   "kurum": "BURSA TEKNİK ÜNİVERSİTESİ",
+   "baslik": "11 ÖĞRETİM ÜYESİ ALACAK",
+   "tur": "akademik personel",
+   "yayin": "2026-12-08",
+   "basvuru": {
+    "bas": "2026-12-08",
+    "bit": "2026-12-22",
+    "metin": "8 Aralık - 22 Aralık"
+   },
+   "kontenjan": 11,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": [
+    "Bursa"
+   ],
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=%2fgaoUa33fTQotYuKULp3YmBBrIIFuBKiIJukaTcg%2bL%2bAvwlUOHPHEqJBB20lwxF8Qo0ukuuBozF%2foW5BDQysodXRgW4yZOFQ8yBUvTqk7H%2fG3ovdoTwb0EF61Os5sgcc",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "5675375b2a69",
+   "kurum": "BURSA TEKNİK ÜNİVERSİTESİ",
+   "baslik": "3 ALACAK",
+   "tur": "diğer",
+   "yayin": "2026-12-08",
+   "basvuru": {
+    "bas": "2026-12-08",
+    "bit": "2026-12-22",
+    "metin": "8 Aralık - 22 Aralık"
+   },
+   "kontenjan": 3,
+   "ogrenim": [
+    "lisans"
+   ],
+   "kpss": {
+    "gerekli": false,
+    "sartlar": []
+   },
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": [
+    "Bursa"
+   ],
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "ogrenim",
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=%2fYcgBRrGtAHjrnXLLAau5syNN%2bl8UuFtHfBrsHnXgNTmlyQaUpW7myiHwQHf0l9uS6O67b%2bVByn3XqIsae7P1%2bFAZWFDhrJr8HX0TBYXwgxjGmrmvA5g%2bvsYmGUf4V0r",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "0bba898e5465",
+   "kurum": "SİVAS BİLİM VE TEKNOLOJİ ÜNİVERSİTESİ",
+   "baslik": "2 (İKİ) ADET SÖZLEŞMELİ PERSONEL ALACAK",
+   "tur": "sözleşmeli personel",
+   "yayin": "2026-12-08",
+   "basvuru": {
+    "bas": "2026-12-08",
+    "bit": "2026-12-22",
+    "metin": "8 Aralık - 22 Aralık"
+   },
+   "kontenjan": 2,
+   "ogrenim": [
+    "ortaogretim"
+   ],
+   "kpss": {
+    "gerekli": true,
+    "sartlar": [
+     {
+      "tur": "P94",
+      "enAz": 60
+     }
+    ]
+   },
+   "yas": {
+    "enCok": 35,
+    "enAz": null
+   },
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": [
+    "Sivas"
+   ],
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "ogrenim",
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=b2YCN6tYvbMcLltJ45BG0ZYTP0mTbPOX%2fJX0aWx1io9Q5N21JOXNjGa24FxILzq1pptnOWoy4BLEXnWgqh1Bo6JBhENrPL%2bjwo6OjBBTCB0bpflZP8pEtJi0%2bfNJ4zkB",
+   "ilkGoruldu": "2026-12-13"
   },
   {
    "id": "e5927e51ae57",
@@ -3512,8 +2360,35 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=mNNRl4oegij8VnmghnsAt9DeMcjKThDPOTiM1i8MasgoQgXP7lwHJiMsj15zrmhGlDbC8Bk3tEWQDSeyIxChR6bViODrmis%2bUFeXSE9ZACynR7VIFL%2bSViCZ42Ap7QNu",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=FWUjt2NF022qb98ESbdIMIsLE%2fEeiMRH412JyfFcPUp0QyJ2pvbk%2fYm37kfWtRbNCYD56g53U6Dekf6drKQI8tjBoq3Gn0kbeqPKfyV%2fwDL%2b1RAxpWi8ApGfINSx16Sa",
    "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "5b55f376fe0d",
+   "kurum": "ANKARA HACI BAYRAM VELİ ÜNİVERSİTESİ",
+   "baslik": "20 ÖĞRETİM ÜYESİ ALACAK",
+   "tur": "akademik personel",
+   "yayin": "2026-12-09",
+   "basvuru": {
+    "bas": "2026-12-09",
+    "bit": "2026-12-23",
+    "metin": "9 Aralık - 23 Aralık"
+   },
+   "kontenjan": 20,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": [
+    "Ankara"
+   ],
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=ltRywAoWI2owzCM6plWDkT3BIY3uA%2fFHstoo0J7Szq64yc3jUTd%2fQGfW7T23TgC5M14slYbX9esY4xlalRc7J9y7fiogHhSZeWfqpDqL9Xe9nIuw1Sp4TQhZkKKrs0nz",
+   "ilkGoruldu": "2026-12-13"
   },
   {
    "id": "16bf4d2efa3f",
@@ -3544,7 +2419,7 @@
     "bolumler"
    ],
    "ayristirma": "metin_yok",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=V0p71Hhc7etGIYoOEH4261cspubJLEx8942MLSLxKOMpNOwJMD4oRkTAVr8rib2fTs%2b0T%2f4m3hRqjaS7EhFuvss%2bR1iVhO%2bl8RAhrgKFLrTQV1GS3gmxGdGHSDcvmH2p",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=amFIdlGkmQ0GVQJWMQxQmVwrN0Em%2fsxPKz%2f%2bpYUlgUOwqPYB38LEFTY%2fyrbvbdELwkgUw7JuEQQ9XY%2fRTJfxY5gyTyFTeFPHg3MUdSj064igwXf96B771jDK4lMpphDP",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -3596,8 +2471,78 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=cqsTrM6ZMjinb%2fJokw7njWraZJDJeFE3APCowPaJzFLEEe1oRUMnPJ7yjbOPCR77p%2bompIWuVtlWLLZjut%2b8zQ%2bIITDsbE2FtPk1IkAXsjzPGMh1i%2bsjJ2BR05QEBkAH",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=R%2f71nIl%2b8riFA5m8o1ZB%2bbdevkfn%2fog72t0MAyTBddpOp4R0OlRuXtXgAunRk3fVpv%2bOFysH5YyjHsWR9elAU4N0%2fFDor%2bNjLktj1UO%2bucpQ%2boX%2b%2fc5a0MS9iev%2fVSt4",
    "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "55984f9fb4ac",
+   "kurum": "MUNZUR ÜNİVERSİTESİ",
+   "baslik": "10 SÖZLEŞMELİ PERSONEL ALACAK",
+   "tur": "sözleşmeli personel",
+   "yayin": "2026-12-09",
+   "basvuru": {
+    "bas": "2026-12-09",
+    "bit": "2026-12-23",
+    "metin": "9 Aralık - 23 Aralık"
+   },
+   "kontenjan": 10,
+   "ogrenim": null,
+   "kpss": {
+    "gerekli": false,
+    "sartlar": []
+   },
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "ogrenim",
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=4wxa9SdLhbWWZK7OZPNd67IYkrymnaDRQlyWTiyEk7uyGq%2b0IWITv2a9FmwrFNLV57HDNRXrDLDWDvdlvEBeiMiKgV9SI%2bj9neQx%2bojyNr%2fmegSajwaBp725p2vEQJ8e",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "cc5af6caa82a",
+   "kurum": "TÜRK İŞBİRLİĞİ VE KOORDİNASYON AJANSI BAŞKANLIĞI",
+   "baslik": "20 ALAN UZMANI ALACAK",
+   "tur": "diğer",
+   "yayin": "2026-12-11",
+   "basvuru": {
+    "bas": "2026-12-14",
+    "bit": "2026-12-23",
+    "metin": "14 Aralık - 23 Aralık"
+   },
+   "kontenjan": 20,
+   "ogrenim": [
+    "lisans"
+   ],
+   "kpss": {
+    "gerekli": null,
+    "sartlar": []
+   },
+   "yas": {
+    "enCok": null,
+    "enAz": 18
+   },
+   "ehliyet": null,
+   "sertifika": [
+    "yabancı dil belgesi (YDS/YÖKDİL)"
+   ],
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "kpss",
+    "ogrenim",
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=oasiryojw2BDOVAg9MCgZU4O0Yy%2bJQ935dQuvIJ0AzppMjq54d4JUfRPegTvRPkaQWa1FklwiQdkcxbAWtoH8FAS7k8tuYKz3rBtH2zLve%2fKaqXKBwJADFB%2bNrZwozDf",
+   "ilkGoruldu": "2026-12-13"
   },
   {
    "id": "2d23ee1e3031",
@@ -3638,8 +2583,187 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=WKjI85hu3pubUz8z8DPDhbif%2f2cnMgEK4srsrl2o9N%2fd8jF5%2fCMMqw7GbbDbHNcW5hUoyi2ixIIFjX1YEAOO2%2fonLhFkTPnUq%2fh3wmtfhm%2btCn76s7XIuHejnYoGobap",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=015kBiAQMvs0wKBCPPes9CB8jvdZanz1qWyw%2fqmcj9byABvF5%2fvG6W8u9K3qN1eqakBvOq3QwFPsloyxvMyNlATFjm%2fizMHlvC1yOe1GqZQHPsfa0ogGamKgAX%2ft%2f6vN",
    "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "5657f2b5e4fe",
+   "kurum": "İNÖNÜ ÜNİVERSİTESİ",
+   "baslik": "4 ÖĞRETİM ELEMANI ALACAK",
+   "tur": "akademik personel",
+   "yayin": "2026-12-09",
+   "basvuru": {
+    "bas": "2026-12-09",
+    "bit": "2026-12-23",
+    "metin": "9 Aralık - 23 Aralık"
+   },
+   "kontenjan": 4,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=YNSuPbKNtPTCRPSBtwzHxnLRkqAnt9m9yn8%2b00QBJE7hgqfJhhK14bWtxk%2ftvtHjy14LhsUVI9jYV%2f%2bfkUgDlzKIP9E8p933Xc2oi2weG0RJaeDbhg2RgzC7SvuoVGCZ",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "5338a603ba03",
+   "kurum": "İNÖNÜ ÜNİVERSİTESİ",
+   "baslik": "23 ÖĞRETİM ÜYESİ ALACAK",
+   "tur": "akademik personel",
+   "yayin": "2026-12-09",
+   "basvuru": {
+    "bas": "2026-12-09",
+    "bit": "2026-12-23",
+    "metin": "9 Aralık - 23 Aralık"
+   },
+   "kontenjan": 23,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=eYib7oz1P61R960jjePnZrEmLA6CFZEl0U%2fYK0vHO%2fpowQw0D%2fD5crZjLW0dTWMbnTnLI7b1fLpLnSo%2f4mlH%2bSc0f2xVkPoVfTGPgfV1TR2HhQiMiNKRWGHFzefxYqg3",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "89f97ac8fe91",
+   "kurum": "ALANYA ALAADDİN KEYKUBAT ÜNİVERSİTESİ",
+   "baslik": "16 ÖĞRETİM ÜYESİ ALACAK",
+   "tur": "akademik personel",
+   "yayin": "2026-12-10",
+   "basvuru": {
+    "bas": "2026-12-10",
+    "bit": "2026-12-24",
+    "metin": "10 Aralık - 24 Aralık"
+   },
+   "kontenjan": 16,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=czNahPepqRbVnhnDkht2lpy%2fNYuRIo%2bUylfJ2cHjx8X0FEmCGJj6v%2b9ZwrE87mpgVBxF8E%2fGSH1kMRhRRL0jA%2fDfPmYzC96zMyv7NUlTT5JYOIRfmyK7uMg3dyi1Hzng",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "81ae0c48f9c0",
+   "kurum": "ALANYA ALAADDİN KEYKUBAT ÜNİVERSİTESİ",
+   "baslik": "3 ÖĞRETİM ELEMANI ALACAK",
+   "tur": "akademik personel",
+   "yayin": "2026-12-10",
+   "basvuru": {
+    "bas": "2026-12-10",
+    "bit": "2026-12-24",
+    "metin": "10 Aralık - 24 Aralık"
+   },
+   "kontenjan": 3,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=KqiYT8fbgtbSavniho4yxz8YuZiLwRGfPWtVGOJ8DFMHgRdn2cAJB1EfKWCN0zyviPKWyvaQmxMxPhEC8KYF6aF%2boG9MYgIgEfbxz7EnazGxsQdteUYXZMqrjSh%2f4rZ3",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "5d0167ec7981",
+   "kurum": "ANKARA HACI BAYRAM VELİ ÜNİVERSİTESİ",
+   "baslik": "İPTAL İLANI",
+   "tur": "iptal ilanı",
+   "yayin": "2026-12-10",
+   "basvuru": {
+    "bas": "2026-12-10",
+    "bit": "2026-12-24",
+    "metin": "10 Aralık - 24 Aralık"
+   },
+   "kontenjan": null,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=VXbbCkU%2fVA9pD%2bDb4l%2baZ5LRXh7m18CAgxDzfu0BbSz9XS82a3LO%2f1FLVGOwgUpqbwy7pdoMmX%2b5lulRAM%2f1HuBsNUyO%2fN8uT%2f2oarFlqwNPI4XX3UhhqFnbvy%2fT1wMj",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "04142bebf3ff",
+   "kurum": "SİNOP ÜNİVERSİTESİ",
+   "baslik": "7 ÖĞRETİM ÜYESİ ALACAK",
+   "tur": "akademik personel",
+   "yayin": "2026-12-10",
+   "basvuru": {
+    "bas": "2026-12-10",
+    "bit": "2026-12-24",
+    "metin": "10 Aralık - 24 Aralık"
+   },
+   "kontenjan": 7,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": [
+    "Sinop"
+   ],
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=L2dcHhTUXNt9m5%2fh0CxsHGIPva9YKmmaakFl6OG2kpG1IKWMRdR%2fDi1CKGdqtOacQIlh9AiqaMTVXUO6GHfzHyh4WzQxXOFWz74ZGTuKluazJcxbjOglfF3e%2bFUBUrOW",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "dad5bb1ba54c",
+   "kurum": "SİNOP ÜNİVERSİTESİ",
+   "baslik": "7 ÖĞRETİM ELEMANI ALACAK",
+   "tur": "akademik personel",
+   "yayin": "2026-12-10",
+   "basvuru": {
+    "bas": "2026-12-10",
+    "bit": "2026-12-24",
+    "metin": "10 Aralık - 24 Aralık"
+   },
+   "kontenjan": 7,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": [
+    "Sinop"
+   ],
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=i9zuRxuG6lGpl5nJhdMd7W6OP0LXeRiqIRCj1LXcahxvnCIBiKlHq2%2fWPechLczNuXoybn3LfXgq1krsRrMWgYHdqlO%2fzOxMYwHcKynw4Gh1dsptQ1KO3CwYO2W7cWhj",
+   "ilkGoruldu": "2026-12-13"
   },
   {
    "id": "09e45685b301",
@@ -3677,8 +2801,65 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=sXUVMzuN0P3Svd1ukWLBTSGYNob9bX4fZRzydhj0F%2frXt5MMVqDWNNr%2frniRAKpJD6iAjKvMNV%2fkEmVqIxSvlrJVICtbNyVOFeLeVI5cpS9kTqIxkvLxM7YAED%2bc%2brGN",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=TpLJJvNaybdozj22ab3xTxoE13wZLMwLNbgsIU8CBm8cGweNJI%2bI6ZlSiE2zbqkBphFXlGhjPR5fg5PDZj0ZmEc4JLrVfW9MtZYnK0J6p0oUqRC4VPljGd%2b9NCL43r%2fy",
    "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "ff831ea4cbcd",
+   "kurum": "BOĞAZİÇİ ÜNİVERSİTESİ",
+   "baslik": "5 ÖĞRETİM ÜYESİ ALACAK",
+   "tur": "akademik personel",
+   "yayin": "2026-12-11",
+   "basvuru": {
+    "bas": "2026-12-11",
+    "bit": "2026-12-25",
+    "metin": "11 Aralık - 25 Aralık"
+   },
+   "kontenjan": 5,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=HU2rRaXLtPIj9EG3tuplnt0ZPyhxKW2AMBT0xRuUAmYt%2f5rQu4g7LMN6ElMgju5NP50A6fAKdienj5Svs62UF5wYuSt5HmXMWBmOdv4dklPj16vq%2bNdFuKpRyBibE2TF",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "0804d20bf683",
+   "kurum": "MARMARA ÜNİVERSİTESİ",
+   "baslik": "3 SÖZLEŞMELİ PERSONEL ALACAK",
+   "tur": "sözleşmeli personel",
+   "yayin": "2026-12-11",
+   "basvuru": {
+    "bas": "2026-12-11",
+    "bit": "2026-12-25",
+    "metin": "11 Aralık - 25 Aralık"
+   },
+   "kontenjan": 3,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "ogrenim",
+    "kpss",
+    "yas",
+    "ehliyet",
+    "sertifika",
+    "bolumler"
+   ],
+   "ayristirma": "metin_yok",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=7ACVHWwP2MWFIZEud6%2fB1pQOqNdQKVN9bCKhvGKJzOJaM1c5827rE%2bA5TsxRxMyU55ZtM9nc%2bc2YPORJCaXWW%2bdzIUezOpJhGmB%2bUexNYEdb6Z%2fsCEXg6zxdU5hAy50H",
+   "ilkGoruldu": "2026-12-13"
   },
   {
    "id": "df58fc2c6bf9",
@@ -3717,7 +2898,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=BvFfFe3nSsFb3tsARAOIIHtoePiIJRZE5xGeKE3qcYjM7ujw7kzqDgut3PxI8FxpgzqT%2b%2bWfc1%2bNUsWhZpkJ%2bMIXxQDzOArJK0xhFB4%2f47uZpxRbsnuNEA3tTdzO4rTw",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=VjdNeklyTbHG%2fWlgkgB3QmLqda8GPf9VtMnY0hY%2f2zz2EuAs7%2bvQvJ%2fewJgI%2fvF2Rk9b6EPgl39OZ0TTnb0cUL9HJvTOgNR0xlan3b0w%2bAb2W%2fFSEQO9%2bZQFlascUDbi",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -3759,7 +2940,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=Y6Hma6yzpjM6FbspVz54uCAphpGlnNgyrRdr1Nx3ICiDeyPPu01PgwVJyEF75aCBwKz2AEX2dEWh%2bPD6mKFnEhtbaSYoqlDatsZ8Wz%2bpY4uuEoRa%2bWhVn2V6VPvn92q6",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=9QZQmHZAPmWeUX%2fzvaSdkKoLhLfxd5Qi5SHohgEAyH39A82SILmCVSjY2TTIIZXD%2fEwHXO6W9Cmit2APwhNerdqzvTcjnno8Nb7V8Bt%2brlpbGuapLMvNgk%2fejGn9tsAi",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -3794,8 +2975,142 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=QFdgVQmk09Pm4PHAZecTgfpOhqDkAd62xRQU5XbUeuyV9rlxkd%2fCZms1gnbtwi%2bUK3lgXHQVxdNyOvDhNSBGHb84Q9JTdf0VpjItWg3u730dAxHsWzgjFeUeuXEgsia2",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=0JsLT2I%2fv7KPbJY%2b%2bEIf8InopyvPS7mcAQnwTmoxc8hKEPcfisMIaKWH8QGoMPdDISAmpcFpFrJ8zK%2bR7UMwRZvVpk9hS8Wwq%2bwZIiDIUMegg%2fWXl%2bxvT4GNEqCfBjab",
    "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "0f14ecee568b",
+   "kurum": "ÇANAKKALE ONSEKİZ MART ÜNİVERSİTESİ",
+   "baslik": "2 SÖZLEŞMELİ PERSONEL ALACAK",
+   "tur": "sözleşmeli personel",
+   "yayin": "2026-12-11",
+   "basvuru": {
+    "bas": "2026-12-11",
+    "bit": "2026-12-25",
+    "metin": "11 Aralık - 25 Aralık"
+   },
+   "kontenjan": 2,
+   "ogrenim": [
+    "lisans"
+   ],
+   "kpss": {
+    "gerekli": true,
+    "sartlar": [
+     {
+      "tur": "P3",
+      "enAz": 60
+     }
+    ]
+   },
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": [
+    "Çanakkale"
+   ],
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=y5%2fH4fXtFc%2b%2f9eyfb3tKMoOp6uGeiFgpKmShvFrGPD5iO%2bbam%2f9CEUhPcmeKQDp5jiFIIbvMr%2bMl0Eis1F%2bdqV9cX7zf%2fcFJFvkojSsZIriYLMuuHx51F1Gaz%2fBmntPw",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "ef2c1b5a3e6f",
+   "kurum": "AYDIN ADNAN MENDERES ÜNİVERSİTESİ",
+   "baslik": "1 ARAŞTIRMA GÖREVLİSİ İLANI İPTAL EDİLDİ",
+   "tur": "iptal ilanı",
+   "yayin": "2026-12-12",
+   "basvuru": {
+    "bas": "2026-12-12",
+    "bit": "2026-12-26",
+    "metin": "12 Aralık - 26 Aralık"
+   },
+   "kontenjan": null,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=UvPrdxb%2b%2bha%2bEZAEvwuDeQFm4OGwe4RxpiOnYsddwCCRE8O1bicIz6Ajq1Jxp0tlub48y%2fYlTO7a4Ngu4fmrgssRQpvBVF8ms5ezphdNCee9N3e0WDIlQ1h6XJk2iQ2X",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "4614424efc70",
+   "kurum": "KIRKLARELİ ÜNİVERSİTESİ",
+   "baslik": "25 ÖĞRETİM ELEMANI ALACAK",
+   "tur": "akademik personel",
+   "yayin": "2026-12-12",
+   "basvuru": {
+    "bas": "2026-12-12",
+    "bit": "2026-12-26",
+    "metin": "12 Aralık - 26 Aralık"
+   },
+   "kontenjan": 25,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": [
+    "Kırklareli"
+   ],
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [],
+   "ayristirma": "yalniz_baslik",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=53%2bZep0Tvz5blwbJVs%2fSiFmPvL%2bPbLh9VWo%2f%2f7c%2ftln4tLWpSG3GXu2jtUPUkysu2YkRShLzlxsZMxERcmJUr0A6NNinV6Al8TuUKdhEwWifZClQ%2fKAWql1%2f1aKDwxcZ",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "66ae4973c41c",
+   "kurum": "BURSA TEKNİK ÜNİVERSİTESİ",
+   "baslik": "2 SÖZLEŞMELİ DESTEK PERSONELİ ALACAK",
+   "tur": "sözleşmeli personel",
+   "yayin": "2026-12-10",
+   "basvuru": {
+    "bas": "2026-12-10",
+    "bit": "2026-12-28",
+    "metin": "10 Aralık - 28 Aralık"
+   },
+   "kontenjan": 2,
+   "ogrenim": [
+    "ortaogretim"
+   ],
+   "kpss": {
+    "gerekli": true,
+    "sartlar": [
+     {
+      "tur": "P94",
+      "enAz": 70
+     }
+    ]
+   },
+   "yas": {
+    "enCok": 35,
+    "enAz": 15
+   },
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": [
+    "Bursa"
+   ],
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "yas",
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=K2vu5EFq2%2fjvimdq6vCWB9N7%2bTL0LgAzTBi4DA0eUu6%2bpqctqg5izKXHd7E8qXOhT1WJpYeWRq4U68LkOQNpBKu3WWqIdozTcQ2cVZwnlr2KDU44A4KQdwhU3l1GXnDp",
+   "ilkGoruldu": "2026-12-13"
   },
   {
    "id": "19dae9206a84",
@@ -3834,8 +3149,169 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=uf74pzVRM4tPfTwAYQWj0aFZ7Cp6NA1M3LSdF1TYIhwGnLHOTWtdvGhBfpYAvdOiF7gYibS4oq%2fGSq6eZwjy8KkPx0vihA2kAP1dQxQcvxuocVm8dz1xHjSi7lMKXKfh",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=6suVYY6hRrB1hTFweUOmNAn%2bmMfsLX3zcUSWO%2fABKGanigulxFAx%2fmMUh%2b29a6uIM%2fIIKtQvh0pnmzOm%2fKb0rclD%2fJqGs%2bLlJ%2bI%2fyP8CDWwvGkuCYp4vpcZM%2fjEa%2fgst",
    "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "b70d13336044",
+   "kurum": "MİLLİ SAVUNMA BAKANLIĞI",
+   "baslik": "KARA KUVVETLERİ KOMUTANLIĞI 2026 YILI (2026/5 DÖNEM) UZMAN ERBAŞ TEMİNİ",
+   "tur": "askerî personel",
+   "yayin": "2026-12-09",
+   "basvuru": {
+    "bas": "2026-12-09",
+    "bit": "2026-12-29",
+    "metin": "9 Aralık - 29 Aralık"
+   },
+   "kontenjan": null,
+   "ogrenim": [
+    "ilkogretim",
+    "ortaogretim",
+    "onlisans"
+   ],
+   "kpss": {
+    "gerekli": false,
+    "sartlar": []
+   },
+   "yas": {
+    "enCok": 27,
+    "enAz": null
+   },
+   "ehliyet": null,
+   "sertifika": [
+    "MEB onaylı sertifika/belge",
+    "mesleki yeterlilik belgesi (MYK)",
+    "ustalık belgesi"
+   ],
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "kontenjan",
+    "ogrenim",
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=dLMvxzQOAcQtiNVgy6PUrFtNymP6f9q8iq5zZ6wfwWz%2f3F8e0Rtj9ZXnf2NlzBLc7bcpFwR8aq4h8Yay5jag1xwkVyA6kRs7CmjbVoxgsg1v4HKAE52cSVWonAuGn1Jj",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "c3496c4a3c2f",
+   "kurum": "MİLLİ SAVUNMA BAKANLIĞI",
+   "baslik": "KARA KUVVETLERİ KOMUTANLIĞI 2026 YILI (2026/3 DÖNEM) SÖZLEŞMELİ ER TEMİNİ",
+   "tur": "askerî personel",
+   "yayin": "2026-12-09",
+   "basvuru": {
+    "bas": "2026-12-09",
+    "bit": "2026-12-29",
+    "metin": "9 Aralık - 29 Aralık"
+   },
+   "kontenjan": null,
+   "ogrenim": [
+    "ilkogretim",
+    "ortaogretim",
+    "onlisans"
+   ],
+   "kpss": {
+    "gerekli": false,
+    "sartlar": []
+   },
+   "yas": {
+    "enCok": 25,
+    "enAz": null
+   },
+   "ehliyet": null,
+   "sertifika": [
+    "MEB onaylı sertifika/belge",
+    "mesleki yeterlilik belgesi (MYK)",
+    "ustalık belgesi"
+   ],
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "kontenjan",
+    "ogrenim",
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=z7r2lGiS53s1Z4NxiZsyNF7vFDzko1lGbH0JDRFnxfoSDrQ0bfLDJnSgCgZVCKEepIxa%2fudGodS2b0%2bKf4nulfYSJShv0oLohi7Upc4Ygk%2fYdu0GDbxfodNQIX7J1NMs",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "cd76545f9a4e",
+   "kurum": "KÜLTÜR VE TURİZM BAKANLIĞI",
+   "baslik": "6 SÖZLEŞMELİ RESTORATÖR ALACAK",
+   "tur": "sözleşmeli personel",
+   "yayin": "2026-12-08",
+   "basvuru": {
+    "bas": "2026-12-16",
+    "bit": "2026-12-30",
+    "metin": "16 Aralık - 30 Aralık"
+   },
+   "kontenjan": 6,
+   "ogrenim": [
+    "onlisans",
+    "lisans"
+   ],
+   "kpss": {
+    "gerekli": false,
+    "sartlar": []
+   },
+   "yas": {
+    "enCok": null,
+    "enAz": 18
+   },
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "ogrenim",
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=tEeP0hk3hC7mKG13ScV48hMdLp%2b6CXmYr7LYiERtCUhwJZaGb%2fupICzZWEzKlPfvON53iXgFR1zZpjqFbrIrA%2bZqjOhtcT3%2fnRSb2HPaf3OzR9Dm15bLh9uqzMzU9qfz",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "0f4714c559ea",
+   "kurum": "NÜKLEER DÜZENLEME KURUMU",
+   "baslik": "7 VERİ HAZIRLAMA VE KONTROL İŞLETMENİ ALACAK",
+   "tur": "diğer",
+   "yayin": "2026-12-10",
+   "basvuru": {
+    "bas": "2026-12-21",
+    "bit": "2026-12-31",
+    "metin": "21 Aralık - 31 Aralık"
+   },
+   "kontenjan": 7,
+   "ogrenim": [
+    "lisans"
+   ],
+   "kpss": {
+    "gerekli": true,
+    "sartlar": [
+     {
+      "tur": "P3",
+      "enAz": null
+     }
+    ]
+   },
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "kpss.enAz",
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=RWtPZdGeCct6waFkwImqKTUs%2b%2buXVmcBz8vg07gDGlq2O7KXi4Y4dtN3SJeYGQWH9YdhbGk4xs9QxeyGx7K%2fRliBy1WdwW%2bOl9UYX5pcca6wynRmr3mhvw50rPXyxLpG",
+   "ilkGoruldu": "2026-12-13"
   },
   {
    "id": "45340e3d5baa",
@@ -3878,8 +3354,78 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=wUewx1iQc%2f1YxWrSa5ihePOKI5j2mq%2bg1oJnCqKmoAeNtn9SYjlnqTf%2f2me8cCeRNQLZI0PdIaVM8pNF5CmM0VB6ykdsRimbEZipakgwR%2fo7T00IU4wHSvflVu2gFzfl",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=GqEiCG5fh97leqpN9Fm%2bN86ccykyOYIxQrkIcHDRsDroJjGkx54RpXHsC9ilTBxQ6beK0dwnrAHHUKANnUGq3AKlji84xDdOR9xi%2bkCGklGA3QRmAp%2bP79Aw7v9NZuQz",
    "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "323db9009dfd",
+   "kurum": "TARIM VE ORMAN BAKANLIĞI",
+   "baslik": "24 TARIM VE ORMAN UZMAN YARDIMCISI ALACAK",
+   "tur": "uzman yardımcısı / kariyer meslek",
+   "yayin": "2026-12-07",
+   "basvuru": {
+    "bas": "2026-12-14",
+    "bit": "2026-12-31",
+    "metin": "14 Aralık - 31 Aralık"
+   },
+   "kontenjan": 24,
+   "ogrenim": [
+    "lisans"
+   ],
+   "kpss": {
+    "gerekli": true,
+    "sartlar": [
+     {
+      "tur": "P1",
+      "enAz": 70
+     },
+     {
+      "tur": "P3",
+      "enAz": 70
+     },
+     {
+      "tur": "P12",
+      "enAz": 70
+     },
+     {
+      "tur": "P14",
+      "enAz": 70
+     },
+     {
+      "tur": "P19",
+      "enAz": 70
+     },
+     {
+      "tur": "P24",
+      "enAz": 70
+     },
+     {
+      "tur": "P29",
+      "enAz": 70
+     },
+     {
+      "tur": "P39",
+      "enAz": 70
+     }
+    ]
+   },
+   "yas": {
+    "enCok": 35,
+    "enAz": null
+   },
+   "ehliyet": null,
+   "sertifika": [
+    "yabancı dil belgesi (YDS/YÖKDİL)"
+   ],
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=xahiefpHvYxN0opH6Ly2nEyvjpjd3wDHu7EhkEf9MFcG08dvS3lWmPnypPD3S0%2b4BiOXx%2f9PCXWAsL013xIP%2fs0HgD951LzFw0TMMbmhzYQRaLoNLJk%2f2xUOBkmcthSp",
+   "ilkGoruldu": "2026-12-13"
   },
   {
    "id": "eaadec49df92",
@@ -3917,7 +3463,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=48zNAOUhiCYP8xgSo0pI%2fHWk2VOMj4nv%2bWyUABSIPmCA3DfSn%2fRzc%2f3PxJixOUOwTFInv5TAIb%2bl4cN7bV7LeXw1YSn3lF4e%2b8I4Trv0eXmWcyhSkbe0dhvXLqrHWqY%2b",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=X8pWFBiZDnas0ybmpwQXSx6IsGzmmGieLjS0qqnkGVq772Lox9Sq%2bWTEAJqnK4tI3UjXZok4STWqqHLRGXONs9bjIA602BleQFK5tRw6zEN73BiBLBoyOlyOjJ52p%2bSk",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -3956,7 +3502,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=9aSufN%2b7PR2sR7tu2sGIOaTIM0jdUhddjhmj3oJVWnLoPja%2bbtBuUudjHnFrzLdv9Fps0iAIBRQryimixGu9XxmGl5GQ9M9guts0KDh%2bbNMXR4Jh3oL8nRD%2flVvFDiXQ",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=Hxe0XH5kD9NwiZxZin4hBH8k4AZ8gHFzuSaCB%2fc0XvB%2bmWIslio3H79wR5%2fQcFWeGdB8h59nTQGAWbvg6iXBGNIs40eg%2bB9aftnN2axk1AP2Vgn0%2f4XO8T3767eWoqhV",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -4006,7 +3552,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=zDH9RzNZZWmmP7yk3%2fu45BXP6GGzHEtQ%2fiVr8sR7kqE3f1XqL9RGU4K1hctjbBNFR%2bV%2fArGyDKanHd8xr%2b90XECLCWOMDrNntFcNbuiLSyx0soZhs%2bMJZeEDlrwtAJPO",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=PxKeXdGWbFRUIqbF%2fesN3Hqk7bXRb0HlAogn0iTxg%2fJs6PaLyWKlp74QO01jhgmID%2b0V5OhoxgkPhslZUL8lnRLCcfAKPlV%2fRrKv9XRgcWWJxa7mtM30C3wAKP8fV8gE",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -4049,8 +3595,89 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=5dO1GTzxME5nvTVj6Tm8EJG1aZ4QIyeZyU7uzDK5GDirtph3Q5V8%2fGCc%2fRGfXdKHydr6GDE%2fV1tP3OcIZBr7L8Z65SiS3nLZ2yhTkVd3iTrAEhL4rsfQJDo3Fxtae8S2",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=0gxUQITHmaCZNugT69SuD7GP4V9YS6LQnHe%2bxq3N6cRFF8w5Kf%2fPWqMp3tqOvXmXGzOdUozc4p5XfAOBHMRBuP35sDTVWmgSSa7rJHkQ7GgDWD89cfkiZ9yCE4tijVbD",
    "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "aa6def8346d8",
+   "kurum": "HAZİNE VE MALİYE BAKANLIĞI",
+   "baslik": "10 STAJYER MUHASEBAT KONTROLÖRÜ ALACAK",
+   "tur": "uzman yardımcısı / kariyer meslek",
+   "yayin": "2026-12-11",
+   "basvuru": {
+    "bas": "2026-12-28",
+    "bit": "2027-01-08",
+    "metin": "28 Aralık - 8 Ocak"
+   },
+   "kontenjan": 10,
+   "ogrenim": [
+    "lisans"
+   ],
+   "kpss": {
+    "gerekli": true,
+    "sartlar": [
+     {
+      "tur": "P48",
+      "enAz": 80
+     }
+    ]
+   },
+   "yas": {
+    "enCok": 35,
+    "enAz": null
+   },
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=TV6D0Vn%2fa3PcbXM6sSkp992VpRjCQHx2n6ZoSQ3uSfjKJJGhqC6paslqX%2bm2Cx69FGx86xi6BWLrjPwBbsBHnUcPDegmU5bvazI3Bqa6jZ7FgyJ9Co01i8asCcvt3oOd",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "814c94863991",
+   "kurum": "T.C.DEVLET DEMİRYOLLARI İŞLETMESİ GENEL MÜDÜRLÜĞÜ",
+   "baslik": "3 MÜFETTİŞ YARDIMCISI ALACAK",
+   "tur": "uzman yardımcısı / kariyer meslek",
+   "yayin": "2026-12-08",
+   "basvuru": {
+    "bas": "2026-12-08",
+    "bit": "2027-01-08",
+    "metin": "8 Aralık - 8 Ocak"
+   },
+   "kontenjan": 3,
+   "ogrenim": [
+    "lisans"
+   ],
+   "kpss": {
+    "gerekli": true,
+    "sartlar": [
+     {
+      "tur": "P48",
+      "enAz": 70
+     }
+    ]
+   },
+   "yas": {
+    "enCok": 35,
+    "enAz": null
+   },
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "ogrenim",
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=zeAe8oSHCdj0TYaB3Wk3wiRdvp8nOEwrTE1MQAGC7qjgQ2sjN5ABA%2fo2XYskPhocv7LlSJsBlXo7gl5yo5d43fiMn5xR1JD4DD1dGwGNknIQy4Y7nWGbZCKD1IPSK4Lo",
+   "ilkGoruldu": "2026-12-13"
   },
   {
    "id": "566095729103",
@@ -4091,7 +3718,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=Ujq17fuS5z%2f9Hz37Stfxfl7k1LeLJq3N3f4BOWpF8R0%2fMpjCT2UXnCANIp5VPfXBnJCBo52RN39uvZ9KY%2bA4ujVnuqKsUyKPz5LpfW7hwX90Io9jlcG8prTjla8IVMtF",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=jkRqwMAAyt%2bdQvEkPROiy532FfGW4u0EDKQFCvQ4lp%2fB%2f87zKqkFUN%2bMRgugXMZV%2f49Sx3unlKz%2fFwzmSoISZLjAfTQRGtuy7L8VS9O%2fAe61e8RgtK%2f7J%2bUyA%2bJ3TENS",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -4133,8 +3760,79 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=IQ6iao1h4LwVMbq7r98OVnUF4nzv1GgsqAmDYxJ8TM7rKgnNQ4OOPKm5VEK0WYWIEcv84RJJg8jjWE7KB0udcojSgz0ncoRmlxbpuZUYsGPFy3V0DbxISiAhrU5fqkbP",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=LE%2ftb99V5QqL22DA8DBnUN72j%2bbCX0idtyJwjONZS%2fx0tDC5GGVrRuCmgCtta%2fQGILi0UopuWw%2bTr4M%2bgxbWZ7SIet1t8BYS4k81Zk4lObi4%2fnp9wNbmR0MtCcNUgrKq",
    "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "a117820dd324",
+   "kurum": "KUZEY ANADOLU KALKINMA AJANSI",
+   "baslik": "4 ALACAK",
+   "tur": "diğer",
+   "yayin": "2026-12-04",
+   "basvuru": {
+    "bas": "2026-12-24",
+    "bit": "2027-01-14",
+    "metin": "24 Aralık - 14 Ocak"
+   },
+   "kontenjan": 4,
+   "ogrenim": [
+    "lisans"
+   ],
+   "kpss": {
+    "gerekli": true,
+    "sartlar": [
+     {
+      "tur": "P3",
+      "enAz": 80
+     }
+    ]
+   },
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": [
+    "yabancı dil belgesi (YDS/YÖKDİL)"
+   ],
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=o%2fz6LjLnrG9F86NUDtVbDg9ZFrGBnD%2f6AJI0lOyWITmmVkuvngylr1iOn731qg3mPHWjYZADjS7PrKbde4t%2bxSoLzScdlquF4GexWQAsUyXJW9GE6lihWSak0eZgiE9V",
+   "ilkGoruldu": "2026-12-13"
+  },
+  {
+   "id": "8a9a31083259",
+   "kurum": "BOZKÖY BELEDİYE BAŞKANLIĞI",
+   "baslik": "1 ZABITA MEMURU ALACAK",
+   "tur": "memur alımı",
+   "yayin": "2026-12-08",
+   "basvuru": {
+    "bas": "2027-01-18",
+    "bit": "2027-01-20",
+    "metin": "18 Ocak - 20 Ocak"
+   },
+   "kontenjan": 1,
+   "ogrenim": null,
+   "kpss": null,
+   "yas": null,
+   "ehliyet": null,
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "ogrenim",
+    "kpss",
+    "yas",
+    "ehliyet",
+    "sertifika",
+    "bolumler"
+   ],
+   "ayristirma": "metin_yok",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=BNMRpr2hOeFMtETPAfBAVeZzxca7tca3sfKDLFhPxIyrAmltiQN8BXhgiNUcWYc9KlGRfzpD3x%2fIlpzt76h5sa8LeeZn8pMH8RagXaESfjRscpp4gELRXbbBpoc5%2fmG9",
+   "ilkGoruldu": "2026-12-13"
   },
   {
    "id": "f4206706cebd",
@@ -4193,7 +3891,7 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=EZN0HFy%2bKHhW39med0Eqjusn3RuQQplgPfxZR4NOik3MNojMZtCawDQIMV0y3Jy%2bwtxcyyhZfVFpLqFMjJq1u89QxGJQOUTe3otr6z0BxCXKgpLey7e3l9WMe67NzqMI",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=qcXBhO%2fTPQ4Vgsjp%2b6TlFfZx%2bmRgCybm1EcnaBLo0SXjfrqFtqINO1OEzd8e7UDx2RTVjXwoRi4paIJP7cat7F6F14vqiA66BQzMP%2bonGgzy61g37Jglsc19oTwfUoPE",
    "ilkGoruldu": "2026-12-05"
   },
   {
@@ -4232,8 +3930,47 @@
     "bolumler"
    ],
    "ayristirma": "metin",
-   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=5tSMDXMvN3fKPVZUdyq%2biWWM3AfsBrc%2fjkw6QQORWClLs6TGHOSsq4BOTQjpeKnjcIW6O8zFrJzWDdaBaOLub1%2f1ytVVMmnc2TZzlK1SCxHgg%2f1MQ0iGAZd71nY0JRf7",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=bmFA6T7a9D64nXHmkFbKSrBWQGU%2fLYJyVjNbOwzt4ZjsWOlFmJwYr5PPGPIxFPLU8A0GnIwgyTTL1M3IOA5wlAZbVcjd6bxSohsB%2bD26JMxQHI7C3WX7ra339LzZ5dO4",
    "ilkGoruldu": "2026-12-05"
+  },
+  {
+   "id": "6a96702f29a8",
+   "kurum": "SAFRANBOLU BELEDİYE BAŞKANLIĞI",
+   "baslik": "1 SÖZLEŞMELİ PERSONEL ALACAK",
+   "tur": "sözleşmeli personel",
+   "yayin": "2026-12-04",
+   "basvuru": {
+    "bas": "2027-01-25",
+    "bit": "2027-01-27",
+    "metin": "25 Ocak - 27 Ocak"
+   },
+   "kontenjan": 1,
+   "ogrenim": [
+    "lisans"
+   ],
+   "kpss": {
+    "gerekli": true,
+    "sartlar": [
+     {
+      "tur": "P3",
+      "enAz": 70
+     }
+    ]
+   },
+   "yas": null,
+   "ehliyet": [
+    "B"
+   ],
+   "sertifika": null,
+   "iller": null,
+   "bolumler": null,
+   "ozelGrup": null,
+   "belirsiz": [
+    "bolumler"
+   ],
+   "ayristirma": "metin",
+   "kaynakAdres": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=JnrtsNVRJLyhmxF%2fmCGpvANYGSKeYt0YCGzVt7i6B6V8sZ58Ljk%2bUr6loEk6Se9Dzu5e1iGSYpMuuRMEQPPMieliPk0lRpLsdTSgWbrC4UaAAWqHqn3KE%2bHDlBzxs%2b8E",
+   "ilkGoruldu": "2026-12-13"
   }
  ]
 }

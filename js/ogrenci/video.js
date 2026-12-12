@@ -274,7 +274,7 @@
     var adres = gomAdresi(v); if (!adres) return;
     var cerceve = el('iframe', {
       class: 'vd-cerceve', src: adres, title: v.baslik + ' (YouTube oynatıcısı)', allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen',
-      referrerpolicy: 'strict-origin-when-cross-origin', loading: 'eager'
+      referrerpolicy: 'strict-origin-when-cross-origin', loading: 'eager', allowfullscreen: 'allowfullscreen'
     });
     var p = ui.pencere({
       baslik: v.baslik, genis: true,
