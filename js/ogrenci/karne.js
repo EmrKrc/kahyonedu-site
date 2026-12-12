@@ -3,7 +3,7 @@
    İçerik: çalışma süresi ve gün sayısı · çözülen soru · çalıştığın/tekrar ettiğin konu · biten kaynak · gelecek haftaya TEK öneri.
    Dil cesaret verir; başka öğrencilerle, hatta önceki haftayla kıyas yoktur. Yeni veri tutmaz (var olan kayıtlardan hesaplar);
    yalnız "bu haftanın kartını gizle" bilgisi cihazda (hızlı ayar). Veliyle paylaşım: sayılardan oluşan düz metin,
-   öğrencinin kendi başlattığı paylaş/kopyala; ad, hoca, kaynak adı, dışarıdan ders bilgisi içermez. */
+   öğrencinin kendi başlattığı paylaş/kopyala; ad, hoca, kaynak adı, dışarıdan ders bilgisi, hiçbir serbest metin içermez (öneri paylaşımda genel cümledir). */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
@@ -31,12 +31,17 @@
     Object.keys(K).forEach(function (id) { var k = K[id]; if (k && k.d > 0 && typeof k.son === 'string' && k.son >= hb && k.son <= bit) o.konu++; });
     liste('yanlislar').forEach(function (y) { if (y && y.cozuldu && y.cozuldu >= hb && y.cozuldu <= bit) o.kapananYanlis++; });
     o.biten = CM.kaynak ? CM.kaynak.biten(hb, bit) : [];
-    o.oneri = oner(o);
+    var on = oner(o); o.oneri = on[0]; o.oneriGenel = on[1];
     return o;
   };
 
-  /* Gelecek haftaya TEK öneri (kural tabanlı, sırayla ilk uyan) */
+  /* Gelecek haftaya TEK öneri (kural tabanlı, sırayla ilk uyan). Döner [ekranda gösterilen, paylaşılan GENEL cümle].
+     Paylaşılan cümlede kaynak adı ya da başka serbest metin olmaz. */
   function oner(o) {
+    var s = oner1(o);
+    return typeof s === 'string' ? [s, s] : s;
+  }
+  function oner1(o) {
     if (o.dk <= 0) return 'Yeni haftaya küçük başla: her gün 10 dakika bile iyi bir başlangıçtır. Başladıktan sonra devamı gelir.';
     var yb = CM.takip && CM.takip.yanlisBugun ? CM.takip.yanlisBugun() : null;
     if (yb && yb.toplam > 0) return 'Yanlış defterinde sırası gelen ' + yb.toplam + ' soru var. Yeni haftaya onlardan biriyle başla; kısa sürer, hatanın yerini sağlamlaştırır.';
@@ -46,7 +51,7 @@
       if (yok) return 'Planındaki ' + yok.ad + ' dersine bu hafta zaman ayıramadın. Yeni haftanın ilk günlerinden birine 30 dakika koymak yeter.';
     }
     var yarim = CM.kaynak ? CM.kaynak.acik().map(function (k) { return { k: k, p: CM.kaynak.ilerleme(k) }; }).filter(function (x) { return x.p.say > 0; }).sort(function (a, b) { return b.p.oran - a.p.oran; })[0] : null;
-    if (yarim) return '“' + yarim.k.ad + '” kaynağında ' + yarim.p.say + '/' + yarim.p.toplam + ' noktasındasın. Yeni hafta için hedefin birkaç test daha olsun.';
+    if (yarim) return ['“' + yarim.k.ad + '” kaynağında ' + yarim.p.say + '/' + yarim.p.toplam + ' noktasındasın. Yeni hafta için hedefin birkaç test daha olsun.', 'Yarım kalan bir kaynağı bitirmeye bir adım daha yaklaş: yeni hafta için birkaç test daha.'];
     if (o.gun >= 5) return 'Düzenin çok güzel oturmuş. Yeni haftada aynı ritmi sürdürmen yeter; bu kadar süreklilik en büyük güç.';
     return 'Yeni haftada tek hedef koy: çalıştığın gün sayısını bir artır. Gün sayısı, uzun bir günden daha çok işe yarar.';
   }
@@ -58,7 +63,7 @@
     var L = ['Haftalık karne · ' + aralikYaz(o), 'Çalışma: ' + T.dkYaz(o.dk) + ', ' + o.gun + ' gün', 'Çözülen soru: ' + o.soru + (o.test ? ' (' + o.test + ' test)' : ''), 'Çalıştığı ya da tekrar ettiği konu: ' + o.konu];
     if (o.kapananYanlis) L.push('Yanlış defterinde kapanan soru: ' + o.kapananYanlis);
     if (o.biten.length) L.push('Biten kaynak: ' + o.biten.length);
-    L.push('Gelecek hafta için: ' + o.oneri, '(Kahyon Çalışma Masası · kayıtlar yalnız öğrencinin cihazında durur)');
+    L.push('Gelecek hafta için: ' + (o.oneriGenel || o.oneri), '(Kahyon Çalışma Masası · kayıtlar yalnız öğrencinin cihazında durur)');
     return L.join('\n');
   };
   function paylas(o) {

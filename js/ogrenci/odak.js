@@ -12,7 +12,7 @@
   var O = CM.odak = CM.odak || {};
   var IC = 'odak';
 
-  var kok = null, tik = null, kilit = null, kilitVar = null, durum = null;
+  var kok = null, tik = null, kilit = null, kilitVar = null, durum = null, bitiyor = false;
   var taslak = { mod: 'odak', ders: '', calis: 25, mola: 5, oturum: '', kendi: 60 };
 
   function dersAd(kod) { return kod ? (S.dersAd(kod) || 'Ders') : null; }
@@ -29,16 +29,52 @@
   O.devamVar = function () { var d = V.ic(IC); return gecerli(d) && d.faz !== 'bitti'; };
 
   /* ════════ günlük kayıt ════════ */
-  function oturumYaz(ders, dk) {
-    var iso = T.bugun();
-    return V.degistir('gunler', function (g) {
-      var x = g[iso] || (g[iso] = { dk: 0, oturumlar: [] });
-      if (!Array.isArray(x.oturumlar)) x.oturumlar = [];
-      var top = x.oturumlar.reduce(function (a, o) { return a + (o && o.dk > 0 ? o.dk : 0); }, 0);
-      if (top + dk > 1440) return;
-      x.oturumlar.push({ ders: ders || null, dk: dk, saat: T.saat(), kaynak: 'sayac' });
-      x.dk = x.oturumlar.reduce(function (a, o) { return a + (o && o.dk > 0 ? o.dk : 0); }, 0);
-    }, {});
+  /* Bitiş anına (sonMs) biten dk dakikalık çalışmayı yerel günlere böler (gece yarısını geçen süre iki güne bölünür): [{iso, dk}] */
+  function parcala(sonMs, dk) {
+    var ms = dk * 60000, bas = sonMs - ms, cur = bas, L = [];
+    while (cur < sonMs && L.length < 400) {
+      var d = new Date(cur), sonraki = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(), bit = Math.min(sonraki, sonMs);
+      L.push({ iso: T.iso(d), ms: bit - cur }); cur = bit;
+    }
+    var top = 0; L.forEach(function (s) { s.dk = Math.round(s.ms / 60000); top += s.dk; });
+    if (L.length) L[L.length - 1].dk += dk - top;
+    return L.filter(function (s) { return s.dk > 0; });
+  }
+  function gunToplam(iso) { var g = (V.al('gunler', {}) || {})[iso]; return g && Array.isArray(g.oturumlar) ? g.oturumlar.reduce(function (a, o) { return a + (o && o.dk > 0 ? o.dk : 0); }, 0) : 0; }
+  function yazildiMi(anahtar, iso) { var g = (V.al('gunler', {}) || {})[iso]; return !!g && Array.isArray(g.oturumlar) && g.oturumlar.some(function (o) { return o && o.odak === anahtar; }); }
+  /* Çalışmayı BİTİŞ GÜNÜNE yazar. Tek seferlik: aynı anahtar (oturum kimliği + tur) aynı güne ikinci kez yazılmaz (kalıcı: kayıtta durur).
+     Bitiş bir günden eskiyse ya da bir gün 24 saati (1440 dk) aşacaksa sessizce yazılmaz; öğrenciye sorulur.
+     → Promise<{yazilan:dk, tekrar?, sigmadi?, reddedildi?}> */
+  function yazSonuc(ders, dk, sonMs, anahtar) {
+    var seg = parcala(sonMs, dk);
+    if (!seg.length) return Promise.resolve({ yazilan: 0 });
+    if (seg.every(function (s) { return yazildiMi(anahtar, s.iso); })) return Promise.resolve({ yazilan: 0, tekrar: true });
+    var bugun = T.bugun();
+    seg.forEach(function (s) { s.sigar = Math.max(0, Math.min(s.dk, 1440 - gunToplam(s.iso))); });
+    var top = seg.reduce(function (a, s) { return a + s.sigar; }, 0);
+    if (top <= 0) return Promise.resolve({ yazilan: 0, sigmadi: true });
+    var eski = T.gunFark(bugun, seg[seg.length - 1].iso) > 1, kesildi = seg.some(function (s) { return s.sigar < s.dk; });
+    function yaz() {
+      return V.degistir('gunler', function (G) {
+        seg.forEach(function (s) {
+          if (s.sigar <= 0) return;
+          var x = G[s.iso] || (G[s.iso] = { dk: 0, oturumlar: [] });
+          if (!Array.isArray(x.oturumlar)) x.oturumlar = [];
+          if (x.oturumlar.some(function (o) { return o && o.odak === anahtar; })) return;
+          x.oturumlar.push({ ders: ders || null, dk: s.sigar, saat: null, kaynak: 'sayac', odak: anahtar });
+          x.dk = x.oturumlar.reduce(function (a, o) { return a + (o && o.dk > 0 ? o.dk : 0); }, 0);
+        });
+      }, {}).then(function () { return { yazilan: top }; });
+    }
+    if (!eski && !kesildi) return yaz();
+    var satirlar = seg.filter(function (s) { return s.sigar > 0; }).map(function (s) { return T.trTarih(s.iso, { yil: true }) + ': ' + T.dkYaz(s.sigar); }).join(', ');
+    return ui.onayla({ baslik: 'Bu süre hangi güne yazılsın?', metin: (eski ? 'Bu çalışma uygulama kapalıyken bitti. ' : '') + (kesildi ? 'Bir gün 24 saati aşamaz; sığan kısım yazılabilir. ' : '') + 'Şu tarihe şu kadar yazılsın mı: ' + satirlar + '?', evet: 'Yaz', hayir: 'Yazma' })
+      .then(function (e) { return e ? yaz() : { yazilan: 0, reddedildi: true }; });
+  }
+  function yazMesaj(r) {
+    if (r.yazilan > 0) ui.bildir(T.dkYaz(r.yazilan) + ' çalışma, günlük kaydına yazıldı.');
+    else if (r.sigmadi) ui.bildir('O gün 24 saati dolduğu için bu süre yazılamadı.', { tur: 'uyari' });
+    else if (r.reddedildi) ui.bildir('Süre günlük kayda yazılmadı.');
   }
 
   /* ════════ ekranın açık kalması (Wake Lock) ════════ */
@@ -93,36 +129,38 @@
     if (d.faz === 'mola') return 'Mola';
     return 'Çalışma' + (dersAd(d.ders) ? ' · ' + dersAd(d.ders) : '') + (d.tur > 1 ? ' · ' + d.tur + '. tur' : '');
   }
-  function fazBaslat(faz, dk) {
-    durum.faz = faz; durum.toplamMs = dk * 60000; durum.bitis = Date.now() + durum.toplamMs; durum.duraklat = null; durum.sonDk = -1;
+  function fazBaslat(faz, dk, basMs) {
+    durum.faz = faz; durum.toplamMs = dk * 60000; durum.bitis = (basMs || Date.now()) + durum.toplamMs; durum.duraklat = null; durum.sonDk = -1;
     kaydet(); ciz();
   }
   function titret(kisa) { try { if (navigator.vibrate) navigator.vibrate(kisa ? [120] : [250, 120, 250]); } catch (e) { /* yok say */ } }
 
-  /* Çalışma fazı bitti (sürenin sonunda ya da erken bitirildiğinde): yazılacak dakikayı yazar. kalan = bitmeyen ms */
-  function calismayiYaz(kalan) {
-    var calisilan = Math.max(0, durum.toplamMs - kalan), dk = Math.round(calisilan / 60000);
-    if (dk < 1) return Promise.resolve(0);
-    durum.yazilan = (durum.yazilan || 0) + dk;
-    return oturumYaz(durum.ders, dk).then(function () { return dk; });
-  }
+  /* Çalışma fazı bitti (sürenin sonunda ya da erken bitirildiğinde). Tek seferlik: bitiyor bayrağı + kalıcı anahtar (kimlik:tur). */
   function calisBitti(erken) {
-    var kalan = erken ? kalanMs(durum) : 0;
-    calismayiYaz(kalan).then(function (dk) {
+    if (bitiyor || !durum || durum.faz !== 'calis') return;
+    bitiyor = true;
+    if (kok) [].forEach.call(kok.querySelectorAll('button'), function (b) { b.disabled = true; });
+    var kalan = erken ? kalanMs(durum) : 0, sonMs = (erken || !durum.bitis) ? Date.now() : durum.bitis;
+    var dk = Math.round(Math.max(0, durum.toplamMs - kalan) / 60000), anahtar = durum.kimlik + ':' + durum.tur;
+    var is = dk < 1 ? Promise.resolve({ yazilan: 0 }) : yazSonuc(durum.ders, dk, sonMs, anahtar);
+    is.then(function (r) {
+      bitiyor = false;
+      if (!durum) return;
+      if (r.yazilan) durum.yazilan = (durum.yazilan || 0) + r.yazilan;
       titret(false);
       if (erken || durum.molaDk <= 0) { durum.faz = 'bitti'; durum.bitis = null; kaydet(); ciz(); }
-      else fazBaslat('mola', durum.molaDk);
-      if (dk) ui.bildir(T.dkYaz(dk) + ' çalışma, günlük kaydına yazıldı.');
-    });
+      else fazBaslat('mola', durum.molaDk, sonMs);
+      yazMesaj(r);
+    }, function () { bitiyor = false; ciz(); });
   }
   function molaBitti() { titret(false); durum.faz = 'bekle'; durum.bitis = null; kaydet(); ciz(); }
   function denemeBitti(erken) {
     titret(false);
-    durum.denemeKalan = erken ? kalanMs(durum) : 0; durum.faz = 'bitti'; durum.bitis = null; durum.duraklat = null; kaydet(); ciz();
+    durum.denemeKalan = erken ? kalanMs(durum) : 0; durum.denemeSon = (erken || !durum.bitis) ? Date.now() : durum.bitis; durum.faz = 'bitti'; durum.bitis = null; durum.duraklat = null; kaydet(); ciz();
   }
 
   function tikla() {
-    if (!durum || !kok) return;
+    if (!durum || !kok || bitiyor) return;
     var sol = kalanMs(durum);
     if (durum.duraklat == null && (durum.faz === 'calis' || durum.faz === 'mola') && sol <= 0) {
       if (durum.mod === 'deneme') denemeBitti(false); else if (durum.faz === 'calis') calisBitti(false); else molaBitti();
@@ -180,8 +218,8 @@
         govde.appendChild(el('p', { class: 'odak-mesaj' }, (d.denemeKalan > 0 ? '' : 'Kalemleri bırak. ') + (gec > 0 ? gec + ' dakika çalıştın.' : '')));
         var yazildi = !!d.denemeYazildi;
         var ekle = ui.dugme(yazildi ? 'Süre eklendi' : 'Bu süreyi çalışma süreme ekle', { tur: 'ikinci', kapali: yazildi || gec < 1, tikla: function () {
-          ekle.disabled = true;
-          oturumYaz(d.ders, gec).then(function () { durum.denemeYazildi = true; kaydet(); ui.bildir(T.dkYaz(gec) + ' çalışma sürene eklendi.'); ciz(); });
+          if (bitiyor) return; bitiyor = true; ekle.disabled = true;
+          yazSonuc(d.ders, gec, d.denemeSon || Date.now(), d.kimlik + ':deneme').then(function (r) { bitiyor = false; if (r.yazilan || r.tekrar) { durum.denemeYazildi = true; kaydet(); } yazMesaj(r); ciz(); });
         } });
         govde.appendChild(el('div', { class: 'dugmeler odak-dugme' }, gec >= 1 ? ekle : null,
           ui.dugme('Kapat', { tur: 'ana', tikla: function () { durum = null; kaydet(); katmanKapat(); } })));
@@ -206,14 +244,15 @@
   /* Başlat (kullanıcı hareketi içinde çağrılmalı: tam ekran istemi bunu ister) */
   function basla(ayar) {
     var den = ayar.mod === 'deneme';
-    durum = { mod: den ? 'deneme' : 'odak', ders: ayar.ders || null, ad: ayar.ad || null, calisDk: ayar.calis, molaDk: den ? 0 : ayar.mola, faz: 'calis', toplamMs: ayar.calis * 60000, bitis: Date.now() + ayar.calis * 60000, duraklat: null, tur: 1, yazilan: 0, sonDk: -1 };
+    durum = { mod: den ? 'deneme' : 'odak', ders: ayar.ders || null, ad: ayar.ad || null, calisDk: ayar.calis, molaDk: den ? 0 : ayar.mola, kimlik: V.kimlik(), faz: 'calis', toplamMs: ayar.calis * 60000, bitis: Date.now() + ayar.calis * 60000, duraklat: null, tur: 1, yazilan: 0, sonDk: -1 };
     kaydet(); katmanAc(); ciz();
   }
   /* Yenilemeden sonra devam */
   O.devamEt = function () {
     var d = V.ic(IC);
     if (!gecerli(d) || d.faz === 'bitti' || kok) return false;
-    durum = JSON.parse(JSON.stringify(d)); katmanAc(); ciz(); return true;
+    durum = JSON.parse(JSON.stringify(d)); if (!durum.kimlik) { durum.kimlik = V.kimlik(); kaydet(); }
+    katmanAc(); ciz(); return true;
   };
 
   /* ════════ kurulum ekranı ════════ */

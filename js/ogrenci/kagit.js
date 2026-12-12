@@ -4,7 +4,7 @@
    (yalnız bu cihazdaki kayıtlarla çalışır; karekodda kişisel bilgi yoktur, yalnız adres ve hafta).
    Öğretmen için: aynı düzende BOŞ çizelge, 1-30 kopya tek yazdırma işinde (yazdırma penceresinde "PDF olarak kaydet" ile tek PDF).
    İşaretleme: gunler[iso].oturumlar içine {ders, dk, saat:null, kaynak:'elle', kagit:'<iso>|<sıra>|<ders>|<dk>'} yazılır; işareti kaldırınca silinir.
-   Yazdırma yalnız A4 düzeni için CSS @media print + adlandırılmış sayfa (page:kagit) kullanır; sayfa içeriği 11 pt altına inmez. */
+   Yazdırma yalnız A4 düzeni için CSS @media print + adlandırılmış sayfa (page:kagit) kullanır; sayfa içeriği 10 pt altına inmez. Taşarsa günler sayfalara bölünür (her sayfada başlık ve karekod). */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
@@ -12,7 +12,9 @@
   if (!ui || !V || !S || !CM.ekran) return;
   var KG = CM.kagit = CM.kagit || {};
   var SIRA = [1, 2, 3, 4, 5, 6, 0];
-  var BLOK_SINIR = 8, DIS_SINIR = 3, BOS_SATIR = 3;
+  var BLOK_SINIR = 16, DIS_SINIR = 4;
+  /* A4 yüksekliği 297 mm; en kötü kenar boşluğu 16 mm alt + 14 mm üst → 267 mm. Başlık 13,6 mm + alt bilgi (karekod) 30,4 mm + ~5 mm boşluk (ölçüldü) + pay düşülünce gün alanı: */
+  var PX_MM = 96 / 25.4, GUN_ALANI_MM = 213;
   var seciliHafta = 0;      // 0 bu hafta · 1 gelecek hafta
   var kopyaSay = 30;
 
@@ -52,47 +54,63 @@
   function kutuSatir(metin, bos) {
     return el('li', { class: 'kg-blok' + (bos ? ' kg-bos' : '') }, el('span', { class: 'kg-kutu', 'aria-hidden': 'true' }), el('span', metin));
   }
-  /* o: {hb, bos:true → boş çizelge (öğretmen)} */
-  KG.sayfa = function (o) {
-    var bos = !!o.bos, hb = o.hb, G = bos ? null : KG.hafta(hb);
-    var satirlar = SIRA.map(function (g, i) {
-      var iso = T.ekle(hb, i), d = bos ? null : G[i];
-      var ic = [];
-      if (d && d.dinlenme) ic.push(el('p', { class: 'kg-dis' }, 'Dinlenme günü'));
-      if (d) d.dis.slice(0, DIS_SINIR).forEach(function (x) { ic.push(el('p', { class: 'kg-dis' }, el('b', 'Dışarıdan ders · '), x.saat + '–' + saatBit(x.saat, x.sure) + ' · ' + x.tur + (x.ders ? ' · ' + dersAd(x.ders) : ''))); });
-      var liste = el('ul', { class: 'kg-liste' });
-      if (d) {
-        d.bloklar.slice(0, BLOK_SINIR).forEach(function (b) { liste.appendChild(kutuSatir(dersAd(b.ders) + ' · ' + b.dk + ' dk')); });
-        if (d.bloklar.length > BLOK_SINIR) liste.appendChild(el('li', { class: 'kg-blok' }, '+ ' + (d.bloklar.length - BLOK_SINIR) + ' blok daha (ekranda)'));
-        if (!d.bloklar.length && !d.dinlenme) liste.appendChild(el('li', { class: 'kg-blok kg-ince' }, 'Bu gün için planlı blok yok.'));
-      }
-      var bosSay = bos ? 4 : (d && d.bloklar.length ? 1 : (d && d.dinlenme ? 0 : 2));
-      for (var k = 0; k < bosSay; k++) liste.appendChild(kutuSatir(el('span', { class: 'kg-cizgi' }), true));
-      ic.push(liste);
-      return el('div', { class: 'kg-gun' },
-        el('div', { class: 'kg-gun-ad' }, el('b', T.GUN[g]), el('span', T.trTarih(iso))),
-        el('div', { class: 'kg-gun-ic' }, ic),
-        el('div', { class: 'kg-not' }, 'Not:'));
-    });
-    var st = S.siradakiTarih ? S.siradakiTarih() : null;
-    var toplam = bos ? 0 : G.reduce(function (a, d) { return a + d.bloklar.reduce(function (b, x) { return b + x.dk; }, 0); }, 0);
-    var disTop = bos ? 0 : G.reduce(function (a, d) { return a + d.dis.reduce(function (b, x) { return b + x.sure; }, 0); }, 0);
+  /* Bir günün satırı (ölçülüp sayfalara dağıtılır) */
+  function gunSatiri(g, i, hb, d) {
+    var iso = T.ekle(hb, i), ic = [];
+    if (d && d.dinlenme) ic.push(el('p', { class: 'kg-dis' }, 'Dinlenme günü'));
+    if (d) d.dis.slice(0, DIS_SINIR).forEach(function (x) { ic.push(el('p', { class: 'kg-dis' }, el('b', 'Dışarıdan ders · '), x.saat + '–' + saatBit(x.saat, x.sure) + ' · ' + x.tur + (x.ders ? ' · ' + dersAd(x.ders) : ''))); });
+    var liste = el('ul', { class: 'kg-liste' });
+    if (d) {
+      d.bloklar.slice(0, BLOK_SINIR).forEach(function (b) { liste.appendChild(kutuSatir(dersAd(b.ders) + ' · ' + b.dk + ' dk')); });
+      if (d.bloklar.length > BLOK_SINIR) liste.appendChild(el('li', { class: 'kg-blok' }, '+ ' + (d.bloklar.length - BLOK_SINIR) + ' blok daha (ekranda)'));
+      if (!d.bloklar.length && !d.dinlenme) liste.appendChild(el('li', { class: 'kg-blok kg-ince' }, 'Bu gün için planlı blok yok.'));
+    }
+    var bosSay = !d ? 4 : (d.bloklar.length ? 1 : (d.dinlenme ? 0 : 2));
+    for (var k = 0; k < bosSay; k++) liste.appendChild(kutuSatir(el('span', { class: 'kg-cizgi' }), true));
+    ic.push(liste);
+    return el('div', { class: 'kg-gun' },
+      el('div', { class: 'kg-gun-ad' }, el('b', T.GUN[g]), el('span', T.trTarih(iso))),
+      el('div', { class: 'kg-gun-ic' }, ic),
+      el('div', { class: 'kg-not' }, 'Not:'));
+  }
+  /* Sayfa kabuğu: başlık + gün satırları + alt bilgi (her sayfada karekod). */
+  function sayfaYap(o, satirlar, no, say, tp) {
+    var bos = !!o.bos, hb = o.hb, st = S.siradakiTarih ? S.siradakiTarih() : null;
     var url = adres() + '#/kagit/' + hb, qr = bos ? null : karekod(url);
     var alt = bos
-      ? el('div', { class: 'kg-alt' }, el('p', null, 'Bu hafta toplam çalıştığım süre: ______ saat ______ dk'), el('p', { class: 'kg-ince' }, 'Kahyon Çalışma Masası · ücretsiz · kayıtlar öğrencinin kendi cihazında durur.'))
+      ? el('div', { class: 'kg-alt' }, el('div', { class: 'kg-alt-yazi' }, el('p', null, 'Bu hafta toplam çalıştığım süre: ______ saat ______ dk'), el('p', { class: 'kg-ince' }, 'Kahyon Çalışma Masası · ücretsiz · kayıtlar öğrencinin kendi cihazında durur.')))
       : el('div', { class: 'kg-alt' },
         qr ? el('div', { class: 'kg-qr-kap' }, qr) : null,
         el('div', { class: 'kg-alt-yazi' },
-          el('p', null, el('b', 'Planlı çalışma: '), T.dkYaz(toplam) + (disTop ? ' · dışarıdan ders: ' + T.dkYaz(disTop) : '')),
+          el('p', null, el('b', 'Planlı çalışma: '), T.dkYaz(tp.toplam) + (tp.dis ? ' · dışarıdan ders: ' + T.dkYaz(tp.dis) : '')),
           el('p', null, 'Kâğıtta yaptıklarını işaretle; sonra karekodu telefonla okut, aynı kutuları masada tek dokunuşla işaretle. Karekod yalnız senin cihazında işe yarar.'),
           el('p', { class: 'kg-ince' }, 'Kahyon Çalışma Masası · ücretsiz · kayıtlar yalnız öğrencinin cihazında durur.')));
-    return el('section', { class: 'kg-sayfa', 'aria-label': bos ? 'Boş haftalık çalışma çizelgesi' : 'Haftalık plan' },
+    return el('section', { class: 'kg-sayfa', 'aria-label': (bos ? 'Boş haftalık çalışma çizelgesi' : 'Haftalık plan') + (say > 1 ? ', sayfa ' + no + '/' + say : '') },
       el('header', { class: 'kg-ust' },
-        el('div', null, el('h2', { class: 'kg-baslik' }, 'Haftalık çalışma planı'),
+        el('div', null, el('h2', { class: 'kg-baslik' }, 'Haftalık çalışma planı' + (say > 1 ? ' · sayfa ' + no + '/' + say : '')),
           el('p', { class: 'kg-hafta' }, bos ? 'Hafta: ____ / ____ / ________  –  ____ / ____ / ________' : T.trTarih(hb) + ' – ' + T.trTarih(T.ekle(hb, 6), { yil: true }))),
         el('div', { class: 'kg-kimlik' }, el('p', null, 'Adım: ______________________'),
           !bos && st && st.tarih ? el('p', null, 'Sınava ' + st.gun + ' gün') : el('p', null, bos ? 'Sınıf: ______' : ''))),
       el('div', { class: 'kg-gunler' }, satirlar), alt);
+  }
+  /* Yazdırılacak sayfalar. Önce sıkı düzen (10 pt); yine sığmıyorsa günler sayfalara bölünür, her sayfada başlık ve karekod bulunur
+     (karekod tek başına bir sayfaya düşmez: sayfa en az bir gün satırı içerir). Satır yükseklikleri 182 mm genişlikte (en dar yazdırma alanı) ÖLÇÜLÜR. */
+  KG.sayfalar = function (o) {
+    var bos = !!o.bos, hb = o.hb, G = bos ? null : KG.hafta(hb);
+    var satirlar = SIRA.map(function (g, i) { return gunSatiri(g, i, hb, bos ? null : G[i]); });
+    var olc = el('div', { class: 'kg-sayfa kg-olc', 'aria-hidden': 'true' }, el('div', { class: 'kg-gunler' }, satirlar));
+    document.body.appendChild(olc);
+    var h = satirlar.map(function (e) { return e.getBoundingClientRect().height / PX_MM; });
+    document.body.removeChild(olc);
+    var sayfalar = [], cur = [], top = 0;
+    h.forEach(function (x, i) {
+      if (cur.length && top + x > GUN_ALANI_MM) { sayfalar.push(cur); cur = []; top = 0; }
+      cur.push(i); top += x;
+    });
+    if (cur.length) sayfalar.push(cur);
+    var tp = { toplam: 0, dis: 0 };
+    if (!bos) G.forEach(function (d) { d.bloklar.forEach(function (x) { tp.toplam += x.dk; }); d.dis.forEach(function (x) { tp.dis += x.sure; }); });
+    return sayfalar.map(function (idx, pi) { return sayfaYap(o, idx.map(function (i) { return satirlar[i]; }), pi + 1, sayfalar.length, tp); });
   };
 
   /* ════════ yazdır / önizle ════════ */
@@ -107,19 +125,21 @@
   function onizle(sayfa, baslik, not) {
     ui.pencere({ baslik: baslik, genis: true, icerik: [not ? el('p', { class: 'ikincil' }, not) : null, el('div', { class: 'kg-onizleme', tabindex: '0', role: 'region', 'aria-label': 'Sayfa önizlemesi (yana kaydırılabilir)' }, sayfa)], eylemler: [{ ad: 'Kapat', tur: 'ikinci' }] });
   }
-  KG.kopyalar = function (hb, adet) { var L = [], i; for (i = 0; i < adet; i++) L.push(KG.sayfa({ hb: hb, bos: true })); return L; };
+  KG.kopyalar = function (hb, adet) { var L = [], i; for (i = 0; i < adet; i++) L = L.concat(KG.sayfalar({ hb: hb, bos: true })); return L; };
 
   /* ════════ ekrandan işaretleme (karekod hedefi) ════════ */
   function anahtar(iso, i, b) { return iso + '|' + i + '|' + (b.ders || '') + '|' + b.dk; }
   function isaretli(iso, key) { var g = (V.al('gunler', {}) || {})[iso]; return !!g && (g.oturumlar || []).some(function (o) { return o && o.kagit === key; }); }
+  var yazilamadi = false;
   function isaretle(iso, key, b, ac) {
+    yazilamadi = false;
     return V.degistir('gunler', function (G) {
       var x = G[iso] || (G[iso] = { dk: 0, oturumlar: [] });
       if (!Array.isArray(x.oturumlar)) x.oturumlar = [];
       if (ac) {
         if (x.oturumlar.some(function (o) { return o && o.kagit === key; })) return;
         var top = x.oturumlar.reduce(function (a, o) { return a + (o && o.dk > 0 ? o.dk : 0); }, 0);
-        if (top + b.dk > 1440) return;
+        if (top + b.dk > 1440) { yazilamadi = true; return; }
         x.oturumlar.push({ ders: b.ders || null, dk: b.dk, saat: null, kaynak: 'elle', kagit: key });
       } else x.oturumlar = x.oturumlar.filter(function (o) { return !(o && o.kagit === key); });
       x.dk = x.oturumlar.reduce(function (a, o) { return a + (o && o.dk > 0 ? o.dk : 0); }, 0);
@@ -141,7 +161,7 @@
         kart.appendChild(el('div', { class: 'ayar-satir kg-isaret' }, el('div', el('span', dersAd(b.ders) + ' · ' + b.dk + ' dk'), el('small', acik ? 'Yaptım olarak yazıldı' : gelecek ? 'Henüz o gün gelmedi' : 'Kâğıtta yaptıysan işaretle')),
           ui.anahtar({ acik: acik, etiket: d.ad + ' ' + dersAd(b.ders) + ' ' + b.dk + ' dakika: kâğıtta yaptım', degisti: function (v) {
             if (gelecek && v) { ui.bildir('Gelecek günün bloğu işaretlenemez.'); CM.ekran.yenile(); return; }
-            isaretle(d.iso, key, b, v).then(function () { ui.bildir(v ? dersAd(b.ders) + ' · ' + b.dk + ' dk çalışma sürene yazıldı.' : 'İşaret kaldırıldı; kayıt silindi.'); CM.ekran.yenile(); });
+            isaretle(d.iso, key, b, v).then(function () { ui.bildir(v ? (yazilamadi ? 'O gün 24 saati dolduğu için bu süre yazılamadı.' : dersAd(b.ders) + ' · ' + b.dk + ' dk çalışma sürene yazıldı.') : 'İşaret kaldırıldı; kayıt silindi.', yazilamadi ? { tur: 'uyari' } : undefined); CM.ekran.yenile(); });
           } })));
       });
       govde.appendChild(kart);
@@ -164,8 +184,8 @@
       el('p', null, T.trTarih(hb) + ' – ' + T.trTarih(T.ekle(hb, 6), { yil: true }) + ' · ' + (bloklu ? bloklu + ' blok, ' + T.dkYaz(top) : 'planında blok yok') + (disVar ? ' · dışarıdan ders var' : '')),
       !bloklu ? ui.bilgi('Planın boş görünüyor. Plan ekranından blok ekleyebilirsin; boş da basabilirsin, günlere elle yazarsın.') : null,
       el('div', { class: 'dugmeler' },
-        ui.dugme('Yazdır / PDF kaydet', { tur: 'ana', simge: 'indir', tikla: function () { yazdir([KG.sayfa({ hb: hb })]); } }),
-        ui.dugme('Önizle', { tur: 'ikinci', tikla: function () { onizle(KG.sayfa({ hb: hb }), 'Kâğıt plan önizlemesi'); } }),
+        ui.dugme('Yazdır / PDF kaydet', { tur: 'ana', simge: 'indir', tikla: function () { yazdir(KG.sayfalar({ hb: hb })); } }),
+        ui.dugme('Önizle', { tur: 'ikinci', tikla: function () { onizle(KG.sayfalar({ hb: hb }), 'Kâğıt plan önizlemesi'); } }),
         ui.dugme('Telefonda işaretle', { tur: 'sade', simge: 'tik', tikla: function () { CM.ekran.git('kagit', hb); } })));
     var adetGirdi = ui.sayiAlani({ deger: kopyaSay, min: 1, max: 30, adim: 1, etiket: 'Kopya sayısı', birim: 'kopya', degisti: function (v) { kopyaSay = v; } });
     var ogr = ui.kart('Öğretmen için: boş çizelge',
@@ -173,7 +193,7 @@
       ui.alan('Kopya sayısı', adetGirdi),
       el('div', { class: 'dugmeler' },
         ui.dugme('Kopyaları yazdır / tek PDF', { tur: 'ana', simge: 'indir', tikla: function () { var n = Math.max(1, Math.min(30, adetGirdi.al())); kopyaSay = n; yazdir(KG.kopyalar(hb, n)); } }),
-        ui.dugme('Önizle', { tur: 'ikinci', tikla: function () { onizle(KG.sayfa({ hb: hb, bos: true }), 'Boş çizelge önizlemesi', 'Seçtiğin kopya sayısı kadar aynı sayfa basılır.'); } })));
+        ui.dugme('Önizle', { tur: 'ikinci', tikla: function () { onizle(KG.sayfalar({ hb: hb, bos: true }), 'Boş çizelge önizlemesi', 'Seçtiğin kopya sayısı kadar aynı sayfa basılır.'); } })));
     kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, el('div', { class: 'yigin genis' }, kisi), el('div', { class: 'yigin genis' }, ogr))));
   }
 

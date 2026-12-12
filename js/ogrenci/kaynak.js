@@ -18,7 +18,16 @@
   ];
 
   function kopya(x) { return x == null ? x : JSON.parse(JSON.stringify(x)); }
-  function liste() { var L = V.al('kitaplar', []); return Array.isArray(L) ? L.filter(function (k) { return k && typeof k.ad === 'string' && k.toplam > 0; }) : []; }
+  /* Bozuk/elle düzenlenmiş kayıtlara dayanıklı: sayılar sayıya, geçersiz tarih boşa çevrilir (kopya döner; yazma hep kimlikle yapılır). */
+  function liste() {
+    var L = V.al('kitaplar', []); if (!Array.isArray(L)) return [];
+    return L.filter(function (k) { return k && typeof k.ad === 'string' && k.id && +k.toplam > 0; }).map(function (k) {
+      var c = {}; Object.keys(k).forEach(function (a) { c[a] = k[a]; });
+      c.toplam = Math.min(3000, Math.round(+k.toplam)); c.elle = Math.max(0, Math.round(+k.elle) || 0);
+      c.bitti = typeof k.bitti === 'string' && T.gecerli(k.bitti) ? k.bitti : null;
+      return c;
+    });
+  }
   function testler() { var L = V.al('testler', []); return Array.isArray(L) ? L : []; }
   function norm(s) { return String(s || '').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim(); }
   function dersAd(kod) { return kod ? (S.dersAd(kod) || 'Ders') : null; }
@@ -122,12 +131,13 @@
       if (ayni) { hata.textContent = 'Bu adla bir kaynağın zaten var; farklı bir ad yaz.'; ad.focus(); return false; }
       var v = { ad: a, ders: ders.value || null, birim: birim.al() === 'sayfa' ? 'sayfa' : 'test', toplam: tp, elle: el_ };
       var eskiAd = yeni ? null : k.ad;
-      return V.degistir('kitaplar', function (L) {
-        if (yeni) { v.id = V.kimlik(); v.eklendi = bugun; v.bitti = null; L.push(v); return; }
-        L.forEach(function (x) { if (x && x.id === k.id) { Object.keys(v).forEach(function (f) { x[f] = v[f]; }); if (x.bitti && K.ilerleme(x).say < x.toplam) x.bitti = null; } });
-      }, []).then(function () {
-        /* Ad değişince eski ada yazılmış test kayıtları yeni adı alır (ilerleme kaybolmasın). */
-        if (eskiAd && norm(eskiAd) !== norm(a)) return V.degistir('testler', function (L) { L.forEach(function (t) { if (t && norm(t.kaynak) === norm(eskiAd)) t.kaynak = a; }); }, []);
+      /* Ad değişince ÖNCE eski ada yazılmış test kayıtları yeni adı alır (ilerleme kaybolmasın, biten kaynak yeniden bitmesin), sonra kitap güncellenir. */
+      var once = (eskiAd && norm(eskiAd) !== norm(a)) ? V.degistir('testler', function (L) { L.forEach(function (t) { if (t && norm(t.kaynak) === norm(eskiAd)) t.kaynak = a; }); }, []) : Promise.resolve();
+      return once.then(function () {
+        return V.degistir('kitaplar', function (L) {
+          if (yeni) { v.id = V.kimlik(); v.eklendi = bugun; v.bitti = null; L.push(v); return; }
+          L.forEach(function (x) { if (x && x.id === k.id) { Object.keys(v).forEach(function (f) { x[f] = v[f]; }); if (x.bitti && K.ilerleme(x).say < x.toplam) x.bitti = null; } });
+        }, []);
       }).then(function () { return K.denetle(true); }).then(function () { ui.bildir(yeni ? 'Kaynak eklendi.' : 'Kaynak güncellendi.'); yenile(); });
     } });
     ui.pencere({

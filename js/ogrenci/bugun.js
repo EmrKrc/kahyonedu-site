@@ -92,6 +92,7 @@
       var gun = gunKaydi(iso), baska = (gun.dk || 0) - (duzenle && iso === s.iso && eski ? eski.dk : 0);
       if (baska + m > 1440) { hata.textContent = 'Bir güne 24 saatten fazla süre yazılamaz.'; return false; }
       var o = { ders: ders.value || null, dk: m, saat: /^\d{2}:\d{2}$/.test(saat.value) ? saat.value : (eski ? eski.saat || null : (iso === bugun ? T.saat() : null)), kaynak: eski ? (eski.kaynak || 'elle') : 'elle' };
+      if (eski) ['kagit', 'test', 'odak'].forEach(function (a) { if (eski[a]) o[a] = eski[a]; });
       var is;
       if (duzenle && iso === s.iso) {      // aynı gün: kayıt yerinde düzeltilir (sıra bozulmaz)
         ertelemeSifirla(o.ders);

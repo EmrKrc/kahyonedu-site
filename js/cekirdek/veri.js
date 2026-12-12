@@ -7,6 +7,8 @@
   var CM = window.CM = window.CM || {};
   var DB_AD = 'kahyon-cm', DEPO = 'kv', HIZLI = 'cm2_hizli', KANAL = 'kahyon-cm';
   var IC_GUNLUK = '_gunluk', IC = '_ic';
+  /* "Üstüne yükle"de yedekte anahtarı olmayan bu koleksiyonlar silinmez (eski yedekte hiç yoktu; geri alınamaz içerik: mektup, kaynak kitabı). */
+  var KORU = ['kitaplar', 'mektuplar'];
 
   var NESNE = ['profil', 'haller', 'destek', 'takvimIsaret', 'gunler', 'dinlenme', 'konular', 'plan', 'erteleme', 'rozetler', 'ilanProfil', 'ayarlar',
     'sayac', 'ilkGun', 'veli_ayar', 'ilgi', 'kaygi', 'baslangic'];
@@ -367,7 +369,7 @@
         s.yazilan = s.yazilan.filter(function (k) { if (V.baskasininMi(k)) { s.atlanan.push(k); return false; } return true; });
         if (!s.yazilan.length) return Promise.reject(new Error('Bu dosyada öğrenci kaydı yok. Veli ya da öğretmen yedeği kendi ekranından yüklenir.'));
       }
-      if (ustune) V.adlar().forEach(function (k) { if (ogr && V.baskasininMi(k)) return; if (s.yazilan.indexOf(k) < 0) { delete bellek[k]; islemler.push([k, undefined]); } });
+      if (ustune) V.adlar().forEach(function (k) { if (ogr && V.baskasininMi(k)) return; if (s.yazilan.indexOf(k) < 0 && KORU.indexOf(k) < 0) { delete bellek[k]; islemler.push([k, undefined]); } });
       s.yazilan = s.yazilan.filter(function (k) {
         if (!ustune && k in bellek) { s.atlanan.push(k); return false; }
         bellek[k] = kopya(nesne.veri[k]); islemler.push([k, bellek[k]]); return true;

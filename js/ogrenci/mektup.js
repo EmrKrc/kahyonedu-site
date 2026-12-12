@@ -3,7 +3,8 @@
    mektuplar[]: {id, tur:'gelecek'|'aile', yazan:'' (aile mektubunda yazan kişinin adı ya da yakınlığı), metin, yazildi:'ISO', ac:'ISO'|null, acildi:'ISO'|null}
    ac = açılma günü (öğrencinin seçimi: seçtiği bir gün · sınavdan 7 gün önce · sınav sabahı · ac:null = istediğim zaman).
    Kilit, metni açılma gününe kadar ekranda göstermemektir; şifreleme DEĞİLDİR (yedek dosyasında metin açık durur). Ekranda bu dürüstçe yazılır.
-   Aile mektubu: ailenden birinin sana yazdığı mektup. Telefonu ona uzatırsın, yazar, sen açılma gününü seçersin. */
+   Aile mektubu iki yönlüdür (yon): 'bana' (varsayılan; ailenden birinin sana yazdığı mektup, telefonu ona uzatırsın, yazar, sen açılma gününü seçersin)
+   ve 'aileye' (senin ailene yazdığın mektup; açılış gününü sen seçersin). Her ikisi de yalnız bu cihazda durur, hiçbir özete gitmez. */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
@@ -11,21 +12,30 @@
   if (!ui || !V || !S || !CM.ekran) return;
   var M = CM.mektup = CM.mektup || {};
 
-  function liste() { var L = V.al('mektuplar', []); return Array.isArray(L) ? L.filter(function (m) { return m && typeof m.metin === 'string' && m.id; }) : []; }
+  /* Bozuk/elle düzenlenmiş kayıtlara dayanıklı: geçersiz tarih boşa çevrilir (kopya döner; yazma kimlikle yapılır). */
+  function gt(x) { return typeof x === 'string' && T.gecerli(x) ? x : null; }
+  function liste() {
+    var L = V.al('mektuplar', []); if (!Array.isArray(L)) return [];
+    return L.filter(function (m) { return m && typeof m.metin === 'string' && m.id; }).map(function (m) {
+      var c = {}; Object.keys(m).forEach(function (a) { c[a] = m[a]; });
+      c.ac = gt(m.ac); c.acildi = gt(m.acildi); c.yazildi = gt(m.yazildi) || ''; c.yazan = typeof m.yazan === 'string' ? m.yazan : '';
+      return c;
+    });
+  }
   function yenile() { CM.ekran.yenile(); }
-  function gunYaz(iso) { return T.trTarih(iso, { yil: true, gun: true }); }
+  function gunYaz(iso) { return gt(iso) ? T.trTarih(iso, { yil: true, gun: true }) : ''; }
   function hazirMi(m) { return !m.acildi && (m.ac == null || m.ac <= T.bugun()); }
   M.hazirSayi = function () { return liste().filter(function (m) { return !m.acildi && m.ac != null && m.ac <= T.bugun(); }).length; };
-  function tur(m) { return m.tur === 'aile' ? 'Aile mektubu' : 'Geleceğime mektup'; }
+  function tur(m) { return m.tur === 'aile' ? (m.yon === 'aileye' ? 'Aileme mektup' : 'Aile mektubu') : 'Geleceğime mektup'; }
 
   var DURUST = 'Mektup yalnız bu cihazda durur; velinin ve öğretmenin özetine, paylaşım bağlantısına ya da başka bir yere gitmez. Kilit, mektubu açılış gününe kadar ekranda göstermemektir; dosya şifrelemesi değildir. Yedek dosyası mektupları açık metin olarak içerir: o dosyayı kimseyle paylaşma.';
 
   /* ════════ yaz ════════ */
   function yazPencere(t) {
-    var aile = t === 'aile', bugun = T.bugun(), st = S.siradakiTarih ? S.siradakiTarih() : { tarih: null };
+    var aileye = t === 'aileye', aile = t === 'aile' || aileye, bugun = T.bugun(), st = S.siradakiTarih ? S.siradakiTarih() : { tarih: null };
     var sinav = st && st.tarih && st.tarih >= bugun ? st.tarih : null;
-    var yazan = aile ? ui.girdi({ en: 30, yer: 'Örnek: Annem, Babam, Ablam', autocomplete: 'off', 'aria-label': 'Mektubu yazan kişi' }) : null;
-    var metin = ui.metinAlani({ satir: 8, en: 4000, yer: aile ? 'Mektubu yazan kişi buraya yazar…' : 'Sınavdan önce, sınav sabahı ya da sonuçlar gelince okuyacak olan sana…' });
+    var yazan = aile ? ui.girdi({ en: 30, yer: aileye ? 'Örnek: Anneme, Babama, Ablama' : 'Örnek: Annem, Babam, Ablam', autocomplete: 'off', 'aria-label': aileye ? 'Mektubu kime yazdığın' : 'Mektubu yazan kişi' }) : null;
+    var metin = ui.metinAlani({ satir: 8, en: 4000, yer: aileye ? 'Ailene söylemek istediklerini yaz…' : aile ? 'Mektubu yazan kişi buraya yazar…' : 'Sınavdan önce, sınav sabahı ya da sonuçlar gelince okuyacak olan sana…' });
     var secenekler = [['tarih', 'Seçtiğim bir gün']];
     if (sinav && T.ekle(sinav, -7) > bugun) secenekler.push(['sinav7', 'Sınavdan 7 gün önce']);
     if (sinav && sinav > bugun) secenekler.push(['sinav1', 'Sınav sabahı']);
@@ -41,9 +51,9 @@
     }
     gor();
     ui.pencere({
-      baslik: aile ? 'Aile mektubu yaz' : 'Geleceğime mektup yaz', genis: true,
-      icerik: [el('p', null, aile ? 'Ailenden biri sana yazacaksa telefonu ona uzat; yazdıktan sonra sen açılma gününü seç. Mektup açılış gününe kadar kapalı kalır.' : 'Sınav günü ya da zor bir hafta için kendine bir mektup bırak. Açılış gününü sen seçersin.'),
-        aile ? ui.alan('Yazan kişi (isteğe bağlı)', yazan) : null, ui.alan('Mektup', metin), ui.alan('Ne zaman açılsın', secim), tarihAlan, not,
+      baslik: aileye ? 'Aileme mektup yaz' : aile ? 'Aile mektubu yaz' : 'Geleceğime mektup yaz', genis: true,
+      icerik: [el('p', null, aileye ? 'Ailene bir mektup bırak; ne zaman açılacağını sen seçersin. Mektup açılış gününe kadar kapalı kalır, yalnız bu cihazda durur.' : aile ? 'Ailenden biri sana yazacaksa telefonu ona uzat; yazdıktan sonra sen açılma gününü seç. Mektup açılış gününe kadar kapalı kalır.' : 'Sınav günü ya da zor bir hafta için kendine bir mektup bırak. Açılış gününü sen seçersin.'),
+        aile ? ui.alan(aileye ? 'Kime (isteğe bağlı)' : 'Yazan kişi (isteğe bağlı)', yazan) : null, ui.alan('Mektup', metin), ui.alan('Ne zaman açılsın', secim), tarihAlan, not,
         ui.bilgi(DURUST), hata],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Zarfı kapat ve sakla', tur: 'ana', tikla: function () {
         var m = metin.value.trim();
@@ -51,7 +61,7 @@
         var s = secim.al(), ac = null;
         if (s === 'tarih') { if (!T.gecerli(tarih.value) || tarih.value <= bugun) { hata.textContent = 'Açılma günü yarın ya da daha sonrası olmalı.'; tarih.focus(); return false; } ac = tarih.value; }
         else if (s === 'sinav1') ac = sinav; else if (s === 'sinav7') ac = T.ekle(sinav, -7);
-        var kayit = { id: V.kimlik(), tur: aile ? 'aile' : 'gelecek', yazan: aile ? yazan.value.replace(/\s+/g, ' ').trim().slice(0, 30) : '', metin: m.slice(0, 4000), yazildi: bugun, ac: ac, acildi: null };
+        var kayit = { id: V.kimlik(), tur: aile ? 'aile' : 'gelecek', yon: aileye ? 'aileye' : (aile ? 'bana' : undefined), yazan: aile ? yazan.value.replace(/\s+/g, ' ').trim().slice(0, 30) : '', metin: m.slice(0, 4000), yazildi: bugun, ac: ac, acildi: null };
         return V.degistir('mektuplar', function (L) { L.push(kayit); }, []).then(function () { ui.bildir('Mektup kapatıldı ve saklandı.' + (ac ? ' ' + gunYaz(ac) + ' günü açılacak.' : '')); yenile(); });
       } }]
     });
@@ -62,7 +72,7 @@
   function oku(m) {
     ui.pencere({
       baslik: tur(m), genis: true,
-      icerik: [el('p', { class: 'ikincil' }, (m.yazan ? m.yazan + ' yazdı · ' : '') + gunYaz(m.yazildi) + ' günü yazıldı.'), el('div', { class: 'mk-metin' }, m.metin)],
+      icerik: [el('p', { class: 'ikincil' }, (m.yazan ? (m.yon === 'aileye' ? m.yazan + ' için yazdın · ' : m.yazan + ' yazdı · ') : '') + (m.yazildi ? gunYaz(m.yazildi) + ' günü yazıldı.' : '')), el('div', { class: 'mk-metin' }, m.metin)],
       eylemler: [{ ad: 'Kapat', tur: 'ana' }]
     });
   }
@@ -95,6 +105,7 @@
     else if (m.ac == null) alt = 'Kapalı zarf · ben istediğimde açacağım';
     else if (m.ac <= T.bugun()) alt = 'Açılmaya hazır · ' + gunYaz(m.ac);
     else { var n = T.gunFark(m.ac, T.bugun()); alt = 'Kapalı zarf · ' + gunYaz(m.ac) + ' (' + n + ' gün sonra)'; }
+    if (m.acildi) alt = gunYaz(m.acildi) + ' günü açıldı';
     var baslik = tur(m) + (m.yazan ? ' · ' + m.yazan : '');
     return el('div', { class: 'mk-oge' },
       ui.satir({ simge: kapali ? 'kilit' : 'kalp', baslik: baslik, alt: alt, sag: hazir ? 'Aç' : null, etiket: baslik + ': ' + alt + (kapali ? '. Aç' : '. Oku'), tikla: function () { ac(m); } }),
@@ -116,9 +127,9 @@
     var L = liste().sort(function (a, b) { return (a.ac || '9999') < (b.ac || '9999') ? -1 : 1; });
     var kapali = L.filter(function (m) { return !m.acildi; }), acik = L.filter(function (m) { return m.acildi; });
     var ust = el('section', { class: 'kart', 'aria-label': 'Mektuplarım' }, el('h2', { class: 'kart-baslik' }, 'Mektuplarım'),
-      el('p', { class: 'ikincil' }, 'Kendine ya da ailenin sana yazdığı mektuplar. Açılış gününe kadar kapalı kalır.'),
+      el('p', { class: 'ikincil' }, 'Kendine, ailenden birinin sana ya da senin ailene yazdığın mektuplar. Açılış gününe kadar kapalı kalır.'),
       ui.bilgi(DURUST),
-      el('div', { class: 'dugmeler' }, ui.dugme('Geleceğime mektup yaz', { tur: 'ana', simge: 'kalem', tikla: function () { yazPencere('gelecek'); } }), ui.dugme('Aile mektubu yaz', { tur: 'ikinci', simge: 'kalp', tikla: function () { yazPencere('aile'); } })));
+      el('div', { class: 'dugmeler' }, ui.dugme('Geleceğime mektup yaz', { tur: 'ana', simge: 'kalem', tikla: function () { yazPencere('gelecek'); } }), ui.dugme('Aile mektubu yaz', { tur: 'ikinci', simge: 'kalp', tikla: function () { yazPencere('aile'); } }), ui.dugme('Aileme mektup yaz', { tur: 'ikinci', simge: 'kalp', tikla: function () { yazPencere('aileye'); } })));
     var sol = el('div', { class: 'yigin genis' }, ust);
     if (!L.length) sol.appendChild(ui.kart(null, ui.bos({ simge: 'kalp', baslik: 'Henüz mektubun yok', metin: 'Sınav sabahı okuyacağın bir mektup, zor bir günde sana güç verir.' })));
     else {
