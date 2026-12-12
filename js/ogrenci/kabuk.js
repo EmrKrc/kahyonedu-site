@@ -301,6 +301,8 @@
     /* Şirket sitesinden ya da paylaşılan bağlantıdan (?tanitim) gelen, cihazda birden çok profil olsa bile ÖNCE tanıtımı görür;
        "Masama geç" deyince profil seçimi gelir (13.12 başkan: "burada ana sayfa gelsin, masama geç deyince profilim gözüksün").
        Tanıtım profil verisine dokunmaz (anahtar verilmez); profil seçilene kadar hiçbir kayıt açılmaz kuralı korunur. */
+    /* İnternetsiz çalışma parçası (service worker) tanıtım ya da profil seçimi beklenmeden hemen kurulur (13.12: tanıtım kapanmadan kurulmuyordu). */
+    swKur();
     var onTanitim = false;
     var onceki = Promise.resolve();
     (function () {
@@ -341,7 +343,6 @@
       document.addEventListener('visibilitychange', function () { if (!document.hidden) gunDenetle(); });
       window.addEventListener('focus', gunDenetle); window.addEventListener('pageshow', gunDenetle);
       setInterval(gunDenetle, 60000);
-      swKur();
     });
     Promise.all([acilisBitti, hazir]).then(function () {
       CM.olay.yay('acilis-bitti');
