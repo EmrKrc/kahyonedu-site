@@ -298,6 +298,7 @@
     return el('div', { class: 'tk-tekrar-oge' + (vurgu ? ' vurgu' : ''), data: { id: x.id }, tabindex: vurgu ? '-1' : null },
       el('div', { class: 'sira ara' }, el('h3', x.ad), noktalar(x.b)),
       el('p', { class: 'ikincil' }, ogeAlt(x, bugun)),
+      (takip.kuralMetni ? takip.kuralMetni(x.ders, x.id) : []).map(function (r) { return el('p', { class: 'tk-kural-satir' }, el('b', 'Kuralın: '), r.metin); }),
       eylemler(x));
   }
   function nasilCalisir(c) {

@@ -139,3 +139,4 @@
 .gd-plan-dis .ik{flex:none;margin-top:2px}
 .dd-odev .dugme{flex:none}
 .dd-soru{margin:0}
+.tk-kural-satir{margin:0;padding:8px 10px;border-radius:10px;background:var(--vurgu-zemin);color:var(--vurgu-yazi)}

@@ -11,7 +11,7 @@
   var NESNE = ['profil', 'haller', 'destek', 'takvimIsaret', 'gunler', 'dinlenme', 'konular', 'plan', 'erteleme', 'rozetler', 'ilanProfil', 'ayarlar',
     'sayac', 'ilkGun', 'veli_ayar', 'ilgi', 'kaygi', 'baslangic'];
   var DIZI = ['ozelKonular', 'yanlislar', 'gizliKonular', 'testler', 'denemeler', 'videolar', 'notlar', 'odevler', 'paylasimlar',
-    'veli_ogrenciler', 'ogr_siniflar', 'disDersler', 'disDersNot', 'hocayaSor'];
+    'veli_ogrenciler', 'ogr_siniflar', 'disDersler', 'disDersNot', 'hocayaSor', 'kurallar'];
 
   /* ---------- eski adresten taşıma (kahyon.com.tr/calisma → kahyonmasa.com.tr) ----------
      Eski adresteki köprü sayfası, o cihazdaki kayıtları sıkıştırıp adresin # kısmında getirir (#tasi=…&geri=…; # kısmı sunucuya gitmez).

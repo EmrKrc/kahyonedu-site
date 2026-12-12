@@ -282,7 +282,7 @@
       }).then(function (devam) {
         if (devam === false) return false;
         if (!yeni && k.test) return V.degistir('testler', function (L) { L.forEach(function (x) { if (x && x.id === k.test) x.neden = v.neden; }); }, []);
-      }).then(function (devam) { if (devam === false) return false; ui.bildir(yeni ? 'Yanlış defterine eklendi.' : 'Kayıt düzeltildi.'); yenile(); });
+      }).then(function (devam) { if (devam === false) return false; ui.bildir(yeni ? 'Yanlış defterine eklendi.' : 'Kayıt düzeltildi.'); yenile(); takip.sonra(takip.kuralTeklifi); });
     } });
     ui.pencere({
       baslik: yeni ? 'Yanlış ekle' : 'Yanlış kaydını düzelt',
@@ -290,6 +290,93 @@
       eylemler: eylemler
     });
   };
+
+  /* ════════ Kendi kuralın ════════
+     Aynı neden aynı konuda (konu yoksa aynı derste) en az 3 kez görülünce masa "Bu üç hatada ortak olan ne?" diye sorar;
+     öğrenci tek cümle kural yazar. Kural, o konunun bir sonraki test kaydından önce gösterilir.
+     kurallar[]: {id, anahtar, ders, konu|null, neden, metin:'' (henüz yazılmadı) | 'tek cümle', tarih, soruldu:'ISO'} — yalnız bu cihazda. */
+  var ESIK = 3;
+  function kurallar() { var L = V.al('kurallar', []); return Array.isArray(L) ? L.filter(Boolean) : []; }
+  function grupAnahtar(y) { return (y.konu || ('d:' + y.ders)) + '|' + y.neden; }
+  function gruplar() {
+    var G = {};
+    yanlislar().forEach(function (y) {
+      if (!y || !y.ders || !nedenAd(y.neden)) return;
+      var a = grupAnahtar(y), g = G[a] || (G[a] = { anahtar: a, ders: y.ders, konu: y.konu || null, neden: y.neden, sayi: 0, kayitlar: [] });
+      g.sayi += y.adet > 0 ? +y.adet : 1; g.kayitlar.push(y);
+    });
+    return G;
+  }
+  /* Kuralı henüz yazılmamış, eşiği geçen gruplar (en çok yanlışı olan önce) */
+  takip.kuralAdaylari = function () {
+    var K = kurallar(), yazilan = {}, G = gruplar();
+    K.forEach(function (k) { if (k.metin) yazilan[k.anahtar] = 1; });
+    return Object.keys(G).map(function (a) { return G[a]; }).filter(function (g) { return g.sayi >= ESIK && !yazilan[g.anahtar]; }).sort(function (a, b) { return b.sayi - a.sayi; });
+  };
+  /* Bir ders/konu için yazılmış kurallar (test formu ve tekrar bunu gösterir) */
+  takip.kuralMetni = function (ders, konu) {
+    return kurallar().filter(function (k) { return k.metin && ((konu && k.konu === konu) || (!k.konu && ders && k.ders === ders)); });
+  };
+  function kuralAd(g) { return (g.konu ? konuAd(g.konu) : dersAd(g.ders)) + ' · ' + (nedenAd(g.neden) || '').toLocaleLowerCase('tr'); }
+  function kuralPencere(g, mevcut) {
+    var metin = ui.metinAlani({ deger: mevcut ? mevcut.metin : '', satir: 3, en: 160, yer: 'Tek cümle. Örnek: İşlem yapmadan önce işaretleri bir kez daha kontrol ederim.' });
+    var hata = el('p', { class: 'uyari-satir', role: 'alert' });
+    var L = g.kayitlar.slice().sort(function (a, b) { return gunu(b) < gunu(a) ? -1 : 1; }).slice(0, 5);
+    var eylemler = [{ ad: mevcut && mevcut.metin ? 'Vazgeç' : 'Şimdi değil', tur: 'ikinci' }];
+    if (mevcut && mevcut.metin) eylemler.push({ ad: 'Kuralı sil', tur: 'sade', tikla: function () {
+      var yedek = kopya(mevcut);
+      return V.degistir('kurallar', function (A) { for (var i = A.length - 1; i >= 0; i--) if (A[i] && A[i].id === mevcut.id) A.splice(i, 1); }, []).then(function () {
+        ui.bildir('Kural silindi.', { geriAl: function () { V.degistir('kurallar', function (A) { A.push(yedek); }, []).then(yenile); } }); yenile();
+      });
+    } });
+    eylemler.push({ ad: 'Kuralı kaydet', tur: 'ana', tikla: function () {
+      var m = metin.value.replace(/\s+/g, ' ').trim().slice(0, 160);
+      if (m.length < 5) { hata.textContent = 'Kuralı kısa bir cümleyle yaz.'; metin.focus(); return false; }
+      return V.degistir('kurallar', function (A) {
+        var e = A.filter(function (k) { return k && k.anahtar === g.anahtar; })[0];
+        if (e) { e.metin = m; e.tarih = T.bugun(); } else A.push({ id: V.kimlik(), anahtar: g.anahtar, ders: g.ders, konu: g.konu, neden: g.neden, metin: m, tarih: T.bugun(), soruldu: T.bugun() });
+      }, []).then(function () { ui.bildir('Kuralın kaydedildi; bu konunun bir sonraki test kaydından önce karşına çıkar.'); yenile(); });
+    } });
+    ui.pencere({
+      baslik: 'Bu üç hatada ortak olan ne?',
+      icerik: [el('p', el('b', kuralAd(g)), ' için ' + g.sayi + ' yanlışın var.'),
+        el('ul', { class: 'madde-liste' }, L.map(function (y) { return el('li', ui.simge('oksag', { boyut: 18 }), el('span', T.trTarih(gunu(y)) + (y.not ? ' · ' + y.not : ''))); })),
+        el('p', { class: 'ikincil' }, 'Hepsinde ortak olan neydi? Onu tek cümlelik bir kurala çevir; ders bilgisi değil, kendi çalışma alışkanlığın için bir kural olsun.'),
+        ui.alan('Kendi kuralın', metin), hata],
+      eylemler: eylemler
+    });
+  }
+  /* Eşiği yeni geçen grup varsa bir kez sorar (aynı grup için tekrar açılmaz; sonradan yanlış defterinden yazılabilir). */
+  takip.kuralTeklifi = function () {
+    var K = kurallar(), var_ = {}; K.forEach(function (k) { var_[k.anahtar] = 1; });
+    var g = takip.kuralAdaylari().filter(function (x) { return !var_[x.anahtar]; })[0];
+    if (!g || ui.pencereAcik()) return;
+    V.degistir('kurallar', function (A) { A.push({ id: V.kimlik(), anahtar: g.anahtar, ders: g.ders, konu: g.konu, neden: g.neden, metin: '', tarih: T.bugun(), soruldu: T.bugun() }); }, []).then(function () { kuralPencere(g, null); });
+  };
+  function kuralKart() {
+    var Y = kurallar().filter(function (k) { return k.metin; }), A = takip.kuralAdaylari(), G = gruplar();
+    if (!Y.length && !A.length) return null;
+    var kart = ui.kart('Kendi kuralların');
+    if (A.length) kart.appendChild(el('div', { class: 'liste' }, A.slice(0, 5).map(function (g) {
+      return ui.satir({ simge: 'lamba', baslik: kuralAd(g), alt: g.sayi + ' kez aynı neden · kuralını yaz', etiket: kuralAd(g) + ': ortak nedeni bul, kuralını yaz', tikla: function () { kuralPencere(g, null); } });
+    })));
+    if (Y.length) kart.appendChild(el('div', { class: 'liste' }, Y.map(function (k) {
+      var g = G[k.anahtar] || { anahtar: k.anahtar, ders: k.ders, konu: k.konu, neden: k.neden, sayi: 0, kayitlar: [] };
+      return ui.satir({ simge: 'tik', baslik: '“' + k.metin + '”', alt: kuralAd(g), etiket: kuralAd(g) + ': kuralı düzelt ya da sil', tikla: function () { kuralPencere(g, k); } });
+    })));
+    return kart;
+  }
+  /* İsteğe bağlı: kaynaklı çalışma ipuçları (Dunlosky ve ark., 2013 derlemesi) */
+  function ipucuKart() {
+    return ui.akordeon('Kaynaklı çalışma ipuçları', [
+      el('p', 'Dunlosky ve arkadaşları (2013), öğrencilerin sık kullandığı on çalışma yöntemini incelemiş; yararı en iyi gösterilenler şunlar:'),
+      el('ul', { class: 'madde-liste' },
+        el('li', ui.simge('tik', { boyut: 18 }), el('span', el('b', 'Kendini sınamak '), '(kitaba bakmadan hatırlamaya çalışmak, soru çözmek) · yüksek fayda')),
+        el('li', ui.simge('tik', { boyut: 18 }), el('span', el('b', 'Aralıklı çalışmak '), '(tekrarı günlere yaymak) · yüksek fayda')),
+        el('li', ui.simge('oksag', { boyut: 18 }), el('span', el('b', 'Nedenini sorgulamak ve kendine açıklamak '), '· orta fayda')),
+        el('li', ui.simge('oksag', { boyut: 18 }), el('span', el('b', 'Altını çizmek, yeniden okumak, tek başına özet çıkarmak '), '· düşük fayda'))),
+      el('p', { class: 'ikincil' }, 'Kaynak: Dunlosky, Rawson, Marsh, Nathan, Willingham (2013), Psychological Science in the Public Interest 14(1), 4–58. Bu genel bir değerlendirmedir; her öğrenci için aynı sonucu garanti etmez. Dört durak ve tekrar ekranı bu iki yüksek yararlı fikre dayanır.')]);
+  }
 
   /* ════════ Yanlış defteri sekmesi ════════ */
   takip.yanlisSekme = function (kap) {
@@ -314,10 +401,12 @@
     var dag = takip.nedenDagilim(L, 'Yanlış nedeni dağılımı');
     sag.appendChild(ui.kart('Yanlışların nedeni', dag || el('p', { class: 'ikincil' }, 'Neden seçilmiş kayıt yok.'),
       el('p', { class: 'ikincil' }, 'Bütün kayıtların dağılımı. Bilgi eksiği çoksa konuya dön; dikkat ve süre çoksa süre tutarak çözmeyi dene.')));
+    var kk = kuralKart(); if (kk) sag.appendChild(kk);
     sag.appendChild(ui.akordeon('Dört durak nasıl çalışır?', [
       el('p', 'Bir yanlışı bir kez görmek yetmez. Her kayıt dört durakta yeniden önüne gelir: bugün doğrusunu öğrenirsin; 1 gün, 1 hafta ve 1 ay sonra kendi sorunu yeniden çözersin.'),
       el('p', 'Durakların tarihini FSRS adlı zamanlayıcı ayarlar: rahat çözdüğün soru daha geç, zorlandığın soru daha erken gelir. Yine yanlış yaparsan ya da “tahminle buldum” dersen doğru bile olsa öğrenilmiş sayılmaz; döngü baştan başlar.'),
       el('p', { class: 'ikincil' }, 'Masa soruyu çözmez, benzer soru üretmez. Dördüncü durağı da geçince kayıt kapanır.')]));
+    sag.appendChild(ipucuKart());
     if (kapali.length) sag.appendChild(ui.akordeon('Kapananlar (' + kapali.length + ')', el('div', { class: 'liste' }, sirala(kapali).slice(0, 100).map(function (k) {
       var b = baslik(k);
       return el('div', { class: 'satir' },

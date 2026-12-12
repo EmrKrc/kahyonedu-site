@@ -181,7 +181,7 @@
         el('p', { class: 'ikincil' }, 'Çoğu için hangisi geçerliyse ona dokun; yanlış defterine düşer, sonra not ekleyebilirsin.'),
         el('div', { class: 'secenekler iki', role: 'group', 'aria-label': 'Yanlış nedeni' }, NEDEN.map(function (n, i) {
           return el('button', { type: 'button', class: 'secenek', 'data-ilk-odak': i === 0 ? '' : null, onclick: function () {
-            nedenYaz(t, n[0]).then(function () { p.kapat(); ui.bildir('Yanlış defterine eklendi: ' + n[1].toLocaleLowerCase('tr') + '.'); yenile(); });
+            nedenYaz(t, n[0]).then(function () { p.kapat(); ui.bildir('Yanlış defterine eklendi: ' + n[1].toLocaleLowerCase('tr') + '.'); yenile(); if (takip.kuralTeklifi) takip.sonra(takip.kuralTeklifi); });
           } }, el('span', { class: 'secenek-govde' }, el('b', n[1]), el('small', NEDEN_ACIKLAMA[n[0]])));
         }))],
       eylemler: [{ ad: 'Şimdi değil', tur: 'ikinci' }]
@@ -238,8 +238,15 @@
     s = s || {};
     var bugun = T.bugun(), yeni = !k;
     k = k || { ders: taslak.ders, konu: taslak.konu, kaynak: taslak.kaynak, tarih: bugun };
-    var ders = takip.dersSecim({ secili: k.ders || '', bosAd: 'Ders seç', degisti: function (v) { konu.dersDegisti(v); if (yeni) { taslak.ders = v; taslak.konu = ''; } sureGuncelle(); } });
+    var ders = takip.dersSecim({ secili: k.ders || '', bosAd: 'Ders seç', degisti: function (v) { konu.dersDegisti(v); if (yeni) { taslak.ders = v; taslak.konu = ''; } sureGuncelle(); kuralGuncelle(); } });
     var konu = konuSecim(k.ders || '', k.konu || '');
+    var kuralKutu = el('div', { 'aria-live': 'polite' });
+    function kuralGuncelle() {
+      ui.bosalt(kuralKutu);
+      var L = (yeni && takip.kuralMetni) ? takip.kuralMetni(ders.value, konu.al()) : [];
+      if (L.length) kuralKutu.appendChild(ui.bilgi([el('b', L.length > 1 ? 'Kendi kuralların' : 'Kendi kuralın'), el('ul', { class: 'madde-liste' }, L.map(function (r) { return el('li', ui.simge('oksag', { boyut: 18 }), el('span', r.metin)); }))], 'iyi'));
+    }
+    konu.addEventListener('change', kuralGuncelle);
     var dyb = takip.dyb({ d: k.d, y: k.y, b: k.b, degisti: netGuncelle });
     var tahmin = yeni ? ui.girdi({ tur: 'number', min: 0, max: 999, step: 1, inputmode: 'numeric', yer: '0', deger: '' }) : null;
     var net = el('p', { class: 'tk-net', 'aria-live': 'polite' });
@@ -265,10 +272,11 @@
       sureNot.textContent = sayacDk > 0 ? 'O gün bu derse sayaçla ' + T.dkYaz(sayacDk) + ' yazdın; aynı süre iki kez sayılmasın.' : taslak.sayactan && yeni ? 'Sayaçla kaydettiğin süre zaten yazıldı; aynı süre iki kez sayılmasın.' : 'Sayaç ya da "süre ekle" ile yazmadıysan açık kalsın.';
     }
     sure.addEventListener('input', sureGuncelle); tarih.addEventListener('change', sureGuncelle);
-    netGuncelle(); sureGuncelle();
+    netGuncelle(); sureGuncelle(); kuralGuncelle();
     var oge = el('div', { class: 'yigin' },
       ui.alan('Ders', ders),
       ui.alan('Konu (isteğe bağlı)', konu),
+      kuralKutu,
       el('div', { class: 'alan', role: 'group', 'aria-label': 'Doğru, yanlış, boş' }, dyb, net, el('small', { class: 'alan-ipucu' }, kuralCumle())),
       tahmin ? ui.alan('Doğrulardan kaçını tahminle buldun? (isteğe bağlı)', tahmin, { ipucu: 'Tahminle bulduğun doğru, öğrenilmiş sayılmaz: yanlış defterine düşer ve dört durakta yeniden önüne gelir.' }) : null,
       (yeni && CM.bugun && CM.bugun.geceGunSec) ? CM.bugun.geceGunSec(tarih) : null,
@@ -312,7 +320,8 @@
           { geriAl: function () { takip.testSil(t.id, { sessiz: true }).then(yenile); } });
         yenile(); odakla('.tk-form select');
         var sonra = r.tahmin > 0 ? V.degistir('yanlislar', function (L) { L.push(takip.yeniYanlis({ tarih: t.tarih, ders: t.ders || null, konu: t.konu || null, neden: 'tahmin', not: '', adet: r.tahmin, tahminTest: t.id })); }, []).then(function () { ui.bildir('Tahminle bulduğun ' + r.tahmin + ' doğru, yanlış defterine düştü.'); yenile(); }) : Promise.resolve();
-        if (t.y > 0) sonra.then(function () { nedenPencere(t); }); 
+        if (t.y > 0) sonra.then(function () { nedenPencere(t); });
+        else if (r.tahmin > 0 && takip.kuralTeklifi) sonra.then(function () { takip.sonra(takip.kuralTeklifi); });
       }, function () { mesgul = false; });
     }
     return el('section', { class: 'kart tk-form', 'aria-label': 'Test kaydı gir' },
