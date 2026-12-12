@@ -305,7 +305,13 @@
     var onceki = Promise.resolve();
     (function () {
       var q = location.search, sm = /[?&]tanitim=([a-z]+)/.exec(q);
-      if (!/[?&]tanitim\b/.test(q) || !CM.karsilama || !CM.veri.kisi || !CM.veri.kisi.bekliyor()) return;
+      /* Tarayıcıdan (ana ekrana eklenmemiş) açan herkes, her yeni oturumda önce tanıtım ana sayfasını görür; ana ekrandaki uygulama doğrudan açılır.
+         Aynı oturumda yenileyince tekrar çıkmaz (13.12 başkan: "Google'dan açınca ana sayfa gelsin, masama geç deyince profilim"). */
+      var uygulama = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+      var gordu = false; try { gordu = window.sessionStorage.getItem('cm-tanitim-oturum') === '1'; } catch (e) { gordu = true; }
+      var oto = false; try { oto = window.sessionStorage.getItem('cm-oto-sessiz') === '1'; } catch (e) { /* yok say */ }
+      if (!CM.karsilama || oto || !(/[?&]tanitim\b/.test(q) || (!uygulama && !gordu))) return;
+      try { window.sessionStorage.setItem('cm-tanitim-oturum', '1'); } catch (e) { /* yok say */ }
       onTanitim = true;
       try { window.history.replaceState(null, '', window.location.pathname + q.replace(/([?&])tanitim(=[^&]*)?(&|$)/, '$1').replace(/[?&]$/, '') + window.location.hash); } catch (e) { /* yok say */ }
       var ilk = sm && /^(ana|sinav|ogrenci|yetiskin|veli|ogretmen|yonetici|soz)$/.test(sm[1]) ? sm[1] : undefined;
