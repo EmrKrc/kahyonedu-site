@@ -9,8 +9,8 @@
   var ui = CM.ui, el = ui.el, T = ui.tarih, V = CM.veri, S = CM.sinav;
   var takip = CM.takip = CM.takip || {};
 
-  var NEDEN = [['bilgi', 'Bilgi eksiği'], ['dikkat', 'Dikkat'], ['sure', 'Süre'], ['islem', 'İşlem hatası']];
-  var NEDEN_ACIKLAMA = { bilgi: 'Konuyu bilmiyordum ya da eksik biliyordum', dikkat: 'Biliyordum; soruyu yanlış okudum ya da yanlış işaretledim', sure: 'Yetişmedi ya da aceleye geldi', islem: 'Yol doğruydu, işlemde hata yaptım' };
+  var NEDEN = [['bilgi', 'Bilgi eksiği'], ['kavram', 'Kavram karıştı'], ['islem', 'İşlem hatası'], ['dikkat', 'Dikkat / okuma'], ['sure', 'Süre yetmedi'], ['tahmin', 'Tahmin']];
+  var NEDEN_ACIKLAMA = { bilgi: 'Konuyu bilmiyordum ya da eksik biliyordum', dikkat: 'Biliyordum; soruyu yanlış okudum ya da yanlış işaretledim', sure: 'Yetişmedi ya da aceleye geldi', islem: 'Yol doğruydu, işlemde hata yaptım', kavram: 'İki kavramı ya da kuralı birbirine karıştırdım', tahmin: 'Bilmeden işaretledim; doğru çıksa bile öğrenmiş sayılmam' };
   var IC_KAYNAK = ['Tekrar testi', 'Kahyon alıştırma soruları'];
   takip.NEDEN = NEDEN;
   function nedenAd(k) { for (var i = 0; i < NEDEN.length; i++) if (NEDEN[i][0] === k) return NEDEN[i][1]; return null; }
@@ -131,10 +131,10 @@
     var t = null, yl = [];
     testler().forEach(function (x) { if (x && x.id === id) t = kopya(x); });
     if (!t) return Promise.resolve(false);
-    yanlislar().forEach(function (x) { if (x && x.test === id) yl.push(kopya(x)); });
+    yanlislar().forEach(function (x) { if (x && (x.test === id || x.tahminTest === id)) yl.push(kopya(x)); });
     return V.degistir('testler', function (L) { for (var i = L.length - 1; i >= 0; i--) if (L[i] && L[i].id === id) L.splice(i, 1); }, [])
       .then(function () { return oturumSil(id); })
-      .then(function () { return yl.length ? V.degistir('yanlislar', function (L) { for (var i = L.length - 1; i >= 0; i--) if (L[i] && L[i].test === id) L.splice(i, 1); }, []) : null; })
+      .then(function () { return yl.length ? V.degistir('yanlislar', function (L) { for (var i = L.length - 1; i >= 0; i--) if (L[i] && (L[i].test === id || L[i].tahminTest === id)) L.splice(i, 1); }, []) : null; })
       .then(function () {
         if (!s.sessiz) {
           ui.bildir('Test kaydı silindi.', { geriAl: function () {
@@ -157,8 +157,11 @@
       .then(function () { return oturumSil(id); })
       .then(function () { return t.sureEklendi ? oturumYaz(t) : null; })
       .then(function () {
-        if (!yanlislar().some(function (x) { return x && x.test === id; })) return null;
-        return V.degistir('yanlislar', function (L) { L.forEach(function (x) { if (x && x.test === id) { x.ders = t.ders; x.konu = t.konu; x.tarih = t.tarih; x.adet = t.y; } }); }, []);
+        if (!yanlislar().some(function (x) { return x && (x.test === id || x.tahminTest === id); })) return null;
+        return V.degistir('yanlislar', function (L) { L.forEach(function (x) {
+          if (x && x.test === id) { x.ders = t.ders; x.konu = t.konu; x.tarih = t.tarih; x.adet = t.y; }
+          else if (x && x.tahminTest === id) { x.ders = t.ders; x.konu = t.konu; x.tarih = t.tarih; }
+        }); }, []);
       }).then(function () { return t; });
   }
   /* Bir testin yanlış nedenini yazar; yanlış defterine düşer (aynı test için tek kayıt). */
@@ -238,6 +241,7 @@
     var ders = takip.dersSecim({ secili: k.ders || '', bosAd: 'Ders seç', degisti: function (v) { konu.dersDegisti(v); if (yeni) { taslak.ders = v; taslak.konu = ''; } sureGuncelle(); } });
     var konu = konuSecim(k.ders || '', k.konu || '');
     var dyb = takip.dyb({ d: k.d, y: k.y, b: k.b, degisti: netGuncelle });
+    var tahmin = yeni ? ui.girdi({ tur: 'number', min: 0, max: 999, step: 1, inputmode: 'numeric', yer: '0', deger: '' }) : null;
     var net = el('p', { class: 'tk-net', 'aria-live': 'polite' });
     var tarih = ui.girdi({ tur: 'date', deger: gunu(k) || bugun, max: bugun, min: T.ekle(bugun, -730) });
     var sure = ui.girdi({ tur: 'number', deger: k.dk > 0 ? k.dk : '', min: 0, max: 600, step: 1, inputmode: 'numeric', yer: 'dakika' });
@@ -266,6 +270,7 @@
       ui.alan('Ders', ders),
       ui.alan('Konu (isteğe bağlı)', konu),
       el('div', { class: 'alan', role: 'group', 'aria-label': 'Doğru, yanlış, boş' }, dyb, net, el('small', { class: 'alan-ipucu' }, kuralCumle())),
+      tahmin ? ui.alan('Doğrulardan kaçını tahminle buldun? (isteğe bağlı)', tahmin, { ipucu: 'Tahminle bulduğun doğru, öğrenilmiş sayılmaz: yanlış defterine düşer ve dört durakta yeniden önüne gelir.' }) : null,
       (yeni && CM.bugun && CM.bugun.geceGunSec) ? CM.bugun.geceGunSec(tarih) : null,
       el('div', { class: 'tk-ikili' }, ui.alan('Süre (isteğe bağlı)', sure), ui.alan('Gün', tarih)),
       sureSatir,
@@ -285,9 +290,11 @@
         if (v.d + v.y + v.b <= 0) { hata.textContent = 'Doğru, yanlış ya da boş sayısından en az birini gir.'; dyb.odak(); return null; }
         if (!T.gecerli(iso) || iso > bugun) { hata.textContent = 'Gün bugün ya da geçmiş bir gün olmalı.'; tarih.focus(); return null; }
         if (dk < 0 || dk > 600) { hata.textContent = 'Süre 0 ile 600 dakika arasında olmalı.'; sure.focus(); return null; }
+        var th = tahmin ? Math.round(+tahmin.value) || 0 : 0;
+        if (th < 0 || th > v.d) { hata.textContent = 'Tahminle bulduğun doğru sayısı, doğru sayından fazla olamaz.'; tahmin.focus(); return null; }
         var ekle = dk > 0 && sureAcik;
         if (ekle && !sureSigar(iso, dk, k.id)) { hata.textContent = 'Bu süre eklenirse o gün 24 saati aşıyor. Süreyi düzelt ya da "çalışma süreme ekle"yi kapat.'; sure.focus(); return null; }
-        return { kayit: { tarih: iso, ders: ders.value, konu: konu.al(), d: v.d, y: v.y, b: v.b, dk: dk, kaynak: kaynak.value }, sureEkle: ekle };
+        return { kayit: { tarih: iso, ders: ders.value, konu: konu.al(), d: v.d, y: v.y, b: v.b, dk: dk, kaynak: kaynak.value }, sureEkle: ekle, tahmin: th };
       }
     };
   }
@@ -304,7 +311,8 @@
         ui.bildir(dersAd(t.ders) + ' · ' + (t.d + t.y + t.b) + ' soru · net ' + ui.sayi(S.net(t.d, t.y), 2) + ' kaydedildi.' + (t.sureEklendi ? ' ' + T.dkYaz(t.dk) + ' çalışma sürene eklendi.' : ''),
           { geriAl: function () { takip.testSil(t.id, { sessiz: true }).then(yenile); } });
         yenile(); odakla('.tk-form select');
-        if (t.y > 0) nedenPencere(t);
+        var sonra = r.tahmin > 0 ? V.degistir('yanlislar', function (L) { L.push(takip.yeniYanlis({ tarih: t.tarih, ders: t.ders || null, konu: t.konu || null, neden: 'tahmin', not: '', adet: r.tahmin, tahminTest: t.id })); }, []).then(function () { ui.bildir('Tahminle bulduğun ' + r.tahmin + ' doğru, yanlış defterine düştü.'); yenile(); }) : Promise.resolve();
+        if (t.y > 0) sonra.then(function () { nedenPencere(t); }); 
       }, function () { mesgul = false; });
     }
     return el('section', { class: 'kart tk-form', 'aria-label': 'Test kaydı gir' },

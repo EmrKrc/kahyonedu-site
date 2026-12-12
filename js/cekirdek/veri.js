@@ -388,6 +388,7 @@
       eskiSil();
       try { window.localStorage.removeItem(HIZLI); } catch (e) { /* yok say */ }
       temaUygula();
+      if (V.foto) V.foto.hepsiniSil();
       return yaz(islemler).then(function (t) { yayinla({ tur: 'yukle' }); haber('*', {}); return t; });
     },
 
@@ -404,6 +405,7 @@
           tx.onerror = tx.onabort = function () { coz(false); };
         } catch (e) { coz(false); }
       });
+      if (V.foto) V.foto.hepsiniSil();
       return is.then(function (t) { yayinla({ tur: 'sil' }); haber('*', {}); return t; });
     },
 
@@ -436,4 +438,43 @@
       return Promise.resolve(null);
     }
   };
+
+  /* ---------- fotoğraf deposu (yalnız bu cihaz) ----------
+     Ayrı bir IndexedDB ("kahyon-cm-foto" / "foto"): ana kayıtlarla belleğe yüklenmez, yedek dosyasına girmez, hiçbir yere gönderilmez.
+     Değer: sıkıştırılmış JPEG "data:" adresi (metin). Ana veri tabanının sürümüne dokunmaz. */
+  var FOTO_DB = 'kahyon-cm-foto', FOTO_DEPO = 'foto', fotoSoz = null;
+  function fotoAc() {
+    if (fotoSoz) return fotoSoz;
+    fotoSoz = new Promise(function (coz) {
+      try {
+        if (!window.indexedDB) return coz(null);
+        var ist = window.indexedDB.open(FOTO_DB, 1);
+        ist.onupgradeneeded = function () { if (!ist.result.objectStoreNames.contains(FOTO_DEPO)) ist.result.createObjectStore(FOTO_DEPO); };
+        ist.onsuccess = function () { var d = ist.result; d.onversionchange = function () { d.close(); fotoSoz = null; }; coz(d); };
+        ist.onerror = ist.onblocked = function () { coz(null); };
+      } catch (e) { coz(null); }
+    });
+    return fotoSoz;
+  }
+  function fotoIslem(mod, fn) {
+    return fotoAc().then(function (d) {
+      if (!d) return null;
+      return new Promise(function (coz) {
+        try {
+          var tx = d.transaction(FOTO_DEPO, mod), ist = fn(tx.objectStore(FOTO_DEPO));
+          tx.oncomplete = function () { coz(ist ? ist.result : true); };
+          tx.onerror = tx.onabort = function () { if (mod === 'readwrite') hata(tx.error); coz(null); };
+        } catch (e) { coz(null); }
+      });
+    });
+  }
+  V.foto = {
+    /* Promise<true|null> (null: saklanamadı, ör. yer kalmadı) */
+    koy: function (id, veri) { return fotoIslem('readwrite', function (o) { o.put(veri, id); return null; }); },
+    al: function (id) { return fotoIslem('readonly', function (o) { return o.get(id); }).then(function (v) { return typeof v === 'string' ? v : null; }); },
+    sil: function (id) { return fotoIslem('readwrite', function (o) { o.delete(id); return null; }); },
+    adlar: function () { return fotoIslem('readonly', function (o) { return o.getAllKeys(); }).then(function (l) { return Array.isArray(l) ? l : []; }); },
+    hepsiniSil: function () { return fotoIslem('readwrite', function (o) { o.clear(); return null; }); }
+  };
+
 })();

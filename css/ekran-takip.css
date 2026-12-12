@@ -127,3 +127,8 @@
 .tk-durak li.simdi{background:var(--vurgu-zemin);color:var(--vurgu-yazi);font-weight:700}
 .tk-durak li.simdi .tk-durak-nokta{border-color:var(--vurgu);color:var(--vurgu-yazi)}
 .tk-durak-ad{overflow-wrap:anywhere}
+.tk-foto-kap:empty{display:none}
+.tk-foto{display:block;padding:4px;border:1px solid var(--cizgi);border-radius:12px;background:var(--yuzey);min-height:44px;max-width:100%;cursor:pointer}
+.tk-foto.static{cursor:default}
+.tk-foto img{display:block;max-width:100%;max-height:200px;width:auto;height:auto;border-radius:8px;object-fit:contain;margin-inline:auto}
+.tk-foto-buyuk{display:block;max-width:100%;max-height:70vh;width:auto;height:auto;margin-inline:auto;border-radius:8px;object-fit:contain;background:#fff}

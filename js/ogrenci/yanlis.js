@@ -25,6 +25,62 @@
   function yuvarla(f) { return f ? { s: Math.round(f.s * 1000) / 1000, z: Math.round(f.z * 1000) / 1000, n: f.n, l: f.l, son: f.son } : null; }
   function baslik(y) { return konuAd(y.konu) || dersAd(y.ders); }
 
+  /* ════════ fotoğraf: yalnız bu cihazda, sıkıştırılmış ════════ */
+  var FOTO_SINIR = 200000;      // data: adresi en çok bu kadar karakter (yaklaşık 150 KB)
+  /* Seçilen resmi en çok 1100 px'e küçültür, JPEG olarak sıkıştırır → Promise<'data:image/jpeg;base64,…'> */
+  function sikistir(dosya) {
+    return new Promise(function (coz, ret) {
+      if (!dosya || !/^image\//.test(dosya.type || '')) return ret(new Error('tur'));
+      if (dosya.size > 30 * 1024 * 1024) return ret(new Error('buyuk'));
+      var fr = new FileReader();
+      fr.onerror = function () { ret(new Error('okunamadi')); };
+      fr.onload = function () {
+        var img = new Image();
+        img.onerror = function () { ret(new Error('okunamadi')); };
+        img.onload = function () {
+          try {
+            var ust = 1100, d = '';
+            for (var tur = 0; tur < 3; tur++, ust = Math.round(ust * 0.75)) {
+              var o = Math.min(1, ust / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+              c.width = Math.max(1, Math.round(img.naturalWidth * o)); c.height = Math.max(1, Math.round(img.naturalHeight * o));
+              var x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+              for (var q = 0.7; q >= 0.4; q -= 0.1) { d = c.toDataURL('image/jpeg', q); if (d.length <= FOTO_SINIR) return coz(d); }
+            }
+            coz(d);
+          } catch (e) { ret(new Error('okunamadi')); }
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(dosya);
+    });
+  }
+  takip.fotoSikistir = sikistir;
+
+  /* Kayıttaki fotoğrafın küçük görünümü (dokununca büyür). Fotoğraf cihazda yoksa hiçbir şey çizilmez. */
+  function fotoKutu(id, ad) {
+    var kap = el('div', { class: 'tk-foto-kap' });
+    if (!id || !V.foto) return kap;
+    V.foto.al(id).then(function (veri) {
+      if (!veri) return;
+      kap.appendChild(el('button', { type: 'button', class: 'tk-foto', 'aria-label': ad + ': soru fotoğrafını büyüt', onclick: function () {
+        ui.pencere({ baslik: 'Soru fotoğrafı', genis: true, icerik: [el('img', { class: 'tk-foto-buyuk', src: veri, alt: ad + ' sorusunun fotoğrafı' }),
+          el('p', { class: 'ikincil' }, 'Bu fotoğraf yalnız bu cihazda durur; hiçbir yere gönderilmez.')], eylemler: [{ ad: 'Kapat', tur: 'ana' }] });
+      } }, el('img', { src: veri, alt: ad + ' sorusunun fotoğrafı' })));
+    });
+    return kap;
+  }
+  takip.fotoKutu = fotoKutu;
+
+  /* Kayıtsız kalan fotoğrafları siler (kayıt silinmiş, yedek geri yüklenmiş…). Yalnız sayfa açılışından sonra bir kez; yeni silinenler "Geri al" için korunur. */
+  var korunan = {};
+  function fotoSupur() {
+    if (!V.foto) return;
+    var kullanilan = {};
+    yanlislar().forEach(function (y) { if (y && y.foto) kullanilan[y.foto] = 1; });
+    V.foto.adlar().then(function (L) { L.forEach(function (id) { if (!kullanilan[id] && !korunan[id]) V.foto.sil(id); }); });
+  }
+  setTimeout(function () { V.hazirla().then(function () { fotoSupur(); }); }, 20000);
+
   /* Yeni yanlış kaydı (bugün durağından başlar). alan: {ders, konu, neden, not, test?, adet?, ...} */
   takip.yeniYanlis = function (alan) {
     var k = { id: V.kimlik(), tarih: T.bugun(), cozuldu: null, durak: F.durakIlk(T.bugun()) };
@@ -57,7 +113,7 @@
   }
 
   /* Bir durağın sonucu: 'oku' · 1 Yine yanlış · 2 Zor çözdüm · 3 Çözdüm · 4 Kolay çözdüm · 'tahmin' */
-  function isle(y, sonuc) {
+  function isle(y, sonuc, benzer) {
     var bugun = T.bugun(), d = F.durakAl(y, bugun), yeni = F.durakIsle(d, sonuc, bugun, { tarih: planla }), ad = baslik(y);
     var m;
     if (yeni.bitti) m = ad + ': son kontrol tamam, kayıt kapandı.';
@@ -68,6 +124,7 @@
       x.durak = { i: yeni.i, sonraki: yeni.sonraki, f: yuvarla(yeni.f) };
       x.cozuldu = yeni.bitti ? bugun : null;
       if (sonuc === 'tahmin') x.tahminSay = (x.tahminSay || 0) + 1;
+      if (benzer !== undefined) { if (benzer) x.benzer = benzer; else delete x.benzer; }
     }, m);
   }
 
@@ -84,9 +141,14 @@
   function eylemAlani(y, d) {
     var ad = baslik(y);
     if (d.i === 0) {
+      var benzer = ui.girdi({ deger: y.benzer || '', en: 80, yer: 'Örnek: Soru bankası, sayfa 34, soru 12', 'aria-label': 'Kitabından benzer soru: kaynak ve sayfa' });
       return el('div', { class: 'yigin sik' },
-        el('p', { class: 'ikincil' }, 'Bugün: doğru çözümü öğren, hatanın nedenini seç. Kitabından bu konuya benzer bir soru bulup sayfasını yazmak, yarınki çözüme hazırlar; soruyu sen seçersin.'),
-        ui.dugme('Doğrusunu öğrendim', { tur: 'ana', simge: 'tik', etiket: ad + ': doğrusunu öğrendim', tikla: function () { isle(y, 'oku'); } }));
+        el('p', { class: 'ikincil' }, 'Bugün: doğru çözümü öğren, hatanın nedenini seç.'),
+        ui.alan('Kitabından bu konuya benzer bir soru bul, sayfasını yaz (isteğe bağlı)', benzer, { ipucu: 'Soruyu sen seçersin; masa soru önermez. Yarın hem kendi sorunu hem bunu çözebilirsin.' }),
+        ui.dugme('Doğrusunu öğrendim', { tur: 'ana', simge: 'tik', etiket: ad + ': doğrusunu öğrendim', tikla: function () {
+          var b = benzer.value.replace(/\s+/g, ' ').trim().slice(0, 80);
+          isle(y, 'oku', b);
+        } }));
     }
     return el('div', { class: 'yigin sik' },
       el('p', { class: 'ikincil' }, 'Bu soruyu kitaba ya da çözüme bakmadan yeniden çöz, sonra nasıl geçtiğini seç.'),
@@ -110,6 +172,8 @@
       el('div', { class: 'sira ara' }, el('h3', ad), ui.rozet(nedenAd(y.neden) || 'Neden yok', y.neden === 'bilgi' ? 'mavi' : 'sari')),
       el('p', { class: 'ikincil' }, alt.filter(Boolean).join(' · ')),
       y.not ? el('p', { class: 'tk-yanlis-not' }, y.not) : null,
+      y.foto ? fotoKutu(y.foto, ad) : null,
+      y.benzer && d.i >= 1 ? el('p', { class: 'ikincil' }, 'Kitabında benzer soru: ' + y.benzer) : null,
       durakIzi(d),
       el('p', { class: 'ikincil' }, sira),
       secenek.eylem ? eylemAlani(y, d) : null,
@@ -132,6 +196,48 @@
     return kart;
   };
 
+  /* Pencere içi fotoğraf alanı: seçilen resim sıkıştırılıp kaydedilene kadar bellekte durur.
+     → {oge, kaydet() → Promise<{id|null, sil?: eski kimlik}|false>} */
+  function fotoAlani(k, hata) {
+    var yeniVeri = null, kaldirildi = false, onizleme = el('div', { class: 'tk-foto-kap' });
+    var girdi = el('input', { type: 'file', accept: 'image/*', style: { display: 'none' }, tabindex: '-1', 'aria-hidden': 'true' });
+    var ekleDugme = ui.dugme(k.foto ? 'Fotoğrafı değiştir' : 'Fotoğraf ekle', { tur: 'ikinci', simge: 'arti', tikla: function () { girdi.click(); } });
+    var kaldirDugme = ui.dugme('Fotoğrafı kaldır', { tur: 'sade', simge: 'cop', tikla: function () { yeniVeri = null; kaldirildi = true; ciz(); } });
+    var bilgi = el('p', { class: 'ikincil', role: 'status' });
+    function ciz() {
+      ui.bosalt(onizleme);
+      var var_ = !!yeniVeri || (!!k.foto && !kaldirildi);
+      if (yeniVeri) onizleme.appendChild(el('div', { class: 'tk-foto static' }, el('img', { src: yeniVeri, alt: 'Seçtiğin soru fotoğrafı' })));
+      else if (k.foto && !kaldirildi) onizleme.appendChild(fotoKutu(k.foto, 'Kayıttaki'));
+      ekleDugme.lastChild.textContent = var_ ? 'Fotoğrafı değiştir' : 'Fotoğraf ekle';
+      kaldirDugme.hidden = !var_;
+    }
+    girdi.addEventListener('change', function () {
+      var d = girdi.files && girdi.files[0]; girdi.value = '';
+      if (!d) return;
+      bilgi.textContent = 'Fotoğraf küçültülüyor…'; hata.textContent = '';
+      sikistir(d).then(function (veri) { yeniVeri = veri; kaldirildi = false; bilgi.textContent = 'Fotoğraf hazır (' + Math.max(1, Math.round(veri.length * 0.75 / 1024)) + ' KB).'; ciz(); }, function (e) {
+        bilgi.textContent = ''; hata.textContent = e && e.message === 'tur' ? 'Bu dosya bir resim değil.' : e && e.message === 'buyuk' ? 'Bu resim çok büyük; daha küçük bir fotoğraf seç.' : 'Bu fotoğraf okunamadı; başka bir tane dene.';
+      });
+    });
+    ciz();
+    return {
+      oge: ui.alan('Soru fotoğrafı (isteğe bağlı)', el('div', { class: 'yigin sik' }, onizleme, el('div', { class: 'dugmeler' }, ekleDugme, kaldirDugme), girdi, bilgi),
+        { ipucu: 'Fotoğraf yalnız bu cihazda durur, küçültülerek saklanır; yedek dosyasına girmez ve kimseyle paylaşılmaz.' }),
+      kaydet: function () {
+        if (yeniVeri) {
+          var id = V.kimlik();
+          return V.foto.koy(id, yeniVeri).then(function (ok) {
+            if (!ok) { hata.textContent = 'Fotoğraf saklanamadı (cihazda yer kalmamış olabilir). Fotoğrafsız kaydedebilir ya da yer açıp yeniden deneyebilirsin.'; return false; }
+            return { id: id, sil: k.foto || null };
+          });
+        }
+        if (kaldirildi) return Promise.resolve({ id: null, sil: k.foto || null });
+        return Promise.resolve({ id: k.foto || null, sil: null });
+      }
+    };
+  }
+
   /* ════════ ekle / düzelt penceresi ════════ */
   takip.yanlisPencere = function (k) {
     var bugun = T.bugun(), yeni = !k;
@@ -141,9 +247,11 @@
     var neden = ui.cipSecim({ etiket: 'Neden', secenekler: takip.NEDEN, secili: nedenAd(k.neden) ? k.neden : 'bilgi' });
     var not = ui.metinAlani({ deger: k.not || '', satir: 3, en: 300, yer: 'Kısa not: nerede takıldın, doğrusu neydi?' });
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
+    var foto = fotoAlani(k, hata);
     var eylemler = [{ ad: 'Vazgeç', tur: 'ikinci' }];
     if (!yeni) eylemler.push({ ad: 'Sil', tur: 'sade', tikla: function () {
       var yedek = kopya(k);
+      if (k.foto) korunan[k.foto] = 1;
       return V.degistir('yanlislar', function (L) { for (var i = L.length - 1; i >= 0; i--) if (L[i] && L[i].id === k.id) L.splice(i, 1); }, []).then(function () {
         ui.bildir('Yanlış defteri kaydı silindi.', { geriAl: function () { V.degistir('yanlislar', function (L) { L.push(yedek); }, []).then(yenile); } });
         yenile();
@@ -152,16 +260,22 @@
     eylemler.push({ ad: yeni ? 'Ekle' : 'Kaydet', tur: 'ana', tikla: function () {
       if (!ders.value) { hata.textContent = 'Önce dersi seç.'; ders.focus(); return false; }
       var v = { ders: ders.value, konu: konu.al(), neden: neden.al() || 'bilgi', not: not.value.trim().slice(0, 300) };
-      return V.degistir('yanlislar', function (L) {
-        if (yeni) L.push(takip.yeniYanlis({ ders: v.ders, konu: v.konu, neden: v.neden, not: v.not }));
-        else L.forEach(function (x) { if (x && x.id === k.id) { x.ders = v.ders; x.konu = v.konu; x.neden = v.neden; x.not = v.not; } });
-      }, []).then(function () {
+      hata.textContent = '';
+      return foto.kaydet().then(function (f) {
+        if (f === false) return false;
+        v.foto = f.id;
+        return V.degistir('yanlislar', function (L) {
+          if (yeni) { var n = takip.yeniYanlis({ ders: v.ders, konu: v.konu, neden: v.neden, not: v.not }); if (v.foto) n.foto = v.foto; L.push(n); }
+          else L.forEach(function (x) { if (x && x.id === k.id) { x.ders = v.ders; x.konu = v.konu; x.neden = v.neden; x.not = v.not; if (v.foto) x.foto = v.foto; else delete x.foto; } });
+        }, []).then(function () { if (f.sil) V.foto.sil(f.sil); });
+      }).then(function (devam) {
+        if (devam === false) return false;
         if (!yeni && k.test) return V.degistir('testler', function (L) { L.forEach(function (x) { if (x && x.id === k.test) x.neden = v.neden; }); }, []);
-      }).then(function () { ui.bildir(yeni ? 'Yanlış defterine eklendi.' : 'Kayıt düzeltildi.'); yenile(); });
+      }).then(function (devam) { if (devam === false) return false; ui.bildir(yeni ? 'Yanlış defterine eklendi.' : 'Kayıt düzeltildi.'); yenile(); });
     } });
     ui.pencere({
       baslik: yeni ? 'Yanlış ekle' : 'Yanlış kaydını düzelt',
-      icerik: [ui.alan('Ders', ders), ui.alan('Konu (isteğe bağlı)', konu), ui.alan('Neden', neden), ui.alan('Not (isteğe bağlı)', not), hata],
+      icerik: [ui.alan('Ders', ders), ui.alan('Konu (isteğe bağlı)', konu), ui.alan('Neden', neden), ui.alan('Not (isteğe bağlı)', not), foto.oge, hata],
       eylemler: eylemler
     });
   };
