@@ -23,7 +23,7 @@
         baglanti: 'Davet düğmesi, arkadaşına gönderebileceğin düz bir metin hazırlar. Göndermek senin elinde.'
       },
       ayarlar: {
-        ne: 'Profilini, görünümü, yedeğini ve gizlilik seçeneklerini buradan yönetirsin.',
+        ne: 'Profilini, görünümü, yedeğini ve gizlilik seçeneklerini buradan yönetirsin. İstersen “Başka cihazımda devam et” ile kayıtlarını kilitli olarak başka cihazına da taşırsın.',
         neden: 'Masa senin cihazında çalışır; ayarların da yalnız bu cihazda durur.',
         baglanti: 'Veli ve öğretmen bağlantıları ayrı sayfalara götürür. Onlar senin kayıtlarına bu yolla erişemez.'
       }

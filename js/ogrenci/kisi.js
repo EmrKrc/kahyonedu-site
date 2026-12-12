@@ -99,7 +99,8 @@
               el('small', { class: 'kk-kilit' }, ui.simge('kilit', { boyut: 16 }), p.kilitli ? 'Şifre ile açılır' : 'Önce şifre belirlenir'))));
           });
           kutu.appendChild(ul);
-          kutu.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Yeni profil', { tur: 'sade', simge: 'arti', tikla: yeniProfil })));
+          kutu.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Yeni profil', { tur: 'sade', simge: 'arti', tikla: function () { yeniProfil(false); } })));
+          if (CM.esitle && CM.esitle.destek) kutu.appendChild(el('p', { class: 'ikincil' }, el('button', { type: 'button', class: 'dugme sade kucuk', onclick: function () { yeniProfil(true); } }, 'Başka cihazımdaki masamı getir')));
         } else {
           var pin = sifreGirdi(secili.ad + ' profili için 4 haneli şifre', true);
           var hata = el('p', { class: 'kk-hata', role: 'alert' }, not); not = '';
@@ -177,13 +178,14 @@
           });
         }
       }
-      function yeniProfil() {
+      /* getir: "Başka cihazımdaki masamı getir" — önce yeni profil (ad + şifre), profil açılınca eşitleme kodu sorulur (esitle.js). */
+      function yeniProfil(getir) {
         var ad = ui.girdi({ tur: 'text', en: 20, autocomplete: 'off', yer: 'Örn. Ayşe' }), hata = el('p', { class: 'kk-hata', role: 'alert' });
         var a = sifreGirdi('Yeni profilin şifresi, 4 rakam'), b = sifreGirdi('Şifreyi tekrar yaz');
         temizle(a, hata); temizle(b, hata);
         ui.pencere({
-          baslik: 'Yeni profil', icerik: [ui.alan('Profilin adı', ad, { ipucu: 'Boş başlar; diğer profillerin kayıtları görünmez.' }), ui.alan('Şifre (4 rakam)', a), ui.alan('Şifreyi tekrar yaz', b), hata],
-          eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Oluştur', tur: 'ana', tikla: function () {
+          baslik: getir ? 'Başka cihazımdaki masamı getir' : 'Yeni profil', icerik: [getir ? el('p', 'Önce bu cihazda kayıtların için bir profil aç; sonra diğer cihazındaki kodu soracağız.') : null, ui.alan('Profilin adı', ad, { ipucu: 'Boş başlar; diğer profillerin kayıtları görünmez.' }), ui.alan('Şifre (4 rakam)', a), ui.alan('Şifreyi tekrar yaz', b), hata],
+          eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: getir ? 'Devam' : 'Oluştur', tur: 'ana', tikla: function () {
             var h = yeniSifreHata(a.value, b.value);
             if (h) { hata.textContent = h; a.focus(); return false; }
             var g = K.adGecerli(ad.value);
@@ -192,6 +194,7 @@
             if (r.hata) { hata.textContent = r.hata; ad.focus(); return false; }
             return kaydet(r.id, a.value).then(function (ok) {
               if (!ok) return false;
+              if (getir) { try { window.sessionStorage.setItem('cm-bagla-iste', '1'); } catch (e) { /* yok say */ } }
               if (K.sec(r.id, true)) bitir();
             });
           } }]

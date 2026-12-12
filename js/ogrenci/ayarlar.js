@@ -181,6 +181,7 @@
           ui.bilgi('Bu cihazdaki öğrenci kayıtlarının yerine yedektekiler yazılacak. Aynı tarayıcıda veli ya da öğretmen kaydı varsa onlara dokunulmaz. Bu işlem geri alınamaz; emin değilsen önce buradaki kayıtların yedeğini al. Yedekte kaynak kitabı ya da mektup bölümü yoksa bu cihazdakiler korunur; başka birinin yedeğini yüklüyorsan önce bu cihazdaki kitap ve mektuplarını kontrol et. Fotoğraflar yedeğe girmez; yedek yüklenince bu cihazda kaydı kalmayan soru fotoğrafları silinir. Yedekte kaydı olan sorunun fotoğrafı bu cihazda yoksa kayıt fotoğrafsız gelir.', 'uyari')],
         eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Üstüne yaz', tur: 'tehlike', tikla: function () {
           return V.iceAktar(nesne, { ustune: true, kapsam: 'ogrenci' }).then(function () {
+            if (CM.esitle && CM.esitle.tabaniSifirla) CM.esitle.tabaniSifirla();     // eşitleme açıksa sonraki tur BİRLEŞTİRİR; yedekte olmayan kayıtlar diğer cihazlardan silinmez
             V.ic('sonYedek', s.tarih || new Date().toISOString());
             ui.bildir('Yedek geri yüklendi.');
             CM.ekran.yenile();
@@ -192,14 +193,14 @@
   function hepsiniSil() {
     var p = ui.pencere({
       baslik: 'Tüm verimi sil',
-      icerik: [el('p', 'Profilin, çalışma süreleri, testler, denemeler, konu işaretleri, notlar ve ayarlar bu cihazdan silinir. Başka bir yerde kopyası yoktur; yedek almadıysan geri getirilemez.'), el('p', 'Silinmeyenler: bu tarayıcıda veli ekranı ya da öğretmen ekranı kullanıldıysa oradaki kayıtlar yerinde kalır; onlar kendi ekranlarından silinir.')],
+      icerik: [el('p', 'Profilin, çalışma süreleri, testler, denemeler, konu işaretleri, notlar ve ayarlar bu cihazdan silinir. Başka bir yerde kopyası yoktur; yedek almadıysan geri getirilemez.'), el('p', 'Cihazlar arası eşitleme açıksa bu cihazda kapanır; sunucudaki kilitli kopya ve diğer cihazlar yerinde kalır (kopyayı da silmek için önce Eşitlemeyi kapat).'), el('p', 'Silinmeyenler: bu tarayıcıda veli ekranı ya da öğretmen ekranı kullanıldıysa oradaki kayıtlar yerinde kalır; onlar kendi ekranlarından silinir.')],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Önce yedek al', tur: 'ikinci', tikla: function () { yedekAl(); return false; } }, { ad: 'Silmeye devam et', tur: 'tehlike', deger: 'devam' }]
     });
     p.bitti.then(function (v) {
       if (v !== 'devam') return;
       ui.onayla({ baslik: 'Son onay', metin: 'Öğrenci kayıtlarının hepsi kalıcı olarak silinecek.', evet: 'Hepsini sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (evet) {
         if (!evet) return;
-        V.ogrenciSil().then(function () {
+        (CM.esitle && CM.esitle.cihazdanKaldir ? CM.esitle.cihazdanKaldir() : Promise.resolve()).then(function () { return V.ogrenciSil(); }).then(function () {
           try { window.history.replaceState(null, '', window.location.pathname + window.location.search + '#/bugun'); } catch (e) { /* yok say */ }
           window.location.reload();
         });
@@ -299,7 +300,7 @@
   }
 
   function ciz(kap, param) {
-    kap.appendChild(ui.sutunlu([profilKart(), CM.kisi ? CM.kisi.kart() : null, gorunumKart(), okumaKart(), erisKart(), tasarrufKart(), kutuphaneKart(), agKart(), veriKart(), kurKart(), hakkindaKart(), oneriKart(), zorlanmaKart()]));
+    kap.appendChild(ui.sutunlu([profilKart(), CM.kisi ? CM.kisi.kart() : null, gorunumKart(), okumaKart(), erisKart(), tasarrufKart(), kutuphaneKart(), agKart(), veriKart(), CM.esitle && CM.esitle.destek ? CM.esitle.kart() : null, kurKart(), hakkindaKart(), oneriKart(), zorlanmaKart()]));
     if (param === 'veri' && CM.ilkgun && profil().kurulum) CM.ilkgun.isaretle('yedek');
     if (param === 'profil' || param === 'veri' || param === 'kur' || param === 'profiller') {
       var b = document.getElementById('bolum-' + param);

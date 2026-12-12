@@ -83,8 +83,8 @@
   var aktifId = null, secimCoz = null, secimSozu = Promise.resolve();
   var SABIT_TEMEL = /\/(veli|ogretmen)\//.test(window.location.pathname || '');
   function profilAdlari(id) {
-    if (!id || id === TEMEL_ID) return { db: 'kahyon-cm', foto: 'kahyon-cm-foto', hizli: 'cm2_hizli', kanal: 'kahyon-cm' };
-    return { db: 'kahyon-cm-' + id, foto: 'kahyon-cm-foto-' + id, hizli: 'cm2_hizli_' + id, kanal: 'kahyon-cm-' + id };
+    if (!id || id === TEMEL_ID) return { db: 'kahyon-cm', foto: 'kahyon-cm-foto', hizli: 'cm2_hizli', kanal: 'kahyon-cm', esitle: 'kahyon-cm-esitle' };
+    return { db: 'kahyon-cm-' + id, foto: 'kahyon-cm-foto-' + id, hizli: 'cm2_hizli_' + id, kanal: 'kahyon-cm-' + id, esitle: 'kahyon-cm-esitle-' + id };
   }
   function kayitOku() {
     try {
@@ -530,6 +530,25 @@
       });
     },
 
+    /* ---------- cihazlar arası eşitleme için küçük, güvenli kapı (js/cekirdek/esitle.js) ----------
+       koleksiyonlar: kayıtlı koleksiyon adları (NESNE = ad→değer nesnesi, DIZI = kayıt listesi).
+       esitleDbAd: bu profilin eşitleme durumu için IndexedDB adı (sır orada durur; yedek dosyasına ve ana kayda girmez).
+       esitleUygula({ad: değer|undefined}): birleştirilmiş koleksiyonları yazar. Değişiklik günlüğüne YAZMAZ (eşitleme kendi değişikliğini yeniden göndermesin),
+       başka sekmeleri depodan yeniden okutur, dinleyicilere haber('*', {esitle:true}) verir. veli_* / ogr_* ve geçersiz adlara dokunmaz. Promise<bool> */
+    koleksiyonlar: { nesne: NESNE.slice(), dizi: DIZI.slice() },
+    esitleDbAd: function () { return profilAdlari(aktifId).esitle; },
+    esitleUygula: function (parcalar) {
+      var islemler = [];
+      Object.keys(parcalar || {}).forEach(function (k) {
+        if (!/^[a-zA-Z][A-Za-z0-9_]{0,40}$/.test(k) || V.baskasininMi(k)) return;
+        var v = parcalar[k];
+        if (v === undefined) { if (k in bellek) { delete bellek[k]; islemler.push([k, undefined]); } }
+        else if (v !== null && typeof v === 'object') { bellek[k] = kopya(v); islemler.push([k, bellek[k]]); }
+      });
+      if (!islemler.length) return Promise.resolve(true);
+      return yaz(islemler).then(function (t) { if (t) yayinla({ tur: 'yukle' }); haber('*', { esitle: true }); return t; });
+    },
+
     /* Yalnız öğrenci kayıtlarını siler; veli_* ve ogr_* koleksiyonları yerinde kalır. */
     ogrenciSil: function () {
       var islemler = [];
@@ -710,7 +729,8 @@
       if (id === aktifId) return Promise.resolve({ hata: 'Açık profil silinmez; önce başka profile geç.' });
       var a = profilAdlari(id);
       try { if ('BroadcastChannel' in window) { var bc = new window.BroadcastChannel(a.kanal); bc.postMessage({ tur: 'profilsil', kimden: '-' }); setTimeout(function () { bc.close(); }, 200); } } catch (e) { /* yok say */ }
-      var is = id === TEMEL_ID ? Promise.all([temelOgrenciSil(), dbSilBekle(a.foto)]) : Promise.all([dbSilBekle(a.db), dbSilBekle(a.foto)]);
+      /* Eşitleme durumu (kod, son görülen kayıtlar, yedekler) da profille birlikte silinir; sunucudaki kilitli kasa dokunulmadan kalır (12 ay kullanılmazsa kendiliğinden silinir). */
+      var is = id === TEMEL_ID ? Promise.all([temelOgrenciSil(), dbSilBekle(a.foto), dbSilBekle(a.esitle)]) : Promise.all([dbSilBekle(a.db), dbSilBekle(a.foto), dbSilBekle(a.esitle)]);
       return is.then(function (r) {
         if (id === TEMEL_ID && r[0] === false) return { hata: 'Profilin kayıtları silinemedi (başka bir sekmede açık olabilir). Diğer sekmeleri kapatıp yeniden dene.' };
         try { window.localStorage.removeItem(a.hizli); } catch (e) { /* yok say */ }

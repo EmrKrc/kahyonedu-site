@@ -1,0 +1,1177 @@
+/* Kahyon Çalışma Masası · CM.esitle — isteğe bağlı, UÇTAN UCA ŞİFRELİ cihazlar arası eşitleme (13.12).
+   Sunucu (api.kahyonmasa.com.tr) yalnız şifreli bir blok ve yazma anahtarının özetini tutar; içeriği okuyamaz.
+   BÖLÜMLER
+   1) Kurtarma kodu  : 16 bayt sır → Base32 (karışan harf yok) + 2 karakter denetim toplamı; HKDF ile kasa kimliği (k), yazma anahtarı (t), AES-GCM-256 anahtarı.
+   2) Paket          : JSON → (varsa) deflate-raw → AES-GCM (her yazımda yeni IV) → [biçim | IV | şifreli] → base64.
+   3) Birleştirme    : SAF işlevler (ağsız, DOM'suz). ÜÇ YÖNLÜ: son eşitlenen hâl (taban) + yerel + uzak. Kayıt silinmez:
+                       · dizi kayıtları id ile (id yoksa içerik özetiyle) birleşir; iki yan da aynı kaydı farklı değiştirdiyse önce alan alan birleştirilir,
+                         olmazsa güncelleme zamanı alanı (guncel…) yeniyi, yoksa YEREL kalanı seçer ve öbür kopya ayrı id'li "çakışan kopya" olarak SAKLANIR;
+                       · silme: taban'da olup bir yanda silinmiş ve öbür yanda değişmemiş kayıt silinir; öbür yanda değişmişse kayıt KALIR (düzenleme silmeyi yener);
+                         mezar taşı (id → zaman, içerik özeti) tabanı olmayan cihazda dirilmeyi önler;
+                       · nesne koleksiyonları anahtar anahtar birleşir; çakışmada koleksiyonun son değişiklik zamanı yeniyi seçer; gün kayıtlarında oturumlar birleşir;
+                       · 'videoKonum' (video id → saniye) için en büyük saniye kazanır.
+                       GÜVENLİK KİLİDİ: birleşik sonuç yerelden (silme kuralları dışında) kayıt eksiltiyorsa hiçbir şey yazılmaz.
+   4) Motor          : aç → /surum → gerekirse /oku → birleştir → yerelde uygula (öncesinde yedek, en çok 3) → /yaz (409 ise en çok 3 kez yeniden).
+                       Çözülemeyen/bilinmeyen sürümlü uzak veri için hiçbir şey yazılmaz.
+   5) Arayüz         : Ayarlar kartı, kod/karekod pencereleri, #bagla=KOD akışı, "kaldığın yer" önerisi.
+   Fotoğraf deposu (yanlış soru fotoğrafları), ayarlar (görünüm/ses/veri tasarrufu) ve çalışan sayaç koleksiyonu eşitlenmez.
+   Sır ve türetilmiş değerler konsola yazılmaz; sunucuya yalnız k ve t gider. Ağ tek işlevden geçer (CM.esitle._ag) — denemelerde sahte sunucu takılır. */
+(function () {
+  'use strict';
+  var g = typeof window !== 'undefined' ? window : globalThis;
+  var CM = g.CM = g.CM || {};
+  var E = CM.esitle = {};
+
+  var API = 'https://api.kahyonmasa.com.tr';
+  var ALFA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';               // 24 harf (I ve O yok) + 2-9 (0 ve 1 yok) = 32
+  var KOD_UZ = 28;                                              // 26 karakter sır + 2 karakter denetim
+  var BICIM_DUZ = 0, BICIM_SIKISIK = 1, PAKET_SURUM = 1;
+  var MAX_B64 = 5600000, HIZLI_B64 = 60000;
+  var DISLA = ['ayarlar', 'sayac'];                             // eşitlenmeyen koleksiyonlar
+  var EK_NESNE = ['videoKonum'];                                // veri.js listesinde olmayan, birleştirme kuralı burada yazılı
+  var MEZAR_GUN = 180, MEZAR_EN = 1000, YEDEK_EN = 3;
+  var KALDI_ARALIK = 5 * 60000;
+
+  /* ------------------------------------------------------------------ 1) KOD ------------------------------------------------------------------ */
+  function toplamDeger(s26) {
+    var t = 0, i;
+    for (i = 0; i < s26.length; i++) t += (ALFA.indexOf(s26.charAt(i)) + 1) * (i + 1);
+    return t % 1024;
+  }
+  function denetimYaz(s26) { var t = toplamDeger(s26); return ALFA.charAt(t >> 5) + ALFA.charAt(t & 31); }
+  function b32Yaz(bayt) {
+    var bit = 0, dg = 0, s = '', i;
+    for (i = 0; i < bayt.length; i++) {
+      dg = (dg << 8) | bayt[i]; bit += 8;
+      while (bit >= 5) { s += ALFA.charAt((dg >>> (bit - 5)) & 31); bit -= 5; }
+      dg &= (1 << bit) - 1;
+    }
+    if (bit > 0) s += ALFA.charAt((dg << (5 - bit)) & 31);
+    return s;
+  }
+  function b32Coz(s) {
+    var bit = 0, dg = 0, out = [], i, v;
+    for (i = 0; i < s.length; i++) {
+      v = ALFA.indexOf(s.charAt(i)); if (v < 0) return null;
+      dg = (dg << 5) | v; bit += 5;
+      if (bit >= 8) { out.push((dg >>> (bit - 8)) & 255); bit -= 8; dg &= (1 << bit) - 1; }
+    }
+    if (dg !== 0) return null;                                  // artan bitler sıfır olmalı
+    return out.length === 16 ? new Uint8Array(out) : null;
+  }
+  function grupla(s) { var o = [], i; for (i = 0; i < s.length; i += 4) o.push(s.slice(i, i + 4)); return o.join('-'); }
+  function kodYap(sir) { var s = b32Yaz(sir); return grupla(s + denetimYaz(s)); }
+  /* Yazılan kodu biçimler: büyük harf, yalnız izinli karakterler, 4'lü gruplar. */
+  function kodBicimle(m) {
+    var s = String(m == null ? '' : m).toLocaleUpperCase('en-US'), t = '', i;
+    for (i = 0; i < s.length; i++) if (ALFA.indexOf(s.charAt(i)) >= 0) t += s.charAt(i);
+    return grupla(t.slice(0, KOD_UZ));
+  }
+  /* → {sir:Uint8Array} | {hata:'bicim'|'toplam'} */
+  function kodCoz(m) {
+    var s = String(m == null ? '' : m).toLocaleUpperCase('en-US').replace(/[\s\-_.]/g, ''), i;
+    if (s.length !== KOD_UZ) return { hata: 'bicim' };
+    for (i = 0; i < s.length; i++) if (ALFA.indexOf(s.charAt(i)) < 0) return { hata: 'bicim' };
+    var govde = s.slice(0, 26);
+    if (denetimYaz(govde) !== s.slice(26)) return { hata: 'toplam' };
+    var b = b32Coz(govde);
+    return b ? { sir: b } : { hata: 'bicim' };
+  }
+
+  /* ------------------------------------------------------------------ 2) KRİPTO / PAKET ------------------------------------------------------------------ */
+  function subtle() { return g.crypto && g.crypto.subtle ? g.crypto.subtle : null; }
+  function hexYaz(buf) { var u = new Uint8Array(buf), s = '', i; for (i = 0; i < u.length; i++) s += ('0' + u[i].toString(16)).slice(-2); return s; }
+  function hexBayt(h) { var u = new Uint8Array(h.length >> 1), i; for (i = 0; i < u.length; i++) u[i] = parseInt(h.substr(i * 2, 2), 16); return u; }
+  function b64Yaz(u8) { var s = '', i, n = 0x8000; for (i = 0; i < u8.length; i += n) s += String.fromCharCode.apply(null, u8.subarray(i, i + n)); return g.btoa(s); }
+  function b64Coz(b) { var s = g.atob(b), u = new Uint8Array(s.length), i; for (i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  var TE = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+  var TD = typeof TextDecoder !== 'undefined' ? new TextDecoder() : null;
+
+  var turetOnbellek = { hex: null, soz: null };
+  /* sır (Uint8Array | hex) → {k, t, anahtar} ; anahtar AES-GCM-256, çıkarılamaz (extractable:false) */
+  function turet(sir) {
+    var hex = typeof sir === 'string' ? sir : hexYaz(sir);
+    if (turetOnbellek.hex === hex && turetOnbellek.soz) return turetOnbellek.soz;
+    var ham = typeof sir === 'string' ? hexBayt(sir) : sir, S = subtle();
+    var soz = S.importKey('raw', ham, 'HKDF', false, ['deriveBits', 'deriveKey']).then(function (h) {
+      function par(bilgi) { return { name: 'HKDF', hash: 'SHA-256', salt: TE.encode('kahyon-kasa-v1'), info: TE.encode(bilgi) }; }
+      return Promise.all([
+        S.deriveBits(par('kimlik'), h, 256), S.deriveBits(par('sifre'), h, 256),
+        S.deriveKey(par('anahtar'), h, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
+      ]).then(function (r) { return { k: hexYaz(r[0]), t: hexYaz(r[1]), anahtar: r[2] }; });
+    });
+    turetOnbellek = { hex: hex, soz: soz };
+    soz.catch(function () { if (turetOnbellek.soz === soz) turetOnbellek = { hex: null, soz: null }; });
+    return soz;
+  }
+  function akisSikistir(u8, yon) {
+    var ak = new Blob([u8]).stream().pipeThrough(yon === 'sik' ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw'));
+    return new Response(ak).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+  }
+  function hataKodu(kod) { var e = new Error(kod); e.kod = kod; return e; }
+  /* nesne → base64 paket */
+  function sifrele(nesne, anahtar) {
+    var duz = TE.encode(JSON.stringify(nesne));
+    var sik = typeof CompressionStream === 'function' ? akisSikistir(duz, 'sik').then(function (u) { return { f: BICIM_SIKISIK, u: u }; }, function () { return { f: BICIM_DUZ, u: duz }; }) : Promise.resolve({ f: BICIM_DUZ, u: duz });
+    return sik.then(function (x) {
+      var iv = g.crypto.getRandomValues(new Uint8Array(12));
+      return subtle().encrypt({ name: 'AES-GCM', iv: iv, additionalData: new Uint8Array([x.f]) }, anahtar, x.u).then(function (ct) {
+        var c = new Uint8Array(ct), out = new Uint8Array(1 + 12 + c.length);
+        out[0] = x.f; out.set(iv, 1); out.set(c, 13);
+        return b64Yaz(out);
+      });
+    });
+  }
+  /* base64 paket → nesne ; hata.kod: 'bicim' | 'surum' | 'cozme' | 'destek' */
+  function coz(b64, anahtar) {
+    var u;
+    try { u = b64Coz(b64); } catch (e) { return Promise.reject(hataKodu('bicim')); }
+    if (u.length < 13 + 16) return Promise.reject(hataKodu('bicim'));
+    var f = u[0];
+    if (f !== BICIM_DUZ && f !== BICIM_SIKISIK) return Promise.reject(hataKodu('surum'));
+    if (f === BICIM_SIKISIK && typeof DecompressionStream !== 'function') return Promise.reject(hataKodu('destek'));
+    return subtle().decrypt({ name: 'AES-GCM', iv: u.subarray(1, 13), additionalData: new Uint8Array([f]) }, anahtar, u.subarray(13)).then(function (p) {
+      return f === BICIM_SIKISIK ? akisSikistir(new Uint8Array(p), 'coz') : new Uint8Array(p);
+    }, function () { throw hataKodu('cozme'); }).then(function (duz) {
+      var n;
+      try { n = JSON.parse(TD.decode(duz)); } catch (e) { throw hataKodu('cozme'); }
+      if (!n || typeof n !== 'object' || Array.isArray(n)) throw hataKodu('cozme');
+      if (typeof n.surum === 'number' && n.surum > PAKET_SURUM) throw hataKodu('surum');
+      if (n.surum !== PAKET_SURUM || !n.veri || typeof n.veri !== 'object' || Array.isArray(n.veri)) throw hataKodu('cozme');
+      return n;
+    });
+  }
+
+  /* ------------------------------------------------------------------ 3) BİRLEŞTİRME (SAF) ------------------------------------------------------------------ */
+  function duz(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+  function dizi(x) { return Array.isArray(x) ? x : []; }
+  function kopya(x) { return x === undefined ? undefined : JSON.parse(JSON.stringify(x)); }
+  function kanon(x) {
+    if (x === undefined) return 'u';
+    if (x === null || typeof x !== 'object') return JSON.stringify(x);
+    if (Array.isArray(x)) return '[' + x.map(kanon).join(',') + ']';
+    return '{' + Object.keys(x).sort().filter(function (k) { return x[k] !== undefined; }).map(function (k) { return JSON.stringify(k) + ':' + kanon(x[k]); }).join(',') + '}';
+  }
+  function cyrb(s, tohum) {
+    var h1 = 0xdeadbeef ^ tohum, h2 = 0x41c6ce57 ^ tohum, i, ch;
+    for (i = 0; i < s.length; i++) { ch = s.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+  function ozet(s) { return cyrb(s, 0) + cyrb(s, 7); }
+
+  function koleksiyonlar() {
+    var K = g.CM && CM.veri && CM.veri.koleksiyonlar ? CM.veri.koleksiyonlar : { nesne: [], dizi: [] };
+    var nesne = K.nesne.concat(EK_NESNE).filter(function (a) { return DISLA.indexOf(a) < 0; });
+    var di = K.dizi.filter(function (a) { return DISLA.indexOf(a) < 0; });
+    return { nesne: nesne, dizi: di, hepsi: di.concat(nesne) };
+  }
+  function ogeAnahtar(o) {
+    if (duz(o) && ((typeof o.id === 'string' && o.id) || typeof o.id === 'number')) return 'i:' + o.id;
+    if (o === null || typeof o !== 'object') return 'p:' + typeof o + ':' + String(o);
+    return 'h:' + ozet(kanon(o));
+  }
+  function anahtarla(L) {
+    var map = {}, sira = [], say = {};
+    L.forEach(function (o) {
+      var a = ogeAnahtar(o);
+      if (say[a]) { say[a]++; a = a + '#' + say[a]; } else say[a] = 1;
+      map[a] = o; sira.push(a);
+    });
+    return { map: map, sira: sira };
+  }
+  /* Sıradan bağımsız kanonik biçim: bellekteki diziler farklı sırada olsa da aynı içerik aynı özeti verir (gereksiz yazma ve ping-pong olmaz). */
+  function kanonVeri(s) {
+    var K = koleksiyonlar(), parca = [];
+    K.hepsi.forEach(function (ad) {
+      var v = s ? s[ad] : undefined;
+      if (K.dizi.indexOf(ad) >= 0) {
+        var A = anahtarla(dizi(v));
+        parca.push(ad + '=[' + A.sira.slice().sort().map(function (k) { return k + '~' + kanon(A.map[k]); }).join('|') + ']');
+      } else if (v !== undefined && !(duz(v) && !Object.keys(v).length)) parca.push(ad + '=' + kanon(v));
+    });
+    return parca.join('\n');
+  }
+  function veriOzet(s) { return ozet(kanonVeri(s)); }
+
+  var ZAMAN_ALANLARI = ['guncel', 'guncelleme', 'guncellendi', 'degisti', 'zaman'];
+  function zamanKarsilastir(l, r) {
+    var i, f;
+    if (!duz(l) || !duz(r)) return 0;
+    for (i = 0; i < ZAMAN_ALANLARI.length; i++) {
+      f = ZAMAN_ALANLARI[i];
+      if (typeof l[f] === 'string' && typeof r[f] === 'string' && l[f] !== r[f]) return r[f] > l[f] ? 1 : -1;
+    }
+    return 0;
+  }
+
+  /* Üç yönlü değer birleştirme. b: taban (undefined olabilir), l: yerel, r: uzak, d: inilecek en çok derinlik.
+     ctx.coz(l, r, yol) yaprak çakışmasını çözer; ctx.ozel(yol,b,l,r,ctx) → {v} | undefined; ctx.izinli: silme kuralıyla düşenler. */
+  function m3(b, l, r, d, ctx, yol) {
+    var kl = kanon(l), kr = kanon(r);
+    if (kl === kr) return l;
+    var kb = kanon(b);
+    if (b !== undefined && kl === kb) { if (r === undefined) ctx.izinli[yol.join('/')] = 1; return r; }
+    if (b !== undefined && kr === kb) return l;
+    var o = ctx.ozel ? ctx.ozel(yol, b, l, r, ctx) : undefined;
+    if (o) return o.v;
+    if (l === undefined) return r;                              // silme ile düzenleme: düzenleme kalır
+    if (r === undefined) return l;
+    if (d > 0 && duz(l) && duz(r) && (b === undefined || duz(b))) {
+      var out = {}, bb = b || {}, anahtarlar = {};
+      Object.keys(l).concat(Object.keys(r)).forEach(function (k) { anahtarlar[k] = 1; });
+      Object.keys(anahtarlar).forEach(function (k) {
+        var v = m3(bb[k], l[k], r[k], d - 1, ctx, yol.concat(k));
+        if (v !== undefined) out[k] = v;
+      });
+      return out;
+    }
+    ctx.celiski.push(yol.join('/'));
+    return ctx.coz(l, r, yol);
+  }
+
+  /* Aynı kaydın iki yanda da (tabana göre) farklı değiştirilmesi. → {v, kopya} */
+  function ogeCakisma(b, l, r, sec) {
+    var alt = { celiski: [], izinli: {}, ozel: null, coz: function (a) { alt.celiski.push(1); return a; } };
+    var m = (duz(l) && duz(r)) ? m3(b, l, r, 3, alt, ['oge']) : l;
+    if (duz(l) && duz(r) && !alt.celiski.length) return { v: m, kopya: null };
+    var kazanan = zamanKarsilastir(l, r) > 0 ? r : l, kaybeden = kazanan === l ? r : l, kop = null;
+    if (sec.kopya && duz(kaybeden) && kaybeden.id !== undefined && kaybeden.id !== null) {
+      kop = kopya(kaybeden);
+      kop.id = String(kaybeden.id).replace(/~c[a-z0-9]+$/, '') + '~c' + ozet(kanon(kaybeden)).slice(0, 6);
+    }
+    return { v: kazanan, kopya: kop };
+  }
+
+  /* Dizi koleksiyonu üç yönlü birleşir. mezar: {anahtar: [zaman, özet]} (değiştirilir) | null. */
+  function diziBirlestir(ad, B, L, R, mezar, ctx, sec) {
+    var bA = anahtarla(B), lA = anahtarla(L), rA = anahtarla(R), sonuc = [], gorulen = {};
+    function izin(k) { ctx.izinli[ad + '/' + k] = 1; }
+    function ekle(o, k) { sonuc.push(o); if (k) gorulen[k] = 1; }
+    lA.sira.forEach(function (k) {
+      var l = lA.map[k], hasR = k in rA.map, hasB = k in bA.map, r = rA.map[k], b = bA.map[k], kl = kanon(l);
+      if (hasR) {
+        if (kl === kanon(r)) { ekle(l, k); if (mezar) delete mezar[k]; return; }
+        if (hasB) {
+          var kb = kanon(b);
+          if (kl === kb) { ekle(r, k); return; }
+          if (kanon(r) === kb) { ekle(l, k); return; }
+        }
+        var c = ogeCakisma(hasB ? b : undefined, l, r, sec);
+        ekle(c.v, k); if (mezar) delete mezar[k];
+        if (c.kopya) {
+          var ck = ogeAnahtar(c.kopya);
+          if (!(ck in lA.map) && !(ck in rA.map) && !gorulen[ck]) ekle(c.kopya, ck);
+        }
+        return;
+      }
+      if (hasB) {
+        if (kl === kanon(b)) { izin(k); return; }               // uzakta silinmiş, yerelde değişmemiş → silinir
+        ekle(l, k); return;                                     // yerelde değişmiş → kalır
+      }
+      if (mezar && mezar[k] && mezar[k][1] === ozet(kl)) { izin(k); return; }   // başka cihazda silinmiş ve o günden beri değişmemiş
+      ekle(l, k);
+    });
+    rA.sira.forEach(function (k) {
+      if (k in lA.map || gorulen[k]) return;
+      var r = rA.map[k], hasB = k in bA.map;
+      if (hasB) {
+        if (kanon(r) === kanon(bA.map[k])) { izin(k); if (mezar) mezar[k] = [ctx.simdi, ozet(kanon(r))]; return; }   // yerelde silinmiş, uzakta değişmemiş
+        ekle(r, k); if (mezar) delete mezar[k]; return;         // uzakta değişmiş → kalır
+      }
+      ekle(r, k); if (mezar) delete mezar[k];
+    });
+    return sonuc;
+  }
+
+  function oturumToplam(o) { return Array.isArray(o.oturumlar) ? o.oturumlar.reduce(function (a, x) { return a + (x && x.dk > 0 ? x.dk : 0); }, 0) : null; }
+  function gunBirlestir(b, l, r, ctx) {
+    if (!duz(l) || !duz(r) || !Array.isArray(l.oturumlar) || !Array.isArray(r.oturumlar)) return undefined;
+    var bb = duz(b) ? b : {};
+    function bos(o) { var c = {}; Object.keys(o).forEach(function (k) { if (k !== 'oturumlar' && k !== 'dk') c[k] = o[k]; }); return c; }
+    var out = m3(bos(bb), bos(l), bos(r), 1, ctx, ['gunler', 'gun', 'x']);
+    if (!duz(out)) out = {};
+    var ot = diziBirlestir('gun#oturum', dizi(bb.oturumlar), l.oturumlar, r.oturumlar, null, ctx, { kopya: false });
+    out.oturumlar = ot;
+    var top = ot.reduce(function (a, x) { return a + (x && x.dk > 0 ? x.dk : 0); }, 0);
+    out.dk = (l.dk === oturumToplam(l) && r.dk === oturumToplam(r)) ? top : Math.max(+l.dk || 0, +r.dk || 0, top);
+    return { v: out };
+  }
+  function konumSayi(x) { return typeof x === 'number' ? x : (duz(x) && typeof x.sn === 'number' ? x.sn : null); }
+  function ozelKural(ad) {
+    return function (yol, b, l, r, ctx) {
+      if (ad === 'videoKonum' && yol.length === 2) {
+        var a = konumSayi(l), c = konumSayi(r);
+        if (a !== null && c !== null) return { v: c > a ? r : l };     // video başına en büyük izlenen saniye
+      }
+      if (ad === 'gunler' && yol.length === 2) return gunBirlestir(b, l, r, ctx);
+      return undefined;
+    };
+  }
+  function mezarTemizle(m, simdi) {
+    var o = {}, esik = Date.parse(simdi) - MEZAR_GUN * 86400000, ks;
+    if (!duz(m)) return o;
+    Object.keys(m).forEach(function (k) {
+      var t = m[k];
+      if (Array.isArray(t) && typeof t[0] === 'string' && typeof t[1] === 'string' && Date.parse(t[0]) >= esik) o[k] = [t[0], t[1]];
+    });
+    ks = Object.keys(o);
+    if (ks.length > MEZAR_EN) ks.sort(function (a, b) { return o[a][0] < o[b][0] ? 1 : -1; }).slice(MEZAR_EN).forEach(function (k) { delete o[k]; });
+    return o;
+  }
+  function mezarBirlestir(a, c, simdi) {
+    var o = mezarTemizle(a, simdi), k2 = mezarTemizle(c, simdi);
+    Object.keys(k2).forEach(function (k) { if (!o[k] || o[k][0] < k2[k][0]) o[k] = k2[k]; });
+    return o;
+  }
+
+  /* Yerelden kayıt eksiltiyor mu? (silme kurallarıyla düşenler hariç) → sorun listesi */
+  function kayipBul(yerel, veri, izinli) {
+    var K = koleksiyonlar(), sorun = [];
+    K.dizi.forEach(function (ad) {
+      var L = anahtarla(dizi(yerel[ad])), M = anahtarla(dizi(veri[ad]));
+      L.sira.forEach(function (k) { if (!(k in M.map) && !izinli[ad + '/' + k]) sorun.push(ad + '/' + k); });
+    });
+    K.nesne.forEach(function (ad) {
+      var l = yerel[ad];
+      if (!duz(l)) return;
+      var m = veri[ad];
+      Object.keys(l).forEach(function (k) {
+        if ((!duz(m) || !(k in m)) && !izinli[ad + '/' + k] && !izinli[ad]) sorun.push(ad + '/' + k);
+      });
+    });
+    return sorun;
+  }
+
+  /* giris: {taban|null, yerel, uzak, yerelMezar, uzakMezar, zY, zU, katil, simdi}
+     → {veri, mezar, z, celiski[], izinli, kayip[]} */
+  function birlestir(gi) {
+    var K = koleksiyonlar(), simdi = gi.simdi || new Date().toISOString();
+    var ctx = { katil: !!gi.katil, zY: gi.zY || {}, zU: gi.zU || {}, izinli: {}, celiski: [], simdi: simdi, ad: null, ozel: null, coz: null };
+    var veri = {}, mezar = {}, z = {}, taban = gi.taban || null;
+    K.hepsi.forEach(function (ad) {
+      ctx.ad = ad;
+      var Lv = gi.yerel ? gi.yerel[ad] : undefined, Rv = gi.uzak ? gi.uzak[ad] : undefined, Bv = taban ? taban[ad] : undefined;
+      if (K.dizi.indexOf(ad) >= 0) {
+        var mz = mezarBirlestir(gi.uzakMezar ? gi.uzakMezar[ad] : null, gi.yerelMezar ? gi.yerelMezar[ad] : null, simdi);
+        if (Rv === undefined) veri[ad] = kopya(dizi(Lv));       // uzakta bu koleksiyon hiç yok: bilgi yok, yerel aynen kalır
+        else veri[ad] = kopya(diziBirlestir(ad, dizi(Bv), dizi(Lv), dizi(Rv), mz, ctx, { kopya: true }));
+        mezar[ad] = mz;
+      } else {
+        ctx.ozel = ozelKural(ad);
+        ctx.coz = function (l, r) {
+          if (ctx.katil) return r;
+          var a = ctx.zY[ad], c = ctx.zU[ad];
+          if (a && c && a !== c) return c > a ? r : l;
+          if (a && !c) return l;
+          if (!a && c) return r;
+          return kanon(r) > kanon(l) ? r : l;
+        };
+        var v = m3(Bv, Lv, Rv, 2, ctx, [ad]);
+        if (v !== undefined) veri[ad] = kopya(v);
+      }
+      var za = ctx.zY[ad], zc = ctx.zU[ad];
+      if (za || zc) z[ad] = za && zc ? (za > zc ? za : zc) : (za || zc);
+    });
+    Object.keys(mezar).forEach(function (a) { if (!Object.keys(mezar[a]).length) delete mezar[a]; });
+    return { veri: veri, mezar: mezar, z: z, celiski: ctx.celiski, izinli: ctx.izinli, kayip: kayipBul(gi.yerel || {}, veri, ctx.izinli) };
+  }
+
+  /* ------------------------------------------------------------------ 4) DURUM (IndexedDB, profil başına) ------------------------------------------------------------------ */
+  var dbSoz = null;
+  function dbAc() {
+    if (dbSoz) return dbSoz;
+    dbSoz = new Promise(function (coz2, ret) {
+      try {
+        var ist = g.indexedDB.open(CM.veri.esitleDbAd(), 1);
+        ist.onupgradeneeded = function () { if (!ist.result.objectStoreNames.contains('e')) ist.result.createObjectStore('e'); };
+        ist.onsuccess = function () { var d = ist.result; d.onversionchange = function () { d.close(); dbSoz = null; }; coz2(d); };
+        ist.onerror = ist.onblocked = function () { dbSoz = null; ret(ist.error || new Error('db')); };
+      } catch (e) { dbSoz = null; ret(e); }
+    });
+    return dbSoz;
+  }
+  function idb(mod, fn) {
+    return dbAc().then(function (d) {
+      return new Promise(function (coz2, ret) {
+        var tx, o, s;
+        try { tx = d.transaction('e', mod); o = tx.objectStore('e'); s = fn(o); } catch (e) { ret(e); return; }
+        tx.oncomplete = function () { coz2(s && typeof s === 'object' && 'result' in s ? s.result : s); };
+        tx.onerror = tx.onabort = function () { ret(tx.error || new Error('tx')); };
+      });
+    });
+  }
+  function dbOku(k) { return idb('readonly', function (o) { return o.get(k); }); }
+  function dbYaz(k, v) { return idb('readwrite', function (o) { o.put(v, k); }); }
+  /* Okuma-değiştirme-yazma TEK işlemde: fn(eski) → yeni (undefined: dokunma) */
+  function dbGuncelle(k, fn) {
+    return idb('readwrite', function (o) {
+      var q = o.get(k);
+      q.onsuccess = function () { var y = fn(q.result); if (y !== undefined) o.put(y, k); };
+      return q;
+    });
+  }
+  function dbSilTum() {
+    return new Promise(function (coz2) {
+      var bitti = false; function son() { if (!bitti) { bitti = true; coz2(); } }
+      var p = dbSoz; dbSoz = null;
+      function sil() { try { var i = g.indexedDB.deleteDatabase(CM.veri.esitleDbAd()); i.onsuccess = i.onerror = i.onblocked = son; setTimeout(son, 3000); } catch (e) { son(); } }
+      if (p) p.then(function (d) { try { d.close(); } catch (e) { /* yok say */ } sil(); }, sil); else sil();
+    });
+  }
+  function durumOku() { return dbOku('durum').then(function (d) { return d && typeof d === 'object' && typeof d.sir === 'string' ? d : null; }, function () { return null; }); }
+  function durumYaz(d) { return dbYaz('durum', d); }
+  function tabanOku() { return dbOku('taban').then(function (t) { return t && typeof t === 'object' ? t : null; }, function () { return null; }); }
+
+  /* ------------------------------------------------------------------ ağ ------------------------------------------------------------------ */
+  /* TEK AĞ KAPISI. Denemelerde bu işlev sahte sunucuyla değiştirilir. → Promise<{d: durum kodu, j: gövde|null}> ; ağ hatasında reddeder */
+  E._ag = function (yol, govde, sec) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null, zaman = ctl ? setTimeout(function () { ctl.abort(); }, 25000) : null;
+    return g.fetch(API + yol, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde), credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+      keepalive: !!(sec && sec.keepalive), signal: ctl ? ctl.signal : undefined
+    }).then(function (r) {
+      return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) { /* yok say */ } if (zaman) clearTimeout(zaman); return { d: r.status, j: j }; });
+    }, function (e) { if (zaman) clearTimeout(zaman); throw e; });
+  };
+  function istek(yol, govde, sec) { return E._ag(yol, govde, sec); }
+
+  /* ------------------------------------------------------------------ yerel anlık görüntü ------------------------------------------------------------------ */
+  function yerelTopla() {
+    var tum = CM.veri.disaAktar({ kapsam: 'ogrenci' }).veri, K = koleksiyonlar(), s = {};
+    K.hepsi.forEach(function (ad) {
+      var v = tum[ad];
+      if (K.dizi.indexOf(ad) >= 0) s[ad] = Array.isArray(v) ? v : [];
+      else if (duz(v)) s[ad] = v;
+    });
+    return s;
+  }
+  function cihazEtiketi() {
+    var w = 0; try { w = Math.min(g.screen.width || 0, g.screen.height || 0); } catch (e) { w = 0; }
+    return w && w < 700 ? 'telefon' : (w && w < 1100 ? 'tablet' : 'bilgisayar');
+  }
+  function ekranAd(hash) {
+    var m = /^#\/([a-z0-9]+)/.exec(hash || ''), l = CM.ekran && CM.ekran.liste ? CM.ekran.liste() : [], i;
+    if (!m) return '';
+    for (i = 0; i < l.length; i++) if (l[i].kod === m[1]) return l[i].ad || '';
+    return '';
+  }
+  function hashGecerli(h) { return typeof h === 'string' && h.length <= 200 && /^#\/[a-z0-9]{1,24}(\/[A-Za-z0-9%_.~\-]{0,170})?$/.test(h); }
+
+  function paketYap(veri, mezar, z, d) {
+    var pa = null; try { pa = CM.veri.kisi.aktif(); } catch (e) { pa = null; }
+    var k = d && d.kaldi && hashGecerli(d.kaldi.hash) ? { z: d.kaldi.z, hash: d.kaldi.hash, ekran: String(d.kaldi.ekran || '').slice(0, 40), cihaz: d.kaldi.cihaz || cihazEtiketi(), cid: d.cid || '' } : null;
+    if (k && d.kaldi.odak !== undefined) k.odak = d.kaldi.odak;
+    return { surum: PAKET_SURUM, profilAdi: pa ? pa.ad : undefined, zaman: new Date().toISOString(), veri: veri, mezar: mezar || {}, z: z || {}, kaldi: k || undefined };
+  }
+
+  /* ------------------------------------------------------------------ motor ------------------------------------------------------------------ */
+  var durumBilgi = { acik: false, kod: 'kapali', son: 0, sorun: null };      // arayüz için bellek içi özet
+  var calisiyor = false, planZaman = null, aralikZaman = null, izinZaman = 0, hataSay = 0, baslatildi = false, sonOturum = {}, kurulu = false;
+  var bellek = null;                                                            // {sir, v, tabanOzet, mezar, z, kaldi, cid} hızlı yazma için eşzamanlı kopya
+
+  /* Gizlilik sayfasındaki ağ göstergesi için (başka sayfa, aynı kaynak): hangi profillerde eşitleme açık → localStorage işareti. Kayıt içeriği değil, yalnız "açık" bilgisi. */
+  function bayrak(a) {
+    try {
+      var k = 'cm2_esitle_acik_' + CM.veri.esitleDbAd();
+      if (a) g.localStorage.setItem(k, '1'); else g.localStorage.removeItem(k);
+    } catch (e) { /* yok say */ }
+  }
+  function yay(kod, sorun) {
+    durumBilgi.kod = kod; durumBilgi.sorun = sorun || null;
+    try { CM.olay.yay('esitle-durum', E.durum()); } catch (e) { /* yok say */ }
+  }
+  E.durum = function () { return { acik: durumBilgi.acik, kod: durumBilgi.kod, son: durumBilgi.son, sorun: durumBilgi.sorun, calisiyor: calisiyor }; };
+  E.mesgul = function () { return calisiyor; };
+  E.destek = !!(g.crypto && g.crypto.subtle && typeof TextEncoder !== 'undefined' && g.indexedDB && typeof g.fetch === 'function' && g.btoa);
+
+  function yedekEkle(yerel, neden) {
+    return dbGuncelle('yedekler', function (L) {
+      var a = Array.isArray(L) ? L.slice() : [];
+      a.push({ z: Date.now(), neden: neden, veri: yerel });
+      while (a.length > YEDEK_EN) a.shift();
+      return a;
+    });
+  }
+  function kopar(d) {
+    return durumYaz(Object.assign({}, d, { kopuk: true })).then(function () { bayrak(false); yay('kopuk'); return { durum: 'kopuk' }; });
+  }
+
+  /* Tek eşitleme turu (kilit içinde). sec: {zorla, gizlenme} → {durum, ...} */
+  async function tur(sec) {
+    sec = sec || {};
+    var d = await durumOku();
+    if (!d) { durumBilgi.acik = false; return { durum: 'kapali' }; }
+    durumBilgi.acik = true;
+    if (d.duraklat) return { durum: 'duraklat' };
+    if (d.kopuk) return { durum: 'kopuk' };
+    var K = await turet(d.sir), uzakV, yok, r, deneme, uzakKaldi = null;
+    r = await istek('/v1/kasa/surum', { k: K.k, t: K.t });
+    if (r.d === 403) return kopar(d);
+    if (r.d === 429) throw hataKodu('hiz');
+    if (r.d !== 200 || !r.j) throw hataKodu('sunucu');
+    yok = !!r.j.yok; uzakV = yok ? 0 : (+r.j.v || 0);
+    var zorlaOku = false;
+    for (deneme = 0; deneme < 3; deneme++) {
+      var yerel = yerelTopla(), taban = await tabanOku(), yerelOzet = veriOzet(yerel), tabanOzet = taban ? veriOzet(taban) : null;
+      d = (await durumOku()) || d;
+      var yerelDegisti = yerelOzet !== tabanOzet;
+      var kaldiGerek = !!(d.kaldi && hashGecerli(d.kaldi.hash) && d.kaldi.z > (d.kaldiYazilan || 0) + (sec.gizlenme ? 0 : KALDI_ARALIK));
+      if (!yok && !zorlaOku && uzakV === d.v && taban && !yerelDegisti && !kaldiGerek && !sec.zorla) {
+        await dbGuncelle('durum', function (x) { return x ? Object.assign({}, x, { son: Date.now() }) : undefined; });
+        durumBilgi.son = Date.now(); return { durum: 'tamam', degisti: false };
+      }
+      var uzak = null, uzakVeri = null, uzakMezar = {}, uzakZ = {};
+      if (!yok && (zorlaOku || uzakV !== d.v || !taban || sec.zorla)) {
+        var o = await istek('/v1/kasa/oku', { k: K.k, t: K.t });
+        if (o.d === 403) return kopar(d);
+        if (o.d === 429) throw hataKodu('hiz');
+        if (o.d !== 200 || !o.j) throw hataKodu('sunucu');
+        if (o.j.yok) { yok = true; uzakV = 0; }
+        else {
+          uzakV = +o.j.v || 0;
+          try { uzak = await coz(String(o.j.veri || ''), K.anahtar); }
+          catch (e) { return { durum: e && e.kod === 'surum' ? 'yeni-surum' : 'okunamadi' }; }       // HİÇBİR ŞEY yazılmaz
+          if (uzak.iptal === true) return kopar(d);                            // kod yenilenmiş ya da eşitleme başka cihazdan kapatılmış
+          uzakVeri = uzak.veri; uzakMezar = uzak.mezar || {}; uzakZ = uzak.z || {}; uzakKaldi = uzak.kaldi || null;
+        }
+      }
+      var yerelMezar = d.mezar || {}, zY = d.zamanlar || {};
+      var sonuc;
+      if (uzakVeri) {
+        sonuc = (E._birlestir || birlestir)({ taban: taban, yerel: yerel, uzak: uzakVeri, yerelMezar: yerelMezar, uzakMezar: uzakMezar, zY: zY, zU: uzakZ, katil: !!d.katil });
+        if (sonuc.kayip.length) return { durum: 'guvenlik', kayip: sonuc.kayip.length };
+      } else sonuc = { veri: yerel, mezar: yerelMezar, z: zY, celiski: [], izinli: {}, kayip: [] };
+      var birOzet = veriOzet(sonuc.veri), yerelDegisir = birOzet !== yerelOzet;
+      if (yerelDegisir) {
+        await yedekEkle(yerel, 'eslestirme');
+        if (veriOzet(yerelTopla()) !== yerelOzet) continue;                // birleştirirken kullanıcı değişiklik yaptı: yeniden dene
+        var parcalar = {};
+        koleksiyonlar().hepsi.forEach(function (ad) { if (kanonVeri(sonuc.veri) && ozet(kanon(sonuc.veri[ad])) !== ozet(kanon(yerel[ad]))) parcalar[ad] = sonuc.veri[ad]; });
+        var tamamYaz = await CM.veri.esitleUygula(parcalar);
+        if (tamamYaz === false) throw hataKodu('depo');
+        sonOturum.yerelDegisti = true;
+      }
+      var uzakOzet = uzakVeri ? veriOzet(uzakVeri) : null;
+      var uzakKaldiZ = uzakKaldi && uzakKaldi.z ? uzakKaldi.z : 0;
+      var yazGerek = !uzakVeri || birOzet !== uzakOzet || (kaldiGerek && d.kaldi.z > uzakKaldiZ) || kanon(sonuc.mezar) !== kanon(mezarTemizle(uzakMezar, new Date().toISOString())) || uzak && kanon(sonuc.z) !== kanon(uzakZ);
+      if (!yazGerek) {
+        await tabanVeDurum(d, sonuc, uzakV, null);
+        return { durum: 'tamam', degisti: yerelDegisir, kaldi: uzakKaldi };
+      }
+      var paket = paketYap(sonuc.veri, sonuc.mezar, sonuc.z, d);
+      var b64 = await sifrele(paket, K.anahtar);
+      if (b64.length > MAX_B64) return { durum: 'buyuk' };
+      var y = await istek('/v1/kasa/yaz', { k: K.k, t: K.t, v: uzakV, veri: b64 });
+      if (y.d === 403) return kopar(d);
+      if (y.d === 413) return { durum: 'buyuk' };
+      if (y.d === 429) throw hataKodu('hiz');
+      if (y.d === 409 && y.j) { uzakV = +y.j.v || 0; yok = false; zorlaOku = true; continue; }
+      if (y.d !== 200 || !y.j) throw hataKodu('sunucu');
+      await tabanVeDurum(d, sonuc, +y.j.v || 0, d.kaldi ? d.kaldi.z : null);
+      return { durum: 'tamam', degisti: yerelDegisir, kaldi: uzakKaldi, yazildi: true };
+    }
+    return { durum: 'cakisma' };
+  }
+  /* Başarılı tur: taban = birleşik hâl, v, zamanlar, mezar kaydedilir. */
+  async function tabanVeDurum(d, sonuc, v, kaldiYazilan) {
+    await dbYaz('taban', kopya(sonuc.veri));
+    var yeni = await dbGuncelle('durum', function (x) {
+      if (!x) return undefined;
+      var n = Object.assign({}, x, { v: v, son: Date.now(), katil: false, zamanlar: sonuc.z, mezar: sonuc.mezar });
+      if (kaldiYazilan) n.kaldiYazilan = kaldiYazilan;
+      return n;
+    });
+    durumBilgi.son = Date.now();
+    var dd = await durumOku();
+    if (dd) bellekGuncelle(dd, sonuc.veri);
+    return yeni;
+  }
+  function bellekGuncelle(d, tabanVeri) {
+    bellek = { sir: d.sir, v: d.v || 0, tabanOzet: tabanVeri ? veriOzet(tabanVeri) : null, mezar: d.mezar || {}, z: d.zamanlar || {}, kaldi: d.kaldi || null, cid: d.cid, kopuk: !!d.kopuk, duraklat: !!d.duraklat };
+  }
+
+  function kilitli(fn, sec) {
+    if (calisiyor) return Promise.resolve({ durum: 'mesgul' });
+    calisiyor = true;
+    var bit = function () { calisiyor = false; };
+    function is() { return fn(); }
+    var p;
+    try {
+      if (g.navigator && g.navigator.locks && g.navigator.locks.request) {
+        p = g.navigator.locks.request('kahyon-esitle-' + CM.veri.esitleDbAd(), { ifAvailable: !(sec && sec.bekle) }, function (k) { return k ? is() : { durum: 'mesgul' }; });
+      } else p = is();
+    } catch (e) { p = Promise.reject(e); }
+    return Promise.resolve(p).then(function (x) { bit(); return x; }, function (e) { bit(); throw e; });
+  }
+  /* Dış kapı: hataları durum koduna çevirir, bekleme/geri çekilme uygular. */
+  function esitle(sec) {
+    sec = sec || {};
+    if (!E.destek) return Promise.resolve({ durum: 'destek' });
+    if (!sec.elle && Date.now() < izinZaman) return Promise.resolve({ durum: 'bekle' });
+    if (!sec.elle && g.navigator && g.navigator.onLine === false) { yay('cevrimdisi'); return Promise.resolve({ durum: 'cevrimdisi' }); }
+    yay('esitleniyor');
+    sonOturum = {};
+    return kilitli(function () { return tur(sec); }, sec).then(function (s) {
+      hataSay = 0; izinZaman = 0;
+      if (s.durum === 'tamam') { durumBilgi.acik = true; yay('esitlendi'); sonrasi(s); }
+      else if (s.durum === 'mesgul') yay(durumBilgi.kod === 'esitleniyor' ? 'esitlendi' : durumBilgi.kod);
+      else if (s.durum === 'kapali') yay('kapali');
+      else yay(s.durum, s);
+      return s;
+    }, function (e) {
+      hataSay++; izinZaman = Date.now() + Math.min(3600, 15 * Math.pow(2, hataSay)) * 1000;
+      var kod = e && e.kod === 'hiz' ? 'bekliyor' : ((g.navigator && g.navigator.onLine === false) || !(e && e.kod) ? 'cevrimdisi' : 'bekliyor');
+      yay(kod);
+      return { durum: kod, hata: e && e.kod };
+    });
+  }
+  E.esitle = function (sec) { return esitle(Object.assign({ elle: true }, sec || {})); };
+
+  /* Birleştirmeden sonra: ekranı yenile, "kaldığın yer" önerisini göster. */
+  function sonrasi(s) {
+    try {
+      if (sonOturum.yerelDegisti && CM.ekran && CM.ekran.yenile && CM.ui && !CM.ui.pencereAcik()) {
+        var a = g.document && g.document.activeElement, yaziyor = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+        if (!yaziyor) CM.ekran.yenile();
+      }
+    } catch (e) { /* yok say */ }
+    if (s.kaldi) oneriDene(s.kaldi);
+  }
+
+  /* ------------------------------------------------------------------ kaldığın yer ------------------------------------------------------------------ */
+  var oneriAcik = false;
+  function oneriDene(uk) {
+    if (oneriAcik || !uk || !hashGecerli(uk.hash) || !uk.z) return;
+    durumOku().then(function (d) {
+      if (!d || (uk.cid && uk.cid === d.cid)) return;
+      var yerelZ = d.kaldi && d.kaldi.z ? d.kaldi.z : 0;
+      if (uk.z <= yerelZ || uk.z <= (d.goruldu || 0)) return;
+      if (!CM.ekran || !CM.ekran.var) return;
+      var m = /^#\/([a-z0-9]+)/.exec(uk.hash);
+      if (!m || !CM.ekran.var(m[1])) return;
+      if (g.location.hash === uk.hash) return;
+      (E._oneriGoster || oneriGoster)(uk, d);
+    });
+  }
+  var KONUM_EK = { telefon: 'Telefonunda', tablet: 'Tabletinde', bilgisayar: 'Bilgisayarında' };
+  function oneriGoster(uk, d) {
+    if (!g.document || !CM.ui) return;
+    oneriAcik = true;
+    var ad = String(uk.ekran || ekranAd(uk.hash) || '').slice(0, 40), cihaz = KONUM_EK[uk.cihaz] || 'Başka cihazında';
+    var odakVar = uk.odak && typeof uk.odak === 'object' && !(d && CM.veri.al('sayac', null));
+    var metin = cihaz + (ad ? ' ' + ad + ' ekranında' : '') + ' kaldın.' + (odakVar ? ' Orada ' + (uk.odak.t0 ? 'sürüyor' : 'duraklatılmış') + ' bir odak sayacın da var.' : '') + ' Oradan devam et?';
+    var kap = g.document.getElementById('cmOneri');
+    if (kap && kap.parentNode) kap.parentNode.removeChild(kap);
+    kap = CM.ui.el('div', { id: 'cmOneri', class: 'serit-kap', role: 'status', 'aria-live': 'polite' });
+    function kapat() { oneriAcik = false; if (kap.parentNode) kap.parentNode.removeChild(kap); dbGuncelle('durum', function (x) { return x ? Object.assign({}, x, { goruldu: uk.z }) : undefined; }); }
+    var devam = CM.ui.el('button', { type: 'button', class: 'dugme ana', onclick: function () {
+      kapat();
+      if (odakVar) { try { CM.veri.koy('sayac', uk.odak); } catch (e) { /* yok say */ } }
+      g.location.hash = uk.hash;
+    } }, 'Devam et');
+    var kal = CM.ui.el('button', { type: 'button', class: 'dugme sade', onclick: kapat }, 'Burada kal');
+    kap.appendChild(CM.ui.el('div', { class: 'serit' }, CM.ui.el('span', { class: 'serit-metin' }, metin), devam, kal));
+    g.document.body.appendChild(kap);
+  }
+  function kaldiKaydet() {
+    if (!durumBilgi.acik) return;
+    var h = g.location.hash || '';
+    if (!hashGecerli(h)) return;
+    var sayac = CM.veri.al('sayac', null);
+    dbGuncelle('durum', function (x) {
+      if (!x) return undefined;
+      return Object.assign({}, x, { kaldi: { z: Date.now(), hash: h, ekran: ekranAd(h), cihaz: cihazEtiketi(), odak: sayac && typeof sayac.ilk === 'number' ? sayac : null } });
+    }).then(function () { return durumOku(); }).then(function (d) { if (d) bellekGuncelle(d, null); if (bellek) bellek.tabanOzet = bellek.tabanOzet; }).catch(function () { /* yok say */ });
+    planla(KALDI_ARALIK + 1000);
+  }
+
+  /* ------------------------------------------------------------------ tetikleyiciler ------------------------------------------------------------------ */
+  function planla(ms) {
+    if (!durumBilgi.acik) return;
+    clearTimeout(planZaman);
+    planZaman = setTimeout(function () { esitle({}); }, ms);
+  }
+  function degisiklikGeldi(ad, b) {
+    if (!durumBilgi.acik || !ad) return;
+    if (b && (b.dis || b.esitle)) return;
+    if (ad === 'sayac') { kaldiKaydet(); return; }
+    if (ad === '*' || DISLA.indexOf(ad) >= 0) return;
+    var simdi = new Date().toISOString();
+    dbGuncelle('durum', function (x) { if (!x) return undefined; var z = Object.assign({}, x.zamanlar || {}); z[ad] = simdi; return Object.assign({}, x, { zamanlar: z }); }).catch(function () { /* yok say */ });
+    if (bellek) { bellek.z = Object.assign({}, bellek.z); bellek.z[ad] = simdi; }
+    yay(durumBilgi.kod === 'kapali' ? 'kapali' : 'bekliyor');
+    planla(20000);
+  }
+  /* Sayfa gizlenirken/kapanırken: bekleyen değişiklik varsa sürüm kontrollü hızlı yazma (keepalive). Sığmazsa bir sonraki açılışa kalır. */
+  function hizliYaz() {
+    if (!bellek || bellek.kopuk || bellek.duraklat || calisiyor || !durumBilgi.acik || !bellek.tabanOzet) return;
+    try {
+      var yerel = yerelTopla();
+      if (veriOzet(yerel) === bellek.tabanOzet) return;
+      var b = bellek;
+      turet(b.sir).then(function (K) {
+        var d = { kaldi: b.kaldi, cid: b.cid };
+        return sifrele(paketYap(yerel, b.mezar, b.z, d), K.anahtar).then(function (b64) {
+          if (b64.length > HIZLI_B64) return;
+          return istek('/v1/kasa/yaz', { k: K.k, t: K.t, v: b.v, veri: b64 }, { keepalive: true });
+        });
+      }).catch(function () { /* yok say: bir sonraki açılış yeniden dener */ });
+    } catch (e) { /* yok say */ }
+  }
+  E._hizliYaz = hizliYaz;
+
+  function baslat() {
+    if (baslatildi || !E.destek) return Promise.resolve();
+    baslatildi = true;
+    return durumOku().then(function (d) {
+      if (d) { bayrak(!d.kopuk); durumBilgi.acik = true; durumBilgi.son = d.son || 0; bellekGuncelle(d, null); tabanOku().then(function (t) { if (t && bellek) bellek.tabanOzet = veriOzet(t); }); }
+      CM.veri.dinle(degisiklikGeldi);
+      if (g.document) {
+        g.document.addEventListener('visibilitychange', function () {
+          if (g.document.hidden) hizliYaz(); else if (durumBilgi.acik) planla(1500);
+        });
+        g.addEventListener('pagehide', hizliYaz);
+        g.addEventListener('online', function () { izinZaman = 0; planla(1500); });
+        g.addEventListener('hashchange', function () { setTimeout(kaldiKaydet, 800); });
+      }
+      aralikZaman = setInterval(function () { if (durumBilgi.acik && !(g.document && g.document.hidden)) esitle({}); }, 5 * 60000);
+      if (d) esitle({ ilk: true });
+    });
+  }
+
+  /* ------------------------------------------------------------------ açma / bağlanma / kapama ------------------------------------------------------------------ */
+  function yeniSir() { return g.crypto.getRandomValues(new Uint8Array(16)); }
+  function yeniCid() { return hexYaz(g.crypto.getRandomValues(new Uint8Array(6))); }
+
+  /* Eşitlemeyi aç: yeni sır, ilk yükleme. → {durum:'tamam', kod} | {durum:hata} */
+  E.ac = async function (onay) {
+    if (!E.destek) return { durum: 'destek' };
+    if (await durumOku()) return { durum: 'zaten' };
+    var sir = yeniSir(), hex = hexYaz(sir);
+    var d = { s: 1, sir: hex, v: 0, cid: yeniCid(), onay: onay || null, zamanlar: {}, mezar: {}, son: 0, kopuk: false };
+    await durumYaz(d);
+    var s = await esitle({ elle: true, zorla: true });
+    if (s.durum !== 'tamam') { await dbSilTum(); durumBilgi.acik = false; yay('kapali'); return s; }
+    durumBilgi.acik = true; bayrak(true); baslat();
+    return { durum: 'tamam', kod: kodYap(sir) };
+  };
+  /* Koda göre bağlan. Önce yalnız doğrular (hiçbir şey yazılmaz); sonra birleştirir. */
+  E.katil = async function (kodMetin) {
+    if (!E.destek) return { durum: 'destek' };
+    var c = kodCoz(kodMetin);
+    if (c.hata) return { durum: 'kod', neden: c.hata };
+    if (await durumOku()) return { durum: 'zaten' };
+    var K = await turet(c.sir), r;
+    try { r = await istek('/v1/kasa/oku', { k: K.k, t: K.t }); } catch (e) { return { durum: 'ag' }; }
+    if (r.d === 403) return { durum: 'yok' };
+    if (r.d === 429) return { durum: 'ag' };
+    if (r.d !== 200 || !r.j) return { durum: 'ag' };
+    if (r.j.yok) return { durum: 'yok' };
+    try { var paket = await coz(String(r.j.veri || ''), K.anahtar); if (paket.iptal === true) return { durum: 'yok' }; } catch (e) { return { durum: e && e.kod === 'surum' ? 'yeni-surum' : 'okunamadi' }; }
+    await durumYaz({ s: 1, sir: hexYaz(c.sir), v: 0, cid: yeniCid(), onay: null, zamanlar: {}, mezar: {}, son: 0, kopuk: false, katil: true });
+    var s = await esitle({ elle: true, zorla: true });
+    if (s.durum !== 'tamam') { await dbSilTum(); durumBilgi.acik = false; yay('kapali'); return s; }
+    durumBilgi.acik = true; bayrak(true); baslat();
+    return { durum: 'tamam' };
+  };
+  E.kod = async function () { var d = await durumOku(); return d ? kodYap(hexBayt(d.sir)) : null; };
+  E.acikMi = function () { return durumOku().then(function (d) { return !!d; }); };
+  E.durumOku = durumOku;
+
+  /* Kodu yenile: önce güncel hâli yükle, yeni kasaya yaz, eski kasayı sil. → {durum, kod} */
+  E.yenile = async function () {
+    var s = await esitle({ elle: true, zorla: true });
+    if (s.durum !== 'tamam') return s;
+    var d = await durumOku(); if (!d) return { durum: 'kapali' };
+    var eski = await turet(d.sir), sir = yeniSir(), yeni = await turet(sir);
+    var yerel = yerelTopla(), taban = (await tabanOku()) || yerel;
+    var paket = paketYap(yerel, d.mezar, d.zamanlar, d), b64 = await sifrele(paket, yeni.anahtar);
+    if (b64.length > MAX_B64) return { durum: 'buyuk' };
+    var y;
+    try { y = await istek('/v1/kasa/yaz', { k: yeni.k, t: yeni.t, v: 0, veri: b64 }); } catch (e) { return { durum: 'ag' }; }
+    if (y.d !== 200 || !y.j) return { durum: y.d === 409 ? 'cakisma' : 'sunucu' };
+    await dbYaz('taban', kopya(yerel));
+    await dbYaz('durum', Object.assign({}, d, { sir: hexYaz(sir), v: +y.j.v || 0, son: Date.now(), kopuk: false }));
+    turetOnbellek = { hex: null, soz: null };
+    try { await kasayiIptalEt(eski, 'yenile'); } catch (e) { /* eski kasa 12 ayda kendiliğinden silinir; eski kodlu cihazlar bir sonraki turda 403 ya da iptal işaretini görür */ }
+    var dd = await durumOku(); if (dd) bellekGuncelle(dd, taban ? yerel : null);
+    return { durum: 'tamam', kod: kodYap(sir) };
+  };
+  /* Kasanın İÇERİĞİNİ siler: yerine yalnız "iptal" işareti taşıyan küçük şifreli paket yazılır (içerik yok). Kasayı büsbütün silmek (/sil) yetmez:
+     sunucu "kasa yok" ile "kasa süresi doldu"yu ayırt etmez, eski kodlu bir cihaz kasayı kendi verisiyle yeniden yazardı. İşaret, öbür cihazların
+     bağını kapatır; kasa 12 ay kullanılmayınca sunucuda kendiliğinden silinir. → 'tamam' | 'ag' | 'sunucu' */
+  async function kasayiIptalEt(K, neden) {
+    for (var i = 0; i < 3; i++) {
+      var s = await istek('/v1/kasa/surum', { k: K.k, t: K.t });
+      if (s.d === 403) return 'tamam';                                      // zaten başka anahtarla: bu kod geçerli değil
+      if (s.d !== 200 || !s.j) return s.d === 429 ? 'ag' : 'sunucu';
+      if (s.j.yok) return 'tamam';
+      var b64 = await sifrele({ surum: PAKET_SURUM, iptal: true, neden: neden, zaman: new Date().toISOString(), veri: {} }, K.anahtar);
+      var y = await istek('/v1/kasa/yaz', { k: K.k, t: K.t, v: +s.j.v || 0, veri: b64 });
+      if (y.d === 200 || y.d === 403) return 'tamam';
+      if (y.d !== 409) return y.d === 429 ? 'ag' : 'sunucu';
+    }
+    return 'sunucu';
+  }
+  /* Kapat: sunucudaki kayıt içeriği silinir (iptal işareti kalır); cihazdaki kayıtlar kalır. */
+  E.kapat = async function () {
+    var d = await durumOku();
+    if (!d) return { durum: 'tamam' };
+    if (!d.kopuk) {
+      var K = await turet(d.sir), r;
+      try { r = await kasayiIptalEt(K, 'kapat'); } catch (e) { return { durum: 'ag' }; }
+      if (r !== 'tamam') return { durum: r };
+    }
+    return E.cihazdanKaldir();
+  };
+  /* Yalnız bu cihazdaki eşitleme durumunu (sır, taban, yedekler) siler; sunucuya dokunmaz. */
+  E.cihazdanKaldir = async function () {
+    clearTimeout(planZaman); await dbSilTum();
+    durumBilgi.acik = false; bellek = null; turetOnbellek = { hex: null, soz: null }; bayrak(false); yay('kapali');
+    return { durum: 'tamam' };
+  };
+  /* Yedekten geri yükleme sonrası: taban sıfırlanır; sonraki tur birleşim olarak çalışır (hiçbir kayıt sunucudan silinmez). */
+  E.tabaniSifirla = async function () {
+    if (!(await durumOku())) return;
+    await idb('readwrite', function (o) { o.delete('taban'); });
+    await dbGuncelle('durum', function (x) { return x ? Object.assign({}, x, { zamanlar: {} }) : undefined; });
+    if (bellek) bellek.tabanOzet = null;
+    planla(1500);
+  };
+  /* Eşitlemeden önceki hâl (en çok 3 yedek). */
+  E.yedekler = function () { return dbOku('yedekler').then(function (L) { return Array.isArray(L) ? L.map(function (x, i) { return { i: i, z: x.z, neden: x.neden }; }) : []; }, function () { return []; }); };
+  E.yedekIndirVeri = function (i) { return dbOku('yedekler').then(function (L) { var x = Array.isArray(L) ? L[i] : null; return x ? { uygulama: 'kahyon-cm', surum: CM.SURUM, tarih: new Date(x.z).toISOString(), veri: x.veri } : null; }); };
+  /* Seçilen yedeğe dön: şu anki hâl de yedeğe eklenir (dönüş geri alınabilir). Taban = dönmeden önceki hâl yapılır; böylece sonraki eşitlemede
+     "yedekten sonra eklenen/silinen" kayıtlar diğer cihazlara da yansır ve cihazlar bu hâle gelir. Diğer cihazlar kendi birleştirmelerinden önce kendi yedeğini alır. */
+  E.oncekineDon = async function (i) {
+    var L = await dbOku('yedekler'), x = Array.isArray(L) ? L[i] : null;
+    if (!x || !x.veri) return { durum: 'yok' };
+    var simdiki = yerelTopla();
+    await yedekEkle(simdiki, 'donus');
+    var parcalar = {}, K = koleksiyonlar();
+    K.hepsi.forEach(function (ad) { parcalar[ad] = x.veri[ad] !== undefined ? x.veri[ad] : (K.dizi.indexOf(ad) >= 0 ? [] : undefined); });
+    var t = await CM.veri.esitleUygula(parcalar);
+    if (t === false) return { durum: 'depo' };
+    await dbYaz('taban', kopya(simdiki));
+    if (bellek) bellek.tabanOzet = veriOzet(simdiki);
+    yay('bekliyor'); planla(1500);
+    return { durum: 'tamam' };
+  };
+  /* Yedeğin kısa özeti: "124 test, 18 not, 32 gün çalışma" */
+  E.yedekOzet = function (v) {
+    var say = function (a) { return Array.isArray(a) ? a.length : 0; }, p = [];
+    p.push(say(v && v.testler) + ' test'); p.push(say(v && v.notlar) + ' not');
+    p.push((v && duz(v.gunler) ? Object.keys(v.gunler).length : 0) + ' gün çalışma');
+    return p.join(', ');
+  };
+  E.yedekListe = function () {
+    return dbOku('yedekler').then(function (L) {
+      return Array.isArray(L) ? L.map(function (x, i) { return { i: i, z: x.z, neden: x.neden, ozet: E.yedekOzet(x.veri) }; }) : [];
+    }, function () { return []; });
+  };
+  E.surdur = async function () {
+    await dbGuncelle('durum', function (d) { return d ? Object.assign({}, d, { duraklat: false }) : undefined; });
+    if (bellek) bellek.duraklat = false;
+    return esitle({ elle: true, zorla: true });
+  };
+
+  /* ------------------------------------------------------------------ 5) ARAYÜZ ------------------------------------------------------------------ */
+  function veliGerek() {
+    var p = CM.veri.al('profil', {}) || {};
+    if (p.on8Alti === false) return false;
+    if (p.on8Alti === true) return true;
+    return !/^(kpss|ags|ales|dgs|yds)/.test(String(p.program || ''));
+  }
+  function goreli(ms) {
+    if (!ms) return 'henüz yok';
+    var s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+    if (s < 45) return 'az önce';
+    if (s < 3600) return Math.round(s / 60) + ' dk önce';
+    if (s < 86400) return Math.round(s / 3600) + ' saat önce';
+    return Math.round(s / 86400) + ' gün önce';
+  }
+  var DURUM_METIN = {
+    esitlendi: 'Eşitlendi', esitleniyor: 'Eşitleniyor…', bekliyor: 'Gönderim bekliyor', cevrimdisi: 'İnternet yok · kayıtların bu cihazda güvende, internet gelince gönderilecek', kapali: 'Kapalı',
+    kopuk: 'Bağ kaldırıldı', okunamadi: 'Okunamadı', 'yeni-surum': 'Masayı güncelle', guvenlik: 'Durduruldu', buyuk: 'Çok büyük', duraklat: 'Duraklatıldı', cakisma: 'Gönderim bekliyor'
+  };
+  var SORUN_METIN = {
+    kopuk: 'Bu cihazın eşitleme bağı kaldırıldı. Kayıtların bu cihazda duruyor.',
+    okunamadi: 'Sunucudaki kayıt okunamadı. Hiçbir şey değiştirilmedi; kayıtların bu cihazda aynen duruyor.',
+    'yeni-surum': 'Sunucudaki kayıt masanın daha yeni bir sürümüyle yazılmış. Masayı güncelleyince devam eder; şimdilik hiçbir şey değiştirilmedi.',
+    guvenlik: 'Birleştirme bazı kayıtları eksiltecek gibi göründü; güvenlik için durduruldu. Kayıtların bu cihazda aynen duruyor.',
+    buyuk: 'Kayıtların eşitlemek için çok büyük. Fotoğraflar zaten eşitlenmez; yedek dosyasını kullanabilirsin.',
+    cevrimdisi: 'Masa internetsiz de çalışır. Eşitleme, internet gelince kayıtlarını diğer cihazlara gönderir.',
+    duraklat: 'Eşitleme duraklatıldı. Sürdürünce kayıtlar birleşir; hiçbir şey silinmez.'
+  };
+  E.metinler = { durum: DURUM_METIN, sorun: SORUN_METIN };
+
+  function sifreSor(baslik, metin) {
+    var ui = CM.ui, el = ui.el, K = CM.veri.kisi, a = K.aktif();
+    if (K.var() && a && a.kilitli) {
+      return new Promise(function (coz2) {
+        var pin = ui.girdi({ tur: 'password', inputmode: 'numeric', pattern: '[0-9]*', en: 4, autocomplete: 'off', 'aria-label': 'Profil şifresi' }), hata = el('p', { class: 'kk-hata', role: 'alert' });
+        pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 4); hata.textContent = ''; });
+        var p = ui.pencere({ baslik: baslik, icerik: [el('p', metin), ui.alan('Profil şifren (4 rakam)', pin), hata],
+          eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: 'Devam', tur: 'ana', tikla: function () {
+            if (!K.pinGecerli(pin.value)) { hata.textContent = 'Şifre 4 rakamdır.'; return false; }
+            var gir = pin.value; pin.value = '';
+            return K.pinDene(a.id, gir).then(function (r) {
+              if (r.tamam) return true;
+              hata.textContent = r.bekle ? 'Çok fazla yanlış deneme. ' + r.bekle + ' saniye sonra yeniden dene.' : (r.hata || 'Şifre yanlış.');
+              return false;
+            });
+          } }] });
+        p.bitti.then(function (v) { coz2(v === true); });
+      });
+    }
+    return ui.onayla({ baslik: baslik, metin: metin, evet: 'Devam', hayir: 'Vazgeç' });
+  }
+
+  /* Kod + karekod penceresi. 2 dakika sonra kendiliğinden gizlenir. */
+  function kodGoster(kod, baslikMetin) {
+    var ui = CM.ui, el = ui.el;
+    var url = 'https://kahyonmasa.com.tr/#bagla=' + kod;
+    var qr = el('div', { class: 'es-qr', role: 'img', 'aria-label': 'Eşitleme karekodu', style: 'display:flex;justify-content:center;background:#fff;padding:8px;border-radius:12px;width:max-content;max-width:100%;margin:0 auto' }), svg = CM.qr && CM.qr.svg ? CM.qr.svg(url, { kenar: 2, boyut: 220, duzey: 'M', etiket: 'Eşitleme karekodu' }) : null;
+    if (svg) qr.innerHTML = svg; else qr.hidden = true;
+    var kodEl = el('p', { class: 'es-kod', style: 'font:600 1.35rem/1.5 ui-monospace,Consolas,monospace;letter-spacing:.06em;word-break:break-all;text-align:center;margin:8px 0', 'aria-label': 'Kurtarma kodu' }, kod);
+    var icerik = el('div', { class: 'yigin' },
+      el('p', 'Başka cihazında Çalışma Masası’nı aç; Ayarlar › “Başka cihazımda devam et” bölümünden bu kodu yaz ya da karekodu okut.'),
+      qr, kodEl,
+      ui.bilgi('Kodu kimseyle paylaşma; ekran görüntüsü alma. Kodu kaybedersen kayıtların bu cihazda durur ama biz de açamayız; bir yere yazıp sakla.', 'uyari'),
+      el('p', { class: 'ikincil' }, 'iPhone’da karekodu telefonun kamera uygulamasıyla okutman yeterli: çıkan bağlantıya dokununca masa açılır ve seni onaylamaya götürür.'),
+      el('p', { class: 'ikincil es-gizle', 'aria-live': 'polite' }, 'Bu pencere 2 dakika sonra kendiliğinden gizlenir.'));
+    var p = ui.pencere({ baslik: baslikMetin || 'Kurtarma kodun', icerik: icerik, eylemler: [{ ad: 'Yazdım, kapat', tur: 'ana' }] });
+    var zaman = setTimeout(function () {
+      if (!kodEl.isConnected) return;
+      kodEl.textContent = 'Kod gizlendi.'; kodEl.style.letterSpacing = 'normal'; qr.hidden = true;
+      var n = icerik.querySelector('.es-gizle'); if (n) n.textContent = 'Yeniden göstermek için Ayarlar’daki “Kurtarma kodunu göster” düğmesini kullan.';
+    }, 120000);
+    p.bitti.then(function () { clearTimeout(zaman); });
+    return p;
+  }
+
+  /* Kod giriş penceresi (elle yazma + isteğe bağlı kamera). → Promise<{durum}|null> */
+  function kodGir(onKod) {
+    var ui = CM.ui, el = ui.el, hata = el('p', { class: 'kk-hata', role: 'alert' });
+    var girdi = ui.girdi({ tur: 'text', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': 'Kurtarma kodu', yer: 'ABCD-EFGH-…', style: 'font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em' });
+    if (onKod) girdi.value = kodBicimle(onKod);
+    girdi.addEventListener('input', function () { girdi.value = kodBicimle(girdi.value); hata.textContent = ''; });
+    var kamera = null, tara = null;
+    var kamKapat = function () { if (tara) { clearInterval(tara); tara = null; } if (kamera) { try { kamera.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* yok say */ } kamera = null; } };
+    var ek = [];
+    if (typeof g.BarcodeDetector === 'function' && g.navigator.mediaDevices && g.navigator.mediaDevices.getUserMedia) {
+      var video = el('video', { playsinline: '', muted: '', style: 'width:100%;max-height:260px;border-radius:12px;background:#000', hidden: true });
+      var kamDugme = ui.dugme('Kamerayla okut', { tur: 'ikinci', tikla: function () {
+        if (kamera) { kamKapat(); video.hidden = true; return false; }
+        g.navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (ak) {
+          kamera = ak; video.srcObject = ak; video.hidden = false; video.play();
+          var det = new g.BarcodeDetector({ formats: ['qr_code'] });
+          tara = setInterval(function () {
+            det.detect(video).then(function (r) {
+              var b = r && r[0] && r[0].rawValue, m = b && /#bagla=([A-Za-z0-9\-]+)/.exec(b);
+              var kodm = m ? m[1] : (b && !kodCoz(b).hata ? b : null);
+              if (kodm) { girdi.value = kodBicimle(kodm); kamKapat(); video.hidden = true; }
+            }, function () { /* yok say */ });
+          }, 300);
+        }, function () { hata.textContent = 'Kameraya erişilemedi. Kodu elle yazabilirsin.'; });
+        return false;
+      } });
+      ek = [kamDugme, video];
+    }
+    return new Promise(function (coz2) {
+      var p = ui.pencere({
+        baslik: 'Başka cihazdan al',
+        icerik: [el('p', 'Diğer cihazında Ayarlar › “Başka cihazımda devam et” bölümündeki kodu yaz. Tireleri kendiliğinden koyarız.'), ui.alan('Kurtarma kodu', girdi), hata].concat(ek).concat([
+          el('p', { class: 'ikincil' }, 'iPhone’da karekodu telefonun kamera uygulamasıyla okutman yeterli; çıkan bağlantıya dokununca masa açılır. Kayıtların bu cihazdakilerle birleşir, hiçbiri silinmez.')]),
+        eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: null }, { ad: 'Getir', tur: 'ana', tikla: function () {
+          var c = kodCoz(girdi.value);
+          if (c.hata) { hata.textContent = c.hata === 'toplam' ? 'Kod hatalı görünüyor. Harfleri tek tek denetle.' : 'Kod eksik ya da yanlış. 28 karakter olmalı.'; girdi.focus(); return false; }
+          kamKapat();
+          return E.katil(girdi.value).then(function (s) {
+            if (s.durum === 'tamam') return s;
+            hata.textContent = sonucMetni(s.durum); return false;
+          });
+        } }]
+      });
+      p.bitti.then(function (v) { kamKapat(); coz2(v && v.durum === 'tamam' ? v : null); });
+    });
+  }
+  function sonucMetni(d) {
+    return ({
+      yok: 'Bu kodla kayıt bulunamadı. Kod yenilenmiş ya da eşitleme kapatılmış olabilir.',
+      ag: 'İnternete bağlanılamadı. Biraz sonra yeniden dene.',
+      okunamadi: 'Kayıt okunamadı; hiçbir şey değiştirilmedi.',
+      'yeni-surum': 'Bu kayıt masanın daha yeni bir sürümüyle yazılmış. Masayı güncelleyip yeniden dene.',
+      zaten: 'Bu cihazda eşitleme zaten açık. Önce “Eşitlemeyi kapat”.',
+      guvenlik: 'Birleştirme güvenlik için durduruldu; kayıtların bu cihazda aynen duruyor.',
+      buyuk: 'Kayıtlar eşitlemek için çok büyük.', destek: 'Bu tarayıcı eşitlemeyi desteklemiyor.',
+      kopuk: 'Bağ kurulamadı.', sunucu: 'Sunucu şu an yanıt vermiyor. Biraz sonra yeniden dene.', cakisma: 'Şu an başka bir cihaz yazıyor. Biraz sonra yeniden dene.'
+    })[d] || 'Bu işlem şu an yapılamadı. Biraz sonra yeniden dene.';
+  }
+  function katildiBildir() {
+    CM.ui.bildir('Kayıtların bu cihaza geldi ve birleşti.');
+    if (CM.ekran && CM.ekran.yenile) CM.ekran.yenile();
+  }
+
+  function veliPenceresi() {
+    var ui = CM.ui, el = ui.el;
+    return new Promise(function (coz2) {
+      var kutu = el('input', { type: 'checkbox', id: 'esVeli', style: 'width:24px;height:24px;flex:none' });
+      var p = ui.pencere({
+        baslik: 'Velinle birlikte aç',
+        icerik: [el('p', 'Bu özelliği velinle birlikte aç.'), el('p', 'Kayıtların kilitli olarak sunucumuza gider; kilidin anahtarı yalnız sende kalır.'),
+          el('label', { for: 'esVeli', style: 'display:flex;gap:12px;align-items:flex-start;min-height:44px;cursor:pointer' }, kutu, el('span', 'Velim bu cihazlar arası eşitlemeyi biliyor ve onaylıyor'))],
+        eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: 'Devam', tur: 'ana', tikla: function () { if (!kutu.checked) { kutu.focus(); return false; } }, deger: true }]
+      });
+      var ana = p.alt.lastChild; ana.disabled = true;
+      kutu.addEventListener('change', function () { ana.disabled = !kutu.checked; });
+      p.bitti.then(function (v) { coz2(v === true); });
+    });
+  }
+  async function acAkisi() {
+    var ui = CM.ui, onay = { tarih: new Date().toISOString().slice(0, 10), veli: false };
+    if (veliGerek()) { if (!(await veliPenceresi())) return false; onay.veli = true; }
+    ui.bildir('Eşitleme açılıyor…', { sure: 2500 });
+    var s = await E.ac(onay);
+    if (s.durum !== 'tamam') { ui.pencere({ baslik: 'Eşitleme açılamadı', icerik: [CM.ui.el('p', sonucMetni(s.durum === 'bekliyor' || s.durum === 'cevrimdisi' ? 'ag' : s.durum)), CM.ui.el('p', { class: 'ikincil' }, 'Kayıtların bu cihazda aynen duruyor.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return false; }
+    kodGoster(s.kod, 'Kurtarma kodun');
+    return true;
+  }
+
+  function nedenSatir(metin) {
+    var ui = CM.ui, el = ui.el;
+    return el('details', { class: 'kt-neden' }, el('summary', 'Neden?', ui.simge('okasagi', { boyut: 18 })), el('div', { class: 'kt-neden-ic' }, el('p', metin)));
+  }
+  /* Ayarlar kartı. İçerik, durum IndexedDB'den okunduktan sonra çizilir; durum olaylarıyla tazelenir. */
+  E.kart = function () {
+    var ui = CM.ui, el = ui.el;
+    var kart = el('section', { class: 'kart', id: 'bolum-esitle', 'aria-label': 'Başka cihazımda devam et' });
+    var govde = el('div', { class: 'yigin sik' }), sonDurum = null, iptal = null, saatZaman = null;
+    kart.appendChild(ui.baslik('telefon', 'Başka cihazımda devam et', { tabindex: '-1' })); kart.appendChild(govde);
+
+    function dugmeler() { var a = el('div', { class: 'dugmeler' }); [].slice.call(arguments).forEach(function (x) { if (x) a.appendChild(x); }); return a; }
+    function ciz(d, yedekL) {
+      yedekL = yedekL || []; sonDurum = d; ui.bosalt(govde);
+      if (!d) {
+        govde.appendChild(el('p', 'Kayıtların kilitli olarak sunucumuza gider; biz bile içini okuyamayız.'));
+        govde.appendChild(nedenSatir('Kayıtların cihazında bir kodla kilitlenir ve öyle gönderilir; kodu yalnız sen bilirsin. Kodu başka cihazına yazınca kayıtlar orada açılır. Fotoğraflar, görünüm ve ses ayarları gitmez. Kodu kaybedersen biz de açamayız. İstediğin an kapatabilirsin; kapatınca sunucudaki kopya silinir.'));
+        govde.appendChild(dugmeler(ui.dugme('Eşitlemeyi aç', { tur: 'ana', simge: 'telefon', tikla: function () { acAkisi().then(yukle); } }),
+          ui.dugme('Başka cihazdan al', { tur: 'ikinci', simge: 'yukle', tikla: function () { kodGir().then(function (s) { if (s) katildiBildir(); yukle(); }); } })));
+        return;
+      }
+      var bilgi = E.durum(), kod = bilgi.kod, metin = DURUM_METIN[kod] || 'Eşitlendi';
+      if (kod === 'kapali') metin = d.kopuk ? DURUM_METIN.kopuk : (d.duraklat ? DURUM_METIN.duraklat : 'Eşitlendi');
+      if (d.kopuk) metin = DURUM_METIN.kopuk; else if (d.duraklat) metin = DURUM_METIN.duraklat;
+      var sonMs = Math.max(d.son || 0, bilgi.son || 0);
+      govde.appendChild(el('p', { 'aria-live': 'polite' }, el('b', 'Durum: '), metin, ' · ', el('b', 'son eşitleme: '), goreli(sonMs)));
+      var sorun = d.kopuk ? SORUN_METIN.kopuk : (d.duraklat ? SORUN_METIN.duraklat : SORUN_METIN[kod]);
+      if (sorun) govde.appendChild(ui.bilgi(sorun, 'uyari'));
+      govde.appendChild(el('p', { class: 'ikincil' }, 'Kayıtların bu cihazda kilitlenip gönderilir; anahtar sende kalır. Yanlış soru fotoğrafları eşitlenmez.'));
+      if (d.kopuk) {
+        govde.appendChild(dugmeler(ui.dugme('Tamam, eşitlemeyi bu cihazda kapat', { tur: 'ana', tikla: function () { E.cihazdanKaldir().then(yukle); } })));
+        return;
+      }
+      var b = [];
+      if (d.duraklat) b.push(ui.dugme('Eşitlemeyi sürdür', { tur: 'ana', tikla: function () { E.surdur().then(yukle); } }));
+      else b.push(ui.dugme('Şimdi eşitle', { tur: 'ana', simge: 'tekrar', tikla: function () { ui.bildir('Eşitleniyor…', { sure: 1500 }); E.esitle().then(function (s) { yukle(); if (s.durum === 'tamam') ui.bildir('Eşitlendi.'); }); } }));
+      b.push(ui.dugme('Kurtarma kodunu göster', { tur: 'ikinci', simge: 'kilit', tikla: function () {
+        sifreSor('Kodu göstermek için', 'Kodu yalnız sen görmelisin. Çevrende kimse bakmıyorsa devam et.').then(function (ok) { if (ok) E.kod().then(function (k) { if (k) kodGoster(k, 'Kurtarma kodun'); }); });
+      } }));
+      govde.appendChild(dugmeler.apply(null, b));
+      govde.appendChild(el('p', { class: 'ikincil' }, 'Kodu bir kâğıda yazıp sakla.'));
+      govde.appendChild(ui.akordeon('Daha fazlası', el('div', { class: 'yigin sik' },
+        dugmeler(ui.dugme('Kodu yenile', { tur: 'ikinci', tikla: yenileAkis })),
+        el('p', { class: 'ikincil' }, 'Kodu yenilersen eski kod ve diğer cihazların bağı kopar.'),
+        yedekL.length ? el('p', 'Bir eşitlemeden sonra bir şeyler yanlış göründüyse, kayıtlarını eşitlemeden hemen önceki hâline döndürebilirsin.') : null,
+        yedekL.length ? dugmeler(ui.dugme('Eşitlemeden önceki hâle dön', { tur: 'ikinci', tikla: geriDonAkis })) : null,
+        dugmeler(ui.dugme('Eşitlemeyi kapat', { tur: 'tehlike', tikla: kapatAkis })))));
+    }
+    function yukle() { return Promise.all([E.durumOku(), E.yedekListe()]).then(function (r) { ciz(r[0], r[1]); }); }
+    function yenileAkis() {
+      ui.onayla({ baslik: 'Kod yenilensin mi?', metin: 'Yeni bir kod üretilir ve sunucudaki eski kayıt silinir. Bu cihazın dışındaki bütün cihazların bağı kopar; onlara yeni kodu yazman gerekir. Kayıtların bu cihazda kalır.', evet: 'Kodu yenile', hayir: 'Vazgeç' }).then(function (e) {
+        if (!e) return; return sifreSor('Kodu yenilemek için', 'Devam etmek için profil şifreni yaz.').then(function (ok) {
+          if (!ok) return; ui.bildir('Yenileniyor…', { sure: 2000 });
+          return E.yenile().then(function (s) { if (s.durum === 'tamam') { kodGoster(s.kod, 'Yeni kodun'); } else ui.bildir(sonucMetni(s.durum), { tur: 'uyari' }); yukle(); });
+        });
+      });
+    }
+    function kapatAkis() {
+      ui.onayla({ baslik: 'Eşitleme kapatılsın mı?', metin: 'Sunucudaki kilitli kopya silinir. Bu cihazdaki kayıtların yerinde kalır; diğer cihazlardakiler de kendi cihazlarında kalır ama artık eşitlenmez.', evet: 'Eşitlemeyi kapat', hayir: 'Vazgeç', tehlike: true }).then(function (e) {
+        if (!e) return; E.kapat().then(function (s) { if (s.durum === 'tamam') ui.bildir('Eşitleme kapandı; kayıtların bu cihazda duruyor.'); else ui.bildir('Şu an kapatılamadı: ' + sonucMetni(s.durum), { tur: 'uyari' }); yukle(); });
+      });
+    }
+    function geriDonAkis() {
+      E.yedekListe().then(function (L) {
+        if (!L.length) return;
+        var secili = String(L[L.length - 1].i), ul = el('div', { class: 'yigin sik', role: 'radiogroup', 'aria-label': 'Dönülecek hâl' });
+        L.slice().reverse().forEach(function (x, n) {
+          var tarih = new Date(x.z), ad = tarih.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) + ' ' + tarih.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+          var r = el('input', { type: 'radio', name: 'esYedek', value: String(x.i), checked: n === 0, style: 'width:22px;height:22px;flex:none' });
+          r.addEventListener('change', function () { secili = r.value; });
+          ul.appendChild(el('label', { style: 'display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer' }, r, el('span', ad + ' · ' + x.ozet + (x.neden === 'donus' ? ' (dönmeden önceki hâlin)' : ''))));
+        });
+        var p = ui.pencere({ baslik: 'Eşitlemeden önceki hâle dön', icerik: [ul,
+          ui.bilgi('Bu cihazdaki kayıtlar bu hâline döner. Sonraki eşitlemede diğer cihazların da bu hâle gelir. Şu anki hâlin de yedeklenir; istersen geri alırsın.', 'uyari')],
+          eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: 'Bu hâle dön', tur: 'tehlike', deger: true }] });
+        p.bitti.then(function (v) {
+          if (v !== true) return;
+          sifreSor('Önceki hâle dönmek için', 'Kayıtların seçtiğin hâle döner. Devam etmek için profil şifreni yaz.').then(function (ok) {
+            if (!ok) return;
+            E.oncekineDon(+secili).then(function (s) { if (s.durum === 'tamam') { ui.bildir('Kayıtların seçtiğin hâle döndü. Şu anki hâlin de yedeklendi.'); if (CM.ekran && CM.ekran.yenile) CM.ekran.yenile(); } else ui.bildir('Dönülemedi.', { tur: 'uyari' }); yukle(); });
+          });
+        });
+      });
+    }
+    iptal = CM.olay.dinle('esitle-durum', function () { if (!kart.isConnected) { iptal(); clearInterval(saatZaman); return; } yukle(); });
+    saatZaman = setInterval(function () { if (!kart.isConnected) { clearInterval(saatZaman); return; } if (sonDurum) yukle(); }, 30000);
+    yukle();
+    return kart;
+  };
+
+  /* Profil kapısı sonrası kod isteme bayrağı + #bagla=KOD adresi */
+  var bekleyenKod = null;
+  (function () {
+    if (!g.location || typeof g.location.hash !== 'string') return;
+    var m = /^#bagla=([A-Za-z0-9\-]{1,40})$/.exec(g.location.hash);
+    if (!m) return;
+    bekleyenKod = m[1];
+    try { g.history.replaceState(null, '', g.location.pathname + g.location.search); } catch (e) { g.location.hash = ''; }   // kod adreste kalmasın
+  })();
+  function acilisKoprusu() {
+    if (!E.destek) return;
+    var iste = false; try { iste = g.sessionStorage.getItem('cm-bagla-iste') === '1'; g.sessionStorage.removeItem('cm-bagla-iste'); } catch (e) { /* yok say */ }
+    var kod = bekleyenKod; bekleyenKod = null;
+    if (!kod && !iste) return;
+    setTimeout(function () {
+      E.acikMi().then(function (acik) {
+        var ui = CM.ui, el = ui.el;
+        if (acik) { if (kod) ui.pencere({ baslik: 'Eşitleme zaten açık', icerik: [el('p', 'Bu cihazda eşitleme zaten açık. Başka bir koda bağlanmak için önce Ayarlar’dan “Eşitlemeyi kapat”.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
+        if (kod) {
+          var c = kodCoz(kod);
+          if (c.hata) { ui.pencere({ baslik: 'Kod hatalı görünüyor', icerik: [el('p', 'Karekoddan gelen kod okunamadı. Kodu elle yazmayı dene: Ayarlar › “Başka cihazdan al”.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
+          var p = ui.pencere({ baslik: 'Başka cihazındaki masa bu cihaza gelsin mi?', icerik: [el('p', 'Kayıtların bu cihazdakilerle birleşir; hiçbiri silinmez. Sonra iki cihaz birbirine eşitlenir.')],
+            eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: 'Evet, getir', tur: 'ana', deger: true }] });
+          p.bitti.then(function (v) {
+            if (v !== true) return;
+            ui.bildir('Getiriliyor…', { sure: 2000 });
+            E.katil(kod).then(function (s) {
+              if (s.durum === 'tamam') katildiBildir(); else ui.pencere({ baslik: 'Getirilemedi', icerik: [el('p', sonucMetni(s.durum)), el('p', { class: 'ikincil' }, 'Kayıtların bu cihazda aynen duruyor.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] });
+            });
+          });
+        } else kodGir().then(function (s) { if (s) katildiBildir(); });
+      });
+    }, 900);
+  }
+
+  E.kodYap = kodYap; E.kodCoz = kodCoz; E.kodBicimle = kodBicimle;
+  /* Denemeler için iç işlevler (uygulama kodu kullanmaz) */
+  E._saf = { kodYap: kodYap, kodCoz: kodCoz, kodBicimle: kodBicimle, turet: turet, sifrele: sifrele, coz: coz, birlestir: birlestir, kanonVeri: kanonVeri, veriOzet: veriOzet, kanon: kanon, kayipBul: kayipBul, mezarTemizle: mezarTemizle, hexYaz: hexYaz, tur: tur };
+  E._sifirla = function () { dbSoz = null; calisiyor = false; bellek = null; baslatildi = false; turetOnbellek = { hex: null, soz: null }; izinZaman = 0; hataSay = 0; durumBilgi = { acik: false, kod: 'kapali', son: 0, sorun: null }; };
+  E._kaldiKaydet = kaldiKaydet; E._baslat = baslat; E._acilisKoprusu = acilisKoprusu; E._durumBilgi = function () { return durumBilgi; };
+
+  if (g.CM && CM.olay && CM.olay.dinle) {
+    CM.olay.dinle('acilis-bitti', function () { baslat().then(acilisKoprusu); });
+  }
+})();

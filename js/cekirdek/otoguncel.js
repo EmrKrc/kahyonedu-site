@@ -30,7 +30,9 @@
     try { if (CM.ui && CM.ui.pencereAcik && CM.ui.pencereAcik()) return true; } catch (e) { /* yok say */ }
     return !!document.querySelector('dialog[open], [role="dialog"], [aria-modal="true"]');
   }
-  function guvenli() { return cevrimici() && !yenileniyor && !sayacCaliyor() && !pencereAcik() && !yazanAlan(); }
+  /* Cihazlar arası eşitleme bir gönderim ya da birleştirme yaparken sayfa yenilenmez (CM.esitle.mesgul). */
+  function esitleSuruyor() { try { return !!(CM.esitle && CM.esitle.mesgul && CM.esitle.mesgul()); } catch (e) { return false; } }
+  function guvenli() { return cevrimici() && !yenileniyor && !sayacCaliyor() && !pencereAcik() && !yazanAlan() && !esitleSuruyor(); }
 
   function yenile() {
     var once = 0;

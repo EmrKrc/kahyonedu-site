@@ -15,6 +15,7 @@
     { ad: 'Kamu ilanları', dosya: 'veri/ilanlar.json', ne: 'İlan ekranı açılınca (veri tasarrufu ayarına göre) güncellenir.' },
     { ad: 'Yeni sürüm denetimi', dosya: 'js/cekirdek/surum.js', ne: 'Masa açılırken ve açık kaldığı sürede ara sıra yeni sürüm olup olmadığına bakar; yalnız bu dosya okunur.' },
     { ad: 'Sessiz kütüphane sayacı', dosya: 'api.kahyonmasa.com.tr', ne: 'Yalnız odak sayacı açıkken ve ayar açıksa, dakikada bir “bir masa açık” bilgisi gider; ad, cihaz, konum gitmez, kaydedilmez. Ayarlar’dan kapatılabilir.' },
+    { ad: 'Cihazlar arası eşitleme (yalnız açarsan)', dosya: 'api.kahyonmasa.com.tr', ne: 'Kayıtların cihazında kilitlenip api.kahyonmasa.com.tr’ye gider; anahtar sende kalır, biz okuyamayız. Açmazsan hiçbir şey gitmez; Ayarlar’dan kapatınca sunucudaki kayıt içeriği silinir.' },
     { ad: 'Çevrimdışı kopya', dosya: 'masanın kendi dosyaları', ne: 'Masanın dosyaları internetsiz açılsın diye cihaza kaydedilir.' }
   ];
   var DIS = 'Masa, kendi sitesi dışındaki bir adrese yalnız sen istersen bağlanır: “Burada oynat” dediğin videoda YouTube’un çerezsiz oynatıcısı (youtube-nocookie.com) yüklenir; dış bağlantıları sen tıklayınca kurumun sitesi yeni sekmede açılır.';
@@ -58,8 +59,15 @@
   }
 
   /* ciz(kap) — kap içine göstergeyi yazar. Ayarlar ve Gizlilik sayfası aynı işlevi kullanır. */
+  function esitleAcik() {
+    try {
+      var i;
+      for (i = 0; i < window.localStorage.length; i++) { var k = String(window.localStorage.key(i)); if (k.indexOf('cm2_esitle_acik_') === 0 && window.localStorage.getItem(k) === '1') return true; }
+    } catch (e) { /* yok say */ }
+    return false;
+  }
   function ciz(kap) {
-    var baslik = metin('p', 'Masa şu an hiçbir yere kişisel veri göndermiyor.', 'ag-baslik');
+    var baslik = metin('p', esitleAcik() ? 'Masa kayıtlarını yalnız kilitli olarak eşitleme için gönderiyor.' : 'Masa şu an hiçbir yere kişisel veri göndermiyor.', 'ag-baslik');
     baslik.style.cssText = 'font-weight:700;margin:0 0 6px';
     var canli = metin('p', '', 'ag-canli');
     canli.setAttribute('role', 'status'); canli.setAttribute('aria-live', 'polite');
