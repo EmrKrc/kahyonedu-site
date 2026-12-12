@@ -276,9 +276,15 @@
       var tek = /[?&]tanitim\b/.test(q), sm = /[?&]tanitim=([a-z]+)/.exec(q);
       var ilkSayfa = sm && /^(ana|sinav|ogrenci|yetiskin|veli|ogretmen|yonetici|soz)$/.test(sm[1]) ? sm[1] : null;
       if (tek) { try { window.history.replaceState(null, '', window.location.pathname + q.replace(/([?&])tanitim(=[^&]*)?(&|$)/, '$1').replace(/[?&]$/, '') + window.location.hash); } catch (e) { /* yok say */ } }
-      if (!CM.karsilama || (!inceleme && !tek && h.al('karsilamaOgrenci2', null))) return null;
+      /* Tanıtım CİHAZ başına bir kez: hızlı ayarlar profile özel olduğundan ikinci profil (kardeş) ya da yeni profil
+         tanıtımı yeniden görmesin diye ayrıca cihaz geneli işaret tutulur (12.12, başkan: profil seçince tanıtım açılıyordu). */
+      var cihazGordu = false; try { cihazGordu = window.localStorage.getItem('cm2_karsilama_cihaz') === '1' || /"karsilamaOgrenci2"\s*:\s*[^n]/.test(window.localStorage.getItem('cm2_hizli') || ''); } catch (e) { /* özel gezinme */ }
+      if (!CM.karsilama || (!inceleme && !tek && (cihazGordu || h.al('karsilamaOgrenci2', null)))) return null;
       return CM.veri.hazirla().then(function () {
-        return CM.karsilama.ac({ anahtar: 'karsilamaOgrenci2', rol: 'ogrenci', sayfa: ilkSayfa || undefined });
+        return CM.karsilama.ac({ anahtar: 'karsilamaOgrenci2', rol: 'ogrenci', sayfa: ilkSayfa || undefined }).then(function (s) {
+          try { window.localStorage.setItem('cm2_karsilama_cihaz', '1'); } catch (e) { /* özel gezinme */ }
+          return s;
+        });
       });
     }
     /* Birden çok profil varsa (kardeşler aynı telefonda) önce "Kim çalışıyor?" kapısı; seçilene kadar hiçbir kayıt açılmaz (madde 13). */
