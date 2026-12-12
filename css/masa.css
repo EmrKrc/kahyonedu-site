@@ -492,3 +492,12 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .kk-oge .cubuk{margin:0 4px}
 .kk-baglanti{text-decoration:none;color:inherit}
 .kk-baglanti .ik{flex:none;color:var(--vurgu-yazi)}
+
+/* ───────── Haftalık karne (madde 6) ───────── */
+.kr-izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kr-kutu{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2)}
+.kr-sayi{font-size:1.5rem;line-height:1.2}
+.kr-oneri{border-left:4px solid var(--vurgu);padding:4px 0 4px 12px}
+.kr-oneri h3{margin:0 0 4px}
+.kr-oneri p{margin:0}
+@media (min-width:760px){.kr-izgara{grid-template-columns:repeat(4,minmax(0,1fr))}}
