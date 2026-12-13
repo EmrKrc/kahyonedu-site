@@ -11,7 +11,8 @@ body.veli .serit-kap{bottom:calc(16px + var(--altg));left:50%}
 .vl-ust #vlAyarDugme{flex:none}
 .vl-ust #vlAyarDugme[aria-current="page"]{background:var(--vurgu-zemin)}
 .vl-baslik{max-width:var(--en);margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
-.vl-baslik h1{font-size:1.5rem;font-weight:650}
+.vl-baslik{position:relative;display:flex;align-items:center;gap:6px}
+.vl-baslik h1{font-size:1.5rem;font-weight:650;min-width:0}
 .vl-baslik h1:focus-visible{outline-offset:4px}
 
 .vl-cocuklar,.vl-hafta{max-width:520px}

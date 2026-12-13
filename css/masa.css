@@ -903,3 +903,62 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
 .tk-alistirma{scroll-margin-top:76px}
 .kt .liste{min-width:0}
 @media (prefers-reduced-motion:reduce){.im-b:last-child{animation:none}}
+/* ───────── Görsel dil 12.12 (2. aşama · 3. grup): "?" → Masayı tanı bağlantısı, görsel ilk giriş (.tur), Masayı tanı (.tn-) ───────── */
+.yb-tani{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:650;color:var(--vurgu-yazi);text-decoration:underline;text-underline-offset:3px;border-top:1px solid var(--cizgi);padding-top:6px}
+.yb-tani .ik{flex:none}
+/* Görsel ilk giriş: 6 adım; büyük simge + tek cümle. Yalnız transform/opacity; azaltılmış harekette canlandırma yok. */
+.tur{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;gap:8px;max-width:640px;margin:0 auto;padding:calc(12px + var(--ustg)) 20px calc(16px + var(--altg))}
+.tur-ust{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.tur-noktalar{display:flex;align-items:center;gap:10px;list-style:none;margin:0;padding:0}
+.tur-noktalar li{width:10px;height:10px;border-radius:50%;background:var(--kenar);transition:transform .2s}
+.tur-noktalar li.gecti{background:var(--vurgu)}
+.tur-noktalar li.simdi{background:var(--vurgu);transform:scale(1.6)}
+.tur-sahne{display:grid;justify-items:center;align-content:center;text-align:center;gap:14px;padding:8px 0;min-width:0}
+.tur-r1{--tur-r:var(--vurgu-yazi);--tur-z:var(--vurgu-zemin)}.tur-r2{--tur-r:var(--mavi);--tur-z:var(--mavi-zemin)}.tur-r3{--tur-r:var(--sari);--tur-z:var(--sari-zemin)}.tur-r4{--tur-r:var(--resmi);--tur-z:var(--resmi-zemin)}
+.tur-simge{width:132px;height:132px;border-radius:40px;display:grid;place-items:center;background:var(--tur-z);color:var(--tur-r);box-shadow:inset 0 0 0 3px var(--tur-r)}
+.tur-sayac{margin:0;font-size:.875rem;font-weight:700;color:var(--yazi2)}
+.tur-baslik{margin:0;font-size:1.625rem;line-height:1.2;outline:none;overflow-wrap:anywhere}
+.tur-metin{margin:0;font-size:1.125rem;line-height:1.5;max-width:32ch}
+.tur-alt{display:flex;gap:10px;justify-content:space-between;padding:8px 0 4px}
+.tur-alt .dugme.ana{min-width:148px;margin-left:auto}
+@media (min-width:768px){.tur{padding-top:40px}.tur-baslik{font-size:2rem}.tur-simge{width:156px;height:156px}}
+@media (max-height:480px){.tur{padding-top:calc(4px + var(--ustg))}.tur-sahne{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;column-gap:20px;row-gap:6px}.tur-simge{grid-row:1 / span 3;width:96px;height:96px;border-radius:28px}.tur-simge .ik{width:44px;height:44px}.tur-baslik{font-size:1.375rem}.tur-metin{font-size:1rem}}
+@media (prefers-reduced-motion:no-preference){
+  .tur-gel .tur-simge{animation:tur-pop .36s cubic-bezier(.3,1.4,.5,1)}
+  .tur-gel .tur-baslik,.tur-gel .tur-metin{animation:tur-kay .3s ease-out}
+}
+/* yalnız transform: canlandırma herhangi bir nedenle yürümese de yazı görünür kalır */
+@keyframes tur-pop{from{transform:scale(.7)}to{transform:none}}
+@keyframes tur-kay{from{transform:translateY(8px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.tur-noktalar li{transition:none}}
+/* Masayı tanı */
+.tn-r1{--tn-r:var(--vurgu-yazi);--tn-z:var(--vurgu-zemin)}.tn-r2{--tn-r:var(--mavi);--tn-z:var(--mavi-zemin)}.tn-r3{--tn-r:var(--sari);--tn-z:var(--sari-zemin)}.tn-r4{--tn-r:var(--resmi);--tn-z:var(--resmi-zemin)}
+.tn-cumle{margin:0;font-size:1.0625rem;line-height:1.5}
+.tn-one{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.tn-one-oge{width:100%;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 12px;text-align:left;border-radius:var(--r2);border:1px solid var(--cizgi);border-left:5px solid var(--tn-r);background:var(--yuzey);color:var(--yazi)}
+.tn-one-oge:hover{background:var(--yuzey2)}
+.tn-one-simge{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--tn-z);color:var(--tn-r)}
+.tn-one-govde{flex:1;min-width:0;display:grid;gap:1px}
+.tn-one-govde b{overflow-wrap:anywhere}
+.tn-one-govde span{font-size:.9375rem;line-height:1.35;color:var(--yazi2);overflow-wrap:anywhere}
+.tn-ok{flex:none;color:var(--yazi2)}
+.tn-ders{display:grid;gap:8px}
+.tn-ders p{margin:0}
+.tn-ders-liste{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.tn-ders-liste li{padding:5px 11px;border-radius:999px;background:var(--yuzey);border:1px solid var(--cizgi);font-size:.9375rem;font-weight:600;overflow-wrap:anywhere}
+.tn-grup{display:grid;gap:12px;min-width:0}
+.tn-grup-ad{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:6px 0 0;font-size:1.25rem}
+.tn-izgara{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.tn-kart{display:grid;gap:8px;align-content:start;padding:14px 16px;border-radius:var(--r);border:1px solid var(--cizgi);background:var(--yuzey);min-width:0}
+.tn-ust{display:flex;align-items:center;gap:10px;min-width:0}
+.tn-ust h3{flex:1;min-width:0;margin:0;font-size:1.0625rem;line-height:1.3;overflow-wrap:anywhere}
+.tn-simge{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--vurgu-zemin);color:var(--vurgu-yazi)}
+.tn-sat{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.tn-sat .ik{flex:none;margin-top:3px;color:var(--vurgu-yazi)}
+.tn-sat p{margin:0;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+.tn-dis{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.tn-dis li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--r2);background:var(--resmi-zemin);border:1px solid var(--cizgi);min-width:0}
+.tn-dis-simge{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--yuzey);color:var(--resmi)}
+.tn-dis li > div{display:grid;gap:1px;min-width:0}
+.tn-dis small{font-size:.875rem;color:var(--yazi2);overflow-wrap:anywhere}
+.tn-dis li span{line-height:1.4}

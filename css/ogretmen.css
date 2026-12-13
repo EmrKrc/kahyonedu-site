@@ -7,6 +7,10 @@ body.ogr .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 /* üst başlık ve alt bilgi */
 .ogr-ust{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:calc(10px + var(--ustg)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--cizgi);background:var(--yuzey)}
 .ogr-ust h1{font-size:1.125rem;font-weight:650;color:var(--yazi2)}
+.ogr-ust{position:relative}
+.ogr-baslik-kap{position:relative;display:flex;align-items:center;gap:4px;min-width:0;flex:none}
+/* yardım balonu düğmenin altında, sağa yaslı açılır (başlık üst çubuğun sağındadır) */
+.ogr-baslik-kap .yardim-balon{left:auto;right:0;width:min(460px,calc(100vw - 24px))}
 .ogr-ekran{max-width:1440px;padding-bottom:40px}
 .ogr-alt{border-top:1px solid var(--cizgi);background:var(--yuzey);padding:20px max(16px,env(safe-area-inset-right,0px)) calc(24px + var(--altg)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:10px;color:var(--yazi2);font-size:.9375rem}
 .ogr-alt > *{max-width:1392px;width:100%;margin:0 auto}
@@ -89,6 +93,7 @@ body.ogr .kart-ust{min-width:0}
   .ogr-takip.yigilir th[scope="row"]{display:block;padding:0;border:0}
   .ogr-takip.yigilir td[data-baslik]::before{flex:none}
   .ogr-takip.yigilir td{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:4px 0}
+  .ogr-tablo-arac{flex:1 1 100%;min-width:0}
   .ogr-sirala-kap{width:100%}
   .ogr-sirala-kap .ogr-sirala{flex:1 1 0;width:0}
 }

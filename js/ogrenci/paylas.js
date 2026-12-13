@@ -104,7 +104,8 @@
     var kart = el('section', { class: 'kart py-akis' });
     if (p.on8Alti !== true) {
       kart.appendChild(adimBasligi(0, 0, '18 yaşından küçük müsün?'));
-      kart.appendChild(el('p', 'Küçüksen, paylaşmadan önce bir adım daha gösteririz. Yanıtın yalnız bu cihazda kalır; Ayarlar’dan değiştirebilirsin.'));
+      kart.appendChild(el('p', 'Küçüksen paylaşmadan önce bir adım daha gösteririz.'));
+      kart.appendChild(el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Yanıtın yalnız bu cihazda kalır; Ayarlar’dan değiştirebilirsin.')));
       function sec(v) { V.degistir('profil', function (x) { x.on8Alti = v; }, {}).then(function () { adimGit(v ? 'once' : 'satir'); }); }
       kart.appendChild(el('div', { class: 'dugmeler' },
         ui.dugme('Evet, küçüğüm', { tur: 'ikinci', tikla: function () { sec(true); } }),
@@ -115,7 +116,7 @@
     }
     kart.appendChild(adimBasligi(0, 0, 'Bu kararı velinle birlikte ver'));
     if (akis.kime === 'veli') {
-      kart.appendChild(el('p', '18 yaşından küçük olduğun için özetini velinle birlikte hazırla: neyin gideceğine birlikte bakın. Ailen de neler yaptığını bilmek ister; bu karar yalnız sana kalmaz.'));
+      kart.appendChild(el('p', '18 yaşından küçük olduğun için özetini velinle birlikte hazırla.'));
       kart.appendChild(el('ul', { class: 'madde-liste' },
         el('li', ui.simge('kisi', { boyut: 20 }), el('span', 'Velin yanındaysa: sonraki adımda satırları birlikte seçin.')),
         el('li', ui.simge('kisi', { boyut: 20 }), el('span', 'Yanında değilse: satırları sen seç. Önizleme, velinin göreceği ekranın aynısıdır; istersen göndermeden önce ona gösterebilirsin.'))));
@@ -135,7 +136,7 @@
   function satirAdimi(kap) {
     var k = KIME[akis.kime], uyari = el('p', { class: 'uyari-satir', role: 'alert', hidden: true }, 'En az bir satır seç.');
     var kart = el('section', { class: 'kart py-akis' }, adimBasligi(1, 3, 'Hangi satırlar gitsin?'),
-      el('p', k.kisi + ' yalnız açık bıraktığın satırları görür. Kapalı satır karşı tarafta “paylaşılmadı” diye görünür.'));
+      el('p', k.kisi + ' yalnız açık bıraktığın satırları görür.'));
     var liste = el('div');
     satirTanim(akis.kime).forEach(function (s) {
       var kil = kilitli() && (s.kod === 'guclu' || s.kod === 'ilgi');
@@ -178,7 +179,7 @@
       kap.appendChild(ust);
       return;
     }
-    ust.appendChild(el('p', 'Aşağıdaki çerçeve, karşı tarafın açacağı ekranın aynısıdır. İçinde olmayan hiçbir şey gitmez.'));
+    ust.appendChild(el('p', 'Çerçevenin içinde olmayan hiçbir şey gitmez.'));
     var hazirla = ui.dugme('Bağlantıyı hazırla', { tur: 'ana', simge: 'baglanti', tikla: function () {
       hazirla.disabled = true;
       CM.paylasim.kodla(akis.ozet).then(function (kod) {
@@ -211,26 +212,24 @@
     var k = KIME[akis.kime];
     if (!akis.baglanti) { adimGit('onizleme'); return; }
     var kart = el('section', { class: 'kart py-akis' }, adimBasligi(3, 3, 'Bağlantın hazır'),
-      ui.bilgi('Bu bağlantıyı açan herkes bu özeti görür. Yalnız güvendiğin kişiye gönder.', 'uyari'),
+      ui.kutu('dikkat', 'Yalnız güvendiğin kişiye gönder', 'Bu bağlantıyı açan herkes bu özeti görür.'),
       CM.ozetCiz.paylasKutu({
         baglanti: akis.baglanti, siz: false,
         baslik: 'Kahyon Çalışma Masası · haftalık özet',
         metin: akis.kime === 'veli' ? 'Bu haftaki çalışma özetim:' : 'Bu haftaki çalışma özetim (öğretmenim için):'
       }),
-      el('p', 'Bu bağlantı şu anki özetindir; kendiliğinden güncellenmez. Her hafta yenisini gönderirsin.'),
-      el('p', { class: 'ikincil' }, 'Bağlantıyı kendi seçtiğin yoldan (mesaj, e-posta ya da karekod) sen gönderirsin; uygulama kimseye bir şey göndermez. Özet, adresin # işaretinden sonraki parçasında durur ve sunucuya gitmez.'),
+      ui.neden('Bu bağlantı şu anki özetindir; her hafta yenisini gönderirsin.', 'Bağlantıyı kendi seçtiğin yoldan (mesaj, e-posta ya da karekod) sen gönderirsin; uygulama kimseye bir şey göndermez. Özet, adresin # işaretinden sonraki parçasında durur ve sunucuya gitmez. Kendiliğinden güncellenmez.', { ad: 'Bağlantı nereye gider?' }),
       el('div', { class: 'dugmeler' },
         ui.dugme('Bitti', { tur: 'ikinci', tikla: bitir }),
         ui.dugme('Önizlemeye dön', { tur: 'sade', tikla: function () { akis.baglanti = null; adimGit('onizleme'); } })));
     kap.appendChild(kart);
-    kap.appendChild(el('p', { class: 'ikincil' }, DURUST));
   }
 
   /* ---------- ana görünüm kartları ---------- */
   function aslaKart() {
-    return el('section', { class: 'kart sakin' }, el('h2', { class: 'kart-baslik' }, 'Asla paylaşılmayanlar'),
+    return el('section', { class: 'kart sakin' }, ui.baslik('kilit', 'Asla paylaşılmayanlar'),
       el('ul', { class: 'madde-liste py-asla' }, (CM.ozetCiz ? CM.ozetCiz.ASLA : []).map(function (m) { return el('li', ui.simge('kilit', { boyut: 20 }), el('span', m)); })),
-      el('p', { class: 'ikincil' }, 'Bunlar hangi satırı açarsan aç bağlantıya girmez. Adın, okulun, telefonun zaten hiç sorulmaz.'));
+      el('p', { class: 'ikincil' }, 'Hangi satırı açarsan aç bağlantıya girmez.'));
   }
 
   function kimeKart() {
@@ -241,13 +240,12 @@
       if (x.gun >= 7) return 'Son özet ' + x.gun + ' gün önce hazırlandı; bu haftanınkini gönderebilirsin.';
       return 'Son özet ' + (x.gun === 0 ? 'bugün' : x.gun === 1 ? 'dün' : x.gun + ' gün önce') + ' hazırlandı.';
     }
-    return el('section', { class: 'kart vurgu' }, el('h2', { class: 'kart-baslik' }, 'Bu haftanın özetini paylaş'),
-      el('p', 'Neyin gideceğini sen seçersin; göndermeden önce karşı tarafın göreceği ekranı aynen görürsün.'),
+    return el('section', { class: 'kart vurgu' }, ui.baslik('paylas', 'Bu haftanın özetini paylaş'),
+      el('p', 'Neyin gideceğini sen seçersin; göndermeden önce aynısını görürsün.'),
       el('div', { class: 'liste' },
         ui.satir({ simge: 'kisi', baslik: 'Velime', alt: alt('veli'), tikla: function () { basla('veli'); } }),
         ui.satir({ simge: 'kitap', baslik: 'Öğretmenime', alt: alt('ogretmen'), tikla: function () { basla('ogretmen'); } })),
-      ui.bilgi('Paylaştığın şey bir anlık görüntüdür: bağlantı o anki özetini taşır, kimse seni canlı izleyemez.'),
-      el('p', { class: 'ikincil' }, DURUST));
+      ui.neden('Kimse seni canlı izleyemez: bağlantı yalnız o anki özetini taşır.', DURUST, { ad: 'Nasıl çalışır?' }));
   }
 
   function oneriKart() {
@@ -255,7 +253,7 @@
     if (!L.length) return null;
     var bugun = T.bugun(), bekleyen = false;
     L = L.slice().sort(function (a, b) { return a.tarih < b.tarih ? 1 : -1; });
-    var kart = el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Velinden gelen dinlenme önerileri'));
+    var kart = el('section', { class: 'kart' }, ui.baslik('ay', 'Velinden gelen dinlenme önerileri'));
     kart.appendChild(el('div', { class: 'liste' }, L.map(function (o) {
       var durum = o.durum === 'kabul' ? ui.rozet('kabul ettin', 'iyi') : o.durum === 'ret' ? ui.rozet('şimdi değil dedin')
         : o.tarih < bugun ? ui.rozet('tarihi geçti') : ui.rozet('kararını bekliyor', 'sari');
@@ -267,7 +265,7 @@
         ui.dugme('', { tur: 'sade', simge: 'cop', sinif: 'simgeli', etiket: T.trTarih(o.tarih) + ' önerisini listeden kaldır', tikla: function () { oneriSil(o); } }));
     })));
     if (bekleyen) kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Bugün ekranında karar ver', { tur: 'ikinci', tikla: function () { CM.ekran.git('bugun'); } })));
-    kart.appendChild(el('p', { class: 'ikincil' }, 'Öneri yalnız bir öneridir; kabul edersen planına dinlenme günü olarak girer.'));
+    kart.appendChild(el('p', { class: 'ikincil' }, 'Karar senin; kabul edersen planına dinlenme günü olarak girer.'));
     return kart;
   }
   function oneriSil(o) {
@@ -284,9 +282,9 @@
 
   function gecmisKart() {
     var L = gecmis().filter(function (p) { return p && KIME[p.kime]; }).slice().sort(function (a, b) { return String(a.tarih) < String(b.tarih) ? 1 : -1; });
-    var kart = el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Paylaşım geçmişi'));
+    var kart = el('section', { class: 'kart' }, ui.baslik('saat', 'Paylaşım geçmişi'));
     if (!L.length) {
-      kart.appendChild(el('p', { class: 'ikincil' }, 'Hazırladığın bağlantılar burada listelenir: ne zaman, kime, hangi satırlar. Özetin içeriği saklanmaz.'));
+      kart.appendChild(ui.davet({ simge: 'paylas', metin: 'Hazırladığın bağlantılar burada listelenir.', eylem: { ad: 'İlk özetimi hazırla', simge: 'oksag', tikla: function () { basla('veli'); } } }));
       return kart;
     }
     kart.appendChild(el('div', { class: 'liste' }, L.slice(0, 12).map(function (p) {
@@ -297,7 +295,7 @@
         ui.dugme('', { tur: 'sade', simge: 'cop', sinif: 'simgeli', etiket: gun + ' kaydını sil', tikla: function () { gecmisSil(p); } }));
     })));
     if (L.length > 12) kart.appendChild(el('p', { class: 'ikincil' }, 'Son 12 kayıt gösteriliyor; toplam ' + L.length + '.'));
-    kart.appendChild(el('p', { class: 'ikincil' }, 'Burada yalnız ne zaman, kime ve hangi satırların hazırlandığı durur; özetin içeriği saklanmaz. Kaydı silmek gönderdiğin bağlantıyı geri almaz.'));
+    kart.appendChild(ui.neden(null, 'Burada yalnız ne zaman, kime ve hangi satırların hazırlandığı durur; özetin içeriği saklanmaz. Kaydı silmek gönderdiğin bağlantıyı geri almaz.', { ad: 'Burada ne saklanır?' }));
     return kart;
   }
   function gecmisSil(p) {
@@ -311,11 +309,11 @@
   }
 
   function durdurKart() {
-    return el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Paylaşımı durdurmak'),
-      el('ul', { class: 'madde-liste' },
+    return el('section', { class: 'kart' }, ui.baslik('yasak', 'Paylaşımı durdurmak'),
+      ui.neden('Durdurmak, yeni bağlantı göndermemek demektir.', el('ul', { class: 'madde-liste' },
         el('li', ui.simge('bilgi', { boyut: 20 }), el('span', 'Gönderdiğin bir bağlantı geri çağrılamaz; karşı cihazda kalır.')),
-        el('li', ui.simge('bilgi', { boyut: 20 }), el('span', 'Durdurmak, yeni bağlantı göndermemek demektir. Sen göndermedikçe kimse yeni bir şey göremez.')),
-        el('li', ui.simge('bilgi', { boyut: 20 }), el('span', 'İstersen karşı taraftan kayıtlı özetlerini silmesini isteyebilirsin; veli sayfasının ayarlarında bunun düğmesi var.'))),
+        el('li', ui.simge('bilgi', { boyut: 20 }), el('span', 'Sen göndermedikçe kimse yeni bir şey göremez.')),
+        el('li', ui.simge('bilgi', { boyut: 20 }), el('span', 'Karşı taraftan kayıtlı özetlerini silmesini isteyebilirsin; veli sayfasının ayarlarında bunun düğmesi var.'))), { ad: 'Gönderdiğim bağlantı ne olur?' }),
       ui.akordeon('Paylaşım kimliğimi yenile', [
         el('p', 'Özetlerin, karşı tarafta aynı öğrencinin haftaları olarak birleşsin diye rastgele bir kimlik taşır (adınla ilgisi yoktur). Yenilersen bundan sonra göndereceğin özetler yeni bir öğrenci gibi görünür; eski kayıtlarla bağı kopar.'),
         el('p', { class: 'ikincil' }, 'Daha önce gönderdiğin bağlantılar yine açılır; yenilemek onları silmez.'),
@@ -356,10 +354,8 @@
       else baglantiAdimi(kap);
       return;
     }
-    var sol = el('div', { class: 'yigin genis' }), sag = el('div', { class: 'yigin genis' });
-    [kimeKart(), CM.aile ? CM.aile.destekKart() : null, oneriKart(), gecmisKart()].forEach(function (k) { if (k) sol.appendChild(k); });
-    [durdurKart(), aslaKart()].forEach(function (k) { if (k) sag.appendChild(k); });
-    kap.appendChild(el('div', { class: 'izgara iki py-ana' }, sol, sag));
+    /* Kartlar iki sütuna yükseklik dengeli akar (boş sütun kalmaz); okuma sırası = bu sıra. */
+    kap.appendChild(ui.sutunlu([kimeKart(), CM.aile ? CM.aile.destekKart() : null, oneriKart(), gecmisKart(), durdurKart(), aslaKart()].filter(Boolean)));
   }
 
   CM.ekran.kaydet({ kod: 'paylas', ad: 'Paylaş', simge: 'paylas', sira: 150, grup: 'daha', ciz: ciz });

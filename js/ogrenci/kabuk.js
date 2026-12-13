@@ -28,7 +28,7 @@
     { ad: 'Çalışma', kodlar: ['plan', 'tekrar', 'analiz', 'hedef', 'video', 'notlar'] },
     { ad: 'Sınav', kodlar: ['takvim', 'sinavhaftasi', 'cikmis', 'sonra', 'ilan'] },
     { ad: 'Paylaşım', kodlar: ['paylas', 'odev'] },
-    { ad: 'Ben', kodlar: ['guclu', 'destek', 'rozet', 'nasil', 'ayarlar'] }
+    { ad: 'Ben', kodlar: ['guclu', 'destek', 'rozet', 'nasil', 'tani', 'ayarlar'] }
   ];
   function bolumle(L) {
     var C = BOLUMLER.map(function (b) { return { ad: b.ad, ogeler: [] }; }), diger = { ad: 'Diğer', ogeler: [] };

@@ -1,9 +1,12 @@
 /* Kahyon Çalışma Masası · Kamu ilanları ekranı.
    Veri: veri/ilanlar.json (kamuilan.sbb.gov.tr'den betikle üretilir; alanlar İLAN düzeyindedir, pozisyon düzeyinde değil).
    Eşleştirme temkinlidir: "uygun" denmez; ilanın `belirsiz` listesindeki alanla eleme yapılmaz; şüphede "ilanı oku".
-   Profil: ilanProfil = {ogrenim, bolum, puanlar:{P3,P93,P94,…}, puanYok, iller:[…], dogumYili, ehliyet:[…], ehliyetYok,
-                         sertifika:[…], ozel:{engelli, eskiHukumlu, sehitGazi}}   (yalnız bu cihazda; hiçbir paylaşıma girmez)
-   İşaretler: takvimIsaret = {gizli:[id], izlenen:[id], gorulen:{id:'ISO'|'ilk'}, …} */
+   Profil: ilanProfil = {ogrenim, bolum, mezunYili, puanlar:{P3,P93,P94,…}, puanYok, iller:[…], dogumYili, ehliyet:[…], ehliyetYok,
+                         sertifika:[…], ozel:{engelli, eskiHukumlu, sehitGazi}}   (hiçbir paylaşıma girmez)
+   İşaretler: takvimIsaret = {gizli:[id], izlenen:[id], gorulen:{id:'ISO'|'ilk'}, …}
+   Son ziyaret: hızlı ayar `ilanZiyaret` = {son:'ISO', onceki:'ISO'} (yalnız bu cihazda).
+   Özgeçmişten doldur: metin yalnız bellekte ayrıştırılır (ozgecmisCoz); hiçbir yere yazılmaz, hiçbir yere gönderilmez; dış kitaplık yok.
+   Hız: süzgeç değişince kartlar yeniden kurulmaz; kart düğümleri bir kez üretilir, liste yalnız sırayı ve görünürlüğü günceller. */
 (function () {
   'use strict';
   var CM = window.CM, ui = CM.ui, el = ui.el, V = CM.veri, T = ui.tarih;
@@ -32,11 +35,14 @@
     iptal: { ad: 'İptal ilanı', rozet: 'sari' }
   };
   var SINIF_SIRA = ['aday', 'oku', 'kacti', 'turyok', 'eksik', 'bilgi', 'duzeltme', 'iptal'];
+  var TUTMUYOR = ['eksik', 'turyok', 'kacti'];
 
   function tr(s) { return String(s == null ? '' : s).toLocaleLowerCase('tr'); }
   function sayiYaz(n) { return ui.sayi(Math.round(n * 100) / 100); }
   function belirsizMi(ilan, alan) { return Array.isArray(ilan.belirsiz) && ilan.belirsiz.indexOf(alan) >= 0; }
   function liste(L) { return L.join(', '); }
+  function buyukBas(s) { s = String(s || ''); return s.charAt(0).toLocaleUpperCase('tr') + s.slice(1); }
+  function yaDa(L) { return L.length > 1 ? L.slice(0, -1).join(', ') + ' ya da ' + L[L.length - 1] : (L[0] || ''); }
 
   /* ---------- profil ---------- */
   function profilAl() {
@@ -44,13 +50,14 @@
     var puanlar = {};
     Object.keys(p.puanlar || {}).forEach(function (k) { var v = +p.puanlar[k]; if (/^P\d{1,3}$/.test(k) && isFinite(v) && v > 0 && v <= 100) puanlar[k] = v; });
     var iller = Array.isArray(p.iller) ? p.iller : (typeof p.il === 'string' && p.il ? [p.il] : []);
-    var yil = Math.round(+p.dogumYili);
+    var yil = Math.round(+p.dogumYili), buYil = new Date().getFullYear(), mz = Math.round(+p.mezunYili);
     return {
       ogrenim: OGRENIM_AD[p.ogrenim] && p.ogrenim !== 'ilkogretim' ? p.ogrenim : null,
       bolum: typeof p.bolum === 'string' ? p.bolum.trim() : '',
+      mezunYili: isFinite(mz) && mz >= 1950 && mz <= buYil ? mz : null,
       puanlar: puanlar, puanYok: !!p.puanYok && !Object.keys(puanlar).length,
       iller: iller.filter(function (x) { return ILLER.indexOf(x) >= 0; }),
-      dogumYili: isFinite(yil) && yil >= 1930 && yil <= new Date().getFullYear() ? yil : null,
+      dogumYili: isFinite(yil) && yil >= 1930 && yil <= buYil ? yil : null,
       ehliyet: (Array.isArray(p.ehliyet) ? p.ehliyet : []).filter(function (x) { return EHLIYET.indexOf(x) >= 0; }),
       ehliyetYok: !!p.ehliyetYok,
       sertifika: (Array.isArray(p.sertifika) ? p.sertifika : []).filter(function (x) { return typeof x === 'string' && x.trim(); }),
@@ -68,41 +75,43 @@
   }
 
   /* ---------- eşleştirme ----------
-     → {sinif, gerekce:[{t:'kotu|oku|iyi|bilgi', m}], bitti, kalan}
-     t: kotu = bilinen şartla çelişki · oku = kesin değil, ilandan bakılmalı · iyi = çelişki yok · bilgi = not */
+     → {sinif, gerekce:[{t:'kotu|oku|iyi|bilgi', m, k}], neden:{t, ad, m}|null, bitti, kalan}
+     t: kotu = bilinen şartla çelişki · oku = kesin değil, ilandan bakılmalı · iyi = çelişki yok · bilgi = not
+     m = tam cümle (Ayrıntı içinde) · k = kısa cümle (kartta "Neden aday? / Neden değil?" satırı) */
   function degerlendir(ilan, p, bugun) {
     var G = [], kotu = { eksik: false, turyok: false, kacti: false }, oku = false;
     var bit = ilan.basvuru && ilan.basvuru.bit, kalan = bit ? T.gunFark(bit, bugun) : null;
-    function ekle(t, m) { G.push({ t: t, m: m, p: /^P\d+ /.test(m) ? 0 : 1 }); if (t === 'oku') oku = true; }
+    function ekle(t, m, k) { G.push({ t: t, m: m, k: k || m, p: /^P\d+ /.test(m) ? 0 : 1 }); if (t === 'oku') oku = true; }
     function son(sinif) {
       var sira = { kotu: 0, oku: 1, iyi: 2, bilgi: 3 };
       G.sort(function (a, b) { return sira[a.t] - sira[b.t] || (a.p || 0) - (b.p || 0); });   // aynı türde önce puan cümlesi
-      return { sinif: sinif, gerekce: G, bitti: kalan != null && kalan < 0, kalan: kalan };
+      return { sinif: sinif, gerekce: G, neden: nedenBul(sinif, G), bitti: kalan != null && kalan < 0, kalan: kalan };
     }
 
-    if (ilan.tur === 'düzeltme ilanı') { ekle('oku', 'Bu bir düzeltme ilanıdır; asıl ilandaki tarih ya da şartlar değişmiş olabilir. Asıl ilanı da kontrol et.'); return son('duzeltme'); }
-    if (ilan.tur === 'iptal ilanı') { ekle('oku', 'Bu bir iptal ilanıdır; aynı kurumun asıl ilanı ya da bir bölümü iptal edilmiş olabilir. Asıl ilanı da kontrol et.'); return son('iptal'); }
-    if (ilan.ayristirma === 'metin_yok') { ekle('bilgi', 'İlan metni okunamadı (taranmış belge). Şartlar burada değerlendirilemiyor; resmî ilanı aç.'); return son(profilDolu(p) ? 'bilgi' : null); }
-    if (ilan.ayristirma !== 'metin') { ekle('bilgi', 'Bu tür ilanlar (' + ilan.tur + ') yalnız başlıkla listelenir. Şartlar burada değerlendirilmez; resmî ilanı aç.'); return son(profilDolu(p) ? 'bilgi' : null); }
+    if (ilan.tur === 'düzeltme ilanı') { ekle('oku', 'Bu bir düzeltme ilanıdır; asıl ilandaki tarih ya da şartlar değişmiş olabilir. Asıl ilanı da kontrol et.', 'Asıl ilanın tarihi ya da şartı değişmiş olabilir.'); return son('duzeltme'); }
+    if (ilan.tur === 'iptal ilanı') { ekle('oku', 'Bu bir iptal ilanıdır; aynı kurumun asıl ilanı ya da bir bölümü iptal edilmiş olabilir. Asıl ilanı da kontrol et.', 'Kurumun asıl ilanı ya da bir bölümü iptal edilmiş olabilir.'); return son('iptal'); }
+    if (ilan.ayristirma === 'metin_yok') { ekle('bilgi', 'İlan metni okunamadı (taranmış belge). Şartlar burada değerlendirilemiyor; resmî ilanı aç.', 'İlan metni okunamadı; şartlar resmî ilanda.'); return son(profilDolu(p) ? 'bilgi' : null); }
+    if (ilan.ayristirma !== 'metin') { ekle('bilgi', 'Bu tür ilanlar (' + ilan.tur + ') yalnız başlıkla listelenir. Şartlar burada değerlendirilmez; resmî ilanı aç.', 'Yalnız başlığı okunabildi; şartlar resmî ilanda.'); return son(profilDolu(p) ? 'bilgi' : null); }
     if (!profilDolu(p)) return son(null);
 
     /* özel grup */
     if (Array.isArray(ilan.ozelGrup) && ilan.ozelGrup.length) {
       var benim = OZEL.filter(function (o) { return p.ozel[o[0]]; }).map(function (o) { return o[1]; });
-      if (ilan.ozelGrup.some(function (g) { return benim.indexOf(g) >= 0; })) ekle('iyi', 'Bu ilan ' + liste(ilan.ozelGrup) + ' adaylar içindir; profilinde bu durumu işaretledin.');
-      else { kotu.eksik = true; ekle('kotu', 'Bu ilan yalnız ' + liste(ilan.ozelGrup) + ' adaylar içindir; profilinde bu durumu işaretlemedin.'); }
+      if (ilan.ozelGrup.some(function (g) { return benim.indexOf(g) >= 0; })) ekle('iyi', 'Bu ilan ' + liste(ilan.ozelGrup) + ' adaylar içindir; profilinde bu durumu işaretledin.', 'Özel durumun bu ilana uyuyor.');
+      else { kotu.eksik = true; ekle('kotu', 'Bu ilan yalnız ' + liste(ilan.ozelGrup) + ' adaylar içindir; profilinde bu durumu işaretlemedin.', 'Yalnız ' + liste(ilan.ozelGrup) + ' adaylar için.'); }
     }
 
     /* öğrenim */
     if (p.ogrenim) {
-      if (!Array.isArray(ilan.ogrenim) || !ilan.ogrenim.length) ekle('oku', 'Öğrenim şartı bu ilanda okunamadı; ilandan bak.');
+      if (!Array.isArray(ilan.ogrenim) || !ilan.ogrenim.length) ekle('oku', 'Öğrenim şartı bu ilanda okunamadı; ilandan bak.', 'Öğrenim şartı okunamadı.');
       else {
         var adlar = ilan.ogrenim.map(function (o) { return OGRENIM_AD[o] || o; }), var_ = ilan.ogrenim.indexOf(p.ogrenim) >= 0;
         var enYuksek = Math.max.apply(null, ilan.ogrenim.map(function (o) { return OGRENIM_SIRA[o] || 0; }));
-        if (belirsizMi(ilan, 'ogrenim')) ekle(var_ ? 'bilgi' : 'oku', 'Öğrenim düzeyi bu ilanda kesin okunamadı (okunan: ' + liste(adlar) + '); ilandan bak.');
-        else if (var_) ekle('iyi', 'Öğrenim: ilanda ' + liste(adlar) + ' düzeyi geçiyor; seninki (' + OGRENIM_AD[p.ogrenim] + ') bunların içinde.');
-        else if (OGRENIM_SIRA[p.ogrenim] > enYuksek) ekle('oku', 'İlanda geçen öğrenim düzeyi: ' + liste(adlar) + '. Sen ' + OGRENIM_AD[p.ogrenim] + ' mezunusun; üst öğrenim mezununun başvurup başvuramayacağı ilana göre değişir, ilanı oku.');
-        else { kotu.eksik = true; ekle('kotu', 'Öğrenim düzeyin (' + OGRENIM_AD[p.ogrenim] + ') bu ilanda geçmiyor; ilanda geçen: ' + liste(adlar) + '.'); }
+        var ister = buyukBas(yaDa(adlar)) + ' istiyor, sen ' + OGRENIM_AD[p.ogrenim];
+        if (belirsizMi(ilan, 'ogrenim')) ekle(var_ ? 'bilgi' : 'oku', 'Öğrenim düzeyi bu ilanda kesin okunamadı (okunan: ' + liste(adlar) + '); ilandan bak.', 'Öğrenim düzeyi kesin okunamadı.');
+        else if (var_) ekle('iyi', 'Öğrenim: ilanda ' + liste(adlar) + ' düzeyi geçiyor; seninki (' + OGRENIM_AD[p.ogrenim] + ') bunların içinde.', 'Öğrenim düzeyin (' + OGRENIM_AD[p.ogrenim] + ') tutuyor.');
+        else if (OGRENIM_SIRA[p.ogrenim] > enYuksek) ekle('oku', 'İlanda geçen öğrenim düzeyi: ' + liste(adlar) + '. Sen ' + OGRENIM_AD[p.ogrenim] + ' mezunusun; üst öğrenim mezununun başvurup başvuramayacağı ilana göre değişir, ilanı oku.', ister + ' mezunusun; üst öğrenimle başvuru ilana göre değişir.');
+        else { kotu.eksik = true; ekle('kotu', 'Öğrenim düzeyin (' + OGRENIM_AD[p.ogrenim] + ') bu ilanda geçmiyor; ilanda geçen: ' + liste(adlar) + '.', ister + '.'); }
       }
     }
 
@@ -110,34 +119,38 @@
     var k = ilan.kpss || {}, sartlar = Array.isArray(k.sartlar) ? k.sartlar.filter(function (s) { return s && s.tur; }) : [];
     var benimTurler = Object.keys(p.puanlar), kpssBelirsiz = belirsizMi(ilan, 'kpss'), tabanBelirsiz = belirsizMi(ilan, 'kpss.enAz');
     function sartYaz(s) { return s.tur + (s.enAz != null ? ' en az ' + sayiYaz(s.enAz) : ''); }
-    if (k.gerekli === false) ekle('bilgi', 'KPSS şartı yok: ilan metninde KPSS geçmiyor.');
-    else if (k.gerekli == null || !sartlar.length) ekle('oku', 'KPSS şartı bu ilanda kesin okunamadı; puan gerekip gerekmediğine ilandan bak.');
+    if (k.gerekli === false) ekle('bilgi', 'KPSS şartı yok: ilan metninde KPSS geçmiyor.', 'KPSS istemiyor.');
+    else if (k.gerekli == null || !sartlar.length) ekle('oku', 'KPSS şartı bu ilanda kesin okunamadı; puan gerekip gerekmediğine ilandan bak.', 'KPSS şartı kesin okunamadı.');
     else if (!benimTurler.length) {
       var istenen = sartlar.slice(0, 6).map(sartYaz).join(' · ') + (sartlar.length > 6 ? ' …' : '');
-      if (p.puanYok && !kpssBelirsiz) { kotu.eksik = true; ekle('kotu', 'Bu ilan KPSS puanı istiyor (' + istenen + '); profilinde KPSS puanın yok.'); }
-      else ekle('oku', 'Bu ilan KPSS puanı istiyor (' + istenen + '). Puanını profiline girersen tabanla karşılaştırırız.');
+      if (p.puanYok && !kpssBelirsiz) { kotu.eksik = true; ekle('kotu', 'Bu ilan KPSS puanı istiyor (' + istenen + '); profilinde KPSS puanın yok.', 'KPSS puanı istiyor, sende yok.'); }
+      else ekle('oku', 'Bu ilan KPSS puanı istiyor (' + istenen + '). Puanını profiline girersen tabanla karşılaştırırız.', 'KPSS puanı istiyor; puanını girersen karşılaştırırız.');
     } else {
       var eslesen = sartlar.filter(function (s) { return p.puanlar[s.tur] != null; });
       if (!eslesen.length) {
         var gecen = sartlar.slice(0, 8).map(function (s) { return s.tur; }).join(', ') + (sartlar.length > 8 ? ' …' : '');
         /* A grubu puan türü listeleri tablo hücrelerinden eksik okunabiliyor: lisans türü puanı olan adayda eleme yapılmaz. */
         var kariyer = (ilan.tur === 'uzman yardımcısı / kariyer meslek' || sartlar.some(function (s) { return s.tur !== 'P3' && s.tur !== 'P93' && s.tur !== 'P94'; })) && benimTurler.some(function (t) { return t !== 'P93' && t !== 'P94'; });
-        if (kpssBelirsiz || kariyer) ekle('oku', 'Puan türün (' + liste(benimTurler) + ') okunan listede yok (okunan: ' + gecen + '). Bu ilanda puan türü listesi eksik okunmuş olabilir; ilanı oku.');
-        else { kotu.turyok = true; ekle('kotu', 'Bu ilan ' + gecen + ' puan türünü istiyor; senin puan türün: ' + liste(benimTurler) + '.'); }
+        /* İlan senin öğrenim düzeyini sayıyor ama o düzeyin puan türü (P94/P93/P3) listede yok: okuma tutarsız, eleme yapılmaz. */
+        var benimB = { ortaogretim: 'P94', onlisans: 'P93', lisans: 'P3' }[p.ogrenim];
+        var tutarsiz = !!benimB && p.puanlar[benimB] != null && Array.isArray(ilan.ogrenim) && ilan.ogrenim.indexOf(p.ogrenim) >= 0 && !belirsizMi(ilan, 'ogrenim');
+        if (kpssBelirsiz || kariyer || tutarsiz) ekle('oku', 'Puan türün (' + liste(benimTurler) + ') okunan listede yok (okunan: ' + gecen + '). Bu ilanda puan türü listesi eksik okunmuş olabilir; ilanı oku.', 'Puan türün okunan listede yok; liste eksik okunmuş olabilir.');
+        else { kotu.turyok = true; ekle('kotu', 'Bu ilan ' + gecen + ' puan türünü istiyor; senin puan türün: ' + liste(benimTurler) + '.', sartlar.slice(0, 3).map(function (s) { return s.tur; }).join(', ') + (sartlar.length > 3 ? ' …' : '') + ' istiyor, sende ' + liste(benimTurler) + ' var.'); }
       } else {
         var gecti = false, alti = [], tabansiz = false;
         eslesen.forEach(function (s) {
           var puan = p.puanlar[s.tur];
-          if (s.enAz == null) { tabansiz = true; ekle('oku', s.tur + ' bu ilanda geçiyor ama taban puan okunamadı; senin puanın ' + sayiYaz(puan) + '. Tabanı ilandan gör.'); }
+          if (s.enAz == null) { tabansiz = true; ekle('oku', s.tur + ' bu ilanda geçiyor ama taban puan okunamadı; senin puanın ' + sayiYaz(puan) + '. Tabanı ilandan gör.', s.tur + ' tabanı okunamadı.'); }
           else if (puan >= s.enAz) {
             gecti = true;
-            ekle('iyi', s.tur + ' taban ' + sayiYaz(s.enAz) + ', senin puanın ' + sayiYaz(puan) + (puan === s.enAz ? ': tam taban puanındasın.' : ': tabanın üstünde.') + (tabanBelirsiz ? ' İlanda birden çok taban var, bu en düşüğü; bazı kadrolar daha yüksek puan isteyebilir.' : ''));
+            ekle('iyi', s.tur + ' taban ' + sayiYaz(s.enAz) + ', senin puanın ' + sayiYaz(puan) + (puan === s.enAz ? ': tam taban puanındasın.' : ': tabanın üstünde.') + (tabanBelirsiz ? ' İlanda birden çok taban var, bu en düşüğü; bazı kadrolar daha yüksek puan isteyebilir.' : ''),
+              s.tur + ' puanın yetiyor (taban ' + sayiYaz(s.enAz) + ', sen ' + sayiYaz(puan) + ').');
           } else alti.push(s);
         });
         if (!gecti && !tabansiz && alti.length) {
-          if (tabanBelirsiz) alti.forEach(function (s) { ekle('oku', s.tur + ' için okunan en düşük taban ' + sayiYaz(s.enAz) + ', senin puanın ' + sayiYaz(p.puanlar[s.tur]) + '. İlanda birden çok taban var; ilanı oku.'); });
-          else { kotu.kacti = true; alti.forEach(function (s) { ekle('kotu', s.tur + ' taban ' + sayiYaz(s.enAz) + ', senin puanın ' + sayiYaz(p.puanlar[s.tur]) + '.'); }); }
-        } else alti.forEach(function (s) { ekle('bilgi', s.tur + ' taban ' + sayiYaz(s.enAz) + ', senin puanın ' + sayiYaz(p.puanlar[s.tur]) + ': bu puan türüyle taban tutmuyor.'); });
+          if (tabanBelirsiz) alti.forEach(function (s) { ekle('oku', s.tur + ' için okunan en düşük taban ' + sayiYaz(s.enAz) + ', senin puanın ' + sayiYaz(p.puanlar[s.tur]) + '. İlanda birden çok taban var; ilanı oku.', s.tur + ' en düşük taban ' + sayiYaz(s.enAz) + ', sen ' + sayiYaz(p.puanlar[s.tur]) + '; birden çok taban var.'); });
+          else { kotu.kacti = true; alti.forEach(function (s) { ekle('kotu', s.tur + ' taban ' + sayiYaz(s.enAz) + ', senin puanın ' + sayiYaz(p.puanlar[s.tur]) + '.', s.tur + ' tabanı ' + sayiYaz(s.enAz) + ', senin puanın ' + sayiYaz(p.puanlar[s.tur]) + '.'); }); }
+        } else alti.forEach(function (s) { ekle('bilgi', s.tur + ' taban ' + sayiYaz(s.enAz) + ', senin puanın ' + sayiYaz(p.puanlar[s.tur]) + ': bu puan türüyle taban tutmuyor.', s.tur + ' ile taban tutmuyor.'); });
       }
     }
 
@@ -149,12 +162,12 @@
       var ben = 'Sen ' + yil + ' içinde ' + X + ' yaşını dolduruyorsun';
       var ustAsar = y.enCok != null && X >= y.enCok + 3, ustSinirda = y.enCok != null && !ustAsar && X >= y.enCok;
       var altAsar = y.enAz != null && X < y.enAz, altSinirda = y.enAz != null && X === y.enAz;
-      if (belirsizMi(ilan, 'yas')) ekle(ustAsar || ustSinirda || altAsar ? 'oku' : 'bilgi', 'Yaş sınırı kesin okunamadı (okunan: ' + sinir + '); bu sınır yalnız bazı kadrolar için olabilir. ' + ben + '; ilandan bak.');
-      else if (ustAsar || altAsar) { kotu.eksik = true; ekle('kotu', 'Yaş sınırı: ' + sinir + '. ' + ben + '; sınırın dışında görünüyor.'); }
-      else if (ustSinirda || altSinirda) ekle('oku', 'Yaş sınırı: ' + sinir + '. ' + ben + '. İlanın hangi tarihi esas aldığı burada bilinmiyor; sınırdasın, ilanı oku.');
-      else ekle('iyi', 'Yaş sınırı: ' + sinir + '. ' + ben + '; sınırın içinde.');
+      if (belirsizMi(ilan, 'yas')) ekle(ustAsar || ustSinirda || altAsar ? 'oku' : 'bilgi', 'Yaş sınırı kesin okunamadı (okunan: ' + sinir + '); bu sınır yalnız bazı kadrolar için olabilir. ' + ben + '; ilandan bak.', 'Yaş sınırı kesin okunamadı (' + sinir + ').');
+      else if (ustAsar || altAsar) { kotu.eksik = true; ekle('kotu', 'Yaş sınırı: ' + sinir + '. ' + ben + '; sınırın dışında görünüyor.', 'Yaş sınırı ' + sinir + '; bu yıl ' + X + ' oluyorsun.'); }
+      else if (ustSinirda || altSinirda) ekle('oku', 'Yaş sınırı: ' + sinir + '. ' + ben + '. İlanın hangi tarihi esas aldığı burada bilinmiyor; sınırdasın, ilanı oku.', 'Yaş sınırındasın (' + sinir + ').');
+      else ekle('iyi', 'Yaş sınırı: ' + sinir + '. ' + ben + '; sınırın içinde.', 'Yaşın sınırın içinde.');
     } else if (y && (y.enCok != null || y.enAz != null)) {
-      ekle('bilgi', 'Yaş sınırı' + (belirsizMi(ilan, 'yas') ? ' (kesin okunamadı)' : '') + ': ' + (y.enAz != null ? 'en az ' + y.enAz + ' ' : '') + (y.enCok != null ? 'en çok ' + y.enCok : '') + '. Doğum yılını profiline girersen karşılaştırırız.');
+      ekle('bilgi', 'Yaş sınırı' + (belirsizMi(ilan, 'yas') ? ' (kesin okunamadı)' : '') + ': ' + (y.enAz != null ? 'en az ' + y.enAz + ' ' : '') + (y.enCok != null ? 'en çok ' + y.enCok : '') + '. Doğum yılını profiline girersen karşılaştırırız.', 'Yaş sınırı var; doğum yılını girersen karşılaştırırız.');
     }
 
     /* sürücü belgesi: alan ilan düzeyinde; çok kadrolu ilanda her kadro istemeyebilir */
@@ -162,29 +175,70 @@
       var siniflar = ilan.ehliyet.join(', '), bildirdi = p.ehliyet.length || p.ehliyetYok;
       var birebir = ilan.ehliyet.some(function (s) { return p.ehliyet.indexOf(s) >= 0; });
       var denk = ilan.ehliyet.some(function (s) { return ehliyetKarsilar(s, p.ehliyet); });
-      if (belirsizMi(ilan, 'ehliyet')) ekle(denk ? 'bilgi' : 'oku', 'Sürücü belgesi şartı kesin okunamadı (okunan: ' + siniflar + '); ilandan bak.');
-      else if (!bildirdi) ekle('bilgi', 'İlanda sürücü belgesi geçiyor (' + siniflar + ' sınıfı). Ehliyet bilgini profiline girersen karşılaştırırız.');
-      else if (birebir) ekle('iyi', 'Sürücü belgesi: ilanda ' + siniflar + ' sınıfı geçiyor; sende ' + ilan.ehliyet.filter(function (s) { return p.ehliyet.indexOf(s) >= 0; }).join(', ') + ' var.' + (ilan.ehliyet.length > 1 ? ' Hangi kadronun hangisini istediğini ilandan gör.' : ''));
-      else if (denk) ekle('bilgi', 'Sürücü belgesi: ilanda ' + siniflar + ' sınıfı geçiyor. ÖSYM tercih kılavuzundaki denkliğe göre senin belgen (' + p.ehliyet.join(', ') + ') bunu karşılar; kurumun kabul ettiğini ilandan gör.');
-      else if (ilan.kontenjan === 1 && !belirsizMi(ilan, 'kontenjan')) { kotu.eksik = true; ekle('kotu', 'İstenen sürücü belgesi (' + siniflar + ' sınıfı) sende yok.'); }
-      else ekle('oku', 'İlandaki kadrolardan en az biri ' + siniflar + ' sınıfı sürücü belgesi istiyor; sende yok. Ehliyet istemeyen kadro olup olmadığını ilandan gör.');
+      if (belirsizMi(ilan, 'ehliyet')) ekle(denk ? 'bilgi' : 'oku', 'Sürücü belgesi şartı kesin okunamadı (okunan: ' + siniflar + '); ilandan bak.', 'Ehliyet şartı kesin okunamadı.');
+      else if (!bildirdi) ekle('bilgi', 'İlanda sürücü belgesi geçiyor (' + siniflar + ' sınıfı). Ehliyet bilgini profiline girersen karşılaştırırız.', 'Ehliyet geçiyor (' + siniflar + '); bilgini girersen karşılaştırırız.');
+      else if (birebir) ekle('iyi', 'Sürücü belgesi: ilanda ' + siniflar + ' sınıfı geçiyor; sende ' + ilan.ehliyet.filter(function (s) { return p.ehliyet.indexOf(s) >= 0; }).join(', ') + ' var.' + (ilan.ehliyet.length > 1 ? ' Hangi kadronun hangisini istediğini ilandan gör.' : ''), 'Ehliyetin tutuyor.');
+      else if (denk) ekle('bilgi', 'Sürücü belgesi: ilanda ' + siniflar + ' sınıfı geçiyor. ÖSYM tercih kılavuzundaki denkliğe göre senin belgen (' + p.ehliyet.join(', ') + ') bunu karşılar; kurumun kabul ettiğini ilandan gör.', 'Ehliyetin denk sayılıyor.');
+      else if (ilan.kontenjan === 1 && !belirsizMi(ilan, 'kontenjan')) { kotu.eksik = true; ekle('kotu', 'İstenen sürücü belgesi (' + siniflar + ' sınıfı) sende yok.', siniflar + ' sınıfı ehliyet istiyor, sende yok.'); }
+      else ekle('oku', 'İlandaki kadrolardan en az biri ' + siniflar + ' sınıfı sürücü belgesi istiyor; sende yok. Ehliyet istemeyen kadro olup olmadığını ilandan gör.', 'Bazı kadrolar ' + siniflar + ' sınıfı ehliyet istiyor, sende yok.');
     }
 
     /* belge / sertifika: yalnız bilgi (hangi kadro için olduğu bilinmez) */
     if (Array.isArray(ilan.sertifika) && ilan.sertifika.length) {
-      ekle('bilgi', 'İlanda geçen belgeler: ' + liste(ilan.sertifika) + '. Hangi kadro için istendiği burada bilinmiyor' + (belirsizMi(ilan, 'sertifika') ? ' ve liste kesin değil' : '') + '; ilandan bak.');
+      ekle('bilgi', 'İlanda geçen belgeler: ' + liste(ilan.sertifika) + '. Hangi kadro için istendiği burada bilinmiyor' + (belirsizMi(ilan, 'sertifika') ? ' ve liste kesin değil' : '') + '; ilandan bak.', 'İlanda belge geçiyor: ' + liste(ilan.sertifika) + '.');
     }
     /* il tercihi: şart değil, bilgi */
     if (p.iller.length && Array.isArray(ilan.iller) && ilan.iller.length && !ilan.iller.some(function (i) { return p.iller.indexOf(i) >= 0; })) {
-      ekle('bilgi', 'Görev yeri (kurum adından): ' + liste(ilan.iller) + '; tercih ettiğin iller arasında değil.');
+      ekle('bilgi', 'Görev yeri (kurum adından): ' + liste(ilan.iller) + '; tercih ettiğin iller arasında değil.', 'Görev yeri ' + liste(ilan.iller) + '; tercihlerinde yok.');
     }
-    /* bölüm şartı veride yok: tek, net cümle + resmî ilan bağlantısı (kartta gerekçenin yanında çizilir) */
+    /* bölüm şartı veride yok: tek, net cümle + resmî ilan bağlantısı (Ayrıntı içinde çizilir) */
     G.push({ t: 'bilgi', p: 1, bolum: 1, m: 'Bu ilanın bölüm şartını ilan metninden kontrol et' + (p.bolum ? ': bölümünün (' + p.bolum + ') arandığı burada okunamıyor.' : '; bu şart burada okunamıyor.'),
+      k: 'Bölüm şartına ilandan bak.',
       bag: typeof ilan.kaynakAdres === 'string' && /^https:\/\//.test(ilan.kaynakAdres) ? ilan.kaynakAdres : KAYNAK });
 
     var sinif = kotu.eksik ? 'eksik' : kotu.turyok ? 'turyok' : kotu.kacti ? 'kacti' : oku ? 'oku' : 'aday';
-    if (sinif === 'aday') G.push({ t: 'iyi', p: -1, m: 'Bilinen şartlarla çelişki yok. Bu kesin uygunluk demek değil; kesin şartlar için resmî ilanı oku.' });
+    if (sinif === 'aday') G.push({ t: 'iyi', p: -1, genel: 1, m: 'Bilinen şartlarla çelişki yok. Bu kesin uygunluk demek değil; kesin şartlar için resmî ilanı oku.', k: 'Bilinen şartlarla çelişki yok.' });
     return son(sinif);
+  }
+  /* Kartta tek satır: "Neden aday? / Neden değil? / Neden kararsız?" + en çok iki kısa gerekçe. */
+  function nedenBul(sinif, G) {
+    function kisa(t) { return G.filter(function (g) { return g.t === t && !g.bolum && !g.genel; }).slice(0, 2).map(function (g) { return g.k; }); }
+    var L;
+    if (sinif === 'aday') { L = kisa('iyi'); return { t: 'iyi', ad: 'Neden aday?', m: (L.length ? L.join(' ') : 'Bilinen şartlarla çelişki yok.') + ' Bölüm şartına ilandan bak.' }; }
+    if (TUTMUYOR.indexOf(sinif) >= 0) { L = kisa('kotu'); return { t: 'kotu', ad: 'Neden değil?', m: L.join(' ') }; }
+    if (sinif === 'oku') { L = kisa('oku'); return { t: 'oku', ad: 'Neden kararsız?', m: L.join(' ') }; }
+    L = G.filter(function (g) { return !g.bolum; });
+    if (!L.length) return null;
+    return { t: sinif === 'duzeltme' || sinif === 'iptal' ? 'oku' : 'bilgi', ad: sinif === 'duzeltme' || sinif === 'iptal' ? 'Dikkat' : 'Neden belli değil?', m: L[0].k };
+  }
+
+  /* ---------- liste süzgeci (saf işlev; ekran ve denemeler aynısını kullanır) ----------
+     s = {ara, sinif:''|sınıf|'tutmuyor', tur, ogrenim, il:''|'tercih'|il adı, sirala:'bit'|'yayin', yeni:bool}
+     → {liste:[ilan], ilDisi:n} */
+  function suzgec(ilanlar, D, s, p, yeniler) {
+    var q = tr(s.ara).trim(), ilDisi = 0;
+    var L = ilanlar.filter(function (i) {
+      var d = D[i.id];
+      if (s.sinif === 'tutmuyor') { if (!d || TUTMUYOR.indexOf(d.sinif) < 0) return false; }
+      else if (s.sinif && (!d || d.sinif !== s.sinif)) return false;
+      if (s.tur && i.tur !== s.tur) return false;
+      if (s.ogrenim && !(Array.isArray(i.ogrenim) && i.ogrenim.indexOf(s.ogrenim) >= 0)) return false;
+      if (s.yeni && !(yeniler && yeniler[i.id])) return false;
+      if (q && (i._ara || (i._ara = tr(i.kurum + ' ' + i.baslik))).indexOf(q) < 0) return false;
+      return true;
+    });
+    if (s.il) L = L.filter(function (i) {
+      if (!Array.isArray(i.iller) || !i.iller.length) return s.il === 'tercih';     // görev yeri bilinmeyen: tercih süzgecinde kalır
+      var uyar = s.il === 'tercih' ? i.iller.some(function (x) { return p.iller.indexOf(x) >= 0; }) : i.iller.indexOf(s.il) >= 0;
+      if (!uyar) ilDisi++;
+      return uyar;
+    });
+    L.sort(function (a, b) {
+      if (s.sirala === 'yayin' && a.yayin !== b.yayin) return (a.yayin || '') > (b.yayin || '') ? -1 : 1;
+      if (a.basvuru.bit !== b.basvuru.bit) return a.basvuru.bit < b.basvuru.bit ? -1 : 1;
+      return String(a.kurum).localeCompare(String(b.kurum), 'tr');
+    });
+    return { liste: L, ilDisi: ilDisi };
   }
 
   /* ---------- veri ---------- */
@@ -192,6 +246,7 @@
   function ilanBicim(j) {
     if (!j || !Array.isArray(j.ilanlar)) throw new Error('ilan biçimi');
     j.ilanlar = j.ilanlar.filter(function (i) { return i && i.id && i.kurum && i.basvuru && T.gecerli(i.basvuru.bit); });
+    j.ilanlar.forEach(function (i) { if (typeof i.baslik !== 'string') i.baslik = ''; if (typeof i.tur !== 'string') i.tur = 'diğer'; });
     return j;
   }
   /* Veri tasarrufu (madde 12): mobil veride ya da bağlantı türü bilinmezken ağa gitmez; sürümün önbelleğindeki son kayıtlı kopyayı gösterir.
@@ -219,7 +274,7 @@
     // Wi-Fi'ya geçildi: kayıtlı kopya gösteriliyorsa ya da liste bekliyorsa güncelle.
     if (!(kayitliKopya || wifiBekliyor) || !CM.ag || CM.ag.izin() !== 'evet') return;
     veri = null; yukleme = null; yuklemeHata = false;
-    yukle().then(function () { if (CM.ekran.aktif() === 'ilan' && CM.ekran.param() !== 'profil' && !ui.pencereAcik()) CM.ekran.yenile(); });
+    yukle().then(function () { if (CM.ekran.aktif() === 'ilan' && String(CM.ekran.param() || '').indexOf('profil') !== 0 && !ui.pencereAcik()) CM.ekran.yenile(); });
   });
   function isaretAl() {
     var o = V.al('takvimIsaret', {}) || {};
@@ -232,16 +287,31 @@
       fn(o);
     }, {});
   }
-  /* "Yeni" işareti: ilk açılışta hepsi görülmüş sayılır; sonraki açılışlarda ilk kez görülenler o gün boyunca "yeni". */
-  function goruleniIsle(ilanlar, bugun) {
-    var is = isaretAl(), ilk = !is.gorulen, eski = is.gorulen || {}, yeni = {}, degisti = ilk, yeniler = {};
+  /* "Yeni" işareti (saf): ilk açılışta hepsi görülmüş sayılır; sonraki ziyaretlerde ilk kez görülenler o gün boyunca "yeni".
+     → {yeniler:{id:true}, gorulen:{…}, degisti} */
+  function yeniBul(ilanlar, eskiGorulen, bugun) {
+    var ilk = !eskiGorulen, eski = eskiGorulen || {}, yeni = {}, degisti = ilk, yeniler = {};
     ilanlar.forEach(function (i) {
       if (eski[i.id]) { yeni[i.id] = eski[i.id]; if (eski[i.id] === bugun) yeniler[i.id] = true; }
       else { yeni[i.id] = ilk ? 'ilk' : bugun; degisti = true; if (!ilk) yeniler[i.id] = true; }
     });
     if (Object.keys(eski).length !== Object.keys(yeni).length) degisti = true;
-    if (degisti) V.degistir('takvimIsaret', function (o) { o.gorulen = yeni; }, {});
-    return yeniler;
+    return { yeniler: yeniler, gorulen: yeni, degisti: degisti };
+  }
+  function goruleniIsle(ilanlar, bugun) {
+    var r = yeniBul(ilanlar, isaretAl().gorulen, bugun);
+    if (r.degisti) V.degistir('takvimIsaret', function (o) { o.gorulen = r.gorulen; }, {});
+    return r.yeniler;
+  }
+  /* Son ziyaret günü (yalnız bu cihazda): "5 Aralık’tan beri 12 yeni ilan" satırı için. */
+  function ziyaretIsle(bugun) {
+    var z = V.hizli ? V.hizli.al('ilanZiyaret', null) : null;
+    if (!z || typeof z !== 'object') z = {};
+    if (z.son !== bugun) {
+      z = { son: bugun, onceki: T.gecerli(z.son) ? z.son : null };
+      if (V.hizli) V.hizli.koy('ilanZiyaret', z);
+    }
+    return T.gecerli(z.onceki) ? z.onceki : null;
   }
 
   function ilanIcs(i) {
@@ -258,10 +328,18 @@
   function disBag(adres, ad, sinif) {
     return el('a', { href: adres, target: '_blank', rel: 'noopener noreferrer', class: sinif || 'il-bag' }, ad, el('span', { class: 'gizli' }, ' (yeni sekmede açılır)'), ui.simge('baglanti', { boyut: 18 }));
   }
-  function kalanRozet(d) {
-    if (d.kalan == null) return null;
-    if (d.kalan < 0) return ui.rozet('Başvurusu bitti', '');
-    return ui.rozet(d.kalan === 0 ? 'Bugün son gün' : d.kalan === 1 ? 'Yarın son gün' : 'Son başvuruya ' + d.kalan + ' gün', d.kalan <= 3 ? 'kirmizi' : d.kalan <= 7 ? 'sari' : '');
+  /* Kalan gün metni: 'Bugün son gün' · 'Yarın son gün' · '5 gün kaldı' · 'Süresi doldu' */
+  function kalanYaz(kalan) {
+    if (kalan == null) return null;
+    if (kalan < 0) return { buyuk: 'Süresi', kucuk: 'doldu', tur: 'bitti' };
+    if (kalan === 0) return { buyuk: 'Bugün', kucuk: 'son gün', tur: 'yakin' };
+    if (kalan === 1) return { buyuk: 'Yarın', kucuk: 'son gün', tur: 'yakin' };
+    return { buyuk: String(kalan), kucuk: 'gün kaldı', tur: kalan <= 3 ? 'yakin' : kalan <= 7 ? 'orta' : '' };
+  }
+  function gunSayac(d) {
+    var k = kalanYaz(d.kalan);
+    if (!k) return null;
+    return el('span', { class: 'il-gun' + (k.tur ? ' il-gun-' + k.tur : '') }, el('b', { class: 'rakam' }, k.buyuk), ' ', el('small', k.kucuk));
   }
 
   /* ---------- ilan kartı ---------- */
@@ -271,7 +349,7 @@
   }
   function alanTablo(i) {
     function sat(ad, deger, alan) { return el('div', { class: 'il-alan' }, el('dt', ad), el('dd', deger, alan && belirsizMi(i, alan) ? el('span', { class: 'ikincil' }, ' · kesin değil') : null)); }
-    var yok = 'ilan metninde okunamadı ya da şart yok', k = i.kpss || {};
+    var yok = 'okunamadı ya da şart yok', k = i.kpss || {};
     var kp = k.gerekli === false ? 'ilan metninde KPSS geçmiyor' : (k.sartlar && k.sartlar.length ? k.sartlar.map(function (s) { return s.tur + (s.enAz != null ? ' en az ' + sayiYaz(s.enAz) : ' (taban okunamadı)'); }).join(' · ') : 'okunamadı');
     return el('dl', { class: 'il-alanlar' },
       sat('Başvuru', i.basvuru.metin ? i.basvuru.metin + ' (' + T.trTarih(i.basvuru.bit, { yil: true }) + ' son gün)' : T.trTarih(i.basvuru.bit, { yil: true })),
@@ -282,66 +360,69 @@
       sat('Sürücü belgesi', i.ehliyet && i.ehliyet.length ? i.ehliyet.join(', ') + ' sınıfı' : yok, 'ehliyet'),
       sat('Belgeler', i.sertifika && i.sertifika.length ? liste(i.sertifika) : yok, 'sertifika'),
       sat('Görev yeri', i.iller && i.iller.length ? liste(i.iller) + ' (kurum adından)' : 'burada bilinmiyor'),
-      sat('Bölüm / alan', 'burada okunamıyor; ilan metninden kontrol et'));
+      sat('Bölüm / alan', 'burada okunamıyor; ilandan bak'));
+  }
+  /* Ayrıntı gövdesi yalnız açılınca kurulur (109 kartta gereksiz düğüm üretmemek için). */
+  function ayrintiKur(i, d) {
+    var metinli = i.ayristirma === 'metin', L = d.gerekce;
+    return el('div', { class: 'yigin' },
+      L.length ? el('ul', { class: 'il-gerekce' }, L.map(gerekceOge)) : null,
+      metinli ? alanTablo(i) : null,
+      metinli ? el('p', { class: 'ikincil' }, 'Bilgiler ilanın tamamı içindir; her şart her kadro için geçerli olmayabilir.') : null);
   }
   function ilanKart(i, d, durum) {
     var izleniyor = durum.izlenen.indexOf(i.id) >= 0, gizli = durum.gizli.indexOf(i.id) >= 0;
-    var s = d.sinif ? SINIF[d.sinif] : null;
-    var bolumG = d.gerekce.filter(function (g) { return g.bolum; })[0];
-    var gerekceler = d.gerekce.filter(function (g) { return !g.bolum; });
-    var one = gerekceler.filter(function (g) { return g.t !== 'bilgi' || d.sinif === 'bilgi' || !d.sinif; }).slice(0, 2);
-    if (!one.length && gerekceler.length && d.sinif) one = gerekceler.slice(0, 1);
-    var kalanG = gerekceler.filter(function (g) { return one.indexOf(g) < 0; });
-    var metinli = i.ayristirma === 'metin';
-    var meta = [i.tur, i.kontenjan != null ? i.kontenjan + ' kişi' : null, i.iller && i.iller.length ? liste(i.iller) : null].filter(Boolean).join(' · ');
-    var ayrinti = (kalanG.length || metinli) ? ui.akordeon(metinli ? 'Bütün gerekçe ve okunan şartlar' : 'Bütün gerekçe', el('div', { class: 'yigin' },
-      kalanG.length ? el('ul', { class: 'il-gerekce' }, kalanG.map(gerekceOge)) : null,
-      metinli ? alanTablo(i) : null,
-      metinli ? el('p', { class: 'ikincil' }, 'Bu bilgiler ilanın tamamı içindir; ilanda birden çok kadro varsa her şart her kadro için geçerli olmayabilir.') : null)) : null;
+    var s = d.sinif ? SINIF[d.sinif] : null, n = d.neden;
+    var meta = [i.tur ? buyukBas(i.tur) : null, i.kontenjan != null ? i.kontenjan + ' kişi' : null, i.iller && i.iller.length ? liste(i.iller) : null].filter(Boolean);
+    var ayrinti = null;
+    if (d.gerekce.length || i.ayristirma === 'metin') {
+      var ic = el('div', { class: 'akordeon-ic' }), kuruldu = false;
+      ayrinti = el('details', { class: 'akordeon il-ayrinti' }, el('summary', 'Ayrıntı', ui.simge('okasagi', { boyut: 20 })), ic);
+      ayrinti.addEventListener('toggle', function () { if (ayrinti.open && !kuruldu) { kuruldu = true; ic.appendChild(ayrintiKur(i, d)); } });
+    }
     var ayniKurum = (d.sinif === 'duzeltme' || d.sinif === 'iptal') ? durum.hepsi.filter(function (x) { return x.kurum === i.kurum && x.id !== i.id && x.tur !== 'düzeltme ilanı' && x.tur !== 'iptal ilanı'; }) : [];
     return el('article', { class: 'il-kart' + (d.sinif ? ' il-s-' + d.sinif : '') + (izleniyor ? ' il-izlenen' : ''), 'aria-label': i.kurum + ', ' + i.baslik },
-      el('div', { class: 'il-rozetler' },
-        s ? ui.rozet(s.ad, s.rozet) : null,
-        kalanRozet(d),
-        durum.yeniler[i.id] ? ui.rozet('Yeni', 'mavi') : null,
-        izleniyor ? ui.rozet('İzliyorsun', 'iyi') : null,
-        i.ozelGrup && i.ozelGrup.length ? ui.rozet(liste(i.ozelGrup) + ' adaylar için', '') : null),
+      el('div', { class: 'il-ust' },
+        el('div', { class: 'il-rozetler' },
+          s ? ui.rozet(s.ad, s.rozet) : null,
+          durum.yeniler[i.id] ? ui.rozet('Yeni', 'mavi') : null,
+          izleniyor ? ui.rozet('İzliyorsun', 'iyi') : null,
+          i.ozelGrup && i.ozelGrup.length ? ui.rozet(liste(i.ozelGrup) + ' adaylar için', '') : null),
+        gunSayac(d)),
       el('h3', { class: 'il-kurum' }, i.kurum),
-      el('p', { class: 'il-baslik' }, i.baslik),
-      el('p', { class: 'ikincil' }, 'Son başvuru: ', el('b', { class: 'rakam' }, T.trTarih(i.basvuru.bit, { yil: true, gun: true })), meta ? ' · ' + meta : ''),
-      one.length ? el('ul', { class: 'il-gerekce' }, one.map(gerekceOge)) : null,
-      bolumG ? el('p', { class: 'ikincil il-bolum' }, bolumG.m, ' ', disBag(bolumG.bag, 'Resmî ilanı aç')) : null,
+      i.baslik ? el('p', { class: 'il-baslik' }, i.baslik) : null,
+      el('p', { class: 'ikincil il-meta' }, ui.simge('takvim', { boyut: 18 }), el('span', 'Son başvuru: ', el('b', { class: 'rakam' }, T.trTarih(i.basvuru.bit, { yil: true, gun: true })), meta.length ? ' · ' + meta.join(' · ') : '')),
+      n && n.m ? el('p', { class: 'il-neden il-n-' + n.t }, ui.simge(GEREKCE_SIMGE[n.t], { boyut: 20 }), el('span', el('b', n.ad + ' '), n.m)) : null,
       ayniKurum.length ? el('p', { class: 'ikincil' }, 'Aynı kurumun listedeki ilanı: ' + ayniKurum.map(function (x) { return x.baslik; }).join(' · ')) : null,
       ayrinti,
       el('div', { class: 'dugmeler il-eylem' },
         disBag(i.kaynakAdres || KAYNAK, 'Resmî ilanı aç', 'dugme ikinci kucuk'),
         d.bitti ? null : ui.dugme(izleniyor ? 'İzlemeyi bırak' : 'İzle', { etiket: i.kurum + ' ilanını ' + (izleniyor ? 'izlemeyi bırak' : 'izlemeye al'), sinif: 'kucuk', simge: izleniyor ? 'carpi' : 'bayrak', tikla: function () {
-          isaretDegistir(function (o) { var n = o.izlenen.indexOf(i.id); if (n >= 0) o.izlenen.splice(n, 1); else o.izlenen.push(i.id); }).then(function () {
+          isaretDegistir(function (o) { var x = o.izlenen.indexOf(i.id); if (x >= 0) o.izlenen.splice(x, 1); else o.izlenen.push(i.id); }).then(function () {
             ui.bildir(izleniyor ? 'İzlemeden çıkarıldı.' : 'İzlemeye alındı. Son başvuru gününü takvimine de ekleyebilirsin.'); CM.ekran.yenile();
           });
         } }),
         izleniyor && !d.bitti ? ui.dugme('Takvime ekle', { sinif: 'kucuk', simge: 'takvim', etiket: i.kurum + ' son başvuru gününü takvim dosyası olarak indir', tikla: function () { takvimeEkle([i], 'kahyon-ilan-' + i.id); } }) : null,
         ui.dugme(gizli ? 'Geri getir' : 'Gizle', { tur: 'sade', sinif: 'kucuk', etiket: i.kurum + ' ilanını ' + (gizli ? 'geri getir' : 'gizle'), tikla: function () {
-          function cevir() { return isaretDegistir(function (o) { var n = o.gizli.indexOf(i.id); if (n >= 0) o.gizli.splice(n, 1); else o.gizli.push(i.id); }).then(function () { CM.ekran.yenile(); }); }
+          function cevir() { return isaretDegistir(function (o) { var x = o.gizli.indexOf(i.id); if (x >= 0) o.gizli.splice(x, 1); else o.gizli.push(i.id); }).then(function () { CM.ekran.yenile(); }); }
           cevir().then(function () { ui.bildir(gizli ? 'İlan listeye geri geldi.' : 'İlan gizlendi.', gizli ? null : { geriAl: cevir }); });
-        } })),
-      el('p', { class: 'ikincil il-uyari' }, 'Şartların tamamı resmî ilandadır; başvurmadan önce oku.'));   // "bağlantı açılmazsa" yolu liste başında bir kez yazar (her kartta yinelenince liste duvar oluyordu)
+        } })));
   }
 
   /* ---------- liste ekranı ---------- */
-  var suz = { ara: '', sinif: '', tur: '', ogrenim: '', il: null, sirala: 'bit', sekme: 'liste', adet: 30, akademik: false };
+  var suz = { ara: '', sinif: '', tur: '', ogrenim: '', il: null, sirala: 'bit', sekme: 'liste', adet: 30, akademik: false, yeni: false };
   var AKADEMIK = 'akademik personel';
+  function suzTemizle() { suz.ara = ''; suz.sinif = ''; suz.tur = ''; suz.ogrenim = ''; suz.il = ''; suz.yeni = false; suz.adet = 30; }
 
   function osymKutu(p) {
     var bana = p.ogrenim === 'ortaogretim' ? 'Ortaöğretim mezunusun: Tablo-1’e ve P94 puanına bakılır.' : p.ogrenim === 'onlisans' ? 'Ön lisans mezunusun: Tablo-2’ye ve P93 puanına bakılır.' : p.ogrenim === 'lisans' ? 'Lisans mezunusun: Tablo-3’e ve P3 puanına bakılır.' : null;
-    return ui.akordeon('ÖSYM merkezî yerleştirme (KPSS tercih dönemi) bu listede yok', el('div', { class: 'yigin' },
-      el('p', 'Bu liste kurumların kendi ilanlarıdır. ÖSYM’nin merkezî yerleştirmesi ayrı bir yoldur: kurumlar boş kadrolarını ÖSYM’ye bildirir, ÖSYM tercih kılavuzunda yayımlar; sen ÖSYM’nin sistemi üzerinden tercih yaparsın, yerleştirme yalnız KPSS puanına ve tercih sırasına göre yapılır.'),
-      el('ul', { class: 'madde-liste' },
+    return ui.akordeon('ÖSYM merkezî yerleştirme bu listede yok', el('div', { class: 'yigin' },
+      ui.kutu('resmi', 'Ayrı bir yol', 'Merkezî yerleştirmede tercihini ÖSYM’nin sisteminden yaparsın; yalnız KPSS puanına ve tercih sırasına bakılır.', { neden: el('ul', { class: 'madde-liste' },
         el('li', ui.simge('tik', { boyut: 18 }), el('span', 'Puan türü: ortaöğretim P94, ön lisans P93, lisans P3.')),
-        el('li', ui.simge('tik', { boyut: 18 }), el('span', 'Kılavuzdaki tablolarda her kadronun yanında nitelik kodları yazar; en çok 30 tercih yapılır.')),
-        el('li', ui.simge('tik', { boyut: 18 }), el('span', 'Şartını taşımadığın kadroyu tercih edip yerleşirsen ataman yapılmaz; belgelerin tercih süresinin son günü elinde olmalı.'))),
+        el('li', ui.simge('tik', { boyut: 18 }), el('span', 'Kılavuzda her kadronun yanında nitelik kodları yazar; en çok 30 tercih yapılır.')),
+        el('li', ui.simge('tik', { boyut: 18 }), el('span', 'Şartını taşımadığın kadroya yerleşirsen ataman yapılmaz; belgelerin tercihin son günü elinde olmalı.'))), nedenAd: 'Nasıl işler?' }),
       bana ? el('p', el('b', bana)) : null,
-      el('p', { class: 'ikincil' }, 'Kaynak: ÖSYM KPSS-2025/2 Tercih Kılavuzu (18 Aralık 2025). Yeni dönemin kılavuzunda kurallar değişebilir; tercih tarihleri ve kılavuz için ÖSYM’nin duyurusunu izle. Burada taban puan tahmini yapılmaz.'),
+      el('p', { class: 'ikincil' }, 'Kaynak: ÖSYM KPSS-2025/2 Tercih Kılavuzu (18 Aralık 2025). Yeni dönemde kurallar değişebilir; burada taban puan tahmini yapılmaz.'),
       el('div', { class: 'dugmeler' }, disBag('https://www.osym.gov.tr/', 'ÖSYM duyuruları', 'dugme ikinci kucuk'), disBag('https://ais.osym.gov.tr/', 'ÖSYM tercih işlemleri', 'dugme ikinci kucuk'))));
   }
 
@@ -351,8 +432,9 @@
     if (program && program.indexOf('kpss') !== 0) kap.appendChild(el('p', { class: 'ikincil' }, 'Bu bölüm KPSS’ye hazırlananlar ve kamu ilanlarını izleyenler içindir.'));
 
     if (!veri || !veri.ilanlar.length) {
-      kap.appendChild(ui.kart(null, ui.bos({ simge: 'ilan', baslik: yukleme && !yuklemeHata && !veri ? 'İlanlar yükleniyor' : 'İlanlar yakında',
-        metin: yukleme && !yuklemeHata && !veri ? 'Birazdan burada olacak.' : (wifiBekliyor ? 'Veri tasarrufu açık: ilan listesi Wi-Fi’da yüklenir. ' + (kendiliginden() ? 'Wi-Fi’ya bağlanınca kendiliğinden gelir; istersen şimdi de yükleyebilirsin.' : 'Bu tarayıcı bağlantı türünü söylemiyor; Wi-Fi’dayken “Şimdi yükle”ye bas.') + ' Profilini şimdiden doldurabilirsin.' : 'İlan listesi şu an açılamadı. Profilini şimdiden doldurabilirsin; liste gelince sana göre ayrılır.'),
+      var bekliyor = yukleme && !yuklemeHata && !veri;
+      kap.appendChild(ui.kart(null, ui.bos({ simge: 'ilan', baslik: bekliyor ? 'İlanlar yükleniyor' : 'İlanlar yakında',
+        metin: bekliyor ? 'Birazdan burada olacak.' : (wifiBekliyor ? 'Veri tasarrufu açık: liste Wi-Fi’da yüklenir. ' + (kendiliginden() ? 'Wi-Fi’ya bağlanınca kendiliğinden gelir.' : 'Wi-Fi’dayken “Şimdi yükle”ye bas.') : 'Liste şu an açılamadı. Profilini şimdiden doldurabilirsin.'),
         eylem: { ad: dolu ? 'Profilimi düzelt' : 'Profilimi gir', tikla: function () { CM.ekran.git('ilan', 'profil'); } } }),
         wifiBekliyor ? el('div', { class: 'dugmeler' }, ui.dugme('Şimdi yükle', { tur: 'ikinci', simge: 'indir', tikla: simdiGuncelle })) : null,
         el('p', { class: 'ikincil' }, 'En güncel liste: ', disBag(KAYNAK, 'kamuilan.sbb.gov.tr'))));
@@ -360,16 +442,7 @@
       return;
     }
 
-    /* tazelik */
-    var gun = new Date(veri.sonGuncelleme), gunIso = isNaN(gun) ? null : T.iso(gun), yas = gunIso ? T.gunFark(bugun, gunIso) : null;
-    var saat = isNaN(gun) ? '' : ' ' + ('0' + gun.getHours()).slice(-2) + '.' + ('0' + gun.getMinutes()).slice(-2);
-    kap.appendChild(el('div', { class: 'il-tazelik' },
-      el('p', el('b', 'Son güncelleme: ' + (gunIso ? T.trTarih(gunIso, { yil: true }) + saat : 'bilinmiyor')), ' · İlanlar resmî kaynaktan belirli aralıklarla alınır; anlık değildir. En güncel liste: ', disBag(KAYNAK, 'kamuilan.sbb.gov.tr')),
-      kayitliKopya ? ui.bilgi('Veri tasarrufu açık: liste internetten güncellenmedi, cihazdaki son kayıtlı kopya gösteriliyor. ' + (kendiliginden() ? 'Wi-Fi’ya bağlanınca kendiliğinden güncellenir.' : 'Wi-Fi’dayken “Şimdi güncelle”ye bas.'), 'uyari') : null,
-      kayitliKopya ? el('div', { class: 'dugmeler' }, ui.dugme('Şimdi güncelle', { tur: 'ikinci', simge: 'tekrar', tikla: simdiGuncelle })) : null,
-      yas != null && yas > 10 ? ui.bilgi('Bu liste ' + yas + ' gündür güncellenmedi. Arada yeni ilanlar çıkmış, bazı tarihler değişmiş olabilir; başvurusu geçen ilanlar listeden kendiliğinden düştü. Güncel liste için resmî kaynağa bak.', 'uyari') : null));
-
-    var hepsi = veri.ilanlar, yeniler = goruleniIsle(hepsi, bugun);
+    var hepsi = veri.ilanlar, yeniler = goruleniIsle(hepsi, bugun), oncekiZiyaret = ziyaretIsle(bugun);
     var D = {}; hepsi.forEach(function (i) { D[i.id] = degerlendir(i, p, bugun); });
     var acik = hepsi.filter(function (i) { return !D[i.id].bitti; });
     var gorunur = acik.filter(function (i) { return is.gizli.indexOf(i.id) < 0; });
@@ -380,31 +453,52 @@
     if (akGizli) gorunur = gorunur.filter(function (i) { return i.tur !== AKADEMIK; });
     var durum = { izlenen: is.izlenen, gizli: is.gizli, yeniler: yeniler, hepsi: hepsi };
     var izlenenler = hepsi.filter(function (i) { return is.izlenen.indexOf(i.id) >= 0; });
+    var yeniSay = gorunur.filter(function (i) { return yeniler[i.id]; }).length;
+    if (!yeniSay) suz.yeni = false;
     if (suz.il === null) suz.il = p.iller.length ? 'tercih' : '';
     if (suz.il === 'tercih' && !p.iller.length) suz.il = '';
+
+    /* tazelik: tek kutu (resmî kaynak) */
+    var gun = new Date(veri.sonGuncelleme), gunIso = isNaN(gun) ? null : T.iso(gun), yas = gunIso ? T.gunFark(bugun, gunIso) : null;
+    var saat = isNaN(gun) ? '' : ' ' + ('0' + gun.getHours()).slice(-2) + '.' + ('0' + gun.getMinutes()).slice(-2);
+    var eskidi = yas != null && yas > 10;
+    kap.appendChild(ui.kutu(eskidi || kayitliKopya ? 'dikkat' : 'resmi',
+      'Son güncelleme: ' + (gunIso ? T.trTarih(gunIso, { yil: true }) + saat : 'bilinmiyor'),
+      el('div', { class: 'il-taze' }, el('p', eskidi ? 'Liste ' + yas + ' gündür güncellenmedi; güncel hâli için resmî kaynağa bak.' : kayitliKopya ? 'Veri tasarrufu açık: cihazdaki son kopya gösteriliyor.' : 'Başvurmadan önce şartları resmî ilandan oku.'), disBag(KAYNAK, 'kamuilan.sbb.gov.tr')),
+      { neden: el('div', { class: 'yigin sik' },
+        el('p', 'İlanlar resmî kaynaktan belirli aralıklarla alınır; anlık değildir. Başvurusu geçen ilan listeden kendiliğinden düşer.'),
+        el('p', 'Bir ilanın bağlantısı açılmazsa kaynak sitede kurum adını ara.'),
+        kayitliKopya ? el('div', { class: 'dugmeler' }, ui.dugme('Şimdi güncelle', { tur: 'ikinci', sinif: 'kucuk', simge: 'tekrar', tikla: simdiGuncelle })) : null), nedenAd: 'Liste nasıl güncellenir?' }));
 
     /* profil özeti / çağrısı */
     if (!dolu) {
       kap.appendChild(el('section', { class: 'kart vurgu' },
-        el('h2', { class: 'kart-baslik' }, 'Profilini gir, sana göre ayıralım'),
-        el('p', 'Öğrenim düzeyini ve KPSS puanını yazarsan her ilanın yanında “aday olabilirsin”, “puan şartı karşılanmıyor” gibi bir sonuç ve gerekçesi görünür. Şimdilik ' + gorunur.length + ' açık ilanın hepsi sırayla listeleniyor.'),
-        el('div', { class: 'dugmeler' }, ui.dugme('Profilimi gir', { tur: 'ana', simge: 'kisi', tikla: function () { CM.ekran.git('ilan', 'profil'); } })),
-        el('p', { class: 'ikincil' }, 'Bu bilgiler yalnız bu cihazda durur, hiçbir paylaşıma girmez.')));
+        ui.baslik('kisi', 'Profilini gir, sana göre ayıralım'),
+        el('p', 'Her ilanın yanında “neden aday, neden değil” yazar. Şimdilik ' + gorunur.length + ' açık ilan sırayla duruyor.'),
+        el('div', { class: 'dugmeler' },
+          ui.dugme('Profilimi gir', { tur: 'ana', simge: 'kisi', tikla: function () { CM.ekran.git('ilan', 'profil'); } }),
+          ui.dugme('Özgeçmişimden doldur', { tur: 'ikinci', simge: 'belge', tikla: function () { CM.ekran.git('ilan', 'profil-ozgecmis'); } })),
+        el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Hiçbir paylaşıma girmez.'))));
     } else {
       var say = {}; gorunur.forEach(function (i) { var s = D[i.id].sinif; say[s] = (say[s] || 0) + 1; });
       var adaylar = gorunur.filter(function (i) { return D[i.id].sinif === 'aday'; }).sort(function (a, b) { return a.basvuru.bit < b.basvuru.bit ? -1 : 1; });
+      var tutmuyor = (say.eksik || 0) + (say.turyok || 0) + (say.kacti || 0);
       var ozet = [p.ogrenim ? OGRENIM_AD[p.ogrenim] : null, Object.keys(p.puanlar).map(function (k) { return k + ' ' + sayiYaz(p.puanlar[k]); }).join(', ') || (p.puanYok ? 'KPSS puanı yok' : null), p.dogumYili ? 'doğum ' + p.dogumYili : null, p.ehliyet.length ? 'ehliyet ' + p.ehliyet.join(', ') : null, p.iller.length ? liste(p.iller) : null].filter(Boolean).join(' · ');
+      var kutucuk = function (n, ad, sinif, kod) {
+        return el('button', { type: 'button', class: 'il-sayi il-sayi-' + sinif, 'aria-pressed': suz.sinif === kod ? 'true' : 'false', 'aria-label': n + ' ilan: ' + ad + '. Listeyi buna göre süz.',
+          onclick: function () { suz.sinif = suz.sinif === kod ? '' : kod; suz.sekme = 'liste'; suz.adet = 30; CM.ekran.yenile(); } }, el('b', { class: 'rakam' }, String(n)), el('span', ad));
+      };
+      var enYakin = adaylar[0] ? kalanYaz(D[adaylar[0].id].kalan) : null;
       kap.appendChild(el('section', { class: 'kart vurgu il-ozet' },
-        el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Sana göre'), ui.dugme('Profilimi düzelt', { sinif: 'kucuk', simge: 'kalem', tikla: function () { CM.ekran.git('ilan', 'profil'); } })),
-        el('div', { class: 'il-ozet-govde' },
-          el('div', { class: 'il-ozet-sayi' }, el('span', { class: 'buyuk-sayi rakam' }, String(adaylar.length)), el('span', { class: 'ikincil' }, 'ilanda bilinen şartlarla çelişki yok')),
-          el('div', { class: 'yigin sik' },
-            adaylar.length ? el('p', 'En yakın son başvuru: ', el('b', T.trTarih(adaylar[0].basvuru.bit, { gun: true })), ' (' + (D[adaylar[0].id].kalan === 0 ? 'bugün' : D[adaylar[0].id].kalan + ' gün') + ') · ' + adaylar[0].kurum) : el('p', 'Şu an bilinen şartlarla çelişmeyen açık ilan görünmüyor. “Kararsız” ve “Bilgi eksik” olanlara da göz at; liste her güncellemede değişir.'),
-            say.oku ? el('p', { class: 'ikincil' }, say.oku + ' ilanda kesin konuşamıyoruz; ilanı okuman gerekiyor.') : null,
-            el('p', { class: 'ikincil' }, 'Profilin: ' + ozet))),
-        el('div', { class: 'dugmeler' },
-          adaylar.length ? ui.dugme('Aday olabileceklerimi göster', { tur: 'ana', tikla: function () { suz.sinif = 'aday'; suz.sekme = 'liste'; suz.adet = 30; CM.ekran.yenile(); } }) : null),
-        el('p', { class: 'ikincil' }, '“Aday olabilirsin” kesin uygunluk değildir: bölüm şartı ve kadroya özel şartlar burada okunamıyor. Başvurmadan önce resmî ilanı oku. Bir ilanın şartı tutmuyorsa bu senin değerini göstermez; her dönem yeni ilanlar çıkar.')));
+        el('div', { class: 'kart-ust' }, ui.baslik('hedef', 'Sana göre'), ui.dugme('Profilimi düzelt', { sinif: 'kucuk', simge: 'kalem', tikla: function () { CM.ekran.git('ilan', 'profil'); } })),
+        el('div', { class: 'il-sayilar' },
+          kutucuk(adaylar.length, 'aday olabilirsin', 'iyi', 'aday'),
+          kutucuk(say.oku || 0, 'kararsız: ilanı oku', 'oku', 'oku'),
+          kutucuk(tutmuyor, 'şartı tutmuyor', 'kotu', 'tutmuyor')),
+        adaylar.length ? el('p', 'En yakın son başvuru: ', el('b', adaylar[0].kurum), ' · ' + (enYakin ? (enYakin.buyuk + ' ' + enYakin.kucuk).toLocaleLowerCase('tr') : '') + '.')
+          : el('p', 'Şu an bilinen şartlarla çelişmeyen açık ilan yok. Liste her güncellemede değişir.'),
+        el('p', { class: 'ikincil' }, 'Profilin: ' + ozet),
+        ui.neden(null, '“Aday olabilirsin” kesin uygunluk değildir: bölüm şartı ve kadroya özel şartlar burada okunamıyor. Bir ilanın şartı tutmuyorsa bu senin değerini göstermez; her dönem yeni ilanlar çıkar.', { ad: '“Aday” ne demek?' })));
     }
 
     /* sekmeler */
@@ -412,14 +506,15 @@
     kap.appendChild(sekme);
 
     if (suz.sekme === 'izlenen') {
-      if (!izlenenler.length) kap.appendChild(ui.kart(null, ui.bos({ simge: 'bayrak', baslik: 'İzlediğin ilan yok', metin: 'Bir ilanı izlemeye alınca son başvuru günüyle burada durur; takvimine de ekleyebilirsin.', eylem: { ad: 'Açık ilanlara dön', tikla: function () { suz.sekme = 'liste'; CM.ekran.yenile(); } } })));
+      if (!izlenenler.length) kap.appendChild(ui.kart(null, ui.davet({ simge: 'bayrak', metin: 'İzlediğin ilan yok. Bir ilanı izlemeye alınca son başvuru günüyle burada durur.', eylem: { ad: 'Açık ilanlara dön', simge: 'oksag', tikla: function () { suz.sekme = 'liste'; CM.ekran.yenile(); } } })));
       else {
         var acikIz = izlenenler.filter(function (i) { return !D[i.id].bitti; }).sort(function (a, b) { return a.basvuru.bit < b.basvuru.bit ? -1 : 1; });
         var bitenIz = izlenenler.filter(function (i) { return D[i.id].bitti; });
         if (acikIz.length) kap.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Hepsinin son gününü takvime ekle', { simge: 'takvim', tikla: function () { takvimeEkle(acikIz, 'kahyon-izledigim-ilanlar'); } })));
-        kap.appendChild(el('div', { class: 'il-izgara' }, acikIz.concat(bitenIz).map(function (i) { return ilanKart(i, D[i.id], durum); })));
+        if (acikIz.length) kap.appendChild(el('div', { class: 'il-izgara' }, acikIz.map(function (i) { return ilanKart(i, D[i.id], durum); })));
+        if (bitenIz.length) kap.appendChild(ui.akordeon('Süresi dolanlar (' + bitenIz.length + ')', el('div', { class: 'il-izgara' }, bitenIz.map(function (i) { return ilanKart(i, D[i.id], durum); })), { acik: !acikIz.length }));
         var kayip = is.izlenen.length - izlenenler.length;
-        if (kayip > 0) kap.appendChild(el('p', { class: 'ikincil' }, kayip + ' izlediğin ilan kaynaktaki listeden kalktı (başvurusu bitmiş ya da kaldırılmış olabilir).'));
+        if (kayip > 0) kap.appendChild(el('p', { class: 'ikincil' }, kayip + ' izlediğin ilan kaynaktaki listeden kalktı.'));
       }
       kap.appendChild(osymKutu(p));
       return;
@@ -429,70 +524,374 @@
     var turler = [], ilSecenek = [];
     gorunur.forEach(function (i) { if (turler.indexOf(i.tur) < 0) turler.push(i.tur); (i.iller || []).forEach(function (x) { if (ilSecenek.indexOf(x) < 0) ilSecenek.push(x); }); });
     turler.sort(function (a, b) { return a.localeCompare(b, 'tr'); }); ilSecenek.sort(function (a, b) { return a.localeCompare(b, 'tr'); });
-    var listeKap = el('div', { class: 'il-liste-kap' }), sayac = el('p', { class: 'ikincil', role: 'status', 'aria-live': 'polite' });
+    var sayac = el('p', { class: 'ikincil', role: 'status', 'aria-live': 'polite' });
+    /* Liste kabı kalıcıdır: süzgeç değişince yalnız içindeki sıra/görünürlük güncellenir. */
+    var notEl = el('p', { class: 'il-not', hidden: true }), izgara = el('div', { class: 'il-izgara' });
+    var bosEl = ui.kart(null, ui.davet({ simge: 'ilan', metin: 'Bu süzgeçle ilan çıkmadı.', eylem: { ad: 'Süzgeçleri temizle', simge: 'tekrar', tikla: function () { suzTemizle(); CM.ekran.yenile(); } } }));
+    bosEl.hidden = true;
+    var dahaDugme = ui.dugme('', { tikla: function () { suz.adet += 30; listeyiCiz(); } }), dahaEl = el('div', { class: 'dugmeler il-daha', hidden: true }, dahaDugme);
+    var listeKap = el('div', { class: 'il-liste-kap' }, notEl, bosEl, izgara, dahaEl);
+    var kartlar = {};
+    function kartAl(i) { return kartlar[i.id] || (kartlar[i.id] = ilanKart(i, D[i.id], durum)); }
+
     function sinifCipler() {
       if (!dolu) return null;
       var sy = {}; gorunur.forEach(function (i) { var s = D[i.id].sinif; sy[s] = (sy[s] || 0) + 1; });
       var sec = [{ deger: '', ad: 'Hepsi' }].concat(SINIF_SIRA.filter(function (k) { return sy[k]; }).map(function (k) { return { deger: k, ad: SINIF[k].ad + ' (' + sy[k] + ')' }; }));
+      if (suz.sinif === 'tutmuyor') sec.push({ deger: 'tutmuyor', ad: 'Şartı tutmayanlar' });
       return ui.alan('Sonuç', ui.cipSecim({ etiket: 'Sonuç sınıfı', secenekler: sec, secili: suz.sinif, degisti: function (v) { suz.sinif = v || ''; suz.adet = 30; listeyiCiz(); } }));
     }
     var ara = ui.girdi({ tur: 'search', deger: suz.ara, yer: 'Kurum ya da başlık ara', en: 60, 'aria-label': 'Kurum ya da başlık ara' });
     var araZaman = null;
-    ara.addEventListener('input', function () { clearTimeout(araZaman); araZaman = setTimeout(function () { suz.ara = ara.value; suz.adet = 30; listeyiCiz(); }, 180); });
-    var turSec = ui.secim({ secenekler: turler.map(function (x) { return [x, x.charAt(0).toLocaleUpperCase('tr') + x.slice(1)]; }), bosAd: 'Bütün türler', secili: suz.tur, degisti: function (v) { suz.tur = v; suz.adet = 30; listeyiCiz(); } });
+    ara.addEventListener('input', function () { clearTimeout(araZaman); araZaman = setTimeout(function () { suz.ara = ara.value; suz.adet = 30; listeyiCiz(); }, 150); });
+    var turSec = ui.secim({ secenekler: turler.map(function (x) { return [x, buyukBas(x)]; }), bosAd: 'Bütün türler', secili: suz.tur, degisti: function (v) { suz.tur = v; suz.adet = 30; listeyiCiz(); } });
     var ogrSec = ui.secim({ secenekler: [['ortaogretim', 'Ortaöğretim geçenler'], ['onlisans', 'Ön lisans geçenler'], ['lisans', 'Lisans geçenler']], bosAd: 'Bütün düzeyler', secili: suz.ogrenim, degisti: function (v) { suz.ogrenim = v; suz.adet = 30; listeyiCiz(); } });
     var ilSec = ui.secim({ secenekler: (p.iller.length ? [['tercih', 'Tercih ettiğim iller']] : []).concat(ilSecenek.map(function (x) { return [x, x]; })), bosAd: 'Bütün iller', secili: suz.il, degisti: function (v) { suz.il = v; suz.adet = 30; listeyiCiz(); } });
     var sirSec = ui.secim({ secenekler: [['bit', 'Son başvurusu yaklaşan önce'], ['yayin', 'Yeni yayımlanan önce']], secili: suz.sirala, degisti: function (v) { suz.sirala = v; listeyiCiz(); } });
-    var suzKart = el('section', { class: 'kart il-suzgec' },
+    var hizliCipler = el('div', { class: 'cipler' },
+      yeniSay ? el('button', { type: 'button', class: 'cip', 'aria-pressed': suz.yeni ? 'true' : 'false',
+        onclick: function () { suz.yeni = !suz.yeni; this.setAttribute('aria-pressed', suz.yeni ? 'true' : 'false'); suz.adet = 30; listeyiCiz(); } }, 'Yalnız yeniler (' + yeniSay + ')') : null,
+      dolu && akSay ? el('button', { type: 'button', class: 'cip', 'aria-pressed': suz.akademik ? 'true' : 'false', title: 'Bu ilanların şartları buradan okunamıyor; yalnız başlıkla görünür.',
+        onclick: function () { suz.akademik = !suz.akademik; if (!suz.akademik && suz.tur === AKADEMIK) suz.tur = ''; suz.adet = 30; CM.ekran.yenile(); } },
+        'Akademik personel ilanları (' + akSay + ')') : null);
+    var suzAcik = !!(suz.tur || suz.ogrenim || suz.il || suz.sirala !== 'bit' || (suz.sinif && suz.sinif !== 'tutmuyor' && suz.sinif !== 'aday' && suz.sinif !== 'oku'));
+    var suzKart = el('section', { class: 'kart il-suzgec', 'aria-label': 'Süzgeçler' },
       ui.alan('Ara', ara),
-      sinifCipler(),
-      dolu && akSay ? el('div', { class: 'yigin sik' },
-        el('div', { class: 'cipler' }, el('button', { type: 'button', class: 'cip', 'aria-pressed': suz.akademik ? 'true' : 'false',
-          onclick: function () { suz.akademik = !suz.akademik; if (!suz.akademik && suz.tur === AKADEMIK) suz.tur = ''; suz.adet = 30; CM.ekran.yenile(); } },
-          'Akademik personel ilanları (' + akSay + ')')),
-        el('p', { class: 'ikincil' }, suz.akademik ? 'Akademik personel ilanları listede. Bu ilanların şartları buradan okunamıyor; yalnız başlıkla görünür.' : 'Akademik personel ilanları şimdilik listede yok; görmek için çipe dokun.')) : null,
-      ui.akordeon('Tür, öğrenim, il ve sıralama', el('div', { class: 'form-izgara' }, ui.alan('Tür', turSec), ui.alan('Öğrenim', ogrSec), ui.alan('İl', ilSec), ui.alan('Sıra', sirSec), el('p', { class: 'ikincil il-tam' }, 'İl yalnız kurum adından bilinir; çoğu ilanda görev yeri burada yoktur.')), { acik: !!(suz.tur || suz.ogrenim || suz.il || suz.sirala !== 'bit') || window.innerWidth >= 900 }),
+      hizliCipler.firstChild ? hizliCipler : null,
+      yeniSay && oncekiZiyaret ? el('p', { class: 'ikincil' }, T.trTarih(oncekiZiyaret) + ' günkü bakışından beri ' + yeniSay + ' yeni ilan var.') : null,
+      ui.akordeon('Süzgeçler ve sıralama', el('div', { class: 'yigin' },
+        sinifCipler(),
+        el('div', { class: 'form-izgara' }, ui.alan('Tür', turSec), ui.alan('Öğrenim', ogrSec), ui.alan('İl', ilSec), ui.alan('Sıra', sirSec), el('p', { class: 'ikincil il-tam' }, 'İl yalnız kurum adından bilinir; çoğu ilanda görev yeri burada yoktur.'))), { acik: suzAcik }),
       sayac);
     kap.appendChild(suzKart);
     kap.appendChild(listeKap);
 
     function listeyiCiz() {
-      var q = tr(suz.ara).trim();
-      var L = gorunur.filter(function (i) {
-        if (suz.sinif && D[i.id].sinif !== suz.sinif) return false;
-        if (suz.tur && i.tur !== suz.tur) return false;
-        if (suz.ogrenim && !(Array.isArray(i.ogrenim) && i.ogrenim.indexOf(suz.ogrenim) >= 0)) return false;
-        if (q && tr(i.kurum + ' ' + i.baslik).indexOf(q) < 0) return false;
-        return true;
-      });
-      var ilDisi = 0;
-      if (suz.il) L = L.filter(function (i) {
-        if (!Array.isArray(i.iller) || !i.iller.length) return suz.il === 'tercih';     // görev yeri bilinmeyen: tercih süzgecinde kalır
-        var uyar = suz.il === 'tercih' ? i.iller.some(function (x) { return p.iller.indexOf(x) >= 0; }) : i.iller.indexOf(suz.il) >= 0;
-        if (!uyar) ilDisi++;
-        return uyar;
-      });
-      L.sort(function (a, b) {
-        if (suz.sirala === 'yayin' && a.yayin !== b.yayin) return (a.yayin || '') > (b.yayin || '') ? -1 : 1;
-        if (a.basvuru.bit !== b.basvuru.bit) return a.basvuru.bit < b.basvuru.bit ? -1 : 1;
-        return a.kurum.localeCompare(b.kurum, 'tr');
-      });
-      ui.bosalt(listeKap);
-      sayac.textContent = L.length + ' ilan gösteriliyor' + (L.length !== gorunur.length ? ' (açık ' + gorunur.length + ' ilandan)' : '') + '.' + (suz.il === 'tercih' ? ' Görev yeri bilinmeyen ilanlar da listede.' : '') + (L.length ? ' Bir ilanın bağlantısı açılmazsa kaynak sitede (kamuilan.sbb.gov.tr) kurum adını ara.' : '');
-      if (suz.il === 'tercih' && ilDisi) listeKap.appendChild(el('p', { class: 'il-not' }, ilDisi + ' ilan tercih ettiğin iller dışında olduğu için gizli. ', el('button', { type: 'button', class: 'dugme sade kucuk', onclick: function () { suz.il = ''; ilSec.value = ''; listeyiCiz(); } }, 'Bütün illeri göster')));
-      if (!L.length) {
-        listeKap.appendChild(ui.kart(null, ui.bos({ simge: 'ilan', baslik: 'Bu süzgeçle ilan çıkmadı', metin: 'Süzgeçleri temizleyince açık ilanların hepsi yeniden görünür.', eylem: { ad: 'Süzgeçleri temizle', tikla: function () { suz.ara = ''; suz.sinif = ''; suz.tur = ''; suz.ogrenim = ''; suz.il = ''; suz.adet = 30; CM.ekran.yenile(); } } })));
-        return;
+      var r = suzgec(gorunur, D, suz, p, yeniler), L = r.liste, i, n, dugum;
+      sayac.textContent = L.length + ' ilan gösteriliyor' + (L.length !== gorunur.length ? ' (açık ' + gorunur.length + ' ilandan)' : '') + '.' + (suz.il === 'tercih' ? ' Görev yeri bilinmeyenler de listede.' : '');
+      if (suz.il === 'tercih' && r.ilDisi) {
+        ui.bosalt(notEl);
+        notEl.appendChild(document.createTextNode(r.ilDisi + ' ilan tercih ettiğin iller dışında olduğu için gizli. '));
+        notEl.appendChild(el('button', { type: 'button', class: 'dugme sade kucuk', onclick: function () { suz.il = ''; ilSec.value = ''; listeyiCiz(); } }, 'Bütün illeri göster'));
+        notEl.hidden = false;
+      } else notEl.hidden = true;
+      bosEl.hidden = L.length > 0;
+      /* Kart düğümleri bir kez üretilir; burada yalnız sıra düzeltilir, fazlası çıkarılır. */
+      n = Math.min(L.length, suz.adet);
+      for (i = 0; i < n; i++) {
+        dugum = kartAl(L[i]);
+        if (izgara.children[i] !== dugum) izgara.insertBefore(dugum, izgara.children[i] || null);
       }
-      listeKap.appendChild(el('div', { class: 'il-izgara' }, L.slice(0, suz.adet).map(function (i) { return ilanKart(i, D[i.id], durum); })));
-      if (L.length > suz.adet) listeKap.appendChild(el('div', { class: 'dugmeler il-daha' }, ui.dugme('Daha fazla göster (' + (L.length - suz.adet) + ' ilan daha)', { tikla: function () { suz.adet += 30; listeyiCiz(); } })));
+      while (izgara.children.length > n) izgara.removeChild(izgara.lastChild);
+      izgara.hidden = !n;
+      if (L.length > suz.adet) { dahaDugme.textContent = 'Daha fazla göster (' + (L.length - suz.adet) + ' ilan daha)'; dahaEl.hidden = false; } else dahaEl.hidden = true;
     }
     listeyiCiz();
 
     /* gizlenenler */
     var gizliler = acik.filter(function (i) { return is.gizli.indexOf(i.id) >= 0; });
-    if (gizliler.length) kap.appendChild(ui.akordeon('Gizlediklerin (' + gizliler.length + ')', el('div', { class: 'il-izgara' }, gizliler.map(function (i) { return ilanKart(i, D[i.id], durum); }))));
+    if (gizliler.length) {
+      var gIc = el('div', { class: 'il-izgara' }), gKuruldu = false;
+      var gAk = ui.akordeon('Gizlediklerin (' + gizliler.length + ')', gIc);
+      gAk.addEventListener('toggle', function () { if (gAk.open && !gKuruldu) { gKuruldu = true; gizliler.forEach(function (i) { gIc.appendChild(ilanKart(i, D[i.id], durum)); }); } });
+      kap.appendChild(gAk);
+    }
     kap.appendChild(osymKutu(p));
+    return function () { clearTimeout(araZaman); };
+  }
+
+  /* ---------- özgeçmişten doldur (yalnız yerel kurallar; metin saklanmaz, gönderilmez) ----------
+     ozgecmisCoz(metin, {bolumler:[ilanlardaki bölüm adları], yil:bugünün yılı})
+       → {oneriler:[{alan, ad, deger, yaz, kanit}], okunamayan:[ad]}
+     alan: ogrenim | bolum | mezunYili | ehliyet | ehliyetYok | sertifika | puan
+     Kural: emin olunmayan alan önerilmez (tahmin yok). Her öneri, dayandığı satırı (kanit) taşır. */
+  var KAT = { 'ı': 'i', 'ç': 'c', 'ğ': 'g', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u', '’': '\'', '‘': '\'', '–': '-', '—': '-' };
+  /* Harf harf katlama: uzunluk değişmez (özgün metinle aynı konumlar). Türkçe harfsiz yazılmış özgeçmişler de okunur. */
+  function kat(s) {
+    var c = '', i, h;
+    for (i = 0; i < s.length; i++) {
+      h = s.charAt(i);
+      h = h === 'İ' || h === 'I' ? 'i' : h.toLocaleLowerCase('tr');
+      if (h.length !== 1) h = h.charAt(0);
+      c += KAT[h] || h;
+    }
+    return c;
+  }
+  var OZ_AY = '(?:ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)';
+  var OZ_YOK = /(^|[^a-z])(yok|yoktur|bulunmuyor|bulunmamaktadir|almadim|sahip degil|degilim|mevcut degil)([^a-z]|$)/;
+  var OZ_DEVAM = /(devam|halen|hala |ogrencisi|ogrenciyim|okuyorum|okumaktayim|terk|birakt|dondur|yarida|yarim|tamamlanmadi|tamamlamadim|kayit sil|ayrildim)/;
+  var OZ_EGITIM_BASLIK = /^(egitim|ogrenim|egitim bilgileri|ogrenim bilgileri|ogrenim durumu|egitim durumu|egitim gecmisi|akademik gecmis|education)[\s:.-]*$/;
+  var OZ_DIGER_BASLIK = /^(is deneyimi|is deneyimleri|deneyim|deneyimler|tecrube|is tecrubesi|calisma gecmisi|sertifika|sertifikalar|kurs|kurslar|kurs ve sertifikalar|beceri|beceriler|yetenek|yetenekler|yetkinlik|yetkinlikler|referans|referanslar|kisisel bilgiler|iletisim|iletisim bilgileri|hobi|hobiler|ilgi alanlari|yabanci dil|yabanci diller|diller|projeler|hakkimda|ozet|bilgisayar|bilgisayar bilgisi|ehliyet|surucu belgesi|askerlik|sinavlar|sinav sonuclari|ek bilgiler|diger|diger bilgiler|experience|skills)[\s:.-]*$/;
+  var OZ_BAGLAM = /(mezun|universite|fakulte|bolum|egitim|ogrenim|diploma|derece|program|yuksekokul|yuksek okul|enstitu)/;
+  var OZ_KURUM = /(universitesi|universite|fakultesi|yuksekokulu|yuksek okulu|m\.?y\.?o\.?|enstitusu|lisesi|koleji|okulu)/g;
+  /* [desen, ad, aynı satırda aranacak belge sözcüğü (yoksa öneri yapılmaz: "özel güvenlik olarak çalıştım" belge demek değildir)] */
+  var OZ_BELGE = /sertifika|belge|kimlik kart|diploma|kurs/;
+  var OZ_SERT = [
+    [/bilgisayar isletmen/, 'Bilgisayar işletmenliği (MEB onaylı)', OZ_BELGE],
+    [/ozel guvenlik/, 'Özel güvenlik görevlisi kimlik kartı', OZ_BELGE],
+    [/(^|[^a-z])src[ -]?[1-5]?([^a-z0-9]|$)/, 'SRC belgesi', null],
+    [/psikoteknik/, 'Psikoteknik belgesi', null],
+    [/(^|[^a-z])myk([^a-z]|$)|mesleki yeterlilik/, 'Mesleki yeterlilik belgesi (MYK)', null],
+    [/(^|[^a-z])(e-?yds|yds|yokdil|yok-dil)([^a-z]|$)/, 'Yabancı dil belgesi (YDS/YÖKDİL)', /\d|belge|sonuc/],
+    [/kalfalik/, 'Kalfalık belgesi', OZ_BELGE],
+    [/ustalik/, 'Ustalık belgesi', OZ_BELGE],
+    [/is makine(si|leri)? operator|operatorluk belgesi/, 'İş makinesi operatör belgesi', OZ_BELGE],
+    [/ilk ?yardim/, 'İlk yardım sertifikası', OZ_BELGE]
+  ];
+  var OZ_TOK = '(?:c1e|d1e|a1|a2|b1|be|c1|ce|d1|de|a|b|c|d|f|g|m)';
+  var OZ_TOKL = '(' + OZ_TOK + '(?:\\s*(?:,|\\/|&|\\+|\\bve\\b)\\s*' + OZ_TOK + ')*)(?![a-z0-9])';
+  var OZ_EH_SONRA = new RegExp('(?:ehliyet[a-z]*|surucu belge[a-z]*)(?![a-z])\\s*(?:sinifi|sinif|turu|tipi)?\\s*[:\\-]?\\s*(?:(?:var|mevcut)\\s*[:,\\-]?\\s*)?\\(?\\s*' + OZ_TOKL);
+  var OZ_EH_ONCE = new RegExp('(?:^|[^a-z0-9])' + OZ_TOKL + '\\s*(?:sinifi|sinif)?\\s*(?:ehliyet|surucu belge)');
+
+  function ozgecmisCoz(metin, ek) {
+    ek = ek || {};
+    var buYil = ek.yil || new Date().getFullYear();
+    var ham = String(metin == null ? '' : metin).replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').slice(0, 20000);
+    var S = ham.split('\n').map(function (s) { return s.replace(/ {2,}/g, ' ').trim(); }).filter(Boolean);
+    var F = S.map(kat), O = [], okunamayan = [];
+    function oner(alan, ad, deger, yaz, n) { O.push({ alan: alan, ad: ad, deger: deger, yaz: yaz, kanit: S[n] ? S[n].slice(0, 120) : '' }); }
+
+    /* bölüm başlıkları → her satırın bölümü: 'egitim' | 'diger' | null */
+    var bolge = [], b = null;
+    F.forEach(function (f, n) {
+      if (f.length <= 34) { if (OZ_EGITIM_BASLIK.test(f)) b = 'egitim'; else if (OZ_DIGER_BASLIK.test(f)) b = 'diger'; }
+      bolge[n] = b;
+    });
+    function duzeyBul(f) {
+      var g = f, d = [];
+      if (/yuksek ?lisans|(^|[^a-z])(master|mba|doktora|phd)([^a-z]|$)|tezli|tezsiz/.test(g)) { d.push('yl'); g = g.replace(/yuksek ?lisans/g, ' '); }
+      if (/on ?lisans|meslek yuksek ?okulu|(^|[^a-z])m\.?y\.?o\.?([^a-z]|$)/.test(g)) { d.push('onlisans'); g = g.replace(/on ?lisans/g, ' '); }
+      if (/(^|[^a-z])lisans([^a-z]|$)|(^|[^a-z])bachelor/.test(g) || (/fakultesi/.test(g) && !/acik ?ogretim|hastane|calis|gorev|staj|kantin|kutuphane/.test(g) && d.indexOf('onlisans') < 0)) d.push('lisans');
+      if ((/(^|[^a-z])lise(si|den|yi|de)?([^a-z]|$)|ortaogretim/.test(g)) && !/lise(si)? ogretmen/.test(g)) d.push('lise');
+      return d;
+    }
+    function gecerliSatir(n) {
+      var f = F[n];
+      if (bolge[n] === 'egitim') return true;
+      if (bolge[n] === 'diger') return /mezun|diploma/.test(f);
+      return OZ_BAGLAM.test(f) || /(^|[^a-z])lise/.test(f) || /lisans/.test(f) && /[:\-(]|\d{4}/.test(f);
+    }
+    function araliksonu(f) { var m = /((?:19|20)\d\d)\s*(?:-|\/|→|>|–)\s*((?:19|20)\d\d)(?![0-9])/.exec(f); return m ? +m[2] : null; }
+    function acikAralik(f) { return /((?:19|20)\d\d)\s*-\s*(\.{2,}|…|\?)?\s*\)?$/.test(f) && !araliksonu(f); }
+    function komsu(n, yon) {   // aynı kaydın devamı sayılabilecek komşu satır: kısa, başlık değil, başka düzey içermiyor
+      var k = n + yon;
+      if (k < 0 || k >= F.length || bolge[k] !== bolge[n] || F[k].length > 60 || OZ_EGITIM_BASLIK.test(F[k]) || OZ_DIGER_BASLIK.test(F[k]) || duzeyBul(F[k]).length) return -1;
+      return k;
+    }
+    function devamMi(n) {
+      var k1 = komsu(n, 1), L = [n, k1 >= 0 && F[k1].length <= 32 ? k1 : -1].filter(function (x) { return x >= 0; });
+      return L.some(function (k) { var f = F[k], son = araliksonu(f); return OZ_DEVAM.test(f) || acikAralik(f) || (son != null && son > buYil); });
+    }
+
+    /* 1) öğrenim düzeyi: bitirilmiş en yüksek düzey */
+    var SIRA = { lise: 1, onlisans: 2, lisans: 3, yl: 4 }, duzeyler = [];   // {d, n, bitti}
+    F.forEach(function (f, n) {
+      if (!gecerliSatir(n) || OZ_YOK.test(f)) return;
+      duzeyBul(f).forEach(function (d) { duzeyler.push({ d: d, n: n, bitti: !devamMi(n) }); });
+    });
+    var biten = duzeyler.filter(function (x) { return x.bitti; }).sort(function (a, c) { return SIRA[c.d] - SIRA[a.d]; });
+    var enUst = biten[0] || null;
+    if (enUst) {
+      var deger = enUst.d === 'lise' ? 'ortaogretim' : enUst.d === 'yl' ? 'lisans' : enUst.d;
+      oner('ogrenim', 'Öğrenim düzeyi', deger, enUst.d === 'yl' ? 'Lisans (yüksek lisansın var; ilanlar en çok lisans arar)' : buyukBas(OGRENIM_AD[deger]), enUst.n);
+    } else okunamayan.push('Öğrenim düzeyi');
+
+    /* 2) mezuniyet yılı: önce açık "mezuniyet … 2019"; yoksa en yüksek düzey satırındaki (ve komşusundaki) yıl aralığının sonu */
+    var mezun = null;
+    (function () {
+      var acik = [];
+      F.forEach(function (f, n) {
+        if (!/mezun/.test(f) || OZ_DEVAM.test(f) || /mezun (ol(acagim|mayi|mak)|degil)/.test(f)) return;
+        /* satırdaki yıllar: tek yıl varsa o; yıl aralığı varsa sonu; başka durumda yalnız "mezun" sözcüğüne bitişik yıllar */
+        var Y = [], m, re = /(^|[^0-9])((?:19|20)\d\d)(?![0-9])/g, son = araliksonu(f);
+        while ((m = re.exec(f))) { if (Y.indexOf(+m[2]) < 0) Y.push(+m[2]); re.lastIndex = m.index + m[0].length - 1; }
+        if (Y.length > 1 && son != null && Y.length === 2) Y = [son];
+        else if (Y.length > 1) {
+          Y = [];
+          re = /mezuniyet(?: yili| tarihi)?\s*[:\-]?\s*(?:[a-z.]+\s+){0,2}?((?:19|20)\d\d)(?![0-9])|((?:19|20)\d\d)(?:\s*yili(?:nda)?)?\s*(?:'?\s*(?:de|da|te|ta))?\s*mezun/g;
+          while ((m = re.exec(f))) { var y = +(m[1] || m[2]); if (Y.indexOf(y) < 0) Y.push(y); }
+        }
+        Y.forEach(function (y) { if (y >= 1950 && y <= buYil) acik.push({ y: y, n: n }); });
+      });
+      function tekYil(L) { var D = []; L.forEach(function (a) { if (D.indexOf(a.y) < 0) D.push(a.y); }); return D.length === 1 ? L[0] : null; }
+      if (enUst) {
+        var ayni = acik.filter(function (a) { return a.n === enUst.n; });
+        if (ayni.length) { mezun = tekYil(ayni); return; }
+        var k1 = komsu(enUst.n, 1), k0 = komsu(enUst.n, -1);
+        var yakin = acik.filter(function (a) { return a.n === k1 || a.n === k0; });
+        if (yakin.length) { mezun = tekYil(yakin); return; }
+      }
+      if (acik.length) { mezun = tekYil(acik); if (mezun || !enUst) return; }   // birden çok mezuniyet yılı ve düzey satırına bağlanamıyor: belli değil
+      if (!enUst) return;
+      [enUst.n, komsu(enUst.n, 1), komsu(enUst.n, -1)].some(function (k) {
+        if (k < 0) return false;
+        var s = araliksonu(F[k]);
+        if (s != null && s >= 1950 && s <= buYil) { mezun = { y: s, n: k }; return true; }
+        return false;
+      });
+    })();
+    if (mezun) oner('mezunYili', 'Mezuniyet yılı', mezun.y, String(mezun.y), mezun.n); else okunamayan.push('Mezuniyet yılı');
+
+    /* 3) bölüm */
+    (function () {
+      var aday = [];   // {ad, n, d}
+      function temizle(s) {
+        s = s.replace(/\s+/g, ' ').replace(/^[\s,;:.\-–—|•·(\/]+|[\s,;:.\-–—|•·)\/]+$/g, '');
+        return s.length >= 3 && s.length <= 60 && !/\d/.test(s) ? s : '';
+      }
+      function ekleAday(ad, n) {
+        ad = temizle(ad);
+        if (!ad || /^(lisans|on ?lisans|yuksek ?lisans|mezun|egitim|ogrenim|bolum|program)$/.test(kat(ad)) || /universite|fakulte|yuksek ?okul|lisesi|mezun/.test(kat(ad))) return;
+        if (aday.some(function (a) { return kat(a.ad) === kat(ad); })) return;
+        var d = duzeyBul(F[n]); if (!d.length) [komsu(n, -1), komsu(n, 1)].forEach(function (k) { if (k >= 0 && !d.length) d = duzeyBul(F[k]); });
+        aday.push({ ad: ad, n: n, d: d });
+      }
+      function oncesi(n, konum) {   // anahtar sözcükten önceki ad: son ayırıcıdan / kurum sözcüğünden sonrası
+        var f = F[n].slice(0, konum), kes = 0, m;
+        OZ_KURUM.lastIndex = 0;
+        while ((m = OZ_KURUM.exec(f))) kes = Math.max(kes, m.index + m[0].length);
+        var ay = /.*[,;:|•·()\/]/.exec(f); if (ay) kes = Math.max(kes, ay[0].length);
+        ay = /.* - /.exec(f); if (ay) kes = Math.max(kes, ay[0].length);
+        var ly = /.*(?:^|[^a-z])(?:on ?lisans|yuksek ?lisans|lisans)(?:[^a-z]|$)/.exec(f); if (ly) kes = Math.max(kes, ly[0].length);
+        return S[n].slice(kes, konum);
+      }
+      (ek.bolumler || []).forEach(function (ad) {
+        var k = kat(String(ad)); if (k.length < 4) return;
+        F.forEach(function (f, n) { if (gecerliSatir(n) && f.indexOf(k) >= 0) ekleAday(String(ad), n); });
+      });
+      F.forEach(function (f, n) {
+        if (!gecerliSatir(n) || OZ_YOK.test(f)) return;
+        var m = /(?:^|[^a-z])(?:bolum|bolumu|program|programi|brans|bransi)\s*:\s*/.exec(f);
+        if (m) { ekleAday(S[n].slice(m.index + m[0].length).split(/[,;|•·(]| - |\d/)[0], n); return; }
+        m = /\s(bolumu|bolumunden|programi|programindan|anabilim dali)(?=[^a-z]|$)/.exec(f);
+        if (m) { ekleAday(oncesi(n, m.index), n); return; }
+        m = /(muhendisligi|ogretmenligi)(?=[^a-z]|$)/.exec(f);
+        if (m && oncesi(n, m.index).trim()) ekleAday(oncesi(n, m.index) + S[n].slice(m.index, m.index + m[1].length), n);
+      });
+      var sec = enUst ? aday.filter(function (a) { return a.d.indexOf(enUst.d) >= 0; }) : [];
+      if (sec.length !== 1 && aday.length === 1) sec = aday;
+      if (sec.length === 1) oner('bolum', 'Bölüm', sec[0].ad, sec[0].ad, sec[0].n);
+      else if (aday.length > 1) aday.slice(0, 3).forEach(function (a) { oner('bolum', 'Bölüm (hangisi?)', a.ad, a.ad, a.n); });
+      else okunamayan.push('Bölüm');
+    })();
+
+    /* 4) sürücü belgesi */
+    (function () {
+      var bulunan = [], kanit = -1, yokSatir = -1, baslikAlti = false;
+      F.forEach(function (f, n) {
+        /* "EHLİYET" başlığının altındaki satır ("B sınıfı (2016)") başlıkla birlikte okunur */
+        if (f.length <= 34 && (OZ_EGITIM_BASLIK.test(f) || OZ_DIGER_BASLIK.test(f))) { baslikAlti = /^(ehliyet|surucu belgesi)[\s:.-]*$/.test(f); return; }
+        if (baslikAlti && !/ehliyet|surucu belge/.test(f)) f = 'ehliyet: ' + f;
+        if (!/ehliyet|surucu belge/.test(f)) return;
+        if (/kursu|alacagim|almak|basvur|sinavina|hedef/.test(f)) return;
+        var m = OZ_EH_SONRA.exec(f) || OZ_EH_ONCE.exec(f);
+        if (OZ_YOK.test(f)) { if (!m) yokSatir = n; return; }   // hem "yok" hem sınıf geçiyorsa belirsiz: öneri yok
+        if (!m) return;
+        m[1].split(/\s*(?:,|\/|&|\+|\bve\b)\s*/).forEach(function (t) { t = t.toUpperCase(); if (EHLIYET.indexOf(t) >= 0 && bulunan.indexOf(t) < 0) bulunan.push(t); });
+        if (kanit < 0) kanit = n;
+      });
+      if (bulunan.length) oner('ehliyet', 'Sürücü belgesi', bulunan, bulunan.join(', ') + ' sınıfı', kanit);
+      else if (yokSatir >= 0) oner('ehliyetYok', 'Sürücü belgesi', true, 'Yok', yokSatir);
+      else okunamayan.push('Sürücü belgesi');
+    })();
+
+    /* 5) belgeler */
+    (function () {
+      var var_ = {};
+      F.forEach(function (f, n) {
+        if (OZ_YOK.test(f) || /hedef|almak istiyorum|alacagim|basvur|hazirlan/.test(f)) return;
+        OZ_SERT.forEach(function (x) { if (!var_[x[1]] && x[0].test(f) && (!x[2] || x[2].test(f))) { var_[x[1]] = true; oner('sertifika', 'Belge', x[1], x[1], n); } });
+        if (/meb onayli/.test(f) && !/bilgisayar isletmen/.test(f) && !var_.meb) { var_.meb = true; oner('sertifika', 'Belge', 'MEB onaylı sertifika/belge', 'MEB onaylı sertifika/belge', n); }
+      });
+      if (!Object.keys(var_).length) okunamayan.push('Belgeler');
+    })();
+
+    /* 6) KPSS puan türü ve puanı (tarihler ve yıllar önce silinir; hedef/tahmin satırı sayılmaz) */
+    (function () {
+      var bulundu = {}, turYok = false;
+      F.forEach(function (f, n) {
+        if (f.indexOf('kpss') < 0 || /hedef|tahmin|bekle|istiyorum|hazirlan/.test(f) || OZ_YOK.test(f)) return;
+        function sil(m) { return new Array(m.length + 1).join(' '); }
+        var g = f.replace(/\d{1,2}[.\/]\d{1,2}[.\/]\d{2,4}/g, sil).replace(new RegExp('\\d{1,2}\\s+' + OZ_AY + '(?:\\s+\\d{4})?', 'g'), sil)
+          .replace(new RegExp(OZ_AY + '\\s+\\d{4}', 'g'), sil).replace(/(?:19|20)\d\d(?:\s*\/\s*[12])?/g, sil);
+        var turler = [], puanlar = [], m, re = /(?:^|[^a-z0-9]|kpss)p\s?-?\s?(\d{1,3})(?![0-9])/g;
+        while ((m = re.exec(g))) { if (+m[1] >= 1 && +m[1] <= 130) turler.push({ t: 'P' + (+m[1]), bas: m.index, son: m.index + m[0].length }); }
+        re = /(^|[^0-9.,p])(\d{2,3}(?:[.,]\d{1,5})?)(?![0-9]|[.,]\d)/g;
+        while ((m = re.exec(g))) {
+          var bas = m.index + m[1].length, v = +m[2].replace(',', '.');
+          if (v >= 30 && v <= 100 && !turler.some(function (t) { return bas >= t.bas && bas < t.son; })) puanlar.push({ v: v, bas: bas, yaz: m[2] });
+        }
+        if (!turler.length) { if (puanlar.length) turYok = true; return; }
+        turler.forEach(function (t, i) {
+          var sinir = turler[i + 1] ? turler[i + 1].bas : g.length;
+          var sag = puanlar.filter(function (p) { return p.bas >= t.son && p.bas < sinir && p.bas - t.son <= 30 && !p.alindi; })[0];
+          var sol = sag ? null : puanlar.filter(function (p) { return p.bas < t.bas && t.bas - p.bas <= 16 && !p.alindi && (i === 0 || p.bas > turler[i - 1].son); }).pop();
+          var p = sag || sol;
+          if (!p || bulundu[t.t]) return;
+          p.alindi = true; bulundu[t.t] = true;
+          oner('puan', 'KPSS ' + t.t + ' puanı', { tur: t.t, puan: Math.round(p.v * 100000) / 100000 }, t.t + ' · ' + String(p.v).replace('.', ','), n);
+        });
+      });
+      if (!Object.keys(bulundu).length) okunamayan.push(turYok ? 'KPSS puanı (puan türü yazmıyor: P3, P93, P94…)' : 'KPSS puanı');
+    })();
+
+    return { oneriler: O, okunamayan: okunamayan };
+  }
+
+  /* Özgeçmiş penceresi: metin yapıştırılır ya da .txt seçilir → öneriler tek tek kutucukla onaylanır → forma yazılır.
+     Metin yalnız bu pencerenin içinde durur; pencere kapanınca gider. */
+  function ozgecmisAc(uygula) {
+    var metin = ui.metinAlani({ satir: 7, en: 20000, yer: 'Özgeçmiş metnini buraya yapıştır' });
+    metin.setAttribute('data-ilk-odak', '');
+    metin.setAttribute('autocomplete', 'off'); metin.setAttribute('spellcheck', 'false');
+    var sonuc = el('div', { class: 'yigin', 'aria-live': 'polite' }), hata = el('p', { class: 'uyari-satir', role: 'alert', hidden: true });
+    var secimler = [];   // {o, kutu}
+    function cikar() {
+      var m = metin.value;
+      ui.bosalt(sonuc); secimler = []; hata.hidden = true;
+      if (m.replace(/\s+/g, '').length < 20) { hata.textContent = 'Önce özgeçmiş metnini yapıştır.'; hata.hidden = false; metin.focus(); return; }
+      var bolumler = [];
+      if (veri) veri.ilanlar.forEach(function (i) { (Array.isArray(i.bolumler) ? i.bolumler : []).forEach(function (x) { if (typeof x === 'string' && bolumler.indexOf(x) < 0) bolumler.push(x); }); });
+      var r = ozgecmisCoz(m, { bolumler: bolumler });
+      if (!r.oneriler.length) {
+        sonuc.appendChild(ui.kutu('dikkat', 'Öneri çıkaramadım', 'Metinde öğrenim, ehliyet, belge ya da KPSS puanı net yazmıyor. Alanları elle doldurabilirsin.'));
+        return;
+      }
+      sonuc.appendChild(el('p', el('b', r.oneriler.length + ' öneri buldum.'), ' Doğru olanları işaretle; işaretlemediğin yazılmaz.'));
+      var ul = el('ul', { class: 'il-oz-liste' });
+      r.oneriler.forEach(function (o) {
+        var id = ui.kimlik('oz'), kutu = el('input', { type: 'checkbox', id: id, class: 'il-oz-kutu' });
+        secimler.push({ o: o, kutu: kutu });
+        ul.appendChild(el('li', el('label', { class: 'il-oz-oge', for: id }, kutu,
+          el('span', { class: 'il-oz-govde' }, el('span', { class: 'il-oz-ad' }, o.ad), el('b', o.yaz), o.kanit ? el('small', 'Dayanak: “' + o.kanit + '”') : null))));
+      });
+      sonuc.appendChild(ul);
+      if (r.okunamayan.length) sonuc.appendChild(el('p', { class: 'ikincil' }, 'Okuyamadıklarım boş kalır: ' + r.okunamayan.join(', ') + '.'));
+    }
+    ui.pencere({
+      baslik: 'Özgeçmişinden doldur', genis: true,
+      icerik: [
+        ui.kutu('iyi', 'Metin cihazından çıkmaz', 'Hiçbir yere gönderilmez, saklanmaz; pencere kapanınca silinir.'),
+        ui.alan('Özgeçmiş metni', metin, { ipucu: 'PDF mi? PDF’ini aç, metni kopyala, buraya yapıştır.' }),
+        el('div', { class: 'dugmeler' },
+          ui.dugme('Önerileri çıkar', { tur: 'ana', simge: 'lamba', tikla: cikar }),
+          ui.dugme('.txt dosyası seç', { tur: 'ikinci', simge: 'yukle', tikla: function () {
+            ui.dosyaSec({ kabul: '.txt,text/plain', enCokBayt: 300 * 1024 }).then(function (d) {
+              if (!d) return;
+              if (/^%PDF/.test(d.metin) || /\.pdf$/i.test(d.ad)) { hata.textContent = 'Bu bir PDF. PDF’ini aç, metni kopyala, buraya yapıştır.'; hata.hidden = false; return; }
+              metin.value = d.metin.slice(0, 20000); cikar();
+            }, function (e) { hata.textContent = (e && e.message) || 'Dosya okunamadı.'; hata.hidden = false; });
+          } })),
+        hata, sonuc],
+      eylemler: [
+        { ad: 'Vazgeç', tur: 'sade' },
+        { ad: 'Seçtiklerimi forma yaz', tur: 'ana', tikla: function () {
+          var L = secimler.filter(function (s) { return s.kutu.checked; }).map(function (s) { return s.o; });
+          if (!L.length) { hata.textContent = secimler.length ? 'En az bir öneriyi işaretle ya da Vazgeç’e bas.' : 'Önce “Önerileri çıkar”a bas.'; hata.hidden = false; return false; }
+          metin.value = '';
+          uygula(L);
+        } }]
+    });
   }
 
   /* ---------- profil ekranı ---------- */
@@ -502,16 +901,17 @@
     var v = +s;
     return isFinite(v) && v > 0 && v <= 100 ? Math.round(v * 100000) / 100000 : NaN;
   }
-  function profilCiz(kap) {
+  function profilCiz(kap, ozgecmisle) {
     var p = profilAl(), bugunYil = new Date().getFullYear();
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
     var ogrenim = ui.cipSecim({ etiket: 'Öğrenim düzeyi', bosOlabilir: true, secili: p.ogrenim, secenekler: [{ deger: 'ortaogretim', ad: 'Ortaöğretim (lise)' }, { deger: 'onlisans', ad: 'Ön lisans' }, { deger: 'lisans', ad: 'Lisans' }] });
     var bolum = ui.girdi({ en: 80, deger: p.bolum, yer: 'Büro yönetimi, işletme…' });
+    var mezun = ui.girdi({ tur: 'number', inputmode: 'numeric', min: 1950, max: bugunYil, deger: p.mezunYili || '', yer: 'ör. 2019' });
 
     /* puanlar */
     var puanGirdi = {};
     function puanAlani(tur, ad) {
-      var g = ui.girdi({ tur: 'text', inputmode: 'decimal', en: 9, deger: p.puanlar[tur] != null ? sayiYaz(p.puanlar[tur]) : '', yer: 'henüz girmedim / yok', autocomplete: 'off' });
+      var g = ui.girdi({ tur: 'text', inputmode: 'decimal', en: 9, deger: p.puanlar[tur] != null ? sayiYaz(p.puanlar[tur]) : '', yer: 'yok', autocomplete: 'off' });
       puanGirdi[tur] = g;
       return ui.alan(tur + (ad ? ' · ' + ad : ''), g);
     }
@@ -564,7 +964,26 @@
     var sertSatir = el('div', { class: 'il-ekle-satir' }, sertGirdi, ui.dugme('Ekle', { simge: 'arti', sinif: 'kucuk', tikla: function () { sertEkle(sertGirdi.value); sertGirdi.value = ''; sertGirdi.focus(); } }));
 
     var ozel = {};
-    function ozelSatir(o) { ozel[o[0]] = ui.anahtar({ acik: p.ozel[o[0]], etiket: o[2] }); return el('div', { class: 'ayar-satir' }, el('div', o[2], el('small', 'Açarsan bu ilanlar sana göre değerlendirilir.')), ozel[o[0]]); }
+    function ozelSatir(o) { ozel[o[0]] = ui.anahtar({ acik: p.ozel[o[0]], etiket: o[2] }); return el('div', { class: 'ayar-satir' }, el('div', o[2]), ozel[o[0]]); }
+    function anahtarKoy(a, acik) { a.setAttribute('aria-checked', acik ? 'true' : 'false'); }
+
+    /* Özgeçmişten onaylanan öneriler forma yazılır; kayıt yine "Kaydet" ile olur. */
+    function onerileriUygula(L) {
+      var n = 0, bolumYazildi = false;
+      L.forEach(function (o) {
+        if (o.alan === 'ogrenim') { ogrenim.koy(o.deger); n++; }
+        else if (o.alan === 'bolum') { if (!bolumYazildi) { bolum.value = String(o.deger).slice(0, 80); bolumYazildi = true; n++; } }
+        else if (o.alan === 'mezunYili') { mezun.value = o.deger; n++; }
+        else if (o.alan === 'ehliyet') { var e = ehliyet.al(); o.deger.forEach(function (x) { if (e.indexOf(x) < 0) e.push(x); }); ehliyet.koy(e); anahtarKoy(ehliyetYok, false); n++; }
+        else if (o.alan === 'ehliyetYok') { if (!ehliyet.al().length) { anahtarKoy(ehliyetYok, true); n++; } }
+        else if (o.alan === 'sertifika') { sertEkle(o.deger); n++; }
+        else if (o.alan === 'puan') {
+          if (!puanGirdi[o.deger.tur]) ekPuanEkle(o.deger.tur);
+          if (puanGirdi[o.deger.tur]) { puanGirdi[o.deger.tur].value = sayiYaz(o.deger.puan); anahtarKoy(puanYok, false); n++; }
+        }
+      });
+      ui.bildir(n + ' alan forma yazıldı. Kontrol et, sonra “Kaydet”e bas.');
+    }
 
     function topla() {
       var puanlar = {}, bozuk = null;
@@ -572,9 +991,11 @@
       if (bozuk) { hata.textContent = bozuk + ' puanı 0 ile 100 arasında bir sayı olmalı (ör. 68,4).'; puanGirdi[bozuk].focus(); return null; }
       var d = dogum.value.trim() ? Math.round(+dogum.value) : null;
       if (d != null && (!isFinite(d) || d < 1930 || d > bugunYil - 10)) { hata.textContent = 'Doğum yılı 1930 ile ' + (bugunYil - 10) + ' arasında olmalı.'; dogum.focus(); return null; }
+      var mz = mezun.value.trim() ? Math.round(+mezun.value) : null;
+      if (mz != null && (!isFinite(mz) || mz < 1950 || mz > bugunYil)) { hata.textContent = 'Mezuniyet yılı 1950 ile ' + bugunYil + ' arasında olmalı.'; mezun.focus(); return null; }
       var eh = ehliyet.al();
       return {
-        ogrenim: ogrenim.al() || null, bolum: bolum.value.trim(), puanlar: puanlar,
+        ogrenim: ogrenim.al() || null, bolum: bolum.value.trim(), mezunYili: mz, puanlar: puanlar,
         puanYok: puanYok.getAttribute('aria-checked') === 'true' && !Object.keys(puanlar).length,
         iller: iller.slice(), dogumYili: d, ehliyet: eh, ehliyetYok: ehliyetYok.getAttribute('aria-checked') === 'true' && !eh.length,
         sertifika: sert.slice(),
@@ -596,43 +1017,50 @@
       });
     }
 
-    kap.appendChild(ui.bilgi('Bu bilgiler yalnız bu cihazda durur, hiçbir paylaşıma girmez: veli ve öğretmen özetinde yer almaz. Hepsi isteğe bağlı; ne kadarını yazarsan o kadarıyla karşılaştırırız.'));
-    kap.appendChild(el('div', { class: 'il-profil' },
-      ui.kart('Öğrenim',
+    kap.appendChild(el('section', { class: 'kart vurgu' },
+      ui.baslik('belge', 'Özgeçmişinden doldur'),
+      el('p', 'Özgeçmiş metnini yapıştır; önerileri tek tek onayla.'),
+      el('div', { class: 'dugmeler' }, ui.dugme('Özgeçmişimi yapıştır', { tur: 'ana', simge: 'belge', tikla: function () { ozgecmisAc(onerileriUygula); } })),
+      el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Metin saklanmaz, hiçbir yere gönderilmez. Hiçbir alan kendiliğinden yazılmaz.'))));
+    kap.appendChild(ui.kutu('iyi', 'Hepsi isteğe bağlı', 'Ne kadarını yazarsan o kadarıyla karşılaştırırız.', { neden: 'Bu bilgiler hiçbir paylaşıma girmez: veli ve öğretmen özetinde yer almaz. Girmediğin alan “yok” sayılmaz, yalnız karşılaştırılmaz.', nedenAd: 'Bilgilerim nerede durur?' }));
+    kap.appendChild(ui.sutunlu([
+      el('section', { class: 'kart' }, ui.baslik('kitap', 'Öğrenim'),
         ui.alan('Öğrenim düzeyi', ogrenim, { ipucu: 'Başvuruda kullanacağın mezuniyet.' }),
-        ui.alan('Mezun olduğun bölüm ya da alan', bolum, { ipucu: 'Bölüm şartı ilanlardan okunamıyor; bu yüzden eşleştirmede kullanılmaz, ilan kartında hatırlatma olarak görünür.' })),
-      ui.kart('KPSS puanların',
-        el('p', { class: 'ikincil' }, 'Sonuç belgendeki puanı yaz (ör. 68,4). Girmediğin puan türü “yok” sayılmaz, yalnız karşılaştırılmaz.'),
+        ui.alan('Mezun olduğun bölüm ya da alan', bolum, { ipucu: 'Bölüm şartı ilanlardan okunamıyor; eşleştirmede kullanılmaz, hatırlatma olarak görünür.' }),
+        ui.alan('Mezuniyet yılın', mezun, { ipucu: 'İsteğe bağlı; eşleştirmede kullanılmaz.' })),
+      el('section', { class: 'kart' }, ui.baslik('grafik', 'KPSS puanların'),
+        el('p', { class: 'ikincil' }, 'Sonuç belgendeki puanı yaz (ör. 68,4).'),
         bAlan, ekPuanKap,
-        ui.alan('A grubu puan türü ekle', yeniTurSatir, { ipucu: 'Uzman yardımcılığı, müfettiş yardımcılığı gibi ilanlar için (P1–P130).' }),
-        el('div', { class: 'ayar-satir' }, el('div', 'KPSS puanım yok', el('small', 'Sınava girmediysen ya da geçerli puanın yoksa aç; KPSS isteyen ilanlar “şart eksik” olarak ayrılır.')), puanYok)),
-      ui.kart('İl tercihi',
-        ui.alan('Çalışmak istediğin iller', el('div', { class: 'yigin sik' }, ilKap, ilSec), { ipucu: 'İlanların çoğunda görev yeri burada bilinmez; o ilanlar her zaman listede kalır.' })),
-      ui.kart('Yaş ve sürücü belgesi',
-        ui.alan('Doğum yılın', dogum, { ipucu: 'Yalnız yaş sınırı olan ilanlarla karşılaştırmak için; yalnız bu cihazda durur.' }),
+        ui.alan('A grubu puan türü ekle', yeniTurSatir, { ipucu: 'Uzman yardımcılığı gibi ilanlar için (P1–P130).' }),
+        el('div', { class: 'ayar-satir' }, el('div', 'KPSS puanım yok', el('small', 'Açarsan KPSS isteyen ilanlar “şart eksik” olarak ayrılır.')), puanYok)),
+      el('section', { class: 'kart' }, ui.baslik('yol', 'İl tercihi'),
+        ui.alan('Çalışmak istediğin iller', el('div', { class: 'yigin sik' }, ilKap, ilSec), { ipucu: 'Görev yeri bilinmeyen ilanlar her zaman listede kalır.' })),
+      el('section', { class: 'kart' }, ui.baslik('kimlik', 'Yaş ve sürücü belgesi'),
+        ui.alan('Doğum yılın', dogum, { ipucu: 'Yalnız yaş sınırı olan ilanlar için.' }),
         ui.alan('Sürücü belgesi sınıfların', ehliyet),
-        el('div', { class: 'ayar-satir' }, el('div', 'Sürücü belgem yok', el('small', 'Açarsan ehliyet isteyen ilanlarda bunu belirtiriz.')), ehliyetYok)),
-      ui.kart('Belgeler ve sertifikalar',
+        el('div', { class: 'ayar-satir' }, el('div', 'Sürücü belgem yok'), ehliyetYok)),
+      el('section', { class: 'kart' }, ui.baslik('belge', 'Belgeler ve sertifikalar'),
         ui.alan('Sende olanlar', el('div', { class: 'yigin sik' }, sertKap, sertSatir)),
         ui.alan('Yaygın belgeler', oneriKap, { ipucu: 'Belgeyle eleme yapılmaz; ilanda geçen belgeler kartta yazılır.' })),
-      ui.kart('Özel durum ilanları', OZEL.map(ozelSatir),
-        el('p', { class: 'ikincil' }, 'Kapalıyken bu gruplara özel ilanlar “şart eksik” olarak ayrılır.'))));
+      el('section', { class: 'kart' }, ui.baslik('kalp', 'Özel durum ilanları'), OZEL.map(ozelSatir),
+        el('p', { class: 'ikincil' }, 'Kapalıyken bu gruplara özel ilanlar “şart eksik” olarak ayrılır.'))]));
     kap.appendChild(el('div', { class: 'il-profil-alt' }, hata,
       el('div', { class: 'dugmeler' },
         ui.dugme('Kaydet ve ilanlara dön', { tur: 'ana', simge: 'tik', tikla: kaydet }),
         ui.dugme('Vazgeç', { tikla: function () { CM.ekran.git('ilan'); } }),
         V.al('ilanProfil', null) ? ui.dugme('Profili temizle', { tur: 'sade', tikla: temizle }) : null)));
+    if (ozgecmisle) setTimeout(function () { if (CM.ekran.aktif() === 'ilan' && !ui.pencereAcik()) ozgecmisAc(onerileriUygula); }, 0);
   }
 
   function ciz(kap, param) {
-    if (param === 'profil') { CM.ekran.baslik('İlan profilim'); profilCiz(kap); return; }
+    if (param === 'profil' || param === 'profil-ozgecmis') { CM.ekran.baslik('İlan profilim'); profilCiz(kap, param === 'profil-ozgecmis'); return; }
     kap.classList.add('il-ekran');
     if (!veri && !yukleme && Date.now() - sonDeneme > 20000) {
       sonDeneme = Date.now();
-      yukle().then(function () { if (CM.ekran.aktif() === 'ilan' && CM.ekran.param() !== 'profil') CM.ekran.yenile(); });
+      yukle().then(function () { if (CM.ekran.aktif() === 'ilan' && String(CM.ekran.param() || '').indexOf('profil') !== 0) CM.ekran.yenile(); });
     }
-    listeCiz(kap);
-    return function () { kap.classList.remove('il-ekran'); };
+    var temizle = listeCiz(kap);
+    return function () { kap.classList.remove('il-ekran'); if (temizle) temizle(); };
   }
 
   /* Bugün ekranındaki "Yaklaşan tarih" kartı için: izlenen ilanlardan son başvurusu `gun` gün içinde olanlar.
@@ -666,5 +1094,6 @@
     if (kayit.gizli !== gizle) { kayit.gizli = gizle; CM.ekran.kaydet(kayit); }
   });
 
-  CM.ilan = { degerlendir: degerlendir, profil: profilAl, SINIF: SINIF, ehliyetKarsilar: ehliyetKarsilar, yukle: yukle, veri: function () { return veri; } };
+  CM.ilan = { degerlendir: degerlendir, profil: profilAl, SINIF: SINIF, ehliyetKarsilar: ehliyetKarsilar, yukle: yukle, veri: function () { return veri; },
+    suzgec: suzgec, yeniBul: yeniBul, kalanYaz: kalanYaz, ozgecmisCoz: ozgecmisCoz, bicim: ilanBicim };
 })();

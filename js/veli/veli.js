@@ -249,12 +249,12 @@
     }));
   }
   function gizlilikKart() {
-    return el('section', { class: 'kart sakin' }, el('h2', { class: 'kart-baslik' }, 'Gizlilik'),
+    return el('section', { class: 'kart sakin' }, ui.baslik('kilit', 'Gizlilik'),
       el('ul', { class: 'madde-liste' },
         el('li', ui.simge('kilit', { boyut: 20 }), el('span', 'Özetler yalnız sizin cihazınızda saklanır; bize ya da başka bir sunucuya gönderilmez.')),
         el('li', ui.simge('kilit', { boyut: 20 }), el('span', 'Hesap, reklam ve izleme yok. Veli sayfası hep ücretsizdir.')),
         el('li', ui.simge('kilit', { boyut: 20 }), el('span', 'Açtığınız bağlantıdaki bilgi adres çubuğundan hemen silinir; yine de bağlantının kendisi mesajlaşma uygulamanızda durur.'))),
-      el('p', { class: 'ikincil' }, DURUST));
+      ui.neden(null, DURUST, { ad: 'Bağlantı nasıl çalışır?' }));
   }
   function baglantiEkleKart(baslik) {
     var girdi = ui.metinAlani({ satir: 3, en: 13000, yer: 'Çocuğunuzun gönderdiği bağlantıyı buraya yapıştırın' });
@@ -266,8 +266,8 @@
       ac.disabled = true;
       kodAc(m).then(function () { odakIste = '[data-vl-odak]'; if (rota() !== 'ana') adresTemizle('#/'); ciz(); window.scrollTo(0, 0); });
     } });
-    return el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, baslik || 'Yeni özet bağlantısı aç'),
-      el('p', { class: 'ikincil' }, 'Bağlantıya dokunduğunuzda özet kendiliğinden açılır. Açılmadıysa bağlantıyı kopyalayıp buraya yapıştırabilirsiniz.'),
+    return el('section', { class: 'kart' }, ui.baslik('baglanti', baslik || 'Yeni özet bağlantısı aç'),
+      el('p', { class: 'ikincil' }, 'Bağlantı kendiliğinden açılmadıysa kopyalayıp buraya yapıştırın.'),
       ui.alan('Özet bağlantısı', girdi), hata, el('div', { class: 'dugmeler' }, ac));
   }
 
@@ -306,39 +306,38 @@
 
   /* ---------- karşılama (henüz kayıtlı çocuk yok) ---------- */
   function karsilama() {
-    var sol = el('div', { class: 'yigin genis' }), sag = el('div', { class: 'yigin genis' });
-    sol.appendChild(el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Hoş geldiniz'),
-      el('p', 'Bu sayfa, çocuğunuzun kendi seçip sizinle paylaştığı haftalık çalışma özetini gösterir. Canlı izleme yapmaz; siz yalnız çocuğunuzun gönderdiğini görürsünüz.'),
-      guvenSatiri(),
-      el('h3', 'Nasıl bağlanılır?'),
-      el('ol', { class: 'adimlar' },
-        el('li', el('span', 'Çocuğunuz kendi Çalışma Masası’nda “Paylaş › Velime” ile bir bağlantı üretir.')),
-        el('li', el('span', 'Bağlantıyı size kendi seçtiği yoldan gönderir: mesaj, e-posta ya da karekod.')),
-        el('li', el('span', 'Siz bağlantıyı açarsınız; özet bu sayfada görünür. İsterseniz cihazınıza kaydedersiniz.'))),
-      el('p', { class: 'ikincil' }, 'Her bağlantı o haftanın anlık görüntüsüdür ve kendiliğinden güncellenmez; çocuğunuz her hafta yenisini gönderir.')));
-    sol.appendChild(baglantiEkleKart('Elinizde bir bağlantı varsa'));
-    sag.appendChild(el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Neyi görürsünüz?'),
-      el('ul', { class: 'madde-liste' }, ['Haftanın hangi günlerinde, kabaca ne kadar çalışıldığı', 'Dinlenme günleri', 'Ders süreleri ve konu ilerlemesi', 'Çocuğunuz açtıysa: deneme gidişi, test toplamı, ek çalışma durumu, dışarıdan aldığı derslerin haftalık süresi (hoca adı ve ders içeriği gitmez)', 'Çocuğunuz açtıysa: bu hafta sizden istediği destekler ve Pazar 10 dakikası cevapları', 'Çocuğunuz 18 yaşından küçükse: güçlü yanları ve ilgi alanları (her özette)'].map(function (m) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', m)); })),
-      el('h3', 'Neyi görmezsiniz?'),
-      el('ul', { class: 'madde-liste vl-gorunmez' }, ['Notları ve kişisel ayrıntıları', 'Tek tek yanlışları ve test kayıtlarını', 'Saat saat ne zaman çalıştığını', 'Çocuğunuzun paylaşmayı seçmediği satırları'].map(function (m) { return el('li', ui.simge('kilit', { boyut: 20 }), el('span', m)); })),
-      el('p', { class: 'ikincil' }, 'Göndermeden önce çocuğunuz, sizin göreceğiniz ekranı aynen görür. 18 yaşından küçükse uygulama, satırlara sizinle birlikte bakmasını ister.')));
-    sag.appendChild(el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Ücretsiz, hesapsız, reklamsız'),
-      el('p', 'Hesap açmazsınız, reklam görmezsiniz; veli sayfası için ücret ödemezsiniz. Kayıtlar sizin cihazınızda saklanır. Masa çocuğunuzun yerine düşünmez ve soru çözmez; kendi başına düzenli çalışma alışkanlığı kazanmasına yardım eder.'),
-      el('p', { class: 'ikincil' }, 'Sayfa bildirim göndermez. İsterseniz özet kaydettikten sonra telefonunuzun takvimine haftalık bir hatırlatma ekleyebilirsiniz.')));
-    sag.appendChild(el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Çocuğunuz henüz kullanmıyorsa'),
-      el('p', 'Çalışma Masası; LGS, YKS, KPSS ve benzeri sınavlara hazırlananlar için bütçe dostu bir çalışma takip uygulamasıdır (şu an ücretsiz). Çocuğunuz kendi cihazında açıp kullanmaya başlayabilir.'),
-      el('div', { class: 'dugmeler' }, el('a', { class: 'dugme ikinci', href: '../' }, 'Çalışma Masası’nı aç'))));
-    sag.appendChild(gizlilikKart());
-    return el('div', { class: 'izgara iki vl-karsilama' }, sol, sag);
+    function madde(sim) { return function (m) { return el('li', ui.simge(sim, { boyut: 20 }), el('span', m)); }; }
+    return el('div', { class: 'vl-karsilama' }, ui.sutunlu([
+      el('section', { class: 'kart' }, ui.baslik('kalp', 'Hoş geldiniz'),
+        el('p', 'Çocuğunuzun kendi seçip sizinle paylaştığı haftalık özeti gösterir; canlı izleme yapmaz.'),
+        guvenSatiri(),
+        el('h3', 'Nasıl bağlanılır?'),
+        el('ol', { class: 'adimlar' },
+          el('li', el('span', 'Çocuğunuz masasında “Paylaş › Velime” ile bir bağlantı üretir.')),
+          el('li', el('span', 'Bağlantıyı size mesaj, e-posta ya da karekodla gönderir.')),
+          el('li', el('span', 'Açarsınız; özet burada görünür. İsterseniz kaydedersiniz.'))),
+        ui.neden(null, 'Her bağlantı o haftanın anlık görüntüsüdür ve kendiliğinden güncellenmez; çocuğunuz her hafta yenisini gönderir.', { ad: 'Özet kendiliğinden güncellenir mi?' })),
+      baglantiEkleKart('Elinizde bir bağlantı varsa'),
+      el('section', { class: 'kart' }, ui.baslik('goz', 'Neyi görürsünüz?'),
+        el('ul', { class: 'madde-liste' }, ['Çalışılan günler ve kabaca süre', 'Dinlenme günleri', 'Ders süreleri ve konu ilerlemesi', 'Çocuğunuz açtıysa: deneme gidişi, test toplamı, ek çalışma, dışarıdan ders süresi', 'Çocuğunuz açtıysa: sizden istediği destek ve Pazar 10 dakikası', '18 yaşından küçükse: güçlü yanları ve ilgi alanları'].map(madde('tik'))),
+        el('h3', 'Neyi görmezsiniz?'),
+        el('ul', { class: 'madde-liste vl-gorunmez' }, ['Notları ve kişisel ayrıntıları', 'Tek tek yanlışları ve test kayıtlarını', 'Saat saat ne zaman çalıştığını', 'Paylaşmayı seçmediği satırları'].map(madde('kilit'))),
+        ui.neden(null, 'Göndermeden önce çocuğunuz, sizin göreceğiniz ekranı aynen görür. 18 yaşından küçükse uygulama, satırlara sizinle birlikte bakmasını ister. Dışarıdan derslerde hoca adı ve ders içeriği gitmez.', { ad: 'Çocuğum neyi gönderdiğini görür mü?' })),
+      el('section', { class: 'kart' }, ui.baslik('yildiz', 'Ücretsiz, hesapsız, reklamsız'),
+        el('p', 'Hesap açmazsınız, reklam görmezsiniz, ücret ödemezsiniz.'),
+        ui.neden(null, 'Kayıtlar sizin cihazınızda saklanır. Masa çocuğunuzun yerine düşünmez ve soru çözmez; kendi başına düzenli çalışma alışkanlığı kazanmasına yardım eder. Sayfa bildirim göndermez; isterseniz özet kaydettikten sonra takviminize haftalık bir hatırlatma ekleyebilirsiniz.', { ad: 'Masa ne yapar, ne yapmaz?' })),
+      el('section', { class: 'kart' }, ui.baslik('filiz', 'Çocuğunuz henüz kullanmıyorsa'),
+        el('p', 'Çalışma Masası; LGS, YKS, KPSS ve benzeri sınavlara hazırlananlar için bir çalışma takip uygulamasıdır (şu an ücretsiz).'),
+        el('div', { class: 'dugmeler' }, el('a', { class: 'dugme ikinci', href: '../' }, 'Çalışma Masası’nı aç'))),
+      gizlilikKart()]));
   }
 
   /* ---------- çocuk görünümü ---------- */
   function guncelDegilKart(c, son) {
     var gun = OC.utGun(son);
     if (!T.gecerli(gun) || T.gunFark(T.bugun(), gun) < 7) return null;
-    return el('section', { class: 'kart vl-bekleyen' }, el('h2', { class: 'kart-baslik' }, 'Bu haftanın özeti gelmedi'),
-      el('p', 'Güncel bilgi yok · son özet ' + T.trTarih(gun, { yil: true }) + '. Çocuğunuzdan yeni özet isteyebilirsiniz.'),
-      el('p', { class: 'ikincil' }, 'Özetin gelmemiş olması çalışılmadığı anlamına gelmez; yalnızca yeni bir bağlantı gönderilmemiştir.'));
+    return el('section', { class: 'kart vl-bekleyen' }, ui.baslik('saat', 'Bu haftanın özeti gelmedi'),
+      ui.kutu('ipucu', 'Son özet ' + T.trTarih(gun, { yil: true }), 'Çocuğunuzdan yeni özet isteyebilirsiniz.', { neden: 'Özetin gelmemiş olması çalışılmadığı anlamına gelmez; yalnızca yeni bir bağlantı gönderilmemiştir.', nedenAd: 'Bu ne anlama gelir?' }));
   }
   function ozetBolumu(c, L, o) {
     var k = el('div', { class: 'yigin genis' });
@@ -356,11 +355,11 @@
   /* eski: son özet bir haftadan eskiyse özete göre soru seçilmez (bayat veriye dayanan soru yanlış yere dokunur). */
   function sohbetKart(o, eski) {
     if (eski) o = { v: 1, tip: 'ozet', hb: T.haftaBasi(), ut: new Date().toISOString() };
-    return el('section', { class: 'kart vl-sohbet' }, el('h2', { class: 'kart-baslik' }, 'Çocuğunuzla konuşurken'),
-      el('p', { class: 'ikincil' }, 'Rakamı sormak (“neden bu kadar?”) yerine bu sorulardan biriyle başlayabilirsiniz. Amaç sorgulamak değil, dinlemektir; kendi cümlenizle sormanız en iyisidir.'),
+    return el('section', { class: 'kart vl-sohbet' }, ui.baslik('konus', 'Çocuğunuzla konuşurken'),
+      el('p', 'Rakamı sormak yerine bu sorulardan biriyle başlayın.'),
       el('ul', { class: 'vl-sorular' }, sohbetSorulari(o).map(function (s) { return el('li', '“' + s + '”'); })),
       pazarSorulari(o),
-      el('p', { class: 'ikincil' }, 'Sık sorgulanmak ve başkalarıyla kıyaslanmak çoğu çocukta kaygıyı artırır; ilgi ve güven çalışmayı kolaylaştırır.'));
+      ui.neden(null, 'Amaç sorgulamak değil, dinlemektir; kendi cümlenizle sormanız en iyisidir. Sık sorgulanmak ve başkalarıyla kıyaslanmak çoğu çocukta kaygıyı artırır; ilgi ve güven çalışmayı kolaylaştırır.', { ad: 'Neden rakamı sormuyoruz?' }));
   }
   /* Pazar 10 dakikası: Pazar günü öğrencinin Bugün ekranındaki üç soruyla aynı sorular. Cevaplar özette paylaşıldıysa ayrı bir kartta görünür; yoksa burada yalnız sorular durur. */
   function pazarSorulari(o) {
@@ -372,7 +371,7 @@
   /* Özet, haftası bitmeden (Pazar'dan önce) hazırlandıysa o haftanın toplamı eksiktir. */
   function yarim(o) { var gun = OC.utGun(o); return T.gecerli(gun) && T.gunFark(gun, o.hb) < 6; }
   function gidisKart(L) {
-    var kart = el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Haftalar arası gidiş'));
+    var kart = el('section', { class: 'kart' }, ui.baslik('grafik', 'Haftalar arası gidiş'));
     if (L.length < 2) {
       kart.appendChild(el('p', { class: 'ikincil' }, 'Gidiş, ikinci haftanın özeti kaydedilince burada görünür. Şimdilik kayıtlı bir hafta var.'));
       return kart;
@@ -405,7 +404,7 @@
   }
   function rehberKart() {
     function madde(m) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', m)); }
-    return el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Özeti okurken'),
+    return el('section', { class: 'kart' }, ui.baslik('kitap', 'Özeti okurken'),
       ui.akordeon('Bu özeti nasıl okumalı?', el('ul', { class: 'madde-liste' },
         madde('Buradaki süreler çocuğunuzun uygulamaya kendi girdiği kayıtlardır. Okuldaki ders, etüt ya da kaydetmeyi unuttuğu çalışma burada görünmez; az görünen bir gün, az çalışılmış gün demek değildir.'),
         madde('Süre tek başına başarı göstergesi değildir. Düzen, dinlenme ve konuların ilerlemesi birlikte anlam taşır.'),
@@ -421,7 +420,7 @@
     var bugun = T.bugun();
     var tarih = ui.girdi({ tur: 'date', min: bugun, max: T.ekle(bugun, 365) });
     var hata = el('p', { class: 'uyari-satir', role: 'alert', hidden: true });
-    var kart = el('section', { class: 'kart vl-oneri' }, el('h2', { class: 'kart-baslik' }, 'Dinlenme günü önerisi'),
+    var kart = el('section', { class: 'kart vl-oneri' }, ui.baslik('ay', 'Dinlenme günü önerisi'),
       el('p', 'Çocuğunuza bir dinlenme günü önerebilirsiniz. Karar onundur; kabul ederse planına girer.'),
       el('ol', { class: 'adimlar' },
         el('li', el('span', 'Günü seçip bağlantıyı hazırlayın.')),
@@ -471,8 +470,8 @@
   }
   function hatirlatmaKart() {
     var saat = ui.girdi({ tur: 'time', deger: ayar().hatirlatmaSaat || '19:00' });
-    return el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Pazar akşamı hatırlatması'),
-      el('p', 'Bu sayfa kendiliğinden bildirim gönderemez. Bunun yerine telefonunuzun ya da bilgisayarınızın takvimine, her Pazar tekrar eden bir hatırlatma ekleyebilirsiniz.'),
+    return el('section', { class: 'kart' }, ui.baslik('zil', 'Pazar akşamı hatırlatması'),
+      el('p', 'Sayfa bildirim gönderemez; takviminize her Pazar tekrar eden bir hatırlatma ekleyebilirsiniz.'),
       el('div', { class: 'form-izgara' }, ui.alan('Hatırlatma saati', saat, { ipucu: 'Her Pazar, cihazınızın saatiyle' }),
         ui.dugme('Takvime haftalık hatırlatma ekle', { tur: 'ikinci', simge: 'takvim', tikla: function () {
           var v = /^([01]\d|2[0-3]):[0-5]\d$/.test(saat.value) ? saat.value : '19:00';
@@ -480,10 +479,10 @@
           ui.dosyaIndir('kahyon-haftalik-ozet.ics', icsHaftalik(v), 'text/calendar');
           ui.bildir('Takvim dosyası indirildi. Dosyayı açıp takviminize ekleyin.');
         } })),
-      el('p', { class: 'ikincil' }, 'İnen dosyayı açtığınızda takvim uygulamanız etkinliği eklemeyi önerir. Hatırlatmayı kaldırmak için etkinliği takviminizden silmeniz yeterlidir.'));
+      ui.neden(null, 'İnen dosyayı açtığınızda takvim uygulamanız etkinliği eklemeyi önerir. Hatırlatmayı kaldırmak için etkinliği takviminizden silmeniz yeterlidir.', { ad: 'Nasıl eklenir, nasıl kaldırılır?' }));
   }
   function sinavKart(c) {
-    var kart = el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Sınav ve başvuru tarihleri'));
+    var kart = el('section', { class: 'kart' }, ui.baslik('takvim', 'Sınav ve başvuru tarihleri'));
     var S = CM.sinav, prog = null;
     if (!c.program) { kart.appendChild(el('p', { class: 'ikincil' }, 'Özet hangi sınava hazırlanıldığını içermiyor; tarihler bu yüzden gösterilemiyor.')); return kart; }
     if (!S || !S.hazir) { kart.appendChild(ui.bilgi('Sınav bilgileri yüklenemedi. Bağlantınız varken sayfayı yenileyebilirsiniz.', 'uyari')); return kart; }
@@ -556,8 +555,8 @@
     }
     var L = ozetleri(c), sol = el('div', { class: 'yigin genis' }), sag = el('div', { class: 'yigin genis' });
     if (!L.length) {
-      sol.appendChild(el('section', { class: 'kart' }, ui.bos({ simge: 'paylas', baslik: cocukAd(c) + ' için kayıtlı özet yok', metin: 'Çocuğunuz yeni bir özet bağlantısı gönderdiğinde burada görünür.',
-        eylem: { ad: 'Bağlantı yapıştır', tikla: function () { var y = kap.querySelector('[data-vl-yapistir]'); if (y) { y.focus(); y.scrollIntoView({ block: 'center' }); } } } })));
+      sol.appendChild(el('section', { class: 'kart' }, ui.davet({ simge: 'paylas', metin: cocukAd(c) + ' için kayıtlı özet yok; yeni bağlantı gelince burada görünür.',
+        eylem: { ad: 'Bağlantı yapıştır', simge: 'baglanti', tikla: function () { var y = kap.querySelector('[data-vl-yapistir]'); if (y) { y.focus(); y.scrollIntoView({ block: 'center' }); } } } })));
     } else {
       var son = L[L.length - 1], o = son, i;
       for (i = 0; i < L.length; i++) if (L[i].ut === gosterilen) o = L[i];
@@ -640,8 +639,8 @@
   function ayarlarGorunumu() {
     var a = ayar(), L = cocuklar();
     var sol = el('div', { class: 'yigin genis' }), sag = el('div', { class: 'yigin genis' });
-    var cocukKart = el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Kayıtlı çocuklar'));
-    if (!L.length) cocukKart.appendChild(el('p', { class: 'ikincil' }, 'Henüz kayıtlı özet yok.'));
+    var cocukKart = el('section', { class: 'kart' }, ui.baslik('kisi', 'Kayıtlı çocuklar'));
+    if (!L.length) cocukKart.appendChild(ui.davet({ simge: 'paylas', metin: 'Henüz kayıtlı özet yok.', eylem: { ad: 'Özete dön', simge: 'oksol', tikla: function () { window.location.hash = '#/'; } } }));
     else cocukKart.appendChild(el('div', { class: 'liste' }, L.map(function (c) {
       var n = ozetleri(c).length;
       return el('div', { class: 'satir vl-cocuk-satir' },
@@ -651,23 +650,23 @@
           ui.dugme('Adı düzenle', { tur: 'sade', simge: 'kalem', tikla: function () { adDuzenle(c); } }),
           ui.dugme('Kaldır', { tur: 'sade', simge: 'cop', etiket: cocukAd(c) + ' kaydını kaldır', tikla: function () { cocukKaldir(c); } })));
     })));
-    cocukKart.appendChild(el('p', { class: 'ikincil' }, 'Kaldırmak yalnız bu cihazdaki özetleri siler. Çocuğunuz daha önce gönderdiği özetlerin silinmesini isterse bu düğmeyi kullanabilirsiniz.'));
+    if (L.length) cocukKart.appendChild(ui.neden(null, 'Kaldırmak yalnız bu cihazdaki özetleri siler. Çocuğunuz daha önce gönderdiği özetlerin silinmesini isterse bu düğmeyi kullanabilirsiniz.', { ad: '“Kaldır” ne yapar?' }));
     sol.appendChild(cocukKart);
-    sol.appendChild(el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Görünüm'),
+    sol.appendChild(el('section', { class: 'kart' }, ui.baslik('gunes', 'Görünüm'),
       ui.alan('Tema', ui.cipSecim({ etiket: 'Tema', secili: a.tema || V.hizli.al('tema', 'oto'),
         secenekler: [{ deger: 'oto', ad: 'Cihaza uy' }, { deger: 'acik', ad: 'Açık' }, { deger: 'koyu', ad: 'Koyu' }],
         degisti: function (v) { if (v) ayarKoy('tema', v).then(temaUygula); } }), { ipucu: 'Yalnız veli sayfasını değiştirir.' })));
-    sag.appendChild(el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Yedek'),
-      el('p', 'Kayıtlı özetler yalnız bu cihazda durur. Telefon değiştirirseniz ya da tarayıcı verisi silinirse kaybolmasın diye yedek dosyası indirebilirsiniz.'),
+    sag.appendChild(el('section', { class: 'kart' }, ui.baslik('indir', 'Yedek'),
+      el('p', 'Kayıtlı özetler yalnız bu cihazda durur; kaybolmasın diye yedek indirebilirsiniz.'),
       el('div', { class: 'dugmeler' }, ui.dugme('Yedek dosyası indir', { tur: 'ikinci', simge: 'indir', tikla: yedekIndir }), ui.dugme('Yedekten geri yükle', { tur: 'sade', simge: 'yukle', tikla: yedekYukle })),
-      el('p', { class: 'ikincil' }, 'Yedek dosyası yalnız veli kayıtlarını içerir (kayıtlı özetler ve ayarlarınız). Geri yüklerken var olanlarla birleştirilir; aynı tarayıcıyı kullanan öğrencinin kayıtlarına dokunulmaz.')));
-    sag.appendChild(el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Kayıtları sil'),
-      el('p', 'Bu cihazdaki bütün veli kayıtlarını siler. Aynı tarayıcıyı kullanan öğrencinin kendi çalışma kayıtlarına dokunulmaz.'),
+      ui.neden(null, 'Yedek dosyası yalnız veli kayıtlarını içerir (kayıtlı özetler ve ayarlarınız). Geri yüklerken var olanlarla birleştirilir; aynı tarayıcıyı kullanan öğrencinin kayıtlarına dokunulmaz.', { ad: 'Yedekte ne var?' })));
+    sag.appendChild(el('section', { class: 'kart' }, ui.baslik('cop', 'Kayıtları sil'),
+      el('p', 'Bu cihazdaki bütün veli kayıtlarını siler; öğrencinin kendi kayıtlarına dokunulmaz.'),
       el('div', { class: 'dugmeler' }, ui.dugme('Bütün veli kayıtlarını sil', { tur: 'tehlike', simge: 'cop', tikla: hepsiniSil }))));
     sag.appendChild(gizlilikKart());
     return el('div', { class: 'yigin genis' },
       el('div', el('a', { class: 'dugme sade', href: '#/' }, ui.simge('oksol', { boyut: 20 }), 'Özete dön')),
-      el('div', { class: 'izgara iki' }, sol, sag));
+      ui.sutunlu([].slice.call(sol.children).concat([].slice.call(sag.children))));
   }
 
   /* ---------- sayfa ---------- */
@@ -693,6 +692,9 @@
     var ayarDugme = document.getElementById('vlAyarDugme');
     if (ayarDugme) { if (r === 'ayarlar') ayarDugme.setAttribute('aria-current', 'page'); else ayarDugme.removeAttribute('aria-current'); }
     baslikEl.textContent = r === 'ayarlar' ? 'Veli ayarları' : 'Veli sayfası';
+    var eskiYardim = document.getElementById('vlYardim'), yeniYardim = ui.yardim ? ui.yardim(r === 'ayarlar' ? 'veliayar' : 'veli') : null;
+    if (eskiYardim && eskiYardim.parentNode) eskiYardim.parentNode.removeChild(eskiYardim);
+    if (yeniYardim && baslikEl.parentNode) { yeniYardim.id = 'vlYardim'; baslikEl.parentNode.appendChild(yeniYardim); }
     document.title = (r === 'ayarlar' ? 'Ayarlar · ' : '') + 'Veli sayfası · Kahyon Çalışma Masası';
     if (r === 'ayarlar') kap.appendChild(ayarlarGorunumu());
     else {

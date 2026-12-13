@@ -1,4 +1,7 @@
 /* Kahyon Çalışma Masası · ilk gün rehberi ve "ilk gün" kontrol listesi.
+   Görsel ilk giriş (13.12): cihazda ilk kez açana 6 kısa adım (büyük simge + tek cümle; ileri/geri/atla; ilerleme noktaları).
+   Cihaz işareti `cm2_tur_cihaz`: bir kez gören bir daha görmez; "Masayı tanı" ekranından yeniden açılır (CM.ilkgun.tur).
+   Sıra bozulmaz: tanıtım → profil ve şifre kapısı → açılış → (bu tur) → kurulum. Tur hiçbir kayıt yazmaz.
    Boş ama yol gösteren ilk açılış: hoş geldin → sınav → tarih → günlük hedef → takma ad → masan hazır.
    Her adım atlanabilir; hepsi sonradan Ayarlar'dan değişir. Kimlik verisi (okul, telefon, e-posta, doğum tarihi) istenmez.
    Ayarlar ekranı aynı form parçalarını kullanır: CM.ilkgun.sinavSecici / tarihSecici / hedefSecici / kimlikSecici. */
@@ -175,9 +178,82 @@
     return CM.veri.koy('profil', p);
   }
 
+  /* ---------- görsel ilk giriş: 6 adım ---------- */
+  var TUR_ANAHTAR = 'cm2_tur_cihaz';
+  var TUR = [
+    { simge: 'hedef', baslik: 'Sınavını seç', metin: 'Derslerin ve konuların sınavına göre gelir.' },
+    { simge: 'ev', baslik: 'Bugün ekranı', metin: 'Günün işi burada: hangi ders, kaç dakika.' },
+    { simge: 'takvim', baslik: 'Plan ve takvim', metin: 'Haftanı bir kez kur; sınav ve başvuru günleri takvimde durur.' },
+    { simge: 'test', baslik: 'Testler, denemeler, yanlış defteri', metin: 'Sonucunu yaz; yanlışın deftere, gidişin grafiğe düşer.' },
+    { simge: 'saat', baslik: 'Odak ve mola', metin: 'Sayacı başlat, çalış; mola zamanını masa söyler.' },
+    { simge: 'kilit', baslik: 'Kayıtların cihazında', metin: 'Hesap açmazsın. İstersen başka cihazınla kilitli olarak eşitlersin.' }
+  ];
+  function turGordu() { try { return window.localStorage.getItem(TUR_ANAHTAR) === '1'; } catch (e) { return true; } }
+  function turIsaretle() { try { window.localStorage.setItem(TUR_ANAHTAR, '1'); } catch (e) { /* özel gezinme */ } }
+  var turAcik = false;
+  /* tur({son:'Masamı kur'}) → Promise (bitince ya da atlanınca çözülür). Kabuğu gizler, bitince geri açar. */
+  function tur(o) {
+    o = o || {};
+    if (turAcik) return Promise.resolve();
+    turAcik = true;
+    return new Promise(function (coz) {
+      var adim = 0, onceki = document.body.classList.contains('rehberde');
+      var noktalar = el('ol', { class: 'tur-noktalar', 'aria-hidden': 'true' }, TUR.map(function () { return el('li'); }));
+      var sayac = el('p', { class: 'tur-sayac' });
+      var simgeKap = el('div', { class: 'tur-simge', 'aria-hidden': 'true' });
+      var baslik = el('h2', { class: 'tur-baslik', tabindex: '-1' }), metin = el('p', { class: 'tur-metin' });
+      var geri = ui.dugme('Geri', { tur: 'ikinci', simge: 'oksol', tikla: function () { git(adim - 1); } });
+      var ileri = ui.dugme('İleri', { tur: 'ana', tikla: function () { if (adim >= TUR.length - 1) bitir(); else git(adim + 1); } });
+      var atla = ui.dugme('Atla', { tur: 'sade', tikla: bitir });
+      var sahne = el('div', { class: 'tur-sahne' }, simgeKap, sayac, baslik, metin);
+      var kok = el('div', { class: 'tur', role: 'region', 'aria-label': 'Masaya kısa bakış, ' + TUR.length + ' adım' },
+        el('div', { class: 'tur-ust' }, noktalar, atla), sahne, el('div', { class: 'tur-alt' }, geri, ileri));
+      function git(n) {
+        adim = Math.max(0, Math.min(TUR.length - 1, n));
+        var a = TUR[adim];
+        ui.bosalt(simgeKap); simgeKap.appendChild(ui.simge(a.simge, { boyut: 64 }));
+        sahne.className = 'tur-sahne tur-r' + (adim % 4 + 1);
+        sayac.textContent = (adim + 1) + ' / ' + TUR.length;
+        baslik.textContent = a.baslik; metin.textContent = a.metin;
+        [].forEach.call(noktalar.children, function (li, i) { li.className = i === adim ? 'simdi' : i < adim ? 'gecti' : ''; });
+        geri.hidden = adim === 0;
+        ileri.textContent = adim === TUR.length - 1 ? (o.son || 'Masamı kur') : 'İleri';
+        atla.hidden = adim === TUR.length - 1;
+        /* giriş canlandırması: sınıf yeniden eklenir (azaltılmış harekette CSS'te kapalı) */
+        sahne.classList.remove('tur-gel'); void sahne.offsetWidth; sahne.classList.add('tur-gel');
+        try { baslik.focus({ preventScroll: true }); } catch (e) { /* yok say */ }
+      }
+      function tus(e) {
+        if (e.key === 'ArrowRight') { e.preventDefault(); if (adim < TUR.length - 1) git(adim + 1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); git(adim - 1); }
+        else if (e.key === 'Escape') { e.preventDefault(); bitir(); }
+      }
+      function bitir() {
+        if (!turAcik) return;
+        turAcik = false; turIsaretle();
+        document.removeEventListener('keydown', tus, true);
+        if (!onceki) document.body.classList.remove('rehberde');
+        if (kok.parentNode) kok.parentNode.removeChild(kok);
+        window.scrollTo(0, 0);
+        coz();
+      }
+      document.addEventListener('keydown', tus, true);
+      document.body.classList.add('rehberde');
+      document.body.appendChild(kok);
+      window.scrollTo(0, 0);
+      git(0);
+    });
+  }
+
   /* ---------- rehber ---------- */
   var acik = false;
+  /* İlk açılış: cihaz turu görmediyse önce 6 adımlık tur, sonra kurulum (tur gösterildiyse "hoş geldin" adımı atlanır). */
   function ac() {
+    if (acik || turAcik) return;
+    if (!turGordu()) { tur({ son: 'Masamı kur' }).then(function () { kurulumAc(1); }); return; }
+    kurulumAc(0);
+  }
+  function kurulumAc(ilkAdim) {
     if (acik) return; acik = true;
     var t = taslakAl(), adim = 0;
     var govde = el('div', { class: 'rehber-govde' }), noktalar = el('div', { class: 'rehber-adim', 'aria-hidden': 'true' });
@@ -252,7 +328,7 @@
       ADIM.forEach(function (_, i) { noktalar.appendChild(el('i', { class: i <= adim ? 'gecti' : null })); });
       sayac.textContent = (adim + 1) + ' / ' + ADIM.length;
       ADIM[adim]().forEach(function (x) { if (x) govde.appendChild(x); });
-      geri.hidden = adim === 0;
+      geri.hidden = adim === 0 || (adim === 1 && ilkAdim === 1);
       ileri.textContent = adim === 0 ? 'Başlayalım' : adim === ADIM.length - 1 ? 'Masama git' : 'Devam';
       gec.hidden = adim === ADIM.length - 1;
       window.scrollTo(0, 0);
@@ -270,7 +346,7 @@
     }
     document.body.classList.add('rehberde');
     document.body.appendChild(kok);
-    git(0);
+    git(ilkAdim || 0);
   }
 
   /* ---------- ilk gün kontrol listesi (Bugün ekranındaki kart bunu kullanır) ---------- */
@@ -294,7 +370,7 @@
   CM.olay.dinle('ekran', function (kod) { if (kod === 'konu' && CM.veri.al('profil')) isaretle('konu'); });
 
   CM.ilkgun = {
-    ac: ac, liste: liste, isaretle: isaretle, kaydet: kaydet, taslak: taslakAl,
+    ac: ac, tur: tur, turGordu: turGordu, liste: liste, isaretle: isaretle, kaydet: kaydet, taslak: taslakAl,
     sinavSecici: sinavSecici, tarihSecici: tarihSecici, hedefSecici: hedefSecici, kimlikSecici: kimlikSecici
   };
 })();

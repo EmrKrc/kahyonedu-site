@@ -4,6 +4,8 @@
 /* ───────── Kamu ilanları ───────── */
 .il-tazelik{display:grid;gap:10px;font-size:.9375rem}
 .il-tazelik p{margin:0}
+.il-taze{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
+.il-taze p{margin:0}
 .il-bag,.tk-bag{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--vurgu-yazi);text-decoration:underline;text-underline-offset:3px;min-height:44px}
 .il-ozet-govde{display:grid;gap:12px;align-items:center}
 .il-ozet-sayi{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -23,7 +25,46 @@
 .il-kart.il-s-kacti,.il-kart.il-s-eksik{border-left-color:var(--kirmizi)}
 .il-kart.il-s-bilgi{border-left-color:var(--mavi)}
 .il-kart p{margin:0}
-.il-rozetler{display:flex;flex-wrap:wrap;gap:6px}
+.il-ust{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 12px;min-width:0}
+.il-rozetler{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+/* kalan gün sayacı: büyük rakam + kısa söz; renk yalnız yakınlığı gösterir, anlam yazıdadır */
+.il-gun{flex:none;display:inline-flex;align-items:baseline;gap:5px;padding:5px 10px;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey2);color:var(--yazi);line-height:1.2;white-space:nowrap}
+.il-gun b{font-size:1.125rem}
+.il-gun small{font-size:.875rem;font-weight:600}
+.il-gun-orta{background:var(--sari-zemin);border-color:var(--sari-dolgu);color:var(--sari)}
+.il-gun-yakin{background:var(--kirmizi-zemin);border-color:var(--kirmizi);color:var(--kirmizi)}
+.il-gun-bitti{color:var(--yazi2)}
+.il-meta{display:flex;gap:6px;align-items:flex-start}
+.il-meta .ik{flex:none;margin-top:1px}
+.il-meta > span{min-width:0;overflow-wrap:anywhere}
+/* "Neden aday? / Neden değil?" satırı */
+.il-neden{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:var(--r2);border:1px solid var(--cizgi);border-left:4px solid var(--il-n);background:var(--il-nz);line-height:1.45}
+.il-neden .ik{flex:none;margin-top:1px;color:var(--il-n)}
+.il-neden > span{min-width:0;overflow-wrap:anywhere}
+.il-n-iyi{--il-n:var(--vurgu-yazi);--il-nz:var(--vurgu-zemin)}
+.il-n-kotu{--il-n:var(--kirmizi);--il-nz:var(--kirmizi-zemin)}
+.il-n-oku{--il-n:var(--sari);--il-nz:var(--sari-zemin)}
+.il-n-bilgi{--il-n:var(--mavi);--il-nz:var(--mavi-zemin)}
+/* "Sana göre" sayı kutucukları (dokununca listeyi süzer) */
+.il-sayilar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.il-sayi{display:grid;gap:2px;align-content:start;justify-items:start;text-align:left;min-height:72px;padding:10px 12px;border-radius:var(--r2);border:1px solid var(--cizgi);border-top:4px solid var(--il-n);background:var(--yuzey);color:var(--yazi);min-width:0}
+.il-sayi b{font-size:1.75rem;line-height:1.1;color:var(--il-n)}
+.il-sayi span{font-size:.875rem;line-height:1.3;overflow-wrap:anywhere}
+.il-sayi[aria-pressed="true"]{background:var(--il-nz);border-color:var(--il-n)}
+.il-sayi-iyi{--il-n:var(--vurgu-yazi);--il-nz:var(--vurgu-zemin)}
+.il-sayi-oku{--il-n:var(--sari);--il-nz:var(--sari-zemin)}
+.il-sayi-kotu{--il-n:var(--kirmizi);--il-nz:var(--kirmizi-zemin)}
+.il-ozet p{margin:0}
+.il-ayrinti{margin:0}
+/* özgeçmişten doldur: öneri kutucukları */
+.il-oz-liste{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.il-oz-oge{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:10px 12px;border:1px solid var(--kenar);border-radius:var(--r2);background:var(--yuzey);cursor:pointer}
+.il-oz-oge:has(.il-oz-kutu:checked){border-color:var(--vurgu);background:var(--vurgu-zemin)}
+.il-oz-kutu{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--vurgu)}
+.il-oz-govde{display:grid;gap:2px;min-width:0}
+.il-oz-ad{font-size:.875rem;color:var(--yazi2);font-weight:600}
+.il-oz-govde b{overflow-wrap:anywhere}
+.il-oz-govde small{font-size:.875rem;color:var(--yazi2);overflow-wrap:anywhere}
 .il-rozetler .rozet{white-space:normal}
 .il-kurum{margin:2px 0 0;font-size:1.0625rem;line-height:1.3;overflow-wrap:anywhere}
 .il-baslik{font-weight:600;overflow-wrap:anywhere}
