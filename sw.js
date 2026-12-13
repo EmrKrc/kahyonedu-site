@@ -21,6 +21,7 @@ var DOSYALAR = [
   'manifest.webmanifest',
   'css/acilis.css',
   'js/cekirdek/stilkoru.js',
+  'js/cekirdek/bakim.js',
   'css/ekran-gidisat.css',
   'css/ekran-guclu.css',
   'css/ekran-ilan.css',
@@ -211,6 +212,7 @@ self.addEventListener('fetch', function (olay) {
   if (istek.method !== 'GET') return;
   var adres = new URL(istek.url);
   if (!kendiKaynagi(adres)) return;                       // dış kaynak: dokunma, önbelleğe alma
+  if (/\/bakim\.json$/.test(adres.pathname)) return;       // bakım bayrağı: hiç önbelleğe alınmaz, doğrudan ağa (çevrimdışıyken istek düşer, kutu çıkmaz)
   var kapsam = new URL(self.registration.scope).pathname;
   var kapsamda = adres.pathname.indexOf(kapsam) === 0;
   var simge = /\/kahyon-[a-z0-9-]+\.(png|svg|ico)$/.test(adres.pathname);
