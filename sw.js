@@ -20,6 +20,7 @@ var DOSYALAR = [
   'yenilikler/',
   'manifest.webmanifest',
   'css/acilis.css',
+  'js/cekirdek/stilkoru.js',
   'css/ekran-gidisat.css',
   'css/ekran-guclu.css',
   'css/ekran-ilan.css',

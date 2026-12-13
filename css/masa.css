@@ -1136,3 +1136,6 @@ html{scrollbar-gutter:stable}
 
 /* ozetciz: takıldığı çalışma */
 .od-takildi-kutu{margin-top:12px;padding:10px 12px;border-left:4px solid var(--sari);background:var(--sari-zemin);border-radius:var(--r2);overflow-wrap:anywhere}
+
+/* Stil koruması (13.12): sayfa başındaki satır içi stil gövdeyi gizler; bu dosya yüklenince görünür olur (js/cekirdek/stilkoru.js) */
+body{visibility:visible}
