@@ -1,5 +1,5 @@
 /* Kahyon Çalışma Masası · yönetim paneli (13.12).
-   Yönetici anahtarı yalnız bu sekmede (sessionStorage) tutulur; her istekte Authorization başlığıyla gider.
+   Giriş: ad + şifre (12 saatlik oturum) ya da yönetici anahtarı. Oturum/anahtar yalnız bu sekmede (sessionStorage) tutulur; her istekte Authorization başlığıyla gider.
    Sunucu anahtarın yalnız SHA-256 özetini tutar; roller: kurucu (her şey) · destek (yalnız mesajlar). Her değişiklik sunucuda işlem kaydına yazılır.
    Mesaj metinleri yalnız textContent ile çizilir (kod olarak çalışmaz). */
 (function () {
@@ -37,30 +37,100 @@
       .then(function (y) { return y.json().catch(function () { return {}; }).then(function (j) { if (!y.ok) { var h = new Error(j.hata || String(y.status)); h.kod = y.status; throw h; } return j; }); });
   }
   function hataMetni(e) {
-    if (e && e.kod === 401) return 'Anahtar geçersiz ya da iptal edilmiş.';
+    if (e && e.kod === 401) return 'Oturumun kapanmış. Yeniden giriş yap.';
     if (e && e.kod === 429) return 'Çok fazla hatalı deneme. 10 dakika sonra yeniden dene.';
     if (e && e.kod === 403) return 'Bu bölüm için yetkin yok.';
     return navigator.onLine === false ? 'İnternet yok.' : 'Sunucuya ulaşılamadı. Biraz sonra yeniden dene.';
   }
 
   /* ---------- giriş ---------- */
-  function giris() {
-    var g = $('ynAnahtar').value.trim(), d = $('ynGirisDurum');
-    if (!/^[A-Za-z0-9]{20,80}$/.test(g)) { d.textContent = 'Anahtar doğru görünmüyor.'; d.className = 'yn-durum hata'; return; }
+  function durumYaz(id, m, hata) { var d = $(id); d.textContent = m; d.className = 'yn-durum' + (hata ? ' hata' : ''); if (hata) { d.classList.remove('salla'); void d.offsetWidth; d.classList.add('salla'); } }
+  function sifreGiris(e) {
+    if (e) e.preventDefault();
+    var ad = $('ynKullanici').value.trim(), s = $('ynSifre').value;
+    if (!ad || !s) { durumYaz('ynGirisDurum', 'Adını ve şifreni yaz.', true); return; }
+    durumYaz('ynGirisDurum', 'Kontrol ediliyor…'); $('ynGir').disabled = true;
+    fetch(API + 'giris', { method: 'POST', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ad: ad, sifre: s }) })
+      .then(function (y) { return y.json().catch(function () { return {}; }).then(function (j) { return { y: y, j: j }; }); })
+      .then(function (o) {
+        $('ynGir').disabled = false;
+        if (o.y.ok && o.j.anahtar) {
+          try { sessionStorage.setItem(ANAHTAR, o.j.anahtar); } catch (x) { /* yok say */ }
+          $('ynSifre').value = '';
+          return istek('ben').then(ac);
+        }
+        if (o.y.status === 423) durumYaz('ynGirisDurum', 'Çok fazla yanlış şifre. Hesap ' + (o.j.dakika || 15) + ' dakika kilitli.', true);
+        else if (o.y.status === 429) durumYaz('ynGirisDurum', 'Çok fazla hatalı deneme. 10 dakika sonra yeniden dene.', true);
+        else durumYaz('ynGirisDurum', 'Ad ya da şifre yanlış.', true);
+        $('ynSifre').value = ''; $('ynSifre').focus();
+      }, function () { $('ynGir').disabled = false; durumYaz('ynGirisDurum', navigator.onLine === false ? 'İnternet yok.' : 'Sunucuya ulaşılamadı. Biraz sonra yeniden dene.', true); });
+  }
+  function anahtarGiris() {
+    var g = $('ynAnahtar').value.trim();
+    if (!/^[A-Za-z0-9]{20,80}$/.test(g)) { durumYaz('ynGirisDurum', 'Anahtar doğru görünmüyor.', true); return; }
     try { sessionStorage.setItem(ANAHTAR, g); } catch (e) { /* yok say */ }
-    d.textContent = 'Kontrol ediliyor…'; d.className = 'yn-durum';
+    durumYaz('ynGirisDurum', 'Kontrol ediliyor…');
     istek('ben').then(function (j) { $('ynAnahtar').value = ''; ac(j); }, function (e) {
       try { sessionStorage.removeItem(ANAHTAR); } catch (x) { /* yok say */ }
-      d.textContent = hataMetni(e); d.className = 'yn-durum hata';
+      durumYaz('ynGirisDurum', e && e.kod === 401 ? 'Anahtar geçersiz ya da kapatılmış.' : hataMetni(e), true);
     });
   }
   function ac(j) {
     ben = j; $('ynGiris').hidden = true; $('ynPanel').hidden = false; $('ynKim').hidden = false;
+    document.body.classList.add('yn-icerde');
     $('ynAd').textContent = j.ad + ' · ' + (j.rol === 'kurucu' ? 'kurucu' : 'destek');
     [].forEach.call(document.querySelectorAll('.yn-sekme [data-rol]'), function (b) { b.hidden = b.getAttribute('data-rol') !== ben.rol && ben.rol !== 'kurucu'; });
     sekme('mesaj');
+    if (!j.sifre_var) sifreKartAc(true);
   }
-  function cikis() { try { sessionStorage.removeItem(ANAHTAR); } catch (e) { /* yok say */ } location.reload(); }
+  function cikis() {
+    var bitir = function () { try { sessionStorage.removeItem(ANAHTAR); } catch (e) { /* yok say */ } location.reload(); };
+    if (ben && ben.yol === 'sifre') istek('cikis').then(bitir, bitir); else bitir();
+  }
+
+  /* ---------- şifre belirle / değiştir ---------- */
+  function sifreKartAc(ilk) {
+    var k = $('ynSifreKart'); k.hidden = false;
+    $('ynSifreB').textContent = ben && ben.sifre_var ? 'Şifreni değiştir' : 'Şifreni belirle';
+    $('ynSifreAcik').textContent = ben && ben.sifre_var ? 'Yeni şifre kaydedilince diğer cihazlardaki açık oturumların kapanır.' : 'Bundan sonra adın (' + (ben ? ben.ad : '') + ') ve şifrenle girersin; uzun anahtara gerek kalmaz.';
+    $('ynEskiSatir').hidden = !(ben && ben.sifre_var); $('ynSifreAd').value = ben ? ben.ad : '';
+    $('ynSifreVazgec').textContent = ilk ? 'Sonra' : 'Vazgeç';
+    durumYaz('ynSifreDurum', ''); $('ynPanel').parentNode.insertBefore(k, $('ynPanel'));
+    (ben && ben.sifre_var ? $('ynEski') : $('ynYeni')).focus();
+  }
+  function sifreKartKapat() { $('ynSifreKart').hidden = true; ['ynEski', 'ynYeni', 'ynYeni2'].forEach(function (i) { $(i).value = ''; }); gucCiz(); }
+  function guc(s) {
+    if (!s) return 0;
+    var p = 0; if (s.length >= 6) p++; if (s.length >= 10) p++;
+    if (/[a-zçğıöşü]/.test(s) && /[A-ZÇĞİÖŞÜ]/.test(s)) p++; if (/\d/.test(s)) p++; if (/[^\wçğıöşüÇĞİÖŞÜ]/.test(s)) p++;
+    if (s.length < 6 || new Set(s).size <= 2 || /^\d+$/.test(s) || /^(123|abc|qwe|sifre|parola|password|kahyon)/i.test(s)) p = Math.min(p, 1);
+    return Math.min(4, p);
+  }
+  function gucCiz() {
+    var s = $('ynYeni').value, g = guc(s), ad = ['', 'Zayıf', 'İdare eder', 'İyi', 'Güçlü'];
+    $('ynGucDolu').style.width = (g * 25) + '%'; $('ynGuc').setAttribute('data-g', String(g));
+    $('ynGucYazi').textContent = s ? ad[g] + (s.length < 6 ? ' · en az 6 karakter' : '') : 'En az 6 karakter; harf, rakam ve işaret karışık olsun.';
+  }
+  function sifreKaydet(e) {
+    e.preventDefault();
+    var y1 = $('ynYeni').value, y2 = $('ynYeni2').value;
+    if (y1.length < 6) { durumYaz('ynSifreDurum', 'Şifre en az 6 karakter olmalı.', true); return; }
+    if (y1 !== y2) { durumYaz('ynSifreDurum', 'İki şifre aynı değil.', true); return; }
+    durumYaz('ynSifreDurum', 'Kaydediliyor…');
+    istek('sifre', { yeni: y1, eski: $('ynEski').value || undefined }).then(function () {
+      ben.sifre_var = true; sifreKartKapat();
+      bildir('Şifren kaydedildi. Bundan sonra adın ve şifrenle girebilirsin.');
+    }, function (x) {
+      var m = x && x.message === 'zayif' ? 'Bu şifre çok kolay tahmin edilir (ör. 123456). Başka bir şifre seç.'
+        : x && x.message === 'uzunluk' ? 'Şifre 6 ile 72 karakter arasında olmalı.'
+        : x && x.message === 'eski' ? 'Şu anki şifre yanlış.' : hataMetni(x);
+      durumYaz('ynSifreDurum', m, true);
+    });
+  }
+  function bildir(m) {
+    var b = el('div', { class: 'yn-bildirim', role: 'status' }, m); document.body.appendChild(b);
+    setTimeout(function () { b.classList.add('git'); }, 3600); setTimeout(function () { b.remove(); }, 4200);
+  }
 
   function sekme(s) {
     [].forEach.call(document.querySelectorAll('.yn-sekme button'), function (b) { if (b.getAttribute('data-s') === s) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -135,7 +205,14 @@
   }
 
   /* ---------- sayılar (kurucu) ---------- */
-  function sayi(b, a) { return el('div', { class: 'yn-say' }, el('b', null, b == null ? '—' : String(b)), el('span', null, a)); }
+  var AZ_HAREKET = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function say(e, hedef) {
+    if (AZ_HAREKET || hedef < 2) { e.textContent = String(hedef); return; }
+    var t0 = 0, sure = 700;
+    function adim(t) { if (!t0) t0 = t; var o = Math.min(1, (t - t0) / sure); e.textContent = String(Math.round(hedef * (1 - Math.pow(1 - o, 3)))); if (o < 1) requestAnimationFrame(adim); }
+    e.textContent = '0'; requestAnimationFrame(adim);
+  }
+  function sayi(b, a) { var s = el('b', null, b == null ? '—' : String(b)); if (typeof b === 'number' && isFinite(b)) say(s, b); return el('div', { class: 'yn-say' }, s, el('span', null, a)); }
   function sayilar() {
     var k = $('ynSayi'); k.textContent = ''; k.appendChild(el('p', { class: 'yn-acik' }, 'Yükleniyor…'));
     istek('ozet').then(function (j) {
@@ -218,10 +295,17 @@
   }
 
   /* ---------- başlat ---------- */
-  $('ynGir').addEventListener('click', giris);
-  $('ynAnahtar').addEventListener('keydown', function (e) { if (e.key === 'Enter') giris(); });
+  $('ynForm').addEventListener('submit', sifreGiris);
+  $('ynAnahtarGir').addEventListener('click', anahtarGiris);
+  $('ynAnahtar').addEventListener('keydown', function (e) { if (e.key === 'Enter') anahtarGiris(); });
+  $('ynSifreForm').addEventListener('submit', sifreKaydet);
+  $('ynYeni').addEventListener('input', gucCiz);
+  $('ynSifreAc').addEventListener('click', function () { sifreKartAc(false); });
+  $('ynSifreVazgec').addEventListener('click', sifreKartKapat);
+  [].forEach.call(document.querySelectorAll('.yn-goster'), function (b) { b.addEventListener('click', function () { var i = $(b.getAttribute('data-hedef')); var acik = i.type === 'password'; i.type = acik ? 'text' : 'password'; b.textContent = acik ? 'Gizle' : 'Göster'; b.setAttribute('aria-label', acik ? 'Şifreyi gizle' : 'Şifreyi göster'); i.focus(); }); });
   $('ynCikis').addEventListener('click', cikis);
   [].forEach.call(document.querySelectorAll('.yn-sekme button'), function (b) { b.addEventListener('click', function () { sekme(b.getAttribute('data-s')); }); });
-  if (anahtar()) istek('ben').then(ac, function () { try { sessionStorage.removeItem(ANAHTAR); } catch (e) { /* yok say */ } });
+  if (anahtar()) istek('ben').then(ac, function () { try { sessionStorage.removeItem(ANAHTAR); } catch (e) { /* yok say */ } $('ynKullanici').focus(); });
+  else $('ynKullanici').focus();
   void ADR;
 })();

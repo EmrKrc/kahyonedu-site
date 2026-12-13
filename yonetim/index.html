@@ -5,25 +5,56 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src https://api.kahyonmasa.com.tr http://127.0.0.1:*; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src https://api.kahyonmasa.com.tr http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <title>Yönetim · Kahyon Çalışma Masası</title>
 <link rel="icon" href="/kahyon-favicon.ico?v=5" sizes="16x16 32x32 48x48">
 <link rel="stylesheet" href="../css/masa.css">
 <link rel="stylesheet" href="yonetim.css">
 </head>
 <body class="yn">
+<div class="yn-sahne" aria-hidden="true"><span class="yn-isik i1"></span><span class="yn-isik i2"></span><span class="yn-isik i3"></span><span class="yn-izgara"></span></div>
 <header class="yn-ust">
-  <div class="yn-marka"><img src="../kahyon-k-96.png" alt="" width="36" height="36"><span>Kahyon Masa · <b>Yönetim</b></span></div>
-  <div class="yn-kim" id="ynKim" hidden><span id="ynAd"></span><button type="button" class="dugme sade" id="ynCikis">Çıkış</button></div>
+  <div class="yn-marka"><span class="yn-logo"><svg viewBox="2 2 44 44" aria-hidden="true" focusable="false"><rect x="2" y="2" width="44" height="44" rx="11" fill="#4FE3B1"/><path d="M24 9.5 A14.5 14.5 0 0 0 24 38.5" fill="none" stroke="#021219" stroke-width="3.4" stroke-linecap="round"/><g fill="#021219"><circle cx="29.6" cy="10.6" r="1.85"/><circle cx="34.6" cy="13.8" r="1.85"/><circle cx="37.8" cy="18.7" r="1.85"/><circle cx="37.8" cy="29.3" r="1.85"/><circle cx="34.6" cy="34.2" r="1.85"/><circle cx="29.6" cy="37.4" r="1.85"/></g><circle cx="38.5" cy="24" r="2.15" fill="#fff"/><path d="M19.5 16 V32 M21 24.5 L28.5 16 M23.5 22.5 L29 32" fill="none" stroke="#021219" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Kahyon Masa · <b>Yönetim</b></span></div>
+  <div class="yn-kim" id="ynKim" hidden><span id="ynAd"></span><button type="button" class="dugme sade" id="ynSifreAc">Şifre</button><button type="button" class="dugme sade" id="ynCikis">Çıkış</button></div>
 </header>
 <main class="yn-ana" id="ynAna">
   <section class="kart yn-giris" id="ynGiris" aria-labelledby="ynGirisB">
+    <span class="yn-giris-logo"><svg viewBox="2 2 44 44" aria-hidden="true" focusable="false"><rect x="2" y="2" width="44" height="44" rx="11" fill="#4FE3B1"/><path d="M24 9.5 A14.5 14.5 0 0 0 24 38.5" fill="none" stroke="#021219" stroke-width="3.4" stroke-linecap="round"/><g fill="#021219"><circle cx="29.6" cy="10.6" r="1.85"/><circle cx="34.6" cy="13.8" r="1.85"/><circle cx="37.8" cy="18.7" r="1.85"/><circle cx="37.8" cy="29.3" r="1.85"/><circle cx="34.6" cy="34.2" r="1.85"/><circle cx="29.6" cy="37.4" r="1.85"/></g><circle cx="38.5" cy="24" r="2.15" fill="#fff"/><path d="M19.5 16 V32 M21 24.5 L28.5 16 M23.5 22.5 L29 32" fill="none" stroke="#021219" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     <h1 id="ynGirisB">Yönetim girişi</h1>
-    <p>Yönetici anahtarını yapıştır. Anahtar yalnız bu sekmede tutulur; sekmeyi kapatınca silinir.</p>
-    <label class="alan-etiket" for="ynAnahtar">Yönetici anahtarı</label>
-    <input class="girdi" id="ynAnahtar" type="password" autocomplete="off" spellcheck="false" maxlength="80">
-    <div class="dugmeler"><button type="button" class="dugme ana" id="ynGir">Giriş</button></div>
-    <p class="yn-durum" id="ynGirisDurum" role="status"></p>
+    <p class="yn-alt">Kahyon Çalışma Masası ekibi için.</p>
+    <form id="ynForm" class="yn-form" novalidate>
+      <label class="alan-etiket" for="ynKullanici">Ad</label>
+      <input class="girdi" id="ynKullanici" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required>
+      <label class="alan-etiket" for="ynSifre">Şifre</label>
+      <div class="yn-sifre-kutu"><input class="girdi" id="ynSifre" type="password" autocomplete="current-password" maxlength="72" required><button type="button" class="yn-goster" data-hedef="ynSifre" aria-label="Şifreyi göster">Göster</button></div>
+      <div class="dugmeler"><button type="submit" class="dugme ana" id="ynGir">Giriş</button></div>
+    </form>
+    <p class="yn-durum" id="ynGirisDurum" role="status" aria-live="polite"></p>
+    <details class="yn-anahtar-yol">
+      <summary>Şifren yok mu? Anahtarla gir</summary>
+      <p class="yn-acik">İlk girişte ya da şifreni unuttuysan kurucudan aldığın anahtarı yapıştır. Girince şifreni belirlersin.</p>
+      <label class="alan-etiket" for="ynAnahtar">Yönetici anahtarı</label>
+      <input class="girdi" id="ynAnahtar" type="password" autocomplete="off" spellcheck="false" maxlength="80">
+      <div class="dugmeler"><button type="button" class="dugme ikinci" id="ynAnahtarGir">Anahtarla gir</button></div>
+    </details>
+  </section>
+  <section class="kart yn-sifre-kart" id="ynSifreKart" hidden aria-labelledby="ynSifreB">
+    <h2 id="ynSifreB">Şifreni belirle</h2>
+    <p class="yn-acik" id="ynSifreAcik">Bundan sonra adın ve şifrenle girersin; uzun anahtara gerek kalmaz.</p>
+    <form id="ynSifreForm" class="yn-form" novalidate>
+      <input type="text" autocomplete="username" id="ynSifreAd" hidden>
+      <div id="ynEskiSatir" hidden>
+        <label class="alan-etiket" for="ynEski">Şu anki şifre</label>
+        <input class="girdi" id="ynEski" type="password" autocomplete="current-password" maxlength="72">
+      </div>
+      <label class="alan-etiket" for="ynYeni">Yeni şifre</label>
+      <div class="yn-sifre-kutu"><input class="girdi" id="ynYeni" type="password" autocomplete="new-password" maxlength="72" aria-describedby="ynGuc"><button type="button" class="yn-goster" data-hedef="ynYeni" aria-label="Şifreyi göster">Göster</button></div>
+      <div class="yn-guc" id="ynGuc" aria-live="polite"><span class="yn-guc-cubuk"><i id="ynGucDolu"></i></span><span id="ynGucYazi">En az 6 karakter; harf, rakam ve işaret karışık olsun.</span></div>
+      <label class="alan-etiket" for="ynYeni2">Yeni şifre (tekrar)</label>
+      <input class="girdi" id="ynYeni2" type="password" autocomplete="new-password" maxlength="72">
+      <div class="dugmeler"><button type="submit" class="dugme ana">Şifreyi kaydet</button><button type="button" class="dugme sade" id="ynSifreVazgec">Vazgeç</button></div>
+    </form>
+    <p class="yn-durum" id="ynSifreDurum" role="status" aria-live="polite"></p>
   </section>
   <div id="ynPanel" hidden>
     <nav class="yn-sekme" aria-label="Bölümler">
