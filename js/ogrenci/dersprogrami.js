@@ -58,6 +58,14 @@
     });
   }
   function pdfMi(dosya) { return /pdf$/i.test(dosya.type || '') || /\.pdf$/i.test(dosya.name || ''); }
+  /* Kayıtlı veri PDF mi? (Başka cihazdan büyük PDF'in ilk sayfası resim olarak gelebilir.) */
+  function pdfVeri(v) { return /^data:application\/pdf/.test(String(v || '')); }
+  /* 4 MB üstü PDF: ilk sayfası resme çevrilir (programlar çoğunlukla tek sayfa). */
+  function buyukPdfResim(dosya) {
+    if (typeof CM.pdfResim !== 'function' || dosya.size > 40 * 1024 * 1024) return Promise.reject(new Error('buyuk'));
+    return dosya.arrayBuffer().then(function (b) { return CM.pdfResim(new Uint8Array(b), 2000); })
+      .then(function (r) { return { veri: r, tur: 'resim' }; }, function () { throw new Error('buyuk'); });
+  }
 
   /* Dosya seçtirir ve kaydeder → Promise<bool> */
   function dosyaSec() {
@@ -68,14 +76,19 @@
         if (!f) return coz(false);
         var pdf = pdfMi(f);
         if (!pdf && !/^image\//.test(f.type || '')) { ui.bildir('Bu dosya fotoğraf ya da PDF değil.', { tur: 'uyari' }); return coz(false); }
-        (pdf ? pdfOku(f) : resimSikistir(f)).then(function (veri) {
-          return V.foto.koy(DOSYA_ID, veri).then(function (ok) {
+        var hazir = pdf ? pdfOku(f).then(function (v) { return { veri: v, tur: 'pdf' }; }, function (e) {
+          if (!(e && e.message === 'buyuk')) throw e;
+          ui.bildir('PDF büyük; ilk sayfası resme çevriliyor…');
+          return buyukPdfResim(f).then(function (r) { r.cevrildi = true; return r; });
+        }) : resimSikistir(f).then(function (v) { return { veri: v, tur: 'resim' }; });
+        hazir.then(function (h) {
+          return V.foto.koy(DOSYA_ID, h.veri).then(function (ok) {
             if (!ok) { ui.bildir('Program kaydedilemedi: cihazda yer kalmamış olabilir.', { tur: 'uyari' }); return coz(false); }
-            var k = kayit(); k.dosya = { id: DOSYA_ID, tur: pdf ? 'pdf' : 'resim', ad: String(f.name || '').slice(0, 80), tarih: T.bugun() }; yaz(k);
-            ui.bildir('Ders programın eklendi.'); coz(true);
+            var k = kayit(); k.dosya = { id: DOSYA_ID, tur: h.tur, ad: String(f.name || '').slice(0, 80), tarih: T.bugun() }; yaz(k);
+            ui.bildir(h.cevrildi ? 'Ders programın eklendi (PDF\'in ilk sayfası).' : 'Ders programın eklendi.'); coz(true);
           });
         }, function (e) {
-          ui.bildir(e && e.message === 'buyuk' ? (pdf ? 'PDF çok büyük (en çok 4 MB). Programın ekran görüntüsünü ya da fotoğrafını ekleyebilirsin.' : 'Fotoğraf çok büyük.') : 'Dosya okunamadı.', { tur: 'uyari' });
+          ui.bildir(e && e.message === 'buyuk' ? (pdf ? 'Bu PDF açılamadı. Programın ekran görüntüsünü ya da fotoğrafını ekleyebilirsin.' : 'Fotoğraf çok büyük.') : 'Dosya okunamadı.', { tur: 'uyari' });
           coz(false);
         });
       });
@@ -92,7 +105,7 @@
     if (!k.dosya) { CM.ekran.git('dersprogrami'); return; }
     V.foto.al(k.dosya.id).then(function (veri) {
       if (!veri) { ui.bildir('Program dosyası bu cihazda yok. Bu cihazdan da ekleyebilirsin.', { tur: 'uyari' }); CM.ekran.git('dersprogrami'); return; }
-      if (k.dosya.tur === 'pdf') {
+      if (pdfVeri(veri)) {
         try {
           var b = atob(veri.split(',')[1] || ''), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
           var adres = URL.createObjectURL(new Blob([u], { type: 'application/pdf' }));
@@ -101,7 +114,7 @@
         } catch (e) { ui.bildir('PDF açılamadı.', { tur: 'uyari' }); }
         return;
       }
-      var buyuk = false, img = el('img', { class: 'dp-resim', src: veri, alt: 'Ders programının fotoğrafı' });
+      var buyuk = false, img = el('img', { class: 'dp-resim', src: veri, alt: k.dosya.tur === 'pdf' ? 'Ders programı PDF\'inin ilk sayfası' : 'Ders programının fotoğrafı' });
       var kap = el('div', { class: 'dp-resim-kap' }, img);
       var p = ui.pencere({ baslik: 'Ders programım', genis: true, icerik: [kap, el('p', { class: 'ikincil' }, 'Yalnız senin cihazlarında durur.')],
         eylemler: [{ ad: 'Büyüt / küçült', tikla: function () { buyuk = !buyuk; kap.classList.toggle('buyuk', buyuk); return false; } }, { ad: 'Kapat', tur: 'ana' }] });
@@ -135,14 +148,13 @@
       return ui.kart('Programın', ic);
     }
     var on = el('div', { class: 'dp-on' });
-    if (k.dosya.tur === 'resim') {
-      V.foto.al(k.dosya.id).then(function (veri) {
-        if (veri) on.appendChild(el('button', { type: 'button', class: 'dp-kucuk', 'aria-label': 'Ders programını tam ekran aç', onclick: P.ac }, el('img', { src: veri, alt: 'Ders programının fotoğrafı' })));
-        else on.appendChild(ui.bilgi('Fotoğraf bu cihazda yok (başka cihazda eklenmiş). Bu cihazdan da ekleyebilirsin.', 'uyari'));
-      });
-    } else {
-      on.appendChild(ui.satir({ simge: 'not', baslik: k.dosya.ad || 'Ders programı (PDF)', alt: 'PDF · dokununca açılır', tikla: P.ac, etiket: 'Ders programı PDF dosyasını aç' }));
-    }
+    V.foto.al(k.dosya.id).then(function (veri) {
+      if (veri && pdfVeri(veri)) on.appendChild(ui.satir({ simge: 'not', baslik: k.dosya.ad || 'Ders programı (PDF)', alt: 'PDF · dokununca açılır', tikla: P.ac, etiket: 'Ders programı PDF dosyasını aç' }));
+      else if (veri) {
+        on.appendChild(el('button', { type: 'button', class: 'dp-kucuk', 'aria-label': 'Ders programını tam ekran aç', onclick: P.ac }, el('img', { src: veri, alt: 'Ders programının fotoğrafı' })));
+        if (k.dosya.tur === 'pdf') on.appendChild(el('p', { class: 'ikincil' }, 'PDF\'in ilk sayfası. Tamamı eklendiği cihazda.'));
+      } else on.appendChild(ui.bilgi('Program henüz bu cihaza gelmedi. Biraz sonra yeniden bak ya da bu cihazdan ekle.', 'uyari'));
+    });
     return ui.kart('Programın', on,
       el('div', { class: 'dugmeler' },
         ui.dugme('Tam ekran aç', { tur: 'ana', simge: 'goz', tikla: P.ac }),
@@ -171,7 +183,7 @@
   function ciz(kap) {
     var k = kayit();
     var sol = el('div', { class: 'dp-kol' }, dosyaKarti(k)), sag = el('div', { class: 'dp-kol' }, gunKarti(k));
-    sol.appendChild(ui.kart('Nerede durur?', ui.bilgi('Yalnız senin cihazlarında durur. Cihazların bağlıysa her şey (fotoğraf ya da PDF ve günlere yazdıkların) kilitli taşınır; biz göremeyiz. 1 MB üstü PDF yalnız bu cihazda kalır.')));
+    sol.appendChild(ui.kart('Nerede durur?', ui.bilgi('Yalnız senin cihazlarında durur. Cihazların bağlıysa her şey (fotoğraf ya da PDF ve günlere yazdıkların) kilitli taşınır; biz göremeyiz. Büyük PDF\'in ilk sayfası resme çevrilip taşınır.')));
     kap.appendChild(el('div', { class: 'izgara iki dp' }, sol, sag));
   }
 

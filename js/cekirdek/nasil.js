@@ -53,7 +53,7 @@
       { ad: 'Ders programım', m: [
         'Daha › Ders programım: okulunun ya da dershanenin programının fotoğrafını çekersin ya da sınıf grubundaki fotoğrafı / PDF\'i seçersin. Bugün ekranındaki “Programı aç” ile tam ekran açılır.',
         'İstersen günlere kısaca yazarsın (örn. “Matematik, Fizik”); Bugün ekranı “Bugün okulda: …” der, akşam da yarının derslerini gösterir. El yazısını masa okumaya çalışmaz; yazdıklarını sen girersin.',
-        'Fotoğraf ya da PDF yalnız senin cihazlarında durur. Cihazların bağlıysa küçültülmüş kopyası kilitli taşınır, yedeğe de girer. Çok büyük PDF (1 MB üstü) yalnız bu cihazda kalır; o zaman programın fotoğrafını ya da ekran görüntüsünü ekle.'
+        'Fotoğraf ya da PDF yalnız senin cihazlarında durur. Cihazların bağlıysa küçültülmüş kopyası kilitli taşınır, yedeğe de girer. Büyük PDF\'in (1 MB üstü) ilk sayfası resme çevrilip taşınır; tamamı eklediğin cihazda kalır.'
       ] },
       { ad: 'Dışarıdan aldığım dersler', m: [
         'Daha › Dışarıdan dersler: özel ders, kurs ya da dershane, etüt, okulun destek kursu ve online canlı dersini yazarsın (haftalık ya da tek seferlik; gün, saat, süre). Ücret, ödeme ve hoca telefonu yazılmaz.',

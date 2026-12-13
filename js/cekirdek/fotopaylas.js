@@ -3,7 +3,8 @@
    kilitli taşınır (biz içini göremeyiz) ve yedek dosyasına da girer. {[kimlik]: {v: 'data:…', z: ms}}
    Sınır: kilitli kutunun boyu sınırlı olduğu için toplam BUTCE karakter. Öncelik: ders programı → çözülmemiş sorular (yeniden eskiye) →
    çözülmüş sorular (yeniden eskiye). Sığmayanlar yalnız çekildiği cihazda kalır; CM.fotoPaylas.durum() bunu söyler.
-   Başka cihazdan gelen kopya, bu cihazda o fotoğraf yoksa foto deposuna yazılır. */
+   Başka cihazdan gelen kopya, bu cihazda o fotoğraf yoksa foto deposuna yazılır.
+   PDF ders programı 1,2 MB'a kadar olduğu gibi; daha büyükse ilk sayfası resme çevrilip (pdfresim.js) taşınır. */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
@@ -37,7 +38,7 @@
   /* Taşınacak dosyalar, öncelik sırasıyla: [{id, en, ust}] */
   function adaylar() {
     var L = [], dp = V.al('dersProgrami', null);
-    if (dp && dp.dosya && dp.dosya.id) L.push({ id: dp.dosya.id, en: dp.dosya.tur === 'pdf' ? PDF_EN : PROGRAM_EN, ust: 1600 });
+    if (dp && dp.dosya && dp.dosya.id) L.push({ id: dp.dosya.id, en: dp.dosya.tur === 'pdf' ? PDF_EN : PROGRAM_EN, ust: 1600, pdf: dp.dosya.tur === 'pdf' });
     var Y = (V.al('yanlislar', []) || []).filter(function (y) { return y && y.foto; });
     function sira(a, b) { return String(b.tarih || '').localeCompare(String(a.tarih || '')); }
     Y.filter(function (y) { return !y.cozuldu; }).sort(sira).concat(Y.filter(function (y) { return y.cozuldu; }).sort(sira))
@@ -57,7 +58,10 @@
           /* bu cihazda yok (henüz gelmedi) ya da değişmedi: paylaşılan kopya aynen kalır */
           if (e && e.v && (!veri || e.h === iz(veri) || iz(e.v) === iz(veri))) { if (top + e.v.length <= BUTCE) { yeni[a.id] = e; top += e.v.length; } else kalan++; return; }
           if (!veri) return;
-          return kucult(veri, a.en, a.ust).then(function (k) {
+          /* Büyük PDF: ilk sayfası resme çevrilip taşınır (okuyucu yalnız burada yüklenir). Çevrilemezse yalnız bu cihazda kalır. */
+          var buyukPdf = a.pdf && /^data:application\/pdf/.test(veri) && veri.length > a.en && typeof CM.pdfResim === 'function';
+          var hazir = buyukPdf ? CM.pdfResim(veri, a.ust).then(function (r) { return kucult(r, PROGRAM_EN, a.ust); }, function () { return null; }) : kucult(veri, a.en, a.ust);
+          return hazir.then(function (k) {
             if (k && top + k.length <= BUTCE) { yeni[a.id] = { v: k, h: iz(veri), z: Date.now() }; top += k.length; } else kalan++;
           });
         });
