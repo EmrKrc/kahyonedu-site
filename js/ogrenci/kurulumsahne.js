@@ -1,6 +1,7 @@
 /* Kahyon Çalışma Masası · kurulum sahnesi (13.12, 2. sürüm): "Masanı kur" penceresinin ve "Kim çalışıyor?" kapısının arkasındaki gece göğü.
    Üç derinlikte yıldız (fareyle çok hafif kayar); iki boşlukta aynı anda iki takımyıldız: yıldızlar toplanır, ışıklı bir uç şekli çizer, şekil parlar ve söner.
-   Ara sıra kayan, nadiren kuyruklu yıldız. Açılışta yıldızlar yerine oturur; kapanışta ışık dalgasıyla dağılır (en çok 650 ms). Bulut CSS'tedir (.kur-sahne::before/::after).
+   Ara sıra kayan, nadiren kuyruklu yıldız. Üstte dalgalanan kutup ışığı; ufuk rengi saate göre (sabah pembe, akşam turuncu).
+   Göğe dokununca kıvılcım patlar ve oraya yeni bir yıldız yerleşir; kutuya yazarken kıvılcım süzülür, 4 haneli şifre tamamlanınca küçük kutlama. Açılışta yıldızlar yerine oturur; kapanışta ışık dalgasıyla dağılır (en çok 650 ms). Bulut CSS'tedir (.kur-sahne::before/::after).
    Tek <canvas>; ağ, resim, yazı yok. Sekme gizliyken durur. prefers-reduced-motion: tek durağan kare. Yüksek kontrastta kurulmaz.
    CM.kurSahne.ac(kap, kutuAl) → kaldır işlevi. kap: kapsayıcı ("sahneli" sınıfı verilir) ya da null → <body>; kutuAl: öndeki kutuyu veren işlev (şekiller dışındaki boşluğa çizilir). */
 (function () {
@@ -56,6 +57,9 @@
     var W = 0, H = 0, oran = 1, yildiz = [], yuva = [{ f: null, z: 1 }, { f: null, z: 3.4 }], ucan = [];
     var tur = 0, t = 0, son = 0, rid = 0, kayZ = 5, kuyZ = 14 + Math.random() * 10, cikT = -1, bitti = false, sokuldu = false;
     var hx = 0, hy = 0, px = 0, py = 0; // fare kayması (hedef, yumuşatılmış)
+    var kiv = [], ekY = 0, saat = new Date().getHours(); // kıvılcımlar (yazınca / dokununca), dokunarak eklenen yıldız sayısı, ufuk rengi için saat
+    /* Ufuk: sabah (05–09) gün doğumu pembesi, akşam (17–21) gün batımı turuncusu, gece yalnız serin yeşil. */
+    var UFUK = saat >= 5 && saat < 9 ? ['255,170,150', '255,214,170', .3] : saat >= 17 && saat < 21 ? ['255,150,90', '200,110,190', .28] : ['70,200,170', '80,120,230', .14];
     var tohum = 11; function rs() { tohum = (tohum * 9301 + 49297) % 233280; return tohum / 233280; } // sabit tohum: yıldızlar her açılışta aynı yerde
 
     function olc() {
@@ -115,6 +119,7 @@
       g.setTransform(oran, 0, 0, oran, 0, 0);
       g.clearRect(0, 0, W, H);
       g.lineCap = g.lineJoin = 'round';
+      ufuk(); aurora();
       /* takımyıldız çizgileri */
       for (j = 0; j < yuva.length; j++) {
         f = yuva[j].f; if (!f) continue;
@@ -173,6 +178,54 @@
         iz(x, y, x - o.vx * o.b, y - o.vy * o.b, AK, .9 * a, o.k ? 3 : 1.7);
         nokta(x, y, o.k ? 2.6 : 1.5, AK, a);
       }
+      /* kıvılcımlar */
+      for (i = kiv.length - 1; i >= 0; i--) {
+        o = kiv[i]; q = (t - o.t0) / o.s;
+        if (q >= 1) { kiv.splice(i, 1); continue; }
+        if (dt) { o.vy += o.g * dt; o.vx *= 1 - dt * 1.6; o.x += o.vx * dt; o.y += o.vy * dt; }
+        a = (1 - q) * (1 - cq); u = o.r * (1 - q * .5);
+        if (o.halka) { g.strokeStyle = 'rgba(' + o.renk + ',' + (.5 * a) + ')'; g.lineWidth = 2; g.beginPath(); g.arc(o.x, o.y, o.r + q * o.buyu, 0, 6.3); g.stroke(); continue; }
+        nokta(o.x, o.y, u * 3.2, o.renk, .18 * a); nokta(o.x, o.y, u, o.renk, a);
+        if (u > 1.4) { g.strokeStyle = 'rgba(' + AK + ',' + (.7 * a) + ')'; g.lineWidth = 1; g.beginPath(); g.moveTo(o.x - u * 2.4, o.y); g.lineTo(o.x + u * 2.4, o.y); g.moveTo(o.x, o.y - u * 2.4); g.lineTo(o.x, o.y + u * 2.4); g.stroke(); }
+      }
+    }
+    function ufuk() {
+      var a = g.createLinearGradient(0, H * .55, 0, H);
+      a.addColorStop(0, 'rgba(' + UFUK[0] + ',0)'); a.addColorStop(.7, 'rgba(' + UFUK[0] + ',' + (UFUK[2] * .55) + ')'); a.addColorStop(1, 'rgba(' + UFUK[1] + ',' + UFUK[2] + ')');
+      g.fillStyle = a; g.fillRect(0, H * .55, W, H * .45);
+    }
+    /* Kutup ışığı: göğün üstünde yavaşça dalgalanan üç ışık perdesi. */
+    function aurora() {
+      var b, x, y, adim = Math.max(24, W / 28), tepe, renk = ['112,228,192', '90,200,235', '150,140,255'], gq = yum(t / 1.6);
+      for (b = 0; b < 3; b++) {
+        tepe = H * (.1 + b * .065);
+        var a = g.createLinearGradient(0, tepe - H * .05, 0, tepe + H * .2);
+        a.addColorStop(0, 'rgba(' + renk[b] + ',0)'); a.addColorStop(.35, 'rgba(' + renk[b] + ',' + ((.12 - b * .025) * gq) + ')'); a.addColorStop(1, 'rgba(' + renk[b] + ',0)');
+        g.fillStyle = a; g.beginPath();
+        for (x = -adim; x <= W + adim; x += adim) {
+          y = tepe + Math.sin(x * .0042 + t * (.22 + b * .07) + b * 2.1) * H * .035 + Math.sin(x * .011 - t * .35 + b) * H * .012;
+          if (x === -adim) g.moveTo(x, y); else g.lineTo(x, y);
+        }
+        for (x = W + adim; x >= -adim; x -= adim) {
+          y = tepe + H * .2 + Math.sin(x * .0035 + t * .18 + b) * H * .03;
+          g.lineTo(x, y);
+        }
+        g.closePath(); g.fill();
+      }
+    }
+    /* Kıvılcım saçar. tur: 'yaz' (yazarken yukarı süzülür), 'dokun' (dört yana patlar), 'tamam' (halka + bolca kıvılcım). */
+    function sac(x, y, tur) {
+      if (bitti || !W || (mq && mq.matches)) return;
+      var n = tur === 'yaz' ? 3 : tur === 'dokun' ? 18 : 30, i, aci, hiz, renk;
+      for (i = 0; i < n; i++) {
+        aci = tur === 'yaz' ? -Math.PI / 2 + (Math.random() - .5) * 1.4 : Math.random() * 6.3;
+        hiz = tur === 'yaz' ? 40 + Math.random() * 70 : 90 + Math.random() * (tur === 'tamam' ? 260 : 170);
+        renk = Math.random() < .55 ? YESIL : Math.random() < .5 ? '255,231,189' : AK;
+        kiv.push({ x: x, y: y, vx: Math.cos(aci) * hiz, vy: Math.sin(aci) * hiz, g: tur === 'yaz' ? -18 : 60, t0: t, s: .7 + Math.random() * (tur === 'yaz' ? .6 : .9), r: (tur === 'yaz' ? 1 : 1.4) + Math.random() * (tur === 'yaz' ? 1.6 : 2.4), renk: renk });
+      }
+      if (tur !== 'yaz') kiv.push({ x: x, y: y, vx: 0, vy: 0, g: 0, t0: t, s: .7, r: 4, buyu: tur === 'tamam' ? 160 : 70, halka: 1, renk: YESIL });
+      if (kiv.length > 260) kiv.splice(0, kiv.length - 260);
+      if (!rid && !document.hidden) { son = 0; rid = window.requestAnimationFrame(kare); }
     }
     function kare(z) {
       rid = 0;
@@ -216,6 +269,21 @@
       basla();
     }
     function fare(ev) { if (ev.pointerType === 'mouse' && W) { hx = .5 - ev.clientX / W; hy = .5 - ev.clientY / H; } }
+    /* Göğe dokununca (öndeki kutunun dışında) kıvılcım patlar ve oraya yeni bir yıldız yerleşir (en çok 40). */
+    function dokun(ev) {
+      var k = kutuAl && kutuAl(), r = k && k.getBoundingClientRect ? k.getBoundingClientRect() : null, x = ev.clientX, y = ev.clientY;
+      if (r && r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return;
+      sac(x, y, 'dokun');
+      if (ekY < 40) { ekY++; yildiz.push({ x: x - px * 22, y: y - py * 22, vx: 0, vy: 0, r: 1.6 + Math.random() * .8, f: Math.random() * 6.3, w: .8 + Math.random(), z: 1, k: 1, b: null, tx: 0, ty: 0 }); }
+    }
+    /* Kutuda yazınca imlecin olduğu alandan kıvılcım süzülür; 4 haneli şifre tamamlanınca küçük bir kutlama. */
+    function yaz(ev) {
+      var el = ev.target, r, v;
+      if (!el || !el.getBoundingClientRect || !(el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return;
+      r = el.getBoundingClientRect(); v = String(el.value || '');
+      if (/^\d{4}$/.test(v) && (el.inputMode === 'numeric' || el.type === 'password')) { sac(r.left + r.width / 2, r.top, 'tamam'); return; }
+      sac(r.left + Math.min(r.width - 12, 14 + v.length * 9), r.top + 4, 'yaz');
+    }
     function sok() {
       if (sokuldu) return; sokuldu = true; dur();
       if (d.parentNode) d.parentNode.removeChild(d);
@@ -226,6 +294,7 @@
     function kaldir() {
       if (bitti) return; bitti = true;
       window.removeEventListener('resize', boyut); window.removeEventListener('pointermove', fare);
+      window.removeEventListener('pointerdown', dokun); document.removeEventListener('input', yaz, true);
       document.removeEventListener('visibilitychange', basla);
       if (mq && mq.removeEventListener) mq.removeEventListener('change', basla);
       if (kap) kap.classList.remove('sahneli');
@@ -237,6 +306,7 @@
       if (!rid) rid = window.requestAnimationFrame(kare);
     }
     window.addEventListener('resize', boyut); window.addEventListener('pointermove', fare, { passive: true });
+    window.addEventListener('pointerdown', dokun, { passive: true }); document.addEventListener('input', yaz, true);
     document.addEventListener('visibilitychange', basla);
     if (mq && mq.addEventListener) mq.addEventListener('change', basla);
     olc(); basla();
