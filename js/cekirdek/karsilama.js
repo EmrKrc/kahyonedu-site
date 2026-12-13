@@ -659,7 +659,8 @@
           el('a', { href: (CM.KOK || '') + 'ogretmen/' }, 'Öğretmen ekranı'),
           el('a', { href: (CM.KOK || '') + 'gizlilik/' }, 'Gizlilik ve KVKK'),
           el('a', { href: (CM.KOK || '') + 'kullanim/' }, 'Kullanım koşulları'),
-          el('a', { href: (CM.KOK || '') + 'yenilikler/' }, 'Yenilikler ve bilinen sorunlar')));
+          el('a', { href: (CM.KOK || '') + 'yenilikler/' }, 'Yenilikler ve bilinen sorunlar'),
+          el('a', { href: 'https://www.instagram.com/kahyon.masa/', target: '_blank', rel: 'noopener' }, 'Instagram: @kahyon.masa')));
         return son;
       }
       function rolBul(kod) { return ROLLER.filter(function (x) { return x.kod === kod; })[0]; }
