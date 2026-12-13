@@ -658,6 +658,7 @@
 
   /* ------------------------------------------------------------------ kaldığın yer ------------------------------------------------------------------ */
   var oneriAcik = false, YARIM_EKRAN = ['odak', 'video', 'kagit', 'cikmis'];
+  var acikHafiza = {};
   function oneriDene(uk) {
     if (oneriAcik || !uk || !hashGecerli(uk.hash) || !uk.z) return;
     durumOku().then(function (d) {
@@ -1319,7 +1320,16 @@
     kart.appendChild(ui.baslik('telefon', 'Cihazlarım', { tabindex: '-1' })); kart.appendChild(govde);
 
     function dugmeler() { var a = el('div', { class: 'dugmeler' }); [].slice.call(arguments).forEach(function (x) { if (x) a.appendChild(x); }); return a; }
+    /* Kart her durum değişiminde yeniden çizilir; kullanıcının açtığı bölümler (Neden?, Daha fazlası) açık kalsın. */
     function ciz(d, yedekL) {
+      cizIc(d, yedekL);
+      [].forEach.call(govde.querySelectorAll('details'), function (x) {
+        var s = x.querySelector('summary'), ad = s ? s.textContent.trim() : '';
+        if (acikHafiza[ad]) x.open = true;
+        x.addEventListener('toggle', function () { acikHafiza[ad] = x.open; });
+      });
+    }
+    function cizIc(d, yedekL) {
       yedekL = yedekL || []; sonDurum = d; ui.bosalt(govde);
       if (!d) {
         govde.appendChild(el('p', 'Masanı telefonda, tablette ve bilgisayarda aynı anda kullan. Bir kez bağla; sonra her şey kendiliğinden aynı kalır.'));
@@ -1345,13 +1355,14 @@
       if (d.duraklat) b.push(ui.dugme('Sürdür', { tur: 'ana', tikla: function () { E.surdur().then(yukle); } }));
       else b.push(ui.dugme('Yeni cihaz bağla', { tur: 'ana', simge: 'telefon', tikla: yeniCihaz }));
       govde.appendChild(dugmeler.apply(null, b));
-      govde.appendChild(ui.akordeon('Daha fazlası', el('div', { class: 'yigin sik' },
+      var daha = ui.akordeon('Daha fazlası', el('div', { class: 'yigin sik' },
         d.duraklat ? null : dugmeler(ui.dugme('Şimdi güncelle', { tur: 'ikinci', simge: 'tekrar', tikla: function () { ui.bildir('Güncelleniyor…', { sure: 1500 }); E.esitle().then(function (s) { yukle(); if (s.durum === 'tamam') ui.bildir('Güncel.'); }); } })),
         dugmeler(ui.dugme('Kodu yenile', { tur: 'ikinci', tikla: yenileAkis })),
         el('p', { class: 'ikincil' }, 'Kodu yenilersen diğer cihazların bağı kopar; onları yeni kodla yeniden bağlarsın.'),
         yedekL.length ? el('p', 'Bir güncellemeden sonra bir şey yanlış göründüyse kayıtlarını önceki hâline döndürebilirsin.') : null,
         yedekL.length ? dugmeler(ui.dugme('Önceki hâle dön', { tur: 'ikinci', tikla: geriDonAkis })) : null,
-        dugmeler(ui.dugme('Bağlantıyı kapat', { tur: 'tehlike', tikla: kapatAkis })))));
+        dugmeler(ui.dugme('Bağlantıyı kapat', { tur: 'tehlike', tikla: kapatAkis }))));
+      govde.appendChild(daha);
     }
     /* Bağlı değilken tek düğme: masan başka cihazda varsa oradan alır, yoksa bu cihazı ilk cihaz yapıp kodu gösterir. */
     function baglaSecim() {

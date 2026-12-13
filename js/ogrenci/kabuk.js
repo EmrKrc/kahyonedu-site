@@ -96,6 +96,13 @@
       CM.oneriAc ? ui.dugme('Öneri ve hata bildir', { tur: 'sade', simge: 'bilgi', tikla: CM.oneriAc }) : null));
   }
 
+  function ozetMetni(d) { var s = d.querySelector(':scope > summary'); return s ? s.textContent.trim() : ''; }
+  function acikOzetler(kok) { return [].map.call(kok.querySelectorAll('details[open]'), ozetMetni).filter(Boolean); }
+  function acikGeriAc(kok, L) {
+    var kalan = L.slice();
+    [].forEach.call(kok.querySelectorAll('details'), function (d) { var i = kalan.indexOf(ozetMetni(d)); if (i >= 0) { d.open = true; kalan.splice(i, 1); } });
+  }
+  CM.acikBolum = { al: acikOzetler, geriAc: acikGeriAc };
   function ciz(yeniden) {
     var a = adresCoz(), e = ekranlar[a.kod];
     if (a.kod === 'daha' && altListe().daha) e = { kod: 'daha', ad: 'Daha', ciz: dahaCiz };
@@ -109,6 +116,8 @@
     var eskiKonum = yeniden ? window.scrollY : (ileriGidis ? 0 : (konum[e.kod] || 0));
     ileriGidis = false;
     if (temizle) { try { temizle(); } catch (x) { console.error(x); } temizle = null; }
+    /* Yeniden çizimde (ör. başka cihazdan güncelleme gelince) açık bölümler açık kalsın. */
+    var acikBolum = yeniden && e.kod === aktifKod ? acikOzetler(kap) : null;
     aktifKod = e.kod; aktifParam = param;
     ui.bosalt(kap);
     kap.setAttribute('data-ekran', e.kod);
@@ -125,6 +134,7 @@
       ui.bosalt(kap);
       kap.appendChild(ui.bos({ simge: 'uyari', baslik: 'Bu ekran açılamadı', metin: 'Sayfayı yenilemeyi dene. Kayıtların yerinde duruyor.', eylem: { ad: 'Sayfayı yenile', tikla: function () { window.location.reload(); } } }));
     }
+    if (acikBolum && acikBolum.length) acikGeriAc(kap, acikBolum);
     window.scrollTo(0, eskiKonum);
     if (!ilkCizim && !yeniden) { try { baslikEl.focus({ preventScroll: true }); } catch (x) { /* yok say */ } }
     ilkCizim = false;
