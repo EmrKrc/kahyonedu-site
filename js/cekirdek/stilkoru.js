@@ -17,7 +17,10 @@
   function koy(n) { try { if (n) sessionStorage.setItem(ANAHTAR, String(n)); else sessionStorage.removeItem(ANAHTAR); } catch (e) { /* yok say */ } }
   function stilDosyalari() {
     return [].filter.call(document.querySelectorAll('link[rel="stylesheet"]'), function (l) {
-      return !l.hasAttribute('data-gec') && !/^print$/i.test(l.getAttribute('media') || '');
+      // Yalnız sitenin kendi stil dosyaları: tarayıcı eklentilerinin (ör. çeviri, reklam engelleyici) eklediği
+      // stiller denetlenmez; boş bir eklenti stili yüzünden ekran yanlışlıkla "güncelleniyor"da kalmasın.
+      var kendi = false; try { kendi = new URL(l.href, location.href).origin === location.origin; } catch (e) { /* yok say */ }
+      return kendi && !l.hasAttribute('data-gec') && !l.hasAttribute('data-kahyon-yeni') && !/^print$/i.test(l.getAttribute('media') || '');
     });
   }
   function yuklu(l) {
@@ -69,7 +72,7 @@
   function yenidenBagla(eksik) {
     return Promise.all(eksik.map(function (l) {
       return new Promise(function (coz) {
-        var y = document.createElement('link'); y.rel = 'stylesheet';
+        var y = document.createElement('link'); y.rel = 'stylesheet'; y.setAttribute('data-kahyon-yeni', '');
         var adres = l.href.split('#')[0]; y.href = adres + (adres.indexOf('?') < 0 ? '?' : '&') + '_k=' + Date.now();
         var bitti = false;
         function son(ok) { if (bitti) return; bitti = true; if (ok && yuklu(y)) { l.parentNode && l.parentNode.removeChild(l); coz(true); } else { y.parentNode && y.parentNode.removeChild(y); coz(false); } }
