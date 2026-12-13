@@ -293,6 +293,15 @@
         CM.sorun ? ui.dugme('Sorun bildir', { tur: 'ikinci', simge: 'uyari', tikla: sorunAc }) : null),
       el('p', { class: 'ikincil' }, (CM.sorun && CM.sorun.SOZ) || ''));
   }
+  /* Şifresiz (profilsiz) masa: "Masanı şifreyle koru" (kisi.js koru). Şifreli profilde görünmez. Eşitleme yalnız şifreli masada açılır. */
+  function koruKart() {
+    var K = V.kisi, a = K && K.aktif();
+    if (!CM.kisi || !CM.kisi.koru || (K.var() && a && a.kilitli)) return null;
+    return el('section', { class: 'kart', id: 'bolum-koru', 'aria-label': 'Masanı şifreyle koru' },
+      ui.baslik('kilit', 'Masanı şifreyle koru'),
+      el('p', '4 haneli bir şifre koyarsan masan her açılışta şifre ister; kayıtların olduğu gibi kalır.'),
+      el('div', { class: 'dugmeler' }, ui.dugme('Şifre koy', { tur: 'ana', simge: 'kilit', tikla: function () { CM.kisi.koru(); } })));
+  }
   function zorlanmaKart() {
     return el('section', { class: 'kart sakin', 'aria-label': 'Zorlandığında' },
       ui.baslik('kalp', 'Zorlandığında'),
@@ -300,7 +309,7 @@
   }
 
   function ciz(kap, param) {
-    kap.appendChild(ui.sutunlu([profilKart(), CM.kisi ? CM.kisi.kart() : null, gorunumKart(), okumaKart(), erisKart(), tasarrufKart(), kutuphaneKart(), agKart(), veriKart(), CM.esitle && CM.esitle.destek ? CM.esitle.kart() : null, kurKart(), hakkindaKart(), oneriKart(), zorlanmaKart()]));
+    kap.appendChild(ui.sutunlu([profilKart(), CM.kisi ? CM.kisi.kart() : null, gorunumKart(), okumaKart(), erisKart(), tasarrufKart(), kutuphaneKart(), agKart(), veriKart(), koruKart(), CM.esitle && CM.esitle.destek ? CM.esitle.kart() : null, kurKart(), hakkindaKart(), oneriKart(), zorlanmaKart()]));
     if (param === 'veri' && CM.ilkgun && profil().kurulum) CM.ilkgun.isaretle('yedek');
     if (param === 'profil' || param === 'veri' || param === 'kur' || param === 'profiller') {
       var b = document.getElementById('bolum-' + param);

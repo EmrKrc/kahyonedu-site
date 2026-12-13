@@ -912,26 +912,33 @@
   };
   E.metinler = { durum: DURUM_METIN, sorun: SORUN_METIN };
 
+  /* Eşitlemenin hassas işlemleri (açma, başka cihazdan alma, kodu gösterme/yenileme, kapatma, önceki hâle dönme) YALNIZ şifreli profilde yapılır.
+     Şifreli profil → profil şifresi yeniden sorulur. Şifresiz (temel) masa → düz onaya DÜŞÜLMEZ: önce "Masanı şifreyle koru" (kisi.js koru);
+     şifre orada az önce girildiği için işlem kaldığı yerden sürer. Koruma yapılamayan sayfada (profil kartı yok) işlem yapılmaz. Promise<bool> */
+  function sifreliMi() { var K = CM.veri.kisi, a = K.aktif(); return !!(K.var() && a && a.kilitli); }
+  function korumaIste() {
+    if (CM.kisi && typeof CM.kisi.koru === 'function') return CM.kisi.koru().then(function (v) { return v === true && sifreliMi(); });
+    CM.ui.bildir('Bu işlem yalnız şifreli masada yapılır.', { tur: 'uyari' });
+    return Promise.resolve(false);
+  }
   function sifreSor(baslik, metin) {
     var ui = CM.ui, el = ui.el, K = CM.veri.kisi, a = K.aktif();
-    if (K.var() && a && a.kilitli) {
-      return new Promise(function (coz2) {
-        var pin = ui.girdi({ tur: 'password', inputmode: 'numeric', pattern: '[0-9]*', en: 4, autocomplete: 'off', 'aria-label': 'Profil şifresi' }), hata = el('p', { class: 'kk-hata', role: 'alert' });
-        pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 4); hata.textContent = ''; });
-        var p = ui.pencere({ baslik: baslik, icerik: [el('p', metin), ui.alan('Profil şifren (4 rakam)', pin), hata],
-          eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: 'Devam', tur: 'ana', tikla: function () {
-            if (!K.pinGecerli(pin.value)) { hata.textContent = 'Şifre 4 rakamdır.'; return false; }
-            var gir = pin.value; pin.value = '';
-            return K.pinDene(a.id, gir).then(function (r) {
-              if (r.tamam) return true;
-              hata.textContent = r.bekle ? 'Çok fazla yanlış deneme. ' + r.bekle + ' saniye sonra yeniden dene.' : (r.hata || 'Şifre yanlış.');
-              return false;
-            });
-          } }] });
-        p.bitti.then(function (v) { coz2(v === true); });
-      });
-    }
-    return ui.onayla({ baslik: baslik, metin: metin, evet: 'Devam', hayir: 'Vazgeç' });
+    if (!sifreliMi()) return korumaIste();
+    return new Promise(function (coz2) {
+      var pin = ui.girdi({ tur: 'password', inputmode: 'numeric', pattern: '[0-9]*', en: 4, autocomplete: 'off', 'aria-label': 'Profil şifresi' }), hata = el('p', { class: 'kk-hata', role: 'alert' });
+      pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 4); hata.textContent = ''; });
+      var p = ui.pencere({ baslik: baslik, icerik: [el('p', metin), ui.alan('Profil şifren (4 rakam)', pin), hata],
+        eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: 'Devam', tur: 'ana', tikla: function () {
+          if (!K.pinGecerli(pin.value)) { hata.textContent = 'Şifre 4 rakamdır.'; return false; }
+          var gir = pin.value; pin.value = '';
+          return K.pinDene(a.id, gir).then(function (r) {
+            if (r.tamam && !r.sifresiz) return true;
+            hata.textContent = r.bekle ? 'Çok fazla yanlış deneme. ' + r.bekle + ' saniye sonra yeniden dene.' : (r.hata || 'Şifre yanlış.');
+            return false;
+          });
+        } }] });
+      p.bitti.then(function (v) { coz2(v === true); });
+    });
   }
 
   /* Kod + karekod penceresi. 2 dakika sonra kendiliğinden gizlenir. */
@@ -1037,6 +1044,7 @@
   }
   async function acAkisi() {
     var ui = CM.ui, onay = { tarih: new Date().toISOString().slice(0, 10), veli: false };
+    if (!(await sifreSor('Eşitlemeyi açmak için', 'Açınca kurtarma kodun gösterilir. Devam etmek için profil şifreni yaz.'))) return false;
     if (veliGerek()) { if (!(await veliPenceresi())) return false; onay.veli = true; }
     ui.bildir('Eşitleme açılıyor…', { sure: 2500 });
     var s = await E.ac(onay);
@@ -1063,7 +1071,7 @@
         govde.appendChild(el('p', 'Kayıtların kilitli olarak sunucumuza gider; biz bile içini okuyamayız.'));
         govde.appendChild(nedenSatir('Kayıtların cihazında bir kodla kilitlenir ve öyle gönderilir; kodu yalnız sen bilirsin. Kodu başka cihazına yazınca kayıtlar orada açılır. Fotoğraflar, görünüm ve ses ayarları gitmez. Kodu kaybedersen biz de açamayız. İstediğin an kapatabilirsin; kapatınca sunucudaki kopya silinir.'));
         govde.appendChild(dugmeler(ui.dugme('Eşitlemeyi aç', { tur: 'ana', simge: 'telefon', tikla: function () { acAkisi().then(yukle); } }),
-          ui.dugme('Başka cihazdan al', { tur: 'ikinci', simge: 'yukle', tikla: function () { kodGir().then(function (s) { if (s) katildiBildir(); yukle(); }); } })));
+          ui.dugme('Başka cihazdan al', { tur: 'ikinci', simge: 'yukle', tikla: function () { sifreSor('Başka cihazdan almak için', 'Devam etmek için profil şifreni yaz.').then(function (ok) { if (ok) return kodGir().then(function (s) { if (s) katildiBildir(); }); }).then(yukle); } })));
         return;
       }
       var bilgi = E.durum(), kod = bilgi.kod, metin = DURUM_METIN[kod] || 'Eşitlendi';
@@ -1104,7 +1112,7 @@
     }
     function kapatAkis() {
       ui.onayla({ baslik: 'Eşitleme kapatılsın mı?', metin: 'Sunucudaki kilitli kopya silinir. Bu cihazdaki kayıtların yerinde kalır; diğer cihazlardakiler de kendi cihazlarında kalır ama artık eşitlenmez.', evet: 'Eşitlemeyi kapat', hayir: 'Vazgeç', tehlike: true }).then(function (e) {
-        if (!e) return; E.kapat().then(function (s) { if (s.durum === 'tamam') ui.bildir('Eşitleme kapandı; kayıtların bu cihazda duruyor.'); else ui.bildir('Şu an kapatılamadı: ' + sonucMetni(s.durum), { tur: 'uyari' }); yukle(); });
+        if (!e) return; return sifreSor('Eşitlemeyi kapatmak için', 'Devam etmek için profil şifreni yaz.').then(function (ok) { if (!ok) return; return E.kapat().then(function (s) { if (s.durum === 'tamam') ui.bildir('Eşitleme kapandı; kayıtların bu cihazda duruyor.'); else ui.bildir('Şu an kapatılamadı: ' + sonucMetni(s.durum), { tur: 'uyari' }); yukle(); }); });
       });
     }
     function geriDonAkis() {
@@ -1160,12 +1168,18 @@
             eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: 'Evet, getir', tur: 'ana', deger: true }] });
           p.bitti.then(function (v) {
             if (v !== true) return;
-            ui.bildir('Getiriliyor…', { sure: 2000 });
-            E.katil(kod).then(function (s) {
-              if (s.durum === 'tamam') katildiBildir(); else ui.pencere({ baslik: 'Getirilemedi', icerik: [el('p', sonucMetni(s.durum)), el('p', { class: 'ikincil' }, 'Kayıtların bu cihazda aynen duruyor.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] });
+            sifreSor('Başka cihazdan almak için', 'Devam etmek için profil şifreni yaz.').then(function (ok) {
+              if (!ok) return;
+              ui.bildir('Getiriliyor…', { sure: 2000 });
+              E.katil(kod).then(function (s) {
+                if (s.durum === 'tamam') katildiBildir(); else ui.pencere({ baslik: 'Getirilemedi', icerik: [el('p', sonucMetni(s.durum)), el('p', { class: 'ikincil' }, 'Kayıtların bu cihazda aynen duruyor.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] });
+              });
             });
           });
-        } else kodGir().then(function (s) { if (s) katildiBildir(); });
+        } else {
+          /* Kapıdaki "Başka cihazımdaki masamı getir": profil az önce şifreyle açıldı, şifre yeniden sorulmaz. Şifresiz masada önce koruma. */
+          (sifreliMi() ? Promise.resolve(true) : korumaIste()).then(function (ok) { if (ok) kodGir().then(function (s) { if (s) katildiBildir(); }); });
+        }
       });
     }, 900);
   }

@@ -707,6 +707,41 @@
         return kayitYaz(k) ? { tamam: true } : { hata: 'Kaydedilemedi.' };
       });
     },
+    /* Profilsiz (tek kişilik) masayı şifreyle korur; eşitleme gibi hassas işlemler yalnız şifreli profilde yapılır.
+       Kayıt TAŞINMAZ: ekle()'deki ilk profil kalıbıyla şu anki kayıtlar "p1" (temel) profil olarak listeye yazılır, ardından
+       şifresi kilitKoy ile kaydedilir (aynı kurallar: 4 rakam, kolay şifre reddi, PBKDF2). DB adı değişmez; hiçbir şey kopyalanmaz ya da silinmez.
+       Liste zaten varsa ve açık profil şifresizse (eski tek profil) yalnız adı ve şifresi yazılır.
+       Şifre kaydedilemezse profil listesi eski hâline döner (yarım, şifresiz profil kalmaz). Bu oturum açık kalır; sonraki açılışta kapı şifre sorar.
+       Promise<{tamam:true, id}|{hata}> */
+    temelKoru: function (ad, pin) {
+      if (SABIT_TEMEL) return Promise.resolve({ hata: 'Bu sayfadan profil eklenemez.' });
+      var k = kayitOku(), eskiHam = null, id, g, a;
+      if (!V.kisi.pinGecerli(pin)) return Promise.resolve({ hata: 'Şifre tam 4 rakam olmalı.' });
+      if (V.kisi.pinBasit(pin)) return Promise.resolve({ hata: 'Bu şifre kolay tahmin edilir; başka bir şifre seç.' });
+      try { eskiHam = window.localStorage.getItem(P_KAYIT); } catch (e) { /* yok say */ }
+      if (!k.liste.length) {
+        g = adGecerli(ad); if (g.hata) return Promise.resolve({ hata: g.hata });
+        k.liste.push({ id: TEMEL_ID, ad: g.ad, kilit: null, olusma: new Date().toISOString().slice(0, 10) });
+        k.son = TEMEL_ID; id = TEMEL_ID;
+      } else {
+        a = V.kisi.aktif();
+        if (!a) return Promise.resolve({ hata: 'Önce bir profil aç.' });
+        if (a.kilitli) return Promise.resolve({ tamam: true, id: a.id });      // zaten şifreli
+        g = adGecerli(ad, a.id); if (g.hata) return Promise.resolve({ hata: g.hata });
+        k.liste.forEach(function (p) { if (p.id === a.id) p.ad = g.ad; });
+        id = a.id;
+      }
+      if (!kayitYaz(k)) return Promise.resolve({ hata: 'Bu tarayıcı profil bilgisini saklayamıyor (gizli sekme olabilir).' });
+      return V.kisi.kilitKoy(id, pin).then(function (r) {
+        if (r.hata) {
+          try { if (eskiHam === null) window.localStorage.removeItem(P_KAYIT); else window.localStorage.setItem(P_KAYIT, eskiHam); } catch (e) { /* yok say */ }
+          return r;
+        }
+        if (!aktifId) aktifId = id;                     // DB adları aynı (p1 = kahyon-cm); yalnız açık profil kimliği yazılır
+        oturumYaz(id, true);                            // şifre az önce girildi: bu oturum açık kalır
+        return { tamam: true, id: id };
+      });
+    },
     /* Kapıdan sonra çağrılır (PIN UI tarafında doğrulanmıştır). */
     sec: function (id, pinDogrulandi) {
       var k = kayitOku(), p = k.liste.filter(function (x) { return x.id === id; })[0];

@@ -65,21 +65,27 @@
     } else hata.textContent = r.hata || yanlis || 'Şifre yanlış.';
   }
 
-  /* Şifre belirleme penceresi (kapı ve Ayarlar ortak). o: {baslik, not, mevcut:{id, ad}|null, tamam(sifre)}.
+  /* Şifre belirleme penceresi (kapı, Ayarlar ve "Masanı şifreyle koru" ortak). o: {baslik, not, mevcut:{id, ad}|null, ad:'varsayılan ad'|undefined, kisa, tamam(sifre, ad)}.
+     o.ad verilirse profil adı alanı da çıkar; o.kisa → uzun kilit notu gösterilmez. tamam {hata} dönerse hata satırına yazılır, pencere açık kalır.
      Şifresiz geçilemez; vazgeç = pencereyi kapat (çağıran ne olacağını bilir). */
   function sifreBelirle(o) {
     var mev = o.mevcut ? sifreGirdi('Şimdiki şifre', true) : null;
+    var adG = o.ad != null ? ui.girdi({ tur: 'text', en: 20, deger: String(o.ad).slice(0, 20), autocomplete: 'off', 'aria-label': 'Profil adın' }) : null;
     var a = sifreGirdi(o.mevcut ? 'Yeni şifre, 4 rakam' : 'Yeni şifre, 4 rakam', !mev), b = sifreGirdi('Yeni şifreyi tekrar yaz');
     var hata = el('p', { class: 'kk-hata', role: 'alert' });
     [mev, a, b].forEach(function (g) { if (g) temizle(g, hata); });
+    if (adG) adG.addEventListener('input', function () { hata.textContent = ''; });
     return ui.pencere({
       baslik: o.baslik, kapatilabilir: true,
-      icerik: [o.not ? el('p', o.not) : null, mev ? ui.alan('Şimdiki şifre', mev) : null, ui.alan(o.mevcut ? 'Yeni şifre (4 rakam)' : 'Şifre (4 rakam)', a), ui.alan('Şifreyi tekrar yaz', b), hata, ui.bilgi(KILIT_NOT, 'uyari')],
+      icerik: [o.not ? el('p', o.not) : null, adG ? ui.alan('Profil adın', adG) : null, mev ? ui.alan('Şimdiki şifre', mev) : null, ui.alan(o.mevcut ? 'Yeni şifre (4 rakam)' : 'Şifre (4 rakam)', a), ui.alan('Şifreyi tekrar yaz', b), hata, o.kisa ? null : ui.bilgi(KILIT_NOT, 'uyari')],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: 'Tamam', tur: 'ana', tikla: function () {
         function git() {
           var h = yeniSifreHata(a.value, b.value);
           if (h) { hata.textContent = h; (h === BASIT || h === 'İki şifre aynı değil.' ? a : a).focus(); return false; }
-          return o.tamam(a.value);
+          return Promise.resolve(o.tamam(a.value, adG ? adG.value : undefined)).then(function (r) {
+            if (r && r.hata) { hata.textContent = r.hata; return false; }
+            return r;
+          });
         }
         if (!mev) return git();
         if (!K.pinGecerli(mev.value)) { hata.textContent = 'Şimdiki şifre 4 rakamdır.'; return false; }
@@ -93,6 +99,24 @@
   /* Kapıdan ve Ayarlar'dan: şifreyi kaydet; Promise<bool> (false: pencere açık kalsın) */
   function kaydet(id, sifre) {
     return K.kilitKoy(id, sifre).then(function (r) { if (r.hata) { ui.bildir(r.hata, { tur: 'uyari' }); return false; } return true; });
+  }
+
+  /* "Masanı şifreyle koru": şifresiz (profilsiz) masa için. Eşitlemenin hassas işlemlerinden önce ve Ayarlar kartından açılır.
+     Kayıtlar taşınmaz (K.temelKoru): şu anki kayıtlar temel profil olur, şifresi kaydedilir; bu oturum açık kalır, sonraki açılışta kapı şifre sorar.
+     Promise<bool>: true → masa artık şifreli ve şifre az önce girildi (çağıran işlem kaldığı yerden sürer). */
+  function koru() {
+    var a = K.aktif();
+    if (K.var() && a && a.kilitli) return Promise.resolve(true);
+    return sifreBelirle({ baslik: 'Masanı şifreyle koru', not: 'Eşitleme için masana 4 haneli bir şifre koymalısın; kayıtların olduğu gibi kalır.', ad: (a && a.ad) || 'Benim masam', kisa: true,
+      tamam: function (s, ad) {
+        return K.temelKoru(ad, s).then(function (r) {
+          if (r.hata) return r;
+          ui.bildir('Masan artık şifreli. Sonraki açılışta şifren sorulur.');
+          kisiDugmeKur(true); otoKilitKur();
+          if (CM.ekran && CM.ekran.yenile) CM.ekran.yenile();
+          return true;
+        });
+      } }).bitti.then(function (v) { return v === true; });
   }
 
   /* ---------- açılış kapısı ---------- */
@@ -378,7 +402,7 @@
       onclick: function () { CM.ekran.git('ayarlar', 'profiller'); } }, ui.simge('kisi', { boyut: 20 }), el('span', { class: 'kisi-ad' }, a.ad)));
   }
 
-  CM.kisi = { kapi: kapiGerekirse, kart: kart, KILIT_NOT: KILIT_NOT, otoKilitGerekli: otoKilitGerekli, kilitle: kilitle };
+  CM.kisi = { kapi: kapiGerekirse, kart: kart, koru: koru, KILIT_NOT: KILIT_NOT, otoKilitGerekli: otoKilitGerekli, kilitle: kilitle };
   CM.olay.dinle('ekran', function () { kisiDugmeKur(); otoKilitKur(); });
   CM.olay.dinle('acilis-bitti', function () { kisiDugmeKur(); otoKilitKur(); var a = K.var() ? K.aktif() : null; if (a) sonYaz(a.id); });
 })();
