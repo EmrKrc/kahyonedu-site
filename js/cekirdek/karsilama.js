@@ -655,6 +655,9 @@
         son.appendChild(gec2);
         son.appendChild(el('nav', { class: 'ks-baglar', 'aria-label': 'Diğer sayfalar' },
           el('a', { href: (CM.KOK || '') + 'nasil/' }, 'Nasıl kullanılır?'),
+          el('a', { href: (CM.KOK || '') + 'kpss-calisma-programi/' }, 'KPSS çalışma programı'),
+          el('a', { href: (CM.KOK || '') + 'yks-calisma-programi/' }, 'YKS çalışma programı'),
+          el('a', { href: (CM.KOK || '') + 'lgs-calisma-programi/' }, 'LGS çalışma programı'),
           el('a', { href: (CM.KOK || '') + 'veli/' }, 'Veli sayfası'),
           el('a', { href: (CM.KOK || '') + 'ogretmen/' }, 'Öğretmen ekranı'),
           el('a', { href: (CM.KOK || '') + 'gizlilik/' }, 'Gizlilik ve KVKK'),
