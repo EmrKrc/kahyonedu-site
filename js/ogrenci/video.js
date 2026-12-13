@@ -333,6 +333,7 @@
       var i = K.iletiCoz(ev.data); if (!i) return;
       canli = true;
       var r = K.ilerlet(d, i, Date.now());
+      CM.videoOynuyorZaman = d.oynuyor ? Date.now() : (CM.videoOynuyorZaman || 0);   // eşitleme ve kilit: video oynarken masa etkin sayılır
       if (r.onceki) { var ko = K.kayitYap(r.onceki); if (ko) bekleyen[r.onceki.vid] = ko; gecti = true; }
       if (r.kaydet) yaz();
     }

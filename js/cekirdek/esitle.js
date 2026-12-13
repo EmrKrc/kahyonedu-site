@@ -746,12 +746,14 @@
         g.addEventListener('online', function () { izinZaman = 0; planla(1500); });
         g.addEventListener('hashchange', function () { setTimeout(kaldiKaydet, 800); });
       }
-      /* Kendiliğinden eşitleme: masa açık ve son 2 dk'da kullanıldıysa 5 sn'de bir sunucuya yalnız "yeni bir şey var mı?" diye
-         küçük sürüm sorusu (/surum, birkaç bayt) gider; değişiklik varsa alınır. Açık ama boşta: 30 sn. Sekme gizliyken hiç sormaz
+      /* Kendiliğinden eşitleme: masa açık ve etkinse 5 sn'de bir sunucuya yalnız "yeni bir şey var mı?" diye
+         küçük sürüm sorusu (/surum, birkaç bayt) gider; değişiklik varsa alınır. Açık ama boşta (10 dk dokunulmadı, sayaç/video yok): 30 sn. Sekme gizliyken hiç sormaz
          (görünür olunca hemen sorar). */
       aralikZaman = setInterval(function () {
         if (!durumBilgi.acik || calisiyor || (g.document && g.document.hidden)) return;
-        var simdi = Date.now(), aktif = simdi - sonEtkilesim < 2 * 60000;
+        var simdi = Date.now(), sy = CM.veri.al('sayac', null);
+        /* Etkin: son 10 dk'da dokunuldu, odak sayacı çalışıyor ya da son 1 dk'da video oynadı (okuyan/izleyen öğrenci dokunmak zorunda değil). */
+        var aktif = simdi - sonEtkilesim < 10 * 60000 || !!(sy && sy.t0) || simdi - (CM.videoOynuyorZaman || 0) < 60000;
         if (simdi - sonSoru < (aktif ? CANLI_ARALIK : SAKIN_ARALIK)) return;
         sonSoru = simdi; esitle({});
       }, 1000);
