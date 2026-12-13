@@ -385,3 +385,9 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 
 /* yukarı çık düğmesi alt bilgideki bağlantıları örtmesin */
 .ks-son{padding-bottom:84px}
+/* Alt bilgi · sosyal (13.12) */
+.ks-sosyal{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;width:100%;max-width:1040px;margin:4px auto 0;padding:16px 4px 0;border-top:1px solid var(--cizgi,rgba(255,255,255,.12))}
+.ks-sosyal-yazi{font-size:.875rem;font-weight:700;color:var(--yazi2)}
+.ks-sosyal-dugme{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 18px 8px 12px;border-radius:999px;border:1px solid var(--kenar,var(--cizgi));color:var(--yazi);text-decoration:none;font-weight:600;transition:border-color .2s,background .2s;touch-action:manipulation}
+.ks-sosyal-dugme svg{color:var(--vurgu)}
+.ks-sosyal-dugme:hover,.ks-sosyal-dugme:focus-visible{border-color:var(--vurgu);background:var(--vurgu-zemin)}

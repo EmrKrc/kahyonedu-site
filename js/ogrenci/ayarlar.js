@@ -293,7 +293,7 @@
   function oneriKart() {
     return el('section', { class: 'kart', id: 'bolum-oneri', 'aria-label': 'Bize yaz' },
       ui.baslik('konus', 'Bize yaz'),
-      el('p', 'Soru, öneri ya da bir sorun: hepsini buradan yaz. İleti kendi e-posta uygulamanda açılır; kayıtların eklenmez.'),
+      el('p', 'Soru, öneri ya da bir sorun: buradan yaz, doğrudan bize gelir. Kayıtların eklenmez.'),
       el('div', { class: 'dugmeler' },
         ui.dugme('Bize yaz', { tur: 'ana', simge: 'konus', tikla: CM.sorun ? sorunAc : oneriAc })),
       el('p', { class: 'ikincil' }, (CM.sorun && CM.sorun.SOZ) || ''));

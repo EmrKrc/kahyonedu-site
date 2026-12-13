@@ -637,7 +637,11 @@
           grup('Sınavlar', [[(CM.KOK || '') + 'kpss-calisma-programi/', 'KPSS çalışma programı'], [(CM.KOK || '') + 'yks-calisma-programi/', 'YKS çalışma programı'], [(CM.KOK || '') + 'lgs-calisma-programi/', 'LGS çalışma programı']]),
           grup('Masa', [[(CM.KOK || '') + 'nasil/', 'Nasıl kullanılır?'], [(CM.KOK || '') + 'yenilikler/', 'Yenilikler ve bilinen sorunlar']]),
           grup('Veli ve öğretmen', [[(CM.KOK || '') + 'veli/', 'Veli sayfası'], [(CM.KOK || '') + 'ogretmen/', 'Öğretmen ekranı']]),
-          grup('Güven', [[(CM.KOK || '') + 'gizlilik/', 'Gizlilik ve KVKK'], [(CM.KOK || '') + 'kullanim/', 'Kullanım koşulları'], ['https://www.instagram.com/kahyon_masa/', 'Instagram: @kahyon_masa', true]])));
+          grup('Güven', [[(CM.KOK || '') + 'gizlilik/', 'Gizlilik ve KVKK'], [(CM.KOK || '') + 'kullanim/', 'Kullanım koşulları']])));
+        /* Sosyal: simgeli düğme (yazıyla bağlantı yerine) */
+        var ig = el('a', { class: 'ks-sosyal-dugme', href: 'https://www.instagram.com/kahyon_masa/', target: '_blank', rel: 'noopener', 'aria-label': 'Instagram’da Kahyon Masa (@kahyon_masa), yeni sekmede açılır' });
+        ig.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg><span>@kahyon_masa</span>';
+        son.appendChild(el('div', { class: 'ks-sosyal' }, el('span', { class: 'ks-sosyal-yazi' }, 'Bizi takip et'), ig));
         return son;
       }
       function rolBul(kod) { return ROLLER.filter(function (x) { return x.kod === kod; })[0]; }

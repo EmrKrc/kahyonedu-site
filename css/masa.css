@@ -1098,3 +1098,21 @@ html{scrollbar-gutter:stable}
 .basa-don:hover{border-color:var(--vurgu,#6ee7c5)}
 .basa-don:focus-visible{outline:3px solid var(--vurgu,#6ee7c5);outline-offset:3px}
 @media print{.basa-don{display:none!important}}
+
+/* Bize yaz · gönderildi (13.12) */
+.sb-tamam{display:grid;gap:8px;padding:18px 4px;text-align:center}
+.sb-tamam-baslik{font-size:1.25rem;font-weight:700;color:var(--vurgu-yazi,var(--vurgu))}
+
+/* Logo canlandırması (13.12): K'nin etrafındaki noktalar sırayla yumuşakça parlar; yalnız başlıktaki logoda, hareket azaltılmışsa durur */
+@media (prefers-reduced-motion:no-preference){
+  .marka > svg g circle,.ks-logo-k svg g circle{animation:kNokta 4.2s ease-in-out infinite}
+  .marka > svg g circle:nth-child(1),.ks-logo-k svg g circle:nth-child(1){animation-delay:0s}
+  .marka > svg g circle:nth-child(2),.ks-logo-k svg g circle:nth-child(2){animation-delay:.35s}
+  .marka > svg g circle:nth-child(3),.ks-logo-k svg g circle:nth-child(3){animation-delay:.7s}
+  .marka > svg g circle:nth-child(4),.ks-logo-k svg g circle:nth-child(4){animation-delay:1.05s}
+  .marka > svg g circle:nth-child(5),.ks-logo-k svg g circle:nth-child(5){animation-delay:1.4s}
+  .marka > svg g circle:nth-child(6),.ks-logo-k svg g circle:nth-child(6){animation-delay:1.75s}
+  .marka > svg > circle,.ks-logo-k svg > circle{animation:kIsik 4.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+}
+@keyframes kNokta{0%,60%,100%{opacity:1}30%{opacity:.25}}
+@keyframes kIsik{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.75;transform:scale(1.25)}}

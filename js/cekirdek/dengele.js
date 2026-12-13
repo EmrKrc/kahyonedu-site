@@ -14,7 +14,8 @@
   var UZAMAZ = '.bos,.tk-form,form,[data-dengele-uzama="hayir"]';
   var IZ_ESNEK = '.tn-izgara,.tn-one,.rz-izgara,.mk-zarflar,.nt-izgara';
   var IZ_SABIT = '.daha-izgara';
-  var SATIR_SINIR = 9000;  // tarayıcıların ızgara satır sınırının altında kalmak için birim büyütülür
+  var SATIR_SINIR = 9000;
+  var UZAT_SINIR = 90;     // bir kart en çok bu kadar (px) uzatılır; daha fazlası gerekiyorsa hiç uzatılmaz  // tarayıcıların ızgara satır sınırının altında kalmak için birim büyütülür
 
   var kok = null, ro = null, mo = null, sira = 0, kirli = [], tara = false, kaplar = [];
 
@@ -175,6 +176,8 @@
     /* Kilitliyken boşluk yalnız kısa sütunun EN ALTTAKİ kartına verilir: üstteki kartlar yerinden oynamaz. */
     if (d.kilit && uzayan.length > 1) uzayan = [uzayan[uzayan.length - 1]];
     if (fark >= 1 && uzayan.length) ek = fark / uzayan.length;
+    /* Boş kutu olmasın (13.12): fark büyükse kartlar uzatılmaz; sütunlar farklı yerde biter ama içi boş kocaman kutu çıkmaz. */
+    if (ek > UZAT_SINIR) ek = 0;
     var imza = [u], y = 0, yaz = [];
     function koy(o, k, yy, h, uza) {
       var b = Math.round(yy / u) + 1, s = Math.max(1, Math.ceil(h / u));

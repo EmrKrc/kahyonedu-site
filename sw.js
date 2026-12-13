@@ -26,6 +26,7 @@ var DOSYALAR = [
   'css/ekran-paylas.css',
   'css/ekran-takip.css',
   'css/karsilama.css',
+  'css/kapi.css',
   'css/masa.css',
   'css/nasil.css',
   'css/ogretmen.css',

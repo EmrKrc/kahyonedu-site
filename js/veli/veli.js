@@ -683,7 +683,7 @@
         el('a', { href: '../ogretmen/' }, 'Öğretmen misiniz?'),
         el('a', { href: '../yenilikler/' }, 'Yenilikler ve bilinen sorunlar'),
         ui.dugme('Hakkında', { tur: 'sade', tikla: function () { if (CM.karsilama) CM.karsilama.ac({ rol: 'veli', son: 'Kapat' }); } }),
-        ui.dugme('Bize yaz', { tur: 'sade', tikla: function () { ui.oneriAc({ rol: 'Veli', ekran: rota() === 'ayarlar' ? 'Ayarlar' : 'Özet', siz: true }); } })),
+        ui.dugme('Bize yaz', { tur: 'sade', tikla: function () { if (CM.sorun) CM.sorun.ac({ ekran: 'veli', kucuk: false }); else ui.oneriAc({ rol: 'Veli', ekran: rota() === 'ayarlar' ? 'Ayarlar' : 'Özet', siz: true }); } })),
       el('p', { class: 'ikincil' }, 'Kahyon Çalışma Masası · şu an ücretsiz · sürüm ' + (CM.SURUM_AD || ''))));
   }
   function ciz() {

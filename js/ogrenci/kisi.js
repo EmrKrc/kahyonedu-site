@@ -200,22 +200,34 @@
           var hata = el('p', { class: 'kk-hata', role: 'alert' }, not); not = '';
           var acBtn = ui.dugme('Aç', { tur: 'ana', tikla: dene });
           var sira = false;
+          /* Görsel şifre noktaları (süs): gerçek değer yalnız alandadır; noktalar yalnız kaç hane yazıldığını gösterir. */
+          var noktalar = el('div', { class: 'kk-noktalar', 'aria-hidden': 'true' }, [0, 1, 2, 3].map(function () { return el('span', { class: 'kk-nokta' }); }));
+          function noktaCiz(n) { Array.prototype.forEach.call(noktalar.children, function (d, i) { d.classList.toggle('dolu', i < n); }); }
+          function sars() { noktalar.classList.remove('kk-sars'); void noktalar.offsetWidth; noktalar.classList.add('kk-sars'); }
+          function girBasari() {
+            var azalt = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            noktalar.classList.add('kk-tamam'); kutu.classList.add('kk-acildi');
+            if (azalt) { bitir(); return; }
+            setTimeout(bitir, 420);
+          }
           function dene() {
             if (sira) return;
-            if (!K.pinGecerli(pin.value)) { hata.textContent = 'Şifre 4 rakamdır.'; pin.focus(); return; }
+            if (!K.pinGecerli(pin.value)) { hata.textContent = 'Şifre 4 rakamdır.'; sars(); pin.focus(); return; }
             sira = true;
-            var girilen = pin.value; pin.value = '';          // şifre doğrulamaya gider gitmez alandan silinir
+            var girilen = pin.value; pin.value = ''; noktaCiz(4);          // şifre doğrulamaya gider gitmez alandan silinir (noktalar dolu kalır)
             var pr = K.pinDene(secili.id, girilen); girilen = null;
             pr.then(function (r) {
               sira = false;
-              if (r.tamam && !r.sifresiz) { if (K.sec(secili.id, true)) bitir(); return; }
+              if (r.tamam && !r.sifresiz) { if (K.sec(secili.id, true)) girBasari(); return; }
               sonucYaz(hata, r.tamam ? { hata: 'Önce şifre belirlenmeli.' } : r, secili.id, 'Şifre yanlış.');
+              noktaCiz(0); sars();
               pin.focus();
             });
           }
-          pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 4); if (!K.bekleme(secili.id)) hata.textContent = ''; if (pin.value.length === 4) dene(); });
+          pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 4); noktaCiz(pin.value.length); if (!K.bekleme(secili.id)) hata.textContent = ''; if (pin.value.length === 4) dene(); });
           pin.addEventListener('keydown', function (o) { if (o.key === 'Enter') { o.preventDefault(); dene(); } });
           kutu.appendChild(el('p', { class: 'kk-kim' }, resimVar(secili) ? rozet(secili, 0) : null, el('span', el('b', secili.ad), ' profilinin şifresini yaz.')));
+          kutu.appendChild(noktalar);
           kutu.appendChild(ui.alan('4 haneli şifre', pin));
           kutu.appendChild(hata);
           var kalan = K.bekleme(secili.id);
@@ -230,7 +242,7 @@
               bioBtn.disabled = true;
               K.bioDene(bioP.id).then(function (r) {
                 if (secili !== bioP || !document.contains(bioBtn)) return;       // bu arada "Geri" denmiş ya da ekran yeniden çizilmiş: hiçbir şey açılmaz
-                if (r.tamam) { if (K.sec(bioP.id, true)) bitir(); return; }
+                if (r.tamam) { if (K.sec(bioP.id, true)) girBasari(); return; }
                 bioBtn.disabled = false;
                 if (r.kapali) { if (bioKutu.parentNode) bioKutu.parentNode.removeChild(bioKutu); if (!K.bekleme(bioP.id)) hata.textContent = 'Parmak izi ya da yüzle açılamadı. Şifreni yaz.'; }
                 else if (!K.bekleme(bioP.id)) hata.textContent = 'Açılamadı. Yeniden dene ya da şifreni yaz.';

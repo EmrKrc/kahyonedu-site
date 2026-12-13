@@ -359,7 +359,7 @@
       { ad: 'Öneri ya da hata nasıl iletilir?', m: [
         'Öğrenci: Ayarlar ekranındaki “Bize yaz” düğmesi (soru, öneri, sorun tek yerde).',
         'Veli ve öğretmen: sayfanın en altındaki “Bize yaz” düğmesi.',
-        'Düğme, yazdığınız metni e-posta uygulamanızda hazır açar. Göndermek sizin elinizdedir; siz göndermedikçe bize bir şey ulaşmaz.',
+        '“Gönder”e basınca mesajınız doğrudan bize (Türkiye’deki sunucumuza) gelir; isterseniz aynı pencereden e-postayla da yazabilirsiniz. Siz göndermedikçe bize bir şey ulaşmaz.',
         'Ekibimiz ilgilenir; en geç 24 saat içinde cevap veririz.'
       ] }
     ] }

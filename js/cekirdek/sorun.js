@@ -96,7 +96,10 @@
     var etiket = el('label', { class: 'alan-etiket', for: uid + 'm' }, '');
     var yedekPanel = el('div', { class: 'sb-kayip', hidden: '', role: 'group', 'aria-label': 'Kayıtların kaybolduysa' });
     var onizle = el('pre', { class: 'sb-onizle' });
-    var gonder = el('a', { class: 'dugme ana', href: 'mailto:' + ADR }, 'E-posta uygulamasında aç');
+    var gonder = el('a', { class: 'dugme ikinci', href: 'mailto:' + ADR }, 'E-posta uygulamasında aç');
+    var yolla = el('button', { type: 'button', class: 'dugme ana' }, 'Gönder');
+    var eposta = el('input', { class: 'girdi', id: uid + 'e', type: 'email', inputmode: 'email', autocomplete: 'email', maxlength: 120, placeholder: 'ornek@eposta.com' });
+    var baskaYol = null;
     var durum = el('p', { class: 'ikincil', role: 'status' });
 
     function turAd() { return TURLER.filter(function (t) { return t[0] === tur; })[0][1]; }
@@ -158,22 +161,51 @@
       ok.then(function () { durum.textContent = 'Metin kopyalandı. ' + ADR + ' adresine kendi e-postandan gönderebilirsin.'; }, function () { durum.textContent = 'Kopyalanamadı. “Gidecek metni gör” bölümünden metni elle seçebilirsin.'; });
     });
     var kapatDugme = el('button', { type: 'button', class: 'dugme ikinci' }, 'Kapat');
+    /* Doğrudan gönderim (13.12): mesaj masa sunucumuza (Türkiye) gider; e-posta uygulaması gerekmez. IP kaydedilmez, 180 gün sonra silinir. */
+    var gonderiliyor = false;
+    yolla.addEventListener('click', function () {
+      if (gonderiliyor) return;
+      var m = metin.value.trim(), e = eposta.value.trim();
+      if (m.length < 3) { durum.textContent = 'Önce birkaç kelime yaz.'; try { metin.focus(); } catch (x) { /* yok say */ } return; }
+      if (e && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { durum.textContent = 'E-posta adresi doğru görünmüyor; boş da bırakabilirsin.'; try { eposta.focus(); } catch (x) { /* yok say */ } return; }
+      var k = sorunMu() ? S.filter(function (x) { return secili[x.kod]; }).map(function (x) { return x.et + ': ' + x.deger; }).join('\n') : '';
+      gonderiliyor = true; yolla.disabled = true; yolla.textContent = 'Gönderiliyor…'; durum.textContent = '';
+      var bitti = false, zaman = setTimeout(function () { if (!bitti) hata(); }, 15000);
+      function hata() {
+        bitti = true; gonderiliyor = false; yolla.disabled = false; yolla.textContent = 'Yeniden dene';
+        durum.textContent = (navigator.onLine === false ? 'İnternet yok gibi görünüyor. ' : 'Şu an gönderilemedi. ') + 'Biraz sonra yeniden dene ya da aşağıdan e-postayla gönder.';
+        if (baskaYol) baskaYol.open = true;
+      }
+      fetch('https://api.kahyonmasa.com.tr/v1/mesaj', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tur: tur, metin: m.slice(0, 2000), iletisim: e || '', cihaz: k }), credentials: 'omit', referrerPolicy: 'no-referrer' })
+        .then(function (y) {
+          if (bitti) return; clearTimeout(zaman);
+          if (!y.ok) { if (y.status === 429) { bitti = true; gonderiliyor = false; yolla.disabled = false; yolla.textContent = 'Gönder'; durum.textContent = 'Kısa sürede çok mesaj gönderildi. Bir saat sonra yeniden dene.'; return; } return hata(); }
+          bitti = true;
+          var g = dlg.querySelector('.pencere-govde'); while (g.firstChild) g.removeChild(g.firstChild);
+          g.appendChild(el('div', { class: 'sb-tamam' }, el('p', { class: 'sb-tamam-baslik' }, 'Mesajın bize ulaştı.'),
+            el('p', null, e ? 'Ekibimiz en geç 24 saat içinde ' + e + ' adresine cevap verir.' : 'Ekibimiz okuyacak. Cevap istersen bir dahaki sefere e-posta adresini de yaz.')));
+          var alt = dlg.querySelector('.pencere-alt'); while (alt.firstChild) alt.removeChild(alt.firstChild);
+          var tm = el('button', { type: 'button', class: 'dugme ana' }, 'Tamam'); tm.addEventListener('click', function () { kapat(); }); alt.appendChild(tm);
+          try { tm.focus(); } catch (x) { /* yok say */ }
+        }, function () { if (!bitti) { clearTimeout(zaman); hata(); } });
+    });
 
     var bid = uid + 'b';
     var dlg = el('dialog', { class: 'pencere genis sb-pencere', 'aria-labelledby': bid },
       el('div', { class: 'pencere-ust' }, el('h2', { id: bid, tabindex: '-1' }, 'Bize yaz')),
       el('div', { class: 'pencere-govde' },
-        el('p', null, 'Hiçbir şey kendiliğinden gönderilmez: e-posta uygulaman açılır, göndermek senin elinde.'),
         turKap, yedekPanel,
         el('div', { class: 'alan' }, etiket, metin,
-          el('small', { class: 'alan-ipucu' }, 'En çok 800 harf. Adını, okulunu ya da telefonunu yazman gerekmez.')),
+          el('small', { class: 'alan-ipucu' }, 'Adını, okulunu ya da telefonunu yazman gerekmez.')),
+        el('div', { class: 'alan' }, el('label', { class: 'alan-etiket', for: uid + 'e' }, 'Cevap almak istersen e-postan (isteğe bağlı)'), eposta,
+          o.kucuk === false ? null : el('small', { class: 'alan-ipucu' }, '18 yaşından küçüksen velinin e-postasını yazabilirsin.')),
         tekKap,
-        el('p', { class: 'sb-not' }, 'İstersen ekran görüntüsü de ekleyebilirsin (e-posta uygulamanda). Önce üzerinde adın, okulun ya da notların görünmediğinden emin ol. E-posta uygulaman açılmazsa “Metni kopyala”ya bas ve ' + ADR + ' adresine kendi e-postandan gönder.'),
-        el('details', { class: 'sb-detay' }, el('summary', null, 'Gidecek metni gör'), onizle),
-        el('p', { class: 'sb-soz' }, SOZ),
-        o.kucuk === false ? null : el('p', { class: 'sb-not' }, '18 yaşından küçüksen göndermeden önce velinle birlikte bakabilirsin.'),
-        durum),
-      el('div', { class: 'pencere-alt' }, gonder, kopyala, kapatDugme));
+        durum,
+        (baskaYol = el('details', { class: 'sb-detay' }, el('summary', null, 'Başka yolla gönder (e-posta, ekran görüntüsü)'),
+          el('p', { class: 'sb-not' }, 'Ekran görüntüsü eklemek istersen e-posta uygulamanda ekle; önce üzerinde adın ya da notların görünmediğinden emin ol. E-posta uygulaman açılmazsa metni kopyalayıp ' + ADR + ' adresine kendi e-postandan gönder.'),
+          el('div', { class: 'dugmeler' }, gonder, kopyala), onizle)),
+        el('p', { class: 'sb-soz' }, SOZ + ' Mesajın Türkiye’deki sunucumuzda durur, 180 gün sonra silinir.')),
+      el('div', { class: 'pencere-alt' }, yolla, kapatDugme));
 
     function kapat(odakVer) {
       acik = null;
@@ -184,7 +216,7 @@
     kapatDugme.addEventListener('click', function () { kapat(); });
     dlg.addEventListener('cancel', function (ev) { ev.preventDefault(); kapat(); });
     dlg.addEventListener('click', function (ev) { if (ev.target === dlg) kapat(); });
-    metin.addEventListener('input', guncelle);
+    metin.addEventListener('input', function () { guncelle(); durum.textContent = ''; });
     guncelle();
     document.body.appendChild(dlg);
     try { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } catch (e) { dlg.setAttribute('open', ''); }
