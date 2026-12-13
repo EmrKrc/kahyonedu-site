@@ -771,13 +771,13 @@
    "kisaAd": "KPSS Lisans",
    "kurum": "ÖSYM",
    "yanlisGoturur": 4,
-   "durumNotu": "ÖSYM 2027 sınav takviminde bu sınav yok. Sonraki sınav tarihi açıklanınca eklenecek.",
+   "durumNotu": "KPSS iki yılda bir yapılır. Son sınav 6 Eylül 2026 günü yapıldı; sonraki sınavın 2028'de olması bekleniyor. Tarih, ÖSYM 2028 takvimini açıklayınca eklenecek.",
    "sonUygulama": "2026-09-06",
    "alanlar": null,
    "branslar": null,
    "tarihler": [
     {
-     "ad": "2027 KPSS Lisans (B Grubu)",
+     "ad": "2028 KPSS Lisans (B Grubu)",
      "tarih": null,
      "saat": null,
      "basvuru": null,
@@ -785,7 +785,7 @@
      "sonuc": null,
      "durum": "aciklanmadi",
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
-     "aciklama": "ÖSYM 2027 Sınav Takviminde KPSS Lisans (B grubu) yok; 2027'de yalnız 'KPSS A Grubu' var.",
+     "aciklama": "KPSS iki yılda bir yapılır; 2027'de yalnız KPSS A Grubu var. 2028 tarihi ÖSYM takviminde açıklanınca eklenecek.",
      "oturumlar": null
     }
    ],
@@ -919,13 +919,13 @@
    "kisaAd": "KPSS Ön Lisans",
    "kurum": "ÖSYM",
    "yanlisGoturur": 4,
-   "durumNotu": "ÖSYM 2027 sınav takviminde bu sınav yok. Sonraki sınav tarihi açıklanınca eklenecek.",
+   "durumNotu": "KPSS iki yılda bir yapılır. Son sınav 4 Ekim 2026 günü yapıldı; sonraki sınavın 2028'de olması bekleniyor. Tarih, ÖSYM 2028 takvimini açıklayınca eklenecek.",
    "sonUygulama": "2026-10-04",
    "alanlar": null,
    "branslar": null,
    "tarihler": [
     {
-     "ad": "2027 KPSS Ön Lisans",
+     "ad": "2028 KPSS Ön Lisans",
      "tarih": null,
      "saat": null,
      "basvuru": null,
@@ -933,7 +933,7 @@
      "sonuc": null,
      "durum": "aciklanmadi",
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
-     "aciklama": "ÖSYM 2027 Sınav Takviminde KPSS Ön Lisans yok.",
+     "aciklama": "KPSS iki yılda bir yapılır; 2028 tarihi ÖSYM takviminde açıklanınca eklenecek.",
      "oturumlar": null
     }
    ],
@@ -1037,13 +1037,13 @@
    "kisaAd": "KPSS Ortaöğretim",
    "kurum": "ÖSYM",
    "yanlisGoturur": 4,
-   "durumNotu": "ÖSYM 2027 sınav takviminde bu sınav yok. Sonraki sınav tarihi açıklanınca eklenecek.",
+   "durumNotu": "KPSS iki yılda bir yapılır. Son sınav 25 Ekim 2026 günü yapıldı; sonraki sınavın 2028'de olması bekleniyor. Tarih, ÖSYM 2028 takvimini açıklayınca eklenecek.",
    "sonUygulama": "2026-10-25",
    "alanlar": null,
    "branslar": null,
    "tarihler": [
     {
-     "ad": "2027 KPSS Ortaöğretim",
+     "ad": "2028 KPSS Ortaöğretim",
      "tarih": null,
      "saat": null,
      "basvuru": null,
@@ -1051,7 +1051,7 @@
      "sonuc": null,
      "durum": "aciklanmadi",
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
-     "aciklama": "ÖSYM 2027 Sınav Takviminde KPSS Ortaöğretim yok.",
+     "aciklama": "KPSS iki yılda bir yapılır; 2028 tarihi ÖSYM takviminde açıklanınca eklenecek.",
      "oturumlar": null
     }
    ],
