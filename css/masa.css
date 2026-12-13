@@ -777,6 +777,14 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
 .kk-aciklama{line-height:1.5}
 .kk-rozet{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--vurgu);color:var(--vurgu-ustu);font-weight:800;font-size:1.125rem}
 .kk-profil .kk-kilit{display:inline-flex;align-items:center;gap:4px}
+/* kurulum sahnesi (13.12, js/ogrenci/kurulumsahne.js): "Masanı kur" penceresinin ve profil kapısının arkasında gece göğü + takımyıldızlar (tek canvas) */
+.kur-sahne{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(60% 45% at 18% 12%,rgba(112,228,192,.13) 0%,rgba(112,228,192,0) 70%),radial-gradient(55% 45% at 86% 88%,rgba(110,150,255,.12) 0%,rgba(110,150,255,0) 70%),linear-gradient(180deg,#010d14 0%,#03202a 55%,#062b35 100%)}
+body > .kur-sahne{z-index:2990}
+.kur-sahne canvas{display:block;width:100%;height:100%}
+:root[data-tema="kontrast"] .kur-sahne{display:none}
+dialog.pencere.kur-ustu{box-shadow:0 18px 50px rgba(0,0,0,.45)}
+dialog.pencere.kur-ustu::backdrop{background:rgba(1,12,17,.3)}
+:root[data-tema="kontrast"] dialog.pencere.kur-ustu::backdrop{background:var(--perde)}
 /* açılış sahnesi: içerik sahnenin üstünde */
 #acilis.sahneli > .sahne,#acilis.sahneli > .gec{position:relative;z-index:1}
 #acilis.sahneli .gec{position:absolute}

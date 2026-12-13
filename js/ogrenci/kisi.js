@@ -75,7 +75,7 @@
     var hata = el('p', { class: 'kk-hata', role: 'alert' });
     [mev, a, b].forEach(function (g) { if (g) temizle(g, hata); });
     if (adG) adG.addEventListener('input', function () { hata.textContent = ''; });
-    return ui.pencere({
+    var pen = ui.pencere({
       baslik: o.baslik, kapatilabilir: !o.zorunlu,
       icerik: [o.not ? el('p', o.not) : null, adG ? ui.alan('Adın', adG, o.zorunlu ? { ipucu: 'Bu cihazda masanın adı olur; paylaştığın özette de görünür.' } : undefined) : null, mev ? ui.alan('Şimdiki şifre', mev) : null, ui.alan(o.mevcut ? 'Yeni şifre (4 rakam)' : 'Şifre (4 rakam)', a), ui.alan('Şifreyi tekrar yaz', b), hata, o.kisa ? null : ui.bilgi(KILIT_NOT, 'uyari')],
       eylemler: [o.zorunlu ? null : { ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: o.zorunlu ? 'Masamı aç' : 'Tamam', tur: 'ana', tikla: function () {
@@ -95,6 +95,9 @@
         });
       } }].filter(Boolean)
     });
+    /* Zorunlu kurulum: pencerenin arkasında canlı sahne (kurulumsahne.js); pencere kapanınca kaldırılır. */
+    if (o.zorunlu && CM.kurSahne) { pen.dialog.classList.add('kur-ustu'); pen.bitti.then(CM.kurSahne.ac(null, function () { return pen.dialog; })); }
+    return pen;
   }
   /* Kapıdan ve Ayarlar'dan: şifreyi kaydet; Promise<bool> (false: pencere açık kalsın) */
   function kaydet(id, sifre) {
@@ -150,10 +153,11 @@
       var inertler = [document.getElementById('acilis'), document.getElementById('uygulama')].filter(Boolean);
       var kok = el('div', { id: 'kisiKapi', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'kkBaslik' });
       var secili = null, ic = el('div', { class: 'kk-ic' }), not = '';
-      if (CM.sahne) CM.sahne.ekle(kok);
+      var sahneKaldir = CM.kurSahne ? CM.kurSahne.ac(kok, function () { return ic; }) : (CM.sahne ? CM.sahne.ekle(kok) : null);
       kok.appendChild(ic);
       function bitir() {
         if (sayacZaman) { clearInterval(sayacZaman); sayacZaman = null; }
+        if (sahneKaldir) sahneKaldir();
         if (kok.parentNode) kok.parentNode.removeChild(kok);
         inertler.forEach(function (e) { e.removeAttribute('inert'); });
         var acilan = K.aktif(); if (acilan) sonYaz(acilan.id);
