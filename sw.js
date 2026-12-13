@@ -31,6 +31,7 @@ var DOSYALAR = [
   'css/ogretmen.css',
   'css/veli.css',
   'js/cekirdek/arayuz.js',
+  'js/cekirdek/dengele.js',
   'js/cekirdek/belgeoku.js',
   'js/cekirdek/bio.js',
   'js/cekirdek/karsilama.js',

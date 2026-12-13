@@ -425,6 +425,11 @@
     var sol = el('div', { class: 'yigin genis' }, yeniKart()), sag = el('div', { class: 'yigin genis' });
     if (!hepsi.length) {
       sag.appendChild(el('section', { class: 'kart' }, ui.bos({ simge: 'test', baslik: 'Henüz test kaydın yok', metin: 'Çözdüğün testi yaz; netini ve dönmen gereken konuyu burada gör.', eylem: { ad: 'İlk testi yaz', tikla: function () { var g = document.querySelector('#ekranKap .tk-iki input, #ekranKap .tk-iki select'); if (g) { try { g.focus(); } catch (e) { /* yok say */ } } } } })));
+      /* Boş durumun altı boş kalmasın: kayıt girince ne olacağını üç satırla söyler (form sütunuyla aynı hizada biter). */
+      sag.appendChild(ui.kart(ui.baslik('lamba', 'Kayıt girince'), el('ul', { class: 'madde-liste' },
+        el('li', ui.simge('tik', { boyut: 20 }), el('span', el('b', 'Netin hesaplanır. '), 'Doğru, yanlış ve boş sayısını yazman yeter.')),
+        el('li', ui.simge('grafik', { boyut: 20 }), el('span', el('b', 'Toplamın görünür. '), 'Bugün ve bu hafta kaç soru çözdüğünü izlersin.')),
+        el('li', ui.simge('tekrar', { boyut: 20 }), el('span', el('b', 'Dönmen gereken konu belli olur. '), 'Konu seçersen Analiz ekranı hesaba katar.')))));
     } else {
       var hb = T.haftaBasi(bugun);
       sag.appendChild(el('section', { class: 'kart', 'aria-label': 'Günlük ve haftalık toplam' },

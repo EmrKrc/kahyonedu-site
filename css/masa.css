@@ -1043,3 +1043,20 @@ dialog.pencere.kur-ustu::backdrop{background:rgba(1,12,17,.3)}
 .pr-ikon svg{width:100%;height:100%;display:block}
 .pr-ikon:hover{border-color:var(--kenar)}
 .pr-ikon[aria-pressed="true"]{border-color:var(--vurgu)}
+
+/* ───────── G6 · denge (13.12): iki sütunda sütun boyları dengeli, ızgaralarda yarım satır yok (js/cekirdek/dengele.js) ─────────
+   Kartların DOM sırası değişmez; betik yalnız ızgara konumunu yazar (--dg-k sütun, --dg-b satır başı, --dg-s satır sayısı).
+   Betik çalışmazsa ya da ekran darsa aşağıdaki kurallar devreye girmez: ekranın kendi düzeni geçerlidir. Yazdırmada da yok. */
+@media screen{
+  [data-ekran] .dengeli.dengeli{display:grid;grid-auto-rows:var(--dg-u,1px);row-gap:0;align-items:start;column-count:auto}
+  [data-ekran] .sutunlu.dengeli{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+  [data-ekran] .dengeli.dengeli > .dg-kol.dg-kol{display:contents}
+  [data-ekran] .dengeli.dengeli > *,[data-ekran] .dengeli.dengeli > .dg-kol.dg-kol > *{grid-column:var(--dg-k);grid-row:var(--dg-b,auto) / span var(--dg-s,1);align-self:start;margin:0;min-width:0;order:0;flex:none}
+  [data-ekran] .dengeli.dg-uzat > .dg-uza.dg-uza,[data-ekran] .dengeli.dg-uzat > .dg-kol.dg-kol > .dg-uza.dg-uza{align-self:stretch;margin-bottom:var(--dg-g,0px)}
+  /* Kart ızgarası: satırlar eşit; yarım kalan son satır ortalanır ya da kartları esner (sütun sayısını betik yazar). */
+  [data-ekran] .dg-iz{grid-template-columns:repeat(var(--dg-n),minmax(0,1fr))}
+  [data-ekran] .dg-iz > *{grid-column:span 2}
+}
+/* Profil resmi: 16 hazır ikon telefonda 4×4, geniş pencerede 8×2 (yarım satır yok). */
+.pr-izgara{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (min-width:560px){.pr-izgara{grid-template-columns:repeat(8,minmax(0,1fr))}}

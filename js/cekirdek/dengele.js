@@ -1,0 +1,263 @@
+/* js/cekirdek/dengele.js · İki sütunlu ekranlarda sütun boylarını dengeler; kart ızgaralarında yarım satır bırakmaz.
+   Kartların DOM sırası DEĞİŞMEZ (ekran okuyucu ve Tab sırası aynı kalır): yalnız ızgara konumu (--dg-k sütun, --dg-b satır,
+   --dg-s boy) yazılır. Kural: her kart kendi sütununda kalır; uzun sütunun SON kartı, farkı azaltıyorsa kısa sütunun altına
+   iner (o sığmıyorsa sondan başa doğru ilk uygun kart; düz listede en dengeli dağılım). Kalan küçük fark, kısa sütundaki kartlara eşit paylaştırılır; boş durum kartı
+   ve form uzatılmaz. Dar ekranda (tek sütun) hiçbir şey yazılmaz; ekranın kendi düzeni geçerlidir.
+   Çıkış: kaba data-dengele="hayir". Tam genişlik başlık: data-dengele="tam". Uzamasın: data-dengele-uzama="hayir".
+   Yapışkan (sticky) sütun kısa olan sütunsa kap ellenmez (form, uzun listenin yanında görünür kalır). Stil: css/masa.css "G6 · denge". */
+(function () {
+  'use strict';
+  var CM = window.CM = window.CM || {};
+  var KAP = '.bugun,.tk-iki,.izgara.iki,.sutunlu,.tk-duzen';
+  var SAR = '.yigin,.bugun-kol,.tk-kol';
+  var TAM = '.b-selam,[data-dengele="tam"]';
+  var UZAMAZ = '.bos,.tk-form,form,[data-dengele-uzama="hayir"]';
+  var IZ_ESNEK = '.tn-izgara,.tn-one,.rz-izgara,.mk-zarflar,.nt-izgara';
+  var IZ_SABIT = '.daha-izgara';
+  var SATIR_SINIR = 9000;  // tarayıcıların ızgara satır sınırının altında kalmak için birim büyütülür
+
+  var kok = null, ro = null, mo = null, sira = 0, kirli = [], tara = false, kaplar = [];
+
+  function px(x) { var n = parseFloat(x); return isFinite(n) ? n : 0; }
+  function gorunur(el) { return el.offsetWidth > 0 || el.offsetHeight > 0; }
+  function izler(cs) { return String(cs.gridTemplateColumns || '').split(' ').map(px).filter(function (n) { return n > 0; }); }
+
+  /* ---------- iki sütun ---------- */
+  function topla(kap) {
+    var O = [], S = [], no = 0, duz = true, i, j, c, d;
+    for (i = 0; i < kap.children.length; i++) {
+      c = kap.children[i];
+      if (c.matches(TAM)) { O.push({ el: c, tam: true }); continue; }
+      if (c.matches(SAR) && !c.classList.contains('kart')) {
+        duz = false; S.push(c);
+        for (j = 0; j < c.children.length; j++) { d = c.children[j]; O.push({ el: d, kol: Math.min(no, 1) }); }
+        no++;
+      } else { O.push({ el: c, kol: Math.min(no, 1), tek: true }); no++; }
+    }
+    if (duz) O.forEach(function (o) { if (!o.tam) o.kol = null; });
+    else if (no > 2) return null;   // ikiden çok sütun sarmalı: bu düzen bize göre değil
+    return { ogeler: O, sarmal: S };
+  }
+  function soy(kap) {
+    var d = kap._dg;
+    if (!kap.classList.contains('dengeli')) return;
+    kap.classList.remove('dengeli', 'dg-uzat');
+    kap.style.removeProperty('--dg-u');
+    [].forEach.call(kap.children, function (c) { c.classList.remove('dg-kol'); });
+    ((d && d.els) || []).forEach(function (el) {
+      el.classList.remove('dg-uza'); el.style.removeProperty('--dg-k'); el.style.removeProperty('--dg-b'); el.style.removeProperty('--dg-s');
+      el.style.removeProperty('--dg-g'); el._dgK = null; el._dgBek = null;
+    });
+    if (d) d.imza = '';
+  }
+  function dogal(kap, T) {
+    /* Kap, kendi stiliyle iki sütun mu? (Sınıf sökülmüş hâlde okunur.) */
+    var cs = window.getComputedStyle(kap), w = null, i, p;
+    if (cs.display.indexOf('grid') >= 0) { w = izler(cs); if (w.length !== 2) return null; }
+    else if (cs.columnCount === '2') { p = (kap.clientWidth - px(cs.columnGap)) / 2; w = [p, p]; }
+    else return null;
+    /* Yapışkan sütun (uzun listenin yanında görünür kalan form/liste): o sütun kısa olan sütunsa kap ellenmez. */
+    var yap = -1, no = 0, c;
+    for (i = 0; i < kap.children.length; i++) {
+      c = kap.children[i];
+      if (c.matches(TAM)) continue;
+      if (window.getComputedStyle(c).position === 'sticky') yap = Math.min(no, 1);
+      no++;
+    }
+    return { w: w, bosluk: px(cs.columnGap) || 20, yap: yap };
+  }
+  function uzar(el) {
+    if (el.matches(UZAMAZ)) return false;
+    var ilk = el.firstElementChild;
+    return !(ilk && el.children.length === 1 && ilk.classList.contains('bos'));
+  }
+  function dengele(kap) {
+    var d = kap._dg || (kap._dg = { en: -1, els: [], imza: '', say: 0, an: 0 });
+    if (kap.getAttribute('data-dengele') === 'hayir' || !gorunur(kap)) { soy(kap); return; }
+    var T = topla(kap), en = kap.clientWidth, simdi = Date.now();
+    if (!T) { soy(kap); return; }
+    if (simdi - d.an > 1000) { d.an = simdi; d.say = 0; }
+    if (++d.say > 12) return;   // güvenlik: kendi kendini tetikleyen döngü olursa dur
+    if (d.en !== en || !d.duzen) { soy(kap); d.duzen = dogal(kap, T) || { yok: true }; d.en = en; }
+    var D = d.duzen;
+    if (D.yok) { soy(kap); return; }
+    var O = T.ogeler.filter(function (o) { return o.el.nodeType === 1; });
+    d.els = T.ogeler.map(function (o) { return o.el; });
+    /* 1) sınıflar + ölçüm sütunu (yazma) */
+    kap.classList.add('dengeli'); kap.classList.remove('dg-uzat');
+    T.sarmal.forEach(function (s) { s.classList.add('dg-kol'); });
+    O.forEach(function (o, i) {
+      if (!ro || o.el._dgKap === kap) return;
+      o.el._dgKap = kap; ro.observe(o.el);
+    });
+    O.forEach(function (o, i) {
+      o.ilk = o.tam ? -1 : (o.kol == null ? i % 2 : o.kol);
+      o.simdi = o.el._dgK != null ? o.el._dgK : o.ilk;
+      if (o.el._dgK == null) { o.el.style.setProperty('--dg-k', o.tam ? '1 / -1' : String(o.simdi + 1)); o.el._dgK = o.simdi; }
+    });
+    /* 2) ölçüm (okuma) */
+    O.forEach(function (o) { o.h = gorunur(o.el) ? Math.ceil(o.el.getBoundingClientRect().height - 0.01) : 0; });
+    var G = O.filter(function (o) { return o.h > 0; }), g = D.bosluk, w = D.w, esit = Math.abs(w[0] - w[1]) < 1.5;
+    var bas = G.filter(function (o) { return o.tam; }), K = G.filter(function (o) { return !o.tam; });
+    function boy(o, k) { return esit || o.simdi === k || o.simdi < 0 ? o.h : Math.round(o.h * w[o.simdi] / w[k]); }
+    function toplam(L, k) { var t = 0; L.forEach(function (o) { t += boy(o, k) + g; }); return t; }
+    /* 3) yerleşim */
+    var S = [[], []];
+    var tur, uzun, kisa, fark, son;
+    if (K.length && K[0].kol == null) {
+      /* düz liste: "en kısa sütuna ekle" ile "ilk k kart sola, kalanı sağa" yerleşimlerinden farkı küçük olan */
+      K.forEach(function (o) { var k = toplam(S[0], 0) <= toplam(S[1], 1) ? 0 : 1; S[k].push(o); });
+      var enIyi = Math.abs(toplam(S[0], 0) - toplam(S[1], 1)), kes = -1, a, b;
+      for (tur = 1; tur < K.length; tur++) {
+        a = toplam(K.slice(0, tur), 0); b = toplam(K.slice(tur), 1);
+        if (Math.abs(a - b) <= enIyi) { enIyi = Math.abs(a - b); kes = tur; }
+      }
+      if (kes > 0) S = [K.slice(0, kes), K.slice(kes)];
+    } else K.forEach(function (o) { S[o.kol].push(o); });
+    if (D.yap >= 0 && toplam(S[D.yap], D.yap) <= toplam(S[1 - D.yap], 1 - D.yap)) { soy(kap); return; }
+    for (tur = 0; tur < K.length; tur++) {
+      fark = toplam(S[0], 0) - toplam(S[1], 1); uzun = fark > 0 ? 0 : 1; kisa = 1 - uzun; fark = Math.abs(fark);
+      if (S[uzun].length < 2) break;
+      /* önce son kart; o büyükse sondan başa doğru, farkı azaltan ilk kart (ilk kart yerinde kalır) */
+      for (son = S[uzun].length - 1; son > 0; son--) if (boy(S[uzun][son], uzun) + boy(S[uzun][son], kisa) + 2 * g < 2 * fark) break;
+      if (son < 1) break;   // taşımak farkı azaltmıyor
+      S[kisa].push(S[uzun].splice(son, 1)[0]);
+    }
+    /* sütunu değişen kartlar (eşit olmayan genişlikte boyu yeniden ölç) */
+    var degisen = [];
+    [0, 1].forEach(function (k) { S[k].forEach(function (o) { o.yeni = k; if (o.simdi !== k) degisen.push(o); }); });
+    if (degisen.length) {
+      degisen.forEach(function (o) { o.el.style.setProperty('--dg-k', String(o.yeni + 1)); o.el._dgK = o.yeni; o.simdi = o.yeni; });
+      d.imza = '';
+      if (!esit) degisen.forEach(function (o) { o.h = Math.ceil(o.el.getBoundingClientRect().height - 0.01); });
+    }
+    /* 4) satırlar */
+    var H = [toplam(S[0], 0) - g, toplam(S[1], 1) - g], ust = 0;
+    bas.forEach(function (o) { ust += o.h + g; });
+    var u = Math.max(1, Math.ceil((ust + Math.max(H[0], H[1])) / SATIR_SINIR));
+    kisa = H[0] <= H[1] ? 0 : 1; fark = Math.abs(H[0] - H[1]);
+    var uzayan = S[kisa].filter(function (o) { return uzar(o.el); }), ek = 0;
+    if (fark >= 1 && uzayan.length) ek = fark / uzayan.length;
+    var imza = [u], y = 0, yaz = [];
+    function koy(o, k, yy, h, uza) {
+      var b = Math.round(yy / u) + 1, s = Math.max(1, Math.ceil(h / u));
+      yaz.push([o, b, s, uza, h]); imza.push(k + ':' + b + ':' + s + (uza ? 'u' + (o.sonMu ? 's' : '') : ''));
+      return (b - 1 + s) * u;
+    }
+    bas.forEach(function (o) { y = koy(o, -1, y, o.h + g, false); });
+    ust = y;
+    [0, 1].forEach(function (k) {
+      var yy = ust, pay = 0;
+      S[k].forEach(function (o, i) {
+        var uza = ek > 0 && k === kisa && uzayan.indexOf(o) >= 0, h = o.h, sonMu = i === S[k].length - 1;
+        if (uza) { pay += ek; h += Math.floor(pay); pay -= Math.floor(pay); if (o === uzayan[uzayan.length - 1]) h = Math.max(h, ust + Math.max(H[0], H[1]) - yy); }
+        o.bek = uza ? h : o.h; o.sonMu = sonMu;
+        yy = koy(o, k, yy, h + (sonMu ? 0 : g), uza);
+      });
+    });
+    imza = imza.join(',');
+    if (imza === d.imza) { if (ek > 0) kap.classList.add('dg-uzat'); return; }
+    d.imza = imza;
+    kap.style.setProperty('--dg-u', u + 'px');
+    yaz.forEach(function (r) {
+      var el = r[0].el;
+      el.style.setProperty('--dg-b', String(r[1])); el.style.setProperty('--dg-s', String(r[2]));
+      el.classList.toggle('dg-uza', !!r[3]); el._dgBek = r[0].bek != null ? r[0].bek : r[0].h;
+      if (r[3] && !r[0].sonMu) el.style.setProperty('--dg-g', g + 'px'); else el.style.removeProperty('--dg-g');
+    });
+    if (ek > 0) kap.classList.add('dg-uzat');
+  }
+
+  /* ---------- kart ızgaraları: yarım satır ---------- */
+  function izTemizle(g) {
+    var d = g._dg;
+    if (!d || !d.dokunulan) return;
+    g.classList.remove('dg-iz'); g.style.removeProperty('--dg-n');
+    d.dokunulan.forEach(function (c) { c.style.removeProperty('grid-column'); c.style.removeProperty('grid-column-start'); });
+    d.dokunulan = null;
+  }
+  function izgara(g, sabit) {
+    var d = g._dg || (g._dg = { en: -1, n: -1 });
+    var C = [].filter.call(g.children, gorunur), n = C.length, en = g.clientWidth, ilk = C[0];
+    if (d.en === en && d.n === n && d.ilk === ilk) return;
+    izTemizle(g);
+    d.en = en; d.n = n; d.ilk = ilk; d.dokunulan = [];
+    if (!en || n < 1) return;
+    var c = izler(window.getComputedStyle(g)).length;
+    if (c < 2) return;
+    var satir = Math.ceil(n / c), cc = Math.ceil(n / satir), r = n - cc * (satir - 1), i;
+    if (sabit) {   // kutu boyu sabit kalır; yalnız satırlar eşitlenir (10 → 5+5)
+      if (satir < 2 || cc === c) return;
+      for (i = cc; i < n; i += cc) { C[i].style.gridColumnStart = '1'; d.dokunulan.push(C[i]); }
+      return;
+    }
+    if (cc === c && r === cc) return;
+    g.classList.add('dg-iz'); g.style.setProperty('--dg-n', String(2 * cc));
+    if (r < cc) {
+      if ((2 * cc) % r === 0 && 2 * r >= cc) for (i = n - r; i < n; i++) { C[i].style.gridColumn = 'span ' + (2 * cc / r); d.dokunulan.push(C[i]); }
+      else { C[n - r].style.gridColumn = (cc - r + 1) + ' / span 2'; d.dokunulan.push(C[n - r]); }
+    }
+  }
+
+  /* ---------- tetikleme ---------- */
+  function bul() {
+    if (!kok) return;
+    [].forEach.call(kok.querySelectorAll(IZ_SABIT), function (g) { if (ro && !g._dgGoz) { g._dgGoz = 1; ro.observe(g); } izgara(g, true); });
+    [].forEach.call(kok.querySelectorAll(IZ_ESNEK), function (g) { if (ro && !g._dgGoz) { g._dgGoz = 1; ro.observe(g); } izgara(g, false); });
+    var L = [].slice.call(kok.querySelectorAll(KAP)).reverse();   // içteki kap önce
+    L.forEach(function (k) { if (ro && !k._dgGoz) { k._dgGoz = 1; ro.observe(k); } });
+    kaplar = L;
+  }
+  function hepsi() { bul(); kaplar.forEach(dengele); }
+  function isle() {
+    sira = 0;
+    if (!kok || !kok.isConnected) return;
+    var L = kirli; kirli = [];
+    if (tara) { tara = false; bul(); kaplar.forEach(function (k) { if (L.indexOf(k) < 0 && degisti(k)) L.push(k); }); }
+    L.forEach(function (k) { if (k.isConnected) { if (k.matches(KAP)) dengele(k); else izgara(k, k.matches(IZ_SABIT)); } });
+  }
+  function degisti(kap) {
+    var d = kap._dg, T, i;
+    if (!d || !d.duzen) return true;
+    if (d.duzen.yok) return false;
+    T = topla(kap);
+    if (!T || T.ogeler.length !== d.els.length) return true;
+    for (i = 0; i < d.els.length; i++) if (T.ogeler[i].el !== d.els[i]) return true;
+    return false;
+  }
+  function planla() { if (!sira) sira = window.requestAnimationFrame(isle); }
+  function boyutDegisti(girisler) {
+    var i, t, k, h, var_ = false;
+    for (i = 0; i < girisler.length; i++) {
+      t = girisler[i].target;
+      if (t._dgGoz) {   // kap ya da ızgara: yalnız genişlik değişimi
+        if (t._dg && t._dg.en === t.clientWidth) continue;
+        if (kirli.indexOf(t) < 0) kirli.push(t); var_ = true; continue;
+      }
+      k = t._dgKap;
+      if (!k || !k.isConnected) continue;
+      h = girisler[i].borderBoxSize && girisler[i].borderBoxSize[0] ? girisler[i].borderBoxSize[0].blockSize : t.offsetHeight;
+      if (t._dgBek != null && Math.abs(h - t._dgBek) < 1.01) continue;   // kendi yazdığımız boy
+      if (kirli.indexOf(k) < 0) kirli.push(k); var_ = true;
+    }
+    if (var_) planla();
+  }
+  function kur() {
+    kok = document.getElementById('ekranKap');
+    if (!kok || !window.requestAnimationFrame) return;
+    if (window.ResizeObserver) ro = new window.ResizeObserver(boyutDegisti);
+    if (window.MutationObserver) { mo = new window.MutationObserver(function () { tara = true; planla(); }); mo.observe(kok, { childList: true, subtree: true }); }
+    /* Yapışkan sütun kuralı ekran yüksekliğine de bağlı: pencere boyu değişince düzen yeniden okunur. */
+    var sonBoy = window.innerHeight;
+    window.addEventListener('resize', function () {
+      if (window.innerHeight === sonBoy) return;
+      sonBoy = window.innerHeight;
+      kaplar.forEach(function (k) { if (k._dg) k._dg.en = -1; if (kirli.indexOf(k) < 0) kirli.push(k); });
+      planla();
+    });
+    if (CM.olay && CM.olay.dinle) CM.olay.dinle('ekran', hepsi);
+    hepsi();
+  }
+  CM.dengele = { calistir: hepsi };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kur); else kur();
+})();
