@@ -777,10 +777,17 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
 .kk-aciklama{line-height:1.5}
 .kk-rozet{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--vurgu);color:var(--vurgu-ustu);font-weight:800;font-size:1.125rem}
 .kk-profil .kk-kilit{display:inline-flex;align-items:center;gap:4px}
-/* kurulum sahnesi (13.12, js/ogrenci/kurulumsahne.js): "Masanı kur" penceresinin ve profil kapısının arkasında gece göğü + takımyıldızlar (tek canvas) */
-.kur-sahne{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(60% 45% at 18% 12%,rgba(112,228,192,.13) 0%,rgba(112,228,192,0) 70%),radial-gradient(55% 45% at 86% 88%,rgba(110,150,255,.12) 0%,rgba(110,150,255,0) 70%),linear-gradient(180deg,#010d14 0%,#03202a 55%,#062b35 100%)}
+/* kurulum sahnesi (13.12, js/ogrenci/kurulumsahne.js): "Masanı kur" penceresinin ve profil kapısının arkasında gece göğü; yavaş renk değiştiren bulut (::before/::after) + tek canvas (yıldızlar, takımyıldızlar) */
+.kur-sahne{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#010b12 0%,#031c26 55%,#052a34 100%)}
+.kur-sahne::before,.kur-sahne::after{content:"";position:absolute;inset:-15%}
+.kur-sahne::before{background:radial-gradient(38% 30% at 28% 30%,rgba(112,228,192,.2) 0%,rgba(112,228,192,0) 70%),radial-gradient(32% 28% at 74% 72%,rgba(64,190,220,.17) 0%,rgba(64,190,220,0) 70%);animation:kur-bulut1 46s ease-in-out infinite alternate}
+.kur-sahne::after{background:radial-gradient(34% 28% at 70% 26%,rgba(124,134,255,.16) 0%,rgba(124,134,255,0) 70%),radial-gradient(36% 30% at 26% 76%,rgba(90,230,170,.15) 0%,rgba(90,230,170,0) 70%);opacity:.2;animation:kur-bulut2 31s ease-in-out infinite alternate}
+@keyframes kur-bulut1{from{transform:translate3d(-4%,-3%,0) rotate(0deg) scale(1)}to{transform:translate3d(5%,4%,0) rotate(14deg) scale(1.14)}}
+@keyframes kur-bulut2{from{transform:translate3d(4%,2%,0) rotate(8deg) scale(1.1);opacity:.2}to{transform:translate3d(-5%,-4%,0) rotate(-10deg) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.kur-sahne::before,.kur-sahne::after{animation:none}.kur-sahne::after{opacity:.6}}
+.kur-sahne.kur-cikis{opacity:0;transition:opacity .3s ease .35s}
 body > .kur-sahne{z-index:2990}
-.kur-sahne canvas{display:block;width:100%;height:100%}
+.kur-sahne canvas{position:relative;z-index:1;display:block;width:100%;height:100%}
 :root[data-tema="kontrast"] .kur-sahne{display:none}
 dialog.pencere.kur-ustu{box-shadow:0 18px 50px rgba(0,0,0,.45)}
 dialog.pencere.kur-ustu::backdrop{background:rgba(1,12,17,.3)}
