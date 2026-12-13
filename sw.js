@@ -135,8 +135,12 @@ self.addEventListener('install', function (olay) {
     return Promise.all(DOSYALAR.map(function (yol) {
       var adres = new URL(yol, self.registration.scope).href;
       return fetch(new Request(adres, { cache: 'reload', credentials: 'same-origin' })).then(function (yanit) {
-        if (saklanir(yanit)) return kasa.put(adres, yanit);   // eksik dosya (404) kurulumu bozmaz
-      });   // ağ hatası kurulumu bozar: yarım önbellekle eski sürümün yerine geçilmez, sonraki denetimde yeniden denenir
+        if (saklanir(yanit)) return kasa.put(adres, yanit);
+        // 13.12: listedeki her dosya gerçekten gelmeli. Yayın sırasında sunucu bir an 404/eski yanıt verirse yeni sürüm
+        // yarım önbellekle etkinleşip sayfayı stilsiz açıyordu; artık kurulum durur, eski sürüm çalışmaya devam eder,
+        // bir sonraki denetimde (birkaç dakika sonra) yeniden denenir.
+        throw new Error('eksik: ' + yol + ' (' + (yanit && yanit.status) + ')');
+      });   // ağ hatası da kurulumu bozar: yarım önbellekle eski sürümün yerine geçilmez
     }));
   }).then(function () { return self.skipWaiting(); }));   // yeni sürüm beklemeden etkinleşir
 });
