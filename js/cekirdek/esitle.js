@@ -600,7 +600,15 @@
     bellek = { sir: d.sir, v: d.v || 0, tabanOzet: tabanVeri ? veriOzet(tabanVeri) : null, mezar: d.mezar || {}, z: d.zamanlar || {}, kaldi: d.kaldi || null, cid: d.cid, kopuk: !!d.kopuk, duraklat: !!d.duraklat };
   }
 
+  /* Elle (kullanıcı "Şimdi eşitle" dedi ya da başka bir işlem açıkça istedi) çağrı, o an arka planda kendiliğinden eşitleme sürüyorsa
+     "meşgul" diye geri dönmez: o bitene kadar bekler (en çok 30 sn), sonra kendi turunu yapar (13.12: 5 sn'lik arka plan sorusuyla çakışmasın). */
+  function bosalinca() {
+    if (!calisiyor) return Promise.resolve();
+    var bas = Date.now();
+    return new Promise(function (coz) { (function bak() { if (!calisiyor || Date.now() - bas > 30000) coz(); else setTimeout(bak, 60); })(); });
+  }
   function kilitli(fn, sec) {
+    if (calisiyor && sec && sec.elle) return bosalinca().then(function () { return calisiyor ? { durum: 'mesgul' } : kilitli(fn, Object.assign({}, sec, { elle: false, bekle: true })); });
     if (calisiyor) return Promise.resolve({ durum: 'mesgul' });
     calisiyor = true;
     var bit = function () { calisiyor = false; };
@@ -710,7 +718,7 @@
     dbGuncelle('durum', function (x) { if (!x) return undefined; var z = Object.assign({}, x.zamanlar || {}); z[ad] = simdi; return Object.assign({}, x, { zamanlar: z }); }).catch(function () { /* yok say */ });
     if (bellek) { bellek.z = Object.assign({}, bellek.z); bellek.z[ad] = simdi; }
     yay(durumBilgi.kod === 'kapali' ? 'kapali' : 'bekliyor');
-    planla(1500);                                   // değişiklik 1,5 sn'de gider (13.12: "eşitleye basmayalım"; art arda yazımlar tek gönderimde toplanır)
+    if (g.document) planla(1500);                   // değişiklik 1,5 sn'de gider (13.12: "eşitleye basmayalım"; art arda yazımlar tek gönderimde toplanır)
   }
   /* Sayfa gizlenirken/kapanırken: bekleyen değişiklik varsa sürüm kontrollü hızlı yazma (keepalive). Sığmazsa bir sonraki açılışa kalır. */
   function hizliYaz() {
@@ -750,7 +758,7 @@
          küçük sürüm sorusu (/surum, birkaç bayt) gider; değişiklik varsa alınır. Açık ama boşta (10 dk dokunulmadı, sayaç/video yok): 30 sn. Sekme gizliyken hiç sormaz
          (görünür olunca hemen sorar). */
       aralikZaman = setInterval(function () {
-        if (!durumBilgi.acik || calisiyor || (g.document && g.document.hidden)) return;
+        if (!durumBilgi.acik || calisiyor || !g.document || g.document.hidden) return;   // yalnız gerçek sayfada (denemelerde sayfa yok)
         var simdi = Date.now(), sy = CM.veri.al('sayac', null);
         /* Etkin: son 10 dk'da dokunuldu, odak sayacı çalışıyor ya da son 1 dk'da video oynadı (okuyan/izleyen öğrenci dokunmak zorunda değil). */
         var aktif = simdi - sonEtkilesim < 10 * 60000 || !!(sy && sy.t0) || simdi - (CM.videoOynuyorZaman || 0) < 60000;
