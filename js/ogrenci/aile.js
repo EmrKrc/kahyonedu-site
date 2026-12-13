@@ -31,7 +31,7 @@
       });
     }
     return el('section', { class: 'kart', 'aria-label': 'Bu hafta bana nasıl destek olabilirsin?' },
-      el('h2', { class: 'kart-baslik' }, 'Bu hafta bana nasıl destek olabilirsin?'),
+      ui.baslik('kalp', 'Bu hafta bana nasıl destek olabilirsin?'),
       el('p', 'Evdekilerden bu hafta ne istediğini seç. Bu yalnız bir rica; velin istersen görür, istemezsen görmez.'),
       ui.alan('Seçenekler', secim),
       ui.alan('Kısa not (isteğe bağlı)', not, { ipucu: 'Kaydettiğin şey bu cihazda durur ve yalnız sen paylaşırsan velinin sayfasında görünür. Her hafta yeniden seçersin.' }),
@@ -55,7 +55,7 @@
     });
     var durum = el('p', { class: 'ikincil', role: 'status', 'aria-live': 'polite' });
     return el('section', { class: 'kart vurgu b-pazar', 'aria-label': 'Pazar 10 dakikası' },
-      el('h2', { class: 'kart-baslik' }, 'Pazar 10 dakikası'),
+      ui.baslik('kalem', 'Pazar 10 dakikası'),
       el('p', 'Haftayı kapatırken üç sakin soru. Doğru ya da yanlış cevap yok; puan da yok. Yalnız sana kalır.'),
       el('div', { class: 'yigin' }, alanlar.map(function (x) { return ui.alan(x.s, x.a); })),
       el('div', { class: 'dugmeler' },

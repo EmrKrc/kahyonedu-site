@@ -479,7 +479,7 @@
     }
 
     var ozet = {
-      v: 1, tip: 'ozet', kime: kime, k: k, a: kes(profil.takmaAd, 30),
+      v: 1, tip: 'ozet', kime: kime, k: k, a: kes((CM.veri.kisi && CM.veri.kisi.aktif() ? CM.veri.kisi.aktif().ad : '') || profil.takmaAd, 30),
       ut: simdi.toISOString().slice(0, 16) + 'Z', hb: hbYazi
     };
     if (typeof profil.program === 'string' && D_KOD.test(profil.program)) ozet.pr = profil.program;

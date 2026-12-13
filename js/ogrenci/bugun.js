@@ -429,7 +429,7 @@
     var gece = (V.ic('geceNot') === geceAnahtar() && geceMi() && V.ic('geceNotKapandi') !== geceAnahtar())
       ? ui.kutu('ipucu', 'Geç oldu', el('div', { class: 'yigin sik' }, el('p', 'Uyku, bugün öğrendiğini yerine oturtur.'), el('div', ui.dugme('Tamam', { tur: 'sade', tikla: function () { V.ic('geceNotKapandi', geceAnahtar()); yenile(); } })))) : null;
     return el('section', { class: 'kart b-hedef', 'aria-label': 'Bugünkü hedefin' },
-      el('h2', { class: 'kart-baslik' }, 'Bugünkü hedefin'),
+      ui.baslik('hedef', 'Bugünkü hedefin'),
       el('div', { class: 'b-hedef-govde' },
         ui.halka({
           oran: din && !dk ? 0 : dk / hedef, buyuk: din && !dk ? '—' : String(dk), kucuk: din && !dk ? 'dinlenme' : '/ ' + hedef + ' dk', tur: din && !dk ? 'dinlenme' : null,
@@ -514,7 +514,7 @@
     if (d.enUzun >= 2 && d.enUzun > d.suren) ek.push('En uzun düzenin ' + d.enUzun + ' hafta.');
     var disSatir = CM.disders ? CM.disders.haftaSatiri(hb) : null;
     return el('section', { class: 'kart b-hafta', 'aria-label': 'Son 7 gün ve haftalık düzen' },
-      el('h2', { class: 'kart-baslik' }, 'Son 7 gün'),
+      ui.baslik('grafik', 'Son 7 gün'),
       cubuklar,
       el('p', { class: 'ikincil' }, 'Bir güne dokun: kayıtlarını gör, düzelt. Kesik çizgili gün dinlenme günüdür.'),
       el('div', { class: 'sira' }, noktalar, el('span', { class: 'ikincil' }, 'Pzt – Paz')),
@@ -533,7 +533,7 @@
   }
   function tekrarKartKonu() {
     var bugun = T.bugun(), konular = V.al('konular', {}) || {}, sinir = lgsMi() ? 3 : 5, L, r = null;
-    var kart = el('section', { class: 'kart b-tekrar', 'aria-label': 'Bugün tekrar et' }, el('h2', { class: 'kart-baslik' }, 'Bugün tekrar et'));
+    var kart = el('section', { class: 'kart b-tekrar', 'aria-label': 'Bugün tekrar et' }, ui.baslik('tekrar', 'Bugün tekrar et'));
     // Tekrar ekranıyla aynı liste (dinlenme günü, gizli konu, başka programın konuları, günlük tavan): CM.takip.tekrarBugun
     try { r = CM.takip && typeof CM.takip.tekrarBugun === 'function' ? CM.takip.tekrarBugun() : null; } catch (e) { r = null; }
     if (r && Array.isArray(r.liste)) {
@@ -596,7 +596,7 @@
       })) : null);
     var acik = !!(d.haftaGunleri || []).length || gelecek.length > 0;
     return el('section', { class: 'kart b-dinlenme', 'aria-label': 'Dinlenme günleri' },
-      el('h2', { class: 'kart-baslik' }, 'Dinlenme günleri'),
+      ui.baslik('fincan', 'Dinlenme günleri'),
       el('p', { class: 'ikincil' }, din === 'hafta' ? 'Bugün haftalık dinlenme günün.' : din === 'tarih' ? 'Bugün dinlenme günü.' : 'Dinlenme günleri haftalık düzenini bozmaz.'),
       din !== 'hafta' ? el('div', el('button', { type: 'button', class: 'dugme ikinci', 'data-odak': '', onclick: function () { dinlenmeBugun(din !== 'tarih'); } }, ui.simge('ay', { boyut: 20 }), din === 'tarih' ? 'Dinlenme gününü kaldır' : 'Bugünü dinlenme günü yap')) : null,
       ui.akordeon('Dinlenme günlerini ayarla', ic, { acik: acik }));
@@ -632,7 +632,7 @@
         if (kabul) { if (!Array.isArray(x.tarihler)) x.tarihler = []; if (x.tarihler.indexOf(tarih) < 0) x.tarihler.push(tarih); x.tarihler.sort(); }
       }).then(function () { ui.bildir(kabul ? T.trTarih(tarih, { gun: true }) + ' dinlenme günü oldu.' : 'Öneri kapatıldı.'); yenile(); });
     }
-    var kart = el('section', { class: 'kart vurgu b-oneri', 'aria-label': 'Veli dinlenme önerisi' }, el('h2', { class: 'kart-baslik' }, 'Dinlenme günü önerisi'));
+    var kart = el('section', { class: 'kart vurgu b-oneri', 'aria-label': 'Veli dinlenme önerisi' }, ui.baslik('fincan', 'Dinlenme günü önerisi'));
     if (oneriHata) {
       var h = oneriHata;
       kart.appendChild(ui.bilgi([el('span', h), el('div', ui.dugme('Tamam', { tur: 'sade', tikla: function () { oneriHata = null; yenile(); } }))], 'uyari'));
@@ -652,7 +652,7 @@
     var L = (V.al('odevler', []) || []).filter(function (o) { return o && !o.bitti; });
     var gelenOdev = CM.gelen && CM.gelen.tur === 'odev' && !CM.ekran.var('odev');
     if (!L.length && !gelenOdev) return null;
-    var kart = el('section', { class: 'kart b-odev', 'aria-label': 'Ek çalışmaların' }, el('h2', { class: 'kart-baslik' }, 'Ek çalışmaların'));
+    var kart = el('section', { class: 'kart b-odev', 'aria-label': 'Ek çalışmaların' }, ui.baslik('odev', 'Ek çalışmaların'));
     if (gelenOdev) kart.appendChild(ui.bilgi('Bir ek çalışma bağlantısı açtın ama ek çalışma ekranı yüklenemedi. Sayfayı yenileyip bağlantıyı yeniden aç.', 'uyari'));
     L.sort(function (a, b) { return String(a.sonTarih || '9') < String(b.sonTarih || '9') ? -1 : 1; });
     var git = CM.ekran.var('odev') ? function () { CM.ekran.git('odev'); } : null;
@@ -672,7 +672,7 @@
     var L = CM.ilkgun.liste();
     if (L.every(function (x) { return x.tamam; })) return null;
     return el('section', { class: 'kart b-ilkgun', 'aria-label': 'İlk gün listesi' },
-      el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'İlk gün listesi'), ui.rozet(L.filter(function (x) { return x.tamam; }).length + ' / ' + L.length)),
+      el('div', { class: 'kart-ust' }, ui.baslik('liste', 'İlk gün listesi'), ui.rozet(L.filter(function (x) { return x.tamam; }).length + ' / ' + L.length)),
       el('ul', { class: 'yigin sik' }, L.map(function (x) {
         var dugme = null;
         if (!x.tamam && x.eylem) {
@@ -697,7 +697,7 @@
     var gerek = sonGun ? T.gunFark(bugun, sonGun) >= 14 : (T.gecerli(kurGun) && T.gunFark(bugun, kurGun) >= 14);
     if (!gerek) return null;
     return el('section', { class: 'kart sakin b-yedek', 'aria-label': 'Yedek hatırlatması' },
-      el('h2', { class: 'kart-baslik' }, 'Kayıtların yalnız bu cihazda. Yedek al.'),
+      ui.baslik('indir', 'Kayıtların yalnız bu cihazda. Yedek al.'),
       el('p', sonGun ? 'Son yedeğin ' + T.trTarih(sonGun, { yil: true }) + ' tarihli. Telefonun değişirse ya da tarayıcı temizlenirse kayıtların gider; iki haftada bir yedek almak onları korur.' : 'Henüz yedek almadın. Bir yedek dosyası indirirsen telefonun değişse de kayıtların kaybolmaz.'),
       el('div', { class: 'dugmeler' },
         ui.dugme('Yedek al', { tur: 'ana', simge: 'indir', tikla: function () { if (CM.yedekAl) CM.yedekAl(); else CM.ekran.git('ayarlar', 'veri'); } }),
@@ -705,7 +705,7 @@
   }
 
   function selam() {
-    var s = new Date().getHours(), ad = (profil().takmaAd || '').trim();
+    var s = new Date().getHours(), ad = ((CM.veri.kisi && CM.veri.kisi.aktif() ? CM.veri.kisi.aktif().ad : '') || profil().takmaAd || '').trim();
     var m = s >= 5 && s < 11 ? 'Günaydın' : s >= 11 && s < 18 ? 'İyi günler' : s >= 18 && s < 23 ? 'İyi akşamlar' : 'İyi geceler';
     return el('div', { class: 'b-selam' }, el('h2', m + (ad ? ', ' + ad : '')), el('p', T.trTarih(T.bugun(), { yil: true, gun: true })));
   }
@@ -718,7 +718,7 @@
     if (!L.length) return null;
     var kim = L.length === 2 ? 'velinle ve öğretmeninle' : L[0][2], gun = Math.min.apply(null, L.map(function (x) { return d[x[0]].gun; }));
     return el('section', { class: 'kart b-paylas', 'aria-label': 'Bu haftanın özetini gönder' },
-      el('h2', { class: 'kart-baslik' }, 'Bu haftanın özetini gönder'),
+      ui.baslik('paylas', 'Bu haftanın özetini gönder'),
       el('p', { class: 'ikincil' }, 'Son özetini ' + kim + ' ' + gun + ' gün önce paylaştın. İstersen bu haftanınkini de gönder; neyin gideceğini yine sen seçersin.'),
       el('div', { class: 'dugmeler' }, L.map(function (x) { return ui.dugme(x[1], { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', x[0]); } }); })));
   }
@@ -730,7 +730,7 @@
     if (!L || !L.length) return null;
     var ilanVar = L.some(function (x) { return x.tur === 'ilan'; });
     return el('section', { class: 'kart b-yaklasan', 'aria-label': 'Yaklaşan tarih' },
-      el('h2', { class: 'kart-baslik' }, L.length > 1 ? 'Yaklaşan tarihler' : 'Yaklaşan tarih'),
+      ui.baslik('takvim', L.length > 1 ? 'Yaklaşan tarihler' : 'Yaklaşan tarih'),
       el('ul', { class: 'yigin sik' }, L.slice(0, 4).map(function (x) {
         var https = typeof x.kaynak === 'string' && /^https:\/\//.test(x.kaynak);
         return el('li', x.metin, https ? ' ' : null,

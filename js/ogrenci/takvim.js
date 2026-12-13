@@ -331,7 +331,7 @@
     if (yakin.length) {
       var ilk = yakin[0], n = t.gunFark(ilk.tarih, bugun);
       ustKart = el('section', { class: 'kart vurgu tk-ust' },
-        el('h2', { class: 'kart-baslik' }, 'Sıradaki tarih'),
+        ui.baslik('alarm', 'Sıradaki tarih'),
         el('div', { class: 'tk-ust-govde' },
           el('div', { class: 'tk-ust-sayi' }, el('span', { class: 'buyuk-sayi rakam' }, n === 0 ? 'Bugün' : String(n)), n === 0 ? null : el('span', { class: 'ikincil' }, 'gün sonra')),
           el('div', { class: 'yigin sik' }, el('b', ilk.ad), el('span', { class: 'ikincil' }, t.trTarih(ilk.tarih, { yil: true, gun: true })))),
@@ -376,7 +376,7 @@
     }
 
     /* --- kendi tarihlerin --- */
-    var ozelKart = ui.kart(el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Kendi tarihlerin'),
+    var ozelKart = ui.kart(el('div', { class: 'kart-ust' }, ui.baslik('takvim', 'Kendi tarihlerin'),
       ozel.length ? ui.dugme('Tarih ekle', { simge: 'arti', sinif: 'kucuk', tikla: function () { ozelPencere(null); } }) : null));
     if (!ozel.length) ozelKart.appendChild(ui.davet({ simge: 'bayrak', metin: 'Okul sınavını ya da deneme gününü ekle; resmî tarihlerle aynı sırada görünür.', eylem: { ad: 'Tarih ekle', simge: 'arti', tikla: function () { ozelPencere(null); } } }));
     else ozelKart.appendChild(el('div', { class: 'liste' }, ozel.map(function (x) {

@@ -147,8 +147,6 @@
 
   /* ---------- takma ad + yaş ---------- */
   function kimlikSecici(t, degisti) {
-    var ad = ui.girdi({ deger: t.takmaAd || '', en: 24, yer: 'Takma adın', autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false' });
-    ad.addEventListener('input', function () { t.takmaAd = ad.value.replace(/\s+/g, ' ').trim().slice(0, 24); if (degisti) degisti(); });
     var not = el('div', { 'aria-live': 'polite' });
     function notYaz() {
       ui.bosalt(not);
@@ -156,7 +154,6 @@
     }
     notYaz();
     return el('div', { class: 'yigin genis' },
-      ui.alan('Sana nasıl seslenelim? (isteğe bağlı)', ad, { ipucu: 'Gerçek adını yazmak zorunda değilsin. Yalnız bu cihazda durur; paylaşım yaparsan özetin başında görünür.' }),
       ui.alan('18 yaşından küçük müsün?', ui.cipSecim({
         etiket: '18 yaşından küçük müsün', secili: t.on8Alti === true ? 'e' : t.on8Alti === false ? 'h' : 'b',
         secenekler: [{ deger: 'e', ad: 'Evet' }, { deger: 'h', ad: 'Hayır' }, { deger: 'b', ad: 'Söylemek istemiyorum' }],
@@ -169,7 +166,7 @@
     var eski = CM.veri.al('profil', {}) || {}, p = {}, k;
     for (k in eski) if (Object.prototype.hasOwnProperty.call(eski, k)) p[k] = eski[k];
     for (k in t) if (Object.prototype.hasOwnProperty.call(t, k)) p[k] = t[k];
-    p.takmaAd = String(p.takmaAd || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+    p.takmaAd = String((CM.veri.kisi && CM.veri.kisi.aktif() ? CM.veri.kisi.aktif().ad : '') || p.takmaAd || '').replace(/\s+/g, ' ').trim().slice(0, 24);   // tek ad: masa kurulurken yazılan ad (13.12)
     if (!(p.gunlukHedefDk >= 15)) p.gunlukHedefDk = varsayilanHedef(p.program);
     if (!(p.haftaHedefGun >= 1)) p.haftaHedefGun = 5;
     if (!p.hedefNet || typeof p.hedefNet !== 'object') p.hedefNet = {};
@@ -304,14 +301,14 @@
           hedefSecici(t)];
       },
       function () {
-        return [el('h2', { tabindex: '-1' }, 'Biraz da sen'),
-          el('p', 'İkisi de isteğe bağlı.'),
+        return [el('h2', { tabindex: '-1' }, 'Bir soru daha'),
+          el('p', 'İsteğe bağlı.'),
           kimlikSecici(t)];
       },
       function () {
         var p = CM.sinav.program(t.program), akt = p ? CM.sinav.aktif(t) : null;
         var st = CM.sinav.siradakiTarih(t);
-        return [el('h2', { tabindex: '-1' }, (t.takmaAd ? t.takmaAd + ', masan' : 'Masan') + ' hazır'),
+        return [el('h2', { tabindex: '-1' }, (((CM.veri.kisi && CM.veri.kisi.aktif() ? CM.veri.kisi.aktif().ad : '') || t.takmaAd) ? ((CM.veri.kisi && CM.veri.kisi.aktif() ? CM.veri.kisi.aktif().ad : '') || t.takmaAd) + ', masan' : 'Masan') + ' hazır'),
           el('div', { class: 'kart' }, el('div', { class: 'liste' },
             ui.satir({ simge: 'hedef', baslik: p ? (p.kisaAd || p.ad) + (akt && akt.alan ? ' · ' + akt.alan.ad : '') : 'Sınav seçilmedi', alt: p ? (akt ? akt.dersler.length + ' ders' : null) : 'Ayarlar’dan seçebilirsin.' }),
             ui.satir({ simge: 'takvim', baslik: st.tarih ? T.trTarih(st.tarih, { yil: true, gun: true }) : 'Sınav tarihi yok', alt: st.tarih ? st.gun + ' gün kaldı' : (st.not || 'Tarih girince sayaç başlar.') }),

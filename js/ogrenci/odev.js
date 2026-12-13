@@ -200,9 +200,9 @@
       sol.appendChild(el('section', { class: 'kart' }, ui.bos({ simge: 'odev', baslik: 'Henüz ek çalışman yok', metin: 'Öğretmenin bağlantı gönderince ek çalışmaların burada toplanır.',
         eylem: { ad: 'Bağlantı yapıştır', tikla: function () { var y = kap.querySelector('[data-od-yapistir]'); if (y) { y.focus(); y.scrollIntoView({ block: 'center' }); } } } })));
     }
-    if (acik.length) sol.appendChild(el('section', { class: 'kart' }, el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Bekleyen ek çalışmalar'), ui.rozet(String(acik.length), 'sari')), el('div', { class: 'od-liste' }, acik.map(oge))));
-    else if (L.length) sol.appendChild(el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Bekleyen ek çalışmalar'), ui.davet({ simge: 'tik', metin: 'Bekleyen ek çalışman yok.' })));
-    if (biten.length) sol.appendChild(el('section', { class: 'kart' }, el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Biten ek çalışmalar'), ui.rozet(String(biten.length), 'iyi')), el('div', { class: 'od-liste' }, biten.map(oge))));
+    if (acik.length) sol.appendChild(el('section', { class: 'kart' }, el('div', { class: 'kart-ust' }, ui.baslik('odev', 'Bekleyen ek çalışmalar'), ui.rozet(String(acik.length), 'sari')), el('div', { class: 'od-liste' }, acik.map(oge))));
+    else if (L.length) sol.appendChild(el('section', { class: 'kart' }, ui.baslik('odev', 'Bekleyen ek çalışmalar'), ui.davet({ simge: 'tik', metin: 'Bekleyen ek çalışman yok.' })));
+    if (biten.length) sol.appendChild(el('section', { class: 'kart' }, el('div', { class: 'kart-ust' }, ui.baslik('tik', 'Biten ek çalışmalar'), ui.rozet(String(biten.length), 'iyi')), el('div', { class: 'od-liste' }, biten.map(oge))));
     sag.appendChild(yapistirKart());
     sag.appendChild(ogretmenKart(biten.length > 0));
     kap.appendChild(el('div', { class: 'izgara iki od-ana' }, sol, sag));

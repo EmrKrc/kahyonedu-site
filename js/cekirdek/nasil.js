@@ -9,7 +9,7 @@
   var GRUPLAR = [
     { kod: 'ogrenci', ad: 'Öğrenci', alt: 'Masanı kurmaktan yedek almaya kadar.', bolumler: [
       { ad: 'İlk gün: masanı kur', m: [
-        'İlk açılışta altı kısa adımlık bir tanıtım görürsün; sonra sınavını, sınav tarihini ve günlük çalışma hedefini seçersin. İstersen bir takma ad yazarsın.',
+        'İlk açılışta altı kısa adımlık bir tanıtım görürsün; sonra sınavını, sınav tarihini ve günlük çalışma hedefini seçersin.',
         'Her adımı atlayabilirsin. Hepsini sonradan Ayarlar’dan değiştirirsin.',
         'Adın, okulun, telefonun, e-postan ve doğum tarihin sorulmaz. Hesap açman gerekmez.',
         'Telefonda alttaki çubuktan, bilgisayarda soldaki menüden ekranlar arasında gezersin. Telefonda diğer ekranlar “Daha” altındadır.',
@@ -304,7 +304,7 @@
       ] },
       { ad: 'Neyi görmezsiniz?', m: [
         'Öğrencinin kapalı tuttuğu satırları, notlarını, tek tek test kayıtlarını ve saat saat çalışma dökümünü görmezsiniz.',
-        'Öğrencinin gerçek adı, okulu ve telefonu özetle gelmez; yalnız kendi seçtiği takma ad gelir.',
+        'Öğrencinin okulu ve telefonu özetle gelmez; yalnız masasına yazdığı ad gelir.',
         'Özet göndermeyen öğrencinin hiçbir verisi sizde olmaz.',
         'Veriler yalnız sizin cihazınızda durur. Cihaz değiştirecekseniz öğretmen ekranından yedek alın.'
       ] },

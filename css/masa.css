@@ -959,3 +959,58 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
 .tn-dis li > div{display:grid;gap:1px;min-width:0}
 .tn-dis small{font-size:.875rem;color:var(--yazi2);overflow-wrap:anywhere}
 .tn-dis li span{line-height:1.4}
+
+/* ───────── G5 · iç ekran cilası (13.12): boş durum çizimi, dengeli boş kart, hover/basma geri bildirimi, sayı kutuları ───────── */
+/* Boş durum: küçük çizim + tek cümle + tek düğme. Çizim süs öğesidir; renkleri temadan gelir. */
+.bos{padding:24px 16px 28px;gap:10px}
+.bos h3{font-size:1.1875rem}
+.bos p{max-width:40ch;line-height:1.5}
+.bos .dugme{margin-top:8px;min-width:min(100%,176px)}
+.bos-cizim{display:block;width:160px;max-width:100%}
+.bos-cizim svg{width:100%;height:auto;overflow:visible}
+.bc-golge{fill:var(--cizgi)}
+.bc-zemin{fill:var(--vurgu-zemin)}
+.bc-kare{fill:var(--yuzey);stroke:var(--vurgu);stroke-width:1.5}
+.bc-simge{fill:none;stroke:var(--vurgu-yazi);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.bc-arti{fill:none;stroke:var(--vurgu);stroke-width:2;stroke-linecap:round}
+.bc-arti.bc-sari{stroke:var(--sari-dolgu)}
+.bc-nokta{fill:var(--sari-dolgu)}
+.bc-nokta.bc-yesil{fill:var(--vurgu)}
+.bc-halka{fill:none;stroke:var(--mavi);stroke-width:1.5}
+/* İçinde yalnız boş durum olan kart: içerik ortada, üstten hafif ışık; iki sütunda komşu sütunun boyuna uzar (boş sütun kalmaz). */
+.kart:has(> .bos:only-child){align-content:center;background-image:radial-gradient(120% 90% at 50% 0,var(--vurgu-zemin),transparent 62%)}
+/* Karta sarılmadan doğrudan ekrana konan boş durum da aynı kart görünümünü alır (ekranlar arası tutarlılık). */
+[data-ekran] > .bos{align-content:center;border:1px solid var(--cizgi);border-radius:var(--r);background:var(--yuzey) radial-gradient(120% 90% at 50% 0,var(--vurgu-zemin),transparent 62%)}
+@media (min-width:768px){
+  .kart:has(> .bos:only-child),[data-ekran] > .bos{min-height:320px}
+  [data-ekran] .izgara.iki > .yigin{display:flex;flex-direction:column}
+  [data-ekran] .izgara.iki > .yigin > *{flex:none}
+  [data-ekran] .izgara.iki > .yigin > :last-child{flex:1 0 auto}
+  .bos{padding:32px 24px 36px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .bos{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;column-gap:20px;row-gap:6px;padding:16px}
+  .bos-cizim{grid-row:1 / span 3;align-self:center;width:128px}
+  .izgara .bos,.tk-iki .bos{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+  .izgara .bos-cizim,.tk-iki .bos-cizim{grid-row:auto}
+  .kart:has(> .bos:only-child),[data-ekran] > .bos{min-height:0}
+}
+/* Hover ve basma geri bildirimi (yalnız transform ve renk; azaltılmış harekette geçiş yok). */
+.cip,.daha-oge,.secenek,.sekme,.dugme{transition:transform .12s ease,background-color .15s ease,border-color .15s ease}
+.cip:active,.daha-oge:active,.secenek:active{transform:scale(.97)}
+.daha-simge,.kb-simge,.satir-simge{transition:transform .15s ease}
+@media (hover:hover){
+  .dugme.ana:not(:disabled):hover{box-shadow:0 0 0 3px var(--vurgu-zemin)}
+  .cip:not([aria-pressed="true"]):hover{border-color:var(--vurgu);background:var(--yuzey2)}
+  .daha-oge:hover{border-color:var(--vurgu);background:var(--yuzey2)}
+  .daha-oge:hover .daha-simge,button.satir:hover .satir-simge,a.satir:hover .satir-simge{transform:scale(1.08)}
+  .secenek:not([aria-pressed="true"]):not([aria-checked="true"]):hover{border-color:var(--vurgu)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .bc-oynak{transform-box:fill-box;transform-origin:50% 100%;animation:bc-gir .45s cubic-bezier(.2,.8,.3,1.2) both}
+  @keyframes bc-gir{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:1;transform:none}}
+}
+/* Sayı kutuları: sayı önde (büyük, vurgulu), etiket ve alt bilgi geride; solda ince vurgu çizgisi. */
+.tk-ozet-kutu,.im-ozet > div{box-shadow:inset 3px 0 0 var(--vurgu);padding-left:16px}
+.kr-sayi{line-height:1.15;color:var(--vurgu-yazi);letter-spacing:-.01em}
+@media (min-width:760px){.kr-sayi{font-size:1.75rem}}

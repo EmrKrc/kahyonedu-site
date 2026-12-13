@@ -149,7 +149,7 @@
     var L = hesapla(), k = el('section', { class: 'kart gu-kart' }, ui.baslik('yildiz', 'Kayıtlarından çıkan güçlü yanların'));
     var cumleler = L.map(function (x) { return CM.paylasim.gyYaz(x, true); }).filter(Boolean);
     if (!cumleler.length) {
-      k.appendChild(ui.davet({ simge: 'filiz', metin: 'Birkaç hafta kayıt girdikten sonra güçlü yanların burada belirir.', eylem: CM.ekran.var('bugun') ? { ad: 'Bugün ekranına git', tikla: function () { CM.ekran.git('bugun'); } } : null }));
+      k.appendChild(ui.bos({ simge: 'filiz', baslik: 'Güçlü yanların burada belirir', metin: 'Birkaç hafta kayıt girmen yeterli.', eylem: CM.ekran.var('bugun') ? { ad: 'Bugün ekranına git', tikla: function () { CM.ekran.git('bugun'); } } : null }));
       k.appendChild(ui.neden(null, 'Güçlü yanların yalnız senin kayıtlarından çıkar: çalışma süren, testlerin, denemelerin ve tekrarların.', { ad: 'Nereden çıkar?' }));
       return k;
     }
@@ -266,7 +266,7 @@
     var L = hesapla(), x = L.length ? CM.paylasim.gyYaz(L[0], true) : null;
     if (!x || !CM.ekran.var('guclu')) return null;
     return el('section', { class: 'kart b-guclu', 'aria-label': 'Güçlü yanın' },
-      el('h2', { class: 'kart-baslik' }, 'Güçlü yanın'),
+      ui.baslik('yildiz', 'Güçlü yanın'),
       el('p', el('b', x.c)), el('p', { class: 'ikincil' }, 'Kanıt: ' + x.k),
       el('div', { class: 'dugmeler' }, ui.dugme('Hepsini gör', { tur: 'sade', tikla: function () { CM.ekran.git('guclu'); } })));
   }

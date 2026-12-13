@@ -91,7 +91,7 @@
   /* Karne kartı (ekranda ve Bugün'de açılan aynı içerik) */
   function karneKart(o) {
     var kart = el('section', { class: 'kart kr-kart', 'aria-label': 'Haftalık karne' },
-      el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Haftalık karne'), ui.rozet(aralikYaz(o), 'mavi')));
+      el('div', { class: 'kart-ust' }, ui.baslik('grafik', 'Haftalık karne'), ui.rozet(aralikYaz(o), 'mavi')));
     var bos = o.dk <= 0 && !o.soru && !o.konu && !o.biten.length;
     if (bos) {
       /* Boş hafta: sıfırlarla dolu tablo yerine tek cümle davet + tek düğme */
@@ -143,7 +143,7 @@
     if (V.hizli.al(GIZLI, '') === hb) return null;
     var o = R.hesap(hb);
     return el('section', { class: 'kart vurgu b-karne', 'aria-label': 'Haftalık karne' },
-      el('h2', { class: 'kart-baslik' }, 'Haftalık karnen hazır'),
+      ui.baslik('grafik', 'Haftalık karnen hazır'),
       el('p', null, o.dk > 0 ? 'Bu hafta ' + T.dkYaz(o.dk) + ' çalıştın' + (o.soru ? ', ' + o.soru + ' soru çözdün' : '') + '. Tamamına bak, gelecek haftaya tek öneriyi gör.' : 'Haftanı tek bakışta görmek için karneni aç.'),
       el('div', { class: 'dugmeler' },
         ui.dugme('Karneyi aç', { tur: 'ana', simge: 'grafik', tikla: function () { seciliHafta = hb; CM.ekran.git('karne'); } }),

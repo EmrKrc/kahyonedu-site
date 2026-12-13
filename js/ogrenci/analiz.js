@@ -170,7 +170,7 @@
   function dersKart(hepsiTest) {
     var hicSay = S.dersler().filter(function (d) { return !S.sonCalisma(d.kod); }).length;
     var veri = dersVeri(donem), dersler = S.dersler(), kart = el('section', { class: 'kart', 'aria-label': 'Derslere göre dağılım' },
-      el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Derslere göre')),
+      el('div', { class: 'kart-ust' }, ui.baslik('analiz', 'Derslere göre')),
       ui.cipSecim({ etiket: 'Dönem', secili: donem, secenekler: [[7, 'Son 7 gün'], [30, 'Son 30 gün']], degisti: function (v) { donem = v; yenile(); odakla('.tk-ders-kart .cip[aria-pressed="true"]'); } }));
     kart.classList.add('tk-ders-kart');
     var L = dersler.map(function (d) { return { kod: d.kod, ad: d.ad, v: veri[d.kod] || null }; });
@@ -207,7 +207,7 @@
 
   /* ---------- başarı eğilimi (haftalık) ---------- */
   function egilimKart(hepsi) {
-    var bugun = T.bugun(), hb = T.haftaBasi(bugun), dersVar = {}, kart = ui.kart('Başarı eğilimi');
+    var bugun = T.bugun(), hb = T.haftaBasi(bugun), dersVar = {}, kart = ui.kart(ui.baslik('grafik', 'Başarı eğilimi'));
     hepsi.forEach(function (t) { if (t.ders) dersVar[t.ders] = 1; });
     if (egilimDers && !dersVar[egilimDers]) egilimDers = '';
     kart.classList.add('tk-egilim');

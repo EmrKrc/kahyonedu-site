@@ -1012,7 +1012,7 @@
   function sifreliMi() { var K = CM.veri.kisi, a = K.aktif(); return !!(K.var() && a && a.kilitli); }
   /* Yeni cihazda "başka cihazdan al": telefonda henüz şifre yoksa ne istendiği açık söylenir (13.12 başkan denemesi). */
   var KATIL_KORU = { baslik: 'Bu cihazda masanı şifrele', not: 'Diğer cihazındaki masan buraya gelecek. Bu cihazda masanı açarken soracağımız 4 haneli şifreyi belirle; diğer cihazındakiyle aynı olursa hatırlaması kolay olur.' };
-  function katilSifre() { return sifreliMi() ? sifreSor('Başka cihazdan almak için', 'Devam etmek için profil şifreni yaz.') : korumaIste(KATIL_KORU); }
+  function katilSifre() { if (sifreliMi() && CM.kisi && CM.kisi.yeniKuruldu && CM.kisi.yeniKuruldu()) return Promise.resolve(true); return sifreliMi() ? sifreSor('Başka cihazdan almak için', 'Devam etmek için profil şifreni yaz.') : korumaIste(KATIL_KORU); }
   function korumaIste(op) {
     if (CM.kisi && typeof CM.kisi.koru === 'function') return CM.kisi.koru(op).then(function (v) { return v === true && sifreliMi(); });
     CM.ui.bildir('Bu işlem yalnız şifreli masada yapılır.', { tur: 'uyari' });
@@ -1095,23 +1095,64 @@
   }
 
   /* Kamerayla karekod okutma (yalnız BarcodeDetector olan tarayıcıda; yoksa boş döner ve kod elle yazılır). desen: bağlantıdan kodu ayıklar. */
+  /* Karekod okuyucu: tarayıcının kendi okuyucusu (Android Chrome) varsa o; yoksa (iPhone Safari, Windows Chrome, Firefox)
+     masanın içindeki açık kaynak okuyucu jsQR 1.4.0 (Apache-2.0, js/disari/jsQR.js) yalnız "Kamerayla okut"a basılınca yüklenir. */
+  var jsqrSoz = null;
+  function jsqrYukle() {
+    if (typeof g.jsQR === 'function') return Promise.resolve(g.jsQR);
+    if (jsqrSoz) return jsqrSoz;
+    jsqrSoz = new Promise(function (coz, red) {
+      var s = g.document.createElement('script');
+      s.src = 'js/disari/jsQR.js'; s.async = true;
+      s.onload = function () { if (typeof g.jsQR === 'function') coz(g.jsQR); else { jsqrSoz = null; red(new Error('jsqr')); } };
+      s.onerror = function () { jsqrSoz = null; red(new Error('jsqr')); };
+      g.document.head.appendChild(s);
+    });
+    return jsqrSoz;
+  }
+  function okuyucuHazirla(video) {
+    if (typeof g.BarcodeDetector === 'function') {
+      var det = new g.BarcodeDetector({ formats: ['qr_code'] });
+      return Promise.resolve(function () { return det.detect(video).then(function (r) { return r && r[0] ? r[0].rawValue : null; }); });
+    }
+    return jsqrYukle().then(function (jsQR) {
+      var tuval = g.document.createElement('canvas'), ctx = tuval.getContext('2d', { willReadFrequently: true });
+      return function () {
+        var w = video.videoWidth, h = video.videoHeight;
+        if (!w || !h || !ctx) return Promise.resolve(null);
+        var o = Math.min(1, 640 / Math.max(w, h));
+        tuval.width = Math.round(w * o); tuval.height = Math.round(h * o);
+        ctx.drawImage(video, 0, 0, tuval.width, tuval.height);
+        var d = ctx.getImageData(0, 0, tuval.width, tuval.height), r = jsQR(d.data, d.width, d.height, { inversionAttempts: 'dontInvert' });
+        return Promise.resolve(r && r.data ? r.data : null);
+      };
+    });
+  }
   function kameraEk(desen, girdi, hata) {
-    var ui = CM.ui, el = ui.el, kamera = null, tara = null;
+    var ui = CM.ui, el = ui.el, kamera = null, tara = null, mesgul = false;
     var kapat = function () { if (tara) { clearInterval(tara); tara = null; } if (kamera) { try { kamera.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* yok say */ } kamera = null; } };
-    if (!(typeof g.BarcodeDetector === 'function' && g.navigator.mediaDevices && g.navigator.mediaDevices.getUserMedia)) return { ek: [], kapat: kapat };
-    var video = el('video', { playsinline: '', muted: '', style: 'width:100%;max-height:260px;border-radius:12px;background:#000', hidden: true });
+    if (!(g.navigator.mediaDevices && g.navigator.mediaDevices.getUserMedia)) return { ek: [], kapat: kapat };
+    var video = el('video', { playsinline: '', muted: '', autoplay: '', style: 'width:100%;max-height:260px;border-radius:12px;background:#000', hidden: true });
+    video.muted = true; video.setAttribute('webkit-playsinline', '');
     var kamDugme = ui.dugme('Kamerayla okut', { tur: 'ikinci', tikla: function () {
       if (kamera) { kapat(); video.hidden = true; return false; }
-      g.navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (ak) {
-        kamera = ak; video.srcObject = ak; video.hidden = false; video.play();
-        var det = new g.BarcodeDetector({ formats: ['qr_code'] });
-        tara = setInterval(function () {
-          det.detect(video).then(function (r) {
-            var b = r && r[0] && r[0].rawValue, m = b && desen.exec(b);
-            var kodm = m ? m[1] : (b && !kodCoz(b).hata ? b : null);
-            if (kodm) { girdi.value = kodBicimle(kodm); kapat(); video.hidden = true; }
-          }, function () { /* yok say */ });
-        }, 300);
+      hata.textContent = '';
+      g.navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (ak) {
+        kamera = ak; video.srcObject = ak; video.hidden = false;
+        var oynat = video.play(); if (oynat && oynat.catch) oynat.catch(function () { /* yok say */ });
+        return okuyucuHazirla(video).then(function (oku) {
+          if (!kamera) return;
+          tara = setInterval(function () {
+            if (mesgul || !kamera) return;
+            mesgul = true;
+            oku().then(function (b) {
+              mesgul = false;
+              var m = b && desen.exec(b);
+              var kodm = m ? m[1] : (b && !kodCoz(b).hata ? b : null);
+              if (kodm) { girdi.value = kodBicimle(kodm); girdi.dispatchEvent(new g.Event('input', { bubbles: true })); kapat(); video.hidden = true; }
+            }, function () { mesgul = false; });
+          }, 300);
+        }, function () { kapat(); video.hidden = true; hata.textContent = 'Karekod okuyucu açılamadı. Kodu elle yazabilirsin.'; });
       }, function () { hata.textContent = 'Kameraya erişilemedi. Kodu elle yazabilirsin.'; });
       return false;
     } });

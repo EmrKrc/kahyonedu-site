@@ -25,7 +25,7 @@
     try { tekrar = CM.takip.tekrarBugun(); } catch (e) { tekrar = null; }
     try { oneri = CM.bugun.oneri(); } catch (e) { oneri = null; }
     var liste = tekrar && !tekrar.dinlenme ? tekrar.liste : [], ders = oneri && oneri.ders ? oneri.ders : null;
-    var kap = el('section', { class: 'kart b-vakit', 'aria-label': 'Bugün ne kadar vaktin var?' }, el('h2', { class: 'kart-baslik' }, 'Bugün ne kadar vaktin var?'));
+    var kap = el('section', { class: 'kart b-vakit', 'aria-label': 'Bugün ne kadar vaktin var?' }, ui.baslik('saat', 'Bugün ne kadar vaktin var?'));
     var sonuc = el('div', { class: 'yigin sik', 'aria-live': 'polite' });
     var cip = ui.cipSecim({ etiket: 'Bugünkü vaktin', secenekler: SECENEKLER.map(function (m) { return { deger: m, ad: T.dkYaz(m) }; }), secili: secili, bosOlabilir: true, degisti: function (v) { secili = v; ciz(); } });
     function ciz() {

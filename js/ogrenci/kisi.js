@@ -70,15 +70,15 @@
      Şifresiz geçilemez; vazgeç = pencereyi kapat (çağıran ne olacağını bilir). */
   function sifreBelirle(o) {
     var mev = o.mevcut ? sifreGirdi('Şimdiki şifre', true) : null;
-    var adG = o.ad != null ? ui.girdi({ tur: 'text', en: 20, deger: String(o.ad).slice(0, 20), autocomplete: 'off', 'aria-label': 'Profil adın' }) : null;
+    var adG = o.ad != null ? ui.girdi({ tur: 'text', en: 20, deger: String(o.ad).slice(0, 20), autocomplete: 'off', autocapitalize: 'words', 'aria-label': 'Adın' }) : null;
     var a = sifreGirdi(o.mevcut ? 'Yeni şifre, 4 rakam' : 'Yeni şifre, 4 rakam', !mev), b = sifreGirdi('Yeni şifreyi tekrar yaz');
     var hata = el('p', { class: 'kk-hata', role: 'alert' });
     [mev, a, b].forEach(function (g) { if (g) temizle(g, hata); });
     if (adG) adG.addEventListener('input', function () { hata.textContent = ''; });
     return ui.pencere({
-      baslik: o.baslik, kapatilabilir: true,
-      icerik: [o.not ? el('p', o.not) : null, adG ? ui.alan('Profil adın', adG) : null, mev ? ui.alan('Şimdiki şifre', mev) : null, ui.alan(o.mevcut ? 'Yeni şifre (4 rakam)' : 'Şifre (4 rakam)', a), ui.alan('Şifreyi tekrar yaz', b), hata, o.kisa ? null : ui.bilgi(KILIT_NOT, 'uyari')],
-      eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: 'Tamam', tur: 'ana', tikla: function () {
+      baslik: o.baslik, kapatilabilir: !o.zorunlu,
+      icerik: [o.not ? el('p', o.not) : null, adG ? ui.alan('Adın', adG, o.zorunlu ? { ipucu: 'Bu cihazda masanın adı olur; paylaştığın özette de görünür.' } : undefined) : null, mev ? ui.alan('Şimdiki şifre', mev) : null, ui.alan(o.mevcut ? 'Yeni şifre (4 rakam)' : 'Şifre (4 rakam)', a), ui.alan('Şifreyi tekrar yaz', b), hata, o.kisa ? null : ui.bilgi(KILIT_NOT, 'uyari')],
+      eylemler: [o.zorunlu ? null : { ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: o.zorunlu ? 'Masamı aç' : 'Tamam', tur: 'ana', tikla: function () {
         function git() {
           var h = yeniSifreHata(a.value, b.value);
           if (h) { hata.textContent = h; (h === BASIT || h === 'İki şifre aynı değil.' ? a : a).focus(); return false; }
@@ -93,7 +93,7 @@
           if (!r.tamam) { sonucYaz(hata, r, o.mevcut.id, 'Şimdiki şifre yanlış.'); return false; }
           return git();
         });
-      } }]
+      } }].filter(Boolean)
     });
   }
   /* Kapıdan ve Ayarlar'dan: şifreyi kaydet; Promise<bool> (false: pencere açık kalsın) */
@@ -119,9 +119,33 @@
       } }).bitti.then(function (v) { return v === true; });
   }
 
+  /* Profilsiz masa yok (13.12 başkan): şifresiz açılan masa (hiç profil yok ya da tek şifresiz profil) ilk açılışta
+     ad + 4 haneli şifreyle kurulur. Kapatılamaz; kayıtlar olduğu gibi kalır (K.temelKoru). Veli/öğretmen sayfalarında yok. */
+  var kuruldu = 0;
+  function zorunluGerek() {
+    if (/\/(veli|ogretmen)\//.test(window.location.pathname || '')) return false;
+    var a = K.aktif();
+    return !K.var() || !!(a && !a.kilitli);
+  }
+  function zorunluKur() {
+    var a = K.aktif(), bagla = !!(CM.esitle && CM.esitle.bekleyenVar && CM.esitle.bekleyenVar());
+    return sifreBelirle({ zorunlu: true, kisa: true, ad: (a && a.ad) || '',
+      baslik: bagla ? 'Önce bu cihazda masanı kur' : 'Masanı kur',
+      not: bagla ? 'Adını ve 4 haneli bir şifre yaz; sonra diğer cihazındaki masan buraya gelir.' : 'Masan yalnız senin için açılsın: adını ve 4 haneli bir şifre yaz. Şifreni unutursan kayıtlarını yalnız yedekten ya da eşitlediğin diğer cihazından geri alabilirsin.',
+      tamam: function (s, ad) {
+        return K.temelKoru(ad, s).then(function (r) {
+          if (r.hata) return r;
+          kuruldu = Date.now();
+          return true;
+        });
+      } }).bitti.then(function () {
+        if (zorunluGerek()) return zorunluKur();      // kurulmadan geçilemez
+        kisiDugmeKur(true); otoKilitKur();
+      });
+  }
   /* ---------- açılış kapısı ---------- */
   function kapiGerekirse() {
-    if (!K.bekliyor()) return Promise.resolve();
+    if (!K.bekliyor()) return zorunluGerek() ? zorunluKur() : Promise.resolve();
     return new Promise(function (coz) {
       var inertler = [document.getElementById('acilis'), document.getElementById('uygulama')].filter(Boolean);
       var kok = el('div', { id: 'kisiKapi', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'kkBaslik' });
@@ -402,7 +426,7 @@
       onclick: function () { CM.ekran.git('ayarlar', 'profiller'); } }, ui.simge('kisi', { boyut: 20 }), el('span', { class: 'kisi-ad' }, a.ad)));
   }
 
-  CM.kisi = { kapi: kapiGerekirse, kart: kart, koru: koru, KILIT_NOT: KILIT_NOT, otoKilitGerekli: otoKilitGerekli, kilitle: kilitle };
+  CM.kisi = { yeniKuruldu: function () { return kuruldu && Date.now() - kuruldu < 120000; }, kapi: kapiGerekirse, kart: kart, koru: koru, KILIT_NOT: KILIT_NOT, otoKilitGerekli: otoKilitGerekli, kilitle: kilitle };
   CM.olay.dinle('ekran', function () { kisiDugmeKur(); otoKilitKur(); });
   CM.olay.dinle('acilis-bitti', function () { kisiDugmeKur(); otoKilitKur(); var a = K.var() ? K.aktif() : null; if (a) sonYaz(a.id); });
 })();

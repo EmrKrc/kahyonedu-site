@@ -330,7 +330,7 @@
       }, function () { mesgul = false; });
     }
     return el('section', { class: 'kart tk-form', 'aria-label': 'Test kaydı gir' },
-      el('h2', { class: 'kart-baslik' }, 'Test kaydı gir'),
+      ui.baslik('test', 'Test kaydı gir'),
       el('form', { class: 'yigin', novalidate: '', on: { submit: kaydet } }, f.oge,
         ui.dugme('Kaydet', { tur: 'ana', simge: 'tik', tip: 'submit', sinif: 'tam' })));
   }
@@ -376,7 +376,7 @@
     return ['0000-00-00', '9999-99-99'];
   }
   function listeKart(hepsi) {
-    var bugun = T.bugun(), kart = el('section', { class: 'kart', 'aria-label': 'Test kayıtları' }, el('h2', { class: 'kart-baslik' }, 'Test kayıtların'));
+    var bugun = T.bugun(), kart = el('section', { class: 'kart', 'aria-label': 'Test kayıtları' }, ui.baslik('liste', 'Test kayıtların'));
     var dersVar = {}; hepsi.forEach(function (t) { if (t.ders) dersVar[t.ders] = 1; });
     var dersSec = ui.secim({ etiket: 'Derse göre süz', bosAd: 'Bütün dersler', secili: dersVar[suz.ders] ? suz.ders : '',
       secenekler: Object.keys(dersVar).map(function (kod) { return [kod, dersAd(kod)]; }).sort(function (a, b) { return a[1].localeCompare(b[1], 'tr'); }),

@@ -185,6 +185,7 @@
   window.addEventListener('popstate', function () {
     if (geriYoksay > 0) { geriYoksay--; return; }
     var p = acikPencereler[acikPencereler.length - 1];
+    if (p && p.kapatilamaz) { try { window.history.pushState({ cmPencere: 'zorunlu' }, ''); } catch (e) { /* yok say */ } return; }   // kapatılamaz pencere geri tuşuyla kapanmaz
     if (p) p._kapat(undefined, true);
   });
   /* pencere({baslik, icerik, eylemler:[{ad, tur:'ana|ikinci|sade|tehlike', deger, tikla(p)}], kapatilabilir, genis})
@@ -202,7 +203,7 @@
         kapatilir ? el('button', { type: 'button', class: 'dugme sade simgeli', 'aria-label': 'Kapat', onclick: function () { p.kapat(undefined); } }, simge('carpi')) : null),
       govde, alt);
     var p = {
-      dialog: dlg, govde: govde, alt: alt,
+      dialog: dlg, govde: govde, alt: alt, kapatilamaz: !kapatilir,
       bitti: new Promise(function (c) { coz = c; }),
       kapat: function (deger) { p._kapat(deger, false); },
       _kapat: function (deger, geridenGeldi) {
@@ -230,6 +231,8 @@
     });
     if (!alt.firstChild) alt.hidden = true;
     dlg.addEventListener('cancel', function (ev) { ev.preventDefault(); if (kapatilir) p.kapat(undefined); });
+    /* Tarayıcı Esc'i iki kez basınca iletişim kutusunu engellenemeden kapatabilir: kapatılamaz pencere hemen yeniden açılır (13.12). */
+    dlg.addEventListener('close', function () { if (kapandi || kapatilir || !dlg.isConnected) return; try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } });
     dlg.addEventListener('click', function (ev) { if (ev.target === dlg && kapatilir) p.kapat(undefined); });
     document.body.appendChild(dlg);
     try { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } catch (e) { dlg.setAttribute('open', ''); }
@@ -461,10 +464,26 @@
       s.tikla ? simge('oksag', { boyut: 20, sinif: 'satir-ok' }) : null];
     return s.tikla ? el('button', { type: 'button', class: 'satir', 'aria-label': s.etiket || null, onclick: s.tikla }, ic) : el('div', { class: 'satir' }, ic);
   }
-  /* bos({simge:'kitap', baslik, metin, eylem:{ad, tikla}}) → .bos */
+  /* bos({simge:'kitap', baslik, metin, eylem:{ad, tikla}}) → .bos
+     Üstte küçük çizim (satır içi SVG, süs): yumuşak zemin + simge kutusu + birkaç ışıltı. Renkler CSS değişkenlerinden (.bc-*). */
+  function bosCizim(ad) {
+    var d = SIMGE[ad] || SIMGE.bilgi;
+    return el('span', { class: 'bos-cizim', 'aria-hidden': 'true' },
+      svgEl('svg', { viewBox: '0 0 160 100', width: 160, height: 100, focusable: 'false' },
+        svgEl('ellipse', { class: 'bc-golge', cx: 80, cy: 91, rx: 50, ry: 5 }),
+        svgEl('circle', { class: 'bc-zemin', cx: 80, cy: 46, r: 40 }),
+        svgEl('path', { class: 'bc-arti', d: 'M28 22v10M23 27h10' }),
+        svgEl('path', { class: 'bc-arti bc-sari', d: 'M137 52v8M133 56h8' }),
+        svgEl('circle', { class: 'bc-nokta', cx: 131, cy: 24, r: 3 }),
+        svgEl('circle', { class: 'bc-nokta bc-yesil', cx: 124, cy: 76, r: 2 }),
+        svgEl('circle', { class: 'bc-halka', cx: 34, cy: 66, r: 3 }),
+        svgEl('g', { class: 'bc-oynak' },
+          svgEl('rect', { class: 'bc-kare', x: 52, y: 18, width: 56, height: 56, rx: 16 }),
+          svgEl('path', { class: 'bc-simge', d: d, transform: 'translate(62 28) scale(1.5)' }))));
+  }
   function bos(s) {
     return el('div', { class: 'bos' },
-      el('span', { class: 'bos-simge' }, simge(s.simge || 'bilgi', { boyut: 28 })),
+      bosCizim(s.simge || 'bilgi'),
       s.baslik ? el('h3', s.baslik) : null,
       s.metin ? el('p', s.metin) : null,
       s.eylem ? el('button', { type: 'button', class: 'dugme ana', onclick: s.eylem.tikla }, s.eylem.ad) : null);

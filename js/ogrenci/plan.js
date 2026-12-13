@@ -282,7 +282,7 @@
   /* ---------- kartlar ---------- */
   function haftaKart(hp) {
     var bugun = T.bugun(), bugunIdx = T.gunFark(bugun, hp.hb);
-    var kart = el('section', { class: 'kart', 'aria-label': 'Bu hafta: plan ve gerçekleşen' }, el('h2', { class: 'kart-baslik' }, 'Bu hafta'));
+    var kart = el('section', { class: 'kart', 'aria-label': 'Bu hafta: plan ve gerçekleşen' }, ui.baslik('takvim', 'Bu hafta'));
     var planli = hp.dersler.reduce(function (a, d) { return a + Math.min(d.planDk, d.yapilanDk); }, 0);
     kart.appendChild(el('p', 'Planın ', el('b', T.dkYaz(hp.planDk)), '; şimdiye kadar ', el('b', T.dkYaz(hp.yapilanDk)), ' çalıştın.' + (bugunIdx < 6 ? ' Haftanın bitmesine ' + (6 - bugunIdx) + ' gün var.' : '')));
     kart.appendChild(ui.cubuk(hp.planDk ? planli / hp.planDk : 0, { etiket: 'Planın gerçekleşen bölümü' }));
@@ -308,7 +308,7 @@
   function sablonKart(hp) {
     var bugun = T.bugun(), din = dinlenmeGunleri();
     var kart = el('section', { class: 'kart', 'aria-label': 'Haftalık şablon' },
-      el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Haftalık şablonun'), ui.rozet('Haftada ' + T.dkYaz(hp.planDk))),
+      el('div', { class: 'kart-ust' }, ui.baslik('duzen', 'Haftalık şablonun'), ui.rozet('Haftada ' + T.dkYaz(hp.planDk))),
       el('p', { class: 'ikincil' }, 'Bir bloğa dokun: değiştir, taşı ya da sil.'));
     kart.appendChild(el('div', { class: 'gd-plan-gunler' }, hp.gunler.map(function (g) {
       var p = planAl()[g.gun], asim = g.sinir != null && g.planDk > g.sinir, dinGun = din.indexOf(g.gun) >= 0;
@@ -342,7 +342,7 @@
   /* Çalışma planı yokken de dışarıdan dersler haftada sabit blok olarak görünür */
   function disDersKart(hp) {
     var kart = el('section', { class: 'kart', 'aria-label': 'Bu hafta dışarıdan derslerin' },
-      el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Dışarıdan derslerin'), ui.rozet('Bu hafta ' + T.dkYaz(hp.disDk), 'mavi')),
+      el('div', { class: 'kart-ust' }, ui.baslik('kisi', 'Dışarıdan derslerin'), ui.rozet('Bu hafta ' + T.dkYaz(hp.disDk), 'mavi')),
       el('p', { class: 'ikincil' }, 'Bu saatler sabittir; öneri ve plan bu saatlerde çalışma yazmaz.'));
     kart.appendChild(el('div', { class: 'liste' }, [].concat.apply([], hp.gunler.map(function (g) { return g.dis; })).map(function (o) {
       return ui.satir({ simge: 'kisi', baslik: CM.disders.turAd(o.ders) + (o.ders.ders ? ' · ' + dersAd(o.ders.ders) : ''), alt: T.gunAd(o.tarih) + ' · ' + o.saat + ' · ' + o.sure + ' dk', tikla: function () { CM.disders.dersPencere(o); } });

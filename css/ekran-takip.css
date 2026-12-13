@@ -147,3 +147,13 @@
 .dd-odev .dugme{flex:none}
 .dd-soru{margin:0}
 .tk-kural-satir{margin:0;padding:8px 10px;border-radius:10px;background:var(--vurgu-zemin);color:var(--vurgu-yazi)}
+
+/* İki sütun dengesi (13.12): kısa sütunun son kartı uzun sütunun boyuna uzar; alt kenarlar hizalanır, boş köşe kalmaz.
+   Yapışkan form sütunu ve yalnız boş durum taşıyan kart uzatılmaz. */
+@container (min-width:700px){
+  .tk-iki{align-items:stretch}
+  .tk-iki > .yigin{display:flex;flex-direction:column}
+  .tk-iki > .yigin > *{flex:none}
+  .tk-iki > .yigin > :last-child:not(:has(> .bos:only-child)){flex:1 0 auto}
+  .tk-iki > .yigin:has(> .tk-form){align-self:start}
+}

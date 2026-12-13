@@ -332,7 +332,7 @@
     var arama = ui.girdi({ tur: 'search', deger: aramaMetni, yer: 'Ders ya da konu ara', 'aria-label': 'Ders ya da konu ara', autocomplete: 'off' });
     arama.addEventListener('input', function () { aramaMetni = arama.value; dersListe(ozet, secili || varsayilan, listeKutu); });
     sol.appendChild(el('section', { class: 'kart', 'aria-label': 'Genel ilerleme' },
-      el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Genel ilerleme'), ui.rozet(bitti + ' / ' + ozet.toplam + ' konu')),
+      el('div', { class: 'kart-ust' }, ui.baslik('grafik', 'Genel ilerleme'), ui.rozet(bitti + ' / ' + ozet.toplam + ' konu')),
       ui.cubuk(ozet.toplam ? bitti / ozet.toplam : 0, { etiket: 'Genel ilerleme: ' + ozet.toplam + ' konudan ' + bitti + ' tanesi çalışıldı' }),
       el('p', { class: 'ikincil' }, ozet.baslanmadi + ' başlanmadı · ' + ozet.calisildi + ' çalışıldı · ' + ozet.pekisti + ' pekişti'),
       dersler.length > 8 || ozet.toplam > 60 ? arama : null,

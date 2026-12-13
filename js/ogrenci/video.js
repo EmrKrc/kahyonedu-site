@@ -567,7 +567,7 @@
       }
     }
     if (!L.length) {
-      kap.appendChild(ui.kart(null, ui.bos({ simge: 'video', baslik: 'Henüz video eklemedin', metin: 'İzlediğin ders videolarını ekle; hangisinde, kaçıncı dakikada kaldığını burada tut. Tek video, bütün bir YouTube oynatma listesi ya da tek seferde çok sayıda bağlantı ekleyebilirsin.', eylem: { ad: 'İlk videonu ekle', tikla: function () { videoPencere(null); } } })));
+      kap.appendChild(ui.kart(null, ui.bos({ simge: 'video', baslik: 'Henüz video eklemedin', metin: 'Ders videolarını ekle; hangisinde, kaçıncı dakikada kaldığın burada dursun.', eylem: { ad: 'İlk videonu ekle', tikla: function () { videoPencere(null); } } })));
       kap.appendChild(el('div', { class: 'dugmeler' },
         ui.dugme('Oynatma listesi ekle', { tur: 'ikinci', simge: 'video', tikla: function () { videoPencere(null, 'liste'); } }),
         ui.dugme('Çok bağlantı ekle', { tur: 'ikinci', simge: 'arti', tikla: function () { videoPencere(null, 'toplu'); } })));
@@ -587,7 +587,7 @@
     var bitenSay = L.filter(function (v) { return v.izlendi; }).length;
     var ust = el('section', { class: 'kart' },
       el('div', { class: 'kart-ust' },
-        el('div', { class: 'yigin sik' }, el('h2', { class: 'kart-baslik' }, 'Videoların'),
+        el('div', { class: 'yigin sik' }, ui.baslik('video', 'Videoların'),
           el('span', { class: 'ikincil rakam' }, [tekSay ? tekSay + ' video' : null, listeSay ? listeSay + ' oynatma listesi' : null, bitenSay + ' bitti'].filter(Boolean).join(' · '))),
         ui.dugme('Video ekle', { tur: 'ana', simge: 'arti', tikla: function () { videoPencere(null); } })),
       dersKodlari.length > 1 ? ui.alan('Ders', ui.cipSecim({ etiket: 'Ders süzgeci', secili: suz.ders, secenekler: [{ deger: '', ad: 'Hepsi' }].concat(dersKodlari.map(function (k) { return { deger: k, ad: k === '_' ? 'Ders belirtilmemiş' : dersAd(k) }; })), degisti: function (v) { suz.ders = v || ''; CM.ekran.yenile(); } })) : null,
@@ -599,7 +599,7 @@
     /* oynatma listeleri en üstte */
     var OL = G.filter(listeMi), olGor = OL.filter(function (v) { return !suz.gizleIzlenen || !v.izlendi; });
     if (OL.length) kap.appendChild(el('section', { class: 'kart vd-grup' },
-      el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Oynatma listelerin'), ui.rozet(OL.filter(function (v) { return v.izlendi; }).length + ' / ' + OL.length + ' liste bitti')),
+      el('div', { class: 'kart-ust' }, ui.baslik('liste', 'Oynatma listelerin'), ui.rozet(OL.filter(function (v) { return v.izlendi; }).length + ' / ' + OL.length + ' liste bitti')),
       olGor.length ? el('div', { class: 'vd-izgara' }, olGor.map(listeKart)) : el('p', { class: 'ikincil' }, 'Bitirdiğin listeler gizli.')));
     G = G.filter(function (v) { return !listeMi(v); });
     /* liste adına göre grupla (adı olmayanlar sonda) */

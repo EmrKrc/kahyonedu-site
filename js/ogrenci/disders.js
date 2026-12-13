@@ -283,7 +283,7 @@
   D.takvimKart = function () {
     var bugun = T.bugun(), son = T.ekle(bugun, 13), L = D.olaylar(bugun, son), O = D.acikOdevler();
     if (!L.length && !O.length) return null;
-    var kart = ui.kart('Dışarıdan dersler ve ödevler');
+    var kart = ui.kart(ui.baslik('kisi', 'Dışarıdan dersler ve ödevler'));
     if (L.length) kart.appendChild(el('div', { class: 'liste' }, L.slice(0, 12).map(function (o) {
       return ui.satir({ simge: 'kisi', baslik: baslik(o.ders), alt: (o.tarih === bugun ? 'Bugün' : gunYaz(o.tarih)) + ' · ' + o.saat + '–' + bitis(o.saat, o.sure), tikla: function () { D.dersPencere(o); } });
     })));

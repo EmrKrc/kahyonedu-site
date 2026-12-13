@@ -173,7 +173,7 @@
     var bugun = T.bugun(), k = haller()[bugun];
     if (!k && !(S.gunDk(bugun) > 0 && new Date().getHours() >= 17)) return null;
     return el('section', { class: 'kart dar gd-hal', 'aria-label': 'Bugün nasıldı' },
-      el('h2', { class: 'kart-baslik' }, 'Bugün nasıldı?'),
+      ui.baslik('kalp', 'Bugün nasıldı?'),
       halGirisi(bugun, function (odak) { yenile(); if (odak) { var o = document.querySelector('#ekranKap ' + odak); if (o) { try { o.focus({ preventScroll: true }); } catch (e) { /* yok say */ } } } }),
       el('p', { class: 'ikincil' }, 'On saniye sürer, isteğe bağlıdır. Yalnız sen görürsün; paylaşım özetine girmez.'));
   }
@@ -198,7 +198,7 @@
     if (!T.gecerli(kur) || T.gunFark(bugun, kur) > 7) return null;
     if (!Object.keys(V.al('gunler', {}) || {}).length) return null;      // önce bir kayıt olsun
     return el('section', { class: 'kart sakin gd-neden-kart', 'aria-label': 'Neden başladın' },
-      el('h2', { class: 'kart-baslik' }, 'Buna neden başladın?'),
+      ui.baslik('hedef', 'Buna neden başladın?'),
       el('p', { class: 'ikincil' }, 'Kendi cümlenle yaz. Zor bir günde sana yalnız bunu gösteririz; başka kimse görmez.'),
       nedenFormu(yenile, true));
   }

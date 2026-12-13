@@ -288,7 +288,7 @@
   function nedenKart(h, id) {
     var ham = kayitBul(id), eski = (ham && ham.neden && typeof ham.neden === 'object') ? ham.neden : {};
     var yanlis = h.birimler.filter(function (b) { return b.y > 0; });
-    var kart = el('section', { class: 'kart', 'aria-label': 'Yanlışların nedeni' }, el('h2', { class: 'kart-baslik' }, 'Yanlışların nedeni'));
+    var kart = el('section', { class: 'kart', 'aria-label': 'Yanlışların nedeni' }, ui.baslik('soru', 'Yanlışların nedeni'));
     if (!yanlis.length) { kart.appendChild(el('p', { class: 'ikincil' }, 'Bu denemede yanlışın yok; işaretlenecek bir şey kalmadı.')); return kart; }
     kart.appendChild(ui.neden('İsteğe bağlı: yanlışın olduğu derste nedenini seç.', 'Kayıplarının nerede olduğunu görürsün. Yalnız bu cihazda durur, kimseyle paylaşılmaz.'));
     var satirlar = yanlis.map(function (b) {
@@ -335,7 +335,7 @@
     var bakisKart = el('section', { class: 'kart vurgu', 'aria-label': 'Sakin bakış' }, el('span', { class: 'etiket' }, 'Sakin bakış'), sb.ust, sb.govde);
     var hedef = oturumHedef(Y, h.oturum);
     if (hedef != null) bakisKart.appendChild(el('p', { class: 'ikincil' }, 'Bu oturum için hedefin ' + netYaz(hedef) + ' net. ' + (h.toplamNet >= hedef ? 'Bu denemede hedefinin üstündesin.' : 'Aradaki fark ' + netYaz(hedef - h.toplamNet) + ' net.')));
-    var degKart = el('section', { class: 'kart', 'aria-label': 'Deneme değerlendirmesi' }, el('h2', { class: 'kart-baslik' }, 'Üç soruluk değerlendirme'));
+    var degKart = el('section', { class: 'kart', 'aria-label': 'Deneme değerlendirmesi' }, ui.baslik('kalem', 'Üç soruluk değerlendirme'));
     function degCiz(acik) {
       while (degKart.childNodes.length > 1) degKart.removeChild(degKart.lastChild);
       var guncel = kayitBul(id), bk = guncel && guncel.bakis;
@@ -360,7 +360,7 @@
     });
     var hamKural = (kayitBul(id) || {}).kural;
     var kaynakNot = el('p', { class: 'ikincil' }, 'Kaynak: ' + kaynakAd(h.kaynak) + (h.kaynak ? '' : ' (Düzelt ile ekleyebilirsin)') + '.');
-    var sonucKart = ui.kart('Ders ders sonuç', tablo,
+    var sonucKart = ui.kart(ui.baslik('analiz', 'Ders ders sonuç'), tablo,
       kaynakNot,
       el('p', { class: 'ikincil' }, 'Net = doğru − yanlış' + kuralYaz(hamKural !== undefined ? hamKural : Y.kural) + ' Bu ekranda puan hesaplanmaz.'),
       el('div', { class: 'dugmeler' },
@@ -368,7 +368,7 @@
         ui.dugme('Sil', { tur: 'sade', simge: 'cop', tikla: function () { sil(id, function () { CM.ekran.git('deneme'); }); } })));
     var sol = el('div', { class: 'yigin genis' }, bakisKart, degKart, nedenKart(h, id)), sag = el('div', { class: 'yigin genis' }, sonucKart);
     if (sb.kr && sb.kr.birimler.length) {
-      sag.appendChild(ui.kart('Önceki denemelerine göre', el('div', { class: 'liste' }, sb.kr.birimler.map(function (b) {
+      sag.appendChild(ui.kart(ui.baslik('grafik', 'Önceki denemelerine göre'), el('div', { class: 'liste' }, sb.kr.birimler.map(function (b) {
         var tur = b.fark >= 0.5 ? 'iyi' : b.fark <= -0.5 ? 'sari' : null;
         return el('div', { class: 'satir' }, el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, b.ad),
           el('span', { class: 'satir-alt' }, 'bu deneme ' + netYaz(b.net) + ' · önceki ortalama ' + netYaz(b.ort))),
@@ -478,7 +478,7 @@
     kap.appendChild(geri());
     if (hatirlat) kap.appendChild(ui.kutu('ipucu', T.trTarih(hatirlat.tarih) + ' denemesinden kendine notun', '“' + hatirlat.metin + '”'));
     kap.appendChild(el('section', { class: 'kart', 'aria-label': eski ? 'Denemeyi düzelt' : 'Yeni deneme' },
-      el('h2', { class: 'kart-baslik' }, eski ? 'Denemeyi düzelt' : 'Yeni deneme'),
+      ui.baslik('test', eski ? 'Denemeyi düzelt' : 'Yeni deneme'),
       (!eski && CM.bugun && CM.bugun.geceGunSec) ? CM.bugun.geceGunSec(tarih) : null,
       el('div', { class: 'form-izgara' }, ui.alan('Tarih', tarih), ui.alan('Deneme adı (isteğe bağlı)', ad)),
       oturumSec ? ui.alan('Oturum', oturumSec) : null,
@@ -548,7 +548,7 @@
       !son.bakis ? ui.dugme('Üç soruluk değerlendirme', { tur: 'sade', simge: 'kalem', tikla: function () { yeniKayit = son.id; CM.ekran.git('deneme', son.id); } }) : null));
 
     // grafik: toplam net
-    var grafikKart = el('section', { class: 'kart', 'aria-label': 'Net gidişi' }, el('h2', { class: 'kart-baslik' }, 'Net gidişi'));
+    var grafikKart = el('section', { class: 'kart', 'aria-label': 'Net gidişi' }, ui.baslik('grafik', 'Net gidişi'));
     if (D.length < 2) grafikKart.appendChild(el('p', { class: 'ikincil' }, 'Gidiş çizgisi ikinci denemeden sonra çizilir.'));
     else {
       var G10 = D.slice(-12), netler = G10.map(function (h) { return h.toplamNet; });
@@ -569,7 +569,7 @@
     var birimler = [], gorB = {};
     D.forEach(function (h) { h.birimler.forEach(function (b) { if (!gorB[b.kod]) { gorB[b.kod] = 1; birimler.push({ deger: b.kod, ad: b.ad }); } }); });
     if (!secBirim || !gorB[secBirim]) secBirim = birimler.length ? birimler[0].deger : null;
-    var dersKart = el('section', { class: 'kart', 'aria-label': 'Ders bazında net' }, el('h2', { class: 'kart-baslik' }, 'Ders bazında net'));
+    var dersKart = el('section', { class: 'kart', 'aria-label': 'Ders bazında net' }, ui.baslik('analiz', 'Ders bazında net'));
     var dersGovde = el('div', { class: 'yigin' });
     function dersCiz() {
       ui.bosalt(dersGovde);
@@ -588,7 +588,7 @@
 
     // liste
     var listeKart = el('section', { class: 'kart', 'aria-label': 'Deneme kayıtları' },
-      el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Deneme kayıtların'), ui.rozet(D.length + ' kayıt')),
+      el('div', { class: 'kart-ust' }, ui.baslik('liste', 'Deneme kayıtların'), ui.rozet(D.length + ' kayıt')),
       el('div', { class: 'liste' }, D.slice().reverse().slice(0, gosterDeneme).map(function (h) {
         return ui.satir({ simge: 'test', baslik: h.gorunenAd, alt: T.trTarih(h.tarih, { yil: true }) + ' · ' + h.d + ' D, ' + h.y + ' Y, ' + h.b + ' B · Kaynak: ' + kaynakAd(h.kaynak), sag: netYaz(h.toplamNet),
           etiket: h.gorunenAd + ', ' + T.trTarih(h.tarih, { yil: true }) + ', kaynak ' + kaynakAd(h.kaynak) + ', ' + netYaz(h.toplamNet) + ' net: ayrıntı, düzelt ya da sil', tikla: function () { CM.ekran.git('deneme', h.id); } });

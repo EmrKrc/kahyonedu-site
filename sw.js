@@ -37,6 +37,7 @@ var DOSYALAR = [
   'js/cekirdek/paylasim.js',
   'js/cekirdek/qr.js',
   'js/cekirdek/esitle.js',
+  'js/disari/jsQR.js',
   'js/cekirdek/rehber.js',
   'js/cekirdek/sahne.js',
   'js/cekirdek/otoguncel.js',

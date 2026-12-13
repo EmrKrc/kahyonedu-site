@@ -335,7 +335,7 @@
 
     /* bugün */
     var kart = el('section', { class: 'kart', 'aria-label': 'Bugün tekrar edilecekler' },
-      el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Bugün tekrar edilecekler'), r.liste.length ? ui.rozet(r.liste.length + ' konu', 'iyi') : null));
+      el('div', { class: 'kart-ust' }, ui.baslik('tekrar', 'Bugün tekrar edilecekler'), r.liste.length ? ui.rozet(r.liste.length + ' konu', 'iyi') : null));
     var secili = typeof param === 'string' && param ? param : null, hepsi = r.liste.concat(r.sirada);
     var seciliOge = secili ? hepsi.filter(function (x) { return x.id === secili; })[0] : null;
     if (r.dinlenme) {

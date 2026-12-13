@@ -35,7 +35,7 @@
   }
 
   function kart() {
-    var b = veri(), bugun = T.bugun(), kart = el('section', { class: 'kart b-baslangic', 'aria-label': 'Başlangıç cümlen' }, el('h2', { class: 'kart-baslik' }, 'Bugün nasıl başlayacaksın?'));
+    var b = veri(), bugun = T.bugun(), kart = el('section', { class: 'kart b-baslangic', 'aria-label': 'Başlangıç cümlen' }, ui.baslik('filiz', 'Bugün nasıl başlayacaksın?'));
     // dünden (ya da son birkaç günden) kalan "nereden devam" notu
     var gunler = Object.keys(b.devam || {}).filter(function (d) { return d < bugun && T.gunFark(bugun, d) <= 3; }).sort();
     var son = gunler.length ? gunler[gunler.length - 1] : null;

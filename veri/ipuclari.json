@@ -90,7 +90,7 @@
   "lgs-ink-01": {
    "n": "Türkiye Büyük Millet Meclisi’nin açıldığı tarih isteniyor. Şıkların hepsi önemli tarihler; hangisi hangi olaya ait, onu ayırman gerek.",
    "b": "Her tarihi bir olayla eşleştir: Samsun’a çıkış, Meclis’in açılışı, Başkomutanlık Meydan Muharebesi, Cumhuriyet’in ilanı.",
-   "a": "Meclis’in açıldığı gün bugün Ulusal Egemenlik ve Çocuk Bayramı olarak kutlanır.",
+   "a": "Şıkları olay sırasına koy: Millî Mücadele hangi olayla başladı? Meclis ondan sonra mı açıldı, Cumhuriyet’ten önce mi?",
    "c": "TBMM 23 Nisan 1920’de Ankara’da açıldı.",
    "s": [
     "19 Mayıs 1919, Mustafa Kemal’in Samsun’a çıktığı gündür.",
@@ -427,7 +427,7 @@
   "gk-tar-01": {
    "n": "Osmanlı’nın kuruluş döneminde alınan şehir isteniyor. Diğer dördü daha sonraki dönemlerde alındı.",
    "b": "Kuruluş dönemi 1299’dan İstanbul’un fethine (1453) kadar sürer. Her şehrin hangi padişah döneminde alındığını düşün.",
-   "a": "Bu şehirlerden biri Orhan Bey döneminde alındı ve başkent yapıldı.",
+   "a": "Önce İstanbul’un fethinden (1453) sonra alınan şehirleri ele: Kahire, Rodos, Belgrad ve Trabzon hangi padişahlar döneminde alındı?",
    "c": "Bursa 1326’da Orhan Bey döneminde alındı. Diğerleri 1453’ten sonra fethedildi.",
    "s": [
     "Bursa 1326’da alındı; kuruluş dönemi.",
@@ -479,7 +479,7 @@
   "gk-ede-01": {
    "n": "Mehmet Âkif Ersoy’a ait eser isteniyor. Diğer dört eser başka şairlerin.",
    "b": "Her eseri şairiyle eşleştir. Öbür dört eserin şairleri: Yahya Kemal Beyatlı, Faruk Nafiz Çamlıbel, Necip Fazıl Kısakürek, Tevfik Fikret.",
-   "a": "Mehmet Âkif şiirlerini yedi kitaptan oluşan tek bir eserde topladı; İstiklal Marşı’nı bu esere almadı.",
+   "a": "Önce şairini bildiğin eserleri ele. Kalanlar arasında Mehmet Âkif’in yıllar içinde yazdığı şiirleri tek bir adda topladığı eseri düşün.",
    "c": "Mehmet Âkif Ersoy’un eseri Safahat’tır.",
    "s": [
     "Kendi Gök Kubbemiz, Yahya Kemal Beyatlı’nındır.",

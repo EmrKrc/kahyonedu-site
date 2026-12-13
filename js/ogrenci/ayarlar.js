@@ -38,8 +38,8 @@
         ui.satir({ simge: 'saat', baslik: 'Günlük hedef', alt: T.dkYaz(p.gunlukHedefDk >= 15 ? p.gunlukHedefDk : 120) + ' · haftada ' + (p.haftaHedefGun || 5) + ' gün', etiket: 'Günlük hedefi değiştir', tikla: function () {
           duzenle('Günlük hedef', function (t) { return CM.ilkgun.hedefSecici(t); }, null, '#bolum-profil .satir:nth-child(3)');
         } }),
-        ui.satir({ simge: 'kisi', baslik: 'Takma ad', alt: (p.takmaAd || 'Yazılmadı') + ' · 18 yaş altı: ' + (p.on8Alti === true ? 'evet' : p.on8Alti === false ? 'hayır' : 'belirtilmedi'), etiket: 'Takma adı ve yaş bilgisini değiştir', tikla: function () {
-          duzenle('Takma ad', function (t) { return CM.ilkgun.kimlikSecici(t); }, null, '#bolum-profil .satir:nth-child(4)');
+        ui.satir({ simge: 'kisi', baslik: 'Yaş bilgisi', alt: '18 yaş altı: ' + (p.on8Alti === true ? 'evet' : p.on8Alti === false ? 'hayır' : 'belirtilmedi'), etiket: 'Yaş bilgisini değiştir', tikla: function () {
+          duzenle('Yaş bilgisi', function (t) { return CM.ilkgun.kimlikSecici(t); }, null, '#bolum-profil .satir:nth-child(4)');
         } })),
       S.hazir && S.veri() && S.veri().kaynakNotu ? el('p', { class: 'ikincil' }, S.veri().kaynakNotu) : null);
   }

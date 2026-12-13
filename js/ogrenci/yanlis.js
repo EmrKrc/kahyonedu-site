@@ -216,7 +216,7 @@
     var r = takip.yanlisBugun();
     if (!r.toplam) return null;
     var kart = el('section', { class: 'kart', 'aria-label': 'Yanlışlarını yeniden çöz' },
-      el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Yanlışlarını yeniden çöz'), r.liste.length ? ui.rozet(r.liste.length + ' soru', 'iyi') : null));
+      el('div', { class: 'kart-ust' }, ui.baslik('tekrar', 'Yanlışlarını yeniden çöz'), r.liste.length ? ui.rozet(r.liste.length + ' soru', 'iyi') : null));
     if (r.dinlenme) { kart.appendChild(ui.kutu('iyi', 'Bugün dinlenme günün', r.toplam + ' sorunun sırası bir sonraki çalışma gününe kaydı.')); return kart; }
     kart.appendChild(el('div', { class: 'tk-tekrar-liste' }, r.liste.map(function (x) { return oge(x.y, { eylem: true }); })));
     if (r.sirada.length) kart.appendChild(el('p', { class: 'ikincil' }, (r.sirada.length) + ' soru daha sırada; önce bunlar.'));
@@ -405,7 +405,7 @@
     var r = takip.yanlisBugun(), bekleyen = acik.filter(function (y) { return !r.liste.some(function (x) { return x.y.id === y.id; }); });
     var sol = el('div', { class: 'yigin genis' }, null), sag = el('div', { class: 'yigin genis' });
     var kart = el('section', { class: 'kart', 'aria-label': 'Bugün yeniden çözülecekler' },
-      el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Bugün sırada'), ui.rozet(r.liste.length + ' soru', r.liste.length ? 'iyi' : '')));
+      el('div', { class: 'kart-ust' }, ui.baslik('hedef', 'Bugün sırada'), ui.rozet(r.liste.length + ' soru', r.liste.length ? 'iyi' : '')));
     if (r.dinlenme) kart.appendChild(ui.kutu('iyi', 'Bugün dinlenme günün', 'Yanlışların sırası bir sonraki çalışma gününe kaydı.'));
     else if (r.liste.length) kart.appendChild(el('div', { class: 'tk-tekrar-liste' }, r.liste.map(function (x) { return oge(x.y, { eylem: true }); })));
     else kart.appendChild(ui.davet({ simge: 'tik', metin: acik.length ? 'Bugün yeniden bakılacak yanlış yok.' : 'Açık kayıt kalmadı. Yeni yanlışlar test kaydından sonra buraya düşer.' }));
