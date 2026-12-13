@@ -778,7 +778,7 @@
     gelenIsle();
     var sol = el('div', { class: 'bugun-kol' }), sag = el('div', { class: 'bugun-kol' });
     var kok = el('div', { class: 'bugun' }, selam(), sol, sag);
-    [CM.karne ? CM.karne.bugunKart() : null, CM.mektup ? CM.mektup.bugunKart() : null, CM.baslangic ? CM.baslangic.kart() : null, oneriKart(), CM.vakit ? CM.vakit.kart() : null, CM.disders ? CM.disders.bugunKart() : null, CM.dersProgrami ? CM.dersProgrami.bugunKart() : null, dersKart(), videoKart(), hedefKart(), CM.cikmis ? CM.cikmis.bugunKart() : null, haftaKart()].forEach(function (k) { if (k) sol.appendChild(k); });
+    [CM.karne ? CM.karne.bugunKart() : null, CM.gecmisSen ? CM.gecmisSen.bugunKart() : null, CM.mektup ? CM.mektup.bugunKart() : null, CM.baslangic ? CM.baslangic.kart() : null, oneriKart(), CM.vakit ? CM.vakit.kart() : null, CM.disders ? CM.disders.bugunKart() : null, CM.dersProgrami ? CM.dersProgrami.bugunKart() : null, dersKart(), videoKart(), hedefKart(), CM.cikmis ? CM.cikmis.bugunKart() : null, haftaKart()].forEach(function (k) { if (k) sol.appendChild(k); });
     var soz = CM.soz ? CM.soz.serit() : null; if (soz) soz.classList.add('b-soz');
     [CM.aile ? CM.aile.pazarKart() : null, sayacSinav(), CM.sinavHaftasi ? CM.sinavHaftasi.bugunKart() : null, kpssIlanKart(), yaklasanKart(), soz, tekrarKart(), odevKart(), CM.guclu ? CM.guclu.bugunKart() : null, paylasKart(), dinlenmeKart(), ilkGunKart(), yedekKart()].forEach(function (k) { if (k) sag.appendChild(k); });
     // GİDİŞAT · isteğe bağlı küçük kartlar: "Bugün nasıldı?" (akşam, ilk kayıttan sonra) · "Buna neden başladın?" (ilk hafta)

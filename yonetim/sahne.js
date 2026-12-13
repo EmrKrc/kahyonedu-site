@@ -1,6 +1,7 @@
 /* Kahyon Çalışma Masası · yönetim paneli arka sahnesi (13.12).
    Tek <canvas>: birkaç düzine düğüm (sunucu), aralarında ince bağlantı çizgileri ve çizgiler boyunca akan küçük veri ışıkları.
-   Hafif tutmak için: kareler tek çizim turunda toplu çizilir (kenarlar tek yol, düğümler tek yol, ışıklar iki yol), düğüm sayısı
+   Hafif tutmak için (15.12): en çok ~30 kare/sn; sekme gizliyken, pencere odakta değilken ve sayfa kaydırılırken DURUR; düğüm sayısı ekran alanına göre az; devicePixelRatio en çok 1,5.
+   Önceki notlar: kareler tek çizim turunda toplu çizilir (kenarlar tek yol, düğümler tek yol, ışıklar iki yol), düğüm sayısı
    ekran alanına göre (telefonda az), renkler CSS değişkenlerinden (--sahne-a/b/c/k; tema değişince yeniden okunur), devicePixelRatio en çok 1,5, sekme gizliyken ve "hareketi azalt" tercihinde DURUR
    (azaltılmışta tek kare statik çizim). Giriş ekranında belirgin, içeride (body.yn-icerde) soluk. Veri okumaz, ağ kullanmaz. */
 (function () {
@@ -14,7 +15,7 @@
   var W = 0, H = 0, dpr = 1, dugum = [], kenar = [], komsu = [], paket = [];
   var calisiyor = false, raf = 0, sonT = 0, kareSay = 0, cizimMs = 0, cizimN = 0, zaman = 0;
   var ic = document.body.classList.contains('yn-icerde'), seviye = ic ? 0.5 : 1, telefon = false;
-  var RA = '79,227,177', RB = '112,228,192', RC = '190,255,232', RK = 1;   /* yedek; asıl değerler temadan okunur */
+  var RA = '95,201,162', RB = '141,179,221', RC = '200,216,236', RK = 1;   /* yedek; asıl değerler temadan okunur */
   function renkOku() {
     var cs = getComputedStyle(document.body), a = cs.getPropertyValue('--sahne-a').trim(), b = cs.getPropertyValue('--sahne-b').trim(), k = cs.getPropertyValue('--sahne-c').trim(), y = parseFloat(cs.getPropertyValue('--sahne-k'));
     if (a) RA = a; if (b) RB = b; if (k) RC = k; if (y > 0) RK = y;
@@ -27,7 +28,7 @@
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     tuval.width = Math.round(W * dpr); tuval.height = Math.round(H * dpr);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var n = Math.round(W * H / 36000); n = Math.max(14, Math.min(telefon ? 18 : 40, n));
+    var n = Math.round(W * H / 56000); n = Math.max(10, Math.min(telefon ? 12 : 26, n));
     var r = tohum(20261213), sut = Math.max(3, Math.round(Math.sqrt(n * W / H))), sat = Math.ceil(n / sut);
     dugum = [];
     for (var i = 0; i < n; i++) {
@@ -103,19 +104,25 @@
   function kare(ts) {
     raf = 0; if (!calisiyor) return;
     raf = requestAnimationFrame(kare);
-    if (ts - sonT < (telefon ? 30 : 14)) return;     /* telefonda ~30, masaüstünde en çok ~60 kare/sn (yüksek yenileme hızlı ekranlarda boşa harcama olmasın) */
-    var dt = sonT ? Math.min(0.05, (ts - sonT) / 1000) : 0.016; sonT = ts; zaman += dt;
+    if (ts - sonT < 32) return;     /* en çok ~30 kare/sn (telefonda da masaüstünde de); yüksek yenileme hızlı ekranlarda boşa harcama olmasın */
+    var dt = sonT ? Math.min(0.07, (ts - sonT) / 1000) : 0.033; sonT = ts; zaman += dt;
     var hedef = ic ? 0.5 : 1; seviye += (hedef - seviye) * Math.min(1, dt * 2.2);
     konumla(zaman); ilerlet(dt); ciz();
   }
 
   function ayarla() {
-    var calis = !AZ && !document.hidden;
+    var calis = !AZ && !document.hidden && odakta && !kayiyor;
     if (calis && !calisiyor) { calisiyor = true; sonT = 0; if (!raf) raf = requestAnimationFrame(kare); }
     else if (!calis && calisiyor) { calisiyor = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
     if (AZ) { seviye = ic ? 0.5 : 1; konumla(0); ciz(); }
+    else if (!calis && !kareSay) ciz();   /* hiç çizilmediyse (odaksız açılış) tek durağan kare */
   }
 
+  /* odak ve kaydırma: pencere odakta değilken ya da sayfa kaydırılırken çizim durur (kaydırma bitince 220 ms sonra sürer) */
+  var odakta = typeof document.hasFocus === 'function' ? document.hasFocus() : true, kayiyor = false, kaydirSure = 0;
+  window.addEventListener('focus', function () { odakta = true; ayarla(); });
+  window.addEventListener('blur', function () { odakta = false; ayarla(); });
+  document.addEventListener('scroll', function () { if (!kayiyor) { kayiyor = true; ayarla(); } clearTimeout(kaydirSure); kaydirSure = setTimeout(function () { kayiyor = false; ayarla(); }, 220); }, { passive: true, capture: true });
   var bekle = 0;
   window.addEventListener('resize', function () {
     clearTimeout(bekle);

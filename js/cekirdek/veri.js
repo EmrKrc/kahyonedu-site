@@ -11,12 +11,12 @@
   var DB_AD = 'kahyon-cm', FOTO_DB = 'kahyon-cm-foto', HIZLI = 'cm2_hizli', KANAL = 'kahyon-cm';
   var IC_GUNLUK = '_gunluk', IC = '_ic';
   /* "Üstüne yükle"de yedekte anahtarı olmayan bu koleksiyonlar silinmez (eski yedekte hiç yoktu; geri alınamaz içerik: mektup, kaynak kitabı). */
-  var KORU = ['kitaplar', 'mektuplar'];
+  var KORU = ['kitaplar', 'mektuplar', 'kapsul'];
 
   var NESNE = ['profil', 'haller', 'destek', 'takvimIsaret', 'gunler', 'dinlenme', 'konular', 'plan', 'erteleme', 'rozetler', 'ilanProfil', 'ayarlar',
     'sayac', 'ilkGun', 'veli_ayar', 'ilgi', 'kaygi', 'baslangic', 'destekIstek', 'pazar10', 'videoKonum', 'ipucu', 'profilResmi', 'gorunumPaylas', 'fotoPaylas', 'cihazlar'];
   var DIZI = ['ozelKonular', 'yanlislar', 'gizliKonular', 'testler', 'denemeler', 'videolar', 'notlar', 'odevler', 'paylasimlar',
-    'veli_ogrenciler', 'ogr_siniflar', 'disDersler', 'disDersNot', 'hocayaSor', 'kurallar', 'kitaplar', 'mektuplar'];
+    'veli_ogrenciler', 'ogr_siniflar', 'disDersler', 'disDersNot', 'hocayaSor', 'kurallar', 'kitaplar', 'mektuplar', 'kapsul'];
 
   /* ---------- eski adresten taşıma (kahyon.com.tr/calisma → kahyonmasa.com.tr) ----------
      Eski adresteki köprü sayfası, o cihazdaki kayıtları sıkıştırıp adresin # kısmında getirir (#tasi=…&geri=…; # kısmı sunucuya gitmez).
@@ -248,7 +248,7 @@
     if (gv && gv.classList) { gv.classList.toggle('okuma-harf', hizli.al('harf', false) === true); gv.classList.toggle('okuma-satir', hizli.al('satirAralik', false) === true); }
     var koyu = t === 'koyu' || (t !== 'acik' && t !== 'kontrast' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', t === 'kontrast' ? '#000000' : (koyu ? '#011a21' : '#F7F5F0'));
+    if (m) m.setAttribute('content', t === 'kontrast' ? '#000000' : (koyu ? '#141B24' : '#F7F5F0'));
     temaDugmeGuncelle();
   }
   temaUygula();

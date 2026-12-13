@@ -324,7 +324,7 @@
     ] },
     { kod: 'sss', ad: 'Sık sorulanlar', alt: 'Farkımız ve en çok sorulan sorular.', bolumler: [
       { ad: 'Çalışma Masası’nın farkı nedir?', m: [
-        'Ücretsiz. İleride herkese aynı, uygun bir yıllık ücret olacak; olursa en az üç ay önce duyurulur.',
+        'Ücretsiz. Hesap ve reklam yok.',
         'Masa soruyu çözmez, ders anlatmaz. Çalışmanı, tekrarını ve yanlışlarını düzenler; düşünmeyi sen yaparsın, masa kolaylaştırır.',
         'Kayıtların, fotoğrafların ve mektupların cihazında durur; hesap istenmez. İstersen başka cihazınla kilitli olarak eşitlersin; biz içini okuyamayız.',
         'Kardeşlerin profilleri ayrıdır: aynı telefonu paylaşırsanız her biriniz kendi kayıtlarını görür, birbirinizi görmezsiniz. Her profil şifreyle açılır; şifreni kimseyle paylaşma.',
@@ -342,9 +342,8 @@
         'İnternet gerektirenler: videolar, resmî sayfa bağlantıları, kamu ilanlarının güncellenmesi ve bağlantının karşı tarafa gönderilmesi.',
         'Karekod yan yana iki cihaz arasında okutulabilir; karşı cihazın sayfayı açabilmesi için internet gerekebilir.'
       ] },
-      { ad: 'Ücretli mi?', m: [
-        'Ücretsiz. İleride öğrenci masası için herkese aynı, uygun bir yıllık ücret olacak; en az üç ay önceden duyururuz, eski kayıtların kilitlenmez. Veli sayfası ve öğretmen ekranı hep ücretsizdir. Reklam yoktur.',
-        'Ödemesen de eski kayıtlarını her zaman görür, yedeğini alırsın; yeni kayıt ve plan özellikleri üyelikle açılır. Ücret başlayınca ilk 7 gün ücretsiz deneyebilirsin.'
+      { ad: 'Ücreti var mı?', m: [
+        'Ücretsiz. Hesap ve reklam yok. Veli sayfası ve öğretmen ekranı da ücretsizdir.'
       ] },
       { ad: 'Hesap açmak gerekir mi?', m: [
         'Hayır. Hesap, e-posta ya da telefon numarası istenmez. Profiller ve eşitleme 4 haneli bir şifreyle korunur; şifre yalnız bu cihazda durur.',

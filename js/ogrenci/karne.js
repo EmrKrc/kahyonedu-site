@@ -1,7 +1,7 @@
 /* Kahyon Çalışma Masası · Haftalık karne.
    Pazar akşamı (18.00'den sonra; Pazartesi ve Salı da) Bugün ekranında bir kart çıkar. Hafta Pazartesi-Pazar.
    İçerik: çalışma süresi ve gün sayısı · çözülen soru · çalıştığın/tekrar ettiğin konu · biten kaynak · gelecek haftaya TEK öneri.
-   Dil cesaret verir; başka öğrencilerle, hatta önceki haftayla kıyas yoktur. Yeni veri tutmaz (var olan kayıtlardan hesaplar);
+   Dil cesaret verir; başka öğrencilerle kıyas yoktur ("Geçmiş sen" bölümü yalnız öğrencinin kendi önceki dönemiyle yan yana koyar: js/ogrenci/gecmissen.js). Yeni veri tutmaz (var olan kayıtlardan hesaplar);
    yalnız "bu haftanın kartını gizle" bilgisi cihazda (hızlı ayar). Veliyle paylaşım: sayılardan oluşan düz metin,
    öğrencinin kendi başlattığı paylaş/kopyala; ad, hoca, kaynak adı, dışarıdan ders bilgisi, hiçbir serbest metin içermez (öneri paylaşımda genel cümledir). */
 (function () {
@@ -122,7 +122,7 @@
     var secenekler = [0, 1, 2, 3].map(function (i) { var h = T.ekle(hb0, -7 * i); return [h, i === 0 ? 'Bu hafta' : i === 1 ? 'Geçen hafta' : i + ' hafta önce']; });
     var o = R.hesap(sec);
     var sekme = ui.cipSecim({ etiket: 'Hangi hafta', secenekler: secenekler, secili: sec, degisti: function (v) { if (v) { seciliHafta = v; CM.ekran.yenile(); } } });
-    var govde = el('div', { class: 'yigin genis' }, el('div', { class: 'yigin sik' }, sekme), karneKart(o),
+    var govde = el('div', { class: 'yigin genis' }, el('div', { class: 'yigin sik' }, sekme), karneKart(o), CM.gecmisSen ? CM.gecmisSen.detay() : null,
       el('div', { class: 'dugmeler' },
         ui.dugme('Velimle paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { paylas(o); } }),
         ui.dugme('Yazdır', { tur: 'sade', simge: 'indir', tikla: function () { window.print(); } })),
