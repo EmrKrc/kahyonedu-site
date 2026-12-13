@@ -170,7 +170,7 @@
         'Yanlış defterindeki soru fotoğrafları yalnız bu cihazda durur, yedeğe girmez: yedekten dönersen ya da cihaz değiştirirsen fotoğraflar gelmez, yazılı kayıtlar gelir.'
       ] },
       { ad: 'Kardeşler aynı telefonda: profiller', m: [
-        'Ayarlar › Bu telefondaki profiller: her kardeş için ayrı profil açarsınız. Her profilin kayıtları, planı, yanlış defteri, soru fotoğrafları, mektupları ve ayarları ayrı durur; profiller birbirinin kayıtlarını görmez (her profilin kendi şifresi vardır). Şu anki kayıtların “ilk profil” olarak aynen kalır, hiçbiri silinmez ya da taşınmaz.',
+        'Ayarlar › Bu cihazdaki profiller: her kardeş için ayrı profil açarsınız. Her profilin kayıtları, planı, yanlış defteri, soru fotoğrafları, mektupları ve ayarları ayrı durur; profiller birbirinin kayıtlarını görmez (her profilin kendi şifresi vardır). Şu anki kayıtların “ilk profil” olarak aynen kalır, hiçbiri silinmez ya da taşınmaz.',
         'Birden fazla profil varsa masa her açılışta “Kim çalışıyor?” diye sorar. Her profil 4 haneli bir şifreyle açılır; şifreyi kimseyle paylaşma. Şifre dosyaları şifrelemez: yalnız masayı açarken yanlışlıkla ya da merakla bakmayı engeller; telefonun ekran kilidi yerine geçmez.',
         'Şifreni unutursan geri getirilemez; kayıtların gizli kalsın diye başka bir profil de yenileyemez. Tek yol profili silip yedekten geri yüklemektir; bu yüzden düzenli yedek al. Profil silmek her zaman senden açık onay ister.'
       ] },

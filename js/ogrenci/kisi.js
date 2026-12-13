@@ -1,6 +1,6 @@
 /* Kahyon Çalışma Masası · profiller (madde 13: kardeşler aynı telefonda).
    Veri katmanı CM.veri.kisi (veri.js): her profilin kayıtları, fotoğrafları, yedeği, odak oturumu ve mektupları AYRI DB'dedir.
-   Bu dosya: açılışta "Kim çalışıyor?" kapısı, 4 haneli şifre (kodda PIN), Ayarlar › "Bu telefondaki profiller" kartı, üst çubukta profil adı.
+   Bu dosya: açılışta "Kim çalışıyor?" kapısı, 4 haneli şifre (kodda PIN), Ayarlar › "Bu cihazdaki profiller" kartı, üst çubukta profil adı.
    13.12: profil sistemi açıkken HER profilin şifresi ZORUNLU; "kilidi kaldır" yok. Şifresiz eski profil kapıda önce şifre belirler.
    Şifre şifreleme DEĞİLDİR; yalnız masayı açarken merak ya da yanlışlıkla bakmayı engeller (ekranda da böyle yazılır). */
 (function () {
@@ -8,7 +8,7 @@
   var CM = window.CM = window.CM || {};
   var ui = CM.ui, el = ui.el, V = CM.veri, K = V.kisi;
 
-  var KILIT_NOT = 'Şifre dosyaları şifrelemez; kayıtların bu telefonun tarayıcısında durur. Şifre, masayı açarken kardeşinin ya da bir başkasının yanlışlıkla bakmasını engeller. Gerçek gizlilik için telefonun ekran kilidini de kullan. Şifreni unutursan geri getirilemez; bu yüzden yedek almayı unutma.';
+  var KILIT_NOT = 'Şifre dosyaları şifrelemez; kayıtların bu cihazın tarayıcısında durur. Şifre, masayı açarken kardeşinin ya da bir başkasının yanlışlıkla bakmasını engeller. Gerçek gizlilik için cihazının ekran kilidini de kullan. Şifreni unutursan geri getirilemez; bu yüzden yedek almayı unutma.';
   var BASIT = 'Bu şifre kolay tahmin edilir; başka bir şifre seç.';
 
   /* Kapı tercihleri (yalnız bu cihazda, profil kayıtlarının dışında):
@@ -246,7 +246,7 @@
             } }] });
         }
         function sil() {
-          ui.onayla({ baslik: 'Profil silinsin mi?', metin: '“' + p.ad + '” profili ve bu profilin bütün kayıtları bu telefondan kalıcı olarak silinir. Yedek dosyan varsa sonra yedekten geri yükleyebilirsin. Diğer profillere dokunulmaz.', evet: 'Profili ve kayıtlarını sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (e) {
+          ui.onayla({ baslik: 'Profil silinsin mi?', metin: '“' + p.ad + '” profili ve bu profilin bütün kayıtları bu cihazdan kalıcı olarak silinir. Yedek dosyan varsa sonra yedekten geri yükleyebilirsin. Diğer profillere dokunulmaz.', evet: 'Profili ve kayıtlarını sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (e) {
             if (!e) return;
             K.sil(p.id).then(function (r) {
               if (r.hata) { ui.bildir(r.hata, { tur: 'uyari' }); return; }
@@ -334,7 +334,7 @@
   }
   function sil(p) {
     function onay() {
-      ui.onayla({ baslik: '“' + p.ad + '” profili silinsin mi?', metin: 'Bu profilin bütün kayıtları (çalışma süreleri, testler, yanlış defteri ve fotoğrafları, notlar, mektuplar, ayarlar) bu telefondan kalıcı olarak silinir. Başka bir yerde kopyası yoksa geri getirilemez. Diğer profillere dokunulmaz.', evet: 'Profili ve kayıtlarını sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (e) {
+      ui.onayla({ baslik: '“' + p.ad + '” profili silinsin mi?', metin: 'Bu profilin bütün kayıtları (çalışma süreleri, testler, yanlış defteri ve fotoğrafları, notlar, mektuplar, ayarlar) bu cihazdan kalıcı olarak silinir. Başka bir yerde kopyası yoksa geri getirilemez. Diğer profillere dokunulmaz.', evet: 'Profili ve kayıtlarını sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (e) {
         if (!e) return;
         K.sil(p.id).then(function (r) { if (r.hata) ui.bildir(r.hata, { tur: 'uyari' }); else { ui.bildir('Profil silindi.'); CM.ekran.yenile(); } });
       });
@@ -349,9 +349,9 @@
   }
   function kart() {
     var L = K.liste();
-    var k = el('section', { class: 'kart', id: 'bolum-profiller', 'aria-label': 'Bu telefondaki profiller' }, ui.baslik('kisi', 'Bu telefondaki profiller', { tabindex: '-1' }));
+    var k = el('section', { class: 'kart', id: 'bolum-profiller', 'aria-label': 'Bu cihazdaki profiller' }, ui.baslik('kisi', 'Bu cihazdaki profiller', { tabindex: '-1' }));
     if (!L.length) {
-      k.appendChild(el('p', 'Şu an bu telefonda tek kişi var. Kardeşin de kullanacaksa her biriniz için ayrı profil aç: kayıtlar, plan, yanlış defteri, soru fotoğrafları ve mektuplar birbirinden ayrı durur; profiller birbirini görmez. Her profil kendi şifresiyle açılır.'));
+      k.appendChild(el('p', 'Şu an bu cihazda tek kişi var. Kardeşin de kullanacaksa her biriniz için ayrı profil aç: kayıtlar, plan, yanlış defteri, soru fotoğrafları ve mektuplar birbirinden ayrı durur; profiller birbirini görmez. Her profil kendi şifresiyle açılır.'));
       k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Profil ekle', { tur: 'ana', simge: 'arti', tikla: ekle })));
       k.appendChild(el('p', { class: 'ikincil' }, 'Profil eklemek şu anki kayıtlarına dokunmaz; onlar “ilk profil” olarak aynen kalır.'));
       return k;

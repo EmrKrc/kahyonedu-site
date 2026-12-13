@@ -698,7 +698,7 @@
     if (!gerek) return null;
     return el('section', { class: 'kart sakin b-yedek', 'aria-label': 'Yedek hatırlatması' },
       ui.baslik('indir', 'Kayıtların yalnız bu cihazda. Yedek al.'),
-      el('p', sonGun ? 'Son yedeğin ' + T.trTarih(sonGun, { yil: true }) + ' tarihli. Telefonun değişirse ya da tarayıcı temizlenirse kayıtların gider; iki haftada bir yedek almak onları korur.' : 'Henüz yedek almadın. Bir yedek dosyası indirirsen telefonun değişse de kayıtların kaybolmaz.'),
+      el('p', sonGun ? 'Son yedeğin ' + T.trTarih(sonGun, { yil: true }) + ' tarihli. Cihazın değişirse ya da tarayıcı temizlenirse kayıtların gider; iki haftada bir yedek almak onları korur.' : 'Henüz yedek almadın. Bir yedek dosyası indirirsen cihazın değişse de kayıtların kaybolmaz.'),
       el('div', { class: 'dugmeler' },
         ui.dugme('Yedek al', { tur: 'ana', simge: 'indir', tikla: function () { if (CM.yedekAl) CM.yedekAl(); else CM.ekran.git('ayarlar', 'veri'); } }),
         ui.dugme('Kapat', { tur: 'sade', etiket: 'Yedek hatırlatmasını kapat; 14 gün sonra yeniden hatırlatılır', tikla: function () { V.ic('yedekErtele', T.ekle(bugun, 14)); yenile(); } })));
