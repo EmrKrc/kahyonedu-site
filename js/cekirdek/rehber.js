@@ -46,6 +46,12 @@
         nasil: 'Ders gününü ve saatini ekle.',
         baglanti: 'Düğmeler yalnız masanın içindeki ekranlara götürür.'
       },
+      dersprogrami: {
+        ne: 'Okulunun ya da dershanenin ders programını tutar: fotoğrafı ya da PDF\'i ve istersen günlere yazdığın dersler.',
+        neden: 'Bugün ekranı o gün okulda hangi derslerin olduğunu, akşam da yarının derslerini gösterir.',
+        nasil: 'Programının fotoğrafını çek ya da gruptaki fotoğrafı / PDF\'i seç.',
+        baglanti: 'Fotoğraf yalnız bu cihazda durur; hiçbir yere gönderilmez.'
+      },
       kaynak: {
         ne: 'Çalıştığın soru bankası ve kitapların ilerlemesini tutar.',
         neden: 'Hangi kitabın neresinde kaldığını aklında tutmak zorunda kalmazsın.',

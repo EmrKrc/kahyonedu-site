@@ -10,7 +10,7 @@
   /* Bölüm sırası menüyle aynıdır (kabuk.js BOLUMLER); "Her gün" alt çubuktaki dört ana ekrandır. */
   var GRUP = [
     { ad: 'Her gün', simge: 'ev', kodlar: ['bugun', 'konu', 'test', 'deneme'] },
-    { ad: 'Çalışma', simge: 'kitap', kodlar: ['plan', 'odak', 'tekrar', 'analiz', 'hedef', 'video', 'notlar', 'kaynak', 'disders', 'karne', 'kagit'] },
+    { ad: 'Çalışma', simge: 'kitap', kodlar: ['plan', 'odak', 'tekrar', 'analiz', 'hedef', 'video', 'notlar', 'kaynak', 'disders', 'dersprogrami', 'karne', 'kagit'] },
     { ad: 'Sınav', simge: 'takvim', kodlar: ['takvim', 'sinavhaftasi', 'cikmis', 'sonra', 'ilan'] },
     { ad: 'Paylaşım', simge: 'paylas', kodlar: ['paylas', 'odev'] },
     { ad: 'Ben', simge: 'kisi', kodlar: ['guclu', 'destek', 'rozet', 'mektup', 'nasil', 'ayarlar'] }

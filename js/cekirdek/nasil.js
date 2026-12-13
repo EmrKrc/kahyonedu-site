@@ -50,6 +50,11 @@
         'Yazdığın kural, o konunun bir sonraki test kaydından önce karşına çıkar. Kurallarını Yanlış defteri sekmesinde düzeltir ya da silersin.',
         'İstersen kaynaklı çalışma ipuçlarına bakarsın; hiçbir yöntem herkes için garanti değildir.'
       ] },
+      { ad: 'Ders programım', m: [
+        'Daha › Ders programım: okulunun ya da dershanenin programının fotoğrafını çekersin ya da sınıf grubundaki fotoğrafı / PDF\'i seçersin. Bugün ekranındaki “Programı aç” ile tam ekran açılır.',
+        'İstersen günlere kısaca yazarsın (örn. “Matematik, Fizik”); Bugün ekranı “Bugün okulda: …” der, akşam da yarının derslerini gösterir. El yazısını masa okumaya çalışmaz; yazdıklarını sen girersin.',
+        'Fotoğraf ya da PDF yalnız bu cihazda durur; yedeğe ve eşitlemeye girmez. Günlere yazdıkların yedeğe girer, eşitleme açıksa diğer cihazına da gider.'
+      ] },
       { ad: 'Dışarıdan aldığım dersler', m: [
         'Daha › Dışarıdan dersler: özel ders, kurs ya da dershane, etüt, okulun destek kursu ve online canlı dersini yazarsın (haftalık ya da tek seferlik; gün, saat, süre). Ücret, ödeme ve hoca telefonu yazılmaz.',
         'Ders saatleri planına sabit blok olarak girer; o saatler “müsait değilim” sayılır. Ders iptalini ya da ertelemeni tek dokunuşla yaparsın, plan kendini düzeltir.',

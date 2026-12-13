@@ -1060,3 +1060,14 @@ dialog.pencere.kur-ustu::backdrop{background:rgba(1,12,17,.3)}
 /* Profil resmi: 16 hazır ikon telefonda 4×4, geniş pencerede 8×2 (yarım satır yok). */
 .pr-izgara{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (min-width:560px){.pr-izgara{grid-template-columns:repeat(8,minmax(0,1fr))}}
+/* G7 · Ders programım (13.12) */
+.dp .dp-kol{display:flex;flex-direction:column;gap:var(--ara,16px);min-width:0}
+.dp-kucuk{display:block;width:100%;padding:0;border:1px solid var(--kenar,rgba(255,255,255,.18));border-radius:14px;overflow:hidden;background:#fff;cursor:zoom-in}
+.dp-kucuk img{display:block;width:100%;max-height:360px;object-fit:contain;background:#fff}
+.dp-gunler{display:grid;gap:12px;margin:12px 0}
+.dp-gun{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:12px}
+.dp-gun label{font-weight:600}
+@media (max-width:520px){.dp-gun{grid-template-columns:1fr;gap:6px}}
+.dp-resim-kap{max-height:72vh;overflow:auto;border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
+.dp-resim-kap .dp-resim{display:block;width:100%;height:auto;cursor:zoom-in}
+.dp-resim-kap.buyuk .dp-resim{width:auto;max-width:none;cursor:zoom-out}

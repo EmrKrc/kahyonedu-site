@@ -79,6 +79,7 @@
     if (V.kalici !== true) return Promise.resolve([]);   // ana veri tabanı açılamadı: kayıtlar okunmadı, hiçbir şey silinmez
     var kullanilan = {};
     yanlislar().forEach(function (y) { if (y && y.foto) kullanilan[y.foto] = 1; });
+    if (CM.dersProgrami && CM.dersProgrami.dosyaId) { var dp = CM.dersProgrami.dosyaId(); if (dp) kullanilan[dp] = 1; } // ders programı fotoğrafı da kullanılıyor
     return V.foto.adlar().then(function (L) {
       var k = F.fotoKarar({ saglikli: true, adlar: L, kullanilan: kullanilan, korunan: korunan, yetim: V.ic('fotoYetim') || {}, bugun: T.bugun(), gun: 7 });
       V.ic('fotoYetim', k.yetim);
