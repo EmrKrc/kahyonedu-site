@@ -650,7 +650,7 @@
       do { id = 'p' + rastgeleTuz().slice(0, 8); } while (k.liste.some(function (p) { return p.id === id; }));
       k.liste.push({ id: id, ad: g.ad, kilit: null, olusma: bugun });
       if (!kayitYaz(k)) return { hata: 'Bu tarayıcı profil bilgisini saklayamıyor (gizli sekme olabilir).' };
-      oturumYaz(aktifId || TEMEL_ID, true);          // şu an açık olan profil açık kalır
+      if (aktifId) oturumYaz(aktifId, true);         // şu an açık olan profil açık kalır; kapıda (açık profil yokken) hiçbir profil şifresiz açılmış sayılmaz (13.12)
       return { id: id, ilkKez: ilkKez };
     },
     adDegistir: function (id, ad) {

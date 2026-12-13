@@ -1173,7 +1173,7 @@
         ui.alan('Diğer cihazın ekranındaki kod', girdi), hata].concat(kam.ek).concat([
         ui.bilgi('Masanı yalnız kendi cihazına ver. Biri sana bir kod ya da bağlantı gönderdiyse verme; o kişi bütün kayıtlarını görür.', 'uyari'),
         el('label', { for: 'esVerOnay', style: 'display:flex;gap:12px;align-items:flex-start;min-height:44px;cursor:pointer' }, kutu, el('span', 'Bu kod şu an kendi cihazımın ekranında yazıyor'))]),
-      eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: null }, { ad: 'Bu cihaza ver', tur: 'ana', tikla: function () {
+      eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: null }, { ad: 'Ver', tur: 'ana', tikla: function () {
         var c = kodCoz(girdi.value);
         if (c.hata) { hata.textContent = c.hata === 'toplam' ? 'Kod hatalı görünüyor. Harfleri tek tek denetle.' : 'Kod eksik ya da yanlış. 28 karakter olmalı.'; girdi.focus(); return false; }
         if (!kutu.checked) { hata.textContent = 'Önce kodun kendi cihazının ekranında yazdığını işaretle.'; kutu.focus(); return false; }
