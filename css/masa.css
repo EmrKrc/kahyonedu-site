@@ -1071,3 +1071,6 @@ dialog.pencere.kur-ustu::backdrop{background:rgba(1,12,17,.3)}
 .dp-resim-kap{max-height:72vh;overflow:auto;border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
 .dp-resim-kap .dp-resim{display:block;width:100%;height:auto;cursor:zoom-in}
 .dp-resim-kap.buyuk .dp-resim{width:auto;max-width:none;cursor:zoom-out}
+/* Çıkış (kilitle) düğmesi: profil düğmesinin yanında; telefonda yalnız simge */
+.ust #kilitDugme{flex:none;padding-left:10px;padding-right:10px;gap:6px}
+@media (max-width:599px){.ust #kilitDugme .kisi-ad{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}

@@ -54,7 +54,7 @@
   var BIO_AD = 'Parmak izi / yüzle aç', BIO_UYARI = 'Bu cihaza parmak izi ya da yüzü kayıtlı herkes masanı açabilir. Şifren yedek olarak kalır.';
   function bioKullanilir(p) { return !!(p && p.kilitli && p.bio && CM.bio && CM.bio.var() && !K.bioKapali(p.id)); }
   /* Profil resmi (isteğe bağlı; js/cekirdek/profilresim.js + K.resim): ikon ya da fotoğraf; yoksa baş harf dairesi. Yalnız bu cihazda durur. */
-  var RESIM_NOT = 'Fotoğrafın yalnız bu cihazda durur; kimseye gönderilmez.';
+  var RESIM_NOT = 'Fotoğrafın yalnız senin cihazlarında durur; cihazların bağlıysa kilitli taşınır, biz göremeyiz.';
   function rozet(p, sira, sinif) {
     if (CM.profilResim) return CM.profilResim.rozet(p, sira, sinif);
     return el('span', { class: 'kk-rozet kk-r' + ((sira || 0) % 4) + (sinif ? ' ' + sinif : ''), 'aria-hidden': 'true' }, String(p.ad || '?').trim().charAt(0).toLocaleUpperCase('tr'));
@@ -425,12 +425,28 @@
         });
       });
   }
+  /* Profil resmi bağlı cihazlarda aynı kalsın: açık profilin resmi 'profilResmi' kaydına da yazılır (eşitlenen, kilitli taşınan kayıt).
+     Başka cihazdan yeni resim gelince bu cihazdaki resim onunla değişir. {resim: {t,k}|{t,v}|null, z: ms} */
+  function resimPaylas(id) {
+    var a = K.aktif(); if (!a || a.id !== id || !CM.veri.koy) return;
+    CM.veri.koy('profilResmi', { resim: K.resim(id) || null, z: Date.now() });
+  }
+  function resimEsle() {
+    var a = K.aktif(); if (!a || !CM.veri.al) return;
+    var v = CM.veri.al('profilResmi', null), yerel = K.resim(a.id) || null;
+    if (!v || typeof v !== 'object' || !('resim' in v)) { if (yerel) CM.veri.koy('profilResmi', { resim: yerel, z: Date.now() }); return; }
+    if (JSON.stringify(yerel) === JSON.stringify(v.resim || null)) return;
+    var r = v.resim ? K.resimKoy(a.id, v.resim) : K.resimSil(a.id);
+    if (r && !r.hata) { kisiDugmeKur(true); if (CM.ekran && CM.ekran.aktif && CM.ekran.aktif() === 'ayarlar') CM.ekran.yenile(); }
+  }
+  if (CM.veri && CM.veri.dinle) CM.veri.dinle(function (ad) { if (ad === 'profilResmi' || ad === '*') setTimeout(resimEsle, 0); });
+  if (CM.veri && CM.veri.hazirla) CM.veri.hazirla().then(function () { setTimeout(resimEsle, 500); }, function () { });
   /* "Resmini seç": 16 ikondan biri ya da kendi fotoğrafın (cihazda 160×160'a küçültülür). Seçim hemen kaydedilir. */
   function resimSec(p) {
     var PR = CM.profilResim, simdiki = K.resim(p.id), pen, hata = el('p', { class: 'kk-hata', role: 'alert' });
     function bitti(r, ileti) {
       if (r.hata) { hata.textContent = r.hata; return; }
-      pen.kapat(true); ui.bildir(ileti); CM.ekran.yenile(); kisiDugmeKur(true);
+      pen.kapat(true); ui.bildir(ileti); resimPaylas(p.id); CM.ekran.yenile(); kisiDugmeKur(true);
     }
     var izgara = el('div', { class: 'pr-izgara', role: 'group', 'aria-label': 'İkon seç' }, PR.IKONLAR.map(function (x, i) {
       var secili = !!(simdiki && simdiki.t === 'ikon' && simdiki.k === x.kod);
@@ -454,7 +470,7 @@
     pen = ui.pencere({ baslik: 'Resmini seç',
       icerik: [el('h3', { class: 'pr-bas' }, 'İkon seç'), izgara, el('h3', { class: 'pr-bas' }, 'Fotoğraf yükle'),
         el('div', { class: 'dugmeler' }, yukle, dosya), el('p', { class: 'ikincil' }, RESIM_NOT), hata],
-      eylemler: [simdiki ? { ad: 'Resmi kaldır', tur: 'sade', tikla: function () { var r = K.resimSil(p.id); if (r.hata) { hata.textContent = r.hata; return false; } ui.bildir('Resim kaldırıldı.'); CM.ekran.yenile(); kisiDugmeKur(true); } } : null, { ad: 'Kapat', tur: 'ikinci' }].filter(Boolean) });
+      eylemler: [simdiki ? { ad: 'Resmi kaldır', tur: 'sade', tikla: function () { var r = K.resimSil(p.id); if (r.hata) { hata.textContent = r.hata; return false; } ui.bildir('Resim kaldırıldı.'); resimPaylas(p.id); CM.ekran.yenile(); kisiDugmeKur(true); } } : null, { ad: 'Kapat', tur: 'ikinci' }].filter(Boolean) });
   }
   function kart() {
     var L = K.liste();
@@ -544,11 +560,15 @@
   function kisiDugmeKur(yenile) {
     var ust = document.querySelector('.ust'), var_ = document.getElementById('kisiDugme'), a = K.aktif();
     if (!ust) return;
-    if (!a || !K.var()) { if (var_) var_.parentNode.removeChild(var_); return; }
+    if (!a || !K.var()) { if (var_) var_.parentNode.removeChild(var_); var kd0 = document.getElementById('kilitDugme'); if (kd0) kd0.parentNode.removeChild(kd0); return; }
     if (var_ && !yenile) return;
     if (var_) var_.parentNode.removeChild(var_);
     ust.appendChild(el('button', { type: 'button', id: 'kisiDugme', class: 'dugme sade', 'aria-label': 'Açık profil: ' + a.ad + '. Profilleri yönet', title: 'Profilleri yönet',
       onclick: function () { CM.ekran.git('ayarlar', 'profiller'); } }, resimVar(a) ? rozet(a, 0, 'pr-kucuk') : ui.simge('kisi', { boyut: 20 }), el('span', { class: 'kisi-ad' }, a.ad)));
+    /* Çıkış: masayı kilitler, şifre ekranına döner (kayıtlar yerinde kalır). */
+    var kd = document.getElementById('kilitDugme'); if (kd) kd.parentNode.removeChild(kd);
+    if (a.kilitli) ust.appendChild(el('button', { type: 'button', id: 'kilitDugme', class: 'dugme sade', 'aria-label': 'Çıkış: masayı kilitle', title: 'Çıkış (şifre ekranına dön)',
+      onclick: function () { kilitle(); } }, ui.simge('kilit', { boyut: 20 }), el('span', { class: 'kisi-ad' }, 'Çıkış')));
   }
 
   CM.kisi = { yeniKuruldu: function () { return kuruldu && Date.now() - kuruldu < 120000; }, kapi: kapiGerekirse, kart: kart, koru: koru, KILIT_NOT: KILIT_NOT, otoKilitGerekli: otoKilitGerekli, otoSure: otoSure, kilitle: kilitle };

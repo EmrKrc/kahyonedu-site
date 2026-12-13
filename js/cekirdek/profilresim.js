@@ -1,6 +1,6 @@
 /* Kahyon Çalışma Masası · profil resmi (isteğe bağlı): 16 özgün ikon ya da kendi fotoğrafın.
-   Resim YALNIZ bu cihazda durur (veri.js → CM.veri.kisi.resim / resimKoy / resimSil; localStorage 'cm2_profil_resim'):
-   yedek dosyasına, eşitlemeye ve paylaşım özetlerine girmez. Fotoğraf cihazda kare kırpılıp 160×160 JPEG'e küçültülür;
+   Resim cihazda durur (veri.js → CM.veri.kisi.resim / resimKoy / resimSil; localStorage 'cm2_profil_resim'); açık profilin resmi
+   'profilResmi' kaydına da yazılır, cihazlar bağlıysa kilitli taşınır (kisi.js resimPaylas/resimEsle). Paylaşım özetlerine girmez. Fotoğraf cihazda kare kırpılıp 160×160 JPEG'e küçültülür;
    yeniden çizildiği için dosyadaki konum / çekim bilgisi (EXIF) kayda geçmez. Hiçbir yere gönderilmez.
    CM.profilResim = { IKONLAR:[{kod, ad}], ikon(kod) → <svg>|null, rozet(p, sira, sinif) → <span>, kucult(dosya) → Promise<{veri}|{hata}>, _saf } */
 (function () {
