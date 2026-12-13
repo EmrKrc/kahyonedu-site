@@ -59,7 +59,7 @@
     ] },
     { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', ozet: 'Okul yöneticisi: öğretmen hesapları okulun e-postasıyla onaylanır; okul için ücret yok, reklamsız, öğrenci bilgisi satılmaz.', m: [
       { t: 'Öğretmen hesaplarının okulun resmî e-postasıyla onaylanması; okulun haberi olmadan kimse öğretmen olamayacak.', y: true },
-      { t: 'Öğretmen ekranı hep ücretsizdir; okul için sözleşme ya da ödeme yoktur. Öğrenci masası şu an ücretsiz; ileride öğrenci için yıllık ücret gelecek, önceden duyurulur. Reklam yoktur. Öğrenci bilgisi satılmaz, kimseyle paylaşılmaz.' },
+      { t: 'Öğretmen ekranı hep ücretsizdir; okul için sözleşme ya da ödeme yoktur. Öğrenci masası ücretsiz; ileride öğrenci için yıllık ücret gelecek, önceden duyurulur. Reklam yoktur. Öğrenci bilgisi satılmaz, kimseyle paylaşılmaz.' },
       { t: 'Öğrenciler birbirini görmez ve sıralamaz; puan tablosu ve öğrenciler arası mesaj yoktur. Öğrencinin paylaştığı özeti, bağlantıyı gönderdiği kişi görür; bu yüzden yalnız güvendiği kişiye gönderir.' },
       { t: 'Rehber öğretmenleriniz, öğrencinin paylaştığı güçlü yanlar ve ilgi alanlarıyla görüşmeye hazırlanabilir. Veli toplantısı için aşağıda yazdırılabilir tek sayfa var.' }
     ] }
@@ -73,7 +73,7 @@
       { q: 'İnternet olmadan çalışır mı?', a: 'Bir kez açtıktan sonra çoğu bölüm internetsiz de açılır. Masa hafiftir: ilk açılışta 1 MB’tan az veri indirir, eski telefonlarda da çalışır. Video ve resmî sayfa bağlantıları internet ister.' },
       { q: 'Hangi sınavı seçeceğim? Sonra değiştirebilir miyim?', a: 'İlk açılışta hazırlandığın sınavı seçersin; istersen bu adımı atlarsın. Ayarlar’dan istediğin zaman değiştirirsin.' },
       { q: 'Sınav kaygısı ve uyku için bir şey var mı?', a: 'Evet. “Sınav haftası ve uyku” sayfasında sade öneriler, isteğe bağlı bir kaygı notu (cihazında kalır, istediğinde silersin) ve sınav sabahı listesi var. Gece geç çalışırken seni bir kez, yargılamadan hatırlatır. Bugün ekranından ya da Daha menüsünden ulaşırsın.' },
-      { q: 'Ücretli bir bölümü var mı? Masrafı kim karşılıyor?', a: 'Şu an hepsi ücretsiz; masrafı Kahyon karşılıyor. İleride herkese aynı, cebe uygun bir yıllık ücret gelecek; en az üç ay önceden duyururuz. Reklam hiç olmayacak.' },
+      { q: 'Ücretli bir bölümü var mı? Masrafı kim karşılıyor?', a: 'Hepsi ücretsiz; masrafı Kahyon karşılıyor. İleride herkese aynı, cebe uygun bir yıllık ücret gelecek; en az üç ay önceden duyururuz. Reklam hiç olmayacak.' },
       { q: 'Güçlü yanlarım ve “Kendini tanı” bir test mi?', a: 'Hayır. Kendini tanıma aracıdır; doğru ya da yanlış cevap yok, puan da yok. Güçlü yanların yalnız kendi kayıtlarından çıkar. Kesin yönlendirme için rehber öğretmenle konuş.' },
       { q: 'Güçlü yanlarımı ve ilgi alanlarımı kim görür?', a: 'Sen. Özet bağlantısı hazırlarsan, bağlantıyı açan kişi de görür. 18 yaşından küçüksen velin ve öğretmenin seni doğru yönlendirebilsin diye bu bölümler paylaştığın her özette yer alır. 18 yaşındaysan ya da büyüksen çıkarabilirsin. Notların hiçbir zaman gitmez.' },
       { q: 'Öğretmenim ya da ailem neyi görür?', a: 'Yalnız senin paylaştığını. Paylaş ekranında hangi bilgilerin gideceğini sen işaretlersin ve göndermeden önce özeti görürsün. Notların özete girmez.' },
@@ -85,7 +85,7 @@
       { q: 'Çalışıyorum, vaktim kısıtlı. Nasıl kullanırım?', a: 'Bugün ekranında 15, 30, 45, 60 ya da 90 dakikadan birini seçersin; o süreye sığan tek bir yol çıkar. Haftalık planını takvimine de ekleyebilirsin.' },
       { q: 'Veli onayı ya da hesap gerekir mi?', a: 'Hayır. Hesap ve veli onayı gerekmez. Kayıtların bu cihazda durur; özetini yalnız istersen paylaşırsın. İstersen başka cihazınla kilitli olarak eşitlersin.' },
       { q: 'Kamu ilanlarını nasıl kullanırım?', a: 'Öğrenim durumunu, puanını ve tercih ettiğin illeri girersin; ilanlar buna göre süzülür. “Uygunsun” denmez; son karar için resmî ilanı okursun.' },
-      { q: 'Ücretli bir bölümü var mı?', a: 'Şu an hepsi ücretsiz; hiçbir yerde reklam yok. İleride herkese aynı, cebe uygun bir yıllık ücret gelecek; en az üç ay önceden duyururuz.' },
+      { q: 'Ücretli bir bölümü var mı?', a: 'Hepsi ücretsiz; hiçbir yerde reklam yok. İleride herkese aynı, cebe uygun bir yıllık ücret gelecek; en az üç ay önceden duyururuz.' },
       { q: 'Güçlü yanlar ve “Kendini tanı” bana ne sağlar?', a: 'Güçlü yanların kendi kayıtlarından çıkar; “Kendini tanı” ise isteğe bağlı bir ilgi envanteridir ve bir test değildir. Sonuçlar cihazında durur; paylaşmak senin kararındır.' },
       { q: 'Hangi sınavlara hazırlanabilirim?', a: 'KPSS (Lisans, Ön lisans, Ortaöğretim ve A grubu), ALES, DGS, YDS ve AGS. Her birinin konu listesi, net kuralı ve resmî takvimden gelen tarihi masada hazırdır.' }
     ],
@@ -94,7 +94,7 @@
       { q: 'Özeti nasıl alırım?', a: 'Çocuğunuz bağlantıyı size mesajla gönderir ya da karekodu telefonunuzla okutursunuz. Hesap açmanız gerekmez. Önerimiz, haftada bir Pazar günü birlikte bakmanızdır.' },
       { q: 'Çocuğumun notlarını görebilir miyim?', a: 'Hayır. Notlar çocuğun kendi çalışma defteridir ve özete girmez; çocuk rahat yazsın diye böyle tasarlandı. Siz haftalık özeti görürsünüz.' },
       { q: 'Güçlü yanlar ve ilgi alanları nedir? Görür müyüm?', a: 'Çocuğunuzun kendi çalışma kayıtlarından çıkan olumlu cümleler ve isteğe bağlı bir ilgi envanteri; puan, sıralama ve karşılaştırma yoktur. Çocuğunuz özet bağlantısını paylaştığında görürsünüz; 18 yaşından küçükse bu bölümler her paylaşımda yer alır. Özet kendiliğinden gelmez; bu, Ocak ayında hedeflediğimiz öğrenci sunucusuyla mümkün olacak.', y: true },
-      { q: 'Ücret ya da reklam var mı?', a: 'Şu an ücretsiz. İleride yıllık bir ücret gelecek; önceden duyururuz, kayıtlar kilitlenmez. Reklam hiç yoktur. Veli sayfası hep ücretsizdir.' },
+      { q: 'Ücret ya da reklam var mı?', a: 'Ücretsiz. İleride yıllık bir ücret gelecek; önceden duyururuz, kayıtlar kilitlenmez. Reklam hiç yoktur. Veli sayfası hep ücretsizdir.' },
       { q: 'Bilgiler satılıyor mu?', a: 'Hayır. Çocuğunuzun bilgileri satılmaz, kimseyle paylaşılmaz. Kayıtlar cihazlarda durur; öğrenci eşitlemeyi açarsa bile kilitli gider, biz içini okuyamayız.' },
       { q: 'Çocuğum 18 yaşından küçükse?', a: 'Çocuğunuzdan, özetini paylaşmadan önce sizinle birlikte bakması istenir. Güçlü yanları ve ilgi alanları paylaşılan her özette size de gelir. Onayı sizin vermeniz ve dilediğinizde geri almanız veli paneliyle gelecek.', y: true },
       { q: 'Çocuğuma nasıl destek olabilirim?', a: 'Özetteki hazır sorularla, sorgulamadan konuşmaya başlayabilirsiniz. Yorgun görünüyorsa dinlenme günü önerebilirsiniz; sınav yaklaşırken uyku ve sakin bir sabah, ek çalışmadan daha çok işe yarar.' },
@@ -108,7 +108,7 @@
       { q: 'Ek çalışma nasıl öneririm? Bu bir ödev mi?', a: 'Öğretmen ekranında ek çalışma hazırlayınca bir karekod ve bağlantı oluşur; sınıfta karekodu gösterirsiniz, isteyen öğrenci okutur ve çalışma Bugün ekranında görünür. Bitirdiğinde sonraki özetinde size yansır. Bu, okulun resmî ödevi değildir. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; mesajlaşma grubundan ek çalışma gönderilmez (MEB 2026-2027 genelgesi).' },
       { q: 'Öğrencilerin özel bilgilerini görür müyüm?', a: 'Hayır. Yalnız öğrencinin sizinle paylaşmayı seçtiği özeti görürsünüz: çalışma süreleri, konu, test ve deneme özetleri gibi. Okulu, telefonu ve notları özette yer almaz; öğrenciyi masasına yazdığı adla ya da sizin verdiğiniz adla görürsünüz.' },
       { q: 'Güçlü yanları ve ilgi alanlarını nerede görürüm?', a: 'Öğrenci özetini size paylaşınca, sınıf tablosunda “İlgi alanları” sütununda ve öğrencinin sayfasında “Güçlü yanlar” ile “İlgi alanları” kartlarında. 18 yaşından küçük öğrencide bu bölümler her paylaşımda yer alır.' },
-      { q: 'Ücret var mı?', a: 'Öğretmen ekranı hep ücretsizdir ve reklam göstermez. Öğrenci masası şu an ücretsiz; ileride öğrenci için yıllık ücret gelecek, önceden duyurulur.' },
+      { q: 'Ücret var mı?', a: 'Öğretmen ekranı hep ücretsizdir ve reklam göstermez. Öğrenci masası ücretsiz; ileride öğrenci için yıllık ücret gelecek, önceden duyurulur.' },
       { q: 'Sınıfım nerede durur, kaybolur mu?', a: 'Sınıfınız yalnız sizin cihazınızda, bu tarayıcıda durur. Tarayıcı verisini silerseniz silinir; öğretmen ekranından yedek alıp geri yükleyebilirsiniz.' },
       { q: 'Sınıf açmak için okul onayı gerekiyor mu?', a: 'Hayır. Sınıfı ya da tek öğrenciyi kendi cihazınızda hemen açarsınız; öğrenci özetini size kendisi gönderir.' },
       { q: 'Hangi öğrencinin desteğe ihtiyacı olduğunu nasıl anlarım?', a: 'Sınıf tablosu, öğrencinin kendi düzenine göre üç sinyale bakar: haftalık sürenin belirgin düşmesi, son günü geçmiş ek çalışma ve üst üste düşen denemeler. Birden çok sinyal varsa “Görüşmek iyi olabilir”, biri varsa “Göz atın” yazar. Bu bir not değil, konuşmaya başlamak için bir işarettir.' },
@@ -121,7 +121,7 @@
       { q: 'Okulumuzda nasıl kullanılır?', a: 'Öğrenciler adresi kendi telefon ya da bilgisayarından açar; kurulum, okul sunucusu ya da hesap gerekmez. Öğretmenler ayrı bir ekran kullanır; veliler çocuklarından gelen bağlantıyla bakar.' },
       { q: 'Velilere nasıl anlatırız?', a: 'Bu sayfanın en altındaki “Yazdır” düğmesi tek sayfalık bir özet hazırlar: sözümüz, kimler için olduğu ve karekod. Veli toplantısında dağıtabilirsiniz.' },
       { q: 'Öğrenci bilgisi nerede durur?', a: 'Öğrencinin kendi cihazında. Okula kendiliğinden ulaşmaz; öğrenci eşitlemeyi açarsa bile kilitli gider, biz içini okuyamayız. Öğretmen yalnız öğrencinin paylaştığını görür.' },
-      { q: 'Kurumsal anlaşma ya da ödeme gerekir mi?', a: 'Öğretmen ekranı ücretsizdir; okul için sözleşme, kayıt ya da ödeme yoktur. Öğrenci masası şu an ücretsiz; ileride öğrenci için yıllık ücret gelecek, önceden duyurulur.' },
+      { q: 'Kurumsal anlaşma ya da ödeme gerekir mi?', a: 'Öğretmen ekranı ücretsizdir; okul için sözleşme, kayıt ya da ödeme yoktur. Öğrenci masası ücretsiz; ileride öğrenci için yıllık ücret gelecek, önceden duyurulur.' },
       { q: 'Rehber öğretmenlerimiz güçlü yanları ve ilgi alanlarını nasıl kullanır?', a: 'Öğrenci özetini rehber öğretmene de paylaşabilir. Bu bölümler görüşmeye başlamak için bir zemin sağlar; bir test ya da tanı değildir.' },
       { q: 'Öğrenciler birbirinin bilgisini görür mü?', a: 'Hayır. Öğrenciler birbirini görmez ve sıralamaz; puan tablosu ve öğrenciler arası mesaj yoktur.' },
       { q: 'MEB genelgesiyle nasıl bir arada kullanılır?', a: 'Çalışma Masası öğrencinin kendi çalışma aracıdır; okulun resmî ödev ve duyuru kanalının yerine geçmez. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; mesajlaşma grubundan ek çalışma gönderilmez (MEB 2026-2027 genelgesi).' },
@@ -136,7 +136,7 @@
   /* Ücret sözümüz (başkan 11.12): rakam ve tarih duyuru gününde (≥3 ay önce) yazılır; şimdi yazılmaz. */
   var UCRET = {
     baslik: 'Ücret sözümüz',
-    giris: 'Çalışma Masası şu an ücretsiz. Sunucu ve geliştirme masrafını karşılamak için ileride yıllık bir ücret gelecek. Söz veriyoruz:',
+    giris: 'Çalışma Masası ücretsiz. Sunucu ve geliştirme masrafını karşılamak için ileride yıllık bir ücret gelecek. Söz veriyoruz:',
     maddeler: [
       ['Önceden haber.', 'Ücret gelmeden en az üç ay önce masada ve sitede açıkça duyururuz.'],
       ['Herkese aynı, cebe uygun.', 'Bir ailenin karşılayabileceği tek bir yıllık ücret olur; kardeşler aynı telefonda ek ücret ödemez.'],
@@ -150,7 +150,7 @@
 
   var SOZ = [
     'Senin yerine düşünmez, düşünmeni kolaylaştırır: masa senin yerine soru çözmez, cevap vermez.',
-    'Bütçe dostu: bugün ücretsiz, ileride herkese aynı ve cebe uygun yıllık ücret. Reklam yok. Masa hiçbir şirkete satılmaz.',
+    'Bütçe dostu: ücretsiz, ileride herkese aynı ve cebe uygun yıllık ücret. Reklam yok. Masa hiçbir şirkete satılmaz.',
     'Öğrencinin bilgileri satılmaz, kimseyle paylaşılmaz. Kayıtlar öğrencinin cihazında durur; neyi kime göstereceğine öğrenci karar verir; 18 yaşından küçükse velisiyle birlikte.',
     'Herkes kendi yolunda: öğrenciler birbirini görmez ve sıralamaz; puan tablosu ve öğrenciler arası mesaj yok.',
     'Hedefimiz: Kahyon’un eğitim vakfını kurmak. Çalışma Masası hiçbir zaman satılmayacak; vakıf kurulunca masa ve öğrenci desteği onun çatısı altında sürecek.',
@@ -215,7 +215,7 @@
   var MEKTUP = [
     'Ben de sınavlara hazırlandım. En zor anlarımdan biri, masaya oturup “bugün hangi dersten başlayacağım?” sorusuna cevap bulamamaktı. Sevdiğim derse kayıyor, ötekini erteliyordum; emeğimin nereye gittiğini göremiyordum.',
     'Çalışma Masası’nı bunun için kurduk. Her gün nereden başlayacağını göstersin, emeğin kaybolmasın, ama düşünmek ve karar vermek hep sende kalsın.',
-    'Herkesin dershaneye, özel derse imkânı yok; biliyorum. Bu yüzden masa bütçe dostu kalacak: bugün ücretsiz, ileride bir ücret gelse bile herkesin karşılayabileceği kadar. Reklam yok, bu masa hiçbir şirkete satılmayacak, bilgilerin senin cihazında duracak.',
+    'Herkesin dershaneye, özel derse imkânı yok; biliyorum. Bu yüzden masa bütçe dostu kalacak: ücretsiz, ileride bir ücret gelse bile herkesin karşılayabileceği kadar. Reklam yok, bu masa hiçbir şirkete satılmayacak, bilgilerin senin cihazında duracak.',
     'Hedefimiz büyük: bir gün bu masayı, imkânı kısıtlı gençlere de açık bir eğitim vakfının çatısı altına taşımak.',
     'Sana kolay gelsin. Yolun açık olsun.'
   ];
@@ -528,7 +528,7 @@
       });
       kok.appendChild(el('div', { class: 'ks-bar' }, el('div', { class: 'ks-bar-ic' },
         el('button', { type: 'button', class: 'ks-bar-ad', 'aria-label': 'Ana sayfa' }, logo('ks-logo-k'), el('span', null, 'Kahyon', el('span', { class: 'ks-bar-alt' }, ' Çalışma Masası'))),
-        nav, gec)));
+        nav, el('div', { class: 'ks-bar-sag' }, CM.veri && CM.veri.temaDugmesi ? CM.veri.temaDugmesi() : null, gec))));
       kok.querySelector('.ks-bar-ad').addEventListener('click', function () { sayfaAc('ana', true); });
       kok.appendChild(ic);
       var ekran = el('div', { class: 'ks-ekran' });
@@ -674,7 +674,7 @@
         var dug = [], res = [], nok = [], sira = 0, dur = false, zaman = null, gorunur = false, gozcu = null;
         var az = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         TUR.forEach(function (x, i) {
-          var b = el('button', { type: 'button', class: 'ks-tur-sekme', role: 'tab', 'aria-selected': 'false', 'aria-controls': 'ksTurEkran', tabindex: '-1' });
+          var b = el('button', { type: 'button', class: 'ks-tur-sekme', role: 'tab', 'aria-selected': 'false', 'aria-controls': 'ksTurEkran', tabindex: '-1', 'aria-label': x.b, title: x.b });
           var s = el('span', { class: 'ks-tur-sekme-simge', 'aria-hidden': 'true' }); s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + TUR_SIMGE[x.r] + '</svg>';
           b.appendChild(s); b.appendChild(el('span', { class: 'ks-tur-sekme-ad' }, { deneme: 'Deneme', plan: 'Plan', konu: 'Konular', odak: 'Odak', paylas: 'Paylaş' }[x.r]));
           b.appendChild(el('span', { class: 'ks-tur-ilerleme', 'aria-hidden': 'true' }));

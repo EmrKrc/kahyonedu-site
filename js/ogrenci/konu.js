@@ -9,6 +9,7 @@
 
   var suzgec = 'hepsi';     // ders görünümünde durum süzgeci
   var odakKonu = null;      // çizimden sonra kaydırılıp odaklanacak konu
+  var vurguKonu = null;     // başka ekrandan "konuya git" ile gelinen, vurgulanan konu
   var aramaMetni = '';
   var gecerliOnbellek = null;
 
@@ -116,9 +117,14 @@
     bilgiler.push(el('p', { class: 'ikincil' }, basari ? 'Son 30 günde bu konuda ' + basari.n + ' soru: ' + basari.d + ' doğru, ' + basari.y + ' yanlış, ' + basari.b + ' boş → %' + Math.round(basari.d / basari.n * 100) + '.' : 'Son 30 günde bu konuda test kaydı yok.'));
     var D = [];
     function dugme(ad, s) { s.sinif = 'tam'; D.push(ui.dugme(ad, s)); }
+    /* Konuya bağlı geçişler: video → test → tekrar (video yalnız bu konuya bağlanmış video varsa). */
+    var vidSay = (V.al('videolar', []) || []).filter(function (x) { return x && x.konu === konu.id; }).length;
+    if (vidSay && CM.ekran.var('video')) dugme('Videosu' + (vidSay > 1 ? ' (' + vidSay + ')' : ''), { tur: 'ikinci', simge: 'video', etiket: konu.ad + ': bu konunun videosu', tikla: yap(function () { CM.ekran.git('video', { konu: konu.id }); }) });
+    if (h === 0 && takip.tekrarGir) dugme('Tekrara ekle', { tur: 'ikinci', simge: 'tekrar', etiket: konu.ad + ': tekrar listesine ekle', tikla: yap(function () { takip.tekrarGir(konu.id).then(function () { CM.ekran.yenile(); }); }) });
+    else if (h === 1 && CM.ekran.var('tekrar')) dugme('Tekrarda', { tur: 'sade', simge: 'tik', etiket: konu.ad + ': tekrar listesinde, tekrar ekranını aç', tikla: yap(function () { CM.ekran.git('tekrar', konu.id); }) });
     if (h === 0) dugme('Çalıştım', { tur: 'ana', simge: 'tik', tikla: yap(function () { takip.calisildiYap(konu.id); }) });
     if (h === 1 && k.sonraki && k.sonraki <= bugun && CM.ekran.var('tekrar')) dugme('Tekrar et', { tur: 'ana', simge: 'tekrar', tikla: yap(function () { CM.ekran.git('tekrar', konu.id); }) });
-    if (CM.ekran.var('test')) dugme('Bu konudan test kaydı gir', { tur: 'ikinci', simge: 'test', tikla: yap(function () { CM.ekran.git('test', { ders: ders, konu: konu.id }); }) });
+    if (CM.ekran.var('test')) dugme('Test çöz', { tur: 'ikinci', simge: 'test', etiket: konu.ad + ': bu konudan test çöz ve kaydet', tikla: yap(function () { CM.ekran.git('test', { ders: ders, konu: konu.id }); }) });
     if (h < 2) dugme('Bu konuyu zaten biliyorum', { tur: 'ikinci', tikla: yap(function () { takip.pekistiYap(konu.id); }) });
     if (h === 2 && k.el) dugme('Pekişti işaretini geri al', { tur: 'ikinci', tikla: yap(function () { takip.pekistiGeriAl(konu.id); }) });
     if (h > 0) dugme('Başlanmadı olarak işaretle', { tur: 'sade', tikla: yap(function () { takip.baslanmadiYap(konu.id); }) });
@@ -189,7 +195,7 @@
     var ty = tekrarYazi(k, bugun); if (ty) alt.push(ty);
     if (basari[konu.id]) alt.push('testlerde ' + yuzde(basari[konu.id]));
     var zamani = h === 1 && k.sonraki && k.sonraki <= bugun;
-    return el('div', { class: 'tk-konu-satir', data: { id: konu.id } },
+    return el('div', { class: 'tk-konu-satir' + (vurguKonu === konu.id ? ' tk-vurgulu' : ''), data: { id: konu.id } },
       el('button', {
         type: 'button', class: 'tk-hal-dugme',
         'aria-label': konu.ad + ': ' + durumAd(h).toLocaleLowerCase('tr') + (h === 0 ? '. Çalıştım olarak işaretle' : '. Seçenekleri aç'),
@@ -308,6 +314,12 @@
     }
     var dersler = S.dersler(), K = V.al('konular', {}) || {}, ozet = takip.konuOzet(), basari = takip.konuBasari();
     var secili = typeof param === 'string' && dersler.some(function (d) { return d.kod === param; }) ? param : null;
+    /* Başka ekrandan konu kimliğiyle gelinirse: o dersin konu listesi açılır, konu vurgulanır ve görünür yere kaydırılır. */
+    vurguKonu = null;
+    if (!secili && typeof param === 'string' && param) {
+      var kk = null; try { kk = S.konu(param); } catch (e) { kk = null; }
+      if (kk && kk.ders && dersler.some(function (d) { return d.kod === kk.ders; })) { secili = kk.ders; vurguKonu = param; odakKonu = param; suzgec = 'hepsi'; }
+    }
     var varsayilan = secili || (ozet.son ? ozet.son.ders : (dersler[0] && dersler[0].kod));
     var kok = el('div', { class: 'tk-konu' + (secili ? ' tk-secili' : '') }), sol = el('div', { class: 'yigin genis tk-konu-sol' });
 

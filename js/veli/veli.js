@@ -58,7 +58,7 @@
     if (t === 'acik' || t === 'koyu') kok.setAttribute('data-tema', t); else kok.removeAttribute('data-tema');
     var koyu = t === 'koyu' || (t !== 'acik' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', koyu ? '#011a21' : '#F2F5F3');
+    if (m) m.setAttribute('content', koyu ? '#011a21' : '#F7F5F0');
   }
 
   /* ---------- gelen bağlantı ---------- */

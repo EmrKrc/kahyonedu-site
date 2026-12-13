@@ -60,6 +60,9 @@
       el('div', { class: 'ayar-satir' },
         el('div', el('span', 'Açılışı kısa göster'), el('small', 'Masanın kuruluşu her açılışta kısa geçer. Kapalıyken günün ilk açılışında tam oynar.')),
         ui.anahtar({ acik: !!a.acilisKisa, etiket: 'Açılışı kısa göster', degisti: function (v) { ayarKoy('acilisKisa', v); } })),
+      el('div', { class: 'ayar-satir' },
+        el('div', el('span', 'Bütün ekranları her zaman göster'), el('small', 'Kapalıyken menüde yalnız temel ekranlar durur; gerisi “Tüm ekranlar”dadır. Açıkken bütün ekranlar menüde sıralanır.')),
+        ui.anahtar({ acik: a.menuTumu === true, etiket: 'Bütün ekranları her zaman göster', degisti: function (v) { ayarKoy('menuTumu', !!v); } })),
       videoOnaySatir(a));
   }
   /* ---------- okuma kolaylığı ---------- */
@@ -272,7 +275,7 @@
     return el('section', { class: 'kart', 'aria-label': 'Hakkında ve gizlilik' },
       ui.baslik('kilit', 'Hakkında ve gizlilik'),
       el('ul', { class: 'madde-liste' },
-        m('Şu an ücretsiz; ileride yıllık bir ücret gelirse önceden duyurulur, kayıtların kilitlenmez.'),
+        m('Ücretsiz; ileride yıllık bir ücret gelirse önceden duyurulur, kayıtların kilitlenmez.'),
         m('Reklam, izleme ve mesajlaşma yok.'),
         m('Kayıtların bu cihazda durur; hesap açman gerekmez. Okul, telefon, e-posta, doğum tarihi sormuyoruz.'),
         m('Uygulama kendiliğinden yalnız kendi sayfalarımızdaki sınav ve soru bilgisini yükler; kayıtların, cihazlarını bağlamadıkça hiçbir yere gönderilmez; bağlarsan yalnız kilitli olarak gider. Bunların dışında yalnız senin tıkladığın dış bağlantılar ve açıkça onayladığın video oynatıcı vardır.'),

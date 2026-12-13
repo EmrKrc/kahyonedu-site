@@ -9,7 +9,7 @@
 @keyframes kk-acil{0%{opacity:1;transform:none}100%{opacity:.0;transform:translate3d(0,-8px,0) scale(1.02)}}
 
 #kisiKapi .kk-kutu{animation:kk-yuksel .55s cubic-bezier(.2,.8,.2,1) both;position:relative}
-#kisiKapi .kk-kutu::before{content:"";position:absolute;inset:-1px;border-radius:22px;pointer-events:none;box-shadow:0 0 0 1px rgba(112,228,192,.18),0 0 38px rgba(112,228,192,.12);animation:kk-nefes 7s ease-in-out infinite}
+#kisiKapi .kk-kutu::before{content:"";position:absolute;inset:-1px;border-radius:22px;pointer-events:none;box-shadow:0 0 0 1px color-mix(in srgb,var(--vurgu) 18%,transparent),0 0 38px color-mix(in srgb,var(--vurgu) 12%,transparent);animation:kk-nefes 7s ease-in-out infinite}
 #kisiKapi .kk-kutu.kk-acildi{animation:kk-acil .42s ease-in both}
 #kisiKapi h1{letter-spacing:.2px}
 #kisiKapi .kk-liste li{animation:kk-kart-gir .5s cubic-bezier(.2,.8,.2,1) both}

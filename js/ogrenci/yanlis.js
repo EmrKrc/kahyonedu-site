@@ -206,6 +206,7 @@
       secenek.eylem ? eylemAlani(y, d) : null,
       el('div', { class: 'dugmeler' },
         ui.dugme(y.not ? 'Düzelt' : 'Not ekle', { tur: 'sade', simge: 'kalem', etiket: ad + ': ' + (y.not ? 'düzelt' : 'not ekle'), tikla: function () { takip.yanlisPencere(y); } }),
+        y.konu && konuAd(y.konu) && CM.ekran.var('konu') ? ui.dugme('Bu konuya bak', { tur: 'sade', simge: 'kitap', etiket: ad + ': bu konuya bak', tikla: function () { CM.ekran.git('konu', y.konu); } }) : null,
         CM.disders ? hocayaDugme(y, ad) : null,
         ui.dugme('Artık gerek yok, kapat', { tur: 'sade', simge: 'tik', etiket: ad + ': kaydı kapat', tikla: function () {
           yaz(y, function (x) { x.cozuldu = bugun; }, ad + ' kapatıldı.');

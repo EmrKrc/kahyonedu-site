@@ -334,6 +334,11 @@
       el('form', { class: 'yigin', novalidate: '', on: { submit: kaydet } }, f.oge,
         ui.dugme('Kaydet', { tur: 'ana', simge: 'tik', tip: 'submit', sinif: 'tam' })));
   }
+  /* Yanlışı olan ve konusu bilinen kayıt için "Bu konuya bak": Konular ekranında o konuyu vurgulu açar. */
+  function konuyaBak(t, kapat) {
+    if (!t || !(t.y > 0) || !t.konu || !konuAd(t.konu) || !CM.ekran.var('konu')) return null;
+    return ui.dugme('Bu konuya bak', { tur: 'sade', simge: 'kitap', sinif: 'tk-konuya-bak', etiket: konuAd(t.konu) + ': bu konuya bak', tikla: function () { if (kapat) kapat(); CM.ekran.git('konu', t.konu); return false; } });
+  }
   function duzenlePencere(t) {
     var f = testForm(t), nedenSatir = null, p;
     if (t.y > 0) nedenSatir = el('div', { class: 'sira ara' },
@@ -350,7 +355,7 @@
       } });
     }
     p = ui.pencere({
-      baslik: 'Test kaydını düzelt', icerik: [f.oge, nedenSatir, hocaDugme],
+      baslik: 'Test kaydını düzelt', icerik: [f.oge, nedenSatir, konuyaBak(t, function () { p.kapat(); }), hocaDugme],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' },
         { ad: 'Sil', tur: 'sade', tikla: function () { return takip.testSil(t.id); } },
         { ad: 'Kaydet', tur: 'ana', tikla: function () {
@@ -408,11 +413,13 @@
           if (t.dk) alt.push(T.dkYaz(t.dk));
           if (t.kaynak) alt.push(t.kaynak);
           if (t.neden) alt.push('yanlış nedeni: ' + nedenAd(t.neden).toLocaleLowerCase('tr'));
-          return ui.satir({
+          var satirEl = ui.satir({
             baslik: dersAd(t.ders) + (konuAd(t.konu) ? ' · ' + konuAd(t.konu) : ''), alt: alt.join(' · '), sag: 'net ' + ui.sayi(S.net(t.d, t.y), 2),
             etiket: dersAd(t.ders) + (konuAd(t.konu) ? ', ' + konuAd(t.konu) : '') + ': ' + n + ' soru, ' + dybUzun(t) + ', net ' + ui.sayi(S.net(t.d, t.y), 2) + '. Düzelt',
             tikla: function () { duzenlePencere(t); }
           });
+          var bak = konuyaBak(t, null);
+          return bak ? el('div', { class: 'tk-satir-yan' }, satirEl, bak) : satirEl;
         }))));
     });
     if (sira.length > gosterGun) kart.appendChild(el('div', ui.dugme('Daha eski günleri göster (' + (sira.length - gosterGun) + ' gün)', { tur: 'ikinci', tikla: function () { gosterGun += 30; yenile(); } })));

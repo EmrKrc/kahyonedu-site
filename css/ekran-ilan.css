@@ -70,7 +70,7 @@
 .il-oz-adim li{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2);color:var(--yazi2);font-size:.875rem;font-weight:600;line-height:1.3}
 .il-oz-no{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--kenar);background:var(--yuzey);color:var(--yazi2);font-size:.875rem;font-weight:700;line-height:1}
 .il-oz-adim li.il-oz-simdi{border-color:var(--vurgu);background:var(--vurgu-zemin);color:var(--vurgu-yazi)}
-.il-oz-simdi .il-oz-no{border-color:var(--vurgu);background:var(--vurgu);color:var(--vurgu-ustu)}
+.il-oz-simdi .il-oz-no{border-color:var(--ana);background:var(--ana);color:var(--ana-ustu)}
 .il-oz-bitti .il-oz-no{border-color:var(--vurgu);color:var(--vurgu-yazi)}
 /* dar ekran: tek satır; yalnız sıradaki adımın yazısı görünür (ötekiler ekran okuyucuda kalır) */
 @media (max-width:600px){.il-oz-adim{display:flex;gap:6px}.il-oz-adim li{position:relative;flex:none;padding:6px 8px}.il-oz-adim li.il-oz-simdi{flex:1 1 0}.il-oz-adim li:not(.il-oz-simdi)>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}

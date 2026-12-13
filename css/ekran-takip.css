@@ -114,10 +114,10 @@
 .tk-soru.kucuk{font-size:1rem}
 .tk-sik{align-items:center}
 .tk-harf{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--kenar);font-weight:700;font-size:.9375rem}
-.secenek.tk-sik[aria-pressed="true"] .tk-harf{border-color:var(--vurgu);background:var(--vurgu);color:var(--vurgu-ustu)}
+.secenek.tk-sik[aria-pressed="true"] .tk-harf{border-color:var(--ana);background:var(--ana);color:var(--ana-ustu)}
 .secenek.tk-sik[aria-disabled="true"]{cursor:default}
 .secenek.tk-sik.dogru{border-color:var(--vurgu);background:var(--vurgu-zemin);box-shadow:inset 0 0 0 1px var(--vurgu)}
-.secenek.tk-sik.dogru .tk-harf{border-color:var(--vurgu);background:var(--vurgu);color:var(--vurgu-ustu)}
+.secenek.tk-sik.dogru .tk-harf{border-color:var(--ana);background:var(--ana);color:var(--ana-ustu)}
 .secenek.tk-sik.yanlis,.secenek.tk-sik.yanlis[aria-pressed="true"]{border-color:var(--kirmizi);background:var(--kirmizi-zemin);box-shadow:inset 0 0 0 1px var(--kirmizi)}
 .secenek.tk-sik.yanlis .tk-harf{border-color:var(--kirmizi);background:var(--kirmizi);color:var(--kirmizi-ustu)}
 /* masa.css'te boş durum sınıfı (.bos) ile grafik sütunu türü (.cubuk-sutun.bos) aynı adı taşıyor; sütuna boş durumun iç boşluğu bulaşmasın. */

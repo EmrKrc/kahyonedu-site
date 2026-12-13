@@ -197,7 +197,7 @@
   takip.tekrarGir = function (id) {
     var c = baglam(), bugun = T.bugun(), k = (V.al('konular', {}) || {})[id];
     if (k && +k.d >= 1) return Promise.resolve(false);
-    return konuYaz(id, function () { return { d: 1, b: 0, son: bugun, sonraki: H.tarih(bugun, 1, c) }; }, konuAd(id) + ' Tekrar listene eklendi.').then(function () { return true; });
+    return konuYaz(id, function () { return { d: 1, b: 0, son: bugun, sonraki: H.tarih(bugun, 1, c) }; }, konuAd(id) + ' tekrar listene eklendi.').then(function () { return true; });
   };
 
   /* "Önce hatırla, sonra bak": kitaba bakmadan aklında kalanı yaz (atlanabilir), sonra kontrol et ve kendini değerlendir. Yazılan metin kaydedilmez. */
@@ -292,7 +292,8 @@
         ui.dugme('İyi', { tur: 'ikinci', simge: 'tik', etiket: x.ad + ': iyi hatırladım', tikla: function () { takip.tekrarDerece(x.id, 3); } }),
         ui.dugme('Kolay', { tur: 'ikinci', etiket: x.ad + ': kolaydı', tikla: function () { takip.tekrarDerece(x.id, 4); } })),
       ui.dugme('Tahminle buldum', { tur: 'sade', etiket: x.ad + ': tahminle buldum, öğrenilmiş sayılmasın', tikla: function () { takip.tekrarTahmin(x.id); } }),
-      ui.dugme('Kısa test sonucu gir', { tur: 'sade', simge: 'test', etiket: x.ad + ': kısa test sonucu gir', tikla: function () { testPencere(x); } }));
+      ui.dugme('Kısa test sonucu gir', { tur: 'sade', simge: 'test', etiket: x.ad + ': kısa test sonucu gir', tikla: function () { testPencere(x); } }),
+      CM.ekran.var('konu') ? ui.dugme('Konuya git', { tur: 'sade', simge: 'kitap', etiket: x.ad + ': konu sayfasına git', tikla: function () { CM.ekran.git('konu', x.id); } }) : null);
   }
   function tekrarOge(x, bugun, vurgu) {
     return el('div', { class: 'tk-tekrar-oge' + (vurgu ? ' vurgu' : ''), data: { id: x.id }, tabindex: vurgu ? '-1' : null },

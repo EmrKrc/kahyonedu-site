@@ -248,12 +248,50 @@
     if (gv && gv.classList) { gv.classList.toggle('okuma-harf', hizli.al('harf', false) === true); gv.classList.toggle('okuma-satir', hizli.al('satirAralik', false) === true); }
     var koyu = t === 'koyu' || (t !== 'acik' && t !== 'kontrast' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', t === 'kontrast' ? '#000000' : (koyu ? '#011a21' : '#F2F5F3'));
+    if (m) m.setAttribute('content', t === 'kontrast' ? '#000000' : (koyu ? '#011a21' : '#F7F5F0'));
+    temaDugmeGuncelle();
   }
   temaUygula();
   if (window.matchMedia) {
     try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', temaUygula); } catch (e) { /* eski tarayıcı */ }
   }
+
+  /* Güneş/ay düğmesi (açık ⇄ koyu). Seçim Ayarlar'daki tema ayarına yazılır (aynı anahtar: hızlı 'tema' + profil ayarı);
+     varsayılan "Cihaza uy" kalır, düğmeye basılana kadar hiçbir şey kaydedilmez. Düğme [data-tema-dugme] ile işaretlenir. */
+  var IK_GUNES = '<svg class="ik" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>';
+  var IK_AY = '<svg class="ik" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M20 14.2A8.5 8.5 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.2z"/></svg>';
+  function temaKoyuMu() {
+    var t = hizli.al('tema', 'oto');
+    return t === 'koyu' || t === 'kontrast' || (t !== 'acik' && !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function temaDugmeGuncelle() {
+    if (!IK_AY) return;   // ilk çağrı simgeler tanımlanmadan önce gelebilir
+    var koyu = temaKoyuMu(), l = document.querySelectorAll ? document.querySelectorAll('[data-tema-dugme]') : [], i, d, ad = koyu ? 'Açık temaya geç' : 'Koyu temaya geç';
+    for (i = 0; i < l.length; i++) {
+      d = l[i];
+      d.setAttribute('aria-label', ad); d.setAttribute('title', ad);
+      if (d.getAttribute('data-ik') !== (koyu ? 'g' : 'a')) { d.innerHTML = koyu ? IK_GUNES : IK_AY; d.setAttribute('data-ik', koyu ? 'g' : 'a'); }
+    }
+  }
+  function temaDegistir() {
+    var hedef = temaKoyuMu() ? 'acik' : 'koyu';
+    hizli.koy('tema', hedef); temaUygula();
+    try { var s = V.degistir('ayarlar', function (a) { a.tema = hedef; }, {}); if (s && s.catch) s.catch(function () { /* profil henüz açık değil: hızlı ayar yeter */ }); } catch (e) { /* yok say */ }
+  }
+  function temaDugmesi() {
+    var d = document.createElement('button');
+    d.type = 'button'; d.className = 'tema-dugme'; d.setAttribute('data-tema-dugme', '');
+    temaDugmeGuncelle.call(null); d.innerHTML = ''; d.setAttribute('data-ik', '');
+    var koyu = temaKoyuMu(); d.innerHTML = koyu ? IK_GUNES : IK_AY; d.setAttribute('data-ik', koyu ? 'g' : 'a');
+    var ad = koyu ? 'Açık temaya geç' : 'Koyu temaya geç'; d.setAttribute('aria-label', ad); d.setAttribute('title', ad);
+    return d;
+  }
+  document.addEventListener('click', function (e) {
+    var d = e.target && e.target.closest ? e.target.closest('[data-tema-dugme]') : null;
+    if (d) temaDegistir();
+  });
+  temaDugmeGuncelle();
+  document.addEventListener('DOMContentLoaded', temaDugmeGuncelle);
 
   /* ---------- IndexedDB ---------- */
   function dbAc() {
@@ -439,6 +477,9 @@
     degisiklikGunlugu: [],  // [{ad, zaman}] en çok 200
     hizli: hizli,
     temaUygula: temaUygula,
+    temaDegistir: temaDegistir,
+    temaDugmesi: temaDugmesi,
+    temaKoyuMu: temaKoyuMu,
 
     hazirla: function () {
       if (hazirSoz) return hazirSoz;

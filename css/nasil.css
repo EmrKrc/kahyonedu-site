@@ -1,7 +1,7 @@
 /* Kahyon Çalışma Masası · "Nasıl kullanılır?" (öğrenci ekranı + nasil/ sayfası). Gövde 16 px, ikincil 14 px, dokunma 44 px. */
 .ns-giris p{font-size:1rem;line-height:1.5}
 .ns-atla{display:flex;flex-wrap:wrap;gap:8px}
-.ns-atla .dugme{min-height:44px}
+.ns-atla .dugme{min-height:48px}
 .ns-atla .ns-hepsi{margin-left:auto}
 @media (max-width:560px){.ns-atla .ns-hepsi{margin-left:0;flex:1 1 100%}}
 .ns-grup{scroll-margin-top:calc(var(--ust-boy) + var(--ustg) + 12px);gap:8px}
