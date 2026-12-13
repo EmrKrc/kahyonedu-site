@@ -138,7 +138,7 @@
       kap.appendChild(ui.bos({ simge: 'uyari', baslik: 'Bu ekran açılamadı', metin: 'Sayfayı yenilemeyi dene. Kayıtların yerinde duruyor.', eylem: { ad: 'Sayfayı yenile', tikla: function () { window.location.reload(); } } }));
     }
     if (acikBolum && acikBolum.length) acikGeriAc(kap, acikBolum);
-    window.scrollTo(0, eskiKonum);
+    if (!yeniden && CM.kay) CM.kay(eskiKonum, false); else window.scrollTo(0, eskiKonum);
     if (yeniden) requestAnimationFrame(function () { if (Math.abs(window.scrollY - eskiKonum) > 2) window.scrollTo(0, eskiKonum); });
     if (!ilkCizim && !yeniden) { try { baslikEl.focus({ preventScroll: true }); } catch (x) { /* yok say */ } }
     ilkCizim = false;

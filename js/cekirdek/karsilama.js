@@ -803,7 +803,11 @@
         var gg = gecis2(kod); gec.textContent = gg.ad; gecF = gg.f; satirDenetle();
         Object.keys(navDugme).forEach(function (x) { if (x === kod) navDugme[x].setAttribute('aria-current', 'page'); else navDugme[x].removeAttribute('aria-current'); });
         var d = navDugme[kod];
-        if (d && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = d.offsetLeft - (nav.clientWidth - d.offsetWidth) / 2;
+        /* Menü yana taşıyorsa seçilen düğme yalnız görünmüyorsa kaydırılır (görünüyorsa menü yerinde kalır, düğmeler parmağın altından kaçmaz). */
+        if (d && nav.scrollWidth > nav.clientWidth) {
+          var sol = d.offsetLeft, sag = sol + d.offsetWidth;   // nav position:relative: offsetLeft menüye göre
+          if (sol < nav.scrollLeft) nav.scrollLeft = Math.max(0, sol - 12); else if (sag > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = sag - nav.clientWidth + 12;
+        }
         if (gizliDinle) { gizliDinle(); gizliDinle = null; }
         while (ekran.firstChild) ekran.removeChild(ekran.firstChild);
         var s = el('div', { class: 'ks-sayfa ks-sayfa-' + kod });
@@ -811,7 +815,7 @@
         s.appendChild(sayfaSonu(kod));
         ekran.appendChild(s);
         if (!hareketsiz()) { s.classList.add('ks-gecis'); }
-        window.scrollTo(0, 0);
+        if (CM.kay) CM.kay(0, false); else window.scrollTo(0, 0);
         if (odak) { var h = s.querySelector('.ks-h1'); if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } } }
       }
 
@@ -864,6 +868,13 @@
       /* Karşılama belgenin kendi kaydırmasını kullanır: açıkken uygulama gövdesi gizlidir (CSS: body.ks-acik), kapanınca eski düzen ve kaydırma konumu geri gelir. */
       document.body.classList.add('ks-acik');
       document.body.appendChild(kok);
+      /* Sağ üst düğmenin yazısı sayfaya göre değişir; genişliği değişince ortadaki menü kayıyor, peş peşe basışlar boşa geliyordu (13.12).
+         Düğme en uzun yazının genişliğinde sabitlenir. */
+      (function () {
+        var L = [o.son].concat(Object.keys(ETIKET).map(function (k) { return ETIKET[k]; })).filter(Boolean), enGenis = 0, ilkYazi = gec.textContent;
+        L.forEach(function (y) { gec.textContent = y; enGenis = Math.max(enGenis, gec.getBoundingClientRect().width); });
+        gec.textContent = ilkYazi; if (enGenis) gec.style.minWidth = Math.ceil(enGenis) + 'px';
+      })();
       var ilk = o.sayfa || (o.rol && o.rol !== 'ogrenci' && CIZ[o.rol] ? o.rol : 'ana');
       sayfaAc(ilk, true);
     });
