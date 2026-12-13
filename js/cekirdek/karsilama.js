@@ -646,6 +646,65 @@
       }
       function rolBul(kod) { return ROLLER.filter(function (x) { return x.kod === kod; })[0]; }
 
+      /* ---- telefon turu: masanın gerçek ekranları (13.12) ----
+         Solda 5 adım, ortada telefon çerçevesinde gerçek ekran görüntüsü, sağda açıklama + PC'de karekod.
+         Görünürken 5 sn'de bir kendiliğinden ilerler; bir adıma dokunulunca durur. Hareket azaltılmışsa hiç ilerlemez. */
+      var TUR = [
+        { r: 'deneme', b: 'Denemeler', k: 'Denemeni gir, değişimi gör.', m: 'Doğru, yanlış ve boşunu yazarsın; masa netini hesaplar, önceki denemelerinle karşılaştırır ve en çok ilerlediğin dersi söyler. Kimseyle kıyaslamaz.' },
+        { r: 'plan', b: 'Haftalık plan', k: 'Planı masa önersin, sen düzelt.', m: 'Sınavına ve boş günlerine göre haftalık planı çıkarır. Çalıştıkça çubuklar dolar; yetişmeyen gün sonraki haftaya yük olmaz.' },
+        { r: 'konu', b: 'Konular', k: 'Bitirdiğin konuyu işaretle.', m: 'Sınavının bütün konuları hazır. Bitirdiğini işaretlersin; masa tekrar günlerini sana hatırlatır.' },
+        { r: 'odak', b: 'Odak modu', k: 'Sayacı başlat, telefonu bırak.', m: 'Süreyi ve molayı seçersin. Süre bitince çalışman kendiliğinden kaydedilir ve bugünkü çalışmana eklenir.' },
+        { r: 'paylas', b: 'Paylaş', k: 'İstersen veline ya da öğretmenine göster.', m: 'Ne gideceğini sen seçersin. Veli ve öğretmen yalnız senin paylaştığını görür; paylaşmazsan kimse görmez.' }
+      ];
+      function telefonTur() {
+        var bol = bolum('Masada neler var?', 'ks-tur');
+        bol.appendChild(el('p', { class: 'ks-not' }, 'Aşağıdakiler masanın gerçek ekranları. Bir adıma dokun, telefonda o ekranı gör.'));
+        var izgara = el('div', { class: 'ks-tur-izgara' });
+        var liste = el('ol', { class: 'ks-tur-adimlar' });
+        var ekran = el('div', { class: 'ks-tur-ekran' });
+        var yanB = el('h3', { class: 'ks-tur-yan-b', 'aria-live': 'polite' }), yanM = el('p', { class: 'ks-tur-yan-m' });
+        var dug = [], res = [], sira = 0, dur = false, zaman = null, gorunur = false;
+        var az = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        TUR.forEach(function (x, i) {
+          var b = el('button', { type: 'button', class: 'ks-tur-adim', 'aria-pressed': 'false' },
+            el('span', { class: 'ks-tur-no', 'aria-hidden': 'true' }, String(i + 1)),
+            el('span', { class: 'ks-tur-yazi' }, el('b', null, x.b), el('span', null, x.k)),
+            el('span', { class: 'ks-tur-ilerleme', 'aria-hidden': 'true' }));
+          b.addEventListener('click', function () { dur = true; sec(i); });
+          dug.push(b); liste.appendChild(el('li', null, b));
+          var im = el('img', { src: (CM.KOK || '') + 'img/tur/' + x.r + '.webp', alt: 'Masada ' + x.b + ' ekranı', width: '390', height: '844', loading: i === 0 ? 'eager' : 'lazy', decoding: 'async', draggable: 'false' });
+          res.push(im); ekran.appendChild(im);
+        });
+        function sec(i) {
+          sira = i;
+          dug.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); b.classList.toggle('oto', j === i && !dur && !az); });
+          res.forEach(function (im, j) { im.classList.toggle('acik', j === i); if (j === i + 1) im.loading = 'eager'; });
+          yanB.textContent = TUR[i].b; yanM.textContent = TUR[i].m;
+          if (liste.scrollWidth > liste.clientWidth + 2) { var li = dug[i].parentNode; try { liste.scrollTo({ left: Math.max(0, li.offsetLeft - liste.offsetLeft - 8), behavior: az ? 'auto' : 'smooth' }); } catch (e) { liste.scrollLeft = li.offsetLeft - liste.offsetLeft; } }
+        }
+        function tik() {
+          if (!bol.isConnected) { clearInterval(zaman); zaman = null; if (gozcu) gozcu.disconnect(); return; }
+          if (dur || az || !gorunur || document.hidden) return;
+          sec((sira + 1) % TUR.length);
+        }
+        var telefon = el('div', { class: 'ks-tur-telefon', 'aria-hidden': 'false' }, el('div', { class: 'ks-tur-cerceve' }, el('span', { class: 'ks-tur-centik', 'aria-hidden': 'true' }), ekran));
+        var yan = el('div', { class: 'ks-tur-yan' }, el('p', { class: 'ks-tur-etiket' }, 'Seçili ekran'), yanB, yanM);
+        if (CM.qr && CM.qr.svg) {
+          try {
+            var q = el('div', { class: 'ks-tur-qr' });
+            q.innerHTML = CM.qr.svg('https://kahyonmasa.com.tr/', { kenar: 2, boyut: 132, duzey: 'M', etiket: 'kahyonmasa.com.tr karekodu' });
+            yan.appendChild(el('div', { class: 'ks-tur-qr-kap' }, q, el('p', null, el('b', null, 'Telefonunda aç'), el('span', null, 'Kamerayla okut; masa telefonunda açılır. Mağazadan indirmen gerekmez.'))));
+          } catch (e) { /* karekod çizilemezse yalnız açıklama kalır */ }
+        }
+        izgara.appendChild(liste); izgara.appendChild(telefon); izgara.appendChild(yan);
+        bol.appendChild(izgara);
+        sec(0);
+        var gozcu = null;
+        if ('IntersectionObserver' in window) { gozcu = new IntersectionObserver(function (E) { gorunur = E[0].isIntersecting; }, { threshold: 0.35 }); gozcu.observe(izgara); } else gorunur = true;
+        if (!az) zaman = setInterval(tik, 5000);
+        return bol;
+      }
+
       /* ---- sayfalar ---- */
       var CIZ = {};
       CIZ.ana = function (s) {
@@ -664,6 +723,8 @@
         var nk = el('ul', { class: 'ks-kartlar ks-kartlar-4' });
         NEDEN.forEach(function (x) { nk.appendChild(el('li', { class: 'ks-kart' }, el('h3', null, x.b), el('p', null, x.m))); });
         n.appendChild(nk); s.appendChild(n);
+
+        s.appendChild(telefonTur());
 
         var a = bolum('Masa nasıl çalışır?');
         a.appendChild(adimlar(ADIMLAR)); s.appendChild(a);
