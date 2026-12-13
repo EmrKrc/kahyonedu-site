@@ -9,10 +9,11 @@
   var GRUPLAR = [
     { kod: 'ogrenci', ad: 'Öğrenci', alt: 'Masanı kurmaktan yedek almaya kadar.', bolumler: [
       { ad: 'İlk gün: masanı kur', m: [
-        'İlk açılışta sırayla sınavını, sınav tarihini ve günlük çalışma hedefini seçersin. İstersen bir takma ad yazarsın.',
+        'İlk açılışta altı kısa adımlık bir tanıtım görürsün; sonra sınavını, sınav tarihini ve günlük çalışma hedefini seçersin. İstersen bir takma ad yazarsın.',
         'Her adımı atlayabilirsin. Hepsini sonradan Ayarlar’dan değiştirirsin.',
-        'Adın, okulun, telefonun, e-postan ve doğum tarihin sorulmaz. Hesap açman gerekmez, parola yoktur.',
-        'Telefonda alttaki çubuktan, bilgisayarda soldaki menüden ekranlar arasında gezersin. Telefonda diğer ekranlar “Daha” altındadır.'
+        'Adın, okulun, telefonun, e-postan ve doğum tarihin sorulmaz. Hesap açman gerekmez.',
+        'Telefonda alttaki çubuktan, bilgisayarda soldaki menüden ekranlar arasında gezersin. Telefonda diğer ekranlar “Daha” altındadır.',
+        'Daha › Masayı tanı: sınavına göre en çok işine yarayan ekranlar, her ekranın ne işe yaradığı ve masanın bağlandığı adresler. Tanıtımı oradan yeniden açarsın.'
       ] },
       { ad: '“Bugün senin dersin” nasıl seçilir?', m: [
         'Haftalık planında bugüne ders yazdıysan önce o gelir.',
@@ -86,6 +87,7 @@
       ] },
       { ad: 'KPSS ilan profili', m: [
         'Kamu ilanları ekranında öğrenim durumunu, puanını ve tercih ettiğin illeri girersin.',
+        'İstersen “Özgeçmişimden doldur” ile özgeçmiş metnini yapıştırırsın; önerileri tek tek onaylarsın. Metin yalnız o pencerede okunur; saklanmaz, hiçbir yere gönderilmez.',
         'İlanlar bu profile göre süzülür. Hiçbir ilan için “uygunsun” denmez; son karar için her zaman resmî ilanı okursun.',
         'Profilin yalnız bu cihazda durur. Veliye ya da öğretmene giden özete hiçbir zaman girmez.'
       ] },
@@ -141,6 +143,24 @@
         'Telefonda indirilen dosyaya dokunup “Takvime ekle”yi seçersin; bilgisayarda dosyayı takvim uygulamanda açarsın. Hatırlatmayı takvim uygulaman yapar.',
         'Çalışma Masası bildirim göndermez ve bu dosyayla ilgili hiçbir şey kaydetmez. Planı değiştirirsen dosyayı yeniden indirirsin; olaylar aynı kimlikle güncellenir.'
       ] },
+      { ad: 'Başka cihazımda devam et (eşitleme)', m: [
+        'İsteğe bağlıdır. Ayarlar › “Başka cihazımda devam et” › “Eşitlemeyi aç”. Açınca sana bir kurtarma kodu ve karekod gösterilir.',
+        'Öbür cihazında masayı aç, Ayarlar’da “Başka cihazdan al”a bas ve kodu yaz ya da karekodu okut. Kayıtlar birleşir, hiçbiri silinmez; sonra iki cihaz birbirine eşitlenir.',
+        'Kayıtların cihazında kilitlenip öyle gönderilir. Kilidin anahtarı kurtarma kodundadır ve yalnız sende durur; biz içini okuyamayız. Kodu kaybedersen biz de açamayız: bir kâğıda yazıp sakla, kimseye gösterme.',
+        'Eşitleme için masanın 4 haneli şifresi olmalı; şifresiz masada önce “Masanı şifreyle koru” açılır. Kodu göstermek ve eşitlemeyi kapatmak da şifre ister.',
+        '18 yaşından küçüksen eşitlemeyi velinle birlikte açarsın.',
+        'Yanlış soru fotoğrafları ve ayarların (görünüm, ses, veri tasarrufu) eşitlenmez. Eşitlemeyi kapatınca sunucudaki kilitli kopya silinir; kayıtların cihazlarında kalır.'
+      ] },
+      { ad: 'Videoda kaldığın yer', m: [
+        'Videoyu masada “Burada oynat” ile izlersen kaldığın dakika kendiliğinden yazılır; bir dahaki sefere video oradan başlar. Oynatma listesinde hangi videoda kaldığın da tutulur.',
+        'Dakika yazılamazsa oynatıcıyı kapatınca sorulur. “Aç” ile YouTube’da açarsan video da kaldığın dakikadan başlar.',
+        'Yarım kalan video Bugün ekranında “Devam et” ile karşına çıkar. Eşitlemeyi açtıysan kaldığın yer diğer cihazına da gelir.'
+      ] },
+      { ad: 'İpucu merdiveni', m: [
+        'Alıştırma sorularında cevaba bakmadan önce ipuçlarını sırayla açarsın: “Soru ne istiyor?”, “Hangi bilgi lazım?”, “İlk adım”. İlk adım, sen “Denedim” deyince açılır.',
+        'Cevap ve her şıkkın açıklaması en sonda, sen istersen görünür. Kaç ipucuyla çözdüğün yalnız sende kayıtlı kalır; puan yoktur.',
+        'Bugün ekranındaki “Bugün 1 soru” kartı her gün sınavına uygun bir soru önerir; istersen çözersin.'
+      ] },
       { ad: 'Yedek al ve geri yükle', m: [
         'Ayarlar › Verin › “Yedek al”a basınca bütün kayıtların tek bir dosya olarak iner.',
         'Dosyayı kaybetmeyeceğin bir yere koy: kendine gönder ya da bulut klasörüne at.',
@@ -152,15 +172,15 @@
       { ad: 'Kardeşler aynı telefonda: profiller', m: [
         'Ayarlar › Bu telefondaki profiller: her kardeş için ayrı profil açarsınız. Her profilin kayıtları, planı, yanlış defteri, soru fotoğrafları, mektupları ve ayarları ayrı durur; profiller birbirinin kayıtlarını görmez (her profilin kendi şifresi vardır). Şu anki kayıtların “ilk profil” olarak aynen kalır, hiçbiri silinmez ya da taşınmaz.',
         'Birden fazla profil varsa masa her açılışta “Kim çalışıyor?” diye sorar. Her profil 4 haneli bir şifreyle açılır; şifreyi kimseyle paylaşma. Şifre dosyaları şifrelemez: yalnız masayı açarken yanlışlıkla ya da merakla bakmayı engeller; telefonun ekran kilidi yerine geçmez.',
-        'Şifreni unutursan geri getirilemez; kayıtların silinmeden yenilemenin yolu, bu telefondaki başka bir profilin sahibinin kendi şifresini girmesidir. O da yoksa tek yol profili ve kayıtlarını silmektir. Bu yüzden her profilin düzenli yedek alması iyi olur. Profil silmek her zaman senden açık onay ister.'
+        'Şifreni unutursan geri getirilemez; kayıtların gizli kalsın diye başka bir profil de yenileyemez. Tek yol profili silip yedekten geri yüklemektir; bu yüzden düzenli yedek al. Profil silmek her zaman senden açık onay ister.'
       ] },
       { ad: 'Erişilebilirlik', m: [
         'Ayarlar › Görünüm: tema olarak “Yüksek kontrast” (siyah zemin, beyaz yazı, sarı vurgu) ve “Yazı boyutu: Büyük” seçilebilir. Cihazının “hareketi azalt” ayarı açıksa masa animasyonları azalır.',
         'Ayarlar › Erişilebilirlik › Sesli okuma: açarsan üst çubukta “Bu ekranı sesli oku” düğmesi çıkar. Okuma cihazının kendi Türkçe sesiyle yapılır; hiçbir şey dışarı gönderilmez. Ses cihazda (yerel) üretiliyorsa internet gerekmez; cihazındaki Türkçe ses internet kullanıyorsa internetsizken çalışmayabilir, masa bunu ekranda söyler. Cihazında Türkçe ses yoksa masa bunu açıkça söyler; başka dilde bir sesle Türkçe okutmaz.'
       ] },
       { ad: 'Kayıtların nerede durur?', m: [
-        'Bütün kayıtların yalnız bu cihazda, bu tarayıcının içinde durur. Bizim sunucumuza gitmez. Aynı telefonu paylaşan kardeşler için her profil ayrı bir kayıt alanıdır.',
-        'Bu yüzden başka telefonda ya da başka tarayıcıda kayıtların kendiliğinden görünmez.',
+        'Bütün kayıtların bu cihazda, bu tarayıcının içinde durur. Aynı telefonu paylaşan kardeşler için her profil ayrı bir kayıt alanıdır.',
+        'Eşitlemeyi açmadıysan kayıtların sunucumuza gitmez; başka telefonda ya da başka tarayıcıda da görünmez. Açtıysan kilitli bir kopya gider ve yalnız senin cihazlarında açılır; “bu cihazda durur” yazan her şey o zaman senin diğer cihazlarını da kapsar.',
         'Tarayıcı verilerini (site verisi, geçmiş) silersen kayıtların da silinir. Yedek dosyası tek kopyandır.',
         'iPhone ve iPad’de Safari, yedi gün açılmayan sitelerin kayıtlarını silebilir. Uygulamayı ana ekrana ekle ve ara sıra yedek al.'
       ] },
@@ -298,17 +318,18 @@
       { ad: 'Çalışma Masası’nın farkı nedir?', m: [
         'Şu an ücretsiz. İleride herkese aynı, uygun bir yıllık ücret olacak; olursa en az üç ay önce duyurulur.',
         'Masa soruyu çözmez, ders anlatmaz. Çalışmanı, tekrarını ve yanlışlarını düzenler; düşünmeyi sen yaparsın, masa kolaylaştırır.',
-        'Verilerin telefonundan çıkmaz. Kayıtların, fotoğrafların ve mektupların yalnız cihazında durur; hesap istenmez.',
+        'Kayıtların, fotoğrafların ve mektupların cihazında durur; hesap istenmez. İstersen başka cihazınla kilitli olarak eşitlersin; biz içini okuyamayız.',
         'Kardeşlerin profilleri ayrıdır: aynı telefonu paylaşırsanız her biriniz kendi kayıtlarını görür, birbirinizi görmezsiniz. Her profil şifreyle açılır; şifreni kimseyle paylaşma.',
         'Kâğıt masa vardır: haftalık planını tek sayfa A4 olarak yazdırıp kâğıtta çalışabilir, karekodla telefonda işaretleyebilirsin.'
       ] },
       { ad: 'Telefon değişirse ne olur?', m: [
         'Kayıtlar eski cihazda kalır; yeni cihaza kendiliğinden geçmez.',
         'Eski cihazda Ayarlar › Verin › “Yedek al” ile dosyayı indirip kendine gönder.',
-        'Yeni cihazda Çalışma Masası’nı açıp “Yedekten geri yükle” ile dosyayı seç.'
+        'Yeni cihazda Çalışma Masası’nı açıp “Yedekten geri yükle” ile dosyayı seç.',
+        'Eşitleme açıksa yedeğe gerek kalmaz: yeni cihazda “Başka cihazdan al” ile kurtarma kodunu yazarsın. Soru fotoğrafları eşitlenmez.'
       ] },
       { ad: 'İnternet yoksa çalışır mı?', m: [
-        'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. İlk açılışta yaklaşık 1,1 MB veri iner (sıkıştırılmış hâliyle; yayındaki dosyaların boyutları toplanarak hesaplandı). Yeni bir sürüm yayımlanınca uygulama dosyaları (yaklaşık 0,7 MB) bir kez yeniden iner.',
+        'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. İlk açılışta 1 MB’tan az (yaklaşık 800 KB) veri iner (sıkıştırılmış hâliyle; yayındaki dosyaların boyutları toplanarak hesaplandı). Yeni bir sürüm yayımlanınca uygulama dosyaları (yaklaşık 0,7 MB) bir kez yeniden iner.',
         'Veri tasarrufu: video oynatıcısı ve kamu ilanlarının güncellenmesi varsayılan olarak yalnız Wi-Fi’da yapılır (Ayarlar › Veri tasarrufu). Tarayıcın bağlantı türünü söylemiyorsa: bilgisayarda sormayız, telefonda ve tablette bir kez sorarız ve “bir daha sorma” dersen hatırlarız (Ayarlar’dan değiştirirsin). Mobil veri görünüyorsa önce sana sorarız; kararı sen verirsin. Sınav, söz ve konu listeleri gibi küçük veri dosyaları ise mobil veride de arka planda güncellenebilir (birkaç yüz KB).',
         'İnternet gerektirenler: videolar, resmî sayfa bağlantıları, kamu ilanlarının güncellenmesi ve bağlantının karşı tarafa gönderilmesi.',
         'Karekod yan yana iki cihaz arasında okutulabilir; karşı cihazın sayfayı açabilmesi için internet gerekebilir.'
@@ -318,13 +339,14 @@
         'Ödemesen de eski kayıtlarını her zaman görür, yedeğini alırsın; yeni kayıt ve plan özellikleri üyelikle açılır. Ücret başlayınca ilk 7 gün ücretsiz deneyebilirsin.'
       ] },
       { ad: 'Hesap açmak gerekir mi?', m: [
-        'Hayır. Hesap, parola, e-posta ya da telefon numarası istenmez. İsteyenler için hesap seçeneği gelecek; 18 yaşından küçüklerde yalnız veli onayıyla açılır.',
-        'Bu yüzden “şifremi unuttum” da yoktur; kayıtların güvencesi yedek dosyasıdır.'
+        'Hayır. Hesap, e-posta ya da telefon numarası istenmez. Profiller ve eşitleme 4 haneli bir şifreyle korunur; şifre yalnız bu cihazda durur.',
+        'Şifreni unutursan biz de yenileyemeyiz; kayıtlarının güvencesi yedek dosyası ve (eşitleme açıksa) kurtarma kodudur.'
       ] },
       { ad: 'Veriler kimde durur?', m: [
         'Öğrencinin kayıtları öğrencinin cihazında durur.',
         'Velinin ve öğretmenin kaydettiği özetler kendi cihazlarında durur.',
-        'Paylaşılan özet bağlantının içinde taşınır; bizim sunucumuzda saklanmaz.'
+        'Paylaşılan özet bağlantının içinde taşınır; bizim sunucumuzda saklanmaz.',
+        'Öğrenci eşitlemeyi açarsa sunucumuzda yalnız kilitli bir kopya durur; anahtarı öğrencidedir, biz içini okuyamayız. 12 ay kullanılmayan kopya silinir.'
       ] },
       { ad: 'Öneri ya da hata nasıl iletilir?', m: [
         'Öğrenci: Ayarlar ekranındaki “Sorun bildir” ve “Öneri ve hata bildir” düğmeleri.',

@@ -8,6 +8,13 @@
 @container (min-width:700px){
   .tk-iki{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px}
   .tk-iki.ters{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+  .tk-iki.tek{grid-template-columns:minmax(0,1fr)}
+}
+/* Testler (kayıt formu) ve Konular (ders listesi): uzun listenin yanında görünür kalır (yalnız iki sütunda, geniş ve yeterince yüksek ekranda; form ekrandan uzunsa kendi içinde kayar). */
+@media (min-width:1024px) and (min-height:860px){
+  @container (min-width:700px){
+    .tk-iki > .yigin:has(> .tk-form),.tk-konu > .tk-konu-sol{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain}
+  }
 }
 .tk-tekrar-liste{display:grid;gap:12px}
 .tk-tekrar-oge,.tk-yanlis,.tk-analiz-oge{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--cizgi);border-radius:12px;background:var(--yuzey2);min-width:0}

@@ -269,6 +269,7 @@
     if (!uygun.length) {
       gununBekle = false;
       kutu.appendChild(ui.davet({ simge: 'kitap', metin: 'Bu sınav için alıştırma sorusu henüz yok; resmî kaynaklardan çalışabilirsin.' }));
+      var iki = kutu.closest('.tk-iki'); if (iki) iki.classList.add('tek');   // tek kısa kart: yan yana boş sütun bırakma
       return;
     }
     if (!ipVeri && !ipSoz) ipYukle().then(function () { if (ipVeri && document.contains(kutu)) alistirmaCiz(kutu); });

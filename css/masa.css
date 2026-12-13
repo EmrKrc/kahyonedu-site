@@ -792,9 +792,6 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
 .parcali .yigin + .yigin{margin-top:16px}
 @media (min-width:1024px){.ust:has(> .yardim){position:relative}}
 @media (max-height:520px) and (orientation:landscape){.ust:has(> .yardim){position:relative}}
-/* anahtar (aç/kapa): görünür boy 32 px, dokunma alanı 44 px */
-.anahtar{position:relative}
-.anahtar::after{content:"";position:absolute;left:-4px;right:-4px;top:-6px;bottom:-6px}
 
 /* ---- Sol menü daralt / genişlet (13.12) ---- */
 @media (min-width:1024px){

@@ -120,7 +120,10 @@
       sayac));
     kap.appendChild(listeKap);
 
-    function listeCiz() {
+    var sira = {}; L.forEach(function (n, i) { sira[n.id] = i; });
+    var ILK = 60, goster = ILK;   // çok notta ilk çizim hızlı kalsın: 60'ar kart
+    function listeCiz(daha) {
+      if (!daha) goster = ILK;
       var q = tr(suz.ara).trim();
       var G = L.filter(function (n) {
         if (suz.ders && n.ders !== suz.ders) return false;
@@ -128,12 +131,17 @@
       }).sort(function (a, b) {
         if (!!a.sabit !== !!b.sabit) return a.sabit ? -1 : 1;
         var x = a.guncel || a.tarih, y = b.guncel || b.tarih;
-        return x === y ? L.indexOf(b) - L.indexOf(a) : (x > y ? -1 : 1);
+        return x === y ? sira[b.id] - sira[a.id] : (x > y ? -1 : 1);
       });
       ui.bosalt(listeKap);
       sayac.textContent = G.length === L.length ? L.length + ' not' : G.length + ' not bulundu (' + L.length + ' nottan)';
       if (!G.length) { listeKap.appendChild(ui.kart(null, ui.davet({ simge: 'not', metin: 'Bu aramayla not çıkmadı.', eylem: { ad: 'Aramayı temizle', tikla: function () { suz.ara = ''; suz.ders = ''; CM.ekran.yenile(); } } }))); return; }
-      listeKap.appendChild(el('div', { class: 'nt-izgara' }, G.map(notKart)));
+      listeKap.appendChild(el('div', { class: 'nt-izgara' }, G.slice(0, goster).map(notKart)));
+      if (G.length > goster) {
+        listeKap.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Daha fazla göster (' + (G.length - goster) + ')', { tur: 'ikinci', tikla: function () {
+          var y = window.scrollY; goster += ILK; listeCiz(true); window.scrollTo(0, y);
+        } })));
+      }
     }
     listeCiz();
     kap.appendChild(el('div', { class: 'sira ara' }, gizlilik, ui.dugme('Hepsini metin dosyası indir', { sinif: 'kucuk', simge: 'indir', tikla: function () { hepsiniIndir(L); } })));

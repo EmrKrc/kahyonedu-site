@@ -26,6 +26,7 @@
   function kaynakKodu(x) { for (var i = 0; i < KAYNAKLAR.length; i++) if (KAYNAKLAR[i].deger === x) return x; return null; }
   function kaynakAd(x) { for (var i = 0; i < KAYNAKLAR.length; i++) if (KAYNAKLAR[i].deger === x) return KAYNAKLAR[i].ad; return 'belirtilmedi'; }
   function denemeler() { var L = V.al('denemeler', []); return Array.isArray(L) ? L : []; }
+  var gosterDeneme = 20;   // liste çok uzarsa ilk çizim hızlı kalsın; "Daha eski" ile 30'ar açılır
 
   /* ---------- sınav yapısı: deneme hangi birimlerle girilir ---------- */
   function dersSoru(t, d) {
@@ -588,10 +589,11 @@
     // liste
     var listeKart = el('section', { class: 'kart', 'aria-label': 'Deneme kayıtları' },
       el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Deneme kayıtların'), ui.rozet(D.length + ' kayıt')),
-      el('div', { class: 'liste' }, D.slice().reverse().map(function (h) {
+      el('div', { class: 'liste' }, D.slice().reverse().slice(0, gosterDeneme).map(function (h) {
         return ui.satir({ simge: 'test', baslik: h.gorunenAd, alt: T.trTarih(h.tarih, { yil: true }) + ' · ' + h.d + ' D, ' + h.y + ' Y, ' + h.b + ' B · Kaynak: ' + kaynakAd(h.kaynak), sag: netYaz(h.toplamNet),
           etiket: h.gorunenAd + ', ' + T.trTarih(h.tarih, { yil: true }) + ', kaynak ' + kaynakAd(h.kaynak) + ', ' + netYaz(h.toplamNet) + ' net: ayrıntı, düzelt ya da sil', tikla: function () { CM.ekran.git('deneme', h.id); } });
       })),
+      D.length > gosterDeneme ? el('div', { class: 'dugmeler' }, ui.dugme('Daha eski denemeleri göster (' + (D.length - gosterDeneme) + ')', { tur: 'ikinci', tikla: function () { gosterDeneme += 30; CM.ekran.yenile(); } })) : null,
       siklikNotu(L));
     kap.appendChild(el('div', { class: 'izgara iki gd-ust-hiza' },
       el('div', { class: 'yigin genis' }, sonKart, listeKart, hazirlik(Y)),
