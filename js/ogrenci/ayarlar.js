@@ -127,7 +127,7 @@
       el('p', 'Odak sayacı açıkken masa, kaç kişinin çalıştığını saymak için yalnız “bir masa açık” bilgisi gönderir.'),
       nedenSatir('Adın, cihazın ve konumun gitmez; hiçbir şey kaydedilmez. Ayarı kapatırsan hiçbir istek gitmez ve sayı da gösterilmez.'),
       el('div', { class: 'ayar-satir' },
-        el('div', el('span', 'Sessiz kütüphane'), el('small', 'Kapalıyken istek gitmez, sayı görünmez.')),
+        el('div', el('span', 'Sessiz kütüphane'), el('small', 'Kapalıyken sayaç ve günlük isimsiz sayım gitmez, sayı görünmez.')),
         ui.anahtar({ acik: a.kutuphane !== false, etiket: 'Sessiz kütüphane', degisti: function (v) { ayarKoy('kutuphane', !!v).then(function () { if (CM.kutuphane) CM.kutuphane.yenile(); }); } })));
   }
   /* Video oynatıcı onayı ("bir daha sorma" denmişse ya da tek tek videolara onay verilmişse): yeniden sorulsun. */

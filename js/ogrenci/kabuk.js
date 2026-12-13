@@ -331,15 +331,18 @@
       /* Tarayıcıdan (ana ekrana eklenmemiş) açan herkes, her yeni oturumda önce tanıtım ana sayfasını görür; ana ekrandaki uygulama doğrudan açılır.
          Aynı oturumda yenileyince tekrar çıkmaz (13.12 başkan: "Google'dan açınca ana sayfa gelsin, masama geç deyince profilim"). */
       var uygulama = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-      var gordu = false; try { gordu = window.sessionStorage.getItem('cm-tanitim-oturum') === '1'; } catch (e) { gordu = true; }
+      /* 'acik': tanıtım açıkken yenilendi → aynı tanıtım sayfası geri gelir (13.12 hata: yenileyince şifre ekranına atıyordu). '1': masaya geçti → masada kalır. */
+      var durum = null; try { durum = window.sessionStorage.getItem('cm-tanitim-oturum'); } catch (e) { durum = '1'; }
+      var gordu = durum === '1', yarim = durum === 'acik';
       var oto = false; try { oto = window.sessionStorage.getItem('cm-oto-sessiz') === '1'; } catch (e) { /* yok say */ }
-      if (!CM.karsilama || oto || baglaGeldi || !(/[?&]tanitim\b/.test(q) || (!uygulama && !gordu))) return;
-      try { window.sessionStorage.setItem('cm-tanitim-oturum', '1'); } catch (e) { /* yok say */ }
+      if (!CM.karsilama || oto || baglaGeldi || !(/[?&]tanitim\b/.test(q) || yarim || (!uygulama && !gordu))) return;
+      try { window.sessionStorage.setItem('cm-tanitim-oturum', 'acik'); } catch (e) { /* yok say */ }
       onTanitim = true;
       try { window.history.replaceState(null, '', window.location.pathname + q.replace(/([?&])tanitim(=[^&]*)?(&|$)/, '$1').replace(/[?&]$/, '') + window.location.hash); } catch (e) { /* yok say */ }
       var ilk = sm && /^(ana|sinav|ogrenci|yetiskin|veli|ogretmen|yonetici|soz)$/.test(sm[1]) ? sm[1] : undefined;
+      if (!ilk && yarim) { try { var ks = window.sessionStorage.getItem('cm-tanitim-sayfa'); if (/^(ana|sinav|ogrenci|yetiskin|veli|ogretmen|yonetici|soz)$/.test(ks || '')) ilk = ks; } catch (e) { /* yok say */ } }
       try { window.localStorage.setItem('cm2_karsilama_cihaz', '1'); } catch (e) { /* özel gezinme */ }   // bu cihaz tanıtımı gördü: ana ekrandaki uygulamada yeniden çıkmaz
-      onceki = CM.karsilama.ac({ rol: 'ogrenci', sayfa: ilk });
+      onceki = CM.karsilama.ac({ rol: 'ogrenci', sayfa: ilk }).then(function (r) { try { window.sessionStorage.setItem('cm-tanitim-oturum', '1'); window.sessionStorage.removeItem('cm-tanitim-sayfa'); } catch (e) { /* yok say */ } return r; });
     })();
     var kapi = onceki.then(function () { return CM.kisi && CM.kisi.kapi ? CM.kisi.kapi() : null; });
     var acilisBitti = kapi.then(surumDenetle).then(karsilama).then(function () { return CM.acilis ? CM.acilis.baslat() : null; });

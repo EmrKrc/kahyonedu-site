@@ -37,7 +37,8 @@
     for (i = 0; i < L.length; i++) if (L[i] && L[i].kimlik === ozet.k) c = L[i];
     if (!c) { c = { kimlik: ozet.k, takmaAd: '', program: null, etiket: '', ozetler: [], not: '' }; L.push(c); }
     if (!Array.isArray(c.ozetler)) c.ozetler = [];
-    if (c.ozetler.some(function (o) { return o && o.ut === ozet.ut; })) return 'ayni';
+    // Aynı dakikada hazırlanmış ama içeriği değişmiş özet (ör. ek çalışma az önce bitti) 'aynı' sayılmaz.
+    if (c.ozetler.some(function (o) { return o && o.ut === ozet.ut && JSON.stringify(o) === JSON.stringify(ozet); })) return 'ayni';
     var ayniHafta = c.ozetler.filter(function (o) { return o && o.hb === ozet.hb; });
     if (ayniHafta.some(function (o) { return utMs(o) > utMs(ozet); })) return 'eski';
     if (ayniHafta.length) { sonuc = 'guncel'; c.ozetler = c.ozetler.filter(function (o) { return !o || o.hb !== ozet.hb; }); }
@@ -327,7 +328,7 @@
         el('p', 'Hesap açmazsınız, reklam görmezsiniz, ücret ödemezsiniz.'),
         ui.neden(null, 'Kayıtlar sizin cihazınızda saklanır. Masa çocuğunuzun yerine düşünmez ve soru çözmez; kendi başına düzenli çalışma alışkanlığı kazanmasına yardım eder. Sayfa bildirim göndermez; isterseniz özet kaydettikten sonra takviminize haftalık bir hatırlatma ekleyebilirsiniz.', { ad: 'Masa ne yapar, ne yapmaz?' })),
       el('section', { class: 'kart' }, ui.baslik('filiz', 'Çocuğunuz henüz kullanmıyorsa'),
-        el('p', 'Çalışma Masası; LGS, YKS, KPSS ve benzeri sınavlara hazırlananlar için bir çalışma takip uygulamasıdır (şu an ücretsiz).'),
+        el('p', 'Çalışma Masası; LGS, YKS, KPSS ve benzeri sınavlara hazırlananlar için bir çalışma takip uygulamasıdır.'),
         el('div', { class: 'dugmeler' }, el('a', { class: 'dugme ikinci', href: '../' }, 'Çalışma Masası’nı aç'))),
       gizlilikKart()]));
   }
@@ -684,7 +685,7 @@
         el('a', { href: '../yenilikler/' }, 'Yenilikler ve bilinen sorunlar'),
         ui.dugme('Hakkında', { tur: 'sade', tikla: function () { if (CM.karsilama) CM.karsilama.ac({ rol: 'veli', son: 'Kapat' }); } }),
         ui.dugme('Bize yaz', { tur: 'sade', tikla: function () { if (CM.sorun) CM.sorun.ac({ ekran: 'veli', kucuk: false }); else ui.oneriAc({ rol: 'Veli', ekran: rota() === 'ayarlar' ? 'Ayarlar' : 'Özet', siz: true }); } })),
-      el('p', { class: 'ikincil' }, 'Kahyon Çalışma Masası · şu an ücretsiz · sürüm ' + (CM.SURUM_AD || ''))));
+      el('p', { class: 'ikincil' }, 'Kahyon Çalışma Masası · reklamsız · sürüm ' + (CM.SURUM_AD || ''))));
   }
   function ciz() {
     var r = rota(), y = window.scrollY;

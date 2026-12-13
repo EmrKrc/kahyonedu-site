@@ -242,6 +242,7 @@
     }
     return el('section', { class: 'kart vurgu' }, ui.baslik('paylas', 'Bu haftanın özetini paylaş'),
       el('p', 'Neyin gideceğini sen seçersin; göndermeden önce aynısını görürsün.'),
+      el('p', { class: 'ikincil' }, 'Öğretmenime: okul, dershane ya da özel ders öğretmenin.'),
       el('div', { class: 'liste' },
         ui.satir({ simge: 'kisi', baslik: 'Velime', alt: alt('veli'), tikla: function () { basla('veli'); } }),
         ui.satir({ simge: 'kitap', baslik: 'Öğretmenime', alt: alt('ogretmen'), tikla: function () { basla('ogretmen'); } })),

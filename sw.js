@@ -43,6 +43,7 @@ var DOSYALAR = [
   'js/cekirdek/qr.js',
   'js/cekirdek/esitle.js',
   'js/cekirdek/kaydir.js',
+  'js/cekirdek/sayim.js',
   'js/cekirdek/ayarpaylas.js',
   'js/cekirdek/cihazlar.js',
   'js/cekirdek/pdfresim.js',

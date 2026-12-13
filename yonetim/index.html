@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src https://api.kahyonmasa.com.tr http://127.0.0.1:*; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<title>Yönetim · Kahyon Çalışma Masası</title>
+<link rel="icon" href="/kahyon-favicon.ico?v=5" sizes="16x16 32x32 48x48">
+<link rel="stylesheet" href="../css/masa.css">
+<link rel="stylesheet" href="yonetim.css">
+</head>
+<body class="yn">
+<header class="yn-ust">
+  <div class="yn-marka"><img src="../kahyon-k-96.png" alt="" width="36" height="36"><span>Kahyon Masa · <b>Yönetim</b></span></div>
+  <div class="yn-kim" id="ynKim" hidden><span id="ynAd"></span><button type="button" class="dugme sade" id="ynCikis">Çıkış</button></div>
+</header>
+<main class="yn-ana" id="ynAna">
+  <section class="kart yn-giris" id="ynGiris" aria-labelledby="ynGirisB">
+    <h1 id="ynGirisB">Yönetim girişi</h1>
+    <p>Yönetici anahtarını yapıştır. Anahtar yalnız bu sekmede tutulur; sekmeyi kapatınca silinir.</p>
+    <label class="alan-etiket" for="ynAnahtar">Yönetici anahtarı</label>
+    <input class="girdi" id="ynAnahtar" type="password" autocomplete="off" spellcheck="false" maxlength="80">
+    <div class="dugmeler"><button type="button" class="dugme ana" id="ynGir">Giriş</button></div>
+    <p class="yn-durum" id="ynGirisDurum" role="status"></p>
+  </section>
+  <div id="ynPanel" hidden>
+    <nav class="yn-sekme" aria-label="Bölümler">
+      <button type="button" data-s="mesaj" aria-current="page">Mesajlar <span class="yn-rozet" id="ynYeniSay"></span></button>
+      <button type="button" data-s="sayi" data-rol="kurucu">Sayılar</button>
+      <button type="button" data-s="arac" data-rol="kurucu">Araçlar</button>
+      <button type="button" data-s="kayit" data-rol="kurucu">İşlem kaydı</button>
+    </nav>
+    <section id="ynMesaj" class="yn-bolum"></section>
+    <section id="ynSayi" class="yn-bolum" hidden></section>
+    <section id="ynArac" class="yn-bolum" hidden></section>
+    <section id="ynKayit" class="yn-bolum" hidden></section>
+  </div>
+</main>
+<script src="yonetim.js"></script>
+</body>
+</html>

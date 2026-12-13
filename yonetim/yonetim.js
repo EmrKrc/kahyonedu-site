@@ -1,0 +1,227 @@
+/* Kahyon Çalışma Masası · yönetim paneli (13.12).
+   Yönetici anahtarı yalnız bu sekmede (sessionStorage) tutulur; her istekte Authorization başlığıyla gider.
+   Sunucu anahtarın yalnız SHA-256 özetini tutar; roller: kurucu (her şey) · destek (yalnız mesajlar). Her değişiklik sunucuda işlem kaydına yazılır.
+   Mesaj metinleri yalnız textContent ile çizilir (kod olarak çalışmaz). */
+(function () {
+  'use strict';
+  var KOK = 'https://api.kahyonmasa.com.tr/v1/';
+  /* yalnız yerel denemede (localhost) ?api= ile başka sunucu */
+  try { var q = new URLSearchParams(location.search).get('api'); if (q && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^http:\/\/127\.0\.0\.1:\d+$/.test(q)) KOK = q + '/v1/'; } catch (e) { /* yok say */ }
+  var API = KOK + 'yonetim/', ANAHTAR = 'km_yonetim', ADR = 'calisma@kahyon.com.tr';
+  var TUR = { soru: 'Soru', oneri: 'Öneri', calismiyor: 'Sorun · çalışmıyor', gorunum: 'Sorun · görünüm', kayip: 'Sorun · kayıt kaybı', baska: 'Sorun · başka' };
+  var DURUM = { yeni: 'Yeni', okundu: 'Okundu', cevaplandi: 'Cevaplandı' };
+  /* Hazır cevaplar (e-posta gövdesine girer; gönderen düzenleyebilir) */
+  var SABLON = {
+    bos: ['Boş (kendim yazacağım)', ''],
+    tesekkur: ['Öneri için teşekkür', 'Öneriniz için teşekkür ederiz. Ekibimiz değerlendirdi; masaya eklediğimizde Yenilikler sayfasında (kahyonmasa.com.tr/yenilikler/) duyuracağız.'],
+    cozuldu: ['Sorun giderildi', 'Bildirdiğiniz sorunu giderdik. Masayı bir kez yenilemeniz yeterli; yeni sürüm kendiliğinden gelir. Sorun sürerse bu e-postaya cevap yazabilirsiniz.'],
+    inceliyoruz: ['İnceliyoruz', 'Mesajınızı aldık, inceliyoruz. Çözünce size buradan yazacağız.'],
+    yedek: ['Kayıt kaybı: yedekten geri yükleme', 'Kayıtlar yalnız cihazınızda durduğu için biz göremiyoruz. Daha önce “Yedek al” ile bir dosya indirdiyseniz: Ayarlar › Verin › “Yedekten geri yükle” ile o dosyayı seçin. Cihazlarınızı bağladıysanız diğer cihazınızdaki masa kayıtları geri getirir (Ayarlar › Cihazlarım).'],
+    bagla: ['Cihaz bağlama adımları', 'Masanızı birden çok cihazda kullanmak için: ilk cihazda Ayarlar › Cihazlarım › “Cihaz bağla” › “Hayır, ilk cihazım bu”. Çıkan karekodu ikinci cihazın kamerasıyla okutun ya da kodu ikinci cihazda “Evet, oradan getir” ile yazın.'],
+    veli: ['Veli / öğretmen paylaşımı', 'Öğrenci Paylaş ekranından bağlantı ya da karekod oluşturur; veli ve öğretmen yalnız öğrencinin paylaştığını görür. Veli sayfası: kahyonmasa.com.tr/veli/ · Öğretmen ekranı: kahyonmasa.com.tr/ogretmen/'],
+    sifre: ['Şifremi unuttum', 'Güvenlik için profil şifresini biz de açamıyoruz. Cihazlarınız bağlıysa diğer cihazdaki masa açık kalır; profili bu cihazdan silip “Başka cihazımdaki masamı getir” ile geri alabilirsiniz. Yedek dosyanız varsa yeni profile geri yükleyebilirsiniz.']
+  };
+  var ben = null, mesajKip = 'acik', turSuz = '', sonMesajlar = [];
+  function $(id) { return document.getElementById(id); }
+  function el(ad, oz, ic) {
+    var e = document.createElement(ad);
+    if (oz) Object.keys(oz).forEach(function (k) { if (oz[k] != null && oz[k] !== false) e.setAttribute(k, oz[k]); });
+    [].slice.call(arguments, 2).forEach(function ekle(c) { if (c == null || c === false) return; if (Array.isArray(c)) { c.forEach(ekle); return; } e.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c); });
+    return e;
+  }
+  function anahtar() { try { return sessionStorage.getItem(ANAHTAR) || ''; } catch (e) { return ''; } }
+  function istek(yol, govde) {
+    var a = anahtar();
+    return fetch(API + yol, { method: 'POST', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + a }, body: JSON.stringify(govde || {}) })
+      .then(function (y) { return y.json().catch(function () { return {}; }).then(function (j) { if (!y.ok) { var h = new Error(j.hata || String(y.status)); h.kod = y.status; throw h; } return j; }); });
+  }
+  function hataMetni(e) {
+    if (e && e.kod === 401) return 'Anahtar geçersiz ya da iptal edilmiş.';
+    if (e && e.kod === 429) return 'Çok fazla hatalı deneme. 10 dakika sonra yeniden dene.';
+    if (e && e.kod === 403) return 'Bu bölüm için yetkin yok.';
+    return navigator.onLine === false ? 'İnternet yok.' : 'Sunucuya ulaşılamadı. Biraz sonra yeniden dene.';
+  }
+
+  /* ---------- giriş ---------- */
+  function giris() {
+    var g = $('ynAnahtar').value.trim(), d = $('ynGirisDurum');
+    if (!/^[A-Za-z0-9]{20,80}$/.test(g)) { d.textContent = 'Anahtar doğru görünmüyor.'; d.className = 'yn-durum hata'; return; }
+    try { sessionStorage.setItem(ANAHTAR, g); } catch (e) { /* yok say */ }
+    d.textContent = 'Kontrol ediliyor…'; d.className = 'yn-durum';
+    istek('ben').then(function (j) { $('ynAnahtar').value = ''; ac(j); }, function (e) {
+      try { sessionStorage.removeItem(ANAHTAR); } catch (x) { /* yok say */ }
+      d.textContent = hataMetni(e); d.className = 'yn-durum hata';
+    });
+  }
+  function ac(j) {
+    ben = j; $('ynGiris').hidden = true; $('ynPanel').hidden = false; $('ynKim').hidden = false;
+    $('ynAd').textContent = j.ad + ' · ' + (j.rol === 'kurucu' ? 'kurucu' : 'destek');
+    [].forEach.call(document.querySelectorAll('.yn-sekme [data-rol]'), function (b) { b.hidden = b.getAttribute('data-rol') !== ben.rol && ben.rol !== 'kurucu'; });
+    sekme('mesaj');
+  }
+  function cikis() { try { sessionStorage.removeItem(ANAHTAR); } catch (e) { /* yok say */ } location.reload(); }
+
+  function sekme(s) {
+    [].forEach.call(document.querySelectorAll('.yn-sekme button'), function (b) { if (b.getAttribute('data-s') === s) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    $('ynMesaj').hidden = s !== 'mesaj'; $('ynSayi').hidden = s !== 'sayi'; $('ynKayit').hidden = s !== 'kayit'; $('ynArac').hidden = s !== 'arac';
+    if (s === 'mesaj') mesajlar(); else if (s === 'sayi') sayilar(); else if (s === 'arac') araclar(); else kayit();
+  }
+
+  /* ---------- mesajlar ---------- */
+  function mesajlar() {
+    var k = $('ynMesaj'); k.textContent = ''; k.appendChild(el('p', { class: 'yn-acik' }, 'Yükleniyor…'));
+    istek('mesajlar', { durum: mesajKip === 'hepsi' ? 'hepsi' : 'acik' }).then(function (j) {
+      sonMesajlar = j.mesajlar || []; $('ynYeniSay').textContent = (j.sayilar && j.sayilar.yeni) ? String(j.sayilar.yeni) : '';
+      mesajCiz();
+    }, function (e) { k.textContent = ''; k.appendChild(el('p', { class: 'yn-bos' }, hataMetni(e))); });
+  }
+  function cip(ad, basili, f) { var b = el('button', { type: 'button', class: 'yn-cip', 'aria-pressed': basili ? 'true' : 'false' }, ad); b.addEventListener('click', f); return b; }
+  function mesajCiz() {
+    var k = $('ynMesaj'); k.textContent = '';
+    var arac = el('div', { class: 'yn-arac' },
+      cip('Açık olanlar', mesajKip === 'acik', function () { mesajKip = 'acik'; mesajlar(); }),
+      cip('Hepsi (son 300)', mesajKip === 'hepsi', function () { mesajKip = 'hepsi'; mesajlar(); }),
+      el('span', { class: 'yn-acik' }, '·'),
+      cip('Tüm türler', !turSuz, function () { turSuz = ''; mesajCiz(); }),
+      cip('Sorular', turSuz === 'soru', function () { turSuz = 'soru'; mesajCiz(); }),
+      cip('Öneriler', turSuz === 'oneri', function () { turSuz = 'oneri'; mesajCiz(); }),
+      cip('Sorunlar', turSuz === 'sorun', function () { turSuz = 'sorun'; mesajCiz(); }),
+      cip('Yenile', false, mesajlar));
+    k.appendChild(arac);
+    var L = sonMesajlar.filter(function (m) { return !turSuz || (turSuz === 'sorun' ? !/^(soru|oneri)$/.test(m.tur) : m.tur === turSuz); });
+    if (!L.length) { k.appendChild(el('p', { class: 'yn-bos' }, mesajKip === 'acik' ? 'Bekleyen mesaj yok.' : 'Mesaj yok.')); return; }
+    var liste = el('div', { class: 'yn-liste' });
+    L.forEach(function (m) { liste.appendChild(mesajKart(m)); });
+    k.appendChild(liste);
+  }
+  function mesajKart(m) {
+    var sorun = !/^(soru|oneri)$/.test(m.tur);
+    var not = el('textarea', { class: 'girdi yn-not', maxlength: '500', 'aria-label': 'Ekip notu (yalnız panelde görünür)', placeholder: 'Ekip notu (yalnız panelde görünür)' });
+    not.value = m.notu || '';
+    var durumYazi = el('p', { class: 'yn-durum', role: 'status' });
+    function kaydet(d) {
+      durumYazi.textContent = 'Kaydediliyor…';
+      istek('mesaj', { id: m.id, durum: d, notu: not.value.trim() }).then(function () { m.durum = d; m.notu = not.value.trim(); m.ilgilenen = ben.ad; durumYazi.textContent = 'Kaydedildi.'; setTimeout(mesajlar, 600); },
+        function (e) { durumYazi.textContent = hataMetni(e); });
+    }
+    var dugmeler = el('div', { class: 'dugmeler' });
+    var sablonSec = null;
+    if (m.iletisim) {
+      var konu = 'Kahyon Çalışma Masası · ' + (m.tur === 'soru' ? 'sorunuzun cevabı' : m.tur === 'oneri' ? 'öneriniz' : 'bildirdiğiniz sorun');
+      var a = el('a', { class: 'dugme ana' }, 'E-postayla cevapla');
+      sablonSec = el('select', { class: 'girdi', 'aria-label': 'Hazır cevap' });
+      Object.keys(SABLON).forEach(function (k) { sablonSec.appendChild(el('option', { value: k }, SABLON[k][0])); });
+      function bagla() { var s = SABLON[sablonSec.value] || SABLON.bos; var govde = 'Merhaba,\n\n' + s[1] + '\n\nKahyon Çalışma Masası ekibi\n\n—\nYazdığınız (' + m.zaman + '):\n' + m.metin; a.setAttribute('href', 'mailto:' + m.iletisim + '?subject=' + encodeURIComponent(konu) + '&body=' + encodeURIComponent(govde)); }
+      sablonSec.addEventListener('change', bagla); bagla();
+      dugmeler.appendChild(a);
+    }
+    if (m.durum !== 'okundu') { var b1 = el('button', { type: 'button', class: 'dugme ikinci' }, 'Okundu'); b1.addEventListener('click', function () { kaydet('okundu'); }); dugmeler.appendChild(b1); }
+    if (m.durum !== 'cevaplandi') { var b2 = el('button', { type: 'button', class: 'dugme ikinci' }, 'Cevaplandı / kapat'); b2.addEventListener('click', function () { kaydet('cevaplandi'); }); dugmeler.appendChild(b2); }
+    if (m.durum !== 'yeni') { var b3 = el('button', { type: 'button', class: 'dugme sade' }, 'Yeniden aç'); b3.addEventListener('click', function () { kaydet('yeni'); }); dugmeler.appendChild(b3); }
+    var notKaydet = el('button', { type: 'button', class: 'dugme sade' }, 'Notu kaydet'); notKaydet.addEventListener('click', function () { kaydet(m.durum || 'okundu'); }); dugmeler.appendChild(notKaydet);
+    if (ben && ben.rol === 'kurucu') { var sil = el('button', { type: 'button', class: 'dugme sade' }, 'Sil'); sil.addEventListener('click', function () { if (!window.confirm('Mesaj #' + m.id + ' kalıcı olarak silinsin mi? (Ör. yazan kişi silinmesini istediyse.) Bu geri alınamaz.')) return; istek('mesaj-sil', { id: m.id }).then(mesajlar, function (e) { durumYazi.textContent = hataMetni(e); }); }); dugmeler.appendChild(sil); }
+    return el('article', { class: 'yn-mesaj' + (m.durum === 'yeni' ? ' yeni' : '') },
+      el('div', { class: 'yn-mesaj-ust' },
+        el('span', { class: 'yn-tur' + (sorun ? ' sorun' : '') }, TUR[m.tur] || m.tur),
+        el('span', null, '#' + m.id + ' · ' + m.zaman),
+        el('span', { class: 'yn-drm' }, DURUM[m.durum] || 'Yeni'),
+        m.ilgilenen ? el('span', null, 'ilgilenen: ' + m.ilgilenen) : null),
+      el('p', { class: 'yn-metin' }, m.metin),
+      m.iletisim ? el('p', { class: 'yn-acik' }, 'Cevap adresi: ' + m.iletisim) : el('p', { class: 'yn-acik' }, 'E-posta bırakılmamış; cevap verilemez.'),
+      m.cihaz ? el('details', null, el('summary', null, 'Cihaz bilgisi'), el('p', { class: 'yn-cihaz' }, m.cihaz)) : null,
+      sablonSec ? el('label', { class: 'yn-acik' }, 'Hazır cevap: ', sablonSec) : null,
+      not, dugmeler, durumYazi);
+  }
+
+  /* ---------- sayılar (kurucu) ---------- */
+  function sayi(b, a) { return el('div', { class: 'yn-say' }, el('b', null, b == null ? '—' : String(b)), el('span', null, a)); }
+  function sayilar() {
+    var k = $('ynSayi'); k.textContent = ''; k.appendChild(el('p', { class: 'yn-acik' }, 'Yükleniyor…'));
+    istek('ozet').then(function (j) {
+      k.textContent = '';
+      var G = (j.gunler || []).slice().reverse(), bugun = G.length ? G[G.length - 1] : null, son7 = G.slice(-7);
+      function top(L, a) { return L.reduce(function (s, x) { return s + (x[a] || 0); }, 0); }
+      k.appendChild(el('div', { class: 'yn-kartlar' },
+        sayi(j.acik_simdi, 'Şu an odak sayacı çalışan masa'),
+        sayi(bugun ? bugun.acilis : 0, 'Bugün masayı açan cihaz'),
+        sayi(bugun ? bugun.yeni : 0, 'Bugün ilk kez açan cihaz'),
+        sayi(top(son7, 'acilis'), 'Son 7 gün açılış (cihaz × gün)'),
+        sayi(top(G, 'yeni'), 'Son 30 gün yeni cihaz'),
+        sayi(bugun ? bugun.odak : 0, 'Bugün başlatılan odak oturumu'),
+        sayi(bugun ? bugun.tepe : 0, 'Bugün aynı anda en çok odak'),
+        sayi(j.bagli_kasa, 'Cihazlarını bağlamış kullanıcı'),
+        sayi(j.bagli_kasa_7gun, 'Bunlardan son 7 günde eşitleyen'),
+        sayi(j.kod_kullanilan || 0, 'Kullanılan ücretsiz kod / ' + (j.kod_toplam || 0)),
+        sayi(j.mesaj_yeni, 'Bekleyen yeni mesaj')));
+      if (G.length) {
+        var enC = Math.max.apply(null, G.map(function (x) { return x.acilis || 0; }).concat([1]));
+        var gr = el('div', { class: 'yn-grafik', role: 'img', 'aria-label': 'Son ' + G.length + ' günün günlük açılış sayısı' });
+        G.forEach(function (x) { var c = el('div', { class: 'yn-cubuk', title: x.gun + ': ' + (x.acilis || 0) + ' cihaz' }); c.style.height = Math.max(2, Math.round((x.acilis || 0) / enC * 100)) + '%'; gr.appendChild(c); });
+        k.appendChild(el('h2', null, 'Günlük açılış (son 30 gün)')); k.appendChild(gr);
+      }
+      var su = j.sunucu || {}, vb = su.veri_mb || {};
+      k.appendChild(el('h2', null, 'Sunucu'));
+      k.appendChild(el('div', { class: 'yn-kartlar' }, sayi(su.bos_disk_gb == null ? null : su.bos_disk_gb + ' GB', 'Boş disk'), sayi(su.calisma_saat == null ? null : su.calisma_saat + ' sa', 'Kesintisiz çalışma'), sayi(Object.keys(vb).reduce(function (s, a) { return s + vb[a]; }, 0).toFixed(1) + ' MB', 'Toplam veri (kilitli kasalar dahil)')));
+      k.appendChild(el('p', { class: 'yn-acik' }, 'Sayılar kişi değil cihazdır: aynı öğrenci telefonda ve bilgisayarda açarsa 2 sayılır, tarayıcı verisini silen yeniden "ilk kez" sayılır. Kimlik, IP ya da cihaz bilgisi tutulmaz; yalnız günlük toplamlar.'));
+    }, function (e) { k.textContent = ''; k.appendChild(el('p', { class: 'yn-bos' }, hataMetni(e))); });
+  }
+
+  /* ---------- araçlar (kurucu): duyuru, ücretsiz kod, yöneticiler ---------- */
+  function kopyaDugme(metin) { var b = el('button', { type: 'button', class: 'dugme ikinci' }, 'Kopyala'); b.addEventListener('click', function () { try { navigator.clipboard.writeText(metin).then(function () { b.textContent = 'Kopyalandı'; }); } catch (e) { b.textContent = 'Kopyalanamadı'; } }); return b; }
+  function araclar() {
+    var k = $('ynArac'); k.textContent = '';
+    /* duyuru */
+    var dk = el('section', { class: 'kart', style: null }); dk.appendChild(el('h2', null, 'Masaya duyuru'));
+    dk.appendChild(el('p', { class: 'yn-acik' }, 'Bütün masaların üstünde kısa bir şerit olarak görünür (bakım, yenilik, ileride ücret duyurusu gibi). Öğrenci kapatabilir. En çok 280 harf.'));
+    var dm = el('textarea', { class: 'girdi yn-not', maxlength: '280', 'aria-label': 'Duyuru metni' });
+    var tb = el('select', { class: 'girdi', 'aria-label': 'Duyuru türü' }, el('option', { value: 'bilgi' }, 'Bilgi'), el('option', { value: 'uyari' }, 'Uyarı (bakım vb.)'));
+    var dd = el('p', { class: 'yn-durum', role: 'status' });
+    fetch(KOK + 'duyuru', { cache: 'no-store', credentials: 'omit' }).then(function (y) { return y.json(); }).then(function (j) { if (j && j.metin) { dm.value = j.metin; tb.value = j.tur || 'bilgi'; dd.textContent = 'Yayında (' + j.zaman + ').'; } else dd.textContent = 'Şu an duyuru yok.'; }, function () { });
+    var yay = el('button', { type: 'button', class: 'dugme ana' }, 'Yayınla'), kal = el('button', { type: 'button', class: 'dugme sade' }, 'Duyuruyu kaldır');
+    yay.addEventListener('click', function () { if (dm.value.trim().length < 3) { dd.textContent = 'Önce metni yaz.'; return; } istek('duyuru', { metin: dm.value.trim(), tur: tb.value }).then(function () { dd.textContent = 'Yayınlandı. Masalar bir sonraki açılışta görür.'; }, function (e) { dd.textContent = hataMetni(e); }); });
+    kal.addEventListener('click', function () { istek('duyuru', { metin: '' }).then(function () { dm.value = ''; dd.textContent = 'Duyuru kaldırıldı.'; }, function (e) { dd.textContent = hataMetni(e); }); });
+    dk.appendChild(dm); dk.appendChild(tb); dk.appendChild(el('div', { class: 'dugmeler' }, yay, kal)); dk.appendChild(dd); k.appendChild(dk);
+    /* ücretsiz kod */
+    var kk = el('section', { class: 'kart' }); kk.appendChild(el('h2', null, 'Ücretsiz kod üret'));
+    kk.appendChild(el('p', { class: 'yn-acik' }, 'Okul ya da rehber öğretmen için tek kullanımlık kodlar. Kodlar yalnız şimdi gösterilir; sunucuda yalnız özetleri kalır, kimin kullandığı tutulmaz.'));
+    var ad = el('input', { class: 'girdi', type: 'number', min: '1', max: '200', value: '10', 'aria-label': 'Kaç kod' }), pk = el('input', { class: 'girdi', type: 'text', maxlength: '40', placeholder: 'Paket adı (ör. ataturk-lisesi-aralik)', 'aria-label': 'Paket adı' });
+    var kc = el('div'), ku = el('button', { type: 'button', class: 'dugme ana' }, 'Üret');
+    ku.addEventListener('click', function () { ku.disabled = true; istek('kod-uret', { adet: +ad.value || 10, paket: pk.value.trim() }).then(function (j) { ku.disabled = false; kc.textContent = ''; var m = j.kodlar.join('\n'); kc.appendChild(el('pre', { class: 'yn-cihaz' }, m)); kc.appendChild(kopyaDugme(m)); }, function (e) { ku.disabled = false; kc.textContent = hataMetni(e); }); });
+    kk.appendChild(ad); kk.appendChild(pk); kk.appendChild(el('div', { class: 'dugmeler' }, ku)); kk.appendChild(kc); k.appendChild(kk);
+    /* yöneticiler */
+    var yk = el('section', { class: 'kart' }); yk.appendChild(el('h2', null, 'Ekip (yönetici anahtarları)'));
+    yk.appendChild(el('p', { class: 'yn-acik' }, 'Destek: yalnız mesajları görür ve cevaplar. Kurucu: her şeyi görür. Anahtar yalnız bir kez gösterilir; kişiye güvenli yoldan ilet. Ayrılan kişinin anahtarını kapat.'));
+    var ya = el('input', { class: 'girdi', type: 'text', maxlength: '40', placeholder: 'Ad (ör. ayse)', 'aria-label': 'Ad' });
+    var yr = el('select', { class: 'girdi', 'aria-label': 'Rol' }, el('option', { value: 'destek' }, 'Destek'), el('option', { value: 'kurucu' }, 'Kurucu'));
+    var yc = el('div'), ye = el('button', { type: 'button', class: 'dugme ana' }, 'Anahtar oluştur'), yi = el('button', { type: 'button', class: 'dugme sade' }, 'Bu adın anahtarını kapat');
+    ye.addEventListener('click', function () { istek('yonetici', { islem: 'ekle', ad: ya.value.trim(), rol: yr.value }).then(function (j) { yc.textContent = ''; yc.appendChild(el('p', null, ya.value.trim() + ' için anahtar (yalnız şimdi görünür):')); yc.appendChild(el('pre', { class: 'yn-cihaz' }, j.anahtar)); yc.appendChild(kopyaDugme(j.anahtar)); }, function (e) { yc.textContent = e && e.message === 'ad' ? 'Ad yalnız harf, rakam, - _ . içerebilir.' : hataMetni(e); }); });
+    yi.addEventListener('click', function () { if (!ya.value.trim() || !window.confirm(ya.value.trim() + ' adlı yöneticinin anahtarı kapatılsın mı?')) return; istek('yonetici', { islem: 'iptal', ad: ya.value.trim() }).then(function () { yc.textContent = 'Kapatıldı.'; }, function (e) { yc.textContent = e && e.message === 'kendini' ? 'Kendi anahtarını buradan kapatamazsın.' : hataMetni(e); }); });
+    yk.appendChild(ya); yk.appendChild(yr); yk.appendChild(el('div', { class: 'dugmeler' }, ye, yi)); yk.appendChild(yc); k.appendChild(yk);
+  }
+
+  /* ---------- işlem kaydı (kurucu) ---------- */
+  function kayit() {
+    var k = $('ynKayit'); k.textContent = ''; k.appendChild(el('p', { class: 'yn-acik' }, 'Yükleniyor…'));
+    istek('islemler').then(function (j) {
+      k.textContent = '';
+      k.appendChild(el('h2', null, 'Yöneticiler'));
+      var t1 = el('table', { class: 'yn-tablo' }, el('thead', null, el('tr', null, el('th', null, 'Ad'), el('th', null, 'Rol'), el('th', null, 'Eklenme'), el('th', null, 'Durum'))));
+      var b1 = el('tbody'); (j.yoneticiler || []).forEach(function (y) { b1.appendChild(el('tr', null, el('td', null, y.ad), el('td', null, y.rol), el('td', null, y.olusturma), el('td', null, y.iptal ? 'iptal' : 'etkin'))); });
+      t1.appendChild(b1); k.appendChild(t1);
+      k.appendChild(el('p', { class: 'yn-acik' }, 'Yeni yönetici eklemek ya da kapatmak için: Araçlar › Ekip.'));
+      k.appendChild(el('h2', null, 'Son işlemler'));
+      var t2 = el('table', { class: 'yn-tablo' }, el('thead', null, el('tr', null, el('th', null, 'Zaman'), el('th', null, 'Kim'), el('th', null, 'İşlem'))));
+      var b2 = el('tbody'); (j.islemler || []).forEach(function (x) { b2.appendChild(el('tr', null, el('td', null, x.zaman), el('td', null, x.ad), el('td', null, x.islem))); });
+      t2.appendChild(b2); k.appendChild(t2);
+    }, function (e) { k.textContent = ''; k.appendChild(el('p', { class: 'yn-bos' }, hataMetni(e))); });
+  }
+
+  /* ---------- başlat ---------- */
+  $('ynGir').addEventListener('click', giris);
+  $('ynAnahtar').addEventListener('keydown', function (e) { if (e.key === 'Enter') giris(); });
+  $('ynCikis').addEventListener('click', cikis);
+  [].forEach.call(document.querySelectorAll('.yn-sekme button'), function (b) { b.addEventListener('click', function () { sekme(b.getAttribute('data-s')); }); });
+  if (anahtar()) istek('ben').then(ac, function () { try { sessionStorage.removeItem(ANAHTAR); } catch (e) { /* yok say */ } });
+  void ADR;
+})();

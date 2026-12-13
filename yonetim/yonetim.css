@@ -1,0 +1,43 @@
+/* Kahyon Çalışma Masası · yönetim paneli (13.12) */
+.yn{min-height:100vh;background:var(--zemin);color:var(--yazi)}
+.yn-ust{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-left));background:var(--yuzey);border-bottom:1px solid var(--cizgi)}
+.yn-marka{display:flex;align-items:center;gap:10px;font-size:1.0625rem}
+.yn-marka img{border-radius:9px}
+.yn-kim{display:flex;align-items:center;gap:10px;color:var(--yazi2)}
+.yn-ana{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+.yn-giris{max-width:460px;margin:8vh auto 0;display:grid;gap:10px}
+.yn-giris h1{font-size:1.5rem;margin:0}
+.yn-durum{min-height:1.5em;color:var(--yazi2);margin:0}
+.yn-durum.hata{color:#ff9b8f}
+.yn-sekme{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.yn-sekme button{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--cizgi);background:transparent;color:var(--yazi);font:inherit;font-weight:600;cursor:pointer}
+.yn-sekme button[aria-current="page"]{background:var(--vurgu);color:var(--vurgu-ustu);border-color:var(--vurgu)}
+.yn-rozet{display:inline-block;min-width:1.6em;padding:0 6px;margin-left:4px;border-radius:999px;background:#e8604c;color:#fff;font-size:.875rem;text-align:center}
+.yn-rozet:empty{display:none}
+.yn-arac{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.yn-cip{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--cizgi);background:transparent;color:var(--yazi);font:inherit;cursor:pointer}
+.yn-cip[aria-pressed="true"]{border-color:var(--vurgu);background:var(--vurgu-zemin)}
+.yn-liste{display:grid;gap:12px}
+.yn-mesaj{display:grid;gap:8px;padding:16px 18px;border:1px solid var(--cizgi);border-radius:16px;background:var(--yuzey)}
+.yn-mesaj.yeni{border-color:var(--vurgu)}
+.yn-mesaj-ust{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.875rem;color:var(--yazi2)}
+.yn-tur{padding:2px 10px;border-radius:999px;background:var(--vurgu-zemin);color:var(--yazi);font-weight:700}
+.yn-tur.sorun{background:rgba(232,96,76,.18)}
+.yn-drm{padding:2px 10px;border-radius:999px;border:1px solid var(--cizgi)}
+.yn-metin{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem;line-height:1.55;margin:0}
+.yn-cihaz{font-size:.875rem;color:var(--yazi2);white-space:pre-wrap}
+.yn-not{width:100%;min-height:64px}
+.yn-kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.yn-say{padding:16px;border:1px solid var(--cizgi);border-radius:16px;background:var(--yuzey)}
+.yn-say b{display:block;font-size:2rem;line-height:1.2;color:var(--vurgu-yazi,var(--vurgu))}
+.yn-say span{color:var(--yazi2);font-size:.875rem}
+.yn-grafik{display:flex;align-items:flex-end;gap:4px;height:160px;padding:12px;border:1px solid var(--cizgi);border-radius:16px;background:var(--yuzey);overflow-x:auto}
+.yn-cubuk{flex:1 0 14px;min-width:14px;background:var(--vurgu);border-radius:4px 4px 0 0;position:relative}
+.yn-acik{color:var(--yazi2);font-size:.875rem;margin:8px 0 0}
+.yn-tablo{width:100%;border-collapse:collapse;font-size:.9375rem}
+.yn-tablo th,.yn-tablo td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--cizgi);vertical-align:top}
+.yn-bos{padding:24px;text-align:center;color:var(--yazi2);border:1px dashed var(--cizgi);border-radius:16px}
+@media (max-width:600px){.yn-marka span{font-size:.9375rem}.yn-mesaj{padding:14px}}
+.yn-bolum .kart{display:grid;gap:10px;margin-bottom:16px}
+.yn-bolum .kart h2{margin:0;font-size:1.25rem}
+.yn-bolum h2{font-size:1.25rem;margin:18px 0 10px}

@@ -54,7 +54,7 @@
     { kod: 'ogretmen', ad: 'Öğretmenim', baslik: 'Öğretmen için', ozet: 'Öğretmen: öğrencilerin paylaştığı özetlerle sınıfın gidişatını, öğrencilerin güçlü yanlarını ve ilgi alanlarını görür, isteğe bağlı ek çalışma önerir.', m: [
       { t: 'Öğrencilerin paylaştığı özetlerle sınıfın gidişatını, güçlü yanlarını ve ilgi alanlarını tek tabloda görürsünüz. Öğrenciler birbirinin bilgisini görmez.' },
       { t: 'İsteğe bağlı ek çalışma önerirsiniz; öğrencinin Bugün ekranında görünür. Bu, okulun resmî ödevinin yerine geçmez.' },
-      { t: 'Okul onayıyla sınıf açma ve öğrencilere ek çalışma önerme.', y: true },
+      { t: 'Sınıf ya da tek öğrenci açma ve öğrencilere ek çalışma önerme.' },
       { t: 'Zorlanan öğrenciye sessizce ek çalışma verirsiniz; öğrencinin ekranında sıradan bir ek çalışma gibi görünür.', y: true }
     ] },
     { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', ozet: 'Okul yöneticisi: öğretmen hesapları okulun e-postasıyla onaylanır; okul için ücret yok, reklamsız, öğrenci bilgisi satılmaz.', m: [
@@ -110,7 +110,7 @@
       { q: 'Güçlü yanları ve ilgi alanlarını nerede görürüm?', a: 'Öğrenci özetini size paylaşınca, sınıf tablosunda “İlgi alanları” sütununda ve öğrencinin sayfasında “Güçlü yanlar” ile “İlgi alanları” kartlarında. 18 yaşından küçük öğrencide bu bölümler her paylaşımda yer alır.' },
       { q: 'Ücret var mı?', a: 'Öğretmen ekranı hep ücretsizdir ve reklam göstermez. Öğrenci masası şu an ücretsiz; ileride öğrenci için yıllık ücret gelecek, önceden duyurulur.' },
       { q: 'Sınıfım nerede durur, kaybolur mu?', a: 'Sınıfınız yalnız sizin cihazınızda, bu tarayıcıda durur. Tarayıcı verisini silerseniz silinir; öğretmen ekranından yedek alıp geri yükleyebilirsiniz.' },
-      { q: 'Sınıf açmak için okul onayı gerekiyor mu?', a: 'Bugün sınıfı kendi cihazınızda hemen açarsınız. Okul onayıyla sınıf açma yakında.', y: true },
+      { q: 'Sınıf açmak için okul onayı gerekiyor mu?', a: 'Hayır. Sınıfı ya da tek öğrenciyi kendi cihazınızda hemen açarsınız; öğrenci özetini size kendisi gönderir.' },
       { q: 'Hangi öğrencinin desteğe ihtiyacı olduğunu nasıl anlarım?', a: 'Sınıf tablosu, öğrencinin kendi düzenine göre üç sinyale bakar: haftalık sürenin belirgin düşmesi, son günü geçmiş ek çalışma ve üst üste düşen denemeler. Birden çok sinyal varsa “Görüşmek iyi olabilir”, biri varsa “Göz atın” yazar. Bu bir not değil, konuşmaya başlamak için bir işarettir.' },
       { q: 'Birden fazla sınıfım var, olur mu?', a: 'Evet. İstediğiniz kadar sınıf açarsınız; her sınıfın öğrencileri ve ek çalışmaları ayrı durur.' },
       { q: 'Öğrenci özet göndermeyi bırakırsa ne olur?', a: 'Tabloda bir süredir özet gelmediği görünür. Paylaşım öğrencinin kararıdır; onu zorlayamazsınız, ama sınıfta nazikçe hatırlatabilirsiniz.' },
@@ -653,7 +653,7 @@
         gizliDinle = sh.durdur;
         s.appendChild(el('div', { class: 'ks-hero' },
           el('div', { class: 'ks-hero-yazi' },
-            el('div', { class: 'ks-ust' }, logo('ks-logo'), el('p', { class: 'ks-ust-etiket' }, 'Şu an ücretsiz · reklamsız · hesap gerekmez')),
+            el('div', { class: 'ks-ust' }, logo('ks-logo'), el('p', { class: 'ks-ust-etiket' }, 'Reklamsız · Hesap gerekmez · Kayıtların sende')),
             el('h1', { class: 'ks-h1 ks-h1-buyuk', tabindex: '-1' }, 'Kahyon Çalışma Masası'),
             el('p', { class: 'ks-ana' }, ANA),
             el('p', { class: 'ks-amac' }, 'Amacımız: her öğrencinin, nereden başlayacağını bilerek ve kimseyle kıyaslanmadan, kendi masasında düzenli çalışabilmesi.'),
@@ -804,6 +804,7 @@
       function sayfaAc(kod, odak) {
         if (!CIZ[kod]) kod = 'ana';
         etkin = kod;
+        try { window.sessionStorage.setItem('cm-tanitim-sayfa', kod); } catch (e) { /* yok say */ }   // yenilenirse aynı sayfa gelsin
         var gg = gecis2(kod); gec.textContent = gg.ad; gecF = gg.f; satirDenetle();
         Object.keys(navDugme).forEach(function (x) { if (x === kod) navDugme[x].setAttribute('aria-current', 'page'); else navDugme[x].removeAttribute('aria-current'); });
         var d = navDugme[kod];
@@ -890,6 +891,8 @@
     if (!b) return;
     var anahtar = b === 'veli' ? 'karsilamaVeli' : 'karsilamaOgretmen';
     if (CM.veri && CM.veri.hizli && CM.veri.hizli.al(anahtar, null)) return;
+    /* Öğrencinin paylaştığı bağlantıyla gelen (#p=…) doğrudan özeti görsün; tanıtım araya girmesin (Hakkında'dan açılabilir). */
+    if (/^#p=/.test(window.location.hash || '')) return;
     CM.karsilama.ac({ anahtar: anahtar, rol: b, sayfa: b, son: b === 'veli' ? 'Veli sayfası →' : 'Öğretmen ekranı →' });
   }
   /* "Hakkında" düğmeleri: data-ks-hakkinda="rol" */

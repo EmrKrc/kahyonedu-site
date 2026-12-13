@@ -456,7 +456,7 @@
         CM.sorun ? CM.sorun.dugme({ sinif: 'dugme ana' }) : null,
         el('a', { class: 'dugme ikinci', href: (CM.KOK || '../') + 'yenilikler/' }, 'Yenilikler ve bilinen sorunlar')));
     kap.appendChild(ilet);
-    kap.appendChild(el('p', { class: 'ikincil ns-son' }, 'Kahyon Çalışma Masası · şu an ücretsiz' + (CM.SURUM_AD ? ' · sürüm ' + CM.SURUM_AD : '')));
+    kap.appendChild(el('p', { class: 'ikincil ns-son' }, 'Kahyon Çalışma Masası · reklamsız' + (CM.SURUM_AD ? ' · sürüm ' + CM.SURUM_AD : '')));
   }
 
   CM.nasil = { ciz: ciz, GRUPLAR: GRUPLAR };

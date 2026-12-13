@@ -66,7 +66,8 @@
     }
     for (i = 0; i < o.ozetler.length; i++) {
       if (o.ozetler[i].hb === oz.hb) {
-        if (utMs(oz) > utMs(o.ozetler[i])) { o.ozetler[i] = oz; adGuncelle(o); return 'guncel'; }
+        // Dakika çözünürlüklü zaman damgası aynı kalsa bile içerik değiştiyse (ör. ek çalışma az önce bitti) yeni özet sayılır.
+        if (utMs(oz) > utMs(o.ozetler[i]) || (oz.ut === o.ozetler[i].ut && JSON.stringify(oz) !== JSON.stringify(o.ozetler[i]))) { o.ozetler[i] = oz; adGuncelle(o); return 'guncel'; }
         return 'var';
       }
       if (o.ozetler[i].ut === oz.ut) return 'var';
@@ -411,9 +412,9 @@
   /* ================= ilk açılış ================= */
   function sinifFormu(s) {
     s = s || {};
-    var ad = ui.girdi({ en: 40, deger: s.ad || '', yer: 'ör. 8-A ya da Cumartesi grubu', autocomplete: 'off' });
+    var ad = ui.girdi({ en: 40, deger: s.ad || '', yer: 'ör. 8-A, Cumartesi grubu ya da öğrencinin adı', autocomplete: 'off' });
     var prog = ui.secim({ secenekler: S.programlar().map(function (p) { return [p.kod, p.kisaAd || p.ad]; }), secili: s.program || '', bosAd: 'Sınav seçin…' });
-    var ogr = ui.girdi({ en: 40, deger: s.ogretmen || '', yer: 'ör. Matematik öğretmeniniz', autocomplete: 'off' });
+    var ogr = ui.girdi({ en: 40, deger: s.ogretmen || '', yer: 'ör. Ayşe Yılmaz, matematik', autocomplete: 'off' });
     var uyari = el('p', { class: 'uyari-satir', role: 'alert' });
     return {
       oge: el('div', { class: 'yigin' },
@@ -454,11 +455,11 @@
     var anlat = el('div', { class: 'yigin genis' },
       el('div', { class: 'yigin' },
         el('h2', { class: 'ogr-buyuk' }, 'Sınıfınızın haftalık çalışmasını tek ekranda görün'),
-        el('p', 'Öğrencileriniz haftalık özetlerini kendi istekleriyle paylaşır; bu sayfa onları sınıf olarak toplar.'),
+        el('p', 'Okulda, dershanede ya da özel derste: öğrencileriniz özetlerini kendi istekleriyle paylaşır; bu sayfa onları bir sınıf (ya da tek öğrenci) olarak toplar.'),
         el('div', { class: 'dugmeler ogr-dar' }, ui.dugme('Sınıf oluşturmaya geç', { tur: 'ikinci', tikla: function () { var g = form.querySelector('input'); form.scrollIntoView({ block: 'start' }); if (g) g.focus({ preventScroll: true }); } }))),
       ui.kart(ui.baslik('tik', 'Ne yapar?'), el('ul', { class: 'madde-liste' },
         madde('tik', 'Kimden özet gelmediğini ve sınıfın hangi konuda zorlandığını ilk ekranda gösterir.'),
-        madde('tik', 'Her öğrencinin süresini, deneme gidişini ve konu ilerlemesini haftalarca izletir.'),
+        madde('tik', 'Her öğrencinin süresini, deneme gidişini ve konu ilerlemesini hafta hafta izlemenizi sağlar.'),
         madde('tik', 'Ek çalışma bağlantısı ve karekodu üretir; durumu öğrencinin sonraki özetiyle döner.'))),
       ui.kart(ui.baslik('yasak', 'Ne yapmaz?'), el('ul', { class: 'madde-liste ogr-yapmaz' },
         madde('carpi', 'Öğrenciyi canlı izlemez; gördüğünüz, gönderildiği andaki özettir.'),
@@ -491,7 +492,7 @@
       '- 18 yaşından küçüksen velinle birlikte karar ver.',
       '- Özet yalnız haftalık toplamları taşır; notların ve tek tek yanlışların gönderilmez.',
       '- Bağlantıyı açan herkes özeti görebilir; bu yüzden gruba değil, yalnız bana gönder.',
-      '- Uygulama şu an ücretsizdir; ad, okul, telefon sormaz.'].concat(s.ogretmen ? ['', s.ogretmen] : []).join('\n');
+      '- Uygulama reklamsızdır; ad, okul, telefon sormaz.'].concat(s.ogretmen ? ['', s.ogretmen] : []).join('\n');
   }
   function kopyaDugme(ad, metinAl) {
     return ui.dugme(ad, { simge: 'liste', tikla: function () {
