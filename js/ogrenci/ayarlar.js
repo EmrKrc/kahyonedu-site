@@ -227,7 +227,7 @@
       ui.baslik('arsiv', 'Verin', { tabindex: '-1' }),
       el('p', 'Kayıtların yalnız bu cihazda durur. Yedek dosyası, onları başka bir yerde saklamanın tek yoludur.'),
       V.kisi.aktif() ? el('p', { class: 'ikincil' }, 'Şu an “' + V.kisi.aktif().ad + '” profilindesin: yedek, geri yükleme ve silme yalnız bu profilin kayıtlarını kapsar. Her profil kendi yedeğini almalı.') : null,
-      el('p', { class: 'ikincil' }, 'Yanlış defterine eklediğin soru fotoğrafları yalnız bu cihazda durur ve yedek dosyasına girmez. Cihaz değiştirirsen ya da kayıtları silersen fotoğraflar gelmez.'),
+      el('p', { class: 'ikincil' }, 'Soru fotoğraflarının ve ders programının küçültülmüş kopyası da yedeğe girer.'),
       el('p', { class: 'ikincil' }, (sonGun ? 'Son yedek: ' + T.trTarih(sonGun, { yil: true }) + ' (' + T.goreli(sonGun) + ').' : 'Henüz yedek alınmadı.') + ' Kayıtların yaklaşık ' + (boyut < 1024 ? boyut + ' bayt' : Math.round(boyut / 1024) + ' KB') + ' yer tutuyor.'),
       el('div', { class: 'dugmeler' },
         el('button', { type: 'button', class: 'dugme ana', id: 'yedekAlDugme', onclick: yedekAl }, ui.simge('indir', { boyut: 20 }), 'Yedek al'),

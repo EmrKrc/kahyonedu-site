@@ -1,7 +1,7 @@
 /* Kahyon Çalışma Masası · Ders programım (13.12): okulun ya da dershanenin ders programı.
    Öğrenci programın fotoğrafını çeker / seçer (kendi kâğıda yazdığı ya da sınıf grubundaki fotoğraf veya PDF) ve isterse günlere kısaca yazar.
    dersProgrami: {gunler: {'1': 'Matematik, Fizik', … '6': …}, dosya: {id, tur:'resim'|'pdf', ad, tarih} | null}
-   Dosyanın kendisi yalnız bu cihazda durur (CM.veri.foto); yedeğe ve eşitlemeye girmez, hiçbir yere gönderilmez.
+   Dosya cihazda durur (CM.veri.foto); küçültülmüş kopyası fotopaylas.js ile bağlı cihazlara kilitli taşınır ve yedeğe girer.
    Günlere yazılanlar normal kayıttır: yedeğe girer, eşitleme açıksa diğer cihaza da gider.
    El yazısı otomatik okunmaz (yanlış okuma güveni bozar); öğrenci kendisi yazar, fotoğraf hep yanında durur. */
 (function () {
@@ -103,7 +103,7 @@
       }
       var buyuk = false, img = el('img', { class: 'dp-resim', src: veri, alt: 'Ders programının fotoğrafı' });
       var kap = el('div', { class: 'dp-resim-kap' }, img);
-      var p = ui.pencere({ baslik: 'Ders programım', genis: true, icerik: [kap, el('p', { class: 'ikincil' }, 'Bu fotoğraf yalnız bu cihazda durur.')],
+      var p = ui.pencere({ baslik: 'Ders programım', genis: true, icerik: [kap, el('p', { class: 'ikincil' }, 'Yalnız senin cihazlarında durur.')],
         eylemler: [{ ad: 'Büyüt / küçült', tikla: function () { buyuk = !buyuk; kap.classList.toggle('buyuk', buyuk); return false; } }, { ad: 'Kapat', tur: 'ana' }] });
       img.addEventListener('click', function () { buyuk = !buyuk; kap.classList.toggle('buyuk', buyuk); });
       return p;
@@ -171,7 +171,7 @@
   function ciz(kap) {
     var k = kayit();
     var sol = el('div', { class: 'dp-kol' }, dosyaKarti(k)), sag = el('div', { class: 'dp-kol' }, gunKarti(k));
-    sol.appendChild(ui.kart('Nerede durur?', ui.bilgi('Fotoğraf ya da PDF yalnız bu cihazda durur; yedeğe ve eşitlemeye girmez, hiçbir yere gönderilmez. Günlere yazdıkların yedeğe girer, eşitleme açıksa diğer cihazına da gider.')));
+    sol.appendChild(ui.kart('Nerede durur?', ui.bilgi('Yalnız senin cihazlarında durur. Cihazların bağlıysa her şey (fotoğraf ya da PDF ve günlere yazdıkların) kilitli taşınır; biz göremeyiz. 1 MB üstü PDF yalnız bu cihazda kalır.')));
     kap.appendChild(el('div', { class: 'izgara iki dp' }, sol, sag));
   }
 

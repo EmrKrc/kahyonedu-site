@@ -64,7 +64,7 @@
       if (!veri) return;
       kap.appendChild(el('button', { type: 'button', class: 'tk-foto', 'aria-label': ad + ': soru fotoğrafını büyüt', onclick: function () {
         ui.pencere({ baslik: 'Soru fotoğrafı', genis: true, icerik: [el('img', { class: 'tk-foto-buyuk', src: veri, alt: ad + ' sorusunun fotoğrafı' }),
-          el('p', { class: 'ikincil' }, 'Bu fotoğraf yalnız bu cihazda durur; hiçbir yere gönderilmez.')], eylemler: [{ ad: 'Kapat', tur: 'ana' }] });
+          el('p', { class: 'ikincil' }, 'Bu fotoğraf yalnız senin cihazlarında durur; kimseyle paylaşılmaz.')], eylemler: [{ ad: 'Kapat', tur: 'ana' }] });
       } }, el('img', { src: veri, alt: ad + ' sorusunun fotoğrafı' })));
     });
     return kap;
@@ -251,7 +251,7 @@
     ciz();
     return {
       oge: ui.alan('Soru fotoğrafı (isteğe bağlı)', el('div', { class: 'yigin sik' }, onizleme, el('div', { class: 'dugmeler' }, ekleDugme, kaldirDugme), girdi, bilgi),
-        { ipucu: 'Fotoğraf yalnız bu cihazda durur, küçültülerek saklanır; yedek dosyasına girmez ve kimseyle paylaşılmaz.' }),
+        { ipucu: 'Fotoğraf küçültülerek saklanır; yalnız senin cihazlarında durur, kimseyle paylaşılmaz.' }),
       kaydet: function () {
         if (yeniVeri) {
           var id = V.kimlik();

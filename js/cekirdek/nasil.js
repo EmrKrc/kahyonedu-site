@@ -53,7 +53,7 @@
       { ad: 'Ders programım', m: [
         'Daha › Ders programım: okulunun ya da dershanenin programının fotoğrafını çekersin ya da sınıf grubundaki fotoğrafı / PDF\'i seçersin. Bugün ekranındaki “Programı aç” ile tam ekran açılır.',
         'İstersen günlere kısaca yazarsın (örn. “Matematik, Fizik”); Bugün ekranı “Bugün okulda: …” der, akşam da yarının derslerini gösterir. El yazısını masa okumaya çalışmaz; yazdıklarını sen girersin.',
-        'Fotoğraf ya da PDF yalnız bu cihazda durur; yedeğe ve eşitlemeye girmez. Günlere yazdıkların yedeğe girer, eşitleme açıksa diğer cihazına da gider.'
+        'Fotoğraf ya da PDF yalnız senin cihazlarında durur. Cihazların bağlıysa küçültülmüş kopyası kilitli taşınır, yedeğe de girer. Çok büyük PDF (1 MB üstü) yalnız bu cihazda kalır; o zaman programın fotoğrafını ya da ekran görüntüsünü ekle.'
       ] },
       { ad: 'Dışarıdan aldığım dersler', m: [
         'Daha › Dışarıdan dersler: özel ders, kurs ya da dershane, etüt, okulun destek kursu ve online canlı dersini yazarsın (haftalık ya da tek seferlik; gün, saat, süre). Ücret, ödeme ve hoca telefonu yazılmaz.',
@@ -154,7 +154,7 @@
         'Kayıtların cihazında kilitlenip öyle gönderilir. Kilidin anahtarı bağlantı kodundadır ve yalnız sende durur; biz içini okuyamayız. Kodu kaybedersen biz de açamayız: bir kâğıda yazıp sakla, kimseye gösterme.',
         'Eşitleme için masanın 4 haneli şifresi olmalı; şifresiz masada önce “Masanı şifreyle koru” açılır. Kodu göstermek ve bağlantıyı kapatmak da şifre ister.',
         '18 yaşından küçüksen cihazlarını velinle birlikte bağlarsın.',
-        'Yanlış soru fotoğrafları ve ayarların (görünüm, ses, veri tasarrufu) eşitlenmez. Eşitlemeyi kapatınca sunucudaki kilitli kopya silinir; kayıtların cihazlarında kalır.'
+        'Soru fotoğrafların, ders programın, profil resmin ve görünüm ayarların da taşınır; her şeyde en son değiştiren cihaz geçerlidir. Yalnız “Veri tasarrufu” cihaza özgü kalır. Kilitli kutu sınırlı olduğu için çok sayıda fotoğrafta en eski çözülmüş soruların fotoğrafları yalnız çekildiği cihazda kalır; masa bunu Cihazlarım kartında yazar. Bağlantıyı kapatınca sunucudaki kilitli kopya silinir; kayıtların cihazlarında kalır.'
       ] },
       { ad: 'Videoda kaldığın yer', m: [
         'Videoyu masada “Burada oynat” ile izlersen kaldığın dakika kendiliğinden yazılır; bir dahaki sefere video oradan başlar. Oynatma listesinde hangi videoda kaldığın da tutulur.',
@@ -172,7 +172,7 @@
         'Geri yüklemek için Ayarlar › Verin › “Yedekten geri yükle”ye basıp dosyayı seçersin.',
         'Geri yükleme, cihazdaki öğrenci kayıtlarının yerine yedektekileri yazar ve geri alınamaz. Emin değilsen önce buradaki kayıtların yedeğini al.',
         'Birden fazla profil varsa yedek yalnız o anda açık olan profilin kayıtlarını kapsar; her profil kendi yedeğini almalıdır.',
-        'Yanlış defterindeki soru fotoğrafları yalnız bu cihazda durur, yedeğe girmez: yedekten dönersen ya da cihaz değiştirirsen fotoğraflar gelmez, yazılı kayıtlar gelir.'
+        'Yanlış defterindeki soru fotoğraflarının küçültülmüş kopyası yedeğe de girer; yedekten dönersen fotoğraflar da gelir (yer sınırına sığanlar).'
       ] },
       { ad: 'Kardeşler aynı telefonda: profiller', m: [
         'Ayarlar › Bu cihazdaki profiller: her kardeş için ayrı profil açarsınız. Her profilin kayıtları, planı, yanlış defteri, soru fotoğrafları, mektupları ve ayarları ayrı durur; profiller birbirinin kayıtlarını görmez (her profilin kendi şifresi vardır). Şu anki kayıtların “ilk profil” olarak aynen kalır, hiçbiri silinmez ya da taşınmaz.',

@@ -17,7 +17,7 @@
    6) Telefondan bağla: kamerasız cihaz (bilgisayar) GEÇİCİ bir kod + karekod (#ver=KOD) gösterir; eşitlemesi açık cihaz (telefon) gerçek sırrı
                        geçici koddan türetilen anahtarla şifreleyip geçici kasaya yazar; bilgisayar okur, kasayı siler, gerçek sırla katılır.
                        Geçici sır yalnız bellekte durur, 5 dakika geçerlidir, bir kez kullanılır. Sunucu yine yalnız şifreli blok görür.
-   Fotoğraf deposu (yanlış soru fotoğrafları), ayarlar (görünüm/ses/veri tasarrufu) ve çalışan sayaç koleksiyonu eşitlenmez.
+   Fotoğraf deposu doğrudan eşitlenmez; küçültülmüş kopyalar 'fotoPaylas', görünüm 'gorunumPaylas', profil resmi 'profilResmi' kaydıyla gider. 'ayarlar' ve çalışan sayaç eşitlenmez.
    Sır ve türetilmiş değerler konsola yazılmaz; sunucuya yalnız k ve t gider. Ağ tek işlevden geçer (CM.esitle._ag) — denemelerde sahte sunucu takılır. */
 (function () {
   'use strict';
@@ -1025,7 +1025,7 @@
     okunamadi: 'Sunucudaki kayıt okunamadı. Hiçbir şey değiştirilmedi; kayıtların bu cihazda aynen duruyor.',
     'yeni-surum': 'Sunucudaki kayıt masanın daha yeni bir sürümüyle yazılmış. Masayı güncelleyince devam eder; şimdilik hiçbir şey değiştirilmedi.',
     guvenlik: 'Birleştirme bazı kayıtları eksiltecek gibi göründü; güvenlik için durduruldu. Kayıtların bu cihazda aynen duruyor.',
-    buyuk: 'Kayıtların eşitlemek için çok büyük. Fotoğraflar zaten eşitlenmez; yedek dosyasını kullanabilirsin.',
+    buyuk: 'Kayıtların taşımak için çok büyük. Yedek dosyasını kullanabilirsin.',
     cevrimdisi: 'Masa internetsiz de çalışır. Eşitleme, internet gelince kayıtlarını diğer cihazlara gönderir.',
     duraklat: 'Eşitleme duraklatıldı. Sürdürünce kayıtlar birleşir; hiçbir şey silinmez.'
   };
@@ -1324,7 +1324,7 @@
       if (!d) {
         govde.appendChild(el('p', 'Masanı telefonda, tablette ve bilgisayarda aynı anda kullan. Bir kez bağla; sonra her şey kendiliğinden aynı kalır.'));
         govde.appendChild(dugmeler(ui.dugme('Cihaz bağla', { tur: 'ana', simge: 'telefon', tikla: function () { baglaSecim().then(yukle); } })));
-        govde.appendChild(nedenSatir('Kayıtların bu cihazda kilitlenir, öyle gönderilir; anahtar yalnız sende. Biz bile içini okuyamayız. Profil resmin ve görünüm ayarların da gider; soru fotoğrafları ve ders programı dosyası bu cihazda kalır. İstediğin an kapatırsın.'));
+        govde.appendChild(nedenSatir('Kayıtların bu cihazda kilitlenir, öyle gönderilir; anahtar yalnız sende. Biz bile içini okuyamayız. Soru fotoğrafların, ders programın, profil resmin ve görünüm ayarların da gider; en son değiştiren cihaz geçerlidir. İstediğin an kapatırsın.'));
         return;
       }
       var bilgi = E.durum(), kod = bilgi.kod, metin = DURUM_METIN[kod] || 'Eşitlendi';
@@ -1339,6 +1339,8 @@
         return;
       }
       if (!d.duraklat) govde.appendChild(el('p', 'Bütün cihazların kendiliğinden aynı kalır; düğmeye basman gerekmez.'));
+      var fp = CM.fotoPaylas && CM.fotoPaylas.durum ? CM.fotoPaylas.durum() : null;
+      if (fp && fp.kalan) govde.appendChild(ui.bilgi(fp.kalan + ' fotoğraf, kilitli kutuda yer kalmadığı için yalnız çekildiği cihazda duruyor (önce en eski çözülmüş sorular bırakılır). Yazılı kayıtların hepsi taşınıyor.', 'uyari'));
       var b = [];
       if (d.duraklat) b.push(ui.dugme('Sürdür', { tur: 'ana', tikla: function () { E.surdur().then(yukle); } }));
       else b.push(ui.dugme('Yeni cihaz bağla', { tur: 'ana', simge: 'telefon', tikla: yeniCihaz }));

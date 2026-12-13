@@ -14,7 +14,7 @@
   var KORU = ['kitaplar', 'mektuplar'];
 
   var NESNE = ['profil', 'haller', 'destek', 'takvimIsaret', 'gunler', 'dinlenme', 'konular', 'plan', 'erteleme', 'rozetler', 'ilanProfil', 'ayarlar',
-    'sayac', 'ilkGun', 'veli_ayar', 'ilgi', 'kaygi', 'baslangic', 'destekIstek', 'pazar10', 'videoKonum', 'ipucu', 'profilResmi', 'gorunumPaylas'];
+    'sayac', 'ilkGun', 'veli_ayar', 'ilgi', 'kaygi', 'baslangic', 'destekIstek', 'pazar10', 'videoKonum', 'ipucu', 'profilResmi', 'gorunumPaylas', 'fotoPaylas'];
   var DIZI = ['ozelKonular', 'yanlislar', 'gizliKonular', 'testler', 'denemeler', 'videolar', 'notlar', 'odevler', 'paylasimlar',
     'veli_ogrenciler', 'ogr_siniflar', 'disDersler', 'disDersNot', 'hocayaSor', 'kurallar', 'kitaplar', 'mektuplar'];
 
