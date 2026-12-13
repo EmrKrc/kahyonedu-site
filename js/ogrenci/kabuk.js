@@ -289,6 +289,7 @@
          tanıtımı yeniden görmesin diye ayrıca cihaz geneli işaret tutulur (12.12, başkan: profil seçince tanıtım açılıyordu). */
       var cihazGordu = false; try { cihazGordu = window.localStorage.getItem('cm2_karsilama_cihaz') === '1' || /"karsilamaOgrenci2"\s*:\s*[^n]/.test(window.localStorage.getItem('cm2_hizli') || ''); } catch (e) { /* özel gezinme */ }
       if (onTanitim) return null;                                                     // tanıtım profil seçiminden önce zaten gösterildi
+      if (baglaGeldi) return null;                                                    // karekodla gelen önce onay sorusunu görür
       if (!CM.karsilama || (!inceleme && !tek && (cihazGordu || h.al('karsilamaOgrenci2', null)))) return null;
       return CM.veri.hazirla().then(function () {
         return CM.karsilama.ac({ anahtar: 'karsilamaOgrenci2', rol: 'ogrenci', sayfa: ilkSayfa || undefined }).then(function (s) {
@@ -304,6 +305,7 @@
     /* İnternetsiz çalışma parçası (service worker) tanıtım ya da profil seçimi beklenmeden hemen kurulur (13.12: tanıtım kapanmadan kurulmuyordu). */
     swKur();
     var onTanitim = false;
+    var baglaGeldi = !!(CM.esitle && CM.esitle.bekleyenVar && CM.esitle.bekleyenVar());   // karekod bağlantısıyla geldi
     var onceki = Promise.resolve();
     (function () {
       var q = location.search, sm = /[?&]tanitim=([a-z]+)/.exec(q);
@@ -312,7 +314,7 @@
       var uygulama = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
       var gordu = false; try { gordu = window.sessionStorage.getItem('cm-tanitim-oturum') === '1'; } catch (e) { gordu = true; }
       var oto = false; try { oto = window.sessionStorage.getItem('cm-oto-sessiz') === '1'; } catch (e) { /* yok say */ }
-      if (!CM.karsilama || oto || !(/[?&]tanitim\b/.test(q) || (!uygulama && !gordu))) return;
+      if (!CM.karsilama || oto || baglaGeldi || !(/[?&]tanitim\b/.test(q) || (!uygulama && !gordu))) return;
       try { window.sessionStorage.setItem('cm-tanitim-oturum', '1'); } catch (e) { /* yok say */ }
       onTanitim = true;
       try { window.history.replaceState(null, '', window.location.pathname + q.replace(/([?&])tanitim(=[^&]*)?(&|$)/, '$1').replace(/[?&]$/, '') + window.location.hash); } catch (e) { /* yok say */ }
@@ -346,7 +348,7 @@
     });
     Promise.all([acilisBitti, hazir]).then(function () {
       CM.olay.yay('acilis-bitti');
-      if (rehberGerek && CM.ilkgun) CM.ilkgun.ac();
+      if (rehberGerek && CM.ilkgun && !baglaGeldi) CM.ilkgun.ac();
     });
   }
 

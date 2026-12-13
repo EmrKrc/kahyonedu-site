@@ -15,6 +15,7 @@
       if (!o) { document.body.classList.remove('acilista'); return coz(); }
       /* Kendiliğinden güncellemeden sonraki yenilemede açılış oynamaz: öğrenci kaldığı ekrana sessizce döner (13.12). */
       var sessiz = false; try { sessiz = window.sessionStorage.getItem('cm-oto-sessiz') === '1'; window.sessionStorage.removeItem('cm-oto-sessiz'); } catch (e) { /* yok say */ }
+      if (!sessiz && CM.esitle && CM.esitle.bekleyenVar && CM.esitle.bekleyenVar()) sessiz = true;   // karekodla gelen beklemez
       if (sessiz) { if (o.parentNode) o.parentNode.removeChild(o); document.body.classList.remove('acilista'); return coz(); }
       var hizli = CM.veri.hizli, bugun = CM.ui.tarih.bugun();
       var az = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);

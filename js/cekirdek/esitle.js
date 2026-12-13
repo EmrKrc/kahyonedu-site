@@ -916,8 +916,11 @@
      Şifreli profil → profil şifresi yeniden sorulur. Şifresiz (temel) masa → düz onaya DÜŞÜLMEZ: önce "Masanı şifreyle koru" (kisi.js koru);
      şifre orada az önce girildiği için işlem kaldığı yerden sürer. Koruma yapılamayan sayfada (profil kartı yok) işlem yapılmaz. Promise<bool> */
   function sifreliMi() { var K = CM.veri.kisi, a = K.aktif(); return !!(K.var() && a && a.kilitli); }
-  function korumaIste() {
-    if (CM.kisi && typeof CM.kisi.koru === 'function') return CM.kisi.koru().then(function (v) { return v === true && sifreliMi(); });
+  /* Yeni cihazda "başka cihazdan al": telefonda henüz şifre yoksa ne istendiği açık söylenir (13.12 başkan denemesi). */
+  var KATIL_KORU = { baslik: 'Bu cihazda masanı şifrele', not: 'Diğer cihazındaki masan buraya gelecek. Bu cihazda masanı açarken soracağımız 4 haneli şifreyi belirle; diğer cihazındakiyle aynı olursa hatırlaması kolay olur.' };
+  function katilSifre() { return sifreliMi() ? sifreSor('Başka cihazdan almak için', 'Devam etmek için profil şifreni yaz.') : korumaIste(KATIL_KORU); }
+  function korumaIste(op) {
+    if (CM.kisi && typeof CM.kisi.koru === 'function') return CM.kisi.koru(op).then(function (v) { return v === true && sifreliMi(); });
     CM.ui.bildir('Bu işlem yalnız şifreli masada yapılır.', { tur: 'uyari' });
     return Promise.resolve(false);
   }
@@ -952,7 +955,7 @@
       el('p', 'Başka cihazında Çalışma Masası’nı aç; Ayarlar › “Başka cihazımda devam et” bölümünden bu kodu yaz ya da karekodu okut.'),
       qr, kodEl,
       ui.bilgi('Kodu kimseyle paylaşma; ekran görüntüsü alma. Kodu kaybedersen kayıtların bu cihazda durur ama biz de açamayız; bir yere yazıp sakla.', 'uyari'),
-      el('p', { class: 'ikincil' }, 'iPhone’da karekodu telefonun kamera uygulamasıyla okutman yeterli: çıkan bağlantıya dokununca masa açılır ve seni onaylamaya götürür.'),
+      el('p', { class: 'ikincil' }, 'Telefonun kamerasıyla okut, çıkan bağlantıya dokun; masa açılır ve onay sorar. Bağlantı kameranın küçük penceresinde açılırsa “Chrome’da aç” (iPhone’da “Safari’de aç”) seç.'),
       el('p', { class: 'ikincil es-gizle', 'aria-live': 'polite' }, 'Bu pencere 2 dakika sonra kendiliğinden gizlenir.'));
     var p = ui.pencere({ baslik: baslikMetin || 'Kurtarma kodun', icerik: icerik, eylemler: [{ ad: 'Yazdım, kapat', tur: 'ana' }] });
     var zaman = setTimeout(function () {
@@ -1071,7 +1074,7 @@
         govde.appendChild(el('p', 'Kayıtların kilitli olarak sunucumuza gider; biz bile içini okuyamayız.'));
         govde.appendChild(nedenSatir('Kayıtların cihazında bir kodla kilitlenir ve öyle gönderilir; kodu yalnız sen bilirsin. Kodu başka cihazına yazınca kayıtlar orada açılır. Fotoğraflar, görünüm ve ses ayarları gitmez. Kodu kaybedersen biz de açamayız. İstediğin an kapatabilirsin; kapatınca sunucudaki kopya silinir.'));
         govde.appendChild(dugmeler(ui.dugme('Eşitlemeyi aç', { tur: 'ana', simge: 'telefon', tikla: function () { acAkisi().then(yukle); } }),
-          ui.dugme('Başka cihazdan al', { tur: 'ikinci', simge: 'yukle', tikla: function () { sifreSor('Başka cihazdan almak için', 'Devam etmek için profil şifreni yaz.').then(function (ok) { if (ok) return kodGir().then(function (s) { if (s) katildiBildir(); }); }).then(yukle); } })));
+          ui.dugme('Başka cihazdan al', { tur: 'ikinci', simge: 'yukle', tikla: function () { katilSifre().then(function (ok) { if (ok) return kodGir().then(function (s) { if (s) katildiBildir(); }); }).then(yukle); } })));
         return;
       }
       var bilgi = E.durum(), kod = bilgi.kod, metin = DURUM_METIN[kod] || 'Eşitlendi';
@@ -1168,7 +1171,7 @@
             eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: 'Evet, getir', tur: 'ana', deger: true }] });
           p.bitti.then(function (v) {
             if (v !== true) return;
-            sifreSor('Başka cihazdan almak için', 'Devam etmek için profil şifreni yaz.').then(function (ok) {
+            katilSifre().then(function (ok) {
               if (!ok) return;
               ui.bildir('Getiriliyor…', { sure: 2000 });
               E.katil(kod).then(function (s) {
@@ -1184,6 +1187,8 @@
     }, 900);
   }
 
+  /* Karekod bağlantısıyla açıldıysa tanıtım, açılış sahnesi ve ilk gün turu beklenmez; soru hemen gelir (kod yalnız bellekte durur). */
+  E.bekleyenVar = function () { return !!bekleyenKod; };
   E.kodYap = kodYap; E.kodCoz = kodCoz; E.kodBicimle = kodBicimle;
   /* Denemeler için iç işlevler (uygulama kodu kullanmaz) */
   E._saf = { kodYap: kodYap, kodCoz: kodCoz, kodBicimle: kodBicimle, turet: turet, sifrele: sifrele, coz: coz, birlestir: birlestir, kanonVeri: kanonVeri, veriOzet: veriOzet, kanon: kanon, kayipBul: kayipBul, mezarTemizle: mezarTemizle, hexYaz: hexYaz, tur: tur };

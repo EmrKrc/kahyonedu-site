@@ -104,10 +104,10 @@
   /* "Masanı şifreyle koru": şifresiz (profilsiz) masa için. Eşitlemenin hassas işlemlerinden önce ve Ayarlar kartından açılır.
      Kayıtlar taşınmaz (K.temelKoru): şu anki kayıtlar temel profil olur, şifresi kaydedilir; bu oturum açık kalır, sonraki açılışta kapı şifre sorar.
      Promise<bool>: true → masa artık şifreli ve şifre az önce girildi (çağıran işlem kaldığı yerden sürer). */
-  function koru() {
-    var a = K.aktif();
+  function koru(op) {
+    var a = K.aktif(); op = op || {};
     if (K.var() && a && a.kilitli) return Promise.resolve(true);
-    return sifreBelirle({ baslik: 'Masanı şifreyle koru', not: 'Eşitleme için masana 4 haneli bir şifre koymalısın; kayıtların olduğu gibi kalır.', ad: (a && a.ad) || 'Benim masam', kisa: true,
+    return sifreBelirle({ baslik: op.baslik || 'Masanı şifreyle koru', not: op.not || 'Eşitleme için masana 4 haneli bir şifre koymalısın; kayıtların olduğu gibi kalır.', ad: (a && a.ad) || 'Benim masam', kisa: true,
       tamam: function (s, ad) {
         return K.temelKoru(ad, s).then(function (r) {
           if (r.hata) return r;
