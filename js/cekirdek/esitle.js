@@ -14,6 +14,9 @@
    4) Motor          : aç → /surum → gerekirse /oku → birleştir → yerelde uygula (öncesinde yedek, en çok 3) → /yaz (409 ise en çok 3 kez yeniden).
                        Çözülemeyen/bilinmeyen sürümlü uzak veri için hiçbir şey yazılmaz.
    5) Arayüz         : Ayarlar kartı, kod/karekod pencereleri, #bagla=KOD akışı, "kaldığın yer" önerisi.
+   6) Telefondan bağla: kamerasız cihaz (bilgisayar) GEÇİCİ bir kod + karekod (#ver=KOD) gösterir; eşitlemesi açık cihaz (telefon) gerçek sırrı
+                       geçici koddan türetilen anahtarla şifreleyip geçici kasaya yazar; bilgisayar okur, kasayı siler, gerçek sırla katılır.
+                       Geçici sır yalnız bellekte durur, 5 dakika geçerlidir, bir kez kullanılır. Sunucu yine yalnız şifreli blok görür.
    Fotoğraf deposu (yanlış soru fotoğrafları), ayarlar (görünüm/ses/veri tasarrufu) ve çalışan sayaç koleksiyonu eşitlenmez.
    Sır ve türetilmiş değerler konsola yazılmaz; sunucuya yalnız k ve t gider. Ağ tek işlevden geçer (CM.esitle._ag) — denemelerde sahte sunucu takılır. */
 (function () {
@@ -774,13 +777,104 @@
     if (r.d === 429) return { durum: 'ag' };
     if (r.d !== 200 || !r.j) return { durum: 'ag' };
     if (r.j.yok) return { durum: 'yok' };
-    try { var paket = await coz(String(r.j.veri || ''), K.anahtar); if (paket.iptal === true) return { durum: 'yok' }; } catch (e) { return { durum: e && e.kod === 'surum' ? 'yeni-surum' : 'okunamadi' }; }
+    try { var paket = await coz(String(r.j.veri || ''), K.anahtar); if (paket.iptal === true || paket.tur === 'esles') return { durum: 'yok' }; } catch (e) { return { durum: e && e.kod === 'surum' ? 'yeni-surum' : 'okunamadi' }; }
     await durumYaz({ s: 1, sir: hexYaz(c.sir), v: 0, cid: yeniCid(), onay: null, zamanlar: {}, mezar: {}, son: 0, kopuk: false, katil: true });
     var s = await esitle({ elle: true, zorla: true });
     if (s.durum !== 'tamam') { await dbSilTum(); durumBilgi.acik = false; yay('kapali'); return s; }
     durumBilgi.acik = true; bayrak(true); baslat();
     return { durum: 'tamam' };
   };
+
+  /* ------------------------------------------------------------------ telefondan bağla (geçici kasa) ------------------------------------------------------------------ */
+  var ESLES_ARALIK = 2000, ESLES_SURE = 5 * 60000, eslesKullanilan = {};
+  function eslesPaketGecerli(p) { return !!p && p.tur === 'esles' && typeof p.sir === 'string' && /^[0-9a-f]{32}$/.test(p.sir); }
+  function kasaSil(K) { try { return istek('/v1/kasa/sil', { k: K.k, t: K.t }).then(function () { return true; }, function () { return false; }); } catch (e) { return Promise.resolve(false); } }
+  /* Geçici sırdan türetir; asıl kasanın türetme önbelleğine dokunmaz. */
+  function turetGecici(sir) { var o = turetOnbellek, soz = turet(sir); turetOnbellek = o; return soz; }
+  function uyu(ms) { return new Promise(function (c) { setTimeout(c, ms); }); }
+
+  /* ALAN cihaz (kamerasız bilgisayar): geçici kod üretir, geçici kasayı aralıklarla okur. Paket gelince kasayı siler ve gerçek sırla katılır.
+     sec: {bildir(kod)} ; kod: 'bekleniyor' | 'ag' | 'geliyor'.  (aralik, sure yalnız denemeler için)
+     → {kod, bitis, bitti: Promise<{durum}>, iptal()} ; durum: E.katil sonuçları | 'sure' | 'iptal' | 'okunamadi' | 'zaten' | 'destek' | 'sunucu'
+     Geçici sır yalnız bu kapanımda (bellekte) durur; bittiğinde/iptalde bırakılır. Kod tek kullanımlıktır: ilk paketten sonra okuma durur. */
+  E.eslesBekle = function (sec) {
+    sec = sec || {};
+    if (!E.destek) return { kod: null, bitis: 0, bitti: Promise.resolve({ durum: 'destek' }), iptal: function () { } };
+    var aralik = sec.aralik || ESLES_ARALIK, sure = sec.sure || ESLES_SURE, bildir = typeof sec.bildir === 'function' ? sec.bildir : function () { };
+    var sir = yeniSir(), kod = kodYap(sir), bitis = Date.now() + sure, bitti = false, zaman = null, K = null, cozumle;
+    var soz = new Promise(function (c) { cozumle = c; });
+    function son(s, sil) {
+      if (bitti) return;
+      bitti = true; clearTimeout(zaman);
+      var k = K; sir = null; K = null;
+      if (sil && k) kasaSil(k);                                             // telefon tam o sırada yazdıysa geride kalmasın
+      cozumle(s);
+    }
+    async function bak() {
+      if (bitti) return;
+      if (Date.now() >= bitis) { son({ durum: 'sure' }, true); return; }
+      var k = K, r = null, bekle = aralik;
+      try { r = await istek('/v1/kasa/oku', { k: k.k, t: k.t }); } catch (e) { r = null; }
+      if (bitti) { if (r && r.d === 200 && r.j && !r.j.yok) kasaSil(k); return; }
+      if (!r) bildir('ag');
+      else if (r.d === 429) { bekle = aralik * 4; bildir('bekleniyor'); }
+      else if (r.d === 200 && r.j && !r.j.yok) {
+        var p = null;
+        try { p = await coz(String(r.j.veri || ''), k.anahtar); } catch (e) { p = null; }
+        if (bitti) { kasaSil(k); return; }
+        bitti = true; clearTimeout(zaman); sir = null; K = null;            // kod tükendi: bundan sonra bu kodla hiçbir şey okunmaz
+        await kasaSil(k);
+        if (!eslesPaketGecerli(p)) { cozumle({ durum: 'okunamadi' }); return; }
+        bildir('geliyor');
+        var gercek = kodYap(hexBayt(p.sir)), s = await E.katil(gercek);
+        if (s.durum === 'ag') { await uyu(Math.min(1500, aralik)); s = await E.katil(gercek); }
+        p = null; gercek = null;
+        cozumle(s); return;
+      }
+      else if (r.d === 200 && r.j) bildir('bekleniyor');
+      else if (r.d === 403) { son({ durum: 'okunamadi' }, false); return; }   // bu kasa başka bir anahtarla yazılmış: bu kod kullanılamaz
+      else bildir('ag');
+      if (Date.now() + bekle > bitis) bekle = Math.max(0, bitis - Date.now());
+      zaman = setTimeout(basla, bekle);
+    }
+    function basla() { bak().catch(function () { son({ durum: 'sunucu' }, true); }); }
+    durumOku().then(function (d) {
+      if (bitti) return;
+      if (d) { son({ durum: 'zaten' }, false); return; }
+      return turetGecici(sir).then(function (k) { if (bitti) return; K = k; basla(); });
+    }).catch(function () { son({ durum: 'sunucu' }, false); });
+    return { kod: kod, bitis: bitis, bitti: soz, iptal: function () { son({ durum: 'iptal' }, true); } };
+  };
+
+  /* VEREN cihaz (eşitlemesi açık telefon): gerçek sırrı, geçici koddan türetilen anahtarla şifreleyip geçici kasaya yazar.
+     Geçici kasa yalnız yokken (v:0) yazılır; aynı kod ikinci kez verilemez. 5 dakika sonra kasa bu cihazdan da silinmeye çalışılır.
+     Çağıran, öncesinde profil şifresini ve "kendi cihazın mı" onayını almış olmalıdır (arayüz: verAkisi).
+     → {durum: 'tamam' | 'kod' | 'kapali' | 'kopuk' | 'kullanilmis' | 'ag' | 'sunucu' | 'destek'} */
+  E.eslesVer = async function (kodMetin, sec) {
+    if (!E.destek) return { durum: 'destek' };
+    var c = kodCoz(kodMetin);
+    if (c.hata) return { durum: 'kod', neden: c.hata };
+    var d = await durumOku();
+    if (!d) return { durum: 'kapali' };
+    if (d.kopuk) return { durum: 'kopuk' };
+    if (hexYaz(c.sir) === d.sir) return { durum: 'kullanilmis' };           // kendi kurtarma kodu: geçici kod değil
+    var K = await turetGecici(c.sir), r, y;
+    if (eslesKullanilan[K.k]) return { durum: 'kullanilmis' };
+    try {
+      r = await istek('/v1/kasa/surum', { k: K.k, t: K.t });
+      if (r.d === 403 || (r.d === 200 && r.j && !r.j.yok)) return { durum: 'kullanilmis' };   // dolu kasa: kullanılmış geçici kod ya da gerçek bir kurtarma kodu
+      if (r.d !== 200 || !r.j) return { durum: r.d === 429 ? 'ag' : 'sunucu' };
+      var b64 = await sifrele({ surum: PAKET_SURUM, tur: 'esles', sir: d.sir, z: Date.now(), veri: {} }, K.anahtar);
+      y = await istek('/v1/kasa/yaz', { k: K.k, t: K.t, v: 0, veri: b64 });
+    } catch (e) { return { durum: 'ag' }; }
+    if (y.d === 409 || y.d === 403) return { durum: 'kullanilmis' };
+    if (y.d !== 200) return { durum: y.d === 429 ? 'ag' : 'sunucu' };
+    eslesKullanilan[K.k] = 1;
+    setTimeout(function () { kasaSil(K); }, (sec && sec.silSure) || ESLES_SURE);
+    planla(1500);                                                           // yeni cihaz gelince kayıtlar hemen birleşsin
+    return { durum: 'tamam' };
+  };
+
   E.kod = async function () { var d = await durumOku(); return d ? kodYap(hexBayt(d.sir)) : null; };
   E.acikMi = function () { return durumOku().then(function (d) { return !!d; }); };
   E.durumOku = durumOku;
@@ -973,32 +1067,14 @@
     var girdi = ui.girdi({ tur: 'text', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': 'Kurtarma kodu', yer: 'ABCD-EFGH-…', style: 'font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em' });
     if (onKod) girdi.value = kodBicimle(onKod);
     girdi.addEventListener('input', function () { girdi.value = kodBicimle(girdi.value); hata.textContent = ''; });
-    var kamera = null, tara = null;
-    var kamKapat = function () { if (tara) { clearInterval(tara); tara = null; } if (kamera) { try { kamera.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* yok say */ } kamera = null; } };
-    var ek = [];
-    if (typeof g.BarcodeDetector === 'function' && g.navigator.mediaDevices && g.navigator.mediaDevices.getUserMedia) {
-      var video = el('video', { playsinline: '', muted: '', style: 'width:100%;max-height:260px;border-radius:12px;background:#000', hidden: true });
-      var kamDugme = ui.dugme('Kamerayla okut', { tur: 'ikinci', tikla: function () {
-        if (kamera) { kamKapat(); video.hidden = true; return false; }
-        g.navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (ak) {
-          kamera = ak; video.srcObject = ak; video.hidden = false; video.play();
-          var det = new g.BarcodeDetector({ formats: ['qr_code'] });
-          tara = setInterval(function () {
-            det.detect(video).then(function (r) {
-              var b = r && r[0] && r[0].rawValue, m = b && /#bagla=([A-Za-z0-9\-]+)/.exec(b);
-              var kodm = m ? m[1] : (b && !kodCoz(b).hata ? b : null);
-              if (kodm) { girdi.value = kodBicimle(kodm); kamKapat(); video.hidden = true; }
-            }, function () { /* yok say */ });
-          }, 300);
-        }, function () { hata.textContent = 'Kameraya erişilemedi. Kodu elle yazabilirsin.'; });
-        return false;
-      } });
-      ek = [kamDugme, video];
-    }
+    var kam = kameraEk(/#bagla=([A-Za-z0-9\-]+)/, girdi, hata), kamKapat = kam.kapat, ek = kam.ek;
+    /* Bu cihazda kamera yoksa (bilgisayar): kodu yazmak yerine telefondan bağlanır. */
+    var telDugme = ui.dugme('Telefonumdan bağla', { tur: 'ikinci', simge: 'telefon', tikla: function () { kamKapat(); pen.kapat({ esles: true }); } }), pen = null;
     return new Promise(function (coz2) {
-      var p = ui.pencere({
+      var p = pen = ui.pencere({
         baslik: 'Başka cihazdan al',
         icerik: [el('p', 'Diğer cihazında Ayarlar › “Başka cihazımda devam et” bölümündeki kodu yaz. Tireleri kendiliğinden koyarız.'), ui.alan('Kurtarma kodu', girdi), hata].concat(ek).concat([
+          el('p', { class: 'ikincil' }, 'Kodu yazmak uzun mu geldi? Masan telefonundaysa bu cihazı telefonundan bağla.'), el('div', { class: 'dugmeler' }, telDugme),
           el('p', { class: 'ikincil' }, 'iPhone’da karekodu telefonun kamera uygulamasıyla okutman yeterli; çıkan bağlantıya dokununca masa açılır. Kayıtların bu cihazdakilerle birleşir, hiçbiri silinmez.')]),
         eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: null }, { ad: 'Getir', tur: 'ana', tikla: function () {
           var c = kodCoz(girdi.value);
@@ -1010,7 +1086,113 @@
           });
         } }]
       });
-      p.bitti.then(function (v) { kamKapat(); coz2(v && v.durum === 'tamam' ? v : null); });
+      p.bitti.then(function (v) {
+        kamKapat();
+        if (v && v.esles) { eslesPencere().then(coz2); return; }
+        coz2(v && v.durum === 'tamam' ? v : null);
+      });
+    });
+  }
+
+  /* Kamerayla karekod okutma (yalnız BarcodeDetector olan tarayıcıda; yoksa boş döner ve kod elle yazılır). desen: bağlantıdan kodu ayıklar. */
+  function kameraEk(desen, girdi, hata) {
+    var ui = CM.ui, el = ui.el, kamera = null, tara = null;
+    var kapat = function () { if (tara) { clearInterval(tara); tara = null; } if (kamera) { try { kamera.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* yok say */ } kamera = null; } };
+    if (!(typeof g.BarcodeDetector === 'function' && g.navigator.mediaDevices && g.navigator.mediaDevices.getUserMedia)) return { ek: [], kapat: kapat };
+    var video = el('video', { playsinline: '', muted: '', style: 'width:100%;max-height:260px;border-radius:12px;background:#000', hidden: true });
+    var kamDugme = ui.dugme('Kamerayla okut', { tur: 'ikinci', tikla: function () {
+      if (kamera) { kapat(); video.hidden = true; return false; }
+      g.navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (ak) {
+        kamera = ak; video.srcObject = ak; video.hidden = false; video.play();
+        var det = new g.BarcodeDetector({ formats: ['qr_code'] });
+        tara = setInterval(function () {
+          det.detect(video).then(function (r) {
+            var b = r && r[0] && r[0].rawValue, m = b && desen.exec(b);
+            var kodm = m ? m[1] : (b && !kodCoz(b).hata ? b : null);
+            if (kodm) { girdi.value = kodBicimle(kodm); kapat(); video.hidden = true; }
+          }, function () { /* yok say */ });
+        }, 300);
+      }, function () { hata.textContent = 'Kameraya erişilemedi. Kodu elle yazabilirsin.'; });
+      return false;
+    } });
+    return { ek: [kamDugme, video], kapat: kapat };
+  }
+
+  /* ALAN cihaz penceresi: geçici kod + karekod, geri sayım; telefon verince kendiliğinden kapanır. Çağıran önce katilSifre() almış olmalı.
+     Pencere kapanınca ya da 5 dakika dolunca geçici kod iptal olur. → Promise<{durum:'tamam'}|null> */
+  function eslesPencere() {
+    var ui = CM.ui, el = ui.el;
+    return new Promise(function (coz2) {
+      var durumEl = el('p', { class: 'es-bekle', role: 'status', 'aria-live': 'polite', style: 'font-weight:600;text-align:center;margin:0' }, 'Telefonun bekleniyor…');
+      var sayacEl = el('p', { class: 'ikincil', style: 'text-align:center;margin:0' }, '');
+      var agYok = false, bittiMi = false, saat = null;
+      var h = E.eslesBekle({ bildir: function (k) {
+        if (bittiMi) return;
+        if (k === 'geliyor') durumEl.textContent = 'Telefonun onay verdi. Kayıtların getiriliyor…';
+        else if (k === 'ag') { agYok = true; durumEl.textContent = 'İnternete ulaşılamıyor. Bağlantı gelince kendiliğinden sürer.'; }
+        else if (agYok) { agYok = false; durumEl.textContent = 'Telefonun bekleniyor…'; }
+      } });
+      var url = 'https://kahyonmasa.com.tr/#ver=' + h.kod;
+      var qr = el('div', { class: 'es-qr', role: 'img', 'aria-label': 'Bağlama karekodu', style: 'display:flex;justify-content:center;background:#fff;padding:8px;border-radius:12px;width:max-content;max-width:100%;margin:0 auto' }), svg = h.kod && CM.qr && CM.qr.svg ? CM.qr.svg(url, { kenar: 2, boyut: 220, duzey: 'M', etiket: 'Bağlama karekodu' }) : null;
+      if (svg) qr.innerHTML = svg; else qr.hidden = true;
+      var kodEl = el('p', { class: 'es-kod', style: 'font:600 1.35rem/1.5 ui-monospace,Consolas,monospace;letter-spacing:.06em;word-break:break-all;text-align:center;margin:8px 0', 'aria-label': 'Geçici bağlama kodu' }, h.kod || '');
+      var icerik = el('div', { class: 'yigin' },
+        el('p', 'Telefonunda Çalışma Masası’nı aç: Ayarlar › “Başka cihazımda devam et” › “Başka cihaza ver”. Oradan bu karekodu okut ya da alttaki kodu yaz.'),
+        qr, kodEl, durumEl, sayacEl,
+        ui.bilgi('Bu kod yalnız 5 dakika geçerli ve bir kez kullanılır. Yalnız kendi telefonunla okut; kimseye gönderme.', 'uyari'),
+        el('p', { class: 'ikincil' }, 'Karekodu telefonunun kamera uygulamasıyla da okutabilirsin; çıkan bağlantıya dokununca masa açılır ve onay sorar.'));
+      var p = ui.pencere({ baslik: 'Telefonumdan bağla', icerik: icerik, eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: null }] });
+      function kalanYaz() {
+        var sn = Math.max(0, Math.round((h.bitis - Date.now()) / 1000));
+        sayacEl.textContent = 'Kalan süre: ' + Math.floor(sn / 60) + ':' + ('0' + (sn % 60)).slice(-2);
+      }
+      kalanYaz(); saat = setInterval(function () { if (!kodEl.isConnected) { clearInterval(saat); return; } kalanYaz(); }, 1000);
+      h.bitti.then(function (s) {
+        bittiMi = true; clearInterval(saat);
+        if (s.durum === 'tamam') { p.kapat({ durum: 'tamam' }); return; }
+        if (s.durum === 'iptal' || !kodEl.isConnected) return;
+        qr.hidden = true; kodEl.hidden = true; sayacEl.textContent = '';
+        durumEl.textContent = s.durum === 'sure' ? 'Kodun süresi doldu. Pencereyi kapatıp “Telefonumdan bağla”yı yeniden seç.' : sonucMetni(s.durum) + ' Kayıtların bu cihazda aynen duruyor.';
+        var d0 = p.alt.firstChild; if (d0) d0.textContent = 'Kapat';
+      });
+      p.bitti.then(function (v) { clearInterval(saat); h.iptal(); coz2(v && v.durum === 'tamam' ? v : null); });
+    });
+  }
+
+  /* VEREN cihaz akışı: kod (elle / kamerayla / #ver bağlantısından) → "kendi cihazın mı" onayı → profil şifresi → E.eslesVer. */
+  function verAkisi(onKod) {
+    var ui = CM.ui, el = ui.el, hata = el('p', { class: 'kk-hata', role: 'alert' });
+    var girdi = ui.girdi({ tur: 'text', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': 'Diğer cihazın ekranındaki kod', yer: 'ABCD-EFGH-…', style: 'font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em' });
+    if (onKod) girdi.value = kodBicimle(onKod);
+    girdi.addEventListener('input', function () { girdi.value = kodBicimle(girdi.value); hata.textContent = ''; });
+    var kam = kameraEk(/#ver=([A-Za-z0-9\-]+)/, girdi, hata);
+    var kutu = el('input', { type: 'checkbox', id: 'esVerOnay', style: 'width:24px;height:24px;flex:none' });
+    var p = ui.pencere({
+      baslik: 'Başka cihaza ver',
+      icerik: [el('p', onKod ? 'Bu kod, kendi bilgisayarının ekranındaki kodla aynı mı? Harf harf karşılaştır.' : 'Diğer cihazında “Başka cihazdan al” › “Telefonumdan bağla”yı seç. Ekranında çıkan karekodu okut ya da kodu buraya yaz.'),
+        ui.alan('Diğer cihazın ekranındaki kod', girdi), hata].concat(kam.ek).concat([
+        ui.bilgi('Masanı yalnız kendi cihazına ver. Biri sana bir kod ya da bağlantı gönderdiyse verme; o kişi bütün kayıtlarını görür.', 'uyari'),
+        el('label', { for: 'esVerOnay', style: 'display:flex;gap:12px;align-items:flex-start;min-height:44px;cursor:pointer' }, kutu, el('span', 'Bu kod şu an kendi cihazımın ekranında yazıyor'))]),
+      eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: null }, { ad: 'Bu cihaza ver', tur: 'ana', tikla: function () {
+        var c = kodCoz(girdi.value);
+        if (c.hata) { hata.textContent = c.hata === 'toplam' ? 'Kod hatalı görünüyor. Harfleri tek tek denetle.' : 'Kod eksik ya da yanlış. 28 karakter olmalı.'; girdi.focus(); return false; }
+        if (!kutu.checked) { hata.textContent = 'Önce kodun kendi cihazının ekranında yazdığını işaretle.'; kutu.focus(); return false; }
+        kam.kapat();
+        return { kod: girdi.value };
+      } }]
+    });
+    return p.bitti.then(function (v) {
+      kam.kapat();
+      if (!v || !v.kod) return false;
+      return sifreSor('Başka cihaza vermek için', 'Masan diğer cihazında da açılacak. Devam etmek için profil şifreni yaz.').then(function (ok) {
+        if (!ok) return false;
+        ui.bildir('Veriliyor…', { sure: 2000 });
+        return E.eslesVer(v.kod).then(function (s) {
+          if (s.durum === 'tamam') { ui.bildir('Verildi. Diğer cihazın birkaç saniye içinde açılır.'); return true; }
+          ui.pencere({ baslik: 'Verilemedi', icerik: [el('p', sonucMetni(s.durum === 'kod' ? 'kullanilmis' : s.durum)), el('p', { class: 'ikincil' }, 'Hiçbir şey gönderilmedi; kayıtların yerinde duruyor.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] });
+          return false;
+        });
+      });
     });
   }
   function sonucMetni(d) {
@@ -1022,6 +1204,8 @@
       zaten: 'Bu cihazda eşitleme zaten açık. Önce “Eşitlemeyi kapat”.',
       guvenlik: 'Birleştirme güvenlik için durduruldu; kayıtların bu cihazda aynen duruyor.',
       buyuk: 'Kayıtlar eşitlemek için çok büyük.', destek: 'Bu tarayıcı eşitlemeyi desteklemiyor.',
+      kullanilmis: 'Bu kod kullanılmış ya da geçerli değil. Diğer cihazında “Telefonumdan bağla”yı yeniden seçip yeni kod al.',
+      kapali: 'Bu cihazda eşitleme açık değil. Masan hangi cihazdaysa onunla ver.', sure: 'Kodun süresi doldu.',
       kopuk: 'Bağ kurulamadı.', sunucu: 'Sunucu şu an yanıt vermiyor. Biraz sonra yeniden dene.', cakisma: 'Şu an başka bir cihaz yazıyor. Biraz sonra yeniden dene.'
     })[d] || 'Bu işlem şu an yapılamadı. Biraz sonra yeniden dene.';
   }
@@ -1074,7 +1258,9 @@
         govde.appendChild(el('p', 'Kayıtların kilitli olarak sunucumuza gider; biz bile içini okuyamayız.'));
         govde.appendChild(nedenSatir('Kayıtların cihazında bir kodla kilitlenir ve öyle gönderilir; kodu yalnız sen bilirsin. Kodu başka cihazına yazınca kayıtlar orada açılır. Fotoğraflar, görünüm ve ses ayarları gitmez. Kodu kaybedersen biz de açamayız. İstediğin an kapatabilirsin; kapatınca sunucudaki kopya silinir.'));
         govde.appendChild(dugmeler(ui.dugme('Eşitlemeyi aç', { tur: 'ana', simge: 'telefon', tikla: function () { acAkisi().then(yukle); } }),
-          ui.dugme('Başka cihazdan al', { tur: 'ikinci', simge: 'yukle', tikla: function () { katilSifre().then(function (ok) { if (ok) return kodGir().then(function (s) { if (s) katildiBildir(); }); }).then(yukle); } })));
+          ui.dugme('Başka cihazdan al', { tur: 'ikinci', simge: 'yukle', tikla: function () { katilSifre().then(function (ok) { if (ok) return kodGir().then(function (s) { if (s) katildiBildir(); }); }).then(yukle); } }),
+          ui.dugme('Telefonumdan bağla', { tur: 'ikinci', simge: 'telefon', tikla: function () { katilSifre().then(function (ok) { if (ok) return eslesPencere().then(function (s) { if (s) katildiBildir(); }); }).then(yukle); } })));
+        govde.appendChild(el('p', { class: 'ikincil' }, 'Masan telefonundaysa “Telefonumdan bağla”yı seç: bu ekranda çıkan karekodu telefonunla okutman yeter, uzun kod yazmazsın.'));
         return;
       }
       var bilgi = E.durum(), kod = bilgi.kod, metin = DURUM_METIN[kod] || 'Eşitlendi';
@@ -1095,8 +1281,9 @@
       b.push(ui.dugme('Kurtarma kodunu göster', { tur: 'ikinci', simge: 'kilit', tikla: function () {
         sifreSor('Kodu göstermek için', 'Kodu yalnız sen görmelisin. Çevrende kimse bakmıyorsa devam et.').then(function (ok) { if (ok) E.kod().then(function (k) { if (k) kodGoster(k, 'Kurtarma kodun'); }); });
       } }));
+      if (!d.duraklat) b.push(ui.dugme('Başka cihaza ver', { tur: 'ikinci', simge: 'telefon', tikla: function () { verAkisi(); } }));
       govde.appendChild(dugmeler.apply(null, b));
-      govde.appendChild(el('p', { class: 'ikincil' }, 'Kodu bir kâğıda yazıp sakla.'));
+      govde.appendChild(el('p', { class: 'ikincil' }, 'Kodu bir kâğıda yazıp sakla. Bilgisayarını bağlamak için “Başka cihaza ver”i seç ve bilgisayarının ekranındaki karekodu okut.'));
       govde.appendChild(ui.akordeon('Daha fazlası', el('div', { class: 'yigin sik' },
         dugmeler(ui.dugme('Kodu yenile', { tur: 'ikinci', tikla: yenileAkis })),
         el('p', { class: 'ikincil' }, 'Kodu yenilersen eski kod ve diğer cihazların bağı kopar.'),
@@ -1147,18 +1334,29 @@
   };
 
   /* Profil kapısı sonrası kod isteme bayrağı + #bagla=KOD adresi */
-  var bekleyenKod = null;
+  var bekleyenKod = null, bekleyenVer = null;                    // #ver=KOD: başka cihazın (bilgisayar) geçici kodu; bu cihaz VERİR
   (function () {
     if (!g.location || typeof g.location.hash !== 'string') return;
-    var m = /^#bagla=([A-Za-z0-9\-]{1,40})$/.exec(g.location.hash);
+    var m = /^#(bagla|ver)=([A-Za-z0-9\-]{1,40})$/.exec(g.location.hash);
     if (!m) return;
-    bekleyenKod = m[1];
+    if (m[1] === 'ver') bekleyenVer = m[2]; else bekleyenKod = m[2];
     try { g.history.replaceState(null, '', g.location.pathname + g.location.search); } catch (e) { g.location.hash = ''; }   // kod adreste kalmasın
   })();
   function acilisKoprusu() {
     if (!E.destek) return;
     var iste = false; try { iste = g.sessionStorage.getItem('cm-bagla-iste') === '1'; g.sessionStorage.removeItem('cm-bagla-iste'); } catch (e) { /* yok say */ }
-    var kod = bekleyenKod; bekleyenKod = null;
+    var kod = bekleyenKod, ver = bekleyenVer; bekleyenKod = null; bekleyenVer = null;
+    if (ver) {
+      setTimeout(function () {
+        E.durumOku().then(function (d) {
+          var ui = CM.ui, el = ui.el;
+          if (kodCoz(ver).hata) { ui.pencere({ baslik: 'Kod hatalı görünüyor', icerik: [el('p', 'Karekoddan gelen kod okunamadı. Kodu elle yazmayı dene: Ayarlar › “Başka cihaza ver”.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
+          if (!d || d.kopuk) { ui.pencere({ baslik: 'Bu cihazda eşitleme açık değil', icerik: [el('p', 'Masanı başka cihaza verebilmek için bu cihazda eşitleme açık olmalı. Ayarlar › “Başka cihazımda devam et” bölümünden “Eşitlemeyi aç”, sonra diğer cihazında yeni kod al.'), el('p', { class: 'ikincil' }, 'Masan başka bir tarayıcıda ya da ana ekrandaki uygulamadaysa, kodu oradan Ayarlar › “Başka cihaza ver” ile yaz.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
+          verAkisi(ver);
+        });
+      }, 900);
+      return;
+    }
     if (!kod && !iste) return;
     setTimeout(function () {
       E.acikMi().then(function (acik) {
@@ -1188,12 +1386,12 @@
   }
 
   /* Karekod bağlantısıyla açıldıysa tanıtım, açılış sahnesi ve ilk gün turu beklenmez; soru hemen gelir (kod yalnız bellekte durur). */
-  E.bekleyenVar = function () { return !!bekleyenKod; };
+  E.bekleyenVar = function () { return !!(bekleyenKod || bekleyenVer); };
   E.kodYap = kodYap; E.kodCoz = kodCoz; E.kodBicimle = kodBicimle;
   /* Denemeler için iç işlevler (uygulama kodu kullanmaz) */
   E._saf = { kodYap: kodYap, kodCoz: kodCoz, kodBicimle: kodBicimle, turet: turet, sifrele: sifrele, coz: coz, birlestir: birlestir, kanonVeri: kanonVeri, veriOzet: veriOzet, kanon: kanon, kayipBul: kayipBul, mezarTemizle: mezarTemizle, hexYaz: hexYaz, tur: tur };
   E._sifirla = function () { dbSoz = null; calisiyor = false; bellek = null; baslatildi = false; turetOnbellek = { hex: null, soz: null }; izinZaman = 0; hataSay = 0; durumBilgi = { acik: false, kod: 'kapali', son: 0, sorun: null }; };
-  E._kaldiKaydet = kaldiKaydet; E._baslat = baslat; E._acilisKoprusu = acilisKoprusu; E._durumBilgi = function () { return durumBilgi; };
+  E._kaldiKaydet = kaldiKaydet; E._baslat = baslat; E._acilisKoprusu = acilisKoprusu; E._eslesKullanilan = function () { return eslesKullanilan; }; E._durumBilgi = function () { return durumBilgi; };
 
   if (g.CM && CM.olay && CM.olay.dinle) {
     CM.olay.dinle('acilis-bitti', function () { baslat().then(acilisKoprusu); });
