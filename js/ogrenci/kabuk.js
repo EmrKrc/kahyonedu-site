@@ -46,6 +46,8 @@
   }
   function menuCiz() {
     if (!yanEl) return;
+    /* Menü yeniden kurulurken kaydırma yeri korunur (13.12 başkan: "bir yere basınca menü en üste atıyor"); seçilen öğe görünmüyorsa yalnız ona kadar kaydırılır. */
+    var kaydir = [yanEl, yanEl.parentNode, yanEl.parentNode && yanEl.parentNode.parentNode].filter(function (x) { return x && x.nodeType === 1; }).map(function (x) { return [x, x.scrollTop]; });
     ui.bosalt(yanEl); ui.bosalt(altEl);
     var ana = sirali('ana'), daha = sirali('daha');
     ana.forEach(function (e) { yanEl.appendChild(menuOgesi(e, 'yan-oge')); });
@@ -57,6 +59,9 @@
     a.ogeler.forEach(function (e) { altEl.appendChild(menuOgesi(e, 'alt-oge')); });
     if (a.daha) altEl.appendChild(el('a', { href: '#/daha', class: 'alt-oge', 'aria-current': (aktifKod === 'daha' || (aktifKod && !altta(aktifKod))) ? 'page' : null }, ui.simge('daha'), el('span', 'Daha')));
     altEl.style.setProperty('--n', String(a.ogeler.length + (a.daha ? 1 : 0)));
+    kaydir.forEach(function (k) { if (k[1]) k[0].scrollTop = k[1]; });
+    var sec = yanEl.querySelector('[aria-current="page"]');
+    if (sec && sec.scrollIntoView) { try { sec.scrollIntoView({ block: 'nearest' }); } catch (e) { /* yok say */ } }
   }
 
   /* Ekran başlığının yanına "?" yardımı (CM.rehber.EKRAN'da kaydı olan ekranlarda). */

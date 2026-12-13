@@ -390,7 +390,7 @@
     ozel.forEach(function (x) { if (x.tarih >= bugun) hepsi.push(ozelIcs(x)); });
     var notKart = ui.kart(ui.baslik('zil', 'Takvimine taşı'),
       el('p', 'Tarihleri kendi takvimine ekle; başvurunun son gününden 3 gün ve 1 gün önce hatırlatır.'),
-      el('div', { class: 'dugmeler' }, ui.dugme('Hepsini takvime ekle', { tur: 'ana', simge: 'indir', kapali: !hepsi.length, tikla: function () { icsIndir('kahyon-sinav-takvimi', hepsi, { ad: 'Sınav takvimi' }); indirBildir(hepsi.length); } })),
+      hepsi.length ? el('div', { class: 'dugmeler' }, ui.dugme('Hepsini takvime ekle', { tur: 'ana', simge: 'indir', tikla: function () { icsIndir('kahyon-sinav-takvimi', hepsi, { ad: 'Sınav takvimi' }); indirBildir(hepsi.length); } })) : null,
       hepsi.length ? ui.neden(hepsi.length + ' gelecek tarih tek dosyaya (.ics) yazılır.', 'Dosya yalnız cihazına iner. Tarih değişirse dosyayı yeniden indirip eklemen gerekir.' + (L.length > 1 ? ' Öbür oturumları kendi kartlarındaki “Takvime ekle” ile ekleyebilirsin.' : ''), { ad: 'Dosya nereye gider?' }) : el('p', { class: 'ikincil' }, 'Eklenecek gelecek tarih yok.'),
       ui.kutu('resmi', 'Tarihler değişebilir', el('div', { class: 'yigin sik' },
         el('p', 'Başvurmadan önce resmî duyuruya bak.'),

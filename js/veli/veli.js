@@ -9,7 +9,7 @@
   'use strict';
   var CM = window.CM, ui = CM.ui, el = ui.el, V = CM.veri, T = ui.tarih, P = CM.paylasim, OC = CM.ozetCiz;
 
-  var DURUST = 'Veli ve öğretmen bağlantısı şimdilik öğrencinin paylaşım bağlantısıyla çalışır. Otomatik eşitleme, Türkiye’deki sunucumuzda güvenlik kurulumu tamamlanınca gelecek.';
+  var DURUST = 'Bu sayfa, öğrencinin gönderdiği paylaşım bağlantısıyla özeti gösterir; kendiliğinden güncellenen veli ekranı sonra gelecek.';
   var EN_COK_OZET = 12;
   var kap, baslikEl;
   var gelen = null;         // {ozet, ogretmenIcin} — açılan ama henüz kaydedilmemiş özet
