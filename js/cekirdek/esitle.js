@@ -1331,6 +1331,7 @@
       govde.appendChild(el('p', { 'aria-live': 'polite' }, el('b', 'Durum: '), metin, ' · ', el('b', 'son eşitleme: '), goreli(sonMs)));
       var sorun = d.kopuk ? SORUN_METIN.kopuk : (d.duraklat ? SORUN_METIN.duraklat : SORUN_METIN[kod]);
       if (sorun) govde.appendChild(ui.bilgi(sorun, 'uyari'));
+      if (!d.kopuk && !d.duraklat) govde.appendChild(el('p', 'Kendiliğinden eşitlenir: yazdığın her şey birkaç saniyede diğer cihazına gider. Düğmeye basman gerekmez.'));
       govde.appendChild(el('p', { class: 'ikincil' }, 'Kayıtların bu cihazda kilitlenip gönderilir; anahtar sende kalır. Yanlış soru fotoğrafları eşitlenmez.'));
       if (d.kopuk) {
         govde.appendChild(dugmeler(ui.dugme('Tamam, eşitlemeyi bu cihazda kapat', { tur: 'ana', tikla: function () { E.cihazdanKaldir().then(yukle); } })));
@@ -1338,13 +1339,16 @@
       }
       var b = [];
       if (d.duraklat) b.push(ui.dugme('Eşitlemeyi sürdür', { tur: 'ana', tikla: function () { E.surdur().then(yukle); } }));
-      else b.push(ui.dugme('Şimdi eşitle', { tur: 'ana', simge: 'tekrar', tikla: function () { ui.bildir('Eşitleniyor…', { sure: 1500 }); E.esitle().then(function (s) { yukle(); if (s.durum === 'tamam') ui.bildir('Eşitlendi.'); }); } }));
+      else b.push(ui.dugme('Şimdi eşitle', { tur: 'ikinci', simge: 'tekrar', tikla: function () { ui.bildir('Eşitleniyor…', { sure: 1500 }); E.esitle().then(function (s) { yukle(); if (s.durum === 'tamam') ui.bildir('Eşitlendi.'); }); } }));
       b.push(ui.dugme('Kurtarma kodunu göster', { tur: 'ikinci', simge: 'kilit', tikla: function () {
         sifreSor('Kodu göstermek için', 'Kodu yalnız sen görmelisin. Çevrende kimse bakmıyorsa devam et.').then(function (ok) { if (ok) E.kod().then(function (k) { if (k) kodGoster(k, 'Kurtarma kodun'); }); });
       } }));
       if (!d.duraklat) b.push(ui.dugme('Başka cihaza ver', { tur: 'ikinci', simge: 'telefon', tikla: function () { verAkisi(); } }));
       govde.appendChild(dugmeler.apply(null, b));
-      govde.appendChild(el('p', { class: 'ikincil' }, 'Kodu bir kâğıda yazıp sakla. Bilgisayarını bağlamak için “Başka cihaza ver”i seç ve bilgisayarının ekranındaki karekodu okut.'));
+      var dokunmatik = !!(g.matchMedia && g.matchMedia('(pointer: coarse)').matches);
+      govde.appendChild(el('p', { class: 'ikincil' }, dokunmatik
+        ? 'Kodu bir kâğıda yazıp sakla. Bilgisayarını bağlamak için “Başka cihaza ver”i seç ve bilgisayarının ekranındaki karekodu okut.'
+        : 'Kodu bir kâğıda yazıp sakla. Telefonunu bağlamak için telefonda “Başka cihazdan al”ı seç ve “Kurtarma kodunu göster” ile bu ekranda çıkan karekodu okut.'));
       govde.appendChild(ui.akordeon('Daha fazlası', el('div', { class: 'yigin sik' },
         dugmeler(ui.dugme('Kodu yenile', { tur: 'ikinci', tikla: yenileAkis })),
         el('p', { class: 'ikincil' }, 'Kodu yenilersen eski kod ve diğer cihazların bağı kopar.'),
