@@ -172,6 +172,7 @@
       { ad: 'Kardeşler aynı telefonda: profiller', m: [
         'Ayarlar › Bu cihazdaki profiller: her kardeş için ayrı profil açarsınız. Her profilin kayıtları, planı, yanlış defteri, soru fotoğrafları, mektupları ve ayarları ayrı durur; profiller birbirinin kayıtlarını görmez (her profilin kendi şifresi vardır). Şu anki kayıtların “ilk profil” olarak aynen kalır, hiçbiri silinmez ya da taşınmaz.',
         'Birden fazla profil varsa masa her açılışta “Kim çalışıyor?” diye sorar. Her profil 4 haneli bir şifreyle açılır; şifreyi kimseyle paylaşma. Şifre dosyaları şifrelemez: yalnız masayı açarken yanlışlıkla ya da merakla bakmayı engeller; telefonun ekran kilidi yerine geçmez.',
+        'İstersen Ayarlar’dan “Parmak izi / yüzle aç”ı açabilirsin (cihazın destekliyorsa görünür). Parmak izin ya da yüzün bize gelmez; tanımayı cihazın kendisi yapar. Şifren yedek olarak kalır.',
         'Şifreni unutursan geri getirilemez; kayıtların gizli kalsın diye başka bir profil de yenileyemez. Tek yol profili silip yedekten geri yüklemektir; bu yüzden düzenli yedek al. Profil silmek her zaman senden açık onay ister.'
       ] },
       { ad: 'Erişilebilirlik', m: [

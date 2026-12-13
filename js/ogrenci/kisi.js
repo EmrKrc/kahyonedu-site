@@ -50,6 +50,9 @@
     if (a !== b) return 'İki şifre aynı değil.';
     return null;
   }
+  /* "Parmak izi / yüzle aç" (isteğe bağlı; js/cekirdek/bio.js + K.bioDene). Kayıt yalnız bu cihazda durur; şifre her zaman yedektir. */
+  var BIO_AD = 'Parmak izi / yüzle aç', BIO_UYARI = 'Bu cihaza parmak izi ya da yüzü kayıtlı herkes masanı açabilir. Şifren yedek olarak kalır.';
+  function bioKullanilir(p) { return !!(p && p.kilitli && p.bio && CM.bio && CM.bio.var() && !K.bioKapali(p.id)); }
   function bekleMetni(sn) { return 'Çok fazla yanlış deneme. ' + sn + ' saniye sonra yeniden dene.'; }
   /* Yanlış sonuç metni; bekleme varsa saniye sayar (hata öğesi canlı güncellenir). */
   var sayacZaman = null;
@@ -152,7 +155,7 @@
     return new Promise(function (coz) {
       var inertler = [document.getElementById('acilis'), document.getElementById('uygulama')].filter(Boolean);
       var kok = el('div', { id: 'kisiKapi', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'kkBaslik' });
-      var secili = null, ic = el('div', { class: 'kk-ic' }), not = '';
+      var secili = null, ic = el('div', { class: 'kk-ic' }), not = '', bioOto = false;
       var sahneKaldir = CM.kurSahne ? CM.kurSahne.ac(kok, function () { return ic; }) : (CM.sahne ? CM.sahne.ekle(kok) : null);
       kok.appendChild(ic);
       function bitir() {
@@ -211,6 +214,25 @@
           var kalan = K.bekleme(secili.id);
           if (kalan) sonucYaz(hata, { bekle: kalan }, secili.id);
           kutu.appendChild(el('div', { class: 'dugmeler' }, acBtn, ui.dugme('Geri', { tur: 'ikinci', tikla: function () { secili = null; ciz(); } })));
+          /* Parmak izi / yüzle aç: yalnız bu profilde kayıt varsa. Doğrulanırsa şifre girilmiş gibi açılır (K.sec); doğrulanmazsa hiçbir şey açılmaz, şifre alanı odakta kalır. */
+          if (bioKullanilir(secili)) {
+            var bioP = secili, bioKutu = el('div', { class: 'dugmeler kk-bio' }), bioBtn = ui.dugme(BIO_AD, { tur: 'ikinci', simge: 'kilit', tikla: function () { bioIste(); } });
+            bioKutu.appendChild(bioBtn); kutu.appendChild(bioKutu);
+            var bioIste = function () {
+              if (sira || bioBtn.disabled) return;
+              bioBtn.disabled = true;
+              K.bioDene(bioP.id).then(function (r) {
+                if (secili !== bioP || !document.contains(bioBtn)) return;       // bu arada "Geri" denmiş ya da ekran yeniden çizilmiş: hiçbir şey açılmaz
+                if (r.tamam) { if (K.sec(bioP.id, true)) bitir(); return; }
+                bioBtn.disabled = false;
+                if (r.kapali) { if (bioKutu.parentNode) bioKutu.parentNode.removeChild(bioKutu); if (!K.bekleme(bioP.id)) hata.textContent = 'Parmak izi ya da yüzle açılamadı. Şifreni yaz.'; }
+                else if (!K.bekleme(bioP.id)) hata.textContent = 'Açılamadı. Yeniden dene ya da şifreni yaz.';
+                try { pin.focus(); } catch (e) { /* yok say */ }
+              });
+            };
+            if (bioOto) { bioOto = false; setTimeout(function () { if (secili === bioP && document.contains(bioBtn)) bioIste(); }, 0); }   // profil seçilince bir kez kendiliğinden sorar
+          }
+          bioOto = false;
           kutu.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Şifremi unuttum', { tur: 'sade', tikla: unuttum })));
         }
         ic.appendChild(kutu);
@@ -224,7 +246,7 @@
             tamam: function (s) { return kaydet(p.id, s).then(function (ok) { if (!ok) return false; if (K.sec(p.id, true)) bitir(); }); } });
           return;
         }
-        secili = p; ciz();
+        secili = p; bioOto = true; ciz();
       }
       function unuttum() {
         var p = secili, digerleri = K.liste().filter(function (x) { return x.id !== p.id && x.kilitli; });
@@ -351,6 +373,51 @@
         return K.pinDene(p.id, pin.value).then(function (r) { if (!r.tamam) { sonucYaz(hata, r, p.id, 'Şifre yanlış.'); return false; } setTimeout(onay, 80); });
       } }] });
   }
+  /* Ayarlar › açık profil satırı: "Parmak izi / yüzle aç" anahtarı. Yalnız cihazda parmak izi / yüz hazırsa (ya da kayıt zaten varsa: kapatılabilsin) çıkar.
+     Açarken: önce şimdiki şifre, sonra tek cümlelik uyarı + onay, sonra cihaz sorar. Kapatınca kayıt silinir. */
+  function bioSatir(p, li) {
+    if (!p.kilitli || !CM.bio) return;
+    CM.bio.destek().then(function (hazir) {
+      if ((!hazir && !p.bio) || !document.contains(li)) return;
+      var acik = !!p.bio, mesgul = false;
+      var a = ui.anahtar({ acik: acik, etiket: BIO_AD + '. Şifren yedek olarak kalır.', degisti: function (yeni) {
+        a.setAttribute('aria-checked', acik ? 'true' : 'false');          // sonuç belli olana dek eski durumda kalır
+        if (mesgul || yeni === acik) return;
+        if (!yeni) {
+          var r = K.bioSil(p.id);
+          if (r.hata) { ui.bildir(r.hata, { tur: 'uyari' }); return; }
+          acik = false; a.setAttribute('aria-checked', 'false'); ui.bildir('Kapandı. Masan artık yalnız şifreyle açılır.');
+          return;
+        }
+        mesgul = true;
+        bioAc(p).then(function (ok) { mesgul = false; if (ok) { acik = true; a.setAttribute('aria-checked', 'true'); } });
+      } });
+      li.appendChild(el('div', { class: 'kk-secenek kk-bio-ayar' },
+        el('span', { class: 'kk-secenek-metin' }, el('span', BIO_AD), el('small', 'Şifren yedek olarak kalır.')), a));
+    });
+  }
+  /* Promise<bool>: true → kayıt yazıldı. */
+  function bioAc(p) {
+    var pin = sifreGirdi('“' + p.ad + '” profilinin şifresi', true), hata = el('p', { class: 'kk-hata', role: 'alert' });
+    temizle(pin, hata);
+    return ui.pencere({ baslik: BIO_AD, icerik: [el('p', 'Önce şifreni yaz.'), ui.alan('Şifre', pin), hata],
+      eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: 'Devam', tur: 'ana', tikla: function () {
+        if (!K.pinGecerli(pin.value)) { hata.textContent = 'Şifre 4 rakamdır.'; pin.focus(); return false; }
+        var girilen = pin.value; pin.value = '';
+        return K.pinDene(p.id, girilen).then(function (r) { if (!r.tamam || r.sifresiz) { sonucYaz(hata, r.tamam ? { hata: 'Önce şifre belirlenmeli.' } : r, p.id, 'Şifre yanlış.'); pin.focus(); return false; } return true; });
+      } }] }).bitti.then(function (v) {
+        if (v !== true) return false;
+        return ui.onayla({ baslik: BIO_AD, metin: BIO_UYARI, evet: 'Aç', hayir: 'Vazgeç' }).then(function (e) {
+          if (!e) return false;
+          return CM.bio.kaydet().then(function (k) {
+            var r = k && !k.hata ? K.bioKoy(p.id, k) : { hata: 1 };
+            if (r.hata) { ui.bildir('Açılamadı. Masan şifrenle açılmaya devam eder.', { tur: 'uyari' }); return false; }
+            ui.bildir('Tamam. Masanı artık parmak izin ya da yüzünle de açabilirsin.');
+            return true;
+          });
+        });
+      });
+  }
   function kart() {
     var L = K.liste();
     var k = el('section', { class: 'kart', id: 'bolum-profiller', 'aria-label': 'Bu cihazdaki profiller' }, ui.baslik('kisi', 'Bu cihazdaki profiller', { tabindex: '-1' }));
@@ -363,12 +430,14 @@
     var ul = el('ul', { class: 'kk-ayar-liste' });
     L.forEach(function (p) {
       var durum = [p.aktif ? 'Şu an bu profildesin' : null, p.kilitli ? 'Şifreli' : 'Şifre yok · açılırken belirlenir'].filter(Boolean).join(' · ');
-      ul.appendChild(el('li', { class: 'kk-ayar-satir' },
+      var li;
+      ul.appendChild(li = el('li', { class: 'kk-ayar-satir' },
         el('div', { class: 'kk-ayar-ad' }, el('b', p.ad), el('small', durum)),
         el('div', { class: 'dugmeler' }, p.aktif
           ? [ui.dugme('Adı değiştir', { tur: 'sade', sinif: 'kucuk', etiket: p.ad + ' adını değiştir', tikla: function () { adIste('Profilin adı', p.ad, function (ad) { var r = K.adDegistir(p.id, ad); if (!r.hata) { ui.bildir('Ad değişti.'); CM.ekran.yenile(); kisiDugmeKur(true); } return r; }); } }),
             ui.dugme('Şifreyi değiştir', { tur: 'sade', sinif: 'kucuk', simge: 'kilit', etiket: p.ad + ' şifresini değiştir', tikla: function () { kilit(p); } })]
           : [ui.dugme('Sil', { tur: 'tehlike', sinif: 'kucuk', etiket: p.ad + ' profilini sil', tikla: function () { sil(p); } })])));
+      if (p.aktif) bioSatir(p, li);
     });
     k.appendChild(ul);
     k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Profil ekle', { tur: 'ikinci', simge: 'arti', tikla: ekle }), ui.dugme('Profil değiştir', { tur: 'ana', simge: 'kisi', tikla: function () { try { window.sessionStorage.setItem(LISTE_ISTE, '1'); } catch (e) { /* yok say */ } K.degistir(); } })));

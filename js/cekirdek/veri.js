@@ -78,8 +78,10 @@
      Profil kaydı (yalnız ad + isteğe bağlı kilit özeti) localStorage 'cm2_profiller' içindedir: DB açılmadan ÖNCE bilinmesi gerekir.
      "p1" = ilk profil = eski tek kullanıcının kayıtları: eski DB adları, taşıma yok, kayıpsız.
      Kilit: 4 haneli PIN, tuzlu SHA-256 özeti (crypto.subtle yoksa basit özet). ŞİFRELEME DEĞİLDİR; yalnız masayı açarken merak/yanlışlıkla bakmayı engeller.
-     veli/ ve ogretmen/ sayfaları HEP ilk profilin DB'sini kullanır (veli_* ve ogr_* kayıtları orada durur). */
-  var P_KAYIT = 'cm2_profiller', P_SEC = 'cm2_aktif_profil', P_ACIK = 'cm2_acik_profil', P_HATA = 'cm2_pin_hata', TEMEL_ID = 'p1';
+     veli/ ve ogretmen/ sayfaları HEP ilk profilin DB'sini kullanır (veli_* ve ogr_* kayıtları orada durur).
+     bio (isteğe bağlı "Parmak izi / yüzle aç"): {id, pk, alg} = WebAuthn kimliği + açık anahtar (base64url). Yalnız bu cihazda, yalnız bu kayıtta durur;
+     yedeğe ve eşitlemeye girmez (cm2_profiller ikisinde de yoktur). Doğrulama js/cekirdek/bio.js'te yereldir. */
+  var P_KAYIT = 'cm2_profiller', P_SEC = 'cm2_aktif_profil', P_ACIK = 'cm2_acik_profil', P_HATA = 'cm2_pin_hata', P_BIO_HATA = 'cm2_bio_hata', BIO_SINIR = 5, TEMEL_ID = 'p1';
   var aktifId = null, secimCoz = null, secimSozu = Promise.resolve();
   var SABIT_TEMEL = /\/(veli|ogretmen)\//.test(window.location.pathname || '');
   function profilAdlari(id) {
@@ -94,11 +96,21 @@
       var L = o.liste.filter(function (p) { return nesneMi(p) && typeof p.id === 'string' && /^p[a-z0-9]{1,12}$/.test(p.id) && typeof p.ad === 'string' && p.ad.trim() && !gor[p.id] && (gor[p.id] = 1); })
         .map(function (p) {
           var k = nesneMi(p.kilit) && typeof p.kilit.tuz === 'string' && typeof p.kilit.ozet === 'string' ? { tuz: p.kilit.tuz, ozet: p.kilit.ozet, y: p.kilit.y === 'c53' ? 'c53' : (p.kilit.y === 'p600' ? 'p600' : 's256') } : null;
-          return { id: p.id, ad: p.ad.trim().slice(0, 24), kilit: k, olusma: typeof p.olusma === 'string' ? p.olusma.slice(0, 10) : null };
+          var bio = k && bioGecerli(p.bio) ? { id: p.bio.id, pk: p.bio.pk, alg: p.bio.alg } : null;     // şifresiz profilde biyometri olmaz
+          var cikti = { id: p.id, ad: p.ad.trim().slice(0, 24), kilit: k, olusma: typeof p.olusma === 'string' ? p.olusma.slice(0, 10) : null };
+          if (bio) cikti.bio = bio;
+          return cikti;
         });
       return { liste: L, son: typeof o.son === 'string' ? o.son : null };
     } catch (e) { return { liste: [], son: null }; }
   }
+  function bioGecerli(b) {
+    return nesneMi(b) && typeof b.id === 'string' && /^[A-Za-z0-9_-]{8,1400}$/.test(b.id) && typeof b.pk === 'string' && /^[A-Za-z0-9_-]{40,2800}$/.test(b.pk) && (b.alg === -7 || b.alg === -257);
+  }
+  /* Bu oturumdaki başarısız parmak izi / yüz denemeleri (sessionStorage; şifre yanlış sayacından AYRI). BIO_SINIR'a varınca oturumda yalnız şifre. */
+  function bioHatalari() { try { var o = JSON.parse(window.sessionStorage.getItem(P_BIO_HATA) || '{}'); return nesneMi(o) ? o : {}; } catch (e) { return {}; } }
+  function bioHataYaz(id, n) { try { var o = bioHatalari(); if (n) o[id] = n; else delete o[id]; window.sessionStorage.setItem(P_BIO_HATA, JSON.stringify(o)); } catch (e) { /* yok say */ } }
+  var bioSurer = false, bioBellekHata = {};
   function kayitYaz(k) {
     try { window.localStorage.setItem(P_KAYIT, JSON.stringify({ v: 1, liste: k.liste, son: k.son })); return true; } catch (e) { return false; }
   }
@@ -556,6 +568,7 @@
       V.degisiklikGunlugu = [];
       eskiSil();
       try { window.localStorage.removeItem(HIZLI); } catch (e) { /* yok say */ }
+      if (aktifId) V.kisi.bioSil(aktifId);                  // "Tüm verimi sil": parmak izi / yüz kaydı da silinir (şifre ve profil adı kalır)
       temaUygula();
       if (V.foto) V.foto.hepsiniSil();
       return yaz(islemler).then(function (t) { yayinla({ tur: 'yukle' }); haber('*', {}); return t; });
@@ -626,12 +639,12 @@
     aktif: function () {
       if (!aktifId) return null;
       var p = kayitOku().liste.filter(function (x) { return x.id === aktifId; })[0];
-      return p ? { id: p.id, ad: p.ad, kilitli: !!p.kilit, temel: p.id === TEMEL_ID } : null;
+      return p ? { id: p.id, ad: p.ad, kilitli: !!p.kilit, temel: p.id === TEMEL_ID, bio: !!p.bio } : null;
     },
-    /* Kilit özeti ve DB adları dışarı verilmez. */
+    /* Kilit özeti, parmak izi / yüz kaydı (yalnız var/yok) ve DB adları dışarı verilmez. */
     liste: function () {
       var k = kayitOku();
-      return k.liste.map(function (p) { return { id: p.id, ad: p.ad, kilitli: !!p.kilit, aktif: p.id === aktifId, son: p.id === k.son, temel: p.id === TEMEL_ID, olusma: p.olusma }; });
+      return k.liste.map(function (p) { return { id: p.id, ad: p.ad, kilitli: !!p.kilit, aktif: p.id === aktifId, son: p.id === k.son, temel: p.id === TEMEL_ID, olusma: p.olusma, bio: !!p.bio }; });
     },
     adGecerli: adGecerli,
     /* Kayıt yokken ilk kez profil eklenirken: şu anki (eski) kayıtlar "p1" olarak adlandırılır; DB'ye dokunulmaz. ilkAd = ilk profilin adı. */
@@ -682,6 +695,7 @@
         if (!o) return { tamam: false, hata: 'Bu tarayıcı şifreyi doğrulayamıyor.' };
         if (sabitEsit(o.ozet, p.kilit.ozet)) {
           delete h[id]; pinHataYaz(h);
+          bioHataYaz(id, 0); delete bioBellekHata[id];       // doğru şifre: parmak izi / yüz yeniden denenebilir
           if (p.kilit.y !== 'p600' && String(pin).length === 4) {     // eski özet: doğru şifre girildi → sessizce PBKDF2'ye yükselt
             var tz = rastgeleTuz(), pn = String(pin);
             return pinOzet(tz, pn, 'yeni').then(function (n) { if (n && n.y === 'p600') { var k2 = kayitOku(), p2 = k2.liste.filter(function (x) { return x.id === id; })[0]; if (p2 && p2.kilit && p2.kilit.ozet === p.kilit.ozet) { p2.kilit = { tuz: tz, ozet: n.ozet, y: 'p600' }; kayitYaz(k2); } } return { tamam: true }; });
@@ -741,6 +755,41 @@
         oturumYaz(id, true);                            // şifre az önce girildi: bu oturum açık kalır
         return { tamam: true, id: id };
       });
+    },
+    /* ---- Parmak izi / yüzle aç (isteğe bağlı; kayıt yalnız bu cihazda, şifre her zaman yedek) ---- */
+    /* kayit = CM.bio.kaydet() çıktısı {id, pk, alg}. Yalnız şifreli profile yazılır (çağıran önce şifreyi sorar). */
+    bioKoy: function (id, kayit) {
+      var k = kayitOku(), p = k.liste.filter(function (x) { return x.id === id; })[0];
+      if (!p || !p.kilit || !bioGecerli(kayit)) return { hata: 'Kaydedilemedi.' };
+      p.bio = { id: kayit.id, pk: kayit.pk, alg: kayit.alg };
+      bioHataYaz(id, 0); delete bioBellekHata[id];
+      return kayitYaz(k) ? { tamam: true } : { hata: 'Kaydedilemedi.' };
+    },
+    bioSil: function (id) {
+      var k = kayitOku(), p = k.liste.filter(function (x) { return x.id === id; })[0];
+      if (!p) return { tamam: true };
+      delete p.bio;
+      return kayitYaz(k) ? { tamam: true } : { hata: 'Kaydedilemedi.' };
+    },
+    /* Bu oturumda parmak izi / yüz kapandı mı (BIO_SINIR başarısız deneme)? Kapandıysa yalnız şifre. */
+    bioKapali: function (id) { return Math.max(+bioHatalari()[id] || 0, bioBellekHata[id] || 0) >= BIO_SINIR; },
+    /* Cihaz parmak izi / yüz sorar; yanıt yerelde eksiksiz doğrulanır (CM.bio.iste). Promise<{tamam:true}|{tamam:false, kapali:bool}>.
+       Başarısızlık ŞİFRE yanlış sayacını artırmaz; kendi oturum sayacını artırır. tamam:true gelirse çağıran sec(id, true) ile açar. */
+    bioDene: function (id) {
+      var p = kayitOku().liste.filter(function (x) { return x.id === id; })[0], B = window.CM && window.CM.bio;
+      if (!p || !p.kilit || !p.bio || !B || !B.var() || bioSurer) return Promise.resolve({ tamam: false, kapali: V.kisi.bioKapali(id) });
+      if (V.kisi.bioKapali(id)) return Promise.resolve({ tamam: false, kapali: true });
+      bioSurer = true;
+      function son(r) {
+        bioSurer = false;
+        /* Kayıt bu arada silindiyse ya da değiştiyse yanıt geçersizdir. */
+        var p2 = kayitOku().liste.filter(function (x) { return x.id === id; })[0];
+        if (r && r.tamam === true && p2 && p2.kilit && p2.bio && p2.bio.id === p.bio.id && p2.bio.pk === p.bio.pk) { bioHataYaz(id, 0); delete bioBellekHata[id]; return { tamam: true }; }
+        var n = Math.max(+bioHatalari()[id] || 0, bioBellekHata[id] || 0) + 1;
+        bioBellekHata[id] = n; bioHataYaz(id, n);
+        return { tamam: false, kapali: n >= BIO_SINIR };
+      }
+      try { return B.iste(p.bio).then(son, function () { return son(null); }); } catch (e) { return Promise.resolve(son(null)); }
     },
     /* Kapıdan sonra çağrılır (PIN UI tarafında doğrulanmıştır). */
     sec: function (id, pinDogrulandi) {
