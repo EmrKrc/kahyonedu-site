@@ -31,3 +31,8 @@
 .od-gelen .kart-baslik{font-size:1.25rem}
 @media (min-width:1024px){.od-ana{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}}
 .od-oge .dugmeler .simgeli{margin-left:auto}
+
+/* Takıldım (öğrenci tarafı) */
+.od-takildi{padding:10px 12px;border-left:4px solid var(--sari);background:var(--sari-zemin);border-radius:var(--r2);overflow-wrap:anywhere}
+.od-takildi p{overflow-wrap:anywhere}
+.py-takildi{margin:10px 0;padding:10px 12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2)}

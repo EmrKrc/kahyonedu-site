@@ -2,7 +2,8 @@
    Ek çalışma, öğretmenin gönderdiği bağlantıyla gelir (#odev=<kod>; kabuk CM.gelen = {tur:'odev', kod} bırakır) ya da
    kod elle yapıştırılır. Çözme ve şema denetimi CM.paylasim.coz(); kayıt biçimi CM.paylasim.odevKaydi().
    Koleksiyon: odevler [{id, ogretmen, sinif, baslik, ders, konu, soru, dk, sonTarih, alindi, bitti:'YYYY-AA-GG'|null}].
-   Biten ek çalışma öğretmene, öğrencinin bir sonraki özetindeki "ek çalışma durumu" satırıyla yansır. */
+   Biten ek çalışma öğretmene, öğrencinin bir sonraki özetindeki "ek çalışma durumu" satırıyla yansır.
+   "Takıldım": kayıtta isteğe bağlı takildi:{not (en çok 200 karakter), tarih}; özete yalnız öğrencinin seçimiyle (öğretmen ve/veya veli; varsayılan yalnız öğretmen) ve önizlemede görünür hâlde girer (paylasim.js `ot`). */
 (function () {
   'use strict';
   var CM = window.CM, ui = CM.ui, el = ui.el, V = CM.veri, T = ui.tarih;
@@ -133,12 +134,42 @@
 
   /* ---------- liste ---------- */
   function isaretle(o, bitti) {
-    var eski = o.bitti || null;
-    V.degistir('odevler', function (L) { L.forEach(function (x) { if (x && x.id === o.id) x.bitti = bitti ? T.bugun() : null; }); }, []).then(function () {
+    var eski = o.bitti || null, eskiTakildi = o.takildi || null;
+    V.degistir('odevler', function (L) { L.forEach(function (x) { if (x && x.id === o.id) { x.bitti = bitti ? T.bugun() : null; if (bitti) x.takildi = null; } }); }, []).then(function () {
       yenile();
       ui.bildir(bitti ? 'Ek çalışma bitti olarak işaretlendi.' : 'Ek çalışma yeniden bekleyenlere alındı.', { geriAl: function () {
-        V.degistir('odevler', function (L) { L.forEach(function (x) { if (x && x.id === o.id) x.bitti = eski; }); }, []).then(function () { yenile(); });
+        V.degistir('odevler', function (L) { L.forEach(function (x) { if (x && x.id === o.id) { x.bitti = eski; x.takildi = eskiTakildi; } }); }, []).then(function () { yenile(); });
       } });
+    });
+  }
+  /* ---------- Takıldım ---------- */
+  var NOT_EN = 200;
+  function notTemizle(m) { return String(m == null ? '' : m).replace(/\s+/g, ' ').trim().slice(0, NOT_EN); }
+  function takildiKaydet(o, bilgi) {
+    return V.degistir('odevler', function (L) { L.forEach(function (x) { if (x && x.id === o.id) x.takildi = bilgi; }); }, []);
+  }
+  function takildim(o) {
+    var mevcut = o.takildi && typeof o.takildi === 'object' ? notTemizle(o.takildi.not) : '';
+    var not = ui.metinAlani({ satir: 3, en: NOT_EN, deger: mevcut, yer: 'ör. 4. soruda hangi formülü kullanacağımı bilemedim' });
+    var say = el('p', { class: 'ikincil', 'aria-live': 'polite' }, mevcut.length + ' / ' + NOT_EN);
+    not.addEventListener('input', function () { say.textContent = not.value.length + ' / ' + NOT_EN; });
+    ui.pencere({
+      baslik: 'Takıldım', genis: false,
+      icerik: [
+        el('p', el('b', o.baslik || 'Ek çalışma'), ' ek çalışmasında takıldığını öğretmenine söyleyebilirsin.'),
+        ui.alan('Kısa not (isteğe bağlı)', not), say,
+        ui.bilgi('Adını, telefonunu ya da adresini yazma. Not yalnız sen özet paylaşınca öğretmenine gider; veline gitmesi senin seçimin.', 'uyari')
+      ],
+      eylemler: [{ ad: 'Vazgeç' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
+        return takildiKaydet(o, { not: notTemizle(not.value), tarih: T.bugun() }).then(function () { yenile(); ui.bildir('Takıldığın kaydedildi. Öğretmenine, ona özet gönderdiğinde ulaşır.'); });
+      } }]
+    });
+  }
+  function takilmadim(o) {
+    var eski = o.takildi || null;
+    takildiKaydet(o, null).then(function () {
+      yenile();
+      ui.bildir('Takıldım işareti kaldırıldı.', { geriAl: function () { takildiKaydet(o, eski).then(function () { yenile(); }); } });
     });
   }
   function sil(o) {
@@ -156,10 +187,19 @@
       el('h3', { class: 'od-baslik' }, o.baslik || 'Ek çalışma'),
       alt ? el('p', { class: 'ikincil' }, alt) : null,
       ayrinti(o));
+    var tk = !biten && o.takildi && typeof o.takildi === 'object' ? o.takildi : null;
+    if (tk) {
+      var tn = notTemizle(tk.not);
+      govde.appendChild(el('div', { class: 'yigin sik od-takildi' }, el('div', { class: 'sira' }, ui.rozet('Takıldım', 'sari')),
+        tn ? el('p', 'Notun: ' + tn) : el('p', { class: 'ikincil' }, 'Not yazmadın.'),
+        el('p', { class: 'ikincil' }, 'Öğretmenine, ona özet gönderdiğinde ulaşır. Velinin özetine yalnız sen istersen eklenir.')));
+    }
     if (biten) govde.appendChild(el('p', { class: 'ikincil' }, T.gecerli(String(o.bitti).slice(0, 10)) ? T.trTarih(String(o.bitti).slice(0, 10), { gun: true }) + ' günü bitirdin.' : 'Bitirdin.'));
     else { var k = kalan(o.sonTarih); if (k) govde.appendChild(el('p', { class: 'od-kalan' }, ui.simge('takvim', { boyut: 20 }), el('span', k))); }
     var dugmeler = el('div', { class: 'dugmeler' });
     if (!biten) dugmeler.appendChild(ui.dugme('Bitirdim', { tur: 'ana', simge: 'tik', tikla: function () { isaretle(o, true); } }));
+    if (!biten) dugmeler.appendChild(ui.dugme(tk ? 'Notu değiştir' : 'Takıldım', { tur: 'ikinci', etiket: (o.baslik || 'Ek çalışma') + (tk ? ': takıldım notunu değiştir' : ': takıldım'), tikla: function () { takildim(o); } }));
+    if (tk) dugmeler.appendChild(ui.dugme('Takılmadım artık', { tur: 'sade', tikla: function () { takilmadim(o); } }));
     if (o.ders && dersKodMu(o.ders) && CM.ekran.var('test')) dugmeler.appendChild(ui.dugme('Test sonucunu gir', { tur: 'ikinci', tikla: function () { CM.ekran.git('test', { ders: o.ders, konu: o.konu && CM.sinav.konu(o.konu) ? o.konu : null }); } }));
     if (biten) dugmeler.appendChild(ui.dugme('Bitmedi yap', { tur: 'sade', tikla: function () { isaretle(o, false); } }));
     dugmeler.appendChild(ui.dugme('', { tur: 'sade', simge: 'cop', sinif: 'simgeli', etiket: (o.baslik || 'Ek çalışma') + ' ek çalışmasını sil', tikla: function () { sil(o); } }));
@@ -182,7 +222,7 @@
   }
   function ogretmenKart(bitenVar) {
     var k = el('section', { class: 'kart sakin' }, ui.baslik('goz', 'Öğretmenin ne zaman görür?'),
-      ui.neden('Sen yeni özet gönderince görür.', '“Bitirdim” dediğin ek çalışma, bir sonraki özetindeki ek çalışma durumu satırıyla ona ulaşır; uygulama kendiliğinden bir şey göndermez.', { ad: 'Nasıl ulaşır?' }));
+      ui.neden('Sen yeni özet gönderince görür.', '“Bitirdim” dediğin ek çalışma, bir sonraki özetindeki ek çalışma durumu satırıyla ona ulaşır; uygulama kendiliğinden bir şey göndermez. “Takıldım” dediğin ek çalışma ve yazdığın kısa not da aynı özetle ona gider; göndermeden önce önizlemede görürsün. Velinin özetine yalnız sen istersen eklenir.', { ad: 'Nasıl ulaşır?' }));
     if (CM.ekran.var('paylas')) k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Öğretmenime özet gönder', { tur: bitenVar ? 'ana' : 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'ogretmen'); } })));
     return k;
   }

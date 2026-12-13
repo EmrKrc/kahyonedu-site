@@ -161,11 +161,16 @@
     kap.appendChild(aslaKart());
   }
 
+  // "Takıldım" notu: varsayılan yalnız öğretmene; veliye ancak öğrencinin önizlemede açık seçimiyle.
+  function takildiAcik() { return akis.takildi != null ? !!akis.takildi : akis.kime === 'ogretmen'; }
+  function takildiVar() {
+    return !!akis.satirlar.odev && (V.al('odevler', []) || []).some(function (o) { return o && !o.bitti && o.takildi && typeof o.takildi === 'object'; });
+  }
   function ozetHazirla() {
     var st = {};
     satirTanim(akis.kime).forEach(function (s) { st[s.kod] = akis.satirlar[s.kod] ? 1 : 0; });
     if (kilitli()) { st.guclu = 1; st.ilgi = 1; }
-    return CM.paylasim.ozetUret({ kime: KIME[akis.kime].kod, satirlar: st });
+    return CM.paylasim.ozetUret({ kime: KIME[akis.kime].kod, satirlar: st, takildi: takildiAcik() });
   }
 
   function onizlemeAdimi(kap) {
@@ -180,6 +185,13 @@
       return;
     }
     ust.appendChild(el('p', 'Çerçevenin içinde olmayan hiçbir şey gitmez.'));
+    if (takildiVar()) {
+      var tk = KIME[akis.kime], acik = takildiAcik();
+      ust.appendChild(el('div', { class: 'ayar-satir py-takildi' },
+        el('div', el('b', '“Takıldım” notların ' + (akis.kime === 'veli' ? 'velinde de görünsün' : 'öğretmeninde görünsün')),
+          el('small', akis.kime === 'veli' ? 'Kapalıyken velinin özetine takıldığına dair hiçbir şey girmez. Açarsan takıldığın ek çalışma ve yazdığın not aşağıdaki çerçevede görünür.' : 'Kapatırsan takıldığın ek çalışma ve notun bu özete girmez. Aşağıdaki çerçevede göreceğin kadarı gider.')),
+        ui.anahtar({ acik: acik, etiket: '“Takıldım” notların ' + (akis.kime === 'veli' ? 'velinin' : 'öğretmenin') + ' özetinde görünsün', degisti: function (v) { akis.takildi = v; CM.ekran.yenile(); } })));
+    }
     var hazirla = ui.dugme('Bağlantıyı hazırla', { tur: 'ana', simge: 'baglanti', tikla: function () {
       hazirla.disabled = true;
       CM.paylasim.kodla(akis.ozet).then(function (kod) {

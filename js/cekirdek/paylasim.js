@@ -260,6 +260,11 @@
       if (x[1] !== 'bitti' && x[1] !== 'surer') throw hata('sema', a);
       return [desenli(x[0], D_KIMLIK, a), x[1], x[2] === '' ? '' : tarih(x[2], a)];
     });
+    // "Takıldım" notu (ek çalışma kimliği, en çok 200 karakter): öğrenci isterse öğretmen ve/veya veli özetine girer. Eski sürümler bu alanı yok sayar.
+    if (var_(n, 'ot')) c.ot = dizi(n.ot, 10, 'ot', function (x, a) {
+      demet(x, 2, a);
+      return [desenli(x[0], D_KIMLIK, a), metin(x[1], 200, a, true)];
+    });
     if (var_(n, 'dd')) { if (!Array.isArray(n.dd) || n.dd.length !== 2) throw hata('sema', 'dd'); c.dd = [tam(n.dd[0], 0, 10080, 'dd'), tam(n.dd[1], 0, 99, 'dd')]; }
     if (var_(n, 'gy')) c.gy = dizi(n.gy, 6, 'gy', function (x, a) {
       var sb = Array.isArray(x) && x.length >= 1 && x.length <= 5 && typeof x[0] === 'string' && Object.prototype.hasOwnProperty.call(GY_SABLON, x[0]) ? GY_SABLON[x[0]] : null;
@@ -674,13 +679,21 @@
 
     // Ek çalışma durumu (son 10 ek çalışma)
     if (st.odev) {
-      ozet.od = (CM.veri.al('odevler', []) || []).filter(function (o) {
+      var odSon = (CM.veri.al('odevler', []) || []).filter(function (o) {
         return o && typeof o.id === 'string' && D_KIMLIK.test(o.id);
-      }).slice(-10).map(function (o) {
+      }).slice(-10);
+      ozet.od = odSon.map(function (o) {
         var gun = o.bitti ? String(o.bitti).slice(0, 10) : '';
         if (gun && !(D_TARIH.test(gun) && gunOku(gun) && gunGecerli(+gun.slice(0, 4), +gun.slice(5, 7), +gun.slice(8, 10)))) gun = '';
         return [o.id, o.bitti ? 'bitti' : 'surer', gun];
       });
+      // "Takıldım" notu: sec.takildi belirtilmediyse yalnız öğretmen özetine girer; veliye yalnız öğrencinin açık seçimiyle (sec.takildi:true) gider.
+      // Biten ek çalışmanın notu gitmez.
+      if (sec.takildi != null ? !!sec.takildi : kime === 'o') {
+        var ot = odSon.filter(function (o) { return !o.bitti && o.takildi && typeof o.takildi === 'object'; })
+          .map(function (o) { return [o.id, kes(o.takildi.not, 200)]; });
+        if (ot.length) ozet.ot = ot;
+      }
     }
 
     // Dışarıdan ders: yalnız haftalık süre ve bekleyen ödev sayısı (hoca adı, konu ve ödev metni girmez)

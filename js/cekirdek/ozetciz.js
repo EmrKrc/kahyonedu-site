@@ -24,7 +24,7 @@
     { kod: 'konu', ad: 'Konu ilerlemesi', alan: 'ko', aciklama: 'Ders ders, çalışılan konu sayısı.' },
     { kod: 'deneme', ad: 'Deneme gidişi', alan: 'de', aciklama: 'Son altı denemenin toplam neti (doğru/yanlış ayrıntısı gitmez).' },
     { kod: 'test', ad: 'Haftalık test toplamı', alan: 'ts', aciklama: 'Bu hafta çözülen soru, doğru, yanlış, boş toplamı.' },
-    { kod: 'odev', ad: 'Ek çalışma durumu', alan: 'od', aciklama: 'Ek çalışmaların tamamlandı mı, sürüyor mu.' },
+    { kod: 'odev', ad: 'Ek çalışma durumu', alan: 'od', aciklama: 'Ek çalışmaların tamamlandı mı, sürüyor mu. Öğretmenine gidecek özette, “Takıldım” dediğin ek çalışma ve yazdığın kısa not da burada gider; velinin özetine yalnız sen seçersen girer.' },
     { kod: 'dis', ad: 'Dışarıdan ders', alan: 'dd', aciklama: 'Bu hafta dışarıdan aldığın ders süresi ve bekleyen ders ödevi sayısı. Hoca adı, ders içeriği ve ödev metni gitmez.' },
     { kod: 'guclu', ad: 'Güçlü yanların', alan: 'gy', aciklama: 'Kayıtlarından çıkan olumlu cümleler ve kanıtları. Notların girmez; sıralama ya da karşılaştırma yoktur.' },
     { kod: 'ilgi', ad: 'İlgi alanların', alan: 'il', aciklama: '“Kendini tanı”da en çok ilgi duyduğun alanlar. Puan değildir, bir test sonucu da değildir.' },
@@ -183,13 +183,24 @@
         el('div', { class: 'sira' }, ui.rozet(t[1] + ' doğru', 'iyi'), ui.rozet(t[2] + ' yanlış'), ui.rozet(t[3] + ' boş')))
       : el('p', 'Hafta içinde test kaydı yok.'));
   }
-  function odevKart(o) {
+  function odevKart(o, kim) {
     var biten = o.od.filter(function (x) { return x[1] === 'bitti'; }), suren = o.od.length - biten.length;
     var k = kart('Ek çalışma durumu');
     if (!o.od.length) { k.appendChild(el('p', 'Kayıtlı ek çalışma yok.')); return k; }
     k.appendChild(el('div', { class: 'sira', style: 'gap:12px 28px' }, olcu('Tamamlanan', String(biten.length)), olcu('Süren', String(suren))));
     var sonBiten = biten.map(function (x) { return x[2]; }).filter(Boolean).sort().pop();
     if (sonBiten) k.appendChild(el('p', { class: 'ikincil' }, 'Son tamamlanan ek çalışma: ' + T.trTarih(sonBiten) + '.'));
+    // "Takıldım" notu: öğrenci isterse öğretmen ve/veya veli özetinde. Veli ekranında ek çalışma adı yoktur (özet yalnız kimliği taşır).
+    if (Array.isArray(o.ot) && o.ot.length) {
+      var veliGorur = kim === 'veli' || (kim === 'onizleme' && o.kime === 'v'), yerel = [];
+      if (kim === 'onizleme' && !veliGorur) { try { yerel = CM.veri.al('odevler', []) || []; } catch (e) { yerel = []; } }
+      k.appendChild(el('div', { class: 'yigin sik od-takildi-kutu' }, el('p', el('b', 'Takıldığı çalışma')),
+        el('ul', { class: 'madde-liste' }, o.ot.map(function (x, i) {
+          var ad = null; yerel.forEach(function (y) { if (y && y.id === x[0]) ad = y.baslik; });
+          return el('li', el('b', ad || (veliGorur && o.ot.length > 1 ? 'Ek çalışma ' + (i + 1) : 'Bir ek çalışma')), x[1] ? ': “' + x[1] + '”' : ' (not yazılmadı)');
+        })),
+        el('p', { class: 'ikincil' }, 'Öğrencinin kendi isteğiyle gösterilir; yazdığı kısa nottur.')));
+    }
     return k;
   }
   function disKart(o) {
@@ -269,7 +280,7 @@
     bolum('ko', 'Konu ilerlemesi', konuKart, 'paylaşılmadı ya da henüz kayıt yok');
     bolum('de', 'Deneme gidişi', denemeKart, 'paylaşılmadı ya da henüz kayıt yok');
     bolum('ts', 'Haftalık test toplamı', testKart);
-    bolum('od', 'Ek çalışma durumu', odevKart);
+    bolum('od', 'Ek çalışma durumu', function (x) { return odevKart(x, kim); });
     if (o.dd) kartlar.push(disKart(o));
     if (o.kime === 'o' && kim !== 'veli') bolum('zk', 'Zorlanılan konular', zayifKart);
     if (o.g === undefined) eksik.unshift({ ad: 'Haftalık süre grafiği' });

@@ -189,3 +189,16 @@ dialog.ogr-tam::backdrop{background:#fff}
 
 /* ilk açılış: forma atlama düğmesi yalnız tek sütunlu düzende */
 @media (min-width:1024px){.ogr-dar{display:none}}
+
+/* ek çalışma: alıcılar, takıldı */
+.ogr-kime-liste{display:grid;max-height:260px;overflow:auto;border:1px solid var(--cizgi);border-radius:var(--r2);padding:0 12px}
+.ogr-kime-liste .ogr-sec{min-height:44px;padding:6px 0}
+@media (min-width:700px){.ogr-kime-liste{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}}
+.ogr-odev-ust{min-width:0}
+.ogr-odev-ogr{display:grid;gap:0;margin-top:4px;border:1px solid var(--cizgi);border-radius:var(--r2);padding:0 12px}
+.ogr-odev-ogr > li{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px 12px;padding:10px 0;min-width:0}
+.ogr-odev-ogr > li + li{border-top:1px solid var(--cizgi)}
+.ogr-odev-ogr-ad{min-width:0;overflow-wrap:anywhere;font-weight:600}
+.ogr-takildi{display:grid;gap:6px;min-width:0;justify-items:end;text-align:right}
+.ogr-takildi-not{display:block;max-width:100%;overflow-wrap:anywhere;color:var(--yazi);font-size:.9375rem}
+@media (max-width:560px){.ogr-takildi{justify-items:start;text-align:left}}
