@@ -195,3 +195,13 @@ textarea.nt-metin-alani{min-height:200px;line-height:1.6}
 .vd-durum{margin:0;font-size:1rem;color:var(--yazi)}
 .vd-not{margin:-4px 0 0;padding:10px 12px;border-radius:10px;background:var(--yuzey2);border:1px solid var(--cizgi)}
 .vd-grup-alt{margin-top:4px}
+
+/* 13.12 · Kamu ilanları giriş kartı: ne işe yarar + 3 adım */
+.il-adimlar{margin:4px 0 8px;padding-left:1.6em;list-style:decimal}
+.il-adimlar li+li{margin-top:8px}
+.il-adimlar li::marker{color:var(--vurgu-yazi);font-weight:700}
+.il-adimlar li{line-height:1.5}
+.il-renk{font-weight:700;white-space:nowrap}
+.il-renk.iyi{color:var(--vurgu-yazi)}
+.il-renk.oku{color:var(--sari)}
+.il-renk.kotu{color:var(--kirmizi)}

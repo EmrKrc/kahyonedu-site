@@ -463,7 +463,7 @@
     var gun = new Date(veri.sonGuncelleme), gunIso = isNaN(gun) ? null : T.iso(gun), yas = gunIso ? T.gunFark(bugun, gunIso) : null;
     var saat = isNaN(gun) ? '' : ' ' + ('0' + gun.getHours()).slice(-2) + '.' + ('0' + gun.getMinutes()).slice(-2);
     var eskidi = yas != null && yas > 10;
-    kap.appendChild(ui.kutu(eskidi || kayitliKopya ? 'dikkat' : 'resmi',
+    var tazeKutu = kap.appendChild(ui.kutu(eskidi || kayitliKopya ? 'dikkat' : 'resmi',
       'Son güncelleme: ' + (gunIso ? T.trTarih(gunIso, { yil: true }) + saat : 'bilinmiyor'),
       el('div', { class: 'il-taze' }, el('p', eskidi ? 'Liste ' + yas + ' gündür güncellenmedi; güncel hâli için resmî kaynağa bak.' : kayitliKopya ? 'Veri tasarrufu açık: cihazdaki son kopya gösteriliyor.' : 'Başvurmadan önce şartları resmî ilandan oku.'), disBag(KAYNAK, 'kamuilan.sbb.gov.tr')),
       { neden: el('div', { class: 'yigin sik' },
@@ -473,13 +473,18 @@
 
     /* profil özeti / çağrısı */
     if (!dolu) {
-      kap.appendChild(el('section', { class: 'kart vurgu' },
-        ui.baslik('kisi', 'Profilini gir, sana göre ayıralım'),
-        el('p', 'Her ilanın yanında “neden aday, neden değil” yazar. Şimdilik ' + gorunur.length + ' açık ilan sırayla duruyor.'),
+      /* 13.12 başkan: "insanlar direk anlasın" → ekran ne işe yarar + 3 adım, güncelleme kutusunun ÜSTÜNDE. */
+      kap.insertBefore(el('section', { class: 'kart vurgu il-giris' },
+        ui.baslik('kisi', 'Sana uygun kamu ilanlarını bulalım'),
+        el('p', 'Burada kamu kurumlarının şu an açık ' + gorunur.length + ' iş ilanı var. Bilgilerini bir kez gir; her ilanda sana uyup uymadığını ve nedenini yazalım.'),
+        el('ol', { class: 'il-adimlar' },
+          el('li', el('b', 'Bilgilerini gir: '), 'öğrenim, KPSS puanın, ehliyetin, belgelerin. Özgeçmişin varsa dosyasını seçmen yeter.'),
+          el('li', el('b', 'İlanlar ayrılır: '), el('span', { class: 'il-renk iyi' }, 'Aday olabilirsin'), ' · ', el('span', { class: 'il-renk oku' }, 'Kararsız: ilanı oku'), ' · ', el('span', { class: 'il-renk kotu' }, 'Şartı tutmuyor')),
+          el('li', el('b', 'İzle: '), 'beğendiğin ilanın son başvuru günü Bugün ekranına düşer.')),
         el('div', { class: 'dugmeler' },
           ui.dugme('Profilimi gir', { tur: 'ana', simge: 'kisi', tikla: function () { CM.ekran.git('ilan', 'profil'); } }),
           ui.dugme('Özgeçmişimden doldur', { tur: 'ikinci', simge: 'belge', tikla: function () { CM.ekran.git('ilan', 'profil-ozgecmis'); } })),
-        el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Hiçbir paylaşıma girmez.'))));
+        el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Bilgilerin yalnız bu cihazda durur; hiçbir paylaşıma girmez.'))), tazeKutu);
     } else {
       var say = {}; gorunur.forEach(function (i) { var s = D[i.id].sinif; say[s] = (say[s] || 0) + 1; });
       var adaylar = gorunur.filter(function (i) { return D[i.id].sinif === 'aday'; }).sort(function (a, b) { return a.basvuru.bit < b.basvuru.bit ? -1 : 1; });
