@@ -5,7 +5,8 @@
                          sertifika:[…], ozel:{engelli, eskiHukumlu, sehitGazi}}   (hiçbir paylaşıma girmez)
    İşaretler: takvimIsaret = {gizli:[id], izlenen:[id], gorulen:{id:'ISO'|'ilk'}, …}
    Son ziyaret: hızlı ayar `ilanZiyaret` = {son:'ISO', onceki:'ISO'} (yalnız bu cihazda).
-   Özgeçmişten doldur: metin yalnız bellekte ayrıştırılır (ozgecmisCoz); hiçbir yere yazılmaz, hiçbir yere gönderilmez; dış kitaplık yok.
+   Özgeçmişten doldur: dosya (PDF, Word, metin) bu cihazda okunur (CM.belgeOku), metin yalnız bellekte ayrıştırılır (ozgecmisCoz);
+   hiçbir yere yazılmaz, hiçbir yere gönderilmez; dış kitaplık yok.
    Hız: süzgeç değişince kartlar yeniden kurulmaz; kart düğümleri bir kez üretilir, liste yalnız sırayı ve görünürlüğü günceller. */
 (function () {
   'use strict';
@@ -838,60 +839,140 @@
     return { oneriler: O, okunamayan: okunamayan };
   }
 
-  /* Özgeçmiş penceresi: metin yapıştırılır ya da .txt seçilir → öneriler tek tek kutucukla onaylanır → forma yazılır.
-     Metin yalnız bu pencerenin içinde durur; pencere kapanınca gider. */
+  /* Özgeçmiş penceresi: dosya (PDF, Word, metin) seçilir/sürüklenir ya da metin yapıştırılır → öneriler tek tek kutucukla
+     onaylanır → forma yazılır. Dosya CM.belgeOku ile bu cihazda okunur; dosya da metin de yalnız bu pencerenin içinde durur,
+     pencere kapanınca gider. */
   function ozgecmisAc(uygula) {
-    var metin = ui.metinAlani({ satir: 7, en: 20000, yer: 'Özgeçmiş metnini buraya yapıştır' });
-    metin.setAttribute('data-ilk-odak', '');
+    var BO = CM.belgeOku;
+    var metin = ui.metinAlani({ satir: 7, en: 20000, yer: 'Dosyan yoksa özgeçmiş metnini buraya yapıştır' });
     metin.setAttribute('autocomplete', 'off'); metin.setAttribute('spellcheck', 'false');
     var sonuc = el('div', { class: 'yigin', 'aria-live': 'polite' }), hata = el('p', { class: 'uyari-satir', role: 'alert', hidden: true });
     var secimler = [];   // {o, kutu}
-    function cikar() {
+    var sira = 0, kapandi = false;   // sira: yalnız son seçilen dosyanın sonucu işlenir
+    var dosyaMetni = null;           // kutudaki metin dosyadan geldiyse o metin (yeni dosya/kaldır bunu siler; elle yazılan silinmez)
+    function hataYaz(m) { hata.textContent = m; hata.hidden = false; try { hata.scrollIntoView({ block: 'nearest' }); } catch (e) { /* yok say */ } }
+
+    /* adımlar: 1 dosya/metin · 2 öneriler · 3 forma yaz */
+    var ADIM = ['Dosyanı seç ya da metni yapıştır', 'Önerileri gör', 'Seçtiklerini forma yaz'];
+    var adimOge = ADIM.map(function (a, i) { return el('li', el('span', { class: 'il-oz-no', 'aria-hidden': 'true' }, String(i + 1)), el('span', a)); });
+    function adimYaz(n) {
+      adimOge.forEach(function (li, i) {
+        li.classList.toggle('il-oz-simdi', i === n - 1); li.classList.toggle('il-oz-bitti', i < n - 1);
+        if (i === n - 1) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+      });
+    }
+
+    function cikar(dosyadan) {
       var m = metin.value;
-      ui.bosalt(sonuc); secimler = []; hata.hidden = true;
-      if (m.replace(/\s+/g, '').length < 20) { hata.textContent = 'Önce özgeçmiş metnini yapıştır.'; hata.hidden = false; metin.focus(); return; }
+      ui.bosalt(sonuc); secimler = []; hata.hidden = true; adimYaz(1);
+      if (m.replace(/\s+/g, '').length < 20) {
+        hataYaz(dosyadan === true ? 'Dosyada yeterli metin yok. Metni kutuya elle yapıştırabilirsin.' : 'Önce dosyanı seç ya da özgeçmiş metnini yapıştır.');
+        if (dosyadan !== true) metin.focus();
+        return;
+      }
       var bolumler = [];
       if (veri) veri.ilanlar.forEach(function (i) { (Array.isArray(i.bolumler) ? i.bolumler : []).forEach(function (x) { if (typeof x === 'string' && bolumler.indexOf(x) < 0) bolumler.push(x); }); });
       var r = ozgecmisCoz(m, { bolumler: bolumler });
       if (!r.oneriler.length) {
         sonuc.appendChild(ui.kutu('dikkat', 'Öneri çıkaramadım', 'Metinde öğrenim, ehliyet, belge ya da KPSS puanı net yazmıyor. Alanları elle doldurabilirsin.'));
+        try { sonuc.scrollIntoView({ block: 'start' }); } catch (e) { /* yok say */ }
         return;
       }
+      adimYaz(2);
       sonuc.appendChild(el('p', el('b', r.oneriler.length + ' öneri buldum.'), ' Doğru olanları işaretle; işaretlemediğin yazılmaz.'));
       var ul = el('ul', { class: 'il-oz-liste' });
       r.oneriler.forEach(function (o) {
         var id = ui.kimlik('oz'), kutu = el('input', { type: 'checkbox', id: id, class: 'il-oz-kutu' });
+        kutu.addEventListener('change', function () { hata.hidden = true; adimYaz(secimler.some(function (s) { return s.kutu.checked; }) ? 3 : 2); });
         secimler.push({ o: o, kutu: kutu });
         ul.appendChild(el('li', el('label', { class: 'il-oz-oge', for: id }, kutu,
           el('span', { class: 'il-oz-govde' }, el('span', { class: 'il-oz-ad' }, o.ad), el('b', o.yaz), o.kanit ? el('small', 'Dayanak: “' + o.kanit + '”') : null))));
       });
       sonuc.appendChild(ul);
       if (r.okunamayan.length) sonuc.appendChild(el('p', { class: 'ikincil' }, 'Okuyamadıklarım boş kalır: ' + r.okunamayan.join(', ') + '.'));
+      /* öneriler metin kutusunun altında kalır: görünür yere kaydır */
+      try { sonuc.scrollIntoView({ block: 'start' }); } catch (e) { /* yok say */ }
     }
-    ui.pencere({
+
+    /* dosya alanı: seç ya da sürükle-bırak → cihazda oku → metin kutusuna yaz → önerileri çıkar */
+    var girdi = el('input', { type: 'file', class: 'gizli', tabindex: '-1', 'aria-hidden': 'true',
+      accept: (BO && BO.KABUL) || '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain' });
+    var secDugme = ui.dugme('Dosya seç (PDF, Word, metin)', { tur: 'ikinci', simge: 'yukle', tikla: function () { girdi.value = ''; girdi.click(); } });
+    secDugme.setAttribute('data-ilk-odak', '');
+    var durum = el('div', { class: 'il-oz-durum', role: 'status' });
+    var birak = el('div', { class: 'il-oz-birak' }, ui.simge('belge', { boyut: 28 }),
+      el('div', { class: 'il-oz-birak-govde' },
+        el('b', 'Özgeçmiş dosyanı seç', el('span', { class: 'il-oz-surukle-not' }, ' ya da buraya sürükle')),
+        el('small', 'PDF, Word (.docx) ya da metin (.txt) · en çok 10 MB')),
+      secDugme, girdi);
+    var TUR_AD = { pdf: 'PDF', docx: 'Word', txt: 'Metin' };
+    function durumYaz(ne, ad, r) {
+      ui.bosalt(durum); secDugme.disabled = ne === 'okunuyor';
+      ad = String(ad || 'Dosya'); if (ad.length > 80) ad = ad.slice(0, 60) + '…' + ad.slice(-16);
+      if (ne === 'okunuyor') durum.appendChild(el('div', { class: 'il-oz-okunuyor' }, el('span', { class: 'il-oz-don', 'aria-hidden': 'true' }), el('span', 'Okunuyor… ', el('span', { class: 'il-oz-okunan-ad' }, ad))));
+      else if (ne === 'okundu') durum.appendChild(el('div', { class: 'il-oz-dosya' }, ui.simge('tik', { boyut: 22 }),
+        el('div', { class: 'il-oz-dosya-govde' }, el('b', ad),
+          el('small', (TUR_AD[r.tur] || 'Dosya') + (r.sayfa ? ' · ' + r.sayfa + ' sayfa' : '') + ' · okundu, metin aşağıda' + (r.uyari ? ' · ' + r.uyari : ''))),
+        ui.dugme('Kaldır', { tur: 'sade', etiket: ad + ' dosyasını kaldır', tikla: kaldir })));
+    }
+    function kaldir() {
+      sira++; metin.value = ''; dosyaMetni = null; girdi.value = ''; ui.bosalt(sonuc); secimler = []; hata.hidden = true;
+      durumYaz('bos'); adimYaz(1);
+      try { secDugme.focus(); } catch (e) { /* yok say */ }
+    }
+    function dosyaOku(d) {
+      if (!d || kapandi) return;
+      var benim = ++sira;
+      ui.bosalt(sonuc); secimler = []; hata.hidden = true; adimYaz(1);
+      if (dosyaMetni !== null && metin.value === dosyaMetni) metin.value = '';   // önceki dosyanın metni kalmasın
+      dosyaMetni = null;
+      if (!BO) { durumYaz('bos'); hataYaz('Bu tarayıcıda dosya okunamıyor. Dosyanı açıp metni kopyala, kutuya yapıştır.'); return; }
+      durumYaz('okunuyor', d.name);
+      BO.metin(d).then(function (r) {
+        if (benim !== sira || kapandi) return;
+        metin.value = r.metin.slice(0, 20000); dosyaMetni = metin.value;
+        durumYaz('okundu', d.name, r);
+        cikar(true);
+      }, function (e) {
+        if (benim !== sira || kapandi) return;
+        durumYaz('bos'); hataYaz((e && e.kod && e.message) || 'Dosya okunamadı. Metni kopyalayıp kutuya yapıştır.');
+      });
+    }
+    girdi.addEventListener('change', function () { dosyaOku(girdi.files && girdi.files[0]); });
+    adimYaz(1);
+
+    var p = ui.pencere({
       baslik: 'Özgeçmişinden doldur', genis: true,
       icerik: [
-        ui.kutu('iyi', 'Metin cihazından çıkmaz', 'Hiçbir yere gönderilmez, saklanmaz; pencere kapanınca silinir.'),
-        ui.alan('Özgeçmiş metni', metin, { ipucu: 'PDF mi? PDF’ini aç, metni kopyala, buraya yapıştır.' }),
-        el('div', { class: 'dugmeler' },
-          ui.dugme('Önerileri çıkar', { tur: 'ana', simge: 'lamba', tikla: cikar }),
-          ui.dugme('.txt dosyası seç', { tur: 'ikinci', simge: 'yukle', tikla: function () {
-            ui.dosyaSec({ kabul: '.txt,text/plain', enCokBayt: 300 * 1024 }).then(function (d) {
-              if (!d) return;
-              if (/^%PDF/.test(d.metin) || /\.pdf$/i.test(d.ad)) { hata.textContent = 'Bu bir PDF. PDF’ini aç, metni kopyala, buraya yapıştır.'; hata.hidden = false; return; }
-              metin.value = d.metin.slice(0, 20000); cikar();
-            }, function (e) { hata.textContent = (e && e.message) || 'Dosya okunamadı.'; hata.hidden = false; });
-          } })),
+        el('ol', { class: 'il-oz-adim', 'aria-label': 'Adımlar' }, adimOge),
+        ui.kutu('iyi', 'Dosyan ve metnin cihazından çıkmaz', 'Hiçbir yere gönderilmez, saklanmaz; pencere kapanınca silinir.'),
+        birak, durum,
+        ui.alan('Özgeçmiş metni', metin, { ipucu: 'Dosyadan okunan metin buraya gelir; düzeltebilir ya da metni doğrudan yapıştırabilirsin.' }),
+        el('div', { class: 'dugmeler' }, ui.dugme('Önerileri çıkar', { tur: 'ana', simge: 'lamba', tikla: cikar })),
         hata, sonuc],
       eylemler: [
         { ad: 'Vazgeç', tur: 'sade' },
         { ad: 'Seçtiklerimi forma yaz', tur: 'ana', tikla: function () {
           var L = secimler.filter(function (s) { return s.kutu.checked; }).map(function (s) { return s.o; });
-          if (!L.length) { hata.textContent = secimler.length ? 'En az bir öneriyi işaretle ya da Vazgeç’e bas.' : 'Önce “Önerileri çıkar”a bas.'; hata.hidden = false; return false; }
+          if (!L.length) { hataYaz(secimler.length ? 'En az bir öneriyi işaretle ya da Vazgeç’e bas.' : 'Önce dosyanı seç ya da metni yapıştırıp “Önerileri çıkar”a bas.'); return false; }
           metin.value = '';
           uygula(L);
         } }]
     });
+    /* sürükle-bırak: pencerenin (ve perdesinin) neresine bırakılırsa bırakılsın dosya okunur; tarayıcı dosyayı açmaz */
+    var dlg = p.dialog, ustunde = 0;
+    function dosyaMi(ev) { var t = ev.dataTransfer && ev.dataTransfer.types; return !!t && Array.prototype.indexOf.call(t, 'Files') >= 0; }
+    function vurgu(acik) { birak.classList.toggle('il-oz-ustunde', acik); }
+    dlg.addEventListener('dragenter', function (ev) { if (!dosyaMi(ev)) return; ev.preventDefault(); ustunde++; vurgu(true); });
+    dlg.addEventListener('dragover', function (ev) { if (!dosyaMi(ev)) return; ev.preventDefault(); try { ev.dataTransfer.dropEffect = 'copy'; } catch (e) { /* yok say */ } });
+    dlg.addEventListener('dragleave', function (ev) { if (!dosyaMi(ev)) return; ustunde = Math.max(0, ustunde - 1); if (!ustunde) vurgu(false); });
+    dlg.addEventListener('drop', function (ev) {
+      if (!dosyaMi(ev)) return;
+      ev.preventDefault(); ustunde = 0; vurgu(false);
+      if (secDugme.disabled) return;
+      dosyaOku(ev.dataTransfer.files && ev.dataTransfer.files[0]);
+    });
+    p.bitti.then(function () { kapandi = true; sira++; metin.value = ''; girdi.value = ''; });
   }
 
   /* ---------- profil ekranı ---------- */
@@ -1019,9 +1100,9 @@
 
     kap.appendChild(el('section', { class: 'kart vurgu' },
       ui.baslik('belge', 'Özgeçmişinden doldur'),
-      el('p', 'Özgeçmiş metnini yapıştır; önerileri tek tek onayla.'),
-      el('div', { class: 'dugmeler' }, ui.dugme('Özgeçmişimi yapıştır', { tur: 'ana', simge: 'belge', tikla: function () { ozgecmisAc(onerileriUygula); } })),
-      el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Metin saklanmaz, hiçbir yere gönderilmez. Hiçbir alan kendiliğinden yazılmaz.'))));
+      el('p', 'Özgeçmiş dosyanı seç (PDF, Word, metin) ya da metnini yapıştır; önerileri tek tek onayla.'),
+      el('div', { class: 'dugmeler' }, ui.dugme('Özgeçmişimden doldur', { tur: 'ana', simge: 'belge', tikla: function () { ozgecmisAc(onerileriUygula); } })),
+      el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Dosya ve metin saklanmaz, hiçbir yere gönderilmez. Hiçbir alan kendiliğinden yazılmaz.'))));
     kap.appendChild(ui.kutu('iyi', 'Hepsi isteğe bağlı', 'Ne kadarını yazarsan o kadarıyla karşılaştırırız.', { neden: 'Bu bilgiler hiçbir paylaşıma girmez: veli ve öğretmen özetinde yer almaz. Girmediğin alan “yok” sayılmaz, yalnız karşılaştırılmaz.', nedenAd: 'Bilgilerim nerede durur?' }));
     kap.appendChild(ui.sutunlu([
       el('section', { class: 'kart' }, ui.baslik('kitap', 'Öğrenim'),

@@ -87,7 +87,7 @@
       ] },
       { ad: 'KPSS ilan profili', m: [
         'Kamu ilanları ekranında öğrenim durumunu, puanını ve tercih ettiğin illeri girersin.',
-        'İstersen “Özgeçmişimden doldur” ile özgeçmiş metnini yapıştırırsın; önerileri tek tek onaylarsın. Metin yalnız o pencerede okunur; saklanmaz, hiçbir yere gönderilmez.',
+        'İstersen “Özgeçmişimden doldur” ile özgeçmiş dosyanı (PDF, Word, metin) seçer ya da metnini yapıştırırsın; önerileri tek tek onaylarsın. Dosya ve metin yalnız o pencerede, cihazında okunur; saklanmaz, hiçbir yere gönderilmez.',
         'İlanlar bu profile göre süzülür. Hiçbir ilan için “uygunsun” denmez; son karar için her zaman resmî ilanı okursun.',
         'Profilin yalnız bu cihazda durur. Veliye ya da öğretmene giden özete hiçbir zaman girmez.'
       ] },
