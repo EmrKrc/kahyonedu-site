@@ -220,7 +220,7 @@
       while (govde.firstChild) govde.removeChild(govde.firstChild);
       govde.appendChild(el('p', 'Şimdi kitabına ya da notuna bak. Yazdıklarını kontrol et: neyi hatırladın, neyi unuttun?'));
       if (yazilan) govde.appendChild(el('blockquote', { class: 'tk-hatirla-yazi' }, yazilan));
-      govde.appendChild(el('p', { class: 'ikincil' }, 'Ne kadar hatırladığını dürüstçe seç. “Hatırlamadım” demek kötü değildir; konu yakında yeniden önüne gelir.'));
+      govde.appendChild(el('p', { class: 'ikincil' }, 'Dürüstçe seç. “Hatırlamadım” dersen konu yakında yeniden gelir; sorun değil.'));
       govde.appendChild(el('div', { class: 'tk-hatirla-sec' },
         ui.dugme('Kolaydı', { tur: 'ikinci', tikla: bitir(function (i) { takip.tekrarDerece(i, 4); }) }),
         ui.dugme('İyi hatırladım', { tur: 'ana', simge: 'tik', tikla: bitir(takip.tekrarIyi) }),
@@ -254,7 +254,7 @@
     ui.pencere({
       baslik: 'Kısa test sonucu',
       icerik: [el('p', el('b', x.ad), x.dersAd ? ' · ' + x.dersAd : ''),
-        el('p', { class: 'ikincil' }, 'Bu konudan yaklaşık 10 soru çöz, sonucu yaz. %70 ve üstü geçti sayılır; sonuç test kayıtlarına da eklenir.'),
+        ui.neden('Bu konudan yaklaşık 10 soru çöz, sonucu yaz.', '%70 ve üstü geçti sayılır; sonuç test kayıtlarına da eklenir.', { ad: 'Nasıl sayılır?' }),
         dyb, (CM.bugun && CM.bugun.geceGunSec) ? CM.bugun.geceGunSec(tarih) : null, ozet, hata],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
         var v = dyb.al(), n = v.d + v.y + v.b, r = H.testSonucu(v.d, n), testId = null;
@@ -316,7 +316,7 @@
   function ciz(kap, param) {
     var bugun = T.bugun(), c = baglam(), K = V.al('konular', {}) || {};
     if (!S.aktif()) {
-      kap.appendChild(ui.bos({ simge: 'tekrar', baslik: 'Önce sınavını seç', metin: 'Sınavını seçtiğinde konuların ve tekrar günlerin burada görünür.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Ayarlara git', tikla: function () { CM.ekran.git('ayarlar'); } } : null }));
+      kap.appendChild(ui.bos({ simge: 'tekrar', baslik: 'Önce sınavını seç', metin: 'Konuların ve tekrar günlerin burada görünür.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Ayarlara git', tikla: function () { CM.ekran.git('ayarlar'); } } : null }));
       return;
     }
     var r = takip.tekrarBugun(), merdivende = 0, pekisen = 0, basamaklar = [0, 0, 0, 0, 0];
@@ -327,7 +327,7 @@
     var yanlisKart = takip.yanlisKart ? takip.yanlisKart() : null;
     if (!merdivende && !pekisen) {
       if (yanlisKart) kap.appendChild(yanlisKart);
-      kap.appendChild(ui.bos({ simge: 'tekrar', baslik: 'Tekrar edilecek konu henüz yok', metin: 'Bir konuyu çalışıldı diye işaretlediğinde, unutmaya başlamadan önce sana burada hatırlatırız.', eylem: { ad: 'Konulara git', tikla: function () { CM.ekran.git('konu'); } } }));
+      kap.appendChild(ui.bos({ simge: 'tekrar', baslik: 'Tekrar edilecek konu henüz yok', metin: 'Bir konuyu çalışıldı diye işaretle; unutmadan önce burada hatırlatılır.', eylem: { ad: 'Konulara git', tikla: function () { CM.ekran.git('konu'); } } }));
       kap.appendChild(nasilCalisir(c));
       return;
     }
@@ -339,11 +339,11 @@
     var secili = typeof param === 'string' && param ? param : null, hepsi = r.liste.concat(r.sirada);
     var seciliOge = secili ? hepsi.filter(function (x) { return x.id === secili; })[0] : null;
     if (r.dinlenme) {
-      kart.appendChild(ui.bilgi(r.toplam ? 'Bugün dinlenme günün. ' + r.toplam + ' konunun tekrarı bir sonraki çalışma gününe kaydı.' : 'Bugün dinlenme günün; bekleyen tekrar da yok.', 'iyi'));
+      kart.appendChild(ui.kutu('iyi', 'Bugün dinlenme günün', r.toplam ? r.toplam + ' konunun tekrarı bir sonraki çalışma gününe kaydı.' : 'Bekleyen tekrar da yok.'));
     } else if (!r.liste.length) {
       var yakin = null;
       Object.keys(K).forEach(function (id) { var k = K[id]; if (k && +k.d === 1 && k.sonraki && c.gecerli(id) && (!yakin || k.sonraki < yakin)) yakin = k.sonraki; });
-      kart.appendChild(el('p', 'Bugün tekrar zamanı gelen konu yok.' + (yakin ? ' Sıradaki tekrar: ' + gunYaz(yakin) + '.' : '')));
+      kart.appendChild(ui.davet({ simge: 'tik', metin: 'Bugün tekrar zamanı gelen konu yok.' + (yakin ? ' Sıradaki tekrar: ' + gunYaz(yakin) + '.' : '') }));
     } else {
       kart.appendChild(el('p', { class: 'ikincil' }, 'Konuya kısaca bak ya da birkaç soru çöz, sonra nasıl geçtiğini işaretle.'));
       var ust = r.liste.slice();
@@ -356,7 +356,7 @@
     }
     if (secili && !seciliOge && S.konu(secili)) {
       var sk = K[secili], sx = S.konu(secili);
-      kart.appendChild(ui.bilgi(sx.ad + ': ' + (!sk || !(sk.d > 0) ? 'bu konu henüz merdivende değil; önce Konular ekranında çalışıldı diye işaretle.' : +sk.d === 2 ? 'bu konu pekişti, tekrar günü yok.' : sk.sonraki ? 'tekrar günü ' + gunYaz(sk.sonraki) + '.' : 'sınavdan önce başka tekrar günü yok.')));
+      kart.appendChild(ui.kutu('ipucu', sx.ad, !sk || !(sk.d > 0) ? 'Bu konu henüz merdivende değil; önce Konular ekranında çalışıldı diye işaretle.' : +sk.d === 2 ? 'Bu konu pekişti, tekrar günü yok.' : sk.sonraki ? 'Tekrar günü ' + gunYaz(sk.sonraki) + '.' : 'Sınavdan önce başka tekrar günü yok.'));
     }
     var sirada = r.sirada.filter(function (x) { return x !== seciliOge || r.dinlenme; });
     if (sirada.length) {
@@ -375,7 +375,7 @@
 
     /* yaklaşan tekrarlar */
     var tk = H.takvim(K, bugun, 14, c), top = tk.gunler.reduce(function (t, g) { return t + g.sayi; }, 0);
-    var takvimKart = ui.kart('Yaklaşan tekrarlar');
+    var takvimKart = ui.kart(ui.baslik('takvim', 'Yaklaşan tekrarlar'));
     if (!top) takvimKart.appendChild(el('p', { class: 'ikincil' }, 'Önümüzdeki 14 gün için planlı tekrar yok.'));
     else {
       takvimKart.appendChild(ui.cubukGrafik({
@@ -391,7 +391,7 @@
     sag.appendChild(takvimKart);
 
     /* merdiven özeti */
-    sag.appendChild(ui.kart('Merdivendeki konular',
+    sag.appendChild(ui.kart(ui.baslik('duzen', 'Merdivendeki konular'),
       el('p', merdivende + ' konu merdivende' + (pekisen ? ', ' + pekisen + ' konu pekişti' : '') + '.'),
       el('ul', { class: 'tk-basamak' }, MERDIVEN.map(function (g, i) {
         return el('li', el('span', (i + 1) + '. basamak · ' + BANT[i]), el('b', { class: 'rakam' }, basamaklar[i] + ' konu'));

@@ -160,28 +160,27 @@
       ui.cubuk(p.oran, { etiket: k.ad + ' ilerlemesi: ' + p.say + '/' + p.toplam }));
   }
   function resmiKart() {
-    return ui.kart('Ücretsiz resmî kaynaklar',
-      el('p', { class: 'ikincil' }, 'Yalnız resmî ve ücretsiz kaynaklar. Bağlantılar resmî sitelere gider; masa soru metnini kopyalamaz ve bu sitelerden bir şey almaz.'),
+    return el('div', { class: 'yigin genis' }, ui.kutu('resmi', 'Ücretsiz resmî kaynaklar',
       el('div', { class: 'liste' }, RESMI.map(function (r) {
         return el('a', { class: 'satir kk-baglanti', href: r.adres, target: '_blank', rel: 'noopener noreferrer' },
           el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, r.ad), el('span', { class: 'satir-alt' }, r.not)), ui.simge('baglanti', { boyut: 20 }));
-      })),
-      el('p', { class: 'ikincil' }, 'Soru bankası almadan önce okulunun ve ilçe halk kütüphanesinin raflarına da bakabilirsin; çoğunda bulunur. Masa kitap alım-satımı ya da takas yapmaz.'));
+      })), { neden: 'Bağlantılar resmî sitelere gider; masa soru metnini kopyalamaz ve bu sitelerden bir şey almaz.', nedenAd: 'Bağlantılar nereye gider?' }),
+      ui.kutu('ipucu', 'Önce kütüphaneye bak', 'Okulunun ve ilçe halk kütüphanesinin raflarında çoğu soru bankası bulunur.', { neden: 'Masa kitap alım-satımı ya da takas yapmaz; yalnız elindeki kitabın ilerlemesini tutar.' }));
   }
   function ciz(kap) {
     K.denetle(false);
     var L = liste(), acik = L.filter(function (k) { return !k.bitti; }), bitmis = L.filter(function (k) { return k.bitti; });
-    var ust = el('section', { class: 'kart', 'aria-label': 'Kaynak kitaplarım' }, el('h2', { class: 'kart-baslik' }, 'Kaynak kitaplarım'),
-      el('p', { class: 'ikincil' }, 'Çalıştığın soru bankası ya da kitabı ekle. Test kaydında kaynağı seçince ilerleme kendiliğinden dolar. Yalnız bu cihazda durur.'));
-    if (!L.length) ust.appendChild(ui.bos({ simge: 'kitap', baslik: 'Henüz kaynak eklemedin', metin: 'Örnek: “TYT Matematik soru bankası, 80 test”. Ekleyince her test kaydında “34/80 test” gibi ilerlemeni görürsün.', eylem: { ad: 'Kaynak ekle', tikla: K.ekle } }));
+    var ust = el('section', { class: 'kart', 'aria-label': 'Kaynak kitaplarım' }, ui.baslik('kitap', 'Kaynak kitaplarım'),
+      ui.neden('Çalıştığın kitabı ekle; ilerlemen kendiliğinden dolsun.', 'Test kaydı girerken kaynağı seçersen “34/80 test” gibi sayaç kendi ilerler. Liste yalnız bu cihazda durur.', { ad: 'Nasıl dolar?' }));
+    if (!L.length) ust.appendChild(ui.davet({ simge: 'kitap', metin: 'Henüz kaynak yok. Örnek: “TYT Matematik soru bankası, 80 test”.', eylem: { ad: 'Kaynak ekle', simge: 'arti', tur: 'ana', tikla: K.ekle } }));
     else {
       if (acik.length) ust.appendChild(el('div', { class: 'yigin' }, acik.map(oge)));
-      else ust.appendChild(el('p', { class: 'ikincil' }, 'Açık kaynağın kalmadı. Yenisini ekleyebilirsin.'));
-      ust.appendChild(el('div', ui.dugme('Kaynak ekle', { tur: 'ikinci', simge: 'arti', tikla: K.ekle })));
+      else ust.appendChild(ui.davet({ simge: 'tik', metin: 'Açık kaynağın kalmadı.', eylem: { ad: 'Kaynak ekle', simge: 'arti', tikla: K.ekle } }));
+      if (acik.length) ust.appendChild(el('div', ui.dugme('Kaynak ekle', { tur: 'ikinci', simge: 'arti', tikla: K.ekle })));
     }
     var sol = el('div', { class: 'yigin genis' }, ust);
     if (bitmis.length) sol.appendChild(ui.akordeon('Bitirdiğim kaynaklar (' + bitmis.length + ')', el('div', { class: 'yigin' }, bitmis.map(oge))));
-    kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, sol, el('div', { class: 'yigin genis' }, resmiKart()))));
+    kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, sol, resmiKart())));
   }
 
   CM.ekran.kaydet({ kod: 'kaynak', ad: 'Kaynak kitaplarım', kisaAd: 'Kaynaklar', simge: 'kitap', sira: 56, grup: 'daha', bolum: 'Çalışma', ciz: ciz });

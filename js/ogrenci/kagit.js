@@ -149,7 +149,8 @@
   function isaretEkrani(kap, hb) {
     var bugun = T.bugun(), G = KG.hafta(hb), top = 0, yapilan = 0;
     var govde = el('div', { class: 'yigin genis' });
-    var ust = ui.kart('Kâğıttaki haftan', el('p', { class: 'ikincil' }, T.trTarih(hb) + ' – ' + T.trTarih(T.ekle(hb, 6), { yil: true }) + '. Kâğıtta yaptıklarına dokun; çalışma süren masaya yazılır. İşareti kaldırırsan kayıt da silinir. Gelecek günler işaretlenemez.'));
+    var ust = ui.kart(ui.baslik('tik', 'Kâğıttaki haftan'), el('p', { class: 'ikincil' }, T.trTarih(hb) + ' – ' + T.trTarih(T.ekle(hb, 6), { yil: true })),
+      ui.neden('Kâğıtta yaptıklarına dokun; süren masaya yazılır.', 'İşareti kaldırırsan kayıt da silinir. Gelecek günler işaretlenemez.', { ad: 'Yanlış işaretlersem?' }));
     govde.appendChild(ust);
     G.forEach(function (d) {
       var gelecek = d.iso > bugun;
@@ -178,18 +179,18 @@
     G.forEach(function (d) { d.bloklar.forEach(function (b) { top += b.dk; bloklu++; }); });
     var cip = ui.cipSecim({ etiket: 'Hangi hafta', secenekler: [[0, 'Bu hafta'], [1, 'Gelecek hafta']], secili: seciliHafta, degisti: function (v) { seciliHafta = +v || 0; CM.ekran.yenile(); } });
     var disVar = G.some(function (d) { return d.dis.length > 0; });
-    var kisi = ui.kart('Haftalık planım, kâğıtta',
-      el('p', { class: 'ikincil' }, 'Tek A4, siyah-beyaz, az mürekkep. Kâğıtta işaretle; sayfadaki karekodu okutunca aynı haftayı telefonda tek dokunuşla masaya yazarsın. Dışarıdan derslerin de kâğıtta görünür (hoca adı basılmaz).'),
+    var kisi = ui.kart(ui.baslik('liste', 'Haftalık planım, kâğıtta'),
+      ui.neden('Tek A4 bas, kâğıtta işaretle, karekodla masaya yaz.', 'Siyah-beyaz, az mürekkep. Sayfadaki karekodu okutunca aynı haftayı telefonda tek dokunuşla işaretlersin. Dışarıdan derslerin de kâğıtta görünür (hoca adı basılmaz).', { ad: 'Kâğıtta ne var?' }),
       el('div', { class: 'yigin sik' }, cip),
       el('p', null, T.trTarih(hb) + ' – ' + T.trTarih(T.ekle(hb, 6), { yil: true }) + ' · ' + (bloklu ? bloklu + ' blok, ' + T.dkYaz(top) : 'planında blok yok') + (disVar ? ' · dışarıdan ders var' : '')),
-      !bloklu ? ui.bilgi('Planın boş görünüyor. Plan ekranından blok ekleyebilirsin; boş da basabilirsin, günlere elle yazarsın.') : null,
+      !bloklu ? ui.davet({ simge: 'takvim', metin: 'Planın boş. Boş da basabilirsin; günlere elle yazarsın.', eylem: CM.ekran.var('plan') ? { ad: 'Plana git', tikla: function () { CM.ekran.git('plan'); } } : null }) : null,
       el('div', { class: 'dugmeler' },
         ui.dugme('Yazdır / PDF kaydet', { tur: 'ana', simge: 'indir', tikla: function () { yazdir(KG.sayfalar({ hb: hb })); } }),
         ui.dugme('Önizle', { tur: 'ikinci', tikla: function () { onizle(KG.sayfalar({ hb: hb }), 'Kâğıt plan önizlemesi'); } }),
         ui.dugme('Telefonda işaretle', { tur: 'sade', simge: 'tik', tikla: function () { CM.ekran.git('kagit', hb); } })));
     var adetGirdi = ui.sayiAlani({ deger: kopyaSay, min: 1, max: 30, adim: 1, etiket: 'Kopya sayısı', birim: 'kopya', degisti: function (v) { kopyaSay = v; } });
-    var ogr = ui.kart('Öğretmen için: boş çizelge',
-      el('p', { class: 'ikincil' }, 'Sınıfa dağıtmak için boş haftalık çizelge. 1–30 kopya tek yazdırma işinde çıkar; yazdırma penceresinde “PDF olarak kaydet”i seçersen hepsi tek PDF olur. Öğrenci bilgisi içermez.'),
+    var ogr = ui.kart(ui.baslik('belge', 'Öğretmen için: boş çizelge'),
+      ui.neden('Sınıfa dağıtmak için boş haftalık çizelge.', '1–30 kopya tek yazdırma işinde çıkar; yazdırma penceresinde “PDF olarak kaydet”i seçersen hepsi tek PDF olur. Öğrenci bilgisi içermez.', { ad: 'Nasıl basılır?' }),
       ui.alan('Kopya sayısı', adetGirdi),
       el('div', { class: 'dugmeler' },
         ui.dugme('Kopyaları yazdır / tek PDF', { tur: 'ana', simge: 'indir', tikla: function () { var n = Math.max(1, Math.min(30, adetGirdi.al())); kopyaSay = n; yazdir(KG.kopyalar(hb, n)); } }),

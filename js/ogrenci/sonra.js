@@ -17,7 +17,7 @@
     var pr = (V.al('profil', {}) || {}).program || '', P = null;
     try { P = pr && S.hazir ? S.program(pr) : null; } catch (e) { P = null; }
     if (!P) {
-      kap.appendChild(ui.kart(null, ui.bos({ simge: 'hedef', baslik: 'Önce sınavını seç', metin: 'Sınavını seçersen sonuç, tercih ya da başvuru adımları için nereye bakacağını burada toplarız.', eylem: { ad: 'Sınavını seç', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } })));
+      kap.appendChild(ui.kart(null, ui.davet({ simge: 'hedef', metin: 'Önce sınavını seç; sonuç ve tercih adımları burada toplanır.', eylem: { ad: 'Sınavını seç', tur: 'ana', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } })));
       return;
     }
     var satirlar = [], son = sonucTarihi(P), kpss = pr.indexOf('kpss') === 0;
@@ -28,14 +28,13 @@
       satirlar.push(ui.satir({ simge: 'kisi', baslik: 'İlan profilim', alt: 'Öğrenim, puan ve il tercihin; yalnız bu cihazda durur', tikla: function () { CM.ekran.git('ilan', 'profil'); } }));
     }
     var kil = P.kaynaklar && typeof P.kaynaklar.kilavuz === 'string' && /^https:\/\//.test(P.kaynaklar.kilavuz) ? P.kaynaklar.kilavuz : null;
-    kap.appendChild(el('p', { class: 'gu-giris' }, 'Sınav bittikten sonra bakacağın yerler tek kartta. Yeni bir şey eklemedik; var olan ekranlara kısa yollar.'));
     var kart = el('section', { class: 'kart', 'aria-label': 'Sınavdan sonra' },
-      el('h2', { class: 'kart-baslik' }, 'Sınavdan sonra'),
-      el('p', { class: 'ikincil' }, (P.kisaAd || P.ad) + ' için'),
-      el('div', { class: 'liste' }, satirlar),
-      kil ? el('p', el('a', { href: kil, target: '_blank', rel: 'noopener noreferrer' }, 'Resmî kılavuz', el('span', { class: 'gizli' }, ' (yeni sekmede açılır)')), el('span', { class: 'ikincil' }, ' · ' + (kpss ? 'Tercih ve yerleştirme kuralları kılavuzda ve ÖSYM duyurularında yazar.' : 'Başvuru, tercih ve yerleştirme kuralları kılavuzda yazar.'))) : null,
-      kpss ? el('p', { class: 'ikincil' }, 'ÖSYM’nin merkezî yerleştirmesi (KPSS tercih dönemi) kamu ilanları listesinde yoktur; açıklaması Kamu ilanları ekranındaki “ÖSYM merkezî yerleştirme” bölümündedir.') : el('p', { class: 'ikincil' }, 'Tercih ve yerleştirme tarihleri açıklanınca resmî duyurudan takip et; kuralı her zaman kılavuz belirler.'));
-    kap.appendChild(kart);
+      ui.baslik('bayrak', (P.kisaAd || P.ad) + ' bitince bakacağın yerler'),
+      el('div', { class: 'liste' }, satirlar));
+    var resmi = ui.kutu('resmi', 'Kuralı kılavuz belirler',
+      kil ? el('p', el('a', { href: kil, target: '_blank', rel: 'noopener noreferrer' }, 'Resmî kılavuzu aç', el('span', { class: 'gizli' }, ' (yeni sekmede açılır)'))) : el('p', 'Tarihleri resmî duyurudan takip et.'),
+      { nedenAd: 'Ayrıntı', neden: kpss ? 'Tercih ve yerleştirme kuralları kılavuzda ve ÖSYM duyurularında yazar. ÖSYM’nin merkezî yerleştirmesi kamu ilanları listesinde yoktur; açıklaması Kamu ilanları ekranındaki “ÖSYM merkezî yerleştirme” bölümündedir.' : 'Başvuru, tercih ve yerleştirme kuralları kılavuzda yazar. Tarihler açıklanınca resmî duyurudan takip et.' });
+    kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, kart, resmi)));
   }
 
   CM.ekran.kaydet({ kod: 'sonra', ad: 'Sınavdan sonra', simge: 'ilan', sira: 128, grup: 'daha', ciz: ciz });

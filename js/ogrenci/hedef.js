@@ -67,18 +67,17 @@
 
   function durustKutu(a) {
     var kurum = a.program.kurum || 'ÖSYM', kay = a.program.kaynaklar || {}, adres = kay.kilavuz || kay.kilavuzPdf;
-    return ui.bilgi([
-      // Yanlışın doğruyu götürmediği sınavda (YDS) puan standart puanla hesaplanmaz; o cümle orada yanlış olurdu.
-      el('span', a.program.yanlisGoturur === 0
-        ? 'Bu sınavda yanlışlar doğruyu götürmez; netin doğru sayındır. Burada puan hesaplamayız; hedefini net olarak tutarız.'
-        : kurum + ', puanı o sınava girenlerin sonuçlarına göre standart puanla hesaplar. Bu yüzden netten kesin puan hesaplanamaz; burada hedefini net olarak tutarız.'),
-      adres ? el('span', el('a', { href: adres, target: '_blank', rel: 'noopener noreferrer' }, kurum + ' ' + (a.program.kilavuzYili || '') + ' kılavuzu'), ' (resmî site, yeni sekmede açılır)') : null
-    ]);
+    // Yanlışın doğruyu götürmediği sınavda (YDS) puan standart puanla hesaplanmaz; o cümle orada yanlış olurdu.
+    return ui.kutu('resmi', 'Hedefini net olarak tutarız',
+      adres ? el('p', el('a', { href: adres, target: '_blank', rel: 'noopener noreferrer' }, kurum + ' ' + (a.program.kilavuzYili || '') + ' kılavuzu', el('span', { class: 'gizli' }, ' (resmî site, yeni sekmede açılır)'))) : null,
+      { nedenAd: 'Neden puan değil?', neden: a.program.yanlisGoturur === 0
+        ? 'Bu sınavda yanlışlar doğruyu götürmez; netin doğru sayındır. Burada puan hesaplamayız.'
+        : kurum + ', puanı o sınava girenlerin sonuçlarına göre standart puanla hesaplar. Bu yüzden netten kesin puan hesaplanamaz.' });
   }
 
   function hedefKart(a, durum, yenile) {
-    var kart = el('section', { class: 'kart', 'aria-label': 'Hedef netlerin' }, el('h2', { class: 'kart-baslik' }, 'Hedef netlerin'));
-    kart.appendChild(el('p', { class: 'ikincil' }, 'Her test için ulaşmak istediğin neti yaz. “Şu an” sütunu, o testi içeren son üç denemenin ortalamasıdır.'));
+    var kart = el('section', { class: 'kart', 'aria-label': 'Hedef netlerin' }, ui.baslik('hedef', 'Hedef netlerin'));
+    kart.appendChild(ui.neden('Her test için ulaşmak istediğin neti yaz.', '“Şu an” değeri, o testi içeren son üç denemenin ortalamasıdır.', { ad: '“Şu an” nedir?' }));
     var cokOturum = a.oturumlar.length > 1, ozetler = {}, genel = el('p', { class: 'gd-hedef-genel', role: 'status', 'aria-live': 'polite' });
     function durumYaz(hucre, t) {
       ui.bosalt(hucre);
@@ -146,7 +145,7 @@
 
   function agirlikKart(a, yenile) {
     var L = (a.program.puanTurleri || []).filter(function (p) { return p && p.kod; });
-    var kart = el('section', { class: 'kart', 'aria-label': 'Testlerin puandaki payı' }, el('h2', { class: 'kart-baslik' }, 'Hangi testin payı ne kadar?'));
+    var kart = el('section', { class: 'kart', 'aria-label': 'Testlerin puandaki payı' }, ui.baslik('duzen', 'Hangi testin payı ne kadar?'));
     if (!L.length) { kart.appendChild(el('p', { class: 'ikincil' }, 'Bu sınav için ağırlık tablosu kılavuzda yok; açıklanınca eklenecek.')); return kart; }
     var pt = puanTuru(a);
     if (L.length > 1) kart.appendChild(ui.alan('Puan türü', ui.secim({ secenekler: L.map(function (p) { return { deger: p.kod, ad: p.ad || p.kod }; }), secili: pt.kod,
@@ -162,7 +161,7 @@
         satirlar: satirlar.map(function (r) { return [r.ad, yuzde ? '%' + ui.sayi(r.deger) : ui.sayi(r.deger)]; }) }));
       kart.appendChild(el('p', { class: 'ikincil' }, (yuzde ? 'Paylar' : 'Katsayılar') + ' ' + (a.program.kilavuzYili ? a.program.kilavuzYili + ' kılavuzundandır' : 'resmî kılavuzdandır') + '; yeni kılavuz yayımlanınca güncellenir.',
         pt.kaynak ? [' ', el('a', { href: pt.kaynak, target: '_blank', rel: 'noopener noreferrer' }, 'Kaynak: resmî kılavuz')] : null));
-      if (!yuzde) kart.appendChild(ui.bilgi('Bu değerler yüzde değil katsayıdır; standart puanlarla çarpılır. Bu yüzden “hangi testte bir net daha çok işe yarar” sıralaması yapılmaz.'));
+      if (!yuzde) kart.appendChild(ui.kutu('ipucu', 'Bunlar yüzde değil, katsayı', null, { neden: 'Katsayılar standart puanlarla çarpılır. Bu yüzden “hangi testte bir net daha çok işe yarar” sıralaması yapılmaz.' }));
       var sirali = satirlar.filter(function (r) { return num(r.soru) && r.soru > 0 && num(r.deger); });
       if (yuzde && sirali.length >= 2) {
         sirali.forEach(function (r) { r.oran = r.deger / r.soru; });
@@ -180,7 +179,7 @@
   function notKart(a) {
     var N = (a.program.notlar || []).filter(function (n) { return typeof n === 'string' && /baraj|taban|en az|ham puan|OBP|ÖBP|başarı sırası/i.test(n); });
     if (!N.length) return null;
-    return ui.kart('Baraj, taban ve ek puan kuralları',
+    return ui.kart(ui.baslik('bina', 'Baraj, taban ve ek puan kuralları'),
       el('ul', { class: 'madde-liste' }, N.map(function (n) { return el('li', ui.simge('bilgi', { boyut: 20 }), el('span', n)); })),
       el('p', { class: 'ikincil' }, (a.program.kilavuzYili ? a.program.kilavuzYili + ' kılavuzundan' : 'Resmî kılavuzdan') + ' alınmıştır; başvurudan önce güncel kılavuza bak.'));
   }
@@ -188,12 +187,12 @@
   function ciz(kap) {
     function yenile() { CM.ekran.yenile(); }
     if (!S.hazir) {
-      kap.appendChild(ui.bilgi([el('span', 'Sınav bilgileri yüklenemedi. İnternete bağlıyken yeniden dene.'), el('div', ui.dugme('Yeniden dene', { tikla: function () { S.yenidenYukle().then(yenile); } }))], 'uyari'));
+      kap.appendChild(ui.kutu('dikkat', 'Sınav bilgileri yüklenemedi', el('div', { class: 'yigin sik' }, el('p', 'İnternete bağlıyken yeniden dene.'), el('div', ui.dugme('Yeniden dene', { tikla: function () { S.yenidenYukle().then(yenile); } })))));
       return;
     }
     var a = S.aktif();
     if (!a) {
-      kap.appendChild(ui.kart(null, ui.bos({ simge: 'hedef', baslik: 'Önce sınavını seç', metin: 'Hedef netini, hazırlandığın sınavın testlerine göre yazarsın.', eylem: { ad: 'Sınavını seç', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } })));
+      kap.appendChild(ui.kart(null, ui.davet({ simge: 'hedef', metin: 'Önce sınavını seç; hedef netini o sınavın testlerine göre yazarsın.', eylem: { ad: 'Sınavını seç', tur: 'ana', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } })));
       return;
     }
     var durum = G.hedefDurum(), st = S.siradakiTarih();
@@ -203,7 +202,7 @@
         ui.dugme('Sınavı değiştir', { tur: 'sade', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } })),
       durustKutu(a));
     kap.appendChild(ust);
-    if (a.alanGerekli) kap.appendChild(ui.bilgi('Bu sınavda alan seçimi var. Alanını Ayarlar’dan seçersen yalnız senin testlerin listelenir.', 'uyari'));
+    if (a.alanGerekli) kap.appendChild(ui.kutu('dikkat', 'Alanını seç', el('div', { class: 'yigin sik' }, el('p', 'Seçersen yalnız senin testlerin listelenir.'), el('div', ui.dugme('Ayarlara git', { sinif: 'kucuk', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } })))));
     kap.appendChild(el('div', { class: 'izgara iki gd-ust-hiza' },
       el('div', { class: 'yigin genis' }, hedefKart(a, durum, yenile)),
       el('div', { class: 'yigin genis' }, agirlikKart(a, yenile), notKart(a))));

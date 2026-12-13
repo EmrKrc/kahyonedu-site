@@ -1,0 +1,506 @@
+{
+ "surum": 1,
+ "guncelleme": "2026-12-13",
+ "aciklama": "İpucu merdiveni: n = Soru ne istiyor? · b = Hangi bilgi lazım? · a = İlk adım · c = Çözüm · s = şık açıklamaları (sorular.json secenekler sırasıyla).",
+ "ipuclari": {
+  "lgs-mat-01": {
+   "n": "İki karekökün toplamı isteniyor. Önce her kökü ayrı ayrı bulman gerek.",
+   "b": "Karekök, kendisiyle çarpılınca o sayıyı veren sayıdır. Kökler ayrı ayrı alınır, sonra toplanır.",
+   "a": "Hangi sayının karesi 144 eder? 10 · 10 = 100 az kalıyor; biraz büyüğünü dene.",
+   "c": "√144 = 12 ve √25 = 5. Toplam 12 + 5 = 17.",
+   "s": [
+    "13, √169’dur; kök içleri toplanıp tek kök alınmaz.",
+    "Her kök ayrı alınır: 12 + 5 = 17.",
+    "√144’ü 14 almış olabilirsin; 14 · 14 = 196 eder.",
+    "169, kök içlerinin toplamıdır; kökleri almayı unutma."
+   ]
+  },
+  "lgs-mat-02": {
+   "n": "Tabanı aynı iki üslü sayının çarpımı isteniyor. Üslerden biri negatif.",
+   "b": "Tabanlar aynıysa çarpımda üsler toplanır. Negatif üs toplamaya işaretiyle girer.",
+   "a": "Üsleri topla: 5 + (−3). Çıkan sayı 2’nin yeni üssü olur.",
+   "c": "5 + (−3) = 2. Sonuç 2² = 4.",
+   "s": [
+    "Üs 2 çıkar ama sonuç 2² olmalı; üssün kendisi sonuç değildir.",
+    "Üsler toplanır: 2² = 4.",
+    "8 = 2³ eder; üslerin toplamı 3 değil 2’dir.",
+    "16 = 2⁴ eder; üslerin toplamı 4 değil 2’dir."
+   ]
+  },
+  "lgs-mat-03": {
+   "n": "Çekilen topun kırmızı olma olasılığı isteniyor. Torbada 3 kırmızı, 5 mavi top var.",
+   "b": "Olasılık = istenen durum sayısı ÷ tüm durum sayısı. Tüm durum, torbadaki bütün toplardır.",
+   "a": "Önce torbadaki toplam top sayısını bul: 3 + 5.",
+   "c": "Toplam 8 top var, 3’ü kırmızı. Olasılık 3/8.",
+   "s": [
+    "3/5, kırmızının maviye oranıdır; paydaya bütün toplar yazılır.",
+    "5/8, mavi top çekme olasılığıdır.",
+    "8 toptan 3’ü kırmızı: 3/8.",
+    "1/3 olsaydı 9 topun 3’ü kırmızı olurdu; torbada 8 top var."
+   ]
+  },
+  "lgs-mat-04": {
+   "n": "Eşitliği sağlayan x değeri isteniyor. x iki tarafta da var.",
+   "b": "Parantezin önündeki sayı içerideki her terimle çarpılır. Sonra x’ler bir tarafa, sayılar öbür tarafa toplanır.",
+   "a": "Parantezi aç: 2(x − 3) = 2x − 6. Denklem 2x − 6 = x + 4 olur.",
+   "c": "2x − x = 4 + 6, yani x = 10. Sağlama: 2 · 7 = 14 ve 10 + 4 = 14.",
+   "s": [
+    "x = 2 için sol taraf −2, sağ taraf 6 eder; eşit değil.",
+    "2’yi yalnız x ile çarparsan 7 çıkar; 2, −3’ü de çarpar.",
+    "x = 10 için iki taraf da 14 eder.",
+    "14, iki tarafın ortak değeridir; x’in kendisi değil."
+   ]
+  },
+  "lgs-fen-01": {
+   "n": "Dört olaydan fiziksel değişim olanı isteniyor. Yalnız biri ötekilerden farklı.",
+   "b": "Fiziksel değişimde madde aynı kalır; yalnız görünüşü ya da hâli değişir. Kimyasal değişimde yeni madde oluşur.",
+   "a": "Her şık için sor: olaydan sonra elimde yine aynı madde mi var?",
+   "c": "Buz eriyince yine sudur; yalnız hâli değişir. Yanma, paslanma ve ekşimede yeni madde oluşur.",
+   "s": [
+    "Kâğıt yanınca kül ve gaz oluşur; yeni madde, kimyasal değişim.",
+    "Pas, demirden farklı yeni bir maddedir; kimyasal değişim.",
+    "Buz da su da aynı maddedir; yalnız hâl değişir.",
+    "Süt ekşiyince yeni maddeler oluşur; kimyasal değişim."
+   ]
+  },
+  "lgs-fen-02": {
+   "n": "Basıncın nasıl değiştiği isteniyor. Ağırlık aynı, temas yüzeyi yarıya iniyor.",
+   "b": "Katı basıncı = kuvvet ÷ yüzey alanı. Kuvvet sabitken basınç, alanla ters orantılıdır.",
+   "a": "P = F/A yaz. Sonra alanın yerine A/2 koy.",
+   "c": "P = F ÷ (A/2) = 2F/A. Kuvvet aynı, alan yarı; basınç 2 katına çıkar.",
+   "s": [
+    "Alan küçülünce basınç azalmaz, artar; aynı kuvvet daha dar yere biner.",
+    "Ağırlık aynı kalsa da yüzey değişti; basınç yüzeye bağlıdır.",
+    "Alan yarıya inince basınç 2 katına çıkar.",
+    "4 kat için alanın dörtte bire inmesi gerekirdi."
+   ]
+  },
+  "lgs-tur-01": {
+   "n": "Cümledeki fiilimsi sayısı isteniyor. Fiilimsi, fiilden türeyen ama fiil gibi çekimlenmeyen sözcüktür.",
+   "b": "Üç tür var: isim-fiil (-ma, -ış, -mak), sıfat-fiil (-an, -dık, -acak…), zarf-fiil (-arak, -ıp, -ınca…). Kişi ve zaman eki alan sözcük çekimli fiildir.",
+   "a": "Önce kökü fiil olan sözcükleri bul: koş-, gel-, gül-, unut-.",
+   "c": "koşarak (zarf-fiil), gelen (sıfat-fiil), gülmeyi (isim-fiil): 3 fiilimsi. “unutmuştu” çekimli fiildir.",
+   "s": [
+    "“gelen” ve “gülmeyi” sözcüklerindeki -en ve -me eklerini de say.",
+    "Birini atladın; “koşarak” sözcüğündeki -arak zarf-fiil ekidir.",
+    "koşarak, gelen, gülmeyi: üç fiilimsi.",
+    "“unutmuştu” yüklemdir, çekimli fiildir; fiilimsi sayılmaz."
+   ]
+  },
+  "lgs-ink-01": {
+   "n": "Türkiye Büyük Millet Meclisi’nin açıldığı tarih isteniyor. Şıkların hepsi önemli tarihler; hangisi hangi olaya ait, onu ayırman gerek.",
+   "b": "Her tarihi bir olayla eşleştir: Samsun’a çıkış, Meclis’in açılışı, Başkomutanlık Meydan Muharebesi, Cumhuriyet’in ilanı.",
+   "a": "Meclis’in açıldığı gün bugün Ulusal Egemenlik ve Çocuk Bayramı olarak kutlanır.",
+   "c": "TBMM 23 Nisan 1920’de Ankara’da açıldı.",
+   "s": [
+    "19 Mayıs 1919, Mustafa Kemal’in Samsun’a çıktığı gündür.",
+    "TBMM 23 Nisan 1920’de açıldı.",
+    "30 Ağustos 1922, Başkomutanlık Meydan Muharebesi’nin kazanıldığı gündür.",
+    "29 Ekim 1923, Cumhuriyet’in ilan edildiği gündür."
+   ]
+  },
+  "tyt-mat-01": {
+   "n": "Son fiyatın ilk fiyata göre değişimi isteniyor. Fiyat verilmemiş; yalnız yüzdeler var.",
+   "b": "Fiyat verilmemişse ilk fiyatı 100 say. İkinci yüzde, ilk fiyata değil yeni fiyata uygulanır.",
+   "a": "100’ün %20 fazlası: 100 + 20 = 120.",
+   "c": "120’nin %20’si 24. 120 − 24 = 96. 100’den 96’ya: %4 azalma.",
+   "s": [
+    "100 → 120 → 96; %4 azalma.",
+    "İndirimi 120 üzerinden hesapla: 24 eder, son fiyat 96 olur.",
+    "%20 artış ile %20 indirim birbirini götürmez; indirim daha büyük sayıya uygulanır.",
+    "İndirim 24, artış 20; son fiyat ilk fiyatın üstüne çıkamaz.",
+    "Aynı oranda artış ve indirimde son fiyat ilk fiyattan büyük olamaz."
+   ]
+  },
+  "tyt-mat-02": {
+   "n": "Ardışık üç tam sayının en büyüğü isteniyor. Toplamları 72.",
+   "b": "Ardışık üç sayıyı n − 1, n, n + 1 diye yaz. Toplamları 3n olur.",
+   "a": "3n = 72 denklemini kur ve ortadaki sayıyı bul.",
+   "c": "3n = 72, n = 24. Sayılar 23, 24, 25; en büyüğü 25.",
+   "s": [
+    "23 en küçük sayıdır; soru en büyüğü istiyor.",
+    "24 ortadaki sayıdır; en büyüğü bir fazlasıdır.",
+    "23 + 24 + 25 = 72; en büyüğü 25.",
+    "En büyük 26 olsaydı toplam 24 + 25 + 26 = 75 ederdi.",
+    "En büyük 27 olsaydı toplam 25 + 26 + 27 = 78 ederdi."
+   ]
+  },
+  "tyt-mat-03": {
+   "n": "f(f(4)) isteniyor: fonksiyon iki kez arka arkaya uygulanacak.",
+   "b": "İç içe fonksiyonda içten dışa gidilir. Önce içteki değer bulunur, sonra o değer yeniden fonksiyona konur.",
+   "a": "Önce içteki: f(4) = 2 · 4 − 3.",
+   "c": "f(4) = 5. Sonra f(5) = 2 · 5 − 3 = 7.",
+   "s": [
+    "5 yalnız f(4)’tür; fonksiyonu bir kez daha uygulaman gerek.",
+    "f(4) = 5, f(5) = 7.",
+    "9, f(6) eder; içteki değer 6 değil 5’tir.",
+    "11, f(7) eder; içteki değer 7 değil 5’tir.",
+    "13, f(8) eder; 4’ü ikiye katlamak f(4) değildir."
+   ]
+  },
+  "tyt-geo-01": {
+   "n": "Hipotenüse ait yükseklik isteniyor. Dik kenarlar 6 cm ve 8 cm.",
+   "b": "Hipotenüs Pisagor bağıntısıyla bulunur. Üçgenin alanı iki yoldan yazılabilir: dik kenarlarla ya da hipotenüs ve ona ait yükseklikle.",
+   "a": "Hipotenüsü bul: √(6² + 8²) = √100 = 10 cm.",
+   "c": "Alan (6 · 8) ÷ 2 = 24. Aynı alan (10 · h) ÷ 2 = 24; buradan h = 4,8 cm.",
+   "s": [
+    "48 ÷ 10 tam 4 etmez; 4,8 eder.",
+    "(6 · 8) ÷ 10 = 4,8 cm.",
+    "5, hipotenüsün yarısıdır (kenarortay); yükseklik değil.",
+    "6,4, yüksekliğin hipotenüste ayırdığı parçalardan biridir; yüksekliğin kendisi değil.",
+    "Bu yükseklik iki dik kenardan da kısa olur; 7,2, 6’dan uzun."
+   ]
+  },
+  "tyt-mat-04": {
+   "n": "12 ile 18’in EBOB’u ile EKOK’unun toplamı isteniyor. İki ayrı sayı bulup toplayacaksın.",
+   "b": "Sayıları asal çarpanlarına ayır. EBOB’da ortak çarpanların küçük üslüsü, EKOK’ta bütün çarpanların büyük üslüsü alınır.",
+   "a": "Çarpanlara ayır: 12 = 2² · 3 ve 18 = 2 · 3².",
+   "c": "EBOB = 2 · 3 = 6, EKOK = 2² · 3² = 36. Toplam 42.",
+   "s": [
+    "30, 12 + 18’dir; sayıların kendisi değil EBOB ile EKOK toplanır.",
+    "36 yalnız EKOK’tur; EBOB’u eklemeyi unutma.",
+    "6 + 36 = 42.",
+    "54 için 18 + 36 toplanmış; EBOB 18 değil 6’dır.",
+    "72 de ortak kattır ama en küçüğü değil; EKOK 36’dır."
+   ]
+  },
+  "tyt-fiz-01": {
+   "n": "Aracın 15 saniyede aldığı yol metre olarak isteniyor. Hız km/sa, süre saniye verilmiş.",
+   "b": "Yol = hız · zaman. Birimler uyuşmalı: km/sa’yi m/s’ye çevirmek için 3,6’ya bölersin.",
+   "a": "Hızı çevir: 72 ÷ 3,6 = 20 m/s.",
+   "c": "72 km/sa = 20 m/s. Yol = 20 · 15 = 300 m.",
+   "s": [
+    "72’yi 1,5 ile çarpmak birimleri uyuşturmaz; önce hızı m/s’ye çevir.",
+    "20 m/s doğru; 10 saniye değil 15 saniye ile çarp.",
+    "20 m/s · 15 s = 300 m.",
+    "72’yi 10 ile çarpmak birim çevirmek değildir; 3,6’ya böl.",
+    "72 · 15 = 1080, birim çevrilmeden yapılan çarpımdır."
+   ]
+  },
+  "tyt-kim-01": {
+   "n": "Nötron sayısı isteniyor. Proton sayısı 11, kütle numarası 23.",
+   "b": "Kütle numarası = proton sayısı + nötron sayısı. Atomun nötr olması elektron sayısını belirler, nötronu değil.",
+   "a": "Bağıntıyı yaz: 23 = 11 + nötron sayısı.",
+   "c": "Nötron sayısı = 23 − 11 = 12.",
+   "s": [
+    "23 − 11 işlemi 10 etmez; çıkarmayı yeniden yap.",
+    "11, proton sayısıdır; nötr atomda elektron sayısı da 11’dir.",
+    "23 − 11 = 12 nötron.",
+    "23 kütle numarasıdır; proton ile nötronun toplamı.",
+    "34 için 23 ile 11 toplanmış; nötron için çıkarma yapılır."
+   ]
+  },
+  "tyt-biy-01": {
+   "n": "Protein sentezinin yapıldığı organel isteniyor. Her şık farklı bir görev yapar.",
+   "b": "Her organeli göreviyle eşleştir: enerji üretimi, hücre içi sindirim, paketleme ve salgı, protein üretimi, bölünmede iğ iplikleri.",
+   "a": "Protein sentezleyen organel zarsızdır ve bütün hücrelerde bulunur; bakterilerde bile vardır.",
+   "c": "Protein sentezi ribozomda gerçekleşir.",
+   "s": [
+    "Mitokondri oksijenli solunumla enerji (ATP) üretir.",
+    "Lizozom hücre içi sindirim yapar.",
+    "Golgi cisimciği maddeleri paketler ve salgılar; protein üretmez.",
+    "Ribozom, protein sentezinin yapıldığı organeldir.",
+    "Sentrozom hücre bölünmesinde iğ ipliklerini oluşturur."
+   ]
+  },
+  "tyt-tur-01": {
+   "n": "Yapım eki almış, yani türemiş sözcük isteniyor. Diğer dört sözcük kök hâlinde.",
+   "b": "Yapım eki, eklendiği kökten yeni anlamda bir sözcük türetir. Sözcük, anlamlı bir kök ile bir eke ayrılabiliyorsa türemiştir.",
+   "a": "Her sözcükte sondan bir parça at: geriye anlamlı ve ilgili bir sözcük kalıyor mu?",
+   "c": "“gözlük” = göz + -lük. “-lük” yapım ekidir; diğer sözcükler basit sözcüktür.",
+   "s": [
+    "“kitap” parçalanamaz; kök hâlinde basit sözcüktür.",
+    "“masa” ek almamıştır; basit sözcüktür.",
+    "“göz” adına “-lük” eki gelmiş; türemiş sözcük.",
+    "“ağaç” kök hâlindedir; “ağ” ile anlam ilgisi yoktur.",
+    "“deniz” kök hâlindedir; ek almamıştır."
+   ]
+  },
+  "tyt-cog-01": {
+   "n": "45° doğu meridyenindeki yerel saat isteniyor. 30° doğuda saat 12.00.",
+   "b": "Dünya 1 saatte 15° döner; 1° = 4 dakika. Doğudaki yerin saati ileridir.",
+   "a": "İki meridyen arasındaki farkı bul: 45 − 30 = 15°.",
+   "c": "15° · 4 dakika = 60 dakika. 45° doğu daha doğuda; saat 1 ileri: 13.00.",
+   "s": [
+    "Farkı doğru buldun ama yönü ters aldın; doğudaki yerin saati ileridir.",
+    "1° 1 dakika değil 4 dakikadır ve doğuda saat ileridir.",
+    "1°’yi 1 dakika saymışsın; 15 · 4 = 60 dakika.",
+    "15° = 1 saat; doğuda saat ileri: 13.00.",
+    "15° tam 1 saattir; fazladan yarım saat yok."
+   ]
+  },
+  "say-01": {
+   "n": "Bilinmeyen sayı isteniyor. 3 katının 5 fazlası 26 ediyor.",
+   "b": "Bilinmeyene x de ve cümleyi denkleme çevir. “3 katının 5 fazlası” = 3x + 5.",
+   "a": "Denklemi kur: 3x + 5 = 26. Önce 5’i karşıya at.",
+   "c": "3x = 21, x = 7.",
+   "s": [
+    "3 · 5 + 5 = 20 eder; 26 değil.",
+    "3 · 6 + 5 = 23 eder; 26 değil.",
+    "3 · 7 + 5 = 26.",
+    "3 · 8 + 5 = 29 eder; 26 değil.",
+    "3 · 9 + 5 = 32 eder; 26 değil."
+   ]
+  },
+  "say-02": {
+   "n": "İkisi birlikte işi kaç günde bitirir, o isteniyor. Biri 12 günde, öbürü 6 günde bitiriyor.",
+   "b": "İşin tamamını 1 say. Bir günde yapılan iş = 1 ÷ gün sayısı; birlikte çalışınca günlük işler toplanır.",
+   "a": "Günlük işleri yaz: 1/12 ve 1/6. 1/6’yı 12’lik yaz: 2/12.",
+   "c": "1/12 + 2/12 = 3/12 = 1/4. Günde işin dörtte biri biter; iş 4 günde tamamlanır.",
+   "s": [
+    "6’yı ikiye bölmek, iki hızlı kişi çalışıyor demektir; biri daha yavaş.",
+    "Günde işin 1/4’ü biter; 4 gün.",
+    "Günlük işleri topla: 1/12 + 2/12 = 3/12; bu 4 gün eder.",
+    "8 gün, hızlı olanın tek başına süresinden uzun; yardım gelince iş uzamaz.",
+    "9, 12 ile 6’nın ortalamasıdır; birlikte çalışınca süre ortalama olmaz, kısalır."
+   ]
+  },
+  "say-03": {
+   "n": "Oğulun bugünkü yaşı isteniyor. Baba bugün oğlunun 4 katı, 20 yıl sonra 2 katı yaşında.",
+   "b": "Oğula x, babaya 4x de. Yıllar geçince ikisinin yaşı da aynı miktar artar.",
+   "a": "20 yıl sonraki yaşları yaz: oğul x + 20, baba 4x + 20.",
+   "c": "4x + 20 = 2(x + 20); buradan 2x = 20 ve x = 10. Sağlama: 20 yıl sonra 30 ve 60.",
+   "s": [
+    "Oğul 5 ise 20 yıl sonra 25 ve 40 olur; 2 kat değil.",
+    "Oğul 8 ise 20 yıl sonra 28 ve 52 olur; 2 kat değil.",
+    "Bugün 10 ve 40; 20 yıl sonra 30 ve 60.",
+    "Oğul 12 ise 20 yıl sonra 32 ve 68 olur; 2 kat değil.",
+    "Oğul 15 ise 20 yıl sonra 35 ve 80 olur; 2 kat değil."
+   ]
+  },
+  "say-04": {
+   "n": "Araçların kaç saat sonra karşılaşacağı isteniyor. Aralarında 450 km var; hızlar 60 ve 90 km/sa.",
+   "b": "Birbirine doğru giden araçlar aradaki yolu birlikte kapatır; hızları toplanır. Süre = yol ÷ hız.",
+   "a": "Hızları topla: 60 + 90 = 150 km/sa.",
+   "c": "450 ÷ 150 = 3 saat.",
+   "s": [
+    "2 saatte birlikte 300 km yol alırlar; 450 etmez.",
+    "2,5 saatte birlikte 375 km yol alırlar; 450 etmez.",
+    "3 saatte 180 + 270 = 450 km.",
+    "3,5 saatte birlikte 525 km eder; yolu aşar.",
+    "450 ÷ 90 = 5, yalnız hızlı aracın tek başına süresidir."
+   ]
+  },
+  "say-05": {
+   "n": "Yeni karışımın tuz yüzdesi isteniyor. %20’lik 300 gram tuzlu suya 100 gram saf su ekleniyor.",
+   "b": "Saf su eklenince tuz miktarı değişmez, toplam kütle artar. Oran = tuz ÷ toplam karışım.",
+   "a": "Önce tuz miktarını bul: 300’ün %20’si = 60 gram.",
+   "c": "Yeni karışım 400 gram. 60 ÷ 400 = 0,15, yani %15.",
+   "s": [
+    "Oranın yarıya inmesi için 300 gram su eklemek gerekirdi.",
+    "60 gram tuz 400 grama bölünür; 500’e değil.",
+    "60 ÷ 400 = %15.",
+    "%16 için 375 gram karışım gerekirdi; karışım 400 gram.",
+    "Oran yalnız 2 puan düşmez; 60 ÷ 400 hesapla."
+   ]
+  },
+  "say-06": {
+   "n": "Örüntünün 6. terimi isteniyor. Kural soruda verilmiş: sıra numarası ile bir fazlasının çarpımı.",
+   "b": "Kuralı n · (n + 1) diye yaz. İlk terimlerle dene: 1 · 2 = 2, 2 · 3 = 6.",
+   "a": "6. terim için n yerine 6 koy: 6 · (6 + 1).",
+   "c": "6 · 7 = 42.",
+   "s": [
+    "36 = 6 · 6; sıra numarası kendisiyle değil bir fazlasıyla çarpılır.",
+    "30’a 10 eklenmiş; artışlar 4, 6, 8, 10 diye gider, sıradaki 12’dir.",
+    "6 · 7 = 42.",
+    "30’a 14 eklenmiş; sıradaki artış 12’dir.",
+    "56 = 7 · 8, 7. terimdir."
+   ]
+  },
+  "say-07": {
+   "n": "6 işçinin aynı işi kaç günde bitireceği isteniyor. 4 işçi 15 günde bitiriyor.",
+   "b": "İşçi sayısı artınca süre kısalır: ters orantı. Ters orantıda çarpım sabittir.",
+   "a": "Toplam işi bul: 4 işçi · 15 gün = 60 işçi-gün.",
+   "c": "6 · x = 60, x = 10 gün.",
+   "s": [
+    "6 · 8 = 48 işçi-gün eder; iş 60 işçi-gün.",
+    "6 · 9 = 54 işçi-gün eder; iş 60 işçi-gün.",
+    "6 · 10 = 60 işçi-gün.",
+    "6 · 12 = 72 işçi-gün eder; işten fazla.",
+    "Doğru orantı kurulmuş; işçi artınca süre uzamaz, kısalır."
+   ]
+  },
+  "say-08": {
+   "n": "İndirimli satıştaki kâr yüzdesi isteniyor; maliyete göre. Etiket fiyatı %25 kârlı, satış %10 indirimli.",
+   "b": "Yüzdeler sırayla uygulanır: önce kâr maliyete, sonra indirim satış fiyatına. Kâr yüzdesi = kâr ÷ maliyet.",
+   "a": "Satış fiyatını bul: 400 · 1,25 = 500.",
+   "c": "%10 indirimle 500 − 50 = 450. Kâr 50; 50 ÷ 400 = %12,5.",
+   "s": [
+    "Kârı 500’e bölersen %10 çıkar; kâr maliyete (400) bölünür.",
+    "Kâr 50, maliyet 400: %12,5.",
+    "%25 − %10 = %15 olmaz; indirim maliyete değil satış fiyatına uygulanır.",
+    "%17,5 için kârın 70 olması gerekirdi; indirimden sonra kâr 50 kalır.",
+    "%20 için kârın 80 olması gerekirdi; indirimden sonra kâr 50 kalır."
+   ]
+  },
+  "say-09": {
+   "n": "İki oyunu da oynayan kişi sayısı isteniyor. Sınıf 30 kişi; 18 futbol, 15 basketbol oynuyor ve herkes en az birini oynuyor.",
+   "b": "İki kümenin birleşimi = toplamları − kesişim. İki oyunu da oynayanlar toplamda iki kez sayılır.",
+   "a": "Oynayanları topla: 18 + 15 = 33. Bu, sınıf mevcudundan fazla.",
+   "c": "33 − 30 = 3 kişi iki kez sayılmıştır; iki oyunu da oynayan 3 kişidir.",
+   "s": [
+    "2 kişi olsaydı sınıf 18 + 15 − 2 = 31 kişi olurdu.",
+    "18 + 15 − 3 = 30.",
+    "5 kişi olsaydı sınıf 18 + 15 − 5 = 28 kişi olurdu.",
+    "12, yalnız basketbol oynayanların sayısıdır (15 − 3).",
+    "15, basketbol oynayanların tamamıdır; hepsi futbol da oynamıyor."
+   ]
+  },
+  "say-10": {
+   "n": "Çıkarılan sayı isteniyor. Beş sayının ortalaması 12; biri çıkınca kalan dördün ortalaması 10.",
+   "b": "Toplam = ortalama · sayı adedi. Ortalamalardan toplamlara geç; çıkarılan sayı iki toplamın farkıdır.",
+   "a": "Beş sayının toplamını bul: 5 · 12 = 60.",
+   "c": "Kalan dört sayının toplamı 4 · 10 = 40. Çıkarılan sayı 60 − 40 = 20.",
+   "s": [
+    "2, ortalamalar arasındaki farktır; toplamların farkına bak.",
+    "10, kalan sayıların ortalamasıdır; çıkarılan sayı değil.",
+    "14 çıkarılsaydı kalan toplam 46, ortalama 11,5 olurdu.",
+    "60 − 40 = 20.",
+    "22, iki ortalamanın toplamıdır; toplamların farkı 20’dir."
+   ]
+  },
+  "say-11": {
+   "n": "6 kişiden 2 kişilik ekip kaç farklı şekilde seçilir, o isteniyor. Ekipte sıra yok: aynı iki kişi tek ekiptir.",
+   "b": "Sıra önemli değilse kombinasyon kullanılır. C(n, 2) = n · (n − 1) ÷ 2.",
+   "a": "Önce sıralı seçimi say: ilk kişi için 6, ikinci için 5 seçenek; 6 · 5.",
+   "c": "6 · 5 = 30 sıralı seçim. Her ekip iki kez sayıldığı için 30 ÷ 2 = 15.",
+   "s": [
+    "6 · 2 = 12 bir seçim sayısı değildir; 6 · 5 ÷ 2 hesapla.",
+    "(6 · 5) ÷ 2 = 15.",
+    "6 · 3 = 18 bir seçim sayısı değildir; 6 · 5 ÷ 2 hesapla.",
+    "30 sıralı seçimdir; her ekip iki kez sayılmış, 2’ye böl.",
+    "6 · 6 = 36, aynı kişinin iki kez seçilmesine izin verir."
+   ]
+  },
+  "say-12": {
+   "n": "a + b toplamının en küçük değeri isteniyor. a ve b pozitif tam sayı, çarpımları 36.",
+   "b": "Çarpımı sabit iki sayının toplamı, sayılar birbirine yaklaştıkça küçülür. Çarpımı 36 eden bütün çiftleri yaz.",
+   "a": "Çiftleri sırala: 1 · 36, 2 · 18, 3 · 12, 4 · 9… Listeyi tamamla; eşit çarpanları da unutma.",
+   "c": "Çiftler (1,36), (2,18), (3,12), (4,9), (6,6). Toplamlar 37, 20, 15, 13, 12; en küçüğü 12.",
+   "s": [
+    "6 + 6 = 12; a ile b’nin farklı olması istenmemiş.",
+    "4 + 9 = 13; ama 6 ile 6 da alınabilir.",
+    "3 + 12 = 15; daha yakın çarpanlar daha küçük toplam verir.",
+    "2 + 18 = 20; daha yakın çarpanlar daha küçük toplam verir.",
+    "1 + 36 = 37 en büyük toplamdır; soru en küçüğü istiyor."
+   ]
+  },
+  "soz-01": {
+   "n": "Cümlenin yüklemi isteniyor. Yüklem tek bir sözcük de olabilir, söz öbeği de.",
+   "b": "Yüklem, cümledeki yargıyı (işi, oluşu, durumu) bildiren ögedir. Kip ve kişi eki alır.",
+   "a": "Cümleye “ne yapar, ne olur?” diye sor ve çekimli sözcüğü ara.",
+   "c": "Yargıyı “genişletir” bildirir; yüklem odur. “Kitap okumak” özne, “insanın ufkunu” belirtili nesnedir.",
+   "s": [
+    "“Kitap”, öznenin (“Kitap okumak”) bir parçasıdır.",
+    "“okumak” isim-fiildir; “Kitap okumak” öbeği öznedir.",
+    "“insanın”, nesne öbeğinin (“insanın ufkunu”) tamlayanıdır.",
+    "“ufkunu” belirtili nesnenin parçasıdır; yargı bildirmez.",
+    "“genişletir” yargıyı bildirir; yüklemdir."
+   ]
+  },
+  "soz-02": {
+   "n": "“ağır” sözcüğünün mecaz anlamda kullanıldığı cümle isteniyor. Dört cümlede sözcük gerçek anlamında.",
+   "b": "Gerçek anlam, sözcüğün akla gelen ilk, somut anlamıdır. Mecazda sözcük bu anlamdan uzaklaşır; soyut bir şey için kullanılır.",
+   "a": "Her cümlede sor: “ağır” olan şey tartılabilir mi?",
+   "c": "Sözler tartılamaz; “Bu ağır sözler…” cümlesinde “ağır”, “kırıcı” anlamındadır. Diğer cümlelerde tartıda çok çeken nesneler anlatılır.",
+   "s": [
+    "Koli tartılabilir; “ağır” gerçek anlamında.",
+    "Masa kaldırılamayacak kadar ağır; gerçek anlam.",
+    "Sözlerin ağırlığı olmaz; “kırıcı” anlamında mecaz.",
+    "Terazinin kefesi tartıyla ilgilidir; gerçek anlam.",
+    "Valiz tartılabilir; gerçek anlam."
+   ]
+  },
+  "soz-03": {
+   "n": "En kısa boylu kişi isteniyor. Üç karşılaştırma verilmiş.",
+   "b": "Karşılaştırmaları tek bir sıraya diz. Biri ikinciden, ikinci de üçüncüden uzunsa ilki üçüncüden de uzundur.",
+   "a": "İlk iki bilgiyi birleştir: Ali > Banu > Cem. Şimdi Deniz’i yerleştir.",
+   "c": "Deniz > Ali > Banu > Cem. En kısa Cem.",
+   "s": [
+    "Ali, Banu’dan uzun; en kısa olamaz.",
+    "Banu, Cem’den uzun; en kısa olamaz.",
+    "Cem herkesin altında kalır; en kısa odur.",
+    "Deniz, Ali’den uzun; en uzun odur.",
+    "Dört kişi tek sıraya dizilebiliyor; bilgi yeterli."
+   ]
+  },
+  "gk-tar-01": {
+   "n": "Osmanlı’nın kuruluş döneminde alınan şehir isteniyor. Diğer dördü daha sonraki dönemlerde alındı.",
+   "b": "Kuruluş dönemi 1299’dan İstanbul’un fethine (1453) kadar sürer. Her şehrin hangi padişah döneminde alındığını düşün.",
+   "a": "Bu şehirlerden biri Orhan Bey döneminde alındı ve başkent yapıldı.",
+   "c": "Bursa 1326’da Orhan Bey döneminde alındı. Diğerleri 1453’ten sonra fethedildi.",
+   "s": [
+    "Bursa 1326’da alındı; kuruluş dönemi.",
+    "Kahire 1517’de Yavuz Sultan Selim döneminde alındı.",
+    "Rodos 1522’de Kanuni Sultan Süleyman döneminde alındı.",
+    "Trabzon 1461’de Fatih Sultan Mehmed döneminde alındı.",
+    "Belgrad 1521’de Kanuni Sultan Süleyman döneminde alındı."
+   ]
+  },
+  "gk-tar-02": {
+   "n": "Kutadgu Bilig’in yazarı isteniyor. Şıkların hepsi Türk edebiyatının önemli yazarları.",
+   "b": "Her yazarı eseriyle eşleştir: Dîvânu Lugâti’t-Türk, Atabetü’l-Hakayık, Dîvân-ı Hikmet, Muhâkemetü’l-Lugateyn ve sorudaki eser.",
+   "a": "Eser 11. yüzyılda Karahanlılar döneminde yazıldı ve bir siyasetnamedir. Sözlük ve hikmet yazan yazarları ele.",
+   "c": "Kutadgu Bilig’i Yusuf Has Hacib yazdı.",
+   "s": [
+    "Kaşgarlı Mahmud, Dîvânu Lugâti’t-Türk’ün yazarıdır.",
+    "Yusuf Has Hacib, Kutadgu Bilig’in yazarıdır.",
+    "Edib Ahmed Yüknekî, Atabetü’l-Hakayık’ın yazarıdır.",
+    "Ahmed Yesevî, Dîvân-ı Hikmet’in yazarıdır.",
+    "Ali Şîr Nevâî, Muhâkemetü’l-Lugateyn’in yazarıdır."
+   ]
+  },
+  "gk-tar-03": {
+   "n": "Malazgirt Savaşı’nın yılı isteniyor. Şıklardaki her yıl başka bir savaşa ait.",
+   "b": "Savaşları yıllarıyla eşleştir: Dandanakan, Pasinler, Malazgirt, Miryokefalon, Kösedağ.",
+   "a": "Malazgirt, 11. yüzyılın ikinci yarısında Büyük Selçuklular ile Bizans arasında yapıldı.",
+   "c": "Malazgirt Savaşı 1071’de yapıldı.",
+   "s": [
+    "1040, Dandanakan Savaşı’nın yılıdır.",
+    "1048, Pasinler Savaşı’nın yılıdır.",
+    "1071, Malazgirt Savaşı’nın yılıdır.",
+    "1176, Miryokefalon Savaşı’nın yılıdır.",
+    "1243, Kösedağ Savaşı’nın yılıdır."
+   ]
+  },
+  "gk-cog-01": {
+   "n": "İki koşul var: akarsu Türkiye’de doğacak ve Türkiye’de denize dökülecek. Bu koşula uyanların en uzunu isteniyor.",
+   "b": "Önce koşula uymayanları ele: ülke dışına çıkan akarsu sayılmaz. Kalanları uzunluklarına göre karşılaştır.",
+   "a": "Şıklardan ikisi Türkiye’de doğar ama sınırı geçip başka ülkelere akar; önce onları bul ve ele.",
+   "c": "Fırat ve Dicle ülke dışına çıkar. Kalanların en uzunu Kızılırmak’tır (yaklaşık 1.355 km); Sivas’ta doğar, Bafra’da Karadeniz’e dökülür.",
+   "s": [
+    "Fırat Türkiye’de doğar ama ülke dışına çıkar.",
+    "Dicle Türkiye’de doğar ama ülke dışına çıkar.",
+    "Sakarya koşula uyar ama Kızılırmak’tan kısadır.",
+    "Yeşilırmak koşula uyar ama Kızılırmak’tan kısadır.",
+    "Kızılırmak, kaynağı ve ağzı Türkiye’de olan en uzun akarsudur."
+   ]
+  },
+  "gk-ede-01": {
+   "n": "Mehmet Âkif Ersoy’a ait eser isteniyor. Diğer dört eser başka şairlerin.",
+   "b": "Her eseri şairiyle eşleştir. Öbür dört eserin şairleri: Yahya Kemal Beyatlı, Faruk Nafiz Çamlıbel, Necip Fazıl Kısakürek, Tevfik Fikret.",
+   "a": "Mehmet Âkif şiirlerini yedi kitaptan oluşan tek bir eserde topladı; İstiklal Marşı’nı bu esere almadı.",
+   "c": "Mehmet Âkif Ersoy’un eseri Safahat’tır.",
+   "s": [
+    "Kendi Gök Kubbemiz, Yahya Kemal Beyatlı’nındır.",
+    "Han Duvarları, Faruk Nafiz Çamlıbel’indir.",
+    "Çile, Necip Fazıl Kısakürek’indir.",
+    "Rübâb-ı Şikeste, Tevfik Fikret’indir.",
+    "Safahat, Mehmet Âkif Ersoy’un şiirlerini topladığı eserdir."
+   ]
+  },
+  "ags-egt-01": {
+   "n": "Piaget’nin bilişsel gelişim dönemlerinden ilki isteniyor. Şıklardan biri Piaget’ye ait değil.",
+   "b": "Piaget’nin dört dönemi yaşa göre sıralanır; ilki bebeklik yıllarıdır (0-2 yaş). Erikson’ın dönemleri ise “…e karşı…” kalıbıyla adlandırılır.",
+   "a": "İlk dönemde bebek henüz dil ve sembol kullanmaz; adında “işlem” geçen dönemler daha sonra gelir.",
+   "c": "Sıra: duyusal-motor (0-2 yaş), işlem öncesi, somut işlemler, soyut işlemler. İlk dönem duyusal-motordur.",
+   "s": [
+    "İşlem öncesi, ikinci dönemdir (yaklaşık 2-7 yaş).",
+    "Duyusal-motor, ilk dönemdir (0-2 yaş).",
+    "Somut işlemler, üçüncü dönemdir (yaklaşık 7-11 yaş).",
+    "Soyut işlemler, son dönemdir (yaklaşık 11 yaş ve sonrası).",
+    "Bu dönem Erikson’ın psikososyal gelişim kuramına aittir."
+   ]
+  }
+ }
+}

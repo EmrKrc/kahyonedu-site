@@ -71,7 +71,7 @@
     var kart = el('section', { class: 'kart vurgu od-gelen', 'aria-label': 'Gelen ek çalışma' });
     if (gelenHata) {
       kart.appendChild(el('h2', { class: 'kart-baslik', tabindex: '-1', 'data-od-odak': '' }, 'Ek çalışma bağlantısı açılamadı'));
-      kart.appendChild(ui.bilgi(gelenHata, 'uyari'));
+      kart.appendChild(ui.kutu('dikkat', null, gelenHata));
       kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Tamam', { tur: 'ikinci', tikla: function () { gelenHata = null; yenile(); } })));
       return kart;
     }
@@ -90,7 +90,7 @@
     if (bekleyen.pr && profil.program && bekleyen.pr !== profil.program) {
       var pr = null;
       try { pr = CM.sinav.program(bekleyen.pr); } catch (e) { pr = null; }
-      kart.appendChild(ui.bilgi('Bu ek çalışma ' + ((pr && (pr.kisaAd || pr.ad)) || 'başka bir sınav') + ' için hazırlanmış; senin seçtiğin sınav farklı. Yine de alabilirsin.'));
+      kart.appendChild(ui.kutu('ipucu', 'Sınavın farklı', 'Bu ek çalışma ' + ((pr && (pr.kisaAd || pr.ad)) || 'başka bir sınav') + ' için hazırlanmış. Yine de alabilirsin.'));
     }
     if (degisen) {
       // Neyin değiştiğini açıkça söyle: öğrenci iki kartı karşılaştırmak zorunda kalmasın.
@@ -115,11 +115,11 @@
       return kart;
     }
     if (varMi) {
-      kart.appendChild(ui.bilgi('Bu ek çalışma zaten masanda; ikinci kez eklenmez.', 'iyi'));
+      kart.appendChild(ui.kutu('iyi', 'Zaten masanda', 'İkinci kez eklenmez.'));
       kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Tamam', { tur: 'ana', tikla: function () { bekleyen = null; yenile(); } })));
       return kart;
     }
-    kart.appendChild(el('p', { class: 'ikincil' }, 'Bu bilgiler öğretmeninin bağlantısından okundu. Aldığında yalnız bu cihazdaki listene eklenir.'));
+    kart.appendChild(el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Öğretmeninin bağlantısından okundu; alırsan kendi listene eklenir.')));
     kart.appendChild(el('div', { class: 'dugmeler' },
       ui.dugme('Ek çalışmayı masama al', { tur: 'ana', simge: 'tik', tikla: function () {
         var kayit = k; kayit.alindi = T.bugun();
@@ -176,13 +176,13 @@
       ac.disabled = true;
       kodAc(m).then(function () { yenile('[data-od-odak]'); window.scrollTo(0, 0); });
     } });
-    return el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Ek çalışma bağlantısı ekle'),
-      el('p', { class: 'ikincil' }, 'Öğretmenin ek çalışmayı bağlantıyla gönderir. Bağlantıya dokunduysan ek çalışma kendiliğinden açılır; açılmadıysa buraya yapıştır.'),
+    return el('section', { class: 'kart' }, ui.baslik('baglanti', 'Ek çalışma bağlantısı ekle'),
+      ui.neden('Bağlantı kendiliğinden açılmadıysa buraya yapıştır.', 'Öğretmenin ek çalışmayı bağlantıyla gönderir. Bağlantıya dokunduysan ek çalışma kendiliğinden açılır.', { ad: 'Bağlantı nereden gelir?' }),
       ui.alan('Ek çalışma bağlantısı ya da kodu', girdi), hata, el('div', { class: 'dugmeler' }, ac));
   }
   function ogretmenKart(bitenVar) {
-    var k = el('section', { class: 'kart sakin' }, el('h2', { class: 'kart-baslik' }, 'Öğretmenin ne zaman görür?'),
-      el('p', 'Öğretmenin, sen yeni özet gönderince görür. “Bitirdim” dediğin ek çalışma, bir sonraki özetindeki ek çalışma durumu satırıyla ona ulaşır; uygulama kendiliğinden bir şey göndermez.'));
+    var k = el('section', { class: 'kart sakin' }, ui.baslik('goz', 'Öğretmenin ne zaman görür?'),
+      ui.neden('Sen yeni özet gönderince görür.', '“Bitirdim” dediğin ek çalışma, bir sonraki özetindeki ek çalışma durumu satırıyla ona ulaşır; uygulama kendiliğinden bir şey göndermez.', { ad: 'Nasıl ulaşır?' }));
     if (CM.ekran.var('paylas')) k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Öğretmenime özet gönder', { tur: bitenVar ? 'ana' : 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'ogretmen'); } })));
     return k;
   }
@@ -197,11 +197,11 @@
     var g = gelenKart();
     if (g) sol.appendChild(g);
     if (!L.length && !g) {
-      sol.appendChild(el('section', { class: 'kart' }, ui.bos({ simge: 'odev', baslik: 'Henüz ek çalışman yok', metin: 'Öğretmenin ek çalışma bağlantısı gönderdiğinde ek çalışmaların burada toplanır.',
-        eylem: { ad: 'Ek çalışma bağlantısı yapıştır', tikla: function () { var y = kap.querySelector('[data-od-yapistir]'); if (y) { y.focus(); y.scrollIntoView({ block: 'center' }); } } } })));
+      sol.appendChild(el('section', { class: 'kart' }, ui.bos({ simge: 'odev', baslik: 'Henüz ek çalışman yok', metin: 'Öğretmenin bağlantı gönderince ek çalışmaların burada toplanır.',
+        eylem: { ad: 'Bağlantı yapıştır', tikla: function () { var y = kap.querySelector('[data-od-yapistir]'); if (y) { y.focus(); y.scrollIntoView({ block: 'center' }); } } } })));
     }
     if (acik.length) sol.appendChild(el('section', { class: 'kart' }, el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Bekleyen ek çalışmalar'), ui.rozet(String(acik.length), 'sari')), el('div', { class: 'od-liste' }, acik.map(oge))));
-    else if (L.length) sol.appendChild(el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Bekleyen ek çalışmalar'), el('p', 'Bekleyen ek çalışman yok.')));
+    else if (L.length) sol.appendChild(el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, 'Bekleyen ek çalışmalar'), ui.davet({ simge: 'tik', metin: 'Bekleyen ek çalışman yok.' })));
     if (biten.length) sol.appendChild(el('section', { class: 'kart' }, el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Biten ek çalışmalar'), ui.rozet(String(biten.length), 'iyi')), el('div', { class: 'od-liste' }, biten.map(oge))));
     sag.appendChild(yapistirKart());
     sag.appendChild(ogretmenKart(biten.length > 0));

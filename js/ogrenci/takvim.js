@@ -343,12 +343,12 @@
     /* --- resmî tarihler --- */
     var resmiKart;
     if (!S.hazir) {
-      resmiKart = ui.kart('Resmî tarihler', ui.bilgi('Sınav bilgileri yüklenemedi. Bağlantın gelince sayfayı yenile; kendi tarihlerin yerinde duruyor.', 'uyari'));
+      resmiKart = ui.kart(ui.baslik('bina', 'Resmî tarihler'), ui.kutu('dikkat', 'Sınav bilgileri yüklenemedi', 'Bağlantın gelince sayfayı yenile; kendi tarihlerin yerinde duruyor.'));
     } else if (!program) {
-      resmiKart = ui.kart('Resmî tarihler', ui.bos({ simge: 'takvim', baslik: 'Önce sınavını seç', metin: 'Sınavını seçince başvuru, sınav ve sonuç tarihleri burada sıralanır.', eylem: { ad: 'Sınavını seç', tikla: function () { CM.ekran.git('ayarlar'); } } }));
+      resmiKart = ui.kart(ui.baslik('bina', 'Resmî tarihler'), ui.davet({ simge: 'takvim', metin: 'Sınavını seç; başvuru, sınav ve sonuç tarihleri burada sıralansın.', eylem: { ad: 'Sınavını seç', tur: 'ana', tikla: function () { CM.ekran.git('ayarlar'); } } }));
     } else {
       var govde = [];
-      if (program.durumNotu) govde.push(ui.bilgi(program.durumNotu, 'uyari'));
+      if (program.durumNotu) govde.push(ui.kutu('dikkat', null, program.durumNotu));
       // Takvimde olmayan sınav (2027'de KPSS Lisans/Ön Lisans/Ortaöğretim): son uygulama günü veride varsa söyle, yol göster.
       if (program.durumNotu && isoGecerli(program.sonUygulama) && !L.some(function (d) { return d.ilk; })) govde.push(el('p',
         'Son sınav ' + t.trTarih(program.sonUygulama, { yil: true }) + ' günü yapıldı. Yeni tarih açıklanınca buraya eklenir; o zamana kadar aşağıdan kendi hedef tarihini ekleyip çalışmanı sürdürebilirsin.'));
@@ -378,7 +378,7 @@
     /* --- kendi tarihlerin --- */
     var ozelKart = ui.kart(el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, 'Kendi tarihlerin'),
       ozel.length ? ui.dugme('Tarih ekle', { simge: 'arti', sinif: 'kucuk', tikla: function () { ozelPencere(null); } }) : null));
-    if (!ozel.length) ozelKart.appendChild(ui.bos({ simge: 'takvim', baslik: 'Kendi tarihin yok', metin: 'Okul sınavını ya da deneme gününü ekle; resmî tarihlerle aynı sırada görünsün.', eylem: { ad: 'Tarih ekle', tikla: function () { ozelPencere(null); } } }));
+    if (!ozel.length) ozelKart.appendChild(ui.davet({ simge: 'bayrak', metin: 'Okul sınavını ya da deneme gününü ekle; resmî tarihlerle aynı sırada görünür.', eylem: { ad: 'Tarih ekle', simge: 'arti', tikla: function () { ozelPencere(null); } } }));
     else ozelKart.appendChild(el('div', { class: 'liste' }, ozel.map(function (x) {
       var d = durumTek(x.tarih);
       return ui.satir({ simge: 'bayrak', baslik: x.ad, alt: t.trTarih(x.tarih, { yil: true, gun: true }), sag: ui.rozet(d.metin, d.tur), etiket: x.ad + ', ' + t.trTarih(x.tarih, { yil: true }) + ', ' + d.metin + '. Düzelt ya da sil', tikla: function () { ozelPencere(x); } });
@@ -388,15 +388,14 @@
     var hepsi = [];
     (L.length > 1 ? (sec.donem ? [sec.donem] : []) : L).forEach(function (d) { donemIcs(d).forEach(function (o) { hepsi.push(o); }); });
     ozel.forEach(function (x) { if (x.tarih >= bugun) hepsi.push(ozelIcs(x)); });
-    var notKart = ui.kart('Takvimine taşı',
-      el('p', 'Tarihleri telefonunun ya da bilgisayarının takvimine ekleyebilirsin. Başvurunun son gününden 3 gün ve 1 gün önce takvimin sana hatırlatır.'),
+    var notKart = ui.kart(ui.baslik('zil', 'Takvimine taşı'),
+      el('p', 'Tarihleri kendi takvimine ekle; başvurunun son gününden 3 gün ve 1 gün önce hatırlatır.'),
       el('div', { class: 'dugmeler' }, ui.dugme('Hepsini takvime ekle', { tur: 'ana', simge: 'indir', kapali: !hepsi.length, tikla: function () { icsIndir('kahyon-sinav-takvimi', hepsi, { ad: 'Sınav takvimi' }); indirBildir(hepsi.length); } })),
-      hepsi.length ? el('p', { class: 'ikincil' }, hepsi.length + ' gelecek tarih bir takvim dosyasına (.ics) yazılır; dosya yalnız cihazına iner. Tarih değişirse dosyayı yeniden indirip eklemen gerekir.' + (L.length > 1 ? ' Öbür oturumları kendi kartlarındaki “Takvime ekle” ile ekleyebilirsin.' : '')) : el('p', { class: 'ikincil' }, 'Eklenecek gelecek tarih yok.'),
-      ui.bilgi([
-        el('span', 'Tarihler ÖSYM ve MEB takvimindendir; değişebilir. Başvurmadan önce resmî duyuruyu izle.'),
-        veri && veri.guncelleme ? el('span', { class: 'ikincil' }, 'Buradaki veri en son ' + t.trTarih(veri.guncelleme, { yil: true }) + ' günü güncellendi.') : null,
-        program && program.kaynaklar && program.kaynaklar.takvim ? disBag(program.kaynaklar.takvim, 'Resmî sınav takvimi') : null
-      ]));
+      hepsi.length ? ui.neden(hepsi.length + ' gelecek tarih tek dosyaya (.ics) yazılır.', 'Dosya yalnız cihazına iner. Tarih değişirse dosyayı yeniden indirip eklemen gerekir.' + (L.length > 1 ? ' Öbür oturumları kendi kartlarındaki “Takvime ekle” ile ekleyebilirsin.' : ''), { ad: 'Dosya nereye gider?' }) : el('p', { class: 'ikincil' }, 'Eklenecek gelecek tarih yok.'),
+      ui.kutu('resmi', 'Tarihler değişebilir', el('div', { class: 'yigin sik' },
+        el('p', 'Başvurmadan önce resmî duyuruya bak.'),
+        program && program.kaynaklar && program.kaynaklar.takvim ? disBag(program.kaynaklar.takvim, 'Resmî sınav takvimi') : null,
+        veri && veri.guncelleme ? el('small', 'Buradaki veri en son ' + t.trTarih(veri.guncelleme, { yil: true }) + ' günü güncellendi.') : null)));
 
     var disKart = CM.disders ? CM.disders.takvimKart() : null;
     var sol = el('div', { class: 'tk-kol' }, ustKart, resmiKart), sag = el('div', { class: 'tk-kol' }, ozelKart, disKart, notKart);

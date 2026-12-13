@@ -282,7 +282,7 @@
       var kendi = ui.sayiAlani({ deger: taslak.kendi, min: 5, max: 360, adim: 5, etiket: 'Süre', birim: 'dakika', degisti: function (v) { taslak.kendi = v; } });
       var kendiAlan = ui.alan('Süre', kendi); kendiAlan.hidden = sec !== 'kendi';
       var cipler = ui.cipSecim({ etiket: 'Hangi oturum', secenekler: secenek, secili: sec, degisti: function (v) { if (v) { taslak.oturum = v; sec = v; kendiAlan.hidden = v !== 'kendi'; } } });
-      govde.appendChild(ui.bilgi('Deneme kipinde mola ve duraklatma yoktur; süre sınavın gerçek oturum süresidir. Başladıktan sonra yalnız “Denemeyi bitir” vardır.', 'uyari'));
+      govde.appendChild(ui.kutu('dikkat', 'Mola ve duraklatma yok', 'Süre, sınavın gerçek oturum süresidir.', { neden: 'Gerçek sınavda da ara verilmez. Başladıktan sonra yalnız “Denemeyi bitir” vardır.' }));
       govde.appendChild(ui.alan('Hangi oturum', cipler)); govde.appendChild(kendiAlan);
       baslat = function () {
         var s = taslak.oturum && secenek.some(function (x) { return x[0] === taslak.oturum; }) ? taslak.oturum : secenek[0][0], o = ot.filter(function (x) { return x.kod === s; })[0];
@@ -294,17 +294,16 @@
       govde.appendChild(ui.alan('Ders', ders)); govde.appendChild(ui.alan('Çalışma süresi', calis)); govde.appendChild(ui.alan('Mola', mola));
       baslat = function () { basla({ mod: 'odak', ders: taslak.ders || null, calis: taslak.calis, mola: taslak.mola }); };
     }
-    var kart = el('section', { class: 'kart', 'aria-label': 'Odak modu' }, el('h2', { class: 'kart-baslik' }, 'Odak modu'),
-      el('p', { class: 'ikincil' }, 'Tam ekran sayaç. Ekran açık kalsın diye cihaz destekliyorsa ekran kilidi istenir. Masa bildirim göndermez; telefonunun “Rahatsız etme” modunu istersen sen açarsın.'),
-      devam ? ui.bilgi('Yarım kalan bir odak oturumun var.', 'uyari') : null,
-      devam ? el('div', ui.dugme('Oturumuma dön', { tur: 'ana', simge: 'oynat', tikla: function () { O.devamEt(); } })) : null,
+    var kart = el('section', { class: 'kart', 'aria-label': 'Odak modu' }, ui.baslik('saat', 'Odak modu'),
+      ui.neden('Tam ekran sayaç: süreyi seç, başla.', 'Cihazın destekliyorsa ekran açık tutulur. Masa bildirim göndermez; telefonunun “Rahatsız etme” modunu istersen sen açarsın.', { ad: 'Ekran ve bildirimler' }),
+      devam ? ui.kutu('dikkat', 'Yarım kalan bir oturumun var', el('div', ui.dugme('Oturumuma dön', { tur: 'ana', simge: 'oynat', tikla: function () { O.devamEt(); } }))) : null,
       el('div', { class: 'yigin' }, ui.alan('Ne için', mod), govde,
         ui.dugme('Başla', { tur: 'ana', simge: 'oynat', sinif: 'tam', tikla: function () { if (O.devamVar()) { O.devamEt(); return; } baslat(); } })));
     kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, el('div', { class: 'yigin genis' }, kart),
-      el('div', { class: 'yigin genis' }, ui.kart('Nasıl çalışır', el('ul', { class: 'madde-liste' },
-        el('li', ui.simge('oksag', { boyut: 18 }), el('span', 'Çalışma bitince geçen süre günlük kaydına kendiliğinden yazılır.')),
-        el('li', ui.simge('oksag', { boyut: 18 }), el('span', 'Sayfayı yenilesen ya da telefonu kilitlesen de süre doğru işler; sayaç saatle ölçülür.')),
-        el('li', ui.simge('oksag', { boyut: 18 }), el('span', 'Deneme kipinde süre gerçek sınav süresidir; mola ve duraklatma yoktur.'))))))));
+      el('div', { class: 'yigin genis' }, ui.kart(ui.baslik('lamba', 'Nasıl çalışır'), el('ul', { class: 'madde-liste' },
+        el('li', ui.simge('tik', { boyut: 20 }), el('span', el('b', 'Süre kendiliğinden yazılır. '), 'Bitince günlük kaydına eklenir.')),
+        el('li', ui.simge('kilit', { boyut: 20 }), el('span', el('b', 'Telefonu kilitlesen de sayar. '), 'Sayaç saatle ölçülür.')),
+        el('li', ui.simge('test', { boyut: 20 }), el('span', el('b', 'Deneme kipi gerçek süredir. '), 'Mola ve duraklatma yok.'))))))));
   }
 
   CM.ekran.kaydet({ kod: 'odak', ad: 'Odak modu', kisaAd: 'Odak', simge: 'saat', sira: 58, grup: 'daha', bolum: 'Çalışma', ciz: ciz_ekran });

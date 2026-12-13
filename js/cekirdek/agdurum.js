@@ -11,7 +11,7 @@
   var ISTEKLER = [
     { ad: 'Sınav, konu ve takvim bilgisi', dosya: 'veri/sinavlar.json, veri/konular.json', ne: 'Masa açılırken okunur; sınav tarihleri ve konu listeleri buradadır.' },
     { ad: 'Günün sözü', dosya: 'veri/sozler.json', ne: 'Söz listesi okunur.' },
-    { ad: 'Çıkmış sorular', dosya: 'veri/sorular.json', ne: 'Soru ekranı açılınca okunur.' },
+    { ad: 'Alıştırma soruları ve ipuçları', dosya: 'veri/sorular.json, veri/ipuclari.json', ne: 'Sorular Bugün ya da soru ekranı açılınca, ipuçları soru ekranı açılınca okunur.' },
     { ad: 'Kamu ilanları', dosya: 'veri/ilanlar.json', ne: 'İlan ekranı açılınca (veri tasarrufu ayarına göre) güncellenir.' },
     { ad: 'Yeni sürüm denetimi', dosya: 'js/cekirdek/surum.js', ne: 'Masa açılırken ve açık kaldığı sürede ara sıra yeni sürüm olup olmadığına bakar; yalnız bu dosya okunur.' },
     { ad: 'Sessiz kütüphane sayacı', dosya: 'api.kahyonmasa.com.tr', ne: 'Yalnız odak sayacı açıkken ve ayar açıksa, dakikada bir “bir masa açık” bilgisi gider; ad, cihaz, konum gitmez, kaydedilmez. Ayarlar’dan kapatılabilir.' },

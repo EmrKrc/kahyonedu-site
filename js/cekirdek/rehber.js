@@ -65,6 +65,63 @@
         ne: 'Özel ders, kurs ve etüt saatlerini, hocaya soracaklarını ve ders ödevlerini tutar.',
         neden: 'Plan o saatleri boş bırakır; ders günü ve ödevin Bugün ekranına düşer.',
         baglanti: 'Düğmeler yalnız masanın içindeki ekranlara götürür.'
+      },
+      kaynak: {
+        ne: 'Çalıştığın soru bankası ve kitapların ilerlemesini tutar.',
+        neden: 'Hangi kitabın neresinde kaldığını aklında tutmak zorunda kalmazsın.',
+        baglanti: 'Resmî kaynak bağlantıları kurumun kendi sitesini yeni sekmede açar.'
+      },
+      odak: {
+        ne: 'Tam ekran sayaçla, dikkatin dağılmadan çalışırsın.',
+        neden: 'Süre tutulunca başlamak kolaylaşır; bitince süre kendiliğinden yazılır.'
+      },
+      kagit: {
+        ne: 'Haftalık planını tek sayfa kâğıda basar, kâğıttaki işaretleri masaya yazarsın.',
+        neden: 'Ekrana bakmadan çalışmak isteyenler için plan duvarda da durur.'
+      },
+      notlar: {
+        ne: 'Formül, karıştırdığın şey ya da soracağın soru için kısa notlar tutarsın.',
+        neden: 'Aradığın not tek yerde olur; ders ders süzebilirsin.'
+      },
+      takvim: {
+        ne: 'Başvuru, sınav ve sonuç tarihlerini kendi tarihlerinle aynı sırada gösterir.',
+        neden: 'Hiçbir başvuru gününü kaçırmaman için.',
+        baglanti: 'Resmî takvim bağlantısı tarihlerin asıl kaynağıdır ve yeni sekmede açılır.'
+      },
+      sonra: {
+        ne: 'Sınav bitince bakacağın yerleri tek kartta toplar.',
+        neden: 'Sonuç, tercih ve başvuru için nereye bakacağını aramazsın.',
+        baglanti: 'Kılavuz bağlantısı kurumun kendi sitesini açar; kuralı kılavuz belirler.'
+      },
+      tekrar: {
+        ne: 'Çalıştığın konuları unutmadan önce yeniden önüne getirir.',
+        neden: 'Araya zaman koyarak tekrar etmek bilgiyi kalıcı yapar.',
+        baglanti: 'Düğmeler yalnız masanın içindeki ekranlara götürür.'
+      },
+      analiz: {
+        ne: 'Test kayıtlarından hangi konuya bakman gerektiğini çıkarır.',
+        neden: 'Vaktini en çok işe yarayacak konuya vermen için. Kıyas ve sıralama yok.',
+        baglanti: 'Düğmeler ilgili konunun test ya da tekrar ekranını açar.'
+      },
+      hedef: {
+        ne: 'Her test için hedef netini yazar, şu anki durumunla yan yana görürsün.',
+        neden: 'Hedefin sayıyla durunca haftalık adımın belli olur.',
+        baglanti: 'Kılavuz bağlantısı puanın nasıl hesaplandığının resmî kaynağıdır.'
+      },
+      odev: {
+        ne: 'Öğretmeninin gönderdiği ek çalışmaları toplar; bitirdiğini işaretlersin.',
+        neden: 'Ek çalışmaların dağılmasın, son günü gözünün önünde olsun.',
+        baglanti: 'Özet düğmesi Paylaş ekranını açar; göndermek senin elinde.'
+      },
+      cikmis: {
+        ne: 'Kısa alıştırma sorularını ipucu merdiveniyle kendin çözersin.',
+        neden: 'İpucu cevabı söylemez, yön gösterir; soruyu çözen sen olursun.',
+        baglanti: 'Resmî bağlantılar çıkmış soruların asıl sayfasını yeni sekmede açar.'
+      },
+      guclu: {
+        ne: 'Kayıtlarından çıkan güçlü yanlarını ve ilgi alanlarını gösterir.',
+        neden: 'Neyi iyi yaptığını görmek yola devam etmeyi kolaylaştırır. Kıyas yok.',
+        baglanti: 'Paylaş düğmeleri özet hazırlar; göndermek senin elinde.'
       }
     }
   };

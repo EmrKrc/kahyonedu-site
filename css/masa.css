@@ -876,3 +876,30 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
 .bugun .b-video{order:3}
 .b-video-ad{overflow-wrap:anywhere;line-height:1.35}
 @media (prefers-reduced-motion:reduce){.kt-neden summary .ik,.yd-halka,.ls-kutu::before,.ls-kutu .ik{transition:none}}
+/* ───────── Görsel dil 12.12 (2. aşama · 2. grup): ipucu merdiveni (Alıştırma soruları), Bugün 1 soru ───────── */
+.im{display:grid;gap:10px;min-width:0}
+.im-liste{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.im-b{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border-radius:var(--r2);border:1px solid var(--cizgi);border-left:5px solid var(--im-renk);background:var(--im-zemin);min-width:0}
+.im-1{--im-renk:var(--mavi);--im-zemin:var(--mavi-zemin)}
+.im-2{--im-renk:var(--resmi);--im-zemin:var(--resmi-zemin);margin-left:10px}
+.im-3{--im-renk:var(--vurgu-yazi);--im-zemin:var(--vurgu-zemin);margin-left:20px}
+.im-no{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1rem;line-height:1;background:var(--yuzey);color:var(--im-renk);box-shadow:inset 0 0 0 2px var(--im-renk)}
+.im-ic{display:grid;gap:4px;min-width:0;outline:none}
+:root[data-girdi="klavye"] .im-ic:focus-visible{outline:3px solid var(--odak);outline-offset:4px;border-radius:6px}
+.im-ic b{font-size:1.0625rem;line-height:1.3}
+.im-ic p{line-height:1.5;overflow-wrap:anywhere}
+.im-b:last-child{animation:im-gel .25s ease-out}
+@keyframes im-gel{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.im-dene{display:grid;gap:8px;justify-items:start}
+.im-siklar{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.im-siklar li{display:flex;gap:10px;align-items:flex-start;line-height:1.45;min-width:0}
+.im-siklar li > span:last-child{min-width:0;padding-top:3px;overflow-wrap:anywhere}
+.im-siklar li.dogru .tk-harf{border-color:var(--vurgu);background:var(--vurgu);color:var(--vurgu-ustu)}
+.im-ozet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.im-ozet > div{display:grid;gap:2px;align-content:start;padding:12px;border-radius:var(--r2);background:var(--yuzey2);border:1px solid var(--cizgi);min-width:0}
+.im-ozet b{font-size:1.5rem;line-height:1.2;color:var(--vurgu-yazi)}
+.im-ozet span{font-size:.875rem;line-height:1.35;color:var(--yazi2)}
+.bugun .b-ipucu{order:11}
+.tk-alistirma{scroll-margin-top:76px}
+.kt .liste{min-width:0}
+@media (prefers-reduced-motion:reduce){.im-b:last-child{animation:none}}

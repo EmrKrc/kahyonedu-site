@@ -102,9 +102,9 @@
 
   function ciz(kap) {
     var L = (V.al('notlar', []) || []).filter(function (n) { return n && n.id; });
-    var gizlilik = el('p', { class: 'ikincil' }, 'Notların yalnız bu cihazda; veli ve öğretmen paylaşımına girmez.');
+    var gizlilik = el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Notların veli ve öğretmen paylaşımına girmez.'));
     if (!L.length) {
-      kap.appendChild(ui.kart(null, ui.bos({ simge: 'not', baslik: 'Henüz notun yok', metin: 'Formülü, karıştırdığın şeyi, öğretmene soracağını buraya yaz; aradığında bul.', eylem: { ad: 'İlk notunu yaz', tikla: function () { notPencere(null); } } })));
+      kap.appendChild(ui.kart(null, ui.bos({ simge: 'not', baslik: 'Henüz notun yok', metin: 'Formülü, karıştırdığın şeyi, soracağını yaz; aradığında bul.', eylem: { ad: 'İlk notunu yaz', tikla: function () { notPencere(null); } } })));
       kap.appendChild(gizlilik);
       return;
     }
@@ -132,7 +132,7 @@
       });
       ui.bosalt(listeKap);
       sayac.textContent = G.length === L.length ? L.length + ' not' : G.length + ' not bulundu (' + L.length + ' nottan)';
-      if (!G.length) { listeKap.appendChild(ui.kart(null, el('p', 'Bu aramayla not çıkmadı.'), el('div', { class: 'dugmeler' }, ui.dugme('Aramayı temizle', { tikla: function () { suz.ara = ''; suz.ders = ''; CM.ekran.yenile(); } })))); return; }
+      if (!G.length) { listeKap.appendChild(ui.kart(null, ui.davet({ simge: 'not', metin: 'Bu aramayla not çıkmadı.', eylem: { ad: 'Aramayı temizle', tikla: function () { suz.ara = ''; suz.ders = ''; CM.ekran.yenile(); } } }))); return; }
       listeKap.appendChild(el('div', { class: 'nt-izgara' }, G.map(notKart)));
     }
     listeCiz();

@@ -135,7 +135,6 @@
       ? 'Bu sonuçlar velinle ve öğretmeninle paylaşacağın özete girer. Velin ve öğretmenin seni doğru yönlendirebilsin diye bu bölüm her paylaşımda yer alır.'
       : 'Bu sonuçlar velinle ve öğretmeninle paylaşacağın özete girer; istersen Paylaş ekranında çıkarabilirsin.';
   }
-  var TEST_DEGIL = 'Bu bir test değil, kendini tanıma aracıdır. Doğru ya da yanlış cevap yoktur.';
   function rehber() {
     var p = V.al('profil', {}) || {}, genc = p.on8Alti === true || (p.on8Alti !== false && (p.program === 'lgs' || p.program === 'yks' || p.program === 'msu'));
     return genc ? 'Kesin yönlendirme için okulunun rehber öğretmeniyle konuş.' : 'Kesin yönlendirme için bir kariyer danışmanıyla konuşabilirsin.';
@@ -147,16 +146,15 @@
   function yenile() { odak = true; CM.ekran.yenile(); window.scrollTo(0, 0); }
 
   function gucluKart() {
-    var L = hesapla(), k = el('section', { class: 'kart gu-kart' }, el('h2', { class: 'kart-baslik' }, 'Kayıtlarından çıkan güçlü yanların'));
+    var L = hesapla(), k = el('section', { class: 'kart gu-kart' }, ui.baslik('yildiz', 'Kayıtlarından çıkan güçlü yanların'));
     var cumleler = L.map(function (x) { return CM.paylasim.gyYaz(x, true); }).filter(Boolean);
     if (!cumleler.length) {
-      k.appendChild(el('p', 'Birkaç hafta çalışıp kayıtlarını girdikten sonra burada güçlü yanlarını göreceksin.'));
-      k.appendChild(el('p', { class: 'ikincil' }, 'Güçlü yanların yalnız senin kayıtlarından çıkar: çalışma süren, testlerin, denemelerin ve tekrarların. Kayıt girdikçe burada belirir.'));
-      if (CM.ekran.var('bugun')) k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Bugün ekranına git', { tur: 'ikinci', tikla: function () { CM.ekran.git('bugun'); } })));
+      k.appendChild(ui.davet({ simge: 'filiz', metin: 'Birkaç hafta kayıt girdikten sonra güçlü yanların burada belirir.', eylem: CM.ekran.var('bugun') ? { ad: 'Bugün ekranına git', tikla: function () { CM.ekran.git('bugun'); } } : null }));
+      k.appendChild(ui.neden(null, 'Güçlü yanların yalnız senin kayıtlarından çıkar: çalışma süren, testlerin, denemelerin ve tekrarların.', { ad: 'Nereden çıkar?' }));
       return k;
     }
     k.appendChild(el('ul', { class: 'gy-liste' }, cumleler.map(function (x) { return el('li', el('b', x.c), el('span', { class: 'ikincil' }, 'Kanıt: ' + x.k)); })));
-    k.appendChild(el('p', { class: 'ikincil' }, 'Bu cümleler yalnız senin kayıtlarından çıkar; başkasıyla kıyaslanmaz. Notların hiçbir zaman buraya ya da paylaştığın özete girmez.'));
+    k.appendChild(el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Yalnız senin kayıtlarından çıkar; kıyas yok. Notların buraya ve paylaştığın özete girmez.')));
     return k;
   }
 
@@ -166,11 +164,11 @@
   }
 
   function tanKart() {
-    var r = CM.ilgi.sonuc(), k = el('section', { class: 'kart gu-kart' }, el('h2', { class: 'kart-baslik' }, 'Kendini tanı'));
+    var r = CM.ilgi.sonuc(), k = el('section', { class: 'kart gu-kart' }, ui.baslik('lamba', 'Kendini tanı'));
     if (!r) {
-      k.appendChild(el('p', '30 kısa maddeyle hangi işlerden hoşlandığına bakarsın. Yaklaşık 5 dakika sürer; istediğin zaman yeniden yaparsın.'));
-      k.appendChild(ui.bilgi(TEST_DEGIL + ' ' + rehber()));
-      k.appendChild(ui.bilgi(seffaflik(), 'uyari'));
+      k.appendChild(el('p', '30 kısa maddeyle hangi işlerden hoşlandığına bak. Yaklaşık 5 dakika.'));
+      k.appendChild(ui.kutu('ipucu', 'Test değil, kendini tanıma aracı', 'Doğru ya da yanlış cevap yok. ' + rehber()));
+      k.appendChild(ui.kutu('dikkat', 'Paylaştığın özete girer', seffaflik()));
       k.appendChild(el('div', { class: 'dugmeler' },
         ui.dugme('Başla', { tur: 'ana', simge: 'lamba', tikla: function () { durum = { mod: 'envanter', adim: 0, cev: [] }; yenile(); } })));
       k.appendChild(kaynakAkordeon());
@@ -193,8 +191,8 @@
         k.appendChild(ui.akordeon(y.baslik, el('div', { class: 'yigin sik' }, ic)));
       }
     }
-    k.appendChild(ui.bilgi(TEST_DEGIL + ' ' + rehber()));
-    k.appendChild(ui.bilgi(seffaflik(), 'uyari'));
+    k.appendChild(ui.kutu('ipucu', 'Test değil, kendini tanıma aracı', 'Doğru ya da yanlış cevap yok. ' + rehber()));
+    k.appendChild(ui.kutu('dikkat', 'Paylaştığın özete girer', seffaflik()));
     k.appendChild(el('div', { class: 'dugmeler' },
       ui.dugme('Yeniden yap', { tur: 'ikinci', simge: 'tekrar', tikla: function () { durum = { mod: 'envanter', adim: 0, cev: [] }; yenile(); } }),
       ui.dugme('Sonucu sil', { tur: 'sade', simge: 'cop', tikla: function () {
@@ -213,11 +211,10 @@
   }
 
   function paylasKart() {
-    var k = el('section', { class: 'kart gu-kart' }, el('h2', { class: 'kart-baslik' }, 'Kimler görür?'));
-    k.appendChild(el('p', kilit()
+    var k = el('section', { class: 'kart gu-kart' }, ui.baslik('goz', 'Kimler görür?'));
+    k.appendChild(ui.neden('Sen göndermedikçe kimse görmez.', (kilit()
       ? 'Velin ve öğretmenin seni doğru yönlendirebilsin diye güçlü yanların ve ilgi alanların, onlarla paylaştığın her özette yer alır. Okul rehber öğretmenine de “Öğretmenime” bağlantısıyla gönderebilirsin.'
-      : 'İstersen velinle, öğretmeninle ya da okul rehber öğretmeninle paylaşabilirsin. Paylaş ekranında bu bölümleri açık ya da kapalı bırakırsın; varsayılan olarak açıktır.'));
-    k.appendChild(el('p', { class: 'ikincil' }, 'Özet, senin hazırladığın bağlantıyla gider; sunucuya gitmez. Sen göndermedikçe kimse görmez. Notların hiçbir zaman gitmez.'));
+      : 'İstersen velinle, öğretmeninle ya da okul rehber öğretmeninle paylaşabilirsin. Paylaş ekranında bu bölümleri açık ya da kapalı bırakırsın; varsayılan olarak açıktır.') + ' Özet, senin hazırladığın bağlantıyla gider; sunucuya gitmez. Notların hiçbir zaman gitmez.', { ad: 'Ayrıntı' }));
     k.appendChild(el('div', { class: 'dugmeler' },
       ui.dugme('Velime paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'veli'); } }),
       ui.dugme('Öğretmenime paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'ogretmen'); } })));
@@ -261,12 +258,7 @@
 
   function ciz(kap) {
     if (durum.mod === 'envanter') { envanter(kap); return; }
-    kap.appendChild(el('p', { class: 'gu-giris' }, 'Burada kendi güçlü yanlarını görürsün. Hiçbir şey başkasıyla kıyaslanmaz.'));
-    var sol = el('div', { class: 'yigin genis' }), sag = el('div', { class: 'yigin genis' });
-    sol.appendChild(gucluKart());
-    sag.appendChild(tanKart());
-    sag.appendChild(paylasKart());
-    kap.appendChild(el('div', { class: 'izgara iki' }, sol, sag));
+    kap.appendChild(ui.sutunlu([gucluKart(), paylasKart(), tanKart()]));   // iki sütuna yükseklik dengeli dağılır (geniş ekranda boş sütun kalmaz)
   }
 
   /* Bugün ekranı için küçük, sakin kart: yalnız güçlü yan varsa. */

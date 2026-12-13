@@ -93,6 +93,7 @@ var DOSYALAR = [
   'js/veli/veli.js',
   'js/ogretmen/ogretmen.js',
   'veri/ilanlar.json',
+  'veri/ipuclari.json',
   'veri/konular.json',
   'veri/sinavlar.json',
   'veri/sorular.json',

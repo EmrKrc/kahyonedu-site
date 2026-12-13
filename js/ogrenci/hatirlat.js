@@ -39,8 +39,8 @@
     var saatPlan = ui.girdi({ tur: 'time', deger: '19:00' }), saatPazar = ui.girdi({ tur: 'time', deger: '20:00' }), durum = el('p', { class: 'ikincil', role: 'status' });
     function saat(g, yedek) { return /^\d{2}:\d{2}$/.test(g.value) ? g.value : yedek; }
     var plan = planOlaylari('19:00');
-    var k = ui.kart('Takvimine hatırlatma ekle',
-      el('p', 'Haftalık planını ve Pazar akşamı özet hatırlatmasını telefonunun takvimine ekleyebilirsin. Hatırlatmayı takvim uygulaman yapar; Çalışma Masası bildirim göndermez, bir şey kaydetmez.'),
+    var k = ui.kart(ui.baslik('zil', 'Takvimine hatırlatma ekle'),
+      ui.neden('Planını ve Pazar özetini telefonunun takvimine ekle.', 'Hatırlatmayı takvim uygulaman yapar; Çalışma Masası bildirim göndermez, bir şey kaydetmez.', { ad: 'Kim hatırlatır?' }),
       ui.alan('Çalışma saati', saatPlan, { ipucu: 'Plandaki her gün için haftalık tekrarlanan bir olay oluşur (10 dakika önceden hatırlatır).' }),
       el('div', { class: 'dugmeler' }, ui.dugme('Haftalık planı indir (.ics)', { tur: 'ikinci', simge: 'indir', kapali: !plan.length, tikla: function () {
         var O = planOlaylari(saat(saatPlan, '19:00'));

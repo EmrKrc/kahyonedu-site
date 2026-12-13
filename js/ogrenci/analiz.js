@@ -117,8 +117,8 @@
     return O.slice(0, 3);
   }
   function oneriKart(O) {
-    var kart = el('section', { class: 'kart vurgu', 'aria-label': 'Bu hafta neye bakmalı' }, el('h2', { class: 'kart-baslik' }, 'Bu hafta neye bakmalı?'));
-    if (!O.length) { kart.appendChild(el('p', 'Şu an öne çıkan bir şey yok. Kayıtların arttıkça burada en çok üç somut öneri görürsün.')); return kart; }
+    var kart = el('section', { class: 'kart vurgu', 'aria-label': 'Bu hafta neye bakmalı' }, ui.baslik('lamba', 'Bu hafta neye bakmalı?'));
+    if (!O.length) { kart.appendChild(ui.davet({ simge: 'tik', metin: 'Şu an öne çıkan bir şey yok. Kayıtların arttıkça en çok üç öneri görürsün.' })); return kart; }
     kart.appendChild(el('ol', { class: 'tk-oneri' }, O.map(function (o) {
       return el('li', el('h3', o.baslik), el('p', { class: 'ikincil' }, o.neden),
         el('div', { class: 'dugmeler' }, o.eylemler.map(function (e, i) { return ui.dugme(e[0], { tur: i ? 'sade' : 'ikinci', simge: e[1], tikla: e[2] }); })));
@@ -128,10 +128,10 @@
 
   /* ---------- konu başarısı ---------- */
   function konuKart(konular) {
-    var kart = el('section', { class: 'kart', 'aria-label': 'Konu başarısı' }, el('h2', { class: 'kart-baslik' }, 'Konu başarısı'));
-    kart.appendChild(el('p', { class: 'ikincil' }, 'Başarı = doğru / (doğru + yanlış + boş). Yalnız son 30 günde en az ' + ESIK + ' sorusu olan konu değerlendirilir; son 10 günün kayıtları iki kat sayılır. %50 altı öncelikli, %50–70 gelişiyor, %70 ve üstü iyi.'));
+    var kart = el('section', { class: 'kart', 'aria-label': 'Konu başarısı' }, ui.baslik('analiz', 'Konu başarısı'));
+    kart.appendChild(ui.neden('Son 30 günde en az ' + ESIK + ' soru çözdüğün konular.', 'Başarı = doğru / (doğru + yanlış + boş). Son 10 günün kayıtları iki kat sayılır. %50 altı öncelikli, %50–70 gelişiyor, %70 ve üstü iyi.', { ad: 'Nasıl hesaplanır?' }));
     if (!konular.length) {
-      kart.appendChild(ui.bilgi('Son 30 günde konusu seçilmiş test kaydın yok. Test kaydında konuyu da seçersen konu konu değerlendirebiliriz; bir konuda ' + ESIK + ' soru birikince sonuç burada görünür.'));
+      kart.appendChild(ui.kutu('ipucu', 'Test kaydında konuyu da seç', 'Bir konuda ' + ESIK + ' soru birikince sonucu burada görünür.'));
       return kart;
     }
     var onc = konular.filter(function (k) { return k.durum === 'oncelikli'; }), gel = konular.filter(function (k) { return k.durum === 'gelisiyor'; }),
@@ -157,7 +157,7 @@
       if (L.length > 12) kart.appendChild(el('p', { class: 'ikincil' }, (L.length - 12) + ' konu daha bu grupta.'));
     }
     grup('Gelişiyor', gel, null); grup('İyi', iyi, 'iyi');
-    if (!onc.length && !gel.length && !iyi.length) kart.appendChild(ui.bilgi('Henüz ' + ESIK + ' soruya ulaşan konu yok; bu yüzden etiket vermiyoruz. Aşağıda hangi konuda kaç soru kaldığını görebilirsin.'));
+    if (!onc.length && !gel.length && !iyi.length) kart.appendChild(ui.kutu('ipucu', 'Henüz ' + ESIK + ' soruya ulaşan konu yok', 'Hangi konuda kaç soru kaldığı aşağıda.'));
     if (az.length) kart.appendChild(ui.akordeon('Veri az (' + az.length + ' konu)', [
       el('p', { class: 'ikincil' }, 'Az soruyla yüzde çok oynar; ' + ESIK + ' soruya ulaşmadan bu konulara etiket vermiyoruz.'),
       el('div', { class: 'liste' }, az.slice(0, 40).map(function (k) {
@@ -201,7 +201,7 @@
     if (enCokDers) c.push('Son 30 günde en çok vakit verdiğin ders: ' + enCokDers.ad + ' (' + T.dkYaz(enCokDers.sure) + ').');
     if (hic.length && (hepsiTest.length || enCokDers)) c.push('Henüz hiç kayıt girmediğin dersler: ' + hic.slice(0, 4).join(', ') + (hic.length > 4 ? ' ve ' + (hic.length - 4) + ' ders daha' : '') + '.');
     else if (enEski && dersler.length > 1 && T.gunFark(T.bugun(), enEski.son) >= 3) c.push('En az dokunduğun ders: ' + enEski.ad + ' (son kayıt ' + T.goreli(enEski.son) + ').');
-    if (c.length) kart.appendChild(ui.bilgi(c.map(function (x) { return el('p', x); })));
+    if (c.length) kart.appendChild(ui.kutu('ipucu', null, el('div', { class: 'yigin sik' }, c.map(function (x) { return el('p', x); }))));
     return kart;
   }
 
@@ -236,14 +236,14 @@
 
   function ciz(kap) {
     if (!S.aktif()) {
-      kap.appendChild(ui.bos({ simge: 'analiz', baslik: 'Önce sınavını seç', metin: 'Sınavını seçip test kaydı girdikçe burada hangi konuya bakman gerektiğini görürsün.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Ayarlara git', tikla: function () { CM.ekran.git('ayarlar'); } } : null }));
+      kap.appendChild(ui.bos({ simge: 'analiz', baslik: 'Önce sınavını seç', metin: 'Test kaydı girdikçe hangi konuya bakman gerektiği burada görünür.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Ayarlara git', tikla: function () { CM.ekran.git('ayarlar'); } } : null }));
       return;
     }
     var hepsi = testler(), bugun = T.bugun(), esik = T.ekle(bugun, -(PENCERE - 1)), gunler = V.al('gunler', {}) || {};
     var sureVar = Object.keys(gunler).some(function (iso) { return iso >= esik && gunler[iso] && gunler[iso].dk > 0; });
     if (!hepsi.length && !sureVar) {
       kap.appendChild(el('section', { class: 'kart' }, ui.bos({ simge: 'analiz', baslik: 'Analiz için kayıt gerekiyor',
-        metin: 'Çözdüğün testleri konusuyla birlikte yazdıkça burada hangi konuya öncelik vermen gerektiğini görürsün. Bir konunun değerlendirilmesi için son 30 günde en az ' + ESIK + ' soru gerekir.',
+        metin: 'Testlerini konusuyla yaz; bir konuda ' + ESIK + ' soru birikince önceliğin burada görünür.',
         eylem: { ad: 'Test kaydı gir', tikla: function () { CM.ekran.git('test', { kaynak: 'analiz' }); } } })));
       return;
     }
@@ -253,11 +253,11 @@
     var sag = el('div', { class: 'yigin genis' }, dersKart(hepsi));
     if (hepsi.length) sag.appendChild(egilimKart(hepsi));
     var yl = (V.al('yanlislar', []) || []).filter(function (k) { return k && gunu(k) >= esik; }), dag = takip.nedenDagilim ? takip.nedenDagilim(yl, 'Yanlış nedeni dağılımı') : null;
-    sag.appendChild(ui.kart('Yanlış nedenleri', dag ? [dag, el('p', { class: 'ikincil' }, 'Son 30 günde nedenini işaretlediğin yanlışlar.')] :
-      el('p', { class: 'ikincil' }, 'Test kaydından sonra yanlışlarının nedenini seçersen son 30 günün dağılımını burada görürsün.'),
-      el('div', ui.dugme('Yanlış defterine git', { tur: 'sade', simge: 'not', tikla: function () { CM.ekran.git('test', 'yanlis'); } }))));
+    var defter = function () { CM.ekran.git('test', 'yanlis'); };
+    sol.appendChild(ui.kart(ui.baslik('not', 'Yanlış nedenleri'),   // sol sütun kısa kalmasın: dağılım konu başarısının altında durur dag ? [dag, el('p', { class: 'ikincil' }, 'Son 30 günde nedenini işaretlediğin yanlışlar.'), el('div', ui.dugme('Yanlış defterine git', { tur: 'sade', simge: 'not', tikla: defter }))] :
+      ui.davet({ simge: 'not', metin: 'Yanlışının nedenini seç; son 30 günün dağılımı burada görünür.', eylem: { ad: 'Yanlış defterine git', tikla: defter } })));
     kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, sol, sag)));
-    kap.appendChild(el('p', { class: 'ikincil' }, 'Bu ekran yalnız senin kayıtlarından hesaplanır. Başka öğrencilerle kıyas, sıralama ya da puan tahmini yoktur.'));
+    kap.appendChild(el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Yalnız senin kayıtlarından hesaplanır; kıyas, sıralama ya da puan tahmini yok.')));
   }
 
   CM.ekran.kaydet({ kod: 'analiz', ad: 'Analiz', simge: 'analiz', sira: 80, grup: 'daha', ciz: ciz });
