@@ -1064,23 +1064,24 @@
   }
 
   /* Kod + karekod penceresi. 2 dakika sonra kendiliğinden gizlenir. */
-  function kodGoster(kod, baslikMetin) {
+  function kodGoster(kod, baslikMetin, verYolu) {
     var ui = CM.ui, el = ui.el;
     var url = 'https://kahyonmasa.com.tr/#bagla=' + kod;
     var qr = el('div', { class: 'es-qr', role: 'img', 'aria-label': 'Eşitleme karekodu', style: 'display:flex;justify-content:center;background:#fff;padding:8px;border-radius:12px;width:max-content;max-width:100%;margin:0 auto' }), svg = CM.qr && CM.qr.svg ? CM.qr.svg(url, { kenar: 2, boyut: 220, duzey: 'M', etiket: 'Eşitleme karekodu' }) : null;
     if (svg) qr.innerHTML = svg; else qr.hidden = true;
     var kodEl = el('p', { class: 'es-kod', style: 'font:600 1.35rem/1.5 ui-monospace,Consolas,monospace;letter-spacing:.06em;word-break:break-all;text-align:center;margin:8px 0', 'aria-label': 'Kurtarma kodu' }, kod);
     var icerik = el('div', { class: 'yigin' },
-      el('p', 'Başka cihazında Çalışma Masası’nı aç; Ayarlar › “Başka cihazımda devam et” bölümünden bu kodu yaz ya da karekodu okut.'),
+      el('p', 'Diğer cihazında kahyonmasa.com.tr’yi aç, “Başka cihazımdaki masamı getir”i seç; bu karekodu okut ya da kodu yaz. Telefon, tablet, bilgisayar: hepsi aynı kodla bağlanır.'),
       qr, kodEl,
       ui.bilgi('Kodu kimseyle paylaşma; ekran görüntüsü alma. Kodu kaybedersen kayıtların bu cihazda durur ama biz de açamayız; bir yere yazıp sakla.', 'uyari'),
-      el('p', { class: 'ikincil' }, 'Telefonun kamerasıyla okut, çıkan bağlantıya dokun; masa açılır ve onay sorar. Bağlantı kameranın küçük penceresinde açılırsa “Chrome’da aç” (iPhone’da “Safari’de aç”) seç.'),
+      el('p', { class: 'ikincil' }, 'Telefonun kamerasıyla da okutabilirsin: çıkan bağlantıya dokun, masa açılır ve onay sorar.'),
+      verYolu && g.matchMedia && g.matchMedia('(pointer: coarse)').matches ? el('div', { class: 'dugmeler' }, ui.dugme('Bilgisayarın ekranındaki karekodu okut', { tur: 'ikinci', simge: 'telefon', tikla: function () { p.kapat(); verAkisi(); } })) : null,
       el('p', { class: 'ikincil es-gizle', 'aria-live': 'polite' }, 'Bu pencere 2 dakika sonra kendiliğinden gizlenir.'));
-    var p = ui.pencere({ baslik: baslikMetin || 'Kurtarma kodun', icerik: icerik, eylemler: [{ ad: 'Yazdım, kapat', tur: 'ana' }] });
+    var p = ui.pencere({ baslik: baslikMetin || 'Bağlantı kodun', icerik: icerik, eylemler: [{ ad: 'Kapat', tur: 'ana' }] });
     var zaman = setTimeout(function () {
       if (!kodEl.isConnected) return;
       kodEl.textContent = 'Kod gizlendi.'; kodEl.style.letterSpacing = 'normal'; qr.hidden = true;
-      var n = icerik.querySelector('.es-gizle'); if (n) n.textContent = 'Yeniden göstermek için Ayarlar’daki “Kurtarma kodunu göster” düğmesini kullan.';
+      var n = icerik.querySelector('.es-gizle'); if (n) n.textContent = 'Yeniden göstermek için Ayarlar › Cihazlarım › “Yeni cihaz bağla”.';
     }, 120000);
     p.bitti.then(function () { clearTimeout(zaman); });
     return p;
@@ -1097,9 +1098,9 @@
     var telDugme = ui.dugme('Telefonumdan bağla', { tur: 'ikinci', simge: 'telefon', tikla: function () { kamKapat(); pen.kapat({ esles: true }); } }), pen = null;
     return new Promise(function (coz2) {
       var p = pen = ui.pencere({
-        baslik: 'Başka cihazdan al',
-        icerik: [el('p', 'Diğer cihazında Ayarlar › “Başka cihazımda devam et” bölümündeki kodu yaz. Tireleri kendiliğinden koyarız.'), ui.alan('Kurtarma kodu', girdi), hata].concat(ek).concat([
-          el('p', { class: 'ikincil' }, 'Kodu yazmak uzun mu geldi? Masan telefonundaysa bu cihazı telefonundan bağla.'), el('div', { class: 'dugmeler' }, telDugme),
+        baslik: 'Masamı getir',
+        icerik: [el('p', 'Diğer cihazında Ayarlar › Cihazlarım › “Yeni cihaz bağla”ya bas; çıkan karekodu bu cihazla okut ya da kodu yaz. Tireleri kendiliğinden koyarız.'), ui.alan('Bağlantı kodu', girdi), hata].concat(ek).concat([
+          el('p', { class: 'ikincil' }, 'Bu cihazda kamera yoksa (bilgisayar): karekodu burada göster, telefonunla okut.'), el('div', { class: 'dugmeler' }, telDugme),
           el('p', { class: 'ikincil' }, 'iPhone’da karekodu telefonun kamera uygulamasıyla okutman yeterli; çıkan bağlantıya dokununca masa açılır. Kayıtların bu cihazdakilerle birleşir, hiçbiri silinmez.')]),
         eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: null }, { ad: 'Getir', tur: 'ana', tikla: function () {
           var c = kodCoz(girdi.value);
@@ -1203,7 +1204,7 @@
       if (svg) qr.innerHTML = svg; else qr.hidden = true;
       var kodEl = el('p', { class: 'es-kod', style: 'font:600 1.35rem/1.5 ui-monospace,Consolas,monospace;letter-spacing:.06em;word-break:break-all;text-align:center;margin:8px 0', 'aria-label': 'Geçici bağlama kodu' }, h.kod || '');
       var icerik = el('div', { class: 'yigin' },
-        el('p', 'Telefonunda Çalışma Masası’nı aç: Ayarlar › “Başka cihazımda devam et” › “Başka cihaza ver”. Oradan bu karekodu okut ya da alttaki kodu yaz.'),
+        el('p', 'Telefonunda masayı aç: Ayarlar › Cihazlarım › “Yeni cihaz bağla” › “Bilgisayarın ekranındaki karekodu okut”. Bu karekodu okut ya da alttaki kodu yaz.'),
         qr, kodEl, durumEl, sayacEl,
         ui.bilgi('Bu kod yalnız 5 dakika geçerli ve bir kez kullanılır. Yalnız kendi telefonunla okut; kimseye gönderme.', 'uyari'),
         el('p', { class: 'ikincil' }, 'Karekodu telefonunun kamera uygulamasıyla da okutabilirsin; çıkan bağlantıya dokununca masa açılır ve onay sorar.'));
@@ -1235,7 +1236,7 @@
     var kutu = el('input', { type: 'checkbox', id: 'esVerOnay', style: 'width:24px;height:24px;flex:none' });
     var p = ui.pencere({
       baslik: 'Başka cihaza ver',
-      icerik: [el('p', onKod ? 'Bu kod, kendi bilgisayarının ekranındaki kodla aynı mı? Harf harf karşılaştır.' : 'Diğer cihazında “Başka cihazdan al” › “Telefonumdan bağla”yı seç. Ekranında çıkan karekodu okut ya da kodu buraya yaz.'),
+      icerik: [el('p', onKod ? 'Bu kod, kendi bilgisayarının ekranındaki kodla aynı mı? Harf harf karşılaştır.' : 'Diğer cihazında “Başka cihazımdaki masamı getir”i seç ve karekodu orada göster. Ekranında çıkan karekodu okut ya da kodu buraya yaz.'),
         ui.alan('Diğer cihazın ekranındaki kod', girdi), hata].concat(kam.ek).concat([
         ui.bilgi('Masanı yalnız kendi cihazına ver. Biri sana bir kod ya da bağlantı gönderdiyse verme; o kişi bütün kayıtlarını görür.', 'uyari'),
         el('label', { for: 'esVerOnay', style: 'display:flex;gap:12px;align-items:flex-start;min-height:44px;cursor:pointer' }, kutu, el('span', 'Bu kod şu an kendi cihazımın ekranında yazıyor'))]),
@@ -1287,7 +1288,7 @@
       var p = ui.pencere({
         baslik: 'Velinle birlikte aç',
         icerik: [el('p', 'Bu özelliği velinle birlikte aç.'), el('p', 'Kayıtların kilitli olarak sunucumuza gider; kilidin anahtarı yalnız sende kalır.'),
-          el('label', { for: 'esVeli', style: 'display:flex;gap:12px;align-items:flex-start;min-height:44px;cursor:pointer' }, kutu, el('span', 'Velim bu cihazlar arası eşitlemeyi biliyor ve onaylıyor'))],
+          el('label', { for: 'esVeli', style: 'display:flex;gap:12px;align-items:flex-start;min-height:44px;cursor:pointer' }, kutu, el('span', 'Velim cihazlarımın bağlanmasını biliyor ve onaylıyor'))],
         eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: 'Devam', tur: 'ana', tikla: function () { if (!kutu.checked) { kutu.focus(); return false; } }, deger: true }]
       });
       var ana = p.alt.lastChild; ana.disabled = true;
@@ -1297,12 +1298,12 @@
   }
   async function acAkisi() {
     var ui = CM.ui, onay = { tarih: new Date().toISOString().slice(0, 10), veli: false };
-    if (!(await sifreSor('Eşitlemeyi açmak için', 'Açınca kurtarma kodun gösterilir. Devam etmek için profil şifreni yaz.'))) return false;
+    if (!(await sifreSor('Cihazlarını bağlamak için', 'Açınca bağlantı kodun gösterilir. Devam etmek için profil şifreni yaz.'))) return false;
     if (veliGerek()) { if (!(await veliPenceresi())) return false; onay.veli = true; }
-    ui.bildir('Eşitleme açılıyor…', { sure: 2500 });
+    ui.bildir('Bağlanıyor…', { sure: 2500 });
     var s = await E.ac(onay);
-    if (s.durum !== 'tamam') { ui.pencere({ baslik: 'Eşitleme açılamadı', icerik: [CM.ui.el('p', sonucMetni(s.durum === 'bekliyor' || s.durum === 'cevrimdisi' ? 'ag' : s.durum)), CM.ui.el('p', { class: 'ikincil' }, 'Kayıtların bu cihazda aynen duruyor.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return false; }
-    kodGoster(s.kod, 'Kurtarma kodun');
+    if (s.durum !== 'tamam') { ui.pencere({ baslik: 'Bağlanamadı', icerik: [CM.ui.el('p', sonucMetni(s.durum === 'bekliyor' || s.durum === 'cevrimdisi' ? 'ag' : s.durum)), CM.ui.el('p', { class: 'ikincil' }, 'Kayıtların bu cihazda aynen duruyor.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return false; }
+    kodGoster(s.kod, 'Diğer cihazlarını bağla', true);
     return true;
   }
 
@@ -1313,53 +1314,61 @@
   /* Ayarlar kartı. İçerik, durum IndexedDB'den okunduktan sonra çizilir; durum olaylarıyla tazelenir. */
   E.kart = function () {
     var ui = CM.ui, el = ui.el;
-    var kart = el('section', { class: 'kart', id: 'bolum-esitle', 'aria-label': 'Başka cihazımda devam et' });
+    var kart = el('section', { class: 'kart', id: 'bolum-esitle', 'aria-label': 'Cihazlarım' });
     var govde = el('div', { class: 'yigin sik' }), sonDurum = null, iptal = null, saatZaman = null;
-    kart.appendChild(ui.baslik('telefon', 'Başka cihazımda devam et', { tabindex: '-1' })); kart.appendChild(govde);
+    kart.appendChild(ui.baslik('telefon', 'Cihazlarım', { tabindex: '-1' })); kart.appendChild(govde);
 
     function dugmeler() { var a = el('div', { class: 'dugmeler' }); [].slice.call(arguments).forEach(function (x) { if (x) a.appendChild(x); }); return a; }
     function ciz(d, yedekL) {
       yedekL = yedekL || []; sonDurum = d; ui.bosalt(govde);
       if (!d) {
-        govde.appendChild(el('p', 'Kayıtların kilitli olarak sunucumuza gider; biz bile içini okuyamayız.'));
-        govde.appendChild(nedenSatir('Kayıtların cihazında bir kodla kilitlenir ve öyle gönderilir; kodu yalnız sen bilirsin. Kodu başka cihazına yazınca kayıtlar orada açılır. Fotoğraflar, görünüm ve ses ayarları gitmez. Kodu kaybedersen biz de açamayız. İstediğin an kapatabilirsin; kapatınca sunucudaki kopya silinir.'));
-        govde.appendChild(dugmeler(ui.dugme('Eşitlemeyi aç', { tur: 'ana', simge: 'telefon', tikla: function () { acAkisi().then(yukle); } }),
-          ui.dugme('Başka cihazdan al', { tur: 'ikinci', simge: 'yukle', tikla: function () { katilSifre().then(function (ok) { if (ok) return kodGir().then(function (s) { if (s) katildiBildir(); }); }).then(yukle); } }),
-          ui.dugme('Telefonumdan bağla', { tur: 'ikinci', simge: 'telefon', tikla: function () { katilSifre().then(function (ok) { if (ok) return eslesPencere().then(function (s) { if (s) katildiBildir(); }); }).then(yukle); } })));
-        govde.appendChild(el('p', { class: 'ikincil' }, 'Masan telefonundaysa “Telefonumdan bağla”yı seç: bu ekranda çıkan karekodu telefonunla okutman yeter, uzun kod yazmazsın.'));
+        govde.appendChild(el('p', 'Masanı telefonda, tablette ve bilgisayarda aynı anda kullan. Bir kez bağla; sonra her şey kendiliğinden aynı kalır.'));
+        govde.appendChild(dugmeler(ui.dugme('Cihaz bağla', { tur: 'ana', simge: 'telefon', tikla: function () { baglaSecim().then(yukle); } })));
+        govde.appendChild(nedenSatir('Kayıtların bu cihazda kilitlenir, öyle gönderilir; anahtar yalnız sende. Biz bile içini okuyamayız. Fotoğraflar ve görünüm ayarları gitmez. İstediğin an kapatırsın.'));
         return;
       }
       var bilgi = E.durum(), kod = bilgi.kod, metin = DURUM_METIN[kod] || 'Eşitlendi';
       if (kod === 'kapali') metin = d.kopuk ? DURUM_METIN.kopuk : (d.duraklat ? DURUM_METIN.duraklat : 'Eşitlendi');
       if (d.kopuk) metin = DURUM_METIN.kopuk; else if (d.duraklat) metin = DURUM_METIN.duraklat;
       var sonMs = Math.max(d.son || 0, bilgi.son || 0);
-      govde.appendChild(el('p', { 'aria-live': 'polite' }, el('b', 'Durum: '), metin, ' · ', el('b', 'son eşitleme: '), goreli(sonMs)));
+      govde.appendChild(el('p', { 'aria-live': 'polite' }, el('b', d.duraklat ? metin : 'Bağlı'), ' · son güncelleme: ', goreli(sonMs)));
       var sorun = d.kopuk ? SORUN_METIN.kopuk : (d.duraklat ? SORUN_METIN.duraklat : SORUN_METIN[kod]);
       if (sorun) govde.appendChild(ui.bilgi(sorun, 'uyari'));
-      if (!d.kopuk && !d.duraklat) govde.appendChild(el('p', 'Kendiliğinden eşitlenir: yazdığın her şey birkaç saniyede diğer cihazına gider. Düğmeye basman gerekmez.'));
-      govde.appendChild(el('p', { class: 'ikincil' }, 'Kayıtların bu cihazda kilitlenip gönderilir; anahtar sende kalır. Yanlış soru fotoğrafları eşitlenmez.'));
       if (d.kopuk) {
-        govde.appendChild(dugmeler(ui.dugme('Tamam, eşitlemeyi bu cihazda kapat', { tur: 'ana', tikla: function () { E.cihazdanKaldir().then(yukle); } })));
+        govde.appendChild(dugmeler(ui.dugme('Tamam, bu cihazda bağlantıyı kapat', { tur: 'ana', tikla: function () { E.cihazdanKaldir().then(yukle); } })));
         return;
       }
+      if (!d.duraklat) govde.appendChild(el('p', 'Bütün cihazların kendiliğinden aynı kalır; düğmeye basman gerekmez.'));
       var b = [];
-      if (d.duraklat) b.push(ui.dugme('Eşitlemeyi sürdür', { tur: 'ana', tikla: function () { E.surdur().then(yukle); } }));
-      else b.push(ui.dugme('Şimdi eşitle', { tur: 'ikinci', simge: 'tekrar', tikla: function () { ui.bildir('Eşitleniyor…', { sure: 1500 }); E.esitle().then(function (s) { yukle(); if (s.durum === 'tamam') ui.bildir('Eşitlendi.'); }); } }));
-      b.push(ui.dugme('Kurtarma kodunu göster', { tur: 'ikinci', simge: 'kilit', tikla: function () {
-        sifreSor('Kodu göstermek için', 'Kodu yalnız sen görmelisin. Çevrende kimse bakmıyorsa devam et.').then(function (ok) { if (ok) E.kod().then(function (k) { if (k) kodGoster(k, 'Kurtarma kodun'); }); });
-      } }));
-      if (!d.duraklat) b.push(ui.dugme('Başka cihaza ver', { tur: 'ikinci', simge: 'telefon', tikla: function () { verAkisi(); } }));
+      if (d.duraklat) b.push(ui.dugme('Sürdür', { tur: 'ana', tikla: function () { E.surdur().then(yukle); } }));
+      else b.push(ui.dugme('Yeni cihaz bağla', { tur: 'ana', simge: 'telefon', tikla: yeniCihaz }));
       govde.appendChild(dugmeler.apply(null, b));
-      var dokunmatik = !!(g.matchMedia && g.matchMedia('(pointer: coarse)').matches);
-      govde.appendChild(el('p', { class: 'ikincil' }, dokunmatik
-        ? 'Kodu bir kâğıda yazıp sakla. Bilgisayarını bağlamak için “Başka cihaza ver”i seç ve bilgisayarının ekranındaki karekodu okut.'
-        : 'Kodu bir kâğıda yazıp sakla. Telefonunu bağlamak için telefonda “Başka cihazdan al”ı seç ve “Kurtarma kodunu göster” ile bu ekranda çıkan karekodu okut.'));
       govde.appendChild(ui.akordeon('Daha fazlası', el('div', { class: 'yigin sik' },
+        d.duraklat ? null : dugmeler(ui.dugme('Şimdi güncelle', { tur: 'ikinci', simge: 'tekrar', tikla: function () { ui.bildir('Güncelleniyor…', { sure: 1500 }); E.esitle().then(function (s) { yukle(); if (s.durum === 'tamam') ui.bildir('Güncel.'); }); } })),
         dugmeler(ui.dugme('Kodu yenile', { tur: 'ikinci', tikla: yenileAkis })),
-        el('p', { class: 'ikincil' }, 'Kodu yenilersen eski kod ve diğer cihazların bağı kopar.'),
-        yedekL.length ? el('p', 'Bir eşitlemeden sonra bir şeyler yanlış göründüyse, kayıtlarını eşitlemeden hemen önceki hâline döndürebilirsin.') : null,
-        yedekL.length ? dugmeler(ui.dugme('Eşitlemeden önceki hâle dön', { tur: 'ikinci', tikla: geriDonAkis })) : null,
-        dugmeler(ui.dugme('Eşitlemeyi kapat', { tur: 'tehlike', tikla: kapatAkis })))));
+        el('p', { class: 'ikincil' }, 'Kodu yenilersen diğer cihazların bağı kopar; onları yeni kodla yeniden bağlarsın.'),
+        yedekL.length ? el('p', 'Bir güncellemeden sonra bir şey yanlış göründüyse kayıtlarını önceki hâline döndürebilirsin.') : null,
+        yedekL.length ? dugmeler(ui.dugme('Önceki hâle dön', { tur: 'ikinci', tikla: geriDonAkis })) : null,
+        dugmeler(ui.dugme('Bağlantıyı kapat', { tur: 'tehlike', tikla: kapatAkis })))));
+    }
+    /* Bağlı değilken tek düğme: masan başka cihazda varsa oradan alır, yoksa bu cihazı ilk cihaz yapıp kodu gösterir. */
+    function baglaSecim() {
+      return new Promise(function (coz) {
+        var p = ui.pencere({ baslik: 'Cihaz bağla', icerik: [el('p', 'Masan başka bir cihazında da açık mı?')],
+          eylemler: [{ ad: 'Hayır, ilk cihazım bu', tur: 'ikinci', deger: 'ilk' }, { ad: 'Evet, oradan getir', tur: 'ana', deger: 'getir' }] });
+        p.bitti.then(function (v) {
+          if (v === 'ilk') return acAkisi().then(coz, coz);
+          if (v === 'getir') return katilSifre().then(function (ok) { if (ok) return kodGir().then(function (s) { if (s) katildiBildir(); }); }).then(coz, coz);
+          coz();
+        });
+      });
+    }
+    /* Bağlıyken: kodu ve karekodu gösterir; dokunmatik cihazda bilgisayarın ekranındaki karekodu okutma yolu da sunar. */
+    function yeniCihaz() {
+      sifreSor('Yeni cihaz bağlamak için', 'Kod yalnız senin cihazların içindir. Devam etmek için profil şifreni yaz.').then(function (ok) {
+        if (!ok) return;
+        E.kod().then(function (k) { if (k) kodGoster(k, 'Yeni cihaz bağla', true); });
+      });
     }
     function yukle() { return Promise.all([E.durumOku(), E.yedekListe()]).then(function (r) { ciz(r[0], r[1]); }); }
     function yenileAkis() {
@@ -1420,8 +1429,8 @@
       setTimeout(function () {
         E.durumOku().then(function (d) {
           var ui = CM.ui, el = ui.el;
-          if (kodCoz(ver).hata) { ui.pencere({ baslik: 'Kod hatalı görünüyor', icerik: [el('p', 'Karekoddan gelen kod okunamadı. Kodu elle yazmayı dene: Ayarlar › “Başka cihaza ver”.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
-          if (!d || d.kopuk) { ui.pencere({ baslik: 'Bu cihazda eşitleme açık değil', icerik: [el('p', 'Masanı başka cihaza verebilmek için bu cihazda eşitleme açık olmalı. Ayarlar › “Başka cihazımda devam et” bölümünden “Eşitlemeyi aç”, sonra diğer cihazında yeni kod al.'), el('p', { class: 'ikincil' }, 'Masan başka bir tarayıcıda ya da ana ekrandaki uygulamadaysa, kodu oradan Ayarlar › “Başka cihaza ver” ile yaz.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
+          if (kodCoz(ver).hata) { ui.pencere({ baslik: 'Kod hatalı görünüyor', icerik: [el('p', 'Karekoddan gelen kod okunamadı. Kodu elle yazmayı dene: Ayarlar › Cihazlarım › “Yeni cihaz bağla”.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
+          if (!d || d.kopuk) { ui.pencere({ baslik: 'Bu cihaz henüz bağlı değil', icerik: [el('p', 'Masanı başka cihaza verebilmek için önce bu cihazı bağla: Ayarlar › Cihazlarım › “Cihaz bağla”.'), el('p', { class: 'ikincil' }, 'Masan başka bir tarayıcıda ya da ana ekrandaki uygulamadaysa, kodu oradan Ayarlar › Cihazlarım › “Yeni cihaz bağla” ile göster.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
           verAkisi(ver);
         });
       }, 900);
@@ -1434,7 +1443,7 @@
         if (acik) { if (kod) ui.pencere({ baslik: 'Eşitleme zaten açık', icerik: [el('p', 'Bu cihazda eşitleme zaten açık. Başka bir koda bağlanmak için önce Ayarlar’dan “Eşitlemeyi kapat”.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
         if (kod) {
           var c = kodCoz(kod);
-          if (c.hata) { ui.pencere({ baslik: 'Kod hatalı görünüyor', icerik: [el('p', 'Karekoddan gelen kod okunamadı. Kodu elle yazmayı dene: Ayarlar › “Başka cihazdan al”.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
+          if (c.hata) { ui.pencere({ baslik: 'Kod hatalı görünüyor', icerik: [el('p', 'Karekoddan gelen kod okunamadı. Kodu elle yazmayı dene: “Başka cihazımdaki masamı getir”.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
           var p = ui.pencere({ baslik: 'Başka cihazındaki masa bu cihaza gelsin mi?', icerik: [el('p', 'Kayıtların bu cihazdakilerle birleşir; hiçbiri silinmez. Sonra iki cihaz birbirine eşitlenir.')],
             eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: 'Evet, getir', tur: 'ana', deger: true }] });
           p.bitti.then(function (v) {

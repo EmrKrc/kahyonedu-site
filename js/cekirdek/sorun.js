@@ -133,17 +133,15 @@
     if (ayarDugme) yedekPanel.appendChild(el('div', { class: 'dugmeler' }, ayarDugme));
     yedekPanel.appendChild(el('p', { class: 'sb-not' }, 'Yedek dosyası e-postaya kendiliğinden eklenmez. Dosyayı bize göndermek istersen yalnız sen karar verirsin; 18 yaşından küçüksen velinle birlikte karar ver. Çoğu zaman geri yükleme için bize göndermen gerekmez.'));
 
-    /* teknik bilgi satırları */
-    var tekKap = el('fieldset', { class: 'sb-grup' },
-      el('legend', null, 'E-postaya eklenecek teknik bilgi'),
-      el('p', { class: 'sb-not' }, 'Sorunu bulmamıza yarar. İstemediğin satırın işaretini kaldır; o satır gönderilmez.'));
-    S.forEach(function (x) {
-      var c = el('input', { type: 'checkbox', checked: '' });
-      c.checked = true;
-      c.addEventListener('change', function () { secili[x.kod] = c.checked; guncelle(); });
-      tekKap.appendChild(el('label', { class: 'sb-satir' }, c, el('span', null, x.et + ': ', el('b', null, x.deger))));
-    });
-    tekKap.appendChild(el('p', { class: 'sb-not' }, 'Hiçbir zaman eklenmez: kayıtların, notların, sınav sonuçların, adın, okulun. Tam tarayıcı kimliği de gönderilmez.'));
+    /* teknik bilgi: tek seçim; ayrıntısı isteyene açılır */
+    var tekKutu = el('input', { type: 'checkbox', checked: '' }); tekKutu.checked = true;
+    tekKutu.addEventListener('change', function () { S.forEach(function (x) { secili[x.kod] = tekKutu.checked; }); guncelle(); });
+    var tekKap = el('div', { class: 'sb-grup' },
+      el('label', { class: 'sb-satir' }, tekKutu, el('span', null, 'Cihaz bilgisini ekle (masa sürümü, tarayıcı). Sorunu bulmamıza yardım eder.')),
+      el('details', { class: 'kt-neden' }, el('summary', null, 'Neler eklenir?'),
+        el('div', { class: 'kt-neden-ic' },
+          el('ul', null, S.map(function (x) { return el('li', null, x.et + ': ', el('b', null, x.deger)); })),
+          el('p', { class: 'sb-not' }, 'Hiçbir zaman eklenmez: kayıtların, notların, sınav sonuçların, adın, okulun.'))));
 
     var kopyala = el('button', { type: 'button', class: 'dugme ikinci' }, 'Metni kopyala');
     kopyala.addEventListener('click', function () {
@@ -158,7 +156,7 @@
     var dlg = el('dialog', { class: 'pencere genis sb-pencere', 'aria-labelledby': bid },
       el('div', { class: 'pencere-ust' }, el('h2', { id: bid, tabindex: '-1' }, 'Sorun bildir')),
       el('div', { class: 'pencere-govde' },
-        el('p', null, 'Hiçbir şey kendiliğinden gönderilmez. Aşağıda e-postaya neyin ekleneceğini görür, istemediğini çıkarırsın; sonra e-posta uygulaman açılır ve göndermek senin elindedir.'),
+        el('p', null, 'Hiçbir şey kendiliğinden gönderilmez: e-posta uygulaman açılır, göndermek senin elinde.'),
         turKap, yedekPanel,
         el('div', { class: 'alan' }, el('label', { class: 'alan-etiket', for: uid + 'm' }, 'Sorunu birkaç cümleyle yaz'), metin,
           el('small', { class: 'alan-ipucu' }, 'En çok 800 harf. Adını, okulunu ya da telefonunu yazman gerekmez.')),

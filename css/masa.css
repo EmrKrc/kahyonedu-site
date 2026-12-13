@@ -1052,7 +1052,7 @@ dialog.pencere.kur-ustu::backdrop{background:rgba(1,12,17,.3)}
   [data-ekran] .sutunlu.dengeli{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
   [data-ekran] .dengeli.dengeli > .dg-kol.dg-kol{display:contents}
   [data-ekran] .dengeli.dengeli > *,[data-ekran] .dengeli.dengeli > .dg-kol.dg-kol > *{grid-column:var(--dg-k);grid-row:var(--dg-b,auto) / span var(--dg-s,1);align-self:start;margin:0;min-width:0;order:0;flex:none}
-  [data-ekran] .dengeli.dg-uzat > .dg-uza.dg-uza,[data-ekran] .dengeli.dg-uzat > .dg-kol.dg-kol > .dg-uza.dg-uza{align-self:stretch;margin-bottom:var(--dg-g,0px)}
+  [data-ekran] .dengeli.dg-uzat > .dg-uza.dg-uza,[data-ekran] .dengeli.dg-uzat > .dg-kol.dg-kol > .dg-uza.dg-uza{align-self:start;min-height:var(--dg-h,auto);margin-bottom:0}
   /* Kart ızgarası: satırlar eşit; yarım kalan son satır ortalanır ya da kartları esner (sütun sayısını betik yazar). */
   [data-ekran] .dg-iz{grid-template-columns:repeat(var(--dg-n),minmax(0,1fr))}
   [data-ekran] .dg-iz > *{grid-column:span 2}

@@ -69,7 +69,7 @@
   var SSS = {
     ogrenci: [
       { q: 'Hesap açmam gerekir mi?', a: 'Hayır. Hesap ya da e-posta gerekmez; adresi açar, kullanmaya başlarsın. İstersen kayıtlarını başka cihazınla kilitli olarak eşitlersin; 18 yaşından küçüksen bunu velinle birlikte açarsın.' },
-      { q: 'Kayıtlarım nerede durur? Telefonumu değiştirirsem ne olur?', a: 'Kayıtların bu cihazda, tarayıcının içinde durur. Telefon değiştireceksen eski telefonda Ayarlar › Verin › “Yedek al” ile bir dosya indir, yenisinde “Yedekten geri yükle” de. Ya da Ayarlar › “Başka cihazımda devam et” ile eşitle: kayıtların kilitli gider, biz içini okuyamayız.' },
+      { q: 'Kayıtlarım nerede durur? Telefonumu değiştirirsem ne olur?', a: 'Kayıtların bu cihazda, tarayıcının içinde durur. Telefon değiştireceksen eski telefonda Ayarlar › Verin › “Yedek al” ile bir dosya indir, yenisinde “Yedekten geri yükle” de. Ya da Ayarlar › Cihazlarım ile cihazlarını bağla: kayıtların kilitli gider, biz içini okuyamayız.' },
       { q: 'İnternet olmadan çalışır mı?', a: 'Bir kez açtıktan sonra çoğu bölüm internetsiz de açılır. Masa hafiftir: ilk açılışta 1 MB’tan az veri indirir, eski telefonlarda da çalışır. Video ve resmî sayfa bağlantıları internet ister.' },
       { q: 'Hangi sınavı seçeceğim? Sonra değiştirebilir miyim?', a: 'İlk açılışta hazırlandığın sınavı seçersin; istersen bu adımı atlarsın. Ayarlar’dan istediğin zaman değiştirirsin.' },
       { q: 'Sınav kaygısı ve uyku için bir şey var mı?', a: 'Evet. “Sınav haftası ve uyku” sayfasında sade öneriler, isteğe bağlı bir kaygı notu (cihazında kalır, istediğinde silersin) ve sınav sabahı listesi var. Gece geç çalışırken seni bir kez, yargılamadan hatırlatır. Bugün ekranından ya da Daha menüsünden ulaşırsın.' },

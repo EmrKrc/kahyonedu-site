@@ -77,7 +77,10 @@
     var T = topla(kap), en = kap.clientWidth, simdi = Date.now();
     if (!T) { soy(kap); return; }
     if (simdi - d.an > 1000) { d.an = simdi; d.say = 0; }
-    if (++d.say > 12) return;   // güvenlik: kendi kendini tetikleyen döngü olursa dur
+    if (++d.say > 12) {   // güvenlik: kendi kendini tetikleyen döngü olursa dur; ama kartın içi büyüdüyse düzen bir saniye sonra yeniden kurulur (üst üste binmesin)
+      if (!d.bekle) d.bekle = setTimeout(function () { d.bekle = 0; if (kirli.indexOf(kap) < 0) kirli.push(kap); planla(); }, 1100);
+      return;
+    }
     if (d.en !== en || !d.duzen) { soy(kap); d.duzen = dogal(kap, T) || { yok: true }; d.en = en; }
     var D = d.duzen;
     if (D.yok) { soy(kap); return; }
@@ -163,6 +166,8 @@
       var el = r[0].el;
       el.style.setProperty('--dg-b', String(r[1])); el.style.setProperty('--dg-s', String(r[2]));
       el.classList.toggle('dg-uza', !!r[3]); el._dgBek = r[0].bek != null ? r[0].bek : r[0].h;
+      /* Uzatılan kart esnemez (stretch) değil, en az boy alır: içi büyürse (açılan bölüm) kutusu da büyür, gözcü fark eder, düzen yeniden kurulur; alttaki kartın üstüne taşmaz. */
+      if (r[3]) el.style.setProperty('--dg-h', Math.max(0, r[4] - (r[0].sonMu ? 0 : g)) + 'px'); else el.style.removeProperty('--dg-h');
       if (r[3] && !r[0].sonMu) el.style.setProperty('--dg-g', g + 'px'); else el.style.removeProperty('--dg-g');
     });
     if (ek > 0) kap.classList.add('dg-uzat');
@@ -225,7 +230,12 @@
     for (i = 0; i < d.els.length; i++) if (T.ogeler[i].el !== d.els[i]) return true;
     return false;
   }
-  function planla() { if (!sira) sira = window.requestAnimationFrame(isle); }
+  /* Kare beklenir; sekme arka plandaysa kare gelmeyebilir: 300 ms içinde gelmezse yine de bir kez işlenir. */
+  function planla() {
+    if (sira) return;
+    var id = sira = window.requestAnimationFrame(isle);
+    setTimeout(function () { if (sira === id) { window.cancelAnimationFrame(id); isle(); } }, 300);
+  }
   function boyutDegisti(girisler) {
     var i, t, k, h, var_ = false;
     for (i = 0; i < girisler.length; i++) {

@@ -148,12 +148,12 @@
         'Telefonda indirilen dosyaya dokunup “Takvime ekle”yi seçersin; bilgisayarda dosyayı takvim uygulamanda açarsın. Hatırlatmayı takvim uygulaman yapar.',
         'Çalışma Masası bildirim göndermez ve bu dosyayla ilgili hiçbir şey kaydetmez. Planı değiştirirsen dosyayı yeniden indirirsin; olaylar aynı kimlikle güncellenir.'
       ] },
-      { ad: 'Başka cihazımda devam et (eşitleme)', m: [
-        'İsteğe bağlıdır. Ayarlar › “Başka cihazımda devam et” › “Eşitlemeyi aç”. Açınca sana bir kurtarma kodu ve karekod gösterilir.',
-        'Öbür cihazında masayı aç, Ayarlar’da “Başka cihazdan al”a bas ve kodu yaz ya da karekodu okut. Kayıtlar birleşir, hiçbiri silinmez; sonra iki cihaz birbirine eşitlenir.',
-        'Kayıtların cihazında kilitlenip öyle gönderilir. Kilidin anahtarı kurtarma kodundadır ve yalnız sende durur; biz içini okuyamayız. Kodu kaybedersen biz de açamayız: bir kâğıda yazıp sakla, kimseye gösterme.',
-        'Eşitleme için masanın 4 haneli şifresi olmalı; şifresiz masada önce “Masanı şifreyle koru” açılır. Kodu göstermek ve eşitlemeyi kapatmak da şifre ister.',
-        '18 yaşından küçüksen eşitlemeyi velinle birlikte açarsın.',
+      { ad: 'Cihazlarım (telefon, tablet, bilgisayar)', m: [
+        'İsteğe bağlıdır. Ayarlar › Cihazlarım › “Cihaz bağla”. Bir kez bağlarsın; sana bir bağlantı kodu ve karekod gösterilir.',
+        'Öbür cihazında masayı aç, “Başka cihazımdaki masamı getir”i seç; karekodu okut ya da kodu yaz. Kayıtlar birleşir, hiçbiri silinmez. Kaç cihazın varsa hepsi aynı kodla bağlanır; sonra kendiliğinden aynı kalır, düğmeye basmazsın.',
+        'Kayıtların cihazında kilitlenip öyle gönderilir. Kilidin anahtarı bağlantı kodundadır ve yalnız sende durur; biz içini okuyamayız. Kodu kaybedersen biz de açamayız: bir kâğıda yazıp sakla, kimseye gösterme.',
+        'Eşitleme için masanın 4 haneli şifresi olmalı; şifresiz masada önce “Masanı şifreyle koru” açılır. Kodu göstermek ve bağlantıyı kapatmak da şifre ister.',
+        '18 yaşından küçüksen cihazlarını velinle birlikte bağlarsın.',
         'Yanlış soru fotoğrafları ve ayarların (görünüm, ses, veri tasarrufu) eşitlenmez. Eşitlemeyi kapatınca sunucudaki kilitli kopya silinir; kayıtların cihazlarında kalır.'
       ] },
       { ad: 'Videoda kaldığın yer', m: [
@@ -334,7 +334,7 @@
         'Kayıtlar eski cihazda kalır; yeni cihaza kendiliğinden geçmez.',
         'Eski cihazda Ayarlar › Verin › “Yedek al” ile dosyayı indirip kendine gönder.',
         'Yeni cihazda Çalışma Masası’nı açıp “Yedekten geri yükle” ile dosyayı seç.',
-        'Eşitleme açıksa yedeğe gerek kalmaz: yeni cihazda “Başka cihazdan al” ile kurtarma kodunu yazarsın. Soru fotoğrafları eşitlenmez.'
+        'Cihazların bağlıysa yedeğe gerek kalmaz: yeni cihazda “Başka cihazımdaki masamı getir” ile bağlantı kodunu okutursun. Soru fotoğrafları taşınmaz.'
       ] },
       { ad: 'İnternet yoksa çalışır mı?', m: [
         'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. İlk açılışta 1 MB’tan az (yaklaşık 800 KB) veri iner (sıkıştırılmış hâliyle; yayındaki dosyaların boyutları toplanarak hesaplandı). Yeni bir sürüm yayımlanınca uygulama dosyaları (yaklaşık 0,7 MB) bir kez yeniden iner.',

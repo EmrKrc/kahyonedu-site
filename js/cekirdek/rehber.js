@@ -180,7 +180,7 @@
         baglanti: 'Kartlardaki düğmeler o ekranı açar. Dış bağlantılar kartı, masanın hangi siteye neden bağlandığını yazar.'
       },
       ayarlar: {
-        ne: 'Profilini, görünümü, yedeğini ve gizlilik seçeneklerini buradan yönetirsin. İstersen “Başka cihazımda devam et” ile kayıtlarını kilitli olarak başka cihazına da taşırsın.',
+        ne: 'Profilini, görünümü, yedeğini ve gizlilik seçeneklerini buradan yönetirsin. İstersen “Cihazlarım” ile telefonunu, tabletini ve bilgisayarını bağlarsın.',
         neden: 'Masa senin cihazında çalışır; ayarların da yalnız bu cihazda durur.',
         nasil: 'Sınavını, hedefini ve görünümü buradan değiştir.',
         baglanti: 'Veli ve öğretmen bağlantıları ayrı sayfalara götürür. Onlar senin kayıtlarına bu yolla erişemez.'

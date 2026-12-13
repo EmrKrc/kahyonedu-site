@@ -183,7 +183,7 @@
     { simge: 'takvim', baslik: 'Plan ve takvim', metin: 'Haftanı bir kez kur; sınav ve başvuru günleri takvimde durur.' },
     { simge: 'test', baslik: 'Testler, denemeler, yanlış defteri', metin: 'Sonucunu yaz; yanlışın deftere, gidişin grafiğe düşer.' },
     { simge: 'saat', baslik: 'Odak ve mola', metin: 'Sayacı başlat, çalış; mola zamanını masa söyler.' },
-    { simge: 'kilit', baslik: 'Kayıtların cihazında', metin: 'Hesap açmazsın. İstersen başka cihazınla kilitli olarak eşitlersin.' }
+    { simge: 'kilit', baslik: 'Kayıtların cihazında', metin: 'Hesap açmazsın. İstersen telefonunu, tabletini ve bilgisayarını bağlarsın; kayıtlar kilitli gider.' }
   ];
   function turGordu() { try { return window.localStorage.getItem(TUR_ANAHTAR) === '1'; } catch (e) { return true; } }
   function turIsaretle() { try { window.localStorage.setItem(TUR_ANAHTAR, '1'); } catch (e) { /* özel gezinme */ } }

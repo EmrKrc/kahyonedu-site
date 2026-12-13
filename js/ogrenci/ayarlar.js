@@ -4,7 +4,13 @@
   'use strict';
   var CM = window.CM = window.CM || {};
   var ui = CM.ui, el = ui.el, T = ui.tarih, V = CM.veri, S = CM.sinav;
-  var DURUST = 'Veli ve öğretmen, yalnız öğrencinin gönderdiği paylaşım bağlantısıyla özeti görür; kendiliğinden güncellenen veli ve öğretmen ekranı sonra gelecek. Öğrencinin kendi cihazları arasındaki eşitleme şimdiden çalışıyor (Ayarlar › Başka cihazımda devam et).';
+  /* Ayarlar satırında uzun sınav notu yerine kısa durum: "Henüz açıklanmadı · 2028'de bekleniyor" (ayrıntı Sınav takvimi ekranında). */
+  function kisaNot(not) {
+    if (!not) return 'Tarih yok';
+    var m = /(\d{4})['’]de olması bekleniyor/.exec(not);
+    return 'Henüz açıklanmadı' + (m ? ' · ' + m[1] + '’de bekleniyor' : '');
+  }
+  var DURUST = 'Veli ve öğretmen, yalnız öğrencinin gönderdiği paylaşım bağlantısıyla özeti görür; kendiliğinden güncellenen veli ve öğretmen ekranı sonra gelecek. Öğrencinin kendi cihazlarını bağlaması şimdiden çalışıyor (Ayarlar › Cihazlarım).';
 
   function profil() { return V.al('profil', {}) || {}; }
   function ayar() { return V.al('ayarlar', {}) || {}; }
@@ -32,7 +38,7 @@
         ui.satir({ simge: 'hedef', baslik: prog ? (prog.kisaAd || prog.ad) : 'Sınav', alt: sinavAlt, etiket: 'Sınavı ve alanı değiştir', tikla: function () {
           duzenle('Sınav ve alan', function (t) { return CM.ilkgun.sinavSecici(t); }, p.program ? 'Sınavını değiştirirsen kayıtların silinmez: süre, test ve deneme kayıtların yerinde kalır. Yalnız ders listesi, konu ağacı ve öneriler yeni sınava göre gelir.' : null, '#bolum-profil .satir');
         } }),
-        ui.satir({ simge: 'takvim', baslik: 'Sınav tarihi', alt: st.tarih ? T.trTarih(st.tarih, { yil: true, gun: true }) + (st.elle ? ' · kendi girdiğin' : (p.sinavTarihi ? '' : ' · sıradaki resmî tarih')) : (st.not || 'Tarih yok'), etiket: 'Sınav tarihini değiştir', tikla: function () {
+        ui.satir({ simge: 'takvim', baslik: 'Sınav tarihi', alt: st.tarih ? T.trTarih(st.tarih, { yil: true, gun: true }) + (st.elle ? ' · kendi girdiğin' : (p.sinavTarihi ? '' : ' · sıradaki resmî tarih')) : kisaNot(st.not), etiket: 'Sınav tarihini değiştir', tikla: function () {
           duzenle('Sınav tarihi', function (t) { return CM.ilkgun.tarihSecici(t); }, null, '#bolum-profil .satir:nth-child(2)');
         } }),
         ui.satir({ simge: 'saat', baslik: 'Günlük hedef', alt: T.dkYaz(p.gunlukHedefDk >= 15 ? p.gunlukHedefDk : 120) + ' · haftada ' + (p.haftaHedefGun || 5) + ' gün', etiket: 'Günlük hedefi değiştir', tikla: function () {
@@ -269,7 +275,7 @@
         m('Şu an ücretsiz; ileride yıllık bir ücret gelirse önceden duyurulur, kayıtların kilitlenmez.'),
         m('Reklam, izleme ve mesajlaşma yok.'),
         m('Kayıtların bu cihazda durur; hesap açman gerekmez. Okul, telefon, e-posta, doğum tarihi sormuyoruz.'),
-        m('Uygulama kendiliğinden yalnız kendi sayfalarımızdaki sınav ve soru bilgisini yükler; kayıtların, eşitlemeyi açmadıkça hiçbir yere gönderilmez; açarsan yalnız kilitli olarak gider. Bunların dışında yalnız senin tıkladığın dış bağlantılar ve açıkça onayladığın video oynatıcı vardır.'),
+        m('Uygulama kendiliğinden yalnız kendi sayfalarımızdaki sınav ve soru bilgisini yükler; kayıtların, cihazlarını bağlamadıkça hiçbir yere gönderilmez; bağlarsan yalnız kilitli olarak gider. Bunların dışında yalnız senin tıkladığın dış bağlantılar ve açıkça onayladığın video oynatıcı vardır.'),
         m('Bir kez açtıktan sonra çoğu bölüm internetsiz çalışır.'),
         m('Net hesabı sınavın kuralına göre yapılır; puan hesabı yapılmaz, çünkü puanı ÖSYM ve MEB o sınava girenlerin sonuçlarına göre hesaplar.')),
       el('p', DURUST),

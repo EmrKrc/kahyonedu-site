@@ -8,7 +8,7 @@
   'use strict';
   var CM = window.CM, ui = CM.ui, el = ui.el, V = CM.veri, T = ui.tarih;
 
-  var DURUST = 'Veli ve öğretmen, yalnız öğrencinin gönderdiği paylaşım bağlantısıyla özeti görür; kendiliğinden güncellenen veli ve öğretmen ekranı sonra gelecek. Öğrencinin kendi cihazları arasındaki eşitleme şimdiden çalışıyor (Ayarlar › Başka cihazımda devam et).';
+  var DURUST = 'Veli ve öğretmen, yalnız öğrencinin gönderdiği paylaşım bağlantısıyla özeti görür; kendiliğinden güncellenen veli ve öğretmen ekranı sonra gelecek. Öğrencinin kendi cihazlarını bağlaması şimdiden çalışıyor (Ayarlar › Cihazlarım).';
   var KIME = {
     veli: { ad: 'Velime', kisi: 'Velin', kod: 'v', tur: 'veli', varsayilan: { sure: 1, dinlenme: 1, dersSure: 1, konu: 1, odev: 1, guclu: 1, ilgi: 1 } },
     ogretmen: { ad: 'Öğretmenime', kisi: 'Öğretmenin', kod: 'o', tur: 'ogretmen', varsayilan: { sure: 1, dinlenme: 1, dersSure: 1, ihmal: 1, konu: 1, deneme: 1, test: 1, odev: 1, zayif: 1, guclu: 1, ilgi: 1 } }

@@ -41,7 +41,7 @@
     { ad: 'YÖK Atlas', simge: 'bina', adres: 'yokatlas.yok.gov.tr', neden: 'Bölümleri tanımak için; ilgi alanı sonucunda bağlantısı var.' },
     { ad: 'Kamu ilanları', simge: 'ilan', adres: 'kamuilan.sbb.gov.tr', neden: 'Her ilanın resmî aslı buradadır.' },
     { ad: 'YouTube (çerezsiz oynatıcı)', simge: 'video', adres: 'youtube-nocookie.com', neden: 'Yalnız “Burada oynat” deyince video yüklenir.' },
-    { ad: 'Masanın kendi sunucusu', simge: 'kilit', adres: 'api.kahyonmasa.com.tr', neden: 'Yalnız iki iş: açarsan kilitli eşitleme ve odak sırasında sessiz kütüphane sayacı.' }
+    { ad: 'Masanın kendi sunucusu', simge: 'kilit', adres: 'api.kahyonmasa.com.tr', neden: 'Yalnız iki iş: cihazlarını bağlarsan kilitli kopya ve odak sırasında sessiz kütüphane sayacı.' }
   ];
 
   var secili = null;
