@@ -723,6 +723,23 @@
       el('div', { class: 'dugmeler' }, L.map(function (x) { return ui.dugme(x[1], { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', x[0]); } }); })));
   }
 
+  /* ---------- KPSS 2026 sonrası: puanla kamu ilanı takibi (13.12 başkan) ----------
+     KPSS Lisans/Ön Lisans/Ortaöğretim iki yılda bir; 2026 puanları açıklandı. Bu sınavlardan birini seçen, bir sonraki sınavı beklerken
+     puanıyla açılan ilanları İlanlar ekranında izler. Puan yalnız bu cihazda durur (ilanProfil, hiçbir paylaşıma girmez). */
+  function kpssIlanKart() {
+    var pr = profil().program;
+    if (['kpss-lisans', 'kpss-onlisans', 'kpss-ortaogretim'].indexOf(pr) < 0 || !CM.ekran.var('ilan')) return null;
+    var ip = V.al('ilanProfil', null) || {}, puanlar = ip.puanlar || {};
+    var tur = pr === 'kpss-ortaogretim' ? 'P94' : pr === 'kpss-onlisans' ? 'P93' : 'P3';
+    var puan = +puanlar[tur] > 0 ? +puanlar[tur] : null;
+    return el('section', { class: 'kart b-kpss-ilan', 'aria-label': 'KPSS puanınla kamu ilanları' },
+      ui.baslik('hedef', 'KPSS puanınla ilanlar'),
+      el('p', puan ? 'KPSS 2026 ' + tur + ' puanın: ' + String(puan).replace('.', ',') + '. Açılan kamu ilanlarını bu puanla karşılaştırıyoruz.'
+        : 'KPSS 2026 puanları açıklandı. Puanını bir kez yaz; açılan kamu ilanlarını puanınla karşılaştıralım.'),
+      el('p', { class: 'ikincil' }, 'Puanın yalnız bu cihazda durur; hiçbir paylaşıma girmez.'),
+      el('div', { class: 'dugmeler' }, ui.dugme(puan ? 'İlanlara bak' : 'Puanımı yaz', { tur: 'ana', simge: 'hedef', tikla: function () { CM.ekran.git('ilan'); } })));
+  }
+
   /* ---------- yaklaşan tarih (başvuru başlıyor / bitiyor, kendi tarihlerin, izlediğin ilanlar) ---------- */
   function yaklasanKart() {
     if (typeof CM.takvimYaklasan !== 'function') return null;
@@ -763,7 +780,7 @@
     var kok = el('div', { class: 'bugun' }, selam(), sol, sag);
     [CM.karne ? CM.karne.bugunKart() : null, CM.mektup ? CM.mektup.bugunKart() : null, CM.baslangic ? CM.baslangic.kart() : null, oneriKart(), CM.vakit ? CM.vakit.kart() : null, CM.disders ? CM.disders.bugunKart() : null, dersKart(), videoKart(), hedefKart(), CM.cikmis ? CM.cikmis.bugunKart() : null, haftaKart()].forEach(function (k) { if (k) sol.appendChild(k); });
     var soz = CM.soz ? CM.soz.serit() : null; if (soz) soz.classList.add('b-soz');
-    [CM.aile ? CM.aile.pazarKart() : null, sayacSinav(), CM.sinavHaftasi ? CM.sinavHaftasi.bugunKart() : null, yaklasanKart(), soz, tekrarKart(), odevKart(), CM.guclu ? CM.guclu.bugunKart() : null, paylasKart(), dinlenmeKart(), ilkGunKart(), yedekKart()].forEach(function (k) { if (k) sag.appendChild(k); });
+    [CM.aile ? CM.aile.pazarKart() : null, sayacSinav(), CM.sinavHaftasi ? CM.sinavHaftasi.bugunKart() : null, kpssIlanKart(), yaklasanKart(), soz, tekrarKart(), odevKart(), CM.guclu ? CM.guclu.bugunKart() : null, paylasKart(), dinlenmeKart(), ilkGunKart(), yedekKart()].forEach(function (k) { if (k) sag.appendChild(k); });
     // GİDİŞAT · isteğe bağlı küçük kartlar: "Bugün nasıldı?" (akşam, ilk kayıttan sonra) · "Buna neden başladın?" (ilk hafta)
     if (CM.destek && CM.destek.bugunKartlar) CM.destek.bugunKartlar().forEach(function (k) { if (k) sag.appendChild(k); });
     kap.appendChild(kok);
