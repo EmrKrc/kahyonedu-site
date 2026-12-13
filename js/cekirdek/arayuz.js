@@ -764,7 +764,24 @@
         el('div', { class: 'kt-neden-ic' }, typeof ayrinti === 'string' ? el('p', ayrinti) : ayrinti)));
   }
   /* sutunlu([kart, kart…]) → iki sütuna yükseklik dengeli dağılan kartlar (CSS sütunları; okuma sırası = DOM sırası). */
-  function sutunlu(cocuklar) { return el('div', { class: 'sutunlu' }, cocuklar); }
+  /* Dengeleyicinin (dengele.js) yüklü olmadığı sayfalarda (veli, öğretmen) CSS sütunları bir kart açılınca kartları sütunlar
+     arasında yeniden dağıtıyordu (açılan kart başka sütuna atlıyordu). Burada kartlar sayfaya girince BİR KEZ iki sütuna yerleştirilir;
+     sonra bir kart uzasa da hiçbir kart yer değiştirmez. Dar ekranda sütunlar kalkar, okuma sırası DOM sırasıdır (order). */
+  function sutunlu(cocuklar) {
+    var k = el('div', { class: 'sutunlu' }, cocuklar), n = 0;
+    (function bekle() {
+      if (!k.isConnected) { if (n++ < 240) setTimeout(bekle, n < 20 ? 16 : 250); return; }
+      if (CM.dengele || k.classList.contains('sabit')) return;
+      var C = [].slice.call(k.children);
+      if (C.length < 2) return;
+      var h = C.map(function (c) { return c.getBoundingClientRect().height || 0; });
+      if (!k.offsetParent || !h.some(function (x) { return x > 0; })) { setTimeout(bekle, 250); return; }   // gizliyken (ör. tanıtım açık) ölçülemez; görününce yerleşir
+      var s1 = el('div', { class: 'sutunlu-sutun' }), s2 = el('div', { class: 'sutunlu-sutun' }), t1 = 0, t2 = 0;
+      C.forEach(function (c, i) { c.style.order = String(i); if (t1 <= t2) { s1.appendChild(c); t1 += h[i]; } else { s2.appendChild(c); t2 += h[i]; } });
+      k.appendChild(s1); k.appendChild(s2); k.classList.add('sabit');
+    })();
+    return k;
+  }
   /* Klavye mi, işaretçi mi? (tabindex=-1 başlıklardaki odak çerçevesi yalnız klavyede görünür.) */
   (function () {
     var d = document.documentElement;

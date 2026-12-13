@@ -118,3 +118,26 @@
 @keyframes ynCubuk{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes ynYeni{0%,100%{box-shadow:0 0 0 0 rgba(79,227,177,0)}50%{box-shadow:0 0 0 4px rgba(79,227,177,.25)}}
 @keyframes ynSalla{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* ---- Son 30 gün grafiği (13.12) ---- */
+.yn-grafik-kap{display:grid;gap:8px;padding:16px;border:1px solid var(--cizgi);border-radius:16px;background:var(--yuzey);margin-bottom:16px}
+.yn-grafik-kap .yn-arac{margin:0}
+.yn-grafik-ozet{margin:0;color:var(--yazi2);font-size:.9375rem}
+.yn-grafik2{position:relative;display:grid;grid-template-columns:auto 1fr;gap:10px;height:220px;padding-top:24px}
+.yn-grafik-y{display:flex;flex-direction:column;justify-content:space-between;padding-bottom:22px;font-size:.875rem;color:var(--yazi2);text-align:right;min-width:2ch}
+.yn-grafik-sutunlar{position:relative;display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:4px;align-items:end;background:linear-gradient(var(--cizgi),var(--cizgi)) 0 0/100% 1px no-repeat,linear-gradient(var(--cizgi),var(--cizgi)) 0 calc(50% - 11px)/100% 1px no-repeat,linear-gradient(var(--cizgi),var(--cizgi)) 0 calc(100% - 22px)/100% 1px no-repeat}
+.yn-sutun{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;outline:none;cursor:default}
+.yn-sutun-cubuk{display:block;width:100%;max-width:22px;margin-bottom:22px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#7ff0c8,var(--vurgu));transform-origin:bottom;transition:filter .2s ease}
+.yn-sutun.bos .yn-sutun-cubuk{background:var(--cizgi)}
+.yn-sutun.bugun .yn-sutun-cubuk{background:linear-gradient(180deg,#fff,#7ff0c8);box-shadow:0 0 14px rgba(79,227,177,.55)}
+.yn-sutun:hover .yn-sutun-cubuk,.yn-sutun:focus-visible .yn-sutun-cubuk{filter:brightness(1.25)}
+.yn-sutun:focus-visible{outline:2px solid var(--vurgu);outline-offset:2px;border-radius:6px}
+.yn-sutun-gun{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.75rem;color:var(--yazi2)}
+.yn-sutun.bugun .yn-sutun-gun{color:var(--vurgu-yazi,var(--vurgu));font-weight:700}
+.yn-ipucu{position:absolute;top:0;transform:translateX(-50%);padding:4px 10px;border-radius:8px;background:var(--zemin);border:1px solid var(--vurgu);font-size:.875rem;white-space:nowrap;pointer-events:none;z-index:2}
+@media (max-width:600px){.yn-grafik-sutunlar{gap:2px}.yn-sutun-gun{font-size:.6875rem}.yn-grafik2{height:190px}}
+@media (prefers-reduced-motion:no-preference){
+  .yn-sutun-cubuk{animation:ynCubuk .7s cubic-bezier(.2,.8,.2,1) both}
+  .yn-sutun.bugun .yn-sutun-cubuk{animation:ynCubuk .7s cubic-bezier(.2,.8,.2,1) both,ynBugun 2.6s ease-in-out 1s infinite}
+}
+@keyframes ynBugun{0%,100%{box-shadow:0 0 8px rgba(79,227,177,.35)}50%{box-shadow:0 0 20px rgba(79,227,177,.8)}}

@@ -1124,3 +1124,12 @@ html{scrollbar-gutter:stable}
 .masa-duyuru-kapat{flex:none;width:44px;height:44px;margin:-8px -6px -8px 0;border:0;border-radius:50%;background:transparent;color:var(--yazi);font-size:1.125rem;cursor:pointer}
 .masa-duyuru-kapat:hover{background:var(--vurgu-zemin)}
 @media print{.masa-duyuru{display:none!important}}
+
+/* Sabit iki sütun (dengeleyicisiz sayfalar: veli, öğretmen) · 13.12: kart açılınca yer değiştirmez */
+.sutunlu.sabit{column-count:auto;display:flex;flex-direction:column;gap:16px;overflow-anchor:none}
+.sutunlu.sabit > .sutunlu-sutun{display:contents}
+.sutunlu.sabit .sutunlu-sutun > *{margin:0}
+@media (min-width:768px){
+  .sutunlu.sabit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+  .sutunlu.sabit > .sutunlu-sutun{display:flex;flex-direction:column;gap:20px;min-width:0}
+}

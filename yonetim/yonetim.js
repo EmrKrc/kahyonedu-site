@@ -231,17 +231,56 @@
         sayi(j.bagli_kasa_7gun, 'Bunlardan son 7 günde eşitleyen'),
         sayi(j.kod_kullanilan || 0, 'Kullanılan ücretsiz kod / ' + (j.kod_toplam || 0)),
         sayi(j.mesaj_yeni, 'Bekleyen yeni mesaj')));
-      if (G.length) {
-        var enC = Math.max.apply(null, G.map(function (x) { return x.acilis || 0; }).concat([1]));
-        var gr = el('div', { class: 'yn-grafik', role: 'img', 'aria-label': 'Son ' + G.length + ' günün günlük açılış sayısı' });
-        G.forEach(function (x) { var c = el('div', { class: 'yn-cubuk', title: x.gun + ': ' + (x.acilis || 0) + ' cihaz' }); c.style.height = Math.max(2, Math.round((x.acilis || 0) / enC * 100)) + '%'; gr.appendChild(c); });
-        k.appendChild(el('h2', null, 'Günlük açılış (son 30 gün)')); k.appendChild(gr);
-      }
+      k.appendChild(el('h2', null, 'Son 30 gün'));
+      k.appendChild(grafik(G));
       var su = j.sunucu || {}, vb = su.veri_mb || {};
       k.appendChild(el('h2', null, 'Sunucu'));
       k.appendChild(el('div', { class: 'yn-kartlar' }, sayi(su.bos_disk_gb == null ? null : su.bos_disk_gb + ' GB', 'Boş disk'), sayi(su.calisma_saat == null ? null : su.calisma_saat + ' sa', 'Kesintisiz çalışma'), sayi(Object.keys(vb).reduce(function (s, a) { return s + vb[a]; }, 0).toFixed(1) + ' MB', 'Toplam veri (kilitli kasalar dahil)')));
       k.appendChild(el('p', { class: 'yn-acik' }, 'Sayılar kişi değil cihazdır: aynı öğrenci telefonda ve bilgisayarda açarsa 2 sayılır, tarayıcı verisini silen yeniden "ilk kez" sayılır. Kimlik, IP ya da cihaz bilgisi tutulmaz; yalnız günlük toplamlar.'));
     }, function (e) { k.textContent = ''; k.appendChild(el('p', { class: 'yn-bos' }, hataMetni(e))); });
+  }
+
+  /* Son 30 gün grafiği: her zaman 30 gün (veri olmayan gün 0), ölçü seçilebilir, bugün vurgulu, çubuklar sırayla büyür. */
+  function grafik(G) {
+    var harita = {}; G.forEach(function (x) { if (x && x.gun) harita[x.gun] = x; });
+    var gunler = [], d = new Date();
+    for (var i = 29; i >= 0; i--) { var z = new Date(d.getFullYear(), d.getMonth(), d.getDate() - i); var iso = z.getFullYear() + '-' + ('0' + (z.getMonth() + 1)).slice(-2) + '-' + ('0' + z.getDate()).slice(-2); gunler.push({ iso: iso, z: z, v: harita[iso] || {} }); }
+    var OLCU = [['acilis', 'Masayı açan cihaz'], ['yeni', 'İlk kez açan'], ['odak', 'Odak oturumu']];
+    var secili = 'acilis';
+    var kap = el('div', { class: 'yn-grafik-kap' });
+    var cipler = el('div', { class: 'yn-arac', role: 'group', 'aria-label': 'Grafikte gösterilen' });
+    var ozet = el('p', { class: 'yn-grafik-ozet', 'aria-live': 'polite' });
+    var alan = el('div', { class: 'yn-grafik2', role: 'img' });
+    var ipucu = el('div', { class: 'yn-ipucu', hidden: 'hidden' });
+    var AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+    function ciz() {
+      alan.textContent = '';
+      var deger = gunler.map(function (g) { return +(g.v[secili] || 0); });
+      var en = Math.max.apply(null, deger.concat([1]));
+      var tepe = el('div', { class: 'yn-grafik-y' }, el('span', null, String(en)), el('span', null, String(Math.round(en / 2))), el('span', null, '0'));
+      var sutunlar = el('div', { class: 'yn-grafik-sutunlar' });
+      gunler.forEach(function (g, i) {
+        var v = deger[i], bugun = i === gunler.length - 1;
+        var c = el('div', { class: 'yn-sutun' + (bugun ? ' bugun' : '') + (v ? '' : ' bos'), tabindex: '0', 'aria-label': g.z.getDate() + ' ' + AY[g.z.getMonth()] + ': ' + v });
+        var cubuk = el('i', { class: 'yn-sutun-cubuk' }); cubuk.style.height = (v ? Math.max(4, Math.round(v / en * 100)) : 2) + '%'; cubuk.style.animationDelay = (i * 18) + 'ms';
+        c.appendChild(cubuk);
+        c.appendChild(el('span', { class: 'yn-sutun-gun' }, (i % 5 === 4 || bugun) ? (bugun ? 'Bugün' : g.z.getDate() + ' ' + AY[g.z.getMonth()]) : ''));
+        function goster() { ipucu.hidden = false; ipucu.textContent = g.z.getDate() + ' ' + AY[g.z.getMonth()] + ' · ' + v + ' ' + OLCU.filter(function (o) { return o[0] === secili; })[0][1].toLowerCase(); var r = c.getBoundingClientRect(), a = alan.getBoundingClientRect(); var w = ipucu.offsetWidth / 2 + 2; ipucu.style.left = Math.min(a.width - w, Math.max(w, r.left - a.left + r.width / 2)) + 'px'; }
+        c.addEventListener('mouseenter', goster); c.addEventListener('focus', goster);
+        c.addEventListener('mouseleave', function () { ipucu.hidden = true; }); c.addEventListener('blur', function () { ipucu.hidden = true; });
+        sutunlar.appendChild(c);
+      });
+      alan.appendChild(tepe); alan.appendChild(sutunlar); alan.appendChild(ipucu);
+      var s7 = deger.slice(-7).reduce(function (a, b) { return a + b; }, 0), o7 = deger.slice(-14, -7).reduce(function (a, b) { return a + b; }, 0);
+      var ad = OLCU.filter(function (o) { return o[0] === secili; })[0][1].toLowerCase();
+      alan.setAttribute('aria-label', 'Son 30 günde günlük ' + ad + '; son 7 gün toplam ' + s7);
+      ozet.textContent = 'Son 7 gün: ' + s7 + ' (günde ort. ' + (Math.round(s7 / 7 * 10) / 10).toString().replace('.', ',') + ')' + (o7 || s7 ? ' · önceki 7 gün: ' + o7 : '') + (o7 ? ' · ' + (s7 >= o7 ? '+' : '−') + Math.abs(Math.round((s7 - o7) / o7 * 100)) + '%' : '');
+      [].forEach.call(cipler.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-o') === secili ? 'true' : 'false'); });
+    }
+    OLCU.forEach(function (o) { var b = el('button', { type: 'button', class: 'yn-cip', 'data-o': o[0] }, o[1]); b.addEventListener('click', function () { secili = o[0]; ciz(); }); cipler.appendChild(b); });
+    kap.appendChild(cipler); kap.appendChild(ozet); kap.appendChild(alan);
+    ciz();
+    return kap;
   }
 
   /* ---------- araçlar (kurucu): duyuru, ücretsiz kod, yöneticiler ---------- */
