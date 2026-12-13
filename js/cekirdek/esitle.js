@@ -657,7 +657,7 @@
   }
 
   /* ------------------------------------------------------------------ kaldığın yer ------------------------------------------------------------------ */
-  var oneriAcik = false;
+  var oneriAcik = false, YARIM_EKRAN = ['odak', 'video', 'kagit', 'cikmis'];
   function oneriDene(uk) {
     if (oneriAcik || !uk || !hashGecerli(uk.hash) || !uk.z) return;
     durumOku().then(function (d) {
@@ -667,6 +667,11 @@
       if (!CM.ekran || !CM.ekran.var) return;
       var m = /^#\/([a-z0-9]+)/.exec(uk.hash);
       if (!m || !CM.ekran.var(m[1])) return;
+      /* Yalnız gerçekten yarım kalan bir iş varsa önerilir (13.12 başkan: "bu niye çıkıyor"): diğer cihazda odak sayacı ya da
+         yarım video/alıştırma/kâğıt masa ekranı, son 30 dk içinde. Notlar, Bugün, Ayarlar gibi ekranlar için öneri çıkmaz. */
+      var odakVar = uk.odak && typeof uk.odak === 'object';
+      if (!odakVar && YARIM_EKRAN.indexOf(m[1]) < 0) return;
+      if (Date.now() - uk.z > 30 * 60000) return;
       if (g.location.hash === uk.hash) return;
       (E._oneriGoster || oneriGoster)(uk, d);
     });
