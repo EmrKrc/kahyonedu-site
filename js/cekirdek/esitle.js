@@ -33,7 +33,7 @@
   var DISLA = ['ayarlar', 'sayac'];                             // eşitlenmeyen koleksiyonlar
   var EK_NESNE = ['videoKonum'];                                // veri.js listesi yüklenmese de eşitlenir; birleştirme kuralı burada yazılı
   var MEZAR_GUN = 180, MEZAR_EN = 1000, YEDEK_EN = 3;
-  var KALDI_ARALIK = 5 * 60000, CANLI_ARALIK = 20000, sonEtkilesim = Date.now(), sonSoru = 0;
+  var KALDI_ARALIK = 5 * 60000, CANLI_ARALIK = 5000, SAKIN_ARALIK = 30000, sonEtkilesim = Date.now(), sonSoru = 0;
 
   /* ------------------------------------------------------------------ 1) KOD ------------------------------------------------------------------ */
   function toplamDeger(s26) {
@@ -710,7 +710,7 @@
     dbGuncelle('durum', function (x) { if (!x) return undefined; var z = Object.assign({}, x.zamanlar || {}); z[ad] = simdi; return Object.assign({}, x, { zamanlar: z }); }).catch(function () { /* yok say */ });
     if (bellek) { bellek.z = Object.assign({}, bellek.z); bellek.z[ad] = simdi; }
     yay(durumBilgi.kod === 'kapali' ? 'kapali' : 'bekliyor');
-    planla(4000);                                   // değişiklik birkaç saniyede gider (13.12: "eşitleye basmayalım")
+    planla(1500);                                   // değişiklik 1,5 sn'de gider (13.12: "eşitleye basmayalım"; art arda yazımlar tek gönderimde toplanır)
   }
   /* Sayfa gizlenirken/kapanırken: bekleyen değişiklik varsa sürüm kontrollü hızlı yazma (keepalive). Sığmazsa bir sonraki açılışa kalır. */
   function hizliYaz() {
@@ -746,14 +746,15 @@
         g.addEventListener('online', function () { izinZaman = 0; planla(1500); });
         g.addEventListener('hashchange', function () { setTimeout(kaldiKaydet, 800); });
       }
-      /* Kendiliğinden eşitleme: masa açık ve kullanılıyorken 20 sn'de bir yalnız küçük sürüm sorusu (/surum) gider; değişiklik varsa
-         alınır. 3 dk dokunulmazsa 2 dk'da bire, sekme gizliyken hiç sormaz (görünür olunca hemen sorar). */
+      /* Kendiliğinden eşitleme: masa açık ve son 2 dk'da kullanıldıysa 5 sn'de bir sunucuya yalnız "yeni bir şey var mı?" diye
+         küçük sürüm sorusu (/surum, birkaç bayt) gider; değişiklik varsa alınır. Açık ama boşta: 30 sn. Sekme gizliyken hiç sormaz
+         (görünür olunca hemen sorar). */
       aralikZaman = setInterval(function () {
         if (!durumBilgi.acik || calisiyor || (g.document && g.document.hidden)) return;
-        var simdi = Date.now(), aktif = simdi - sonEtkilesim < 3 * 60000;
-        if (simdi - sonSoru < (aktif ? CANLI_ARALIK : 2 * 60000)) return;
+        var simdi = Date.now(), aktif = simdi - sonEtkilesim < 2 * 60000;
+        if (simdi - sonSoru < (aktif ? CANLI_ARALIK : SAKIN_ARALIK)) return;
         sonSoru = simdi; esitle({});
-      }, 5000);
+      }, 1000);
       if (d) esitle({ ilk: true });
     });
   }
