@@ -1067,7 +1067,7 @@
   function kodGoster(kod, baslikMetin, verYolu) {
     var ui = CM.ui, el = ui.el;
     var url = 'https://kahyonmasa.com.tr/#bagla=' + kod;
-    var qr = el('div', { class: 'es-qr', role: 'img', 'aria-label': 'Eşitleme karekodu', style: 'display:flex;justify-content:center;background:#fff;padding:8px;border-radius:12px;width:max-content;max-width:100%;margin:0 auto' }), svg = CM.qr && CM.qr.svg ? CM.qr.svg(url, { kenar: 2, boyut: 220, duzey: 'M', etiket: 'Eşitleme karekodu' }) : null;
+    var qr = el('div', { class: 'es-qr', role: 'img', 'aria-label': 'Bağlantı karekodu', style: 'display:flex;justify-content:center;background:#fff;padding:8px;border-radius:12px;width:max-content;max-width:100%;margin:0 auto' }), svg = CM.qr && CM.qr.svg ? CM.qr.svg(url, { kenar: 2, boyut: 280, duzey: 'M', etiket: 'Bağlantı karekodu' }) : null;
     if (svg) qr.innerHTML = svg; else qr.hidden = true;
     var kodEl = el('p', { class: 'es-kod', style: 'font:600 1.35rem/1.5 ui-monospace,Consolas,monospace;letter-spacing:.06em;word-break:break-all;text-align:center;margin:8px 0', 'aria-label': 'Kurtarma kodu' }, kod);
     var icerik = el('div', { class: 'yigin' },
@@ -1076,13 +1076,13 @@
       ui.bilgi('Kodu kimseyle paylaşma; ekran görüntüsü alma. Kodu kaybedersen kayıtların bu cihazda durur ama biz de açamayız; bir yere yazıp sakla.', 'uyari'),
       el('p', { class: 'ikincil' }, 'Telefonun kamerasıyla da okutabilirsin: çıkan bağlantıya dokun, masa açılır ve onay sorar.'),
       verYolu && g.matchMedia && g.matchMedia('(pointer: coarse)').matches ? el('div', { class: 'dugmeler' }, ui.dugme('Bilgisayarın ekranındaki karekodu okut', { tur: 'ikinci', simge: 'telefon', tikla: function () { p.kapat(); verAkisi(); } })) : null,
-      el('p', { class: 'ikincil es-gizle', 'aria-live': 'polite' }, 'Bu pencere 2 dakika sonra kendiliğinden gizlenir.'));
+      el('p', { class: 'ikincil es-gizle', 'aria-live': 'polite' }, 'Güvenliğin için bu pencere 5 dakika sonra kendiliğinden gizlenir.'));
     var p = ui.pencere({ baslik: baslikMetin || 'Bağlantı kodun', icerik: icerik, eylemler: [{ ad: 'Kapat', tur: 'ana' }] });
     var zaman = setTimeout(function () {
       if (!kodEl.isConnected) return;
       kodEl.textContent = 'Kod gizlendi.'; kodEl.style.letterSpacing = 'normal'; qr.hidden = true;
       var n = icerik.querySelector('.es-gizle'); if (n) n.textContent = 'Yeniden göstermek için Ayarlar › Cihazlarım › “Yeni cihaz bağla”.';
-    }, 120000);
+    }, 300000);
     p.bitti.then(function () { clearTimeout(zaman); });
     return p;
   }
@@ -1093,7 +1093,7 @@
     var girdi = ui.girdi({ tur: 'text', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': 'Kurtarma kodu', yer: 'ABCD-EFGH-…', style: 'font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em' });
     if (onKod) girdi.value = kodBicimle(onKod);
     girdi.addEventListener('input', function () { girdi.value = kodBicimle(girdi.value); hata.textContent = ''; });
-    var kam = kameraEk(/#bagla=([A-Za-z0-9\-]+)/, girdi, hata), kamKapat = kam.kapat, ek = kam.ek;
+    var kam = kameraEk(/#bagla=([A-Za-z0-9\-]+)/, girdi, hata, function () { var b = pen && pen.alt && pen.alt.lastChild; if (b && !b.disabled) b.click(); }), kamKapat = kam.kapat, ek = kam.ek;
     /* Bu cihazda kamera yoksa (bilgisayar): kodu yazmak yerine telefondan bağlanır. */
     var telDugme = ui.dugme('Telefonumdan bağla', { tur: 'ikinci', simge: 'telefon', tikla: function () { kamKapat(); pen.kapat({ esles: true }); } }), pen = null;
     return new Promise(function (coz2) {
@@ -1154,7 +1154,7 @@
       };
     });
   }
-  function kameraEk(desen, girdi, hata) {
+  function kameraEk(desen, girdi, hata, okundu) {
     var ui = CM.ui, el = ui.el, kamera = null, tara = null, mesgul = false;
     var kapat = function () { if (tara) { clearInterval(tara); tara = null; } if (kamera) { try { kamera.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* yok say */ } kamera = null; } };
     if (!(g.navigator.mediaDevices && g.navigator.mediaDevices.getUserMedia)) return { ek: [], kapat: kapat };
@@ -1175,7 +1175,7 @@
               mesgul = false;
               var m = b && desen.exec(b);
               var kodm = m ? m[1] : (b && !kodCoz(b).hata ? b : null);
-              if (kodm) { girdi.value = kodBicimle(kodm); girdi.dispatchEvent(new g.Event('input', { bubbles: true })); kapat(); video.hidden = true; }
+              if (kodm) { girdi.value = kodBicimle(kodm); girdi.dispatchEvent(new g.Event('input', { bubbles: true })); kapat(); video.hidden = true; CM.ui.bildir('Karekod okundu.', { sure: 1800 }); if (okundu) setTimeout(okundu, 150); }
             }, function () { mesgul = false; });
           }, 300);
         }, function () { kapat(); video.hidden = true; hata.textContent = 'Karekod okuyucu açılamadı. Kodu elle yazabilirsin.'; });
@@ -1232,7 +1232,7 @@
     var girdi = ui.girdi({ tur: 'text', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': 'Diğer cihazın ekranındaki kod', yer: 'ABCD-EFGH-…', style: 'font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em' });
     if (onKod) girdi.value = kodBicimle(onKod);
     girdi.addEventListener('input', function () { girdi.value = kodBicimle(girdi.value); hata.textContent = ''; });
-    var kam = kameraEk(/#ver=([A-Za-z0-9\-]+)/, girdi, hata);
+    var kam = kameraEk(/#ver=([A-Za-z0-9\-]+)/, girdi, hata, function () { var k = document.getElementById('esVerOnay'); if (k) k.focus(); });
     var kutu = el('input', { type: 'checkbox', id: 'esVerOnay', style: 'width:24px;height:24px;flex:none' });
     var p = ui.pencere({
       baslik: 'Başka cihaza ver',
