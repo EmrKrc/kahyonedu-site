@@ -52,7 +52,7 @@
         bellek[k] = v; islemler.push([k, v]);
       });
       if (n.ls && typeof n.ls === 'object') Object.keys(n.ls).forEach(function (k) {
-        if (/^cm2?_[A-Za-z0-9_]{1,40}$/.test(k) && !/^cm2_(profiller|aktif_profil|acik_profil|pin_hata)/.test(k) && typeof n.ls[k] === 'string') { try { window.localStorage.setItem(k, n.ls[k]); } catch (e) { /* yok say */ } }
+        if (/^cm2?_[A-Za-z0-9_]{1,40}$/.test(k) && !/^cm2_(profiller|aktif_profil|acik_profil|pin_hata|profil_resim)/.test(k) && typeof n.ls[k] === 'string') { try { window.localStorage.setItem(k, n.ls[k]); } catch (e) { /* yok say */ } }
       });
       temaUygula();
       if (Array.isArray(bellek[IC_GUNLUK])) V.degisiklikGunlugu = bellek[IC_GUNLUK];
@@ -111,6 +111,19 @@
   function bioHatalari() { try { var o = JSON.parse(window.sessionStorage.getItem(P_BIO_HATA) || '{}'); return nesneMi(o) ? o : {}; } catch (e) { return {}; } }
   function bioHataYaz(id, n) { try { var o = bioHatalari(); if (n) o[id] = n; else delete o[id]; window.sessionStorage.setItem(P_BIO_HATA, JSON.stringify(o)); } catch (e) { /* yok say */ } }
   var bioSurer = false, bioBellekHata = {};
+  /* Profil resmi (isteğe bağlı): {profilId: {t:'ikon', k:'roket'} | {t:'foto', v:'data:image/jpeg;base64,…'}}. YALNIZ bu cihazda, ayrı anahtarda;
+     yedek dosyasına, eşitlemeye, paylaşım özetine ve taşıma bağlantısına girmez. Kapıda (DB açılmadan önce) okunabilsin diye localStorage'dadır. */
+  var P_RESIM = 'cm2_profil_resim', RESIM_EN_UZUN = 48000;
+  function resimGecerli(r) {
+    if (!nesneMi(r)) return false;
+    if (r.t === 'ikon') return typeof r.k === 'string' && /^[a-z]{2,16}$/.test(r.k);
+    return r.t === 'foto' && typeof r.v === 'string' && r.v.length <= RESIM_EN_UZUN && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(r.v);
+  }
+  function resimOku() { try { var o = JSON.parse(window.localStorage.getItem(P_RESIM) || '{}'); return nesneMi(o) ? o : {}; } catch (e) { return {}; } }
+  function resimYaz(o) {
+    try { if (Object.keys(o).length) window.localStorage.setItem(P_RESIM, JSON.stringify(o)); else window.localStorage.removeItem(P_RESIM); return true; } catch (e) { return false; }
+  }
+  function resimKaldir(id) { var o = resimOku(); if (!(id in o)) return true; delete o[id]; return resimYaz(o); }
   function kayitYaz(k) {
     try { window.localStorage.setItem(P_KAYIT, JSON.stringify({ v: 1, liste: k.liste, son: k.son })); return true; } catch (e) { return false; }
   }
@@ -569,6 +582,7 @@
       eskiSil();
       try { window.localStorage.removeItem(HIZLI); } catch (e) { /* yok say */ }
       if (aktifId) V.kisi.bioSil(aktifId);                  // "Tüm verimi sil": parmak izi / yüz kaydı da silinir (şifre ve profil adı kalır)
+      if (aktifId) resimKaldir(aktifId);                    // profil resmi de silinir
       temaUygula();
       if (V.foto) V.foto.hepsiniSil();
       return yaz(islemler).then(function (t) { yayinla({ tur: 'yukle' }); haber('*', {}); return t; });
@@ -756,6 +770,17 @@
         return { tamam: true, id: id };
       });
     },
+    /* ---- Profil resmi (isteğe bağlı; yalnız bu cihazda). resim(id) → {t:'ikon', k} | {t:'foto', v} | null ---- */
+    resim: function (id) { var r = resimOku()[id]; return resimGecerli(r) ? (r.t === 'ikon' ? { t: 'ikon', k: r.k } : { t: 'foto', v: r.v }) : null; },
+    resimKoy: function (id, r) {
+      if (!kayitOku().liste.some(function (x) { return x.id === id; })) return { hata: 'Profil bulunamadı.' };
+      if (!resimGecerli(r)) return { hata: 'Bu resim kaydedilemedi.' };
+      var o = resimOku(), y = {};
+      kayitOku().liste.forEach(function (x) { if (resimGecerli(o[x.id])) y[x.id] = o[x.id]; });      // silinmiş profilin resmi kalmasın
+      y[id] = r.t === 'ikon' ? { t: 'ikon', k: r.k } : { t: 'foto', v: r.v };
+      return resimYaz(y) ? { tamam: true } : { hata: 'Resim kaydedilemedi (cihazda yer kalmamış olabilir).' };
+    },
+    resimSil: function (id) { return resimKaldir(id) ? { tamam: true } : { hata: 'Kaydedilemedi.' }; },
     /* ---- Parmak izi / yüzle aç (isteğe bağlı; kayıt yalnız bu cihazda, şifre her zaman yedek) ---- */
     /* kayit = CM.bio.kaydet() çıktısı {id, pk, alg}. Yalnız şifreli profile yazılır (çağıran önce şifreyi sorar). */
     bioKoy: function (id, kayit) {
@@ -819,6 +844,7 @@
         if (id === TEMEL_ID && r[0] === false) return { hata: 'Profilin kayıtları silinemedi (başka bir sekmede açık olabilir). Diğer sekmeleri kapatıp yeniden dene.' };
         try { window.localStorage.removeItem(a.hizli); } catch (e) { /* yok say */ }
         var h = pinHatalari(); delete h[id]; pinHataYaz(h);
+        resimKaldir(id);
         k.liste = k.liste.filter(function (x) { return x.id !== id; });
         if (k.son === id) k.son = null;
         if (k.liste.length) kayitYaz(k); else { try { window.localStorage.removeItem(P_KAYIT); } catch (e) { /* yok say */ } }

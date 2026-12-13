@@ -1029,3 +1029,17 @@ dialog.pencere.kur-ustu::backdrop{background:rgba(1,12,17,.3)}
 .tk-ozet-kutu,.im-ozet > div{box-shadow:inset 3px 0 0 var(--vurgu);padding-left:16px}
 .kr-sayi{line-height:1.15;color:var(--vurgu-yazi);letter-spacing:-.01em}
 @media (min-width:760px){.kr-sayi{font-size:1.75rem}}
+
+/* ───────── Profil resmi (ikon ya da fotoğraf; js/cekirdek/profilresim.js). Resim yoksa baş harf dairesi (.kk-rozet) aynen kalır. ───────── */
+.kk-rozet.pr-dolu{background:none;overflow:hidden;padding:0}
+.kk-rozet.pr-dolu img,.kk-rozet.pr-dolu svg{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover}
+.kk-rozet.pr-kucuk{width:28px;height:28px;font-size:.875rem}
+.kk-kim{display:flex;align-items:center;gap:10px;margin:0;min-width:0;overflow-wrap:anywhere}
+.kk-ayar-kim{display:flex;align-items:center;gap:12px;min-width:0}
+.kk-ayar-kim .kk-rozet{width:44px;height:44px}
+.pr-bas{margin:0;font-size:1rem}
+.pr-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.pr-ikon{width:100%;max-width:72px;min-width:44px;min-height:44px;aspect-ratio:1;justify-self:center;padding:3px;border-radius:50%;border:2px solid transparent;background:none;color:inherit;cursor:pointer}
+.pr-ikon svg{width:100%;height:100%;display:block}
+.pr-ikon:hover{border-color:var(--kenar)}
+.pr-ikon[aria-pressed="true"]{border-color:var(--vurgu)}

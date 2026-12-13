@@ -53,6 +53,13 @@
   /* "Parmak izi / yüzle aç" (isteğe bağlı; js/cekirdek/bio.js + K.bioDene). Kayıt yalnız bu cihazda durur; şifre her zaman yedektir. */
   var BIO_AD = 'Parmak izi / yüzle aç', BIO_UYARI = 'Bu cihaza parmak izi ya da yüzü kayıtlı herkes masanı açabilir. Şifren yedek olarak kalır.';
   function bioKullanilir(p) { return !!(p && p.kilitli && p.bio && CM.bio && CM.bio.var() && !K.bioKapali(p.id)); }
+  /* Profil resmi (isteğe bağlı; js/cekirdek/profilresim.js + K.resim): ikon ya da fotoğraf; yoksa baş harf dairesi. Yalnız bu cihazda durur. */
+  var RESIM_NOT = 'Fotoğrafın yalnız bu cihazda durur; kimseye gönderilmez.';
+  function rozet(p, sira, sinif) {
+    if (CM.profilResim) return CM.profilResim.rozet(p, sira, sinif);
+    return el('span', { class: 'kk-rozet kk-r' + ((sira || 0) % 4) + (sinif ? ' ' + sinif : ''), 'aria-hidden': 'true' }, String(p.ad || '?').trim().charAt(0).toLocaleUpperCase('tr'));
+  }
+  function resimVar(p) { try { return !!(CM.profilResim && K.resim(p.id)); } catch (e) { return false; } }
   function bekleMetni(sn) { return 'Çok fazla yanlış deneme. ' + sn + ' saniye sonra yeniden dene.'; }
   /* Yanlış sonuç metni; bekleme varsa saniye sayar (hata öğesi canlı güncellenir). */
   var sayacZaman = null;
@@ -176,7 +183,7 @@
           var ul = el('ul', { class: 'kk-liste' }), son = sonOku();
           L.forEach(function (p, i) {
             ul.appendChild(el('li', el('button', { type: 'button', class: 'dugme ikinci kk-profil', onclick: function () { sec(p); } },
-              el('span', { class: 'kk-rozet kk-r' + (i % 4), 'aria-hidden': 'true' }, String(p.ad || '?').trim().charAt(0).toLocaleUpperCase('tr')),
+              rozet(p, i),
               el('span', { class: 'kk-govde' }, el('span', { class: 'kk-ad' }, p.ad), el('small', { class: 'kk-son' }, sonMetin(p, son))),
               el('span', { class: 'kk-kilit', 'aria-hidden': 'true' }, ui.simge('kilit', { boyut: 18 })))));
           });
@@ -208,7 +215,7 @@
           }
           pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 4); if (!K.bekleme(secili.id)) hata.textContent = ''; if (pin.value.length === 4) dene(); });
           pin.addEventListener('keydown', function (o) { if (o.key === 'Enter') { o.preventDefault(); dene(); } });
-          kutu.appendChild(el('p', el('b', secili.ad), ' profilinin şifresini yaz.'));
+          kutu.appendChild(el('p', { class: 'kk-kim' }, resimVar(secili) ? rozet(secili, 0) : null, el('span', el('b', secili.ad), ' profilinin şifresini yaz.')));
           kutu.appendChild(ui.alan('4 haneli şifre', pin));
           kutu.appendChild(hata);
           var kalan = K.bekleme(secili.id);
@@ -418,6 +425,37 @@
         });
       });
   }
+  /* "Resmini seç": 16 ikondan biri ya da kendi fotoğrafın (cihazda 160×160'a küçültülür). Seçim hemen kaydedilir. */
+  function resimSec(p) {
+    var PR = CM.profilResim, simdiki = K.resim(p.id), pen, hata = el('p', { class: 'kk-hata', role: 'alert' });
+    function bitti(r, ileti) {
+      if (r.hata) { hata.textContent = r.hata; return; }
+      pen.kapat(true); ui.bildir(ileti); CM.ekran.yenile(); kisiDugmeKur(true);
+    }
+    var izgara = el('div', { class: 'pr-izgara', role: 'group', 'aria-label': 'İkon seç' }, PR.IKONLAR.map(function (x, i) {
+      var secili = !!(simdiki && simdiki.t === 'ikon' && simdiki.k === x.kod);
+      var b = el('button', { type: 'button', class: 'pr-ikon', 'aria-label': x.ad, title: x.ad, 'aria-pressed': secili ? 'true' : 'false',
+        onclick: function () { bitti(K.resimKoy(p.id, { t: 'ikon', k: x.kod }), 'Resmin değişti.'); } }, PR.ikon(x.kod));
+      if (secili || (!i && !(simdiki && simdiki.t === 'ikon'))) b.setAttribute('data-ilk-odak', '1');
+      return b;
+    }));
+    var dosya = el('input', { type: 'file', accept: 'image/*', 'aria-label': 'Fotoğraf dosyası', tabindex: '-1' }); dosya.hidden = true;
+    var yukle = ui.dugme('Fotoğraf seç', { tur: 'ikinci', tikla: function () { dosya.click(); } });
+    dosya.addEventListener('change', function () {
+      var f = dosya.files && dosya.files[0];
+      if (!f) return;
+      hata.textContent = ''; yukle.disabled = true;
+      PR.kucult(f).then(function (r) {
+        yukle.disabled = false; try { dosya.value = ''; } catch (e) { /* yok say */ }
+        if (r.hata) { hata.textContent = r.hata; return; }
+        bitti(K.resimKoy(p.id, { t: 'foto', v: r.veri }), 'Fotoğrafın eklendi.');
+      });
+    });
+    pen = ui.pencere({ baslik: 'Resmini seç',
+      icerik: [el('h3', { class: 'pr-bas' }, 'İkon seç'), izgara, el('h3', { class: 'pr-bas' }, 'Fotoğraf yükle'),
+        el('div', { class: 'dugmeler' }, yukle, dosya), el('p', { class: 'ikincil' }, RESIM_NOT), hata],
+      eylemler: [simdiki ? { ad: 'Resmi kaldır', tur: 'sade', tikla: function () { var r = K.resimSil(p.id); if (r.hata) { hata.textContent = r.hata; return false; } ui.bildir('Resim kaldırıldı.'); CM.ekran.yenile(); kisiDugmeKur(true); } } : null, { ad: 'Kapat', tur: 'ikinci' }].filter(Boolean) });
+  }
   function kart() {
     var L = K.liste();
     var k = el('section', { class: 'kart', id: 'bolum-profiller', 'aria-label': 'Bu cihazdaki profiller' }, ui.baslik('kisi', 'Bu cihazdaki profiller', { tabindex: '-1' }));
@@ -428,14 +466,15 @@
       return k;
     }
     var ul = el('ul', { class: 'kk-ayar-liste' });
-    L.forEach(function (p) {
+    L.forEach(function (p, sira) {
       var durum = [p.aktif ? 'Şu an bu profildesin' : null, p.kilitli ? 'Şifreli' : 'Şifre yok · açılırken belirlenir'].filter(Boolean).join(' · ');
       var li;
       ul.appendChild(li = el('li', { class: 'kk-ayar-satir' },
-        el('div', { class: 'kk-ayar-ad' }, el('b', p.ad), el('small', durum)),
+        el('div', { class: 'kk-ayar-kim' }, rozet(p, sira), el('div', { class: 'kk-ayar-ad' }, el('b', p.ad), el('small', durum))),
         el('div', { class: 'dugmeler' }, p.aktif
           ? [ui.dugme('Adı değiştir', { tur: 'sade', sinif: 'kucuk', etiket: p.ad + ' adını değiştir', tikla: function () { adIste('Profilin adı', p.ad, function (ad) { var r = K.adDegistir(p.id, ad); if (!r.hata) { ui.bildir('Ad değişti.'); CM.ekran.yenile(); kisiDugmeKur(true); } return r; }); } }),
-            ui.dugme('Şifreyi değiştir', { tur: 'sade', sinif: 'kucuk', simge: 'kilit', etiket: p.ad + ' şifresini değiştir', tikla: function () { kilit(p); } })]
+            ui.dugme('Şifreyi değiştir', { tur: 'sade', sinif: 'kucuk', simge: 'kilit', etiket: p.ad + ' şifresini değiştir', tikla: function () { kilit(p); } }),
+            CM.profilResim ? ui.dugme('Resmini seç', { tur: 'sade', sinif: 'kucuk', etiket: p.ad + ' için resim seç', tikla: function () { resimSec(p); } }) : null]
           : [ui.dugme('Sil', { tur: 'tehlike', sinif: 'kucuk', etiket: p.ad + ' profilini sil', tikla: function () { sil(p); } })])));
       if (p.aktif) bioSatir(p, li);
     });
@@ -448,11 +487,22 @@
   }
 
   /* ---------- otomatik kilit ----------
-     Masa AYAR dk (5/10/30, varsayılan 10) hiç dokunulmazsa ya da sekme/uygulama 5 dk arka planda kalırsa profil yeniden kilitlenir:
+     Masa AYAR dk (5/10/30/60, varsayılan 10) hiç dokunulmazsa ya da sekme/uygulama 5 dk arka planda kalırsa profil yeniden kilitlenir:
      oturum seçimi silinip sayfa yenilenir, ekranda yalnız kapı görünür. Odak sayacı çalışırken kilitlenmez; sayaç bitince süre yeniden başlar.
+     Video oynarken de kilitlenmez (video.js her oynatıcı iletisinde CM.videoOynuyorZaman yazar): son VIDEO_MS içinde oynadıysa kilit ertelenir;
+     video durunca hem "dokunmama" hem "arka plan" süresi videonun son oynadığı andan baştan sayılır. Tam ekran oynatıcıda dokunuşlar masaya
+     ulaşmaz (iframe) ama bu sinyal ulaşır; sekme gizliyken zamanlayıcı yavaşlasa da geri dönüşte aynı hesap yapılır (zamanlayıcıya güvenilmez).
      Profil sistemi kapalıysa (tek kullanıcı) hiç çalışmaz. */
-  var OTO_ANAHTAR = 'cm2_otokilit', ARKA_DK = 5, sonEtki = Date.now(), arkaBas = 0, otoKur = false;
-  function otoDk() { try { var n = +window.localStorage.getItem(OTO_ANAHTAR); return n === 5 || n === 30 ? n : 10; } catch (e) { return 10; } }
+  var OTO_ANAHTAR = 'cm2_otokilit', ARKA_DK = 5, VIDEO_MS = 60000, OTO_SECENEK = [5, 10, 30, 60], sonEtki = Date.now(), arkaBas = 0, otoKur = false;
+  function otoDk() { try { var n = +window.localStorage.getItem(OTO_ANAHTAR); return n === 5 || n === 30 || n === 60 ? n : 10; } catch (e) { return 10; } }
+  function otoAd(n) { return n === 60 ? '1 saat' : n + ' dk'; }
+  function videoZaman() { var v = +CM.videoOynuyorZaman || 0; return v > 0 && v <= Date.now() + 1000 ? v : 0; }
+  /* Saf: su = şimdi, etki = son dokunuş, arka = arka plana geçiş anı (0: önde), video = videonun son oynadığı an (0: yok).
+     → {video: şu an oynuyor sayılır (kilit yok), bos: dokunmama süresi, arka: arka planda geçen süre}; ikisi de videonun son oynadığı andan önce başlamaz. */
+  function otoSure(su, etki, arka, video) {
+    video = video > 0 ? video : 0;
+    return { video: !!video && su - video < VIDEO_MS, bos: Math.max(0, su - Math.max(etki || 0, video)), arka: arka ? Math.max(0, su - Math.max(arka, video)) : 0 };
+  }
   function otoYaz(n) { try { window.localStorage.setItem(OTO_ANAHTAR, String(n)); } catch (e) { /* yok say */ } }
   function odakSuruyor() { try { return !!(CM.odak && CM.odak.calisiyor && CM.odak.calisiyor()); } catch (e) { return false; } }
   /* Saf karar: bosMs = son dokunuştan beri, arkaMs = arka planda geçen süre. Sayaç çalışıyorsa asla. */
@@ -465,7 +515,8 @@
     if (!K.var() || !K.aktif() || K.bekliyor()) return;
     var su = Date.now();
     if (odakSuruyor()) { sonEtki = su; if (arkaBas) arkaBas = su; return; }
-    if (otoKilitGerekli(su - sonEtki, arkaBas ? su - arkaBas : 0, false)) kilitle();
+    var s = otoSure(su, sonEtki, arkaBas, videoZaman());
+    if (otoKilitGerekli(s.bos, s.arka, s.video)) kilitle();
   }
   function otoKilitKur() {
     if (otoKur || !K.var() || !K.aktif()) return;
@@ -476,16 +527,17 @@
       if (document.hidden) { arkaBas = Date.now(); return; }
       var gec = arkaBas; arkaBas = 0;
       if (!K.var() || !K.aktif()) return;
-      if (!odakSuruyor() && gec && otoKilitGerekli(0, Date.now() - gec, false)) { kilitle(); return; }
+      var s = otoSure(Date.now(), Date.now(), gec, videoZaman());
+      if (!odakSuruyor() && gec && otoKilitGerekli(0, s.arka, s.video)) { kilitle(); return; }
       sonEtki = Date.now();
     });
     window.addEventListener('pageshow', function (o) { if (o.persisted) otoKontrol(); });
     setInterval(otoKontrol, 10000);
   }
   function otoKart() {
-    var sel = el('select', { class: 'girdi', id: 'otoKilitSec', 'aria-label': 'Otomatik kilit süresi' }, [5, 10, 30].map(function (n) { return el('option', { value: String(n), selected: n === otoDk() }, n + ' dk'); }));
-    sel.addEventListener('change', function () { otoYaz(+sel.value); sonEtki = Date.now(); ui.bildir('Otomatik kilit ' + sel.value + ' dakika.'); });
-    return el('div', { class: 'kk-oto' }, ui.alan('Otomatik kilit', sel, { ipucu: 'Masaya bu kadar süre dokunmazsan ya da başka uygulamaya geçip 5 dakika dönmezsen profil yeniden şifre ister. Odak sayacı çalışırken kilitlenmez.' }));
+    var sel = el('select', { class: 'girdi', id: 'otoKilitSec', 'aria-label': 'Otomatik kilit süresi' }, OTO_SECENEK.map(function (n) { return el('option', { value: String(n), selected: n === otoDk() }, otoAd(n)); }));
+    sel.addEventListener('change', function () { otoYaz(+sel.value); sonEtki = Date.now(); ui.bildir('Otomatik kilit ' + (+sel.value === 60 ? '1 saat.' : sel.value + ' dakika.')); });
+    return el('div', { class: 'kk-oto' }, ui.alan('Otomatik kilit', sel, { ipucu: 'Masaya bu kadar süre dokunmazsan ya da başka uygulamaya geçip 5 dakika dönmezsen profil yeniden şifre ister. Odak sayacı çalışırken ve video oynarken kilitlenmez.' }));
   }
 
   /* ---------- üst çubukta kim açık ---------- */
@@ -496,10 +548,10 @@
     if (var_ && !yenile) return;
     if (var_) var_.parentNode.removeChild(var_);
     ust.appendChild(el('button', { type: 'button', id: 'kisiDugme', class: 'dugme sade', 'aria-label': 'Açık profil: ' + a.ad + '. Profilleri yönet', title: 'Profilleri yönet',
-      onclick: function () { CM.ekran.git('ayarlar', 'profiller'); } }, ui.simge('kisi', { boyut: 20 }), el('span', { class: 'kisi-ad' }, a.ad)));
+      onclick: function () { CM.ekran.git('ayarlar', 'profiller'); } }, resimVar(a) ? rozet(a, 0, 'pr-kucuk') : ui.simge('kisi', { boyut: 20 }), el('span', { class: 'kisi-ad' }, a.ad)));
   }
 
-  CM.kisi = { yeniKuruldu: function () { return kuruldu && Date.now() - kuruldu < 120000; }, kapi: kapiGerekirse, kart: kart, koru: koru, KILIT_NOT: KILIT_NOT, otoKilitGerekli: otoKilitGerekli, kilitle: kilitle };
+  CM.kisi = { yeniKuruldu: function () { return kuruldu && Date.now() - kuruldu < 120000; }, kapi: kapiGerekirse, kart: kart, koru: koru, KILIT_NOT: KILIT_NOT, otoKilitGerekli: otoKilitGerekli, otoSure: otoSure, kilitle: kilitle };
   CM.olay.dinle('ekran', function () { kisiDugmeKur(); otoKilitKur(); });
   CM.olay.dinle('acilis-bitti', function () { kisiDugmeKur(); otoKilitKur(); var a = K.var() ? K.aktif() : null; if (a) sonYaz(a.id); });
 })();
