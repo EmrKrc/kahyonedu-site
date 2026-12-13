@@ -190,7 +190,7 @@
     if (m.durum !== 'cevaplandi') { var b2 = el('button', { type: 'button', class: 'dugme ikinci' }, 'Cevaplandı / kapat'); b2.addEventListener('click', function () { kaydet('cevaplandi'); }); dugmeler.appendChild(b2); }
     if (m.durum !== 'yeni') { var b3 = el('button', { type: 'button', class: 'dugme sade' }, 'Yeniden aç'); b3.addEventListener('click', function () { kaydet('yeni'); }); dugmeler.appendChild(b3); }
     var notKaydet = el('button', { type: 'button', class: 'dugme sade' }, 'Notu kaydet'); notKaydet.addEventListener('click', function () { kaydet(m.durum || 'okundu'); }); dugmeler.appendChild(notKaydet);
-    if (ben && ben.rol === 'kurucu') { var sil = el('button', { type: 'button', class: 'dugme sade' }, 'Sil'); sil.addEventListener('click', function () { if (!window.confirm('Mesaj #' + m.id + ' kalıcı olarak silinsin mi? (Ör. yazan kişi silinmesini istediyse.) Bu geri alınamaz.')) return; istek('mesaj-sil', { id: m.id }).then(mesajlar, function (e) { durumYazi.textContent = hataMetni(e); }); }); dugmeler.appendChild(sil); }
+    if (ben && ben.rol === 'kurucu') { var sil = el('button', { type: 'button', class: 'dugme sade' }, 'Sil'); sil.addEventListener('click', function () { onayla('Mesaj silinsin mi?', 'Mesaj #' + m.id + ' kalıcı olarak silinecek (ör. yazan kişi silinmesini istediyse). Bu geri alınamaz.', 'Kalıcı olarak sil', true).then(function (ok) { if (!ok) return; istek('mesaj-sil', { id: m.id }).then(mesajlar, function (e) { durumYazi.textContent = hataMetni(e); }); }); }); dugmeler.appendChild(sil); }
     return el('article', { class: 'yn-mesaj' + (m.durum === 'yeni' ? ' yeni' : '') },
       el('div', { class: 'yn-mesaj-ust' },
         el('span', { class: 'yn-tur' + (sorun ? ' sorun' : '') }, TUR[m.tur] || m.tur),
@@ -284,6 +284,50 @@
   }
 
   /* ---------- araçlar (kurucu): duyuru, ücretsiz kod, yöneticiler ---------- */
+  /* Sayfa içi onay penceresi (tarayıcının confirm kutusu bazı tarayıcılarda, ör. uygulama içi tarayıcıda, kendiliğinden "İptal" der). */
+  function onayla(baslik, metin, evetAd, tehlike) {
+    return new Promise(function (coz) {
+      var d = el('dialog', { class: 'yn-pencere', 'aria-labelledby': 'ynOnayB' });
+      var evet = el('button', { type: 'button', class: 'dugme ' + (tehlike ? 'tehlike' : 'ana') }, evetAd || 'Evet');
+      var hayir = el('button', { type: 'button', class: 'dugme sade' }, 'Vazgeç');
+      d.appendChild(el('h2', { id: 'ynOnayB' }, baslik));
+      d.appendChild(el('p', null, metin));
+      d.appendChild(el('div', { class: 'dugmeler' }, evet, hayir));
+      function bit(v) { try { d.close(); } catch (e) { /* yok say */ } d.remove(); coz(v); }
+      evet.addEventListener('click', function () { bit(true); });
+      hayir.addEventListener('click', function () { bit(false); });
+      d.addEventListener('cancel', function (e) { e.preventDefault(); bit(false); });
+      document.body.appendChild(d); d.showModal(); hayir.focus();
+    });
+  }
+  /* Yeni anahtar: "Kopyaladım" denmeden kapanmayan pencere. Anahtar bir daha gösterilmez. */
+  function anahtarGoster(ad, anahtar) {
+    var d = el('dialog', { class: 'yn-pencere yn-anahtar-pencere', 'aria-labelledby': 'ynAnB' });
+    var kutu = el('input', { class: 'girdi yn-anahtar-kutu', type: 'text', readonly: 'readonly', spellcheck: 'false', 'aria-label': ad + ' için yeni anahtar' }); kutu.value = anahtar;
+    var durum = el('p', { class: 'yn-durum', role: 'status' });
+    var tik = el('input', { type: 'checkbox', id: 'ynAnTik' });
+    var kapat = el('button', { type: 'button', class: 'dugme ana', disabled: 'disabled' }, 'Kaydettim, kapat');
+    var kopya = el('button', { type: 'button', class: 'dugme ikinci' }, 'Kopyala');
+    function izin() { kapat.disabled = !tik.checked; }
+    kopya.addEventListener('click', function () {
+      function oldu() { durum.textContent = 'Kopyalandı. Şimdi güvenli bir yere yapıştırıp kaydet (şifre yöneticisi ya da özel not).'; durum.className = 'yn-durum'; kopya.textContent = 'Yeniden kopyala'; }
+      function eski() { try { kutu.select(); if (document.execCommand('copy')) oldu(); else throw 0; } catch (e) { durum.textContent = 'Kopyalanamadı. Kutudaki anahtarı seçip Ctrl+C ile kopyala.'; durum.className = 'yn-durum hata'; } }
+      try { navigator.clipboard.writeText(anahtar).then(oldu, eski); } catch (e) { eski(); }
+    });
+    kutu.addEventListener('focus', function () { kutu.select(); });
+    tik.addEventListener('change', izin);
+    kapat.addEventListener('click', function () { kutu.value = ''; try { d.close(); } catch (e) { /* yok say */ } d.remove(); });
+    d.addEventListener('cancel', function (e) { e.preventDefault(); durum.textContent = 'Önce anahtarı kaydettiğini onayla; bu pencere kapanınca anahtar bir daha gösterilmez.'; durum.className = 'yn-durum hata'; });
+    d.appendChild(el('h2', { id: 'ynAnB' }, ad + ' için yeni anahtar'));
+    d.appendChild(el('p', { class: 'yn-uyari' }, 'Bu anahtar YALNIZ BİR KEZ gösterilir. Kopyalayıp güvenli bir yere kaydet. Ekran görüntüsüne alma, kimseyle paylaşma.'));
+    d.appendChild(kutu);
+    d.appendChild(el('div', { class: 'dugmeler' }, kopya));
+    d.appendChild(durum);
+    d.appendChild(el('label', { class: 'yn-onay-satir', for: 'ynAnTik' }, tik, el('span', null, 'Anahtarı kopyaladım ve güvenli bir yere kaydettim.')));
+    d.appendChild(el('p', { class: 'yn-acik' }, 'İlk girişte bu anahtarla "Anahtarla gir" denir; sonra şifre belirlenir.'));
+    d.appendChild(el('div', { class: 'dugmeler' }, kapat));
+    document.body.appendChild(d); d.showModal(); kopya.focus();
+  }
   function kopyaDugme(metin) { var b = el('button', { type: 'button', class: 'dugme ikinci' }, 'Kopyala'); b.addEventListener('click', function () { try { navigator.clipboard.writeText(metin).then(function () { b.textContent = 'Kopyalandı'; }); } catch (e) { b.textContent = 'Kopyalanamadı'; } }); return b; }
   function araclar() {
     var k = $('ynArac'); k.textContent = '';
@@ -311,8 +355,8 @@
     var ya = el('input', { class: 'girdi', type: 'text', maxlength: '40', placeholder: 'Ad (ör. ayse)', 'aria-label': 'Ad' });
     var yr = el('select', { class: 'girdi', 'aria-label': 'Rol' }, el('option', { value: 'destek' }, 'Destek'), el('option', { value: 'kurucu' }, 'Kurucu'));
     var yc = el('div'), ye = el('button', { type: 'button', class: 'dugme ana' }, 'Anahtar oluştur'), yi = el('button', { type: 'button', class: 'dugme sade' }, 'Bu adın anahtarını kapat');
-    ye.addEventListener('click', function () { istek('yonetici', { islem: 'ekle', ad: ya.value.trim(), rol: yr.value }).then(function (j) { yc.textContent = ''; yc.appendChild(el('p', null, ya.value.trim() + ' için anahtar (yalnız şimdi görünür):')); yc.appendChild(el('pre', { class: 'yn-cihaz' }, j.anahtar)); yc.appendChild(kopyaDugme(j.anahtar)); }, function (e) { yc.textContent = e && e.message === 'ad' ? 'Ad yalnız harf, rakam, - _ . içerebilir.' : hataMetni(e); }); });
-    yi.addEventListener('click', function () { if (!ya.value.trim() || !window.confirm(ya.value.trim() + ' adlı yöneticinin anahtarı kapatılsın mı?')) return; istek('yonetici', { islem: 'iptal', ad: ya.value.trim() }).then(function () { yc.textContent = 'Kapatıldı.'; }, function (e) { yc.textContent = e && e.message === 'kendini' ? 'Kendi anahtarını buradan kapatamazsın.' : hataMetni(e); }); });
+    ye.addEventListener('click', function () { var ad = ya.value.trim(); if (!ad) { yc.textContent = 'Önce adı yaz.'; return; } onayla(ad + ' için yeni anahtar', 'Bu ad zaten varsa eski anahtarı ve şifresi hemen geçersiz olur; kişi yeni anahtarla girip şifresini yeniden belirler. Anahtar yalnız bir kez gösterilecek.', 'Anahtarı oluştur', false).then(function (ok) { if (!ok) return; istek('yonetici', { islem: 'ekle', ad: ad, rol: yr.value }).then(function (j) { yc.textContent = ad + ' için anahtar oluşturuldu.'; anahtarGoster(ad, j.anahtar); }, function (e) { yc.textContent = e && e.message === 'ad' ? 'Ad yalnız harf, rakam, - _ . içerebilir.' : hataMetni(e); }); }); });
+    yi.addEventListener('click', function () { var ad = ya.value.trim(); if (!ad) { yc.textContent = 'Önce adı yaz.'; return; } onayla(ad + ' kapatılsın mı?', ad + ' adlı yöneticinin anahtarı ve şifresi kapatılır; panele bir daha giremez. Gerekirse sonra yeni anahtar verilebilir.', 'Kapat', true).then(function (ok) { if (!ok) return; istek('yonetici', { islem: 'iptal', ad: ad }).then(function () { yc.textContent = ad + ' kapatıldı.'; }, function (e) { yc.textContent = e && e.message === 'kendini' ? 'Kendi anahtarını buradan kapatamazsın.' : hataMetni(e); }); }); });
     yk.appendChild(ya); yk.appendChild(yr); yk.appendChild(el('div', { class: 'dugmeler' }, ye, yi)); yk.appendChild(yc); k.appendChild(yk);
   }
 

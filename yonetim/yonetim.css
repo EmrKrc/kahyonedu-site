@@ -141,3 +141,15 @@
   .yn-sutun.bugun .yn-sutun-cubuk{animation:ynCubuk .7s cubic-bezier(.2,.8,.2,1) both,ynBugun 2.6s ease-in-out 1s infinite}
 }
 @keyframes ynBugun{0%,100%{box-shadow:0 0 8px rgba(79,227,177,.35)}50%{box-shadow:0 0 20px rgba(79,227,177,.8)}}
+
+/* ---- Sayfa içi pencereler (13.12) ---- */
+.yn-pencere{max-width:min(92vw,520px);width:100%;padding:22px;border:1px solid var(--vurgu);border-radius:18px;background:var(--yuzey);color:var(--yazi);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.yn-pencere::backdrop{background:rgba(1,10,14,.72);backdrop-filter:blur(3px)}
+.yn-pencere h2{margin:0 0 8px;font-size:1.25rem}
+.yn-pencere p{margin:0 0 12px;line-height:1.55}
+.yn-pencere .dugmeler{margin-top:8px}
+.yn-uyari{padding:10px 12px;border-radius:12px;background:rgba(240,180,76,.14);border:1px solid rgba(240,180,76,.5);font-weight:600}
+.yn-anahtar-kutu{width:100%;font-family:"Cascadia Mono",Consolas,monospace;font-size:1rem;letter-spacing:.02em}
+.yn-onay-satir{display:flex;gap:10px;align-items:flex-start;margin:6px 0 4px;cursor:pointer;line-height:1.45}
+.yn-onay-satir input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--vurgu)}
+@media (prefers-reduced-motion:no-preference){.yn-pencere[open]{animation:ynGel .3s cubic-bezier(.2,.8,.2,1) both}}
