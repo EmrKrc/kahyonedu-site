@@ -1074,3 +1074,18 @@ dialog.pencere.kur-ustu::backdrop{background:rgba(1,12,17,.3)}
 /* Çıkış (kilitle) düğmesi: profil düğmesinin yanında; telefonda yalnız simge */
 .ust #kilitDugme{flex:none;padding-left:10px;padding-right:10px;gap:6px}
 @media (max-width:599px){.ust #kilitDugme .kisi-ad{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+
+/* Cihazlarım · bağlı cihaz listesi (13.12) */
+.cihaz-kutu{border:1px solid var(--cizgi,rgba(255,255,255,.12));border-radius:14px;padding:12px 14px;margin:2px 0}
+.cihaz-say{margin:0 0 8px}
+.cihaz-liste{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cihaz{display:flex;align-items:center;gap:12px;min-width:0}
+.cihaz > svg{flex:none;color:var(--vurgu,#6ee7c5)}
+.cihaz-yazi{display:flex;flex-direction:column;min-width:0;flex:1}
+.cihaz-yazi b{overflow-wrap:anywhere}
+.cihaz-alt{font-size:.875rem;color:var(--yazi2,inherit)}
+.cihaz.bu .cihaz-alt{color:var(--vurgu,#6ee7c5);font-weight:600}
+.cihaz .dugme{flex:none}
+
+/* Kaydırma çubuğu belirip kaybolunca sayfa yana kaymasın (13.12) */
+html{scrollbar-gutter:stable}

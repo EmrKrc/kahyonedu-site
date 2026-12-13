@@ -91,6 +91,8 @@
     kisi: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0',
     kilit: 'M6.5 11h11v9h-11zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
     telefon: 'M8 3.5h8a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19V5A1.5 1.5 0 0 1 8 3.5zM11 17.5h2',
+    tablet: 'M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5zM11 17.5h2',
+    bilgisayar: 'M4.5 5.5A1.5 1.5 0 0 1 6 4h12a1.5 1.5 0 0 1 1.5 1.5V15h-15zM2.5 18.5h19M3 15h18l1 3.5H2z',
     kalp: 'M12 19.5 5 12.7a4.3 4.3 0 0 1 6.1-6.1l.9.9.9-.9A4.3 4.3 0 0 1 19 12.7z',
     bayrak: 'M6 20.5v-16M6 5h11l-2 3.5 2 3.5H6',
     baglanti: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1',
@@ -648,7 +650,7 @@
     metin.addEventListener('input', guncelle);
     guncelle();
     var p = pencere({
-      baslik: 'Öneri ve hata bildir', genis: true,
+      baslik: 'Bize yaz', genis: true,
       icerik: [
         alan('Konu', cipSecim({ etiket: 'Konu', secili: tur, secenekler: ['Hata', 'Öneri', 'Anlamadığım bir yer'].map(function (a) { return { deger: a, ad: a }; }), degisti: function (v) { if (v) { tur = v; guncelle(); } } })),
         alan(siz ? 'İletiniz' : 'İletin', metin),

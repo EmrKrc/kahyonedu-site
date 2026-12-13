@@ -291,12 +291,11 @@
   CM.oneriAc = oneriAc;
   function sorunAc() { var e = CM.ekran.aktif(); CM.sorun.ac({ ekran: e && CM.ekran.var(e) ? e : '', kucuk: profil().on8Alti !== false }); }
   function oneriKart() {
-    return el('section', { class: 'kart', id: 'bolum-oneri', 'aria-label': 'Öneri ve hata bildir' },
-      ui.baslik('konus', 'Öneri ve hata bildir'),
-      el('p', 'Bir hata gördüysen, bir önerin varsa ya da anlamadığın bir yer olduysa bize yaz. İleti kendi e-posta uygulamanda açılır; kayıtların eklenmez.'),
+    return el('section', { class: 'kart', id: 'bolum-oneri', 'aria-label': 'Bize yaz' },
+      ui.baslik('konus', 'Bize yaz'),
+      el('p', 'Soru, öneri ya da bir sorun: hepsini buradan yaz. İleti kendi e-posta uygulamanda açılır; kayıtların eklenmez.'),
       el('div', { class: 'dugmeler' },
-        ui.dugme('Öneri ve hata bildir', { tur: 'ikinci', simge: 'bilgi', tikla: oneriAc }),
-        CM.sorun ? ui.dugme('Sorun bildir', { tur: 'ikinci', simge: 'uyari', tikla: sorunAc }) : null),
+        ui.dugme('Bize yaz', { tur: 'ana', simge: 'konus', tikla: CM.sorun ? sorunAc : oneriAc })),
       el('p', { class: 'ikincil' }, (CM.sorun && CM.sorun.SOZ) || ''));
   }
   /* Şifresiz (profilsiz) masa: "Masanı şifreyle koru" (kisi.js koru). Şifreli profilde görünmez. Eşitleme yalnız şifreli masada açılır. */

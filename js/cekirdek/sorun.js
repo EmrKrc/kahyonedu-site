@@ -1,4 +1,4 @@
-/* Kahyon Çalışma Masası · "Sorun bildir" penceresi.
+/* Kahyon Çalışma Masası · "Bize yaz" penceresi (soru, öneri, sorun tek yerde; 13.12).
    Sunucu yok, ağ isteği yok: e-posta kişinin kendi uygulamasında açılır (mailto). Önce masanın içinde ne gideceği gösterilir;
    her teknik satırı öğrenci tek tek çıkarabilir. Kayıt, not, sınav sonucu, ad, okul, tam tarayıcı kimliği HİÇ eklenmez.
    Başka dosyaya bağlı değildir (ayrı sayfalarda da çalışır). CM.sorun.ac({ekran, kucuk}) · CM.sorun.SOZ = yanıt sözü. */
@@ -8,6 +8,8 @@
   var ADR = 'calisma@kahyon.com.tr';
   var SOZ = 'Ekibimiz ilgilenir; en geç 24 saat içinde cevap veririz.';
   var TURLER = [
+    ['soru', 'Bir sorum var'],
+    ['oneri', 'Masaya bir şey eklensin istiyorum'],
     ['calismiyor', 'Bir şey çalışmıyor'],
     ['gorunum', 'Ekran bozuk ya da yanlış görünüyor'],
     ['kayip', 'Kayıtlarım kayboldu'],
@@ -17,7 +19,8 @@
   function el(ad, oz) {
     var e = document.createElement(ad), i, c;
     if (oz) Object.keys(oz).forEach(function (k) { if (oz[k] !== null && oz[k] !== undefined && oz[k] !== false) e.setAttribute(k, oz[k]); });
-    for (i = 2; i < arguments.length; i++) { c = arguments[i]; if (c === null || c === undefined) continue; e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }
+    function ekle(c) { if (c === null || c === undefined || c === false) return; if (Array.isArray(c)) { c.forEach(ekle); return; } e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }
+    for (i = 2; i < arguments.length; i++) ekle(arguments[i]);
     return e;
   }
 
@@ -84,22 +87,23 @@
   function ac(o) {
     o = o || {};
     if (acik) return acik;
-    var onceki = document.activeElement, tur = 'calismiyor', S = satirlar(o), secili = {};
-    S.forEach(function (x) { secili[x.kod] = true; });
+    var onceki = document.activeElement, tur = o.tur || 'soru', S = satirlar(o), secili = {};
+    function sorunMu() { return tur !== 'soru' && tur !== 'oneri'; }
+    S.forEach(function (x) { secili[x.kod] = sorunMu(); });
     var uid = 'sb' + Math.floor(Math.random() * 1e6);
 
-    var metin = el('textarea', { class: 'girdi', id: uid + 'm', rows: 5, maxlength: 800, placeholder: 'Ne oldu, ne bekliyordun? Hangi adımda oldu?' });
+    var metin = el('textarea', { class: 'girdi', id: uid + 'm', rows: 5, maxlength: 800, placeholder: '' });
+    var etiket = el('label', { class: 'alan-etiket', for: uid + 'm' }, '');
     var yedekPanel = el('div', { class: 'sb-kayip', hidden: '', role: 'group', 'aria-label': 'Kayıtların kaybolduysa' });
     var onizle = el('pre', { class: 'sb-onizle' });
     var gonder = el('a', { class: 'dugme ana', href: 'mailto:' + ADR }, 'E-posta uygulamasında aç');
     var durum = el('p', { class: 'ikincil', role: 'status' });
 
     function turAd() { return TURLER.filter(function (t) { return t[0] === tur; })[0][1]; }
-    function konu() { return 'Çalışma Masası · Sorun bildirimi' + (secili.surum ? ' · ' + (CM.SURUM || '') : ''); }
+    function konu() { return 'Çalışma Masası · ' + (tur === 'soru' ? 'Soru' : tur === 'oneri' ? 'Öneri' : 'Sorun bildirimi') + (sorunMu() && secili.surum ? ' · ' + (CM.SURUM || '') : ''); }
     function govde() {
-      var L = ['Sorunun türü: ' + turAd(), '', metin.value.trim().slice(0, 800), ''], k = S.filter(function (x) { return secili[x.kod]; });
-      if (k.length) { L.push('—', 'Teknik bilgi (kendi seçtiklerim):'); k.forEach(function (x) { L.push(x.et + ': ' + x.deger); }); }
-      else L.push('—', 'Teknik bilgi eklenmedi.');
+      var L = ['Konu: ' + turAd(), '', metin.value.trim().slice(0, 800), ''], k = sorunMu() ? S.filter(function (x) { return secili[x.kod]; }) : [];
+      if (k.length) { L.push('—', 'Cihaz bilgisi (kendi seçtiklerim):'); k.forEach(function (x) { L.push(x.et + ': ' + x.deger); }); }
       return L.join('\n');
     }
     function guncelle() {
@@ -107,14 +111,17 @@
       onizle.textContent = 'Konu: ' + konu() + '\n\n' + g;
       gonder.setAttribute('href', 'mailto:' + ADR + '?subject=' + encodeURIComponent(konu()) + '&body=' + encodeURIComponent(g));
       yedekPanel.hidden = tur !== 'kayip';
+      tekKap.hidden = !sorunMu();
+      metin.setAttribute('placeholder', tur === 'soru' ? 'Sorunu yaz.' : tur === 'oneri' ? 'Ne olsun? Hangi işini kolaylaştırır?' : 'Ne oldu, ne bekliyordun? Hangi adımda oldu?');
+      etiket.textContent = tur === 'soru' ? 'Sorun' : tur === 'oneri' ? 'Önerin' : 'Ne oldu? Birkaç cümleyle yaz';
     }
 
     /* tür seçimi */
-    var turKap = el('fieldset', { class: 'sb-grup' }, el('legend', null, 'Ne tür bir sorun?'));
+    var turKap = el('fieldset', { class: 'sb-grup' }, el('legend', null, 'Ne yazmak istiyorsun?'));
     TURLER.forEach(function (t) {
       var r = el('input', { type: 'radio', name: uid + 't', value: t[0], checked: t[0] === tur ? '' : null });
       r.checked = t[0] === tur;
-      r.addEventListener('change', function () { if (r.checked) { tur = t[0]; guncelle(); } });
+      r.addEventListener('change', function () { if (r.checked) { var once = sorunMu(); tur = t[0]; if (once !== sorunMu()) { S.forEach(function (x) { secili[x.kod] = sorunMu(); }); tekKutu.checked = sorunMu(); } guncelle(); } });
       turKap.appendChild(el('label', { class: 'sb-satir' }, r, el('span', null, t[1])));
     });
 
@@ -134,7 +141,7 @@
     yedekPanel.appendChild(el('p', { class: 'sb-not' }, 'Yedek dosyası e-postaya kendiliğinden eklenmez. Dosyayı bize göndermek istersen yalnız sen karar verirsin; 18 yaşından küçüksen velinle birlikte karar ver. Çoğu zaman geri yükleme için bize göndermen gerekmez.'));
 
     /* teknik bilgi: tek seçim; ayrıntısı isteyene açılır */
-    var tekKutu = el('input', { type: 'checkbox', checked: '' }); tekKutu.checked = true;
+    var tekKutu = el('input', { type: 'checkbox', checked: '' }); tekKutu.checked = sorunMu();
     tekKutu.addEventListener('change', function () { S.forEach(function (x) { secili[x.kod] = tekKutu.checked; }); guncelle(); });
     var tekKap = el('div', { class: 'sb-grup' },
       el('label', { class: 'sb-satir' }, tekKutu, el('span', null, 'Cihaz bilgisini ekle (masa sürümü, tarayıcı). Sorunu bulmamıza yardım eder.')),
@@ -154,14 +161,14 @@
 
     var bid = uid + 'b';
     var dlg = el('dialog', { class: 'pencere genis sb-pencere', 'aria-labelledby': bid },
-      el('div', { class: 'pencere-ust' }, el('h2', { id: bid, tabindex: '-1' }, 'Sorun bildir')),
+      el('div', { class: 'pencere-ust' }, el('h2', { id: bid, tabindex: '-1' }, 'Bize yaz')),
       el('div', { class: 'pencere-govde' },
         el('p', null, 'Hiçbir şey kendiliğinden gönderilmez: e-posta uygulaman açılır, göndermek senin elinde.'),
         turKap, yedekPanel,
-        el('div', { class: 'alan' }, el('label', { class: 'alan-etiket', for: uid + 'm' }, 'Sorunu birkaç cümleyle yaz'), metin,
+        el('div', { class: 'alan' }, etiket, metin,
           el('small', { class: 'alan-ipucu' }, 'En çok 800 harf. Adını, okulunu ya da telefonunu yazman gerekmez.')),
         tekKap,
-        el('p', { class: 'sb-not' }, 'İstersen ekran görüntüsü de ekleyebilirsin (e-posta uygulamanda). Önce üzerinde adın, okulun ya da notların görünmediğinden emin ol.'),
+        el('p', { class: 'sb-not' }, 'İstersen ekran görüntüsü de ekleyebilirsin (e-posta uygulamanda). Önce üzerinde adın, okulun ya da notların görünmediğinden emin ol. E-posta uygulaman açılmazsa “Metni kopyala”ya bas ve ' + ADR + ' adresine kendi e-postandan gönder.'),
         el('details', { class: 'sb-detay' }, el('summary', null, 'Gidecek metni gör'), onizle),
         el('p', { class: 'sb-soz' }, SOZ),
         o.kucuk === false ? null : el('p', { class: 'sb-not' }, '18 yaşından küçüksen göndermeden önce velinle birlikte bakabilirsin.'),
@@ -189,7 +196,7 @@
   /* Sayfa içi küçük düğme (nasıl kullanılır, karşılama): CM.sorun.dugme({sinif, kucuk}) */
   function dugme(o) {
     o = o || {};
-    var d = el('button', { type: 'button', class: o.sinif || 'dugme ikinci' }, 'Sorun bildir');
+    var d = el('button', { type: 'button', class: o.sinif || 'dugme ikinci' }, o.ad || 'Bize yaz');
     d.addEventListener('click', function () { ac(o); });
     return d;
   }

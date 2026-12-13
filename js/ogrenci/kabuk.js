@@ -93,9 +93,10 @@
     });
     k.appendChild(el('div', { class: 'daha-bolum' },
       CM.karsilama ? ui.dugme('Hakkında', { tur: 'sade', simge: 'bilgi', tikla: function () { CM.karsilama.ac({ rol: 'ogrenci', son: 'Kapat' }); } }) : null,
-      CM.oneriAc ? ui.dugme('Öneri ve hata bildir', { tur: 'sade', simge: 'bilgi', tikla: CM.oneriAc }) : null));
+      CM.sorun ? ui.dugme('Bize yaz', { tur: 'sade', simge: 'konus', tikla: function () { var e = aktifKod; CM.sorun.ac({ ekran: e || '' }); } }) : (CM.oneriAc ? ui.dugme('Bize yaz', { tur: 'sade', simge: 'bilgi', tikla: CM.oneriAc }) : null)));
   }
 
+  var boyZaman = null;
   function ozetMetni(d) { var s = d.querySelector(':scope > summary'); return s ? s.textContent.trim() : ''; }
   function acikOzetler(kok) { return [].map.call(kok.querySelectorAll('details[open]'), ozetMetni).filter(Boolean); }
   function acikGeriAc(kok, L) {
@@ -118,6 +119,8 @@
     if (temizle) { try { temizle(); } catch (x) { console.error(x); } temizle = null; }
     /* Yeniden çizimde (ör. başka cihazdan güncelleme gelince) açık bölümler açık kalsın. */
     var acikBolum = yeniden && e.kod === aktifKod ? acikOzetler(kap) : null;
+    /* Yeniden çizimde sayfa boyu bir an kısalıp kaydırma yukarı atmasın: eski boy, içerik oturana kadar korunur. */
+    if (yeniden && e.kod === aktifKod) { clearTimeout(boyZaman); kap.style.minHeight = kap.offsetHeight + 'px'; boyZaman = setTimeout(function () { kap.style.minHeight = ''; }, 1500); }
     aktifKod = e.kod; aktifParam = param;
     ui.bosalt(kap);
     kap.setAttribute('data-ekran', e.kod);
@@ -136,6 +139,7 @@
     }
     if (acikBolum && acikBolum.length) acikGeriAc(kap, acikBolum);
     window.scrollTo(0, eskiKonum);
+    if (yeniden) requestAnimationFrame(function () { if (Math.abs(window.scrollY - eskiKonum) > 2) window.scrollTo(0, eskiKonum); });
     if (!ilkCizim && !yeniden) { try { baslikEl.focus({ preventScroll: true }); } catch (x) { /* yok say */ } }
     ilkCizim = false;
     CM.olay.yay('ekran', e.kod);

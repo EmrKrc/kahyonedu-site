@@ -1321,34 +1321,62 @@
 
     function dugmeler() { var a = el('div', { class: 'dugmeler' }); [].slice.call(arguments).forEach(function (x) { if (x) a.appendChild(x); }); return a; }
     /* Kart her durum değişiminde yeniden çizilir; kullanıcının açtığı bölümler (Neden?, Daha fazlası) açık kalsın. */
+    var sonImza = null, zamanEl = null, zamanD = null;
     function ciz(d, yedekL) {
+      /* Değişen bir şey yoksa kart yeniden kurulmaz; yalnız "son güncelleme" yazısı tazelenir (kart titremez, sayfa atmaz). */
+      var cz = CM.cihazlar ? CM.cihazlar.liste().map(function (c) { return c.id + c.ad; }).join(',') : '';
+      var b0 = E.durum(), fp0 = CM.fotoPaylas && CM.fotoPaylas.durum ? CM.fotoPaylas.durum().kalan : 0;
+      var imza = JSON.stringify([d && Object.assign({}, d, { son: 0 }), (yedekL || []).length, b0.kod, b0.sorun, fp0, cz]);
+      if (imza === sonImza && zamanEl && zamanEl.isConnected) { zamanEl.textContent = goreli(Math.max((d && d.son) || 0, b0.son || 0)); cihazZaman(); return; }
+      sonImza = imza;
+      var eskiH = govde.offsetHeight; if (eskiH) govde.style.minHeight = eskiH + 'px';
       cizIc(d, yedekL);
+      g.requestAnimationFrame(function () { govde.style.minHeight = ''; });
       [].forEach.call(govde.querySelectorAll('details'), function (x) {
         var s = x.querySelector('summary'), ad = s ? s.textContent.trim() : '';
         if (acikHafiza[ad]) x.open = true;
         x.addEventListener('toggle', function () { acikHafiza[ad] = x.open; });
       });
     }
+    /* Bağlı cihazlar: "3 cihaz bağlı" + her biri (bu cihaz başta). Uzun süredir açılmayan cihaz listeden çıkarılabilir. */
+    var cihazSatirlar = [];
+    function cihazZaman() { cihazSatirlar.forEach(function (x) { x[0].textContent = x[1].bu ? 'bu cihaz' : 'son açılış: ' + goreli(x[1].son); }); }
+    function cihazListesi() {
+      var L = CM.cihazlar.liste(); cihazSatirlar = [];
+      var ul = el('ul', { class: 'cihaz-liste', 'aria-label': 'Bağlı cihazlar' });
+      L.forEach(function (c) {
+        var alt = el('span', { class: 'cihaz-alt' });
+        cihazSatirlar.push([alt, c]);
+        var eski = !c.bu && c.son && Date.now() - c.son > 30 * 86400000;
+        var cik = eski ? ui.dugme('Listeden çıkar', { tur: 'sade', tikla: function () { CM.cihazlar.cikar(c.id); ui.bildir('Listeden çıkarıldı. O cihaz yeniden açılırsa yine görünür; tamamen ayırmak için "Kodu yenile".', { sure: 5000 }); yukle(); } }) : null;
+        ul.appendChild(el('li', { class: 'cihaz' + (c.bu ? ' bu' : '') }, ui.simge(c.tur === 'telefon' ? 'telefon' : c.tur === 'tablet' ? 'tablet' : 'bilgisayar', { boyut: 22 }),
+          el('span', { class: 'cihaz-yazi' }, el('b', c.ad), alt), cik));
+      });
+      cihazZaman();
+      return el('div', { class: 'cihaz-kutu' }, el('p', { class: 'cihaz-say' }, el('b', L.length + ' cihaz bağlı')), ul);
+    }
     function cizIc(d, yedekL) {
       yedekL = yedekL || []; sonDurum = d; ui.bosalt(govde);
       if (!d) {
         govde.appendChild(el('p', 'Masanı telefonda, tablette ve bilgisayarda aynı anda kullan. Bir kez bağla; sonra her şey kendiliğinden aynı kalır.'));
         govde.appendChild(dugmeler(ui.dugme('Cihaz bağla', { tur: 'ana', simge: 'telefon', tikla: function () { baglaSecim().then(yukle); } })));
-        govde.appendChild(nedenSatir('Kayıtların bu cihazda kilitlenir, öyle gönderilir; anahtar yalnız sende. Biz bile içini okuyamayız. Soru fotoğrafların, ders programın, profil resmin ve görünüm ayarların da gider; en son değiştiren cihaz geçerlidir. İstediğin an kapatırsın.'));
+        govde.appendChild(nedenSatir('Kayıtların bu cihazda kilitlenir, öyle gönderilir; anahtar yalnız sende. Biz bile içini okuyamayız. Soru fotoğrafların, ders programın, profil resmin ve görünüm ayarların da gider; en son değiştiren cihaz geçerlidir. Bağlı cihazlar listesinde her cihaz yalnız türü ve tarayıcısıyla görünür (ör. “iPhone · Safari”). İstediğin an kapatırsın.'));
         return;
       }
       var bilgi = E.durum(), kod = bilgi.kod, metin = DURUM_METIN[kod] || 'Eşitlendi';
       if (kod === 'kapali') metin = d.kopuk ? DURUM_METIN.kopuk : (d.duraklat ? DURUM_METIN.duraklat : 'Eşitlendi');
       if (d.kopuk) metin = DURUM_METIN.kopuk; else if (d.duraklat) metin = DURUM_METIN.duraklat;
       var sonMs = Math.max(d.son || 0, bilgi.son || 0);
-      govde.appendChild(el('p', { 'aria-live': 'polite' }, el('b', d.duraklat ? metin : 'Bağlı'), ' · son güncelleme: ', goreli(sonMs)));
+      zamanEl = el('span', null, goreli(sonMs));
+      govde.appendChild(el('p', { 'aria-live': 'polite' }, el('b', d.duraklat ? metin : 'Bağlı'), ' · son güncelleme: ', zamanEl));
       var sorun = d.kopuk ? SORUN_METIN.kopuk : (d.duraklat ? SORUN_METIN.duraklat : SORUN_METIN[kod]);
       if (sorun) govde.appendChild(ui.bilgi(sorun, 'uyari'));
       if (d.kopuk) {
         govde.appendChild(dugmeler(ui.dugme('Tamam, bu cihazda bağlantıyı kapat', { tur: 'ana', tikla: function () { E.cihazdanKaldir().then(yukle); } })));
         return;
       }
-      if (!d.duraklat) govde.appendChild(el('p', 'Bütün cihazların kendiliğinden aynı kalır; düğmeye basman gerekmez.'));
+      if (CM.cihazlar) govde.appendChild(cihazListesi());
+      if (!d.duraklat) govde.appendChild(el('p', { class: 'ikincil' }, 'Bütün cihazların kendiliğinden aynı kalır; düğmeye basman gerekmez.'));
       var fp = CM.fotoPaylas && CM.fotoPaylas.durum ? CM.fotoPaylas.durum() : null;
       if (fp && fp.kalan) govde.appendChild(ui.bilgi(fp.kalan + ' fotoğraf, kilitli kutuda yer kalmadığı için yalnız çekildiği cihazda duruyor (önce en eski çözülmüş sorular bırakılır). Yazılı kayıtların hepsi taşınıyor.', 'uyari'));
       var b = [];
@@ -1388,7 +1416,7 @@
       ui.onayla({ baslik: 'Kod yenilensin mi?', metin: 'Yeni bir kod üretilir ve sunucudaki eski kayıt silinir. Bu cihazın dışındaki bütün cihazların bağı kopar; onlara yeni kodu yazman gerekir. Kayıtların bu cihazda kalır.', evet: 'Kodu yenile', hayir: 'Vazgeç' }).then(function (e) {
         if (!e) return; return sifreSor('Kodu yenilemek için', 'Devam etmek için profil şifreni yaz.').then(function (ok) {
           if (!ok) return; ui.bildir('Yenileniyor…', { sure: 2000 });
-          return E.yenile().then(function (s) { if (s.durum === 'tamam') { kodGoster(s.kod, 'Yeni kodun'); } else ui.bildir(sonucMetni(s.durum), { tur: 'uyari' }); yukle(); });
+          return E.yenile().then(function (s) { if (s.durum === 'tamam') { if (CM.cihazlar) CM.cihazlar.sifirla(); kodGoster(s.kod, 'Yeni kodun'); } else ui.bildir(sonucMetni(s.durum), { tur: 'uyari' }); yukle(); });
         });
       });
     }

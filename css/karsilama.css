@@ -2,7 +2,7 @@
 /* Belgenin kendi kaydırması: karşılama normal akışta, uygulamanın geri kalanı açıkken gizli. */
 .ks{position:relative;min-height:100vh;background:var(--zemin);color:var(--yazi)}
 body.ks-acik{overflow:visible!important;background:var(--zemin)}
-body.ks-acik > *:not(#karsilama){display:none!important}
+body.ks-acik > *:not(#karsilama):not(dialog){display:none!important}
 .ks-ic{max-width:1200px;margin:0 auto;padding:calc(32px + var(--ustg)) 20px calc(48px + var(--altg))}
 .ks-ekran{display:grid;gap:36px}
 .ks-yazdir{display:none}
@@ -61,8 +61,14 @@ body.ks-acik > *:not(#karsilama){display:none!important}
 .ks-durum{min-height:1.4em;font-size:.9375rem;color:var(--vurgu-yazi)}
 .ks-son{display:grid;gap:14px;justify-items:center;text-align:center;padding-top:4px}
 .ks-gec{width:100%;max-width:420px;min-height:56px;font-size:1.1875rem}
-.ks-baglar{display:flex;gap:4px 20px;flex-wrap:wrap;justify-content:center}
-.ks-baglar a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.ks-baglar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px;width:100%;max-width:1040px;margin:8px auto 0;padding:24px 4px 4px;border-top:1px solid var(--cizgi,rgba(255,255,255,.12));text-align:left}
+.ks-alt-grup{min-width:0}
+.ks-alt-baslik{margin:0 0 6px;font-size:.875rem;font-weight:700;letter-spacing:.02em;color:var(--yazi2,inherit)}
+.ks-baglar ul{list-style:none;margin:0;padding:0}
+.ks-baglar a{display:inline-flex;align-items:center;min-height:40px;font-weight:600;text-decoration:none;color:var(--yazi,inherit);overflow-wrap:anywhere}
+.ks-baglar a:hover,.ks-baglar a:focus-visible{color:var(--vurgu,#6ee7c5);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:900px){.ks-baglar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.ks-baglar{grid-template-columns:1fr;gap:18px}}
 @media (max-width:480px){.ks-bar-ic{padding-left:12px;padding-right:12px}.ks-bar-ad{font-size:1rem}.ks-gec-ust{padding:8px 16px}.ks-her{padding:16px}.ks-ic{padding-left:16px;padding-right:16px}.ks-logo{width:52px;height:52px}.ks-qr{width:150px;height:150px;margin:0 auto}.ks-pay-yan{flex-basis:100%}.ks-sekmeler button{flex:1 1 calc(50% - 8px)}}
 @media (prefers-reduced-motion:no-preference){.ks-gecis{animation:ksGir .45s ease both}@keyframes ksGir{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
 @page{size:A4;margin:15mm}
@@ -370,5 +376,9 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 
 /* Sözümüz: Ücret sözümüz + Masayı neden kurduk geniş ekranda yan yana, eşit yükseklik (11.12) */
 .ks-soz-ikili{display:grid;gap:20px;margin:24px 0 8px;align-items:stretch}
-.ks-soz-ikili > .ks-ucret,.ks-soz-ikili > .ks-mektup{max-width:none;margin:0}
+.ks-soz-ikili > .ks-ucret,.ks-soz-ikili > .ks-mektup{max-width:none;margin:0;display:flex;flex-direction:column}
+/* İki kartın imzası aynı hizada, kartın dibinde (13.12) */
+.ks-imza{margin:auto 0 0!important;padding-top:16px!important;border-top:1px solid var(--cizgi);color:var(--yazi2);font-size:1.0625rem;line-height:1.6}
+.ks-ucret .ks-madde{margin-bottom:22px}
+.ks-imza b{color:var(--yazi)}
 @media (min-width:980px){.ks-soz-ikili{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}

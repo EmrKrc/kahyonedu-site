@@ -18,6 +18,19 @@
 
   var kok = null, ro = null, mo = null, sira = 0, kirli = [], tara = false, kaplar = [];
 
+  /* Aynı ekran yeniden çizilince (başka cihazdan güncelleme, ekran tazelenmesi) kartlar eski sütunlarında kalsın: son yerleşim hatırlanır.
+     Anahtar: ekran adresi + kabın sırası; kart: id / aria-label / başlık. Başka ekrana geçince unutulur. */
+  var hafiza = {}, hafizaYer = '';
+  function yerAnahtar(kap) {
+    if (hafizaYer !== location.hash) { hafiza = {}; hafizaYer = location.hash; }
+    var L = kok ? [].slice.call(kok.querySelectorAll(KAP)) : [];
+    return location.hash + '#' + L.indexOf(kap) + '@' + Math.round(kap.clientWidth / 40);
+  }
+  function kartAnahtar(el) {
+    var h = el.id || el.getAttribute('aria-label') || '';
+    if (!h) { var b = el.querySelector('h2,h3'); h = b ? b.textContent.trim().slice(0, 40) : ''; }
+    return h;
+  }
   function px(x) { var n = parseFloat(x); return isFinite(n) ? n : 0; }
   function gorunur(el) { return el.offsetWidth > 0 || el.offsetHeight > 0; }
   function izler(cs) { return String(cs.gridTemplateColumns || '').split(' ').map(px).filter(function (n) { return n > 0; }); }
@@ -46,7 +59,7 @@
     [].forEach.call(kap.children, function (c) { c.classList.remove('dg-kol'); });
     ((d && d.els) || []).forEach(function (el) {
       el.classList.remove('dg-uza'); el.style.removeProperty('--dg-k'); el.style.removeProperty('--dg-b'); el.style.removeProperty('--dg-s');
-      el.style.removeProperty('--dg-g'); el._dgK = null; el._dgBek = null;
+      el.style.removeProperty('--dg-g'); el._dgK = null; el._dgBek = null; el._dgAyr = null; el._dgSira = null;
     });
     if (d) d.imza = '';
   }
@@ -81,7 +94,20 @@
       if (!d.bekle) d.bekle = setTimeout(function () { d.bekle = 0; if (kirli.indexOf(kap) < 0) kirli.push(kap); planla(); }, 1100);
       return;
     }
-    if (d.en !== en || !d.duzen) { soy(kap); d.duzen = dogal(kap, T) || { yok: true }; d.en = en; }
+    if (d.en !== en || !d.duzen) {
+      soy(kap); d.duzen = dogal(kap, T) || { yok: true }; d.en = en; d.ilkAn = simdi; d.kilit = false;
+      /* Bu ekranın bu kabı az önce çizildiyse eski sütunlar geri yüklenir ve kilitlenir. */
+      var es = hafiza[yerAnahtar(kap)];
+      if (es && !d.duzen.yok) {
+        var hepsi = true;
+        T.ogeler.forEach(function (o) { if (o.tam || o.el.nodeType !== 1) return; var k = kartAnahtar(o.el); if (k && es[k]) { o.el._dgK = es[k][0]; o.el._dgSira = es[k][1]; o.el._dgAyr = es[k][2]; o.el.style.setProperty('--dg-k', String(es[k][0] + 1)); } else hepsi = false; });
+        if (hepsi) d.kilit = true;
+      }
+    }
+    /* Ekran ilk kurulduktan kısa süre sonra (ya da kişi bir şeye dokununca) kartlar sütun değiştirmez: bir bölümü açınca kart yer değiştirip
+       sayfa "geri atmasın" (13.12). Yalnız boylar yeniden dengelenir. Genişlik değişince (döndürme, pencere) düzen baştan kurulur. */
+    if (!d.kilit && simdi - d.ilkAn > 1500) d.kilit = true;
+    if (!d.dinle) { d.dinle = true; ['toggle', 'click', 'input'].forEach(function (ad) { kap.addEventListener(ad, function (ev) { d.kilit = true; d.dokunulan = ev.target; }, true); }); }
     var D = d.duzen;
     if (D.yok) { soy(kap); return; }
     var O = T.ogeler.filter(function (o) { return o.el.nodeType === 1; });
@@ -100,6 +126,8 @@
     });
     /* 2) ölçüm (okuma) */
     O.forEach(function (o) { o.h = gorunur(o.el) ? Math.ceil(o.el.getBoundingClientRect().height - 0.01) : 0; });
+    /* Kilitliyken (kişi dokunduktan sonra) bir kart önceki boyundan küçülmez: altındaki kart yukarı kaymaz, sayfa atmaz. Dokunulan kart serbest. */
+    if (d.kilit) O.forEach(function (o) { o.zorUza = false; if (o.h > 0 && o.el._dgAyr > o.h && uzar(o.el) && !(d.dokunulan && o.el.contains(d.dokunulan))) { o.h = o.el._dgAyr; o.zorUza = true; } });
     var G = O.filter(function (o) { return o.h > 0; }), g = D.bosluk, w = D.w, esit = Math.abs(w[0] - w[1]) < 1.5;
     var bas = G.filter(function (o) { return o.tam; }), K = G.filter(function (o) { return !o.tam; });
     function boy(o, k) { return esit || o.simdi === k || o.simdi < 0 ? o.h : Math.round(o.h * w[o.simdi] / w[k]); }
@@ -107,7 +135,11 @@
     /* 3) yerleşim */
     var S = [[], []];
     var tur, uzun, kisa, fark, son;
-    if (K.length && K[0].kol == null) {
+    if (d.kilit && K.every(function (o) { return o.el._dgK != null && o.simdi >= 0; })) {
+      K.forEach(function (o) { S[o.simdi].push(o); });
+      /* sütun içindeki sıra da korunur (alta taşınmış kart yine altta kalır) */
+      [0, 1].forEach(function (k) { S[k].sort(function (a, b) { return (a.el._dgSira == null ? 1e6 : a.el._dgSira) - (b.el._dgSira == null ? 1e6 : b.el._dgSira); }); });
+    } else if (K.length && K[0].kol == null) {
       /* düz liste: "en kısa sütuna ekle" ile "ilk k kart sola, kalanı sağa" yerleşimlerinden farkı küçük olan */
       K.forEach(function (o) { var k = toplam(S[0], 0) <= toplam(S[1], 1) ? 0 : 1; S[k].push(o); });
       var enIyi = Math.abs(toplam(S[0], 0) - toplam(S[1], 1)), kes = -1, a, b;
@@ -118,7 +150,7 @@
       if (kes > 0) S = [K.slice(0, kes), K.slice(kes)];
     } else K.forEach(function (o) { S[o.kol].push(o); });
     if (D.yap >= 0 && toplam(S[D.yap], D.yap) <= toplam(S[1 - D.yap], 1 - D.yap)) { soy(kap); return; }
-    for (tur = 0; tur < K.length; tur++) {
+    for (tur = 0; tur < (d.kilit ? 0 : K.length); tur++) {
       fark = toplam(S[0], 0) - toplam(S[1], 1); uzun = fark > 0 ? 0 : 1; kisa = 1 - uzun; fark = Math.abs(fark);
       if (S[uzun].length < 2) break;
       /* önce son kart; o büyükse sondan başa doğru, farkı azaltan ilk kart (ilk kart yerinde kalır) */
@@ -140,6 +172,8 @@
     var u = Math.max(1, Math.ceil((ust + Math.max(H[0], H[1])) / SATIR_SINIR));
     kisa = H[0] <= H[1] ? 0 : 1; fark = Math.abs(H[0] - H[1]);
     var uzayan = S[kisa].filter(function (o) { return uzar(o.el); }), ek = 0;
+    /* Kilitliyken boşluk yalnız kısa sütunun EN ALTTAKİ kartına verilir: üstteki kartlar yerinden oynamaz. */
+    if (d.kilit && uzayan.length > 1) uzayan = [uzayan[uzayan.length - 1]];
     if (fark >= 1 && uzayan.length) ek = fark / uzayan.length;
     var imza = [u], y = 0, yaz = [];
     function koy(o, k, yy, h, uza) {
@@ -154,10 +188,15 @@
       S[k].forEach(function (o, i) {
         var uza = ek > 0 && k === kisa && uzayan.indexOf(o) >= 0, h = o.h, sonMu = i === S[k].length - 1;
         if (uza) { pay += ek; h += Math.floor(pay); pay -= Math.floor(pay); if (o === uzayan[uzayan.length - 1]) h = Math.max(h, ust + Math.max(H[0], H[1]) - yy); }
+        /* Kilitliyken (kişi dokunduktan sonra) bir kart önceki boyundan küçülmez: altındaki kart yukarı kaymaz, sayfa atmaz. */
+        if (o.zorUza) uza = true;
+        o.el._dgAyr = h;
         o.bek = uza ? h : o.h; o.sonMu = sonMu;
         yy = koy(o, k, yy, h + (sonMu ? 0 : g), uza);
       });
     });
+    var kayit = {}; [0, 1].forEach(function (k) { S[k].forEach(function (o, i) { o.el._dgSira = i; var a = kartAnahtar(o.el); if (a) kayit[a] = [k, i, o.el._dgAyr]; }); });
+    hafiza[yerAnahtar(kap)] = kayit;
     imza = imza.join(',');
     if (imza === d.imza) { if (ek > 0) kap.classList.add('dg-uzat'); return; }
     d.imza = imza;
