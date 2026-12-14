@@ -52,7 +52,7 @@
         bellek[k] = v; islemler.push([k, v]);
       });
       if (n.ls && typeof n.ls === 'object') Object.keys(n.ls).forEach(function (k) {
-        if (/^cm2?_[A-Za-z0-9_]{1,40}$/.test(k) && !/^cm2_(profiller|aktif_profil|acik_profil|pin_hata|profil_resim)/.test(k) && typeof n.ls[k] === 'string') { try { window.localStorage.setItem(k, n.ls[k]); } catch (e) { /* yok say */ } }
+        if (/^cm2?_[A-Za-z0-9_]{1,40}$/.test(k) && !/^cm2_(profiller|aktif_profil|acik_profil|pin_hata|profil_resim|pano_cihaz|pano_yas|pano_sik)/.test(k) && typeof n.ls[k] === 'string') { try { window.localStorage.setItem(k, n.ls[k]); } catch (e) { /* yok say */ } }
       });
       temaUygula();
       if (Array.isArray(bellek[IC_GUNLUK])) V.degisiklikGunlugu = bellek[IC_GUNLUK];

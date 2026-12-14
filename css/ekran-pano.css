@@ -1,0 +1,41 @@
+/* css/ekran-pano.css — Soru panosu (pano-). Renkler yalnız masa.css değişkenleriyle; en küçük yazı 14 px; dokunma hedefi 44 px. */
+.pano-ekran{min-width:0}
+.pano-kok{min-width:0}
+.pano-ust{display:grid;gap:12px;min-width:0}
+.pano-ust > .dugme{justify-self:start}
+@media (min-width:768px){.pano-ust{grid-template-columns:minmax(0,1fr) auto;align-items:end}.pano-ust > .pano-govde{grid-column:1/-1}}
+.pano-konular{min-width:0}
+.pano-konular .sekmeler{flex-wrap:wrap;overflow-x:visible;border-bottom:0;gap:6px}
+.pano-konular .sekme{min-height:44px;border:1px solid var(--cizgi);border-radius:999px;padding:8px 16px;background:var(--yuzey)}
+.pano-konular .sekme[aria-selected="true"]{background:var(--vurgu-zemin);border-color:var(--vurgu);color:var(--vurgu-yazi)}
+.pano-govde{grid-column:1/-1;min-width:0}
+.pano-liste{display:grid;gap:12px;min-width:0}
+.pano-soru{display:grid;gap:6px;width:100%;min-height:44px;text-align:left;padding:14px 16px;background:var(--yuzey);color:var(--yazi);border:1px solid var(--cizgi);border-radius:var(--r);font:inherit;cursor:pointer;min-width:0}
+.pano-soru:hover{border-color:var(--kenar)}
+.pano-soru:focus-visible{outline:3px solid var(--odak);outline-offset:2px}
+.pano-baslik{font-weight:700;font-size:1.0625rem;line-height:1.35;overflow-wrap:anywhere}
+.pano-onizleme{color:var(--yazi2);line-height:1.45;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pano-meta{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0;font-size:.9375rem;color:var(--yazi2)}
+.pano-daha{justify-content:center}
+.pano-geri{display:flex;min-height:44px;align-items:center}
+.pano-ayrinti{display:grid;gap:12px;min-width:0}
+.pano-d-baslik{margin:0;font-size:1.25rem;line-height:1.3;overflow-wrap:anywhere}
+.pano-metin{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.pano-eylem{display:flex;justify-content:flex-end;min-height:44px;align-items:center}
+.pano-yanit-baslik{margin:8px 0 0;font-size:1.125rem}
+.pano-yanit{display:grid;gap:10px;padding:14px 16px;background:var(--yuzey);border:1px solid var(--cizgi);border-left:4px solid var(--kenar);border-radius:var(--r);min-width:0}
+.pano-yanit-alt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+.pano-sik{display:inline-flex;align-items:center;min-height:44px}
+.pano-alindi{font-size:.9375rem;font-weight:600;color:var(--vurgu-yazi)}
+.pano-form{min-width:0}
+.pano-alan{display:grid;gap:4px;min-width:0}
+.pano-alan .girdi{width:100%;box-sizing:border-box}
+.pano-alan textarea.girdi{resize:vertical;min-height:120px}
+.pano-sayac{justify-self:end;color:var(--yazi2);font-size:.875rem}
+.pano-kural{display:grid;gap:8px;padding:12px 14px;background:var(--yuzey2);border:1px solid var(--cizgi);border-radius:var(--r2)}
+.pano-kural p,.pano-kural ul{margin:0}
+.pano-kural ul{padding-left:20px;display:grid;gap:4px;list-style:disc}
+.pano-kural-baslik{font-weight:700}
+.pano-hata{margin:0;padding:10px 12px;border-radius:var(--r2);border:1px solid var(--kirmizi);background:var(--kirmizi-zemin);color:var(--kirmizi);font-weight:600;overflow-wrap:anywhere}
+.pano-hata[hidden]{display:none}
+.pano-destek{background:var(--mavi-zemin);border-color:var(--mavi);overflow-wrap:anywhere}
