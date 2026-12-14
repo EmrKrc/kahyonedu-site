@@ -1110,11 +1110,13 @@
         var gizli = j.gizli_base32.replace(/(.{4})/g, '$1 ').trim();
         var kod = el('input', { class: 'girdi yn-kod-girdi', id: 'ynKurKod', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', pattern: '[0-9]*', spellcheck: 'false' });
         var durum = el('p', { class: 'yn-durum', role: 'status' }), tamam = el('button', { type: 'button', class: 'dugme ana' }, 'Doğrula ve aç'), vazgec = el('button', { type: 'button', class: 'dugme sade' }, 'Vazgeç');
-        icerik.appendChild(el('p', null, '1. Doğrulama uygulamanda “hesap ekle” de, karekodu okut ya da anahtarı elle gir.'));
+        icerik.appendChild(el('p', null, '1. Telefonuna ücretsiz bir doğrulama uygulaması kur: Google Authenticator ya da Microsoft Authenticator (App Store / Google Play).'));
+        icerik.appendChild(el('p', null, '2. Uygulamada “+” ya da “Hesap ekle” › “Karekod tara”ya bas ve telefonu bu karekoda tut.'));
         icerik.appendChild(qr);
-        icerik.appendChild(el('p', { class: 'yn-acik' }, 'Elle giriş için anahtar (boşluksuz yaz):'));
+        icerik.appendChild(el('p', { class: 'yn-acik' }, 'Karekod okutamıyorsan uygulamada “Anahtarı elle gir”i seç ve şunu boşluksuz yaz:'));
         icerik.appendChild(el('p', { class: 'yn-gizli-kod' }, gizli));
-        icerik.appendChild(el('p', null, '2. Uygulamadaki 6 haneli kodu yaz:'));
+        icerik.appendChild(el('p', { class: 'yn-acik' }, 'Bu karekodu ve anahtarı kimseyle paylaşma, ekran görüntüsünü alma.'));
+        icerik.appendChild(el('p', null, '3. Uygulamada “Kahyon Masa” satırının altındaki 6 haneli sayıyı buraya yaz (sayı 30 saniyede bir değişir; değişirse yenisini yaz):'));
         icerik.appendChild(el('label', { class: 'alan-etiket', for: 'ynKurKod' }, '6 haneli kod'));
         icerik.appendChild(kod); icerik.appendChild(el('div', { class: 'dugmeler' }, tamam, vazgec)); icerik.appendChild(durum);
         vazgec.addEventListener('click', ciz);
