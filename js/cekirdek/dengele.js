@@ -108,7 +108,7 @@
     /* Ekran ilk kurulduktan kısa süre sonra (ya da kişi bir şeye dokununca) kartlar sütun değiştirmez: bir bölümü açınca kart yer değiştirip
        sayfa "geri atmasın" (13.12). Yalnız boylar yeniden dengelenir. Genişlik değişince (döndürme, pencere) düzen baştan kurulur. */
     if (!d.kilit && simdi - d.ilkAn > 1500) d.kilit = true;
-    if (!d.dinle) { d.dinle = true; ['toggle', 'click', 'input'].forEach(function (ad) { kap.addEventListener(ad, function (ev) { d.kilit = true; d.dokunulan = ev.target; }, true); }); }
+    if (!d.dinle) { d.dinle = true; ['toggle', 'click', 'input'].forEach(function (ad) { kap.addEventListener(ad, function (ev) { d.kilit = true; d.dokunulan = ev.target; d.serbest = Date.now(); }, true); }); }
     var D = d.duzen;
     if (D.yok) { soy(kap); return; }
     var O = T.ogeler.filter(function (o) { return o.el.nodeType === 1; });
@@ -128,7 +128,9 @@
     /* 2) ölçüm (okuma) */
     O.forEach(function (o) { o.h = gorunur(o.el) ? Math.ceil(o.el.getBoundingClientRect().height - 0.01) : 0; });
     /* Kilitliyken (kişi dokunduktan sonra) bir kart önceki boyundan küçülmez: altındaki kart yukarı kaymaz, sayfa atmaz. Dokunulan kart serbest. */
-    if (d.kilit) O.forEach(function (o) { o.zorUza = false; if (o.h > 0 && o.el._dgAyr > o.h && uzar(o.el) && !(d.dokunulan && o.el.contains(d.dokunulan))) { o.h = o.el._dgAyr; o.zorUza = true; } });
+    /* İstisna (14.12): kişi bir bölümü açıp KAPATINCA kutular da kapanmalı; dokunma anından sonraki 1,5 sn'de hiçbir kart eski boyuna zorlanmaz (sütun yerleri yine kilitli kalır). */
+    var serbest = d.serbest && simdi - d.serbest < 1500;
+    if (d.kilit && !serbest) O.forEach(function (o) { o.zorUza = false; if (o.h > 0 && o.el._dgAyr > o.h && uzar(o.el) && !(d.dokunulan && o.el.contains(d.dokunulan))) { o.h = o.el._dgAyr; o.zorUza = true; } });
     var G = O.filter(function (o) { return o.h > 0; }), g = D.bosluk, w = D.w, esit = Math.abs(w[0] - w[1]) < 1.5;
     var bas = G.filter(function (o) { return o.tam; }), K = G.filter(function (o) { return !o.tam; });
     function boy(o, k) { return esit || o.simdi === k || o.simdi < 0 ? o.h : Math.round(o.h * w[o.simdi] / w[k]); }

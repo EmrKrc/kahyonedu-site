@@ -289,12 +289,12 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 .ks-sk-arti::before,.ks-sk-arti::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;background:var(--vurgu-yazi);border-radius:1px}
 .ks-sk-arti::after{transform:rotate(90deg)}
 .ks-sk-k.acik .ks-sk-arti{transform:rotate(45deg)}
-.ks-sk-ic{display:grid;grid-template-rows:0fr;visibility:hidden;border:1px solid transparent;border-top:0;border-radius:0 0 16px 16px;transition:grid-template-rows .35s ease}
+.ks-sk-ic{display:grid;grid-template-rows:0fr;visibility:hidden;border:1px solid transparent;border-top:0;border-radius:0 0 16px 16px}
 .ks-sk-k.acik .ks-sk-ic{grid-template-rows:1fr;visibility:visible;border-color:var(--vurgu);background:var(--vurgu-zemin)}
 .ks-sk-ic>div{overflow:hidden;min-height:0}
 .ks-sk-ic p{margin:0 16px;padding:12px 0 16px;border-top:1px solid var(--cizgi);font-size:1rem;line-height:1.55}
 @supports not (grid-template-rows:subgrid){.ks-sk{align-items:start}.ks-sk-k{display:block}}
-@media (prefers-reduced-motion:reduce){.ks-sk-ic,.ks-sk-arti{transition:none}}
+@media (prefers-reduced-motion:reduce){.ks-sk-arti{transition:none}}
 
 /* menü sığmadığında (JS ölçer) ikinci satıra iner; yatay telefon dahil */
 .ks-bar.ks-bar-iki .ks-bar-ic{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding-bottom:4px}
@@ -398,19 +398,19 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 .ks-tur-telefon{justify-self:center}
 .ks-tur-cerceve{position:relative;width:252px;aspect-ratio:390/844;padding:8px;border-radius:40px;background:linear-gradient(145deg,#2A3441,#10151C);box-shadow:0 0 0 2px #3A4757 inset,0 26px 60px rgba(0,0,0,.45),0 0 60px rgba(141,179,221,.12);display:flex;flex-direction:column}
 .ks-tur-centik{position:absolute;z-index:3;top:14px;left:50%;transform:translateX(-50%);width:70px;height:19px;border-radius:11px;background:#0A0E14}
-.ks-tur-ekran{position:relative;flex:1;border-radius:32px 32px 0 0;overflow:hidden;background:#141B24;cursor:pointer;touch-action:pan-y;user-select:none}
-.ks-tur-ekran::before{content:'';position:absolute;z-index:1;left:0;right:0;top:0;height:26px;background:#101720}
+.ks-tur-ekran{position:relative;flex:1;border-radius:32px 32px 0 0;overflow:hidden;background:var(--tk-zemin);cursor:pointer;touch-action:pan-y;user-select:none}
+.ks-tur-ekran::before{content:'';position:absolute;z-index:1;left:0;right:0;top:0;height:26px;background:var(--tk-serit)}
 .ks-tur-ekran img{position:absolute;left:0;right:0;top:26px;width:100%;height:auto;opacity:0;transform:translateX(14px);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
 .ks-tur-ekran img.acik{opacity:1;transform:none}
-.ks-tur-sekmeler{position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:6px 8px 10px;border-radius:0 0 32px 32px;background:#151D28;border-top:1px solid #2C3746}
-.ks-tur-sekme{position:relative;overflow:hidden;display:grid;justify-items:center;gap:2px;min-height:48px;padding:5px 2px 4px;border:0;border-radius:12px;background:transparent;color:#B4BCC7;font:inherit;cursor:pointer;touch-action:manipulation;transition:color .2s ease,background-color .2s ease}
-.ks-tur-sekme:hover{color:#ECE8DF}
-.ks-tur-sekme[aria-selected="true"]{color:#5FC9A2;background:rgba(95,201,162,.14)}
-.ks-tur-sekme:focus-visible{outline:2px solid #5FC9A2;outline-offset:-2px}
+.ks-tur-sekmeler{position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:6px 8px 10px;border-radius:0 0 32px 32px;background:var(--tk-bar);border-top:1px solid var(--tk-cizgi)}
+.ks-tur-sekme{position:relative;overflow:hidden;display:grid;justify-items:center;gap:2px;min-height:48px;padding:5px 2px 4px;border:0;border-radius:12px;background:transparent;color:var(--tk-yazi);font:inherit;cursor:pointer;touch-action:manipulation;transition:color .2s ease,background-color .2s ease}
+.ks-tur-sekme:hover{color:var(--tk-yazi-ust)}
+.ks-tur-sekme[aria-selected="true"]{color:var(--tk-vurgu);background:var(--tk-vurgu-zemin)}
+.ks-tur-sekme:focus-visible{outline:2px solid var(--tk-vurgu);outline-offset:-2px}
 .ks-tur-sekme-simge{display:block;width:20px;height:20px}
 .ks-tur-sekme-simge svg{width:100%;height:100%;display:block}
 .ks-tur-sekme-ad{font-size:.6875rem;font-weight:600;line-height:1.2;white-space:nowrap}
-.ks-tur-ilerleme{position:absolute;left:10%;right:10%;bottom:0;height:2px;border-radius:2px;background:#5FC9A2;transform:scaleX(0);transform-origin:left}
+.ks-tur-ilerleme{position:absolute;left:10%;right:10%;bottom:0;height:2px;border-radius:2px;background:var(--tk-vurgu);transform:scaleX(0);transform-origin:left}
 .ks-tur-sekme.oto .ks-tur-ilerleme{animation:ksTurIlerle 5s linear forwards}
 .ks-tur-yan{display:grid;gap:8px;align-content:center}
 .ks-tur-noktalar{display:flex;gap:6px;margin-bottom:4px}
@@ -477,3 +477,27 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 .ks-sahne svg rect[stroke="#F2C46B"]{stroke:var(--sh-sari)}
 .ks-sahne svg [fill="#032027"]{fill:var(--sh-ustu)}
 .ks-sahne svg [stroke="#032027"]{stroke:var(--sh-ustu)}
+
+/* açılır sorular: ok tıklama anında döner, kapanırken içerik solar (masa.css · açılır bölümler) */
+.ks-ss > summary::after,.ns-bolum > summary::after{transition:transform .2s ease-out}
+.ks-ss.ac-kapaniyor > summary::after,.ns-bolum.ac-kapaniyor > summary::after{transform:rotate(45deg)}
+@media (prefers-reduced-motion:reduce){.ks-ss > summary::after,.ns-bolum > summary::after{transition:none}}
+
+/* Telefon turu: telefonun içi sitenin temasına uyar (14.12). Çerçeve (cihaz gövdesi) sabit koyu kalır; ekran, durum şeridi ve sekme çubuğu temayı izler. */
+.ks-tur-cerceve{--tk-zemin:#F7F5F0;--tk-serit:#EFEBE1;--tk-bar:#FFFFFF;--tk-cizgi:#E4DFD4;--tk-yazi:#4F5D6B;--tk-yazi-ust:#1C2733;--tk-vurgu:#1B6B52;--tk-vurgu-zemin:rgba(30,138,104,.12)}
+.ks-tur-ekran img.tur-koyu{display:none}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="acik"]) .ks-tur-cerceve{--tk-zemin:#141B24;--tk-serit:#101720;--tk-bar:#151D28;--tk-cizgi:#2C3746;--tk-yazi:#B4BCC7;--tk-yazi-ust:#ECE8DF;--tk-vurgu:#5FC9A2;--tk-vurgu-zemin:rgba(95,201,162,.14)}
+  :root:not([data-tema="acik"]) .ks-tur-ekran img.tur-acik{display:none}
+  :root:not([data-tema="acik"]) .ks-tur-ekran img.tur-koyu{display:block}
+}
+:root[data-tema="koyu"] .ks-tur-cerceve{--tk-zemin:#141B24;--tk-serit:#101720;--tk-bar:#151D28;--tk-cizgi:#2C3746;--tk-yazi:#B4BCC7;--tk-yazi-ust:#ECE8DF;--tk-vurgu:#5FC9A2;--tk-vurgu-zemin:rgba(95,201,162,.14)}
+:root[data-tema="koyu"] .ks-tur-ekran img.tur-acik{display:none}
+:root[data-tema="koyu"] .ks-tur-ekran img.tur-koyu{display:block}
+.ks-tur-ekran,.ks-tur-sekmeler,.ks-tur-sekme{transition:background-color .25s ease,color .25s ease,border-color .25s ease}
+@media (prefers-reduced-motion:reduce){.ks-tur-ekran,.ks-tur-sekmeler{transition:none}}
+
+/* Açılır kartlar (14.12): yükseklik animasyonu yok (ortak satır izini her karede yeniden yerleştirmek kasıyordu); içerik opacity + translate ile belirir. */
+@keyframes ksGir{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.ks-sk-k.acik .ks-sk-ic>div>*{animation:ksGir .3s ease-out}
+@media (prefers-reduced-motion:reduce){.ks-sk-k.acik .ks-sk-ic>div>*{animation:none}}

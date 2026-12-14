@@ -25,11 +25,14 @@
   /* "Daha" ekranları anlamlı bölümlerde toplanır (telefonda Daha sayfası, PC'de yan menü). Kayıtta e.bolum verilirse o geçerlidir;
      listede olmayan ekran "Diğer" bölümüne düşer. Bölüm içi sıra yine `sira` iledir. */
   var BOLUMLER = [
-    { ad: 'Çalışma', kodlar: ['plan', 'tekrar', 'analiz', 'hedef', 'video', 'notlar'] },
+    { ad: 'Çalışma', kodlar: ['plan', 'disders', 'tekrar', 'analiz', 'hedef', 'video', 'notlar'] },
     { ad: 'Sınav', kodlar: ['takvim', 'sinavhaftasi', 'cikmis', 'sonra', 'ilan'] },
     { ad: 'Paylaşım', kodlar: ['paylas', 'odev'] },
-    { ad: 'Ben', kodlar: ['guclu', 'destek', 'rozet', 'nasil', 'tani', 'ayarlar'] }
+    { ad: 'Ben', kodlar: ['guclu', 'destek', 'rozet', 'mektup', 'ayarlar'] },
+    { ad: 'Yardım', kodlar: ['nasil', 'tani'] }
   ];
+  /* Yardım bölümünün son satırı: "Hakkında" bir ekran değil, eylemdir (tanıtım penceresini açar). */
+  var HAKKINDA = { kod: 'hakkinda', ad: 'Hakkında', simge: 'bilgi', eylem: function () { if (CM.karsilama) CM.karsilama.ac({ rol: 'ogrenci', son: 'Kapat' }); } };
   function bolumle(L) {
     var C = BOLUMLER.map(function (b) { return { ad: b.ad, ogeler: [] }; }), diger = { ad: 'Diğer', ogeler: [] };
     L.forEach(function (e) {
@@ -37,11 +40,13 @@
       for (i = 0; i < BOLUMLER.length; i++) if (e.bolum ? e.bolum === BOLUMLER[i].ad : BOLUMLER[i].kodlar.indexOf(e.kod) >= 0) { hedef = C[i]; break; }
       (hedef || diger).ogeler.push(e);
     });
+    C[C.length - 1].ogeler.push(HAKKINDA);   // Yardım bölümü BOLUMLER'in sonuncusudur
     C.push(diger);
     return C.filter(function (b) { return b.ogeler.length; });
   }
 
   function menuOgesi(e, sinif) {
+    if (e.eylem) return el('button', { type: 'button', class: sinif, onclick: e.eylem }, ui.simge(e.simge || 'bilgi'), el('span', e.ad));
     return el('a', { href: '#/' + e.kod, class: sinif, 'aria-current': e.kod === aktifKod ? 'page' : null }, ui.simge(e.simge || 'bilgi'), el('span', e.kisaAd && sinif === 'alt-oge' ? e.kisaAd : e.ad));
   }
 
@@ -119,7 +124,7 @@
           var kutu = el('div', { id: 'yanTum', class: 'yan-tum-liste' });
           bolumle(sb.kalan).forEach(function (b) {
             kutu.appendChild(el('p', { class: 'yan-grup' }, b.ad));
-            b.ogeler.forEach(function (e) { kutu.appendChild(el('div', { class: 'yan-satir' }, menuOgesi(e, 'yan-oge'), sabitDugme(e, false, 'yan-sabit'))); });
+            b.ogeler.forEach(function (e) { kutu.appendChild(e.eylem ? menuOgesi(e, 'yan-oge') : el('div', { class: 'yan-satir' }, menuOgesi(e, 'yan-oge'), sabitDugme(e, false, 'yan-sabit'))); });
           });
           yanEl.appendChild(kutu);
         }
@@ -168,6 +173,7 @@
   }
 
   function dahaHucre(e, sabitDurum) {
+    if (e.eylem) return el('button', { type: 'button', class: 'daha-oge', onclick: e.eylem }, el('span', { class: 'daha-simge' }, ui.simge(e.simge || 'bilgi')), el('span', e.ad));
     var a = el('a', { href: '#/' + e.kod, class: 'daha-oge' }, el('span', { class: 'daha-simge' }, ui.simge(e.simge || 'bilgi')), el('span', e.ad));
     if (sabitDurum === undefined) return a;
     return el('div', { class: 'daha-hucre' }, a, sabitDugme(e, sabitDurum, 'daha-sabit'));
@@ -192,14 +198,13 @@
           bolumle(kalan).forEach(function (b) {
             kutu.appendChild(el('section', { class: 'daha-bolum', 'aria-label': b.ad },
               el('h2', { class: 'daha-baslik' }, b.ad),
-              el('div', { class: 'daha-izgara' }, b.ogeler.map(function (e) { return dahaHucre(e, false); }))));
+              el('div', { class: 'daha-izgara' }, b.ogeler.map(function (e) { return e.eylem ? dahaHucre(e) : dahaHucre(e, false); }))));
           });
           k.appendChild(kutu);
         }
       }
     }
     k.appendChild(el('div', { class: 'daha-bolum' },
-      CM.karsilama ? ui.dugme('Hakkında', { tur: 'sade', simge: 'bilgi', tikla: function () { CM.karsilama.ac({ rol: 'ogrenci', son: 'Kapat' }); } }) : null,
       CM.sorun ? ui.dugme('Bize yaz', { tur: 'sade', simge: 'konus', tikla: function () { var e = aktifKod; CM.sorun.ac({ ekran: e || '' }); } }) : (CM.oneriAc ? ui.dugme('Bize yaz', { tur: 'sade', simge: 'bilgi', tikla: CM.oneriAc }) : null)));
   }
 

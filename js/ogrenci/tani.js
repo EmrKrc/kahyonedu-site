@@ -136,5 +136,5 @@
     kap.appendChild(disKart());
   }
 
-  CM.ekran.kaydet({ kod: 'tani', ad: 'Masayı tanı', kisaAd: 'Tanı', simge: 'soru', sira: 985, grup: 'daha', bolum: 'Ben', ciz: ciz });
+  CM.ekran.kaydet({ kod: 'tani', ad: 'Masayı tanı', kisaAd: 'Tanı', simge: 'soru', sira: 985, grup: 'daha', bolum: 'Yardım', ciz: ciz });
 })();

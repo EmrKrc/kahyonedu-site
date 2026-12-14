@@ -277,8 +277,8 @@
         durum,
         ui.dugme('', { tur: 'sade', simge: 'cop', sinif: 'simgeli', etiket: T.trTarih(o.tarih) + ' önerisini listeden kaldır', tikla: function () { oneriSil(o); } }));
     })));
-    if (bekleyen) kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Bugün ekranında karar ver', { tur: 'ikinci', tikla: function () { CM.ekran.git('bugun'); } })));
     kart.appendChild(el('p', { class: 'ikincil' }, 'Karar senin; kabul edersen planına dinlenme günü olarak girer.'));
+    if (bekleyen) kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Bugün ekranında karar ver', { tur: 'ikinci', tikla: function () { CM.ekran.git('bugun'); } })));
     return kart;
   }
   function oneriSil(o) {

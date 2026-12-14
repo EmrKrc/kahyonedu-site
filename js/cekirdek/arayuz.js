@@ -789,6 +789,24 @@
     document.addEventListener('pointerdown', function () { d.setAttribute('data-girdi', 'isaret'); }, true);
   })();
 
+  /* Açılır bölümler (details) · 14.12. Yükseklik animasyonu yok: düzen tek seferde değişir, kare başına yeniden yerleşim olmaz.
+     Açılış: tarayıcı açar, içerik opacity + translate ile belirir (.ac-gir). Kapanış: .ac-kapaniyor ile içerik solar, 160 ms sonra open kalkar
+     (içerik ortadan kaybolmaz, kutu da gerçekten kapanır). Ok yönü tıklama anında döner. Hareket azaltılmışsa her şey anında. */
+  (function () {
+    var azalt = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+    document.addEventListener('click', function (ev) {
+      var t = ev.target, s = t && t.closest ? t.closest('summary') : null;
+      if (!s) return;
+      var d = s.parentNode;
+      if (!d || d.tagName !== 'DETAILS' || azalt.matches) return;
+      if (d.classList.contains('ac-kapaniyor')) { ev.preventDefault(); return; }
+      if (!d.open) { d.classList.add('ac-gir'); setTimeout(function () { d.classList.remove('ac-gir'); }, 260); return; }
+      ev.preventDefault();
+      d.classList.add('ac-kapaniyor');
+      setTimeout(function () { d.classList.remove('ac-kapaniyor'); d.removeAttribute('open'); }, 160);
+    }, true);
+  })();
+
   CM.ui = {
     el: el, svgEl: svgEl, bosalt: bosalt, simge: simge, SIMGE: SIMGE, kimlik: kimlikUret,
     tarih: tarih, sayi: sayi,

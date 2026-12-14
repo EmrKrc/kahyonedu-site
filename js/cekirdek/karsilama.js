@@ -234,7 +234,9 @@
       if (c === m && m > 2 && L % m === 1) { for (k = m - 1; k >= 2; k--) { if (L % k !== 1 && Math.ceil(L / k) - Math.ceil(L / m) <= 1) { c = k; break; } } }
       if (c !== m) kap.style.gridTemplateColumns = 'repeat(' + c + ',minmax(0,1fr))';
     }
-    var bekle = function () { setTimeout(diz, 0); };
+    /* yalnız genişlik değişince yeniden hesaplanır: ızgaranın kendi yükseklik değişimi (kart açılınca) ikinci bir düzen hesabını tetiklemesin (14.12) */
+    var sonW = -1;
+    var bekle = function () { var w = kap.clientWidth; if (w === sonW) return; sonW = w; setTimeout(diz, 0); };
     if (window.ResizeObserver) new ResizeObserver(bekle).observe(kap); else window.addEventListener('resize', bekle);
     var dene = 0;
     (function ilk() { if (kap.isConnected) { diz(); return; } if (++dene < 200) setTimeout(ilk, 0); })();
@@ -712,15 +714,20 @@
           b.addEventListener('click', function () { dur = true; sec(i, true); });
           b.addEventListener('keydown', function (e) { var k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (k) { e.preventDefault(); dur = true; sec((i + k + TUR.length) % TUR.length, true); dug[sira].focus(); } });
           dug.push(b); sekmeler.appendChild(b);
-          var im = el('img', { src: (CM.KOK || '') + 'img/tur/' + x.r + '.webp', alt: 'Masada ' + x.b + ' ekranı', width: '390', height: '844', loading: i === 0 ? 'eager' : 'lazy', decoding: 'async', draggable: 'false' });
-          res.push(im); ekran.appendChild(im);
+          /* İki sürüm: açık ve koyu ekran; hangisinin görüneceğini CSS sitenin temasına göre seçer (tema düğmesiyle anında değişir). Yalnız görünen sürüm indirilir. */
+          var koyuMu = (function () { var t = document.documentElement.getAttribute('data-tema'); return t === 'koyu' || (t !== 'acik' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); })();
+          ['acik', 'koyu'].forEach(function (tm) {
+            var im = el('img', { class: 'tur-' + tm, src: (CM.KOK || '') + 'img/tur/' + x.r + (tm === 'koyu' ? '-koyu' : '') + '.webp', alt: tm === 'acik' ? 'Masada ' + x.b + ' ekranı' : '', width: '390', height: '844', loading: i === 0 && (tm === 'koyu') === koyuMu ? 'eager' : 'lazy', decoding: 'async', draggable: 'false' });
+            if (tm === 'koyu') im.setAttribute('aria-hidden', 'true');
+            res.push(im); ekran.appendChild(im);
+          });
           var n = el('span'); nok.push(n); noktalar.appendChild(n);
         });
         ekran.id = 'ksTurEkran'; ekran.setAttribute('role', 'tabpanel');
         function sec(i, elle) {
           sira = i;
           dug.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); b.tabIndex = j === i ? 0 : -1; b.classList.toggle('oto', j === i && !dur && !az); });
-          res.forEach(function (im, j) { im.classList.toggle('acik', j === i); if (j === i + 1) im.loading = 'eager'; });
+          res.forEach(function (im, j) { im.classList.toggle('acik', (j >> 1) === i); });   // her adımın iki görseli var (açık, koyu)
           nok.forEach(function (n, j) { n.classList.toggle('acik', j === i); });
           yanB.textContent = TUR[i].b; yanK.textContent = TUR[i].k; yanM.textContent = TUR[i].m;
           ekran.setAttribute('aria-label', TUR[i].b + ': ' + TUR[i].k);

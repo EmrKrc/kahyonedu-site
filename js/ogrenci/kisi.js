@@ -489,8 +489,8 @@
     var k = el('section', { class: 'kart', id: 'bolum-profiller', 'aria-label': 'Bu cihazdaki profiller' }, ui.baslik('kisi', 'Bu cihazdaki profiller', { tabindex: '-1' }));
     if (!L.length) {
       k.appendChild(el('p', 'Şu an bu cihazda tek kişi var. Kardeşin de kullanacaksa her biriniz için ayrı profil aç: kayıtlar, plan, yanlış defteri, soru fotoğrafları ve mektuplar birbirinden ayrı durur; profiller birbirini görmez. Her profil kendi şifresiyle açılır.'));
-      k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Profil ekle', { tur: 'ana', simge: 'arti', tikla: ekle })));
       k.appendChild(el('p', { class: 'ikincil' }, 'Profil eklemek şu anki kayıtlarına dokunmaz; onlar “ilk profil” olarak aynen kalır.'));
+      k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Profil ekle', { tur: 'ana', simge: 'arti', tikla: ekle })));
       return k;
     }
     var ul = el('ul', { class: 'kk-ayar-liste' });

@@ -123,10 +123,10 @@
     var o = R.hesap(sec);
     var sekme = ui.cipSecim({ etiket: 'Hangi hafta', secenekler: secenekler, secili: sec, degisti: function (v) { if (v) { seciliHafta = v; CM.ekran.yenile(); } } });
     var govde = el('div', { class: 'yigin genis' }, el('div', { class: 'yigin sik' }, sekme), karneKart(o), CM.gecmisSen ? CM.gecmisSen.detay() : null,
+      ui.kutu('ipucu', 'Paylaşım senin elinde', 'Yalnız sayılar ve öneri gider. 18 yaşından küçüksen önce velinle birlikte bak.', { neden: 'Masa kendiliğinden hiçbir şey göndermez; paylaşımı sen başlatırsın. Karne kimseyle kıyaslanmaz.' }),
       el('div', { class: 'dugmeler' },
         ui.dugme('Velimle paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { paylas(o); } }),
-        ui.dugme('Yazdır', { tur: 'sade', simge: 'indir', tikla: function () { window.print(); } })),
-      ui.kutu('ipucu', 'Paylaşım senin elinde', 'Yalnız sayılar ve öneri gider. 18 yaşından küçüksen önce velinle birlikte bak.', { neden: 'Masa kendiliğinden hiçbir şey göndermez; paylaşımı sen başlatırsın. Karne kimseyle kıyaslanmaz.' }));
+        ui.dugme('Yazdır', { tur: 'sade', simge: 'indir', tikla: function () { window.print(); } })));
     kap.appendChild(el('div', { class: 'tk-kap' }, govde));
   }
 

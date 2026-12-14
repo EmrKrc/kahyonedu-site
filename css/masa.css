@@ -108,7 +108,7 @@ body.rehberde .kabuk{display:none}
 .ust{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;min-height:calc(var(--ust-boy) + var(--ustg));padding:var(--ustg) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));background:var(--zemin);border-bottom:1px solid var(--cizgi)}
 .ust h1{font-size:1.25rem;font-weight:600;min-width:0}
 .ust h1:focus-visible{outline-offset:4px}
-@media (max-width:1023.98px){.ust h1{flex:0 1 auto;min-width:3.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ust{gap:6px}.ust .tema-dugme{margin-left:0}}
+@media (max-width:1023.98px){.ust h1{flex:0 1 auto;min-width:3.5rem;line-height:1.15;white-space:normal;overflow-wrap:break-word}.ust{gap:6px}.ust .tema-dugme{margin-left:0}}
 .ust .dugme,.vl-ust .dugme,.ks-bar .dugme{min-height:44px;min-width:44px;padding:8px 16px}
 .ust .dugme.simgeli,.vl-ust .dugme.simgeli,.ks-bar .dugme.simgeli{width:44px;height:44px;padding:0}
 .tema-dugme{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-left:4px;order:10;padding:0;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--yazi);transition:background-color .15s ease,border-color .15s ease}
@@ -135,6 +135,7 @@ body.rehberde .kabuk{display:none}
 .daha-bolum{display:grid;gap:10px}
 .daha-baslik{font-size:1rem;font-weight:650;color:var(--yazi2)}
 .daha-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+button.daha-oge{font:inherit;font-weight:600;text-align:left;cursor:pointer;width:100%}
 .daha-oge{display:grid;gap:10px;justify-items:start;padding:16px;min-height:104px;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:var(--r);color:var(--yazi);text-decoration:none;font-weight:600}
 .daha-simge{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--vurgu-zemin);color:var(--vurgu-yazi)}
 
@@ -1268,3 +1269,21 @@ button.yan-tum:hover{background:var(--yuzey2)}
 }
 .yan-oge:not([aria-current="page"]):focus-visible,.ks-nav-dugme:not([aria-current]):focus-visible,.sekme:focus-visible{background:color-mix(in srgb,var(--vurgu) 12%,var(--yuzey));color:var(--yazi);outline:3px solid var(--odak);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.ks-baglar a,.diger a,.ust a,.ns-ust a,.vl-ust a,.ogr-ust a{transition:color .18s ease-out}}
+
+/* ───────── açılır bölümler: yalnız opacity/transform (14.12) ─────────
+   Yükseklik animasyonu yok; kapanırken içerik solar, sonra kutu kapanır (arayuz.js). Ok tıklama anında döner. */
+@keyframes acGir{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes acCik{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-4px)}}
+details.ac-gir > :not(summary){animation:acGir .22s ease-out}
+details.ac-kapaniyor > :not(summary){animation:acCik .16s ease-in forwards;pointer-events:none}
+.kt-neden.ac-kapaniyor summary .ik,.akordeon.ac-kapaniyor > summary .ik{transform:none}
+.akordeon.ac-kapaniyor > summary::after{transform:none}
+.kt-neden summary .ik{transition:transform .2s ease-out}
+@media (prefers-reduced-motion:reduce){details.ac-gir > :not(summary),details.ac-kapaniyor > :not(summary){animation:none}}
+
+/* iOS Safari: tarih/saat girdileri kendi genişliğini dayatır; kartın dışına taşmasın (14.12) */
+input[type="date"],input[type="time"],input[type="datetime-local"],input[type="month"],input[type="week"]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date-and-time-value,input[type="datetime-local"]::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
+input[type="number"],select,textarea{max-width:100%;min-width:0;box-sizing:border-box}
+/* Anahtar (aç/kapa): görünür boy 52×32 kalır, dokunma alanı 44 px'e uzar */
+.anahtar::after{content:"";position:absolute;left:-2px;right:-2px;top:-6px;bottom:-6px}

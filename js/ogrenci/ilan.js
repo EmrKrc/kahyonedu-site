@@ -1154,8 +1154,8 @@
     kap.appendChild(el('section', { class: 'kart vurgu' },
       ui.baslik('belge', 'Özgeçmişinden doldur'),
       el('p', 'Özgeçmiş dosyanı seç (PDF, Word, metin) ya da metnini yapıştır; önerileri tek tek onayla.'),
-      el('div', { class: 'dugmeler' }, ui.dugme('Özgeçmişimden doldur', { tur: 'ana', simge: 'belge', tikla: function () { ozgecmisAc(onerileriUygula); } })),
-      el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Dosya ve metin saklanmaz, hiçbir yere gönderilmez. Hiçbir alan kendiliğinden yazılmaz.'))));
+      el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Dosya ve metin saklanmaz, hiçbir yere gönderilmez. Hiçbir alan kendiliğinden yazılmaz.')),
+      el('div', { class: 'dugmeler' }, ui.dugme('Özgeçmişimden doldur', { tur: 'ana', simge: 'belge', tikla: function () { ozgecmisAc(onerileriUygula); } }))));
     kap.appendChild(ui.kutu('iyi', 'Hepsi isteğe bağlı', 'Ne kadarını yazarsan o kadarıyla karşılaştırırız.', { neden: 'Bu bilgiler hiçbir paylaşıma girmez: veli ve öğretmen özetinde yer almaz. Girmediğin alan “yok” sayılmaz, yalnız karşılaştırılmaz.', nedenAd: 'Bilgilerim nerede durur?' }));
     kap.appendChild(ui.sutunlu([
       el('section', { class: 'kart' }, ui.baslik('kitap', 'Öğrenim'),
