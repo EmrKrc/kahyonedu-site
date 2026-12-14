@@ -11,9 +11,10 @@
     try { var s = document.currentScript && document.currentScript.src; if (s) return s.replace(/[^\/]*(\?.*)?$/, '').replace(/js\/cekirdek\/$/, ''); } catch (e) { /* yok say */ }
     return '';
   })();
-  var LOGO = '<svg viewBox="2 2 44 44" width="84" height="84" aria-hidden="true" focusable="false"><rect x="2" y="2" width="44" height="44" rx="11" fill="#4FE3B1"/><path d="M24 9.5 A14.5 14.5 0 0 0 24 38.5" fill="none" stroke="#021219" stroke-width="3.4" stroke-linecap="round"/><g fill="#021219"><circle cx="29.6" cy="10.6" r="1.85"/><circle cx="34.6" cy="13.8" r="1.85"/><circle cx="37.8" cy="18.7" r="1.85"/><circle cx="37.8" cy="29.3" r="1.85"/><circle cx="34.6" cy="34.2" r="1.85"/><circle cx="29.6" cy="37.4" r="1.85"/></g><circle cx="38.5" cy="24" r="2.15" fill="#fff"/><path d="M19.5 16 V32 M21 24.5 L28.5 16 M23.5 22.5 L29 32" fill="none" stroke="#021219" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var LOGO = '<svg viewBox="2 2 44 44" width="84" height="84" aria-hidden="true" focusable="false"><rect x="2" y="2" width="44" height="44" rx="11" fill="#1E8A68"/><path d="M24 9.5 A14.5 14.5 0 0 0 24 38.5" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><g fill="#CDEFE2"><circle cx="29.6" cy="10.6" r="2"/><circle cx="34.6" cy="13.8" r="2"/><circle cx="37.8" cy="18.7" r="2"/><circle cx="37.8" cy="29.3" r="2"/><circle cx="34.6" cy="34.2" r="2"/><circle cx="29.6" cy="37.4" r="2"/></g><circle cx="38.5" cy="24" r="2.7" fill="#FFFFFF" stroke="#14664D" stroke-width="1.1"/><path d="M19.5 16 V32 M21 24.5 L28.5 16 M23.5 22.5 L29 32" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var kutu = null, baslikP = null, altP = null, gosterildi = false;
   function stil(e, o) { for (var k in o) e.style[k] = o[k]; return e; }
+  function koyuMu() { try { return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { return false; } }
   function sakin() { try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
   function yaz(bas, alt) {
     var b = (typeof bas === 'string' && bas) ? bas : 'Kısa bir bakım yapılıyor';
@@ -23,22 +24,22 @@
       kutu = stil(document.createElement('div'), { position: 'fixed', top: '0', right: '0', bottom: '0', left: '0', zIndex: '2147483647',
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '18px', padding: '24px',
         textAlign: 'center', overflow: 'auto',
-        background: 'radial-gradient(circle at 50% 38%, #0b3a3a 0%, #011a21 62%)', color: '#F4F8F5',
+        background: koyuMu() ? 'radial-gradient(circle at 50% 38%, #222D3B 0%, #141B24 62%)' : 'radial-gradient(circle at 50% 38%, #FFFFFF 0%, #F7F5F0 62%)', color: koyuMu() ? '#ECE8DF' : '#1C2733',
         font: '17px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif' });
       kutu.setAttribute('role', 'status'); kutu.setAttribute('aria-live', 'polite');
       kutu.setAttribute('data-kahyon-bakim', '');
       var logo = document.createElement('div'); logo.innerHTML = LOGO;
-      stil(logo, { filter: 'drop-shadow(0 8px 28px rgba(79,227,177,.35))' });
+      stil(logo, { filter: 'drop-shadow(0 8px 28px rgba(30,138,104,.35))' });
       var hareket = !sakin();
       if (hareket && logo.animate) {
         logo.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-6px)' }, { transform: 'translateY(0)' }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
       }
       baslikP = stil(document.createElement('p'), { margin: '0', maxWidth: '28em', fontSize: '20px', fontWeight: '600' });
-      altP = stil(document.createElement('p'), { margin: '0', maxWidth: '30em', color: '#C9DCD6', fontSize: '16px' });
+      altP = stil(document.createElement('p'), { margin: '0', maxWidth: '30em', color: koyuMu() ? '#B4BCC7' : '#4F5D6B', fontSize: '16px' });
       var noktalar = stil(document.createElement('div'), { display: 'flex', gap: '8px' });
       noktalar.setAttribute('aria-hidden', 'true');
       for (var i = 0; i < 3; i++) {
-        var n = stil(document.createElement('span'), { width: '9px', height: '9px', borderRadius: '50%', background: '#4FE3B1', display: 'block' });
+        var n = stil(document.createElement('span'), { width: '9px', height: '9px', borderRadius: '50%', background: '#1E8A68', display: 'block' });
         if (hareket && n.animate) n.animate([{ opacity: 0.3 }, { opacity: 1 }, { opacity: 0.3 }], { duration: 1200, delay: i * 200, iterations: Infinity });
         noktalar.appendChild(n);
       }

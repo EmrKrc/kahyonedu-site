@@ -37,7 +37,7 @@ body.yn{
   --nokta-yeni:#A8362B; --nokta-kenar:#FFFFFF;
   --durum-bekle:#6B7785; --durum-iyi:#1E8A68; --durum-kotu:#A8362B; --kotu-kenar:rgba(168,54,43,.55);
   --hata-yazi:#A8362B; --kotu-yazi:#A8362B;
-  --logo-zemin:#4FE3B1; --logo-isaret:#021219; --logo-nokta:#FFFFFF; --logo-golge:rgba(30,138,104,.28);
+  --logo-zemin:#1E8A68; --logo-isaret:#FFFFFF; --logo-dolu:#CDEFE2; --logo-nokta:#FFFFFF; --logo-halka:#14664D; --logo-golge:rgba(30,138,104,.28);
   --sayi-zemin:#A8362B; --sayi-yazi:#FFFFFF;
   --perde-yn:rgba(28,39,51,.5); --perde-pencere:rgba(28,39,51,.55);
   --golge-yan:rgba(28,39,51,.2); --golge-bildirim:0 10px 30px rgba(28,39,51,.18); --golge-pencere:0 24px 60px rgba(28,39,51,.22);
@@ -71,7 +71,7 @@ body.yn{
     --nokta-yeni:#F2AFA4; --nokta-kenar:#141B24;
     --durum-bekle:#8A97A8; --durum-iyi:#5FC9A2; --durum-kotu:#F08A7E; --kotu-kenar:rgba(240,138,126,.55);
     --hata-yazi:#F4A298; --kotu-yazi:#F2AFA4;
-    --logo-zemin:#4FE3B1; --logo-isaret:#021219; --logo-nokta:#FFFFFF; --logo-golge:rgba(95,201,162,.3);
+    --logo-zemin:#1E8A68; --logo-isaret:#FFFFFF; --logo-dolu:#CDEFE2; --logo-nokta:#FFFFFF; --logo-halka:#14664D; --logo-golge:rgba(30,138,104,.35);
     --sayi-zemin:#F2AFA4; --sayi-yazi:#3A1612;
     --perde-yn:rgba(10,14,20,.66); --perde-pencere:rgba(10,14,20,.72);
     --golge-yan:rgba(0,0,0,.5); --golge-bildirim:0 10px 30px rgba(0,0,0,.35); --golge-pencere:0 24px 60px rgba(0,0,0,.5);
@@ -103,7 +103,7 @@ html[data-yn-tema="koyu"] body.yn{ color-scheme:dark;
     --nokta-yeni:#F2AFA4; --nokta-kenar:#141B24;
     --durum-bekle:#8A97A8; --durum-iyi:#5FC9A2; --durum-kotu:#F08A7E; --kotu-kenar:rgba(240,138,126,.55);
     --hata-yazi:#F4A298; --kotu-yazi:#F2AFA4;
-    --logo-zemin:#4FE3B1; --logo-isaret:#021219; --logo-nokta:#FFFFFF; --logo-golge:rgba(95,201,162,.3);
+    --logo-zemin:#1E8A68; --logo-isaret:#FFFFFF; --logo-dolu:#CDEFE2; --logo-nokta:#FFFFFF; --logo-halka:#14664D; --logo-golge:rgba(30,138,104,.35);
     --sayi-zemin:#F2AFA4; --sayi-yazi:#3A1612;
     --perde-yn:rgba(10,14,20,.66); --perde-pencere:rgba(10,14,20,.72);
     --golge-yan:rgba(0,0,0,.5); --golge-bildirim:0 10px 30px rgba(0,0,0,.35); --golge-pencere:0 24px 60px rgba(0,0,0,.5);
@@ -164,7 +164,7 @@ html[data-yn-tema="koyu"] .yn-tema-dugme .yn-tema-ay{display:none}
 .yn-durum{min-height:1.5em;color:var(--yazi2);margin:0}
 .yn-durum.hata{color:var(--hata-yazi)}
 .yn-giris-logo{width:64px;height:64px;justify-self:center;margin-bottom:4px;filter:drop-shadow(0 6px 22px var(--logo-golge))}
-.yn-lg-kare{fill:var(--logo-zemin)}.yn-lg-cizgi{stroke:var(--logo-isaret)}.yn-lg-dolu{fill:var(--logo-isaret)}.yn-lg-beyaz{fill:var(--logo-nokta)}
+.yn-lg-kare{fill:var(--logo-zemin)}.yn-lg-cizgi{stroke:var(--logo-isaret)}.yn-lg-dolu{fill:var(--logo-dolu)}.yn-lg-beyaz{fill:var(--logo-nokta);stroke:var(--logo-halka);stroke-width:1.1}
 .yn-alt{margin:0 0 6px;text-align:center;color:var(--yazi2)}
 .yn-form{display:grid;gap:8px}
 .yn-giris .yn-form .dugmeler .dugme{width:100%;justify-content:center}
@@ -361,7 +361,7 @@ body[data-sunucu="bekle"] .yn-led{background:var(--durum-bekle)}
 @keyframes ynSolma{from{opacity:0}to{opacity:1}}
 @keyframes ynLogo{from{opacity:0;transform:scale(.6) rotate(-12deg)}to{opacity:1;transform:none}}
 @keyframes ynSuzul{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@keyframes ynNokta{0%,60%,100%{opacity:1}30%{opacity:.25}}
+@keyframes ynNokta{0%,60%,100%{opacity:1}30%{opacity:.7}}
 @keyframes ynCubuk{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes ynCiz{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes ynLed{0%,100%{opacity:1}50%{opacity:.35}}

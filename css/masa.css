@@ -1177,8 +1177,8 @@ html{scrollbar-gutter:stable}
   .marka > svg g circle:nth-child(6),.ks-logo-k svg g circle:nth-child(6),.ks-logo svg g circle:nth-child(6){animation-delay:1.75s}
   .marka > svg > circle,.ks-logo-k svg > circle,.ks-logo svg > circle{animation:kIsik 4.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 }
-@keyframes kNokta{0%,60%,100%{opacity:1}30%{opacity:.25}}
-@keyframes kIsik{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.75;transform:scale(1.25)}}
+@keyframes kNokta{0%,60%,100%{opacity:1}30%{opacity:.7}}
+@keyframes kIsik{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.92;transform:scale(1.2)}}
 
 /* Duyuru şeridi (13.12) · yönetimden gelen kısa duyuru; öğrenci kapatabilir */
 .masa-duyuru{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:3500;width:min(640px,calc(100vw - 24px));display:flex;align-items:flex-start;gap:10px;padding:12px 12px 12px 16px;border-radius:14px;background:var(--yuzey2,#222D3B);border:1px solid var(--vurgu,#5FC9A2);box-shadow:0 10px 30px var(--golge);color:var(--yazi)}
