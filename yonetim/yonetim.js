@@ -2,7 +2,7 @@
    Giriş: ad + şifre (12 saatlik oturum) ya da yönetici anahtarı. Oturum/anahtar yalnız bu sekmede (sessionStorage) tutulur; her istekte Authorization başlığıyla gider.
    Sunucu anahtarın yalnız SHA-256 özetini tutar; roller: kurucu (her şey) · destek (yalnız mesajlar). Her değişiklik sunucuda işlem kaydına yazılır.
    Mesaj ve dışarıdan gelen her metin yalnız textContent ile çizilir (kod olarak çalışmaz). Roller: kurucu · destek (yalnız mesajlar) · içerik (yalnız duyuru ve sınav tarihi).
-   14.12 ekleri (güvenlik, içerik, bakım, hazır cevap, kod paketleri, dışa aktarma, sağlık/yedek) sunucu uçlarına dayanır; uç 404 verirse ilgili bölüm hiç görünmez. */
+   14.12 ekleri (güvenlik, içerik, bakım, hazır cevap, kod paketleri, dışa aktarma, sağlık/yedek, merkezi atama kadroları, bildirim aboneleri) sunucu uçlarına dayanır; uç 404 verirse ilgili bölüm hiç görünmez. */
 (function () {
   'use strict';
   var KOK = 'https://api.kahyonmasa.com.tr/v1/';
@@ -356,6 +356,7 @@
         el('div', null, el('dt', null, 'Şu an odak sayacı çalışan'), el('dd', null, j.acik_simdi == null ? '—' : String(j.acik_simdi)))));
     k.appendChild(el('div', { class: 'yn-g2' }, mini, sg));
     ilanSatiri(sg.querySelector('dl'));
+    merkeziSatirlari(sg.querySelector('dl'));
     ekGenel(k, j);
     var ciz = function () { miniGrafik(kap, son7); };
     ciz();
@@ -1372,7 +1373,8 @@
   function secenekAdi(L, kod) { var b = L.filter(function (s) { return s[0] === kod; })[0]; return b ? b[1] : kod; }
   function icerik() {
     var k = $('ynIcerik'); k.textContent = '';
-    k.appendChild(baslik('İçerik', 'Sınav tarihlerini resmî kaynağa göre hızlıca düzelt.'));
+    k.appendChild(baslik('İçerik', ben.rol === 'kurucu' ? 'Merkezi atama kadroları ve sınav tarihleri.' : 'Sınav tarihlerini resmî kaynağa göre hızlıca düzelt.'));
+    if (ben.rol === 'kurucu') k.appendChild(kadroKart());
     var kart = ekKart('Sınav tarihi düzeltmesi', 'Resmî kurum bir tarihi değiştirdiğinde, yeni sürüm yayınlamadan düzeltme gir. Kaynak adresi zorunludur ve yalnız resmî adresler (osym.gov.tr, meb.gov.tr, yok.gov.tr) kabul edilir. Kaynakta düzelince düzeltmeyi geri al.');
     var sinav = el('select', { class: 'girdi' }, SINAVLAR.map(function (s) { return el('option', { value: s[0] }, s[1]); })), alan = el('select', { class: 'girdi' }, TARIH_ALAN.map(function (s) { return el('option', { value: s[0] }, s[1]); }));
     var yeni = el('input', { class: 'girdi', type: 'date' }), saat = el('input', { class: 'girdi', type: 'time' }), url = el('input', { class: 'girdi', type: 'url', maxlength: '300', placeholder: 'https://www.osym.gov.tr/…', autocomplete: 'off', spellcheck: 'false' }), not = el('input', { class: 'girdi', type: 'text', maxlength: '200' });
@@ -1440,6 +1442,201 @@
     kal.addEventListener('click', function () { istek('duyuru', { metin: '' }).then(function () { dm.value = ''; bas.value = ''; bit.value = ''; dd.textContent = 'Duyuru kaldırıldı.'; yukle(); }, function (e) { dd.textContent = hataMetni(e); }); });
     dk.appendChild(dm); dk.appendChild(tb); dk.appendChild(aralik); dk.appendChild(el('div', { class: 'dugmeler' }, yay, kal)); dk.appendChild(dd); dk.appendChild(gecmis);
     yukle(); return dk;
+  }
+
+  /* ---------- merkezi atama (KPSS kadroları) ve bildirim aboneleri (14.12) ----------
+     Sunucu uçları: kadro-durum · kadro-sonuc · kadro-tara · kadro-yukle (ham PDF) · kadro-yayinla · kadro-geri-al · kadro-vazgec (yalnız kurucu).
+     Uç 404/403 verirse kart hiç görünmez. PDF ayrıştırma sunucuda yapılır; burada yalnız dosya gönderilir, sonuç okunur. */
+  function tarihKisa(z) { var t = z ? new Date(z) : null; return !t || isNaN(t) ? '—' : iki(t.getDate()) + '.' + iki(t.getMonth() + 1) + '.' + t.getFullYear() + ' ' + iki(t.getHours()) + ':' + iki(t.getMinutes()); }
+  function sayiYaz(n) { return typeof n === 'number' && isFinite(n) ? new Intl.NumberFormat('tr-TR').format(n) : '—'; }
+  function kadroDurumYazisi(d) {
+    if (!d) return { yazi: 'Henüz veri yok · ilk tarama bekleniyor', ton: 'sari' };
+    var y = (d.donem ? 'Dönem ' + d.donem : 'Dönem yok') + (typeof d.satirSayisi === 'number' ? ' · ' + sayiYaz(d.satirSayisi) + ' kadro' : '') + (d.sonGuncelleme ? ' · güncelleme ' + tarihKisa(d.sonGuncelleme) : ''), ton = '';
+    if (d.sonuc === 'hata') { y += ' · son deneme başarısız, eski liste duruyor' + (d.hata ? ' (' + d.hata + ')' : ''); ton = 'kotu'; }
+    else if (d.bekleyenDonem) { y += ' · ' + d.bekleyenDonem + ' duyuruldu, tablolar bekleniyor'; ton = 'sari'; }
+    else if (d.eski) { y += ' · son deneme 26 saatten eski'; ton = 'sari'; }
+    return { yazi: y, ton: ton };
+  }
+  function bildirimYazisi(b) {
+    if (!b) return null;
+    if (!b.acik) return { yazi: 'Kapalı (sunucuda bildirim anahtarı yok) · ' + (b.toplam || 0) + ' abone', ton: 'sari' };
+    var t = b.tur || {}, m = b.mod || {};
+    var y = sayiYaz(b.toplam || 0) + ' abone · Android ' + (t.android || 0) + ' · iPhone ' + (t.ios || 0) + ' · diğer ' + (t.diger || 0) + ' · anlık ' + (m.anlik || 0) + ' · günlük ' + (m.gunluk || 0), ton = '';
+    if (b.son) y += ' · son gönderim ' + tarihKisa(b.son.zaman) + ' (' + (b.son.gonderilen || 0) + ' gitti' + (b.son.basarisiz ? ', ' + b.son.basarisiz + ' başarısız' : '') + ')';
+    if (b.hata) { y += ' · ' + b.hata; ton = 'kotu'; }
+    return { yazi: y, ton: ton };
+  }
+  /* "Sunucu sağlığı" kartına iki satır (yalnız kurucu): merkezi atama kadroları ve bildirim aboneleri (yalnız toplam sayılar). */
+  function merkeziSatirlari(dl) {
+    if (!dl || !ben || ben.rol !== 'kurucu') return;
+    istek('saglik', {}).then(function (s) {
+      if (!s || s.kadro === undefined) return;
+      var kd = kadroDurumYazisi(s.kadro);
+      dl.appendChild(el('div', { class: 'yn-uzun' }, el('dt', null, 'Merkezi atama kadroları'), el('dd', { class: kd.ton ? 'yn-ton-' + kd.ton : null }, kd.yazi)));
+      var bd = bildirimYazisi(s.bildirim);
+      if (bd) dl.appendChild(el('div', { class: 'yn-uzun' }, el('dt', null, 'Bildirim aboneleri'), el('dd', { class: bd.ton ? 'yn-ton-' + bd.ton : null }, bd.yazi)));
+    }, function () { /* uç yok ya da erişilemedi: satırlar görünmez */ });
+  }
+
+  var PARCA_AD = { tablo1: 'Tablo-1 (ortaöğretim)', tablo2: 'Tablo-2 (ön lisans)', tablo3: 'Tablo-3 (lisans)', 'nitelik-ortaogretim': 'Nitelik kodları (ortaöğretim)',
+    'nitelik-onlisans': 'Nitelik kodları (ön lisans)', 'nitelik-lisans': 'Nitelik kodları (lisans)', ozel: 'Özel koşullar', kilavuz: 'Genel bilgiler (kılavuz)' };
+  var PARCA_ZORUNLU = ['tablo1', 'tablo2', 'tablo3', 'nitelik-ortaogretim', 'nitelik-onlisans', 'nitelik-lisans', 'ozel'];
+  var SEVIYE_AD = { ortaogretim: 'Ortaöğretim', onlisans: 'Ön lisans', lisans: 'Lisans' };
+  var KADRO_HATA = { mesgul: 'Başka bir işlem sürüyor. Bir dakika sonra yeniden dene.', adres: 'Adres geçersiz: https ile başlayan bir osym.gov.tr adresi olmalı.', pdf: 'Dosya PDF değil ya da yarım yüklendi.',
+    buyuk: 'Dosya 20 MB’tan büyük.', tur: 'Dosya PDF olarak gönderilemedi.', onizleme: 'Önizleme değişmiş. Sayfayı yenileyip yeniden kontrol et.', aday: 'Önizleme dosyası bulunamadı. Dosyaları yeniden yükle.',
+    eski_donem: 'Yayındaki dönem bundan daha yeni; eski dönem yayınlanmaz.', onceki_yok: 'Dönülecek önceki bir yayın yok.', sha: 'Önizleme kodu geçersiz.', disk: 'Sunucuda dosya yazılamadı.' };
+  function kadroHata(e) { return e && KADRO_HATA[e.message] ? KADRO_HATA[e.message] : hataMetni(e); }
+  function sonucBekle(iid) {
+    return new Promise(function (coz) {
+      var n = 0;
+      (function tur() {
+        istek('kadro-sonuc', { istek: iid }).then(function (s) {
+          if (s.durum === 'bitti' || s.durum === 'hata') return coz(s);
+          n++;
+          if (s.durum === 'yok' && n > 4) return coz({ durum: 'hata', hata: 'İstek işlenemedi. Sunucudaki kadro hizmeti çalışmıyor olabilir.' });
+          if (n > 150) return coz({ durum: 'hata', hata: 'Sunucu zamanında yanıt vermedi. Birkaç dakika sonra durumu yenile.' });
+          setTimeout(tur, 1500);
+        }, function (e) { coz({ durum: 'hata', hata: kadroHata(e) }); });
+      })();
+    });
+  }
+  function pdfYukle(dosya) {
+    return fetch(API + 'kadro-yukle', { method: 'POST', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+      headers: { 'Content-Type': 'application/pdf', 'Authorization': 'Bearer ' + anahtar(), 'X-Dosya-Ad': dosya.name.replace(/[^\x20-\x7E]/g, '_').slice(0, 90) }, body: dosya })
+      .then(function (y) { return y.json().catch(function () { return {}; }).then(function (j) { if (!y.ok) { var h = new Error(j.hata || String(y.status)); h.kod = y.status; if (y.status === 413) h.message = 'buyuk'; throw h; } return j; }); });
+  }
+  function kadroKart() {
+    var kart = ekKart('Merkezi atama (KPSS kadroları)', 'ÖSYM her tercih döneminde kadro tablolarını yayımlar. Sunucu bunları kendiliğinden alır, denetler ve masadaki “Merkezi atama” ekranına yayınlar. Burada durumu görür, gerekirse elle müdahale edersin.');
+    var icerik = el('div', { class: 'yn-yigin kucuk' }); kart.appendChild(icerik);
+    kart.hidden = true;
+    var calisiyor = false;
+    function ciz(j) {
+      icerik.textContent = '';
+      var d = j.durum || {}, y = j.yayin, oz = j.onizleme;
+      /* 1) şu an yayında */
+      var b1 = el('div', { class: 'yn-kadro-blok' }); icerik.appendChild(b1);
+      b1.appendChild(el('h3', { class: 'yn-alt-baslik' }, 'Şu an yayında'));
+      var kd = kadroDurumYazisi(y ? d : null);
+      var kaynak = !y ? '—' : d.kaynak === 'elle' ? 'Elle yüklendi' : d.kaynak === 'otomatik' ? 'Otomatik (ÖSYM sayfası)' : '—';
+      if (d.geriAlindi) kaynak = 'Önceki döneme dönüldü · ' + tarihKisa(d.geriAlindi.zaman);
+      var gd = d.gecenDonem && d.gecenDonem.baglanan ? sayiYaz(d.gecenDonem.baglanan) + ' kadroya bağlandı (' + d.gecenDonem.donem + ' puanları)' : 'Bağlı değil';
+      b1.appendChild(el('dl', { class: 'yn-dl yn-dl-iki' },
+        el('div', null, el('dt', null, 'Son deneme'), el('dd', { class: kd.ton ? 'yn-ton-' + kd.ton : null }, d.sonDeneme ? tarihKisa(d.sonDeneme) + (d.sonuc === 'hata' ? ' · başarısız' : d.sonuc === 'tamam' ? ' · başarılı' : '') : 'Henüz deneme yok')),
+        el('div', null, el('dt', null, 'Dönem'), el('dd', null, y ? y.donem : 'Yayında liste yok')),
+        el('div', null, el('dt', null, 'Kadro · kontenjan'), el('dd', null, y ? sayiYaz(y.kadro) + ' · ' + sayiYaz(y.kontenjan) : '—')),
+        el('div', null, el('dt', null, 'Son güncelleme'), el('dd', null, y ? tarihKisa(y.sonGuncelleme) : '—')),
+        el('div', null, el('dt', null, 'Kaynak'), el('dd', null, kaynak)),
+        el('div', null, el('dt', null, 'Tercih tarihleri'), el('dd', null, d.tercih && d.tercih.metin ? d.tercih.metin.replace(/ tarihleri arasında$/, '') : '—')),
+        el('div', null, el('dt', null, 'Önceki dönem puanları'), el('dd', null, gd))));
+      if (d.sonuc === 'hata' && d.hata) b1.appendChild(el('p', { class: 'yn-kadro-not kotu', role: 'status' }, 'Son deneme başarısız: ' + d.hata + (/[.!?]$/.test(d.hata) ? '' : '.') + ' Eski liste yayında duruyor; kimse boş ya da yarım liste görmez.'));
+      if (d.bekleyenDonem) b1.appendChild(el('p', { class: 'yn-kadro-not sari' }, d.bekleyenDonem + ' tercih duyurusu çıktı, ama kadro tabloları henüz yayımlanmamış. Sunucu saatte bir bakıyor.'));
+      var rap = d.rapor && d.rapor.hatalar && d.rapor.hatalar.length ? d.rapor.hatalar : null;
+      if (rap) b1.appendChild(el('div', { class: 'yn-kadro-not kotu' }, el('b', null, 'Denetimde takılanlar:'), el('ul', { class: 'yn-uyari-liste' }, rap.map(function (h) { return el('li', null, h); }))));
+      /* 2) şimdi tara */
+      var b2 = el('div', { class: 'yn-kadro-blok' }); icerik.appendChild(b2);
+      b2.appendChild(el('h3', { class: 'yn-alt-baslik' }, 'Şimdi tara'));
+      b2.appendChild(el('p', { class: 'yn-acik' }, 'Sunucu zaten kendiliğinden bakıyor (tercih döneminde saatte bir, diğer zamanlarda günde birkaç kez). Beklemek istemezsen buradan hemen taratabilirsin.'));
+      var adres = el('input', { class: 'girdi', type: 'url', maxlength: '300', placeholder: 'https://www.osym.gov.tr/…tercih-kilavuzu-ve-tablolar', autocomplete: 'off', spellcheck: 'false' });
+      var tara = el('button', { type: 'button', class: 'dugme ana' }, 'Şimdi tara'), tDurum = el('p', { class: 'yn-durum', role: 'status' });
+      b2.appendChild(alanSatiri('ynKdAdres', 'ÖSYM sayfa adresi (isteğe bağlı)', adres));
+      b2.appendChild(el('p', { class: 'yn-acik' }, 'Boş bırakırsan sunucu ÖSYM’nin KPSS sayfasını kendisi bulur. Yeni dönemin “Tercih Kılavuzu ve Tablolar” sayfasının adresini yapıştırırsan doğrudan oradan alır.'));
+      b2.appendChild(el('div', { class: 'dugmeler' }, tara)); b2.appendChild(tDurum);
+      tara.addEventListener('click', function () {
+        var a = adres.value.trim();
+        if (a && !/^https:\/\/([a-z0-9-]+\.)*osym\.gov\.tr(\/|$)/i.test(a)) { tDurum.textContent = 'Adres https ile başlayan bir osym.gov.tr adresi olmalı.'; tDurum.className = 'yn-durum hata'; return; }
+        onayla('Tarama başlatılsın mı?', a ? 'Verdiğin sayfadaki PDF’ler indirilip denetlenecek. Denetimden geçerse yayınlanır.' : 'Sunucu ÖSYM’nin KPSS sayfasına bakıp en yeni dönemin tablolarını alacak. Birkaç dakika sürebilir. Denetimden geçerse yayınlanır.', 'Başlat', false).then(function (ok) {
+          if (!ok || calisiyor) return;
+          calisiyor = true; tara.disabled = true; tDurum.className = 'yn-durum'; tDurum.textContent = 'Tarama sürüyor…';
+          istek('kadro-tara', a ? { adres: a } : {}).then(function (r) { return sonucBekle(r.istek); }).then(function (s) {
+            calisiyor = false; tara.disabled = false;
+            if (s.durum === 'hata') { tDurum.className = 'yn-durum hata'; tDurum.textContent = s.hata || 'Tarama başarısız oldu.'; yukle(true); return; }
+            bildir('Tarama bitti: ' + (s.ozet || 'tamam')); yukle(true);
+          }, function (e) { calisiyor = false; tara.disabled = false; tDurum.className = 'yn-durum hata'; tDurum.textContent = kadroHata(e); });
+        });
+      });
+      /* 3) PDF yükle */
+      var b3 = el('div', { class: 'yn-kadro-blok' }); icerik.appendChild(b3);
+      b3.appendChild(el('h3', { class: 'yn-alt-baslik' }, 'PDF yükle (elle yedek yol)'));
+      b3.appendChild(el('p', { class: 'yn-acik' }, 'Otomatik tarama olmazsa: ÖSYM’nin “Tercih Kılavuzu ve Tablolar” sayfasından şu PDF’leri indir ve hepsini birlikte seç: Tablo-1, Tablo-2, Tablo-3, üç “Nitelik Kodları” dosyası ve “Özel Koşullar”. “Genel Bilgiler” de eklersen tercih tarihleri de okunur. Sunucu dosyaları kontrol eder; yayınlamadan önce önizlemeyi görürsün.'));
+      var dosya = el('input', { class: 'girdi yn-dosya', type: 'file', accept: 'application/pdf,.pdf', multiple: 'multiple' });
+      var yukleDugme = el('button', { type: 'button', class: 'dugme ikinci' }, 'Yükle ve kontrol et'), yDurum = el('div', { class: 'yn-yukle-liste', role: 'status', 'aria-live': 'polite' });
+      b3.appendChild(alanSatiri('ynKdDosya', 'PDF dosyaları', dosya));
+      b3.appendChild(el('div', { class: 'dugmeler' }, yukleDugme)); b3.appendChild(yDurum);
+      yukleDugme.addEventListener('click', function () {
+        var L = [].slice.call(dosya.files || []);
+        if (!L.length) { yDurum.textContent = 'Önce PDF dosyalarını seç.'; return; }
+        if (calisiyor) return;
+        calisiyor = true; yukleDugme.disabled = true; yDurum.textContent = '';
+        var satirlar = L.map(function (f) { var s = el('p', { class: 'yn-yukle-satir' }, f.name + ' · bekliyor'); yDurum.appendChild(s); return s; });
+        var zincir = Promise.resolve();
+        L.forEach(function (f, i) {
+          zincir = zincir.then(function () {
+            var s = satirlar[i];
+            if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { s.textContent = f.name + ' · PDF değil, atlandı'; s.className = 'yn-yukle-satir kotu'; return; }
+            if (f.size > 20 * 1024 * 1024) { s.textContent = f.name + ' · 20 MB’tan büyük, atlandı'; s.className = 'yn-yukle-satir kotu'; return; }
+            s.textContent = f.name + ' · yükleniyor…';
+            return pdfYukle(f).then(function (r) { s.textContent = f.name + ' · sunucu okuyor…'; return sonucBekle(r.istek); }).then(function (r) {
+              if (r.durum === 'hata') { s.textContent = f.name + ' · ' + (r.hata || 'okunamadı'); s.className = 'yn-yukle-satir kotu'; }
+              else { s.textContent = f.name + ' · tanındı: ' + (PARCA_AD[r.sinif && r.sinif.parca] || 'dosya'); s.className = 'yn-yukle-satir iyi'; }
+            }, function (e) { s.textContent = f.name + ' · ' + kadroHata(e); s.className = 'yn-yukle-satir kotu'; });
+          });
+        });
+        zincir.then(function () { calisiyor = false; yukleDugme.disabled = false; bildir('Dosyalar kontrol edildi. Önizlemeye bak.'); yukle(true); });
+      });
+      if (j.taslak && j.taslak.length || (oz && oz.parcalar)) b3.appendChild(onizlemeCiz(j));
+      /* 4) önceki döneme dön */
+      if (j.onceki) {
+        var b4 = el('div', { class: 'yn-kadro-blok' }); icerik.appendChild(b4);
+        b4.appendChild(el('h3', { class: 'yn-alt-baslik' }, 'Önceki döneme dön'));
+        b4.appendChild(el('p', { class: 'yn-acik' }, 'Yeni liste hatalıysa bir önceki yayına dönebilirsin. Dönüş de geri alınabilir (iki yayın yer değiştirir). Önceki yayın: dönem ' + (j.onceki.donem || '—') + ' · ' + sayiYaz(j.onceki.kadro) + ' kadro · ' + tarihKisa(j.onceki.sonGuncelleme) + '.'));
+        var geri = el('button', { type: 'button', class: 'dugme sade' }, 'Önceki döneme dön'), gDurum = el('p', { class: 'yn-durum', role: 'status' });
+        b4.appendChild(el('div', { class: 'dugmeler' }, geri)); b4.appendChild(gDurum);
+        geri.addEventListener('click', function () {
+          onayla('Önceki yayına dönülsün mü?', 'Şu an yayındaki liste (' + (y ? y.donem + ' · ' + sayiYaz(y.kadro) + ' kadro' : '—') + ') kaldırılır; yerine dönem ' + (j.onceki.donem || '—') + ' (' + sayiYaz(j.onceki.kadro) + ' kadro) yayınlanır. Masa hemen bu listeyi gösterir.', 'Önceki döneme dön', true).then(function (ok) {
+            if (!ok) return; geri.disabled = true;
+            istek('kadro-geri-al', {}).then(function () { bildir('Önceki döneme dönüldü.'); yukle(true); }, function (e) { geri.disabled = false; gDurum.className = 'yn-durum hata'; gDurum.textContent = kadroHata(e); });
+          });
+        });
+      }
+    }
+    function onizlemeCiz(j) {
+      var oz = j.onizleme || {}, kap = el('div', { class: 'yn-kadro-onizleme' });
+      kap.appendChild(el('h4', { class: 'yn-alt-baslik2' }, 'Önizleme (henüz yayınlanmadı)'));
+      var var_ = {}; (j.taslak || []).forEach(function (p) { var_[p.anahtar] = p; });
+      kap.appendChild(el('ul', { class: 'yn-kadro-liste' }, PARCA_ZORUNLU.concat(var_.kilavuz ? ['kilavuz'] : []).map(function (a) {
+        var p = var_[a];
+        return el('li', null, el('span', null, PARCA_AD[a]), el('span', { class: 'yn-drm ' + (p ? 'etkin' : 'iptal') }, p ? 'Yüklendi' : 'Eksik'));
+      })));
+      var tab = oz.tablolar || {}, satirlar = Object.keys(tab).map(function (s) {
+        var t = tab[s]; return [SEVIYE_AD[s] || s, sayiYaz(t.satir), sayiYaz(t.kontenjan), t.bagimsizSayim === t.satir && !t.sorunlu ? 'Tuttu' : 'Tutmadı'];
+      });
+      if (satirlar.length) kap.appendChild(tabloYap(['Tablo', 'Satır', 'Kontenjan', 'Kontrol'], satirlar, '', true));
+      if (oz.donem) kap.appendChild(el('p', { class: 'yn-acik' }, 'Dönem ' + oz.donem + (oz.toplamKadro ? ' · toplam ' + sayiYaz(oz.toplamKadro) + ' kadro · ' + sayiYaz(oz.toplamKontenjan) + ' kontenjan' : '') + (oz.yayindaki ? ' · yayındaki: ' + oz.yayindaki.donem + ' (' + sayiYaz(oz.yayindaki.kadro) + ' kadro) yerine geçer' : '')));
+      if (oz.hatalar && oz.hatalar.length) kap.appendChild(el('div', { class: 'yn-kadro-not kotu' }, el('b', null, 'Yayınlanamaz, çünkü:'), el('ul', { class: 'yn-uyari-liste' }, oz.hatalar.map(function (h) { return el('li', null, h); }))));
+      if (oz.uyarilar && oz.uyarilar.length) kap.appendChild(el('div', { class: 'yn-kadro-not sari' }, el('b', null, 'Dikkat:'), el('ul', { class: 'yn-uyari-liste' }, oz.uyarilar.map(function (h) { return el('li', null, h); }))));
+      var yay = el('button', { type: 'button', class: 'dugme ana' }, 'Yayınla'), vaz = el('button', { type: 'button', class: 'dugme sade' }, 'Vazgeç'), d2 = el('p', { class: 'yn-durum', role: 'status' });
+      if (!oz.yayinlanabilir) yay.disabled = true;
+      kap.appendChild(el('div', { class: 'dugmeler' }, yay, vaz)); kap.appendChild(d2);
+      yay.addEventListener('click', function () {
+        onayla('Bu liste yayınlansın mı?', 'Dönem ' + oz.donem + ' · ' + sayiYaz(oz.toplamKadro) + ' kadro. Masadaki “Merkezi atama” ekranı hemen bu listeyi gösterir. Yanlış çıkarsa “Önceki döneme dön” ile geri alabilirsin.', 'Yayınla', false).then(function (ok) {
+          if (!ok) return; yay.disabled = true; d2.className = 'yn-durum'; d2.textContent = 'Yayınlanıyor…';
+          istek('kadro-yayinla', { sha: oz.adaySha256 }).then(function () { bildir('Liste yayınlandı.'); yukle(true); }, function (e) { yay.disabled = false; d2.className = 'yn-durum hata'; d2.textContent = kadroHata(e); });
+        });
+      });
+      vaz.addEventListener('click', function () {
+        vaz.disabled = true;
+        istek('kadro-vazgec', {}).then(function () { bildir('Yüklenen dosyalar silindi.'); yukle(true); }, function (e) { vaz.disabled = false; d2.className = 'yn-durum hata'; d2.textContent = kadroHata(e); });
+      });
+      return kap;
+    }
+    function yukle(sessiz) {
+      return istek('kadro-durum', {}).then(function (j) { kart.hidden = false; ciz(j); }, function (e) {
+        if (e && (e.kod === 404 || e.kod === 403)) { kartKaldir(kart); return; }
+        kart.hidden = false; if (!sessiz) icerik.appendChild(el('p', { class: 'yn-bos' }, hataMetni(e)));
+      });
+    }
+    yukle();
+    return kart;
   }
 
   /* ---------- başlat ---------- */

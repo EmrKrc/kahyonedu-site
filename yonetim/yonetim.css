@@ -664,3 +664,26 @@ html{scroll-padding-top:calc(var(--ust-y) + 16px)}
   .yn-tablo:not(.yn-genis) th,.yn-tablo:not(.yn-genis) td{padding:10px 6px;white-space:normal}
   .yn-tablo:not(.yn-genis) th{font-size:.875rem}
 }
+
+/* ---- merkezi atama (KPSS kadroları) kartı: İçerik bölümü, 14.12 ---- */
+.yn-kadro-blok{display:grid;gap:10px;min-width:0;padding-top:16px;border-top:1px solid var(--cizgi)}
+.yn-kadro-blok:first-child{border-top:0;padding-top:0}
+.yn-alt-baslik{margin:0;font-size:1.125rem}
+.yn-alt-baslik2{margin:0;font-size:1rem;font-family:var(--yn-f);font-weight:600}
+.yn-kadro-liste{margin:0;padding:0;list-style:none;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.yn-kadro-liste li{display:flex;gap:10px;align-items:center;justify-content:space-between;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--cizgi);border-radius:12px;background:var(--yuzey)}
+.yn-kadro-liste li > span:first-child{min-width:0;overflow-wrap:anywhere}
+.yn-kadro-not{margin:0;padding:10px 12px;border-radius:12px;border:1px solid var(--cizgi);overflow-wrap:anywhere}
+.yn-kadro-not.kotu{border-color:var(--kotu-kenar);background:var(--kirmizi-zemin);color:var(--kotu-yazi)}
+.yn-kadro-not.sari{border-color:var(--uyari-kenar);background:var(--uyari-zemin);color:var(--yazi)}
+.yn-kadro-not .yn-uyari-liste{margin-top:6px}
+.yn-kadro-onizleme{display:grid;gap:10px;min-width:0;padding:14px;border:1px solid var(--vurgu-kenar);border-radius:14px;background:var(--yuzey2)}
+.yn-yukle-liste{display:grid;gap:4px;min-width:0}
+.yn-yukle-satir{margin:0;font-size:.9375rem;overflow-wrap:anywhere;color:var(--yazi2)}
+.yn-yukle-satir.iyi{color:var(--vurgu-yazi)}
+.yn-yukle-satir.kotu{color:var(--kotu-yazi)}
+.yn input.yn-dosya{padding:10px 12px;min-height:var(--dugme-boy);height:auto;font-size:1rem}
+.yn-dosya::file-selector-button{min-height:36px;margin-right:12px;padding:0 14px;border:1px solid var(--vurgu-kenar);border-radius:10px;background:var(--yuzey);color:var(--yazi);font:inherit;font-weight:600;cursor:pointer}
+.yn-dl > div.yn-uzun{flex-direction:column;gap:4px;justify-content:flex-start}
+.yn-dl > div.yn-uzun dd{text-align:left;font-weight:600;overflow-wrap:anywhere}
+.yn-kadro-not .yn-uyari-liste{padding-left:18px}
