@@ -515,7 +515,7 @@
       'Son güncelleme: ' + (gunIso ? T.trTarih(gunIso, { yil: true }) + saat : 'bilinmiyor'),
       el('div', { class: 'il-taze' }, el('p', eskidi ? 'Liste ' + yas + ' gündür güncellenmedi; güncel hâli için resmî kaynağa bak.' : kayitliKopya ? 'Veri tasarrufu açık: cihazdaki son kopya gösteriliyor.' : 'Başvurmadan önce şartları resmî ilandan oku.'), disBag(KAYNAK, 'kamuilan.sbb.gov.tr')),
       { neden: el('div', { class: 'yigin sik' },
-        el('p', 'İlanlar resmî kaynaktan belirli aralıklarla alınır; anlık değildir. Başvurusu geçen ilan listeden kendiliğinden düşer.'),
+        el('p', 'İlanlar resmî kaynaktan yaklaşık 15 dakikada bir alınır; anlık değildir. Başvurusu geçen ilan listeden kendiliğinden düşer.'),
         el('p', 'Bir ilanın bağlantısı açılmazsa kaynak sitede kurum adını ara.'),
         kayitliKopya ? el('div', { class: 'dugmeler' }, ui.dugme('Şimdi güncelle', { tur: 'ikinci', sinif: 'kucuk', simge: 'tekrar', tikla: simdiGuncelle })) : null), nedenAd: 'Liste nasıl güncellenir?' }));
 

@@ -142,6 +142,7 @@
     var hb = R.gosterHafta(); if (!hb) return null;
     if (V.hizli.al(GIZLI, '') === hb) return null;
     var o = R.hesap(hb);
+    if (!(o.dk > 0) && !o.soru) return null;   /* o hafta hiç kayıt yoksa "karnen hazır" deme (yeni profilde yanıltıcı) */
     return el('section', { class: 'kart vurgu b-karne', 'aria-label': 'Haftalık karne' },
       ui.baslik('grafik', 'Haftalık karnen hazır'),
       el('p', null, o.dk > 0 ? 'Bu hafta ' + T.dkYaz(o.dk) + ' çalıştın' + (o.soru ? ', ' + o.soru + ' soru çözdün' : '') + '. Tamamına bak, gelecek haftaya tek öneriyi gör.' : 'Haftanı tek bakışta görmek için karneni aç.'),
