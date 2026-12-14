@@ -355,8 +355,85 @@
       el('p', 'Kaygı uykunu, iştahını ya da günlük hayatını haftalardır etkiliyorsa tek başına taşımak zorunda değilsin. ' + kim),
       el('p', { class: 'ikincil' }, 'Bu uygulama bir sağlık hizmeti değildir; tanı koymaz, tedavi önermez. Acil durumda 112 Acil Çağrı Merkezi’ni arayabilirsin.'));
   }
+  /* ---------- Bu haftanın hikâyesi · KPSS sık sorulan sorular (veri/yardim.json, ekran açılınca tembel yüklenir) ----------
+     Hikâyeler uydurma "gerçek olay" değildir: açıkça örnek öğrenci durumudur. Haftalık dönüş: Pazartesi başlayan hafta numarasına göre (internetsiz çalışır). */
+  var yardimSoz = null;
+  function yardimYukle() {
+    if (yardimSoz) return yardimSoz;
+    yardimSoz = fetch(CM.KOK + 'veri/yardim.json', { credentials: 'same-origin' }).then(function (y) {
+      if (!y.ok) throw new Error('yardim.json okunamadı');
+      return y.json();
+    }).then(function (v) {
+      if (!v || !Array.isArray(v.hikayeler) || !v.hikayeler.length || !Array.isArray(v.sss)) throw new Error('yardim.json biçimi beklenen gibi değil');
+      return v;
+    }).catch(function () { yardimSoz = null; return null; });
+    return yardimSoz;
+  }
+  function haftaNo(iso) { var p = String(iso).split('-'), g = Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000); return Math.floor((g + 3) / 7); }
+  function adimGit(kod) {
+    if (kod === 'bes') {
+      if (CM.bugun && CM.bugun.besBasla) { CM.ekran.git('bugun'); CM.bugun.besBasla(); } else CM.ekran.git('odak');
+    } else if (kod === 'yanlis') CM.ekran.git('test', 'yanlis');
+    else CM.ekran.git(kod);
+  }
+  function adimVar(kod) { return CM.ekran.var(kod === 'bes' ? 'bugun' : kod); }
+  function hikayeIc(h, v) {
+    var a = h.adim || {};
+    return el('div', { class: 'yigin gd-hik' },
+      el('p', { class: 'ikincil' }, h.konu),
+      el('p', h.hikaye),
+      el('p', el('b', 'Ders: '), h.ders),
+      ui.kutu('ipucu', 'Bugün yapabileceğin küçük adım:', a.metin || ''),
+      a.ekran && adimVar(a.ekran) ? el('div', { class: 'dugmeler' }, ui.dugme(a.dugme || 'Aç', { tur: 'ana', tikla: function () { adimGit(a.ekran); } })) : null,
+      el('p', el('b', 'Veli için: '), h.veli),
+      el('p', el('b', 'Öğretmen için: '), h.ogretmen),
+      el('p', { class: 'ikincil gd-guven' }, v.guvenlik));
+  }
+  function hikayeKarti() {
+    var kart = el('section', { class: 'kart', 'aria-label': 'Bu haftanın hikâyesi' }, ui.baslik('kitap', 'Bu haftanın hikâyesi'));
+    yardimYukle().then(function (v) {
+      if (!kart.isConnected && !kart.parentNode) return;
+      if (!v) { kart.appendChild(el('p', { class: 'ikincil' }, 'Hikâye şu an yüklenemedi. Bağlantını kontrol edip ekranı yeniden aç.')); return; }
+      var L = v.hikayeler, n = L.length, i = ((haftaNo(T.bugun()) % n) + n) % n, onceki = [], k;
+      kart.appendChild(el('h3', { class: 'gd-hik-baslik' }, L[i].baslik));
+      kart.appendChild(hikayeIc(L[i], v));
+      for (k = 1; k < n; k++) onceki.push(L[((i - k) % n + n) % n]);
+      if (onceki.length) kart.appendChild(ui.akordeon('Önceki hikâyeler (' + onceki.length + ')',
+        el('div', { class: 'yigin' }, onceki.map(function (h) { return ui.akordeon(h.baslik, hikayeIc(h, v)); }))));
+    });
+    return kart;
+  }
+
+  function kaynakSatiri(L) {
+    var par = [];
+    (L || []).forEach(function (k, i) {
+      if (i) par.push(' · ');
+      par.push(k.url ? el('a', { href: k.url, target: '_blank', rel: 'noopener noreferrer', class: 'gd-kaynak' }, k.ad) : el('span', k.ad));
+    });
+    return el('small', { class: 'kt-kaynak gd-kaynak-satir' }, 'Kaynak: ', par);
+  }
+  function kpssYardimCiz(kap) {
+    var liste = el('div', { class: 'yigin gd-sss' }, el('p', { class: 'ikincil' }, 'Sorular yükleniyor…'));
+    kap.appendChild(ui.sutunlu([
+      el('section', { class: 'kart', 'aria-label': 'KPSS sık sorulan sorular' },
+        ui.baslik('soru', 'KPSS sık sorulan sorular'),
+        ui.kutu('resmi', 'Resmî kaynak önce gelir', 'Cevaplar ÖSYM’nin 2026 kılavuzlarına dayanır. Kurallar her dönem değişebilir; karar vermeden önce güncel kılavuza ve ilana bak.'),
+        liste)
+    ]));
+    yardimYukle().then(function (v) {
+      liste.textContent = '';
+      if (!v) { liste.appendChild(el('p', 'Sorular şu an yüklenemedi. Bağlantını kontrol edip ekranı yeniden aç.')); return; }
+      v.sss.forEach(function (x) {
+        var ic = [el('p', x.c), kaynakSatiri(x.k)];
+        if (x.yaz && CM.sorun) ic.push(el('div', CM.sorun.dugme({ sinif: 'dugme ikinci', ad: 'Bize yaz', ekran: 'kpssyardim' })));
+        liste.appendChild(ui.akordeon(x.s, ic));
+      });
+      liste.appendChild(el('div', { class: 'dugmeler' }, CM.ekran.var('ilan') ? ui.dugme('Kamu ilanlarına git', { tur: 'ikinci', tikla: function () { CM.ekran.git('ilan'); } }) : null));
+    });
+  }
+
   function ciz(kap) {
-    kap.appendChild(ui.sutunlu([bugunKarti(), nedenEkranKarti(), bakisKart(), yalnizlikKarti(), molaKarti(), konusKarti()]));
+    kap.appendChild(ui.sutunlu([bugunKarti(), hikayeKarti(), nedenEkranKarti(), bakisKart(), yalnizlikKarti(), molaKarti(), konusKarti()]));
   }
 
   CM.destek = {
@@ -366,4 +443,5 @@
     neden: nedenAl
   };
   CM.ekran.kaydet({ kod: 'destek', ad: 'Zor günler için', kisaAd: 'Destek', simge: 'kalp', sira: 115, grup: 'daha', ciz: ciz });
+  CM.ekran.kaydet({ kod: 'kpssyardim', ad: 'KPSS sık sorulan sorular', kisaAd: 'KPSS SSS', simge: 'soru', sira: 982, grup: 'daha', bolum: 'Yardım', ciz: kpssYardimCiz });
 })();

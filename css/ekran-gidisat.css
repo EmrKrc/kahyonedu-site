@@ -107,3 +107,10 @@ blockquote.gd-neden{margin:0;padding:10px 14px;border-left:4px solid var(--vurgu
 @media (max-width:420px){.gd-hal-cipler .cip{padding:8px 10px}}
 
 @media (prefers-reduced-motion:reduce){.gd-plan-blok,.gd-rozet{transition:none}}
+.gd-hik-baslik{margin:0;font-size:1.125rem;line-height:1.35}
+.gd-hik p{max-width:68ch;line-height:1.55}
+.gd-hik .ikincil{font-size:.875rem}
+.gd-guven{border-top:1px solid var(--cizgi);padding-top:10px}
+.gd-kaynak{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
+.gd-kaynak-satir{display:block;font-size:.875rem;line-height:1.5}
+.gd-sss .akordeon > summary{line-height:1.4}

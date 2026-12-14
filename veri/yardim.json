@@ -1,0 +1,159 @@
+{
+  "surum": 1,
+  "guvenlik": "Kendini çok kötü hissediyorsan bir yetişkine ya da rehber öğretmenine anlat. Acil bir durumda 112'yi ara.",
+  "hikayeler": [
+    {
+      "id": "korku",
+      "konu": "Başlamadan önce korkmak",
+      "baslik": "Masaya oturmadan önceki korku",
+      "hikaye": "Bir öğrenci düşün: Masaya oturmadan önce midesi düğümleniyor. “Başlarsam ne kadar geride olduğumu göreceğim” diye düşünüp telefonuna uzanıyor. Bir saat geçiyor, korku azalmıyor, üstüne suçluluk ekleniyor. Bir akşam kendine yalnızca “beş dakika” diyor ve sayacı kuruyor.",
+      "ders": "Korku çoğu zaman işin kendisinden değil, tamamını bir anda düşünmekten gelir; küçük bir başlangıç onu çoğu zaman küçültür.",
+      "adim": { "metin": "Yalnız 5 dakika başla; beş dakika sonra bırakmak serbest.", "dugme": "5 dakikayı başlat", "ekran": "bes" },
+      "veli": "“Neden hâlâ oturmadın?” demek yerine “Beş dakika için yanında oturayım mı?” diye sorabilirsiniz.",
+      "ogretmen": "Yeni bir konuya girerken ilk görevi çok küçük tutmak (tek soru, tek paragraf) başlama korkusunu azaltır."
+    },
+    {
+      "id": "deneme",
+      "konu": "Kötü geçen bir deneme",
+      "baslik": "Beklediğinden düşük çıkan deneme",
+      "hikaye": "Örnek: Haftalardır çalışan bir öğrenci, denemesinde beklediğinden çok düşük net yapıyor. Akşam boyunca aklında “Ben bunu yapamıyorum” cümlesi dönüyor. Ertesi gün kâğıdı yeniden açıp yanlışlarına tek tek bakıyor. Bir kısmının bilgi eksiğinden değil, acele okumaktan çıktığını görüyor. O gün tek bir iş yapıyor: üç yanlışının nedenini yazıyor.",
+      "ders": "Bir deneme o günün fotoğrafıdır; değerini değil, bir sonraki adımın yerini gösterir.",
+      "adim": { "metin": "En çok canını sıkan üç yanlışı ve nedenlerini yanlış defterine yaz.", "dugme": "Yanlış defterini aç", "ekran": "yanlis" },
+      "veli": "Önce neti sormak yerine “Nasıl geçti, sana ne hissettirdi?” diye sorup dinleyebilirsiniz.",
+      "ogretmen": "Sonucu yalnız not olarak değil, yanlışların nedenine (bilgi, dikkat, süre) göre geri bildirimle paylaşmak ilerlemeyi görünür kılar."
+    },
+    {
+      "id": "kiyas",
+      "konu": "Kendini başkasıyla kıyaslamak",
+      "baslik": "Başkasının paylaştığı kısım",
+      "hikaye": "Örnek: Bir öğrenci, sosyal medyada bir arkadaşının günde on saat çalıştığını görüyor. Kendi üç saati ona çok küçük geliyor ve o gün hiç çalışmıyor. Sonra arkadaşının ne kadar uyuduğunu, neyi ne kadar anladığını bilmediğini fark ediyor; yalnızca paylaşılan kısmı görüyordu. Kendi geçen haftasına bakmaya karar veriyor.",
+      "ders": "Başkasının paylaştığı kısım onun tamamı değildir; sana en doğru ölçü geçen haftanın sensin.",
+      "adim": { "metin": "Bu hafta senin için iyi giden bir şeye bak.", "dugme": "Güçlü yanlarımı aç", "ekran": "guclu" },
+      "veli": "“Falancanın çocuğu şu kadar çözüyor” demek yerine çocuğunuzun kendi bu haftaki ilerlemesini söylemek daha iyi destekler.",
+      "ogretmen": "Sınıf sıralaması yerine öğrencinin kendi önceki sonuçlarıyla karşılaştırmasını göstermek kıyası azaltır."
+    },
+    {
+      "id": "uyku",
+      "konu": "Sınav gecesi uykusuzluk",
+      "baslik": "Sınavın önceki gecesi",
+      "hikaye": "Bir öğrenci düşün: Sınavın önceki gecesi yatağa giriyor ama uyuyamıyor. Saate her baktığında “Yarın zor geçecek” düşüncesi büyüyor. Kalkıp son bir konu çalışmak yerine ışığı kısıyor, telefonu başka bir odaya bırakıyor, dört sayarak nefes alıp altı sayarak veriyor. Uyuyamasa bile uzanıp dinlenmeyi seçiyor.",
+      "ders": "Uyuyamamak tek başına sınavı bozmaz; uyuyamamaktan korkmak ise uykuyu daha da zorlaştırabilir.",
+      "adim": { "metin": "Bu gece için yatış saatini ve ekranı kapatma saatini belirle.", "dugme": "Sınav haftası ve uyku", "ekran": "sinavhaftasi" },
+      "veli": "Sınav gecesi “Son bir şey çalışmalı mısın?” diye sormak yerine evi sakin tutup rahat bir akşam hazırlamak yardımcı olur.",
+      "ogretmen": "Sınav haftasında yeni konu yüklemek yerine hafif tekrar ve uyku düzeni hatırlatması yapmak daha yararlıdır."
+    },
+    {
+      "id": "gec",
+      "konu": "“Geç kaldım” hissi",
+      "baslik": "Herkes benden önde",
+      "hikaye": "Örnek: Bir aday, sınava dört ay kala çalışmaya başlıyor ve “Herkes benden önde” diye düşünüyor. İlk hafta plan yapmak yerine kendini suçlamakla geçiyor. Sonra takvime bakıp kalan haftaları sayıyor ve her haftaya yalnızca üç küçük görev yazıyor. Geçmişi değiştiremiyor, ama önündeki haftayı planlayabiliyor.",
+      "ders": "Geç kaldım hissi geçmişe bakar; elinde olan ise önündeki haftadır.",
+      "adim": { "metin": "Bu hafta için yalnızca üç küçük görev yaz.", "dugme": "Haftalık planı aç", "ekran": "plan" },
+      "veli": "“Daha önce başlasaydın” demek yerine “Kalan zamanı birlikte planlayalım” demek harekete geçmeyi kolaylaştırır.",
+      "ogretmen": "Geç başlayan öğrenciyle önce en çok işe yarayacak birkaç konuyu birlikte seçmek, her şeye yetişme baskısını azaltır."
+    },
+    {
+      "id": "yanlis",
+      "konu": "Tekrar yapılan yanlış",
+      "baslik": "Aynı yanlış yine geldi",
+      "hikaye": "Bir öğrenci düşün: Aynı türden paragraf sorusunu üç denemede art arda yanlış yapıyor. Her seferinde “Dikkatsizlik oldu” deyip geçiyor. Sonunda yanlışlarını yan yana koyuyor ve üçünde de soru kökünü yarım okuduğunu görüyor. Bundan sonra her soruda kökü bir kez daha okumayı deniyor.",
+      "ders": "Aynı yanlışın tekrarı bir hüküm değil, bir ipucudur; nedenini bulunca çözüm çoğu zaman küçük çıkar.",
+      "adim": { "metin": "Bir yanlışını bugün yeniden çöz.", "dugme": "Tekrarı aç", "ekran": "tekrar" },
+      "veli": "“Yine mi yanlış?” demek yerine “Sence bu yanlışlar neden tekrar ediyor?” diye merakla sorabilirsiniz.",
+      "ogretmen": "Yanlışları konuya göre değil nedene göre (bilgi, okuma, işlem, süre) gruplamak öğrenciye net bir çalışma yönü verir."
+    },
+    {
+      "id": "ara",
+      "konu": "Ara vermenin suçluluğu",
+      "baslik": "Dört günlük ara",
+      "hikaye": "Örnek: Bir öğrenci hastalandığı için dört gün çalışamıyor. İyileşince masaya dönmek yerine “Artık hepsi birikti” deyip bir hafta daha erteliyor. Suçluluk, ara vermenin kendisinden uzun sürüyor. Sonunda geçen günleri telafi etmeyi bırakıp yalnızca bugünün küçük bir parçasını yapmaya karar veriyor.",
+      "ders": "Ara vermek ayrı, ara verdiğine kızıp daha çok uzaklaşmak ayrıdır; dönmenin en kolay yolu küçük bir başlangıçtır.",
+      "adim": { "metin": "Kısa bir odak oturumu başlat; süreyi küçük tut.", "dugme": "Odak modunu aç", "ekran": "odak" },
+      "veli": "Ara verdiği için azarlamak yerine “Yeniden başlamak için ne işine yarar?” diye sormak dönüşü kolaylaştırır.",
+      "ogretmen": "Geri dönen öğrenciye kaçırdıklarının listesini değil, tek bir başlangıç noktasını vermek daha az yük bindirir."
+    },
+    {
+      "id": "aile",
+      "konu": "Ailenin beklentisi",
+      "baslik": "Söylenmeyen beklenti",
+      "hikaye": "Bir öğrenci düşün: Ailesi ondan çok şey bekliyor. Bunu yüksek sesle söylemeseler de öğrenci hissediyor. Her kötü denemeden sonra onları üzmüş gibi oluyor. Bir akşam kâğıda “Bu sınavı kendim için ne istiyorum?” diye yazıyor ve cevabını ailesiyle konuşabileceği tek bir cümleye çeviriyor.",
+      "ders": "Beklentiyi tek başına taşımak ağırlaşır; ne istediğini ve neye ihtiyacın olduğunu söylemek yükü paylaşmanın ilk adımıdır.",
+      "adim": { "metin": "Bu sınavı kendin için neden istediğini bir cümleyle yaz.", "dugme": "Hedefi aç", "ekran": "hedef" },
+      "veli": "Beklentinizi sonuca değil çabaya bağlayıp “Bu dönem sana nasıl destek olabilirim?” diye sormak baskıyı azaltır.",
+      "ogretmen": "Aile görüşmelerinde sonuç yerine öğrencinin süreçte yaptıklarını ve kendi hedefini öne çıkarmak, beklentiyi taşınabilir kılar."
+    }
+  ],
+  "sss": [
+    {
+      "s": "Nitelik kodu nedir?",
+      "c": "Bir kadro için aranan öğrenim alanı ve diğer şartlar sayı koduyla yazılır. ÖSYM tercih tablolarında “Aranan Nitelik Kodları” sütunundadır; bir kadroda birkaç kod olabilir. Tercih yapmadan önce kodların sana uyup uymadığına bak: mezun olduğun program uyuşmuyorsa sistem tercihi onaylamana izin vermez.",
+      "k": [{ "ad": "ÖSYM KPSS-2026/1 Tercih Kılavuzu (madde 3.2, 3.3, 3.6)", "url": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/kilavuz_t1d03072026.pdf" }]
+    },
+    {
+      "s": "4001 gibi genel kodlar ne anlama gelir?",
+      "c": "Bölüm şartı aramayan kadrolarda genel kodlar kullanılır. Örneğin 3001, “Herhangi bir ön lisans programından mezun olmak” demektir; lisans kadroları için bunun karşılığı 4001 koduyla anılır. Kadroda başka kodlar da varsa onların şartlarını da taşıman gerekir. Güncel kod listesi her dönemin kılavuzunda yer alır.",
+      "k": [{ "ad": "ÖSYM KPSS-2026/1 Tercih Kılavuzu (madde 3.4 ve diğer hususlar)", "url": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/kilavuz_t1d03072026.pdf" }]
+    },
+    {
+      "s": "Merkezî atama ile kurum ilanı arasındaki fark nedir?",
+      "c": "Merkezî atamada (B grubu kadrolar) ÖSYM tercih kılavuzu yayımlar, sen ÖSYM'ye tercih bildirirsin; ÖSYM puanına ve tercihlerine göre yerleştirir. Yerleştirilen aday ayrı bir sınav ya da mülakat olmadan atanır. Kurum ilanında ise kurum kendi ilanını yayımlar; başvuruyu ilanda yazan yöntemle kuruma yaparsın.",
+      "k": [{ "ad": "ÖSYM KPSS-2026 Lisans Kılavuzu (madde 1.6, 1.7, 5.1–5.3)", "url": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf" }]
+    },
+    {
+      "s": "Tercih nereden ve nasıl yapılır?",
+      "c": "Tercihler ÖSYM Aday İşlemleri Sistemi'nden (ais.osym.gov.tr) T.C. kimlik numaran ve şifrenle yapılır. “Tercih Bildir” bölümüne kadro kodlarını sırayla yazarsın. Ekranda “Tercihleriniz … tarihinde ÖSYM'ye bildirilmiştir” ifadesini görmelisin; çıktısını saklaman önerilir.",
+      "k": [{ "ad": "ÖSYM Aday İşlemleri Sistemi", "url": "https://ais.osym.gov.tr" }, { "ad": "Tercih Kılavuzu (madde 3.5, 3.6)", "url": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/kilavuz_t1d03072026.pdf" }]
+    },
+    {
+      "s": "Kaç tercih yapılabilir?",
+      "c": "KPSS-2026/1 Tercih Kılavuzu'nda en fazla 30 tercih yazılmıştır. Tercihlerini istek sırana göre yazarsın; sıra önemlidir. Tercih süresi bitene kadar değişiklik yapabilirsin, süre bittikten sonra yapamazsın. Sınır her dönem kendi kılavuzunda yazar; tercihten önce onu oku.",
+      "k": [{ "ad": "ÖSYM KPSS-2026/1 Tercih Kılavuzu (madde 3.3, 3.4)", "url": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/kilavuz_t1d03072026.pdf" }]
+    },
+    {
+      "s": "P3, P93 ve P94 hangi öğrenim düzeyi için?",
+      "c": "Lisans için KPSSP3, ön lisans için KPSSP93, ortaöğretim için KPSSP94 puanı kullanılır. Bir KPSS'ye yalnız bir öğrenim düzeyinden girilebilir; hangi düzeyden gireceğin mezuniyet durumuna bağlıdır. Ayrıntılı kural her yılın başvuru kılavuzundadır.",
+      "k": [{ "ad": "ÖSYM KPSS-2026 Lisans Kılavuzu (madde 1.4, 1.14)", "url": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf" }]
+    },
+    {
+      "s": "KPSS puanı ne kadar süre geçerli?",
+      "c": "KPSS sonuçları açıklanmasından itibaren iki yıl geçerlidir. Bu sürede yeni bir sınav yapılmazsa, bir sonraki sınavın sonucu açıklanana kadar geçerli kalır. Ortaöğretim ya da ön lisans düzeyinden girdiysen, sonraki Lisans KPSS'nin sonucu açıklanınca önceki sonuç geçerliliğini yitirir.",
+      "k": [{ "ad": "ÖSYM KPSS-2026 Lisans Kılavuzu (madde 1.11, 1.12)", "url": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf" }]
+    },
+    {
+      "s": "Tercih için mezun olmak gerekir mi?",
+      "c": "Evet. Tercihlerin ÖSYM'ye gönderildiği gün itibarıyla sınava girdiğin öğrenim düzeyinden mezun olmalısın. O gün mezun değilsen yerleştirilsen bile atamanın yapılmayacağı kılavuzda yazar.",
+      "k": [{ "ad": "ÖSYM KPSS-2026/1 Tercih Kılavuzu (madde 2)", "url": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/kilavuz_t1d03072026.pdf" }]
+    },
+    {
+      "s": "Aynı puanla birden fazla kez yerleşebilir miyim?",
+      "c": "Hayır. Merkezî yerleştirmeyle bir B grubu kadroya yerleştirilen aday, daha sonraki personel alımlarına yerleştirmesine esas olan puanla başvuramaz. Tercihlerini buna göre planla.",
+      "k": [{ "ad": "ÖSYM KPSS-2026/1 Tercih Kılavuzu (madde 1.5)", "url": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/kilavuz_t1d03072026.pdf" }]
+    },
+    {
+      "s": "İlana başvururken nelere dikkat etmeliyim?",
+      "c": "Son başvuru gününü not al ve son saate bırakma. İlanın tamamını oku: öğrenim, puan türü, taban puan, yaş, sağlık ve askerlik gibi şartlar ilanda yazar. Kurumlar bu şartları kendi ilanlarında duyurur. Resmî ilanlar Kamu İlan Sistemi'nde de listelenir.",
+      "k": [{ "ad": "Kamu İlan Sistemi (SBB)", "url": "https://kamuilan.sbb.gov.tr" }, { "ad": "ÖSYM KPSS-2026 Lisans Kılavuzu (madde 1.7)", "url": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf" }]
+    },
+    {
+      "s": "Engelli, şehit/gazi yakını ve eski hükümlü adaylar için ne var?",
+      "c": "Engelli adaylar, şartları taşıyorsa genel kadrolara tercih yapabilir; ayrıca engelliler için ayrı bir merkezî sınav (EKPSS) vardır. Şehit eşi, şehit çocuğu, gazi, gazi eşi ve gazi çocuğundan yerleştirme ücreti alınmaz. Kılavuz, bazı suçlardan hükümlü olmamayı genel şart sayar; özel durumunu ilanda ve kurumda netleştir.",
+      "k": [{ "ad": "ÖSYM KPSS-2026/1 Tercih Kılavuzu (engelli adaylar, ücret ve genel şartlar bölümleri)", "url": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/kilavuz_t1d03072026.pdf" }]
+    },
+    {
+      "s": "Ehliyet ya da sertifika şartı nasıl işler?",
+      "c": "Bazı kadrolar sürücü belgesi, sertifika ya da özel güvenlik kimlik kartı ister. Bunlara tercih işlemlerinin son günü itibarıyla sahip olman gerekir. Kadro için hangi belgenin arandığı kılavuzda ve ilanda yazar.",
+      "k": [{ "ad": "ÖSYM KPSS-2026/1 Tercih Kılavuzu (diğer hususlar)", "url": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/kilavuz_t1d03072026.pdf" }]
+    },
+    {
+      "s": "Masadaki “Aday olabilirsin” ve “Kararsız” ne demek?",
+      "c": "“Aday olabilirsin”, ilanda okunabilen şartlarda seninle çelişen bir şey bulunmadığını gösterir; kesin uygunluk değildir. “Kararsız: ilanı oku” demek, bir şartın okunamadığı ya da belirsiz kaldığı anlamına gelir. “Şartı tutmuyor” ise bir şartın profilinle çelişmesidir. Karar öncesi her zaman resmî ilana bak.",
+      "k": [{ "ad": "Kahyon Çalışma Masası · Kamu ilanları ekranı", "url": "" }]
+    },
+    {
+      "s": "Yanlış ya da eski bir bilgi görürsem ne yapayım?",
+      "c": "Masadaki bilgi resmî ilanın yerini tutmaz. Yanlış ya da eski görünen bir şey bulursan “Bize yaz” ile hangi ekranda ne gördüğünü yaz; inceleyelim. Kararını resmî ilana ve ÖSYM ya da kurum duyurusuna göre ver.",
+      "k": [{ "ad": "ÖSYM KPSS sayfası", "url": "https://www.osym.gov.tr/SinavGrubu/Index/3" }],
+      "yaz": true
+    }
+  ]
+}

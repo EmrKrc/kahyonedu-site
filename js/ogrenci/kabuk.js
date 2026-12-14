@@ -29,7 +29,7 @@
     { ad: 'Sınav', kodlar: ['takvim', 'sinavhaftasi', 'cikmis', 'sonra', 'ilan'] },
     { ad: 'Paylaşım', kodlar: ['paylas', 'odev'] },
     { ad: 'Ben', kodlar: ['guclu', 'destek', 'rozet', 'mektup', 'ayarlar'] },
-    { ad: 'Yardım', kodlar: ['nasil', 'tani'] }
+    { ad: 'Yardım', kodlar: ['nasil', 'kpssyardim', 'tani'] }
   ];
   /* Yardım bölümünün son satırı: "Hakkında" bir ekran değil, eylemdir (tanıtım penceresini açar). */
   var HAKKINDA = { kod: 'hakkinda', ad: 'Hakkında', simge: 'bilgi', eylem: function () { if (CM.karsilama) CM.karsilama.ac({ rol: 'ogrenci', son: 'Kapat' }); } };

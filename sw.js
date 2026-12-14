@@ -122,6 +122,7 @@ var DOSYALAR = [
   'veri/sinavlar.json',
   'veri/sorular.json',
   'veri/sozler.json',
+  'veri/yardim.json',
   '../kahyon-k-180.png',
   '../kahyon-k-512.png',
   '../kahyon-k-maskable-192.png',
