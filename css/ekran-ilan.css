@@ -205,3 +205,33 @@ textarea.nt-metin-alani{min-height:200px;line-height:1.6}
 .il-renk.iyi{color:var(--vurgu-yazi)}
 .il-renk.oku{color:var(--sari)}
 .il-renk.kotu{color:var(--kirmizi)}
+
+/* ───────── Merkezi atama (ka-) ve bildirim paneli (zil-) ───────── */
+.ka-uyari{display:grid;gap:6px}
+.ka-uyari p{margin:0}
+.ka-taze{margin:0;overflow-wrap:anywhere}
+.ka-kod{flex:none;font-size:.875rem;color:var(--yazi2);white-space:nowrap}
+.ka-gecen{overflow-wrap:anywhere}
+.ka-nit{display:grid;gap:6px}
+.ka-nit dl{margin:0;display:grid;gap:10px}
+.ka-nit-sat{display:grid;gap:2px;min-width:0}
+.ka-nit-sat dt{font-weight:700}
+.ka-nit-sat dd{margin:0;overflow-wrap:anywhere;line-height:1.5}
+.ka-iller{display:flex;flex-wrap:wrap;gap:8px}
+.ka-iller[hidden]{display:none}
+.ka-iller .cip{display:inline-flex;align-items:center;gap:6px}
+.ka-taslak{list-style:decimal;margin:0;padding-left:28px;display:grid;gap:10px}
+.ka-t-sat{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey);min-width:0}
+.ka-t-ic{display:grid;gap:4px;min-width:0;flex:1 1 220px;overflow-wrap:anywhere}
+.ka-t-dugme{display:flex;gap:6px;flex:none}
+.ka-yukari .ik{transform:rotate(180deg)}
+.zil-panel{min-width:0}
+.zil-liste{display:grid;gap:8px}
+.zil-bos{margin:0}
+.zil-baslik{font-size:1.125rem;margin:0}
+.zil-push{display:grid;gap:12px;min-width:0}
+.zil-push p{margin:0}
+.zil-sessiz{align-items:end}
+.zil-hata{color:var(--kirmizi)}
+.zil-bugun .madde-liste{margin:0}
+.ka-t-ic .rozet{justify-self:start}

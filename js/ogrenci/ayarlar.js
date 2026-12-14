@@ -320,7 +320,7 @@
   }
 
   function ciz(kap, param) {
-    kap.appendChild(ui.sutunlu([profilKart(), CM.kisi ? CM.kisi.kart() : null, gorunumKart(), okumaKart(), erisKart(), tasarrufKart(), kutuphaneKart(), agKart(), veriKart(), koruKart(), CM.esitle && CM.esitle.destek ? CM.esitle.kart() : null, kurKart(), hakkindaKart(), oneriKart(), zorlanmaKart()]));
+    kap.appendChild(ui.sutunlu([profilKart(), CM.kisi ? CM.kisi.kart() : null, gorunumKart(), okumaKart(), erisKart(), tasarrufKart(), CM.zil ? CM.zil.ayarKart() : null, kutuphaneKart(), agKart(), veriKart(), koruKart(), CM.esitle && CM.esitle.destek ? CM.esitle.kart() : null, kurKart(), hakkindaKart(), oneriKart(), zorlanmaKart()]));
     if (param === 'veri' && CM.ilkgun && profil().kurulum) CM.ilkgun.isaretle('yedek');
     if (param === 'profil' || param === 'veri' || param === 'kur' || param === 'profiller') {
       var b = document.getElementById('bolum-' + param);

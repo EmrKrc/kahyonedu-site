@@ -13,6 +13,8 @@
     { ad: 'Günün sözü', dosya: 'veri/sozler.json', ne: 'Söz listesi okunur.' },
     { ad: 'Alıştırma soruları ve ipuçları', dosya: 'veri/sorular.json, veri/ipuclari.json', ne: 'Sorular Bugün ya da soru ekranı açılınca, ipuçları soru ekranı açılınca okunur.' },
     { ad: 'Kamu ilanları', dosya: 'api.kahyonmasa.com.tr, veri/ilanlar.json', ne: 'İlan ekranı açılınca (veri tasarrufu ayarına göre) güncel liste masanın sunucusundan okunur; ulaşılamazsa sitedeki dosya ve cihazdaki son kopya kullanılır. Senden bir şey gitmez.' },
+    { ad: 'Merkezi atama listesi', dosya: 'api.kahyonmasa.com.tr', ne: 'Merkezi atama ekranı açılınca (veri tasarrufu ayarına göre) kadro listesi masanın sunucusundan okunur; senden bir şey gitmez. Son liste cihazında kalır.' },
+    { ad: 'Telefona bildirim (yalnız açarsan)', dosya: 'api.kahyonmasa.com.tr', ne: 'Açarsan tarayıcının bildirim adresi, bildirim kipi (anlık ya da günlük) ve sessiz saatlerin gider; öğrenim, puan, il, ad gitmez. Kapatınca adres silinir.' },
     { ad: 'Yeni sürüm denetimi', dosya: 'js/cekirdek/surum.js', ne: 'Masa açılırken ve açık kaldığı sürede ara sıra yeni sürüm olup olmadığına bakar; yalnız bu dosya okunur.' },
     { ad: 'Sessiz kütüphane sayacı', dosya: 'api.kahyonmasa.com.tr', ne: 'Yalnız odak sayacı açıkken ve ayar açıksa, dakikada bir “bir masa açık” bilgisi gider; ad, cihaz, konum gitmez, kaydedilmez. Ayarlar’dan kapatılabilir.' },
     { ad: 'Günlük isimsiz sayım', dosya: 'api.kahyonmasa.com.tr', ne: 'Günde bir kez yalnız “bugün açıldı” bilgisi gider (kaç cihazın kullandığını bilelim diye); kimlik, IP, cihaz gitmez, sunucu yalnız günlük toplamı tutar. Sessiz kütüphane ayarı kapalıysa gitmez.' },

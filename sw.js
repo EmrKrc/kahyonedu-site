@@ -95,6 +95,8 @@ var DOSYALAR = [
   'js/ogrenci/rozet.js',
   'js/ogrenci/odev.js',
   'js/ogrenci/ilan.js',
+  'js/ogrenci/kadro.js',
+  'js/ogrenci/zil.js',
   'js/ogrenci/tani.js',
   'js/ogrenci/cikmis.js',
   'js/ogrenci/paylas.js',
@@ -123,7 +125,9 @@ var DOSYALAR = [
   'veri/sorular.json',
   'veri/sozler.json',
   'veri/yardim.json',
+  '../kahyon-k-96.png',
   '../kahyon-k-180.png',
+  '../kahyon-k-192.png',
   '../kahyon-k-512.png',
   '../kahyon-k-maskable-192.png',
   '../kahyon-k-maskable-512.png',
@@ -243,6 +247,94 @@ self.addEventListener('fetch', function (olay) {
       return kayitli;
     });
   }).catch(function () { return onceAg(olay, istek, anahtar); }));
+});
+
+/* ---------- Web Push (bildirim zili, "Telefona bildirim") ----------
+   Sunucu itmeyi YÜKSÜZ gönderir. Burada ilan ve atama listesinin son durumuna bakılır, cihazdaki küçük özetle (js/ogrenci/zil.js yazar:
+   Cache Storage "kahyon-bildirim" › __bildirim/durum: kip, öğrenim, puan, il, bilinen ilan numaraları, görülen atama dönemi) karşılaştırılır.
+   Bildirim metninde kişisel bilgi yoktur. iOS her itmede görünür bildirim ister: orada hep genel metin gösterilir, hiçbir şey çekilmez.
+   Önbellek/güncelleme mantığına dokunulmaz; "kahyon-bildirim" adı "cm-" ile başlamadığı için sürüm temizliğinde silinmez. */
+var BILDIRIM_KASA = 'kahyon-bildirim';
+var API_OZ = 'https://api.kahyonmasa.com.tr/v1/';
+function bildirimDurumAdres() { return new URL('__bildirim/durum', self.registration.scope).href; }
+function bildirimDurumOku() {
+  return caches.open(BILDIRIM_KASA).then(function (k) { return k.match(bildirimDurumAdres()); })
+    .then(function (y) { return y ? y.json() : null; }).catch(function () { return null; });
+}
+function bildirimDurumYaz(d) {
+  return caches.open(BILDIRIM_KASA).then(function (k) {
+    return k.put(bildirimDurumAdres(), new Response(JSON.stringify(d), { headers: { 'content-type': 'application/json' } }));
+  }).catch(function () { });
+}
+function listeAl(yol) {
+  var d = typeof AbortController === 'function' ? new AbortController() : null, z = d ? setTimeout(function () { d.abort(); }, 10000) : 0;
+  return fetch(API_OZ + yol, { cache: 'no-cache', credentials: 'omit', referrerPolicy: 'no-referrer', signal: d ? d.signal : undefined })
+    .then(function (y) { clearTimeout(z); return y.ok ? y.json() : null; }, function () { clearTimeout(z); return null; }).catch(function () { return null; });
+}
+function bildirimGoster(govde, ekran) {
+  var k = self.registration.scope;
+  return self.registration.showNotification('Kahyon Çalışma Masası', {
+    body: govde, tag: 'kahyon-masa', lang: 'tr', icon: new URL('kahyon-k-192.png', k).href, badge: new URL('kahyon-k-96.png', k).href, data: { ekran: ekran }
+  });
+}
+var OGR_SIRA = { ilkogretim: 0, ortaogretim: 1, onlisans: 2, lisans: 3 };
+function kat(s) { return String(s == null ? '' : s).toLocaleLowerCase('tr').replace(/[ıçğöşüâîû]/g, function (c) { return { 'ı': 'i', 'ç': 'c', 'ğ': 'g', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' }[c]; }); }
+/* Kaba süzgeç: yalnız açıkça çelişen ilanlar elenir; "uyabilir" kesin uygunluk değildir. */
+function uyabilir(i, p, bugun) {
+  if (!i || i.tur === 'iptal ilanı' || i.tur === 'düzeltme ilanı') return false;
+  if (i.basvuru && i.basvuru.bit && i.basvuru.bit < bugun) return false;
+  if (p.ogrenim && Array.isArray(i.ogrenim) && i.ogrenim.length && i.ogrenim.indexOf(p.ogrenim) < 0) {
+    var enYuksek = Math.max.apply(null, i.ogrenim.map(function (o) { return OGR_SIRA[o] || 0; }));
+    if ((OGR_SIRA[p.ogrenim] || 0) <= enYuksek) return false;
+  }
+  if (p.iller && p.iller.length && Array.isArray(i.iller) && i.iller.length) {
+    var benim = p.iller.map(kat);
+    if (!i.iller.some(function (x) { return benim.indexOf(kat(x)) >= 0; })) return false;
+  }
+  var sartlar = i.kpss && Array.isArray(i.kpss.sartlar) ? i.kpss.sartlar.filter(function (s) { return s && s.tur && p.puanlar && p.puanlar[s.tur] != null; }) : [];
+  if (sartlar.length && sartlar.every(function (s) { return s.enAz != null && p.puanlar[s.tur] < s.enAz; })) return false;
+  return true;
+}
+function bugunIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
+function pushIsle() {
+  return bildirimDurumOku().then(function (d) {
+    if (d && d.tur === 'ios') return bildirimGoster('İlanlara ve merkezi atama listesine bakma zamanı.', 'ilan');
+    return Promise.all([listeAl('ilanlar'), listeAl('kadrolar/durum')]).then(function (S) {
+      var il = S[0], kd = S[1];
+      if (!d || (!il && !kd)) return bildirimGoster(d ? 'Masada yeni ilanlar olabilir. Açıp bak.' : 'İlanlara ve merkezi atama listesine bakabilirsin.', 'ilan');
+      var yeni = 0, uyan = 0, kadroYeni = false, bugun = bugunIso();
+      if (il && Array.isArray(il.ilanlar) && Array.isArray(d.ilanlar)) {
+        var bilinen = {}; d.ilanlar.forEach(function (x) { bilinen[x] = true; });
+        var fark = il.ilanlar.filter(function (i) { return i && i.id && !bilinen[i.id] && i.tur !== 'iptal ilanı' && i.tur !== 'düzeltme ilanı'; });
+        yeni = fark.length;
+        uyan = fark.filter(function (i) { return uyabilir(i, d.profil || {}, bugun); }).length;
+        d.ilanlar = il.ilanlar.map(function (i) { return i.id; });
+      }
+      if (kd && kd.donem && d.kadroDonem !== kd.donem) { kadroYeni = true; d.kadroDonem = kd.donem; }
+      var parca = [];
+      if (yeni) parca.push(yeni + ' yeni kamu ilanı' + (uyan ? ', ' + uyan + ' tanesi sana uyabilir' : ''));
+      if (kadroYeni) parca.push('Yeni merkezi atama listesi yayımlandı');
+      return bildirimDurumYaz(d).then(function () {
+        return bildirimGoster(parca.length ? parca.join(' · ') : 'İlanlara ve merkezi atama listesine bakabilirsin.', kadroYeni ? 'kadro' : 'ilan');
+      });
+    });
+  }).catch(function () { return bildirimGoster('İlanlara ve merkezi atama listesine bakabilirsin.', 'ilan'); });
+}
+self.addEventListener('push', function (olay) { olay.waitUntil(pushIsle()); });
+
+self.addEventListener('notificationclick', function (olay) {
+  olay.notification.close();
+  var hedef = olay.notification.data && olay.notification.data.ekran;
+  if (!/^(kadro|ilan|bugun)$/.test(hedef || '')) hedef = 'bugun';
+  var kok = self.registration.scope;
+  olay.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (L) {
+    var acik = L.filter(function (c) { return c.url.indexOf(kok) === 0; })[0];
+    if (acik && acik.focus) {
+      return acik.focus().then(function () { acik.postMessage({ tur: 'git', ekran: hedef }); }, function () { return self.clients.openWindow(new URL('./#/' + hedef, kok).href); });
+    }
+    return self.clients.openWindow(new URL('./#/' + hedef, kok).href);
+  }));
 });
 
 function arkadaYenile(istek, anahtar, kasa) {

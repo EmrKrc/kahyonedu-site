@@ -114,6 +114,15 @@ body.rehberde .kabuk{display:none}
 .tema-dugme{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-left:4px;order:10;padding:0;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--yazi);transition:background-color .15s ease,border-color .15s ease}
 .tema-dugme:hover{background:var(--yuzey2);border-color:var(--kenar)}
 .tema-dugme .ik{width:22px;height:22px}
+/* bildirim zili (js/ogrenci/zil.js) */
+.zil-dugme{position:relative;flex:none;display:grid;place-items:center;min-width:44px;height:44px;margin-left:4px;order:9;padding:0;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--yazi);cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.zil-dugme[hidden]{display:none}
+.zil-dugme:hover{background:var(--yuzey2);border-color:var(--kenar)}
+.zil-dugme .ik{width:22px;height:22px}
+.zil-rozet{position:absolute;top:-3px;right:-5px;display:inline-flex;align-items:baseline;gap:3px;min-width:22px;padding:2px 6px;border-radius:999px;background:var(--kirmizi);color:var(--kirmizi-ustu);font-size:.875rem;font-weight:700;line-height:1.25;white-space:nowrap;justify-content:center}
+.zil-rozet[hidden]{display:none}
+.zil-yeni{display:none}
+@media (min-width:600px){.zil-yeni{display:inline}}
 .ks-bar-sag{display:flex;align-items:center;gap:8px;justify-self:end}
 .marka{display:flex;align-items:center;gap:12px;color:var(--yazi);text-decoration:none;min-height:44px}
 .marka svg{width:36px;height:36px;flex:none}

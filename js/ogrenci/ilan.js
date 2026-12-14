@@ -325,6 +325,18 @@
     }, function () { /* sessiz */ });
   }
   setInterval(sessizYenile, 60000);   // dakikada bir bakar; asıl yenileme 15 dakikada bir
+  /* Bildirim zili için (ekran açık olmasa da): liste bellekte yoksa yükler, varsa 15 dakikada bir sessizce yeniler; yeni liste geldiyse true. */
+  function arkaYenile() {
+    if (!veri) return yukle().then(function () { return !!veri; });
+    if (CM.ag && CM.ag.izin() !== 'evet') return Promise.resolve(false);
+    if (Date.now() - sonYenile < YENILE_MS - 5000) return Promise.resolve(false);
+    sonYenile = Date.now();
+    return apiAl().then(function (j) {
+      sonKopyaYaz(j);
+      if (!veri || damga(j) <= damga(veri)) return false;
+      veri = j; kayitliKopya = false; return true;
+    }, function () { return false; });
+  }
   function isaretAl() {
     var o = V.al('takvimIsaret', {}) || {};
     return { gizli: Array.isArray(o.gizli) ? o.gizli : [], izlenen: Array.isArray(o.izlenen) ? o.izlenen : [], gorulen: o.gorulen && typeof o.gorulen === 'object' ? o.gorulen : null };
@@ -1138,13 +1150,15 @@
     }
     function kaydet() {
       var y = topla(); if (!y) return;
+      var eskiKadro = (V.al('ilanProfil', null) || {}).kadro;   // Merkezi atama taslağı profil kaydıyla silinmez
+      if (eskiKadro) y.kadro = eskiKadro;
       V.koy('ilanProfil', y).then(function () { suz.il = null; suz.sinif = ''; ui.bildir('Profilin kaydedildi; ilanlar sana göre ayrıldı.'); CM.ekran.git('ilan'); });
     }
     function temizle() {
       var eski = V.al('ilanProfil', null);
       ui.onayla({ baslik: 'Profil temizlensin mi?', metin: 'İlan profilindeki bütün bilgiler silinir; ilanlar süzgeçsiz listelenir.', evet: 'Temizle', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
         if (!evet) return;
-        V.koy('ilanProfil', undefined).then(function () {
+        V.koy('ilanProfil', eski && eski.kadro ? { kadro: eski.kadro } : undefined).then(function () {
           suz.il = null; suz.sinif = ''; CM.ekran.git('ilan');
           ui.bildir('Profil temizlendi.', { geriAl: function () { V.koy('ilanProfil', eski).then(function () { CM.ekran.yenile(); }); } });
         });
@@ -1229,5 +1243,5 @@
   });
 
   CM.ilan = { degerlendir: degerlendir, profil: profilAl, SINIF: SINIF, ehliyetKarsilar: ehliyetKarsilar, yukle: yukle, veri: function () { return veri; },
-    suzgec: suzgec, yeniBul: yeniBul, kalanYaz: kalanYaz, ozgecmisCoz: ozgecmisCoz, bicim: ilanBicim };
+    suzgec: suzgec, yeniBul: yeniBul, kalanYaz: kalanYaz, ozgecmisCoz: ozgecmisCoz, bicim: ilanBicim, ILLER: ILLER, arkaYenile: arkaYenile };
 })();
