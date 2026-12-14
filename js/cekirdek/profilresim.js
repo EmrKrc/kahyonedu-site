@@ -9,8 +9,8 @@
   var CM = g.CM = g.CM || {};
   var BOY = 160, HEDEF_BAYT = 25 * 1024, EN_BUYUK_DOSYA = 30 * 1024 * 1024;
 
-  /* Renkler çizimin parçasıdır (her temada aynı): koyu zemin, yeşil / turkuaz vurgu, birkaç sıcak renk. */
-  var Z = '#0a303a', H = '#2a5a63', Y = '#70E4C0', T = '#3CC6D6', S = '#F6C453', M = '#F28C6A', K = '#F4F8F5', P = '#F3B0C8', A = '#9BE08A', G = '#021219';
+  /* Renkler çizimin parçasıdır (her temada aynı): lacivert zemin, yeşil / açık mavi vurgu, birkaç yumuşak sıcak renk. */
+  var Z = '#1C3B52', H = '#2C5A86', Y = '#5FC9A2', T = '#8DB3DD', S = '#EBC468', M = '#EE9A7C', K = '#F7F5F0', P = '#EDB6C9', A = '#8FD3A0', G = '#0F1720';
   function yildiz(cx, cy, R, r) {
     var s = [], i, a, q;
     for (i = 0; i < 10; i++) { a = -Math.PI / 2 + i * Math.PI / 5; q = i % 2 ? r : R; s.push((cx + q * Math.cos(a)).toFixed(2) + ',' + (cy + q * Math.sin(a)).toFixed(2)); }
