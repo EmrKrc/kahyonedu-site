@@ -356,7 +356,7 @@
       el('p', { class: 'ikincil' }, 'Bu uygulama bir sağlık hizmeti değildir; tanı koymaz, tedavi önermez. Acil durumda 112 Acil Çağrı Merkezi’ni arayabilirsin.'));
   }
   /* ---------- Bu haftanın hikâyesi · KPSS sık sorulan sorular (veri/yardim.json, ekran açılınca tembel yüklenir) ----------
-     Hikâyeler uydurma "gerçek olay" değildir: açıkça örnek öğrenci durumudur. Haftalık dönüş: Pazartesi başlayan hafta numarasına göre (internetsiz çalışır). */
+     Hikâyeler uydurma "gerçek olay" değildir: açıkça örnek öğrenci durumudur. Haftalık seçim: ISO hafta numarası + yıla bağlı karışık sıra (yıl içinde tekrarsız, internetsiz çalışır). */
   var yardimSoz = null;
   function yardimYukle() {
     if (yardimSoz) return yardimSoz;
@@ -369,7 +369,27 @@
     }).catch(function () { yardimSoz = null; return null; });
     return yardimSoz;
   }
-  function haftaNo(iso) { var p = String(iso).split('-'), g = Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000); return Math.floor((g + 3) / 7); }
+  /* ISO 8601 hafta (Pazartesi başlar): { yil, hafta } — 1 Ocak 4. günü içeren hafta 1. haftadır; yıl sonu/başı geçişleri ISO yılına göre. */
+  function isoHafta(iso) {
+    var p = String(iso).split('-'), t = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])), gun = t.getUTCDay() || 7, yil, ilk;
+    t.setUTCDate(t.getUTCDate() + 4 - gun);
+    yil = t.getUTCFullYear(); ilk = Date.UTC(yil, 0, 1);
+    return { yil: yil, hafta: Math.ceil(((t.getTime() - ilk) / 86400000 + 1) / 7) };
+  }
+  /* Yıla bağlı sabit tohumla Fisher-Yates karıştırma (mulberry32); aynı yıl herkes için aynı sıra, her yıl farklı sıra; internet gerekmez. */
+  function karisikSira(n, yil) {
+    var a = [], i, j, x, t = (yil * 2654435761 + 1013904223) >>> 0;
+    function rnd() { t = (t + 0x6D2B79F5) >>> 0; var r = Math.imul(t ^ (t >>> 15), 1 | t); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }
+    for (i = 0; i < n; i++) a.push(i);
+    for (i = n - 1; i > 0; i--) { j = Math.floor(rnd() * (i + 1)); x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
+  }
+  /* Bu hafta gösterilecek hikâyenin sırası ve bu yıl şimdiye kadar gösterilenler (en yeni üstte); 53. hafta ilk hikâyeye döner. */
+  function hikayeSecimi(iso, n) {
+    var w = isoHafta(iso), sira = karisikSira(n, w.yil), onceki = [], k, ix = sira[(w.hafta - 1) % n];
+    for (k = w.hafta - 1; k >= 1; k--) { var q = sira[(k - 1) % n]; if (q !== ix && onceki.indexOf(q) < 0) onceki.push(q); }
+    return { simdi: ix, onceki: onceki };
+  }
   function adimGit(kod) {
     if (kod === 'bes') {
       if (CM.bugun && CM.bugun.besBasla) { CM.ekran.git('bugun'); CM.bugun.besBasla(); } else CM.ekran.git('odak');
@@ -394,10 +414,9 @@
     yardimYukle().then(function (v) {
       if (!kart.isConnected && !kart.parentNode) return;
       if (!v) { kart.appendChild(el('p', { class: 'ikincil' }, 'Hikâye şu an yüklenemedi. Bağlantını kontrol edip ekranı yeniden aç.')); return; }
-      var L = v.hikayeler, n = L.length, i = ((haftaNo(T.bugun()) % n) + n) % n, onceki = [], k;
+      var L = v.hikayeler, n = L.length, sec = hikayeSecimi(T.bugun(), n), i = sec.simdi, onceki = sec.onceki.map(function (x) { return L[x]; });
       kart.appendChild(el('h3', { class: 'gd-hik-baslik' }, L[i].baslik));
       kart.appendChild(hikayeIc(L[i], v));
-      for (k = 1; k < n; k++) onceki.push(L[((i - k) % n + n) % n]);
       if (onceki.length) kart.appendChild(ui.akordeon('Önceki hikâyeler (' + onceki.length + ')',
         el('div', { class: 'yigin' }, onceki.map(function (h) { return ui.akordeon(h.baslik, hikayeIc(h, v)); }))));
     });

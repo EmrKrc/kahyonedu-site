@@ -81,6 +81,446 @@
       "adim": { "metin": "Bu sınavı kendin için neden istediğini bir cümleyle yaz.", "dugme": "Hedefi aç", "ekran": "hedef" },
       "veli": "Beklentinizi sonuca değil çabaya bağlayıp “Bu dönem sana nasıl destek olabilirim?” diye sormak baskıyı azaltır.",
       "ogretmen": "Aile görüşmelerinde sonuç yerine öğrencinin süreçte yaptıklarını ve kendi hedefini öne çıkarmak, beklentiyi taşınabilir kılar."
+    },
+    {
+      "id": "motivasyon",
+      "konu": "Motivasyonun düşmesi",
+      "baslik": "İsteğin kaybolduğu hafta",
+      "hikaye": "Bir öğrenci düşün: İlk haftalarda hevesle çalışıyor, sonra bir sabah hiçbir şey yapmak istemediğini fark ediyor. “Demek ki bu iş bana göre değil” diye düşünüp masaya hiç oturmuyor. Üç gün sonra isteği beklemeden yalnızca tek bir konu başlığını açıp beş sayfa okuyor. İstek, oturduktan sonra yavaş yavaş geri geliyor.",
+      "ders": "İstek çoğu zaman çalışmanın başında değil ortasında gelir; küçük bir başlangıç yapmak beklemekten daha işe yarar.",
+      "adim": { "metin": "Bugünün tek işini seç ve yalnızca onu yap.", "dugme": "Bugünün işini seç", "ekran": "bugun" },
+      "veli": "“Neden istekli değilsin?” sorusu yerine “Bugün sana en kolay gelen iş hangisi?” diye sorabilirsiniz.",
+      "ogretmen": "Hevesin düştüğü dönemde haftalık görevleri kısaltmak, öğrencinin bırakmak yerine sürdürmesine yardım eder."
+    },
+    {
+      "id": "plana-uyamamak",
+      "konu": "Plana uyamamak",
+      "baslik": "Kâğıtta güzel, hayatta zor plan",
+      "hikaye": "Örnek: Bir aday pazar akşamı çok dolu bir haftalık plan hazırlıyor. Salı günü iki işi aksatınca planın tamamını bozulmuş sayıp bırakıyor. Sonra plana yeniden bakıyor ve her güne fazla iş yazdığını görüyor. Günlük işleri yarıya indirince plan ilk kez tutuyor.",
+      "ders": "Plan, kusursuz uygulanması gereken bir sözleşme değil, her hafta yeniden ayarlanan bir taslaktır.",
+      "adim": { "metin": "Haftalık planında her günden bir işi çıkar.", "dugme": "Planımı sadeleştir", "ekran": "plan" },
+      "veli": "Planın tutmadığı hafta eleştirmek yerine “Hangi gün sana en zor geldi?” diye sorup birlikte sadeleştirebilirsiniz.",
+      "ogretmen": "Plan yaparken yazılan işleri bilerek azaltmak ve ilk iki haftayı deneme saymak uyumu artırır."
+    },
+    {
+      "id": "telefon",
+      "konu": "Telefon ve bildirimler",
+      "baslik": "Yanıp sönen ekranın dikkati",
+      "hikaye": "Bir öğrenci düşün: Soru çözerken telefon her titrediğinde bakıyor, “yalnızca bir saniye” diyor ama on dakika kaybediyor. Gün sonunda iki saat çalıştığını sanıyor, oysa gerçek odak süresi çok kısa. Telefonu başka odaya bırakıp yirmi dakika çalışınca aynı sayfayı yarı sürede bitiriyor.",
+      "ders": "Dikkat bir kez bölününce toparlanması dakikalar alır; en kolay çözüm telefonu elinin uzağına koymaktır.",
+      "adim": { "metin": "Bir odak turu boyunca telefonu başka odaya bırak.", "dugme": "Odak turu başlat", "ekran": "odak" },
+      "veli": "Telefonu yasaklamak yerine çalışma saatinde ona ortak bir durak belirlemek çatışmayı azaltır.",
+      "ogretmen": "Derste kısa, telefonsuz çalışma turları denemek ve ardından öğrencinin ne fark ettiğini sormak farkındalık kazandırır."
+    },
+    {
+      "id": "kaygi",
+      "konu": "Sınav kaygısı ve çarpıntı",
+      "baslik": "Kalbin hızlandığı an",
+      "hikaye": "Örnek: Bir öğrenci deneme sınavı başlarken kalbinin hızla attığını ve ellerinin terlediğini fark ediyor. İlk soruyu okuyor ama anlamıyor. Dört saniye nefes alıp altı saniyede veriyor, sonra yalnızca ilk soruya bakıyor. Birkaç nefesten sonra okuduğu cümleler yerine oturuyor.",
+      "ders": "Çarpıntı çoğu zaman heyecanın işaretidir; yavaş nefes bedenin sakinleşmesine yardım eder.",
+      "adim": { "metin": "Sınav haftası ekranındaki hazırlık listesine bir göz at.", "dugme": "Sınav haftası ekranı", "ekran": "sinavhaftasi" },
+      "veli": "Sınav öncesinde “sakin ol” demek yerine yanında kısa bir yürüyüş ya da sessiz bir nefes molası önerebilirsiniz.",
+      "ogretmen": "Kaygılı öğrenciyle ilk sorudan başlamak gibi küçük bir giriş alışkanlığı kurmak sınavın başlangıcını kolaylaştırır."
+    },
+    {
+      "id": "panik",
+      "konu": "Denemede takılınca panik",
+      "baslik": "Takılan soru bütün sınav değil",
+      "hikaye": "Bir öğrenci düşün: Denemede bildiğini sandığı bir soruda takılıyor ve süre geçtikçe sıkışıyor. Sonraki sorulara bakarken de zihni aynı soruda kalıyor. Bir sonraki denemede takıldığı soruyu işaretleyip hemen geçmeye karar veriyor. Sona doğru geri döndüğünde soruyu iki dakikada çözüyor.",
+      "ders": "Takılmak sınavın bir parçasıdır; asıl fark, takılınca ne yapacağını önceden bilmektir.",
+      "adim": { "metin": "Bir denemede “takılan soruyu işaretle ve geç” kuralını uygula.", "dugme": "Denemelere git", "ekran": "deneme" },
+      "veli": "Denemeden sonra neti değil, öğrencinin sınav sırasında nasıl hissettiğini sormak panik anını konuşmasına yardım eder.",
+      "ogretmen": "Derste yapılan bir deneme çalışmasında “takılırsan geç” kuralını birlikte denemek gerçek sınavda sakin kalmaya destek olur."
+    },
+    {
+      "id": "zaman",
+      "konu": "Zamanın yetmemesi",
+      "baslik": "Her şeye yetmeyen gün",
+      "hikaye": "Örnek: Bir aday günlük listesine sekiz iş yazıyor ve akşama üçünü bitirebiliyor. Yarım kalan işler her gün üst üste biniyor. Bir gün her işin yanına tahmini süre yazıyor ve toplamın dokuz saati bulduğunu görüyor. Listeyi üç işe indirdiği günden sonra akşamları “yetişemedim” duygusu azalıyor.",
+      "ders": "Yetişememe çoğu zaman yetersizlikten değil, güne fazla iş koymaktan gelir.",
+      "adim": { "metin": "Bugünkü işlerinin yanına tahmini süre yaz.", "dugme": "Bugünü planla", "ekran": "bugun" },
+      "veli": "Ders dışı sorumlulukları da güne yazdığınızda listenin neden yetmediğini birlikte görmek kolaylaşır.",
+      "ogretmen": "Ödev miktarını belirlerken öğrencinin gerçek boş süresini onunla birlikte hesaplamak yetişememe duygusunu azaltır."
+    },
+    {
+      "id": "tek-konu",
+      "konu": "Tek konuya takılıp kalmak",
+      "baslik": "Aynı sayfada dönüp durmak",
+      "hikaye": "Bir öğrenci düşün: Bir konuyu tam anlamadan ilerlememeye karar veriyor ve üç gün aynı bölümde kalıyor. Diğer konular birikiyor, bu konu ise hâlâ oturmuyor. Sonunda onu bir kenara bırakıp sıradakine geçiyor. İki gün sonra ilk konunun çözüldüğünü fark ediyor, çünkü ikinci konu birincinin eksik parçasını tamamlıyormuş.",
+      "ders": "Bazı konular başka konular öğrenildikten sonra anlaşılır; geri dönmek pes etmek sayılmaz.",
+      "adim": { "metin": "Takıldığın konuyu “sonra bak” notuna yaz ve sıradakine geç.", "dugme": "Notlarımı aç", "ekran": "notlar" },
+      "veli": "“Bunu neden hâlâ anlamadın?” demek yerine “Hangi kısmı karışık?” diye sormak sorunu küçültür.",
+      "ogretmen": "Takılan konuyu daha küçük parçalara bölüp öğrencinin yalnız bir parçayı çözmesine fırsat vermek geri dönüşü kolaylaştırır."
+    },
+    {
+      "id": "mukemmeliyet",
+      "konu": "Mükemmeliyetçilik",
+      "baslik": "Hiç hata olmasın isteği",
+      "hikaye": "Örnek: Bir aday not alırken her yanlış harf için sayfayı baştan yazıyor. Bir saatte yalnızca iki sayfa çıkarıyor ve yoruluyor. Sonra karalama kâğıdına hızlıca not alıp yalnızca önemli yerleri temize çekmeye başlıyor. Aynı sürede beş sayfa tamamlıyor ve aklında daha çok şey kalıyor.",
+      "ders": "Çalışmanın kalitesi düzgün yazıda değil öğrenilen şeyde ölçülür; yeterince iyi çoğu zaman yeterlidir.",
+      "adim": { "metin": "Bugün bir konuyu bilerek düzensiz bir taslakla not al.", "dugme": "Notlarımı aç", "ekran": "notlar" },
+      "veli": "Defterin düzenli olmasını beklemek yerine “Bugün ne öğrendin?” diye sormak mükemmeliyet baskısını azaltır.",
+      "ogretmen": "“Yeterince iyi”nin ölçütünü açıkça paylaşmak ve taslak ürünleri de değerli saymak mükemmeliyetçi tutumu yumuşatır."
+    },
+    {
+      "id": "erteleme",
+      "konu": "Ertelemek",
+      "baslik": "“Akşam başlarım” cümlesi",
+      "hikaye": "Bir öğrenci düşün: Zor bir konuya her gün “akşam başlarım” diyor ama akşam yorgun olduğu için yine erteliyor. Bir hafta sonra konunun gözünde büyüdüğünü hissediyor. Bu kez zor işi en dinç olduğu saate koyuyor ve yalnızca on dakika çalışıyor. On dakikanın sonunda konunun düşündüğünden küçük olduğunu görüyor.",
+      "ders": "Ertelenen iş gözümüzde büyür; başlayınca çoğu zaman gerçek boyutuna döner.",
+      "adim": { "metin": "Zor olan işi gününün en dinç saatine yaz.", "dugme": "Planıma ekle", "ekran": "plan" },
+      "veli": "Ertelediğinde kızmak yerine zor işin başlangıcını kolaylaştıran küçük bir hazırlık, örneğin kitabı masada açık bırakmak, önerebilirsiniz.",
+      "ogretmen": "Zor konularda ilk görevi çok kısa tutmak, başlama direncini düşürür."
+    },
+    {
+      "id": "yorgunluk",
+      "konu": "Yorgunluk ve tükenmişlik belirtileri",
+      "baslik": "Dinlenince geçmeyen yorgunluk",
+      "hikaye": "Örnek: Bir aday haftalardır az uyuyor, çalışırken hiçbir şey hissetmiyor ve sevdiği şeylerden bile tat almıyor. Bir hafta sonu hiç ders çalışmayıp dinlenince biraz toparlandığını fark ediyor. Ardından bir yetişkine ya da rehber öğretmenine nasıl hissettiğini anlatıyor ve birlikte çalışma temposunu hafifletiyorlar.",
+      "ders": "Uzun süren yorgunluk bir zayıflık değil, dinlenmeye ve desteğe ihtiyaç olduğunun işaretidir.",
+      "adim": { "metin": "Bugünü dinlenme günü say ve nasıl hissettiğini güvendiğin birine anlat.", "dugme": "Destek ekranını aç", "ekran": "destek" },
+      "veli": "Çocuğunuz yorgunluğunu anlattığında çözüm üretmek yerine önce dinlemeniz, gerekirse bir uzmana danışmayı önermeniz iyi bir destektir.",
+      "ogretmen": "Uzun süreli yorgunluk belirtisi gösteren öğrenciyi rehberlik servisine yönlendirmek ve çalışma yükünü geçici olarak hafifletmek destek olur."
+    },
+    {
+      "id": "yalnizlik",
+      "konu": "Yalnızlık",
+      "baslik": "Herkesin bir yerde olduğu akşam",
+      "hikaye": "Bir öğrenci düşün: Arkadaşları dışarıdayken o evde ders çalışıyor ve kendini dışarıda kalmış hissediyor. Bunu kimseye söylemiyor, çünkü böyle hissetmenin yersiz olduğunu düşünüyor. Bir arkadaşına “Bu akşam çalışırken sesli arasam olur mu?” diye yazıyor. Birlikte çalışma saati, her hafta devam eden küçük bir alışkanlığa dönüşüyor.",
+      "ders": "Yalnız hissetmek yaygındır; küçük bir bağlantı kurmak bu duyguyu hafifletebilir.",
+      "adim": { "metin": "Bir arkadaşına ya da yakınına kısa bir mesaj yaz.", "dugme": "Mektuplarıma git", "ekran": "mektup" },
+      "veli": "Çocuğunuzun çalışma saatinde yanına kısa bir çay molası götürmek, yalnız olmadığını hissettirir.",
+      "ogretmen": "Öğrencileri çalışma arkadaşı olarak eşleştirmek, tek başına hazırlanan öğrenciler için güvenli bir bağ kurar."
+    },
+    {
+      "id": "arkadas-kazandi",
+      "konu": "Arkadaşın kazandı, sen kazanamadın",
+      "baslik": "Yakın birinin sonucunu duymak",
+      "hikaye": "Örnek: Bir aday, yakın arkadaşının sınavı kazandığını duyuyor. Gerçekten sevinmek istiyor ama içinde ağır bir boşluk hissediyor ve bu duygudan utanıyor. Sevinmeyi de üzülmeyi de aynı anda yaşayabileceğini kendine söylüyor. Arkadaşını tebrik ediyor, sonra kendi yolu için bir sonraki küçük adımı yazıyor.",
+      "ders": "Aynı anda hem sevinmek hem üzülmek mümkündür; bu seni kötü biri yapmaz.",
+      "adim": { "metin": "Bu duyguyu birkaç cümleyle kendine yaz.", "dugme": "Mektuplarıma git", "ekran": "mektup" },
+      "veli": "Çocuğunuzun üzüntüsünü kıskançlık diye adlandırmak yerine “Bunu duymak zor olmalı” diyerek duygusuna yer açabilirsiniz.",
+      "ogretmen": "Sonuçların açıklandığı dönemde öğrencilerle tek tek konuşmak, kazanamayan öğrencinin yalnız kalmamasını sağlar."
+    },
+    {
+      "id": "ikinci-kez",
+      "konu": "İkinci kez sınava girmek",
+      "baslik": "Aynı sınav, ikinci hazırlık",
+      "hikaye": "Bir öğrenci düşün: Geçen yıl hedefine ulaşamıyor ve bu yıl aynı sınava yeniden hazırlanıyor. Çevresindekilerin bir kısmı “Bu kez olur” diyor, bir kısmı sessiz kalıyor; ikisi de ona baskı gibi geliyor. Geçen yılın denemelerine bakıp en çok zorlandığı üç konuyu belirliyor ve bu yıl önce onlara çalışıyor.",
+      "ders": "İkinci hazırlık ilk yılın bilgisini yanında taşır; neyin işe yaramadığını bilmek de bir kazançtır.",
+      "adim": { "metin": "Geçen yıldan en çok zorlandığın üç konuyu listele.", "dugme": "Analize bak", "ekran": "analiz" },
+      "veli": "İkinci kez hazırlanan çocuğunuza “Bu sefer olmalı” demek yerine “Bu kez nasıl bir yol istersin?” diye sorabilirsiniz.",
+      "ogretmen": "İkinci yılına giren öğrenciyle önceki yılın verilerini birlikte gözden geçirmek, çalışmaya somut bir başlangıç sağlar."
+    },
+    {
+      "id": "is-okul",
+      "konu": "Çalışırken hazırlanmak",
+      "baslik": "İş ile ders arasında kalmak",
+      "hikaye": "Örnek: Gün boyu çalışan bir aday akşam eve yorgun dönüyor ve iki saat ders çalışmaya gücü kalmıyor. “Yeterince çalışamıyorum” diye kendini suçluyor. Sonra öğle arasındaki yirmi dakikayı ve yol süresini kısa tekrarlara ayırıyor. Hafta sonunda bu parçaların toplamının üç saati bulduğunu görüyor.",
+      "ders": "Parçalı çalışma da çalışmadır; küçük zaman dilimleri birikince ciddi bir süre oluşturur.",
+      "adim": { "metin": "Gün içinde yirmi dakikalık bir boşluk bul ve planına ekle.", "dugme": "Planıma ekle", "ekran": "plan" },
+      "veli": "Çalışarak hazırlanan yakınınızın ders saatini korumak için ev işlerinde ona küçük bir pay ayırabilirsiniz.",
+      "ogretmen": "Hem çalışan hem hazırlanan öğrencilere kısa ve kendi başına yapılabilecek görevler vermek zaman baskısını azaltır."
+    },
+    {
+      "id": "mezun",
+      "konu": "Mezun olduktan sonra hazırlanmak",
+      "baslik": "Okuldan sonra masaya dönmek",
+      "hikaye": "Bir öğrenci düşün: Okulu bitirmiş ve sınava tek başına hazırlanıyor. Ders zili, sınıf arkadaşı, öğretmen yok; kimse ona ne zaman çalışacağını söylemiyor. İlk iki hafta düzensiz geçiyor. Sonra her sabah aynı saatte aynı masaya oturmayı kendine kural yapıyor ve düzen yavaş yavaş oturuyor.",
+      "ders": "Okul düzeni kalkınca kendi düzenini kurmak ilk iş olur; küçük ama sabit bir saat bunu başlatır.",
+      "adim": { "metin": "Yarın için sabit bir çalışma saati belirle.", "dugme": "Haftalık planı aç", "ekran": "plan" },
+      "veli": "Evde hazırlanan yakınınıza gün içinde sık soru sormak yerine akşam bir kez “Bugün nasıl geçti?” demek rahatlatır.",
+      "ogretmen": "Mezun öğrencilerle düzenli kısa görüşmeler yapmak ve planı birlikte güncellemek bağlılığı artırır."
+    },
+    {
+      "id": "gurultu",
+      "konu": "Evde gürültü",
+      "baslik": "Sessiz yer bulamamak",
+      "hikaye": "Örnek: Bir aday küçük bir evde yaşıyor ve çalışmaya başladığı anda televizyon ya da konuşma sesi giriyor. Sinirlenip odadan çıkıyor. Sonra aileyle konuşup akşamları bir saatlik “sessiz çalışma saati” için anlaşıyor. Kalan zamanlarda kulak tıkacı ya da kütüphane gibi seçenekleri deniyor.",
+      "ders": "Mükemmel bir sessizlik olmasa da belli bir saatin korunması çoğu zaman yeterli olur.",
+      "adim": { "metin": "Evdekilerle bir saatlik sessiz çalışma saati üzerinde anlaş.", "dugme": "Programıma ekle", "ekran": "dersprogrami" },
+      "veli": "Çalışma saatini herkese hatırlatmak için kapıya küçük bir not asmak gibi ortak bir işaret kullanabilirsiniz.",
+      "ogretmen": "Evde sessiz yer bulamayan öğrenciye okulda ya da kütüphanede çalışma seçeneklerini göstermek ve saatleri onunla planlamak destek olur."
+    },
+    {
+      "id": "maddi",
+      "konu": "Maddi kaygı",
+      "baslik": "Kaynak almaya para yetmeyince",
+      "hikaye": "Bir öğrenci düşün: Arkadaşları yeni kaynak kitaplar alırken kendi elindekilerin eski ve az olduğunu hissediyor. “Bununla olmaz” diye düşünüyor. Elindeki kitabı iki kez bitirip yanlışlarını düzenli çalışınca, çoğu zaman yeni bir kitaba değil, düzenli tekrara ihtiyacı olduğunu görüyor.",
+      "ders": "Çok kaynak yerine az kaynağı iyi kullanmak çoğu zaman daha fazla şey kazandırır.",
+      "adim": { "metin": "Elindeki bir kaynağı kaydet ve ilerlemeni işaretle.", "dugme": "Kaynaklarıma git", "ekran": "kaynak" },
+      "veli": "Yeni kaynak almak mümkün değilse bunu çocuğunuzla açıkça konuşup elde olanla birlikte plan yapmak güven verir.",
+      "ogretmen": "Maddi imkânı kısıtlı öğrencilere ücretsiz ve ortak kaynakları göstermek eşitsizlik duygusunu azaltır."
+    },
+    {
+      "id": "aile-gerginlik",
+      "konu": "Evde gerginlik",
+      "baslik": "Evdeki sesin çalışmaya sızması",
+      "hikaye": "Örnek: Bir aday evde yaşanan bir tartışmanın ardından masaya oturuyor ama aynı satırı üç kez okuyor. Aklı başka yerde. Kendini zorlamak yerine kısa bir yürüyüşe çıkıyor, sonra yalnızca on beş dakikalık hafif bir iş seçiyor. O akşam çok çalışamıyor ama yine de masaya dönebildiğini fark ediyor.",
+      "ders": "Evde gerginlik varken az çalışmak olağandır; küçük bir iş seçmek yine de bağı korur.",
+      "adim": { "metin": "Bugün işini küçült ve hafif bir konu seç.", "dugme": "Bugünü planla", "ekran": "bugun" },
+      "veli": "Gerginlik olan günde çocuğunuza bir süre yalnız kalabileceği sakin bir alan bırakmak yardımcı olur.",
+      "ogretmen": "Evde zor bir dönemden geçtiği anlaşılan öğrencinin görevlerini hafifletmek ve gerekirse rehber öğretmenle konuşmak destek sağlar."
+    },
+    {
+      "id": "sosyal-medya",
+      "konu": "Sosyal medyadaki başarılar",
+      "baslik": "Herkes kazanmış gibi görünüyor",
+      "hikaye": "Bir öğrenci düşün: Akşamları telefonda başarı paylaşımlarını görüyor ve kendi çalışmasının yetersiz olduğunu düşünüyor. Paylaşılanların sürecin yalnızca en parlak kısmı olduğunu hatırlıyor. Bir hafta boyunca çalışma saatlerinde bu uygulamaları kapatıyor ve kendi küçük ilerlemelerini not ediyor.",
+      "ders": "Paylaşımlar sürecin tamamını göstermez; kendi ilerlemen kendi sayfanda daha doğru görünür.",
+      "adim": { "metin": "Bu hafta ilerlediğin bir şeyi rozetlerine ya da notlarına yaz.", "dugme": "Rozetlerime bak", "ekran": "rozet" },
+      "veli": "Çocuğunuzla sosyal medyada gördüklerini konuşup “Bu bütün resim mi?” diye birlikte düşünebilirsiniz.",
+      "ogretmen": "Öğrencilerin kendi ilerleme çizgisini görmesine fırsat vermek, başkalarıyla kıyas ihtiyacını azaltır."
+    },
+    {
+      "id": "net-dalgalanma",
+      "konu": "Netlerin dalgalanması",
+      "baslik": "Bir yükselen, bir düşen sonuçlar",
+      "hikaye": "Örnek: Bir aday üç denemede sırasıyla 62, 48 ve 57 net yapıyor. Düşüşten sonra geriye gittiğini düşünüp moralini bozuyor. Son altı denemesini yan yana koyunca genel çizginin yukarı doğru gittiğini görüyor. Tek bir sayıya değil çizgiye bakmaya karar veriyor.",
+      "ders": "Netler tek tek dalgalanır; asıl bilgi birkaç denemenin çizgisinde saklıdır.",
+      "adim": { "metin": "Son denemelerini yan yana koyup genel çizgiye bak.", "dugme": "Denemelere git", "ekran": "deneme" },
+      "veli": "Her sonucu tek başına yorumlamak yerine birkaç denemeye birlikte bakmak sakin kalmayı kolaylaştırır.",
+      "ogretmen": "Öğrenciye tek bir deneme yerine zaman içindeki eğilimi göstermek, kısa vadeli dalgalanmaların yarattığı kaygıyı azaltır."
+    },
+    {
+      "id": "sinav-sabahi",
+      "konu": "Sınav sabahı",
+      "baslik": "Sınavın olduğu sabah",
+      "hikaye": "Bir öğrenci düşün: Sınav sabahı erkenden uyanıyor, kahvaltı yapamıyor ve çantasını üçüncü kez kontrol ediyor. Son bir bilgiyi tekrar etmeye çalışırken kafası daha çok karışıyor. Bir sonraki sınavda her şeyi önceki akşam hazırlıyor, sabah ise hafif bir kahvaltı yapıp sakin bir yürüyüşle çıkıyor.",
+      "ders": "Sınav sabahı yeni bir şey öğrenme zamanı değil, hazırlandığını hatırlayıp sakin kalma zamanıdır.",
+      "adim": { "metin": "Sınav haftası listesine bak ve çantanı önceden hazırla.", "dugme": "Sınav haftasına git", "ekran": "sinavhaftasi" },
+      "veli": "Sabah son dakika soruları sormak yerine sakin bir kahvaltı ve kısa, güven veren bir cümleyle uğurlayabilirsiniz.",
+      "ogretmen": "Öğrencilere hazırlık listesini sınavdan günler önce vermek sabah telaşını azaltır."
+    },
+    {
+      "id": "sonuc-bekleme",
+      "konu": "Sınav sonrası bekleme",
+      "baslik": "Sonucu beklerken geçen günler",
+      "hikaye": "Örnek: Bir aday sınavdan sonra sonuç açıklanana kadar her gün cevaplarını zihninde tekrar ediyor. Telefonunu sürekli kontrol ediyor ve geceleri zor uyuyor. Üçüncü gün kendine bir kural koyuyor: günde yalnızca bir kez, belirli bir saatte haberlere bakacak. Geri kalan zamanı yürüyüş ve sevdiği işlerle dolduruyor.",
+      "ders": "Bekleme döneminde sonucu değiştirmek elinde değildir; bu günleri nasıl geçireceğini seçebilirsin.",
+      "adim": { "metin": "Bekleme günleri için sevdiğin bir etkinliği bugüne yaz.", "dugme": "Sınavdan sonra ekranına git", "ekran": "sonra" },
+      "veli": "Sonucu beklerken “Ne olacak?” diye sormak yerine birlikte keyifli bir plan yapmak gerginliği azaltır.",
+      "ogretmen": "Sonuç dönemi öncesinde öğrencilere beklemenin zor olabileceğini söylemek ve duygularına yer açmak faydalıdır."
+    },
+    {
+      "id": "dusuk-sonuc",
+      "konu": "Sonuç beklenenden düşük gelince",
+      "baslik": "Rakamın canını yaktığı gün",
+      "hikaye": "Bir öğrenci düşün: Sonucu açıyor ve beklediğinden düşük olduğunu görüyor. Önce hiçbir şey hissetmiyor, sonra gözleri doluyor. Birkaç gün kimseyle konuşmak istemiyor. Sonra güvendiği bir yetişkine sonucu gösteriyor ve seçeneklere birlikte bakıyorlar. Yol bir anda netleşmiyor ama yalnız olmadığını hissediyor.",
+      "ders": "Düşük sonuç acıtır; bu acıyı tek başına taşımak zorunda değilsin ve seçeneklerin bitmiş değildir.",
+      "adim": { "metin": "Güvendiğin birine sonucun sende bıraktığı duyguyu anlat.", "dugme": "Destek ekranını aç", "ekran": "destek" },
+      "veli": "Sonuç açıklandığında önce çözüm sunmak yerine “Üzüldüğünü görüyorum, yanındayım” demek en güçlü destektir.",
+      "ogretmen": "Sonucu beklenenden düşük çıkan öğrenciyle önce duygularını dinlemek, sonra seçenekleri birlikte konuşmak güven verir."
+    },
+    {
+      "id": "tercih",
+      "konu": "Tercih kararsızlığı",
+      "baslik": "Hangisini seçmeli?",
+      "hikaye": "Örnek: Bir aday tercih listesini yazarken her gün fikir değiştiriyor. Biri iyi görünüyor, ötekisi daha güvenli. Bilgi topladıkça kararsızlığı da artıyor. Sonunda kendisi için önemli üç ölçüt belirleyip her seçeneği bu ölçütlere göre notlandırıyor. Her şey netleşmiyor ama liste ilk kez tamamlanıyor.",
+      "ders": "Kesin doğru seçeneği aramak yerine kendi ölçütlerine göre karar vermek seni rahatlatır.",
+      "adim": { "metin": "Tercihlerinde senin için en önemli üç ölçütü yaz.", "dugme": "Hedeflerime git", "ekran": "hedef" },
+      "veli": "Tercih sürecinde önce kendi görüşünüzü söylemek yerine çocuğunuzun ölçütlerini dinleyip yazmasına yardım edebilirsiniz.",
+      "ogretmen": "Tek bir doğru göstermek yerine öğrenciye kendi ölçütleriyle seçim yapmayı öğretmek kararsızlığı azaltır."
+    },
+    {
+      "id": "yeterince-zeki",
+      "konu": "“Yeterince zeki değilim” düşüncesi",
+      "baslik": "Sessizce tekrar eden cümle",
+      "hikaye": "Bir öğrenci düşün: Zor bir konuyu üçüncü kez okuyunca “Ben yeterince zeki değilim” diye düşünüyor. Oysa iki ay önce başka bir konuda da aynı şeyi düşünmüş ve sonra o konuyu öğrenmiş. Bunu fark edince cümleyi “Henüz öğrenmedim” diye değiştirmeye çalışıyor.",
+      "ders": "Anlamak için gereken şey çoğu zaman zekâdan çok zaman ve doğru tekrardır; “henüz” sözcüğü bunu hatırlatır.",
+      "adim": { "metin": "Bir zamanlar zorlandığın ama sonra öğrendiğin bir konuyu yaz.", "dugme": "Rozetlerime bak", "ekran": "rozet" },
+      "veli": "Çocuğunuz kendine olumsuz bir şey söylediğinde, geçmişte aştığı bir zorluğu ona hatırlatmak güçlü bir destek olur.",
+      "ogretmen": "İlerlemeyi “henüz” diliyle geri bildirmek, öğrencinin kendi yeteneğine dair katı düşüncelerini yumuşatır."
+    },
+    {
+      "id": "hata-korkusu",
+      "konu": "Hata yapma korkusu",
+      "baslik": "Yanlış yapmaktan çekinmek",
+      "hikaye": "Örnek: Bir aday emin olmadığı sorulara cevap vermekten kaçınıyor ve yanlış yapmamak için pek çok soruyu boş bırakıyor. Denemelerinde çok sayıda boş olduğunu fark ediyor. Bir denemede bilerek her soruya cevap veriyor ve yanlışlarının çoğunun aslında çözülebilecek türden olduğunu görüyor.",
+      "ders": "Yanlış öğrenmenin hammaddesidir; denemeden çoğu zaman öğrenilemez.",
+      "adim": { "metin": "Emin olmadığın bir soruyu da cevapla ve yanlışına bak.", "dugme": "Yanlış defterini aç", "ekran": "yanlis" },
+      "veli": "Çocuğunuz hata yaptığında önce çabasını takdir edip sonra yanlışa birlikte bakmak, hatadan kaçma isteğini azaltır.",
+      "ogretmen": "Hata yapmanın öğrenmenin olağan bir parçası olduğunu açıkça söylemek ve örneklemek öğrencilerin cesaretini artırır."
+    },
+    {
+      "id": "konu-okuma",
+      "konu": "Yalnız konu okuyup soru çözmemek",
+      "baslik": "Okuyunca anlamış sanmak",
+      "hikaye": "Bir öğrenci düşün: Her gün konu anlatımını okuyor ve her şeyi anladığını düşünüyor. Denemede ise çok az soruya cevap verebiliyor. Konuyu okuduktan sonra on soru çözünce bilgisinin yüzeysel kaldığını fark ediyor. Okumayla çözmek arasındaki boşluğun soru çözerek kapandığını görüyor.",
+      "ders": "Okuyunca anlamış gibi hissetmek kolaydır; gerçek öğrenme soruyla karşılaşınca ortaya çıkar.",
+      "adim": { "metin": "Okuduğun konudan beş soru çöz.", "dugme": "Soru çözmeye git", "ekran": "test" },
+      "veli": "Çocuğunuzun çalışmasını yalnız saatle değil çözdüğü soru sayısıyla da konuşmak yeni bir bakış açısı kazandırır.",
+      "ogretmen": "Konu anlatımından sonra kısa bir uygulama sorusu istemek, öğrencinin ne öğrendiğini fark etmesine yardım eder."
+    },
+    {
+      "id": "tekrar-ihmal",
+      "konu": "Tekrarı ihmal etmek",
+      "baslik": "Öğrendim sanıp unutmak",
+      "hikaye": "Örnek: Bir aday bir ay önce çalıştığı konudan soru gelince çoğunu unuttuğunu fark ediyor. Yeni konulara koşarken eskileri hiç açmamış. Haftalık planına her hafta kısa bir tekrar saati ekliyor. Birkaç hafta sonra eski konuların hâlâ aklında olduğunu görüyor.",
+      "ders": "Tekrar edilmeyen bilgi silinir; kısa ama düzenli tekrar onu uzun süre yerinde tutar.",
+      "adim": { "metin": "Geçen haftaki bir konuyu yirmi dakika tekrar et.", "dugme": "Tekrar ekranına git", "ekran": "tekrar" },
+      "veli": "Çocuğunuza “Bunu daha önce öğrenmedin mi?” demek yerine “Bu konuya bir daha bakalım mı?” demek utancı azaltır.",
+      "ogretmen": "Yeni konuların arasına eski konulardan kısa sorular karıştırmak tekrar alışkanlığını destekler."
+    },
+    {
+      "id": "uyku-duzeni",
+      "konu": "Uyku düzeninin bozulması",
+      "baslik": "Sabaha karşı yatmak",
+      "hikaye": "Bir öğrenci düşün: Geceleri geç yatıp sabah geç kalkmaya başlıyor ve gün boyu yorgun hissediyor. Çalışma saatleri öğleden sonraya kayıyor, akşama fazla iş birikiyor. Yatma saatini her gün on beş dakika öne çekmeye karar veriyor. İki hafta sonra sabah kalkmak daha kolay geliyor.",
+      "ders": "Uyku düzenini bir gecede değil küçük kaydırmalarla değiştirmek daha kalıcı olur.",
+      "adim": { "metin": "Bu gece yatma saatini on beş dakika erkene al.", "dugme": "Planımı gör", "ekran": "plan" },
+      "veli": "Çocuğunuzun uykusunu azarlayarak değil, akşamları ekranı ve ışıkları birlikte kısarak düzene sokabilirsiniz.",
+      "ogretmen": "Sabah derslerinde verimsizliği yorumlamadan önce öğrenciye uyku düzenini sormak sorunu anlamaya yardım eder."
+    },
+    {
+      "id": "yemek",
+      "konu": "Yemek ve ara öğün",
+      "baslik": "Aç karnına çalışmak",
+      "hikaye": "Örnek: Bir aday sabah bir şey yemeden çalışmaya başlıyor ve öğlene doğru dikkatinin dağıldığını hissediyor. Sonra kendine bir ara öğün saati koyuyor: bir meyve ve bir bardak su. Öğleden sonra dikkatinin eskisinden daha dengeli olduğunu fark ediyor.",
+      "ders": "Beden yakıtsız kalınca dikkat de zorlanır; küçük ve düzenli ara öğünler çalışmaya destek olur.",
+      "adim": { "metin": "Bugünün planına bir ara öğün ve su molası ekle.", "dugme": "Bugünü planla", "ekran": "bugun" },
+      "veli": "Çalışma masasının yanına su ve küçük bir atıştırmalık bırakmak basit ve etkili bir destektir.",
+      "ogretmen": "Uzun çalışma günleri öneren öğretmenin ara öğün ve su molası için küçük bir hatırlatma yapması düzeni destekler."
+    },
+    {
+      "id": "hareketsizlik",
+      "konu": "Hareketsizlik",
+      "baslik": "Saatlerce oturmak",
+      "hikaye": "Bir öğrenci düşün: Günde sekiz saat masa başında oturuyor ve akşam bedeninin ağırlaştığını hissediyor. Her saat başı iki dakika ayağa kalkıp esnemeye başlıyor. Bir hafta sonra aynı süre çalıştığı hâlde akşamları kendini daha hafif buluyor.",
+      "ders": "Beden hareket edince zihin de rahatlar; kısa bir kalkış bile fark yaratabilir.",
+      "adim": { "metin": "Bir sonraki çalışma turunun sonunda iki dakikalık hareket molası ver.", "dugme": "Odak turuna git", "ekran": "odak" },
+      "veli": "Çocuğunuza kısa bir yürüyüşte eşlik etmek hem hareket hem sohbet için güzel bir fırsattır.",
+      "ogretmen": "Uzun derslerde kısa bir ayağa kalkma molası vermek sınıfın dikkatini canlandırır."
+    },
+    {
+      "id": "hastalik",
+      "konu": "Hastalıktan sonra dönüş",
+      "baslik": "Birkaç gün geride kalmak",
+      "hikaye": "Örnek: Bir aday birkaç gün hasta kaldığı için hiç çalışamıyor ve iyileşince kaybettiği günleri telafi etmek istiyor. İlk gün iki katı çalışınca yeniden yoruluyor. İkinci gün planını hafifletip yalnızca iki konuya bakıyor. Üçüncü günde yavaş yavaş eski temposuna dönüyor.",
+      "ders": "Hastalıktan sonra eski hıza hemen dönmek gerekmez; yavaş dönüş daha sağlam bir temel kurar.",
+      "adim": { "metin": "Yarın için hafifletilmiş bir plan yap.", "dugme": "Planımı aç", "ekran": "plan" },
+      "veli": "İyileşen çocuğunuza telafi yükü bindirmek yerine hafif başlamasına izin verip tempoyu birlikte ayarlayabilirsiniz.",
+      "ogretmen": "Hastalıktan dönen öğrenciyle kaçırdığı konuların yalnızca en önemlilerini birlikte belirlemek, yük hissini azaltır."
+    },
+    {
+      "id": "kayip",
+      "konu": "Yakın birini kaybetmek",
+      "baslik": "Hazırlık sırasında gelen kayıp",
+      "hikaye": "Bir öğrenci düşün: Hazırlık döneminde yakın birini kaybediyor ve çalışmaya dönmek ona uygunsuz geliyor. Bir süre hiçbir şey yapmıyor, sonra yanındaki bir yetişkine nasıl hissettiğini anlatıyor. O günlerde çalışmaya zorlanmıyor; hazır hissedene kadar yalnızca çok kısa ve hafif işlerle yetiniyor.",
+      "ders": "Kayıptan sonra çalışamamak olağandır; yas tutmaya zaman tanımak ve yanında birinin olması çok önemlidir.",
+      "adim": { "metin": "Bugün güvendiğin bir yetişkinle nasıl olduğunu konuş.", "dugme": "Destek ekranını aç", "ekran": "destek" },
+      "veli": "Bu zor dönemde çocuğunuza çalışmasını hatırlatmak yerine yanında olmanız ve duygularını anlatmasına alan açmanız en büyük destektir.",
+      "ogretmen": "Yakınını kaybeden öğrenciyle önce çalışmayı değil onun nasıl olduğunu konuşmak ve gerekirse rehberlik servisinden destek almak önceliklidir."
+    },
+    {
+      "id": "hedef-yenile",
+      "konu": "Hedefi yeniden belirlemek",
+      "baslik": "Eski hedefin artık uymadığı an",
+      "hikaye": "Örnek: Bir aday aylar önce koyduğu hedefe baktığında bunun artık kendine uymadığını fark ediyor. Hedefi değiştirmenin vazgeçmek olduğunu düşünüp kendini suçluyor. Sonra hedefin, yeni öğrendikleri ışığında güncellenebilecek bir yön olduğunu görüyor ve kendine daha gerçekçi yeni bir hedef yazıyor.",
+      "ders": "Hedefi güncellemek vazgeçmek değil, yeni bilgilerle yolu yeniden ayarlamaktır.",
+      "adim": { "metin": "Bugünkü durumuna en uygun hedefi yeniden yaz.", "dugme": "Hedeflerime git", "ekran": "hedef" },
+      "veli": "Çocuğunuz hedefini değiştirdiğinde bunu tutarsızlık saymak yerine nedenini merakla dinleyebilirsiniz.",
+      "ogretmen": "Öğrenciyle belli aralıklarla hedefi gözden geçirmek, değişimi doğal bir süreç hâline getirir."
+    },
+    {
+      "id": "kucuk-basari",
+      "konu": "Küçük başarıyı görmek",
+      "baslik": "Fark edilmeyen ilerleme",
+      "hikaye": "Bir öğrenci düşün: Her akşam “Bugün de yeterli olmadı” diye düşünerek uyuyor. Bir gün haftalık karnesine bakınca dört konuyu bitirdiğini ve yanlışlarının azaldığını görüyor. İlerleme adım adım olduğu için fark etmemiş. O günden sonra gün sonunda yaptığı tek bir şeyi yazıyor.",
+      "ders": "İlerleme çoğu zaman yavaş ve sessiz gelir; yazılmadığında görünmez kalır.",
+      "adim": { "metin": "Bu hafta başardığın tek bir şeye karnende bak.", "dugme": "Haftalık karneyi aç", "ekran": "karne" },
+      "veli": "Çocuğunuzun günlük küçük kazanımlarını fark edip yüksek sesle söylemek özgüvenini besler.",
+      "ogretmen": "Hataların yanında öğrencinin o hafta yaptığı doğru ve gelişen şeyleri de açıkça paylaşmak isteğini artırır."
+    },
+    {
+      "id": "yardim-istemek",
+      "konu": "Yardım istemekten çekinmek",
+      "baslik": "Anlamadığını söylememek",
+      "hikaye": "Örnek: Bir aday bir konuyu anlamadığı hâlde “Beni zayıf sanırlar” diye kimseye sormuyor. Haftalar geçiyor ve konu daha da büyüyor. Sonunda tek bir soru yazıp birine soruyor. Yanıtı alınca bir konuyu anlamanın bu kadar kısa sürebildiğine şaşırıyor.",
+      "ders": "Soru sormak bilmediğini göstermek değil, öğrenme isteğini göstermektir.",
+      "adim": { "metin": "Anlamadığın tek bir soruyu notlarına yaz ve birine sor.", "dugme": "Notlarımı aç", "ekran": "notlar" },
+      "veli": "Çocuğunuz soru sorduğunda “Bunu bilmiyor musun?” yerine “Güzel soru, birlikte bakalım” demek çekingenliği azaltır.",
+      "ogretmen": "Soru sormanın olağan ve değerli olduğunu vurgulayan bir sınıf havası, çekingen öğrencilerin de cesaret etmesini sağlar."
+    },
+    {
+      "id": "ogretmen-cekinme",
+      "konu": "Öğretmenle konuşmaktan çekinmek",
+      "baslik": "Kapıyı çalamamak",
+      "hikaye": "Bir öğrenci düşün: Bir konuyu anlamadığı için öğretmenine danışmak istiyor ama sınıfta rahatsız etmekten korkuyor. Soruyu kısa bir not olarak yazıp ders çıkışında veriyor. Öğretmen aynı gün kısa bir açıklama yapıyor ve öğrenci süreci beklediğinden çok daha kolay buluyor.",
+      "ders": "Yazılı kısa bir soru, konuşmaya başlamak için kolay bir köprü olabilir.",
+      "adim": { "metin": "Öğretmenine sormak istediğin bir şeyi iki cümleyle yaz.", "dugme": "Notlarımı aç", "ekran": "notlar" },
+      "veli": "Çocuğunuzla öğretmene ne diyeceğini birlikte prova etmek ya da kısa bir mesaj yazmasına yardım etmek çekingenliği hafifletir.",
+      "ogretmen": "Yazılı soru kutusu ya da kısa e-posta gibi seçenekler sunmak, öğrencinin ilk adımını küçültür."
+    },
+    {
+      "id": "kardes-kiyas",
+      "konu": "Kardeşle kıyaslanmak",
+      "baslik": "Evdeki başka bir başarı",
+      "hikaye": "Örnek: Bir aday evde sık sık kardeşinin notlarıyla anılıyor. Kimse kötü niyetli değil ama kendini her seferinde geride hissediyor. Sakin bir anda ailesine “Kıyaslanınca zorlanıyorum” diyor. Konuşma kısa sürüyor, ama sonraki günlerde evde bu tür cümleler azalıyor.",
+      "ders": "Her insanın yolu ve hızı farklıdır; duygunu sakin bir cümleyle söylemek çoğu zaman karşındakini de düşündürür.",
+      "adim": { "metin": "Duygunu bir kâğıda yaz; istersen birine göstermek için hazırla.", "dugme": "Mektuplarıma git", "ekran": "mektup" },
+      "veli": "Çocuklar arasında kıyas yapmak yerine her birinin kendi çabasını ayrı ayrı takdir etmek evde huzuru artırır.",
+      "ogretmen": "Aynı aileden gelen öğrencilerle konuşurken kardeşin performansını örnek göstermemek öğrencinin özgüvenini korur."
+    },
+    {
+      "id": "sabah-baslamak",
+      "konu": "Sabah başlayamamak",
+      "baslik": "Güne ağır başlamak",
+      "hikaye": "Bir öğrenci düşün: Sabah kalkıp masaya oturmak için çok vakit harcıyor ve ilk saatler boş geçiyor. Telefon, yatak ve küçük ertelemeler zamanı eritiyor. Bir akşam ertesi günün ilk işini seçip kitabını açık bırakıyor. Sabah ilk adımı atmak çok kolaylaşıyor.",
+      "ders": "Sabahın ağırlığını akşamdan hafifletebilirsin; ilk işi hazır bırakmak başlamayı kolaylaştırır.",
+      "adim": { "metin": "Yarın sabahın ilk işini şimdiden seç ve masaya hazırla.", "dugme": "Yarını planla", "ekran": "plan" },
+      "veli": "Sabahları acele ettirmek yerine masanın bir gece önce hazırlanmasına yardımcı olabilirsiniz.",
+      "ogretmen": "İlk görevin önceden belli ve çok küçük olması, öğrencinin sabah başlangıç kaygısını azaltır."
+    },
+    {
+      "id": "gece-gec",
+      "konu": "Akşam fazla geç çalışmak",
+      "baslik": "Gece yarısına uzayan ders",
+      "hikaye": "Örnek: Bir aday gün boyu işleri erteleyip akşam geç saatlere kadar çalışmaya uğraşıyor. Geceleri yorgun ve verimsiz, ertesi gün yine geç kalkıyor. Bir hafta boyunca akşam yarım saat erken bırakmayı deniyor. Dinlenmiş bir zihinle ertesi gün daha kısa sürede daha çok iş yapıyor.",
+      "ders": "Yorgun zihinle uzun çalışmak çoğu zaman az iş çıkarır; erken bırakmak ertesi günü kurtarır.",
+      "adim": { "metin": "Bu akşam çalışmayı planladığından yarım saat önce bırak.", "dugme": "Bugünü planla", "ekran": "bugun" },
+      "veli": "Çocuğunuza çalışmayı bitirirken küçük bir kapanış alışkanlığı, örneğin çay ve kısa bir sohbet, önerebilirsiniz.",
+      "ogretmen": "Akşam geç saatte ödev ve mesaj göndermekten kaçınmak öğrencinin dinlenme zamanını korur."
+    },
+    {
+      "id": "aliskanlik",
+      "konu": "Motivasyon yerine alışkanlık",
+      "baslik": "İstek olmadan da oturmak",
+      "hikaye": "Bir öğrenci düşün: Motivasyonu yüksek günlerde çok çalışıyor, düşük günlerde hiç çalışmıyor. Sonra her gün aynı saatte, aynı yerde yalnızca on beş dakika oturmaya karar veriyor. İsteği olsun olmasın aynı rutini sürdürünce masaya oturmak zamanla kendiliğinden bir alışkanlığa dönüşüyor.",
+      "ders": "Motivasyon gelip geçer; alışkanlık ise isteğe bağlı kalmadan seni masaya getirir.",
+      "adim": { "metin": "Bir hafta boyunca her gün aynı saatte on beş dakika çalış.", "dugme": "Günlük plana git", "ekran": "bugun" },
+      "veli": "Çocuğunuzun alışkanlığını ödüllendirmek yerine düzenliliğini fark edip dile getirmek rutinin devamını destekler.",
+      "ogretmen": "Her gün aynı saatte kısa bir görev vermek, öğrencinin ders çalışmayı rutine bağlamasına yardım eder."
+    },
+    {
+      "id": "mola",
+      "konu": "Mola vermeyi öğrenmek",
+      "baslik": "Dinlenmek de planın parçası",
+      "hikaye": "Bir öğrenci düşün: Mola verince suçlu hissettiği için ya hiç mola vermiyor ya da molayı çok uzatıyor. Sonra çalışmaya başlamadan önce molanın süresini yazıyor: beş dakika. Süre dolunca masaya dönüyor. Planlı mola suçluluk duygusunu da azaltıyor.",
+      "ders": "Planlı ve kısa bir mola çalışmayı bölmez, devam etmeyi kolaylaştırır.",
+      "adim": { "metin": "Çalışma turundan önce molanın süresini ve ne yapacağını yaz.", "dugme": "Odak turuna git", "ekran": "odak" },
+      "veli": "Çocuğunuz moladayken onu bölmemek ve molanın bitişini ona bırakmak sorumluluk duygusunu geliştirir.",
+      "ogretmen": "Uzun derslerde mola süresini önceden söylemek, dikkatin toparlanmasını destekler."
+    },
+    {
+      "id": "kendine-nazik",
+      "konu": "Kendine nazik olmak",
+      "baslik": "Kendine sert konuşmak",
+      "hikaye": "Örnek: Bir aday yanlış yaptığında kendine “Aptalsın” diye konuşuyor. Bir gün aynı hatayı yakın bir arkadaşı yapsa ona ne diyeceğini düşünüyor: “Olur, bir daha bakalım.” O günden sonra aynı cümleyi kendine söylemeye çalışıyor. Sesi yumuşayınca çalışmaya devam etmek kolaylaşıyor.",
+      "ders": "Kendinle, yakın bir arkadaşınla konuşur gibi konuşmak çalışma gücünü korur.",
+      "adim": { "metin": "Bugün yaptığın bir hatayı kendine nazik bir cümleyle yeniden yaz.", "dugme": "Notlarımı aç", "ekran": "notlar" },
+      "veli": "Çocuğunuz kendine sert konuştuğunda “Bunu arkadaşına da böyle mi söylerdin?” diye nazikçe sorabilirsiniz.",
+      "ogretmen": "Hatadan sonra öğrencinin kendi kendine konuşma biçimine dikkat edip nazik bir örnek vermek iç sesi yumuşatır."
+    },
+    {
+      "id": "sinav-sonrasi",
+      "konu": "Sınavdan sonra hayat",
+      "baslik": "Sınav bittikten sonra",
+      "hikaye": "Bir öğrenci düşün: Sınavı bitiriyor ve aylardır ilk kez ne yapacağını bilmeden kalıyor. Rahatlamadan çok bir boşluk hissediyor. Birkaç gün sonra sınavdan önce bırakmak zorunda kaldığı küçük etkinliklerden birine yeniden başlıyor. Hayatın yeniden şekillendiğini fark ediyor.",
+      "ders": "Sınav hayatın tamamı değildir; ondan sonra da yapılacak, sevilecek ve öğrenilecek çok şey vardır.",
+      "adim": { "metin": "Sınavdan sonra yapmak istediğin küçük bir şeyi yaz.", "dugme": "Sınavdan sonra ekranına git", "ekran": "sonra" },
+      "veli": "Sınav bittikten sonra çocuğunuzun dinlenmesine alan açıp sonucu hemen konuşmaya çalışmamak rahatlamasına yardım eder.",
+      "ogretmen": "Sınavdan sonra öğrencinin gelecek planından önce nasıl hissettiğine odaklanmak geçişi yumuşatır."
     }
   ],
   "sss": [
