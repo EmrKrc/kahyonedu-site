@@ -387,9 +387,11 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 /* Alt bilgi · sosyal (13.12) */
 .ks-sosyal{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;width:100%;max-width:1040px;margin:4px auto 0;padding:16px 4px 0;border-top:1px solid var(--cizgi,rgba(255,255,255,.12))}
 .ks-sosyal-yazi{font-size:.875rem;font-weight:700;color:var(--yazi2)}
-.ks-sosyal-dugme{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 18px 8px 12px;border-radius:999px;border:1px solid var(--kenar,var(--cizgi));color:var(--yazi);text-decoration:none;font-weight:600;transition:border-color .2s,background .2s;touch-action:manipulation}
-.ks-sosyal-dugme svg{color:var(--vurgu)}
-.ks-sosyal-dugme:hover,.ks-sosyal-dugme:focus-visible{border-color:var(--vurgu);background:var(--vurgu-zemin)}
+.ks-sosyal-dugme{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--kenar,var(--cizgi));color:var(--vurgu);background:transparent;text-decoration:none;transition:border-color .2s,background .2s,transform .2s,box-shadow .2s;touch-action:manipulation}
+.ks-sosyal-dugme svg{display:block}
+.ks-sosyal-dugme:focus-visible{border-color:var(--vurgu);background:var(--vurgu-zemin)}
+@media (hover:hover){.ks-sosyal-dugme:hover{border-color:var(--vurgu);background:var(--vurgu-zemin);transform:translateY(-2px);box-shadow:0 6px 14px var(--golge,rgba(0,0,0,.2))}}
+@media (prefers-reduced-motion:reduce){.ks-sosyal-dugme:hover{transform:none;box-shadow:none}}
 
 /* ---- Telefon turu: masanın gerçek ekranları, telefonun içinden kumanda (13.12) ---- */
 .ks-tur-izgara{display:grid;gap:40px;align-items:center;justify-content:center;grid-template-columns:auto minmax(0,440px)}

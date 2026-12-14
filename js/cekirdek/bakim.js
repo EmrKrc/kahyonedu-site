@@ -1,5 +1,5 @@
 /* Kahyon · bakım ekranı (yalnız elle açılır).
-   Varsayılan KAPALI. Açmak için sitenin kökündeki bakim.json içinde "acik": true yapılıp yayınlanır, kapatmak için false.
+   Varsayılan KAPALI. Yönetim panelindeki Bakım ekranı anahtarı sunucuya yazar (GET /v1/bakim); sunucuya ulaşılamazsa sitenin kökündeki bakim.json ("acik": true / false) okunur.
    Sayfa açılınca bakim.json (önbelleği aşan sorgu parametresiyle, cache: no-store) okunur:
    - acik true ise tam ekran bakım kutusu gösterilir ve 60 saniyede bir yeniden bakılır; acik false olunca sayfa bir kez yenilenir.
    - İstek başarısızsa, ağ yoksa, dosya yoksa (404) ya da JSON bozuksa HİÇBİR ŞEY yapılmaz; sayfa asla engellenmez.
@@ -58,12 +58,28 @@
     baslikP.textContent = b; altP.textContent = a;
     gosterildi = true;
   }
+  /* Önce sunucudaki bakım durumu (https://api.kahyonmasa.com.tr/v1/bakim; yönetim panelinden açılıp kapanır),
+     ulaşılamazsa ya da sayfanın güvenlik ilkesi (CSP) izin vermiyorsa bakim.json. İkisi de olmazsa kutu çıkmaz. */
+  var API = 'https://api.kahyonmasa.com.tr/v1/bakim';
+  function apiIzinli() {
+    try {
+      var m = document.querySelector('meta[http-equiv="Content-Security-Policy"]'), c = m && m.getAttribute('content') || '';
+      var k = /(?:^|;)\s*connect-src([^;]*)/.exec(c);
+      return !k || k[1].indexOf('api.kahyonmasa.com.tr') >= 0 || k[1].indexOf('https:') >= 0;
+    } catch (e) { return true; }
+  }
+  function oku(adres, siki) {
+    return fetch(adres, { cache: 'no-store', credentials: 'omit' }).then(function (y) { if (!y.ok) throw 0; return y.json(); }).then(function (d) {
+      if (!d || typeof d !== 'object' || (siki && typeof d.acik !== 'boolean')) throw 0;
+      return d;
+    });
+  }
   function bak() {
-    var adres = KOK + 'bakim.json?t=' + Date.now();
-    var istek;
-    try { istek = fetch(adres, { cache: 'no-store', credentials: 'omit' }); } catch (e) { return plan(); }
-    istek.then(function (y) { if (!y.ok) throw 0; return y.json(); }).then(function (d) {
-      if (!d || typeof d !== 'object') throw 0;
+    var oncelik;
+    try {
+      oncelik = apiIzinli() ? oku(API, true).catch(function () { return oku(KOK + 'bakim.json?t=' + Date.now(), false); }) : oku(KOK + 'bakim.json?t=' + Date.now(), false);
+    } catch (e) { return plan(); }
+    oncelik.then(function (d) {
       if (d.acik === true) { yaz(d.baslik, d.metin); plan(); }
       else if (gosterildi) { location.reload(); }
     }).catch(function () { if (gosterildi) plan(); });   // hata: hiçbir şey yapma (kutu zaten açıksa yalnız yeniden bak)

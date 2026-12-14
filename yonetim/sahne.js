@@ -25,7 +25,7 @@
 
   function kur() {
     W = window.innerWidth; H = window.innerHeight; telefon = W < 600;
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = Math.min(window.devicePixelRatio || 1, W * H > 600000 ? 1 : 1.5);   /* geniş ekranda yoğunluk 1: arka plan süsü, piksel sayısı (çizim + birleştirme maliyeti) yarıdan fazla azalır */
     tuval.width = Math.round(W * dpr); tuval.height = Math.round(H * dpr);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     var n = Math.round(W * H / 56000); n = Math.max(10, Math.min(telefon ? 12 : 26, n));
@@ -104,7 +104,7 @@
   function kare(ts) {
     raf = 0; if (!calisiyor) return;
     raf = requestAnimationFrame(kare);
-    if (ts - sonT < 32) return;     /* en çok ~30 kare/sn (telefonda da masaüstünde de); yüksek yenileme hızlı ekranlarda boşa harcama olmasın */
+    if (ts - sonT < (ic ? 66 : W * H > 600000 ? 40 : 32)) return;   /* içerde süs soluk: ~15 kare/sn yeter */     /* en çok ~30 kare/sn (telefonda da masaüstünde de); yüksek yenileme hızlı ekranlarda boşa harcama olmasın */
     var dt = sonT ? Math.min(0.07, (ts - sonT) / 1000) : 0.033; sonT = ts; zaman += dt;
     var hedef = ic ? 0.5 : 1; seviye += (hedef - seviye) * Math.min(1, dt * 2.2);
     konumla(zaman); ilerlet(dt); ciz();

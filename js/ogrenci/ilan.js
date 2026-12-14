@@ -1,5 +1,5 @@
 /* Kahyon Çalışma Masası · Kamu ilanları ekranı.
-   Veri: veri/ilanlar.json (kamuilan.sbb.gov.tr'den betikle üretilir; alanlar İLAN düzeyindedir, pozisyon düzeyinde değil).
+   Veri: önce masa sunucusu (api.kahyonmasa.com.tr/v1/ilanlar, saatte bir kamuilan.sbb.gov.tr'den derlenir), olmazsa veri/ilanlar.json; şema aynıdır (alanlar İLAN düzeyindedir, pozisyon düzeyinde değil).
    Eşleştirme temkinlidir: "uygun" denmez; ilanın `belirsiz` listesindeki alanla eleme yapılmaz; şüphede "ilanı oku".
    Profil: ilanProfil = {ogrenim, bolum, mezunYili, puanlar:{P3,P93,P94,…}, puanYok, iller:[…], dogumYili, ehliyet:[…], ehliyetYok,
                          sertifika:[…], ozel:{engelli, eskiHukumlu, sehitGazi}}   (hiçbir paylaşıma girmez)
@@ -243,12 +243,38 @@
   }
 
   /* ---------- veri ---------- */
-  var veri = null, yukleme = null, yuklemeHata = false, sonDeneme = 0, kayitliKopya = false, wifiBekliyor = false;
+  var veri = null, yukleme = null, yuklemeHata = false, sonDeneme = 0, kayitliKopya = false, wifiBekliyor = false; var sonYenile = 0;
   function ilanBicim(j) {
     if (!j || !Array.isArray(j.ilanlar)) throw new Error('ilan biçimi');
     j.ilanlar = j.ilanlar.filter(function (i) { return i && i.id && i.kurum && i.basvuru && T.gecerli(i.basvuru.bit); });
     j.ilanlar.forEach(function (i) { if (typeof i.baslik !== 'string') i.baslik = ''; if (typeof i.tur !== 'string') i.tur = 'diğer'; });
     return j;
+  }
+  /* Kaynak sırası (14.12): 1) masa sunucusunun saatlik güncellenen listesi (API_ILAN; ETag ile, değişmediyse veri indirilmez),
+     2) ulaşılamazsa sitedeki veri/ilanlar.json (çevrimdışıyken servis çalışanının kopyası), 3) cihazdaki en son başarılı API kopyası.
+     Her durumda "Son güncelleme" gösterilen kopyanın kendi tarihidir; hiçbiri yoksa liste boş gösterilmez, hata ekranı çıkar.
+     En son başarılı kopya yalnız bu cihazın hızlı ayarında durur (`ilanSon`); hiçbir yere gönderilmez. */
+  var API_ILAN = 'https://api.kahyonmasa.com.tr/v1/ilanlar';
+  function damga(j) { var t = j ? Date.parse(j.sonGuncelleme) : NaN; return isFinite(t) ? t : 0; }
+  function yenisi(a, b) { return !a ? b : !b ? a : (damga(b) > damga(a) ? b : a); }
+  function sonKopya() {
+    var k = V.hizli ? V.hizli.al('ilanSon', null) : null;
+    try { return k && k.veri && damga(k.veri) ? ilanBicim(k.veri) : null; } catch (e) { return null; }
+  }
+  function sonKopyaYaz(j) {
+    if (!V.hizli) return;
+    var k = V.hizli.al('ilanSon', null);
+    if (k && k.veri && damga(k.veri) === damga(j)) return;   // aynı liste: her açılışta yeniden yazılmaz
+    V.hizli.koy('ilanSon', { veri: j });
+  }
+  function apiAl() {
+    var d = window.AbortController ? new AbortController() : null, z = d ? setTimeout(function () { d.abort(); }, 8000) : 0;
+    return fetch(API_ILAN, { cache: 'no-cache', credentials: 'omit', referrerPolicy: 'no-referrer', signal: d ? d.signal : undefined })
+      .then(function (r) { clearTimeout(z); if (!r.ok) throw new Error('ilan api ' + r.status); return r.json(); }, function (e) { clearTimeout(z); throw e; })
+      .then(function (j) { j = ilanBicim(j); if (!j.ilanlar.length || !damga(j)) throw new Error('ilan api boş'); return j; });
+  }
+  function statikAl() {
+    return fetch(CM.KOK + 'veri/ilanlar.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('ilan ' + r.status); return r.json(); }).then(ilanBicim);
   }
   /* Veri tasarrufu (madde 12): mobil veride ya da bağlantı türü bilinmezken ağa gitmez; sürümün önbelleğindeki son kayıtlı kopyayı gösterir.
      zorla = kullanıcı "Şimdi güncelle" dedi. */
@@ -256,10 +282,16 @@
     if (yukleme) return yukleme;
     var ag = !CM.ag || zorla || CM.ag.izin() === 'evet';
     var is = ag
-      ? fetch(CM.KOK + 'veri/ilanlar.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('ilan ' + r.status); return r.json(); }).then(function (j) { kayitliKopya = false; wifiBekliyor = false; return ilanBicim(j); })
-      : CM.ag.kayitli('veri/ilanlar.json').then(function (j) { if (!j) { wifiBekliyor = true; throw new Error('wifi bekleniyor'); } kayitliKopya = true; wifiBekliyor = false; return ilanBicim(j); });
+      ? apiAl().then(function (j) { sonKopyaYaz(j); return j; }, function () {
+        return statikAl().then(function (j) { return yenisi(j, sonKopya()); }, function (e) { var s = sonKopya(); if (s) return s; throw e; });
+      }).then(function (j) { kayitliKopya = false; wifiBekliyor = false; return j; })
+      : CM.ag.kayitli('veri/ilanlar.json').then(function (j) {
+        var kopya = yenisi(j ? ilanBicim(j) : null, sonKopya());
+        if (!kopya) { wifiBekliyor = true; throw new Error('wifi bekleniyor'); }
+        kayitliKopya = true; wifiBekliyor = false; return kopya;
+      });
     yukleme = is.then(function (j) {
-      veri = j; yuklemeHata = false;
+      veri = j; yuklemeHata = false; sonYenile = Date.now();
     }).catch(function () { veri = null; yuklemeHata = true; yukleme = null; });
     return yukleme;
   }
@@ -277,6 +309,22 @@
     veri = null; yukleme = null; yuklemeHata = false;
     yukle().then(function () { if (CM.ekran.aktif() === 'ilan' && String(CM.ekran.param() || '').indexOf('profil') !== 0 && !ui.pencereAcik()) CM.ekran.yenile(); });
   });
+  /* Ekran açıkken liste 15 dakikada bir sessizce yenilenir: yalnız masa sunucusundan (ETag ile, değişmediyse veri inmez); sayfa görünmezken,
+     veri tasarrufunda ya da başka ekrandayken yapılmaz; yeni liste geldiyse ve pencere/profil açık değilse ekran tazelenir. Hata sessizdir, eldeki liste kalır. */
+  var YENILE_MS = 15 * 60 * 1000;
+  function sessizYenile() {
+    if (document.hidden || !veri || !CM.ekran || CM.ekran.aktif() !== 'ilan') return;
+    if (CM.ag && CM.ag.izin() !== 'evet') return;
+    if (Date.now() - sonYenile < YENILE_MS - 5000) return;
+    sonYenile = Date.now();
+    apiAl().then(function (j) {
+      sonKopyaYaz(j);
+      if (!veri || damga(j) <= damga(veri)) return;
+      veri = j; kayitliKopya = false;
+      if (CM.ekran.aktif() === 'ilan' && String(CM.ekran.param() || '').indexOf('profil') !== 0 && !ui.pencereAcik()) CM.ekran.yenile();
+    }, function () { /* sessiz */ });
+  }
+  setInterval(sessizYenile, 60000);   // dakikada bir bakar; asıl yenileme 15 dakikada bir
   function isaretAl() {
     var o = V.al('takvimIsaret', {}) || {};
     return { gizli: Array.isArray(o.gizli) ? o.gizli : [], izlenen: Array.isArray(o.izlenen) ? o.izlenen : [], gorulen: o.gorulen && typeof o.gorulen === 'object' ? o.gorulen : null };

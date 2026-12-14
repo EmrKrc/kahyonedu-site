@@ -49,6 +49,12 @@
       <div class="yn-sifre-kutu"><input class="girdi" id="ynSifre" type="password" autocomplete="current-password" maxlength="72" required><button type="button" class="yn-goster" data-hedef="ynSifre" aria-label="Şifreyi göster">Göster</button></div>
       <div class="dugmeler"><button type="submit" class="dugme ana" id="ynGir">Giriş</button></div>
     </form>
+    <form id="ynForm2" class="yn-form" novalidate hidden>
+      <p class="yn-acik">Doğrulama uygulamasındaki 6 haneli kodu yaz. Telefonuna erişemiyorsan yedek kodlarından birini yaz.</p>
+      <label class="alan-etiket" for="ynKod2">Doğrulama kodu</label>
+      <input class="girdi yn-kod-girdi" id="ynKod2" type="text" autocomplete="one-time-code" autocapitalize="characters" maxlength="12" spellcheck="false" required>
+      <div class="dugmeler"><button type="submit" class="dugme ana" id="ynGir2">Giriş</button><button type="button" class="dugme sade" id="ynGeri2">Geri</button></div>
+    </form>
     <p class="yn-durum" id="ynGirisDurum" role="status" aria-live="polite"></p>
     <details class="yn-anahtar-yol">
       <summary>Şifren yok mu? Anahtarla gir</summary>
@@ -100,6 +106,7 @@
   </div>
 </main>
 <script src="sahne.js"></script>
+<script src="../js/cekirdek/qr.js"></script>
 <script src="yonetim.js"></script>
 </body>
 </html>

@@ -1447,8 +1447,10 @@
         });
       });
     }
+    if (E.oncekiKartKapat) E.oncekiKartKapat();   /* ekran yeniden çizildiyse eski kartın dinleyicisi ve zamanlayıcısı bırakılır (kaldırılmış kart bellekte kalmasın) */
     iptal = CM.olay.dinle('esitle-durum', function () { if (!kart.isConnected) { iptal(); clearInterval(saatZaman); return; } yukle(); });
-    saatZaman = setInterval(function () { if (!kart.isConnected) { clearInterval(saatZaman); return; } if (sonDurum) yukle(); }, 30000);
+    saatZaman = setInterval(function () { if (!kart.isConnected) { clearInterval(saatZaman); if (iptal) iptal(); return; } if (sonDurum) yukle(); }, 30000);
+    E.oncekiKartKapat = function () { E.oncekiKartKapat = null; if (iptal) iptal(); clearInterval(saatZaman); };
     yukle();
     return kart;
   };

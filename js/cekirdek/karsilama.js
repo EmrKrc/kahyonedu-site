@@ -440,8 +440,22 @@
     /* Sürekli oynayan çizim (SMIL) ana iş parçacığında her karede stil/yerleşim hesaplatır. 3 tur oynadıktan sonra çizim son karede (her şey görünür) durur;
        üzerine gelince ya da dokununca bir kez daha oynar. Böylece açık bırakılan ana sayfa boşuna işlemci harcamaz. */
     var DONDUR_DONGU = 3, DONUK_ZAMAN = 10.8, donduruldu = false;
+    /* SMIL saati elle ilerletilir (en çok ~30 kare/sn; cihaz zorlanıyorsa ~15): tarayıcı her ekran karesinde (60 Hz) bütün sahneyi yeniden hesaplamasın, işlemci yükü yarıya iner. */
+    var rid = 0, sonT = 0, ort = 16, aralik = 33;
+    function adim(ts) {
+      rid = 0;
+      if (!svg || donduruldu) return;
+      rid = window.requestAnimationFrame(adim);
+      if (!sonT) { sonT = ts; return; }
+      var dt = ts - sonT;
+      if (dt < aralik - 3) return;
+      sonT = ts; ort = ort * 0.8 + Math.min(dt, 200) * 0.2; aralik = ort > 48 ? 66 : 33;
+      try { svg.setCurrentTime(svg.getCurrentTime() + Math.min(dt, 100) / 1000); } catch (e) { /* yok say */ }
+    }
+    function saatBas() { if (!rid && window.requestAnimationFrame) { sonT = 0; rid = window.requestAnimationFrame(adim); } }
+    function saatDur() { if (rid) { window.cancelAnimationFrame(rid); rid = 0; } }
     function dondur() {
-      donduruldu = true;
+      donduruldu = true; saatDur();
       try { svg.setCurrentTime(DONUK_ZAMAN); svg.pauseAnimations(); } catch (e) { /* yok say */ }
       if (saat) { clearInterval(saat); saat = null; }
     }
@@ -469,7 +483,8 @@
     }
     function ayarla() {
       var oyna = ekranda() && !document.hidden && !donduruldu;
-      try { if (oyna) svg.unpauseAnimations(); else svg.pauseAnimations(); } catch (e) { /* yok say */ }
+      try { svg.pauseAnimations(); } catch (e) { /* yok say */ }
+      if (oyna) saatBas(); else saatDur();
       if (oyna && !saat) { saat = setInterval(isaretle, 200); isaretle(); }
       else if (!oyna && saat) { clearInterval(saat); saat = null; }
     }
@@ -487,7 +502,7 @@
       li.forEach(function (x) { x.classList.add('etkin'); });
     }
     return { sahne: k, adimlar: ol, durdur: function () {
-      if (saat) clearInterval(saat); saat = null; if (bekleyen) clearTimeout(bekleyen);
+      saatDur(); if (saat) clearInterval(saat); saat = null; if (bekleyen) clearTimeout(bekleyen);
       window.removeEventListener('scroll', kaydi, { capture: true }); window.removeEventListener('resize', kaydi);
       window.removeEventListener('focus', kaydi); window.removeEventListener('pageshow', kaydi);
       if (gizli) document.removeEventListener('visibilitychange', gizli);
@@ -653,10 +668,11 @@
           grup('Masa', [[(CM.KOK || '') + 'nasil/', 'Nasıl kullanılır?'], [(CM.KOK || '') + 'yazilar/', 'Masa Bülteni (yazılar)'], [(CM.KOK || '') + 'yenilikler/', 'Yenilikler ve bilinen sorunlar']]),
           grup('Veli ve öğretmen', [[(CM.KOK || '') + 'veli/', 'Veli sayfası'], [(CM.KOK || '') + 'ogretmen/', 'Öğretmen ekranı']]),
           grup('Güven', [[(CM.KOK || '') + 'gizlilik/', 'Gizlilik ve KVKK'], [(CM.KOK || '') + 'kullanim/', 'Kullanım koşulları']])));
-        /* Sosyal: simgeli düğme (yazıyla bağlantı yerine) */
-        var ig = el('a', { class: 'ks-sosyal-dugme', href: 'https://www.instagram.com/kahyon_masa/', target: '_blank', rel: 'noopener', 'aria-label': 'Instagram’da Kahyon Masa (@kahyon_masa), yeni sekmede açılır' });
-        ig.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg><span>@kahyon_masa</span>';
-        son.appendChild(el('div', { class: 'ks-sosyal' }, el('span', { class: 'ks-sosyal-yazi' }, 'Bizi takip et'), ig));
+        /* Sosyal: yalnız iki logo düğmesi (yazısız; adı aria-label ve title'da) */
+        function sosyal(ad, href, etiket, svg) { var a = el('a', { class: 'ks-sosyal-dugme', href: href, target: '_blank', rel: 'noopener', 'aria-label': etiket + ', yeni sekmede açılır', title: etiket }); a.innerHTML = svg; return a; }
+        son.appendChild(el('div', { class: 'ks-sosyal' }, el('span', { class: 'ks-sosyal-yazi' }, 'Bizi takip et'),
+          sosyal('ig', 'https://www.instagram.com/kahyon_masa', 'Instagram’da Kahyon Masa', '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>'),
+          sosyal('li', 'https://www.linkedin.com/company/kahyon', 'LinkedIn’de Kahyon', '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8.3" r="1.3" fill="currentColor"/><path d="M6.9 10.6h2.2V17H6.9z" fill="currentColor"/><path d="M11 10.6h2.1v.9c.4-.7 1.2-1.1 2.2-1.1 1.9 0 2.7 1.2 2.7 3.1V17h-2.2v-3.1c0-.9-.3-1.5-1.1-1.5-.9 0-1.5.6-1.5 1.7V17H11z" fill="currentColor"/></svg>')));
         return son;
       }
       function rolBul(kod) { return ROLLER.filter(function (x) { return x.kod === kod; })[0]; }

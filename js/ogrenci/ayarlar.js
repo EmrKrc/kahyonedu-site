@@ -91,9 +91,12 @@
   /* ---------- erişilebilirlik (madde 11) ---------- */
   function erisKart() {
     var a = ayar(), durum = el('p', { class: 'ikincil er-durum', 'aria-live': 'polite' });
-    function durumYaz() { if (CM.sesli) durum.textContent = CM.sesli.durumMetin(); else durum.textContent = 'Sesli okuma bu sayfada yüklenemedi.'; }
+    var iptal = null;   /* ekran yeniden çizilince eski kartın dinleyicisi kalmasın (yoksa kaldırılmış kart bellekte tutulurdu) */
+    function durumYaz() { if (durum.__bagli && !durum.isConnected) { if (iptal) iptal(); return; } if (durum.isConnected) durum.__bagli = 1; if (CM.sesli) durum.textContent = CM.sesli.durumMetin(); else durum.textContent = 'Sesli okuma bu sayfada yüklenemedi.'; }
     durumYaz();
-    var iptal = CM.olay.dinle('sesler', durumYaz);
+    if (erisKart.onceki) erisKart.onceki();
+    iptal = CM.olay.dinle('sesler', durumYaz);
+    erisKart.onceki = function () { erisKart.onceki = null; if (iptal) iptal(); };
     setTimeout(durumYaz, 1200);
     var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduce = false; }
     return el('section', { class: 'kart', id: 'bolum-erisim', 'aria-label': 'Erişilebilirlik' },
