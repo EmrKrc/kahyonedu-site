@@ -70,9 +70,27 @@
   };
   function oncekiAd(W) { return W >= TAM ? 'Bir ay önce' : W >= 14 ? 'Birkaç hafta önce' : 'Bir hafta önce'; }
   function buDonem(W) { return W >= TAM ? 'Bu ay' : 'Son günlerde'; }
+  /* Gelişen konunun yüzdesi sayarak artar (yalnız hareket azaltılmamışsa, sayfa oturumunda bir kez; son değer metinde baştan yazılıdır). */
+  var sayildi = {};
+  function hareketVar() { try { return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return true; } }
+  function sayaAnimle(span, bas, son, anahtar) {
+    if (!hareketVar() || sayildi[anahtar] || !window.requestAnimationFrame) return;
+    sayildi[anahtar] = 1;
+    var t0 = null, sure = 900;
+    function adim(t) {
+      if (!span.isConnected && t0 !== null) return;
+      if (t0 === null) t0 = t;
+      var p = Math.min(1, (t - t0) / sure), e = 1 - Math.pow(1 - p, 3);
+      span.textContent = '%' + Math.round(bas + (son - bas) * e);
+      if (p < 1) window.requestAnimationFrame(adim); else span.textContent = '%' + son;
+    }
+    span.textContent = '%' + bas; window.requestAnimationFrame(adim);
+  }
   function gelisenMetin(h) {
     var e = h.gelisen; if (!e) return null;
-    return oncekiAd(h.W) + ' “' + e.ad + '” konusunda doğru oranın %' + yuzde(e.once) + ' idi; bugün %' + yuzde(e.son) + '. Zorlandığın şey güçlü yanın oluyor.';
+    var o = yuzde(e.once), s = yuzde(e.son), sp = el('span', { class: 'gs-yuzde rakam' }, '%' + s);
+    sayaAnimle(sp, o, s, e.ad + ':' + o + ':' + s);
+    return el('span', null, oncekiAd(h.W) + ' “' + e.ad + '” konusunda doğru oranın %' + o + ' idi; bugün ', sp, '. Zorlandığın şey güçlü yanın oluyor.');
   }
   function azMetin(h) { return buDonem(h.W) + ' biraz daha az çalıştın; olur. Bugün 15 dakikayla başlamak yeter.'; }
   var YETERSIZ = 'Bir ay sonra burada kendi ilerlemeni göreceksin.';

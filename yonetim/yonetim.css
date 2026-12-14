@@ -329,12 +329,16 @@ body[data-sunucu="bekle"] .yn-led{background:var(--durum-bekle)}
   .yn-giris > *{animation:ynGel .55s cubic-bezier(.2,.8,.2,1) both}
   .yn-giris > *:nth-child(2){animation-delay:.06s}.yn-giris > *:nth-child(3){animation-delay:.12s}.yn-giris > *:nth-child(4){animation-delay:.18s}.yn-giris > *:nth-child(5){animation-delay:.24s}.yn-giris > *:nth-child(6){animation-delay:.3s}
   .yn-giris-logo{animation:ynLogo .8s cubic-bezier(.2,.9,.25,1.2) both,ynSuzul 5s ease-in-out .8s infinite}
-  .yn-giris-logo g circle,.yn-logo g circle{animation:ynNokta 4.2s ease-in-out infinite}
-  .yn-giris-logo g circle:nth-child(2),.yn-logo g circle:nth-child(2){animation-delay:.35s}
-  .yn-giris-logo g circle:nth-child(3),.yn-logo g circle:nth-child(3){animation-delay:.7s}
-  .yn-giris-logo g circle:nth-child(4),.yn-logo g circle:nth-child(4){animation-delay:1.05s}
-  .yn-giris-logo g circle:nth-child(5),.yn-logo g circle:nth-child(5){animation-delay:1.4s}
-  .yn-giris-logo g circle:nth-child(6),.yn-logo g circle:nth-child(6){animation-delay:1.75s}
+
+  .yn-giris-logo g circle,.yn-logo g circle{fill:#FFFFFF;opacity:.8;transform-box:fill-box;transform-origin:center;animation:lgNokta 3.9s ease-in-out infinite}
+  .yn-giris-logo g circle:nth-child(2),.yn-logo g circle:nth-child(2){animation-delay:0.15s}
+  .yn-giris-logo g circle:nth-child(3),.yn-logo g circle:nth-child(3){animation-delay:0.30s}
+  .yn-giris-logo g circle:nth-child(4),.yn-logo g circle:nth-child(4){animation-delay:0.45s}
+  .yn-giris-logo g circle:nth-child(5),.yn-logo g circle:nth-child(5){animation-delay:0.60s}
+  .yn-giris-logo g circle:nth-child(6),.yn-logo g circle:nth-child(6){animation-delay:0.75s}
+  .yn-giris-logo svg > circle:not(.lg-hale),.yn-logo svg > circle:not(.lg-hale){transform-box:fill-box;transform-origin:center;animation:lgMuhur 3.9s ease-in-out .9s infinite}
+  .yn-giris-logo svg > circle.lg-hale{transform-box:fill-box;transform-origin:center;animation:lgHale 3.9s ease-out .95s infinite}
+  [data-gizli] .yn-logo svg *,[data-gizli] .yn-giris-logo svg *,.lg-dur svg *{animation-play-state:paused!important}
   .yn-sifre-kart,.yn-bildirim{animation:ynGel .45s cubic-bezier(.2,.8,.2,1) backwards}
   .yn-bolum:not([hidden]){animation:ynSolma .35s ease both}
   .yn-liste > *,.yn-kartlar > *,.yn-g4 > *,.yn-g2 > *,.yn-kisa > *,.yn-bolum > .kart{animation:ynGel .45s cubic-bezier(.2,.8,.2,1) backwards}
@@ -361,7 +365,9 @@ body[data-sunucu="bekle"] .yn-led{background:var(--durum-bekle)}
 @keyframes ynSolma{from{opacity:0}to{opacity:1}}
 @keyframes ynLogo{from{opacity:0;transform:scale(.6) rotate(-12deg)}to{opacity:1;transform:none}}
 @keyframes ynSuzul{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@keyframes ynNokta{0%,60%,100%{opacity:1}30%{opacity:.7}}
+@keyframes lgNokta{0%{opacity:.8;transform:scale(1)}6%{opacity:1;transform:scale(1.25)}13%,100%{opacity:.8;transform:scale(1)}}
+@keyframes lgMuhur{0%{transform:scale(1)}5%{transform:scale(1.35)}12%,100%{transform:scale(1)}}
+@keyframes lgHale{0%{opacity:.7;transform:scale(1)}15%{opacity:0;transform:scale(3.6)}100%{opacity:0;transform:scale(3.6)}}
 @keyframes ynCubuk{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes ynCiz{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes ynLed{0%,100%{opacity:1}50%{opacity:.35}}

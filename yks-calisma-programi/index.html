@@ -81,6 +81,15 @@
   }
   .dugme:active,.tema-dugme:active{transform:translateY(1px) scale(.98);box-shadow:none}
   @media (prefers-reduced-motion:reduce){*{transition:color .2s,background-color .2s,border-color .2s!important}.kart:hover,.liste a:hover,.neden div:hover,.dugme:hover,.dugme:active,.tema-dugme:hover,.tema-dugme:active{transform:none!important;box-shadow:none!important}}
+  /* logo: noktalar dalga gibi parlar, mühür basılır (sade sürüm: hale yok); sekme gizliyken durur, hareketi azalt tercihinde hareket yok */
+  @media (prefers-reduced-motion:no-preference){
+    .marka svg g circle{fill:#FFFFFF;opacity:.8;transform-box:fill-box;transform-origin:center;animation:lgNokta 3.9s ease-in-out infinite}
+    .marka svg g circle:nth-child(2){animation-delay:.15s}.marka svg g circle:nth-child(3){animation-delay:.30s}.marka svg g circle:nth-child(4){animation-delay:.45s}.marka svg g circle:nth-child(5){animation-delay:.60s}.marka svg g circle:nth-child(6){animation-delay:.75s}
+    .marka svg > circle:not(.lg-hale){transform-box:fill-box;transform-origin:center;animation:lgMuhur 3.9s ease-in-out .9s infinite}
+    [data-gizli] .marka svg *{animation-play-state:paused!important}
+  }
+  @keyframes lgNokta{0%{opacity:.8;transform:scale(1)}6%{opacity:1;transform:scale(1.25)}13%,100%{opacity:.8;transform:scale(1)}}
+  @keyframes lgMuhur{0%{transform:scale(1)}5%{transform:scale(1.35)}12%,100%{transform:scale(1)}}
   @media print{:root{color-scheme:light;--zemin:#fff;--yuzey:#fff;--yuzey2:#fff;--cizgi:#ccc;--yazi:#111;--yazi2:#222;--vurgu:#0b6e55;--ana:#111;--sari:#7a5200}.ust .sag,.tema-dugme{display:none}}
 </style>
 <script src="/js/cekirdek/yazitema.js"></script>

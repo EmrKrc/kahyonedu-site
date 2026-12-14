@@ -64,6 +64,7 @@ var DOSYALAR = [
   'js/cekirdek/yandar.js',
   'js/cekirdek/kutuphane.js',
   'js/cekirdek/surum.js',
+  'js/cekirdek/logoanim.js',
   'js/cekirdek/veri.js',
   'js/ogrenci/kabuk.js',
   'js/ogrenci/kurdavet.js',
@@ -123,6 +124,8 @@ var DOSYALAR = [
   'veri/sozler.json',
   '../kahyon-k-180.png',
   '../kahyon-k-512.png',
+  '../kahyon-k-maskable-192.png',
+  '../kahyon-k-maskable-512.png',
   '../kahyon-favicon.svg',
   '../kahyon-favicon.ico'
 ];

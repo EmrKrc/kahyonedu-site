@@ -22,6 +22,8 @@
     try { window.localStorage.setItem(ANAHTAR, JSON.stringify(o)); } catch (e) { /* özel gezinme */ }
     guncelle();
   }
+  function gizli() { if (document.hidden) kok.setAttribute('data-gizli', ''); else kok.removeAttribute('data-gizli'); }
+  document.addEventListener('visibilitychange', gizli); gizli();   // sekme gizliyken logo animasyonu durur
   guncelle();
   document.addEventListener('DOMContentLoaded', function () {
     guncelle();
