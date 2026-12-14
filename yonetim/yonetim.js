@@ -266,14 +266,14 @@
 
   function sekme(s) {
     if (BOLUMLER.indexOf(s) < 0) s = ben && ben.rol === 'icerik' ? 'arac' : 'mesaj';
-    if (ben && ben.rol !== 'kurucu') { var iz = ben.rol === 'icerik' ? ['arac', 'icerik', 'guvenlik'] : ['mesaj', 'guvenlik']; if (iz.indexOf(s) < 0) s = iz[0]; }
+    if (ben && ben.rol !== 'kurucu') { var iz = ben.rol === 'icerik' ? ['arac', 'icerik', 'pano', 'guvenlik'] : ['mesaj', 'guvenlik']; if (iz.indexOf(s) < 0) s = iz[0]; }
     aktif = s;
     if (s !== 'kayit' && location.hash.indexOf('#kayit') === 0) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* yok say */ } }
     [].forEach.call(document.querySelectorAll('.yn-sekme button'), function (b) { if (b.getAttribute('data-s') === s) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     BOLUMLER.forEach(function (b) { $('yn' + b.charAt(0).toUpperCase() + b.slice(1)).hidden = b !== s; });
     kapat_cekmece();
     try { window.scrollTo(0, 0); } catch (e) { /* yok say */ }
-    if (s === 'genel') genel(); else if (s === 'mesaj') mesajlar(); else if (s === 'sayi') sayilar(); else if (s === 'arac') araclar(); else if (s === 'ekip') ekip(); else if (s === 'gelir') gelir(); else if (s === 'guvenlik') guvenlik(); else if (s === 'icerik') icerik(); else kayit();
+    if (s === 'genel') genel(); else if (s === 'mesaj') mesajlar(); else if (s === 'sayi') sayilar(); else if (s === 'arac') araclar(); else if (s === 'ekip') ekip(); else if (s === 'gelir') gelir(); else if (s === 'guvenlik') guvenlik(); else if (s === 'icerik') icerik(); else if (s === 'pano') pano(); else kayit();
   }
   function baslik(ad, alt, eylem) {
     return el('div', { class: 'yn-baslik' }, el('div', null, el('h1', null, ad), alt ? el('p', { class: 'yn-acik' }, alt) : null), eylem || null);
@@ -300,7 +300,8 @@
       k.textContent = '';
       var yen = el('button', { type: 'button', class: 'dugme ikinci' }, 'Yenile'); yen.addEventListener('click', genel);
       var t = new Date();
-      k.appendChild(baslik('Genel bakış', 'Masanın bugünkü durumu tek bakışta · son güncelleme ' + iki(t.getHours()) + ':' + iki(t.getMinutes()), yen));
+      var gb = baslik('Genel bakış', 'Masanın bugünkü durumu tek bakışta · son güncelleme ' + iki(t.getHours()) + ':' + iki(t.getMinutes()), yen);
+      k.appendChild(gb); uyariSeridi(gb);
       if (oz.e) { k.appendChild(el('p', { class: 'yn-bos' }, hataMetni(oz.e))); } else { genelOzet(k, oz.v); }
       var alt = el('div', { class: 'yn-g2 yn-g2-esit' });
       alt.appendChild(genelMesajlar(me));
@@ -799,7 +800,12 @@
     [/^kod-iptal (\d+) ([\s\S]*)$/, 'kod', function (m) { return m[2] + ' paketinde ' + m[1] + ' kodu iptal etti'; }, 'sari'],
     [/^tarih duzeltme: (\S+) (\S+) -> (\S+)$/, 'icerik', function (m) { return 'Sınav tarihi düzeltmesi: ' + m[1] + ' · ' + m[2] + ' → ' + m[3]; }, 'sari'],
     [/^tarih geri alindi: (\d+)$/, 'icerik', function (m) { return 'Sınav tarihi düzeltmesini geri aldı (#' + m[1] + ')'; }, ''],
-    [/^disa aktarma: (\S+)$/, 'ayar', function (m) { return 'Verileri dışa aktardı: ' + m[1]; }, '']
+    [/^disa aktarma: (\S+)$/, 'ayar', function (m) { return 'Verileri dışa aktardı: ' + m[1]; }, ''],
+    [/^pano (acildi|kapatildi)$/, 'icerik', function (m) { return m[1] === 'acildi' ? 'Soru panosunu açtı' : 'Soru panosunu kapattı'; }, 'sari'],
+    [/^pano: gonderi #(\d+) (onaylandi|reddedildi|silindi)$/, 'icerik', function (m) { return 'Pano gönderisi #' + m[1] + (m[2] === 'onaylandi' ? ' yayınlandı' : m[2] === 'reddedildi' ? ' reddedildi' : ' silindi'); }, ''],
+    [/^pano suzgec kelime (eklendi|cikarildi) \((red|suphe)\)$/, 'icerik', function (m) { return 'Pano süzgecine (' + (m[2] === 'red' ? 'kesin red' : 'şüpheli') + ') kelime ' + (m[1] === 'eklendi' ? 'ekledi' : 'çıkardı'); }, ''],
+    [/^uyari cihazi eklendi: ([\s\S]*)$/, 'ayar', function (m) { return 'Uyarı alacak cihaz ekledi: ' + m[1]; }, ''],
+    [/^uyari cihazi kaldirildi$/, 'ayar', function () { return 'Uyarı alan bir cihazı kaldırdı'; }, '']
   ];
   var ks = { kisi: '', tur: '', aralik: '', bas: '', bit: '', ara: '' };   /* süzgeç durumu (sekmeler arasında korunur; adres çubuğunda #kayit?… olarak yazılır) */
   function katla(t) { return String(t).toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/i̇/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u'); }
@@ -1118,7 +1124,7 @@
   }
 
   /* ---- menü: güvenlik (herkes) ve içerik (kurucu + içerik rolü) ---- */
-  var IKON_EK = { kilit: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 14.5v2.5', icerik: 'M5 4.5h14v15H5zM8.5 9h7M8.5 12.5h7M8.5 16h4' };
+  var IKON_EK = { kilit: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 14.5v2.5', icerik: 'M5 4.5h14v15H5zM8.5 9h7M8.5 12.5h7M8.5 16h4', pano: 'M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5' };
   function ekMenu(kimlik, ad, ikonAd, yol, govde, roller) {
     if (roller.indexOf(ben.rol) < 0 || $('yn' + buyuk(kimlik))) return;
     BOLUMLER.push(kimlik);
@@ -1132,6 +1138,8 @@
   function ekMenuKur() {
     ekMenu('guvenlik', 'Güvenlik', 'kilit', 'oturumlar', {}, ['kurucu', 'destek', 'icerik']);
     ekMenu('icerik', 'İçerik', 'icerik', 'tarih-liste', {}, ['kurucu', 'icerik']);
+    ekMenu('pano', 'Pano', 'pano', 'pano-durum', {}, ['kurucu', 'icerik']);
+    if (ben.rol === 'kurucu' || ben.rol === 'icerik') istek('pano-durum').then(function (d) { panoRozet(d.kuyruk || 0); }, function () { /* uç yok ya da yetki yok */ });
   }
 
   /* ---- güvenlik: iki adımlı doğrulama, oturumlar, son girişler ---- */
@@ -1139,7 +1147,7 @@
     var k = $('ynGuvenlik'); k.textContent = '';
     k.appendChild(baslik('Güvenlik', 'İki adımlı doğrulama, açık oturumlar ve son girişler.'));
     var yigin = el('div', { class: 'yn-yigin' }); k.appendChild(yigin);
-    yigin.appendChild(ikinciKart()); yigin.appendChild(oturumKart()); yigin.appendChild(girisKart());
+    yigin.appendChild(ikinciKart()); if (ben.rol === 'kurucu') yigin.appendChild(uyariCihazKart()); yigin.appendChild(oturumKart()); yigin.appendChild(girisKart());
   }
   function ikinciKart() {
     var kart = ekKart('İki adımlı doğrulama'), icerik = el('div', { class: 'yn-yigin kucuk' }); kart.appendChild(icerik);
@@ -1352,7 +1360,7 @@
   }
 
   /* ---- ekip: roller ve yetkiler (salt okunur) ---- */
-  var YETKI_AD = { mesaj_oku: 'Mesajları görme', mesaj_yanit: 'Mesajlara cevap verme', duyuru: 'Duyuru yayınlama', kod: 'Ücretsiz kod üretme', ekip: 'Ekip ve anahtarlar', gelir: 'Gelir', sayilar: 'Sayılar ve sunucu', kayit: 'İşlem kaydı', bakim: 'Bakım ekranı', icerik: 'Sınav tarihi düzeltme' };
+  var YETKI_AD = { mesaj_oku: 'Mesajları görme', mesaj_yanit: 'Mesajlara cevap verme', duyuru: 'Duyuru yayınlama', kod: 'Ücretsiz kod üretme', ekip: 'Ekip ve anahtarlar', gelir: 'Gelir', sayilar: 'Sayılar ve sunucu', kayit: 'İşlem kaydı', bakim: 'Bakım ekranı', icerik: 'Sınav tarihi düzeltme', pano: 'Soru panosu (kuyruk kararı; açıp kapatma ve süzgeç yalnız kurucu)', uyari: 'Kurucu uyarıları' };
   function yetkiKart() {
     var kart = ekKart('Roller ve yetkiler', 'Yetkiler sunucuda sabittir; panelden değiştirilemez.');
     ekYukle(kart, 'yetkiler', {}, function (j) {
@@ -1636,6 +1644,250 @@
       });
     }
     yukle();
+    return kart;
+  }
+
+  /* ---- soru panosu (14.12): onay kuyruğu, yayındakiler, süzgeç kelimeleri, aç/kapa ---- */
+  var PANO_KONU = { kpss: 'KPSS', yks: 'YKS', lgs: 'LGS', ales: 'ALES', dgs: 'DGS', yds: 'YDS', genel: 'Genel' };
+  var PANO_NEDEN = { kriz: 'Kendine zarar ifadesi', argo: 'Hafif argo', satis: 'Satış, reklam ya da kopya', siyaset: 'Siyasi ya da dinî tartışma', baglanti_olasi: 'Bağlantı olabilir', buyuk_harf: 'Tamamı büyük harf', tekrar: 'Aşırı tekrar', anlamsiz: 'Anlamsız metin', kisa: 'Çok kısa metin', benzer: 'Benzer metin', sikayet: '3 şikâyetle gizlendi' };
+  function panoNeden(n) { return PANO_NEDEN[n] || n; }
+  function panoOge(o, eylemler) {
+    var ust = el('div', { class: 'yn-pano-ust' }, el('span', { class: 'yn-drm etkin' }, o.tur === 'yanit' ? 'Yanıt' : 'Soru'), o.konu ? el('span', { class: 'yn-drm' }, PANO_KONU[o.konu] || o.konu) : null);
+    (o.neden || []).forEach(function (n) { ust.appendChild(el('span', { class: 'yn-drm ' + (n === 'kriz' || n === 'sikayet' ? 'iptal' : '') }, panoNeden(n))); });
+    ust.appendChild(el('span', null, yerelYaz(o.zaman)));
+    if (o.sikayet) ust.appendChild(el('span', null, o.sikayet + ' şikâyet'));
+    var oge = el('article', { class: 'yn-pano-oge' }, ust);
+    if (o.tur === 'yanit') oge.appendChild(el('p', { class: 'yn-pano-soru' }, 'Soru: ' + (o.soru_baslik || '#' + o.soru_id)));
+    else oge.appendChild(el('h3', { class: 'yn-pano-baslik' }, o.baslik || ''));
+    oge.appendChild(el('p', { class: 'yn-pano-metin' }, o.metin || ''));
+    if ((o.neden || []).indexOf('kriz') >= 0) oge.appendChild(el('p', { class: 'yn-uyari' }, 'Gönderen bir destek mesajı gördü (yetişkine ya da rehber öğretmene anlat, acilde 112). Yayınlamadan önce dikkatle oku.'));
+    oge.appendChild(el('div', { class: 'yn-pano-eylem' }, eylemler));
+    return oge;
+  }
+  function panoRozet(n) {
+    var b = document.querySelector('.yn-sekme [data-s="pano"]'); if (!b) return;
+    var r = b.querySelector('.yn-rozet'); if (!r) { r = el('span', { class: 'yn-rozet' }); b.appendChild(r); }
+    r.textContent = n ? String(n) : '';
+  }
+  function pano() {
+    var k = $('ynPano'); k.textContent = '';
+    var kurucu = ben.rol === 'kurucu';
+    var yen = el('button', { type: 'button', class: 'dugme ikinci' }, 'Yenile'); yen.addEventListener('click', pano);
+    k.appendChild(baslik('Soru panosu', 'Öğrencilerin hesapsız soru-cevap alanı. Her gönderi önce sunucudaki süzgeçten geçer; şüpheli olanlar burada senin kararını bekler.', yen));
+    var izg = el('div', { class: 'yn-g2 yn-g2-esit' }); k.appendChild(izg);
+    var durumKart = ekKart('Pano durumu'), sayacKart = ekKart('Sayılar');
+    izg.appendChild(durumKart); izg.appendChild(sayacKart);
+    var kuyrukKart = ekKart('Onay kuyruğu', 'Yayınlanmayı bekleyen gönderiler. 30 gün içinde karar verilmezse kendiliğinden silinir.'); kuyrukKart.classList.add('yn-tam'); izg.appendChild(kuyrukKart);
+    var yayinKart = ekKart('Yayındaki gönderiler', 'Yayındaki her gönderi 365 gün sonra kendiliğinden silinir.'); yayinKart.classList.add('yn-tam'); izg.appendChild(yayinKart);
+    var suzKart = kurucu ? ekKart('Süzgeç kelimeleri', 'Sunucudaki yerleşik listenin üstüne kendi kelimelerini ekle. Büyük küçük harf ve Türkçe karakter farkı aranmaz. Kelimenin sonuna * koyarsan o kelimeyle başlayan sözcükler de eşleşir.') : null;
+    if (suzKart) { suzKart.classList.add('yn-tam'); izg.appendChild(suzKart); }
+
+    function durumCiz(d) {
+      durumKart.textContent = ''; durumKart.appendChild(el('h2', null, 'Pano durumu'));
+      var acik = !!d.acik;
+      var s = d.sinirlar || {};
+      var anahtarB = el('button', { type: 'button', class: 'yn-sw', role: 'switch', 'aria-checked': acik ? 'true' : 'false', 'aria-label': 'Pano' }, el('span', { class: 'yn-sw-yol', 'aria-hidden': 'true' }, el('i')), el('span', { class: 'yn-sw-yazi' }, acik ? 'Pano: Açık' : 'Pano: Kapalı'));
+      var durum = el('p', { class: 'yn-durum', role: 'status' });
+      if (kurucu) {
+        anahtarB.addEventListener('click', function () {
+          var yeni = !acik;
+          onayla(yeni ? 'Pano açılsın mı?' : 'Pano kapatılsın mı?', yeni ? 'Açınca masalarda pano bölümü görünür ve yeni gönderi alınır. Yazanlar 18 yaşından büyük olduklarını yalnız beyan eder; sunucu bunu doğrulayamaz.' : 'Masalarda pano görünmez ve yeni gönderi alınmaz. Mevcut gönderiler silinmez; yeniden açınca geri gelir.', yeni ? 'Panoyu aç' : 'Panoyu kapat', false).then(function (ok) {
+            if (!ok) return;
+            istek('pano-ac-kapa', { acik: yeni }).then(function () { bildir(yeni ? 'Pano açıldı.' : 'Pano kapatıldı.'); yukleDurum(); }, function (e) { durum.textContent = hataMetni(e); });
+          });
+        });
+        durumKart.appendChild(el('div', { class: 'yn-sw-satir' }, anahtarB));
+      } else {
+        durumKart.appendChild(el('p', { class: 'yn-acik' }, 'Pano şu an ' + (acik ? 'açık' : 'kapalı') + '. Panoyu açıp kapatmayı yalnız kurucu yapar.'));
+      }
+      durumKart.appendChild(durum);
+      durumKart.appendChild(el('details', { class: 'yn-pano-kural' }, el('summary', null, 'Panonun kuralları'), el('ul', { class: 'yn-uyari-liste' }, [
+        'Hesap yok; yazan cihaz kimliğiyle sayılır. IP adresi kaydedilmez.',
+        'Yazanlar 18 yaşından büyük olduğunu yalnız beyan eder; sunucu bunu doğrulayamaz. 18 yaşından küçükler yalnız okur.',
+        'Cihaz başına saatte ' + (s.saat || 3) + ', günde ' + (s.gun || 10) + ' soru; yanıtlarda da aynı sınır.',
+        'Başlık en çok ' + (s.baslik || 80) + ', soru ' + (s.soru || 1000) + ', yanıt ' + (s.yanit || 600) + ' karakter. Görünen ad hep “Bir öğrenci”.',
+        'Telefon, e-posta, kimlik, IBAN, adres, bağlantı, etiket ve ağır küfür yayınlanmaz, kuyruğa da girmez.',
+        'Hafif argo, kendine zarar ifadeleri, satış ve reklam, siyasi ya da dinî tartışma, aşırı tekrar ve benzer metin kuyruğa düşer.',
+        (s.sikayet_esik || 3) + ' farklı cihaz şikâyet ederse gönderi gizlenir ve kuyruğa düşer.',
+        'Reddedilen içerik saklanmaz; yalnız sayısı tutulur.'
+      ].map(function (t) { return el('li', null, t); }))));
+      var sc = d.sayac || {};
+      sayacKart.textContent = ''; sayacKart.appendChild(el('h2', null, 'Sayılar'));
+      sayacKart.appendChild(el('dl', { class: 'yn-dl' },
+        [['Yayındaki soru', d.yayinda_soru], ['Yayındaki yanıt', d.yayinda_yanit], ['Onay bekleyen', d.kuyruk], ['Doğrudan yayınlanan (toplam)', sc.yayinlanan], ['Kesin reddedilen (toplam)', sc.red_toplam],
+          ['  · bağlantı', sc.red_baglanti], ['  · etiket', sc.red_etiket], ['  · kişisel veri', sc.red_kisisel_veri], ['  · küfür', sc.red_kufur], ['Senin reddettiğin', sc.reddedilen_kurucu], ['Şikâyetle gizlenen', sc.sikayetle_gizlenen]]
+          .map(function (r) { return el('div', null, el('dt', null, r[0].replace(/^ +/, '')), el('dd', null, sayiYaz(r[1]))); })));
+      panoRozet(d.kuyruk || 0);
+    }
+    function yukleDurum() { return istek('pano-durum').then(function (d) { durumCiz(d); yukleKuyruk(); }, function (e) { durumKart.appendChild(el('p', { class: 'yn-bos' }, hataMetni(e))); }); }
+
+    function yukleKuyruk() {
+      istek('pano-kuyruk').then(function (j) {
+        var L = j.kuyruk || [], liste = el('div', { class: 'yn-pano-liste' });
+        kuyrukKart.textContent = ''; kuyrukKart.appendChild(el('h2', null, 'Onay kuyruğu' + (L.length ? ' · ' + L.length : '')));
+        kuyrukKart.appendChild(el('p', { class: 'yn-acik' }, 'Yayınlanmayı bekleyen gönderiler. 30 gün içinde karar verilmezse kendiliğinden silinir.'));
+        if (!L.length) { kuyrukKart.appendChild(el('p', { class: 'yn-bos' }, 'Onay bekleyen gönderi yok.')); return; }
+        L.forEach(function (o) {
+          var onay = el('button', { type: 'button', class: 'dugme ana', 'aria-label': 'Gönderi #' + o.id + ' yayınla' }, 'Yayınla'), red = el('button', { type: 'button', class: 'dugme ikinci', 'aria-label': 'Gönderi #' + o.id + ' reddet' }, 'Reddet');
+          function karar(k2) { onay.disabled = red.disabled = true; return istek('pano-karar', { id: o.id, karar: k2 }).then(function () { bildir(k2 === 'onayla' ? 'Gönderi yayınlandı.' : 'Gönderi reddedildi ve silindi.'); yukleDurum(); if (k2 === 'onayla') yukleYayin(true); }, function (e) { onay.disabled = red.disabled = false; bildir(e && e.kod === 409 ? 'Gönderi artık kuyrukta değil.' : hataMetni(e)); if (e && (e.kod === 409 || e.kod === 404)) yukleDurum(); }); }
+          onay.addEventListener('click', function () { karar('onayla'); });
+          red.addEventListener('click', function () { onayla('Gönderi reddedilsin mi?', 'Gönderi kalıcı silinir ve içeriği saklanmaz; yalnız reddedilen sayısı artar.', 'Reddet', true).then(function (ok) { if (ok) karar('reddet'); }); });
+          liste.appendChild(panoOge(o, [onay, red]));
+        });
+        kuyrukKart.appendChild(liste);
+      }, function (e) { kuyrukKart.appendChild(el('p', { class: 'yn-bos' }, hataMetni(e))); });
+    }
+
+    var yayinSayfa = 1;
+    function yukleYayin(bas) {
+      if (bas) yayinSayfa = 1;
+      istek('pano-liste', { sayfa: yayinSayfa }).then(function (j) {
+        var L = j.gonderiler || [];
+        if (yayinSayfa === 1 || !yayinKart.querySelector('.yn-pano-liste')) {
+          yayinKart.textContent = ''; yayinKart.appendChild(el('h2', null, 'Yayındaki gönderiler'));
+          yayinKart.appendChild(el('p', { class: 'yn-acik' }, 'Yayındaki her gönderi 365 gün sonra kendiliğinden silinir.' + (kurucu ? '' : ' Silmeyi yalnız kurucu yapar.')));
+          yayinKart.appendChild(el('div', { class: 'yn-pano-liste' }));
+          if (!L.length) { yayinKart.appendChild(el('p', { class: 'yn-bos' }, 'Yayında gönderi yok.')); return; }
+        }
+        var liste = yayinKart.querySelector('.yn-pano-liste');
+        L.forEach(function (o) {
+          var eylem = [];
+          if (kurucu) {
+            var sil = el('button', { type: 'button', class: 'dugme ikinci', 'aria-label': 'Gönderi #' + o.id + ' sil' }, 'Sil');
+            sil.addEventListener('click', function () { onayla('Gönderi kalıcı silinsin mi?', (o.tur === 'soru' ? 'Soru ve altındaki bütün yanıtlar' : 'Yanıt') + ' kalıcı silinir; geri alınamaz. İşlem kaydına yalnız “gönderi #' + o.id + ' silindi” yazılır.', 'Kalıcı sil', true).then(function (ok) { if (!ok) return; sil.disabled = true; istek('pano-karar', { id: o.id, karar: 'sil' }).then(function () { bildir('Gönderi silindi.'); yukleDurum(); yukleYayin(true); }, function (e) { sil.disabled = false; bildir(hataMetni(e)); }); }); });
+            eylem.push(sil);
+          }
+          liste.appendChild(panoOge(o, eylem));
+        });
+        var eski = yayinKart.querySelector('.yn-pano-daha'); if (eski) eski.remove();
+        if (j.sonraki) { var daha = el('button', { type: 'button', class: 'dugme ikinci yn-pano-daha' }, 'Daha fazla göster'); daha.addEventListener('click', function () { yayinSayfa += 1; yukleYayin(false); }); yayinKart.appendChild(daha); }
+      }, function (e) { yayinKart.appendChild(el('p', { class: 'yn-bos' }, hataMetni(e))); });
+    }
+
+    function suzgecCiz(j) {
+      suzKart.textContent = ''; suzKart.appendChild(el('h2', null, 'Süzgeç kelimeleri'));
+      suzKart.appendChild(el('p', { class: 'yn-acik' }, 'Sunucudaki yerleşik listenin üstüne kendi kelimelerini ekle. Büyük küçük harf ve Türkçe karakter farkı aranmaz. Kelimenin sonuna * koyarsan o kelimeyle başlayan sözcükler de eşleşir.'));
+      var yer = j.yerlesik || {};
+      suzKart.appendChild(el('p', { class: 'yn-acik' }, 'Yerleşik liste: ' + (yer.red || 0) + ' kesin red, ' + (yer.suphe || 0) + ' şüpheli kalıp. Senin eklediklerin: ' + (j.red || []).length + ' ve ' + (j.suphe || []).length + ' (en çok ' + (j.tavan || 200) + ' kelime).'));
+      var kol = el('div', { class: 'yn-g2 yn-g2-esit yn-suz-ikili' });
+      [['red', 'Kesin red', 'Gönderi yayınlanmaz, kuyruğa da girmez; gönderen sakin bir uyarı görür.'], ['suphe', 'Şüpheli', 'Gönderi kuyruğa düşer; sen karar verirsin.']].forEach(function (s) {
+        var kutu = el('div', { class: 'yn-suz-kutu' }, el('h3', null, s[1]), el('p', { class: 'yn-acik' }, s[2]));
+        var L = j[s[0]] || [];
+        if (!L.length) kutu.appendChild(el('p', { class: 'yn-acik' }, 'Eklenmiş kelime yok.'));
+        else {
+          var ul = el('ul', { class: 'yn-kelimeler' });
+          L.forEach(function (w) {
+            var b = el('button', { type: 'button', class: 'yn-kelime', 'aria-label': 'Kelimeyi çıkar: ' + w }, el('span', null, w), el('span', { 'aria-hidden': 'true', class: 'yn-kelime-x' }, '×'));
+            b.addEventListener('click', function () { istek('pano-suzgec', { islem: 'cikar', sinif: s[0], kelime: w }).then(function () { bildir('Kelime çıkarıldı.'); yukleSuzgec(); }, function (e) { bildir(hataMetni(e)); }); });
+            ul.appendChild(el('li', null, b));
+          });
+          kutu.appendChild(ul);
+        }
+        kol.appendChild(kutu);
+      });
+      suzKart.appendChild(kol);
+      var girdi = el('input', { class: 'girdi', type: 'text', maxlength: '40', autocomplete: 'off', spellcheck: 'false' }), sinif = el('select', { class: 'girdi' }, el('option', { value: 'red' }, 'Kesin red'), el('option', { value: 'suphe' }, 'Şüpheli'));
+      var durum = el('p', { class: 'yn-durum', role: 'status' }), ekle = el('button', { type: 'button', class: 'dugme ana' }, 'Ekle');
+      function ekleGonder() {
+        var w = girdi.value.trim(); if (w.length < 2) { durum.textContent = 'En az 2 karakterlik bir kelime yaz.'; return; }
+        ekle.disabled = true;
+        istek('pano-suzgec', { islem: 'ekle', sinif: sinif.value, kelime: w }).then(function () { bildir('Kelime eklendi.'); yukleSuzgec(); }, function (e) { ekle.disabled = false; durum.textContent = e && e.message === 'kelime' ? 'Kelime yalnız harf, rakam, boşluk ve sonda * içerebilir (2-40 karakter).' : e && e.message === 'dolu' ? 'Liste dolu; önce bir kelime çıkar.' : hataMetni(e); });
+      }
+      ekle.addEventListener('click', ekleGonder);
+      girdi.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ekleGonder(); } });
+      suzKart.appendChild(el('div', { class: 'yn-form-izgara' }, alanSatiri('ynSuzKelime', 'Yeni kelime', girdi), alanSatiri('ynSuzSinif', 'Sınıf', sinif)));
+      suzKart.appendChild(el('div', { class: 'dugmeler' }, ekle)); suzKart.appendChild(durum);
+    }
+    function yukleSuzgec() { if (!suzKart) return; istek('pano-suzgec', { islem: 'liste' }).then(suzgecCiz, function (e) { suzKart.appendChild(el('p', { class: 'yn-bos' }, hataMetni(e))); }); }
+
+    yukleDurum(); yukleYayin(true); yukleSuzgec();
+  }
+
+  /* ---- kurucu uyarıları: bekleyen uyarılar şeridi (Genel bakış) + bu cihaza uyarı gönder (Güvenlik) ---- */
+  var UYARI_GIT = { pano_kuyruk: ['pano', 'Panoyu aç'], pano_gizli: ['pano', 'Panoyu aç'], kadro_hata: ['icerik', 'İçeriği aç'], mesaj: ['mesaj', 'Mesajları aç'], yedek_hata: ['', 'Sunucu ve yedek'] };
+  function uyariSeridi(hedef) {
+    istek('uyari-liste').then(function (j) {
+      var L = (j.uyarilar || []).filter(function (u) { return !u.okundu; });
+      if (!L.length || aktif !== 'genel') return;
+      var kart = el('section', { class: 'kart yn-uyari-kart yn-uyari-serit', role: 'region', 'aria-label': 'Bekleyen uyarılar' }, el('h2', null, 'Bekleyen uyarılar · ' + L.length));
+      var ul = el('ul', { class: 'yn-uyari-sira' });
+      L.forEach(function (u) {
+        var git = UYARI_GIT[u.tur] || ['', ''], eylemler = [];
+        if (git[0]) { var g = el('button', { type: 'button', class: 'dugme ikinci' }, git[1]); g.addEventListener('click', function () { istek('uyari-okundu', { id: u.id }).then(function () { sekme(git[0]); }, function () { sekme(git[0]); }); }); eylemler.push(g); }
+        var ok = el('button', { type: 'button', class: 'dugme sade' }, 'Okundu'); ok.addEventListener('click', function () { ok.disabled = true; istek('uyari-okundu', { id: u.id }).then(function () { var li = ok.closest('li'); if (li) li.remove(); if (!ul.children.length) kart.remove(); }, function (e) { ok.disabled = false; bildir(hataMetni(e)); }); });
+        eylemler.push(ok);
+        ul.appendChild(el('li', { class: 'yn-uyari-oge' }, el('div', { class: 'yn-uyari-yazi' }, el('strong', null, u.metin + (u.adet > 1 ? ' (' + u.adet + ')' : '')), el('span', { class: 'yn-acik' }, ' · ' + yerelYaz(u.son))), el('div', { class: 'yn-pano-eylem' }, eylemler)));
+      });
+      kart.appendChild(ul);
+      if (L.length > 1) { var hepsi = el('button', { type: 'button', class: 'dugme sade' }, 'Hepsini okundu yap'); hepsi.addEventListener('click', function () { istek('uyari-okundu', { hepsi: true }).then(function () { kart.remove(); }, function (e) { bildir(hataMetni(e)); }); }); kart.appendChild(el('div', { class: 'dugmeler' }, hepsi)); }
+      hedef.parentNode.insertBefore(kart, hedef.nextSibling);
+    }, function () { /* uç yok ya da yetki yok: şerit çıkmaz */ });
+  }
+  function b64Dizi(b) { var p = '='.repeat((4 - b.length % 4) % 4), r = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+  function cihazTahmin() {
+    var u = navigator.userAgent || '';
+    var tur = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android telefon' : /Windows/.test(u) ? 'Windows bilgisayar' : /Macintosh/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux bilgisayar' : 'Cihaz';
+    var tr = /Edg\//.test(u) ? 'Edge' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : '';
+    return tur + (tr ? ' · ' + tr : '');
+  }
+  function swEtkin(kayit) {
+    if (kayit.active) return Promise.resolve(kayit);
+    var sw = kayit.installing || kayit.waiting;
+    return new Promise(function (coz, red) { if (!sw) { red(new Error('sw')); return; } sw.addEventListener('statechange', function () { if (sw.state === 'activated') coz(kayit); else if (sw.state === 'redundant') red(new Error('sw')); }); });
+  }
+  function uyariCihazKart() {
+    var kart = ekKart('Kurucu uyarıları', 'Önemli bir şey olunca (panoda onay bekleyen gönderi, merkezi atama hatası, yeni mesaj, yedek hatası) bu cihaza anında bildirim gelir. Bildirimde içerik yazmaz; yalnız “panelde bakman gereken bir şey var” der, dokununca panel açılır.');
+    var durum = el('p', { class: 'yn-durum', role: 'status', 'aria-live': 'polite' }), liste = el('div');
+    var ad = el('input', { class: 'girdi', type: 'text', maxlength: '60', value: cihazTahmin(), 'aria-label': 'Bu cihazın adı' });
+    var ac = el('button', { type: 'button', class: 'dugme ana' }, 'Bu cihaza uyarı gönder'), kapat = el('button', { type: 'button', class: 'dugme ikinci', hidden: 'hidden' }, 'Bu cihazda uyarıyı kapat');
+    var destek = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    var mevcut = null;
+    function sec() { return destek ? navigator.serviceWorker.getRegistration('/yonetim/').then(function (r) { return r && r.pushManager ? r.pushManager.getSubscription() : null; }).catch(function () { return null; }) : Promise.resolve(null); }
+    function goster(ozel) {
+      sec().then(function (s) {
+        mevcut = s; ac.hidden = !!s; kapat.hidden = !s; ad.disabled = !!s;
+        if (!destek) durum.textContent = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone ve iPad’de uyarı için önce bu sayfayı Ana Ekrana ekle, sonra ana ekrandaki simgeden aç.' : 'Bu tarayıcı uyarı bildirimini desteklemiyor.';
+        else if (s) durum.textContent = 'Bu cihazda uyarı açık.';
+        else if (window.Notification && Notification.permission === 'denied') durum.textContent = 'Tarayıcıda bu site için bildirim izni kapalı. Adres çubuğundaki kilit simgesinden izin ver.';
+        else durum.textContent = 'Bu cihazda uyarı kapalı.';
+        if (!destek) ac.disabled = true;
+        if (ozel) durum.textContent = ozel;
+        durum.className = 'yn-durum' + (ozel ? ' hata' : '');
+        listele();
+      });
+    }
+    function listele() {
+      istek('uyari-abone', { islem: 'liste', endpoint: mevcut ? mevcut.endpoint : undefined }).then(function (j) {
+        var satirlar = (j.aboneler || []).map(function (a) {
+          var b = el('button', { type: 'button', class: 'dugme sade', 'aria-label': 'Cihazı kaldır: ' + (a.cihaz_adi || 'adsız') }, 'Kaldır');
+          b.addEventListener('click', function () { onayla('Cihaz kaldırılsın mı?', '“' + (a.cihaz_adi || 'Adsız cihaz') + '” artık uyarı almaz.', 'Kaldır', true).then(function (ok) { if (!ok) return; var bu = a.bu && mevcut; (bu ? mevcut.unsubscribe().catch(function () {}) : Promise.resolve()).then(function () { return istek('uyari-abone', { islem: 'kaldir', id: a.id }); }).then(function () { bildir('Cihaz kaldırıldı.'); goster(); }, function (e) { bildir(hataMetni(e)); }); }); });
+          return [(a.cihaz_adi || 'Adsız cihaz') + (a.bu ? ' (bu cihaz)' : ''), a.ad, yerelYaz(a.olusturma), a.son_gonderim ? yerelYaz(a.son_gonderim) : '—', b];
+        });
+        liste.textContent = ''; liste.appendChild(el('h3', null, 'Uyarı alan cihazlar')); liste.appendChild(tabloYap(['Cihaz', 'Hesap', 'Eklendi', 'Son uyarı', ''], satirlar, 'Henüz uyarı alan cihaz yok.'));
+      }, function (e) { liste.textContent = ''; if (e && e.kod !== 404) liste.appendChild(el('p', { class: 'yn-bos' }, e && e.message === 'kapali' ? 'Bildirim anahtarı sunucuda kurulu değil.' : hataMetni(e))); });
+    }
+    ac.addEventListener('click', function () {
+      ac.disabled = true; durum.textContent = 'İzin isteniyor…';
+      Notification.requestPermission().then(function (izin) {
+        if (izin !== 'granted') throw new Error('izin');
+        return navigator.serviceWorker.register('/yonetim/sw-uyari.js', { scope: '/yonetim/' });
+      }).then(swEtkin).then(function (kayit) {
+        return fetch(KOK + 'bildirim/anahtar', { cache: 'no-store', credentials: 'omit' }).then(function (y) { if (!y.ok) throw new Error('anahtar'); return y.json(); }).then(function (a) {
+          return kayit.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64Dizi(a.anahtar) });
+        });
+      }).then(function (s) { return istek('uyari-abone', { islem: 'ekle', endpoint: s.endpoint, cihaz_adi: ad.value.trim() || cihazTahmin() }).catch(function (e) { return s.unsubscribe().catch(function () {}).then(function () { throw e; }); }); })
+        .then(function () { bildir('Bu cihaza uyarı açıldı.'); ac.disabled = false; goster(); }, function (e) {
+          ac.disabled = false;
+          goster(e && e.message === 'izin' ? 'Bildirim izni verilmedi.' : e && (e.message === 'anahtar' || e.message === 'kapali') ? 'Sunucuda bildirim anahtarı kurulu değil.' : e && e.kod ? hataMetni(e) : 'Uyarı açılamadı. Tarayıcı bu cihazda bildirime izin vermiyor olabilir.');
+        });
+    });
+    kapat.addEventListener('click', function () {
+      if (!mevcut) return; kapat.disabled = true; var ep = mevcut.endpoint;
+      mevcut.unsubscribe().catch(function () {}).then(function () { return istek('uyari-abone', { islem: 'kaldir', endpoint: ep }).catch(function (e) { if (!(e && e.kod === 404)) throw e; }); }).then(function () { kapat.disabled = false; bildir('Bu cihazda uyarı kapatıldı.'); goster(); }, function (e) { kapat.disabled = false; durum.textContent = hataMetni(e); });
+    });
+    kart.appendChild(alanSatiri('ynUyariAd', 'Bu cihazın adı', ad));
+    kart.appendChild(el('div', { class: 'dugmeler' }, ac, kapat)); kart.appendChild(durum); kart.appendChild(liste);
+    goster();
     return kart;
   }
 
