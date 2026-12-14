@@ -381,12 +381,32 @@
       cip('Öneriler', turSuz === 'oneri', function () { turSuz = 'oneri'; mesajCiz(); }),
       cip('Sorunlar', turSuz === 'sorun', function () { turSuz = 'sorun'; mesajCiz(); }),
       cip('Yenile', false, mesajlar));
+    var csvB = el('button', { type: 'button', class: 'yn-cip' }, 'CSV indir'); csvB.addEventListener('click', function () { mesajCsv(sonMesajlar.filter(function (m) { return !turSuz || (turSuz === 'sorun' ? !/^(soru|oneri)$/.test(m.tur) : m.tur === turSuz); })); });
+    arac.appendChild(csvB);
     k.appendChild(arac);
     var L = sonMesajlar.filter(function (m) { return !turSuz || (turSuz === 'sorun' ? !/^(soru|oneri)$/.test(m.tur) : m.tur === turSuz); });
     if (!L.length) { k.appendChild(el('p', { class: 'yn-bos' }, mesajKip === 'acik' ? 'Bekleyen mesaj yok.' : 'Mesaj yok.')); return; }
     var liste = el('div', { class: 'yn-liste' });
     L.forEach(function (m) { liste.appendChild(mesajKart(m)); });
     k.appendChild(liste);
+  }
+  /* Bekleme süresi: açık (yeni/okundu) mesajın geldiğinden beri geçen süre; 24 saati geçen "gecikti" olarak işaretlenir.
+     Sunucunun zaman damgası saat dilimi bildirmediği için süre, damga bu cihazın yerel saatiymiş gibi hesaplanır. */
+  function beklemeSure(m) {
+    if (m.durum === 'cevaplandi') return null;
+    var p = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(m.zaman || ''); if (!p) return null;
+    var dk = Math.round((Date.now() - new Date(+p[1], +p[2] - 1, +p[3], +p[4], +p[5]).getTime()) / 60000); if (!isFinite(dk) || dk < 0) dk = 0;
+    var yazi = dk < 60 ? dk + ' dk' : dk < 1440 ? Math.floor(dk / 60) + ' sa ' + (dk % 60) + ' dk' : Math.floor(dk / 1440) + ' gün ' + Math.floor((dk % 1440) / 60) + ' sa';
+    return { dk: dk, yazi: yazi + ' bekliyor', gecikti: dk >= 1440 };
+  }
+  function mesajCsv(L) {
+    var bas = ['No', 'Zaman', 'Tür', 'Durum', 'İlgilenen', 'Ekip notu', 'Mesaj', 'Cevap adresi'];
+    function h(v) { v = String(v == null ? '' : v).replace(/\r?\n/g, ' '); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+    var s = [bas.map(h).join(';')];
+    L.forEach(function (m) { s.push([m.id, m.zaman, TUR[m.tur] || m.tur, DURUM[m.durum] || 'Yeni', m.ilgilenen || '', m.notu || '', m.metin, m.iletisim || ''].map(h).join(';')); });
+    var url = URL.createObjectURL(new Blob(['\ufeff' + s.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));
+    var d = new Date(), a = el('a', { href: url, download: 'mesajlar-' + d.getFullYear() + iki(d.getMonth() + 1) + iki(d.getDate()) + '.csv', hidden: 'hidden' });
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
   }
   function mesajKart(m) {
     var sorun = !/^(soru|oneri)$/.test(m.tur);
@@ -419,7 +439,8 @@
         el('span', { class: 'yn-tur' + (sorun ? ' sorun' : '') }, TUR[m.tur] || m.tur),
         el('span', null, '#' + m.id + ' · ' + m.zaman),
         el('span', { class: 'yn-drm' }, DURUM[m.durum] || 'Yeni'),
-        m.ilgilenen ? el('span', null, 'ilgilenen: ' + m.ilgilenen) : null),
+        m.ilgilenen ? el('span', null, 'ilgilenen: ' + m.ilgilenen) : null,
+        (function () { var b = beklemeSure(m); return b ? el('span', { class: 'yn-bekle' + (b.gecikti ? ' gecikti' : '') }, b.gecikti ? b.yazi + ' · 24 saati geçti' : b.yazi) : null; })()),
       el('p', { class: 'yn-metin' }, m.metin),
       m.iletisim ? el('p', { class: 'yn-acik' }, 'Cevap adresi: ' + m.iletisim) : el('p', { class: 'yn-acik' }, 'E-posta bırakılmamış; cevap verilemez.'),
       m.cihaz ? el('details', null, el('summary', null, 'Cihaz bilgisi'), el('p', { class: 'yn-cihaz' }, m.cihaz)) : null,
@@ -608,7 +629,7 @@
   }
 
   /* ---------- gelir (YALNIZ kurucu; başka rolde bölüm, menü öğesi ve istek hiç oluşturulmaz) ----------
-     VERİ SÖZLEŞMESİ (sunucuda henüz uç YOK; bu sözleşme tek yerde burada tanımlıdır):
+     VERİ SÖZLEŞMESİ (bu sözleşme tek yerde burada tanımlıdır):
        POST yonetim/gelir (gövde yok; diğer yönetim uçları gibi Bearer anahtarı, yalnız rol "kurucu", başkasına 403) →
        { aylar: [{ ay: 'YYYY-AA', tutar_kurus: 123450, abone_yeni: 12, iade_kurus: 0 }, …],   // yalnız geliri/olayı olan aylar yeterli; eksik ay 0 sayılır
          etkin_abone: 140,            // şu an geçerli abonelik sayısı
@@ -616,14 +637,18 @@
          beklenen_30g: { adet: 9, tutar_kurus: 89100 },   // önümüzdeki 30 günde yenilenecek abonelikler
          kdv: 'dahil' | 'haric' }     // tutarların KDV durumu (etiket için)
      Tutarlar kuruş TAMSAYI olarak gelir ve öyle tutulur; yalnız gösterirken liraya çevrilir (tr-TR, 1.234,56 ₺).
-     Uç 404 dönerse (henüz yok) hata değil, boş durum gösterilir. Hiçbir tutar uydurulmaz. */
+     Uç 404 dönerse bölüm ve menü öğesi hiç gösterilmez. Hiçbir tutar uydurulmaz. */
   function gelirMenuKur() {
     if ($('ynGelir')) return;
     BOLUMLER.push('gelir');
     $('ynKayit').parentNode.appendChild(el('section', { id: 'ynGelir', class: 'yn-bolum', hidden: 'hidden' }));
     var b = el('button', { type: 'button', 'data-s': 'gelir', 'data-rol': 'kurucu', title: 'Gelir' }, ikon('para'), el('span', { class: 'yn-yazi' }, 'Gelir'));
     b.addEventListener('click', function () { sekme('gelir'); });
-    document.querySelector('.yn-sekme').appendChild(b);
+    b.hidden = true; document.querySelector('.yn-sekme').appendChild(b);
+    /* Bölüm yalnız sunucu gerçekten yanıt veriyorsa görünür; uç yoksa (404) menü öğesi ve bölüm hiç gösterilmez. */
+    istek('gelir').then(function () { b.hidden = false; }, function (e) {
+      if (e && e.kod === 404) { var s = $('ynGelir'); if (s) s.remove(); b.remove(); var i = BOLUMLER.indexOf('gelir'); if (i >= 0) BOLUMLER.splice(i, 1); } else b.hidden = false;
+    });
   }
   function kurusYaz(k) { return new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format((+k || 0) / 100) + ' ₺'; }
   function liraKisa(k) { return new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(Math.round((+k || 0) / 100)) + ' ₺'; }
@@ -647,13 +672,13 @@
     var bk = j.beklenen_30g && typeof j.beklenen_30g === 'object' ? j.beklenen_30g : { adet: j.beklenen_30g }, bkAdet = pozSayi(bk.adet), bkTutar = pozSayi(bk.tutar_kurus);
     var bos = !top && !iadeTop && !yeniTop && !etkin && !bkAdet && !bkTutar;
     var ortalama = top && yeniTop ? Math.round(top / yeniTop) : 0;
-    var kdv = j.kdv === 'dahil' ? 'KDV dahil' : j.kdv === 'haric' ? 'KDV hariç' : 'KDV dahil/hariç (sunucu henüz bildirmedi)';
+    var kdv = j.kdv === 'dahil' ? 'KDV dahil' : j.kdv === 'haric' ? 'KDV hariç' : 'KDV dahil/hariç (sunucu bildirmedi)';
     k.textContent = '';
     var yen = el('button', { type: 'button', class: 'dugme ikinci' }, 'Yenile'); yen.addEventListener('click', gelir);
     k.appendChild(baslik('Gelir', 'Gelir tutarları · yalnız kurucu görür.', yen));
     k.appendChild(el('section', { class: 'kart yn-cam' }, el('h2', null, 'Bu bölüm ne için?'),
-      el('p', { class: 'yn-gelir-not' }, 'Gelir oluştuğunda aylık tutar, abone ve yenileme sayıları burada görünür.')));
-    if (bos) k.appendChild(el('p', { class: 'yn-bos' }, 'Henüz gelir yok. Gelir oluştuğunda tutarlar burada görünür.'));
+      el('p', { class: 'yn-gelir-not' }, 'Aylık tutar, abone ve yenileme sayıları.')));
+    if (bos) k.appendChild(el('p', { class: 'yn-bos' }, 'Bu dönemde gelir kaydı yok.'));
     k.appendChild(el('div', { class: 'yn-g4 yn-gelir-kart' },
       bigKart('para', kurusYaz(bu.tutar), 'Bu ay gelir', AY_KISA[bu.z.getMonth()] + ' ' + bu.z.getFullYear()),
       bigKart('para', kurusYaz(top), 'Son 12 ay toplamı', 'Aylık ortalama: ' + kurusYaz(Math.round(top / 12))),

@@ -502,3 +502,6 @@ html[data-yn-tema="koyu"] body.yn{--kart-golge-ust:inset 0 1px 0 rgba(255,255,25
   .yn-sekme button:not([aria-current="page"]):hover,.yn-dar-dugme:hover{background:color-mix(in srgb,var(--vurgu) 12%,var(--yuzey));color:var(--yazi)}
 }
 .yn-sekme button:not([aria-current="page"]):focus-visible{background:color-mix(in srgb,var(--vurgu) 12%,var(--yuzey));color:var(--yazi)}
+/* Mesaj bekleme süresi: 24 saati geçen mesaj uyarı rengiyle */
+.yn-bekle{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid var(--cizgi);background:var(--yuzey2);color:var(--yazi2);font-size:.875rem;font-weight:600}
+.yn-bekle.gecikti{border-color:var(--uyari-kenar);background:var(--uyari-zemin);color:var(--yazi)}
