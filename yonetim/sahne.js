@@ -111,10 +111,10 @@
   }
 
   function ayarla() {
-    var calis = !AZ && !document.hidden && odakta && !kayiyor;
+    var calis = !AZ && !ic && !document.hidden && odakta && !kayiyor;   /* panel içindeyken süs durağan: tek soluk kare, işlemci boşta */
     if (calis && !calisiyor) { calisiyor = true; sonT = 0; if (!raf) raf = requestAnimationFrame(kare); }
     else if (!calis && calisiyor) { calisiyor = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
-    if (AZ) { seviye = ic ? 0.5 : 1; konumla(0); ciz(); }
+    if (AZ || ic) { seviye = ic ? 0.5 : 1; konumla(AZ ? 0 : zaman); ciz(); }
     else if (!calis && !kareSay) ciz();   /* hiç çizilmediyse (odaksız açılış) tek durağan kare */
   }
 
@@ -130,7 +130,7 @@
   });
   document.addEventListener('visibilitychange', ayarla);
   if (mq) { var degis = function () { AZ = mq.matches; ayarla(); }; if (mq.addEventListener) mq.addEventListener('change', degis); else if (mq.addListener) mq.addListener(degis); }
-  if (window.MutationObserver) new MutationObserver(function () { var y = document.body.classList.contains('yn-icerde'); if (y !== ic) { ic = y; if (AZ) { seviye = ic ? 0.5 : 1; ciz(); } } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  if (window.MutationObserver) new MutationObserver(function () { var y = document.body.classList.contains('yn-icerde'); if (y !== ic) { ic = y; ayarla(); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   /* tema değişince (düğme ya da cihaz tercihi) renkleri yeniden oku; durağan çizimde hemen yeniden çiz */
   function temaDegisti() { renkOku(); if (!calisiyor) ciz(); }
