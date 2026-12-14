@@ -461,11 +461,16 @@
     if (CM.ekran.aktif() === 'kadro') CM.ekran.yenile();
     is.then(function () { if (ekranAcik()) CM.ekran.yenile(); });
   }
+  function gecmisDonem(tercih) {
+    if (!tercih || !/^\d{4}-\d{2}-\d{2}$/.test(tercih.bit || '')) return false;
+    return T.iso(new Date()) > tercih.bit;
+  }
   function uyariKutusu(kap) {
     var tercih = veri.tercih || {}, kaynak = veri.kaynak, adres = httpsMi(kaynak) ? kaynak : (kaynak && httpsMi(kaynak.sayfa) ? kaynak.sayfa : null);
     kap.appendChild(ui.bilgi(el('div', { class: 'ka-uyari' },
       el('p', el('b', 'Tercihler yalnız ÖSYM AİS’te yapılır. '), 'Bu liste resmî kılavuzdan otomatik hazırlanır; tercih etmeden önce kılavuzdaki koşulları mutlaka kontrol et.'),
-      tercih.metin ? el('p', 'Tercih tarihleri: ' + tercih.metin) : null,
+      gecmisDonem(tercih) ? el('p', el('b', 'Bu liste geçmiş dönemin (' + donemAd(veri.donem) + ') listesidir; tercih süresi bitti. '), 'Yeni dönem ÖSYM’de yayınlanınca liste burada kendiliğinden yenilenir.')
+        : tercih.metin ? el('p', 'Tercih tarihleri: ' + tercih.metin) : null,
       adres ? el('p', disBag(adres, 'Resmî kılavuz sayfası')) : null), 'uyari'));
   }
   function taze(kap) {
@@ -596,7 +601,7 @@
     if (!veri) return null;
     var P = profilAl(), S = satirlar(P), say = { aday: 0, kararsiz: 0, eksik: 0 };
     S.forEach(function (s) { if (s.sonuc) say[s.sonuc.sinif]++; });
-    return { donem: veri.donem, sonGuncelleme: veri.sonGuncelleme, toplam: S.length, aday: say.aday, kararsiz: say.kararsiz, eksik: say.eksik, dolu: P.dolu };
+    return { donem: veri.donem, gecmis: gecmisDonem(veri.tercih), sonGuncelleme: veri.sonGuncelleme, toplam: S.length, aday: say.aday, kararsiz: say.kararsiz, eksik: say.eksik, dolu: P.dolu };
   }
 
   var kayit = { kod: 'kadro', ad: 'Merkezi atama', kisaAd: 'Atama', simge: 'bina', sira: 131, grup: 'daha', ciz: ciz, gizli: false };

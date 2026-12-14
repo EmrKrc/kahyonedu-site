@@ -313,7 +313,7 @@ function pushIsle() {
         uyan = fark.filter(function (i) { return uyabilir(i, d.profil || {}, bugun); }).length;
         d.ilanlar = il.ilanlar.map(function (i) { return i.id; });
       }
-      if (kd && kd.donem && d.kadroDonem !== kd.donem) { kadroYeni = true; d.kadroDonem = kd.donem; }
+      if (kd && kd.donem && d.kadroDonem !== kd.donem) { kadroYeni = !(kd.tercih && /^\d{4}-\d{2}-\d{2}$/.test(kd.tercih.bit || '') && bugun > kd.tercih.bit); d.kadroDonem = kd.donem; }
       var parca = [];
       if (yeni) parca.push(yeni + ' yeni kamu ilanı' + (uyan ? ', ' + uyan + ' tanesi sana uyabilir' : ''));
       if (kadroYeni) parca.push('Yeni merkezi atama listesi yayımlandı');

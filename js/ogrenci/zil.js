@@ -50,7 +50,8 @@
       }
     }
     var o = CM.kadro && CM.kadro.ozet ? CM.kadro.ozet() : null;
-    if (o && g.kadro !== o.donem) {
+    if (o && o.gecmis && g.kadro !== o.donem) { g.kadro = o.donem; }   // geçmiş dönem 'yeni' sayılmaz
+    if (o && !o.gecmis && g.kadro !== o.donem) {
       say += 1;
       L.push({ metin: 'Yeni merkezi atama listesi: ' + CM.kadro.donemAd(o.donem), alt: o.dolu ? (o.aday ? 'Bilgilerine göre ' + o.aday + ' kadro aday görünüyor; bunlar kesin uygunluk değildir.' : 'Bilgilerine göre aday görünen kadro yok; kararsız olanlara da bak.') : 'Bilgilerini girersen kadrolar sana göre ayrılır.', simge: 'bina', ekran: 'kadro' });
     }
