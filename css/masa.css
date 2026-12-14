@@ -1183,6 +1183,21 @@ html{scrollbar-gutter:stable}
   .ks-logo svg > circle.lg-hale{transform-box:fill-box;transform-origin:center;animation:lgHale 3.9s ease-out .95s infinite}
   [data-gizli] .marka svg *,[data-gizli] .ks-logo-k svg *,[data-gizli] .ks-logo svg *,.lg-dur svg *{animation-play-state:paused!important}
 }
+@media (prefers-reduced-motion:no-preference){
+  /* Küçük logolar (yan menü 36 px, üst çubuk 32 px): aynı dalga, daha belirgin genlik; mühürden hale de yayılır */
+  .marka > svg g circle,.ks-logo-k svg g circle{opacity:.7;animation-name:lgNoktaK}
+  .marka > svg > circle:not(.lg-hale),.ks-logo-k svg > circle:not(.lg-hale){animation-name:lgMuhurK}
+  .marka > svg > circle.lg-hale,.ks-logo-k svg > circle.lg-hale{transform-box:fill-box;transform-origin:center;animation:lgHaleK 3.9s ease-out .95s infinite}
+}
+@media (prefers-reduced-motion:no-preference){
+  /* Açılış sahnesindeki dizüstü kapağı logosu */
+  .belir > svg g circle{fill:#FFFFFF;opacity:.7;transform-box:fill-box;transform-origin:center;animation:lgNoktaK 3.9s ease-in-out infinite}
+  .belir > svg g circle:nth-child(2){animation-delay:.15s}.belir > svg g circle:nth-child(3){animation-delay:.3s}.belir > svg g circle:nth-child(4){animation-delay:.45s}.belir > svg g circle:nth-child(5){animation-delay:.6s}.belir > svg g circle:nth-child(6){animation-delay:.75s}
+  .belir > svg > circle:not(.lg-hale){transform-box:fill-box;transform-origin:center;animation:lgMuhurK 3.9s ease-in-out .9s infinite}
+}
+@keyframes lgNoktaK{0%{opacity:.7;transform:scale(1)}6%{opacity:1;transform:scale(1.8)}13%,100%{opacity:.7;transform:scale(1)}}
+@keyframes lgMuhurK{0%{transform:scale(1)}5%{transform:scale(1.7)}12%,100%{transform:scale(1)}}
+@keyframes lgHaleK{0%{opacity:.8;transform:scale(1)}15%{opacity:0;transform:scale(3.4)}100%{opacity:0;transform:scale(3.4)}}
 @keyframes lgNokta{0%{opacity:.8;transform:scale(1)}6%{opacity:1;transform:scale(1.25)}13%,100%{opacity:.8;transform:scale(1)}}
 @keyframes lgMuhur{0%{transform:scale(1)}5%{transform:scale(1.35)}12%,100%{transform:scale(1)}}
 @keyframes lgHale{0%{opacity:.7;transform:scale(1)}15%{opacity:0;transform:scale(3.6)}100%{opacity:0;transform:scale(3.6)}}
@@ -1231,3 +1246,25 @@ button.yan-tum:hover{background:var(--yuzey2)}
   html[data-yan="dar"] button.yan-tum span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   html[data-yan="dar"] button.yan-tum{justify-content:center;padding:0}
 }
+
+/* Kart hareketi, kalan kartlar (14.12): masa içi .kart, sayı kutuları, not kutuları, ana sayfa yazı bandı, nasıl kartları aynı dili alır.
+   İstisnalar: form kutuları (.tk-form, .tk-dyb-kutu: içine yazılıyor), karekod, panel giriş kartı. */
+.kart:not(.tk-form):not(.yn-giris),.tk-ozet-kutu,.kr-kutu,.kt,.ks-yaz,.ks-tur-qr-kap{transition:transform .2s ease-out,box-shadow .2s ease-out,border-color .2s ease-out,background-color .2s ease-out}
+@media (hover:hover){
+  .kart:not(.tk-form):not(.yn-giris):hover,.tk-ozet-kutu:hover,.kr-kutu:hover,.kt:hover,.ks-yaz:hover,.ks-tur-qr-kap:hover{transform:translateY(-2px);box-shadow:0 8px 20px var(--golge);border-color:color-mix(in srgb,var(--ana) 38%,var(--cizgi))}
+}
+@media (prefers-reduced-motion:reduce){
+  .kart:not(.tk-form):not(.yn-giris),.tk-ozet-kutu,.kr-kutu,.kt,.ks-yaz,.ks-tur-qr-kap{transition:border-color .2s ease-out,background-color .2s ease-out}
+  .kart:hover,.tk-ozet-kutu:hover,.kr-kutu:hover,.kt:hover,.ks-yaz:hover,.ks-tur-qr-kap:hover{transform:none!important;box-shadow:none!important}
+}
+
+/* Menü ve bağlantı hareketi (14.12): seçili olmayan öğede yumuşak hap zemini belirir, yazı koyulaşır; klavye odağı aynı görünüm + halka.
+   Metin bağlantılarında alt çizgi yumuşakça gelir. Yalnız hover:hover; azaltılmış harekette yalnız renk. */
+.yan-oge,.ks-nav-dugme,.sekme,.daha-sabit{transition:background-color .18s ease-out,color .18s ease-out,border-color .18s ease-out}
+.ks-baglar a,.diger a,.ust a:not(.marka):not(.dugme),.ns-ust a:not(.dugme),.vl-ust a:not(.dugme),.ogr-ust a:not(.dugme){text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:color .18s ease-out,text-decoration-color .18s ease-out}
+@media (hover:hover){
+  .yan-oge:not([aria-current="page"]):hover,.ks-nav-dugme:not([aria-current]):hover,.sekme[aria-selected="false"]:hover,.sekme:not([aria-selected]):hover{background:color-mix(in srgb,var(--vurgu) 12%,var(--yuzey));color:var(--yazi)}
+  .ks-baglar a:hover,.diger a:hover,.ust a:not(.marka):not(.dugme):hover,.ns-ust a:not(.dugme):hover,.vl-ust a:not(.dugme):hover,.ogr-ust a:not(.dugme):hover{text-decoration-color:currentColor}
+}
+.yan-oge:not([aria-current="page"]):focus-visible,.ks-nav-dugme:not([aria-current]):focus-visible,.sekme:focus-visible{background:color-mix(in srgb,var(--vurgu) 12%,var(--yuzey));color:var(--yazi);outline:3px solid var(--odak);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.ks-baglar a,.diger a,.ust a,.ns-ust a,.vl-ust a,.ogr-ust a{transition:color .18s ease-out}}

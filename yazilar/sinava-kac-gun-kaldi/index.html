@@ -41,6 +41,8 @@
   ul{padding-left:22px}
   .ust{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
   .ust a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+  .ust a:not(.marka){text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:color .18s ease-out,text-decoration-color .18s ease-out}
+  @media (hover:hover){.ust a:not(.marka):hover,.diger a:hover{text-decoration-color:currentColor}}
   .marka{gap:10px;color:var(--yazi)}
   .marka svg{width:34px;height:34px;flex:none;display:block}
   .sag{display:flex;align-items:center;gap:8px}

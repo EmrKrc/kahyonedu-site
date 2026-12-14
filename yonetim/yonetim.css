@@ -496,3 +496,9 @@ html[data-yn-tema="koyu"] body.yn{--kart-golge-ust:inset 0 1px 0 rgba(255,255,25
   .yn .yn-say:hover,.yn .yn-say:active,.yn .yn-mesaj:hover,.yn .yn-mesaj:active,.yn .yn-grafik-kap:hover,.yn .yn-bolum .kart.yn-cam:not(.yn-suz):hover,.yn .yn-kisa-oge:active{transform:none!important;box-shadow:none!important}
   .yn .dugme:hover,.yn .dugme:active,.yn .yn-menu-dugme:hover,.yn .yn-menu-dugme:active,.yn .yn-cip:hover,.yn .yn-cip:active,.yn .yn-dar-dugme:hover,.yn .yn-dar-dugme:active,.yn .yn-kisa-oge:hover,.yn .yn-kisa-oge:active,.yn .yn-sekme button:active,.yn .yn-goster:active{transform:none!important;box-shadow:none!important}
 }
+
+/* Menü hareketi (14.12): seçili olmayan sekmede yumuşak hap zemini, yazı koyulaşır; klavye odağı aynı + halka. */
+@media (hover:hover){
+  .yn-sekme button:not([aria-current="page"]):hover,.yn-dar-dugme:hover{background:color-mix(in srgb,var(--vurgu) 12%,var(--yuzey));color:var(--yazi)}
+}
+.yn-sekme button:not([aria-current="page"]):focus-visible{background:color-mix(in srgb,var(--vurgu) 12%,var(--yuzey));color:var(--yazi)}

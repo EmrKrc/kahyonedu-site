@@ -28,7 +28,13 @@
   }
   function pencereAcik() {
     try { if (CM.ui && CM.ui.pencereAcik && CM.ui.pencereAcik()) return true; } catch (e) { /* yok say */ }
-    return !!document.querySelector('dialog[open], [role="dialog"], [aria-modal="true"]');
+    /* Karşılama (ana sayfa) katmanı da role=dialog'dur ama içinde yazılmış bir şey yoksa yenilemek güvenlidir: yalnız ana sayfada bekleyen telefon eski sürümde takılı kalmasın. */
+    var L = document.querySelectorAll('dialog[open], [role="dialog"], [aria-modal="true"]');
+    for (var i = 0; i < L.length; i++) {
+      if (L[i].id === 'karsilama') { var dolu = false, G = L[i].querySelectorAll('input,textarea'); for (var j = 0; j < G.length; j++) if (G[j].value) dolu = true; if (!dolu) continue; }
+      return true;
+    }
+    return false;
   }
   /* Cihazlar arası eşitleme bir gönderim ya da birleştirme yaparken sayfa yenilenmez (CM.esitle.mesgul). */
   function esitleSuruyor() { try { return !!(CM.esitle && CM.esitle.mesgul && CM.esitle.mesgul()); } catch (e) { return false; } }

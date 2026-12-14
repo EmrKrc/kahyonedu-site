@@ -221,6 +221,7 @@ self.addEventListener('fetch', function (olay) {
   if (istek.method !== 'GET') return;
   var adres = new URL(istek.url);
   if (!kendiKaynagi(adres)) return;                       // dış kaynak: dokunma, önbelleğe alma
+  if (/\/surum\.js$/.test(adres.pathname) && istek.cache === 'no-store') return;   // otomatik güncelleme yayındaki sürümü sorar: önbellekten değil doğrudan ağdan
   if (/\/bakim\.json$/.test(adres.pathname)) return;       // bakım bayrağı: hiç önbelleğe alınmaz, doğrudan ağa (çevrimdışıyken istek düşer, kutu çıkmaz)
   var kapsam = new URL(self.registration.scope).pathname;
   var kapsamda = adres.pathname.indexOf(kapsam) === 0;
