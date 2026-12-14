@@ -1839,14 +1839,15 @@
     var kart = ekKart('Kurucu uyarıları', 'Önemli bir şey olunca (panoda onay bekleyen gönderi, merkezi atama hatası, yeni mesaj, yedek hatası) bu cihaza anında bildirim gelir. Bildirimde içerik yazmaz; yalnız “panelde bakman gereken bir şey var” der, dokununca panel açılır.');
     var durum = el('p', { class: 'yn-durum', role: 'status', 'aria-live': 'polite' }), liste = el('div');
     var ad = el('input', { class: 'girdi', type: 'text', maxlength: '60', value: cihazTahmin(), 'aria-label': 'Bu cihazın adı' });
+    var deneme = el('button', { type: 'button', class: 'dugme ikinci', hidden: 'hidden' }, 'Deneme bildirimi gönder');
     var ac = el('button', { type: 'button', class: 'dugme ana' }, 'Bu cihaza uyarı gönder'), kapat = el('button', { type: 'button', class: 'dugme ikinci', hidden: 'hidden' }, 'Bu cihazda uyarıyı kapat');
     var destek = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
     var mevcut = null;
     function sec() { return destek ? navigator.serviceWorker.getRegistration('/yonetim/').then(function (r) { return r && r.pushManager ? r.pushManager.getSubscription() : null; }).catch(function () { return null; }) : Promise.resolve(null); }
     function goster(ozel) {
       sec().then(function (s) {
-        mevcut = s; ac.hidden = !!s; kapat.hidden = !s; ad.disabled = !!s;
-        if (!destek) durum.textContent = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone ve iPad’de uyarı için önce bu sayfayı Ana Ekrana ekle, sonra ana ekrandaki simgeden aç.' : 'Bu tarayıcı uyarı bildirimini desteklemiyor.';
+        mevcut = s; ac.hidden = !!s; kapat.hidden = !s; deneme.hidden = !s; ad.disabled = !!s;
+        if (!destek) durum.textContent = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone ve iPad’de uyarı yalnız ana ekrana eklenmiş panelde çalışır. Chrome’da sağ üstteki Paylaş › Ana Ekrana Ekle (Safari’de alttaki Paylaş › Ana Ekrana Ekle), sonra paneli ana ekrandaki simgeden aç.' : 'Bu tarayıcı uyarı bildirimini desteklemiyor.';
         else if (s) durum.textContent = 'Bu cihazda uyarı açık.';
         else if (window.Notification && Notification.permission === 'denied') durum.textContent = 'Tarayıcıda bu site için bildirim izni kapalı. Adres çubuğundaki kilit simgesinden izin ver.';
         else durum.textContent = 'Bu cihazda uyarı kapalı.';
@@ -1881,12 +1882,19 @@
           goster(e && e.message === 'izin' ? 'Bildirim izni verilmedi.' : e && (e.message === 'anahtar' || e.message === 'kapali') ? 'Sunucuda bildirim anahtarı kurulu değil.' : e && e.kod ? hataMetni(e) : 'Uyarı açılamadı. Tarayıcı bu cihazda bildirime izin vermiyor olabilir.');
         });
     });
+    deneme.addEventListener('click', function () {
+      deneme.disabled = true; durum.className = 'yn-durum'; durum.textContent = 'Gönderiliyor…';
+      istek('uyari-abone', { islem: 'deneme' }).then(function (j) {
+        durum.textContent = 'Deneme gönderildi (' + j.cihaz + ' cihaz). Bir dakika içinde bildirim gelmeli; panel açıksa uygulamadan çık, kilit ekranına bak.';
+        setTimeout(function () { deneme.disabled = false; listele(); }, 15000);
+      }, function (e) { deneme.disabled = false; durum.className = 'yn-durum hata'; durum.textContent = e && e.message === 'cihaz_yok' ? 'Bu hesapta uyarı alan cihaz yok.' : hataMetni(e); });
+    });
     kapat.addEventListener('click', function () {
       if (!mevcut) return; kapat.disabled = true; var ep = mevcut.endpoint;
       mevcut.unsubscribe().catch(function () {}).then(function () { return istek('uyari-abone', { islem: 'kaldir', endpoint: ep }).catch(function (e) { if (!(e && e.kod === 404)) throw e; }); }).then(function () { kapat.disabled = false; bildir('Bu cihazda uyarı kapatıldı.'); goster(); }, function (e) { kapat.disabled = false; durum.textContent = hataMetni(e); });
     });
     kart.appendChild(alanSatiri('ynUyariAd', 'Bu cihazın adı', ad));
-    kart.appendChild(el('div', { class: 'dugmeler' }, ac, kapat)); kart.appendChild(durum); kart.appendChild(liste);
+    kart.appendChild(el('div', { class: 'dugmeler' }, ac, deneme, kapat)); kart.appendChild(durum); kart.appendChild(liste);
     goster();
     return kart;
   }
