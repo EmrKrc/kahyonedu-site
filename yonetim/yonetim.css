@@ -255,7 +255,7 @@ body[data-sunucu="bekle"] .yn-led{background:var(--durum-bekle)}
 .yn-islem-liste li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--cizgi)}
 .yn-islem-liste li:first-child{border-top:0}
 .yn-islem-ad{font-weight:700;color:var(--vurgu-yazi)}
-.yn-islem-ne{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yn-islem-ne{overflow-wrap:anywhere;line-height:1.4}
 .yn-islem-z{color:var(--yazi2);font-size:.875rem;white-space:nowrap}
 
 /* ---- mesajlar ---- */
