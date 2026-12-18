@@ -11,7 +11,7 @@
       { ad: 'İlk gün: masanı kur', m: [
         'İlk açılışta altı kısa adımlık bir tanıtım görürsün; sonra sınavını, sınav tarihini ve günlük çalışma hedefini seçersin.',
         'Her adımı atlayabilirsin. Hepsini sonradan Ayarlar’dan değiştirirsin.',
-        'Adın, okulun, telefonun, e-postan ve doğum tarihin sorulmaz. Hesap açman gerekmez.',
+        'Masana bir ad yazarsın; gerçek adın olması gerekmez, takma ad olur. Okulun, telefonun, e-postan ve doğum tarihin sorulmaz. Hesap açman gerekmez.',
         'Telefonda alttaki çubuktan, bilgisayarda soldaki menüden ekranlar arasında gezersin. Telefonda diğer ekranlar “Daha” altındadır.',
         'Daha › Masayı tanı: sınavına göre en çok işine yarayan ekranlar, her ekranın ne işe yaradığı ve masanın bağlandığı adresler. Tanıtımı oradan yeniden açarsın.'
       ] },
@@ -40,7 +40,7 @@
         'Hedefini net olarak yazarsın (örnek: Türkçe 30 net). Hedef ekranı “şu anki durum” olarak son üç denemenin ortalamasını gösterir.'
       ] },
       { ad: 'Yanlış defteri ve 4 durak', m: [
-        'Testler › Yanlış defteri: test kaydındaki yanlışlarını ya da “Yanlış ekle” ile tek tek sorularını yazarsın. İstersen sorunun fotoğrafını eklersin; fotoğraf yalnız cihazında durur, yedeğe girmez.',
+        'Testler › Yanlış defteri: test kaydındaki yanlışlarını ya da “Yanlış ekle” ile tek tek sorularını yazarsın. İstersen sorunun fotoğrafını eklersin. Tam boyutlu fotoğraf yalnız cihazında durur; küçültülmüş kopyası yedeğe girer (yer sınırına sığanlar).',
         'Yanlışın nedenini seçersin: bilgi eksiği, kavram karıştı, işlem hatası, dikkat ya da okuma, süre yetmedi, tahmin.',
         'Her yanlış dört durak geçer: bugün, 1 gün sonra, 1 hafta sonra (kendi sorunu yeniden çözersin) ve 1 ay sonra son kontrol. Durak tarihlerini tekrar yöntemi ayarlar. Yine yanlış yaparsan ya da tahminle bulursan döngü baştan başlar.',
         'İlk durakta “kitabından bu konuya benzer bir soru bul, sayfasını yaz” denir. Masa soru önermez, soru çözmez ve ders anlatmaz; düşünmeni kolaylaştırır.'
@@ -146,7 +146,7 @@
       { ad: 'Takvime hatırlatma ekleme', m: [
         'Haftalık plan ekranının altındaki “Takvimine hatırlatma ekle” kartından, haftalık planın ve Pazar akşamı özet hatırlatması için bir takvim dosyası (.ics) indirirsin.',
         'Telefonda indirilen dosyaya dokunup “Takvime ekle”yi seçersin; bilgisayarda dosyayı takvim uygulamanda açarsın. Hatırlatmayı takvim uygulaman yapar.',
-        'Çalışma Masası bildirim göndermez ve bu dosyayla ilgili hiçbir şey kaydetmez. Planı değiştirirsen dosyayı yeniden indirirsin; olaylar aynı kimlikle güncellenir.'
+        'Masadayım bildirim göndermez ve bu dosyayla ilgili hiçbir şey kaydetmez. Planı değiştirirsen dosyayı yeniden indirirsin; olaylar aynı kimlikle güncellenir.'
       ] },
       { ad: 'Cihazlarım (telefon, tablet, bilgisayar)', m: [
         'İsteğe bağlıdır. Ayarlar › Cihazlarım › “Cihaz bağla”. Bir kez bağlarsın; sana bir bağlantı kodu ve karekod gösterilir.',
@@ -172,19 +172,24 @@
         'Geri yüklemek için Ayarlar › Verin › “Yedekten geri yükle”ye basıp dosyayı seçersin.',
         'Geri yükleme, cihazdaki öğrenci kayıtlarının yerine yedektekileri yazar ve geri alınamaz. Emin değilsen önce buradaki kayıtların yedeğini al.',
         'Birden fazla profil varsa yedek yalnız o anda açık olan profilin kayıtlarını kapsar; her profil kendi yedeğini almalıdır.',
-        'Yanlış defterindeki soru fotoğraflarının küçültülmüş kopyası yedeğe de girer; yedekten dönersen fotoğraflar da gelir (yer sınırına sığanlar).'
+        'Yanlış defterindeki soru fotoğraflarının ve ders programının küçültülmüş kopyası yedeğe de girer; yedekten dönersen fotoğraflar da gelir (yer sınırına sığanlar). Tam boyutlu hâli yalnız çekildiği cihazda kalır.'
       ] },
       { ad: 'Kardeşler aynı telefonda: profiller', m: [
         'Ayarlar › Bu cihazdaki profiller: her kardeş için ayrı profil açarsınız. Her profilin kayıtları, planı, yanlış defteri, soru fotoğrafları, mektupları ve ayarları ayrı durur; profiller birbirinin kayıtlarını görmez (her profilin kendi şifresi vardır). Şu anki kayıtların “ilk profil” olarak aynen kalır, hiçbiri silinmez ya da taşınmaz.',
         'Birden fazla profil varsa masa her açılışta “Kim çalışıyor?” diye sorar. Her profil 4 haneli bir şifreyle açılır; şifreyi kimseyle paylaşma. Şifre dosyaları şifrelemez: yalnız masayı açarken yanlışlıkla ya da merakla bakmayı engeller; telefonun ekran kilidi yerine geçmez.',
         'İstersen Ayarlar’dan “Parmak izi / yüzle aç”ı açabilirsin (cihazın destekliyorsa görünür). Parmak izin ya da yüzün bize gelmez; tanımayı cihazın kendisi yapar. Şifren yedek olarak kalır.',
-        'Profiline bir resim de koyabilirsin: Ayarlar’da “Resmini seç” ile hazır ikonlardan birini seç ya da kendi fotoğrafını ekle. Fotoğrafın yalnız bu cihazda durur; kimseye gönderilmez, yedeğe ve eşitlemeye de girmez.',
+        'Profiline bir resim de koyabilirsin: Ayarlar’da “Resmini seç” ile hazır ikonlardan birini seç ya da kendi fotoğrafını ekle. Fotoğrafın kimseye gönderilmez ve paylaştığın özete girmez. Cihazında küçültülür; yedek dosyana girer, cihazların bağlıysa kilitli olarak diğer cihazına da gelir.',
         'Masaya bir süre dokunmazsan profil yeniden şifre ister (Ayarlar’da 5 dakika, 10 dakika, 30 dakika ya da 1 saat seçebilirsin). Odak sayacı çalışırken ve video oynarken kilitlenmez.',
         'Şifreni unutursan geri getirilemez; kayıtların gizli kalsın diye başka bir profil de yenileyemez. Tek yol profili silip yedekten geri yüklemektir; bu yüzden düzenli yedek al. Profil silmek her zaman senden açık onay ister.'
       ] },
       { ad: 'Erişilebilirlik', m: [
         'Ayarlar › Görünüm: tema olarak “Yüksek kontrast” (siyah zemin, beyaz yazı, sarı vurgu) ve “Yazı boyutu: Büyük” seçilebilir. Cihazının “hareketi azalt” ayarı açıksa masa animasyonları azalır.',
         'Ayarlar › Erişilebilirlik › Sesli okuma: açarsan üst çubukta “Bu ekranı sesli oku” düğmesi çıkar. Okuma cihazının kendi Türkçe sesiyle yapılır; hiçbir şey dışarı gönderilmez. Ses cihazda (yerel) üretiliyorsa internet gerekmez; cihazındaki Türkçe ses internet kullanıyorsa internetsizken çalışmayabilir, masa bunu ekranda söyler. Cihazında Türkçe ses yoksa masa bunu açıkça söyler; başka dilde bir sesle Türkçe okutmaz.'
+      ] },
+      { ad: 'Rengi nasıl değiştiririm?', m: [
+        'Ayarlar › Görünüm › Renk: dört seçenek var (Lavanta, Gök ve şeftali, Adaçayı ve bal, Klasik). Dokununca hemen değişir; açık ve koyu temada geçerlidir.',
+        'Yeni kurulan masa Lavanta ile açılır. Önceden kullanıyorsan renklerin Klasik olarak aynı kaldı; istersen yenilerinden birini seçersin.',
+        'Cihazlarını bağladıysan seçtiğin renk onlarda da aynı olur. Veli ve öğretmen sayfalarının rengi kendi ayarlarından ayrıca seçilir.'
       ] },
       { ad: 'Kayıtların nerede durur?', m: [
         'Bütün kayıtların bu cihazda, bu tarayıcının içinde durur. Aynı telefonu paylaşan kardeşler için her profil ayrı bir kayıt alanıdır.',
@@ -224,7 +229,7 @@
         'Yalnız öğrencinin açık bıraktığı satırlar gider: haftalık süre grafiği, dinlenme günleri, ders süreleri, bir süredir bakılmayan dersler, konu ilerlemesi, deneme gidişi (yalnız toplam net), haftalık test toplamı, ek çalışma durumu ve (varsa) dışarıdan aldığı derslerin haftalık süresi.',
         '“Zorlanılan konular” satırı yalnız öğretmene gönderilebilir.',
         'Hiç gitmeyenler: notlar ve hâl notları, video adresleri, ilan profili, tek tek test kayıtları ve saat saat çalışma dökümü.',
-        'Ad, okul, telefon gibi kimlik bilgileri zaten hiç sorulmaz. Özet, öğrencinin adıyla ilgisi olmayan rastgele bir kimlik taşır.',
+        'Okul, telefon, e-posta gibi kimlik bilgileri hiç sorulmaz. Özet rastgele bir kimlik ve öğrencinin masaya yazdığı adı (takma ad olabilir) taşır; adı özette görmek istemiyorsan masana takma ad ver.',
         'Özet bir anlık görüntüdür: hazırlandığı andaki durumu taşır. Kimse öğrenciyi canlı izleyemez.'
       ] },
       { ad: 'Özet ne zaman güncellenir?', m: [
@@ -247,7 +252,7 @@
     ] },
     { kod: 'veli', ad: 'Veli', alt: 'Çocuğunuzun paylaştığı özeti nasıl görürsünüz?', bolumler: [
       { ad: 'Bağlanma', sirali: true, m: [
-        'Çocuğunuz kendi Çalışma Masası’nda “Paylaş › Velime” ile bir bağlantı ya da karekod hazırlar.',
+        'Çocuğunuz kendi Masadayım uygulamasında “Paylaş › Velime” ile bir bağlantı ya da karekod hazırlar.',
         'Bağlantıya dokunursunuz ya da karekodu telefonunuzun kamerasıyla okutursunuz. Özet veli sayfasında açılır.',
         '“Kaydet”e basarsanız özet sizin cihazınızda saklanır. Kaydetmezseniz sayfayı kapatınca gider.',
         'Bağlantı açılmazsa kopyalayıp veli sayfasındaki kutuya yapıştırabilirsiniz.',
@@ -323,7 +328,7 @@
       ] }
     ] },
     { kod: 'sss', ad: 'Sık sorulanlar', alt: 'Farkımız ve en çok sorulan sorular.', bolumler: [
-      { ad: 'Çalışma Masası’nın farkı nedir?', m: [
+      { ad: 'Masadayım’ın farkı nedir?', m: [
         'Ücretsiz. Hesap ve reklam yok.',
         'Masa soruyu çözmez, ders anlatmaz. Çalışmanı, tekrarını ve yanlışlarını düzenler; düşünmeyi sen yaparsın, masa kolaylaştırır.',
         'Kayıtların, fotoğrafların ve mektupların cihazında durur; hesap istenmez. İstersen başka cihazınla kilitli olarak eşitlersin; biz içini okuyamayız.',
@@ -333,8 +338,8 @@
       { ad: 'Telefon değişirse ne olur?', m: [
         'Kayıtlar eski cihazda kalır; yeni cihaza kendiliğinden geçmez.',
         'Eski cihazda Ayarlar › Verin › “Yedek al” ile dosyayı indirip kendine gönder.',
-        'Yeni cihazda Çalışma Masası’nı açıp “Yedekten geri yükle” ile dosyayı seç.',
-        'Cihazların bağlıysa yedeğe gerek kalmaz: yeni cihazda “Başka cihazımdaki masamı getir” ile bağlantı kodunu okutursun. Soru fotoğrafları taşınmaz.'
+        'Yeni cihazda Masadayım’ı açıp “Yedekten geri yükle” ile dosyayı seç.',
+        'Cihazların bağlıysa yedeğe gerek kalmaz: yeni cihazda “Başka cihazımdaki masamı getir” ile bağlantı kodunu okutursun. Soru fotoğraflarının küçültülmüş kopyası da gelir (yer sınırına sığanlar).'
       ] },
       { ad: 'İnternet yoksa çalışır mı?', m: [
         'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. İlk açılışta 1 MB’tan az (yaklaşık 800 KB) veri iner (sıkıştırılmış hâliyle; yayındaki dosyaların boyutları toplanarak hesaplandı). Yeni bir sürüm yayımlanınca uygulama dosyaları (yaklaşık 0,7 MB) bir kez yeniden iner.',
@@ -376,7 +381,7 @@
   function kisaOzet(rol) {
     var I = CM.karsilama && CM.karsilama.ICERIK;
     if (!I) return document.createDocumentFragment();
-    var kart = el('section', { class: 'kart ns-kisa', 'aria-labelledby': 'nsKisaBaslik' }, el('h2', { id: 'nsKisaBaslik', class: 'kart-baslik' }, 'Kahyon Çalışma Masası'), el('p', null, I.ana));
+    var kart = el('section', { class: 'kart ns-kisa', 'aria-labelledby': 'nsKisaBaslik' }, el('h2', { id: 'nsKisaBaslik', class: 'kart-baslik' }, 'Masadayım'), el('p', null, I.ana));
     var soz = el('ul', { class: 'ns-liste' });
     I.soz.forEach(function (m) { soz.appendChild(el('li', null, m)); });
     kart.appendChild(el('h3', null, 'Sözümüz')); kart.appendChild(soz);
@@ -398,8 +403,8 @@
     var kutular = {};
     var giris = el('section', { class: 'kart ns-giris' },
       el('p', null, rol === 'ogrenci'
-        ? 'Çalışma Masası’nın nasıl çalıştığı burada kısa maddelerle anlatılır. Velin ve öğretmenin için olan bölümler de aynı sayfadadır; istersen onlara gösterebilirsin.'
-        : 'Çalışma Masası’nın nasıl çalıştığı burada kısa maddelerle anlatılır. Öğrenci, veli ve öğretmen bölümleri aynı sayfadadır.'),
+        ? 'Masadayım’ın nasıl çalıştığı burada kısa maddelerle anlatılır. Velin ve öğretmenin için olan bölümler de aynı sayfadadır; istersen onlara gösterebilirsin.'
+        : 'Masadayım’ın nasıl çalıştığı burada kısa maddelerle anlatılır. Öğrenci, veli ve öğretmen bölümleri aynı sayfadadır.'),
       el('nav', { class: 'ns-atla', 'aria-label': 'Bölümlere git' }));
     kap.appendChild(kisaOzet(rol));
     kap.appendChild(giris);
@@ -455,7 +460,7 @@
         CM.sorun ? CM.sorun.dugme({ sinif: 'dugme ana' }) : null,
         el('a', { class: 'dugme ikinci', href: (CM.KOK || '../') + 'yenilikler/' }, 'Yenilikler ve bilinen sorunlar')));
     kap.appendChild(ilet);
-    kap.appendChild(el('p', { class: 'ikincil ns-son' }, 'Kahyon Çalışma Masası · reklamsız' + (CM.SURUM_AD ? ' · sürüm ' + CM.SURUM_AD : '')));
+    kap.appendChild(el('p', { class: 'ikincil ns-son' }, 'Masadayım · Bir Kahyon projesi · reklamsız' + (CM.SURUM_AD ? ' · sürüm ' + CM.SURUM_AD : '')));
   }
 
   CM.nasil = { ciz: ciz, GRUPLAR: GRUPLAR };

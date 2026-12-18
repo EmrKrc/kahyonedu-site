@@ -40,8 +40,12 @@
       if (h) setTimeout(function () { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }, 650);
     });
     document.body.appendChild(d);
-    var bekle = false;
-    function guncelle() { bekle = false; var acik = window.scrollY > window.innerHeight * 0.9 && !document.querySelector('dialog[open]:not(.ks)'); d.classList.toggle('gorunur', acik); d.tabIndex = acik ? 0 : -1; }
+    var bekle = false, onceki = window.scrollY, yon = 0;
+    function guncelle() { bekle = false; var y = window.scrollY, f = y - onceki;
+      /* aşağı okurken sağdaki artıların üstünü örtmez: yukarı kaydırınca ya da sayfanın en altında belirir (19.12) */
+      if (Math.abs(f) > 6) { yon = f > 0 ? 1 : -1; onceki = y; }
+      var dip = y + window.innerHeight >= document.documentElement.scrollHeight - 48;
+      var acik = y > window.innerHeight * 0.9 && (yon < 0 || dip) && !document.querySelector('dialog[open]:not(.ks)'); d.classList.toggle('gorunur', acik); d.tabIndex = acik ? 0 : -1; }
     window.addEventListener('scroll', function () { if (!bekle) { bekle = true; requestAnimationFrame(guncelle); } }, { passive: true });
     window.addEventListener('resize', guncelle);
     guncelle();

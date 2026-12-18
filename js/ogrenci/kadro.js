@@ -479,7 +479,6 @@
     var bilgi = [donemAd(veri.donem), veri.ozet && veri.ozet.toplamKadro != null ? binTr(veri.ozet.toplamKadro) + ' kadro' : null, veri.ozet && veri.ozet.toplamKontenjan != null ? binTr(veri.ozet.toplamKontenjan) + ' kontenjan' : null].filter(Boolean).join(' · ');
     kap.appendChild(el('p', { class: 'ikincil ka-taze' }, el('b', bilgi), ' · Son güncelleme: ' + (iso ? T.trTarih(iso, { yil: true }) + saat : 'bilinmiyor') + (kayitliKopya ? ' (cihazdaki son kopya)' : '') + '.',
       kayitliKopya ? ' ' : null, kayitliKopya ? el('button', { type: 'button', class: 'dugme sade kucuk', onclick: function () { ac(true); } }, 'Şimdi güncelle') : null));
-    if (veri.aciklama) kap.appendChild(el('p', { class: 'ikincil' }, veri.aciklama));
   }
 
   function listeEkrani(kap) {

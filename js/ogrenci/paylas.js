@@ -227,7 +227,7 @@
       ui.kutu('dikkat', 'Yalnız güvendiğin kişiye gönder', 'Bu bağlantıyı açan herkes bu özeti görür.'),
       CM.ozetCiz.paylasKutu({
         baglanti: akis.baglanti, siz: false,
-        baslik: 'Kahyon Çalışma Masası · haftalık özet',
+        baslik: 'Masadayım · haftalık özet',
         metin: akis.kime === 'veli' ? 'Bu haftaki çalışma özetim:' : 'Bu haftaki çalışma özetim (öğretmenim için):'
       }),
       ui.neden('Bu bağlantı şu anki özetindir; her hafta yenisini gönderirsin.', 'Bağlantıyı kendi seçtiğin yoldan (mesaj, e-posta ya da karekod) sen gönderirsin; uygulama kimseye bir şey göndermez. Özet, adresin # işaretinden sonraki parçasında durur ve sunucuya gitmez. Kendiliğinden güncellenmez.', { ad: 'Bağlantı nereye gider?' }),
@@ -328,7 +328,7 @@
         el('li', ui.simge('bilgi', { boyut: 20 }), el('span', 'Sen göndermedikçe kimse yeni bir şey göremez.')),
         el('li', ui.simge('bilgi', { boyut: 20 }), el('span', 'Karşı taraftan kayıtlı özetlerini silmesini isteyebilirsin; veli sayfasının ayarlarında bunun düğmesi var.'))), { ad: 'Gönderdiğim bağlantı ne olur?' }),
       ui.akordeon('Paylaşım kimliğimi yenile', [
-        el('p', 'Özetlerin, karşı tarafta aynı öğrencinin haftaları olarak birleşsin diye rastgele bir kimlik taşır (adınla ilgisi yoktur). Yenilersen bundan sonra göndereceğin özetler yeni bir öğrenci gibi görünür; eski kayıtlarla bağı kopar.'),
+        el('p', 'Özetlerin, karşı tarafta aynı öğrencinin haftaları olarak birleşsin diye rastgele bir kimlik taşır (kimliğin adınla ilgisi yoktur). Özette masana yazdığın ad da görünür; görünmesini istemiyorsan Ayarlar › Profiller’den adını bir takma adla değiştir. Yenilersen bundan sonra göndereceğin özetler yeni bir öğrenci gibi görünür; eski kayıtlarla bağı kopar.'),
         el('p', { class: 'ikincil' }, 'Daha önce gönderdiğin bağlantılar yine açılır; yenilemek onları silmez.'),
         el('div', { class: 'dugmeler' }, ui.dugme('Kimliği yenile', { tur: 'ikinci', simge: 'tekrar', tikla: kimlikYenile }))
       ]));

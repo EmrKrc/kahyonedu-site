@@ -1,6 +1,6 @@
 /* Kahyon Çalışma Masası · karşılama sayfası (css/karsilama.css ile birlikte).
    İlk ziyarette açılış sahnesinden ÖNCE gösterilir; "Hakkında" bağlantısıyla istenen zaman yeniden açılır.
-   Yalnız bugün kodda var olan özellikler yazılır; olmayanın yanına "Yakında" etiketi konur (özellik açılınca `yakinda` işareti kaldırılır).
+   Yalnız bugün kodda var olan özellikler yazılır; olmayanın yanına "Planlandı" etiketi konur (özellik açılınca `y` işareti kaldırılır).
    Kayıt gerekmez; görüldü bilgisi cihazda (CM.veri.hizli) tutulur. Dış istek yok; karekod yerel üretilir (CM.qr).
    CM.karsilama.ac({anahtar, rol, son}) → Promise (kapanınca çözülür) · CM.karsilama.ICERIK (nasil.js kısa özet için). */
 (function () {
@@ -31,7 +31,7 @@
     { b: 'Süre, hedef ve hatırlatma', m: 'Çalışma süreni, hedef netini ve haftalık planını tutarsın; takvimine hatırlatma ekleyebilirsin.' }
   ];
 
-  /* y: true → bugün henüz yok, "Yakında" etiketi alır. */
+  /* y: true → bugün henüz yok, "Planlandı" etiketi alır. */
   var ROLLER = [
     { kod: 'ogrenci', ad: 'Öğrenciyim', baslik: 'Öğrenci için', ozet: 'Öğrenci: bugün hangi derse bakacağını görür; konu, test ve denemelerini tek yerde tutar.', m: [
       { t: 'Bugün senin dersin: uzun süredir bakmadığın ders öne çıkar. Son kararı sen verirsin.' },
@@ -57,15 +57,15 @@
       { t: 'Sınıf ya da tek öğrenci açma ve öğrencilere ek çalışma önerme.' },
       { t: 'Zorlanan öğrenciye sessizce ek çalışma verirsiniz; öğrencinin ekranında sıradan bir ek çalışma gibi görünür.', y: true }
     ] },
-    { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', ozet: 'Okul yöneticisi: öğretmen hesapları okulun e-postasıyla onaylanır; ücretsiz, reklamsız, öğrenci bilgisi satılmaz.', m: [
-      { t: 'Öğretmen hesaplarının okulun resmî e-postasıyla onaylanması; okulun haberi olmadan kimse öğretmen olamayacak.', y: true },
+    { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', ozet: 'Okul yöneticisi: öğretmen ekranı ücretsiz ve reklamsız; öğrenci bilgisi satılmaz. Öğretmen hesabı doğrulaması planlandı, bugün yok.', m: [
+      { t: 'Öğretmen hesaplarının okulun resmî e-postasıyla doğrulanması; bugün öğretmen ekranı hesap istemez, doğrulama yoktur.', y: true },
       { t: 'Öğretmen ekranı hep ücretsizdir; okul için sözleşme ya da ödeme yoktur. Öğrenci masası da ücretsiz. Reklam yoktur. Öğrenci bilgisi satılmaz, kimseyle paylaşılmaz.' },
       { t: 'Öğrenciler birbirini görmez ve sıralamaz; puan tablosu ve öğrenciler arası mesaj yoktur. Öğrencinin paylaştığı özeti, bağlantıyı gönderdiği kişi görür; bu yüzden yalnız güvendiği kişiye gönderir.' },
       { t: 'Rehber öğretmenleriniz, öğrencinin paylaştığı güçlü yanlar ve ilgi alanlarıyla görüşmeye hazırlanabilir. Veli toplantısı için aşağıda yazdırılabilir tek sayfa var.' }
     ] }
   ];
 
-  /* Sık sorulanlar: uygulamanın bugünkü gerçeğine göre. y: true → bugün henüz yok, "Yakında" etiketi alır. */
+  /* Sık sorulanlar: uygulamanın bugünkü gerçeğine göre. y: true → bugün henüz yok, "Planlandı" etiketi alır. */
   var SSS = {
     ogrenci: [
       { q: 'Hesap açmam gerekir mi?', a: 'Hayır. Hesap ya da e-posta gerekmez; adresi açar, kullanmaya başlarsın. İstersen kayıtlarını başka cihazınla kilitli olarak eşitlersin; 18 yaşından küçüksen bunu velinle birlikte açarsın.' },
@@ -126,10 +126,10 @@
       { q: 'Kurumsal anlaşma ya da ödeme gerekir mi?', a: 'Öğretmen ekranı ücretsizdir; okul için sözleşme, kayıt ya da ödeme yoktur. Öğrenci masası da ücretsiz.' },
       { q: 'Rehber öğretmenlerimiz güçlü yanları ve ilgi alanlarını nasıl kullanır?', a: 'Öğrenci özetini rehber öğretmene de paylaşabilir. Bu bölümler görüşmeye başlamak için bir zemin sağlar; bir test ya da tanı değildir.' },
       { q: 'Öğrenciler birbirinin bilgisini görür mü?', a: 'Hayır. Öğrenciler birbirini görmez ve sıralamaz; puan tablosu ve öğrenciler arası mesaj yoktur.' },
-      { q: 'MEB genelgesiyle nasıl bir arada kullanılır?', a: 'Çalışma Masası öğrencinin kendi çalışma aracıdır; okulun resmî ödev ve duyuru kanalının yerine geçmez. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; mesajlaşma grubundan ek çalışma gönderilmez (MEB 2026-2027 genelgesi).' },
-      { q: 'Öğretmen hesapları nasıl doğrulanır?', a: 'Okulun resmî e-postasıyla onay yakında. Bugün öğretmen ekranı hesap gerektirmez.', y: true },
+      { q: 'MEB genelgesiyle nasıl bir arada kullanılır?', a: 'Masadayım öğrencinin kendi çalışma aracıdır; okulun resmî ödev ve duyuru kanalının yerine geçmez. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; mesajlaşma grubundan ek çalışma gönderilmez (MEB 2026-2027 genelgesi).' },
+      { q: 'Öğretmen hesapları doğrulanıyor mu?', a: 'Bugün hayır: öğretmen ekranı hesap gerektirmez, bu yüzden doğrulama da yoktur. Okulun resmî e-postasıyla doğrulama planlandı.', y: true },
       { q: 'Hangi sınavları kapsıyor?', a: 'Ortaokulda LGS, lisede YKS ve MSÜ; mezun ve yetişkinler için KPSS, ALES, DGS, YDS ve AGS.' },
-      { q: 'Okuldaki telefon kuralıyla çelişir mi?', a: 'Hayır. Çalışma Masası evde, öğrencinin kendi zamanında kullanılır; okulda telefon kuralınız aynen sürer.' },
+      { q: 'Okuldaki telefon kuralıyla çelişir mi?', a: 'Hayır. Masadayım evde, öğrencinin kendi zamanında kullanılır; okulda telefon kuralınız aynen sürer.' },
       { q: 'Farklı ihtiyacı olan öğrenciler kullanabilir mi?', a: 'Evet. Ayarlar’dan yazı büyütülür ve tema seçilir; cihazda hareketi azaltma tercihi açıksa canlandırmalar durur. Ekran okuyucular için başlıklar ve etiketler eklenmiştir.' },
       { q: 'Bir sorun ya da öneriyi nereye iletiriz?', a: 'Her sayfanın sık sorulanlar bölümündeki “Bize yaz” ile calisma@kahyon.com.tr adresine yazabilirsiniz. Ekibimiz ilgilenir; en geç 24 saat içinde cevap veririz.' }
     ]
@@ -152,7 +152,7 @@
     'Ücretsiz, reklamsız. Masa hiçbir şirkete satılmaz.',
     'Öğrencinin bilgileri satılmaz, kimseyle paylaşılmaz. Kayıtlar öğrencinin cihazında durur; neyi kime göstereceğine öğrenci karar verir; 18 yaşından küçükse velisiyle birlikte.',
     'Herkes kendi yolunda: öğrenciler birbirini görmez ve sıralamaz; puan tablosu ve öğrenciler arası mesaj yok.',
-    'Hedefimiz: Kahyon’un eğitim vakfını kurmak. Çalışma Masası hiçbir zaman satılmayacak; vakıf kurulunca masa ve öğrenci desteği onun çatısı altında sürecek.',
+    'Hedefimiz: Kahyon’un eğitim vakfını kurmak. Masadayım hiçbir zaman satılmayacak; vakıf kurulunca masa ve öğrenci desteği onun çatısı altında sürecek.',
     'Doğru bilgi: sınav tarihleri ve ilanlar resmî kaynaktan gelir; uydurma bilgi, söz ya da vaat yoktur.'
   ];
 
@@ -208,12 +208,12 @@
     'Masa ücretsizdir; veli ve okuldan para alınmaz. Reklam ve uygulama içi satış hiç olmaz: öğrencinin dikkati satılan bir şeye dönüşmez; masa, çalışmak için var.',
     'Hesap zorunlu değildir; kayıtlar öğrencinin cihazında durur. İleride hesap açan öğrencinin bilgisi de satılmaz, kimseyle paylaşılmaz. Paylaşım, öğrencinin kendi hazırladığı bağlantıyla olur.',
     'Kıyaslama çoğu zaman çalışma isteğini değil kaygıyı artırır. Her öğrenci yalnız kendi gidişatını görür.',
-    'Çalışma Masası, Kahyon’un eğitim projesinin ilk adımıdır. İlerleyen yıllarda kuracağımız vakfın hedefi, imkânı kısıtlı gençlere de açık vakıf okulları ve bir vakıf üniversitesidir. Masa vakfın güvencesine girince bu sözler tek bir kişinin ya da şirketin kararına bağlı kalmaz; kalıcı olur.',
+    'Masadayım, Kahyon’un eğitim projesinin ilk adımıdır. İlerleyen yıllarda kuracağımız vakfın hedefi, imkânı kısıtlı gençlere de açık vakıf okulları ve bir vakıf üniversitesidir. Masa vakfın güvencesine girince bu sözler tek bir kişinin ya da şirketin kararına bağlı kalmaz; kalıcı olur.',
     'Yanlış bir tarih ya da yanlış bir bilgi, aylarca emeği boşa çıkarabilir. Bu yüzden sınav tarihlerini ÖSYM ve MEB takviminden, ilanları resmî kaynaktan alırız; günün sözünün kaynağı yazılıdır. Kesin olmayanı kesinmiş gibi göstermeyiz; başvurudan önce resmî duyuruyu okumanı her zaman hatırlatırız.'
   ];
   var MEKTUP = [
     'Ben de sınavlara hazırlandım. En zor anlarımdan biri, masaya oturup “bugün hangi dersten başlayacağım?” sorusuna cevap bulamamaktı. Sevdiğim derse kayıyor, ötekini erteliyordum; emeğimin nereye gittiğini göremiyordum.',
-    'Çalışma Masası’nı bunun için kurduk. Her gün nereden başlayacağını göstersin, emeğin kaybolmasın, ama düşünmek ve karar vermek hep sende kalsın.',
+    'Masadayım’ı bunun için kurduk. Her gün nereden başlayacağını göstersin, emeğin kaybolmasın, ama düşünmek ve karar vermek hep sende kalsın.',
     'Herkesin dershaneye, özel derse imkânı yok; biliyorum. Bu yüzden masa ücretsiz. Reklam yok, bu masa hiçbir şirkete satılmayacak, bilgilerin senin cihazında duracak.',
     'Hedefimiz büyük: bir gün bu masayı, imkânı kısıtlı gençlere de açık bir eğitim vakfının çatısı altına taşımak.',
     'Sana kolay gelsin. Yolun açık olsun.'
@@ -253,7 +253,7 @@
   function logo(sinif) { var s = el('span', { class: sinif, 'aria-hidden': 'true' }); s.innerHTML = LOGO; return s; }
   function adres() { return CM.KOK && /^https?:/.test(CM.KOK) ? CM.KOK : (window.location.origin + window.location.pathname.replace(/(veli|ogretmen|nasil)\/(index\.html)?$/, '')); }
   function qrYap(url, boyut) {
-    var k = el('span', { class: 'ks-qr', role: 'img', 'aria-label': 'Çalışma Masası adresinin karekodu' });
+    var k = el('span', { class: 'ks-qr', role: 'img', 'aria-label': 'Masadayım adresinin karekodu' });
     var svg = CM.qr && CM.qr.svg ? CM.qr.svg(url, { kenar: 2, boyut: boyut, duzey: 'M' }) : null;
     if (svg) k.innerHTML = svg; else k.hidden = true;
     return k;
@@ -436,7 +436,7 @@
     var hareket = !hareketsiz();
     var k = el('div', { class: 'ks-sahne', 'aria-hidden': 'true' });
     k.innerHTML = sahneSvg(hareket, vakitBul());
-    var ol = el('ol', { class: 'ks-akis', 'aria-label': 'Çalışma Masası nasıl işler' });
+    var ol = el('ol', { class: 'ks-akis', 'aria-label': 'Masadayım nasıl işler' });
     var li = SAHNE_ADIM.map(function (t, i) { var x = el('li', null, el('span', { class: 'ks-akis-no', 'aria-hidden': 'true' }, String(i + 1)), el('span', null, t)); ol.appendChild(x); return x; });
     var svg = k.querySelector('svg'), saat = null, gizli = null;
     /* Sürekli oynayan çizim (SMIL) ana iş parçacığında her karede stil/yerleşim hesaplatır. 3 tur oynadıktan sonra çizim son karede (her şey görünür) durur;
@@ -534,7 +534,7 @@
       var onceki = document.activeElement;
       var y0 = window.pageYOffset || 0;
       var gizliDinle = null;
-      var kok = el('div', { id: 'karsilama', class: 'ks', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Kahyon Çalışma Masası tanıtımı' });
+      var kok = el('div', { id: 'karsilama', class: 'ks', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Masadayım tanıtımı' });
       var ic = el('div', { class: 'ks-ic' });
       /* "Geç" düğmeleri okunan sekmeye göre değişir: Veli → veli sayfası, Öğretmen → öğretmen ekranı, öğrenci sekmeleri → masa.
          Gidilecek yer bulunduğumuz sayfaysa karşılama kapanır; değilse o sayfaya gidilir (veli öğretmen ekranına yönlendirilmez). */
@@ -556,10 +556,10 @@
       SAYFALAR.forEach(function (x) {
         var d = el('button', { type: 'button', class: 'ks-nav-dugme' }, x[1]);
         d.addEventListener('click', function () { sayfaAc(x[0], true); });
-        navDugme[x[0]] = d; nav.appendChild(d);
+        navDugme[x[0]] = d; if (x[0] !== 'ana') nav.appendChild(d);   // ana sayfaya soldaki logo götürür
       });
       kok.appendChild(el('div', { class: 'ks-bar' }, el('div', { class: 'ks-bar-ic' },
-        el('button', { type: 'button', class: 'ks-bar-ad', 'aria-label': 'Ana sayfa' }, logo('ks-logo-k'), el('span', null, 'Kahyon', el('span', { class: 'ks-bar-alt' }, ' Çalışma Masası'))),
+        el('button', { type: 'button', class: 'ks-bar-ad', 'aria-label': 'Ana sayfa' }, logo('ks-logo-k'), el('span', null, 'Masadayım', el('span', { class: 'ks-bar-alt' }, ' · Kahyon'))),
         nav, el('div', { class: 'ks-bar-sag' }, CM.veri && CM.veri.temaDugmesi ? CM.veri.temaDugmesi() : null, gec))));
       kok.querySelector('.ks-bar-ad').addEventListener('click', function () { sayfaAc('ana', true); });
       kok.appendChild(ic);
@@ -587,7 +587,7 @@
         var ul = el('ul', { class: 'ks-madde' });
         L.forEach(function (m) {
           var li = el('li', null, el('span', null, m.t || m));
-          if (m.y) li.appendChild(el('span', { class: 'ks-yakinda' }, 'Yakında'));
+          if (m.y) li.appendChild(el('span', { class: 'ks-yakinda' }, 'Planlandı'));
           ul.appendChild(li);
         });
         return ul;
@@ -604,7 +604,7 @@
         L.forEach(function (x, i) {
           var id = 'ksSk' + (++skSay), no = ('0' + (i + 1)).slice(-2);
           var cvp = el('p', null, x.a);
-          if (x.y) cvp.appendChild(el('span', { class: 'ks-yakinda' }, 'Yakında'));
+          if (x.y) cvp.appendChild(el('span', { class: 'ks-yakinda' }, 'Planlandı'));
           var dug = el('button', { type: 'button', 'aria-expanded': 'false', 'aria-controls': id },
             el('span', { class: 'ks-sk-no' }, no), el('span', { class: 'ks-sk-q' }, x.q), el('span', { class: 'ks-sk-arti', 'aria-hidden': 'true' }));
           var kart = el('article', { class: 'ks-sk-k' }, dug, el('div', { class: 'ks-sk-ic', id: id }, el('div', null, cvp)));
@@ -622,7 +622,7 @@
       function bizeYaz() {
         var ADR = 'calisma@kahyon.com.tr';
         var d = CM.sorun ? CM.sorun.dugme({ sinif: 'dugme ana', ad: 'Bize yaz', ekran: 'tanitim' })
-          : el('a', { class: 'dugme ana', href: 'mailto:' + ADR + '?subject=' + encodeURIComponent('Çalışma Masası') }, 'Bize yaz');
+          : el('a', { class: 'dugme ana', href: 'mailto:' + ADR + '?subject=' + encodeURIComponent('Masadayım') }, 'Bize yaz');
         return el('div', { class: 'ks-yaz' },
           el('div', null, el('h3', null, 'Sorunun cevabı burada yok mu?'),
             el('p', null, 'Soru, öneri ya da bir sorun: hepsini tek yerden yaz. Sık gelen soruları bu listeye ekleriz.')),
@@ -667,13 +667,13 @@
         }
         son.appendChild(el('nav', { class: 'ks-baglar', 'aria-label': 'Diğer sayfalar' },
           grup('Sınavlar', [[(CM.KOK || '') + 'kpss-calisma-programi/', 'KPSS çalışma programı'], [(CM.KOK || '') + 'yks-calisma-programi/', 'YKS çalışma programı'], [(CM.KOK || '') + 'lgs-calisma-programi/', 'LGS çalışma programı']]),
-          grup('Masa', [[(CM.KOK || '') + 'nasil/', 'Nasıl kullanılır?'], [(CM.KOK || '') + 'yazilar/', 'Masa Bülteni (yazılar)'], [(CM.KOK || '') + 'yenilikler/', 'Yenilikler ve bilinen sorunlar']]),
+          grup('Masa', [[(CM.KOK || '') + 'nasil/#' + (kod === 'veli' ? 'veli' : kod === 'ogretmen' || kod === 'yonetici' ? 'ogretmen' : 'ogrenci'), 'Nasıl kullanılır?'], [(CM.KOK || '') + 'yazilar/', 'Masa Bülteni (yazılar)'], [(CM.KOK || '') + 'yenilikler/', 'Yenilikler ve bilinen sorunlar']]),
           grup('Veli ve öğretmen', [[(CM.KOK || '') + 'veli/', 'Veli sayfası'], [(CM.KOK || '') + 'ogretmen/', 'Öğretmen ekranı']]),
           grup('Güven', [[(CM.KOK || '') + 'gizlilik/', 'Gizlilik ve KVKK'], [(CM.KOK || '') + 'kullanim/', 'Kullanım koşulları']])));
         /* Sosyal: yalnız iki logo düğmesi (yazısız; adı aria-label ve title'da) */
         function sosyal(ad, href, etiket, svg) { var a = el('a', { class: 'ks-sosyal-dugme', href: href, target: '_blank', rel: 'noopener', 'aria-label': etiket + ', yeni sekmede açılır', title: etiket }); a.innerHTML = svg; return a; }
         son.appendChild(el('div', { class: 'ks-sosyal' }, el('span', { class: 'ks-sosyal-yazi' }, 'Bizi takip et'),
-          sosyal('ig', 'https://www.instagram.com/kahyon_masa', 'Instagram’da Kahyon Masa', '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>'),
+          sosyal('ig', 'https://www.instagram.com/kahyon_masa', 'Instagram’da Masadayım', '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>'),
           sosyal('li', 'https://www.linkedin.com/company/kahyon', 'LinkedIn’de Kahyon', '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8.3" r="1.3" fill="currentColor"/><path d="M6.9 10.6h2.2V17H6.9z" fill="currentColor"/><path d="M11 10.6h2.1v.9c.4-.7 1.2-1.1 2.2-1.1 1.9 0 2.7 1.2 2.7 3.1V17h-2.2v-3.1c0-.9-.3-1.5-1.1-1.5-.9 0-1.5.6-1.5 1.7V17H11z" fill="currentColor"/></svg>')));
         return son;
       }
@@ -770,7 +770,7 @@
       function simge(ad) { var s = el('span', { class: 'ks-fark-simge', 'aria-hidden': 'true' }); s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + SIMGE[ad] + '</svg>'; return s; }
       var FARK = [
         { s: 'reklam', b: 'Reklam yok', m: 'Ekranda reklam, açılır satış penceresi ya da ödül avı yok.' },
-        { s: 'hesap', b: 'Hesap gerekmez', m: 'E-posta ya da telefon numarası istemez; adını yazıp başlarsın.' },
+        { s: 'hesap', b: 'Hesap gerekmez', m: 'E-posta, telefon numarası ya da kimlik istemez; yalnız masana bir ad (takma ad olur) yazıp başlarsın.' },
         { s: 'sende', b: 'Kayıtlar sende', m: 'Çalışmaların cihazında durur. Cihazlarını bağlasan bile kilitli gider; biz okuyamayız.' },
         { s: 'indir', b: 'İndirmen gerekmez', m: 'Tarayıcıda açılır. İstersen ana ekrana eklersin; internet yokken de çalışır.' },
         { s: 'bagli', b: 'Her cihazda aynı masa', m: 'Telefon, tablet ve bilgisayar tek karekodla bağlanır; nerede kaldıysan oradan sürer.' }
@@ -805,8 +805,10 @@
         s.appendChild(el('div', { class: 'ks-hero' },
           el('div', { class: 'ks-hero-yazi' },
             el('div', { class: 'ks-ust' }, logo('ks-logo'), el('p', { class: 'ks-ust-etiket' }, 'Reklamsız · Hesap gerekmez · Kayıtların sende')),
-            el('h1', { class: 'ks-h1 ks-h1-buyuk', tabindex: '-1' }, 'Kahyon Çalışma Masası'),
+            el('h1', { class: 'ks-h1 ks-h1-buyuk', tabindex: '-1' }, 'Masadayım'),
+            el('p', { class: 'ks-urun' }, 'Bir Kahyon projesi'),
             el('p', { class: 'ks-ana' }, ANA),
+            el('p', { class: 'ks-gecis' }, 'Adımız artık Masadayım. Adres, kayıtların ve şifren aynı.'),
             el('p', { class: 'ks-amac' }, 'Amacımız: her öğrencinin, nereden başlayacağını bilerek ve kimseyle kıyaslanmadan, kendi masasında düzenli çalışabilmesi.'),
             (function () { var d = el('div', { class: 'ks-hero-dugme' }); var g1 = gecis2('ana'), a = el('button', { type: 'button', class: 'dugme ana' }, g1.ad); a.addEventListener('click', g1.f); var b = el('button', { type: 'button', class: 'dugme ikinci' }, 'Sınavları incele'); b.addEventListener('click', function () { sayfaAc('sinav', true); }); d.appendChild(a); d.appendChild(b); return d; })()),
           el('div', { class: 'ks-hero-sahne' }, sh.sahne, sh.adimlar)));
@@ -937,7 +939,7 @@
       ROLLER.forEach(function (r) { CIZ[r.kod] = rolSayfa(r.kod); });
 
       CIZ.soz = function (s) {
-        s.appendChild(baslik('Sözümüz', 'Bu masa kimseye satılmaz', 'Çalışma Masası’nı neden böyle kurduğumuzu, her sözün arkasındaki nedenle birlikte anlatıyoruz.'));
+        s.appendChild(baslik('Sözümüz', 'Bu masa kimseye satılmaz', 'Masadayım’ı neden böyle kurduğumuzu, her sözün arkasındaki nedenle birlikte anlatıyoruz.'));
         var ul = el('ul', { class: 'ks-soz-liste' });
         SOZ.forEach(function (x, i) { ul.appendChild(el('li', { class: 'ks-kart' }, el('h3', null, x), el('p', null, SOZ_NEDEN[i] || ''))); });
         s.appendChild(ul);
@@ -980,7 +982,7 @@
       }
 
       /* ---- yazdırılabilir tek sayfa ---- */
-      var yz = el('div', { class: 'ks-yazdir' }, el('div', { class: 'ks-yz-ust' }, logo('ks-logo'), el('div', null, el('p', { class: 'ks-yz-ad' }, 'Kahyon Çalışma Masası'), el('p', null, ANA))));
+      var yz = el('div', { class: 'ks-yazdir' }, el('div', { class: 'ks-yz-ust' }, logo('ks-logo'), el('div', null, el('p', { class: 'ks-yz-ad' }, 'Masadayım'), el('p', null, ANA))));
       yz.appendChild(el('h2', null, 'Sözümüz'));
       var yul = el('ul', null); SOZ.forEach(function (x) { yul.appendChild(el('li', null, x)); }); yz.appendChild(yul);
       yz.appendChild(el('h2', null, 'Kimler için?'));

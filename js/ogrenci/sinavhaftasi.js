@@ -141,7 +141,7 @@
         el('div', { class: 'yigin sik' },
           el('p', 'Yetişkinlerde en az 7 saat, gençlerde 8–10 saat önerilir; ihtiyaç kişiden kişiye değişir.'),
           el('small', { class: 'kt-kaynak' }, 'Kaynak: genel sağlık önerileri.')),
-        { neden: 'Gece geç saatte çalışırken Çalışma Masası seni bir kez, yargılamadan hatırlatır; karar her zaman senindir.' }));
+        { neden: 'Gece geç saatte çalışırken Masadayım seni bir kez, yargılamadan hatırlatır; karar her zaman senindir.' }));
   }
   function kaygiKart() {
     var k = V.al('kaygi', null), metin = ui.metinAlani({ satir: 5, en: 1500, deger: k && k.metin ? k.metin : '', yer: 'Sınavla ilgili aklını kurcalayanları buraya yazabilirsin…' });

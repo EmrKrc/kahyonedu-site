@@ -342,7 +342,7 @@
     if (navigator.share) {
       dugmeler.appendChild(ui.dugme('Paylaş', { tur: 'ana', simge: 'paylas', tikla: function () {
         try {
-          navigator.share({ title: s.baslik || 'Kahyon Çalışma Masası', text: s.metin || '', url: s.baglanti }).then(function () { haberVer('paylas'); }, function () { /* vazgeçildi */ });
+          navigator.share({ title: s.baslik || 'Masadayım', text: s.metin || '', url: s.baglanti }).then(function () { haberVer('paylas'); }, function () { /* vazgeçildi */ });
         } catch (e) { durum.textContent = 'Paylaşım penceresi açılamadı; bağlantıyı ' + (siz ? 'kopyalayabilirsiniz.' : 'kopyalayabilirsin.'); }
       } }));
     }

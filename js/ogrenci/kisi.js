@@ -88,7 +88,7 @@
     var pen = ui.pencere({
       baslik: o.baslik, kapatilabilir: !o.zorunlu,
       icerik: [o.not ? el('p', o.not) : null, adG ? ui.alan('Adın', adG, o.zorunlu ? { ipucu: 'Bu cihazda masanın adı olur; paylaştığın özette de görünür.' } : undefined) : null, mev ? ui.alan('Şimdiki şifre', mev) : null, ui.alan(o.mevcut ? 'Yeni şifre (4 rakam)' : 'Şifre (4 rakam)', a), ui.alan('Şifreyi tekrar yaz', b), hata, o.kisa ? null : ui.bilgi(KILIT_NOT, 'uyari')],
-      eylemler: [o.zorunlu ? null : { ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: o.zorunlu ? 'Masamı aç' : 'Tamam', tur: 'ana', tikla: function () {
+      eylemler: [o.zorunlu ? null : { ad: 'Vazgeç', tur: 'ikinci', deger: false }, o.geri ? { ad: 'Geri', tur: 'ikinci', tikla: function () { o.geri(); return false; } } : null, { ad: o.zorunlu ? 'Masamı aç' : 'Tamam', tur: 'ana', tikla: function () {
         function git() {
           var h = yeniSifreHata(a.value, b.value);
           if (h) { hata.textContent = h; (h === BASIT || h === 'İki şifre aynı değil.' ? a : a).focus(); return false; }
@@ -142,7 +142,10 @@
   }
   function zorunluKur() {
     var a = K.aktif(), bagla = !!(CM.esitle && CM.esitle.bekleyenVar && CM.esitle.bekleyenVar());
+    /* İlk kurulumda (henüz hiç profil yokken) Geri: tanıtım sayfasına döner; hiçbir şey kaydedilmemiştir. */
+    var ilkKurulum = !K.var() && !bagla;
     return sifreBelirle({ zorunlu: true, kisa: true, ad: (a && a.ad) || '',
+      geri: ilkKurulum ? function () { try { window.location.assign(window.location.pathname + '?tanitim'); } catch (e) { /* yok say */ } } : null,
       baslik: bagla ? 'Önce bu cihazda masanı kur' : 'Masanı kur',
       not: bagla ? 'Adını ve 4 haneli bir şifre yaz; sonra diğer cihazındaki masan buraya gelir.' : 'Masan yalnız senin için açılsın: adını ve 4 haneli bir şifre yaz. Şifreni unutursan kayıtlarını yalnız yedekten ya da eşitlediğin diğer cihazından geri alabilirsin.',
       tamam: function (s, ad) {

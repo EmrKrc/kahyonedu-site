@@ -99,7 +99,7 @@ blockquote.gd-neden{margin:0;padding:10px 14px;border-left:4px solid var(--vurgu
 .gd-bes{padding:12px;border-radius:var(--r2);background:var(--vurgu-zemin)}
 
 /* ───────── Bugün ekranındaki ekler ───────── */
-.gd-alt-baglar{display:flex;flex-wrap:wrap;gap:0 4px;margin:-4px 0 -6px -12px}
+.gd-alt-baglar{display:flex;flex-wrap:wrap;gap:0 4px;margin:-4px 0 -6px -4px}
 .gd-alt-baglar .dugme{font-weight:500;text-decoration:underline;text-underline-offset:3px}
 .bugun .gd-hal{order:11}
 .bugun .gd-neden-kart{order:16}
@@ -114,3 +114,21 @@ blockquote.gd-neden{margin:0;padding:10px 14px;border-left:4px solid var(--vurgu
 .gd-kaynak{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .gd-kaynak-satir{display:block;font-size:.875rem;line-height:1.5}
 .gd-sss .akordeon > summary{line-height:1.4}
+
+/* 15.12 · KPSS sık sorulanlar: geniş ekranda iki sütun, dar ekranda tek sütun (sütunlar kendi içinde bağımsız açılır) */
+.gd-sss-izgara{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 20px;align-items:start}
+.gd-sss-kol{display:grid;gap:10px;align-content:start;min-width:0}
+@media (max-width:899px){.gd-sss-izgara{display:contents}.gd-sss-kol{display:contents}}
+@media (min-width:900px){.gd-sss-izgara{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* KPSS sık sorulanlar (19.12): tek sütun, tek çerçeve; satırlar ince çizgiyle ayrılır, artılar aynı hizada. Açılan satır komşusunu uzatmaz. */
+.gd-sss .gd-sss-izgara{display:block;border:1px solid var(--cizgi);border-radius:18px;background:var(--yuzey);overflow:hidden}
+.gd-sss .gd-sss-kol{display:contents}
+.gd-sss .gd-sss-izgara .akordeon,.gd-sss .gd-sss-izgara .akordeon[open]{border:0;border-top:1px solid var(--cizgi);border-radius:0;background:transparent}
+.gd-sss .gd-sss-kol:first-child > .akordeon:first-child{border-top:0}
+.gd-sss .gd-sss-izgara .akordeon > summary{min-height:64px;padding:12px 20px;border-radius:0}
+.gd-sss .gd-sss-izgara .akordeon > summary:focus-visible{outline-offset:-3px;border-radius:12px}
+.gd-sss .gd-sss-izgara .akordeon[open]{background:var(--vurgu-zemin);box-shadow:inset 3px 0 0 var(--vurgu)}
+.gd-sss .gd-sss-izgara .akordeon[open] > summary:hover{background:transparent}
+.gd-sss .gd-sss-izgara .akordeon[open] > .akordeon-ic{border-top:0;margin:0 62px 0 20px;padding:0 0 18px;max-width:72ch}
+@media (max-width:640px){.gd-sss .gd-sss-izgara .akordeon > summary{padding:12px 14px}.gd-sss .gd-sss-izgara .akordeon[open] > .akordeon-ic{margin:0 14px}}

@@ -103,7 +103,7 @@
     var durum = el('p', { class: 'ikincil', role: 'status' });
 
     function turAd() { return TURLER.filter(function (t) { return t[0] === tur; })[0][1]; }
-    function konu() { return 'Çalışma Masası · ' + (tur === 'soru' ? 'Soru' : tur === 'oneri' ? 'Öneri' : 'Sorun bildirimi') + (sorunMu() && secili.surum ? ' · ' + (CM.SURUM || '') : ''); }
+    function konu() { return 'Masadayım · ' + (tur === 'soru' ? 'Soru' : tur === 'oneri' ? 'Öneri' : 'Sorun bildirimi') + (sorunMu() && secili.surum ? ' · ' + (CM.SURUM || '') : ''); }
     function govde() {
       var L = ['Konu: ' + turAd(), '', metin.value.trim().slice(0, 800), ''], k = sorunMu() ? S.filter(function (x) { return secili[x.kod]; }) : [];
       if (k.length) { L.push('—', 'Cihaz bilgisi (kendi seçtiklerim):'); k.forEach(function (x) { L.push(x.et + ': ' + x.deger); }); }

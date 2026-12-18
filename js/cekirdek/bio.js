@@ -8,7 +8,7 @@
   'use strict';
   var g = typeof window !== 'undefined' ? window : globalThis;
   var CM = g.CM = g.CM || {};
-  var RP_AD = 'Kahyon Çalışma Masası', SURE = 60000, ES256 = -7, RS256 = -257;
+  var RP_AD = 'Masadayım', SURE = 60000, ES256 = -7, RS256 = -257;
 
   /* ---------- saf yardımcılar (DOM'suz; denemeleri ayrı çalışır) ---------- */
   function bayt(b) { return b instanceof Uint8Array ? b : (ArrayBuffer.isView(b) ? new Uint8Array(b.buffer, b.byteOffset, b.byteLength) : new Uint8Array(b)); }

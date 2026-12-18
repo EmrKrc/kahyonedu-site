@@ -69,10 +69,11 @@ body.ks-acik > *:not(#karsilama):not(dialog):not(.basa-don){display:none!importa
 .ks-baglar a:hover,.ks-baglar a:focus-visible{color:var(--vurgu,#5FC9A2);text-decoration:underline;text-underline-offset:3px}
 @media (max-width:900px){.ks-baglar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:420px){.ks-baglar{grid-template-columns:1fr;gap:18px}}
+.ks-gecis{margin:0 0 12px;font-size:.875rem;font-weight:600;color:var(--yazi2)}
+.ks-urun{margin:-6px 0 12px;font-size:.875rem;font-weight:600;color:var(--yazi2)}
 @media (max-width:480px){.ks-bar-ic{padding-left:12px;padding-right:12px}.ks-bar-ad{font-size:1rem}.ks-gec-ust{padding:8px 16px}.ks-her{padding:16px}.ks-ic{padding-left:16px;padding-right:16px}.ks-logo{width:52px;height:52px}.ks-qr{width:150px;height:150px;margin:0 auto}.ks-pay-yan{flex-basis:100%}.ks-sekmeler button{flex:1 1 calc(50% - 8px)}}
 @media (prefers-reduced-motion:no-preference){.ks-gecis{animation:ksGir .45s ease both}@keyframes ksGir{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
 @page{size:A4;margin:15mm}
-}
 .ns-kisa h3{font-size:1.0625rem;margin-top:8px}
 .ns-kisa .ns-liste{margin-bottom:6px}
 .yan-hakkinda{align-self:flex-start;margin:4px 0 0 4px}
@@ -503,3 +504,45 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 @keyframes ksGir{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .ks-sk-k.acik .ks-sk-ic>div>*{animation:ksGir .3s ease-out}
 @media (prefers-reduced-motion:reduce){.ks-sk-k.acik .ks-sk-ic>div>*{animation:none}}
+
+/* Sık sorulanlar / nasıl kartları (14.12): açılışta ease-out, kapanışta ease-in yumuşak yükseklik; görünürlük kapanış bitince kalkar. */
+@media screen and (prefers-reduced-motion:no-preference){
+  .ks-sk-ic{transition:grid-template-rows .24s cubic-bezier(.4,0,1,1),visibility 0s linear .24s,border-color .24s ease-in}
+  .ks-sk-k.acik .ks-sk-ic{transition:grid-template-rows .3s cubic-bezier(0,0,.2,1),visibility 0s,border-color .3s ease-out}
+  .ks-sk-ic>div>*{transition:opacity .2s ease-in}
+  .ks-sk-k:not(.acik) .ks-sk-ic>div>*{opacity:0}
+}
+
+/* 18.12 · "Masama geç" ana eylem olarak öne çıkar: daha büyük, kalın, halkalı (renkler aynı kalır) */
+.ks-gec-ust,.ks-gec,.ks-hero-dugme .dugme.ana{font-weight:700;font-size:1.0625rem;min-height:48px;box-shadow:0 0 0 3px color-mix(in srgb,var(--ana) 30%,transparent),0 8px 20px -10px color-mix(in srgb,var(--ana) 70%,transparent)}
+.ks-hero-dugme .dugme.ana{padding-left:26px;padding-right:26px}
+
+/* ===== Açılır soru listeleri (19.12): sık sorulanlar ve "Nasıl kullanılır?" =====
+   Tek sütun, tek çerçeve; satırlar ince çizgiyle ayrılır. Numara ve artı aynı dikey hizada, aynı boyda.
+   Açılan satır komşusunu uzatmaz (yan yana kart yok); hepsi açıkken de boşluk kalmaz. */
+.ks-sk{display:block;margin-top:14px;border:1px solid var(--cizgi);border-radius:18px;background:var(--yuzey);overflow:hidden}
+.ks-sk .ks-sk-k{display:block;margin:0;min-width:0;transition:background-color .2s ease-out}
+.ks-sk .ks-sk-k + .ks-sk-k{border-top:1px solid var(--cizgi)}
+.ks-sk .ks-sk-k:hover{transform:none}
+.ks-sk .ks-sk-k > button,.ks-sk .ks-sk-k.acik > button{grid-template-columns:28px minmax(0,1fr) 28px;gap:14px;align-items:center;min-height:64px;padding:14px 20px;border:0;border-radius:0;background:transparent;box-shadow:none}
+.ks-sk .ks-sk-k:hover > button{box-shadow:none;border-color:transparent;background:var(--yuzey2)}
+.ks-sk .ks-sk-k.acik,.ks-sk .ks-sk-k.acik:hover{background:var(--vurgu-zemin);box-shadow:inset 3px 0 0 var(--vurgu)}
+.ks-sk .ks-sk-k.acik > button,.ks-sk .ks-sk-k.acik:hover > button{background:transparent}
+.ks-sk .ks-sk-k > button:focus-visible{outline:3px solid var(--odak);outline-offset:-3px;border-radius:12px}
+.ks-sk .ks-sk-no{padding-top:0;min-width:28px}
+.ks-sk .ks-sk-arti{width:28px;height:28px}
+.ks-sk .ks-sk-k.acik .ks-sk-arti{border-color:var(--vurgu)}
+.ks-sk .ks-sk-ic,.ks-sk .ks-sk-k.acik .ks-sk-ic{border:0;border-radius:0;background:transparent}
+.ks-sk .ks-sk-ic p{margin:0 62px;padding:0 0 18px;border:0;max-width:68ch;line-height:1.6}
+.ns-grup .ks-sk .ks-sk-ic .ns-liste{margin:0 62px;padding:0 0 18px 20px;border:0}
+@media (max-width:640px){
+  .ks-sk .ks-sk-k > button,.ks-sk .ks-sk-k.acik > button{gap:10px;padding:12px 14px}
+  .ks-sk .ks-sk-ic p{margin:0 14px 0 52px;padding-bottom:16px}
+  .ns-grup .ks-sk .ks-sk-ic .ns-liste{margin:0 14px 0 52px;padding-bottom:16px}
+}
+@media (prefers-reduced-motion:reduce){.ks-sk .ks-sk-k{transition:none}}
+@media print{.ks-sk{border:0;overflow:visible}}
+
+/* 19.12 · telefonda üst çubuk: "Masama geç" büyüyünce marka adı kesiliyordu; düğme bir tık daralır, ad tam görünür */
+@media (max-width:480px){.ks-bar .ks-gec-ust{font-size:1rem;padding:8px 12px}.ks-bar .ks-bar-ic{column-gap:8px}.ks-bar .ks-bar-sag{gap:6px}}
+@media (max-width:380px){.ks-bar .ks-gec-ust{font-size:.9375rem;padding:8px 9px}.ks-bar .ks-bar-ic{padding-left:10px;padding-right:10px;column-gap:6px}.ks-bar .ks-bar-ad{gap:6px}}

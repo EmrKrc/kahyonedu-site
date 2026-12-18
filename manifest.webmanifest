@@ -1,6 +1,6 @@
 {
-  "name": "Kahyon Çalışma Masası",
-  "short_name": "Çalışma Masası",
+  "name": "Masadayım · Kahyon",
+  "short_name": "Masadayım",
   "description": "Sınava hazırlananlar için reklamsız çalışma takibi. Kayıtlar kendi cihazında kalır.",
   "lang": "tr",
   "dir": "ltr",
@@ -9,8 +9,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#141B24",
-  "theme_color": "#141B24",
+  "background_color": "#181824",
+  "theme_color": "#181824",
   "categories": ["education", "productivity"],
   "icons": [
     { "src": "../kahyon-k-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },

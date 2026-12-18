@@ -376,6 +376,39 @@
     kok.koy = function (v) { secili = s.coklu ? (v || []).slice() : v; ciz(); };
     return kok;
   }
+  /* renkSecim({secili, degisti}) → .renk-sec: renk seçenekleri (CM.renk.LISTE), her biri küçük canlı örnekle (css/renk.css · .renk-ornek kendi renklerini taşır).
+     Seçili olan yalnız renkle değil, kalın çerçeve + onay işaretiyle belli olur (ekran okuyucuya aria-pressed). Tablo yoksa (eski sayfa) null döner. */
+  function renkSecim(s) {
+    var R = CM.renk; if (!R) return null;
+    s = s || {};
+    var secili = R.gecerli(s.secili) ? s.secili : R.VARSAYILAN;
+    var kok = el('div', { class: 'renk-sec', role: 'group', 'aria-label': s.etiket || 'Renk' });
+    function ciz() {
+      bosalt(kok);
+      R.LISTE.forEach(function (r) {
+        var basili = secili === r.kod;
+        kok.appendChild(el('button', {
+          type: 'button', class: 'renk-oge', 'data-kod': r.kod, 'aria-pressed': basili ? 'true' : 'false',
+          onclick: function () {
+            if (secili === r.kod) return;
+            secili = r.kod; ciz();
+            var o = kok.querySelector('[data-kod="' + r.kod + '"]'); if (o) o.focus({ preventScroll: true });
+            if (s.degisti) s.degisti(secili);
+          }
+        },
+          el('span', { class: 'renk-ornek', 'data-renk': r.kod, 'aria-hidden': 'true' },
+            el('span', { class: 'ro-kart' }, el('span', { class: 'ro-satir' }), el('span', { class: 'ro-satir kisa' }), el('span', { class: 'ro-dugme' })),
+            el('span', { class: 'ro-yan' }, el('span', { class: 'ro-nokta' }), el('span', { class: 'ro-hap' }))),
+          el('span', { class: 'renk-alt' },
+            el('span', { class: 'renk-isaret', 'aria-hidden': 'true' }, basili ? simge('tik', { boyut: 16 }) : null),
+            el('span', { class: 'renk-ad' }, el('b', r.ad), el('small', r.alt)))));
+      });
+    }
+    ciz();
+    kok.al = function () { return secili; };
+    kok.koy = function (v) { if (R.gecerli(v)) { secili = v; ciz(); } };
+    return kok;
+  }
   /* dyb({d, y, b, degisti}) → .dyb (Doğru / Yanlış / Boş üçlü sayı girişi); .al() → {d, y, b} */
   function dyb(s) {
     s = s || {};
@@ -431,7 +464,7 @@
   }
   /* akordeon('Başlık', icerik, {acik:true}) → <details class="akordeon"> */
   function akordeon(baslik, icerik, s) {
-    return el('details', { class: 'akordeon', open: !!(s && s.acik) }, el('summary', baslik, simge('okasagi', { boyut: 20 })), el('div', { class: 'akordeon-ic' }, icerik));
+    return el('details', { class: 'akordeon' + (Array.isArray(icerik) && icerik.length >= 4 ? ' ac-cok' : ''), open: !!(s && s.acik) }, el('summary', baslik, simge('okasagi', { boyut: 20 })), el('div', { class: 'akordeon-ic' }, icerik));
   }
   /* tablo({basliklar:['Tarih', {ad:'Net', sayi:true}], satirlar:[[…]], baslik:'erişilebilir ad'}) → .tablo-kap > table.tablo */
   function tablo(s) {
@@ -645,7 +678,7 @@
       if (!ekler.length) eklerEl.appendChild(el('li', el('span', 'Otomatik eklenen bilgi kalmadı.')));
       var m = govdeMetni();
       onizle.textContent = m;
-      gonder.href = 'mailto:' + DESTEK + '?subject=' + encodeURIComponent('Çalışma Masası · ' + tur) + '&body=' + encodeURIComponent(m);
+      gonder.href = 'mailto:' + DESTEK + '?subject=' + encodeURIComponent('Masadayım · ' + tur) + '&body=' + encodeURIComponent(m);
     }
     metin.addEventListener('input', guncelle);
     guncelle();
@@ -737,7 +770,10 @@
     function disTik(e) { if (!kok.isConnected) { degis(false); return; } if (!kok.contains(e.target)) degis(false); }
     function tus(e) { if (e.key === 'Escape') { degis(false); try { dugme.focus(); } catch (x) { /* yok say */ } } }
     function degis(a) {
-      acik = a; panel.hidden = !a; dugme.setAttribute('aria-expanded', a ? 'true' : 'false');
+      acik = a; dugme.setAttribute('aria-expanded', a ? 'true' : 'false');
+      clearTimeout(panel._yk); panel.classList.remove('yb-kapan');
+      if (a || panel.hidden || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) panel.hidden = !a;
+      else { panel.classList.add('yb-kapan'); panel._yk = setTimeout(function () { if (!acik) { panel.hidden = true; panel.classList.remove('yb-kapan'); } }, 200); }
       document.removeEventListener('click', disTik, true); document.removeEventListener('keydown', tus, true);
       if (a) { document.addEventListener('click', disTik, true); document.addEventListener('keydown', tus, true); }
     }
@@ -789,29 +825,11 @@
     document.addEventListener('pointerdown', function () { d.setAttribute('data-girdi', 'isaret'); }, true);
   })();
 
-  /* Açılır bölümler (details) · 14.12. Yükseklik animasyonu yok: düzen tek seferde değişir, kare başına yeniden yerleşim olmaz.
-     Açılış: tarayıcı açar, içerik opacity + translate ile belirir (.ac-gir). Kapanış: .ac-kapaniyor ile içerik solar, 160 ms sonra open kalkar
-     (içerik ortadan kaybolmaz, kutu da gerçekten kapanır). Ok yönü tıklama anında döner. Hareket azaltılmışsa her şey anında. */
-  (function () {
-    var azalt = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-    document.addEventListener('click', function (ev) {
-      var t = ev.target, s = t && t.closest ? t.closest('summary') : null;
-      if (!s) return;
-      var d = s.parentNode;
-      if (!d || d.tagName !== 'DETAILS' || azalt.matches) return;
-      if (d.classList.contains('ac-kapaniyor')) { ev.preventDefault(); return; }
-      if (!d.open) { d.classList.add('ac-gir'); setTimeout(function () { d.classList.remove('ac-gir'); }, 260); return; }
-      ev.preventDefault();
-      d.classList.add('ac-kapaniyor');
-      setTimeout(function () { d.classList.remove('ac-kapaniyor'); d.removeAttribute('open'); }, 160);
-    }, true);
-  })();
-
   CM.ui = {
     el: el, svgEl: svgEl, bosalt: bosalt, simge: simge, SIMGE: SIMGE, kimlik: kimlikUret,
     tarih: tarih, sayi: sayi,
     pencere: pencere, pencereAcik: pencereAcik, onayla: onayla, bildir: bildir,
-    alan: alan, girdi: girdi, metinAlani: metinAlani, secim: secim, sayiAlani: sayiAlani, cipSecim: cipSecim, dyb: dyb, anahtar: anahtar,
+    alan: alan, girdi: girdi, metinAlani: metinAlani, secim: secim, sayiAlani: sayiAlani, cipSecim: cipSecim, renkSecim: renkSecim, dyb: dyb, anahtar: anahtar,
     sekmeler: sekmeler, akordeon: akordeon, tablo: tablo, cubuk: cubuk, rozet: rozet, etiket: etiket,
     kart: kart, satir: satir, bos: bos, bilgi: bilgi, dugme: dugme, kutu: kutu, baslik: baslik, liste: liste, yardim: yardim, sutunlu: sutunlu, davet: davet, neden: neden,
     cubukGrafik: cubukGrafik, cizgiGrafik: cizgiGrafik, halka: halka,

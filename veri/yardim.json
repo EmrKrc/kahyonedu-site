@@ -552,12 +552,12 @@
     {
       "s": "P3, P93 ve P94 hangi öğrenim düzeyi için?",
       "c": "Lisans için KPSSP3, ön lisans için KPSSP93, ortaöğretim için KPSSP94 puanı kullanılır. Bir KPSS'ye yalnız bir öğrenim düzeyinden girilebilir; hangi düzeyden gireceğin mezuniyet durumuna bağlıdır. Ayrıntılı kural her yılın başvuru kılavuzundadır.",
-      "k": [{ "ad": "ÖSYM KPSS-2026 Lisans Kılavuzu (madde 1.4, 1.14)", "url": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf" }]
+      "k": [{ "ad": "ÖSYM KPSS-2026 Lisans kılavuzu (madde 1.4, 1.14)", "url": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf" }, { "ad": "ÖSYM KPSS-2026 Ön Lisans kılavuzu ve başvuru bilgileri", "url": "https://www.osym.gov.tr/2026-kpss-on-lisans-kilavuz-ve-basvuru-bilgileri" }, { "ad": "ÖSYM KPSS-2026 Ortaöğretim kılavuzu ve başvuru bilgileri", "url": "https://www.osym.gov.tr/2026-kpss-ortaogretim-kilavuz-ve-basvuru-bilgileri" }]
     },
     {
       "s": "KPSS puanı ne kadar süre geçerli?",
       "c": "KPSS sonuçları açıklanmasından itibaren iki yıl geçerlidir. Bu sürede yeni bir sınav yapılmazsa, bir sonraki sınavın sonucu açıklanana kadar geçerli kalır. Ortaöğretim ya da ön lisans düzeyinden girdiysen, sonraki Lisans KPSS'nin sonucu açıklanınca önceki sonuç geçerliliğini yitirir.",
-      "k": [{ "ad": "ÖSYM KPSS-2026 Lisans Kılavuzu (madde 1.11, 1.12)", "url": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf" }]
+      "k": [{ "ad": "ÖSYM KPSS-2026 Lisans kılavuzu (madde 1.11, 1.12)", "url": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf" }, { "ad": "ÖSYM KPSS-2026 Ön Lisans kılavuzu ve başvuru bilgileri", "url": "https://www.osym.gov.tr/2026-kpss-on-lisans-kilavuz-ve-basvuru-bilgileri" }, { "ad": "ÖSYM KPSS-2026 Ortaöğretim kılavuzu ve başvuru bilgileri", "url": "https://www.osym.gov.tr/2026-kpss-ortaogretim-kilavuz-ve-basvuru-bilgileri" }]
     },
     {
       "s": "Tercih için mezun olmak gerekir mi?",
@@ -587,7 +587,7 @@
     {
       "s": "Masadaki “Aday olabilirsin” ve “Kararsız” ne demek?",
       "c": "“Aday olabilirsin”, ilanda okunabilen şartlarda seninle çelişen bir şey bulunmadığını gösterir; kesin uygunluk değildir. “Kararsız: ilanı oku” demek, bir şartın okunamadığı ya da belirsiz kaldığı anlamına gelir. “Şartı tutmuyor” ise bir şartın profilinle çelişmesidir. Karar öncesi her zaman resmî ilana bak.",
-      "k": [{ "ad": "Kahyon Çalışma Masası · Kamu ilanları ekranı", "url": "" }]
+      "k": [{ "ad": "Masadayım · Kamu ilanları ekranı", "url": "" }]
     },
     {
       "s": "Yanlış ya da eski bir bilgi görürsem ne yapayım?",

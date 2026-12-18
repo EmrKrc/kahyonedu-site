@@ -6,8 +6,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#141B24">
-<title>Gizlilik ve KVKK · Kahyon Çalışma Masası (taslak)</title>
-<meta name="description" content="Kahyon Çalışma Masası gizlilik ve KVKK bilgilendirmesi: verilerin nerede durduğu ve haklarınız (taslak).">
+<title>Gizlilik ve KVKK · Masadayım (taslak)</title>
+<meta name="description" content="Masadayım gizlilik ve KVKK bilgilendirmesi: verilerin nerede durduğu ve haklarınız (taslak).">
 <link rel="canonical" href="https://kahyonmasa.com.tr/gizlilik/">
 <link rel="icon" href="../kahyon-favicon.svg" type="image/svg+xml">
 <style>
@@ -26,20 +26,34 @@
   .tarih{font-size:14px;color:var(--yazi2)}
   .kutu{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:14px;padding:4px 18px 10px;margin-top:18px}
   @media print{:root{--zemin:#fff;--yuzey:#fff;--yazi:#111;--yazi2:#222;--cizgi:#ccc;--vurgu:#0b6e55;--sari:#7a5200}.ust a{display:none}}
+  /* renk:bas · renk seçenekleri (üretilmiş: palet_uret.py + sayfa_yama.py; elle değiştirme) */
+  @media screen{
+    :root[data-renk="lavanta"]:not([data-tema="kontrast"]){color-scheme:light;--zemin:#F7F6FC;--yuzey:#FFFFFF;--cizgi:#DFDCEE;--yazi:#262538;--yazi2:#55536C;--vurgu:#155E57}
+    :root[data-renk="lavanta"][data-tema="koyu"],:root[data-renk="lavanta"][data-tema="kontrast"]{color-scheme:dark;--zemin:#181824;--yuzey:#21212F;--cizgi:#37374B;--yazi:#ECEAF4;--yazi2:#B5B3C7;--vurgu:#9EE0D6}
+    @media (prefers-color-scheme:dark){:root[data-renk="lavanta"]:not([data-tema="acik"]):not([data-tema="kontrast"]){color-scheme:dark;--zemin:#181824;--yuzey:#21212F;--cizgi:#37374B;--yazi:#ECEAF4;--yazi2:#B5B3C7;--vurgu:#9EE0D6}}
+    :root[data-renk="gok"]:not([data-tema="kontrast"]){color-scheme:light;--zemin:#F3F8FB;--yuzey:#FFFFFF;--cizgi:#D2E1EA;--yazi:#1D2F3B;--yazi2:#4C616F;--vurgu:#1B5D78}
+    :root[data-renk="gok"][data-tema="koyu"],:root[data-renk="gok"][data-tema="kontrast"]{color-scheme:dark;--zemin:#13202A;--yuzey:#1B2A36;--cizgi:#304554;--yazi:#E8F0F3;--yazi2:#AFC0C9;--vurgu:#B0DDEE}
+    @media (prefers-color-scheme:dark){:root[data-renk="gok"]:not([data-tema="acik"]):not([data-tema="kontrast"]){color-scheme:dark;--zemin:#13202A;--yuzey:#1B2A36;--cizgi:#304554;--yazi:#E8F0F3;--yazi2:#AFC0C9;--vurgu:#B0DDEE}}
+    :root[data-renk="adacayi"]:not([data-tema="kontrast"]){color-scheme:light;--zemin:#F4F7F1;--yuzey:#FFFFFF;--cizgi:#D6E0CF;--yazi:#243028;--yazi2:#51604F;--vurgu:#35603C}
+    :root[data-renk="adacayi"][data-tema="koyu"],:root[data-renk="adacayi"][data-tema="kontrast"]{color-scheme:dark;--zemin:#171E19;--yuzey:#202922;--cizgi:#37443A;--yazi:#EBF0E7;--yazi2:#B5C0B1;--vurgu:#C4E2C3}
+    @media (prefers-color-scheme:dark){:root[data-renk="adacayi"]:not([data-tema="acik"]):not([data-tema="kontrast"]){color-scheme:dark;--zemin:#171E19;--yuzey:#202922;--cizgi:#37443A;--yazi:#EBF0E7;--yazi2:#B5C0B1;--vurgu:#C4E2C3}}
+  }
+  /* renk:son */
 </style>
+<script src="../js/cekirdek/renkerken.js"></script>
 </head>
 <body>
 <main>
-  <div class="ust"><a href="../">← Kahyon Çalışma Masası</a><a href="../nasil/">Nasıl kullanılır?</a><a href="../kullanim/">Kullanım koşulları</a><a href="../yenilikler/">Yenilikler</a></div>
+  <div class="ust"><a href="../">← Masadayım</a><a href="../nasil/">Nasıl kullanılır?</a><a href="../kullanim/">Kullanım koşulları</a><a href="../yenilikler/">Yenilikler</a></div>
   <h1>Gizlilik ve kişisel veriler</h1>
-  <div class="tarih">Kahyon Çalışma Masası · kahyonmasa.com.tr · son güncelleme: 13.12.2026 · taslak sürüm</div>
+  <div class="tarih">Masadayım · Bir Kahyon projesi · kahyonmasa.com.tr · son güncelleme: 13.12.2026 · taslak sürüm</div>
   <div class="not" role="note"><b>Taslak · avukat incelemesinden önce geçerli değildir.</b> Köşeli ayraç içindeki yerler şirket kuruluşu ve avukat görüşüyle doldurulacaktır.</div>
 
   <div class="kutu">
     <h2>Kısaca</h2>
     <ul>
       <li>Çalışma kayıtların <b>kendi cihazında</b>, tarayıcının içinde durur. İstersen açabileceğin cihazlar arası eşitlemede kilitli olarak gider; biz içini okuyamayız (<a href="#esitleme">7. bölüm</a>).</li>
-      <li>Hesap açmak gerekmez. Ad, okul, telefon ya da kimlik numarası sorulmaz.</li>
+      <li>Hesap açmak gerekmez. E-posta, telefon, okul ya da kimlik numarası sorulmaz. Yalnız masana bir ad yazarsın (gerçek adın olması gerekmez, takma ad olur); ad cihazında durur, paylaşım özetini sen hazırlarsan o özette görünür.</li>
       <li>Reklam, izleme aracı, ölçüm çerezi ve öğrenciler arası mesajlaşma yoktur.</li>
       <li>Neyi kiminle paylaşacağına sen karar verirsin; 18 yaşından küçüksen velinle birlikte.</li>
       <li>Masa ücretsizdir; öğrenci bilgisi satılmaz, kimseyle paylaşılmaz.</li>
@@ -52,7 +66,7 @@
   <h2>2. Cihazında tutulanlar</h2>
   <p>Sınav seçimin, konu durumların, çalışma sürelerin, test ve deneme kayıtların, planın, notların, videoların ve ayarların tarayıcının yerel deposunda (IndexedDB ve localStorage) tutulur. Bunlar masanın çalışması için gereklidir ve sunucumuza gönderilmez. Tarayıcı verilerini temizlersen ya da cihazını değiştirirsen bu kayıtlar o cihazdan silinir; bunun için masada “Yedek al” ve “Yedekten geri yükle” vardır. Yanlış defterine eklediğin soru fotoğrafları da yalnız bu cihazda durur: sunucumuza gitmez ve yedek dosyasına girmez. Yedek dosyası senin cihazına iner; nereye koyacağına sen karar verirsin.</p>
   <p>Masanı istersen parmak izinle ya da yüzünle de açabilirsin. Parmak izin ya da yüzün bize gelmez; tanımayı cihazın kendisi yapar. Masada yalnız cihazının verdiği bir anahtar kaydı durur; o da yedeğe ve eşitlemeye girmez.</p>
-  <p>Profiline resim koyarsan (hazır bir ikon ya da kendi fotoğrafın) o da yalnız bu cihazda durur: sunucumuza gitmez, yedek dosyasına, eşitlemeye ve paylaştığın özetlere girmez. Fotoğrafın cihazında küçültülür; dosyadaki konum ve çekim bilgisi saklanmaz.</p>
+  <p>Profiline resim koyarsan (hazır bir ikon ya da kendi fotoğrafın) o da sunucumuza gitmez ve paylaştığın özetlere girmez. Resmin yedek dosyana girer; cihazların bağlıysa kilitli olarak diğer cihazına da gelir (biz içini okuyamayız). Fotoğrafın cihazında küçültülür; dosyadaki konum ve çekim bilgisi saklanmaz.</p>
 
   <h2>3. Paylaşım (veli ve öğretmen)</h2>
   <p>Haftalık özetini paylaşmak isteğe bağlıdır. Paylaşım bağlantısını sen üretirsin ve göndermeden önce içinde ne olduğunu görürsün. Özet, bağlantı adresinin <b>#</b> işaretinden sonraki parçasında taşınır; bu parça hiçbir sunucuya gönderilmez. Notların, adın ve okul bilgin özete girmez. Bağlantıyı açan kişi özeti görür; bu yüzden yalnız güvendiğin kişiye gönder. Gönderilmiş bir bağlantı geri çağrılamaz; karşı taraftan kayıtlı özetleri silmesini isteyebilirsin.</p>
@@ -85,8 +99,8 @@
   <h2 id="esitleme">7. İsteğe bağlı: cihazlar arası eşitleme</h2>
   <p>Ayarlar’daki “Başka cihazımda devam et” bölümünü <b>sen açarsan</b> kayıtların başka cihazına da gelir. Açmazsan hiçbir kayıt gönderilmez.</p>
   <ul>
-    <li><b>Ne gider?</b> Kayıtların (çalışma süreleri, testler, notlar, konu durumları, planın, “kaldığın yer” bilgisi gibi) cihazında bir kodla <b>kilitlenir</b> ve yalnız kilitli hâliyle <b>api.kahyonmasa.com.tr</b> adresindeki sunucumuza gönderilir. Sunucuda kilitli blok ile kilidin anahtarının bir özeti durur; içeriği okuyamayız. Kilidi açan kod cihazında oluşur ve bize hiç gelmez.</li>
-    <li><b>Ne gitmez?</b> Yanlış soru fotoğrafları, görünüm ve ses ayarları, çalışan odak sayacının kendisi, adın, e-postan, telefonun; ayrıca veli ve öğretmen kayıtları gitmez.</li>
+    <li><b>Ne gider?</b> Kayıtların (çalışma süreleri, testler, notlar, konu durumları, planın, “kaldığın yer” bilgisi gibi; ayrıca soru fotoğraflarının ve ders programının küçültülmüş kopyaları, profil resmin, profil adın ve görünüm ile ses ayarların) cihazında bir kodla <b>kilitlenir</b> ve yalnız kilitli hâliyle <b>api.kahyonmasa.com.tr</b> adresindeki sunucumuza gönderilir. Sunucuda kilitli blok ile kilidin anahtarının bir özeti durur; içeriği okuyamayız. Kilidi açan kod cihazında oluşur ve bize hiç gelmez.</li>
+    <li><b>Ne gitmez?</b> Tam boyutlu soru fotoğrafları (yalnız küçültülmüş kopyaları gider, yer sınırına sığanlar), çalışan odak sayacının kendisi, cihaza özgü “Veri tasarrufu” ayarı, okulun, e-postan, telefonun; ayrıca veli ve öğretmen kayıtları gitmez.</li>
     <li><b>Ne kadar tutulur?</b> Kilitli kopya, 12 ay hiç kullanılmazsa sunucuda kendiliğinden silinir; cihazındaki kayıtlar bundan etkilenmez. “Eşitlemeyi kapat” dersen kopyanın içeriği hemen silinir.</li>
     <li><b>Kodu kaybedersen</b> kilitli kopyayı biz de açamayız. Kodu bir kâğıda yazıp sakla, kimseyle paylaşma, ekran görüntüsünü alma. Kayıtların cihazında durmaya devam eder.</li>
     <li><b>18 yaşından küçükler</b> bu özelliği ancak velisiyle birlikte açabilir; açarken velinin bildiği ve onayladığı ayrıca işaretlenir.</li>

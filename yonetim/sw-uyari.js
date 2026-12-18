@@ -5,8 +5,8 @@
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener('push', function (e) {
-  e.waitUntil(self.registration.showNotification('Kahyon Masa', {
-    body: 'Kahyon Masa: panelde bakman gereken bir şey var',
+  e.waitUntil(self.registration.showNotification('Masadayım Yönetim', {
+    body: 'Masadayım: panelde bakman gereken bir şey var',
     icon: '/yonetim/simge-192.png',
     badge: '/yonetim/simge-192.png',
     tag: 'km-yonetim-uyari',

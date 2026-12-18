@@ -1,0 +1,127 @@
+/* js/ogretmen/kilit.js · Öğretmen ekranı için isteğe bağlı 4 haneli kilit (18.12).
+   Varsayılan KAPALI. Açıksa: sayfa her açıldığında ve 10 dakika işlem yapılmayınca ekran kilitlenir.
+   Şifre özeti ve deneme sınırı profil şifresiyle aynıdır (CM.veri.kisi.ozelKilit: PBKDF2-SHA256, 5 yanlışta bekleme).
+   Bu bir ekran kilididir: kayıtları şifrelemez, yedek dosyasını korumaz. Unutulursa tek yol, cihazdaki öğretmen kayıtlarını silmektir. */
+(function () {
+  'use strict';
+  var CM = window.CM = window.CM || {};
+  var ui = CM.ui, el = ui.el, V = CM.veri, K = V.kisi.ozelKilit;
+  var SURE = 10 * 60 * 1000, son = Date.now(), kilitli = false, dlg = null, kuyruk = [], izleniyor = false, onceki = null;
+
+  function hareket() { if (!kilitli) son = Date.now(); }
+  function kontrol() { if (!kilitli && K.var() && Date.now() - son >= SURE) kilitle(); }
+  function izle() {
+    if (izleniyor) return; izleniyor = true;
+    ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(function (t) { document.addEventListener(t, hareket, { capture: true, passive: true }); });
+    setInterval(kontrol, 10000);
+    document.addEventListener('visibilitychange', kontrol); window.addEventListener('pageshow', kontrol); window.addEventListener('focus', kontrol);
+  }
+  function sifreGirdi(etiket) {
+    var g = ui.girdi({ tur: 'password', inputmode: 'numeric', pattern: '[0-9]*', en: 4, autocomplete: 'off', 'aria-label': etiket });
+    g.addEventListener('input', function () { g.value = g.value.replace(/\D/g, '').slice(0, 4); });
+    return g;
+  }
+  function bekleYazi(sn) { return 'Çok fazla yanlış deneme. ' + sn + ' saniye sonra yeniden deneyin.'; }
+
+  function ac() {
+    kilitli = false; son = Date.now();
+    if (dlg) { try { dlg.close(); } catch (e) { /* yok say */ } if (dlg.parentNode) dlg.parentNode.removeChild(dlg); dlg = null; }
+    document.body.classList.remove('ogr-kilitli');
+    if (onceki && onceki.focus) { try { onceki.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+    var q = kuyruk; kuyruk = []; q.forEach(function (f) { try { f(); } catch (e) { /* yok say */ } });
+  }
+  function kilitle() {
+    if (kilitli || !K.var()) return;
+    kilitli = true; onceki = document.activeElement; document.body.classList.add('ogr-kilitli');
+    var bid = ui.kimlik('ok'), g = sifreGirdi('Şifre, 4 rakam'), hata = el('p', { class: 'kk-hata', role: 'alert' }), zaman = 0;
+    var ok = ui.dugme('Aç', { tur: 'ana', tikla: dene });
+    var unuttum = ui.dugme('Şifremi unuttum', { tur: 'sade', tikla: unuttumAc });
+    function bekle() {
+      clearInterval(zaman); var n = K.bekleme();
+      if (n <= 0) { ok.disabled = false; return; }
+      ok.disabled = true; hata.textContent = bekleYazi(n);
+      zaman = setInterval(function () { var m = K.bekleme(); if (m <= 0) { clearInterval(zaman); ok.disabled = false; hata.textContent = ''; } else hata.textContent = bekleYazi(m); }, 1000);
+    }
+    function dene() {
+      if (ok.disabled) return;
+      if (g.value.length !== 4) { hata.textContent = 'Şifre 4 rakamdır.'; g.focus(); return; }
+      K.dene(g.value).then(function (r) {
+        g.value = '';
+        if (r.tamam) { clearInterval(zaman); ac(); return; }
+        if (r.bekle) { bekle(); } else { hata.textContent = r.hata || 'Şifre yanlış.'; }
+        g.focus();
+      });
+    }
+    function unuttumAc() {
+      ui.onayla({ siz: true, baslik: 'Kilidi kaldırmak için kayıtlar silinsin mi?',
+        metin: 'Şifreyi geri getirmenin yolu yoktur. Kilidi kaldırmak için bu cihazdaki bütün öğretmen kayıtlarınız (sınıflar, öğrenci özetleri, notlar, ek çalışma listeleri) silinir. Elinizde yedek dosyası varsa sonradan geri yükleyebilirsiniz.',
+        yazarak: 'SİL', evet: 'Kayıtları sil, kilidi kaldır', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
+        if (!evet) return;
+        Promise.resolve(CM.ogretmen && CM.ogretmen.tumunuSil ? CM.ogretmen.tumunuSil() : null).then(function () { K.kaldir(); clearInterval(zaman); ac(); if (CM.ogretmen && CM.ogretmen.yenile) CM.ogretmen.yenile(); ui.bildir('Kilit kaldırıldı, öğretmen kayıtları silindi.'); });
+      });
+    }
+    g.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); dene(); } });
+    dlg = el('dialog', { class: 'ogr-kilit', 'aria-labelledby': bid },
+      el('div', { class: 'ogr-kilit-kutu' },
+        el('h2', { id: bid, tabindex: '-1' }, 'Öğretmen ekranı kilitli'),
+        el('p', 'Devam etmek için 4 haneli şifrenizi yazın.'),
+        ui.alan('Şifre', g), hata,
+        el('div', { class: 'dugmeler' }, ok, unuttum)));
+    dlg.addEventListener('cancel', function (e) { e.preventDefault(); });
+    dlg.addEventListener('close', function () { if (kilitli && dlg && dlg.isConnected && !dlg.open) { try { dlg.showModal(); } catch (e) { /* yok say */ } } });
+    document.body.appendChild(dlg);
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
+    bekle();
+    try { g.focus(); } catch (e) { /* yok say */ }
+  }
+
+  function pencereKur(baslik, alanlar, tamam, ad) {
+    var hata = el('p', { class: 'kk-hata', role: 'alert' });
+    alanlar.forEach(function (a) { a.addEventListener('input', function () { hata.textContent = ''; }); });
+    return ui.pencere({ baslik: baslik, icerik: [].concat(alanlar.map(function (a) { return ui.alan(a.getAttribute('aria-label'), a); }), [hata]),
+      eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: ad, tur: 'ana', tikla: function () { return tamam(hata); } }] });
+  }
+  function yeniKur(yenile, mevcut) {
+    var a = sifreGirdi('Yeni şifre, 4 rakam'), b = sifreGirdi('Yeni şifreyi tekrar yazın');
+    pencereKur(mevcut ? 'Şifreyi değiştir' : 'Ekran kilidini aç', [a, b], function (hata) {
+      if (!V.kisi.pinGecerli(a.value)) { hata.textContent = 'Şifre tam 4 rakam olmalı.'; a.focus(); return false; }
+      if (V.kisi.pinBasit(a.value)) { hata.textContent = 'Bu şifre kolay tahmin edilir; başka bir şifre seçin.'; a.focus(); return false; }
+      if (a.value !== b.value) { hata.textContent = 'İki şifre aynı değil.'; b.focus(); return false; }
+      return K.koy(a.value).then(function (r) {
+        if (r.hata) { hata.textContent = r.hata; return false; }
+        son = Date.now(); ui.bildir(mevcut ? 'Şifre değiştirildi.' : 'Ekran kilidi açıldı. Sayfa 10 dakika işlemsiz kalınca kilitlenir.'); yenile(); return true;
+      });
+    }, 'Kaydet');
+  }
+  function mevcutIste(baslik, ad, sonra) {
+    var m = sifreGirdi('Şimdiki şifre');
+    pencereKur(baslik, [m], function (hata) {
+      if (m.value.length !== 4) { hata.textContent = 'Şifre 4 rakamdır.'; m.focus(); return false; }
+      return K.dene(m.value).then(function (r) {
+        if (r.tamam) { sonra(); return true; }
+        hata.textContent = r.bekle ? bekleYazi(r.bekle) : (r.hata || 'Şimdiki şifre yanlış.'); m.value = ''; m.focus(); return false;
+      });
+    }, ad);
+  }
+  function kart(yenile) {
+    var acik = K.var();
+    return ui.kart(ui.baslik('kilit', 'Ekran kilidi'),
+      el('p', 'İsterseniz öğretmen ekranını 4 haneli bir şifreyle kilitleyebilirsiniz. Varsayılan olarak kapalıdır. Açıkken sayfa her açıldığında ve 10 dakika işlem yapılmadığında kilitlenir.'),
+      el('p', { class: 'ikincil' }, 'Bu kilit ekranı başkalarının gözünden saklar; kayıtları şifrelemez, yedek dosyasını da korumaz.'),
+      el('p', { class: 'ikincil' }, 'Şifreyi unutursanız: kilit ekranındaki “Şifremi unuttum” ile kilidi kaldırabilirsiniz; bunun için bu cihazdaki bütün öğretmen kayıtları silinir. Önce yedek alın.'),
+      el('p', null, el('b', 'Durum: '), acik ? 'Açık' : 'Kapalı'),
+      el('div', { class: 'dugmeler' },
+        acik ? ui.dugme('Şimdi kilitle', { tur: 'ana', simge: 'kilit', tikla: kilitle }) : ui.dugme('Kilidi aç', { tur: 'ana', simge: 'kilit', tikla: function () { yeniKur(yenile, false); } }),
+        acik ? ui.dugme('Şifreyi değiştir', { tikla: function () { mevcutIste('Şifreyi değiştir', 'Devam', function () { setTimeout(function () { yeniKur(yenile, true); }, 100); }); } }) : null,
+        acik ? ui.dugme('Kilidi kapat', { tur: 'ikinci', tikla: function () { mevcutIste('Kilidi kapat', 'Kilidi kapat', function () { K.kaldir(); ui.bildir('Ekran kilidi kapatıldı.'); yenile(); }); } }) : null));
+  }
+
+  CM.ogrKilit = {
+    kart: kart,
+    baslat: function () { izle(); if (K.var()) kilitle(); },
+    kilitliMi: function () { return kilitli; },
+    acilinca: function (f) { if (kilitli) kuyruk.push(f); else f(); },
+    kilitle: kilitle,
+    _sure: function (ms) { SURE = ms; }   // yalnız deneme için
+  };
+})();

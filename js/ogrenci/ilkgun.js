@@ -238,7 +238,7 @@
       document.body.classList.add('rehberde');
       document.body.appendChild(kok);
       window.scrollTo(0, 0);
-      git(0);
+      git(o.basta || 0);
     });
   }
 
@@ -254,7 +254,11 @@
     if (acik) return; acik = true;
     var t = taslakAl(), adim = 0;
     var govde = el('div', { class: 'rehber-govde' }), noktalar = el('div', { class: 'rehber-adim', 'aria-hidden': 'true' });
-    var geri = ui.dugme('Geri', { tur: 'ikinci', tikla: function () { git(adim - 1); } });
+    var geri = ui.dugme('Geri', { tur: 'ikinci', tikla: function () {
+      /* Tanıtımdan gelinen ilk adımda Geri, tanıtımın son adımına döner (kurulum kapanır, tanıtım yeniden açılır). */
+      if (adim === 1 && ilkAdim === 1) { acik = false; if (kok.parentNode) kok.parentNode.removeChild(kok); tur({ son: 'Masamı kur', basta: TUR.length - 1 }).then(function () { kurulumAc(1); }); return; }
+      git(adim - 1);
+    } });
     var ileri = ui.dugme('Devam', { tur: 'ana', tikla: function () {
       // Alanı olan sınavda (YKS) alan seçilmeden geçilmez: dersler ve testler alana göre gelir.
       var pp = adim === 1 ? CM.sinav.program(t.program) : null;
@@ -272,22 +276,41 @@
       govde,
       el('div', { class: 'rehber-alt' }, geri, ileri));
 
+    /* Yazı boyutu ilk kurulumda da görünür (Ayarlar › Görünüm ile aynı kayıt: ayarlar.yazi); seçince hemen uygulanır. */
+    function yaziSecici() {
+      var a = CM.veri.al('ayarlar', {}) || {};
+      return ui.alan('Yazı boyutu', ui.cipSecim({
+        etiket: 'Yazı boyutu', secili: a.yazi === 'buyuk' ? 'buyuk' : 'normal',
+        secenekler: [{ deger: 'normal', ad: 'Normal' }, { deger: 'buyuk', ad: 'Büyük' }],
+        degisti: function (v) { if (v) CM.veri.degistir('ayarlar', function (x) { x.yazi = v; }, {}); }
+      }), { ipucu: 'İstediğin zaman Ayarlar › Görünüm’den değiştirirsin.' });
+    }
+    /* Renk seçeneği (18.12): küçük canlı örneklerle; seçince hemen uygulanır ve kaydedilir (Ayarlar › Görünüm ile aynı kayıt). Atlanırsa Lavanta kalır. */
+    function renkSecici() {
+      if (!ui.renkSecim || !CM.veri.renkKoy) return null;
+      return el('div', { class: 'alan' },
+        el('span', { class: 'alan-etiket' }, 'Masanın rengi'),
+        ui.renkSecim({ etiket: 'Masanın rengi', secili: CM.veri.renkAl(), degisti: function (v) { CM.veri.renkKoy(v); } }),
+        el('span', { class: 'alan-ipucu' }, 'Seçince hemen değişir. İstediğin zaman Ayarlar › Görünüm’den değiştirirsin.'));
+    }
     function madde(simge, baslik, metin) {
       return el('div', { class: 'rehber-madde' }, el('span', { class: 'satir-simge' }, ui.simge(simge)), el('div', el('b', baslik), el('span', metin)));
     }
     var ADIM = [
       function () {
-        return [el('h2', { tabindex: '-1' }, 'Çalışma masana hoş geldin'),
+        return [el('h2', { tabindex: '-1' }, 'Masadayım’a hoş geldin'),
           el('p', 'Sınava hazırlanırken neyi, ne kadar çalıştığını burada tutarsın; masa da sana her gün nereden başlayacağını söyler.'),
           el('div', { class: 'kart' },
             madde('lamba', 'Bugün hangi ders?', 'Sınavındaki payı büyük, bir süredir bakmadığın dersi öne alır.'),
             madde('duzen', 'Ne kadar çalıştın?', 'Süreni, testlerini ve denemelerini kaydeder; gidişini sade grafiklerle gösterir.'),
             madde('tekrar', 'Ne zaman tekrar?', 'Çalıştığın konuları aralıklarla yeniden önüne getirir.')),
-          ui.bilgi('Kayıtların yalnız bu cihazda kalır, hesap açman gerekmez. Ücretsiz; reklam ve izleme yok.', 'iyi')];
+          ui.bilgi('Kayıtların yalnız bu cihazda kalır, hesap açman gerekmez. Ücretsiz; reklam ve izleme yok.', 'iyi'),
+          yaziSecici()];
       },
       function () {
         return [el('h2', { tabindex: '-1' }, 'Hangi sınava hazırlanıyorsun?'),
           el('p', 'Derslerin, konu listen ve net kuralı seçtiğin sınava göre gelir.'),
+          yaziSecici(),
           sinavSecici(t)];
       },
       function () {
@@ -301,8 +324,9 @@
           hedefSecici(t)];
       },
       function () {
-        return [el('h2', { tabindex: '-1' }, 'Bir soru daha'),
-          el('p', 'İsteğe bağlı.'),
+        return [el('h2', { tabindex: '-1' }, 'Masanın rengi ve bir soru'),
+          el('p', 'İkisi de isteğe bağlı.'),
+          renkSecici(),
           kimlikSecici(t)];
       },
       function () {
@@ -325,7 +349,7 @@
       ADIM.forEach(function (_, i) { noktalar.appendChild(el('i', { class: i <= adim ? 'gecti' : null })); });
       sayac.textContent = (adim + 1) + ' / ' + ADIM.length;
       ADIM[adim]().forEach(function (x) { if (x) govde.appendChild(x); });
-      geri.hidden = adim === 0 || (adim === 1 && ilkAdim === 1);
+      geri.hidden = adim === 0;
       ileri.textContent = adim === 0 ? 'Başlayalım' : adim === ADIM.length - 1 ? 'Masama git' : 'Devam';
       gec.hidden = adim === ADIM.length - 1;
       window.scrollTo(0, 0);

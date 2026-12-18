@@ -433,20 +433,21 @@
   }
   function kpssYardimCiz(kap) {
     var liste = el('div', { class: 'yigin gd-sss' }, el('p', { class: 'ikincil' }, 'Sorular yükleniyor…'));
-    kap.appendChild(ui.sutunlu([
-      el('section', { class: 'kart', 'aria-label': 'KPSS sık sorulan sorular' },
-        ui.baslik('soru', 'KPSS sık sorulan sorular'),
-        ui.kutu('resmi', 'Resmî kaynak önce gelir', 'Cevaplar ÖSYM’nin 2026 kılavuzlarına dayanır. Kurallar her dönem değişebilir; karar vermeden önce güncel kılavuza ve ilana bak.'),
-        liste)
-    ]));
+    kap.appendChild(el('section', { class: 'kart', 'aria-label': 'KPSS sık sorulan sorular' },
+      ui.baslik('soru', 'KPSS sık sorulan sorular'),
+      ui.kutu('resmi', 'Resmî kaynak önce gelir', 'Cevaplar ÖSYM’nin 2026 kılavuzlarına dayanır. Kurallar her dönem değişebilir; karar vermeden önce güncel kılavuza ve ilana bak.'),
+      liste));
     yardimYukle().then(function (v) {
       liste.textContent = '';
       if (!v) { liste.appendChild(el('p', 'Sorular şu an yüklenemedi. Bağlantını kontrol edip ekranı yeniden aç.')); return; }
-      v.sss.forEach(function (x) {
+      /* Geniş ekranda sorular iki sütuna yayılır (ilk yarı solda, ikinci yarı sağda; okuma sırası aynı kalır); dar ekranda tek sütun. */
+      var yarim = Math.ceil(v.sss.length / 2), k1 = el('div', { class: 'gd-sss-kol' }), k2 = el('div', { class: 'gd-sss-kol' });
+      v.sss.forEach(function (x, i) {
         var ic = [el('p', x.c), kaynakSatiri(x.k)];
         if (x.yaz && CM.sorun) ic.push(el('div', CM.sorun.dugme({ sinif: 'dugme ikinci', ad: 'Bize yaz', ekran: 'kpssyardim' })));
-        liste.appendChild(ui.akordeon(x.s, ic));
+        (i < yarim ? k1 : k2).appendChild(ui.akordeon(x.s, ic));
       });
+      liste.appendChild(el('div', { class: 'gd-sss-izgara' }, k1, k2));
       liste.appendChild(el('div', { class: 'dugmeler' }, CM.ekran.var('ilan') ? ui.dugme('Kamu ilanlarına git', { tur: 'ikinci', tikla: function () { CM.ekran.git('ilan'); } }) : null));
     });
   }

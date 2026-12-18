@@ -60,7 +60,7 @@ body.yn{
     --vurgu:#5FC9A2; --vurgu-ustu:#0F1720; --vurgu-zemin:#1F3A33; --vurgu-yazi:#8FE0C2; --alinti:#1A2A2A;
     --sari:#E2C078; --sari-zemin:#2B2718; --kirmizi:#F0A79C; --kirmizi-zemin:#3A2426; --kirmizi-ustu:#0F1720;
     --odak:#A8CBEE;
-    --cam:linear-gradient(180deg,rgba(34,45,59,.80),rgba(28,37,49,.86)); --cam-kenar:rgba(141,179,221,.16);
+    --cam:linear-gradient(180deg,#222D3B,#1C2531); --cam-kenar:rgba(141,179,221,.16);
     --cam-giris:linear-gradient(180deg,rgba(34,45,59,.88),rgba(28,37,49,.92));
     --cam-golge:inset 0 1px 0 rgba(255,255,255,.04),0 12px 30px -20px rgba(0,0,0,.6);
     --sahne-g1:rgba(95,201,162,.10); --sahne-g2:rgba(141,179,221,.09); --sahne-g3:rgba(141,179,221,.05);
@@ -92,7 +92,7 @@ html[data-yn-tema="koyu"] body.yn{ color-scheme:dark;
     --vurgu:#5FC9A2; --vurgu-ustu:#0F1720; --vurgu-zemin:#1F3A33; --vurgu-yazi:#8FE0C2; --alinti:#1A2A2A;
     --sari:#E2C078; --sari-zemin:#2B2718; --kirmizi:#F0A79C; --kirmizi-zemin:#3A2426; --kirmizi-ustu:#0F1720;
     --odak:#A8CBEE;
-    --cam:linear-gradient(180deg,rgba(34,45,59,.80),rgba(28,37,49,.86)); --cam-kenar:rgba(141,179,221,.16);
+    --cam:linear-gradient(180deg,#222D3B,#1C2531); --cam-kenar:rgba(141,179,221,.16);
     --cam-giris:linear-gradient(180deg,rgba(34,45,59,.88),rgba(28,37,49,.92));
     --cam-golge:inset 0 1px 0 rgba(255,255,255,.04),0 12px 30px -20px rgba(0,0,0,.6);
     --sahne-g1:rgba(95,201,162,.10); --sahne-g2:rgba(141,179,221,.09); --sahne-g3:rgba(141,179,221,.05);
@@ -593,7 +593,8 @@ body.yn{--yn-ara:20px}
   .yn-ks-kap.hizli,.yn-ks-kap.hizli.acik{transition:none}
   .yn-ks-ok{transition:transform .2s ease,margin .2s ease}
   .yn .yn-ks-ayr:not([hidden]){animation:ynSolma .2s ease both}
-  .yn details[open] > :not(summary){animation:ynSolma .22s ease both}
+  .yn details.ac-gir > :not(summary){animation:acGir .3s cubic-bezier(0,0,.2,1) both}
+  .yn details.ac-kapaniyor > :not(summary){animation:acCik .24s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
 }
 @media (max-width:700px){
   .yn-ks-gunbtn{padding:10px 14px}
@@ -719,3 +720,26 @@ html{scroll-padding-top:calc(var(--ust-y) + 16px)}
   .yn-uyari-yazi{flex:0 0 auto}
   .yn-uyari-oge .yn-pano-eylem{width:100%}
 }
+
+/* Açılır bölümler (14.12, js/cekirdek/acilir.js): yükseklik betikle, içerik opacity/transform ile; kapanışta open animasyon bitince kalkar. */
+@keyframes acGir{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes acCik{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-4px)}}
+
+/* 15.12 · Araçlar: yan yana alanlarda girdiler aynı çizgide; Hazır cevaplar'da sol kutu sağ formla aynı boyda ve içeriği ortada */
+.yn-form-izgara > .yn-alan{display:flex;flex-direction:column;justify-content:flex-end}
+.yn-hc{align-items:stretch}
+.yn-hc-sol{display:grid;gap:14px;align-content:center;justify-items:center;min-width:0;padding:20px;border:1px dashed var(--cizgi);border-radius:16px;background:var(--bos-zemin)}
+.yn-hc-sol .yn-bos{padding:0;border:0;background:none}
+.yn-hc-sol .yn-hazir-liste{justify-content:center}
+.yn-hc-sol .dugmeler{justify-content:center}
+@media (max-width:800px){.yn-hc-sol{padding:16px}}
+
+/* Kısayollar kartı (Araçlar, yalnız kurucu) */
+.yn-kisayol-kart{margin-bottom:14px}
+.yn-kisayol{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.yn-kisayol-oge{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;border:1px solid var(--cizgi);border-radius:12px;color:var(--yazi);text-decoration:none;background:transparent}
+.yn-kisayol-oge:hover{border-color:var(--vurgu)}
+.yn-kisayol-oge .yn-ik{flex:none;width:22px;height:22px;color:var(--vurgu-yazi,var(--vurgu))}
+.yn-kisayol-oge span{display:grid;gap:2px;min-width:0}
+.yn-kisayol-oge small{font-size:.875rem;color:var(--yazi2,var(--yazi));overflow-wrap:anywhere}
+.yn-kisayol-alt{margin:16px 0 8px;font-size:1rem}

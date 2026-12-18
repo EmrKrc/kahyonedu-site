@@ -30,7 +30,7 @@
   function karneOlayi(saat) {
     return [{ id: 'pazar-ozet', tarih: sonrakiGun(0), saat: saat, sureDk: 15, tekrar: 'FREQ=WEEKLY;BYDAY=SU', alarmDk: [0],
       baslik: 'Haftalık özet: bu hafta nasıl geçti?',
-      aciklama: 'Çalışma Masası’nı aç ve haftana bak. İstersen özetini velinle ya da öğretmeninle paylaş.',
+      aciklama: 'Masadayım’ı aç ve haftana bak. İstersen özetini velinle ya da öğretmeninle paylaş.',
       adres: CM.KOK && /^https?:/.test(CM.KOK) ? CM.KOK : undefined }];
   }
 
@@ -40,17 +40,17 @@
     function saat(g, yedek) { return /^\d{2}:\d{2}$/.test(g.value) ? g.value : yedek; }
     var plan = planOlaylari('19:00');
     var k = ui.kart(ui.baslik('zil', 'Takvimine hatırlatma ekle'),
-      ui.neden('Planını ve Pazar özetini telefonunun takvimine ekle.', 'Hatırlatmayı takvim uygulaman yapar; Çalışma Masası bildirim göndermez, bir şey kaydetmez.', { ad: 'Kim hatırlatır?' }),
+      ui.neden('Planını ve Pazar özetini telefonunun takvimine ekle.', 'Hatırlatmayı takvim uygulaman yapar; Masadayım bildirim göndermez, bir şey kaydetmez.', { ad: 'Kim hatırlatır?' }),
       ui.alan('Çalışma saati', saatPlan, { ipucu: 'Plandaki her gün için haftalık tekrarlanan bir olay oluşur (10 dakika önceden hatırlatır).' }),
       el('div', { class: 'dugmeler' }, ui.dugme('Haftalık planı indir (.ics)', { tur: 'ikinci', simge: 'indir', kapali: !plan.length, tikla: function () {
         var O = planOlaylari(saat(saatPlan, '19:00'));
         if (!O.length) { durum.textContent = 'Önce haftalık planına en az bir ders yaz.'; return; }
-        CM.ics.indir('kahyon-haftalik-plan', O, { ad: 'Kahyon Çalışma Masası · haftalık plan' });
+        CM.ics.indir('kahyon-haftalik-plan', O, { ad: 'Masadayım · haftalık plan' });
         durum.textContent = 'Dosya indirildi. Açınca takvimine eklenir; yeniden indirirsen aynı olaylar güncellenir.';
       } })),
       ui.alan('Pazar özeti saati', saatPazar),
       el('div', { class: 'dugmeler' }, ui.dugme('Pazar hatırlatmasını indir (.ics)', { tur: 'ikinci', simge: 'indir', tikla: function () {
-        CM.ics.indir('kahyon-pazar-ozeti', karneOlayi(saat(saatPazar, '20:00')), { ad: 'Kahyon Çalışma Masası · Pazar özeti' });
+        CM.ics.indir('kahyon-pazar-ozeti', karneOlayi(saat(saatPazar, '20:00')), { ad: 'Masadayım · Pazar özeti' });
         durum.textContent = 'Dosya indirildi. Her Pazar bu saatte takvimin hatırlatır.';
       } })),
       durum,

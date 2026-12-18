@@ -186,7 +186,7 @@
       };
     });
   }
-  function ozelIcs(x) { return { id: 'cm-ozel-' + x.id, baslik: x.ad, tarih: x.tarih, aciklama: 'Kahyon Çalışma Masası’nda kendi eklediğin tarih.', alarmGun: [1] }; }
+  function ozelIcs(x) { return { id: 'cm-ozel-' + x.id, baslik: x.ad, tarih: x.tarih, aciklama: 'Masadayım’da kendi eklediğin tarih.', alarmGun: [1] }; }
 
   /* Bugün ekranı için: önümüzdeki `gun` (varsayılan 7) gün içindeki başvuru başlangıcı/bitişi, geç başvuru ve
      öğrencinin kendi tarihleri. → [{tur:'basvuru-bas|basvuru-bit|gec-basvuru|ozel', ad, tarih, gun, metin, kaynak}] (yakından uzağa) */

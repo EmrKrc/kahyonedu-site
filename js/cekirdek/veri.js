@@ -6,6 +6,7 @@
   'use strict';
   var CM = window.CM = window.CM || {};
   var DEPO = 'kv';
+  var RN = CM.renk || null;   // renk seçenekleri tablosu (js/cekirdek/renkerken.js, <head> içinde yüklenir); yoksa renk hiç değişmez
   /* Aşağıdaki dört ad AKTİF PROFİLE göre belirlenir (bkz. "profiller"). İlk/tek profil ve profil kaydı olmayan eski düzen HEP eski adları kullanır:
      kahyon-cm · kahyon-cm-foto · cm2_hizli · kahyon-cm kanalı. Bu yüzden eski tek kullanıcının verisi hiçbir yere TAŞINMAZ. */
   var DB_AD = 'kahyon-cm', FOTO_DB = 'kahyon-cm-foto', HIZLI = 'cm2_hizli', KANAL = 'kahyon-cm';
@@ -52,7 +53,7 @@
         bellek[k] = v; islemler.push([k, v]);
       });
       if (n.ls && typeof n.ls === 'object') Object.keys(n.ls).forEach(function (k) {
-        if (/^cm2?_[A-Za-z0-9_]{1,40}$/.test(k) && !/^cm2_(profiller|aktif_profil|acik_profil|pin_hata|profil_resim|pano_cihaz|pano_yas|pano_sik)/.test(k) && typeof n.ls[k] === 'string') { try { window.localStorage.setItem(k, n.ls[k]); } catch (e) { /* yok say */ } }
+        if (/^cm2?_[A-Za-z0-9_]{1,40}$/.test(k) && !/^cm2_(profiller|aktif_profil|acik_profil|pin_hata|ogr_kilit|profil_resim|pano_cihaz|pano_yas|pano_sik)/.test(k) && typeof n.ls[k] === 'string') { try { window.localStorage.setItem(k, n.ls[k]); } catch (e) { /* yok say */ } }
       });
       temaUygula();
       if (Array.isArray(bellek[IC_GUNLUK])) V.degisiklikGunlugu = bellek[IC_GUNLUK];
@@ -197,6 +198,10 @@
   }
   function rastgeleTuz() { var a = new Uint8Array(16), s = '', i; (window.crypto || window.msCrypto).getRandomValues(a); for (i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2); return s; }
   function pinHatalari() { try { var o = JSON.parse(window.localStorage.getItem(P_HATA) || '{}'); return nesneMi(o) ? o : {}; } catch (e) { return {}; } }
+  var OZEL_KILIT = 'cm2_ogr_kilit', OZEL_HATA = '_ogr';
+  function ozelKilitOku() {
+    try { var o = JSON.parse(window.localStorage.getItem(OZEL_KILIT) || 'null'); return o && typeof o.tuz === 'string' && typeof o.ozet === 'string' && typeof o.y === 'string' ? o : null; } catch (e) { return null; }
+  }
   function pinHataYaz(o) { try { window.localStorage.setItem(P_HATA, JSON.stringify(o)); } catch (e) { /* yok say */ } }
   function dbSilBekle(ad) {
     return new Promise(function (c) {
@@ -234,9 +239,16 @@
     },
     al: function (k, v) { var o = hizli.hepsi(); return k in o ? o[k] : v; },
     koy: function (k, v) {
-      try { var o = hizli.hepsi(); o[k] = v; window.localStorage.setItem(HIZLI, JSON.stringify(o)); } catch (e) { /* özel gezinme */ }
+      try {
+        var o = hizli.hepsi();
+        // Renk seçeneği (18.12): kayıtta henüz yoksa ilk yazışta damgalanır; dolu kayıt = önceden kullanan = klasik, boş = lavanta (renkerken.js · karar).
+        if (RN && k !== 'renk' && !RN.gecerli(o.renk)) o.renk = RN.karar(o);
+        o[k] = v; window.localStorage.setItem(HIZLI, JSON.stringify(o));
+      } catch (e) { /* özel gezinme */ }
     }
   };
+  /* Bu profilin rengi: kayıtlı seçim, yoksa karar (eski kullanıcı klasik, yeni gelen lavanta). */
+  function renkAl() { return RN ? RN.karar(hizli.hepsi()) : 'klasik'; }
 
   /* Tema ve yazı boyutu: sayfa boyanmadan uygulanır (bu dosya yüklenir yüklenmez). */
   function temaUygula() {
@@ -248,7 +260,8 @@
     if (gv && gv.classList) { gv.classList.toggle('okuma-harf', hizli.al('harf', false) === true); gv.classList.toggle('okuma-satir', hizli.al('satirAralik', false) === true); }
     var koyu = t === 'koyu' || (t !== 'acik' && t !== 'kontrast' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', t === 'kontrast' ? '#000000' : (koyu ? '#141B24' : '#F7F5F0'));
+    if (RN) RN.uygula(V && V.renkOnce ? V.renkOnce : renkAl(), t);   // data-renk + theme-color (renk seçeneğinin zemini)
+    else if (m) m.setAttribute('content', t === 'kontrast' ? '#000000' : (koyu ? '#141B24' : '#F7F5F0'));
     temaDugmeGuncelle();
   }
   temaUygula();
@@ -277,6 +290,16 @@
     var hedef = temaKoyuMu() ? 'acik' : 'koyu';
     hizli.koy('tema', hedef); temaUygula();
     try { var s = V.degistir('ayarlar', function (a) { a.tema = hedef; }, {}); if (s && s.catch) s.catch(function () { /* profil henüz açık değil: hızlı ayar yeter */ }); } catch (e) { /* yok say */ }
+  }
+  /* Renk seçeneği (lavanta · gok · adacayi · klasik). Tema ile aynı yerde durur: hızlı ayar 'renk' (boyamadan önce okunur) + profil ayarı 'renk'
+     (yedeğe girer, ayarpaylas.js ile bağlı cihazlara gider). Seçim hemen uygulanır. */
+  function renkKoy(r) {
+    if (!RN || !RN.gecerli(r)) return Promise.resolve(false);
+    hizli.koy('renk', r); temaUygula();
+    try {
+      var s = V.degistir('ayarlar', function (a) { a.renk = r; a.renkKarar = 1; delete a.renkEski; }, {});
+      return s && s.then ? s.then(function () { return true; }, function () { return true; }) : Promise.resolve(true);   // profil henüz açık değilse hızlı ayar yeter
+    } catch (e) { return Promise.resolve(true); }
   }
   function temaDugmesi() {
     var d = document.createElement('button');
@@ -456,6 +479,10 @@
 
   function ayarYansit() {
     var a = bellek.ayarlar || {};
+    if (RN) {
+      if (RN.gecerli(a.renk)) hizli.koy('renk', a.renk);
+      else if (!RN.gecerli(hizli.al('renk', null)) && a.renkKarar !== 1 && nesneMi(bellek.profil) && (bellek.profil.kurulum || bellek.profil.program)) hizli.koy('renk', RN.ESKI);   // hızlı ayarı silinmiş eski kullanıcı: renk habersiz değişmez
+    }
     hizli.koy('tema', a.tema || 'oto'); hizli.koy('yazi', a.yazi || 'normal'); hizli.koy('acilisKisa', !!a.acilisKisa);
     hizli.koy('harf', a.harfGenis === true); hizli.koy('satirAralik', a.satirGenis === true);
     temaUygula();
@@ -480,6 +507,9 @@
     temaDegistir: temaDegistir,
     temaDugmesi: temaDugmesi,
     temaKoyuMu: temaKoyuMu,
+    renkAl: renkAl,
+    renkKoy: renkKoy,
+    renkOnce: null,         // yalnız bu sayfa için geçici renk (veli sayfasının kendi seçimi); boşsa profilin rengi
 
     hazirla: function () {
       if (hazirSoz) return hazirSoz;
@@ -562,7 +592,7 @@
     /* Doğrular; hata varsa Türkçe iletili Error fırlatır (Promise reddi). Döner: {yazilan:[ad], atlanan:[ad]} */
     dogrula: function (nesne) {
       if (!nesneMi(nesne) || nesne.uygulama !== 'kahyon-cm' || !nesneMi(nesne.veri)) {
-        throw new Error('Bu dosya Kahyon Çalışma Masası yedeği değil.');
+        throw new Error('Bu dosya Masadayım yedeği değil.');
       }
       var yazilan = [], atlanan = [];
       Object.keys(nesne.veri).forEach(function (k) {
@@ -762,6 +792,43 @@
         h[id] = t; pinHataYaz(h);
         return { tamam: false, bekle: bekle };
       });
+    },
+    /* Genel 4 haneli kilit (öğretmen ekranı, 18.12): profil şifresiyle AYNI kurallar (4 rakam, kolay şifre reddi, PBKDF2 özeti, aynı deneme sınırı),
+       ama profil listesinden bağımsız 'cm2_ogr_kilit' anahtarında; yedeğe, eşitlemeye ve taşımaya girmez. Ekranı örter; kayıtları şifrelemez.
+       var() · bekleme() → sn · koy(pin) · dene(pin) → {tamam}|{tamam:false, bekle}|{tamam:false, hata} · kaldir() */
+    ozelKilit: {
+      var: function () { return !!ozelKilitOku(); },
+      bekleme: function () { var t = pinHatalari()[OZEL_HATA], su = Date.now(); return t && t.bit && t.bit > su ? Math.ceil((t.bit - su) / 1000) : 0; },
+      koy: function (pin) {
+        if (!V.kisi.pinGecerli(pin)) return Promise.resolve({ hata: 'Şifre tam 4 rakam olmalı.' });
+        if (V.kisi.pinBasit(pin)) return Promise.resolve({ hata: 'Bu şifre kolay tahmin edilir; başka bir şifre seç.' });
+        var tuz = rastgeleTuz();
+        return pinOzet(tuz, String(pin), 'p600').then(function (o) {
+          if (!o) return { hata: 'Bu tarayıcı şifreyi kaydedemiyor.' };
+          try { window.localStorage.setItem(OZEL_KILIT, JSON.stringify({ tuz: tuz, ozet: o.ozet, y: o.y })); } catch (e) { return { hata: 'Kaydedilemedi.' }; }
+          var h = pinHatalari(); delete h[OZEL_HATA]; pinHataYaz(h);
+          return { tamam: true };
+        });
+      },
+      dene: function (pin) {
+        var k = ozelKilitOku(), h = pinHatalari(), t = h[OZEL_HATA] || { n: 0, bit: 0, k: 0 }, su = Date.now();
+        if (!k) return Promise.resolve({ tamam: true, sifresiz: true });
+        if (t.bit && t.bit > su) return Promise.resolve({ tamam: false, bekle: Math.ceil((t.bit - su) / 1000) });
+        if (!V.kisi.pinGecerli(pin)) return Promise.resolve({ tamam: false, hata: 'Şifre 4 rakamdır.' });
+        return pinOzet(k.tuz, String(pin), k.y).then(function (o) {
+          if (!o) return { tamam: false, hata: 'Bu tarayıcı şifreyi doğrulayamıyor.' };
+          if (sabitEsit(o.ozet, k.ozet)) { delete h[OZEL_HATA]; pinHataYaz(h); return { tamam: true }; }
+          t.n = (t.n || 0) + 1; var bekle = 0;
+          if (t.n >= 5) { bekle = Math.min(3600, 30 * Math.pow(2, t.k || 0)); t.k = (t.k || 0) + 1; t.bit = Date.now() + bekle * 1000; t.n = 0; }
+          h[OZEL_HATA] = t; pinHataYaz(h);
+          return { tamam: false, bekle: bekle };
+        });
+      },
+      kaldir: function () {
+        try { window.localStorage.removeItem(OZEL_KILIT); } catch (e) { /* yok say */ }
+        var h = pinHatalari(); delete h[OZEL_HATA]; pinHataYaz(h);
+        return { tamam: true };
+      }
     },
     /* Şifre koy ya da değiştir. Kolay şifreler reddedilir. */
     kilitKoy: function (id, pin) {

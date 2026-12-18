@@ -14,6 +14,8 @@
   var LOGO = '<svg viewBox="2 2 44 44" width="84" height="84" aria-hidden="true" focusable="false"><rect x="2" y="2" width="44" height="44" rx="11" fill="#1E8A68"/><path d="M24 9.5 A14.5 14.5 0 0 0 24 38.5" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><g fill="#CDEFE2"><circle cx="29.6" cy="10.6" r="2"/><circle cx="34.6" cy="13.8" r="2"/><circle cx="37.8" cy="18.7" r="2"/><circle cx="37.8" cy="29.3" r="2"/><circle cx="34.6" cy="34.2" r="2"/><circle cx="29.6" cy="37.4" r="2"/></g><circle class="lg-hale" cx="38.5" cy="24" r="2.7" fill="#CDEFE2" opacity="0"/><circle cx="38.5" cy="24" r="2.7" fill="#FFFFFF" stroke="#14664D" stroke-width="1.1"/><path d="M19.5 16 V32 M21 24.5 L28.5 16 M23.5 22.5 L29 32" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var kutu = null, baslikP = null, altP = null, gosterildi = false;
   function stil(e, o) { for (var k in o) e.style[k] = o[k]; return e; }
+  /* Sayfanın gerçek teması (Ayarlar'daki seçim cihaz ayarından önce gelir). Renkler masa.css / renk.css değişkenlerinden okunur; değişken yoksa eski sabitler. */
+  function koyuEkran() { var t = ''; try { t = document.documentElement.getAttribute('data-tema') || ''; } catch (e) { t = ''; } return t === 'koyu' || t === 'kontrast' || (t !== 'acik' && koyuMu()); }
   function koyuMu() { try { return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { return false; } }
   function sakin() { try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
   function yaz(bas, alt) {
@@ -24,7 +26,7 @@
       kutu = stil(document.createElement('div'), { position: 'fixed', top: '0', right: '0', bottom: '0', left: '0', zIndex: '2147483647',
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '18px', padding: '24px',
         textAlign: 'center', overflow: 'auto',
-        background: koyuMu() ? 'radial-gradient(circle at 50% 38%, #222D3B 0%, #141B24 62%)' : 'radial-gradient(circle at 50% 38%, #FFFFFF 0%, #F7F5F0 62%)', color: koyuMu() ? '#ECE8DF' : '#1C2733',
+        background: koyuEkran() ? 'radial-gradient(circle at 50% 38%, var(--yuzey2, #222D3B) 0%, var(--zemin, #141B24) 62%)' : 'radial-gradient(circle at 50% 38%, var(--yuzey, #FFFFFF) 0%, var(--zemin, #F7F5F0) 62%)', color: koyuEkran() ? 'var(--yazi, #ECE8DF)' : 'var(--yazi, #1C2733)',
         font: '17px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif' });
       kutu.setAttribute('role', 'status'); kutu.setAttribute('aria-live', 'polite');
       kutu.setAttribute('data-kahyon-bakim', '');
@@ -44,7 +46,7 @@
         logo.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-6px)' }, { transform: 'translateY(0)' }], { duration: 2600, iterations: Infinity, easing: 'ease-in-out' });
       }
       baslikP = stil(document.createElement('p'), { margin: '0', maxWidth: '28em', fontSize: '20px', fontWeight: '600' });
-      altP = stil(document.createElement('p'), { margin: '0', maxWidth: '30em', color: koyuMu() ? '#B4BCC7' : '#4F5D6B', fontSize: '16px' });
+      altP = stil(document.createElement('p'), { margin: '0', maxWidth: '30em', color: koyuEkran() ? 'var(--yazi2, #B4BCC7)' : 'var(--yazi2, #4F5D6B)', fontSize: '16px' });
       var noktalar = stil(document.createElement('div'), { display: 'flex', gap: '8px' });
       noktalar.setAttribute('aria-hidden', 'true');
       for (var i = 0; i < 3; i++) {

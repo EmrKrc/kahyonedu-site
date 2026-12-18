@@ -31,6 +31,7 @@ var DOSYALAR = [
   'css/karsilama.css',
   'css/kapi.css',
   'css/masa.css',
+  'css/renk.css',
   'css/nasil.css',
   'css/ogretmen.css',
   'css/veli.css',
@@ -40,6 +41,7 @@ var DOSYALAR = [
   'fonts/sourceserif4-latin-ext.woff2',
   'fonts/OFL.txt',
   'js/cekirdek/arayuz.js',
+  'js/cekirdek/acilir.js',
   'js/cekirdek/dengele.js',
   'js/cekirdek/belgeoku.js',
   'js/cekirdek/bio.js',
@@ -66,9 +68,11 @@ var DOSYALAR = [
   'js/cekirdek/kutuphane.js',
   'js/cekirdek/surum.js',
   'js/cekirdek/logoanim.js',
+  'js/cekirdek/renkerken.js',
   'js/cekirdek/veri.js',
   'js/ogrenci/kabuk.js',
   'js/ogrenci/kurdavet.js',
+  'js/ogrenci/adnotu.js',
   'js/ogrenci/acilis.js',
   'js/ogrenci/soz.js',
   'js/ogrenci/ilkgun.js',
@@ -119,6 +123,7 @@ var DOSYALAR = [
   'js/ogrenci/kurulumsahne.js',
   'js/ogrenci/ayarlar.js',
   'js/veli/veli.js',
+  'js/ogretmen/kilit.js',
   'js/ogretmen/ogretmen.js',
   'veri/ilanlar.json',
   'veri/ipuclari.json',
@@ -275,7 +280,7 @@ function listeAl(yol) {
 }
 function bildirimGoster(govde, ekran) {
   var k = self.registration.scope;
-  return self.registration.showNotification('Kahyon Çalışma Masası', {
+  return self.registration.showNotification('Masadayım', {
     body: govde, tag: 'kahyon-masa', lang: 'tr', icon: new URL('kahyon-k-192.png', k).href, badge: new URL('kahyon-k-96.png', k).href, data: { ekran: ekran }
   });
 }

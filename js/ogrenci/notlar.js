@@ -26,7 +26,7 @@
   function dosyaAdi(s) { return String(s).toLocaleLowerCase('tr').replace(/[^a-z0-9çğıöşü]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'not'; }
   function indir(n) { ui.dosyaIndir('not-' + dosyaAdi(baslikYaz(n)) + '.txt', duzMetin(n).replace(/\n/g, '\r\n'), 'text/plain'); ui.bildir('Not metin dosyası olarak indi.'); }
   function hepsiniIndir(L) {
-    var metin = 'Kahyon Çalışma Masası · notlarım (' + T.trTarih(T.bugun(), { yil: true }) + ')\n\n' + L.map(duzMetin).join('\n────────────────────\n\n');
+    var metin = 'Masadayım · notlarım (' + T.trTarih(T.bugun(), { yil: true }) + ')\n\n' + L.map(duzMetin).join('\n────────────────────\n\n');
     ui.dosyaIndir('notlarim-' + T.bugun() + '.txt', metin.replace(/\n/g, '\r\n'), 'text/plain');
     ui.bildir(L.length + ' not tek metin dosyası olarak indi.');
   }

@@ -53,9 +53,13 @@
   /* ---------- görünüm ---------- */
   function gorunumKart() {
     var a = ayar();
-    return el('section', { class: 'kart', 'aria-label': 'Görünüm' },
+    return el('section', { class: 'kart', id: 'bolum-gorunum', 'aria-label': 'Görünüm' },
       ui.baslik('gunes', 'Görünüm'),
       ui.alan('Tema', ui.cipSecim({ etiket: 'Tema', secili: a.tema || 'oto', secenekler: [{ deger: 'oto', ad: 'Cihaza uy' }, { deger: 'acik', ad: 'Açık' }, { deger: 'koyu', ad: 'Koyu' }, { deger: 'kontrast', ad: 'Yüksek kontrast' }], degisti: function (v) { if (v) ayarKoy('tema', v); } })),
+      ui.renkSecim && V.renkKoy ? el('div', { id: 'ayar-renk', class: 'alan' },
+        el('span', { class: 'alan-etiket' }, 'Renk'),
+        ui.renkSecim({ etiket: 'Renk', secili: V.renkAl(), degisti: function (v) { V.renkKoy(v); } }),
+        el('span', { class: 'alan-ipucu' }, a.tema === 'kontrast' ? 'Yüksek kontrast açıkken renk görünmez; başka bir temaya geçince uygulanır.' : 'Açık ve koyu temada geçerlidir. Bağlı cihazlarında da aynı olur.')) : null,
       ui.alan('Yazı boyutu', ui.cipSecim({ etiket: 'Yazı boyutu', secili: a.yazi || 'normal', secenekler: [{ deger: 'normal', ad: 'Normal' }, { deger: 'buyuk', ad: 'Büyük' }], degisti: function (v) { if (v) ayarKoy('yazi', v); } })),
       el('div', { class: 'ayar-satir' },
         el('div', el('span', 'Açılışı kısa göster'), el('small', 'Masanın kuruluşu her açılışta kısa geçer. Kapalıyken günün ilk açılışında tam oynar.')),
@@ -106,7 +110,7 @@
         el('div', el('span', 'Sesli okuma'), el('small', 'Açıkken üst çubukta “Bu ekranı sesli oku” düğmesi çıkar. Okuma cihazının kendi Türkçe sesiyle yapılır; hiçbir şey dışarı gönderilmez.')),
         ui.anahtar({ acik: a.sesli === true, etiket: 'Sesli okuma', degisti: function (v) { ayarKoy('sesli', v); } })),
       durum,
-      el('div', { class: 'dugmeler' }, ui.dugme('Sesi dene', { tur: 'ikinci', simge: 'ses', tikla: function () { if (CM.sesli) CM.sesli.oku('Merhaba. Çalışma Masası sesli okuma çalışıyor.'); } })),
+      el('div', { class: 'dugmeler' }, ui.dugme('Sesi dene', { tur: 'ikinci', simge: 'ses', tikla: function () { if (CM.sesli) CM.sesli.oku('Merhaba. Masadayım sesli okuma çalışıyor.'); } })),
       el('p', { class: 'ikincil' }, 'Hareket: cihazının “hareketi azalt” ayarı ' + (reduce ? 'açık; masa animasyonları kapalı çalışıyor.' : 'kapalı. Cihazında açarsan masa animasyonları kendiliğinden azalır.')));
   }
   /* Tek cümle + katlanır "Neden?" (ayrıntı gerekçesi) */
@@ -178,7 +182,7 @@
       if (!d) return;
       var nesne, s;
       try { nesne = JSON.parse(d.metin); s = V.dogrula(nesne); }
-      catch (e) { ui.pencere({ baslik: 'Yedek okunamadı', icerik: el('p', e instanceof SyntaxError ? 'Bu dosya bozuk ya da Kahyon Çalışma Masası yedeği değil.' : e.message), eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
+      catch (e) { ui.pencere({ baslik: 'Yedek okunamadı', icerik: el('p', e instanceof SyntaxError ? 'Bu dosya bozuk ya da Masadayım yedeği değil.' : e.message), eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
       var tarih = s.tarih && T.gecerli(s.tarih.slice(0, 10)) ? T.trTarih(s.tarih.slice(0, 10), { yil: true, gun: true }) : 'bilinmiyor';
       var satirlar = ozetSatirlari(nesne.veri), pa = V.kisi.aktif();
       var profilNot = !pa ? null : (typeof nesne.profilAd === 'string' && nesne.profilAd !== pa.ad
@@ -233,14 +237,14 @@
       ui.baslik('arsiv', 'Verin', { tabindex: '-1' }),
       el('p', 'Kayıtların yalnız bu cihazda durur. Yedek dosyası, onları başka bir yerde saklamanın tek yoludur.'),
       V.kisi.aktif() ? el('p', { class: 'ikincil' }, 'Şu an “' + V.kisi.aktif().ad + '” profilindesin: yedek, geri yükleme ve silme yalnız bu profilin kayıtlarını kapsar. Her profil kendi yedeğini almalı.') : null,
-      el('p', { class: 'ikincil' }, 'Soru fotoğraflarının ve ders programının küçültülmüş kopyası da yedeğe girer.'),
+      el('p', { class: 'ikincil' }, 'Soru fotoğraflarının ve ders programının küçültülmüş kopyası da yedeğe girer (yer sınırına sığanlar); tam boyutlu hâli yalnız çekildiği cihazda kalır.'),
       el('p', { class: 'ikincil' }, (sonGun ? 'Son yedek: ' + T.trTarih(sonGun, { yil: true }) + ' (' + T.goreli(sonGun) + ').' : 'Henüz yedek alınmadı.') + ' Kayıtların yaklaşık ' + (boyut < 1024 ? boyut + ' bayt' : Math.round(boyut / 1024) + ' KB') + ' yer tutuyor.'),
       el('div', { class: 'dugmeler' },
         el('button', { type: 'button', class: 'dugme ana', id: 'yedekAlDugme', onclick: yedekAl }, ui.simge('indir', { boyut: 20 }), 'Yedek al'),
         ui.dugme('Yedekten geri yükle', { tur: 'ikinci', simge: 'yukle', tikla: geriYukle })),
       ui.akordeon('Cihaz değiştiriyorum', el('ol', { class: 'adimlar' },
         el('li', el('span', 'Eski cihazında “Yedek al”a bas; inen dosyayı (kahyon-calisma-masasi-yedek-….json) kendine gönder ya da bulut klasörüne koy.')),
-        el('li', el('span', 'Yeni cihazında Çalışma Masası’nı aç, ilk kurulumu “Şimdilik geç” ile atla.')),
+        el('li', el('span', 'Yeni cihazında Masadayım’ı aç, ilk kurulumu “Şimdilik geç” ile atla.')),
         el('li', el('span', 'Ayarlar › Verin › “Yedekten geri yükle”ye bas ve dosyayı seç.')),
         el('li', el('span', 'Kayıtlarını yeni cihazda gördükten sonra eski cihazdakileri silebilirsin.')))),
       kalici, kaliciDugme,
@@ -322,7 +326,7 @@
   function ciz(kap, param) {
     kap.appendChild(ui.sutunlu([profilKart(), CM.kisi ? CM.kisi.kart() : null, gorunumKart(), okumaKart(), erisKart(), tasarrufKart(), CM.zil ? CM.zil.ayarKart() : null, kutuphaneKart(), agKart(), veriKart(), koruKart(), CM.esitle && CM.esitle.destek ? CM.esitle.kart() : null, kurKart(), hakkindaKart(), oneriKart(), zorlanmaKart()]));
     if (param === 'veri' && CM.ilkgun && profil().kurulum) CM.ilkgun.isaretle('yedek');
-    if (param === 'profil' || param === 'veri' || param === 'kur' || param === 'profiller') {
+    if (param === 'profil' || param === 'veri' || param === 'kur' || param === 'profiller' || param === 'gorunum') {
       var b = document.getElementById('bolum-' + param);
       if (b) setTimeout(function () {
         try { b.scrollIntoView({ block: 'start' }); var h = b.querySelector('h2'); if (h) h.focus({ preventScroll: true }); } catch (e) { /* yok say */ }

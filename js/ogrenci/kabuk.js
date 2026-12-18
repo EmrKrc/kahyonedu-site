@@ -154,6 +154,19 @@
     return CM.veri.degistir('ayarlar', function (a) { if (a.menuKarar !== 1) { a.menuKarar = 1; if (typeof a.menuTumu !== 'boolean') a.menuTumu = dolu; } }, {});
   }
 
+  /* Renk seçeneği kararı (18.12), profil başına bir kez: önceden kullanan (veri dolu) profilin rengi habersiz değişmez → o an görünen renk
+     (klasik) profil ayarına yazılır ve yeni renkler bir kez duyurulur (adnotu.js). Yeni profilde ayar yazılmaz: lavanta ile başlar, rengi kurulumda seçer. */
+  function renkKarari() {
+    var R = CM.renk;
+    if (!R || ayarlar().renkKarar === 1) return Promise.resolve();
+    var dolu = veriDolu(), gorunen = CM.veri.hizli.al('renk', null);
+    return CM.veri.degistir('ayarlar', function (a) {
+      if (a.renkKarar === 1) return;
+      a.renkKarar = 1;
+      if (!R.gecerli(a.renk) && dolu) { a.renk = R.gecerli(gorunen) ? gorunen : R.ESKI; if (a.renk === R.ESKI) a.renkEski = 1; }
+    }, {});
+  }
+
   /* Ekran başlığının yanına "?" yardımı (CM.rehber.EKRAN'da kaydı olan ekranlarda). */
   function yardimKur(kod) {
     var eski = document.getElementById('yardimKap');
@@ -237,8 +250,9 @@
     ui.bosalt(kap);
     kap.setAttribute('data-ekran', e.kod);
     baslikEl.textContent = e.ad;
+    if (baslikEl.parentNode) baslikEl.parentNode.setAttribute('data-ekran', e.kod);   // dar ekranda başlığa yer açmak için (masa.css · .ust[data-ekran])
     yardimKur(e.kod);
-    document.title = (e.kod === 'bugun' ? '' : e.ad + ' · ') + 'Kahyon Çalışma Masası';
+    document.title = (e.kod === 'bugun' ? '' : e.ad + ' · ') + 'Masadayım';
     geriEl.hidden = altta(e.kod) || e.kod === 'daha' || !altListe().daha;
     menuCiz();
     try {
@@ -461,7 +475,7 @@
     var hazir = kapi.then(function () { return Promise.all([CM.veri.hazirla(), CM.sinav.yukle(), CM.soz ? CM.soz.yukle() : null]); });
     var rehberGerek = false;
 
-    var menuHazir = hazir.then(menuKarari).catch(function () { /* yok say: karar verilemezse sade menü */ });
+    var menuHazir = hazir.then(renkKarari).catch(function () { /* yok say: renk olduğu gibi kalır */ }).then(menuKarari).catch(function () { /* yok say: karar verilemezse sade menü */ });
     menuHazir.then(function () {
       basladi = true; gunDenetle();
       gelenOku();

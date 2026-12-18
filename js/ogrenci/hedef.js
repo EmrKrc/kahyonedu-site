@@ -180,7 +180,7 @@
     var N = (a.program.notlar || []).filter(function (n) { return typeof n === 'string' && /baraj|taban|en az|ham puan|OBP|ÖBP|başarı sırası/i.test(n); });
     if (!N.length) return null;
     return ui.kart(ui.baslik('bina', 'Baraj, taban ve ek puan kuralları'),
-      el('ul', { class: 'madde-liste' }, N.map(function (n) { return el('li', ui.simge('bilgi', { boyut: 20 }), el('span', n)); })),
+      el('ul', { class: 'madde-liste' + (N.length > 1 ? ' ac-iki' : '') }, N.map(function (n) { return el('li', ui.simge('bilgi', { boyut: 20 }), el('span', n)); })),
       el('p', { class: 'ikincil' }, (a.program.kilavuzYili ? a.program.kilavuzYili + ' kılavuzundan' : 'Resmî kılavuzdan') + ' alınmıştır; başvurudan önce güncel kılavuza bak.'));
   }
 
@@ -205,7 +205,8 @@
     if (a.alanGerekli) kap.appendChild(ui.kutu('dikkat', 'Alanını seç', el('div', { class: 'yigin sik' }, el('p', 'Seçersen yalnız senin testlerin listelenir.'), el('div', ui.dugme('Ayarlara git', { sinif: 'kucuk', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } })))));
     kap.appendChild(el('div', { class: 'izgara iki gd-ust-hiza' },
       el('div', { class: 'yigin genis' }, hedefKart(a, durum, yenile)),
-      el('div', { class: 'yigin genis' }, agirlikKart(a, yenile), notKart(a))));
+      el('div', { class: 'yigin genis' }, agirlikKart(a, yenile))));
+    var kurallar = notKart(a); if (kurallar) kap.appendChild(kurallar);
   }
 
   CM.ekran.kaydet({ kod: 'hedef', ad: 'Hedef', simge: 'hedef', sira: 90, grup: 'daha', ciz: ciz });

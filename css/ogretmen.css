@@ -202,3 +202,12 @@ dialog.ogr-tam::backdrop{background:#fff}
 .ogr-takildi{display:grid;gap:6px;min-width:0;justify-items:end;text-align:right}
 .ogr-takildi-not{display:block;max-width:100%;overflow-wrap:anywhere;color:var(--yazi);font-size:.9375rem}
 @media (max-width:560px){.ogr-takildi{justify-items:start;text-align:left}}
+
+/* 18.12 · isteğe bağlı ekran kilidi (js/ogretmen/kilit.js) */
+dialog.ogr-kilit{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;background:var(--zemin);color:var(--yazi);align-items:center;justify-content:center;box-sizing:border-box;overflow:auto}
+dialog.ogr-kilit[open]{display:flex}
+dialog.ogr-kilit::backdrop{background:var(--zemin)}
+.ogr-kilit-kutu{width:100%;max-width:420px;display:grid;gap:14px;padding:24px;border:1px solid var(--cizgi);border-radius:16px;background:var(--yuzey)}
+.ogr-kilit-kutu h2{margin:0}
+.ogr-kilit-kutu p{margin:0}
+@media print{body.ogr-kilitli > *:not(dialog){display:none!important}}

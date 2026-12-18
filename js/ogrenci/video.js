@@ -439,7 +439,7 @@
       baslik: 'Video burada oynatılsın mı?',
       icerik: el('div', { class: 'yigin' },
         ui.bilgi('Bu video YouTube’dan yüklenir; YouTube bu sırada cihazınla bağlantı kurar.', 'uyari'),
-        el('p', 'Çalışma Masası kendiliğinden hiçbir dış adrese bağlanmaz. Onaylarsan yalnız bu oynatıcı YouTube’a bağlanır; istemezsen videoyu yeni sekmede de açabilirsin.'),
+        el('p', 'Masadayım kendiliğinden hiçbir dış adrese bağlanmaz. Onaylarsan yalnız bu oynatıcı YouTube’a bağlanır; istemezsen videoyu yeni sekmede de açabilirsin.'),
         el('label', { class: 'vd-onay' }, sorma, el('span', 'Öbür videolarda bir daha sorma'))),
       eylemler: [{ ad: 'Vazgeç' }, { ad: 'Burada oynat', tur: 'ana', tikla: function () {
         var is = sorma.checked ? V.degistir('ayarlar', function (a) { a.videoGomOnay = true; }, {}) : guncelle(v.id, function (x) { x.gomOnay = true; });

@@ -63,7 +63,10 @@
     para: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM10 7.5v9M10 12.8l4.5-2M10 15l4.5-2',
     kisi: 'M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5M17 6a3 3 0 0 1 0 5.6M18.5 14.4c1.6.6 2.5 2 2.8 4.6',
     yenile: 'M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4',
-    iade: 'M9 6 4 11l5 5M4 11h10a6 6 0 0 1 0 12'
+    iade: 'M9 6 4 11l5 5M4 11h10a6 6 0 0 1 0 12',
+    baglanti: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+    arama: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5',
+    ev: 'M4 11 12 4l8 7M6 10v10h12V10'
   };
   function ikon(ad) { return sv('svg', { class: 'yn-ik', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, sv('path', { d: IKON[ad] })); }
   function anahtar() { try { return sessionStorage.getItem(ANAHTAR) || ''; } catch (e) { return ''; } }
@@ -478,11 +481,11 @@
     var dugmeler = el('div', { class: 'dugmeler' });
     var sablonSec = null;
     if (m.iletisim) {
-      var konu = 'Kahyon Çalışma Masası · ' + (m.tur === 'soru' ? 'sorunuzun cevabı' : m.tur === 'oneri' ? 'öneriniz' : 'bildirdiğiniz sorun');
+      var konu = 'Masadayım · ' + (m.tur === 'soru' ? 'sorunuzun cevabı' : m.tur === 'oneri' ? 'öneriniz' : 'bildirdiğiniz sorun');
       var a = el('a', { class: 'dugme ana' }, 'E-postayla cevapla');
       sablonSec = el('select', { class: 'girdi', 'aria-label': 'Hazır cevap' });
       Object.keys(sablonlar).forEach(function (k) { sablonSec.appendChild(el('option', { value: k }, sablonlar[k][0])); });
-      function bagla() { var s = sablonlar[sablonSec.value] || sablonlar.bos; var govde = 'Merhaba,\n\n' + s[1] + '\n\nKahyon Çalışma Masası ekibi\n\n—\nYazdığınız (' + m.zaman + '):\n' + m.metin; a.setAttribute('href', 'mailto:' + m.iletisim + '?subject=' + encodeURIComponent(konu) + '&body=' + encodeURIComponent(govde)); }
+      function bagla() { var s = sablonlar[sablonSec.value] || sablonlar.bos; var govde = 'Merhaba,\n\n' + s[1] + '\n\nKahyon ekibi\n\n—\nYazdığınız (' + m.zaman + '):\n' + m.metin; a.setAttribute('href', 'mailto:' + m.iletisim + '?subject=' + encodeURIComponent(konu) + '&body=' + encodeURIComponent(govde)); }
       sablonSec.addEventListener('change', bagla); bagla();
       dugmeler.appendChild(a);
     }
@@ -632,10 +635,38 @@
   function kopyaDugme(metin) { var b = el('button', { type: 'button', class: 'dugme ikinci' }, 'Kopyala'); b.addEventListener('click', function () { try { navigator.clipboard.writeText(metin).then(function () { b.textContent = 'Kopyalandı'; }); } catch (e) { b.textContent = 'Kopyalanamadı'; } }); return b; }
 
   /* ---------- araçlar (kurucu): duyuru, ücretsiz kod ---------- */
+  /* Kısayollar (yalnız kurucu): yalnız genel adresler, yeni sekmede; dış istek yapılmaz, hesap/portföy numarası yazılmaz. */
+  var KISAYOLLAR = [
+    ['para', 'Reklam Yöneticisi', 'Reklamlar ve bakiye', 'https://adsmanager.facebook.com/'],
+    ['kisi', 'Meta işletme sayfası', 'Portföy, kişiler, mesajlar', 'https://business.facebook.com/'],
+    ['mesaj', 'Instagram', 'kahyon_masa hesabı', 'https://www.instagram.com/kahyon_masa/'],
+    ['kisi', 'LinkedIn', 'Kahyon sayfası yönetimi', 'https://www.linkedin.com/company/kahyon/admin/'],
+    ['cihaz', 'Google Play Console', 'Uygulama yayını', 'https://play.google.com/console/'],
+    ['arama', 'Google arama durumu', 'Search Console', 'https://search.google.com/search-console'],
+    ['ev', 'Masanın sitesi', 'kahyonmasa.com.tr', 'https://kahyonmasa.com.tr/'],
+    ['ev', 'Kahyon sitesi', 'kahyon.com.tr', 'https://kahyon.com.tr/']
+  ];
+  var KISAYOL_SUNUCU = [
+    ['mesaj', 'Türk Ticaret', 'E-posta kutuları', 'https://www.turkticaret.net/'],
+    ['kasa', 'İsim Kayıt', 'Sunucular ve alan adları', 'https://www.isimkayit.com/'],
+    ['ev', 'GitHub', 'Site yayını', 'https://github.com/'],
+    ['cihaz', 'NetBird', 'Güvenli bağlantı', 'https://app.netbird.io/']
+  ];
+  function kisayolIzgara(L) {
+    return el('div', { class: 'yn-kisayol' }, L.map(function (x) {
+      return el('a', { class: 'yn-kisayol-oge', href: x[3], target: '_blank', rel: 'noopener noreferrer' }, ikon(x[0]),
+        el('span', null, el('b', null, x[1]), el('small', null, x[2] + ' · yeni sekmede açılır')));
+    }));
+  }
+  function kisayolKart() {
+    return el('section', { class: 'kart yn-cam yn-kisayol-kart', 'aria-label': 'Kısayollar' }, el('h2', null, 'Kısayollar'),
+      kisayolIzgara(KISAYOLLAR), el('h3', { class: 'yn-kisayol-alt' }, 'Sunucu ve alan adı'), kisayolIzgara(KISAYOL_SUNUCU));
+  }
   function araclar() {
     var k = $('ynArac'); k.textContent = '';
     var kurucu = ben.rol === 'kurucu';
     k.appendChild(baslik(kurucu ? 'Araçlar' : 'Duyuru', kurucu ? 'Masaya duyuru, ücretsiz kod, bakım ekranı ve dışa aktarma.' : 'Masaya duyuru.'));
+    if (kurucu) k.appendChild(kisayolKart());
     var izg = el('div', { class: 'yn-g2 yn-g2-esit' }); k.appendChild(izg);
     izg.appendChild(duyuruKart());
     if (!kurucu) return;

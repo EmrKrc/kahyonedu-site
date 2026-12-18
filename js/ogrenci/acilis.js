@@ -84,7 +84,8 @@
       function imlec() {
         var s = document.createElementNS(SVGNS, 'svg'), p = document.createElementNS(SVGNS, 'path');
         s.setAttribute('viewBox', '0 0 12 16'); s.setAttribute('class', 'acimlec'); s.setAttribute('aria-hidden', 'true');
-        p.setAttribute('d', 'M1 1 l0 13 l3.6 -3.6 l2.6 5.2 l1.8 -0.9 l-2.6 -5.2 l4.6 0z'); p.setAttribute('fill', '#5CCBA4'); p.setAttribute('stroke', '#0f171a'); p.setAttribute('stroke-width', '1');
+        p.setAttribute('d', 'M1 1 l0 13 l3.6 -3.6 l2.6 5.2 l1.8 -0.9 l-2.6 -5.2 l4.6 0z'); p.style.fill = 'var(--ac-yesil, #5CCBA4)'; p.style.stroke = 'var(--ac-zemin, #0f171a)';   // imleç temanın ve seçilen rengin vurgusunu taşır
+        p.setAttribute('stroke-width', '1');
         s.appendChild(p); kutu.appendChild(s); return s;
       }
       function git(e, x, y) { e.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }

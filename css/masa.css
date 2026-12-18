@@ -30,8 +30,8 @@
   --zemin:#F7F5F0; --yuzey:#FFFFFF; --yuzey2:#F1EEE6; --cizgi:#E4DFD4; --kenar:#857F70;
   --yazi:#1C2733; --yazi2:#4F5D6B;
   --ana:#2C5A86; --ana-ustu:#FFFFFF; --ana-koyu:#244C72;
-  --vurgu:#1E8A68; --vurgu-ustu:#FFFFFF; --vurgu-zemin:#E7F3EE; --vurgu-yazi:#1B6B52; --alinti:#EFF6F2;
-  --sari:#8A5A00; --sari-zemin:#FBF3DF; --sari-dolgu:#C98A10;
+  --vurgu:#1B7A5C; --vurgu-ustu:#FFFFFF; --vurgu-zemin:#E7F3EE; --vurgu-yazi:#1B6B52; --alinti:#EFF6F2;
+  --sari:#8A5A00; --sari-zemin:#FBF3DF; --sari-dolgu:#B67D0E;
   --kirmizi:#A8362B; --kirmizi-zemin:#FBEAE7; --kirmizi-ustu:#FFFFFF;
   --mavi:#2B5C9B; --mavi-zemin:#E6EEF8;
   --golge:rgba(30,40,60,.10); --uste:rgba(247,245,240,.94);
@@ -44,7 +44,7 @@
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-tema="acik"]){
-    --zemin:#141B24; --yuzey:#1C2531; --yuzey2:#222D3B; --cizgi:#2C3746; --kenar:#5C6B7E;
+    --zemin:#141B24; --yuzey:#1C2531; --yuzey2:#222D3B; --cizgi:#2C3746; --kenar:#6E8095;
     --yazi:#ECE8DF; --yazi2:#B4BCC7;
     --ana:#8DB3DD; --ana-ustu:#0F1720; --ana-koyu:#A8CBEE;
     --vurgu:#5FC9A2; --vurgu-ustu:#0F1720; --vurgu-zemin:#1F3A33; --vurgu-yazi:#8FE0C2; --alinti:#1A2A2A;
@@ -57,7 +57,7 @@
   }
 }
 :root[data-tema="koyu"]{
-  --zemin:#141B24; --yuzey:#1C2531; --yuzey2:#222D3B; --cizgi:#2C3746; --kenar:#5C6B7E;
+  --zemin:#141B24; --yuzey:#1C2531; --yuzey2:#222D3B; --cizgi:#2C3746; --kenar:#6E8095;
   --yazi:#ECE8DF; --yazi2:#B4BCC7;
   --ana:#8DB3DD; --ana-ustu:#0F1720; --ana-koyu:#A8CBEE;
   --vurgu:#5FC9A2; --vurgu-ustu:#0F1720; --vurgu-zemin:#1F3A33; --vurgu-yazi:#8FE0C2; --alinti:#1A2A2A;
@@ -109,6 +109,13 @@ body.rehberde .kabuk{display:none}
 .ust h1{font-size:1.25rem;font-weight:600;min-width:0}
 .ust h1:focus-visible{outline-offset:4px}
 @media (max-width:1023.98px){.ust h1{flex:0 1 auto;min-width:3.5rem;line-height:1.15;white-space:normal;overflow-wrap:break-word}.ust{gap:6px}.ust .tema-dugme{margin-left:0}}
+/* Telefonda başlık kelime ortasından bölünmesin (19.12): Bugün dışındaki ekranlarda küçük logo ve profil düğmesi gizlenir (ikisi de Bugün'de ve Ayarlar'da durur),
+   başlık bir tık küçülür. Uzun başlık yalnız boşluktan iki satıra iner. */
+@media (max-width:480px){
+  .ust[data-ekran]:not([data-ekran="bugun"]) > .marka.kucuk,.ust[data-ekran]:not([data-ekran="bugun"]) > #kisiDugme{display:none}
+  .ust h1{font-size:1.125rem}
+  .ust{gap:4px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+}
 .ust .dugme,.vl-ust .dugme,.ks-bar .dugme{min-height:44px;min-width:44px;padding:8px 16px}
 .ust .dugme.simgeli,.vl-ust .dugme.simgeli,.ks-bar .dugme.simgeli{width:44px;height:44px;padding:0}
 .tema-dugme{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-left:4px;order:10;padding:0;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--yazi);transition:background-color .15s ease,border-color .15s ease}
@@ -140,6 +147,8 @@ body.rehberde .kabuk{display:none}
 .alt-oge[aria-current="page"]{color:var(--vurgu-yazi);font-weight:650}
 .alt-oge[aria-current="page"] .ik{stroke-width:2.1}
 .alt-oge:focus-visible{outline-offset:-3px}
+/* bir kez çıkan not: sayfayı itmez, içeriğin üstünde yüzer (19.12) */
+.ad-notu{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 72px);z-index:45;width:min(640px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px 12px;flex-wrap:wrap;padding:12px 16px;background:var(--yuzey);color:var(--yazi);border:1px solid var(--vurgu);border-radius:16px;box-shadow:0 12px 32px -12px var(--golge),0 2px 6px var(--golge);font-weight:600}
 .surum-serit{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:8px 16px;background:var(--vurgu-zemin);color:var(--yazi);border-bottom:1px solid var(--cizgi);font-weight:600}
 .daha-bolum{display:grid;gap:10px}
 .daha-baslik{font-size:1rem;font-weight:650;color:var(--yazi2)}
@@ -218,6 +227,9 @@ button.daha-oge{font:inherit;font-weight:600;text-align:left;cursor:pointer;widt
 .dugme.ana{background:var(--ana);color:var(--ana-ustu)}
 .dugme.ikinci{border-color:var(--kenar);background:var(--yuzey)}
 .dugme.sade{color:var(--vurgu-yazi)}
+/* kart içindeki yazı düğmesi kartın sol hizasında durur (19.12): yan boşluğu dar, dokunma boyu aynı */
+.ayar-satir>.dugme{flex:none;white-space:nowrap}
+.kart .dugme.sade:not(.simgeli),.kd-kart .dugme.sade:not(.simgeli){padding-left:4px;padding-right:4px;margin-right:12px}
 .dugme.sade:hover,.dugme.ikinci:hover{background:var(--yuzey2)}
 .dugme.tehlike{background:var(--kirmizi);color:var(--kirmizi-ustu)}
 .dugme.simgeli{width:48px;height:48px;padding:0;flex:none}
@@ -768,7 +780,7 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
 
 /* canlı arka plan sahnesi: tüm ekran, günün saatine uyar; yalnız transform/opacity animasyonu */
 .sahneli{
-  --zemin:#141B24;--yuzey:#1C2531;--yuzey2:#222D3B;--cizgi:#2C3746;--kenar:#5C6B7E;--yazi:#ECE8DF;--yazi2:#B4BCC7;
+  --zemin:#141B24;--yuzey:#1C2531;--yuzey2:#222D3B;--cizgi:#2C3746;--kenar:#6E8095;--yazi:#ECE8DF;--yazi2:#B4BCC7;
   --ana:#8DB3DD;--ana-ustu:#0F1720;--ana-koyu:#A8CBEE;--alinti:#1A2A2A;--golge:rgba(0,0,0,.3);
   --vurgu:#5FC9A2;--vurgu-ustu:#0F1720;--vurgu-zemin:#1F3A33;--vurgu-yazi:#8FE0C2;--mavi:#9DBBE0;--mavi-zemin:#1F2F45;
   --sari:#E2C078;--sari-zemin:#2B2718;--kirmizi:#F0A79C;--odak:#A8CBEE;color-scheme:dark}
@@ -813,7 +825,7 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
 /* profil kapısı: sahne üstünde okunur kart */
 #kisiKapi.sahneli{background:var(--zemin)}
 #kisiKapi .kk-ic{position:relative;z-index:1;width:100%;max-width:440px}
-.sahneli .kk-kutu{padding:22px 20px;border-radius:22px;background:rgba(20,27,36,.9);border:1px solid var(--cizgi);box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.sahneli .kk-kutu{padding:22px 20px;border-radius:22px;background:rgba(20,27,36,.9);background:color-mix(in srgb,var(--zemin) 90%,transparent);border:1px solid var(--cizgi);box-shadow:0 18px 50px rgba(0,0,0,.4)}
 #kisiKapi h1{font-size:1.625rem}
 .kk-aciklama{line-height:1.5}
 .kk-rozet{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ana);color:var(--ana-ustu);font-weight:800;font-size:1.125rem}
@@ -827,6 +839,10 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
 @keyframes kur-bulut2{from{transform:translate3d(4%,2%,0) rotate(8deg) scale(1.1);opacity:.2}to{transform:translate3d(-5%,-4%,0) rotate(-10deg) scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.kur-sahne::before,.kur-sahne::after{animation:none}.kur-sahne::after{opacity:.6}}
 .kur-sahne.kur-cikis{opacity:0;transition:opacity .3s ease .35s}
+/* 19.12 · açık temadan gece göğüne geçiş sert olmasın: sahne yumuşakça belirir (yalnız opacity; bitince kural bırakır, çıkış geçişi bozulmaz) */
+@keyframes kurGir{from{opacity:0}to{opacity:1}}
+.kur-sahne{animation:kurGir .4s ease-out backwards}
+@media (prefers-reduced-motion:reduce){.kur-sahne{animation:none}}
 body > .kur-sahne{z-index:2990}
 .kur-sahne canvas{position:relative;z-index:1;display:block;width:100%;height:100%}
 :root[data-tema="kontrast"] .kur-sahne{display:none}
@@ -1173,6 +1189,7 @@ html{scrollbar-gutter:stable}
 .basa-don.gorunur{opacity:1;transform:none;pointer-events:auto}
 .basa-don:hover{border-color:var(--vurgu,#5FC9A2)}
 .basa-don:focus-visible{outline:3px solid var(--vurgu,#5FC9A2);outline-offset:3px}
+body:has(.serit-kap .serit) .basa-don{opacity:0;pointer-events:none}
 @media print{.basa-don{display:none!important}}
 
 /* Bize yaz · gönderildi (13.12) */
@@ -1214,7 +1231,7 @@ html{scrollbar-gutter:stable}
 
 /* Duyuru şeridi (13.12) · yönetimden gelen kısa duyuru; öğrenci kapatabilir */
 .masa-duyuru{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:3500;width:min(640px,calc(100vw - 24px));display:flex;align-items:flex-start;gap:10px;padding:12px 12px 12px 16px;border-radius:14px;background:var(--yuzey2,#222D3B);border:1px solid var(--vurgu,#5FC9A2);box-shadow:0 10px 30px var(--golge);color:var(--yazi)}
-.masa-duyuru.uyari{border-color:#f0b54a}
+.masa-duyuru.uyari{border-color:var(--sari-dolgu,#f0b54a)}
 .masa-duyuru p{margin:0;flex:1;line-height:1.5}
 .masa-duyuru-kapat{flex:none;width:44px;height:44px;margin:-8px -6px -8px 0;border:0;border-radius:50%;background:transparent;color:var(--yazi);font-size:1.125rem;cursor:pointer}
 .masa-duyuru-kapat:hover{background:var(--vurgu-zemin)}
@@ -1279,16 +1296,19 @@ button.yan-tum:hover{background:var(--yuzey2)}
 .yan-oge:not([aria-current="page"]):focus-visible,.ks-nav-dugme:not([aria-current]):focus-visible,.sekme:focus-visible{background:color-mix(in srgb,var(--vurgu) 12%,var(--yuzey));color:var(--yazi);outline:3px solid var(--odak);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.ks-baglar a,.diger a,.ust a,.ns-ust a,.vl-ust a,.ogr-ust a{transition:color .18s ease-out}}
 
-/* ───────── açılır bölümler: yalnız opacity/transform (14.12) ─────────
-   Yükseklik animasyonu yok; kapanırken içerik solar, sonra kutu kapanır (arayuz.js). Ok tıklama anında döner. */
+/* ───────── açılır bölümler: yumuşak yükseklik + içerik solması (14.12, js/cekirdek/acilir.js) ─────────
+   Açılış ~300 ms ease-out, kapanış ~240 ms ease-in; kutu yüksekliği betikle değişir, içerik yalnız opacity/transform ile belirir ya da solar.
+   Kapanışta open özelliği animasyon bitince kalkar. Hareket azaltılmışsa betik devreye girmez; burada da animasyon yok. */
 @keyframes acGir{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @keyframes acCik{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-4px)}}
-details.ac-gir > :not(summary){animation:acGir .22s ease-out}
-details.ac-kapaniyor > :not(summary){animation:acCik .16s ease-in forwards;pointer-events:none}
+details.ac-gir > :not(summary){animation:acGir .3s cubic-bezier(0,0,.2,1) both}
+details.ac-kapaniyor > :not(summary){animation:acCik .24s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
 .kt-neden.ac-kapaniyor summary .ik,.akordeon.ac-kapaniyor > summary .ik{transform:none}
 .akordeon.ac-kapaniyor > summary::after{transform:none}
 .kt-neden summary .ik{transition:transform .2s ease-out}
-@media (prefers-reduced-motion:reduce){details.ac-gir > :not(summary),details.ac-kapaniyor > :not(summary){animation:none}}
+.yardim-balon:not([hidden]){animation:acGir .26s cubic-bezier(0,0,.2,1) both}
+.yardim-balon.yb-kapan{animation:acCik .2s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
+@media (prefers-reduced-motion:reduce){details.ac-gir > :not(summary),details.ac-kapaniyor > :not(summary),.yardim-balon:not([hidden]),.yardim-balon.yb-kapan{animation:none}}
 
 /* iOS Safari: tarih/saat girdileri kendi genişliğini dayatır; kartın dışına taşmasın (14.12) */
 input[type="date"],input[type="time"],input[type="datetime-local"],input[type="month"],input[type="week"]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
@@ -1296,3 +1316,13 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 input[type="number"],select,textarea{max-width:100%;min-width:0;box-sizing:border-box}
 /* Anahtar (aç/kapa): görünür boy 52×32 kalır, dokunma alanı 44 px'e uzar */
 .anahtar::after{content:"";position:absolute;left:-2px;right:-2px;top:-6px;bottom:-6px}
+
+/* 15.12 · açılır kartlarda dar metin, boş sağ yok: çok paragraflı kutu geniş kartta iki sütuna yayılır; kural kutuları geniş kartta iki sütun */
+.akordeon.ac-cok{container-type:inline-size}
+@container (min-width:760px){
+  .akordeon.ac-cok > .akordeon-ic{display:block;column-count:2;column-gap:36px}
+  .akordeon.ac-cok > .akordeon-ic > *{break-inside:avoid;max-width:none;margin:0 0 12px}
+}
+@media (min-width:1100px){.madde-liste.ac-iki{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 36px}}
+.dp .dp-kol > .kart:last-child{flex:1 1 auto}
+.izgara.iki.dp{align-items:stretch}

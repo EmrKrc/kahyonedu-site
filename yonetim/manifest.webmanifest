@@ -1,7 +1,7 @@
 {
-  "name": "Kahyon Yönetim",
-  "short_name": "Kahyon Yönetim",
-  "description": "Kahyon Çalışma Masası yönetim paneli (yalnız ekip)",
+  "name": "Masadayım Yönetim",
+  "short_name": "Masadayım Yönetim",
+  "description": "Masadayım yönetim paneli (yalnız ekip)",
   "id": "/yonetim/",
   "start_url": "/yonetim/",
   "scope": "/yonetim/",

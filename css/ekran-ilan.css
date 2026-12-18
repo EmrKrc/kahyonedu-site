@@ -235,3 +235,14 @@ textarea.nt-metin-alani{min-height:200px;line-height:1.6}
 .zil-hata{color:var(--kirmizi)}
 .zil-bugun .madde-liste{margin:0}
 .ka-t-ic .rozet{justify-self:start}
+
+/* İlan ve kadro kartları (19.12): TEK SÜTUN. Yan yana iki kartta biri "Ayrıntı"yı açınca komşusu uzayıp boş kalıyordu.
+   Geniş ekranda kart yatay kullanılır: solda kurum ve bilgiler, sağda düğmeler; "Ayrıntı" kartın tam enine açılır. */
+@media (min-width:900px){
+  .il-izgara{grid-template-columns:minmax(0,1fr);gap:14px}
+  .il-izgara > .il-kart{grid-template-columns:minmax(0,1fr) auto;column-gap:24px}
+  .il-izgara > .il-kart > *{grid-column:1}
+  .il-izgara > .il-kart > .il-ust,.il-izgara > .il-kart > .il-ayrinti,.il-izgara > .il-kart > details{grid-column:1 / -1}
+  .il-izgara > .il-kart > .il-eylem{grid-column:2;grid-row:2 / span 2;align-self:center;justify-content:flex-end;flex-wrap:nowrap}
+}
+@media (min-width:1700px){.il-izgara{grid-template-columns:minmax(0,1fr)}}

@@ -1,7 +1,7 @@
 /* js/cekirdek/dengele.js · İki sütunlu ekranlarda sütun boylarını dengeler; kart ızgaralarında yarım satır bırakmaz.
    Kartların DOM sırası DEĞİŞMEZ (ekran okuyucu ve Tab sırası aynı kalır): yalnız ızgara konumu (--dg-k sütun, --dg-b satır,
    --dg-s boy) yazılır. Kural: her kart kendi sütununda kalır; uzun sütunun SON kartı, farkı azaltıyorsa kısa sütunun altına
-   iner (o sığmıyorsa sondan başa doğru ilk uygun kart; düz listede en dengeli dağılım). Kalan küçük fark, kısa sütundaki kartlara eşit paylaştırılır; boş durum kartı
+   iner (o sığmıyorsa sondan başa doğru ilk uygun kart; düz listede en dengeli dağılım). Kalan küçük fark yalnız kısa sütunun en alttaki kartına verilir (kart araları eşit kalır); boş durum kartı
    ve form uzatılmaz. Dar ekranda (tek sütun) hiçbir şey yazılmaz; ekranın kendi düzeni geçerlidir.
    Çıkış: kaba data-dengele="hayir". Tam genişlik başlık: data-dengele="tam". Uzamasın: data-dengele-uzama="hayir".
    Yapışkan (sticky) sütun kısa olan sütunsa kap ellenmez (form, uzun listenin yanında görünür kalır). Stil: css/masa.css "G6 · denge". */
@@ -91,7 +91,7 @@
     var T = topla(kap), en = kap.clientWidth, simdi = Date.now();
     if (!T) { soy(kap); return; }
     if (simdi - d.an > 1000) { d.an = simdi; d.say = 0; }
-    if (++d.say > 12) {   // güvenlik: kendi kendini tetikleyen döngü olursa dur; ama kartın içi büyüdüyse düzen bir saniye sonra yeniden kurulur (üst üste binmesin)
+    if (!(CM.acAnim > 0) && ++d.say > 12) {   // güvenlik: kendi kendini tetikleyen döngü olursa dur; ama kartın içi büyüdüyse düzen bir saniye sonra yeniden kurulur (üst üste binmesin)
       if (!d.bekle) d.bekle = setTimeout(function () { d.bekle = 0; if (kirli.indexOf(kap) < 0) kirli.push(kap); planla(); }, 1100);
       return;
     }
@@ -176,8 +176,10 @@
     var u = Math.max(1, Math.ceil((ust + Math.max(H[0], H[1])) / SATIR_SINIR));
     kisa = H[0] <= H[1] ? 0 : 1; fark = Math.abs(H[0] - H[1]);
     var uzayan = S[kisa].filter(function (o) { return uzar(o.el); }), ek = 0;
-    /* Kilitliyken boşluk yalnız kısa sütunun EN ALTTAKİ kartına verilir: üstteki kartlar yerinden oynamaz. */
-    if (d.kilit && uzayan.length > 1) uzayan = [uzayan[uzayan.length - 1]];
+    /* Fark yalnız kısa sütunun EN ALTTAKİ kartına verilir: kart araları her zaman eşit kalır, üstteki kartlar yerinden oynamaz (19.12).
+       En alttaki öge çerçeveli bir kart değilse hiç uzatılmaz (çerçevesiz satır uzayınca boşluk gibi görünür). */
+    var enAlt = S[kisa][S[kisa].length - 1];
+    uzayan = enAlt && uzayan.indexOf(enAlt) >= 0 && enAlt.el.classList.contains('kart') ? [enAlt] : [];
     if (fark >= 1 && uzayan.length) ek = fark / uzayan.length;
     /* Boş kutu olmasın (13.12): fark büyükse kartlar uzatılmaz; sütunlar farklı yerde biter ama içi boş kocaman kutu çıkmaz. */
     if (ek > UZAT_SINIR) ek = 0;
@@ -313,6 +315,14 @@
     if (CM.olay && CM.olay.dinle) CM.olay.dinle('ekran', hepsi);
     hepsi();
   }
-  CM.dengele = { calistir: hepsi };
+  /* Uzatılmış kutu kendi içeriği küçülünce boyunu değiştirmez (min-height tutar): gözcü bunu görmez. Bölüm açılıp kapanınca (acilir.js, toggle) düzen yeniden okunur. */
+  function yenile(oge) {
+    var kap = oge && oge.closest ? oge.closest(KAP) : null;
+    if (kap) { if (kap._dg && kirli.indexOf(kap) < 0) kirli.push(kap); }
+    else kaplar.forEach(function (k) { if (kirli.indexOf(k) < 0) kirli.push(k); });
+    planla();
+  }
+  document.addEventListener('toggle', function (ev) { yenile(ev.target); }, true);
+  CM.dengele = { calistir: hepsi, yenile: yenile };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kur); else kur();
 })();
