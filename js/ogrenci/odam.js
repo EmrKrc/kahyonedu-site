@@ -1,4 +1,5 @@
-/* Masadayım · "Odam" kapısı: asıl ekran (odamsahne.js + ekran-oda.css) ilk açılışta yüklenir; sahnenin yeri önceden ayrılır. */
+/* Masadayım · "Odam" kapısı: asıl ekran (odamsahne.js + odamhediye.js + ekran-oda.css) ilk açılışta yüklenir; sahnenin yeri önceden ayrılır.
+   Günün hediyesi (19.12): burada yalnız "bugün gösterilecek hediye var mı" sorusu ve Bugün'deki tek satır durur; eşyalar ve çizimler odamhediye.js'tedir. */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
@@ -27,7 +28,8 @@
     if (!soz) {
       soz = Promise.all([
         ekle('link', { rel: 'stylesheet', href: CM.KOK + 'css/ekran-oda.css' }),
-        ekle('script', { src: CM.KOK + 'js/ogrenci/odamsahne.js' })
+        ekle('script', { src: CM.KOK + 'js/ogrenci/odamsahne.js' }),
+        ekle('script', { src: CM.KOK + 'js/ogrenci/odamhediye.js' }).catch(function () { /* eşyalar yüklenemezse oda eşyasız açılır */ })
       ]).then(function () { if (!CM.odam || !CM.odam.ciz) throw new Error('eksik'); }).catch(function (e) { soz = null; throw e; });
     }
     return soz;
@@ -51,11 +53,28 @@
     return function () { birakildi = true; if (typeof temizle === 'function') temizle(); };
   }
 
-  /* Bugün'deki küçük bağlantı; "Gizle" → ayarlar.odaBag = false (Odam › Odayı düzenle'den geri gelir). */
+  /* Günün hediyesi Bugün'de gösterilsin mi? Günde bir kez; çalışma koşulu yok. Sayaç ya da odak sürerken, dinlenme gününde, sınava 7 gün kala ve
+     "Sonra" denmişse sessizdir (paket yalnız Odam'da durur). HEDIYE_N = odamhediye.js'teki eşya sayısı (deneme: hediye_test.js). */
+  var HEDIYE_N = 40;
+  function sessiz(fn) { try { return !!fn(); } catch (e) { return false; } }
+  function hediyeVar() {
+    var V = CM.veri, T = ui.tarih, b = T.bugun(), d = V.al('destek', {}), h = d && typeof d === 'object' && d.hediye && typeof d.hediye === 'object' ? d.hediye : {}, sy = V.al('sayac');
+    if ((V.al('ayarlar', {}) || {}).hediye === false || h.son === b || V.ic('hediyeBak') === b || !(V.al('profil', {}) || {}).kurulum) return false;
+    if (h.al && typeof h.al === 'object' && Object.keys(h.al).length >= HEDIYE_N) return false;
+    if ((sy && typeof sy.ilk === 'number') || sessiz(function () { return CM.odak.devamVar(); }) || sessiz(function () { return CM.sinav.dinlenmeMi(b); })) return false;
+    return !sessiz(function () { var k = CM.sinavHaftasi.kalan(); return k !== null && k <= 7; });
+  }
+  function hediyeAc() { yukle().then(function () { if (CM.odam.hediye && CM.odam.hediye.pencere) CM.odam.hediye.pencere({ bitti: function () { if (CM.ekran.aktif() !== 'bugun') return; CM.ekran.yenile(); var o = document.querySelector('.b-hediye') || document.querySelector('.b-odam a'); if (o) { try { o.focus({ preventScroll: true }); } catch (e) { /* yok say */ } } } }); }, function () { ui.bildir('Hediye şu an açılamadı. Yeniden dene.', { tur: 'uyari' }); }); }
+
+  /* Bugün'deki küçük bağlantı; "Gizle" → ayarlar.odaBag = false (Odam › Odayı düzenle'den geri gelir). Hediye varsa aynı satırda durur (yeni kart açılmaz). */
   CM.odam = CM.odam || {};
+  CM.odam.HEDIYE_N = HEDIYE_N; CM.odam.hediyeVar = hediyeVar;
   CM.odam.bag = function () {
     var V = CM.veri;
     if ((V.al('ayarlar', {}) || {}).odaBag === false) return null;
+    if (hediyeVar()) return el('p', { class: 'b-odam' }, el('a', { href: '#/odam' }, ui.simge('oda', { boyut: 20 }), el('span', 'Odam')),
+      el('button', { type: 'button', class: 'b-hediye', onclick: hediyeAc }, 'Günün hediyesi'),
+      el('button', { type: 'button', class: 'dugme sade kucuk', 'aria-label': 'Günün hediyesini bugün gösterme; paket odanda bekler', onclick: function () { V.ic('hediyeBak', ui.tarih.bugun()); CM.ekran.yenile(); } }, 'Sonra'));
     return el('p', { class: 'b-odam' }, el('a', { href: '#/odam' }, ui.simge('oda', { boyut: 20 }), el('span', 'Odam')),
       el('button', { type: 'button', class: 'dugme sade kucuk', 'aria-label': 'Odam bağlantısını gizle', onclick: function () {
         V.degistir('ayarlar', function (a) { a.odaBag = false; }, {}).then(function () {

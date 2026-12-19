@@ -109,6 +109,7 @@ var DOSYALAR = [
   'js/ogrenci/zil.js',
   'js/ogrenci/odam.js',
   'js/ogrenci/odamsahne.js',
+  'js/ogrenci/odamhediye.js',
   'js/ogrenci/tani.js',
   'js/ogrenci/cikmis.js',
   'js/ogrenci/paylas.js',

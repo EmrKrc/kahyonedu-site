@@ -67,6 +67,9 @@
       el('div', { class: 'ayar-satir' },
         el('div', el('span', 'Bütün ekranları her zaman göster'), el('small', 'Kapalıyken menüde yalnız temel ekranlar durur; gerisi “Tüm ekranlar”dadır. Açıkken bütün ekranlar menüde sıralanır.')),
         ui.anahtar({ acik: a.menuTumu === true, etiket: 'Bütün ekranları her zaman göster', degisti: function (v) { ayarKoy('menuTumu', !!v); } })),
+      el('div', { class: 'ayar-satir' },
+        el('div', el('span', 'Günün hediyesi'), el('small', 'Günde bir kez odan için iki eşyadan birini seçersin.')),
+        ui.anahtar({ acik: a.hediye !== false, etiket: 'Günün hediyesi', degisti: function (v) { ayarKoy('hediye', !!v); } })),
       videoOnaySatir(a));
   }
   /* ---------- okuma kolaylığı ---------- */

@@ -303,8 +303,23 @@
   }
   function konumSayi(x) { return typeof x === 'number' ? x : (duz(x) && typeof x.sn === 'number' ? x.sn : null); }
   function konumZaman(x) { return duz(x) && typeof x.z === 'string' ? x.z : ''; }
+  /* destek.hediye (Günün hediyesi, js/ogrenci/odamhediye.js): toplananlar iki cihazın BİRLEŞİMİdir (aynı eşya iki yanda: erken tarih);
+     yuva seçimi ve eşya notu anahtar anahtar, en yeni yazılan (z) kalır; son seçim günü büyük olandır. */
+  function hediyeKural(alan, l, r) {
+    var o = {}, k;
+    if (alan === 'son') return typeof l === 'string' && typeof r === 'string' ? { v: r > l ? r : l } : undefined;
+    if (!duz(l) || !duz(r) || (alan !== 'al' && alan !== 'yuva' && alan !== 'etiket')) return undefined;
+    for (k in l) if (Object.prototype.hasOwnProperty.call(l, k)) o[k] = l[k];
+    for (k in r) if (Object.prototype.hasOwnProperty.call(r, k)) {
+      if (!(k in o) || kanon(o[k]) === kanon(r[k])) { o[k] = r[k]; continue; }
+      if (alan === 'al') { if (typeof r[k] === 'string' && (typeof o[k] !== 'string' || r[k] < o[k])) o[k] = r[k]; continue; }
+      if (konumZaman(r[k]) > konumZaman(o[k])) o[k] = r[k];
+    }
+    return { v: o };
+  }
   function ozelKural(ad) {
     return function (yol, b, l, r, ctx) {
+      if (ad === 'destek' && yol.length === 3 && yol[1] === 'hediye') return hediyeKural(yol[2], l, r);
       if (ad === 'videoKonum' && yol.length === 2) {
         var a = konumSayi(l), c = konumSayi(r);
         if (a !== null && c !== null) {
