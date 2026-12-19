@@ -778,7 +778,7 @@
     function secim(etiket, liste, alan_, ipucu) {
       return ui.alan(etiket, ui.cipSecim({ etiket: etiket, secili: oda[alan_], secenekler: liste, degisti: function (v) { if (v != null) yaz(function (o) { o[alan_] = v; }).then(adGoster); } }), ipucu ? { ipucu: ipucu } : null);
     }
-    var adGirdi = ui.girdi({ en: AD_EN, deger: oda.hayvanAd, autocomplete: 'off', yer: 'Örneğin Pamuk' });
+    var adGirdi = ui.girdi({ en: AD_EN, deger: oda.hayvanAd, autocomplete: 'off', yer: 'Adını sen koy' });
     var adHata = el('p', { class: 'uyari-satir', role: 'alert' });
     function adKaydet() {
       var r = adDenetle(adGirdi.value);

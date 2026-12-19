@@ -14,6 +14,7 @@
 
   function profil() { return V.al('profil', {}) || {}; }
   function ayar() { return V.al('ayarlar', {}) || {}; }
+  function bugunTumu(a) { return typeof a.bugunTumu === 'boolean' ? a.bugunTumu : !!(V.al('profil', {}) || {}).kurulum; }   // Bugün ekranı: bugun.js · tumGoster ile aynı kural
   function ayarKoy(k, v) { return V.degistir('ayarlar', function (a) { a[k] = v; }, {}); }
   function yenile(odak) {
     CM.ekran.yenile();
@@ -67,6 +68,9 @@
       el('div', { class: 'ayar-satir' },
         el('div', el('span', 'Bütün ekranları her zaman göster'), el('small', 'Kapalıyken menüde yalnız temel ekranlar durur; gerisi “Tüm ekranlar”dadır. Açıkken bütün ekranlar menüde sıralanır.')),
         ui.anahtar({ acik: a.menuTumu === true, etiket: 'Bütün ekranları her zaman göster', degisti: function (v) { ayarKoy('menuTumu', !!v); } })),
+      el('div', { class: 'ayar-satir' },
+        el('div', el('span', 'Bugün’de bütün kartları göster'), el('small', 'Kapalıyken Bugün ekranında yalnız gerekenler durur. Açıkken bütün kartlar çıkar.')),
+        ui.anahtar({ acik: bugunTumu(a), etiket: 'Bugün’de bütün kartları göster', degisti: function (v) { V.degistir('ayarlar', function (x) { x.bugunKarar = 1; x.bugunSecim = 1; x.bugunTumu = !!v; delete x.bugunEski; }, {}); } })),
       el('div', { class: 'ayar-satir' },
         el('div', el('span', 'Günün hediyesi'), el('small', 'Günde bir kez odan için iki eşyadan birini seçersin.')),
         ui.anahtar({ acik: a.hediye !== false, etiket: 'Günün hediyesi', degisti: function (v) { ayarKoy('hediye', !!v); } })),

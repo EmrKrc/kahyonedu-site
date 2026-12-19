@@ -1,9 +1,9 @@
 /* Kahyon Çalışma Masası · ilk gün rehberi ve "ilk gün" kontrol listesi.
-   Görsel ilk giriş (13.12): cihazda ilk kez açana 6 kısa adım (büyük simge + tek cümle; ileri/geri/atla; ilerleme noktaları).
-   Cihaz işareti `cm2_tur_cihaz`: bir kez gören bir daha görmez; "Masayı tanı" ekranından yeniden açılır (CM.ilkgun.tur).
-   Sıra bozulmaz: tanıtım → profil ve şifre kapısı → açılış → (bu tur) → kurulum. Tur hiçbir kayıt yazmaz.
-   Boş ama yol gösteren ilk açılış: hoş geldin → sınav → tarih → günlük hedef → takma ad → masan hazır.
-   Her adım atlanabilir; hepsi sonradan Ayarlar'dan değişir. Kimlik verisi (okul, telefon, e-posta, doğum tarihi) istenmez.
+   6 adımlık görsel tur (13.12) artık ilk açılışta kendiliğinden çıkmaz (S1, 20.12): "Masayı tanı" ekranından açılır (CM.ilkgun.tur). Tur hiçbir kayıt yazmaz.
+   İlk açılış 2 adım: (1) sınav (+ alan/branş) ve "18 yaşından küçük müsün?" · (2) "Masan hazır": "İlk 5 dakikanı başlat" ya da "Önce etrafa bakayım";
+   tarih, günlük hedef, renk, yazı boyutu varsayılanla gelir, küçük "Ayarla" bölümünden değişir. Bugün ekranı "Sade başla" / "Hepsini göster" seçimi de burada.
+   Sıra: tanıtım → profil ve şifre kapısı → açılış → kurulum. Her adım atlanabilir; hepsi sonradan Ayarlar'dan değişir.
+   Kimlik verisi (okul, telefon, e-posta, doğum tarihi) istenmez.
    Ayarlar ekranı aynı form parçalarını kullanır: CM.ilkgun.sinavSecici / tarihSecici / hedefSecici / kimlikSecici. */
 (function () {
   'use strict';
@@ -244,30 +244,25 @@
 
   /* ---------- rehber ---------- */
   var acik = false;
-  /* İlk açılış: cihaz turu görmediyse önce 6 adımlık tur, sonra kurulum (tur gösterildiyse "hoş geldin" adımı atlanır). */
+  /* İlk açılış: doğrudan 2 adımlık kurulum. 6 adımlık tur kendiliğinden çıkmaz ("Masayı tanı"dan açılır). */
   function ac() {
     if (acik || turAcik) return;
-    if (!turGordu()) { tur({ son: 'Masamı kur' }).then(function () { kurulumAc(1); }); return; }
     kurulumAc(0);
   }
-  function kurulumAc(ilkAdim) {
+  function kurulumAc() {
     if (acik) return; acik = true;
-    var t = taslakAl(), adim = 0;
+    var t = taslakAl(), adim = 0, gorunum = 'sade';
     var govde = el('div', { class: 'rehber-govde' }), noktalar = el('div', { class: 'rehber-adim', 'aria-hidden': 'true' });
-    var geri = ui.dugme('Geri', { tur: 'ikinci', tikla: function () {
-      /* Tanıtımdan gelinen ilk adımda Geri, tanıtımın son adımına döner (kurulum kapanır, tanıtım yeniden açılır). */
-      if (adim === 1 && ilkAdim === 1) { acik = false; if (kok.parentNode) kok.parentNode.removeChild(kok); tur({ son: 'Masamı kur', basta: TUR.length - 1 }).then(function () { kurulumAc(1); }); return; }
-      git(adim - 1);
-    } });
+    var geri = ui.dugme('Geri', { tur: 'ikinci', tikla: function () { git(adim - 1); } });
     var ileri = ui.dugme('Devam', { tur: 'ana', tikla: function () {
       // Alanı olan sınavda (YKS) alan seçilmeden geçilmez: dersler ve testler alana göre gelir.
-      var pp = adim === 1 ? CM.sinav.program(t.program) : null;
+      var pp = adim === 0 ? CM.sinav.program(t.program) : null;
       if (pp && pp.alanlar && pp.alanlar.length && !t.alan) {
         ui.bildir('Önce alanını seç (' + pp.alanlar.map(function (x) { return x.ad; }).join(', ') + '). Sonradan değiştirebilirsin.');
         var ig = govde.querySelector('.ig-alt'); if (ig) { try { ig.scrollIntoView({ block: 'center' }); var ic = ig.querySelector('button'); if (ic) ic.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
         return;
       }
-      if (adim >= ADIM.length - 1) bitir(); else git(adim + 1);
+      git(adim + 1);
     } });
     var gec = ui.dugme('Şimdilik geç', { tur: 'sade', tikla: function () { bitir(); } });
     var sayac = el('span', { class: 'ikincil' });
@@ -276,7 +271,7 @@
       govde,
       el('div', { class: 'rehber-alt' }, geri, ileri));
 
-    /* Yazı boyutu ilk kurulumda da görünür (Ayarlar › Görünüm ile aynı kayıt: ayarlar.yazi); seçince hemen uygulanır. */
+    /* Yazı boyutu: Ayarlar › Görünüm ile aynı kayıt (ayarlar.yazi); seçince hemen uygulanır. "Ayarla" bölümünde durur. */
     function yaziSecici() {
       var a = CM.veri.al('ayarlar', {}) || {};
       return ui.alan('Yazı boyutu', ui.cipSecim({
@@ -285,7 +280,7 @@
         degisti: function (v) { if (v) CM.veri.degistir('ayarlar', function (x) { x.yazi = v; }, {}); }
       }), { ipucu: 'İstediğin zaman Ayarlar › Görünüm’den değiştirirsin.' });
     }
-    /* Renk seçeneği (18.12): küçük canlı örneklerle; seçince hemen uygulanır ve kaydedilir (Ayarlar › Görünüm ile aynı kayıt). Atlanırsa Lavanta kalır. */
+    /* Renk seçeneği: küçük canlı örneklerle; seçince hemen uygulanır ve kaydedilir (Ayarlar › Görünüm ile aynı kayıt). Atlanırsa Lavanta kalır. */
     function renkSecici() {
       if (!ui.renkSecim || !CM.veri.renkKoy) return null;
       return el('div', { class: 'alan' },
@@ -293,54 +288,59 @@
         ui.renkSecim({ etiket: 'Masanın rengi', secili: CM.veri.renkAl(), degisti: function (v) { CM.veri.renkKoy(v); } }),
         el('span', { class: 'alan-ipucu' }, 'Seçince hemen değişir. İstediğin zaman Ayarlar › Görünüm’den değiştirirsin.'));
     }
-    function madde(simge, baslik, metin) {
-      return el('div', { class: 'rehber-madde' }, el('span', { class: 'satir-simge' }, ui.simge(simge)), el('div', el('b', baslik), el('span', metin)));
+    /* Kurulumdaki yaş sorusu: yalnız Evet / Hayır. Boş geçilirse belirsiz kalır; belirsiz = 18 altı gibi davranılır. */
+    function yasSorusu() {
+      var not = el('div', { 'aria-live': 'polite' });
+      function notYaz() {
+        ui.bosalt(not);
+        if (t.on8Alti === true) not.appendChild(ui.bilgi('Özeti paylaşıp paylaşmamaya velinle birlikte karar verirsin.'));
+      }
+      notYaz();
+      return el('div', { class: 'yigin genis' },
+        ui.alan('18 yaşından küçük müsün?', ui.cipSecim({
+          etiket: '18 yaşından küçük müsün', secili: t.on8Alti === true ? 'e' : t.on8Alti === false ? 'h' : null, bosOlabilir: true,
+          secenekler: [{ deger: 'e', ad: 'Evet' }, { deger: 'h', ad: 'Hayır' }],
+          degisti: function (v) { t.on8Alti = v === 'e' ? true : v === 'h' ? false : null; notYaz(); }
+        }), { ipucu: 'İstersen boş bırak; doğum tarihi sormayız.' }),
+        not);
+    }
+    function ozetSatirlari(kap) {
+      ui.bosalt(kap);
+      var p = CM.sinav.program(t.program), akt = p ? CM.sinav.aktif(t) : null, st = CM.sinav.siradakiTarih(t);
+      kap.appendChild(el('div', { class: 'yigin sik' },
+        el('p', el('b', p ? (p.kisaAd || p.ad) + (akt && akt.alan ? ' · ' + akt.alan.ad : '') : 'Sınav seçilmedi'), p && akt ? ' · ' + akt.dersler.length + ' ders' : ''),
+        el('p', { class: 'ikincil' }, st.tarih ? T.trTarih(st.tarih, { yil: true, gun: true }) + ' · ' + st.gun + ' gün kaldı' : 'Sınav tarihi yok. Tarih açıklanınca sayaç başlar.'),
+        el('p', { class: 'ikincil' }, 'Günde ' + T.dkYaz(t.gunlukHedefDk || varsayilanHedef(t.program)) + ', haftada ' + (t.haftaHedefGun || 5) + ' gün')));
     }
     var ADIM = [
       function () {
-        return [el('h2', { tabindex: '-1' }, 'Masadayım’a hoş geldin'),
-          el('p', 'Sınava hazırlanırken neyi, ne kadar çalıştığını burada tutarsın; masa da sana her gün nereden başlayacağını söyler.'),
-          el('div', { class: 'kart' },
-            madde('lamba', 'Bugün hangi ders?', 'Sınavındaki payı büyük, bir süredir bakmadığın dersi öne alır.'),
-            madde('duzen', 'Ne kadar çalıştın?', 'Süreni, testlerini ve denemelerini kaydeder; gidişini sade grafiklerle gösterir.'),
-            madde('tekrar', 'Ne zaman tekrar?', 'Çalıştığın konuları aralıklarla yeniden önüne getirir.')),
-          ui.bilgi('Kayıtların yalnız bu cihazda kalır, hesap açman gerekmez. Ücretsiz; reklam ve izleme yok.', 'iyi'),
-          yaziSecici()];
-      },
-      function () {
         return [el('h2', { tabindex: '-1' }, 'Hangi sınava hazırlanıyorsun?'),
-          el('p', 'Derslerin, konu listen ve net kuralı seçtiğin sınava göre gelir.'),
-          yaziSecici(),
-          sinavSecici(t)];
+          el('p', 'Dersler ve konular sınavına göre gelir. Kayıtların yalnız bu cihazda durur.'),
+          sinavSecici(t),
+          yasSorusu()];
       },
       function () {
-        return [el('h2', { tabindex: '-1' }, 'Sınavın ne zaman?'),
-          el('p', 'Sayaç her gün kendiliğinden ilerler.'),
-          tarihSecici(t)];
-      },
-      function () {
-        return [el('h2', { tabindex: '-1' }, 'Günlük hedefin'),
-          el('p', 'Bugün ekranındaki halka bu hedefe göre dolar. İstediğin zaman değiştirebilirsin.'),
-          hedefSecici(t)];
-      },
-      function () {
-        return [el('h2', { tabindex: '-1' }, 'Masanın rengi ve bir soru'),
-          el('p', 'İkisi de isteğe bağlı.'),
+        var ad = (CM.veri.kisi && CM.veri.kisi.aktif() ? CM.veri.kisi.aktif().ad : '') || t.takmaAd;
+        var ozet = el('div', { class: 'kart' });
+        ozetSatirlari(ozet);
+        function degisti() { ozetSatirlari(ozet); }
+        if (!(t.gunlukHedefDk >= 15)) t.gunlukHedefDk = varsayilanHedef(t.program);
+        if (!(t.haftaHedefGun >= 1 && t.haftaHedefGun <= 7)) t.haftaHedefGun = 5;
+        var ayarla = ui.akordeon('Ayarla', el('div', { class: 'yigin genis' },
+          ui.alan('Sınav tarihi', tarihSecici(t, degisti)),
+          hedefSecici(t, degisti),
           renkSecici(),
-          kimlikSecici(t)];
-      },
-      function () {
-        var p = CM.sinav.program(t.program), akt = p ? CM.sinav.aktif(t) : null;
-        var st = CM.sinav.siradakiTarih(t);
-        return [el('h2', { tabindex: '-1' }, (((CM.veri.kisi && CM.veri.kisi.aktif() ? CM.veri.kisi.aktif().ad : '') || t.takmaAd) ? ((CM.veri.kisi && CM.veri.kisi.aktif() ? CM.veri.kisi.aktif().ad : '') || t.takmaAd) + ', masan' : 'Masan') + ' hazır'),
-          el('div', { class: 'kart' }, el('div', { class: 'liste' },
-            ui.satir({ simge: 'hedef', baslik: p ? (p.kisaAd || p.ad) + (akt && akt.alan ? ' · ' + akt.alan.ad : '') : 'Sınav seçilmedi', alt: p ? (akt ? akt.dersler.length + ' ders' : null) : 'Ayarlar’dan seçebilirsin.' }),
-            ui.satir({ simge: 'takvim', baslik: st.tarih ? T.trTarih(st.tarih, { yil: true, gun: true }) : 'Sınav tarihi yok', alt: st.tarih ? st.gun + ' gün kaldı' : (st.not || 'Tarih girince sayaç başlar.') }),
-            ui.satir({ simge: 'saat', baslik: 'Günde ' + T.dkYaz(t.gunlukHedefDk || varsayilanHedef(t.program)), alt: 'Haftada ' + (t.haftaHedefGun || 5) + ' gün' }))),
-          el('h3', 'İlk gün için küçük bir liste'),
-          el('p', 'Bugün ekranında seni bekliyor; tamamladıkça işaretlenir, bitince kaybolur.'),
-          el('ol', { class: 'adimlar' },
-            ['İlk çalışma süreni ekle', 'İlk test kaydını gir', 'Konu ağacına göz at', 'Yedek almayı öğren', 'Ana ekrana ekle'].map(function (m) { return el('li', el('span', m)); }))];
+          yaziSecici()));
+        var bugunSecim = ui.alan('Bugün ekranı', ui.cipSecim({
+          etiket: 'Bugün ekranı', secili: gorunum,
+          secenekler: [{ deger: 'sade', ad: 'Sade başla' }, { deger: 'tum', ad: 'Hepsini göster' }],
+          degisti: function (v) { if (v) gorunum = v; }
+        }), { ipucu: 'Sade: yalnız ilk günlerde gerekenler.' });
+        return [el('h2', { tabindex: '-1' }, (ad ? ad + ', masan' : 'Masan') + ' hazır'),
+          ozet, ayarla, bugunSecim,
+          el('div', { class: 'dugmeler rehber-son' },
+            el('button', { type: 'button', class: 'dugme ana buyuk', 'data-ilk-bes': '', onclick: function () { bitir(true); } }, 'İlk 5 dakikanı başlat'),
+            ui.dugme('Önce etrafa bakayım', { tur: 'ikinci', tikla: function () { bitir(); } }))];
       }
     ];
     function git(n) {
@@ -350,24 +350,29 @@
       sayac.textContent = (adim + 1) + ' / ' + ADIM.length;
       ADIM[adim]().forEach(function (x) { if (x) govde.appendChild(x); });
       geri.hidden = adim === 0;
-      ileri.textContent = adim === 0 ? 'Başlayalım' : adim === ADIM.length - 1 ? 'Masama git' : 'Devam';
+      ileri.hidden = adim === ADIM.length - 1;       // son adımda iki büyük düğme var
+      ileri.textContent = 'Devam';
       gec.hidden = adim === ADIM.length - 1;
       window.scrollTo(0, 0);
       var b = govde.querySelector('h2'); if (b) { try { b.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
     }
-    function bitir() {
+    function bitir(bes) {
       kaydet(t).then(function () {
+        // Bugün ekranının görünümü: bir kez yazılır (seçilmediyse sade); ayarlar.bugunKarar kabuk.js'in kararıyla aynı alan.
+        return CM.veri.degistir('ayarlar', function (a) { a.bugunKarar = 1; a.bugunSecim = 1; a.bugunTumu = gorunum === 'tum'; delete a.bugunEski; }, {});
+      }).then(function () {
         acik = false;
         document.body.classList.remove('rehberde');
         if (kok.parentNode) kok.parentNode.removeChild(kok);
-        CM.ekran.yenile();
+        if (bes && CM.bugun && CM.bugun.besBasla) { CM.ekran.git('bugun'); CM.ekran.yenile(); CM.bugun.besBasla(); }
+        else CM.ekran.yenile();
         window.scrollTo(0, 0);
         var b = document.getElementById('ekranBaslik'); if (b) { try { b.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
       });
     }
     document.body.classList.add('rehberde');
     document.body.appendChild(kok);
-    git(ilkAdim || 0);
+    git(0);
   }
 
   /* ---------- ilk gün kontrol listesi (Bugün ekranındaki kart bunu kullanır) ---------- */

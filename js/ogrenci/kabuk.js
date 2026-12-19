@@ -154,6 +154,18 @@
     return CM.veri.degistir('ayarlar', function (a) { if (a.menuKarar !== 1) { a.menuKarar = 1; if (typeof a.menuTumu !== 'boolean') a.menuTumu = dolu; } }, {});
   }
 
+  /* Bugün ekranı kararı (S1, 20.12), menü kararıyla aynı kural: karar bir kez verilir. Kayıtlı (veri dolu) profilde bugunTumu=true (ekran aynen kalır,
+     bugunEski=true: ekrana ek satır konmaz, anahtar Ayarlar › Görünüm'dedir); yeni profilde sade. Daha önce bilerek seçilmiş bugunTumu'na dokunulmaz. */
+  function bugunKarari() {
+    if (ayarlar().bugunKarar === 1) return Promise.resolve();
+    var dolu = veriDolu();
+    return CM.veri.degistir('ayarlar', function (a) {
+      if (a.bugunKarar === 1) return;
+      a.bugunKarar = 1;
+      if (typeof a.bugunTumu !== 'boolean') { a.bugunTumu = dolu; if (dolu) a.bugunEski = true; }
+    }, {});
+  }
+
   /* Renk seçeneği kararı, profil başına bir kez. 19.12: masanın kendi rengi lavanta. Rengini kendi seçmemiş eski profil (18.12'de "klasik"te
      bırakılan ya da o günden beri hiç açılmamış olan) bir kez lavantaya geçer ve küçük bir notla duyurulur (adnotu.js · renkYeni); bilerek seçilmiş
      renge (klasik dahil) dokunulmaz. Yeni profilde ayar yazılmaz: lavanta ile başlar, rengi kurulumda seçer. */
@@ -482,7 +494,7 @@
     var hazir = kapi.then(function () { return Promise.all([CM.veri.hazirla(), CM.sinav.yukle(), CM.soz ? CM.soz.yukle() : null]); });
     var rehberGerek = false;
 
-    var menuHazir = hazir.then(renkKarari).catch(function () { /* yok say: renk olduğu gibi kalır */ }).then(menuKarari).catch(function () { /* yok say: karar verilemezse sade menü */ });
+    var menuHazir = hazir.then(renkKarari).catch(function () { /* yok say: renk olduğu gibi kalır */ }).then(menuKarari).catch(function () { /* yok say: karar verilemezse sade menü */ }).then(bugunKarari).catch(function () { /* yok say: karar verilemezse kurulmuş profil hepsini, yeni profil sade görür */ });
     menuHazir.then(function () {
       basladi = true; gunDenetle();
       gelenOku();
