@@ -1227,9 +1227,10 @@
       }
       nav.addEventListener('scroll', navKenar, { passive: true });
       /* Menü yana taşıyorsa seçilen düğme, kenardaki solmanın (40 px, CSS) dışında tam görünür; zaten öyleyse menü yerinde kalır, düğmeler parmağın altından kaçmaz. */
-      var navEn = 0;
+      var navEn = '';
+      function navOlcu() { return nav.clientWidth + '/' + nav.scrollWidth; }   // yazı tipi geç yerleşince çerçeve aynı kalır, içerik genişler
       function seciliGorunsun() {
-        var d = navDugme[etkin], PAY = 46; navEn = nav.clientWidth;
+        var d = navDugme[etkin], PAY = 46; navEn = navOlcu();
         if (d && nav.scrollWidth > nav.clientWidth) {
           var sol = d.offsetLeft, sag = sol + d.offsetWidth;   // nav position:relative: offsetLeft menüye göre
           if (sol - PAY < nav.scrollLeft) nav.scrollLeft = Math.max(0, sol - PAY); else if (sag + PAY > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = sag - nav.clientWidth + PAY;
@@ -1241,7 +1242,7 @@
         var b0 = kok.querySelector('.ks-bar'); if (!b0) return;
         b0.classList.remove('ks-bar-adsiz');
         satirIc(); adDenetle(b0);
-        if (nav.clientWidth !== navEn) seciliGorunsun();   // ekran döndü ya da yazı tipi yerleşti; kişinin kendi kaydırması (genişlik aynı) bozulmaz
+        if (navOlcu() !== navEn) seciliGorunsun();   // ekran döndü ya da yazı tipi yerleşti; kişinin kendi kaydırması (genişlik aynı) bozulmaz
       }
       function satirIc() {
         var bar = kok.querySelector('.ks-bar'); if (!bar) return;
