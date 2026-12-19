@@ -835,5 +835,17 @@
     cubukGrafik: cubukGrafik, cizgiGrafik: cizgiGrafik, halka: halka,
     dosyaIndir: dosyaIndir, dosyaSec: dosyaSec, kopyala: kopyala, oneriAc: oneriAc
   };
+  /* Ekran döndürülünce yazılan alan görünür kalsın. Yalnız genişlik değişince çalışır (klavye açılması yüksekliği değiştirir). */
+  var sonEn = window.innerWidth, donZaman = 0;
+  window.addEventListener('resize', function () {
+    if (window.innerWidth === sonEn) return;
+    sonEn = window.innerWidth; clearTimeout(donZaman);
+    donZaman = setTimeout(function () {
+      var e = document.activeElement;
+      if (!e || !/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) || !e.scrollIntoView) return;
+      var r = e.getBoundingClientRect();
+      if (r.top < 64 || r.bottom > window.innerHeight - 64) e.scrollIntoView({ block: 'center' });
+    }, 160);
+  });
   CM.tarih = tarih;
 })();
