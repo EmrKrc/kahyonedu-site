@@ -25,6 +25,85 @@
       el('span', { class: 'secenek-govde' }, el('b', baslik), alt ? el('small', alt) : null));
   }
 
+  /* ---------- AGS alan seçici (Madde 6) ----------
+     17 ÖABT alanı → AGS + ÖABT (P2) · 11 yabancı dil → AGS + YDS/e-YDS (P3) · "Alanım listede yok" → yalnız AGS (P1).
+     Yazılan: profil.brans (ÖABT kodu ya da null) · profil.bransDurum ('oabt' | 'dil' | 'yok' | null) · profil.dilAlani (dil adı ya da null).
+     Eski AGS kullanıcısında bransDurum yoktur; brans aynen çalışır. Listede olmayan alana örnek ad VERİLMEZ: kılavuz o alanların adını saymıyor. */
+  function kat(s) {
+    return String(s == null ? '' : s).toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/\s+/g, ' ').trim();
+  }
+  function agsDurum(t) { return t.bransDurum === 'dil' || t.bransDurum === 'yok' ? t.bransDurum : (t.brans ? 'oabt' : null); }
+  function alanSecici(t, degisti) {
+    var p = CM.sinav.program(t.program);
+    if (!p || p.kod !== 'ags' || !(p.branslar && p.branslar.length)) return null;
+    var disi = p.bransDisi || [], dil = null, yok = null;
+    disi.forEach(function (x) { if (x && x.kod === 'dil') dil = x; else if (x && x.kod === 'yok') yok = x; });
+    var kok = el('div', { class: 'yigin ig-alan' });
+    var ara = ui.girdi({ tur: 'search', yer: 'Alanını yaz', 'aria-label': 'Alanını ara', autocomplete: 'off', en: 40 });
+    var liste = el('div', { class: 'ig-alan-liste' }), bilgi = el('div', { class: 'yigin sik', 'aria-live': 'polite' });
+    function puanTuruYaz(kod) { if (kod) t.puanTuru = kod; }
+    function sec(tur, kod, ad) {
+      var su = agsDurum(t), ayni = (tur === 'oabt' && su === 'oabt' && t.brans === kod) || (tur === 'dil' && su === 'dil' && t.dilAlani === ad) || (tur === 'yok' && su === 'yok');
+      if (ayni) { t.brans = null; t.bransDurum = null; t.dilAlani = null; }          // aynı seçeneğe yeniden dokunmak seçimi kaldırır
+      else if (tur === 'oabt') { t.brans = kod; t.bransDurum = 'oabt'; t.dilAlani = null; puanTuruYaz('MEB-AGS-P2'); }
+      else if (tur === 'dil') { t.brans = null; t.bransDurum = 'dil'; t.dilAlani = ad; puanTuruYaz(dil && dil.puanTuru); }
+      else { t.brans = null; t.bransDurum = 'yok'; t.dilAlani = null; puanTuruYaz(yok && yok.puanTuru); }
+      ciz(); if (degisti) degisti();
+      var odakAd = ad || (yok && yok.ad);
+      if (bilgi.firstChild) { try { bilgi.scrollIntoView({ block: 'center' }); } catch (e) { /* yok say */ } }
+      [].forEach.call(liste.querySelectorAll('button.cip'), function (b) { if (b.textContent === odakAd) { try { b.focus({ preventScroll: true }); } catch (e) { /* yok say */ } } });
+    }
+    function chip(ad, basili, tikla) {
+      return el('button', { type: 'button', class: 'cip', 'aria-pressed': basili ? 'true' : 'false', onclick: tikla }, ad);
+    }
+    function grup(baslik, ogeler, not) {
+      if (!ogeler.length) return null;
+      return el('div', { class: 'ig-alan-grup', role: 'group', 'aria-label': baslik }, el('b', { class: 'ig-alan-baslik' }, baslik), not ? el('small', { class: 'ikincil' }, not) : null, el('div', { class: 'cipler' }, ogeler));
+    }
+    function ciz() {
+      var q = kat(ara.value), su = agsDurum(t), parca = [];
+      var oab = p.branslar.filter(function (b) { return !q || kat(b.ad).indexOf(q) >= 0; }).map(function (b) {
+        return chip(b.ad, su === 'oabt' && t.brans === b.kod, function () { sec('oabt', b.kod, b.ad); });
+      });
+      var dilL = dil ? (dil.diller || []).filter(function (d) { return !q || kat(d).indexOf(q) >= 0; }).map(function (d) {
+        return chip(d, su === 'dil' && t.dilAlani === d, function () { sec('dil', null, d); });
+      }) : [];
+      var yokVar = !!yok;
+      parca.push(grup('ÖABT yapılan alanlar', oab));
+      if (dil) parca.push(grup('Yabancı dil öğretmenliği', dilL, 'ÖABT yerine YDS ya da e-YDS puanı sayılır.'));
+      if (yokVar) parca.push(el('div', { class: 'ig-alan-grup' },
+        !oab.length && !dilL.length ? el('p', { class: 'ikincil' }, 'Yazdığın ad 17 ÖABT alanı ile 11 yabancı dil arasında yok. Alanın ikisinde de yoksa yalnız AGS puanın esas alınır.') : null,
+        el('div', { class: 'cipler' }, chip(yok.ad, su === 'yok', function () { sec('yok'); }))));
+      ui.bosalt(liste); parca.forEach(function (x) { if (x) liste.appendChild(x); });
+      ui.bosalt(bilgi);
+      var secimAd = su === 'oabt' ? (function () { var b = null; p.branslar.forEach(function (x) { if (x.kod === t.brans) b = x; }); return b ? b.ad : null; })() : null;
+      if (su === 'oabt' && secimAd) bilgi.appendChild(el('p', { class: 'ikincil' }, 'Alanın: ' + secimAd + '. AGS’ye ek olarak ÖABT (MEB-AGS-P2) puanın sayılır.'));
+      else if (su === 'dil' && dil) {
+        bilgi.appendChild(ui.neden((t.dilAlani ? t.dilAlani + ': ' : '') + dil.kisa, dil.uzun));
+        bilgi.appendChild(el('p', { class: 'ikincil' }, 'Kaynak: ' + dil.kaynak + '. ',
+          p.kaynaklar && p.kaynaklar.kilavuz ? el('a', { href: p.kaynaklar.kilavuz, target: '_blank', rel: 'noopener noreferrer' }, 'Resmî kılavuzu aç', el('span', { class: 'gizli' }, ' (yeni sekmede açılır)')) : null));
+        bilgi.appendChild(el('div', el('a', { class: 'dugme ikinci kucuk', href: (CM.KOK || '') + 'yds-calisma-programi/', target: '_blank', rel: 'noopener noreferrer' }, 'YDS’ye nasıl hazırlanırım?', el('span', { class: 'gizli' }, ' (yeni sekmede açılır)'))));
+      } else if (su === 'yok' && yok) {
+        bilgi.appendChild(ui.neden(yok.kisa, yok.uzun));
+        bilgi.appendChild(el('p', { class: 'ikincil' }, 'Kaynak: ' + yok.kaynak + '. ',
+          p.kaynaklar && p.kaynaklar.kilavuz ? el('a', { href: p.kaynaklar.kilavuz, target: '_blank', rel: 'noopener noreferrer' }, 'Resmî kılavuzu aç', el('span', { class: 'gizli' }, ' (yeni sekmede açılır)')) : null));
+      }
+      if (!liste.firstChild) liste.appendChild(el('p', { class: 'ikincil' }, 'Bu aramaya uyan alan yok.'));
+    }
+    ara.addEventListener('input', ciz);
+    ciz();
+    kok.appendChild(ara);
+    kok.appendChild(liste); kok.appendChild(bilgi);
+    return kok;
+  }
+  /* Seçili alanın kısa adı (Ayarlar ve Hedef satırları için); seçim yoksa null. */
+  function alanAd(prof) {
+    if (!prof) return null;
+    if (prof.bransDurum === 'dil') return (prof.dilAlani ? prof.dilAlani + ' · ' : '') + 'YDS/e-YDS';
+    if (prof.bransDurum === 'yok') return 'Yalnız AGS';
+    return null;
+  }
+
   /* ---------- sınav seçici ---------- */
   function sinavSecici(t, degisti) {
     var kok = el('div', { class: 'yigin genis' });
@@ -40,7 +119,7 @@
       var liste = el('div', { class: 'secenekler iki', role: 'group', 'aria-label': 'Sınavlar' });
       CM.sinav.programlar().forEach(function (p) {
         var b = secenek(p.kisaAd || p.ad, p.kisaAd && p.ad !== p.kisaAd ? p.ad : null, t.program === p.kod, function () {
-          if (t.program !== p.kod) { t.program = p.kod; t.alan = null; t.brans = null; t.alanTestleri = []; t.sinavTarihi = null; }
+          if (t.program !== p.kod) { t.program = p.kod; t.alan = null; t.brans = null; t.bransDurum = null; t.dilAlani = null; t.alanTestleri = []; t.sinavTarihi = null; }
           ciz(p.kod); if (degisti) degisti();
         });
         b.setAttribute('data-kod', p.kod);
@@ -63,6 +142,8 @@
               etiket: 'Alan bilgisi testleri', coklu: true, secili: t.alanTestleri, secenekler: p.branslar.map(function (b) { return { deger: b.kod, ad: b.ad }; }),
               degisti: function (v) { t.alanTestleri = v; if (degisti) degisti(); }
             }), { ipucu: 'Seçtiklerin ders listene eklenir. Emin değilsen boş bırak.' }));
+          } else if (p.kod === 'ags' && p.bransDisi && p.bransDisi.length) {
+            alt.appendChild(ui.alan('Alanın (isteğe bağlı)', alanSecici(t, degisti), { ipucu: 'Emin değilsen boş bırak; Ayarlar’dan sonradan değiştirebilirsin.' }));
           } else {
             alt.appendChild(ui.alan(p.kod === 'ags' ? 'ÖABT branşın (isteğe bağlı)' : 'Branşın (isteğe bağlı)', ui.secim({
               bosAd: 'Seçmek istemiyorum', secili: t.brans || '', secenekler: p.branslar.map(function (b) { return { deger: b.kod, ad: b.ad }; }),
@@ -397,6 +478,6 @@
 
   CM.ilkgun = {
     ac: ac, tur: tur, turGordu: turGordu, liste: liste, isaretle: isaretle, kaydet: kaydet, taslak: taslakAl,
-    sinavSecici: sinavSecici, tarihSecici: tarihSecici, hedefSecici: hedefSecici, kimlikSecici: kimlikSecici
+    sinavSecici: sinavSecici, alanSecici: alanSecici, alanAd: alanAd, tarihSecici: tarihSecici, hedefSecici: hedefSecici, kimlikSecici: kimlikSecici
   };
 })();

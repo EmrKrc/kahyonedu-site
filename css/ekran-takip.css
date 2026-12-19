@@ -53,6 +53,21 @@
 .tk-hal .ik{stroke-width:2.6}
 .tk-konu-govde{flex:1;min-width:0;display:grid;gap:1px;min-height:44px;padding:6px 6px;border:0;border-radius:10px;background:none;color:var(--yazi);text-align:left}
 .tk-konu-satir .rozet{flex:none}
+/* ÖABT çalışma alt konuları (Madde 7): resmî başlığın altında açılır satır; yüzdeye girmez */
+.tk-alt{margin:0 0 6px 50px;min-width:0}
+.tk-alt-ozet{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border-radius:10px;font-weight:600;cursor:pointer;list-style:none;color:var(--yazi)}
+.tk-alt-ozet::-webkit-details-marker{display:none}
+.tk-alt-yaz{flex:1;min-width:0;display:grid;gap:1px}
+.tk-alt-not{font-weight:400;font-size:.875rem;margin:0}
+.tk-alt-ozet .ik{flex:none;color:var(--yazi2);transition:transform .15s ease}
+.tk-alt[open] > .tk-alt-ozet .ik{transform:rotate(180deg)}
+.tk-alt-ozet:hover{background:var(--yuzey2)}
+.tk-alt-ic{display:grid;gap:10px;padding:0 0 6px 10px;border-left:2px solid var(--cizgi)}
+.tk-alt-baslik:empty{display:none}
+.tk-alt-baslik{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:4px 6px}
+.tk-alt-baslik b{min-width:0;overflow-wrap:anywhere}
+.tk-alt .tk-konu-satir{min-height:48px}
+@media (max-width:480px){.tk-alt{margin-left:0}}
 
 /* ───────── Tekrar ───────── */
 .tk-merdiven{display:inline-flex;gap:4px;flex:none}

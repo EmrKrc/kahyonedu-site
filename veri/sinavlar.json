@@ -2641,6 +2641,37 @@
      "sure": 70
     }
    ],
+   "bransDisi": [
+    {
+     "kod": "dil",
+     "ad": "Yabancı dil öğretmenliği",
+     "puanTuru": "MEB-AGS-P3",
+     "diller": [
+      "Almanca",
+      "Arapça",
+      "Çince",
+      "Farsça",
+      "Fransızca",
+      "İngilizce",
+      "İspanyolca",
+      "İtalyanca",
+      "Japonca",
+      "Korece",
+      "Rusça"
+     ],
+     "kisa": "Bu alanda ÖABT yok; AGS'ye ek olarak YDS ya da e-YDS puanın sayılır.",
+     "uzun": "2026 MEB-AGS Kılavuzuna göre yabancı dil öğretmenliği adaylarında ÖABT yapılmaz. Onun yerine, o yıl AGS'den önce girilen YDS ya da e-YDS puanı kullanılır (MEB-AGS-P3). Aynı dilde birden çok sonuç varsa en yüksek olan sayılır; dil grubunu AGS başvurusunda seçersin.",
+     "kaynak": "2026 MEB-AGS Kılavuzu, madde 1.3 ve 3.10"
+    },
+    {
+     "kod": "yok",
+     "ad": "Alanım listede yok",
+     "puanTuru": "MEB-AGS-P1",
+     "kisa": "Ayrı alan sınavın yok; AGS'ye hazırlanırsın.",
+     "uzun": "2026 MEB-AGS Kılavuzuna göre ÖABT ya da YDS/e-YDS yapılmayan öğretmenlik alanlarında yalnız AGS puanı (MEB-AGS-P1) esas alınır. Alanının 17 ÖABT alanı ile 11 yabancı dil arasında olmadığından eminsen bunu seç; ders listen AGS'nin 6 bölümünden oluşur.",
+     "kaynak": "2026 MEB-AGS Kılavuzu, madde 3.1"
+    }
+   ],
    "tarihler": [
     {
      "ad": "2027-MEB-AGS",

@@ -441,6 +441,11 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .secenekler{display:grid;gap:8px}
 @media (min-width:600px){.secenekler.iki{grid-template-columns:1fr 1fr}}
 .secenekler > .ig-alt{grid-column:1/-1;padding:4px 2px 10px}
+/* AGS alan seçici (Madde 6): arama + gruplu seçenekler; liste uzunsa kendi içinde kayar */
+.ig-alan-liste{display:grid;gap:14px;min-width:0}
+.ig-alan-grup{display:grid;gap:6px;min-width:0}
+.ig-alan-baslik{font-size:.9375rem}
+.ig-alan .dugme{width:fit-content;max-width:100%;text-decoration:none}
 @media (min-width:768px){.rehber{padding-top:40px}.rehber-govde h2{font-size:1.875rem}}
 
 /* ───────── Bugün ekranı ───────── */

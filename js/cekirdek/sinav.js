@@ -4,7 +4,8 @@
   'use strict';
   var CM = window.CM = window.CM || {};
   var sinavVeri = null, konuVeri = null, yukSoz = null;
-  var onbellek = { son: null, konu: null };
+  var altVeri = null, altSoz = null, altSurum = 0, altSon = 0;   // veri/oabt-alt.json (ÖABT çalışma alt konuları): yalnız gerektiğinde iner
+  var onbellek = { son: null, konu: null, alt: null };
 
   function T() { return CM.ui.tarih; }
   function bul(L, kod) { var i; if (!L) return null; for (i = 0; i < L.length; i++) if (L[i] && L[i].kod === kod) return L[i]; return null; }
@@ -36,6 +37,8 @@
       }).catch(function () { konuVeri = null; S.konuHazir = false; });
       yukSoz = Promise.all([a, b]).then(function () {
         onbellek.konu = null;
+        // AGS'de ÖABT alanı seçiliyse alt konu dosyası arkada (beklenmeden) indirilir; inmezse hiçbir şey değişmez.
+        try { var pr = CM.veri && CM.veri.al ? CM.veri.al('profil', {}) : null; if (pr && pr.program === 'ags' && pr.brans) S.altYukle(); } catch (e) { /* yok say */ }
         return { sinav: S.hazir, konu: S.konuHazir };
       });
       return yukSoz;
@@ -45,6 +48,55 @@
 
     veri: function () { return sinavVeri; },
     konuVerisi: function () { return konuVeri; },
+
+    /* ---- ÖABT çalışma alt konuları (veri/oabt-alt.json) ----
+       Resmî konu ağacına KARIŞMAZ: konuAgaci / konuOzet / paylaşım özeti yalnız resmî başlıkları sayar; ilerleme yüzdesi buradan etkilenmez.
+       Dosya iner (ve service worker'ın çalışma önbelleğine girer) yalnız ÖABT dersi açılınca ya da ÖABT alanı seçiliyken; inemezse false döner. */
+    altHazir: false,
+    altYukle: function () {
+      if (altVeri) return Promise.resolve(true);
+      if (altSoz) return altSoz;
+      if (altSon && Date.now() - altSon < 30000) return Promise.resolve(false);   // inemediyse 30 sn içinde yeniden denenmez
+      altSon = Date.now();
+      altSoz = getir('oabt-alt.json').then(function (v) {
+        if (!v || !v.dersler || typeof v.dersler !== 'object') throw new Error('oabt-alt.json biçimi beklenen gibi değil');
+        altVeri = v; S.altHazir = true; altSurum++; onbellek.alt = null; return true;
+      }).catch(function () { return false; }).then(function (ok) { altSoz = null; return ok; });
+      return altSoz;
+    },
+    altSurum: function () { return altSurum; },
+    /* Bir resmî başlığın altındaki gruplar: [{b:ad|null, k:'masa'|'kilavuz', etiket, konular:[{id, ad}]}]; yoksa []. */
+    altGruplar: function (dersKod, anaId) {
+      var d = altVeri && altVeri.dersler[dersKod], L = d && d.ana ? d.ana[anaId] : null, et = altVeri && altVeri.etiketler || {};
+      if (!Array.isArray(L)) return [];
+      return L.map(function (g) {
+        return { b: g.b || null, k: g.k === 'kilavuz' ? 'kilavuz' : 'masa', etiket: et[g.k] || (g.k === 'kilavuz' ? 'Kılavuzda adı geçen' : 'Hazırlık için eklediğimiz'),
+          konular: (g.konular || []).map(function (x) { return { id: x[0], ad: x[1], alt: true }; }) };
+      });
+    },
+    /* Alt konu kimliğinden {id, ad, ders, dersAd, unite:'Çalışma alt konuları', ana, alt:true} ya da null. */
+    altKonu: function (id) {
+      if (!altVeri) return null;
+      if (!onbellek.alt) {
+        var m = {};
+        Object.keys(altVeri.dersler).forEach(function (dk) {
+          var d = altVeri.dersler[dk], an = d && d.ana || {}, dad = (konuVeri && konuVeri.dersler[dk] && konuVeri.dersler[dk].ad) || dk;
+          Object.keys(an).forEach(function (a) { (an[a] || []).forEach(function (g) { (g.konular || []).forEach(function (x) { m[x[0]] = { id: x[0], ad: x[1], ders: dk, dersAd: dad, unite: 'Çalışma alt konuları', ana: a, alt: true }; }); }); });
+        });
+        onbellek.alt = m;
+      }
+      return onbellek.alt[id] || null;
+    },
+    /* Aktif derslerin alt konuları (yalnız ÖABT dersleri; dosya inmediyse boş). */
+    altTum: function () {
+      var L = [];
+      if (!altVeri) return L;
+      S.dersler().forEach(function (d) {
+        var o = altVeri.dersler[d.kod]; if (!o || !o.ana) return;
+        Object.keys(o.ana).forEach(function (a) { (o.ana[a] || []).forEach(function (g) { (g.konular || []).forEach(function (x) { L.push({ id: x[0], ad: x[1], ders: d.kod, dersAd: d.ad, unite: 'Çalışma alt konuları', ozel: false, alt: true }); }); }); });
+      });
+      return L;
+    },
     programlar: function () { return sinavVeri ? sinavVeri.programlar : []; },
     program: function (kod) { return bul(S.programlar(), kod); },
 
@@ -197,7 +249,7 @@
         uniteler: (kaynak ? kaynak.uniteler || [] : []).map(function (u) {
           return {
             ad: u.ad, konuKaynagi: u.konuKaynagi || null,
-            konular: (u.konular || []).filter(function (k) { return gizli.indexOf(k.id) < 0; }).map(function (k) { return { id: k.id, ad: k.ad, ozel: false }; })
+            konular: (u.konular || []).filter(function (k) { return gizli.indexOf(k.id) < 0; }).map(function (k) { return { id: k.id, ad: k.ad, ozel: false, yuzde: sayiMi(k.yuzde) ? k.yuzde : null }; })
           };
         })
       };
@@ -226,6 +278,7 @@
         onbellek.konu = m;
       }
       if (onbellek.konu[id]) return onbellek.konu[id];
+      var ak = S.altKonu(id); if (ak) return ak;
       var o = null;
       (CM.veri.al('ozelKonular', []) || []).some(function (k) { if (k.id === id) { o = { id: k.id, ad: k.ad, ders: k.ders, dersAd: S.dersAd(k.ders), unite: 'Kendi eklediklerin' }; return true; } return false; });
       return o;
