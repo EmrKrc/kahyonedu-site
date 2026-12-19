@@ -148,7 +148,7 @@ body.rehberde .kabuk{display:none}
 .alt-oge[aria-current="page"] .ik{stroke-width:2.1}
 .alt-oge:focus-visible{outline-offset:-3px}
 /* bir kez çıkan not: sayfayı itmez, içeriğin üstünde yüzer (19.12) */
-.ad-notu{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 72px);z-index:45;width:min(640px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px 12px;flex-wrap:wrap;padding:12px 16px;background:var(--yuzey);color:var(--yazi);border:1px solid var(--vurgu);border-radius:16px;box-shadow:0 12px 32px -12px var(--golge),0 2px 6px var(--golge);font-weight:600}
+.ad-notu{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 72px);z-index:45;width:max-content;max-width:min(860px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px 12px;flex-wrap:wrap;padding:12px 16px;background:var(--yuzey);color:var(--yazi);border:1px solid var(--vurgu);border-radius:16px;box-shadow:0 12px 32px -12px var(--golge),0 2px 6px var(--golge);font-weight:600}
 .surum-serit{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:8px 16px;background:var(--vurgu-zemin);color:var(--yazi);border-bottom:1px solid var(--cizgi);font-weight:600}
 .daha-bolum{display:grid;gap:10px}
 .daha-baslik{font-size:1rem;font-weight:650;color:var(--yazi2)}

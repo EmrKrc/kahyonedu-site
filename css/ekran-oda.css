@@ -93,9 +93,10 @@
   .od-oge-eylem{grid-column:3;font-size:0}
 }
 /* oda arkadaşının satırı: sahnenin altında tek kart */
-.od-liste.od-arkadas{grid-template-columns:minmax(0,1fr)}
+.od-liste.od-arkadas{gap:8px;grid-template-columns:minmax(0,1fr)}
 .od-liste.od-arkadas button.od-oge{border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey);padding:10px 14px}
 .od-arkadas:empty{display:none}
+.od-liste.od-arkadas li+li{border-top:0}
 /* ---- Günün hediyesi ve oda eşyaları (js/ogrenci/odamhediye.js) ---- */
 .odh-kar{opacity:0}
 .odh-buhar{opacity:.4}

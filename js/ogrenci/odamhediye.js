@@ -428,8 +428,9 @@
       if (VURUS[y]) cik.vurus.push(D(VURUS[y][0], VURUS[y][1], VURUS[y][2], VURUS[y][3], '#000000', { 'class': 'od-es', 'data-hd': kod, rx: 12, 'fill-opacity': 0 }));
     });
     if (hd.bekliyor) {
-      cik.alt.push(G('odh-paket', paket(), { transform: 'translate(' + (cik.masaDolu || oda.bitkiYer === 'masa' ? '620 344' : '610 339') + ') scale(1.3)' }));
-      cik.vurusUst.push(D(588, 262, 108, 108, '#000000', { 'class': 'od-es', 'data-es': 'paket', rx: 12, 'fill-opacity': 0 }));
+      var yerde = cik.masaDolu || oda.bitkiYer === 'masa';      // masa doluysa paket, hep boş duran sol ön zeminde bekler: hiçbir eşyanın önünü kapatmaz
+      cik.alt.push(G('odh-paket', paket(), { transform: yerde ? 'translate(50 484) scale(1.7)' : 'translate(610 339) scale(1.3)' }));
+      cik.vurusUst.push(D(yerde ? 0 : 588, yerde ? 398 : 262, yerde ? 100 : 108, 108, '#000000', { 'class': 'od-es', 'data-es': 'paket', rx: 12, 'fill-opacity': 0 }));
     }
     return cik;
   }

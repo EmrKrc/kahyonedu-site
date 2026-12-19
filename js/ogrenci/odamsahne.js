@@ -720,7 +720,7 @@
     var sahneKap = el('div', { class: 'od-sahne-kap' });
     var yonP = el('div', { class: 'od-yon', role: 'status', 'aria-live': 'polite', hidden: true });
     var listeKap = el('ul', { class: 'od-liste', 'aria-label': 'Odandaki eşyalar' });
-    var arkadasKap = el('ul', { class: 'od-liste od-arkadas', 'aria-label': 'Sıradaki küçük adım' });   // oda arkadaşı: sahnenin hemen altında
+    var arkadasKap = el('ul', { class: 'od-liste od-arkadas', 'aria-label': 'Bugün odanda' });   // oda arkadaşı: sahnenin hemen altında
     if (ui.SIMGE && !ui.SIMGE.ses) ui.SIMGE.ses = 'M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11';
 
     function isikAyarla() {
@@ -762,7 +762,7 @@
       var odakKod = document.activeElement && (listeKap.contains(document.activeElement) || arkadasKap.contains(document.activeElement)) ? document.activeElement.getAttribute('data-es') : null;
       ui.bosalt(listeKap); ui.bosalt(arkadasKap);
       L.forEach(function (e) {
-        (e.kod === 'hayvan' ? arkadasKap : listeKap).appendChild(el('li', el('button', { type: 'button', class: 'od-oge', 'data-es': e.kod, onclick: e.ac },
+        (e.kod === 'hayvan' || e.kod === 'paket' ? arkadasKap : listeKap).appendChild(el('li', el('button', { type: 'button', class: 'od-oge', 'data-es': e.kod, onclick: e.ac },
           el('span', { class: 'od-oge-simge' }, ui.simge(e.simge, { boyut: 22 })),
           el('span', { class: 'od-oge-govde' }, el('b', e.ad), el('span', { class: 'od-oge-metin' }, e.metin)),
           el('span', { class: 'od-oge-eylem' }, e.eylem, ui.simge('oksag', { boyut: 18 })))));
