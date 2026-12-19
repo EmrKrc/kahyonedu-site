@@ -241,8 +241,7 @@
       ] },
       { ad: 'Özet ne zaman güncellenir?', m: [
         'Bağlantı kendiliğinden güncellenmez. Öğrenci yeniden paylaşınca yeni özet gelir.',
-        'Önerilen düzen haftada bir paylaşmaktır. Karşı taraf aynı öğrencinin haftalarını alt alta görür.',
-        'Otomatik güncellemenin Ocak ayında, Türkiye’deki ayrı sunucumuzla gelmesini hedefliyoruz. O güne kadar düzen budur.'
+        'Önerilen düzen haftada bir paylaşmaktır. Karşı taraf aynı öğrencinin haftalarını alt alta görür.'
       ] },
       { ad: 'Paylaşımı durdurmak ve silinmesini istemek', m: [
         'Durdurmak, yeni bağlantı göndermemek demektir. Öğrenci göndermedikçe kimse yeni bir şey göremez.',
@@ -258,12 +257,19 @@
       ] }
     ] },
     { kod: 'veli', ad: 'Veli', alt: 'Çocuğunuzun paylaştığı özeti nasıl görürsünüz?', bolumler: [
+      { ad: 'Sayfanızı kurma', sirali: true, m: [
+        'Veli sayfasında “Çocuk kartı oluştur”a dokunursunuz: çocuğunuzun adı ve isterseniz hazırlandığı sınav yeter. Size nasıl hitap edileceğini de yazabilirsiniz.',
+        'Kart yalnız sizin cihazınızda durur. Çocuğunuz Masadayım’ı henüz kullanmıyorsa da kartı açabilirsiniz.',
+        'Karttaki “Davet bağlantısını ve karekodu göster” ile Masadayım’ın adresini çocuğunuza iletirsiniz; kendi masasını kurar.',
+        'Önce nasıl göründüğüne bakmak isterseniz “Örnekle gez”e dokunun: uydurma bir özetle sayfa gezilir, hiçbir şey kaydedilmez.'
+      ] },
       { ad: 'Bağlanma', sirali: true, m: [
         'Çocuğunuz kendi Masadayım uygulamasında “Paylaş › Velime” ile bir bağlantı ya da karekod hazırlar.',
         'Bağlantıya dokunursunuz ya da karekodu telefonunuzun kamerasıyla okutursunuz. Özet veli sayfasında açılır.',
+        'Bir masadan ilk kez özet geldiğinde sayfa “Bu özet hangi çocuğunuzun?” diye sorar; kartı siz seçersiniz. Sonraki özetler kendiliğinden aynı karta gelir.',
         '“Kaydet”e basarsanız özet sizin cihazınızda saklanır. Kaydetmezseniz sayfayı kapatınca gider.',
         'Bağlantı açılmazsa kopyalayıp veli sayfasındaki kutuya yapıştırabilirsiniz.',
-        'Hesap açmanız gerekmez, veli sayfası için ücret ödemezsiniz, reklam görmezsiniz.'
+        'Ücretsiz. Hesap ve reklam yok.'
       ] },
       { ad: 'Neyi görürsünüz, neyi görmezsiniz?', m: [
         'Yalnız çocuğunuzun açık bıraktığı satırları görürsünüz. Kapalı satır “paylaşılmadı” diye görünür.',
@@ -279,17 +285,18 @@
       ] },
       { ad: 'Pazar özeti', m: [
         'Önerdiğimiz düzen: çocuğunuz haftanın özetini Pazar günü paylaşır, birlikte bakarsınız.',
-        'Kaydettiğiniz özetler hafta hafta alt alta durur (son 12 hafta).',
+        'Kaydettiğiniz özetler hafta hafta saklanır (son 12 hafta). Her hafta, çocuğunuzun kendi önceki haftasıyla yan yana görünür; başka çocukla kıyas yoktur.',
         'Sayfa bildirim göndermez. İsterseniz telefonunuzun takvimine her Pazar tekrar eden bir hatırlatma ekleyebilirsiniz.'
       ] },
       { ad: 'Gizlilik', m: [
         'Özet, bağlantının # işaretinden sonraki parçasında taşınır ve sunucumuza gitmez.',
         'Kaydettiğiniz özetler yalnız sizin cihazınızda durur.',
         'Kayıtlı özetleri veli sayfasının Ayarlar bölümünden silebilirsiniz.',
+        'İsterseniz Ayarlar’dan veli sayfasına 4 haneli ekran kilidi koyabilirsiniz. Kilit ekranı örter; kayıtları şifrelemez.',
         'Mesajlaşma bilinçli olarak yoktur; çocuğunuzla iletişim sizin kendi kanallarınızda kalır.'
       ] },
       { ad: 'Birden fazla çocuk', m: [
-        'Her çocuğunuzun bağlantısını aynı veli sayfasında açıp kaydedebilirsiniz; her biri ayrı listelenir.',
+        'Her çocuğunuz için ayrı kart açarsınız (“Çocuk ekle”); her birinin özetleri kendi kartında birikir.',
         'Sayfanın üstündeki “Hangi çocuğunuz?” seçimiyle aralarında geçersiniz.',
         'Her çocuğa listede görünecek bir ad verebilirsiniz. Bu ad yalnız sizin cihazınızda durur.',
         'Kardeşler birbirinin özetini görmez; her özet yalnız sizin cihazınızda bir araya gelir.'
@@ -297,7 +304,8 @@
     ] },
     { kod: 'ogretmen', ad: 'Öğretmen', alt: 'Sınıf özeti ve isteğe bağlı ek çalışma.', bolumler: [
       { ad: 'Öğrenciyi sınıfa ekleme', sirali: true, m: [
-        'Öğretmen ekranında bir sınıf oluşturursunuz.',
+        'Öğretmen ekranında bir sınıf oluşturursunuz. Önce bakmak isterseniz “Örnekle gez” uydurma bir sınıfı gösterir; hiçbir şey kaydedilmez.',
+        '“Karekodu göster” ile Masadayım’ın karekodunu tahtaya yansıtırsınız; öğrenciler okutup kendi masalarını açar.',
         'Öğrenci kendi masasında “Paylaş › Öğretmenime” ile bağlantı ya da karekod hazırlar.',
         'Bağlantıyı açarsınız ya da karekodu telefonunuzun kamerasıyla okutursunuz; öğrenciyi sınıfınıza eklersiniz.',
         'Birçok bağlantıyı tek seferde de yapıştırabilirsiniz. Mesajlaşma uygulamasından kopyalanmış karışık metin olur; bağlantılar içinden ayıklanır.',
@@ -326,7 +334,7 @@
         'Öğrencinin kapalı tuttuğu satırları, notlarını, tek tek test kayıtlarını ve saat saat çalışma dökümünü görmezsiniz.',
         'Öğrencinin okulu ve telefonu özetle gelmez; yalnız masasına yazdığı ad gelir.',
         'Özet göndermeyen öğrencinin hiçbir verisi sizde olmaz.',
-        'Veriler yalnız sizin cihazınızda durur. Cihaz değiştirecekseniz öğretmen ekranından yedek alın.'
+        'Veriler yalnız sizin cihazınızda durur. Cihaz değiştirecekseniz öğretmen ekranının “Daha” bölümünden yedek alın; ekran kilidi de oradadır.'
       ] },
       { ad: 'Mesajlaşma neden yok?', m: [
         'Mesajlaşma ve kurum paneli bilinçli olarak yoktur.',

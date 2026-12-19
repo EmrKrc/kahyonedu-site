@@ -132,6 +132,7 @@ var DOSYALAR = [
   'js/ogrenci/kurulumsahne.js',
   'js/ogrenci/ayarlar.js',
   'js/veli/veli.js',
+  'js/cekirdek/ornekveri.js',
   'js/ogretmen/kilit.js',
   'js/ogretmen/ogretmen.js',
   'veri/ilanlar.json',

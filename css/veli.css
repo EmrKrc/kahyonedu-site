@@ -15,7 +15,31 @@ body.veli .serit-kap{bottom:calc(16px + var(--altg));left:50%}
 .vl-baslik h1{font-size:1.5rem;font-weight:650;min-width:0}
 .vl-baslik h1:focus-visible{outline-offset:4px}
 
-.vl-cocuklar,.vl-hafta{max-width:520px}
+.vl-hafta{max-width:520px}
+.vl-cocuklar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px}
+.vl-cocuklar > .alan{flex:1 1 260px;min-width:0}
+.vl-cocuk-ad{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0;font-size:1.25rem;min-width:0;overflow-wrap:anywhere}
+/* 19.12 · kurulum, eşleştirme, yan yana hafta, örnek */
+.vl-basla .adimlar li span{min-width:0}
+.vl-basla-dugme{padding-top:4px}
+.vl-davet{display:grid;gap:10px;padding:12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey)}
+.vl-esles{padding:12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey)}
+.vl-esles h3{font-size:1.0625rem}
+.vl-yy-kap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vl-yy-sutun{display:grid;gap:6px;align-content:start;padding:12px;border-radius:var(--r2);background:var(--vurgu-zemin);min-width:0}
+.vl-yy-sutun + .vl-yy-sutun{background:var(--yuzey);border:1px solid var(--cizgi)}
+.vl-yy-sutun h3{font-size:1rem}
+.vl-yy{margin:0;display:grid;gap:6px}
+.vl-yy > div{display:grid;gap:0}
+.vl-yy dt{color:var(--yazi2);font-size:.9375rem}
+.vl-yy dd{margin:0;font-size:1.25rem;font-weight:650;font-variant-numeric:tabular-nums;color:var(--yazi)}
+.vl-olumlu{display:grid;gap:6px;padding:12px 14px;border-radius:var(--r2);border:1px solid var(--cizgi);background:var(--yuzey)}
+.vl-olumlu h3{font-size:.9375rem;color:var(--yazi2);font-weight:600}
+.vl-olumlu p{font-size:1.0625rem;line-height:1.45;color:var(--yazi)}
+.vl-ornek{position:sticky;top:calc(var(--ust-boy) + var(--ustg) + 8px);z-index:15;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 14px;border-radius:var(--r2);border:2px solid var(--vurgu);background:var(--yuzey);color:var(--yazi)}
+.vl-ornek p{margin:0;flex:1 1 220px;min-width:0}
+.vl-daha > .akordeon-ic{padding:4px 10px 12px}
+@media (max-width:359px){.vl-yy-kap{grid-template-columns:minmax(0,1fr)}}
 .vl-gelen .kart-baslik{font-size:1.25rem}
 .vl-guven{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;list-style:none}
 .vl-guven li{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--yazi)}

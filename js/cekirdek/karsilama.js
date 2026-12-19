@@ -50,7 +50,7 @@
       { t: 'Çocuğunuzun haftasını özet olarak görürsünüz: ne kadar çalıştı, hangi derse ne kadar zaman ayırdı, dinlenebildi mi.' },
       { t: 'Özeti çocuğunuz seçip paylaşır. Kendi notları ona kalır. 18 yaşından küçükse güçlü yanları ve ilgi alanları özette her zaman yer alır; onu doğru yönlendirebilirsiniz.' },
       { t: 'Özette, sorgulamadan konuşmaya başlamanız için hazır sorular vardır. Dinlenme günü de önerebilirsiniz; kabul etmek çocuğun kararıdır.' },
-      { t: 'Onayınızı vermeniz ve özetin size kendiliğinden ulaşması, Ocak ayında hedeflediğimiz öğrenci sunucusuyla mümkün olacak.', y: true }
+      { t: 'Özet kendiliğinden güncellenmez; çocuğunuz yeni bağlantı gönderince güncellenir. Onayınızla kendiliğinden ulaşması planlarımız arasında.', y: true }
     ] },
     { kod: 'ogretmen', ad: 'Öğretmenim', baslik: 'Öğretmen için', ozet: 'Öğretmen: öğrencilerin paylaştığı özetlerle sınıfın gidişatını, öğrencilerin güçlü yanlarını ve ilgi alanlarını görür, isteğe bağlı ek çalışma önerir.', m: [
       { t: 'Öğrencilerin paylaştığı özetlerle sınıfın gidişatını, güçlü yanlarını ve ilgi alanlarını tek tabloda görürsünüz. Öğrenciler birbirinin bilgisini görmez.' },
@@ -96,7 +96,7 @@
       { q: 'Çocuğumun neyi paylaştığını nasıl görürüm?', a: 'Çocuğunuz “Paylaş › Velime” ile bir bağlantı ya da karekod hazırlar. Açtığınızda özette yalnız çocuğunuzun seçtiği bilgiler bulunur.' },
       { q: 'Özeti nasıl alırım?', a: 'Çocuğunuz bağlantıyı size mesajla gönderir ya da karekodu telefonunuzla okutursunuz. Hesap açmanız gerekmez. Önerimiz, haftada bir Pazar günü birlikte bakmanızdır.' },
       { q: 'Çocuğumun notlarını görebilir miyim?', a: 'Hayır. Notlar çocuğun kendi çalışma defteridir ve özete girmez; çocuk rahat yazsın diye böyle tasarlandı. Siz haftalık özeti görürsünüz.' },
-      { q: 'Güçlü yanlar ve ilgi alanları nedir? Görür müyüm?', a: 'Çocuğunuzun kendi çalışma kayıtlarından çıkan olumlu cümleler ve isteğe bağlı bir ilgi envanteri; puan, sıralama ve karşılaştırma yoktur. Çocuğunuz özet bağlantısını paylaştığında görürsünüz; 18 yaşından küçükse bu bölümler her paylaşımda yer alır. Özet kendiliğinden gelmez; bu, Ocak ayında hedeflediğimiz öğrenci sunucusuyla mümkün olacak.', y: true },
+      { q: 'Güçlü yanlar ve ilgi alanları nedir? Görür müyüm?', a: 'Çocuğunuzun kendi çalışma kayıtlarından çıkan olumlu cümleler ve isteğe bağlı bir ilgi envanteri; puan, sıralama ve karşılaştırma yoktur. Çocuğunuz özet bağlantısını paylaştığında görürsünüz; 18 yaşından küçükse bu bölümler her paylaşımda yer alır. Özet kendiliğinden güncellenmez; çocuğunuz yeni bağlantı gönderince güncellenir.' },
       { q: 'Ücret ya da reklam var mı?', a: 'Ücretsiz. Hesap ve reklam yok. Veli sayfası da ücretsizdir.' },
       { q: 'Bilgiler satılıyor mu?', a: 'Hayır. Çocuğunuzun bilgileri satılmaz, kimseyle paylaşılmaz. Kayıtlar cihazlarda durur; öğrenci eşitlemeyi açarsa bile kilitli gider, biz içini okuyamayız.' },
       { q: 'Çocuğum 18 yaşından küçükse?', a: 'Çocuğunuzdan, özetini paylaşmadan önce sizinle birlikte bakması istenir. Güçlü yanları ve ilgi alanları paylaşılan her özette size de gelir. Onayı sizin vermeniz ve dilediğinizde geri almanız veli paneliyle gelecek.', y: true },
@@ -1105,6 +1105,20 @@
     });
   };
 
+  /* İnternetsiz açılış (19.12): veli ve öğretmen sayfası servis çalışanını YALNIZ cihazda kayıt varsa kaydeder
+     (ilk çocuk kartı, ilk sınıf ya da kaydedilen ilk özet; veli.js ve ogretmen.js çağırır). Yalnız bakıp çıkan ziyaretçiye
+     bütün masa paketi indirilmez. Kayıt birkaç saniye sonra yapılır; birden çok çağrı tek kayıttır. */
+  var swIstendi = false;
+  CM.swKaydet = function () {
+    if (swIstendi) return;
+    try {
+      if (!('serviceWorker' in navigator) || !/^https?:$/.test(window.location.protocol) || !CM.KOK) return;
+      swIstendi = true;
+      setTimeout(function () {
+        try { navigator.serviceWorker.register(CM.KOK + 'sw.js', { scope: CM.KOK, updateViaCache: 'none' }).catch(function () { /* internetsiz destek kurulamadı; sayfa yine çalışır */ }); } catch (e) { /* yok say */ }
+      }, 4000);
+    } catch (e) { /* yok say */ }
+  };
   /* Veli ve öğretmen sayfaları: ilk ziyarette kendiliğinden, ilgili sekme seçili. (Öğrenci uygulamasında kabuk.js çağırır.) */
   function sayfaBaslat() {
     var b = document.body && document.body.getAttribute('data-ks');
@@ -1119,7 +1133,7 @@
       }
     } catch (e) { /* yok say */ }
     /* Öğrencinin paylaştığı bağlantıyla gelen (#p=…) doğrudan özeti görsün; tanıtım araya girmesin (Hakkında'dan açılabilir). */
-    if (/^#p=/.test(window.location.hash || '')) return;
+    if (/^#(p=|\/ornek)/.test(window.location.hash || '')) return;   // örnekle gezmeye gelen de doğrudan örneği görsün
     CM.karsilama.ac({ anahtar: anahtar, rol: b, sayfa: b, son: b === 'veli' ? 'Veli sayfası →' : 'Öğretmen ekranı →' });
   }
   /* "Hakkında" düğmeleri: data-ks-hakkinda="rol" */

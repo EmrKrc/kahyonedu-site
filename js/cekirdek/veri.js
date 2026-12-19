@@ -198,9 +198,45 @@
   }
   function rastgeleTuz() { var a = new Uint8Array(16), s = '', i; (window.crypto || window.msCrypto).getRandomValues(a); for (i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2); return s; }
   function pinHatalari() { try { var o = JSON.parse(window.localStorage.getItem(P_HATA) || '{}'); return nesneMi(o) ? o : {}; } catch (e) { return {}; } }
-  var OZEL_KILIT = 'cm2_ogr_kilit', OZEL_HATA = '_ogr';
-  function ozelKilitOku() {
-    try { var o = JSON.parse(window.localStorage.getItem(OZEL_KILIT) || 'null'); return o && typeof o.tuz === 'string' && typeof o.ozet === 'string' && typeof o.y === 'string' ? o : null; } catch (e) { return null; }
+  /* Genel 4 haneli ekran kilidi fabrikası: öğretmen ekranı ('cm2_ogr_kilit') ve veli sayfası ('cm2_veli_kilit') ayrı anahtarlarda aynı kuralı kullanır. */
+  function ozelKilitYap(OZEL_KILIT, OZEL_HATA) {
+    function ozelKilitOku() {
+      try { var o = JSON.parse(window.localStorage.getItem(OZEL_KILIT) || 'null'); return o && typeof o.tuz === 'string' && typeof o.ozet === 'string' && typeof o.y === 'string' ? o : null; } catch (e) { return null; }
+    }
+    return {
+      var: function () { return !!ozelKilitOku(); },
+      bekleme: function () { var t = pinHatalari()[OZEL_HATA], su = Date.now(); return t && t.bit && t.bit > su ? Math.ceil((t.bit - su) / 1000) : 0; },
+      koy: function (pin) {
+        if (!V.kisi.pinGecerli(pin)) return Promise.resolve({ hata: 'Şifre tam 4 rakam olmalı.' });
+        if (V.kisi.pinBasit(pin)) return Promise.resolve({ hata: 'Bu şifre kolay tahmin edilir; başka bir şifre seç.' });
+        var tuz = rastgeleTuz();
+        return pinOzet(tuz, String(pin), 'p600').then(function (o) {
+          if (!o) return { hata: 'Bu tarayıcı şifreyi kaydedemiyor.' };
+          try { window.localStorage.setItem(OZEL_KILIT, JSON.stringify({ tuz: tuz, ozet: o.ozet, y: o.y })); } catch (e) { return { hata: 'Kaydedilemedi.' }; }
+          var h = pinHatalari(); delete h[OZEL_HATA]; pinHataYaz(h);
+          return { tamam: true };
+        });
+      },
+      dene: function (pin) {
+        var k = ozelKilitOku(), h = pinHatalari(), t = h[OZEL_HATA] || { n: 0, bit: 0, k: 0 }, su = Date.now();
+        if (!k) return Promise.resolve({ tamam: true, sifresiz: true });
+        if (t.bit && t.bit > su) return Promise.resolve({ tamam: false, bekle: Math.ceil((t.bit - su) / 1000) });
+        if (!V.kisi.pinGecerli(pin)) return Promise.resolve({ tamam: false, hata: 'Şifre 4 rakamdır.' });
+        return pinOzet(k.tuz, String(pin), k.y).then(function (o) {
+          if (!o) return { tamam: false, hata: 'Bu tarayıcı şifreyi doğrulayamıyor.' };
+          if (sabitEsit(o.ozet, k.ozet)) { delete h[OZEL_HATA]; pinHataYaz(h); return { tamam: true }; }
+          t.n = (t.n || 0) + 1; var bekle = 0;
+          if (t.n >= 5) { bekle = Math.min(3600, 30 * Math.pow(2, t.k || 0)); t.k = (t.k || 0) + 1; t.bit = Date.now() + bekle * 1000; t.n = 0; }
+          h[OZEL_HATA] = t; pinHataYaz(h);
+          return { tamam: false, bekle: bekle };
+        });
+      },
+      kaldir: function () {
+        try { window.localStorage.removeItem(OZEL_KILIT); } catch (e) { /* yok say */ }
+        var h = pinHatalari(); delete h[OZEL_HATA]; pinHataYaz(h);
+        return { tamam: true };
+      }
+    };
   }
   function pinHataYaz(o) { try { window.localStorage.setItem(P_HATA, JSON.stringify(o)); } catch (e) { /* yok say */ } }
   function dbSilBekle(ad) {
@@ -795,40 +831,8 @@
     /* Genel 4 haneli kilit (öğretmen ekranı, 18.12): profil şifresiyle AYNI kurallar (4 rakam, kolay şifre reddi, PBKDF2 özeti, aynı deneme sınırı),
        ama profil listesinden bağımsız 'cm2_ogr_kilit' anahtarında; yedeğe, eşitlemeye ve taşımaya girmez. Ekranı örter; kayıtları şifrelemez.
        var() · bekleme() → sn · koy(pin) · dene(pin) → {tamam}|{tamam:false, bekle}|{tamam:false, hata} · kaldir() */
-    ozelKilit: {
-      var: function () { return !!ozelKilitOku(); },
-      bekleme: function () { var t = pinHatalari()[OZEL_HATA], su = Date.now(); return t && t.bit && t.bit > su ? Math.ceil((t.bit - su) / 1000) : 0; },
-      koy: function (pin) {
-        if (!V.kisi.pinGecerli(pin)) return Promise.resolve({ hata: 'Şifre tam 4 rakam olmalı.' });
-        if (V.kisi.pinBasit(pin)) return Promise.resolve({ hata: 'Bu şifre kolay tahmin edilir; başka bir şifre seç.' });
-        var tuz = rastgeleTuz();
-        return pinOzet(tuz, String(pin), 'p600').then(function (o) {
-          if (!o) return { hata: 'Bu tarayıcı şifreyi kaydedemiyor.' };
-          try { window.localStorage.setItem(OZEL_KILIT, JSON.stringify({ tuz: tuz, ozet: o.ozet, y: o.y })); } catch (e) { return { hata: 'Kaydedilemedi.' }; }
-          var h = pinHatalari(); delete h[OZEL_HATA]; pinHataYaz(h);
-          return { tamam: true };
-        });
-      },
-      dene: function (pin) {
-        var k = ozelKilitOku(), h = pinHatalari(), t = h[OZEL_HATA] || { n: 0, bit: 0, k: 0 }, su = Date.now();
-        if (!k) return Promise.resolve({ tamam: true, sifresiz: true });
-        if (t.bit && t.bit > su) return Promise.resolve({ tamam: false, bekle: Math.ceil((t.bit - su) / 1000) });
-        if (!V.kisi.pinGecerli(pin)) return Promise.resolve({ tamam: false, hata: 'Şifre 4 rakamdır.' });
-        return pinOzet(k.tuz, String(pin), k.y).then(function (o) {
-          if (!o) return { tamam: false, hata: 'Bu tarayıcı şifreyi doğrulayamıyor.' };
-          if (sabitEsit(o.ozet, k.ozet)) { delete h[OZEL_HATA]; pinHataYaz(h); return { tamam: true }; }
-          t.n = (t.n || 0) + 1; var bekle = 0;
-          if (t.n >= 5) { bekle = Math.min(3600, 30 * Math.pow(2, t.k || 0)); t.k = (t.k || 0) + 1; t.bit = Date.now() + bekle * 1000; t.n = 0; }
-          h[OZEL_HATA] = t; pinHataYaz(h);
-          return { tamam: false, bekle: bekle };
-        });
-      },
-      kaldir: function () {
-        try { window.localStorage.removeItem(OZEL_KILIT); } catch (e) { /* yok say */ }
-        var h = pinHatalari(); delete h[OZEL_HATA]; pinHataYaz(h);
-        return { tamam: true };
-      }
-    },
+    ozelKilit: ozelKilitYap('cm2_ogr_kilit', '_ogr'),
+    veliKilit: ozelKilitYap('cm2_veli_kilit', '_veli'),   // 19.12: veli sayfasının kendi kilidi (aynı kurallar, ayrı anahtar)
     /* Şifre koy ya da değiştir. Kolay şifreler reddedilir. */
     kilitKoy: function (id, pin) {
       var k = kayitOku(), p = k.liste.filter(function (x) { return x.id === id; })[0];

@@ -187,12 +187,12 @@
       },
       /* veli ve öğretmen sayfaları ("siz" dili) */
       veli: {
-        ne: 'Çocuğunuzun kendi seçip sizinle paylaştığı haftalık çalışma özetini gösterir.',
+        ne: 'Çocuğunuzun kendi seçip sizinle paylaştığı haftalık çalışma özetini, her çocuğunuz için ayrı kartta gösterir.',
         neden: 'Sormadan, sorgulamadan haberdar olmanız için. Canlı izleme yoktur.',
         baglanti: 'Özet, çocuğunuzun gönderdiği bağlantıyla gelir. Resmî bağlantılar kurumun kendi sitesini yeni sekmede açar.'
       },
       veliayar: {
-        ne: 'Kayıtlı özetleri, görünümü ve yedeğinizi buradan yönetirsiniz.',
+        ne: 'Çocuk kartlarını, hitap adınızı, ekran kilidini, görünümü ve yedeğinizi buradan yönetirsiniz.',
         neden: 'Kayıtlar yalnız sizin cihazınızda durur; silmek de yedeklemek de sizin elinizde.'
       },
       ogretmen: {

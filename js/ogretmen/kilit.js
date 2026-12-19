@@ -1,11 +1,16 @@
-/* js/ogretmen/kilit.js · Öğretmen ekranı için isteğe bağlı 4 haneli kilit (18.12).
+/* js/ogretmen/kilit.js · İsteğe bağlı 4 haneli ekran kilidi (18.12 öğretmen ekranı; 19.12'den beri veli sayfası da AYNI kodu kullanır).
+   CM.ekranKilit({K, yer, kayitlar, kayitKisa, sil, yenile, yollar}) → {kart, baslat, kilitliMi, acilinca, kilitle}
+     K: V.kisi.ozelKilit | V.kisi.veliKilit · yer: 'Öğretmen ekranı' · kayitlar: silinecek şeylerin açık adı · sil(): kayıtları siler (Promise)
+     yollar: [[adres, ad]…] kilit ekranından çıkış bağlantıları (kimse şifre kapısında tıkanmasın).
    Varsayılan KAPALI. Açıksa: sayfa her açıldığında ve 10 dakika işlem yapılmayınca ekran kilitlenir.
    Şifre özeti ve deneme sınırı profil şifresiyle aynıdır (CM.veri.kisi.ozelKilit: PBKDF2-SHA256, 5 yanlışta bekleme).
-   Bu bir ekran kilididir: kayıtları şifrelemez, yedek dosyasını korumaz. Unutulursa tek yol, cihazdaki öğretmen kayıtlarını silmektir. */
+   Bu bir ekran kilididir: kayıtları şifrelemez, yedek dosyasını korumaz. Unutulursa tek yol, cihazdaki o sayfanın kayıtlarını silmektir. */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
-  var ui = CM.ui, el = ui.el, V = CM.veri, K = V.kisi.ozelKilit;
+  var ui = CM.ui, el = ui.el, V = CM.veri;
+  CM.ekranKilit = function (sec) {
+  var K = sec.K, YER = sec.yer, yerKucuk = YER.toLocaleLowerCase('tr');
   var SURE = 10 * 60 * 1000, son = Date.now(), kilitli = false, dlg = null, kuyruk = [], izleniyor = false, onceki = null;
 
   function hareket() { if (!kilitli) son = Date.now(); }
@@ -26,13 +31,13 @@
   function ac() {
     kilitli = false; son = Date.now();
     if (dlg) { try { dlg.close(); } catch (e) { /* yok say */ } if (dlg.parentNode) dlg.parentNode.removeChild(dlg); dlg = null; }
-    document.body.classList.remove('ogr-kilitli');
+    document.body.classList.remove('ek-kilitli');
     if (onceki && onceki.focus) { try { onceki.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
     var q = kuyruk; kuyruk = []; q.forEach(function (f) { try { f(); } catch (e) { /* yok say */ } });
   }
   function kilitle() {
     if (kilitli || !K.var()) return;
-    kilitli = true; onceki = document.activeElement; document.body.classList.add('ogr-kilitli');
+    kilitli = true; onceki = document.activeElement; document.body.classList.add('ek-kilitli');
     var bid = ui.kimlik('ok'), g = sifreGirdi('Şifre, 4 rakam'), hata = el('p', { class: 'kk-hata', role: 'alert' }), zaman = 0;
     var ok = ui.dugme('Aç', { tur: 'ana', tikla: dene });
     var unuttum = ui.dugme('Şifremi unuttum', { tur: 'sade', tikla: unuttumAc });
@@ -54,19 +59,20 @@
     }
     function unuttumAc() {
       ui.onayla({ siz: true, baslik: 'Kilidi kaldırmak için kayıtlar silinsin mi?',
-        metin: 'Şifreyi geri getirmenin yolu yoktur. Kilidi kaldırmak için bu cihazdaki bütün öğretmen kayıtlarınız (sınıflar, öğrenci özetleri, notlar, ek çalışma listeleri) silinir. Elinizde yedek dosyası varsa sonradan geri yükleyebilirsiniz.',
+        metin: 'Şifreyi geri getirmenin yolu yoktur. Kilidi kaldırmak için bu cihazdaki ' + sec.kayitlar + ' silinir. Elinizde yedek dosyası varsa sonradan geri yükleyebilirsiniz.',
         yazarak: 'SİL', evet: 'Kayıtları sil, kilidi kaldır', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
         if (!evet) return;
-        Promise.resolve(CM.ogretmen && CM.ogretmen.tumunuSil ? CM.ogretmen.tumunuSil() : null).then(function () { K.kaldir(); clearInterval(zaman); ac(); if (CM.ogretmen && CM.ogretmen.yenile) CM.ogretmen.yenile(); ui.bildir('Kilit kaldırıldı, öğretmen kayıtları silindi.'); });
+        Promise.resolve(sec.sil ? sec.sil() : null).then(function () { K.kaldir(); clearInterval(zaman); ac(); if (sec.yenile) sec.yenile(); ui.bildir('Kilit kaldırıldı, ' + sec.kayitKisa + ' silindi.'); });
       });
     }
     g.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); dene(); } });
-    dlg = el('dialog', { class: 'ogr-kilit', 'aria-labelledby': bid },
-      el('div', { class: 'ogr-kilit-kutu' },
-        el('h2', { id: bid, tabindex: '-1' }, 'Öğretmen ekranı kilitli'),
+    dlg = el('dialog', { class: 'ek-kilit', 'aria-labelledby': bid },
+      el('div', { class: 'ek-kilit-kutu' },
+        el('h2', { id: bid, tabindex: '-1' }, YER + ' kilitli'),
         el('p', 'Devam etmek için 4 haneli şifrenizi yazın.'),
         ui.alan('Şifre', g), hata,
-        el('div', { class: 'dugmeler' }, ok, unuttum)));
+        el('div', { class: 'dugmeler' }, ok, unuttum),
+        sec.yollar && sec.yollar.length ? el('nav', { class: 'ek-kilit-yol', 'aria-label': 'Başka sayfalar' }, sec.yollar.map(function (y) { return el('a', { href: y[0] }, y[1]); })) : null));
     dlg.addEventListener('cancel', function (e) { e.preventDefault(); });
     dlg.addEventListener('close', function () { if (kilitli && dlg && dlg.isConnected && !dlg.open) { try { dlg.showModal(); } catch (e) { /* yok say */ } } });
     document.body.appendChild(dlg);
@@ -106,9 +112,9 @@
   function kart(yenile) {
     var acik = K.var();
     return ui.kart(ui.baslik('kilit', 'Ekran kilidi'),
-      el('p', 'İsterseniz öğretmen ekranını 4 haneli bir şifreyle kilitleyebilirsiniz. Varsayılan olarak kapalıdır. Açıkken sayfa her açıldığında ve 10 dakika işlem yapılmadığında kilitlenir.'),
+      el('p', 'İsterseniz ' + yerKucuk + ' 4 haneli bir şifreyle kilitlenir. Varsayılan olarak kapalıdır. Açıkken sayfa her açıldığında ve 10 dakika işlem yapılmadığında kilitlenir.'),
       el('p', { class: 'ikincil' }, 'Bu kilit ekranı başkalarının gözünden saklar; kayıtları şifrelemez, yedek dosyasını da korumaz.'),
-      el('p', { class: 'ikincil' }, 'Şifreyi unutursanız: kilit ekranındaki “Şifremi unuttum” ile kilidi kaldırabilirsiniz; bunun için bu cihazdaki bütün öğretmen kayıtları silinir. Önce yedek alın.'),
+      el('p', { class: 'ikincil' }, 'Şifreyi unutursanız: kilit ekranındaki “Şifremi unuttum” ile kilidi kaldırabilirsiniz; bunun için bu cihazdaki ' + sec.kayitKisa + ' silinir. Önce yedek alın.'),
       el('p', null, el('b', 'Durum: '), acik ? 'Açık' : 'Kapalı'),
       el('div', { class: 'dugmeler' },
         acik ? ui.dugme('Şimdi kilitle', { tur: 'ana', simge: 'kilit', tikla: kilitle }) : ui.dugme('Kilidi aç', { tur: 'ana', simge: 'kilit', tikla: function () { yeniKur(yenile, false); } }),
@@ -116,12 +122,13 @@
         acik ? ui.dugme('Kilidi kapat', { tur: 'ikinci', tikla: function () { mevcutIste('Kilidi kapat', 'Kilidi kapat', function () { K.kaldir(); ui.bildir('Ekran kilidi kapatıldı.'); yenile(); }); } }) : null));
   }
 
-  CM.ogrKilit = {
+  return {
     kart: kart,
     baslat: function () { izle(); if (K.var()) kilitle(); },
     kilitliMi: function () { return kilitli; },
     acilinca: function (f) { if (kilitli) kuyruk.push(f); else f(); },
     kilitle: kilitle,
     _sure: function (ms) { SURE = ms; }   // yalnız deneme için
+  };
   };
 })();

@@ -5,6 +5,7 @@
      ogrenciler:[{kimlik, takmaAd, ad (öğretmenin verdiği ad), ozetler:[özet v1; hafta başına bir tane, son 12], not, eklenme, gorusme:{tarih}}],
      odevler:[{id, baslik, ders, dersAd, konu, konuAd, soru, dk, sonTarih, olusturma, duzeltme, kod,
                alicilar?:[öğrenci kimliği] (yoksa sınıfın tümü; eski kayıtlar böyledir)}]}]
+   19.12: "Örnekle gez" (#/ornek…) uydurma bir sınıfı aynı ekranlarla çizer; yazmalar bellekte kalır, cihaza hiçbir şey kaydedilmez.
    Hazır şablonlar koddadır; öğretmenin kendi şablonları yalnız bu cihazın iç kaydında (V.ic 'ogrSablonlar') durur.
    Bağlantıdan gelen veri güvenilmezdir: yalnız CM.paylasim.coz() çıktısı kullanılır, ekrana yalnız metin olarak yazılır. */
 (function () {
@@ -13,10 +14,25 @@
   var KOL = 'ogr_siniflar', EN_COK_OZET = 12, GORUSME_SUS = 21;
   var D_KIMLIK = /^[A-Za-z0-9_-]{1,40}$/, D_KOD = /^[A-Za-z0-9_.-]{1,40}$/;
   var kap = null, sonRota = '', siralama = 'ad', bekleyen = null;
+  var ornekL = null;   // örnek modundaki sınıf listesi (yalnız bellekte)
+  /* Ortak ekran kilidi (kilit.js): öğretmen ekranının kendi anahtarıyla. */
+  CM.ogrKilit = CM.ekranKilit ? CM.ekranKilit({ K: V.kisi.ozelKilit, yer: 'Öğretmen ekranı',
+    kayitlar: 'bütün öğretmen kayıtlarınız (sınıflar, öğrenci özetleri, notlar, ek çalışma listeleri)', kayitKisa: 'öğretmen kayıtları',
+    sil: function () { return tumunuSil(); }, yenile: function () { window.location.hash = '#/'; ciz(); },
+    yollar: [['../?tanitim', 'Ana sayfa'], ['../veli/', 'Veli sayfası'], ['../', 'Öğrenci masası']] }) : null;
 
   /* ================= küçük yardımcılar ================= */
-  function liste() { var L = V.al(KOL, []); return Array.isArray(L) ? L : []; }
-  function yaz() { return V.koy(KOL, liste()); }
+  function ornekMi() { return /^#\/ornek(\/|$)/.test(window.location.hash || '') && !!CM.ornek; }
+  function liste() {
+    if (ornekMi()) { if (!ornekL) { try { ornekL = CM.ornek.sinif(); } catch (e) { ornekL = []; } } return ornekL; }
+    ornekL = null;
+    var L = V.al(KOL, []); return Array.isArray(L) ? L : [];
+  }
+  /* Örnek modunda hiçbir şey cihaza yazılmaz: değişiklik bellekteki örnek listede kalır. */
+  function yaz() { return ornekMi() ? Promise.resolve() : V.koy(KOL, liste()).then(function (x) { swKur(); return x; }); }
+  /* İnternetsiz açılış yalnız bu cihazda sınıf kaydı varsa kurulur (ilk ziyarette paket indirilmez). */
+  function swKur() { var L = V.al(KOL, []); if (CM.swKaydet && Array.isArray(L) && L.length) CM.swKaydet(); }
+  function ic(k, v) { if (arguments.length > 1) { if (ornekMi()) return undefined; return V.ic(k, v); } return V.ic(k); }
   function kopya(x) { return JSON.parse(JSON.stringify(x)); }
   function sinifBul(id) { var L = liste(), i; for (i = 0; i < L.length; i++) if (L[i] && L[i].id === id) return L[i]; return null; }
   function ogrBul(s, k) { var i; for (i = 0; i < s.ogrenciler.length; i++) if (s.ogrenciler[i].kimlik === k) return s.ogrenciler[i]; return null; }
@@ -390,35 +406,54 @@
   /* ================= gezinme ================= */
   function rota() {
     var p = window.location.hash.replace(/^#\/?/, '').split('/');
+    if (p[0] === 'ornek') p.shift();
     if (p[0] === 's' && p[1]) return { sinif: p[1], bolum: p[2] || 'bakis', param: p[3] ? decodeURIComponent(p[3]) : null };
     return { sinif: null, bolum: 'bakis', param: null };
   }
-  function adres(id, bolum, param) { return '#/s/' + id + (bolum && bolum !== 'bakis' ? '/' + bolum + (param ? '/' + encodeURIComponent(param) : '') : ''); }
+  function adres(id, bolum, param) { return (ornekMi() ? '#/ornek' : '#') + '/s/' + id + (bolum && bolum !== 'bakis' ? '/' + bolum + (param ? '/' + encodeURIComponent(param) : '') : ''); }
   function git(id, bolum, param) { var h = adres(id, bolum, param); if (window.location.hash === h) ciz(); else window.location.hash = h; }
 
+  /* Parçalı çizim: ekranın üst bölümü hemen çizilir; parca(fn) ile verilen alt bölümler ardışık kısa işlerde eklenir.
+     Araya yeni bir çizim girerse eski parçalar atılır. Bu sırada sayfa boyu korunur (alt bilgi zıplamaz, kaydırma yeri kaybolmaz). */
+  var cizNo = 0, parcalar = null;
+  function parca(fn) { if (parcalar) parcalar.push(fn); else fn(); }
   function ciz() {
     if (!kap) return;
-    var L = liste(), r = rota(), anahtar = L.length ? r.sinif + '/' + r.bolum + '/' + r.param : 'bos', ayni = anahtar === sonRota, y = window.scrollY;
+    var no = ++cizNo, hedef;
+    kap.style.minHeight = kap.offsetHeight + 'px';
+    parcalar = [];
+    try { hedef = cizIlk(); } finally { var kalan = parcalar; parcalar = null; }
+    window.scrollTo(0, hedef);
+    (function adim() {
+      if (!kalan.length) { kap.style.minHeight = ''; return; }
+      setTimeout(function () { if (no !== cizNo) return; parcalar = kalan; try { kalan.shift()(); } finally { parcalar = null; } adim(); }, 0);   // parça içinden istenen parça da kuyruğa girer
+    })();
+  }
+  function cizIlk() {
+    var orn = ornekMi(), L = liste(), r = rota(), anahtar = (orn ? 'ornek/' : '') + (L.length ? r.sinif + '/' + r.bolum + '/' + r.param : 'bos'), ayni = anahtar === sonRota, y = window.scrollY;
     sonRota = anahtar;
     ui.bosalt(kap); kap.removeAttribute('aria-busy');
     if (!V.kalici) kap.appendChild(ui.bilgi('Bu tarayıcı şu an kayıt saklayamıyor (gizli pencere olabilir). Sayfayı kapattığınızda sınıf bilgileri silinir.', 'uyari'));
     if (!S.hazir) kap.appendChild(ui.bilgi('Sınav bilgileri yüklenemedi; ders ve konu listeleri eksik görünebilir. Sayfayı yenilemeyi deneyin.', 'uyari'));
-    if (!L.length) { karsilama(); window.scrollTo(0, 0); return; }
+    if (orn) kap.appendChild(el('div', { class: 'ogr-ornek', role: 'status' },
+      el('p', el('b', 'Örnek · '), 'Bu sınıf ve öğrenciler uydurmadır; yaptığınız hiçbir şey kaydedilmez.'),
+      el('a', { class: 'dugme ana kucuk', href: '#/' }, 'Örnekten çık')));
+    if (!L.length) { karsilama(); return 0; }
     var s = sinifBul(r.sinif) || L[0];
     if (!Array.isArray(s.ogrenciler)) s.ogrenciler = [];
     if (!Array.isArray(s.odevler)) s.odevler = [];
-    document.title = s.ad + ' · Öğretmen ekranı · Masadayım (Kahyon)';
+    document.title = (orn ? 'Örnek · ' : s.ad + ' · ') + 'Öğretmen ekranı · Masadayım (Kahyon)';
     if (r.bolum === 'o') {
       var o = ogrBul(s, r.param);
-      if (o) { ogrenciEkrani(s, o); window.scrollTo(0, ayni ? y : 0); return; }
+      if (o) { ogrenciEkrani(s, o); return ayni ? y : 0; }
       r.bolum = 'bakis';
     }
     sinifUstu(s, r.bolum);
-    if (r.bolum === 'genel') genelEkrani(s);
-    else if (r.bolum === 'odev') odevEkrani(s);
-    else if (r.bolum === 'arac') aracEkrani(s);
+    if (r.bolum === 'genel') parca(function () { genelEkrani(s); });
+    else if (r.bolum === 'odev') parca(function () { odevEkrani(s); });
+    else if (r.bolum === 'arac') parca(function () { aracEkrani(s); });
     else bakisEkrani(s);
-    window.scrollTo(0, ayni ? y : 0);
+    return ayni ? y : 0;
   }
 
   /* ================= ilk açılış ================= */
@@ -443,8 +478,10 @@
     };
   }
   function sinifOlustur(d) {
+    if (ornekMi()) return Promise.resolve(null);
     var s = { id: V.kimlik(), ad: d.ad, program: d.program, ogretmen: d.ogretmen, olusturma: new Date().toISOString(), ogrenciler: [], odevler: [] };
     return V.degistir(KOL, function (L) { L.push(s); }, []).then(function () {
+      swKur();
       sonra(function () {
         git(s.id);
         if (bekleyen) { var b = bekleyen; bekleyen = null; onizleme(b, s.id); }
@@ -455,6 +492,14 @@
   }
   function madde(simge, metin) { return el('li', ui.simge(simge, { boyut: 20 }), el('span', metin)); }
 
+  function ucAdim(durum) {
+    // durum: 0 = sınıf yok, 1 = sınıf var/öğrenci yok. Biten adım işaretlenir.
+    function adim(n, baslik, metin) { return el('li', { class: durum >= n ? 'ogr-adim-bitti' : null }, el('span', el('b', baslik + ' '), metin, durum >= n ? el('span', { class: 'ikincil' }, ' (tamam)') : null)); }
+    return el('ol', { class: 'adimlar ogr-adimlar' },
+      adim(1, 'Sınıf oluşturun.', 'Bir ad ve hazırlanılan sınav yeter.'),
+      adim(2, 'Karekodu gösterin.', 'Öğrenciler okutup kendi masalarını açar; “Paylaş › Öğretmenime” der.'),
+      adim(3, 'Öğrenciler eklenir.', 'Gelen bağlantıları açarsınız ya da hepsini bir kerede yapıştırırsınız.'));
+  }
   function karsilama() {
     document.title = 'Öğretmen ekranı · Masadayım (Kahyon)';
     var f = sinifFormu();
@@ -462,28 +507,29 @@
       ui.baslik('arti', 'İlk sınıfınızı oluşturun'),
       bekleyen ? ui.bilgi('Açtığınız bağlantıdaki özet, sınıfı oluşturur oluşturmaz eklenmek üzere karşınıza gelecek.', 'iyi') : null,
       f.oge,
-      el('div', { class: 'dugmeler' }, ui.dugme('Sınıfı oluştur', { tur: 'ana', tikla: function () { var d = f.al(); if (d) sinifOlustur(d); } })),
-      ikincil('Daha önce yedek aldıysanız: '), el('div', { class: 'dugmeler' }, ui.dugme('Yedekten geri yükle', { simge: 'yukle', tikla: geriYukle })));
+      el('div', { class: 'dugmeler' }, ui.dugme('Sınıfı oluştur', { tur: 'ana', tikla: function () { var d = f.al(); if (d) sinifOlustur(d); } }),
+        ui.dugme('Yedekten geri yükle', { tur: 'sade', simge: 'yukle', tikla: geriYukle })),
+      ikincil('Ücretsiz. Hesap ve reklam yok; sınıf bilgileri yalnız bu cihazda durur.'));
     var anlat = el('div', { class: 'yigin genis' },
       el('div', { class: 'yigin' },
         el('h2', { class: 'ogr-buyuk' }, 'Sınıfınızın haftalık çalışmasını tek ekranda görün'),
-        el('p', 'Okulda, dershanede ya da özel derste: öğrencileriniz özetlerini kendi istekleriyle paylaşır; bu sayfa onları bir sınıf (ya da tek öğrenci) olarak toplar.'),
-        el('div', { class: 'dugmeler ogr-dar' }, ui.dugme('Sınıf oluşturmaya geç', { tur: 'ikinci', tikla: function () { var g = form.querySelector('input'); form.scrollIntoView({ block: 'start' }); if (g) g.focus({ preventScroll: true }); } }))),
-      ui.kart(ui.baslik('tik', 'Ne yapar?'), el('ul', { class: 'madde-liste' },
-        madde('tik', 'Kimden özet gelmediğini ve sınıfın hangi konuda zorlandığını ilk ekranda gösterir.'),
-        madde('tik', 'Her öğrencinin süresini, deneme gidişini ve konu ilerlemesini hafta hafta izlemenizi sağlar.'),
-        madde('tik', 'Ek çalışma bağlantısı ve karekodu üretir; durumu öğrencinin sonraki özetiyle döner.'))),
-      ui.kart(ui.baslik('yasak', 'Ne yapmaz?'), el('ul', { class: 'madde-liste ogr-yapmaz' },
-        madde('carpi', 'Öğrenciyi canlı izlemez; gördüğünüz, gönderildiği andaki özettir.'),
-        madde('carpi', 'Notları, tek tek yanlışları ve saat saat dökümü göstermez.'),
-        madde('carpi', 'Hesap açmaz; sınıf bilgileri yalnız bu cihazda, bu tarayıcıda durur.'),
-        madde('carpi', 'Öğrencileri birbiriyle sıralamaz; mesajlaşma içermez.'))),
-      ui.kart(ui.baslik('oynat', 'Nasıl başlanır?'), el('ol', { class: 'adimlar' },
-        el('li', el('span', 'Sınıfınızı oluşturun: bir ad ve hazırlanılan sınav yeter.')),
-        el('li', el('span', 'Öğrencilerinize duyurun: “Daha → Paylaş → Öğretmenime”.')),
-        el('li', el('span', 'Gelen bağlantıları açın ya da hepsini bir kerede yapıştırın.'))),
-        nedenKutu('Öğrenci onayı', 'Öğrenci onayı esastır: bağlantı göndermeyen öğrenci eklenmez. Sınıfı oluşturunca tahtaya yazılacak hazır yönerge karşınıza gelir.')));
-    kap.appendChild(el('div', { class: 'ogr-karsilama' }, anlat, el('div', { class: 'yigin genis' }, form, gizlilikKutusu())));
+        el('p', 'Öğrencileriniz özetlerini kendi istekleriyle paylaşır; bu sayfa onları bir sınıf (ya da tek öğrenci) olarak toplar. Üç adımda başlarsınız:'),
+        ucAdim(0),
+        el('div', { class: 'dugmeler' }, el('a', { class: 'dugme ikinci', href: '#/ornek' }, ui.simge('goz', { boyut: 20 }), 'Örnekle gez'))),
+      null);
+    var dahaEl = ui.akordeon('Daha: ne yapar, ne yapmaz?', [
+        ui.kart(ui.baslik('tik', 'Ne yapar?'), el('ul', { class: 'madde-liste' },
+          madde('tik', 'Kimden özet gelmediğini ve sınıfın hangi konuda zorlandığını ilk ekranda gösterir.'),
+          madde('tik', 'Her öğrencinin süresini, deneme gidişini ve konu ilerlemesini hafta hafta izlemenizi sağlar.'),
+          madde('tik', 'Ek çalışma bağlantısı ve karekodu üretir; durumu öğrencinin sonraki özetiyle döner.'))),
+        ui.kart(ui.baslik('yasak', 'Ne yapmaz?'), el('ul', { class: 'madde-liste ogr-yapmaz' },
+          madde('carpi', 'Öğrenciyi canlı izlemez; gördüğünüz, gönderildiği andaki özettir.'),
+          madde('carpi', 'Notları, tek tek yanlışları ve saat saat dökümü göstermez.'),
+          madde('carpi', 'Hesap açmaz; sınıf bilgileri yalnız bu cihazda, bu tarayıcıda durur.'),
+          madde('carpi', 'Öğrencileri birbiriyle sıralamaz; mesajlaşma içermez.')),
+          nedenKutu('Öğrenci onayı', 'Öğrenci onayı esastır: bağlantı göndermeyen öğrenci eklenmez. Sınıfı oluşturunca karekod ve tahtaya yazılacak hazır yönerge karşınıza gelir.')),
+        gizlilikKutusu()]);
+    kap.appendChild(el('div', { class: 'ogr-karsilama' }, anlat, el('div', { class: 'yigin genis' }, form), dahaEl));
   }
 
   /* ================= duyuru (öğrencilere yönerge) ================= */
@@ -514,10 +560,12 @@
   function duyuruPenceresi(s, ilk) {
     var uzun = yonergeMetni(s);
     ui.pencere({
-      baslik: ilk ? 'Sınıf hazır: öğrencilerinize duyurun' : 'Öğrencilere duyuru', genis: true,
+      baslik: ilk ? 'Sınıf hazır: karekodu gösterin' : 'Karekod ve duyuru', genis: true,
       icerik: [
-        el('p', 'Metni sınıf grubunuzda paylaşın ya da kısa hâlini tahtaya yazın; kendinize göre değiştirebilirsiniz.'),
+        el('p', 'Karekodu gösterin, metni sınıf grubunuzda paylaşın ya da kısa hâlini tahtaya yazın.'),
         ui.bilgi('Öğrenci onayı esastır: paylaşmak istemeyen öğrenci eklenmez, bunun için gerekçe istenmez. 18 yaşından küçük öğrenciler kararı velileriyle birlikte verir.'),
+        el('div', { class: 'yigin sik' }, el('h3', 'Karekod'), el('p', 'Tahtaya yansıtın; öğrenciler telefonla okutup Masadayım’ı açar. Karekod yalnız Masadayım’ın adresidir.'),
+          el('div', { class: 'dugmeler' }, ui.dugme('Karekodu büyük göster', { tur: 'ana', simge: 'telefon', tikla: function () { masaKarekod(); } }))),
         el('div', { class: 'yigin sik' }, el('h3', 'Tahtaya yazılacak kısa hâl'), el('p', { class: 'ogr-tahta' }, KISA_YONERGE), el('div', { class: 'dugmeler' }, kopyaDugme('Kısa hâli kopyala', KISA_YONERGE))),
         el('div', { class: 'yigin sik' }, el('h3', 'Duyuru metni'), el('pre', { class: 'ogr-metin', tabindex: '0' }, uzun), el('div', { class: 'dugmeler' }, kopyaDugme('Duyuru metnini kopyala', uzun)))
       ],
@@ -537,10 +585,10 @@
       el('div', { class: 'dugmeler' },
         ui.dugme('Özet ekle', { tur: 'ana', simge: 'arti', tikla: function () { topluEkle(s); } }),
         ui.dugme('Ek çalışma öner', { simge: 'odev', tikla: function () { odevFormu(s); } }),
-        ui.dugme('Öğrencilere duyuru', { tur: 'sade', simge: 'paylas', tikla: function () { duyuruPenceresi(s); } }))));
+        ui.dugme('Karekod ve duyuru', { tur: 'sade', simge: 'paylas', tikla: function () { duyuruPenceresi(s); } }))));
     kap.appendChild(ui.sekmeler({
       etiket: 'Sınıf bölümleri', secili: bolum,
-      sekmeler: [{ kod: 'bakis', ad: 'Genel bakış' }, { kod: 'genel', ad: 'Sınıf gidişi' }, { kod: 'odev', ad: 'Ek çalışmalar' }, { kod: 'arac', ad: 'Araçlar ve gizlilik' }],
+      sekmeler: [{ kod: 'bakis', ad: 'Genel bakış' }, { kod: 'genel', ad: 'Sınıf gidişi' }, { kod: 'odev', ad: 'Ek çalışmalar' }, { kod: 'arac', ad: 'Daha' }],
       degisti: function (k) { git(s.id, k); }
     }));
   }
@@ -551,17 +599,22 @@
   /* ================= genel bakış ================= */
   function bakisEkrani(s) {
     if (!s.ogrenciler.length) {
-      kap.appendChild(ui.kart(null, ui.davet({
-        simge: 'kisi', metin: 'Bu sınıfta henüz öğrenci yok; bağlantılar geldikçe sınıf burada oluşur.',
-        eylem: { ad: 'Gelen bağlantıları ekle', simge: 'arti', tur: 'ana', tikla: function () { topluEkle(s); } }
-      }), el('div', { class: 'yigin sik ogr-orta' }, ikincil('Henüz duyurmadıysanız tahtaya yazılacak kısa yönerge:'), el('p', { class: 'ogr-tahta' }, KISA_YONERGE),
-        el('div', { class: 'dugmeler' }, ui.dugme('Duyuru metnini aç', { simge: 'paylas', tikla: function () { duyuruPenceresi(s); } })))));
+      kap.appendChild(el('section', { class: 'kart vurgu' }, ui.baslik('kisi', 'Sınıf hazır; sıra öğrencilerde'),
+        ucAdim(1),
+        el('div', { class: 'dugmeler' },
+          ui.dugme('Karekodu göster', { tur: 'ana', simge: 'telefon', tikla: function () { masaKarekod(); } }),
+          ui.dugme('Gelen bağlantıları ekle', { simge: 'arti', tikla: function () { topluEkle(s); } }),
+          ui.dugme('Duyuru metni', { tur: 'sade', simge: 'paylas', tikla: function () { duyuruPenceresi(s); } })),
+        el('div', { class: 'yigin sik' }, ikincil('Tahtaya yazılacak kısa yönerge:'), el('p', { class: 'ogr-tahta' }, KISA_YONERGE)),
+        ikincil('Öğrenci onayı esastır: bağlantı göndermeyen öğrenci eklenmez.')));
       return;
     }
-    var M = modeller(s);
-    kap.appendChild(el('div', { class: 'ogr-uclu' }, sessizKart(s, M), konuKart(s), odevKart(s)));
-    kap.appendChild(uyariKart(s, M));
-    kap.appendChild(tabloKart(s, M));
+    var M = null, uclu = el('div', { class: 'ogr-uclu' });
+    kap.appendChild(uclu);
+    parca(function () { M = modeller(s); uclu.appendChild(sessizKart(s, M)); });
+    parca(function () { uclu.appendChild(konuKart(s)); uclu.appendChild(odevKart(s)); });
+    parca(function () { kap.appendChild(uyariKart(s, M)); });
+    parca(function () { kap.appendChild(tabloKart(s, M)); });
   }
 
   function sessizKart(s, M) {
@@ -598,6 +651,8 @@
     var z = zayifSiklik(s), ih = ihmalSiklik(s);
     var k = el('section', { class: 'kart' }, ui.baslik('analiz', 'Sınıf hangi konuda zorlanıyor?'));
     if (z.liste.length) {
+      var ilkKonu = z.liste[0];
+      if (z.paylasan >= 2 && ilkKonu.n * 2 > z.paylasan) k.appendChild(el('p', { class: 'ogr-cogunluk' }, el('b', 'Sınıfın çoğu “' + ilkKonu.ad + '” konusunda zorlanıyor'), ' (' + ilkKonu.n + ' / ' + z.paylasan + ' öğrenci).'));
       k.appendChild(el('ul', { class: 'liste' }, z.liste.slice(0, 5).map(function (x) {
         return el('li', { class: 'ogr-satir' }, el('span', { class: 'ogr-satir-ad' }, x.ad), el('span', { class: 'rozet' + (x.n > 1 ? ' sari' : '') }, x.n + ' öğrencide'));
       })));
@@ -822,6 +877,7 @@
     } else if (sn.durum === 'veriAz') {
       kap.appendChild(ui.bilgi('Tek özetle uyarı hesaplanmaz; öğrencinin kendi düzeni birkaç hafta sonra belli olur.'));
     }
+    parca(function () {
     var sol = el('div', { class: 'yigin genis' }), sag = el('div', { class: 'yigin genis' });
 
     // süre gidişi
@@ -919,6 +975,7 @@
           }); });
         });
       } }))));
+    });
   }
   function odevRozet(d, kisa) {
     if (d.durum === 'bitti') return ui.rozet('bitti' + (d.tarih ? ' · ' + T.trTarih(d.tarih, { kisa: true }) : ''), 'iyi');
@@ -959,14 +1016,14 @@
       ui.svgEl('rect', { width: n + 2 * k, height: n + 2 * k, fill: '#fff' }), ui.svgEl('path', { d: d, fill: '#000' }));
   }
   // Sınıfta tahtaya yansıtmak için: tam ekran, beyaz zemin, büyük karekod.
-  function buyukKarekod(s, od) {
-    var qr = qrOge(odevBaglanti(od), 'Ek çalışma bağlantısının karekodu');
-    var dlg = el('dialog', { class: 'ogr-tam', 'aria-label': 'Ek çalışma karekodu: ' + od.baslik },
+  function tamEkranQr(o) {
+    var qr = qrOge(o.baglanti, o.etiket);
+    var dlg = el('dialog', { class: 'ogr-tam', 'aria-label': o.etiket + (o.baslik ? ': ' + o.baslik : '') },
       el('div', { class: 'ogr-tam-ic' },
-        el('h2', od.baslik),
-        od.sonTarih || odevAciklama(od) ? el('p', { class: 'ogr-tam-ayrinti' }, [odevAciklama(od), od.sonTarih ? 'Son gün: ' + T.trTarih(od.sonTarih, { gun: true }) : ''].filter(Boolean).join(' · ')) : null,
+        el('h2', o.baslik),
+        o.ayrinti ? el('p', { class: 'ogr-tam-ayrinti' }, o.ayrinti) : null,
         qr ? el('div', { class: 'ogr-tam-qr' }, qr) : el('p', 'Karekod üretilemedi; bağlantıyı kopyalayıp paylaşın.'),
-        el('p', { class: 'ogr-tam-okut' }, 'Telefonunun kamerasıyla okut; çalışma, Masadayım’daki Ek çalışmalar ekranına eklenir.'),
+        el('p', { class: 'ogr-tam-okut' }, o.okut),
         el('button', { type: 'button', class: 'ogr-tam-kapat', 'data-kapat': '1' }, 'Kapat')));
     var donus = document.activeElement;
     function kapat() { try { dlg.close(); } catch (e) { /* yok say */ } if (dlg.parentNode) dlg.parentNode.removeChild(dlg); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () { }); if (donus && donus.focus && document.contains(donus)) { try { donus.focus(); } catch (e) { /* yok say */ } } }
@@ -975,6 +1032,17 @@
     document.body.appendChild(dlg);
     dlg.showModal();
     try { var kok = document.documentElement; if (kok.requestFullscreen) kok.requestFullscreen().catch(function () { }); } catch (e) { /* tam ekran izni yoksa pencere yine bütün sayfayı kaplar */ }
+  }
+  // Sınıfta tahtaya yansıtmak için: tam ekran, beyaz zemin, büyük karekod.
+  function buyukKarekod(s, od) {
+    tamEkranQr({ baglanti: odevBaglanti(od), etiket: 'Ek çalışma karekodu', baslik: od.baslik,
+      ayrinti: od.sonTarih || odevAciklama(od) ? [odevAciklama(od), od.sonTarih ? 'Son gün: ' + T.trTarih(od.sonTarih, { gun: true }) : ''].filter(Boolean).join(' · ') : '',
+      okut: 'Telefonunun kamerasıyla okut; çalışma, Masadayım’daki Ek çalışmalar ekranına eklenir.' });
+  }
+  // Öğrencileri masaya çağıran karekod: yalnız Masadayım'ın adresi (kişisel bilgi taşımaz).
+  function masaKarekod() {
+    tamEkranQr({ baglanti: CM.KOK, etiket: 'Masadayım karekodu', baslik: 'Masadayım’ı aç', ayrinti: KISA_YONERGE,
+      okut: 'Telefonunun kamerasıyla okut; masanı kur, sonra “Paylaş › Öğretmenime” ile özetini yalnız öğretmenine gönder.' });
   }
   function odevPaylas(s, od, duzeltildi) {
     var bag = odevBaglanti(od), duyuru = odevDuyuru(s, od), qr = qrOge(bag, 'Ek çalışma bağlantısının karekodu');
@@ -1011,7 +1079,7 @@
   ];
   var SABLON_KOL = 'ogrSablonlar', EN_COK_SABLON = 20;   // yalnız bu cihazda (V.ic: yedeğe ve eşitlemeye girmez)
   function sablonlarim() {
-    var L = V.ic(SABLON_KOL);
+    var L = ic(SABLON_KOL);
     return (Array.isArray(L) ? L : []).filter(function (x) { return x && typeof x === 'object' && kirp(x.baslik, 80); });
   }
 
@@ -1079,7 +1147,7 @@
         var v = sablonSec.value, t = secimler[v];
         if (!t || v.charAt(0) !== 'b') return;
         var L = sablonlarim().filter(function (x) { return x.baslik !== t.baslik; });
-        V.ic(SABLON_KOL, L);
+        ic(SABLON_KOL, L);
         var op = sablonSec.querySelector('option[value="' + v + '"]'); if (op && op.parentNode) { var g = op.parentNode; g.removeChild(op); if (!g.children.length && g.parentNode) g.parentNode.removeChild(g); }
         delete secimler[v]; sablonSec.value = ''; sablonSil.hidden = true;
         ui.bildir('Şablon bu cihazdan silindi.');
@@ -1132,7 +1200,7 @@
       var v = oku(true); if (!v) return false;
       var L = sablonlarim().filter(function (x) { return x.baslik !== v.baslik; });
       L.unshift(v);
-      V.ic(SABLON_KOL, L.slice(0, EN_COK_SABLON));
+      ic(SABLON_KOL, L.slice(0, EN_COK_SABLON));
       uyari.textContent = '';
       ui.bildir('“' + v.baslik + '” şablon olarak bu cihaza kaydedildi. Bir sonraki ek çalışmada “Benim şablonlarım” altında görünür.');
       return false;   // pencere açık kalır
@@ -1225,7 +1293,7 @@
         madde('kilit', 'Öğrencinin paylaştığı kadarını görürsünüz.'),
         madde('kilit', 'Veriler yalnız bu tarayıcıda durur; arada yedek alın.'),
         madde('kilit', 'Öğrenci verisini başkasıyla paylaşmayın: ekran görüntüsü, çıktı ve yedek dahil.'),
-        madde('kilit', 'Ortak bilgisayarda dikkat: parola yoktur, tarayıcıyı açan sınıfı görür.'),
+        madde('kilit', 'Ortak bilgisayarda dikkat: “Daha” bölümünden ekran kilidi açmazsanız tarayıcıyı açan sınıfı görür.'),
         madde('kilit', 'Öğrenci vazgeçerse sınıftan çıkarın; dönem bitince sınıfı silin.')),
       ui.neden(null, el('div', { class: 'yigin sik' },
         el('p', 'Notlar, kişisel ayrıntılar ve tek tek yanlışlar gelmez. Veriler Kahyon dahil kimseye gönderilmez; tarayıcı verisini silerseniz sınıf da silinir.'),
@@ -1245,7 +1313,7 @@
     y.veri = { ogr_siniflar: kopya(liste()) };     // yalnız öğretmen verisi; aynı cihazdaki öğrenci kayıtları yedeğe girmez
     y.kapsam = 'ogretmen';
     ui.dosyaIndir('kahyon-ogretmen-yedek-' + T.bugun() + '.json', JSON.stringify(y), 'application/json');
-    V.ic('ogrSonYedek', T.bugun());
+    ic('ogrSonYedek', T.bugun());
     ui.bildir('Yedek dosyası indirildi. İçinde öğrenci özetleri var; güvenli bir yerde saklayın.');
     if (liste().length) ciz();
   }
@@ -1293,7 +1361,7 @@
         metin: 'Yedekte ' + temiz.length + ' sınıf ve ' + ogr + ' öğrenci var' + (typeof n.tarih === 'string' ? ' (' + T.trTarih(n.tarih.slice(0, 10), { yil: true }) + ' tarihli)' : '') + '.' +
           (var_ ? ' Bu cihazdaki ' + var_ + ' sınıf yedektekilerle değiştirilir.' : '') }).then(function (evet) {
         if (!evet) return;
-        V.koy(KOL, temiz).then(function () { sonra(function () { window.location.hash = '#/'; ciz(); ui.bildir('Yedek geri yüklendi.'); }); });
+        V.koy(KOL, temiz).then(function () { swKur(); sonra(function () { window.location.hash = '#/'; ciz(); ui.bildir('Yedek geri yüklendi.'); }); });
       });
     }, function (e) { ui.bildir((e && e.message) || 'Dosya okunamadı.', { tur: 'uyari' }); });
   }
@@ -1335,7 +1403,19 @@
     V.temaUygula();
   }
   function aracEkrani(s) {
-    var L = liste(), sonYedek = V.ic('ogrSonYedek');
+    if (ornekMi()) {   // örnekte kalıcı işlem yok: yedek, kilit, sınıf silme ve yeni sınıf yalnız anlatılır
+      kap.appendChild(el('div', { class: 'ogr-ikili' },
+        ui.kart(ui.baslik('liste', 'Kendi sınıfınızda burada neler olur?'), el('ul', { class: 'madde-liste' },
+          madde('tik', 'Sınıf bilgilerini düzenler, yeni sınıf açarsınız.'),
+          madde('tik', 'Yedek dosyası indirir, yedekten geri yüklersiniz.'),
+          madde('tik', 'İsterseniz ekranı 4 haneli şifreyle kilitlersiniz.'),
+          madde('tik', 'Sınıfı ya da bütün öğretmen verisini silersiniz.')),
+          ikincil('Örnekte bu işlemler kapalıdır; hiçbir şey kaydedilmez.'),
+          el('div', { class: 'dugmeler' }, el('a', { class: 'dugme ana', href: '#/' }, 'Örnekten çık, kendi sınıfımı oluştur'))),
+        gizlilikKutusu()));
+      return;
+    }
+    var L = liste(), sonYedek = ic('ogrSonYedek');
     kap.appendChild(el('div', { class: 'ogr-ikili' },
       el('div', { class: 'yigin genis' },
         ui.kart(ui.baslik('kisi', 'Bu sınıf'),
@@ -1387,7 +1467,7 @@
 
   /* ================= başlangıç ================= */
   function ilkAc(f) { if (CM.ogrKilit) CM.ogrKilit.acilinca(f); else f(); }
-  function tumunuSil() { return V.koy(KOL, undefined).then(function () { V.ic('ogrSonYedek', null); V.ic(SABLON_KOL, null); }); }
+  function tumunuSil() { return V.koy(KOL, undefined).then(function () { ic('ogrSonYedek', null); ic(SABLON_KOL, null); }); }
   function basla() {
     kap = document.getElementById('ogrKap');
     var bEl = document.getElementById('ogrBaslik'), yEl = ui.yardim ? ui.yardim('ogretmen') : null;
@@ -1398,10 +1478,14 @@
     if (oneri) oneri.addEventListener('click', function () { if (CM.sorun) CM.sorun.ac({ ekran: 'ogretmen', kucuk: false }); else ui.oneriAc({ rol: 'Öğretmen', ekran: /^#\/s\//.test(window.location.hash || '') ? 'Sınıf' : 'Sınıflar', siz: true }); });
     Promise.all([V.hazirla(), S.yukle()]).then(function () {
       renkUygula();
+      swKur();
       if (CM.ogrKilit) CM.ogrKilit.baslat();
       ilkAc(function () { gelenOku(); ciz(); });
       window.addEventListener('hashchange', function () {
-        if (CM.ogrKilit && CM.ogrKilit.kilitliMi()) return;   // kilitliyken yeni özet açılmaz; açınca ekran yeniden çizilir
+        if (CM.ogrKilit && CM.ogrKilit.kilitliMi()) {   // kilitliyken yeni özet açılmaz; kilit açılınca okunur
+          if (P.adrestenOku()) CM.ogrKilit.acilinca(function () { gelenOku(); ciz(); });
+          return;
+        }
         if (P.adrestenOku()) { gelenOku(); return; }
         ciz();
         // Odak yeni ekranın kendi başlığına gider (öğrenci adı / sınıf adı); yoksa sayfa başlığına.
@@ -1414,5 +1498,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla); else basla();
 
   // Deneme sayfaları için saf yardımcılar (ekrana bir şey çizmez).
-  CM.ogretmen = { tumunuSil: tumunuSil, yenile: function () { window.location.hash = '#/'; ciz(); }, _kodlariAyikla: kodlariAyikla, _ozetIsle: ozetIsle, _sinyal: sinyal, _odevDurum: odevDurum, _temizSiniflar: temizSiniflar };
+  CM.ogretmen = { _ciz: function () { ciz(); }, tumunuSil: tumunuSil, yenile: function () { window.location.hash = '#/'; ciz(); }, _kodlariAyikla: kodlariAyikla, _ozetIsle: ozetIsle, _sinyal: sinyal, _odevDurum: odevDurum, _temizSiniflar: temizSiniflar };
 })();
