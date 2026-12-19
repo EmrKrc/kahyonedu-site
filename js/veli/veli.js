@@ -13,7 +13,7 @@
   'use strict';
   var CM = window.CM, ui = CM.ui, el = ui.el, V = CM.veri, T = ui.tarih, P = CM.paylasim, OC = CM.ozetCiz;
 
-  var DURUST = 'Bu sayfa, öğrencinin gönderdiği paylaşım bağlantısıyla özeti gösterir; kendiliğinden güncellenen veli ekranı sonra gelecek.';
+  var DURUST = 'Bu sayfa, öğrencinin gönderdiği paylaşım bağlantısıyla özeti gösterir; yeni haftayı görmek için yeni bir bağlantı gerekir.';
   var EN_COK_OZET = 12;
   var kap, baslikEl;
   var gelen = null;         // {ozet, ogretmenIcin} — açılan ama henüz kaydedilmemiş özet
@@ -38,6 +38,11 @@
   }
   /* İnternetsiz açılış yalnız bu cihazda veli kaydı varsa kurulur (ilk ziyarette paket indirilmez). */
   function swKur() { var L = V.al('veli_ogrenciler', []); if (CM.swKaydet && Array.isArray(L) && L.length) CM.swKaydet(); }
+  /* "Geri al", bildirim dururken "Örnekle gez"e geçilmiş olsa da GERÇEK kayda uygulanır: önce örnekten çıkılır. */
+  function geri(fn) {
+    var gercek = !ornek;
+    return function () { if (gercek && ornek) { ornek = null; gosterilen = null; oneriSonuc = null; window.location.hash = '#/'; } else if (!gercek && !ornek) return; fn(); };   // örnekteki silmenin geri alınışı, örnekten çıkılmışsa gerçek kayda dokunmaz
+  }
   function ayarKoy(k, v) { return degistir('veli_ayar', function (a) { a[k] = v; }); }
   function kirp(x, n) { return String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n); }
   function bekliyorMu(c) { return !!c && c.bekliyor === true && !ozetleri(c).length; }
@@ -141,11 +146,11 @@
       gelen = null; gelenHedef = null; gosterilen = sonuc === 'eski' ? gosterilen : null;
       if (onceki) {
         // Yanlış kart seçildiyse tek dokunuşla eski hâline döner: kart bağlamadan önceki özetleri ve kimliğiyle geri gelir, özet yeniden açılır.
-        ui.bildir('Özet ' + cocukAd(onceki) + ' kartına eklendi.', { sure: 12000, geriAl: function () {
+        ui.bildir('Özet ' + cocukAd(onceki) + ' kartına eklendi.', { sure: 12000, geriAl: geri(function () {
           degistir('veli_ogrenciler', function (L) { for (var i = 0; i < L.length; i++) if (L[i] && L[i].kimlik === kimlik) L[i] = onceki; })
             .then(function () { return ayarKoy('secili', onceki.kimlik); })
             .then(function () { gelen = { ozet: ozet, ogretmenIcin: ozet.kime !== 'v' }; gelenHata = null; gelenHedef = null; odakIste = '[data-vl-odak]'; ciz(); window.scrollTo(0, 0); });
-        } });
+        }) });
       } else {
         ui.bildir(sonuc === 'ayni' ? 'Bu özet zaten kayıtlıydı.' : sonuc === 'eski' ? 'Bu haftanın daha yeni bir özeti zaten kayıtlı; o gösteriliyor.'
           : sonuc === 'guncel' ? 'Bu haftanın özeti yenisiyle değiştirildi.' : 'Özet bu cihaza kaydedildi.');
@@ -624,7 +629,7 @@
   function oneriSil(x) {
     degistir('veli_ayar', function (a) { a.oneriler = (a.oneriler || []).filter(function (y) { return y !== x; }); }).then(function () {
       ciz();
-      ui.bildir('Öneri listeden kaldırıldı.', { geriAl: function () { degistir('veli_ayar', function (a) { if (!Array.isArray(a.oneriler)) a.oneriler = []; a.oneriler.push(x); }).then(ciz); } });
+      ui.bildir('Öneri listeden kaldırıldı.', { geriAl: geri(function () { degistir('veli_ayar', function (a) { if (!Array.isArray(a.oneriler)) a.oneriler = []; a.oneriler.push(x); }).then(ciz); }) });
     });
   }
   function hatirlatmaKart() {
@@ -756,9 +761,9 @@
       var sira = cocuklar().indexOf(c);
       degistir('veli_ogrenciler', function (L) { var i = L.indexOf(c); if (i >= 0) L.splice(i, 1); }).then(function () {
         ciz();
-        ui.bildir(cocukAd(c) + ' listeden kaldırıldı.', { geriAl: function () {
+        ui.bildir(cocukAd(c) + ' listeden kaldırıldı.', { geriAl: geri(function () {
           degistir('veli_ogrenciler', function (L) { L.splice(Math.max(0, Math.min(sira, L.length)), 0, c); }).then(ciz);
-        } });
+        }) });
       });
     });
   }

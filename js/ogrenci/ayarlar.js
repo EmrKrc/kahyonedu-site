@@ -10,7 +10,7 @@
     var m = /(\d{4})['’]de olması bekleniyor/.exec(not);
     return 'Henüz açıklanmadı' + (m ? ' · ' + m[1] + '’de bekleniyor' : '');
   }
-  var DURUST = 'Veli ve öğretmen, yalnız öğrencinin gönderdiği paylaşım bağlantısıyla özeti görür; kendiliğinden güncellenen veli ve öğretmen ekranı sonra gelecek. Öğrencinin kendi cihazlarını bağlaması şimdiden çalışıyor (Ayarlar › Cihazlarım).';
+  var DURUST = 'Veli ve öğretmen, yalnız öğrencinin gönderdiği paylaşım bağlantısıyla özeti görür; yeni haftayı görmeleri için yeni bir bağlantı gönderirsin. Öğrencinin kendi cihazlarını bağlaması şimdiden çalışıyor (Ayarlar › Cihazlarım).';
 
   function profil() { return V.al('profil', {}) || {}; }
   function ayar() { return V.al('ayarlar', {}) || {}; }

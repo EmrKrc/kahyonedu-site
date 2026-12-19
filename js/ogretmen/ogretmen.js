@@ -34,6 +34,8 @@
   function swKur() { var L = V.al(KOL, []); if (CM.swKaydet && Array.isArray(L) && L.length) CM.swKaydet(); }
   function ic(k, v) { if (arguments.length > 1) { if (ornekMi()) return undefined; return V.ic(k, v); } return V.ic(k); }
   function kopya(x) { return JSON.parse(JSON.stringify(x)); }
+  /* "Geri al" düğmesi, bildirim dururken "Örnekle gez"e geçilmiş olsa da GERÇEK kayda uygulanır: önce örnekten çıkılır (liste() ve yaz() adrese bakar). */
+  function geri(fn) { var gercek = !ornekMi(); return function () { if (gercek && ornekMi()) window.location.hash = '#/'; else if (!gercek && !ornekMi()) return; fn(); }; }   // örnekteki silmenin geri alınışı, örnekten çıkılmışsa gerçek kayda dokunmaz
   function sinifBul(id) { var L = liste(), i; for (i = 0; i < L.length; i++) if (L[i] && L[i].id === id) return L[i]; return null; }
   function ogrBul(s, k) { var i; for (i = 0; i < s.ogrenciler.length; i++) if (s.ogrenciler[i].kimlik === k) return s.ogrenciler[i]; return null; }
   function gorunenAd(o) { return o.ad || o.takmaAd || 'Takma adsız öğrenci'; }
@@ -971,7 +973,7 @@
           s.ogrenciler.splice(yer, 1);
           yaz().then(function () { sonra(function () {
             git(s.id);
-            ui.bildir('Öğrenci sınıftan çıkarıldı.', { geriAl: function () { s.ogrenciler.splice(Math.min(yer, s.ogrenciler.length), 0, o); yaz().then(ciz); } });
+            ui.bildir('Öğrenci sınıftan çıkarıldı.', { geriAl: geri(function () { s.ogrenciler.splice(Math.min(yer, s.ogrenciler.length), 0, o); yaz().then(ciz); }) });
           }); });
         });
       } }))));
@@ -1267,7 +1269,7 @@
             ui.dugme('Çoğalt', { tur: 'sade', sinif: 'kucuk', etiket: od.baslik + ' ek çalışmasını çoğalt', tikla: function () { odevFormu(s, null, od); } }),
             ui.dugme('Sil', { tur: 'sade', simge: 'cop', sinif: 'kucuk', etiket: od.baslik + ' ek çalışmasını sil', tikla: function () {
               var yer = s.odevler.indexOf(od); s.odevler.splice(yer, 1);
-              yaz().then(function () { ciz(); ui.bildir('Ek çalışma bu listeden silindi. Bağlantıyı almış öğrencilerin masasındaki ek çalışma durur.', { geriAl: function () { s.odevler.splice(Math.min(yer, s.odevler.length), 0, od); yaz().then(ciz); } }); });
+              yaz().then(function () { ciz(); ui.bildir('Ek çalışma bu listeden silindi. Bağlantıyı almış öğrencilerin masasındaki ek çalışma durur.', { geriAl: geri(function () { s.odevler.splice(Math.min(yer, s.odevler.length), 0, od); yaz().then(ciz); }) }); });
             } })));
       }))));
     // takip tablosu: öğrenci × ek çalışma
@@ -1431,7 +1433,7 @@
               var LL = liste(), yer = LL.indexOf(s); LL.splice(yer, 1);
               V.koy(KOL, LL).then(function () { sonra(function () {
                 window.location.hash = '#/'; ciz();
-                ui.bildir('Sınıf silindi.', { geriAl: function () { var Y = liste(); Y.splice(Math.min(yer, Y.length), 0, s); V.koy(KOL, Y).then(function () { git(s.id, 'arac'); }); } });
+                ui.bildir('Sınıf silindi.', { geriAl: geri(function () { var Y = liste(); Y.splice(Math.min(yer, Y.length), 0, s); V.koy(KOL, Y).then(function () { git(s.id, 'arac'); }); }) });
               }); });
             });
           } }))),

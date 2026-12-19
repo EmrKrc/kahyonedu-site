@@ -31,6 +31,7 @@
         zamanlar.forEach(clearTimeout);   // setInterval kimlikleri de aynı havuzdadır; hepsi durur
         document.removeEventListener('keydown', tus);
         hizli.koy('sonAcilis', bugun);
+        if (gec && document.activeElement === gec) { var ic = document.getElementById('icerik'); if (ic) ic.focus({ preventScroll: true }); }   // klavyeyle "Geç": odak sayfa başına düşmez
         o.classList.add('bitti');
         document.body.classList.remove('acilista');
         setTimeout(function () { if (o.parentNode) o.parentNode.removeChild(o); }, az ? 0 : 1000);
