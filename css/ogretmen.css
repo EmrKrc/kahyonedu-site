@@ -41,6 +41,7 @@ body.ogr .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 
 /* düzen ızgaraları */
 .ogr-uclu,.ogr-ikili{display:grid;gap:16px;align-items:start;min-width:0}
+.ogr-uclu{align-items:stretch}
 .ogr-uclu > *,.ogr-ikili > *{min-width:0}
 
 /* satırlar, adlar */
@@ -84,7 +85,7 @@ body.ogr .kart-ust{min-width:0}
   .ogr-tablo td.r{text-align:left}
   .ogr-tablo td[data-baslik]::before{content:attr(data-baslik) ": ";color:var(--yazi2);font-size:.875rem;flex:none}
   .ogr-tablo td .ogr-blok{display:inline}
-  .ogr-tablo td .ogr-blok::before{content:"· "}
+  .ogr-tablo td .ogr-blok::before{content:"·";margin-right:8px}
   .ogr-tablo td.ogr-bos{display:none}
 }
 @media (min-width:640px) and (max-width:1199px){
@@ -209,3 +210,40 @@ dialog.ogr-tam::backdrop{background:#fff}
 .ogr-takildi{display:grid;gap:6px;min-width:0;justify-items:end;text-align:right}
 .ogr-takildi-not{display:block;max-width:100%;overflow-wrap:anywhere;color:var(--yazi);font-size:.9375rem}
 @media (max-width:560px){.ogr-takildi{justify-items:start;text-align:left}}
+/* Alt bilgideki düğmeler bağlantılarla aynı görünür (19.12) */
+.ogr-alt-sira .dugme.sade{padding:0;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;background:none}
+/* 19.12 (denetim) */
+.ogr-tek{white-space:nowrap}
+/* E4: tablonun son satırında öğrenci adı hücresi (th) alt çizgisini korumuyordu; çerçevenin çizgisiyle çift çizgi oluyordu */
+.ogr-tablo tr:last-child th[scope="row"],.ogr-takip tr:last-child th[scope="row"]{border-bottom:0}
+/* Telefonda dört sekme tek satıra sığar ("Daha" ekranın dışında kalmaz). Yalnız öğretmen ekranı. */
+@media (max-width:480px){
+  body.ogr .sekmeler{gap:0}
+  body.ogr .sekme{padding:10px 7px;font-size:.9375rem}
+}
+@media (max-width:374px){body.ogr .sekme{padding:10px 5px;font-size:.875rem}}
+@media (max-width:560px){.ogr-tablo td .ogr-blok{margin-left:8px}}
+@media (min-width:1200px){
+  .ogr-tablo th[scope="row"]{min-width:17ch}
+  .ogr-tablo td .ogr-blok{white-space:nowrap}
+  .ogr-tablo th.ogr-sar{white-space:normal;min-width:9ch}
+}
+/* süre tablosu telefonda yana kaymaz */
+@media (max-width:480px){.ogr-ikili .tablo th,.ogr-ikili .tablo td{padding-left:8px;padding-right:8px}}
+/* ek çalışma satırı: düğmeler listenin ortasında asılı kalmaz, başlıkla aynı hizada başlar */
+.ogr-odev > .ogr-odev-ogr,.ogr-odev > .ogr-odev-bos{flex:1 1 100%;order:2;margin-top:0}
+.ogr-odev > .dugmeler{order:3}
+@media (min-width:1024px){
+  .ogr-odev{align-items:flex-start}
+  .ogr-odev > .dugmeler{order:1}
+  ul.ogr-odev-ogr{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+  ul.ogr-odev-ogr > li:nth-child(2){border-top:0}
+}
+@media (min-width:1200px){.ogr-tablo td.ogr-ilgi{min-width:24ch}}
+/* tabloda "takıldı" hücresi öbür hücreler gibi sola yaslı */
+.ogr-takip .ogr-takildi{justify-items:start;text-align:left}
+/* sade düğme satır başına düştüğünde yazısı kartın kenarıyla hizalı (içeriden başlamaz) */
+.ogr-bas .dugmeler > .dugme.sade{padding-left:4px;padding-right:4px}
+body.ogr .kart .dugme.sade:not(.simgeli),.ogr-bas .dugmeler > .dugme.sade{margin-left:-4px}
+body.ogr .kart .dugmeler > .dugme.sade:last-child{margin-right:0}
+.ogr-alt-surum{font-size:.875rem}

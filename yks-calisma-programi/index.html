@@ -99,6 +99,18 @@
   @keyframes lgNokta{0%{opacity:.8;transform:scale(1)}6%{opacity:1;transform:scale(1.25)}13%,100%{opacity:.8;transform:scale(1)}}
   @keyframes lgMuhur{0%{transform:scale(1)}5%{transform:scale(1.35)}12%,100%{transform:scale(1)}}
   @media print{:root{color-scheme:light;--zemin:#fff;--yuzey:#fff;--yuzey2:#fff;--cizgi:#ccc;--yazi:#111;--yazi2:#222;--vurgu:#0b6e55;--ana:#111;--sari:#7a5200}.ust .sag,.tema-dugme{display:none}}
+  /* tablolar dar ekrana sığar */
+  table.dar,table.yigin{min-width:0}
+  table.dar th,table.dar td,table.yigin th,table.yigin td{overflow-wrap:break-word}
+  table.dar th,table.dar td{padding-left:6px;padding-right:6px}
+  h3.ara{margin-top:22px}
+  @media (max-width:640px){
+    table.yigin thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    table.yigin,table.yigin caption,table.yigin tbody,table.yigin tr,table.yigin th,table.yigin td{display:block}
+    table.yigin tr{padding:8px 0;border-bottom:1px solid var(--cizgi)}
+    table.yigin th,table.yigin td{border:0;padding:2px 0}
+    table.yigin td::before{content:attr(data-b) ": ";font-weight:600;color:var(--yazi)}
+  }
   /* renk:bas · renk seçenekleri (üretilmiş: palet_uret.py + sayfa_yama.py; elle değiştirme) */
   @media screen{
     :root[data-renk="lavanta"]:not([data-tema="kontrast"]){color-scheme:light;--zemin:#FAF8F4;--yuzey:#FFFFFF;--yuzey2:#F1EEF7;--cizgi:#E2DDEA;--kenar:#7F7B96;--yazi:#25233A;--yazi2:#53506A;--ana:#5B57A6;--ana-ustu:#FFFFFF;--ana-koyu:#4B4791;--vurgu:#4B4791;--yesil:#57529F;--vurgu-zemin:#FCEEE2;--golge:rgba(52,44,84,.10);--odak:#4640B0}
@@ -121,15 +133,15 @@
   <h1>YKS çalışma programı · 2027</h1>
   <div class="tarih">Son güncelleme: 13.12.2026 · tarih ve soru sayıları resmî kaynaklardan</div>
   <p>YKS&#x27;de TYT ve AYT ayrı ilerler. Bu sayfada tarihler, başvuru günleri, testler ve TYT ile AYT&#x27;yi haftaya nasıl yayabileceğin var.</p>
-  <section class="kart vurgu"><h2>Sınav ne zaman?</h2><p class="buyuk">2027-YKS 1. Oturum (TYT): 19 Haziran 2027 Cumartesi</p><p class="buyuk">2027-YKS 2. Oturum (AYT): 20 Haziran 2027 Pazar</p><p class="buyuk">2027-YKS 3. Oturum (YDT): 20 Haziran 2027 Pazar</p><p>Başvuru: 4 Şubat 2027 Perşembe – 2 Mart 2027 Salı · geç başvuru: 16 Mart 2027 Salı – 18 Mart 2027 Perşembe · sonuç: 21 Temmuz 2027 Çarşamba.</p><p class="tarih">Kaynak: <a href="https://www.osym.gov.tr/Sayfa/SinavTakvimi" rel="noopener">ÖSYM resmî duyurusu</a>.</p></section>
+  <section class="kart vurgu"><h2>Sınav ne zaman?</h2><p class="buyuk">2027-YKS 1. Oturum (TYT): 19 Haziran 2027 Cumartesi</p><p class="buyuk">2027-YKS 2. Oturum (AYT): 20 Haziran 2027 Pazar</p><p class="buyuk">2027-YKS 3. Oturum (YDT): 20 Haziran 2027 Pazar</p><p>Başvuru: 4 Şubat 2027 Perşembe – 2 Mart 2027 Salı · geç başvuru: 16 Mart 2027 Salı – 18 Mart 2027 Perşembe · sonuç: 21 Temmuz 2027 Çarşamba.</p><p class="tarih">Kaynak: <a href="https://www.osym.gov.tr/Sayfa/SinavTakvimi" rel="noopener">ÖSYM resmî duyurusu</a>.</p></section>
   <section class="kart"><h2>Sınavda ne var?</h2>
-    <div class="tablo"><table><caption>Oturumlar, testler (soru sayısı) ve süre</caption><thead><tr><th scope="col">Oturum</th><th scope="col">Testler</th><th scope="col">Soru</th><th scope="col">Süre</th></tr></thead><tbody><tr><th scope="row">TYT · Temel Yeterlilik Testi</th><td>Türkçe (40), Sosyal Bilimler (20), Temel Matematik (40), Fen Bilimleri (20)</td><td>120</td><td>165 dk</td></tr><tr><th scope="row">AYT · Alan Yeterlilik Testleri</th><td>Türk Dili ve Edebiyatı-Sosyal Bilimler-1 (40), Sosyal Bilimler-2 (40), Matematik (40), Fen Bilimleri (40)</td><td>160</td><td>180 dk</td></tr><tr><th scope="row">YDT · Yabancı Dil Testi</th><td>Yabancı Dil Testi (80)</td><td>80</td><td>120 dk</td></tr></tbody></table></div>
+    <div class="tablo"><table class="yigin"><caption>Oturumlar, testler (soru sayısı) ve süre</caption><thead><tr><th scope="col">Oturum</th><th scope="col">Testler</th><th scope="col">Soru</th><th scope="col">Süre</th></tr></thead><tbody><tr><th scope="row">TYT · Temel Yeterlilik Testi</th><td data-b="Testler">Türkçe (40), Sosyal Bilimler (20), Temel Matematik (40), Fen Bilimleri (20)</td><td data-b="Soru">120</td><td data-b="Süre">165 dk</td></tr><tr><th scope="row">AYT · Alan Yeterlilik Testleri</th><td data-b="Testler">Türk Dili ve Edebiyatı-Sosyal Bilimler-1 (40), Sosyal Bilimler-2 (40), Matematik (40), Fen Bilimleri (40)</td><td data-b="Soru">160</td><td data-b="Süre">180 dk</td></tr><tr><th scope="row">YDT · Yabancı Dil Testi</th><td data-b="Testler">Yabancı Dil Testi (80)</td><td data-b="Soru">80</td><td data-b="Süre">120 dk</td></tr></tbody></table></div>
     <p>Yanlış cevaplar doğruyu götürür: <b>4 yanlış 1 doğruyu</b> siler.</p>
     <p class="tarih">Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.</p>
   </section>
   <section class="kart"><h2>Örnek haftalık plan</h2>
     <p>Günde yaklaşık 1–1,5 saat için bir örnek. Kendi vaktine göre değiştir; masa ayırabildiğin süreyi sorup planı senin için kurar.</p>
-    <div class="tablo"><table><caption>Örnek haftalık plan</caption><thead><tr><th scope="col">Gün</th><th scope="col">Ne çalışırsın?</th></tr></thead><tbody><tr><th scope="row">Pazartesi</th><td>TYT Temel Matematik 45 dk · Türkçe (paragraf) 30 dk</td></tr><tr><th scope="row">Salı</th><td>AYT alanın 60 dk · TYT Fen ya da Sosyal 30 dk</td></tr><tr><th scope="row">Çarşamba</th><td>TYT Temel Matematik 45 dk · AYT alanın 45 dk</td></tr><tr><th scope="row">Perşembe</th><td>AYT alanın 60 dk · Türkçe 30 dk</td></tr><tr><th scope="row">Cuma</th><td>TYT Fen / Sosyal 45 dk · haftanın tekrarı 30 dk</td></tr><tr><th scope="row">Cumartesi</th><td>TYT denemesi + yanlışlarına bakış</td></tr><tr><th scope="row">Pazar</th><td>AYT denemesi ya da dinlenme</td></tr></tbody></table></div>
+    <div class="tablo"><table class="dar"><caption>Örnek haftalık plan</caption><thead><tr><th scope="col">Gün</th><th scope="col">Ne çalışırsın?</th></tr></thead><tbody><tr><th scope="row">Pazartesi</th><td>TYT Temel Matematik 45 dk · Türkçe (paragraf) 30 dk</td></tr><tr><th scope="row">Salı</th><td>AYT alanın 60 dk · TYT Fen ya da Sosyal 30 dk</td></tr><tr><th scope="row">Çarşamba</th><td>TYT Temel Matematik 45 dk · AYT alanın 45 dk</td></tr><tr><th scope="row">Perşembe</th><td>AYT alanın 60 dk · Türkçe 30 dk</td></tr><tr><th scope="row">Cuma</th><td>TYT Fen / Sosyal 45 dk · haftanın tekrarı 30 dk</td></tr><tr><th scope="row">Cumartesi</th><td>TYT denemesi + yanlışlarına bakış</td></tr><tr><th scope="row">Pazar</th><td>AYT denemesi ya da dinlenme</td></tr></tbody></table></div>
     <ul><li>TYT&#x27;de Türkçe ve Temel Matematik 40&#x27;ar soruyla en ağır testler; paragrafa her gün kısa da olsa dokun.</li><li>Yanlış götürür: 4 yanlış 1 doğruyu siler.</li><li>&quot;AYT alanın&quot;: sayısal, eşit ağırlık, sözel ya da dil; hangi puan türüne hazırlanıyorsan o testler.</li></ul>
   </section>
   <section class="kart"><h2>Masadayım ne yapar?</h2>
@@ -146,7 +158,7 @@
     <h3>YKS kaç soru?</h3><p>YKS&#x27;de toplam 360 soru vardır (resmî kılavuza göre); oturum ve test dağılımı bu sayfadaki tabloda.</p><h3>YKS çalışma programını nasıl yaparım?</h3><p>Haftayı derslere yay, haftada bir deneme çöz ve yanlışlarına geri dön. Masadayım sana ayırabildiğin süreyi sorup her gün nereden başlayacağını gösterir.</p><h3>Masadayım&#x27;ı telefonumda nasıl kullanırım? Hesap açmam gerekir mi?</h3><p>Masadayım şu an internet sitesinden açılıyor. Telefonunda kahyonmasa.com.tr&#x27;yi aç, ana ekranına ekle; uygulama gibi kullan. Google Play ve App Store için de hazırlanıyoruz, yakında orada da olacağız. Hesap açmadan kullanırsın, reklam yok, kayıtların kendi cihazında kalır.</p>
   </section>
   <section><h2>Resmî kaynaklar</h2><ul><li><a href="https://www.osym.gov.tr/2026yuksekogretim-kurumlari-sinavi-yks-kilavuzu" rel="noopener">Resmî kılavuz</a></li><li><a href="https://www.osym.gov.tr/Sayfa/SinavTakvimi" rel="noopener">Resmî sınav takvimi</a></li><li><a href="https://www.osym.gov.tr/SinavGrubu/Menu/323" rel="noopener">Çıkmış sorular</a></li></ul></section>
-  <section><h2>Diğer sınavlar</h2><div class="diger"><a href="../lgs-calisma-programi/">LGS çalışma programı</a><a href="../kpss-calisma-programi/">KPSS çalışma programı</a></div></section>
+  <section><h2>Diğer sınavlar</h2><div class="diger"><a href="../kpss-calisma-programi/">KPSS çalışma programı</a><a href="../lgs-calisma-programi/">LGS çalışma programı</a><a href="../ales-calisma-programi/">ALES çalışma programı</a><a href="../dgs-calisma-programi/">DGS çalışma programı</a><a href="../yds-calisma-programi/">YDS çalışma programı</a><a href="../ags-calisma-programi/">AGS çalışma programı</a><a href="../msu-calisma-programi/">MSÜ çalışma programı</a></div></section>
 </main>
 </body>
 </html>

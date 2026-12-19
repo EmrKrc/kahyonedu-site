@@ -16,7 +16,9 @@ body.veli .serit-kap{bottom:calc(16px + var(--altg));left:50%}
 .vl-baslik h1:focus-visible{outline-offset:4px}
 
 .vl-hafta{max-width:520px}
-.vl-cocuklar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px}
+.vl-cocuklar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+/* "Çocuk ekle": yazısı başlıkla aynı hizada, sağ ucu alttaki kartların kenarında biter (dokunma alanı 48 px kalır) */
+.vl-cocuklar > .dugmeler > .dugme.sade{padding-left:12px;padding-right:12px;margin-right:-12px}
 .vl-cocuklar > .alan{flex:1 1 260px;min-width:0}
 .vl-cocuk-ad{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0;font-size:1.25rem;min-width:0;overflow-wrap:anywhere}
 /* 19.12 · kurulum, eşleştirme, yan yana hafta, örnek */
@@ -72,10 +74,32 @@ body.veli .serit-kap{bottom:calc(16px + var(--altg));left:50%}
 }
 @media (min-width:1024px){
   body.veli .ekran{max-width:var(--en);padding:20px 24px 48px}
-  .izgara.iki.vl-ana{grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr)}
-  /* Sol sütun daraldığı için özetin içindeki ikili ızgara 1366'dan önce tek sütuna iner. */
-  .vl-ana > :first-child .izgara.iki{grid-template-columns:minmax(0,1fr)}
+  .izgara.iki.vl-ilk{grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);align-items:stretch}
 }
-@media (min-width:1366px){.vl-ana > :first-child .izgara.iki{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* Tablet: iki sütun sıkışmasın; özet tam genişlikte, içindeki kartlar ikili. */
-@media (min-width:768px) and (max-width:1023px){.izgara.iki.vl-ana{grid-template-columns:minmax(0,1fr)}}
+/* Tablet (1365'e kadar): özet tam genişlikte, içindeki kartlar ikili; yan sütun altta. Dar yan sütun sayfa boyunca boş alan bırakıyordu. */
+@media (min-width:768px) and (max-width:1365px){.izgara.iki.vl-ana{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:768px) and (max-width:1023px){.izgara.iki.vl-ilk{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:1366px){.izgara.iki.vl-ana{grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr)}}
+.vl-tek{white-space:nowrap}
+/* Ayar satırı, geri bağlantısı ve alt bilgi düğmeleri (19.12) */
+.vl-satir{display:grid;gap:6px}
+.vl-geri{margin:-8px 0 -4px -20px}
+.vl-alt-baglar .dugme.sade{padding:0;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;background:none}
+/* 19.12 (denetim) · "Daha" kutusu: iki açık sütun, Gizlilik altta tam genişlik. Kutu dar ise (telefon, PC yan sütunu) tek sütun.
+   Kısa sütunun kartları aradaki farkı aralarında paylaşır; kutunun zemini boş görünmez. Örnekte ve gerçek veride aynı düzen. */
+.vl-daha{container-type:inline-size}
+.vl-daha-iki,.vl-daha-sutun{display:grid;gap:12px;min-width:0;align-content:start}
+@container (min-width:720px){
+  .vl-daha-iki{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-items:stretch}
+  .vl-daha-sutun{display:flex;flex-direction:column}
+  .vl-daha-sutun > *{flex:1 0 auto}
+}
+/* Girdi + düğme satırı: düğme kendi genişliğinde ve tek satır; sığmazsa girdinin altına iner (boyu girdiyle aynı kalır) */
+.vl-satir .form-izgara{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.vl-satir .form-izgara > .alan{flex:1 1 200px;min-width:0}
+.vl-satir .form-izgara > .dugme{flex:0 0 auto;white-space:nowrap}
+/* Renk kartlarında açıklama satırı tek sözcük bırakmadan bölünür */
+body.veli .renk-ad b,body.veli .renk-ad small{text-wrap:balance}
+/* sade düğme satır başına düştüğünde yazısı kartın kenarıyla hizalı (içeriden başlamaz) */
+body.veli .kart .dugme.sade:not(.simgeli){margin-left:-4px}
+body.veli .kart .dugmeler > .dugme.sade:last-child{margin-right:0}

@@ -61,14 +61,17 @@ body.ks-acik > *:not(#karsilama):not(dialog):not(.basa-don){display:none!importa
 .ks-durum{min-height:1.4em;font-size:.9375rem;color:var(--vurgu-yazi)}
 .ks-son{display:grid;gap:14px;justify-items:center;text-align:center;padding-top:4px}
 .ks-gec{width:100%;max-width:420px}
-.ks-baglar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px;width:100%;max-width:1040px;margin:8px auto 0;padding:24px 4px 4px;border-top:1px solid var(--cizgi,rgba(255,255,255,.12));text-align:left}
+.ks-baglar{display:grid;grid-template-columns:minmax(0,2.4fr) repeat(3,minmax(0,1fr));gap:24px 28px;width:100%;max-width:1040px;margin:8px auto 0;padding:24px 4px 4px;border-top:1px solid var(--cizgi,rgba(255,255,255,.12));text-align:left}
 .ks-alt-grup{min-width:0}
 .ks-alt-baslik{margin:0 0 6px;font-size:.875rem;font-weight:700;letter-spacing:.02em;color:var(--yazi2,inherit)}
 .ks-baglar ul{list-style:none;margin:0;padding:0}
 .ks-baglar a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none;color:var(--yazi,inherit);overflow-wrap:anywhere}
 .ks-baglar a:hover,.ks-baglar a:focus-visible{color:var(--vurgu,#5FC9A2);text-decoration:underline;text-underline-offset:3px}
-@media (max-width:900px){.ks-baglar{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:420px){.ks-baglar{grid-template-columns:1fr;gap:18px}}
+/* Sınavlar grubu sekiz bağlantı taşır: iki sütun, yukarıdan aşağı okunur (KPSS…ALES | DGS…MSÜ); dar telefonda tek sütun */
+.ks-alt-sinav ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,auto);grid-auto-flow:column;column-gap:16px}
+@media (max-width:900px){.ks-baglar{grid-template-columns:repeat(2,minmax(0,1fr))}.ks-alt-sinav{grid-column:1/-1}}
+@media (max-width:420px){.ks-baglar{grid-template-columns:1fr;gap:18px}.ks-alt-sinav ul{column-gap:10px}.ks-alt-sinav a{font-size:.9375rem;white-space:nowrap}}
+@media (max-width:374px){.ks-alt-sinav ul{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}}
 .ks-urun{margin:-6px 0 12px;font-size:.875rem;font-weight:600;color:var(--yazi2)}
 @media (max-width:480px){.ks-bar-ic{padding-left:12px;padding-right:12px}.ks-bar-ad{font-size:1rem}.ks-gec-ust{padding:8px 16px}.ks-her{padding:16px}.ks-ic{padding-left:16px;padding-right:16px}.ks-logo{width:52px;height:52px}.ks-qr{width:150px;height:150px;margin:0 auto}.ks-pay-yan{flex-basis:100%}.ks-sekmeler button{flex:1 1 calc(50% - 8px)}}
 @media (prefers-reduced-motion:no-preference){.ks-gecis{animation:ksGir .45s ease both}@keyframes ksGir{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}

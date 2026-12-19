@@ -165,7 +165,7 @@
     var enKucuk = L.reduce(function (m, x) { return Math.min(m, x[2]); }, 0);
     k.appendChild(ui.cizgiGrafik({
       baslik: 'Son ' + L.length + ' denemenin toplam neti', birim: 'net',
-      taban: 0, enAz: enKucuk,   // dikey eksen sıfırdan başlar: küçük bir fark büyük bir iniş ya da çıkış gibi görünmesin
+      taban: 0, enAz: enKucuk, duz: true,   // dikey eksen sıfırdan başlar: küçük bir fark büyük bir iniş ya da çıkış gibi görünmesin
       veri: L.map(function (x) { return { ad: T.trTarih(x[0], { kisa: true }), deger: x[2] }; }),
       // İki deneme yön göstermez; yalnız iki sayı yazılır.
       ozet: son.length === 3
@@ -199,7 +199,7 @@
           var ad = null; yerel.forEach(function (y) { if (y && y.id === x[0]) ad = y.baslik; });
           return el('li', el('b', ad || (veliGorur && o.ot.length > 1 ? 'Ek çalışma ' + (i + 1) : 'Bir ek çalışma')), x[1] ? ': “' + x[1] + '”' : ' (not yazılmadı)');
         })),
-        el('p', { class: 'ikincil' }, 'Öğrencinin kendi isteğiyle gösterilir; yazdığı kısa nottur.')));
+        el('p', { class: 'ikincil' }, (o.kime === 'v' ? 'Çocuğunuzun' : 'Öğrencinin') + ' kendi isteğiyle gösterilir; yazdığı kısa nottur.')));
     }
     return k;
   }
@@ -242,16 +242,16 @@
     var ad = {}; CM.paylasim.DESTEK.forEach(function (x) { ad[x.kod] = x.ad; });
     var L = (Array.isArray(o.bd) ? o.bd : []).filter(function (k) { return ad[k]; });
     if (!L.length && !o.bn) return null;
-    return kart('Öğrenciniz bu hafta şunu istiyor',
-      el('p', { class: 'ikincil' }, 'Öğrencinin kendi seçtiği, bu hafta sizden isteği olan destekler. Hepsi bir rica ve bir sohbet başlangıcıdır; karar ve konuşma sizindir.'),
+    return kart('Çocuğunuz bu hafta şunu istiyor',
+      el('p', { class: 'ikincil' }, 'Çocuğunuzun kendi seçtiği, bu hafta sizden isteği olan destekler. Hepsi bir rica ve bir sohbet başlangıcıdır; karar ve konuşma sizindir.'),
       L.length ? el('ul', { class: 'madde-liste' }, L.map(function (k) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', ad[k])); })) : null,
-      o.bn ? el('p', el('b', 'Öğrencinin notu: '), '“' + o.bn + '”') : null);
+      o.bn ? el('p', el('b', 'Çocuğunuzun notu: '), '“' + o.bn + '”') : null);
   }
   function pazarKart(o) {
     if (!o || o.kime !== 'v' || !Array.isArray(o.pz) || !CM.paylasim || !CM.paylasim.PAZAR_SORU) return null;
     var S = CM.paylasim.PAZAR_SORU;
     return kart('Pazar 10 dakikası',
-      el('p', { class: 'ikincil' }, 'Öğrencinin bu üç soruya yazdığı cevaplar. Puan ya da kıyas yoktur; amaç dinlemektir.'),
+      el('p', { class: 'ikincil' }, 'Çocuğunuzun bu üç soruya yazdığı cevaplar. Puan ya da kıyas yoktur; amaç dinlemektir.'),
       el('div', { class: 'yigin' }, S.map(function (s, i) {
         return el('div', { class: 'yigin sik' }, el('b', s), o.pz[i] ? el('p', '“' + o.pz[i] + '”') : el('p', { class: 'ikincil' }, 'Bu soru boş bırakıldı.'));
       })));
@@ -270,22 +270,30 @@
     if (dk) kok.appendChild(dk);
     if (pk) kok.appendChild(pk);
 
-    var kartlar = [], eksik = [];
-    function bolum(alan, ad, fn, not) {
-      if (o[alan] !== undefined && o[alan] !== null) kartlar.push(fn(o));
+    var kartlar = [], eksik = [], ince = [], genis = [], duzen = kim === 'veli' || kim === 'ogretmen';
+    function bolum(alan, ad, fn, not, yer) {
+      if (o[alan] !== undefined && o[alan] !== null) (duzen && yer ? yer : kartlar).push(fn(o));
       else eksik.push({ ad: ad, not: not });
     }
     bolum('ds', 'Ders süreleri', dersSureKart);
     bolum('ih', 'Bir süredir bakılmayan dersler', ihmalKart);
     bolum('ko', 'Konu ilerlemesi', konuKart, 'paylaşılmadı ya da henüz kayıt yok');
-    bolum('de', 'Deneme gidişi', denemeKart, 'paylaşılmadı ya da henüz kayıt yok');
-    bolum('ts', 'Haftalık test toplamı', testKart);
+    bolum('de', 'Deneme gidişi', denemeKart, 'paylaşılmadı ya da henüz kayıt yok', genis);
+    bolum('ts', 'Haftalık test toplamı', testKart, undefined, ince);
     bolum('od', 'Ek çalışma durumu', function (x) { return odevKart(x, kim); });
     if (o.dd) kartlar.push(disKart(o));
     if (o.kime === 'o' && kim !== 'veli') bolum('zk', 'Zorlanılan konular', zayifKart);
     if (o.g === undefined) eksik.unshift({ ad: 'Haftalık süre grafiği' });
     if (o.dn === undefined) eksik.push({ ad: 'Dinlenme günleri' });
 
+    /* İkili ızgarada boyu çok farklı iki kart yan yana gelince kısa olan yarı boş kalır (öğrencinin ön izlemesi eski düzende kalır):
+       kısa "testler" kartı tek kalan kartın yanına geçer ya da ince satır olur; grafik kartı ve tek kalan kart tam genişlikte durur. */
+    if (duzen) {
+      if (kartlar.length % 2 && ince.length) kartlar.push(ince.shift());
+      else if (kartlar.length % 2) kartlar[kartlar.length - 1].classList.add('oz-tam');
+      ince.concat(genis).forEach(function (k) { k.classList.add('oz-tam'); });
+      kartlar = kartlar.concat(ince, genis);
+    }
     if (kartlar.length) kok.appendChild(el('div', { class: 'izgara iki' }, kartlar));
     if (eksik.length) {
       kok.appendChild(el('section', { class: 'kart sakin' },
@@ -293,10 +301,10 @@
         el('div', { class: 'liste' }, eksik.map(function (x) {
           return el('div', { class: 'satir', style: 'flex-wrap:wrap' }, el('span', { class: 'satir-govde', style: 'flex:1 1 150px' }, el('span', { class: 'satir-baslik' }, x.ad)), el('span', { class: 'rozet', style: 'white-space:normal' }, x.not || 'paylaşılmadı'));
         })),
-        el('p', { class: 'ikincil' }, 'Paylaşılmayan bir satır, o konuda bir şey olmadığı anlamına gelmez; hangi satırların gideceğini öğrenci seçer.')));
+        el('p', { class: 'ikincil' }, 'Paylaşılmayan bir satır, o konuda bir şey olmadığı anlamına gelmez; hangi satırların gideceğini ' + (o.kime === 'v' ? 'çocuğunuz' : 'öğrenci') + ' seçer.')));
     }
     kok.appendChild(el('p', { class: 'ikincil' },
-      'Bu özet öğrencinin kendi paylaştığı bilgidir. ' + (T.gecerli(utGun(o)) ? T.trTarih(utGun(o), { yil: true }) + ' tarihli a' : 'A') + 'nlık görüntüdür; kendiliğinden güncellenmez.'));
+      'Bu özet ' + (o.kime === 'v' ? 'çocuğunuzun' : 'öğrencinin') + ' kendi paylaştığı bilgidir. ' + (T.gecerli(utGun(o)) ? T.trTarih(utGun(o), { yil: true }) + ' tarihli a' : 'A') + 'nlık görüntüdür; kendiliğinden güncellenmez.'));
     kap.appendChild(kok);
     return kok;
   }

@@ -257,6 +257,9 @@
     'Sana kolay gelsin. Yolun açık olsun.'
   ];
   /* Sınav grupları → sinavlar.json program kodları (tek kaynak: veri/sinavlar.json). */
+  /* Sekiz sınavın çalışma programı sayfaları, her yerde aynı sırada (altbilgi ve Sınavlar sayfası buradan okur). */
+  var SINAV_SAYFA = [['KPSS', 'kpss'], ['YKS', 'yks'], ['LGS', 'lgs'], ['ALES', 'ales'], ['DGS', 'dgs'], ['YDS', 'yds'], ['AGS', 'ags'], ['MSÜ', 'msu']];
+  function sinavSayfaYol(kod) { return (CM.KOK || '') + kod + '-calisma-programi/'; }
   var GRUP = { LGS: ['lgs'], YKS: ['yks'], KPSS: ['kpss-lisans', 'kpss-onlisans', 'kpss-ortaogretim', 'kpss-a'], AGS: ['ags'], ALES: ['ales'], DGS: ['dgs'], YDS: ['yds'], 'MSÜ': ['msu'] };
   var SAYFALAR = [['ana', 'Ana sayfa'], ['sinav', 'Sınavlar'], ['ogrenci', 'Öğrenci'], ['yetiskin', 'Yetişkin'], ['veli', 'Veli'], ['ogretmen', 'Öğretmen'], ['yonetici', 'Okul'], ['soz', 'Sözümüz']];
   /* Satır hizalı kart ızgarası: kartlar sırayla satır satır dizilir (01 02 03 / 04 05 06); ızgara alt-ızgarayla (subgrid)
@@ -827,14 +830,14 @@
         gec2.addEventListener('click', g2.f);
         son.appendChild(gec2);
         /* Alt bilgi: gruplu, sade (13.12) */
-        function grup(baslik, L) {
+        function grup(baslik, L, sinif) {
           var ul = el('ul', null);
           L.forEach(function (x) { ul.appendChild(el('li', null, el('a', x[2] ? { href: x[0], target: '_blank', rel: 'noopener' } : { href: x[0] }, x[1]))); });
-          return el('div', { class: 'ks-alt-grup' }, el('p', { class: 'ks-alt-baslik' }, baslik), ul);
+          return el('div', { class: 'ks-alt-grup' + (sinif ? ' ' + sinif : '') }, el('p', { class: 'ks-alt-baslik' }, baslik), ul);
         }
         son.appendChild(el('nav', { class: 'ks-baglar', 'aria-label': 'Diğer sayfalar' },
-          grup('Sınavlar', [[(CM.KOK || '') + 'kpss-calisma-programi/', 'KPSS çalışma programı'], [(CM.KOK || '') + 'yks-calisma-programi/', 'YKS çalışma programı'], [(CM.KOK || '') + 'lgs-calisma-programi/', 'LGS çalışma programı']]),
-          grup('Masa', [[(CM.KOK || '') + 'nasil/#' + (kod === 'veli' ? 'veli' : kod === 'ogretmen' || kod === 'yonetici' ? 'ogretmen' : 'ogrenci'), 'Nasıl kullanılır?'], [(CM.KOK || '') + 'yazilar/', 'Masa Bülteni (yazılar)'], [(CM.KOK || '') + 'yenilikler/', 'Yenilikler ve bilinen sorunlar']]),
+          grup('Sınavlar', SINAV_SAYFA.map(function (x) { return [sinavSayfaYol(x[1]), x[0] + ' çalışma programı']; }), 'ks-alt-sinav'),
+          grup('Masa', [[(CM.KOK || '') + 'nasil/#' + (kod === 'veli' ? 'veli' : kod === 'ogretmen' || kod === 'yonetici' ? 'ogretmen' : 'ogrenci'), 'Nasıl kullanılır?'], [(CM.KOK || '') + 'yazilar/', 'Masa Bülteni'], [(CM.KOK || '') + 'yenilikler/', 'Yenilikler']]),
           grup('Veli ve öğretmen', [[(CM.KOK || '') + 'veli/', 'Veli sayfası'], [(CM.KOK || '') + 'ogretmen/', 'Öğretmen ekranı']]),
           grup('Güven', [[(CM.KOK || '') + 'gizlilik/', 'Gizlilik ve KVKK'], [(CM.KOK || '') + 'kullanim/', 'Kullanım koşulları']])));
         /* Sosyal: yalnız iki logo düğmesi (yazısız; adı aria-label ve title'da) */
@@ -1055,6 +1058,8 @@
               ayrinti.appendChild(alt); ayrinti.appendChild(kutu);
               altD[P[0].kod].click();
             } else if (P.length) ayrinti.appendChild(programCiz(P[0]));
+            var sy = SINAV_SAYFA.filter(function (x) { return x[0] === ad; })[0];
+            if (sy) ayrinti.appendChild(el('p', null, el('a', { class: 'ks-dis', href: sinavSayfaYol(sy[1]) }, ad + ' çalışma programı: tarihler, örnek haftalık plan, sık sorulanlar')));
             if (v.kaynakNotu) ayrinti.appendChild(el('p', { class: 'ks-not' }, v.kaynakNotu));
           }).catch(function () {
             if (secili !== ad) return;
@@ -1095,13 +1100,13 @@
           if (kaynak && /^https:\/\//.test(kaynak)) k.appendChild(el('p', null, el('a', { class: 'ks-dis', href: kaynak, target: '_blank', rel: 'noopener noreferrer' }, 'Resmî kaynağı aç (yeni sekmede)')));
           return k;
         }
-        Object.keys(GRUP).forEach(function (ad) {
+        SINAV_SAYFA.map(function (x) { return x[0]; }).forEach(function (ad) {
           var d = el('button', { type: 'button', class: 'ks-cip', 'aria-pressed': 'false' }, ad);
           d.addEventListener('click', function () { grupSec(ad); });
           cipD[ad] = d; cipler.appendChild(d);
         });
         s.appendChild(cipler); s.appendChild(ayrinti);
-        grupSec('LGS');
+        grupSec(SINAV_SAYFA[0][0]);
         var her = el('div', { class: 'ks-her' }, el('h2', null, 'Her sınavda masa şunları yapar'));
         var hl = el('ul', { class: 'ks-her-liste' });
         HER_SINAV.forEach(function (x) { hl.appendChild(el('li', null, el('b', null, x.b), el('span', null, x.m))); });
@@ -1176,6 +1181,11 @@
       var bitti = false;
       function kapat() {
         if (bitti) return; bitti = true; acik = false;
+        /* Sağ üstteki "… geç" düğmesinin altında sayfanın kendi düğmesi durur (velide Ayarlar). Parmak iki kez değerse ikinci dokunuş ona gitmesin:
+           tanıtım kapandıktan sonra kısa süre yalnız işaretçiyle gelen tıklama yutulur; klavye (detail 0) etkilenmez. */
+        var yut = function (e) { if (e.detail > 0) { e.preventDefault(); e.stopPropagation(); } };
+        document.addEventListener('click', yut, true);
+        setTimeout(function () { document.removeEventListener('click', yut, true); }, 700);
         document.removeEventListener('keydown', tus, true);
         window.removeEventListener('resize', satirDenetle);
         if (gizliDinle) gizliDinle();

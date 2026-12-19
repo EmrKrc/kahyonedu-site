@@ -1,7 +1,7 @@
 {
- "surum": "veri-2026.12.05-1",
- "guncelleme": "2026-12-05",
- "kaynakNotu": "Tarihler ÖSYM 2027 Sınav Takvimi ile MEB 2027 Yılı Sınav Uygulama Takviminden, 5 Aralık 2026'da okunmuştur. Sınav yapısı ve ağırlıklar 2026 kılavuzlarındandır; 2027 kılavuzları yayımlanınca güncellenecek. ÖSYM takvimi güncel gelişmelere göre yenilenebilir; sonuç tarihleri planlanan tarihlerdir.",
+ "surum": "veri-2026.12.19-1",
+ "guncelleme": "2026-12-19",
+ "kaynakNotu": "Tarihler ÖSYM 2027 Sınav Takviminden ve MEB 2027 Yılı Sınav Uygulama Takviminden okunmuştur; ikisi de 19 Aralık 2026'da yeniden kontrol edildi. Sınav yapısı ve ağırlıklar 2026 kılavuzlarındandır; 2027 kılavuzları yayımlanınca güncellenecek. ÖSYM takvimi güncel gelişmelere göre yenilenebilir; sonuç tarihleri planlanan tarihlerdir.",
  "programlar": [
   {
    "kod": "lgs",
@@ -3079,7 +3079,7 @@
     "AGS'de en az 1 ham puanı (net) olmayan adaya hiçbir sınav puanı hesaplanmaz. Sınav puanı 100 üzerinden dönüştürülür.",
     "AGS, KPSS Eğitim Bilimleri/ÖABT'nin yerini aldı: 2026 KPSS kılavuzunda bu oturumlar yok; ÖABT, MEB-AGS kapsamında uygulanıyor.",
     "ÖABT artık KPSS oturumu değil; ÖSYM takviminde 'MEB-AGS-ÖABT' adıyla yer alıyor. 2027'de AGS 8 Mayıs, ÖABT 9 Mayıs (ayrı günler); 2026'da ikisi aynı gün yapılmıştı (26 Temmuz 2026, ÖABT 14.45).",
-    "ÖABT'de en az 1 ham puanı olmayan adaya ilgili standart puan hesaplanmaz.",
+    "ÖABT'de en az 1 ham puanı olmayan adaya ilgili standart puan hesaplanmaz. AGS puanları bir sonraki sınavın sonuçları açıklanana kadar geçerlidir (2026 kılavuzu 1.4).",
     "ÖABT'ye yalnız kendi alanında test bulunan adaylar girer (17 alan). ÖABT ya da YDS/e-YDS kullanılmayan alanlarda MEB-AGS-P1 puanı esas alınır.",
     "Yabancı dil öğretmenliklerinde ÖABT yerine YDS/e-YDS puanı kullanılır (MEB-AGS-P3): Almanca, Arapça, Çince, Farsça, Fransızca, İngilizce, İspanyolca, İtalyanca, Japonca, Korece, Rusça.",
     "KPSS Eğitim Bilimleri oturumu artık yapılmıyor (son uygulama 14 Temmuz 2024); bu yüzden ayrı bir sınav olarak listede yer almaz."
@@ -3247,7 +3247,7 @@
     "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
     "2027'de üç oturum var (ALES/1, /2, /3). Takvimde saat yok; 2026'da 10.15, 150 dakika.",
     "Net: doğru − yanlış/4 (kılavuz 3.9). ALES Puanı = 70 + 30·[2(AP−X)−S]/[2(B−X)−S]; 100 üzerinden.",
-    "Sonuçlar 5 yıl geçerli. En az puan: lisansüstü programlara başvuruda ilgili puan türünde en az 55 (tezsiz YL'de senato daha düşük belirleyebilir); lisans diplomasıyla doktoraya en az 80; öğretim/araştırma görevlisi kadroları için en az 70 (2026-ALES/3 kılavuzu 1.6–1.7)."
+    "Sonuçlar 5 yıl geçerli. En az puan: lisansüstü programlara başvuruda ilgili puan türünde en az 55 (tezsiz YL'de senato daha düşük belirleyebilir); lisans diplomasıyla doktoraya en az 80; öğretim/araştırma görevlisi kadroları için en az 70 (2026-ALES kılavuzu 1.5–1.7)."
    ]
   },
   {
@@ -3379,7 +3379,7 @@
    "notlar": [
     "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
     "Takvimde saat yok; 2026'da 10.15, 135 dakika, 100 soru.",
-    "Net: doğru − yanlış/4. Taban puan yok; DGS puanı için her iki testten de en az 1 ham puan gerekir (kılavuz)."
+    "Net: doğru − yanlış/4. DGS puanının hesaplanması için sayısal ve sözel bölümlerin her ikisinden de en az 1 ham puan gerekir (2026 kılavuzu 4.3). Sonuç yalnız o yılın yerleştirmesinde geçerlidir (1.6)."
    ]
   },
   {
@@ -3476,6 +3476,23 @@
      ],
      "gecBasvuru": null,
      "sonuc": "2027-04-17",
+     "durum": "resmi",
+     "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
+     "tur": "e-yds",
+     "oturumlar": [
+      "yds"
+     ]
+    },
+    {
+     "ad": "e-YDS 2027/4 İngilizce",
+     "tarih": "2027-04-24",
+     "saat": null,
+     "basvuru": [
+      "2027-04-07",
+      "2027-04-14"
+     ],
+     "gecBasvuru": null,
+     "sonuc": "2027-04-24",
      "durum": "resmi",
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "tur": "e-yds",
@@ -3681,9 +3698,9 @@
     "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
     "Yanlış doğruyu GÖTÜRMEZ: 'yalnız doğru cevaplar dikkate alınacak, yanlış cevaplar dikkate alınmayacaktır' (YDS kılavuzu 3.8; e-YDS kılavuzu 3.6).",
     "2027'de kâğıt YDS iki kez (YDS/1 ve YDS/2). Takvimde saat yok; 2026'da 10.15, 180 dakika.",
-    "e-YDS: 2027 takviminde 11 oturum listeli (2027/1–3, 5–12; '2027/4' numaralı oturum takvimde görünmüyor). e-YDS 80 soru, 180 dakika, 13.45 (2026 e-YDS kılavuzu); sonuç sınav günü açıklanıyor. Yalnız 2027/12 için saat takvimde yazılı.",
-    "e-YDS başvuruları e-Sınav merkezi kapasitesi dolunca erken kapanabilir (takvim açıklaması).",
-    "Baraj yok; geçerlilik süresini puanı kullanan kurum belirler (YDS kılavuzu 1.15).",
+    "e-YDS: 2027 takviminde 12 oturum listeli (2027/1–12). e-YDS 80 soru, 180 dakika, 13.45 (2026 e-YDS kılavuzu); takvimde sonuç tarihi sınavla aynı gün görünüyor. Yalnız 2027/12 için saat takvimde yazılı.",
+    "e-YDS'de merkezlerin kapasitesi dolunca başvuru süresi bitmese de ödeme alınmaz (2026 e-YDS kılavuzu 2.2).",
+    "Gereken puanı ve geçerlilik süresini puanı isteyen kurum belirler (2026 YDS kılavuzu 1.15). Doçentlik ve doktora için en az 55, TUS/DUS/EUS için en az 50 puan istenir (1.2, 1.5).",
     "Soru türü başına soru sayısı kılavuzda yazmaz; bu yüzden ders başına soru sayısı gösterilmez.",
     "Konu listesi yalnız İngilizce için hazırlanmıştır."
    ]
@@ -3898,8 +3915,8 @@
    "kilavuzYili": 2026,
    "notlar": [
     "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
-    "Sınavı ÖSYM uygular; sınav Millî Savunma Üniversitesi adına yapılır.",
-    "Takvimde saat yok; 2026'da 10.15, 165 dakika, 120 soru (TYT ile aynı dağılım).",
+    "Sınavı ÖSYM uygular. Bu, birinci seçim aşamasıdır; sonuç yalnız sınavın yapıldığı yıl için geçerlidir (2026 kılavuzu 1.4).",
+    "Takvimde saat yok; 2026'da 10.15, 165 dakika, 120 soru.",
     "Net: doğru − yanlış/4; standart puan tüm adayların ham puanlarından.",
     "Sabit baraj yok: 2. seçim aşamasına çağrı taban puanını MSB belirler; ayrıca harp okulları için aynı yıl YKS'de TYT+AYT'ye, astsubay MYO için TYT'ye girmek zorunlu (2026 kılavuzu)."
    ]

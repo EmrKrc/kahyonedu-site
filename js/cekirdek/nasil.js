@@ -102,7 +102,7 @@
       ] },
       { ad: 'Bu hafta bana nasıl destek olabilirsin?', m: [
         'Daha › Paylaş ekranında, evdekilerden bu hafta ne istediğini hazır seçeneklerden seçersin (ör. akşamları sessiz bir ortam, deneme kitabı, Cumartesi dinlenme); istersen kısa bir not yazarsın.',
-        'Seçimin yalnız bu cihazda durur. Velinle paylaştığın özette “Bu hafta senden isteklerim” satırını açarsan velin sayfasında “Öğrenciniz bu hafta şunu istiyor” kartı çıkar; açmazsan velin görmez. Her hafta yeniden seçersin.'
+        'Seçimin yalnız bu cihazda durur. Velinle paylaştığın özette “Bu hafta senden isteklerim” satırını açarsan velin sayfasında “Çocuğunuz bu hafta şunu istiyor” kartı çıkar; açmazsan velin görmez. Her hafta yeniden seçersin.'
       ] },
       { ad: 'Pazar 10 dakikası', m: [
         'Pazar günü Bugün ekranında üç soru çıkar: “Bu hafta neyi başardın?”, “Neyi zor buldun?”, “Gelecek hafta benden ne istersin?”. Puan ve kıyas yoktur; boş bırakabilirsin.',

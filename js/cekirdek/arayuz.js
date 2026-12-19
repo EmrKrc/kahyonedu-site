@@ -67,7 +67,7 @@
     ilan: 'M4 10v4l10 4.5v-13zM14 8.5h2.5a3.5 3.5 0 0 1 0 7H14M6.5 14.5 8 20h2.5',
     arsiv: 'M4 5h16v4H4zM5.5 9v10.5h13V9M10 13h4',
     paylas: 'M8.5 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM20.5 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM20.5 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6',
-    ayar: 'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM12 3.5v2.3M12 18.2v2.3M3.5 12h2.3M18.2 12h2.3M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18',
+    ayar: 'M4 7h8.5M17.5 7H20M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM4 17h2.5M11.5 17H20M9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
     arti: 'M12 5.5v13M5.5 12h13',
     eksi: 'M5.5 12h13',
     tik: 'M5 12.5 10 17.5 19.5 7',
@@ -451,6 +451,14 @@
           }
         }, x.ad));
       });
+      if (window.requestAnimationFrame) window.requestAnimationFrame(gorunsun);
+    }
+    /* Dar ekranda sekmeler yana kayar: seçili sekme ekranın dışında kalırsa hangi bölümde olunduğu görünmez; ortaya alınır. */
+    function gorunsun() {
+      var b = kok.querySelector('[aria-selected="true"]');
+      if (!b || kok.scrollWidth <= kok.clientWidth + 1) return;
+      var k = kok.getBoundingClientRect(), r = b.getBoundingClientRect();
+      kok.scrollLeft += r.left - k.left - (k.width - r.width) / 2;
     }
     function sec(kod, odak) {
       secili = kod; ciz();
@@ -562,7 +570,8 @@
       s.ozet ? el('p', { class: 'grafik-ozet' }, s.ozet) : null,
       gizliTablo(s.baslik, ['', s.birim || 'Değer'], veri.map(function (v) { return [v.uzunAd || v.ad, v.not != null && !v.deger ? String(v.not) : yaz(+v.deger || 0) + (s.birim ? ' ' + s.birim : '')]; })));
   }
-  /* cizgiGrafik({baslik, veri:[{ad, deger}], seriler:[{ad, veri:[…]}], birim, hedef, taban, enAz, ozet}) → <figure class="grafik"> */
+  /* cizgiGrafik({baslik, veri:[{ad, deger}], seriler:[{ad, veri:[…]}], birim, hedef, taban, enAz, duz, ozet}) → <figure class="grafik">
+     duz:true → eksenin üst sınırı yuvarlak bir sayıya çıkar (56 → 60); verilmezse eski davranış (%15 pay). */
   function cizgiGrafik(s) {
     var seriler = s.seriler || [{ ad: s.birim || 'Değer', veri: s.veri || [] }];
     var hepsi = [];
@@ -570,7 +579,8 @@
     if (s.hedef != null) hepsi.push(+s.hedef);
     if (s.taban != null) hepsi.push(+s.taban);   // eksenin kapsayacağı taban değer (ör. 0); çizgi çizilmez
     var mn = hepsi.length ? Math.min.apply(null, hepsi) : 0, mx = hepsi.length ? Math.max.apply(null, hepsi) : 1;
-    var pay = (mx - mn) * 0.15 || 1; mn = Math.max(s.enAz != null ? s.enAz : -Infinity, mn - pay); mx = mx + pay;
+    var pay = (mx - mn) * 0.15 || 1, hamUst = mx; mn = Math.max(s.enAz != null ? s.enAz : -Infinity, mn - pay); mx = mx + pay;
+    if (s.duz) { var ar = hamUst - mn, ad = ar <= 12 ? 1 : ar <= 30 ? 5 : ar <= 150 ? 10 : ar <= 400 ? 50 : 100; mx = Math.ceil((hamUst + ar * 0.03) / ad) * ad; if (!(mx > mn)) mx = mn + 1; }
     var n = Math.max.apply(null, seriler.map(function (r) { return r.veri.length; }).concat([1]));
     function X(i) { return n > 1 ? i / (n - 1) * 100 : 50; }
     function Y(v) { return 100 - (v - mn) / (mx - mn) * 100; }

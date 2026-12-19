@@ -95,7 +95,7 @@
       if (a.value !== b.value) { hata.textContent = 'İki şifre aynı değil.'; b.focus(); return false; }
       return K.koy(a.value).then(function (r) {
         if (r.hata) { hata.textContent = r.hata; return false; }
-        son = Date.now(); ui.bildir(mevcut ? 'Şifre değiştirildi.' : 'Ekran kilidi açıldı. Sayfa 10 dakika işlemsiz kalınca kilitlenir.'); yenile(); return true;
+        son = Date.now(); ui.bildir(mevcut ? 'Şifre değiştirildi.' : 'Ekran kilidi kuruldu. Sayfa 10 dakika işlemsiz kalınca kilitlenir.'); yenile(); return true;
       });
     }, 'Kaydet');
   }
@@ -117,9 +117,9 @@
       el('p', { class: 'ikincil' }, 'Şifreyi unutursanız: kilit ekranındaki “Şifremi unuttum” ile kilidi kaldırabilirsiniz; bunun için bu cihazdaki ' + sec.kayitKisa + ' silinir. Önce yedek alın.'),
       el('p', null, el('b', 'Durum: '), acik ? 'Açık' : 'Kapalı'),
       el('div', { class: 'dugmeler' },
-        acik ? ui.dugme('Şimdi kilitle', { tur: 'ana', simge: 'kilit', tikla: kilitle }) : ui.dugme('Kilidi aç', { tur: 'ana', simge: 'kilit', tikla: function () { yeniKur(yenile, false); } }),
+        acik ? ui.dugme('Şimdi kilitle', { tur: 'ana', simge: 'kilit', tikla: kilitle }) : ui.dugme('Kilit koy', { tur: 'ana', simge: 'kilit', tikla: function () { yeniKur(yenile, false); } }),
         acik ? ui.dugme('Şifreyi değiştir', { tikla: function () { mevcutIste('Şifreyi değiştir', 'Devam', function () { setTimeout(function () { yeniKur(yenile, true); }, 100); }); } }) : null,
-        acik ? ui.dugme('Kilidi kapat', { tur: 'ikinci', tikla: function () { mevcutIste('Kilidi kapat', 'Kilidi kapat', function () { K.kaldir(); ui.bildir('Ekran kilidi kapatıldı.'); yenile(); }); } }) : null));
+        acik ? ui.dugme('Kilidi kaldır', { tur: 'ikinci', tikla: function () { mevcutIste('Kilidi kaldır', 'Kilidi kaldır', function () { K.kaldir(); ui.bildir('Ekran kilidi kaldırıldı.'); yenile(); }); } }) : null));
   }
 
   return {

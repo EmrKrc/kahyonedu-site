@@ -41,7 +41,7 @@
           V.koy('destekIstek', undefined).then(function () { secim.koy([]); not.value = ''; durum.textContent = 'Bu haftanın seçimleri silindi.'; });
         } })),
       durum,
-      el('p', { class: 'ikincil' }, 'Velinin sayfasında bu kart “Öğrenciniz bu hafta şunu istiyor” başlığıyla görünür.'));
+      el('p', { class: 'ikincil' }, 'Velinin sayfasında bu kart “Çocuğunuz bu hafta şunu istiyor” başlığıyla görünür.'));
   }
 
   /* ---------- "Pazar 10 dakikası" (Bugün ekranı, yalnız Pazar) ---------- */
