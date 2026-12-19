@@ -47,6 +47,7 @@ var DOSYALAR = [
   'js/cekirdek/belgeoku.js',
   'js/cekirdek/bio.js',
   'js/cekirdek/karsilama.js',
+  'js/cekirdek/karsilamaciz.js',
   'js/cekirdek/nasil.js',
   'js/cekirdek/ozetciz.js',
   'js/cekirdek/paylasim.js',

@@ -279,7 +279,7 @@
     return h >= 6 && h < 11 ? 'sabah' : h >= 11 && h < 17 ? 'gunduz' : h >= 17 && h < 20 ? 'aksam' : 'gece';
   }
   function pencere(v, hareket) {
-    var GOK = { sabah: ['#8FD3F2', '#FBE3B4'], gunduz: ['#5DB7E8', '#BFE7F8'], aksam: ['#6A5AA6', '#F5A46E'], gece: ['#0B1119', '#1A2331'] }[v];
+    var GOK = { sabah: ['#8FD3F2', '#FBE3B4'], gunduz: ['#5DB7E8', '#BFE7F8'], aksam: ['#6A5AA6', '#F5A46E'], gece: ['#172040', '#33437A'] }[v];
     function bulut(x, y, s, sure) {
       var b = '<g opacity=".92"><path d="M' + x + ' ' + y + ' a' + (7 * s) + ' ' + (7 * s) + ' 0 0 1 ' + (12 * s) + ' -6 a' + (9 * s) + ' ' + (9 * s) + ' 0 0 1 ' + (16 * s) + ' 4 a' + (6 * s) + ' ' + (6 * s) + ' 0 0 1 ' + (4 * s) + ' ' + (10 * s) + ' h-' + (32 * s) + ' z" fill="#FFFFFF"/>';
       if (hareket) b += '<animateTransform attributeName="transform" type="translate" dur="' + sure + 's" repeatCount="indefinite" values="-30 0;150 0"/>';
@@ -299,10 +299,16 @@
       ic = '<circle cx="146" cy="58" r="10" fill="#F2C46B" opacity=".85"/><circle cx="141" cy="55" r="9" fill="' + GOK[0] + '"/>'
         + yildiz(62, 54, 1.8, 3, '.2;1;.2') + yildiz(84, 104, 1.5, 2.4, '1;.2;1') + yildiz(128, 108, 1.6, 3.6, '.4;1;.4');
     }
-    return '<defs><clipPath id="ksPencere"><rect x="40" y="34" width="132" height="96" rx="8"/></clipPath>'
+    return '<defs><clipPath id="ksPencere"><rect x="40" y="34" width="132" height="96"/></clipPath>'
       + '<linearGradient id="ksGok" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + GOK[0] + '"/><stop offset="1" stop-color="' + GOK[1] + '"/></linearGradient></defs>'
-      + '<g clip-path="url(#ksPencere)"><rect x="40" y="34" width="132" height="96" fill="url(#ksGok)"/>' + ic + '</g>'
-      + '<rect x="40" y="34" width="132" height="96" rx="8" fill="none" stroke="#17414b" stroke-width="3"/><path d="M106 34 V130 M40 82 H172" stroke="#17414b" stroke-width="3"/>';
+      // ahşap kasa, cam, kayıtlar, denizlikte saksı, korniş ve iki yana toplanmış perde
+      + '<rect class="qg" x="38" y="142" width="154" height="6" rx="3"/><rect class="q2" x="32" y="26" width="148" height="112" rx="5"/>'
+      + '<g clip-path="url(#ksPencere)"><rect x="40" y="34" width="132" height="96" fill="url(#ksGok)"/>' + ic + '<rect class="qw" x="40" y="34" width="132" height="96"/></g>'
+      + '<path class="q1" d="M104 34 h4 v96 h-4z M40 80 h132 v4 h-132z"/>'
+      + '<path class="qb" d="M152 122 c-9 -8 -9 -18 -5 -24 c7 6 8 15 5 24z M153 122 c1 -12 6 -18 13 -19 c1 9 -4 16 -13 19z"/><path class="qf" d="M144 121 h18 l-2.5 13 h-13z"/>'
+      + '<rect class="q1" x="26" y="134" width="160" height="8" rx="3"/><path class="w3" d="M14 20 H198" stroke-width="4"/>'
+      + '<path class="qp" d="M20 22 H52 C50 60 56 100 48 150 q-6 4 -10 0 q-6 4 -12 0 q-4 3 -8 -1 C22 100 24 60 20 22Z M160 22 H192 C190 60 194 100 192 150 q-6 4 -11 0 q-6 4 -11 0 q-4 3 -8 -1 C166 100 162 60 160 22Z"/>'
+      + '<path class="wj" d="M30 26 C32 70 28 110 30 148 M40 26 C44 70 40 110 40 150 M170 26 C168 70 172 110 170 148 M181 26 C183 70 180 110 182 150" stroke-width="1.5"/>';
   }
 
   /* Ana sayfa sahnesi (süs; aria-hidden): öğrenci masasında çalışır → ekrandan çıkan akış sırayla üç kartı açar
@@ -352,31 +358,48 @@
     var yaz = function (bas) {   // dizüstü ekranı: satırlar sırayla dolar
       return bel(bas, 0.3);
     };
-    var s = '<svg viewBox="0 0 760 410" focusable="false" aria-hidden="true">'
-      + '<defs><radialGradient id="ksLamba" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#FFF4C8" stop-opacity=".35"/><stop offset="1" stop-color="#FFF4C8" stop-opacity="0"/></radialGradient>'
-      + '<radialGradient id="ksIsik" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#B8FFE6" stop-opacity=".55"/><stop offset="1" stop-color="#B8FFE6" stop-opacity="0"/></radialGradient></defs>'
-      + '<rect x="1" y="1" width="758" height="408" rx="22" fill="#06262f" stroke="#17414b" stroke-width="2"/>'
+    var isikli = vakit === 'aksam' || vakit === 'gece';
+    var s = '<svg class="ks-ciz" viewBox="0 0 760 410" focusable="false" aria-hidden="true">'
+      + '<defs><radialGradient id="ksLamba" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#FFF4C8" stop-opacity=".5"/><stop offset="1" stop-color="#FFF4C8" stop-opacity="0"/></radialGradient>'
+      + '<radialGradient id="ksIsik" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#B8FFE6" stop-opacity=".55"/><stop offset="1" stop-color="#B8FFE6" stop-opacity="0"/></radialGradient>'
+      + '<radialGradient id="ksGece" gradientUnits="userSpaceOnUse" cx="330" cy="250" r="520"><stop offset="0" stop-color="#0B1026" stop-opacity="0"/><stop offset=".3" stop-color="#0B1026" stop-opacity=".1"/><stop offset="1" stop-color="#0B1026" stop-opacity=".36"/></radialGradient>'
+      + '<radialGradient id="ksHale" gradientUnits="userSpaceOnUse" cx="337" cy="232" r="150"><stop offset="0" stop-color="#FFDF9E" stop-opacity=".5"/><stop offset=".45" stop-color="#FFDF9E" stop-opacity=".2"/><stop offset="1" stop-color="#FFDF9E" stop-opacity="0"/></radialGradient>'
+      + '<linearGradient id="ksGun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity=".45"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></linearGradient></defs>'
+      // oda (Odam ekranının diliyle): duvar, pencereden düşen gün ışığı, süpürgelik, ahşap zemin, halı. Işık sol üstten (pencere); gölgeler sağ alta.
+      + '<rect class="qd" width="760" height="336"/>' + (vakit === 'gece' ? '' : '<path class="qu" d="M180 30 L430 336 H124 L34 138Z" fill="url(#ksGun)"/>')
+      + '<rect class="qe" y="330" width="760" height="8"/><rect class="qy" y="338" width="760" height="72"/>'
+      + '<path class="wz" d="M0 360 H760 M0 386 H760 M90 338 V360 M300 338 V360 M520 338 V360 M700 338 V360 M190 360 V386 M410 360 V386 M620 360 V386 M60 386 V410 M330 386 V410 M560 386 V410"/>'
+      + '<ellipse class="qh" cx="212" cy="393" rx="198" ry="13"/><ellipse class="wk" cx="212" cy="393" rx="182" ry="9" stroke-width="1.5" opacity=".7"/>'
+      + '<g class="qg"><ellipse cx="222" cy="392" rx="160" ry="5"/><ellipse cx="456" cy="391" rx="30" ry="4.5"/><ellipse cx="734" cy="391" rx="28" ry="4.5"/><ellipse cx="602" cy="392" rx="26" ry="4"/><ellipse cx="394" cy="392" rx="24" ry="4"/></g>'
       // pencere: cihazın saatine göre sabah / gündüz / akşam / gece
       + pencere(vakit, hareket)
-      + '<path d="M24 392 H736" stroke="#17414b" stroke-width="2"/>'
-      // lamba ışığı: yalnız akşam ve gece
-      + (vakit === 'aksam' || vakit === 'gece' ? '<path d="M332 232 L300 300 H366Z" fill="url(#ksLamba)"/>' : '')
+      // duvar rafı: kitaplar ve saksı
+      + '<rect class="qg" x="210" y="119" width="120" height="5" rx="2.5"/><rect class="q2" x="204" y="112" width="124" height="7" rx="2"/>'
+      + '<rect class="qn" x="214" y="78" width="11" height="34" rx="1.5"/><rect class="qv" x="226" y="86" width="9" height="26" rx="1.5"/><rect class="qf" x="236" y="74" width="12" height="38" rx="1.5"/><rect class="qh" x="249" y="90" width="8" height="22" rx="1.5"/><rect class="q3" x="258" y="82" width="10" height="30" rx="1.5"/><rect class="qn" x="271" y="80" width="9" height="33" rx="1.5" transform="rotate(14 275 112)"/>'
+      + '<path class="wk" d="M216 86 h7 M238 82 h8 M260 90 h6" stroke-width="2"/>'
+      + '<path class="qb" d="M308 97 c-14 -4 -17 -18 -11 -27 c9 6 13 17 11 27z M308 97 c2 -14 10 -23 21 -23 c0 13 -8 21 -21 23z M307 97 c-4 -11 -2 -23 4 -31 c6 9 4 22 -4 31z"/><path class="qk" d="M298 96 h20 l-3 16 h-14z"/>'
       // sandalye
-      + '<g fill="#0a303a" stroke="#70E4C0" stroke-width="2"><rect x="62" y="226" width="9" height="84" rx="3"/><rect x="62" y="304" width="78" height="9" rx="3"/></g><path d="M72 313 V390 M132 313 V390" stroke="#70E4C0" stroke-width="2.5" stroke-linecap="round"/>'
+      + '<path class="q3" d="M64 310 h7 l-2 82 h-5z M130 310 h7 l2 82 h-5z"/><path class="q2" d="M58 227 q0 -6 5.5 -6 t5.5 6 V300 H141 q5 0 5 5 v2 q0 5 -5 5 H58Z"/><rect class="qn" x="69" y="238" width="7" height="46" rx="3.5"/>'
       // öğrenci: bacaklar
-      + '<path d="M96 300 H176" stroke="#2C4A6B" stroke-width="17" stroke-linecap="round"/><path d="M178 304 V382" stroke="#2C4A6B" stroke-width="14" stroke-linecap="round"/><ellipse cx="190" cy="387" rx="15" ry="5.5" fill="#3B5560"/>'
+      + '<path class="wi" d="M98 300 H176" stroke-width="17"/><path class="wi" d="M178 304 V380" stroke-width="14"/><path class="qm" d="M170 379 h15 q15 1 17 11 h-32z"/><path class="wk" d="M171 390 h31" stroke-width="2"/>'
+      // masa: ayaklar, çekmece, ön yüz, üst tabla
+      + '<rect class="q3" x="158" y="312" width="8" height="80"/><rect class="q3" x="354" y="312" width="8" height="80"/>'
+      + '<rect class="q2" x="302" y="312" width="52" height="58" rx="2"/><path class="w3" d="M306 341 H350 M322 327 h12 M322 355 h12" stroke-width="2"/>'
+      + '<rect class="q2" x="150" y="302" width="218" height="11" rx="2"/><rect class="q1" x="146" y="298" width="226" height="6" rx="3"/>'
       // gövde
-      + '<path d="M90 304 C 84 272, 96 246, 120 242 L 138 244 C 152 258, 152 284, 148 304 Z" fill="#7FA7D9"/><path d="M110 246 L 118 262 L 126 246" fill="none" stroke="#5E86B8" stroke-width="2"/>'
+      + '<path class="qv" d="M104 252 q-3 -14 12 -14 l10 7z"/><path class="qv" d="M90 304 C 84 272, 96 246, 120 242 L 138 244 C 152 258, 152 284, 148 304 Z"/>'
       // baş
-      + '<rect x="122" y="228" width="11" height="14" rx="4" fill="#E2B98F"/><circle cx="130" cy="214" r="20" fill="#E2B98F"/>'
-      + '<path d="M110 214 C 108 192, 126 186, 140 190 C 150 193, 154 201, 152 209 C 145 203, 135 202, 127 206 C 122 210, 118 218, 114 226 Z" fill="#3B2F28"/>'
-      + '<circle cx="142" cy="215" r="1.8" fill="#1A2326"/><path d="M140 224 Q 144 227 148 224" fill="none" stroke="#1A2326" stroke-width="1.5" stroke-linecap="round"/>'
-      // masa
-      + '<rect x="150" y="300" width="214" height="10" rx="3" fill="#0a303a" stroke="#70E4C0" stroke-width="2"/><path d="M164 310 V392 M350 310 V392" stroke="#70E4C0" stroke-width="5" stroke-linecap="round" opacity=".55"/>'
+      + '<rect class="qt" x="122" y="228" width="11" height="14" rx="4"/><circle class="qt" cx="130" cy="214" r="20"/>'
+      + '<path class="qc" d="M110 217 C 106 192, 126 184, 142 189 C 152 192, 156 201, 153 209 C 146 203, 136 202, 128 206 C 124 212, 121 221, 116 229 C 112 227, 110 222, 110 217 Z"/>'
+      + '<circle cx="142" cy="215" r="1.8" fill="#2A2630"/><circle cx="145" cy="222" r="3" fill="#E58F7C" opacity=".4"/><path d="M140 224 Q 144 227 148 224" fill="none" stroke="#2A2630" stroke-width="1.5" stroke-linecap="round"/>'
+      // sırt çantası, yer saksısı
+      + '<path class="wn" d="M385 350 q6 -10 12 0" stroke-width="3"/><path class="qn" d="M375 392 V365 q0 -16 16 -16 t16 16 V392Z"/><rect class="qh" x="380" y="372" width="22" height="14" rx="4"/>'
+      + '<path class="qb" d="M598 359 C580 345 578 323 586 307 C598 321 602 341 598 359Z M598 359 C600 335 612 319 628 315 C628 335 616 351 598 359Z M598 359 C592 341 596 317 604 301 C612 319 610 343 598 359Z"/><path class="qf" d="M581 358 h34 v6 h-3 l-4 28 h-20 l-4 -28 h-3z"/>'
       // kitaplar
-      + '<rect x="300" y="288" width="40" height="11" rx="2" fill="#5CCBA4"/><rect x="304" y="278" width="34" height="10" rx="2" fill="#DDB869"/>'
-      // lamba
-      + '<path d="M352 300 V250 L 336 232" fill="none" stroke="#70E4C0" stroke-width="3" stroke-linecap="round"/><path d="M322 224 L 344 228 L 338 242 L 318 236 Z" fill="#70E4C0"/><rect x="342" y="296" width="20" height="4" rx="2" fill="#70E4C0"/>'
+      + '<rect class="qn" x="298" y="289" width="44" height="10" rx="2"/><rect class="qk" x="334" y="291" width="8" height="6"/><rect class="qf" x="302" y="279" width="36" height="10" rx="2"/><rect class="qk" x="331" y="281" width="7" height="6"/><rect class="qh" x="300" y="272" width="34" height="7" rx="2"/>'
+      // lamba (ışığı: akşam, gece ve koyu temada)
+      + '<g class="ql' + (isikli ? ' qx' : '') + '"><circle cx="337" cy="232" r="150" fill="url(#ksHale)"/><path d="M323 224 L345 230 L380 298 H262Z" fill="url(#ksLamba)"/></g>'
+      + '<rect class="qn" x="344" y="294" width="24" height="5" rx="2.5"/><path class="wn" d="M356 294 V238 L343 222" stroke-width="3.5"/><circle class="qk" cx="356" cy="238" r="2.5"/><path class="qn" d="M327 208 L353 214 L346 230 L322 223Z"/><path d="M324 224 L345 230 q-11 7 -21 -6z" fill="#FFE39A"/>'
       // dizüstü
       + '<rect x="196" y="293" width="104" height="7" rx="2" fill="#0a303a" stroke="#70E4C0" stroke-width="2"/>'
       + '<rect x="226" y="226" width="92" height="66" rx="6" fill="#0a303a" stroke="#70E4C0" stroke-width="2.5"/>'
@@ -386,24 +409,36 @@
       + '<rect x="236" y="272" width="66" height="8" rx="3" fill="#70E4C0" opacity=".35">' + yaz(0.8) + '</rect>'
       + '<circle cx="272" cy="259" r="44" fill="url(#ksIsik)" opacity=".45"/>'
       // kol (yazıyor)
-      + '<path d="M128 254 L 160 284" stroke="#7FA7D9" stroke-width="12" stroke-linecap="round"/>'
-      + '<g>' + (hareket ? '<animateTransform attributeName="transform" type="rotate" dur=".55s" repeatCount="indefinite" values="0 160 284;-4 160 284;0 160 284"/>' : '') + '<path d="M160 284 L 206 292" stroke="#7FA7D9" stroke-width="10" stroke-linecap="round"/><circle cx="210" cy="292" r="5.5" fill="#E2B98F"/></g>'
+      + '<path class="wv" d="M128 254 L 160 284" stroke-width="12"/>'
+      + '<g>' + (hareket ? '<animateTransform attributeName="transform" type="rotate" dur=".55s" repeatCount="indefinite" values="0 160 284;-4 160 284;0 160 284"/>' : '') + '<path class="wv" d="M160 284 L 206 292" stroke-width="10"/><circle class="qt" cx="210" cy="292" r="5.5"/></g>'
+      // veli ve öğretmen (gövdeler; ellerindeki ekranlar gece katmanının üstünde çizilir)
+      + '<g transform="translate(48 0)"><path class="wi" d="M395 346 V384 M413 346 V384" stroke-width="8"/><path class="qm" d="M387 384 h12 v6 h-16 q0 -5 4 -6z M409 384 h12 q4 1 4 6 h-16z"/>'
+      + '<path class="qf" d="M386 302 C 386 284, 394 277, 404 277 C 414 277, 422 284, 422 302 L 426 350 H 382 Z"/><path class="qk" d="M398 278 l6 8 l6 -8z"/>'
+      + '<circle class="qc" cx="391" cy="253" r="6.5"/><circle class="qt" cx="404" cy="262" r="14"/><path class="qc" d="M389 265 C 386 246, 402 240, 416 247 C 421 251, 421 258, 419 263 C 413 254, 400 254, 394 262 q-2 6 -5 3z"/>'
+      + '<circle cx="411" cy="263" r="1.5" fill="#2A2630"/><path d="M408 270 q4 3 8 0" fill="none" stroke="#2A2630" stroke-width="1.4" stroke-linecap="round"/>'
+      + '<path class="wf" d="M418 297 L 438 306" stroke-width="8"/><circle class="qt" cx="440" cy="307" r="4.5"/></g>'
+      + '<path class="wi" d="M721 346 V384 M739 346 V384" stroke-width="8"/><path class="qm" d="M715 384 h12 v6 h-16 q0 -5 4 -6z M733 384 h12 v6 h-16 q0 -5 4 -6z"/>'
+      + '<path class="qn" d="M712 300 C 712 280, 718 266, 728 266 C 740 266, 746 280, 746 300 L 748 350 H 710 Z"/><path class="qk" d="M722 267 l6 9 l6 -9z"/>'
+      + '<circle cx="728" cy="250" r="14" fill="#C9966E"/><path class="qc" d="M714 251 C 712 236, 728 229, 740 237 L 743 247 C 735 242, 723 242, 717 253 q-3 2 -3 -2z"/>'
+      + '<g fill="none" stroke="#2A2630" stroke-width="1.6"><circle cx="722" cy="251" r="4"/><circle cx="733" cy="251" r="4"/><path d="M726 251 H729"/></g>'
+      // gece katmanı (yalnız koyu temada): lambadan uzaklaştıkça oda kararır
+      + '<rect class="qo" width="760" height="410" fill="url(#ksGece)"/>'
       // akış çizgileri
       + '<g fill="none" stroke="#70E4C0" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="0">'
       + '<path pathLength="1" d="' + L1 + '">' + ciz(0.8, 0.7) + '</path><path pathLength="1" d="' + L2 + '">' + ciz(3.1, 0.25) + '</path>'
       + '<path pathLength="1" d="' + L3 + '">' + ciz(4.9, 0.25) + '</path><path pathLength="1" d="' + L4 + '">' + ciz(6.5, 0.8) + '</path>'
       + '<path pathLength="1" d="' + L5 + '">' + ciz(7.6, 0.7) + '</path><path pathLength="1" d="' + L6 + '">' + ciz(7.6, 0.7) + '</path></g>'
       // kart 1: Bugün listesi
-      + '<g>' + bel(1.4) + '<g>' + kay(1.4, 10) + '<rect x="360" y="40" width="114" height="88" rx="12" fill="#0a303a" stroke="#70E4C0" stroke-width="2"/>'
+      + '<g>' + bel(1.4) + '<g>' + kay(1.4, 10) + '<rect class="qg" x="363" y="45" width="114" height="88" rx="12"/><rect x="360" y="40" width="114" height="88" rx="12" fill="#0a303a" stroke="#70E4C0" stroke-width="2"/>'
       + '<rect x="372" y="52" width="46" height="6" rx="3" fill="#70E4C0"/>'
       + '<rect x="392" y="70" width="70" height="7" rx="3" fill="#70E4C0" opacity=".35"/><rect x="392" y="88" width="58" height="7" rx="3" fill="#70E4C0" opacity=".35"/><rect x="392" y="106" width="64" height="7" rx="3" fill="#70E4C0" opacity=".35"/>'
       + tik(379, 73, 2.0) + tik(379, 91, 2.4) + tik(379, 109, 2.8) + '</g></g>'
       // kart 2: gidişat
-      + '<g>' + bel(3.2) + '<g>' + kay(3.2, 10) + '<rect x="496" y="40" width="114" height="88" rx="12" fill="#0a303a" stroke="#70E4C0" stroke-width="2"/>'
+      + '<g>' + bel(3.2) + '<g>' + kay(3.2, 10) + '<rect class="qg" x="499" y="45" width="114" height="88" rx="12"/><rect x="496" y="40" width="114" height="88" rx="12" fill="#0a303a" stroke="#70E4C0" stroke-width="2"/>'
       + '<rect x="508" y="52" width="40" height="6" rx="3" fill="#70E4C0"/><path d="M508 108 H598" stroke="#17414b" stroke-width="2"/>'
       + cubuk(512, 18, 3.6) + cubuk(533, 28, 3.85) + cubuk(554, 24, 4.1) + cubuk(575, 40, 4.35) + '</g></g>'
       // kart 3: güçlü yan
-      + '<g>' + bel(5.0) + '<g>' + kay(5.0, 10) + '<rect x="632" y="40" width="112" height="88" rx="12" fill="#0a303a" stroke="#F2C46B" stroke-width="2"/>'
+      + '<g>' + bel(5.0) + '<g>' + kay(5.0, 10) + '<rect class="qg" x="635" y="45" width="112" height="88" rx="12"/><rect x="632" y="40" width="112" height="88" rx="12" fill="#0a303a" stroke="#F2C46B" stroke-width="2"/>'
       + '<rect x="644" y="52" width="44" height="6" rx="3" fill="#F2C46B"/>'
       + '<g>' + (hareket ? '<animateTransform attributeName="transform" type="rotate" dur="' + T + 's" repeatCount="indefinite" values="0 688 92;0 688 92;72 688 92;72 688 92" keyTimes="' + kt([0, 5.4, 6.1, T]) + '"/>' : '')
       + '<path d="M688 70 L694 85 L710 86 L697 96 L702 112 L688 103 L674 112 L679 96 L666 86 L682 85 Z" fill="#F2C46B"/></g>'
@@ -412,20 +447,14 @@
       + '<g>' + bel(6.9, 0.3) + '<circle cx="549" cy="214" r="18" fill="#70E4C0"/><path d="M542 214 L556 206 M542 214 L556 222" stroke="#032027" stroke-width="2.4" stroke-linecap="round"/><circle cx="542" cy="214" r="3.4" fill="#032027"/><circle cx="557" cy="206" r="3.4" fill="#032027"/><circle cx="557" cy="222" r="3.4" fill="#032027"/>'
       + (hareket ? '<circle cx="549" cy="214" r="18" fill="none" stroke="#70E4C0" stroke-width="2"><animate attributeName="r" dur="' + T + 's" repeatCount="indefinite" values="18;18;34;34" keyTimes="' + kt([0, 7.2, 7.9, T]) + '"/><animate attributeName="opacity" dur="' + T + 's" repeatCount="indefinite" values="0;0;.9;0;0" keyTimes="' + kt([0, 7.2, 7.25, 7.9, T]) + '"/></circle>' : '') + '</g>'
       // veli: telefon elinde
-      + '<g transform="translate(48 0)"><circle cx="404" cy="262" r="14" fill="#E2B98F"/><path d="M390 262 C 388 246, 404 240, 416 248 C 420 252, 420 258, 418 262 C 412 254, 400 254, 394 262 Z" fill="#6B4A36"/>'
-      + '<path d="M386 300 C 386 284, 394 278, 404 278 C 414 278, 422 284, 422 300 L 426 350 H 382 Z" fill="#DDB869"/><path d="M394 350 V388 M414 350 V388" stroke="#2C4A6B" stroke-width="7" stroke-linecap="round"/>'
-      + '<path d="M420 296 L 438 306" stroke="#DDB869" stroke-width="8" stroke-linecap="round"/>'
-      + '<rect x="436" y="266" width="38" height="66" rx="8" fill="#0a303a" stroke="#70E4C0" stroke-width="2.5"/>'
+      + '<g transform="translate(48 0)"><rect x="436" y="266" width="38" height="66" rx="8" fill="#0a303a" stroke="#70E4C0" stroke-width="2.5"/>'
       + '<rect x="442" y="278" width="26" height="40" rx="4" fill="#70E4C0" opacity=".85">' + bel(8.3, 0.35) + '</rect>'
       + '<path d="M448 300 l4 4 l8 -9" fill="none" stroke="#032027" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + bel(8.6, 0.3) + '</path></g>'
       // öğretmen: tablet elinde
       + '<g><rect x="646" y="270" width="78" height="56" rx="7" fill="#0a303a" stroke="#70E4C0" stroke-width="2.5"/>'
       + '<rect x="654" y="278" width="62" height="40" rx="4" fill="#70E4C0" opacity=".85">' + bel(8.3, 0.35) + '</rect>'
       + '<g>' + bel(8.6, 0.3) + '<rect x="660" y="285" width="34" height="5" rx="2.5" fill="#032027"/><rect x="660" y="296" width="48" height="5" rx="2.5" fill="#032027" opacity=".6"/><rect x="660" y="307" width="40" height="5" rx="2.5" fill="#032027" opacity=".6"/></g>'
-      + '<circle cx="728" cy="250" r="14" fill="#C9966E"/><path d="M714 248 C 714 236, 728 230, 740 238 L 742 246 C 734 242, 722 242, 716 252 Z" fill="#2A2A2A"/>'
-      + '<g fill="none" stroke="#1A2326" stroke-width="1.6"><circle cx="722" cy="251" r="4"/><circle cx="733" cy="251" r="4"/><path d="M726 251 H729"/></g>'
-      + '<path d="M712 300 C 712 280, 718 266, 728 266 C 740 266, 746 280, 746 300 L 748 350 H 710 Z" fill="#7FA7D9"/><path d="M720 350 V388 M738 350 V388" stroke="#2C4A6B" stroke-width="7" stroke-linecap="round"/>'
-      + '<path d="M714 296 L 722 306" stroke="#7FA7D9" stroke-width="8" stroke-linecap="round"/></g>'
+      + '<path class="wn" d="M714 296 L 722 307" stroke-width="8"/><circle cx="722" cy="309" r="4.5" fill="#C9966E"/></g>'
       // akış ışıkları
       + nokta(L1, 0.8, 0.7) + nokta(L2, 3.1, 0.25) + nokta(L3, 4.9, 0.25) + nokta(L4, 6.5, 0.8) + nokta(L5, 7.6, 0.7) + nokta(L6, 7.6, 0.7)
       + '</svg>';
@@ -512,6 +541,23 @@
   }
 
 
+  /* Alt sayfa çizimleri (js/cekirdek/karsilamaciz.js): açılışta yüklenmez; tanıtım açıldıktan sonra boşta ya da ilk alt sayfada bir kez istenir. */
+  var cizSoz = null;
+  function cizYukle() {
+    return cizSoz || (cizSoz = new Promise(function (coz, ret) {
+      var e = el('script', { src: (CM.KOK || '') + 'js/cekirdek/karsilamaciz.js' });
+      e.onload = function () { if (CM.karsilamaCiz) coz(); else ret(); };
+      e.onerror = function () { cizSoz = null; if (e.parentNode) e.parentNode.removeChild(e); ret(); };
+      document.head.appendChild(e);
+    }));
+  }
+  /* Sayfa tamamen yüklendikten 1,5 sn sonra önden istenir: alt sayfaya geçildiğinde çizim hazır olur, açılışla yarışmaz. */
+  function cizOnden() {
+    if (CM.karsilamaCiz || cizSoz) return;
+    var f = function () { setTimeout(function () { if (!CM.karsilamaCiz) cizYukle().then(null, function () { /* çevrimdışı: çizimsiz */ }); }, 1500); };
+    if (document.readyState === 'complete') f(); else window.addEventListener('load', f, { once: true });
+  }
+
   var acik = false;
   function trTarih(s) {
     if (!s) return '';
@@ -567,11 +613,18 @@
       ic.appendChild(ekran);
 
       /* ---- ortak parçalar ---- */
-      function baslik(ust, h, alt) {
-        var k = el('header', { class: 'ks-sayfa-bas' });
-        if (ust) k.appendChild(el('p', { class: 'ks-ust-etiket' }, ust));
-        k.appendChild(el('h1', { class: 'ks-h1', tabindex: '-1' }, h));
-        if (alt) k.appendChild(el('p', { class: 'ks-ana' }, alt));
+      /* ciz: alt sayfanın başlık çizimi (süs). Kutunun yeri baştan ayrılıdır (CSS: .ks-res, 3/2); çizim dosyası tembel gelir, gelmezse kutu boş kalır. */
+      function baslik(ust, h, alt, ciz) {
+        var k = el('header', { class: 'ks-sayfa-bas' }), y = ciz ? el('div', { class: 'ks-bas-yazi' }) : k;
+        if (ust) y.appendChild(el('p', { class: 'ks-ust-etiket' }, ust));
+        y.appendChild(el('h1', { class: 'ks-h1', tabindex: '-1' }, h));
+        if (alt) y.appendChild(el('p', { class: 'ks-ana' }, alt));
+        if (ciz) {
+          var r = el('div', { class: 'ks-res', 'aria-hidden': 'true' });
+          k.classList.add('ks-resli'); k.appendChild(y); k.appendChild(r);
+          if (CM.karsilamaCiz) r.innerHTML = CM.karsilamaCiz(ciz);
+          else cizYukle().then(function () { r.innerHTML = CM.karsilamaCiz(ciz); }, function () { /* çizimsiz kalır */ });
+        }
         return k;
       }
       function bolum(h2, sinif) { var s = el('section', { class: 'ks-bolum' + (sinif ? ' ' + sinif : '') }); if (h2) s.appendChild(el('h2', null, h2)); return s; }
@@ -839,7 +892,7 @@
       };
 
       CIZ.sinav = function (s) {
-        s.appendChild(baslik('Sınavlar', 'Hangi sınava hazırlanıyorsun?', 'Masada sekiz sınav grubu var. Sınavına dokun: oturumları, süreleri, soru sayılarını, yanlış kuralını ve yaklaşan tarihleri gör. Bilgiler resmî takvimden alınır.'));
+        s.appendChild(baslik('Sınavlar', 'Hangi sınava hazırlanıyorsun?', 'Masada sekiz sınav grubu var. Sınavına dokun: oturumları, süreleri, soru sayılarını, yanlış kuralını ve yaklaşan tarihleri gör. Bilgiler resmî takvimden alınır.', 'sinav'));
         var cipler = el('div', { class: 'ks-cipler', role: 'group', 'aria-label': 'Sınav seç' });
         var ayrinti = el('div', { class: 'ks-sinav-ayrinti', 'aria-live': 'polite' });
         var secili = null, cipD = {};
@@ -925,7 +978,7 @@
       function rolSayfa(kod) {
         return function (s) {
           var r = rolBul(kod), ek = ROL_EK[kod] || {};
-          s.appendChild(baslik(r.ad, r.baslik, ek.neden));
+          s.appendChild(baslik(r.ad, r.baslik, ek.neden, kod));
           var iki = el('div', { class: 'ks-iki' });
           var b1 = bolum('Neler yapar?'); b1.appendChild(maddeler(r.m)); iki.appendChild(b1);
           var b2 = bolum('Nasıl başlanır?'); b2.appendChild(adimlar(ek.adim || [])); iki.appendChild(b2);
@@ -939,7 +992,7 @@
       ROLLER.forEach(function (r) { CIZ[r.kod] = rolSayfa(r.kod); });
 
       CIZ.soz = function (s) {
-        s.appendChild(baslik('Sözümüz', 'Bu masa kimseye satılmaz', 'Masadayım’ı neden böyle kurduğumuzu, her sözün arkasındaki nedenle birlikte anlatıyoruz.'));
+        s.appendChild(baslik('Sözümüz', 'Bu masa kimseye satılmaz', 'Masadayım’ı neden böyle kurduğumuzu, her sözün arkasındaki nedenle birlikte anlatıyoruz.', 'soz'));
         var ul = el('ul', { class: 'ks-soz-liste' });
         SOZ.forEach(function (x, i) { ul.appendChild(el('li', { class: 'ks-kart' }, el('h3', null, x), el('p', null, SOZ_NEDEN[i] || ''))); });
         s.appendChild(ul);
@@ -1039,6 +1092,7 @@
       })();
       var ilk = o.sayfa || (o.rol && o.rol !== 'ogrenci' && CIZ[o.rol] ? o.rol : 'ana');
       sayfaAc(ilk, true);
+      cizOnden();
     });
   };
 
