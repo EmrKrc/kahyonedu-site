@@ -1314,8 +1314,6 @@ details.ac-kapaniyor > :not(summary){animation:acCik .24s cubic-bezier(.4,0,1,1)
 input[type="date"],input[type="time"],input[type="datetime-local"],input[type="month"],input[type="week"]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date-and-time-value,input[type="datetime-local"]::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
 input[type="number"],select,textarea{max-width:100%;min-width:0;box-sizing:border-box}
-/* Anahtar (aç/kapa): görünür boy 52×32 kalır, dokunma alanı 44 px'e uzar */
-.anahtar::after{content:"";position:absolute;left:-2px;right:-2px;top:-6px;bottom:-6px}
 
 /* 15.12 · açılır kartlarda dar metin, boş sağ yok: çok paragraflı kutu geniş kartta iki sütuna yayılır; kural kutuları geniş kartta iki sütun */
 .akordeon.ac-cok{container-type:inline-size}
