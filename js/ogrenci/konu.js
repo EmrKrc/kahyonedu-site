@@ -11,7 +11,8 @@
   var odakKonu = null;      // çizimden sonra kaydırılıp odaklanacak konu
   var vurguKonu = null;     // başka ekrandan "konuya git" ile gelinen, vurgulanan konu
   var aramaMetni = '';
-  var gecerliOnbellek = null;
+  var gecerliOnbellek = null, gecerliAlt = -1;
+  var acikAlt = {};           // açık "Çalışma alt konuları" satırları (resmî başlık kimliği → true); yenilemede korunur
 
   /* ════════ ortak yardımcılar ════════ */
   /* Türkçe harfe duyarsız arama anahtarı. */
@@ -51,10 +52,13 @@
   };
   /* Aktif derslerin görünen (gizlenmemiş) konuları: {id: {id, ad, ders, dersAd, unite, ozel}} */
   takip.gecerliKonular = function () {
-    if (gecerliOnbellek && S.konuHazir && S.hazir) return gecerliOnbellek;
+    if (gecerliOnbellek && S.konuHazir && S.hazir && gecerliAlt === S.altSurum()) return gecerliOnbellek;
     var m = {};
+    // AGS ÖABT alanı seçiliyken alt konu dosyası henüz inmediyse arkada iner (inmezse hiçbir şey değişmez); inince bir sonraki çizimde alt konular da geçerli sayılır.
+    try { var pr = V.al('profil', {}) || {}; if (pr.program === 'ags' && pr.brans && !S.altHazir) S.altYukle(); } catch (e) { /* yok say */ }
     S.tumKonular().forEach(function (k) { m[k.id] = k; });
-    if (S.konuHazir && S.hazir) gecerliOnbellek = m;
+    S.altTum().forEach(function (k) { if (!m[k.id]) m[k.id] = k; });   // ÖABT çalışma alt konuları (inmediyse boş): işaretlenebilir, tekrar listesine girebilir
+    if (S.konuHazir && S.hazir) { gecerliOnbellek = m; gecerliAlt = S.altSurum(); }
     return m;
   };
   if (V && V.dinle) V.dinle(function (ad) { if (ad === 'profil' || ad === 'ozelKonular' || ad === 'gizliKonular' || ad === '*') gecerliOnbellek = null; });
@@ -137,7 +141,7 @@
     if (konu.ozel) {
       dugme('Adını düzelt', { tur: 'sade', simge: 'kalem', tikla: yap(function () { ozelPencere(ders, konu); }) });
       dugme('Bu konuyu sil', { tur: 'sade', simge: 'cop', tikla: yap(function () { ozelSil(konu); }) });
-    } else dugme('Bu konuyu gizle', { tur: 'sade', tikla: yap(function () { gizle(konu); }) });
+    } else if (!konu.alt) dugme('Bu konuyu gizle', { tur: 'sade', tikla: yap(function () { gizle(konu); }) });
     if (h === 2 && !k.el) bilgiler.push(el('p', { class: 'ikincil' }, 'Tekrar aralığı 60 günü geçti; bu konu pekişti, tekrar listesinden çıktı.'));
     if (h < 2) bilgiler.push(el('p', { class: 'ikincil' }, 'Pekişti durumu tekrarlarla kendiliğinden gelir. Konuyu biliyorsan doğrudan işaretleyebilirsin; geri alınabilir.'));
     p = ui.pencere({ baslik: konu.ad, icerik: [el('div', { class: 'yigin sik' }, bilgiler), el('div', { class: 'yigin sik' }, D)], eylemler: [{ ad: 'Kapat', tur: 'ikinci' }] });
@@ -189,8 +193,9 @@
   }
 
   /* ---------- ders görünümü ---------- */
-  function konuSatir(konu, ders, K, basari, bugun) {
+  function konuSatir(konu, ders, K, basari, bugun, ek) {
     var k = K[konu.id], h = k ? Math.min(2, +k.d || 0) : 0, alt = [durumAd(h)];
+    if (ek) alt.push(ek);
     if (h > 0 && k.son) alt.push('son ' + T.goreli(k.son));
     var ty = tekrarYazi(k, bugun); if (ty) alt.push(ty);
     if (basari[konu.id]) alt.push('testlerde ' + yuzde(basari[konu.id]));
@@ -206,6 +211,26 @@
         el('span', { class: 'satir-alt' }, alt.join(' · '))),
       zamani ? ui.rozet('Tekrar', 'sari') : null);
   }
+  /* "Çalışma alt konuları": resmî başlığın altında açılır satır. Alt konular işaretlenebilir (aynı durumlar), ama ilerleme yüzdesine girmez. */
+  function altBlok(konu, ders, K, basari, bugun) {
+    var G = S.altGruplar(ders, konu.id);
+    if (!G.length) return null;
+    var say = 0, bitti = 0;
+    G.forEach(function (g) { g.konular.forEach(function (x) { say++; if (K[x.id] && K[x.id].d > 0) bitti++; }); });
+    var det = el('details', { class: 'tk-alt', open: !!acikAlt[konu.id] },
+      el('summary', { class: 'tk-alt-ozet' },
+        el('span', { class: 'tk-alt-yaz' }, el('span', 'Çalışma alt konuları')),
+        el('span', { class: 'ikincil rakam' }, bitti + ' / ' + say), ui.simge('okasagi', { boyut: 18 })));
+    det.addEventListener('toggle', function () { if (det.open) acikAlt[konu.id] = true; else delete acikAlt[konu.id]; });
+    var ic = el('div', { class: 'tk-alt-ic' });
+    G.forEach(function (g) {
+      ic.appendChild(el('div', { class: 'tk-alt-grup' },
+        el('div', { class: 'tk-alt-baslik' }, G.length > 1 && g.b ? el('b', g.b) : null, g.k === 'kilavuz' ? ui.rozet(g.etiket, 'mavi') : null),
+        el('div', { class: 'liste' }, g.konular.map(function (x) { return konuSatir(x, ders, K, basari, bugun); }))));
+    });
+    det.appendChild(ic);
+    return det;
+  }
   function dersGorunum(ders, K, basari, bugun) {
     var d = S.dersler().filter(function (x) { return x.kod === ders; })[0], a = S.konuAgaci(ders);
     var kutu = el('div', { class: 'yigin genis tk-agac' });
@@ -218,9 +243,12 @@
       bas.appendChild(ui.cubuk((cal + pek) / toplam, { etiket: 'İlerleme: ' + toplam + ' konudan ' + (cal + pek) + ' tanesi çalışıldı' }));
       bas.appendChild(el('p', { class: 'ikincil' }, (toplam - cal - pek) + ' başlanmadı · ' + cal + ' çalışıldı · ' + pek + ' pekişti'));
     }
-    if (a && (a.kaynak || a.kaynakNotu)) bas.appendChild(el('p', { class: 'ikincil tk-kaynak' }, el('b', 'Kaynak: '), [a.kaynak, a.kaynakNotu].filter(Boolean).join('. ')));
+    var altVar = S.altTum().some(function (x) { return x.ders === ders; });   // ÖABT çalışma alt konuları indi mi
+    if (a && (a.kaynak || a.kaynakNotu)) bas.appendChild(el('p', { class: 'ikincil tk-kaynak' }, el('b', 'Kaynak: '),
+      altVar ? [a.kaynak, 'Başlıklar ve yüzdeler kılavuzdaki ÖABT tablosundandır'].filter(Boolean).join('. ') : [a.kaynak, a.kaynakNotu].filter(Boolean).join('. ')));
+    if (altVar) bas.appendChild(el('p', { class: 'ikincil tk-alt-not' }, 'Alt konuları hazırlık için biz ekledik; resmî liste ana başlıklardır.'));
     if (!a || !toplam) bas.appendChild(ui.kutu('ipucu', 'Bu derste hazır konu listesi yok', 'Kendi konularını ekleyip aynı şekilde takip edebilirsin.'));
-    else if (toplam <= 10) bas.appendChild(ui.kutu('resmi', 'Kılavuzda ' + toplam + ' ana başlık var', 'Alt konularını “Konu ekle” ile listene katabilirsin.'));
+    else if (toplam <= 10) bas.appendChild(ui.kutu('resmi', 'Kılavuzda ' + toplam + ' ana başlık var', altVar ? 'Her başlığın altında çalışma alt konularını bulursun.' : 'Alt konularını “Konu ekle” ile listene katabilirsin.'));
     bas.appendChild(el('div', { class: 'dugmeler' },
       ui.dugme('Konu ekle', { tur: 'ikinci', simge: 'arti', tikla: function () { ozelPencere(ders, null); } }),
       CM.ekran.var('test') ? ui.dugme('Test kaydı gir', { tur: 'sade', simge: 'test', tikla: function () { CM.ekran.git('test', { ders: ders }); } }) : null));
@@ -233,6 +261,9 @@
       degisti: function (v) { suzgec = v; yenile(); var c = document.querySelector('#ekranKap .tk-agac .cip[aria-pressed="true"]'); if (c) { try { c.focus({ preventScroll: true }); } catch (e) { /* yok say */ } } }
     }));
     var gorunen = 0, sz = toplam > 8 ? suzgec : 'hepsi';
+    // Odak/vurgu bir alt konuya gidiyorsa onun satırı açık gelir; ÖABT dersinde alt konu dosyası gerektiğinde iner (inmezse ekran eskisi gibi kalır).
+    [odakKonu, vurguKonu].forEach(function (id) { var ak = id ? S.altKonu(id) : null; if (ak && ak.ders === ders) acikAlt[ak.ana] = true; });
+    if (/^oabt-/.test(ders) && !S.altHazir) S.altYukle().then(function (ok) { if (ok && CM.ekran.aktif && CM.ekran.aktif() === 'konu') yenile(); });
     a.uniteler.forEach(function (u) {
       var L = u.konular.filter(function (x) { var h = K[x.id] ? Math.min(2, +K[x.id].d || 0) : 0; return sz === 'hepsi' || String(h) === sz; });
       if (!L.length) return;
@@ -241,7 +272,11 @@
       kutu.appendChild(el('section', { class: 'kart tk-unite' },
         el('div', { class: 'kart-ust' }, el('h3', u.ad),
           el('span', { class: 'sira' }, u.konuKaynagi === 'yaygin' ? ui.rozet('yaygın sınıflandırma') : null, el('span', { class: 'ikincil rakam' }, bitti + ' / ' + u.konular.length))),
-        el('div', { class: 'liste' }, L.map(function (x) { return konuSatir(x, ders, K, basari, bugun); }))));
+        el('div', { class: 'liste' }, L.map(function (x) {
+          var a = altBlok(x, ders, K, basari, bugun);
+          if (!a) return konuSatir(x, ders, K, basari, bugun);
+          return el('div', { class: 'tk-konu-blok' }, konuSatir(x, ders, K, basari, bugun, x.yuzde != null ? 'sınavda yaklaşık %' + x.yuzde : null), a);
+        }))));
     });
     if (!gorunen) kutu.appendChild(el('p', { class: 'ikincil' }, 'Bu süzgece uyan konu yok.'));
     // gizlenenler

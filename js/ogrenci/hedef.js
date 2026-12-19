@@ -176,6 +176,22 @@
     return kart;
   }
 
+  /* AGS: alanını ara/seç (kurulum ve Ayarlar'daki seçiciyle aynı). Seçim yalnız bu alanları profile yazar; puan türü alana göre gelir. */
+  function alanKart(a, yenile) {
+    var p = profil(), ad = null;
+    if (p.bransDurum === 'oabt' || (!p.bransDurum && p.brans)) (a.program.branslar || []).forEach(function (b) { if (b.kod === p.brans) ad = b.ad; });
+    else ad = CM.ilkgun && CM.ilkgun.alanAd ? CM.ilkgun.alanAd(p) : null;
+    var t = CM.ilkgun.taslak(), kutu = CM.ilkgun.alanSecici(t, function () {
+      V.degistir('profil', function (x) { x.brans = t.brans || null; x.bransDurum = t.bransDurum || null; x.dilAlani = t.dilAlani || null; if (t.puanTuru) x.puanTuru = t.puanTuru; }, {}).then(yenile).then(function () {
+        setTimeout(function () { var s = document.querySelector('.gd-alan summary'); if (s) { try { s.focus({ preventScroll: true }); } catch (e) { /* yok say */ } } }, 60);   // klavye odağı sayfa başına düşmesin
+      });
+    });
+    if (!kutu) return null;
+    return el('div', { class: 'gd-alan' }, ui.kart(ui.baslik('hedef', 'Alanın'),
+      el('p', { class: 'ikincil' }, ad ? 'Seçtiğin alan: ' + ad : 'Alanını seçersen puan türün ve ders listen ona göre gelir.'),
+      ui.akordeon(ad ? 'Alanını değiştir' : 'Alanını seç', kutu, { acik: !ad })));
+  }
+
   function notKart(a) {
     var N = (a.program.notlar || []).filter(function (n) { return typeof n === 'string' && /baraj|taban|en az|ham puan|OBP|ÖBP|başarı sırası/i.test(n); });
     if (!N.length) return null;
@@ -203,6 +219,7 @@
       durustKutu(a));
     kap.appendChild(ust);
     if (a.alanGerekli) kap.appendChild(ui.kutu('dikkat', 'Alanını seç', el('div', { class: 'yigin sik' }, el('p', 'Seçersen yalnız senin testlerin listelenir.'), el('div', ui.dugme('Ayarlara git', { sinif: 'kucuk', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } })))));
+    if (a.program.kod === 'ags' && CM.ilkgun && CM.ilkgun.alanSecici && CM.sinav.program('ags')) { var ak = alanKart(a, yenile); if (ak) kap.appendChild(ak); }
     kap.appendChild(el('div', { class: 'izgara iki gd-ust-hiza' },
       el('div', { class: 'yigin genis' }, hedefKart(a, durum, yenile)),
       el('div', { class: 'yigin genis' }, agirlikKart(a, yenile))));

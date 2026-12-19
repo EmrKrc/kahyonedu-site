@@ -32,7 +32,7 @@
   }
   function profilKart() {
     var p = profil(), prog = S.program(p.program), akt = prog ? S.aktif() : null, st = S.siradakiTarih();
-    var sinavAlt = !S.hazir ? 'Sınav bilgileri yüklenemedi.' : prog ? [akt && akt.alan ? akt.alan.ad : null, akt && akt.branslar.length ? akt.branslar.map(function (b) { return b.ad; }).join(', ') : null, akt ? akt.dersler.length + ' ders' : null].filter(Boolean).join(' · ') : 'Henüz seçilmedi';
+    var sinavAlt = !S.hazir ? 'Sınav bilgileri yüklenemedi.' : prog ? [akt && akt.alan ? akt.alan.ad : null, akt && akt.branslar.length ? akt.branslar.map(function (b) { return b.ad; }).join(', ') : CM.ilkgun.alanAd(p), akt ? akt.dersler.length + ' ders' : null].filter(Boolean).join(' · ') : 'Henüz seçilmedi';
     return el('section', { class: 'kart', id: 'bolum-profil', 'aria-label': 'Profil' },
       ui.baslik('kisi', 'Profil', { tabindex: '-1' }),
       el('div', { class: 'liste' },
