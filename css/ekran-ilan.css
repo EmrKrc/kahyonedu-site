@@ -20,7 +20,8 @@
 .il-not{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:.9375rem;color:var(--yazi2)}
 .il-daha{justify-content:center}
 .il-kart{background:var(--yuzey);border:1px solid var(--cizgi);border-left:4px solid var(--kenar);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0}
-.il-kart.il-s-aday{border-left-color:var(--vurgu)}
+.il-kart details.il-ayrinti[open]{background:var(--alinti)}
+.il-kart.il-s-aday{border-left-color:var(--iyi,var(--vurgu))}
 .il-kart.il-s-oku,.il-kart.il-s-duzeltme,.il-kart.il-s-iptal{border-left-color:var(--sari-dolgu)}
 .il-kart.il-s-kacti,.il-kart.il-s-eksik{border-left-color:var(--kirmizi)}
 .il-kart.il-s-bilgi{border-left-color:var(--mavi)}
@@ -41,7 +42,7 @@
 .il-neden{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:var(--r2);border:1px solid var(--cizgi);border-left:4px solid var(--il-n);background:var(--il-nz);line-height:1.45}
 .il-neden .ik{flex:none;margin-top:1px;color:var(--il-n)}
 .il-neden > span{min-width:0;overflow-wrap:anywhere}
-.il-n-iyi{--il-n:var(--vurgu-yazi);--il-nz:var(--vurgu-zemin)}
+.il-n-iyi{--il-n:var(--iyi,var(--vurgu-yazi));--il-nz:var(--iyi-zemin,var(--vurgu-zemin))}
 .il-n-kotu{--il-n:var(--kirmizi);--il-nz:var(--kirmizi-zemin)}
 .il-n-oku{--il-n:var(--sari);--il-nz:var(--sari-zemin)}
 .il-n-bilgi{--il-n:var(--mavi);--il-nz:var(--mavi-zemin)}
@@ -51,7 +52,7 @@
 .il-sayi b{font-size:1.75rem;line-height:1.1;color:var(--il-n)}
 .il-sayi span{font-size:.875rem;line-height:1.3;overflow-wrap:anywhere}
 .il-sayi[aria-pressed="true"]{background:var(--il-nz);border-color:var(--il-n)}
-.il-sayi-iyi{--il-n:var(--vurgu-yazi);--il-nz:var(--vurgu-zemin)}
+.il-sayi-iyi{--il-n:var(--iyi,var(--vurgu-yazi));--il-nz:var(--iyi-zemin,var(--vurgu-zemin))}
 .il-sayi-oku{--il-n:var(--sari);--il-nz:var(--sari-zemin)}
 .il-sayi-kotu{--il-n:var(--kirmizi);--il-nz:var(--kirmizi-zemin)}
 .il-ozet p{margin:0}
@@ -107,7 +108,7 @@
 .il-g > span{min-width:0;overflow-wrap:anywhere}
 .il-g-kotu > .ik{color:var(--kirmizi)}
 .il-g-oku > .ik{color:var(--sari)}
-.il-g-iyi > .ik{color:var(--vurgu-yazi)}
+.il-g-iyi > .ik{color:var(--iyi,var(--vurgu-yazi))}
 .il-g-bilgi > .ik{color:var(--mavi)}
 .il-alanlar{margin:0;display:grid;gap:0;font-size:.9375rem}
 .il-alan{display:grid;grid-template-columns:minmax(96px,34%) 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--cizgi)}

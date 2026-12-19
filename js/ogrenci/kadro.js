@@ -305,7 +305,7 @@
         el('b', 'Nitelik kodları (kılavuzdaki açıklamaları)'),
         el('dl', K.map(function (kod) {
           var n = N[kod];
-          return el('div', { class: 'ka-nit-sat' }, el('dt', kod + (n && n.s ? ' · ' + n.s : '')), el('dd', n ? (n.m || 'Açıklama yok.') : 'Bu kod için açıklama gelmedi; kılavuza bak.'));
+          return el('div', { class: 'ka-nit-sat' }, el('dt', kod + (n && n.s ? ' · ' + (SEVIYE_AD[n.s] || n.s) : '')), el('dd', n ? (n.m || 'Açıklama yok.') : 'Bu kod için açıklama gelmedi; kılavuza bak.'));
         }))) : el('p', { class: 'ikincil' }, 'Bu kadroda nitelik kodu yok.'),
       el('p', { class: 'ikincil' }, 'Bu bir ön eleme değil, yardımcı bir okumadır. Şartı tutup tutmadığın kılavuzdaki metinle belli olur.'));
   }
