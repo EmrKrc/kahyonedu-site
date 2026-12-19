@@ -1,7 +1,8 @@
 /* Kahyon Çalışma Masası · Yanlış defteri — "4 durak" (bugün → 1 gün → 1 hafta → 1 ay), fotoğraf, neden, tahmin.
-   Kayıt (yanlislar[]): {id, tarih, ders, konu|null, neden, not, cozuldu:'ISO'|null, test?, adet?, tahminTest?,
+   Kayıt (yanlislar[]): {id, tarih, ders, konu|null, neden, not, cozuldu:'ISO'|null, test?, adet?, tahminTest?, eminTest?,
      durak:{i:0..3|4, sonraki:'ISO'|null, f:{s,z,n,l}|null}   // yoksa eski kayıt: 1. durak, bugün sırada (FSRS-5, fsrs.js)
      foto?:'kimlik' (görüntü yalnız bu cihazda, CM.veri.foto), benzer?:'kaynak, sayfa', tahminSay?}
+   neden:'emin' = DOĞRU yapılmış ama emin olunmamış soru: aynı duraklardan geçer; yanlış DEĞİLDİR (neden dağılımı, analiz, karne, rozet, oda kutusu saymaz; net değişmez).
    Masa soruyu çözmez, benzer soru üretmez, fotoğrafı yorumlamaz: öğrenci kendi sorusunu zamanında yeniden çözer. */
 (function () {
   'use strict';
@@ -24,6 +25,8 @@
   function gunYaz(iso) { return T.trTarih(iso, { gun: true }); }
   function yuvarla(f) { return f ? { s: Math.round(f.s * 1000) / 1000, z: Math.round(f.z * 1000) / 1000, n: f.n, l: f.l, son: f.son } : null; }
   function baslik(y) { return konuAd(y.konu) || dersAd(y.ders); }
+  function eminMi(y) { return !!y && y.neden === 'emin'; }
+  takip.eminMi = eminMi;
 
   /* ════════ fotoğraf: yalnız bu cihazda, sıkıştırılmış ════════ */
   var FOTO_SINIR = 200000;      // data: adresi en çok bu kadar karakter (yaklaşık 150 KB)
@@ -115,7 +118,8 @@
     });
     L.sort(function (a, b) { return a.d.sonraki < b.d.sonraki ? -1 : a.d.sonraki > b.d.sonraki ? 1 : a.d.i - b.d.i; });
     var tavan = CM.destek && CM.destek.isTavani ? CM.destek.isTavani(SINIR) : SINIR;     // günün türüne uyar (rahat · yoğun)
-    return { liste: din ? [] : L.slice(0, tavan), sirada: din ? L : L.slice(tavan), toplam: L.length, dinlenme: din };
+    var bas = din ? [] : L.slice(0, tavan);
+    return { liste: bas, sirada: din ? L : L.slice(tavan), toplam: L.length, dinlenme: din, emin: bas.filter(function (x) { return eminMi(x.y); }).length };
   };
 
   /* Kaydı değiştirir, "Geri al" sunar. fn(kayit) kaydı yerinde düzenler. */
@@ -156,14 +160,14 @@
   }
 
   function eylemAlani(y, d) {
-    var ad = baslik(y);
+    var ad = baslik(y), em = eminMi(y);
     if (d.i === 0) {
       var benzer = ui.girdi({ deger: y.benzer || '', en: 80, yer: 'Örnek: Soru bankası, sayfa 34, soru 12', 'aria-label': 'Kitabından benzer soru: kaynak ve sayfa' });
       var kitapKutu = CM.kaynak ? CM.kaynak.cipler(benzer, function () { return y.ders || null; }, ', sayfa ') : null;
       return el('div', { class: 'yigin sik' },
-        el('p', { class: 'ikincil' }, 'Bugün: doğru çözümü öğren, hatanın nedenini seç.'),
+        el('p', { class: 'ikincil' }, em ? 'Bugün: çözümüne bir kez daha bak; neden emin olamadığını bul.' : 'Bugün: doğru çözümü öğren, hatanın nedenini seç.'),
         ui.alan('Kitabından bu konuya benzer bir soru bul, sayfasını yaz (isteğe bağlı)', el('div', { class: 'yigin sik' }, benzer, kitapKutu), { ipucu: 'Soruyu sen seçersin; masa soru önermez. Kaynak kitaplarımdan seçince adı yazılır, sayfayı sen eklersin. Yarın hem kendi sorunu hem bunu çözebilirsin.' }),
-        ui.dugme('Doğrusunu öğrendim', { tur: 'ana', simge: 'tik', etiket: ad + ': doğrusunu öğrendim', tikla: function () {
+        ui.dugme(em ? 'Çözümüne baktım' : 'Doğrusunu öğrendim', { tur: 'ana', simge: 'tik', etiket: ad + (em ? ': çözümüne baktım' : ': doğrusunu öğrendim'), tikla: function () {
           var b = benzer.value.replace(/\s+/g, ' ').trim().slice(0, 80);
           isle(y, 'oku', b);
         } }));
@@ -171,7 +175,7 @@
     return el('div', { class: 'yigin sik' },
       el('p', { class: 'ikincil' }, 'Bu soruyu kitaba ya da çözüme bakmadan yeniden çöz, sonra nasıl geçtiğini seç.'),
       el('div', { class: 'tk-derece', role: 'group', 'aria-label': ad + ': yeniden çözme sonucu' },
-        ui.dugme('Yine yanlış', { tur: 'ikinci', etiket: ad + ': yine yanlış yaptım', tikla: function () { isle(y, 1); } }),
+        ui.dugme(em ? 'Yapamadım' : 'Yine yanlış', { tur: 'ikinci', etiket: ad + (em ? ': bu kez yapamadım' : ': yine yanlış yaptım'), tikla: function () { isle(y, 1); } }),
         ui.dugme('Zor çözdüm', { tur: 'ikinci', etiket: ad + ': zor çözdüm', tikla: function () { isle(y, 2); } }),
         ui.dugme('Çözdüm', { tur: 'ikinci', simge: 'tik', etiket: ad + ': çözdüm', tikla: function () { isle(y, 3); } }),
         ui.dugme('Kolay çözdüm', { tur: 'ikinci', etiket: ad + ': kolay çözdüm', tikla: function () { isle(y, 4); } })),
@@ -194,10 +198,10 @@
     var bugun = T.bugun(), d = durakGuncel(y, bugun), ad = baslik(y), alt = [];
     if (konuAd(y.konu)) alt.push(dersAd(y.ders));
     alt.push(T.gecerli(gunu(y)) ? T.trTarih(gunu(y), { yil: gunu(y).slice(0, 4) !== bugun.slice(0, 4) }) : '');
-    if (y.adet > 1) alt.push(y.adet + ' yanlış');
+    if (y.adet > 1) alt.push(y.adet + (eminMi(y) ? ' doğru' : ' yanlış'));
     var sira = d.sonraki ? (d.sonraki <= bugun ? 'Bugün sırada' : 'Sıradaki: ' + F.DURAK[d.i].ad + ' durağı · ' + gunYaz(d.sonraki)) : 'Sınavdan önce başka durak yok';
     return el('div', { class: 'tk-yanlis', data: { id: y.id } },
-      el('div', { class: 'sira ara' }, el('h3', ad), ui.rozet(nedenAd(y.neden) || 'Neden yok', y.neden === 'bilgi' ? 'mavi' : 'sari')),
+      el('div', { class: 'sira ara' }, el('h3', ad), eminMi(y) ? ui.rozet('Doğru · emin değildim', 'iyi') : ui.rozet(nedenAd(y.neden) || 'Neden yok', y.neden === 'bilgi' ? 'mavi' : 'sari')),
       el('p', { class: 'ikincil' }, alt.filter(Boolean).join(' · ')),
       y.not ? el('p', { class: 'tk-yanlis-not' }, y.not) : null,
       y.foto ? fotoKutu(y.foto, ad) : null,
@@ -274,7 +278,9 @@
     k = k || { ders: '', konu: '', neden: 'bilgi', not: '', tarih: bugun };
     var konu = takip.konuSecim(k.ders || '', k.konu || '');
     var ders = takip.dersSecim({ secili: k.ders || '', bosAd: 'Ders seç', degisti: function (v) { konu.dersDegisti(v); } });
-    var neden = ui.cipSecim({ etiket: 'Neden', secenekler: takip.NEDEN, secili: nedenAd(k.neden) ? k.neden : 'bilgi' });
+    /* Teste bağlı kayıtta (yanlış sayısı / tahmin) tür değişmez; öbürlerinde "doğru ama emin değildim" de seçilebilir. */
+    var emOlur = !k.test && !k.tahminTest;
+    var neden = ui.cipSecim({ etiket: 'Neden', secenekler: emOlur ? takip.NEDEN.concat([['emin', 'Doğru ama emin değildim']]) : takip.NEDEN, secili: nedenAd(k.neden) || (emOlur && eminMi(k)) ? k.neden : 'bilgi' });
     var not = ui.metinAlani({ deger: k.not || '', satir: 3, en: 300, yer: 'Kısa not: nerede takıldın, doğrusu neydi?' });
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
     var foto = fotoAlani(k, hata);
@@ -301,11 +307,11 @@
       }).then(function (devam) {
         if (devam === false) return false;
         if (!yeni && k.test) return V.degistir('testler', function (L) { L.forEach(function (x) { if (x && x.id === k.test) x.neden = v.neden; }); }, []);
-      }).then(function (devam) { if (devam === false) return false; if (yeni && typeof k.eklendi === 'function') k.eklendi(); ui.bildir(yeni ? 'Yanlış defterine eklendi.' : 'Kayıt düzeltildi.'); yenile(); takip.sonra(takip.kuralTeklifi); });
+      }).then(function (devam) { if (devam === false) return false; if (yeni && typeof k.eklendi === 'function') k.eklendi(); ui.bildir(!yeni ? 'Kayıt düzeltildi.' : v.neden === 'emin' ? 'Tekrar listene girdi. Yanlış sayılmaz, netin değişmez.' : 'Yanlış defterine eklendi.'); yenile(); takip.sonra(takip.kuralTeklifi); });
     } });
     ui.pencere({
       baslik: yeni ? 'Yanlış ekle' : 'Yanlış kaydını düzelt',
-      icerik: [ui.alan('Ders', ders), ui.alan('Konu (isteğe bağlı)', konu), ui.alan('Neden', neden), ui.alan('Not (isteğe bağlı)', not), foto.oge, hata],
+      icerik: [ui.alan('Ders', ders), ui.alan('Konu (isteğe bağlı)', konu), ui.alan('Neden', neden, emOlur ? { ipucu: 'Doğru yaptın ama emin değildiysen sondakini seç: yanlış sayılmaz, netin değişmez; yalnız yeniden önüne gelir.' } : null), ui.alan('Not (isteğe bağlı)', not), foto.oge, hata],
       eylemler: eylemler
     });
   };
@@ -424,12 +430,13 @@
     sag.appendChild(ui.akordeon('Dört durak nasıl çalışır?', [
       el('p', 'Bir yanlışı bir kez görmek yetmez. Her kayıt dört durakta yeniden önüne gelir: bugün doğrusunu öğrenirsin; 1 gün, 1 hafta ve 1 ay sonra kendi sorunu yeniden çözersin.'),
       el('p', 'Durakların tarihini FSRS adlı zamanlayıcı ayarlar: rahat çözdüğün soru daha geç, zorlandığın soru daha erken gelir. Yine yanlış yaparsan ya da “tahminle buldum” dersen doğru bile olsa öğrenilmiş sayılmaz; döngü baştan başlar.'),
+      el('p', 'Doğru yapıp emin olamadığın soruyu da ekleyebilirsin (“Doğru ama emin değildim”): aynı duraklardan geçer, yanlış sayılmaz, netin değişmez.'),
       el('p', { class: 'ikincil' }, 'Masa soruyu çözmez, benzer soru üretmez. Dördüncü durağı da geçince kayıt kapanır.')]));
     sag.appendChild(ipucuKart());
     if (kapali.length) sag.appendChild(ui.akordeon('Kapananlar (' + kapali.length + ')', el('div', { class: 'liste' }, sirala(kapali).slice(0, 100).map(function (k) {
       var b = baslik(k);
       return el('div', { class: 'satir' },
-        el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, b), el('span', { class: 'satir-alt' }, (nedenAd(k.neden) || '') + ' · ' + T.trTarih(String(k.cozuldu).slice(0, 10)) + ' günü kapandı')),
+        el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, b), el('span', { class: 'satir-alt' }, (eminMi(k) ? 'Doğru · emin değildim' : nedenAd(k.neden) || '') + ' · ' + T.trTarih(String(k.cozuldu).slice(0, 10)) + ' günü kapandı')),
         ui.dugme('Geri aç', { tur: 'sade', etiket: b + ': geri aç', tikla: function () {
           yaz(k, function (x) { x.cozuldu = null; if (x.durak && x.durak.i >= 4) x.durak = { i: 3, sonraki: bugun, f: x.durak.f }; }, b + ' yeniden açıldı.');
         } }));

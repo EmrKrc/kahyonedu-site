@@ -86,7 +86,7 @@
     try { r = CM.takip.tekrarBugun(); r.liste.concat(r.sirada || []).forEach(function (x) { L.push({ t: 'k', id: x.id, sonraki: x.sonraki, ad: x.ad }); }); } catch (e) { /* tekrar kolu yok */ }
     try {
       r = CM.takip.yanlisBugun();
-      r.liste.concat(r.sirada || []).forEach(function (x) { L.push({ t: 'y', id: x.y.id, sonraki: x.d.sonraki, eski: x.y.durak && typeof x.y.durak.i === 'number' ? kopya(x.y.durak) : null, ad: yanlisAd(x.y) }); });
+      r.liste.concat(r.sirada || []).forEach(function (x) { L.push({ t: 'y', id: x.y.id, sonraki: x.d.sonraki, eski: x.y.durak && typeof x.y.durak.i === 'number' ? kopya(x.y.durak) : null, ad: yanlisAd(x.y), e: x.y.neden === 'emin' ? 1 : undefined }); });
     } catch (e) { /* yanlış defteri yok */ }
     return L.sort(function (a, b) { return a.sonraki < b.sonraki ? -1 : a.sonraki > b.sonraki ? 1 : a.t < b.t ? -1 : a.t > b.t ? 1 : a.id < b.id ? -1 : 1; });
   }
@@ -111,8 +111,8 @@
       bugun: bugun, isler: L, mevcut: mevcutYuk(bugun), tavan: (V.al('profil', {}) || {}).program === 'lgs' ? 3 : 5, dinlenmeMi: dinMi,
       son: st && typeof st.gun === 'number' && st.gun >= 0 ? ekle(bugun, st.gun - 1) : null
     });
-    L.forEach(function (x) { adlar[x.t + x.id] = x.ad || ''; });
-    var tas = plan.tasinan.map(function (m) { return { t: m.t, id: m.id, eski: m.eski, yeni: m.yeni, ad: adlar[m.t + m.id] }; });
+    L.forEach(function (x) { adlar[x.t + x.id] = x.ad || ''; if (x.e) adlar['e' + x.id] = 1; });
+    var tas = plan.tasinan.map(function (m) { return { t: m.t, id: m.id, eski: m.eski, yeni: m.yeni, ad: adlar[m.t + m.id], e: m.t === 'y' ? adlar['e' + m.id] : undefined }; });
     var dk = secim === '10' ? 10 : secim === '25' ? 25 : 0, is = Promise.resolve();
     if (tip(tas, 'k')) is = is.then(function () { return V.degistir('konular', function (K) { uygula(K, null, tas); }, {}); });
     if (tip(tas, 'y')) is = is.then(function () { return V.degistir('yanlislar', function (Y) { uygula(null, Y, tas); }, []); });
@@ -153,7 +153,7 @@
         dk ? el('p', 'Bugünkü hedefin ' + T.dkYaz(dk) + ' oldu. Yalnız bugün için; yarın olağan hedefine dönersin.') : null,
         tas.length ? el('p', (k.bugunde || 0) + ' tekrar bugünde kaldı. Şunlar yeni günlerine taşındı:') : el('p', 'Taşınan tekrar yok.'),
         tas.length ? el('ul', { class: 'yigin sik tp-liste' }, tas.slice(0, 30).map(function (m) {
-          return el('li', el('b', (m.t === 'k' ? 'Konu tekrarı: ' : 'Yanlış: ') + (m.ad || '')), ' → ' + T.trTarih(m.yeni, { gun: true }));
+          return el('li', el('b', (m.t === 'k' ? 'Konu tekrarı: ' : m.e ? 'Emin olamadığın doğru: ' : 'Yanlış: ') + (m.ad || '')), ' → ' + T.trTarih(m.yeni, { gun: true }));
         }), tas.length > 30 ? el('li', 've ' + (tas.length - 30) + ' tekrar daha') : null) : null,
         k.yerinde ? el('p', { class: 'ikincil' }, k.yerinde + ' tekrar için sınavdan önce boş gün kalmadı; onlar yerinde duruyor.') : null,
         el('p', { class: 'ikincil' }, 'Hiçbir kayıt silinmedi; yalnız tekrar günleri değişti. Haftalık planın aynı duruyor; geçen günlerin planı bugüne eklenmedi.')],

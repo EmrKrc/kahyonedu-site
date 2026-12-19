@@ -30,7 +30,7 @@
     });
     var neden = {};
     (V.al('yanlislar', []) || []).forEach(function (k) {
-      if (!k || !k.konu || gunu(k) < esik) return;
+      if (!k || !k.konu || k.neden === 'emin' || gunu(k) < esik) return;
       var x = neden[k.konu] || (neden[k.konu] = { dikkat: 0, hepsi: 0 }), n = k.adet > 0 ? +k.adet : 1;
       x.hepsi += n; if (k.neden === 'dikkat' || k.neden === 'sure') x.dikkat += n;
     });
@@ -92,7 +92,7 @@
         eylemler: [['Tekrara git', 'tekrar', function () { CM.ekran.git('tekrar'); }]] });
     }
     var nd = { dikkat: 0, hepsi: 0 }, esik = T.ekle(bugun, -(PENCERE - 1));
-    (V.al('yanlislar', []) || []).forEach(function (y) { if (!y || gunu(y) < esik) return; var n = y.adet > 0 ? +y.adet : 1; nd.hepsi += n; if (y.neden === 'dikkat' || y.neden === 'sure') nd.dikkat += n; });
+    (V.al('yanlislar', []) || []).forEach(function (y) { if (!y || y.neden === 'emin' || gunu(y) < esik) return; var n = y.adet > 0 ? +y.adet : 1; nd.hepsi += n; if (y.neden === 'dikkat' || y.neden === 'sure') nd.dikkat += n; });
     if (nd.hepsi >= 10 && nd.dikkat / nd.hepsi >= 0.5) {
       O.push({ baslik: 'Dikkat ve süre yanlışlarına bak', neden: 'Son 30 günde nedenini işaretlediğin ' + nd.hepsi + ' yanlışın ' + nd.dikkat + ' tanesi dikkat ya da süre kaynaklı. Konu eksiği değil; süre tutarak ve soru kökünü işaretleyerek çözmek işe yarayabilir.',
         eylemler: [['Yanlış defterine git', 'not', function () { CM.ekran.git('test', 'yanlis'); }]] });

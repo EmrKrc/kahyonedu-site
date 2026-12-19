@@ -46,7 +46,7 @@
   }
   function kapananYanlis() {
     return dizi('yanlislar').filter(function (x) {
-      return x && (x.kapandi || x.cozuldu || x.bitti || x.tamam || x.durum === 'kapandi' || x.durum === 'cozuldu' || x.durum === 'tamam');
+      return x && x.neden !== 'emin' && (x.kapandi || x.cozuldu || x.bitti || x.tamam || x.durum === 'kapandi' || x.durum === 'cozuldu' || x.durum === 'tamam');
     }).length;
   }
   function hedefTam() {

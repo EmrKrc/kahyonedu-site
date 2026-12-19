@@ -29,7 +29,7 @@
     });
     var K = V.al('konular', {}) || {};
     Object.keys(K).forEach(function (id) { var k = K[id]; if (k && k.d > 0 && typeof k.son === 'string' && k.son >= hb && k.son <= bit) o.konu++; });
-    liste('yanlislar').forEach(function (y) { if (y && y.cozuldu && y.cozuldu >= hb && y.cozuldu <= bit) o.kapananYanlis++; });
+    liste('yanlislar').forEach(function (y) { if (y && y.neden !== 'emin' && y.cozuldu && y.cozuldu >= hb && y.cozuldu <= bit) o.kapananYanlis++; });
     o.biten = CM.kaynak ? CM.kaynak.biten(hb, bit) : [];
     var on = oner(o); o.oneri = on[0]; o.oneriGenel = on[1];
     return o;

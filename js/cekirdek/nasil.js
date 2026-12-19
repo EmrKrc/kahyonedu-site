@@ -43,7 +43,8 @@
         'Testler › Yanlış defteri: test kaydındaki yanlışlarını ya da “Yanlış ekle” ile tek tek sorularını yazarsın. İstersen sorunun fotoğrafını eklersin. Tam boyutlu fotoğraf yalnız cihazında durur; küçültülmüş kopyası yedeğe girer (yer sınırına sığanlar).',
         'Yanlışın nedenini seçersin: bilgi eksiği, kavram karıştı, işlem hatası, dikkat ya da okuma, süre yetmedi, tahmin.',
         'Her yanlış dört durak geçer: bugün, 1 gün sonra, 1 hafta sonra (kendi sorunu yeniden çözersin) ve 1 ay sonra son kontrol. Durak tarihlerini tekrar yöntemi ayarlar. Yine yanlış yaparsan ya da tahminle bulursan döngü baştan başlar.',
-        'İlk durakta “kitabından bu konuya benzer bir soru bul, sayfasını yaz” denir. Masa soru önermez, soru çözmez ve ders anlatmaz; düşünmeni kolaylaştırır.'
+        'İlk durakta “kitabından bu konuya benzer bir soru bul, sayfasını yaz” denir. Masa soru önermez, soru çözmez ve ders anlatmaz; düşünmeni kolaylaştırır.',
+        'Doğru yaptığın ama emin olamadığın soruları da yazabilirsin: test kaydında sayısını girersin ya da “Yanlış ekle”de “Doğru ama emin değildim”i seçersin. Aynı duraklardan geçer; yanlış sayılmaz, netin ve istatistiklerin değişmez.'
       ] },
       { ad: 'Kendi kuralın', m: [
         'Aynı nedenle aynı konuda üç yanlışa ulaşınca “Bu üç hatada ortak olan ne?” diye sorulur. Tek cümleyle kendi kuralını yazarsın ya da “Şimdi değil” dersin.',

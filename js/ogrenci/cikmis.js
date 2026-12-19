@@ -191,9 +191,9 @@
       return el('li', { class: s.dogru ? 'dogru' : null }, el('span', { class: 'tk-harf', 'aria-hidden': 'true' }, HARF[i]), el('span', el('span', { class: 'gizli' }, HARF[i] + ' şıkkı: '), String(h.s[s.no] || '')));
     })), { ad: 'Şıkların açıklaması' });
   }
-  function deftereEkle(kutu, q) {
+  function deftereEkle(kutu, q, emin) {
     var dy = dogruYer(q), metin = 'Alıştırma sorusu' + (q.k.konu ? ' (' + q.k.konu + ')' : '') + ': ' + q.k.soru + ' Doğrusu: ' + q.sec[dy].metin;
-    takip.yanlisPencere({ taslak: true, ders: dersEsle(q.k.ders), konu: '', neden: 'bilgi', not: metin.slice(0, 300), eklendi: function () { q.defter = true; } });
+    takip.yanlisPencere({ taslak: true, ders: dersEsle(q.k.ders), konu: '', neden: emin ? 'emin' : 'bilgi', not: metin.slice(0, 300), eklendi: function () { q.defter = true; } });
   }
   function soruCiz(kutu, q, no, toplam) {
     var yanitli = q.yanit != null, dy = dogruYer(q), bid = 'tk-geri-' + V.kimlik();
@@ -225,7 +225,8 @@
     var son = no === toplam, tek = !!oturum.tek;
     kutu.appendChild(el('div', { class: 'dugmeler' },
       el('button', { type: 'button', class: 'dugme ana', 'data-odak': '', 'aria-describedby': bid, onclick: function () { if (tek) oturum = null; else if (son) oturum.bitti = true; else oturum.i++; alistirmaCiz(kutu, true); } }, tek ? 'Alıştırmaya devam et' : son ? 'Sonucu gör' : 'Sonraki soru', ui.simge('oksag', { boyut: 20 })),
-      dogru || !takip.yanlisPencere ? null : q.defter ? ui.rozet('Yanlış defterinde', 'iyi') : ui.dugme('Yanlış defterine ekle', { tur: 'ikinci', simge: 'not', tikla: function () { deftereEkle(kutu, q); } }),
+      !takip.yanlisPencere ? null : q.defter ? ui.rozet(dogru ? 'Tekrar listende' : 'Yanlış defterinde', 'iyi') : dogru ? ui.dugme('Doğru ama emin değildim', { tur: 'ikinci', simge: 'tekrar', tikla: function () { deftereEkle(kutu, q, true); } })
+        : ui.dugme('Yanlış defterine ekle', { tur: 'ikinci', simge: 'not', tikla: function () { deftereEkle(kutu, q); } }),
       son || tek ? null : ui.dugme('Oturumu bitir', { tur: 'sade', tikla: function () { oturum.bitti = true; alistirmaCiz(kutu, true); } })));
   }
   function sonucCiz(kutu, uygun) {

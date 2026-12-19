@@ -123,6 +123,7 @@
     if (d.odak) return { metin: 'Odak sürüyor.', git: ['odak'] };
     if (d.dinlenme) return { metin: 'Bugün dinlenme günün.', git: ['bugun'] };
     if (d.yanlis > 0) return { metin: 'Bugün sırası gelen ' + d.yanlis + ' yanlışın var.', git: ['tekrar'] };
+    if (d.emin > 0) return { metin: 'Emin olamadığın ' + d.emin + ' doğru bugün yeniden sırada.', git: ['tekrar'] };
     if (d.tekrar > 0) return { metin: 'Bugün tekrar zamanı gelen ' + d.tekrar + ' konun var.', git: ['tekrar'] };
     if (d.ders) return { metin: 'Bugün senin dersin: ' + d.ders.ad + '.', git: ['bugun'] };
     return { metin: 'Bugün için sırada bekleyen bir şey yok.', git: ['bugun'] };
@@ -621,7 +622,8 @@
     N.forEach(function (x) { var z = String(x.guncel || x.tarih || ''); if (!son || z >= son.z) son = { z: z, n: x }; });
     d.not = { adet: N.length, son: son ? notBaslik(son.n) : null };
     var yb = dene(function () { return CM.takip.yanlisBugun(); }, null);
-    d.yanlis = yb && !yb.dinlenme && yb.liste ? yb.liste.length : 0;
+    d.emin = yb && !yb.dinlenme && yb.emin > 0 ? yb.emin : 0;                    // doğru ama emin olunmayanlar: yanlış sayılmaz
+    d.yanlis = yb && !yb.dinlenme && yb.liste ? yb.liste.length - d.emin : 0;
     var tb = dene(function () { return CM.takip.tekrarBugun(); }, null);
     d.tekrar = tb && !tb.dinlenme && tb.liste ? tb.liste.length : 0;
     d.neden = dene(function () { return CM.destek.neden(); }, '') || '';
@@ -682,8 +684,8 @@
       metin: d.sayac ? 'Sayacın açık. Bugün ekranında sürüyor.' : d.dinlenme ? 'Bugün dinlenme günün.' : d.ders ? 'Bugün senin dersin: ' + d.ders.ad + '.' : 'Bugün için ders önerisi yok.',
       eylem: d.ders ? 'Başla' : 'Bugün’e git', ac: function () { if (d.ders) dersBaslat(d.ders); else git('bugun'); }, sahne: function () { dersPencere(d); } });
     L.push({ kod: 'lamba', ad: 'Lamba', simge: 'lamba', metin: d.odak ? 'Yanıyor: odak sürüyor.' : 'Odak modu şu an kapalı.', eylem: d.odak ? 'Odağa dön' : 'Odak modunu aç', ac: function () { git('odak'); } });
-    L.push({ kod: 'kutu', ad: 'Yanlış kutusu', simge: 'arsiv', metin: d.yanlis > 0 ? 'Bugün sırası gelen ' + d.yanlis + ' yanlışın var.' : 'Bugün sırası gelen yanlış yok.',
-      eylem: d.yanlis > 0 ? 'Yeniden çöz' : 'Yanlış defterini aç', ac: function () { if (d.yanlis > 0) git('tekrar'); else git('test', 'yanlis'); } });
+    L.push({ kod: 'kutu', ad: 'Yanlış kutusu', simge: 'arsiv', metin: (d.yanlis > 0 ? 'Bugün sırası gelen ' + d.yanlis + ' yanlışın var.' : 'Bugün sırası gelen yanlış yok.') + (d.emin > 0 ? ' Emin olamadığın ' + d.emin + ' doğru da sırada.' : ''),
+      eylem: d.yanlis + d.emin > 0 ? 'Yeniden çöz' : 'Yanlış defterini aç', ac: function () { if (d.yanlis + d.emin > 0) git('tekrar'); else git('test', 'yanlis'); } });
     L.push({ kod: 'kitaplik', ad: 'Kitaplık', simge: 'kitap',
       metin: n2 ? n2 + ' konu rafta: ' + d.kitap.pekisti + ' pekişti, ' + d.kitap.calisildi + ' çalışıldı.' : 'Raflar boş. İşaretlediğin her konu rafa bir kitap olarak gelir.',
       eylem: 'Konuları aç', ac: function () { git('konu'); } });
