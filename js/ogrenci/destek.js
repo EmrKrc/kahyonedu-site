@@ -1,9 +1,10 @@
 /* Kahyon Çalışma Masası · "Zor günler için" ekranı ve Bugün ekranına küçük ekler.
-   Erteleme (yalnız 5 dakika), zor gün (5 dk · hafif gün · dinlenme), neden başladım (öğrencinin kendi cümlesi),
+   Erteleme (yalnız 5 dakika), zor gün (5 dk · rahat gün · dinlenme), neden başladım (öğrencinin kendi cümlesi),
    gün sonu notu, birlikte çalışma daveti (düz metin), mola ve uyku notları, "biriyle konuşmak".
+   Günün türü: Rahat = hafifGunler (eski "hafif gün") · Yoğun = yogunGunler · gunHedef = güne özel hedef.
    Koleksiyonlar:
-     destek = {neden:'', nedenSoruldu:'ISO', hafifGunler:['ISO'], zorNot:{'ISO':'metin'},
-               besDk:[{ilk: ms, tarih:'ISO', ders, sonuc:'devam|yeter'|null}], planSinir:{gün:dk} (plan.js)}
+     destek = {neden:'', nedenSoruldu:'ISO', hafifGunler:['ISO'], yogunGunler:['ISO'], gunHedef:{'ISO':dk}, zorNot:{'ISO':'metin'},
+               besDk:[{ilk: ms, tarih:'ISO', ders, sonuc:'devam|yeter'|null}], planSinir:{gün:dk} (plan.js), toparla:{…} (toparla.js)}
      haller = {'ISO': {h:1-5, not:''}}
    Buradaki hiçbir şey paylaşım özetine girmez. Sahte sayı, hazır motivasyon cümlesi yoktur. */
 (function () {
@@ -49,6 +50,39 @@
     }, { haftaGunleri: [], tarihler: [], veliOnerileri: [] });
   }
 
+  /* ---------- günün türü: hedef (özel › rahat yarı › yoğun 1,5 kat), iş tavanı (rahat yarı, yoğun +2) ---------- */
+  function yogunMi(iso) { return (destek().yogunGunler || []).indexOf(iso || T.bugun()) >= 0; }
+  function yogunHedef(asil) { asil = asil || hedefDk(); return Math.max(asil, Math.min(profil().program === 'lgs' ? 240 : 480, bes(asil * 1.5))); }
+  function ozelHedef(iso) { var h = (destek().gunHedef || {})[iso || T.bugun()]; return h >= 5 ? h : null; }
+  function gunTuru(iso) { iso = iso || T.bugun(); return S.dinlenmeMi(iso) ? 'dinlenme' : hafifMi(iso) ? 'rahat' : yogunMi(iso) ? 'yogun' : 'normal'; }
+  function gunHedefi(iso, asil) {
+    asil = asil || hedefDk();
+    var t = gunTuru(iso);
+    return ozelHedef(iso) || (t === 'rahat' ? hafifHedef(asil) : t === 'yogun' ? yogunHedef(asil) : asil);
+  }
+  function isTavani(n, iso) { var t = gunTuru(iso); return t === 'rahat' ? Math.max(1, Math.ceil(n / 2)) : t === 'yogun' ? n + 2 : n; }
+  function gunTuruKoy(tur) {
+    var bugun = T.bugun(), din = S.dinlenmeMi(bugun);
+    function isaret(d, ad, ac) {
+      var L = Array.isArray(d[ad]) ? d[ad] : null, i = L ? L.indexOf(bugun) : -1;
+      if (ac && i < 0) { if (!L) L = d[ad] = []; L.push(bugun); if (L.length > 200) L.splice(0, L.length - 200); }
+      if (!ac && i >= 0) L.splice(i, 1);
+    }
+    var is = degistir(function (d) {
+      isaret(d, 'hafifGunler', tur === 'rahat'); isaret(d, 'yogunGunler', tur === 'yogun');
+      if (d.gunHedef && typeof d.gunHedef === 'object') delete d.gunHedef[bugun];
+    });
+    if (din === 'hafta' || (tur === 'dinlenme') === (din === 'tarih')) return is;
+    return is.then(function () {
+      return V.degistir('dinlenme', function (x) {
+        if (!Array.isArray(x.tarihler)) x.tarihler = [];
+        var i = x.tarihler.indexOf(bugun);
+        if (tur === 'dinlenme' && i < 0) x.tarihler.push(bugun); if (tur !== 'dinlenme' && i >= 0) x.tarihler.splice(i, 1);
+        x.tarihler.sort();
+      }, { haftaGunleri: [], tarihler: [], veliOnerileri: [] });
+    });
+  }
+
   /* ---------- zor gün ---------- */
   function zorNotSor(mesaj) {
     var bugun = T.bugun(), g = ui.girdi({ en: 140, deger: (destek().zorNot || {})[bugun] || '' });
@@ -79,9 +113,9 @@
     var L = [];
     if (!sayacVar && !din) L.push(secenek('Yalnız 5 dakika başla', 'Beş dakika sonra bırakmak serbest. Başlamak çoğu zaman işin en zor kısmıdır.', besBasla));
     if (!din) L.push(hafif
-      ? secenek('Hafif günü geri al', 'Bugünkü hedefin yeniden ' + T.dkYaz(asil) + ' olur.', function () { p.kapat(); hafifYap(false).then(function () { ui.bildir('Bugün yeniden olağan gün.'); yenile(); }); })
-      : secenek('Hafif gün', 'Bugünkü hedefin bugünlük yarıya iner: ' + T.dkYaz(asil) + ' yerine ' + T.dkYaz(hafifHedef(asil)) + '. Çalıştığın gün yine sayılır.', function () {
-        p.kapat(); hafifYap(true).then(function () { zorNotSor('Bugün hafif gün'); });
+      ? secenek('Rahat günü geri al', 'Bugünkü hedefin yeniden ' + T.dkYaz(asil) + ' olur.', function () { p.kapat(); gunTuruKoy('normal').then(function () { ui.bildir('Bugün yeniden olağan gün.'); yenile(); }); })
+      : secenek('Rahat gün', 'Bugünkü hedefin bugünlük yarıya iner: ' + T.dkYaz(asil) + ' yerine ' + T.dkYaz(hafifHedef(asil)) + '. Çalıştığın gün yine sayılır.', function () {
+        p.kapat(); gunTuruKoy('rahat').then(function () { zorNotSor('Bugün rahat gün'); });
       }));
     if (!din) L.push(secenek('Bugünü dinlenme günü yap', 'Bugün ders önerilmez, hedef beklenmez. Haftalık düzenin bozulmaz.', function () {
       p.kapat();
@@ -300,14 +334,14 @@
   /* ---------- ekran ---------- */
   function bugunKarti() {
     var bugun = T.bugun(), din = S.dinlenmeMi(bugun), hafif = hafifMi(bugun), asil = hedefDk(), bd = (destek().besDk || []).filter(function (x) { return x && x.tarih === bugun; });
-    var durum = din ? 'Bugün dinlenme günün.' : hafif ? 'Bugün hafif gün: hedefin ' + T.dkYaz(hafifHedef(asil)) + '.' : 'Bugünkü hedefin ' + T.dkYaz(asil) + '.';
+    var durum = din ? 'Bugün dinlenme günün.' : ozelHedef(bugun) ? 'Bugünlük hedefin ' + T.dkYaz(ozelHedef(bugun)) + '.' : hafif ? 'Bugün rahat gün: hedefin ' + T.dkYaz(hafifHedef(asil)) + '.' : yogunMi(bugun) ? 'Bugün yoğun gün: hedefin ' + T.dkYaz(yogunHedef(asil)) + '.' : 'Bugünkü hedefin ' + T.dkYaz(asil) + '.';
     return el('section', { class: 'kart vurgu', 'aria-label': 'Bugün için' },
       ui.baslik('gunes', 'Bugün için'),
       el('p', durum), el('p', el('b', 'Bugün zor mu? Sorun değil.'), ' 5 dakikayla başla.'),
       bd.length ? el('p', { class: 'ikincil' }, 'Bugün “Yalnız 5 dakika” ile ' + bd.length + ' kez başladın.') : null,
       el('div', { class: 'dugmeler' },
         ui.dugme('Bugün zor geçiyor', { tur: 'ana', tikla: function () { zorGun(); } }),
-        hafif ? ui.dugme('Hafif günü geri al', { tur: 'ikinci', tikla: function () { hafifYap(false).then(function () { ui.bildir('Bugün yeniden olağan gün.'); yenile(); }); } }) : null));
+        hafif ? ui.dugme('Rahat günü geri al', { tur: 'ikinci', tikla: function () { gunTuruKoy('normal').then(function () { ui.bildir('Bugün yeniden olağan gün.'); yenile(); }); } }) : null));
   }
   function nedenEkranKarti() {
     var n = nedenAl(), acik = !n;
@@ -458,6 +492,7 @@
 
   CM.destek = {
     hafifMi: hafifMi, hafifHedef: hafifHedef, hafifYap: hafifYap,
+    gunTuru: gunTuru, gunTuruKoy: gunTuruKoy, gunHedefi: gunHedefi, isTavani: isTavani, ozelHedef: ozelHedef, yogunHedef: yogunHedef,
     zorGun: zorGun, bugunAlt: bugunAlt, besSayac: besSayac,
     bugunKartlar: function () { return [halKart(), nedenKart()]; },
     neden: nedenAl

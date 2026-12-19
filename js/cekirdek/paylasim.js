@@ -166,8 +166,8 @@
     ist: { t: 'snn', f: function (p, sen) { return { c: p[0] + ' dersinde istikrarlı' + (sen ? 'sın.' : '.'), k: 'Son ' + p[2] + ' haftada bu derse ' + p[1] + ' hafta çalıştı' + (sen ? 'n.' : '.') }; } },
     duz: { t: 'n', f: function (p, sen) { return { c: sen ? 'Düzenli çalışıyorsun.' : 'Düzenli çalışıyor.', k: 'Üst üste ' + p[0] + ' haftadır haftada en az 3 gün çalıştı' + (sen ? 'n.' : '.') }; } },
     zor: { t: 'n', f: function (p, sen) { return sen
-      ? { c: 'Zor günlerde de masaya oturabiliyorsun.', k: 'Zor ya da hafif gün dediğin ' + p[0] + ' günde yine de çalıştın.' }
-      : { c: 'Zor günlerde de çalışmayı sürdürüyor.', k: 'Zor ya da hafif gün olarak işaretlediği ' + p[0] + ' günde yine de çalıştı.' }; } },
+      ? { c: 'Zor günlerde de masaya oturabiliyorsun.', k: 'Zor ya da rahat gün dediğin ' + p[0] + ' günde yine de çalıştın.' }
+      : { c: 'Zor günlerde de çalışmayı sürdürüyor.', k: 'Zor ya da rahat gün olarak işaretlediği ' + p[0] + ' günde yine de çalıştı.' }; } },
     hiz: { t: 'sn', f: function (p, sen) { return { c: p[0] + ' konularında hızlı ilerli' + (sen ? 'yorsun.' : 'yor.'), k: 'Son 14 günde bu dersten ' + p[1] + ' konuyu çalıştı' + (sen ? 'n.' : '.') }; } },
     tek: { t: 'n', f: function (p, sen) { return { c: sen ? 'Tekrarı aksatmıyorsun.' : 'Tekrarı aksatmıyor.', k: p[0] + ' konunun en az 2 tekrarını tamamla' + (sen ? 'dın.' : 'dı.') }; } },
     din: { t: 'nn', f: function (p, sen) { return { c: sen ? 'Çalışmayı dinlenmeyle dengeliyorsun.' : 'Çalışmayı dinlenmeyle dengeliyor.', k: 'Haftalık planında ' + p[0] + ' dinlenme günü var; son 14 günde ' + p[1] + ' gün çalıştı' + (sen ? 'n.' : '.') }; } },

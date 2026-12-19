@@ -114,7 +114,8 @@
       L.push({ y: y, d: d });
     });
     L.sort(function (a, b) { return a.d.sonraki < b.d.sonraki ? -1 : a.d.sonraki > b.d.sonraki ? 1 : a.d.i - b.d.i; });
-    return { liste: din ? [] : L.slice(0, SINIR), sirada: din ? L : L.slice(SINIR), toplam: L.length, dinlenme: din };
+    var tavan = CM.destek && CM.destek.isTavani ? CM.destek.isTavani(SINIR) : SINIR;     // günün türüne uyar (rahat · yoğun)
+    return { liste: din ? [] : L.slice(0, tavan), sirada: din ? L : L.slice(tavan), toplam: L.length, dinlenme: din };
   };
 
   /* Kaydı değiştirir, "Geri al" sunar. fn(kayit) kaydı yerinde düzenler. */

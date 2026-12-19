@@ -412,9 +412,9 @@
   /* ---------- günlük hedef ---------- */
   function hedefKart() {
     var bugun = T.bugun(), g = gunKaydi(bugun), dk = g.dk || 0, asilHedef = hedefDk(), hedef = asilHedef, din = S.dinlenmeMi(bugun);
-    // GİDİŞAT · hafif gün: hedef yalnız bugünlük yarıya iner (destek.hafifGunler)
-    var hafif = !din && CM.destek && CM.destek.hafifMi && CM.destek.hafifMi(bugun);
-    if (hafif) hedef = CM.destek.hafifHedef(asilHedef);
+    // GİDİŞAT · günün türü ve güne özel hedef (destek.js · gunHedefi)
+    var tur = !din && CM.destek && CM.destek.gunTuru ? CM.destek.gunTuru(bugun) : 'normal';
+    if (!din && CM.destek && CM.destek.gunHedefi) hedef = CM.destek.gunHedefi(bugun, asilHedef);
     // GİDİŞAT · deneme soruları günlük soru sayısına sayılır (testlere kopyalanmaz)
     var denemeSoru = 0;
     try { denemeSoru = CM.gidisat && CM.gidisat.denemeOzet ? (CM.gidisat.denemeOzet().gunSoru[bugun] || 0) : 0; } catch (e) { denemeSoru = 0; }
@@ -439,8 +439,8 @@
           durum,
           testler.length ? el('p', { class: 'ikincil' }, 'Bugün ' + testler.length + ' test kaydı · toplam net ' + ui.sayi(netTop, 2)) : null,
           denemeSoru ? el('p', { class: 'ikincil' }, 'Bugün denemede ' + denemeSoru + ' soru çözdün; günlük soru sayına eklendi.') : null,
-          hafif ? el('p', { class: 'ikincil' }, 'Bugün hafif gün: hedefin bugünlük ' + T.dkYaz(hedef) + '. ',
-            el('button', { type: 'button', class: 'dugme sade kucuk', onclick: function () { CM.destek.hafifYap(false).then(function () { yenile(); }); } }, 'Geri al')) : null,
+          hedef !== asilHedef ? el('p', { class: 'ikincil' }, (CM.destek.ozelHedef(bugun) ? 'Bugünlük hedefin ' : tur === 'yogun' ? 'Bugün yoğun gün: hedefin bugünlük ' : 'Bugün rahat gün: hedefin bugünlük ') + T.dkYaz(hedef) + '. ',
+            el('button', { type: 'button', class: 'dugme sade kucuk', onclick: function () { CM.destek.gunTuruKoy('normal').then(function () { yenile(); }); } }, 'Geri al')) : null,
           el('div', el('button', { type: 'button', class: 'dugme ana', 'data-sure-ekle': '', onclick: function () { surePencere({}); } }, ui.simge('arti', { boyut: 20 }), 'Çalıştığım süreyi ekle')))),
       fren, gece,
       (g.oturumlar || []).length ? el('div', { class: 'yigin sik' },
@@ -489,8 +489,8 @@
   }
   function haftaKart() {
     var bugun = T.bugun(), hedef = hedefDk(), gunler = [], enCok = hedef, i;
-    // Hafif gün (GİDİŞAT): o günün hedefi yarıdır; yarı tutturulduysa gün "hedef tamam" çizilir (Bugün kartıyla aynı ölçü).
-    function gunHedef(iso) { return CM.destek && CM.destek.hafifMi && CM.destek.hafifHedef && CM.destek.hafifMi(iso) ? CM.destek.hafifHedef(hedef) : hedef; }
+    // Günün türü (GİDİŞAT): o günün kendi hedefi tutturulduysa gün "hedef tamam" çizilir (Bugün kartıyla aynı ölçü).
+    function gunHedef(iso) { return CM.destek && CM.destek.gunHedefi && !S.dinlenmeMi(iso) ? CM.destek.gunHedefi(iso, hedef) : hedef; }
     for (i = 6; i >= 0; i--) { var iso = T.ekle(bugun, -i), dk = S.gunDk(iso); gunler.push({ iso: iso, dk: dk, din: S.dinlenmeMi(iso), hedef: gunHedef(iso) }); if (dk > enCok) enCok = dk; }
     var cubuklar = el('div', { class: 'gun7', role: 'group', 'aria-label': 'Son 7 gün' }, gunler.map(function (g) {
       var dinBos = g.din && !g.dk;
@@ -779,7 +779,7 @@
     gelenIsle();
     var sol = el('div', { class: 'bugun-kol' }), sag = el('div', { class: 'bugun-kol' });
     var kok = el('div', { class: 'bugun' }, selam(), sol, sag);
-    [CM.karne ? CM.karne.bugunKart() : null, CM.gecmisSen ? CM.gecmisSen.bugunKart() : null, CM.mektup ? CM.mektup.bugunKart() : null, CM.baslangic ? CM.baslangic.kart() : null, oneriKart(), CM.vakit ? CM.vakit.kart() : null, CM.disders ? CM.disders.bugunKart() : null, CM.dersProgrami ? CM.dersProgrami.bugunKart() : null, dersKart(), videoKart(), hedefKart(), CM.cikmis ? CM.cikmis.bugunKart() : null, haftaKart()].forEach(function (k) { if (k) sol.appendChild(k); });
+    [CM.karne ? CM.karne.bugunKart() : null, CM.gecmisSen ? CM.gecmisSen.bugunKart() : null, CM.mektup ? CM.mektup.bugunKart() : null, CM.baslangic ? CM.baslangic.kart() : null, oneriKart(), CM.toparla ? CM.toparla.kart() : null, CM.vakit ? CM.vakit.kart() : null, CM.disders ? CM.disders.bugunKart() : null, CM.dersProgrami ? CM.dersProgrami.bugunKart() : null, dersKart(), videoKart(), hedefKart(), CM.cikmis ? CM.cikmis.bugunKart() : null, haftaKart()].forEach(function (k) { if (k) sol.appendChild(k); });
     var soz = CM.soz ? CM.soz.serit() : null; if (soz) soz.classList.add('b-soz');
     [CM.aile ? CM.aile.pazarKart() : null, sayacSinav(), CM.sinavHaftasi ? CM.sinavHaftasi.bugunKart() : null, kpssIlanKart(), CM.zil ? CM.zil.bugunKart() : null, yaklasanKart(), soz, tekrarKart(), odevKart(), CM.guclu ? CM.guclu.bugunKart() : null, paylasKart(), dinlenmeKart(), ilkGunKart(), yedekKart()].forEach(function (k) { if (k) sag.appendChild(k); });
     // GİDİŞAT · isteğe bağlı küçük kartlar: "Bugün nasıldı?" (akşam, ilk kayıttan sonra) · "Buna neden başladın?" (ilk hafta)

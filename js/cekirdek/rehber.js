@@ -157,7 +157,7 @@
         baglanti: 'Paylaş düğmeleri özet hazırlar; göndermek senin elinde.'
       },
       destek: {
-        ne: 'Çalışmak içinden gelmeyen günlerde küçük bir başlangıç, hafif gün ya da dinlenme seçeneği sunar.',
+        ne: 'Çalışmak içinden gelmeyen günlerde küçük bir başlangıç, rahat gün ya da dinlenme seçeneği sunar.',
         neden: 'Zor günler olur. Bırakmak yerine hedefi küçültmek seni yolda tutar.',
         nasil: 'Zor bir gün aç, “5 dakikayla başla”ya bas.',
         baglanti: 'Davet düğmesi, arkadaşına gönderebileceğin düz bir metin hazırlar. Göndermek senin elinde.'

@@ -30,6 +30,9 @@
 /* Bugün (telefon sırası): yeni kartlar ana akışın içinde doğru yere oturur */
 .bugun .b-baslangic,.bugun .b-sinavhaftasi{order:2}
 .bugun .b-vakit{order:4}
+.bugun .b-toparla{order:2}
+.b-toparla .kart-ust{align-items:start}
+.tp-liste li{overflow-wrap:anywhere}
 .bugun .b-guclu{order:13}
 .bugun .b-sinavsatir{order:15}
 .sg-liste small{display:block;margin-top:4px;font-size:.875rem;color:var(--yazi2)}

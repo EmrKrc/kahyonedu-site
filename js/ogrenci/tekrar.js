@@ -129,7 +129,8 @@
   var ui = CM.ui, el = ui.el, T = ui.tarih, V = CM.veri, S = CM.sinav;
 
   function kopya(x) { return x == null ? x : JSON.parse(JSON.stringify(x)); }
-  function sinir() { return (V.al('profil', {}) || {}).program === 'lgs' ? 3 : 5; }
+  /* Günlük tavan, günün türüne uyar (destek.js · isTavani). */
+  function sinir() { var n = (V.al('profil', {}) || {}).program === 'lgs' ? 3 : 5; return CM.destek && CM.destek.isTavani ? CM.destek.isTavani(n) : n; }
   /* Hesap bağlamı: sınava kalan gün, dinlenme günleri, günlük tavan, geçerli konu denetimi. */
   function baglam() {
     var st = S.siradakiTarih(), G = takip.gecerliKonular ? takip.gecerliKonular() : null;

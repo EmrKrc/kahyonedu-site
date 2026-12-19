@@ -130,10 +130,12 @@
         'Dikkatsizlikte, bir dahaki sefere yapacağın tek şeyi yazarsın.',
         '“Bilmiyordum” için konu seçersen o konu yarın Tekrar listene girer. Bu bilgiler yalnız cihazında durur.'
       ] },
-      { ad: 'Bugün ne kadar vaktin var?', m: [
-        'Bugün ekranında 15, 30, 45, 60 ya da 90 dakikadan birini seçersin.',
+      { ad: 'Bugün nasıl bir gün? (vaktin ve günün türü)', m: [
+        'Aynı kartta günün türünü seçersin: Rahat (hedef yarıya iner), Normal, Yoğun ya da Dinlenme. Yalnız bugünü etkiler.',
+        'Aynı kartta 15, 30, 45, 60 ya da 90 dakikadan birini seçersin.',
         'Önce sırası gelen tekrarlar, sonra Bugün senin dersin önerilir; 45 dakikadan uzun sürede kısa bir test de eklenir.',
-        'Vaktin azsa az bir süre de hiç yoktan iyidir.'
+        'Vaktin azsa az bir süre de hiç yoktan iyidir.',
+        'Ara verdiysen “Kaldığın yerden devam” kartı çıkar: birikmiş tekrarların en çok üçü bugünde kalır, gerisi yayılır; kayıt silinmez, “Geri al” vardır.'
       ] },
       { ad: 'Başlangıç cümlesi ve yarın notu', m: [
         'Bugün ekranının başında “Ne zaman, nerede, ne kadar?” sorusunu tek cümleyle yazarsın (örnek: “Akşam yemeğinden sonra, masada, 25 dk matematik”).',
