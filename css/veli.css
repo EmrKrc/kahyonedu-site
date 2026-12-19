@@ -86,10 +86,13 @@ body.veli .serit-kap{bottom:calc(16px + var(--altg));left:50%}
 .vl-geri{margin:-8px 0 -4px -20px}
 .vl-alt-baglar .dugme.sade{padding:0;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;background:none}
 /* 19.12 (denetim) · "Daha" kutusu: iki açık sütun, Gizlilik altta tam genişlik. Kutu dar ise (telefon, PC yan sütunu) tek sütun.
-   Kısa sütunun kartları aradaki farkı aralarında paylaşır; kutunun zemini boş görünmez. Örnekte ve gerçek veride aynı düzen. */
+   Örnekte ve gerçek veride aynı düzen. */
 .vl-daha{container-type:inline-size}
 .vl-daha-iki,.vl-daha-sutun{display:grid;gap:12px;min-width:0;align-content:start}
-@container (min-width:720px){
+.vl-daha-sutun > *{min-width:0}
+/* Geniş kutuda (yatay tablet) iki sütun: gidiş + okurken | öneri + hatırlatma. Kısa sütunun kartları aradaki küçük farkı paylaşır.
+   Daha dar kutuda (dik tablet, telefon, PC yan sütunu) tek sütun: yan yana konunca kartların boyu çok ayrılıyor, biri yarı boş kalıyordu. */
+@container (min-width:960px){
   .vl-daha-iki{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-items:stretch}
   .vl-daha-sutun{display:flex;flex-direction:column}
   .vl-daha-sutun > *{flex:1 0 auto}
@@ -103,3 +106,6 @@ body.veli .renk-ad b,body.veli .renk-ad small{text-wrap:balance}
 /* sade düğme satır başına düştüğünde yazısı kartın kenarıyla hizalı (içeriden başlamaz) */
 body.veli .kart .dugme.sade:not(.simgeli){margin-left:-4px}
 body.veli .kart .dugmeler > .dugme.sade:last-child{margin-right:0}
+.vl-alt-baglar{display:block;text-wrap:balance}
+.vl-alt-baglar > *{margin-right:20px;vertical-align:middle}
+.vl-alt-baglar > :last-child{margin-right:0}

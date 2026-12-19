@@ -562,10 +562,12 @@
     kart.appendChild(ui.cubukGrafik({ baslik: 'Haftalık toplam çalışma (saat)', birim: 'saat', veri: veri, degerYaz: function (v) { return ui.sayi(v); },
       ozet: 'Altındaki tarih haftanın Pazartesi günüdür.' + (veri.some(function (v) { return v.tur === 'bos'; }) ? ' “–” olan haftada özet gelmemiş ya da süre paylaşılmamıştır; bu, çalışılmadığı anlamına gelmez.' : '')
         + (yarimlar.length ? ' ' + yarimlar.map(function (o) { return OC.haftaAd(o.hb); }).join('; ') + ' haftasının özeti hafta bitmeden hazırlandı; o haftanın toplamı eksik olabilir, öbür haftalarla yan yana okunmaz.' : '') }));
-    var t = ui.tablo({ baslik: 'Kayıtlı haftalar', basliklar: ['Hafta', { ad: 'Çalışılan gün', sayi: true }, { ad: 'Toplam süre', sayi: true }],
+    // Dar kartta (PC yan sütunu, telefon) yana taşmasın: kısa hafta adı (14–20 Ara), kısa başlıklar, bölünmeyen süre.
+    function kisaHafta(hb) { var son = T.ekle(hb, 6), a = T.cozumle(hb), b = T.cozumle(son); return a.getMonth() === b.getMonth() ? a.getDate() + '–' + T.trTarih(son, { kisa: true }) : T.trTarih(hb, { kisa: true }) + ' – ' + T.trTarih(son, { kisa: true }); }
+    var t = ui.tablo({ baslik: 'Kayıtlı haftalar: çalışılan gün ve toplam süre', basliklar: ['Hafta', { ad: 'Gün', sayi: true }, { ad: 'Süre', sayi: true }],
       satirlar: L.slice().reverse().map(function (o) {
         var top = OC.toplamDk(o);
-        return [[el('span', { class: 'vl-tek' }, OC.haftaAd(o.hb)), top !== null && yarim(o) ? [' ', el('span', { class: 'vl-tek ikincil' }, '(hafta bitmeden)')] : null], top === null ? 'paylaşılmadı' : String(o.sr != null ? o.sr : o.g.filter(function (x) { return x > 0; }).length), top === null ? 'paylaşılmadı' : T.dkYaz(top)];
+        return [[el('span', { class: 'vl-tek' }, kisaHafta(o.hb)), top !== null && yarim(o) ? [' ', el('span', { class: 'vl-tek ikincil' }, '(hafta bitmeden)')] : null], top === null ? 'paylaşılmadı' : String(o.sr != null ? o.sr : o.g.filter(function (x) { return x > 0; }).length), top === null ? 'paylaşılmadı' : el('span', { class: 'vl-tek' }, T.dkYaz(top))];
       }) });
     t.firstChild.classList.add('yigilir');
     kart.appendChild(t);
@@ -751,10 +753,13 @@
       parca(function () { sol.appendChild(sohbetKart(son, !!g)); });
       parca(function () { sag.appendChild(sinavKart(c)); });
       // Haftalar arası grafik ve tablo ikincildir: önceki haftayla yan yana kart ilk bakışı karşılar.
-      // "Daha" kutusu: boyları birbirine yakın kartlar yan yana (gidiş | öneri + hatırlatma); tek haftalık kayıtta öneri | hatırlatma.
+      // "Daha" kutusu: geniş kutuda iki sütun (gidiş + okurken | öneri + hatırlatma); tek haftalık kayıtta öneri | hatırlatma, okurken altta.
       ikincil = function () {
         var gk = L.length > 1 ? gidisKart(L) : null, onr = oneriKart(c), htr = hatirlatmaKart();
-        return [el('div', { class: 'vl-daha-iki' }, el('div', { class: 'vl-daha-sutun' }, gk || onr), el('div', { class: 'vl-daha-sutun' }, gk ? onr : null, htr)), rehberKart(), gizlilikKart()];
+        var rhb = rehberKart();
+        function sutun() { return el('div', { class: 'vl-daha-sutun' }, [].slice.call(arguments)); }
+        return gk ? [el('div', { class: 'vl-daha-iki' }, sutun(gk, rhb), sutun(onr, htr)), gizlilikKart()]
+          : [el('div', { class: 'vl-daha-iki' }, sutun(onr), sutun(htr)), rhb, gizlilikKart()];
       };
     }
     parca(function () {

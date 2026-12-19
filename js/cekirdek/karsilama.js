@@ -1179,13 +1179,20 @@
 
       /* ---- aç / kapat ---- */
       var bitti = false;
+      /* Son işaretçi basışının anı: kapanış bir parmak/fare tıklamasından mı geldi, onu ayırmak için (Esc ve klavye bunu ayarlamaz). */
+      var sonBasis = 0;
+      function basisAni() { sonBasis = Date.now(); }
+      ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ad) { kok.addEventListener(ad, basisAni, true); });
       function kapat() {
         if (bitti) return; bitti = true; acik = false;
         /* Sağ üstteki "… geç" düğmesinin altında sayfanın kendi düğmesi durur (velide Ayarlar). Parmak iki kez değerse ikinci dokunuş ona gitmesin:
-           tanıtım kapandıktan sonra kısa süre yalnız işaretçiyle gelen tıklama yutulur; klavye (detail 0) etkilenmez. */
-        var yut = function (e) { if (e.detail > 0) { e.preventDefault(); e.stopPropagation(); } };
-        document.addEventListener('click', yut, true);
-        setTimeout(function () { document.removeEventListener('click', yut, true); }, 700);
+           tanıtım bir işaretçi basışıyla kapandıysa, kısa süre yalnız işaretçiyle gelen tıklama yutulur; klavye (detail 0) etkilenmez.
+           Esc ya da klavyeyle kapanınca yutma hiç kurulmaz: hemen ardından gelen ilk tıklama kaybolmaz. */
+        if (Date.now() - sonBasis < 1000) {
+          var yut = function (e) { if (e.detail > 0) { e.preventDefault(); e.stopPropagation(); } };
+          document.addEventListener('click', yut, true);
+          setTimeout(function () { document.removeEventListener('click', yut, true); }, 700);
+        }
         document.removeEventListener('keydown', tus, true);
         window.removeEventListener('resize', satirDenetle);
         if (gizliDinle) gizliDinle();
