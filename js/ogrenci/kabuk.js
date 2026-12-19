@@ -317,6 +317,8 @@
   var ua = navigator.userAgent || '';
   CM.kur = {
     istem: null,
+    tanitim: false,   // bu oturumda tanıtım gösterildi (kurdavet.js: tanıtımın hemen ardından davet çıkmaz)
+    ic: (function () { try { return CM.ortam ? CM.ortam().ic : null; } catch (e) { return null; } })(),   // bir uygulamanın kendi penceresi (Instagram vb.): orada "Ana ekrana ekle" yok
     ios: /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1),
     kurulu: function () {
       return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
@@ -440,6 +442,7 @@
       if (baglaGeldi) return null;                                                    // karekodla gelen önce onay sorusunu görür
       if (!CM.karsilama || (!inceleme && !tek && (cihazGordu || h.al('karsilamaOgrenci2', null)))) return null;
       return CM.veri.hazirla().then(function () {
+        CM.kur.tanitim = true;
         return CM.karsilama.ac({ anahtar: 'karsilamaOgrenci2', rol: 'ogrenci', sayfa: ilkSayfa || undefined }).then(function (s) {
           try { window.localStorage.setItem('cm2_karsilama_cihaz', '1'); } catch (e) { /* özel gezinme */ }
           return s;
@@ -467,7 +470,7 @@
          gelen herkes tanıtım yerine şifre ekranına düşüyordu. Masadayken yenilenen sayfada zaten durum '1' olur, tanıtım çıkmaz. */
       if (!CM.karsilama || baglaGeldi || !(/[?&]tanitim\b/.test(q) || yarim || (!uygulama && !gordu))) return;
       try { window.sessionStorage.setItem('cm-tanitim-oturum', 'acik'); } catch (e) { /* yok say */ }
-      onTanitim = true;
+      onTanitim = true; CM.kur.tanitim = true;
       try { window.history.replaceState(null, '', window.location.pathname + q.replace(/([?&])tanitim(=[^&]*)?(&|$)/, '$1').replace(/[?&]$/, '') + window.location.hash); } catch (e) { /* yok say */ }
       var ilk = sm && /^(ana|sinav|ogrenci|yetiskin|veli|ogretmen|yonetici|soz)$/.test(sm[1]) ? sm[1] : undefined;
       if (!ilk && yarim) { try { var ks = window.sessionStorage.getItem('cm-tanitim-sayfa'); if (/^(ana|sinav|ogrenci|yetiskin|veli|ogretmen|yonetici|soz)$/.test(ks || '')) ilk = ks; } catch (e) { /* yok say */ } }

@@ -11,7 +11,7 @@
       { ad: 'İlk gün: masanı kur', m: [
         'İlk açılışta altı kısa adımlık bir tanıtım görürsün; sonra sınavını, sınav tarihini ve günlük çalışma hedefini seçersin.',
         'Her adımı atlayabilirsin. Hepsini sonradan Ayarlar’dan değiştirirsin.',
-        'Masana bir ad yazarsın; gerçek adın olması gerekmez, takma ad olur. Okulun, telefonun, e-postan ve doğum tarihin sorulmaz. Hesap açman gerekmez.',
+        'Masana bir ad yazarsın; gerçek adın olması gerekmez, takma ad olur. Okulun, telefonun ve doğum tarihin sorulmaz; e-posta yalnız bize yazarken, istersen yazılır. Hesap açman gerekmez.',
         'Telefonda alttaki çubuktan, bilgisayarda soldaki menüden ekranlar arasında gezersin. Telefonda diğer ekranlar “Daha” altındadır.',
         'Daha › Masayı tanı: sınavına göre en çok işine yarayan ekranlar, her ekranın ne işe yaradığı ve masanın bağlandığı adresler. Tanıtımı oradan yeniden açarsın.'
       ] },
@@ -73,7 +73,7 @@
       ] },
       { ad: 'Odak modu', m: [
         'Daha › Odak modu: tam ekran bir sayaç ve mola. Çalışma süresini (25, 45, 60 ya da 90 dakika) ve molayı seçersin. Tarayıcı destekliyorsa ekran açık kalır; desteklemiyorsa ekranda bunu yazar.',
-        'Masa bildirim göndermez ve telefonunun “rahatsız etme” modunu açamaz; onu sen açarsın.',
+        'Odak modu bildirim göndermez ve telefonunun “rahatsız etme” modunu açamaz; onu sen açarsın.',
         'Deneme kipinde mola ve duraklatma yoktur; sınavın gerçek süresi işler. Biten süre, sen istersen o günün çalışma süresine eklenir.'
       ] },
       { ad: 'Odam', m: [
@@ -152,7 +152,7 @@
       { ad: 'Takvime hatırlatma ekleme', m: [
         'Haftalık plan ekranının altındaki “Takvimine hatırlatma ekle” kartından, haftalık planın ve Pazar akşamı özet hatırlatması için bir takvim dosyası (.ics) indirirsin.',
         'Telefonda indirilen dosyaya dokunup “Takvime ekle”yi seçersin; bilgisayarda dosyayı takvim uygulamanda açarsın. Hatırlatmayı takvim uygulaman yapar.',
-        'Masadayım bildirim göndermez ve bu dosyayla ilgili hiçbir şey kaydetmez. Planı değiştirirsen dosyayı yeniden indirirsin; olaylar aynı kimlikle güncellenir.'
+        'Bu hatırlatma için Masadayım bildirim göndermez ve bu dosyayla ilgili hiçbir şey kaydetmez. Planı değiştirirsen dosyayı yeniden indirirsin; olaylar aynı kimlikle güncellenir.'
       ] },
       { ad: 'Cihazlarım (telefon, tablet, bilgisayar)', m: [
         'İsteğe bağlıdır. Ayarlar › Cihazlarım › “Cihaz bağla”. Bir kez bağlarsın; sana bir bağlantı kodu ve karekod gösterilir.',
@@ -236,7 +236,7 @@
         'Yalnız öğrencinin açık bıraktığı satırlar gider: haftalık süre grafiği, dinlenme günleri, ders süreleri, bir süredir bakılmayan dersler, konu ilerlemesi, deneme gidişi (yalnız toplam net), haftalık test toplamı, ek çalışma durumu ve (varsa) dışarıdan aldığı derslerin haftalık süresi.',
         '“Zorlanılan konular” satırı yalnız öğretmene gönderilebilir.',
         'Hiç gitmeyenler: notlar ve hâl notları, video adresleri, ilan profili, tek tek test kayıtları ve saat saat çalışma dökümü.',
-        'Okul, telefon, e-posta gibi kimlik bilgileri hiç sorulmaz. Özet rastgele bir kimlik ve öğrencinin masaya yazdığı adı (takma ad olabilir) taşır; adı özette görmek istemiyorsan masana takma ad ver.',
+        'Okul ve telefon gibi kimlik bilgileri hiç sorulmaz; e-posta yalnız bize yazarken, istenirse yazılır. Özet rastgele bir kimlik ve öğrencinin masaya yazdığı adı (takma ad olabilir) taşır; adı özette görmek istemiyorsan masana takma ad ver.',
         'Özet bir anlık görüntüdür: hazırlandığı andaki durumu taşır. Kimse öğrenciyi canlı izleyemez.'
       ] },
       { ad: 'Özet ne zaman güncellenir?', m: [
@@ -357,7 +357,7 @@
         'Cihazların bağlıysa yedeğe gerek kalmaz: yeni cihazda “Başka cihazımdaki masamı getir” ile bağlantı kodunu okutursun. Soru fotoğraflarının küçültülmüş kopyası da gelir (yer sınırına sığanlar).'
       ] },
       { ad: 'İnternet yoksa çalışır mı?', m: [
-        'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. İlk açılışta 1 MB’tan az (yaklaşık 800 KB) veri iner (sıkıştırılmış hâliyle; yayındaki dosyaların boyutları toplanarak hesaplandı). Yeni bir sürüm yayımlanınca uygulama dosyaları (yaklaşık 0,7 MB) bir kez yeniden iner.',
+        'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. İlk açılışta yaklaşık 1,5 MB veri iner; ardından tarayıcı, internetsiz açılış için arka planda yaklaşık 1,3 MB daha indirir (sıkıştırılmış hâliyle; 19.12 sürümünün dosya boyutları toplanarak hesaplandı). Yeni bir sürüm yayımlanınca uygulama dosyaları (yaklaşık 1,3 MB) arka planda bir kez yeniden iner.',
         'Veri tasarrufu: video oynatıcısı ve kamu ilanlarının güncellenmesi varsayılan olarak yalnız Wi-Fi’da yapılır (Ayarlar › Veri tasarrufu). Tarayıcın bağlantı türünü söylemiyorsa: bilgisayarda sormayız, telefonda ve tablette bir kez sorarız ve “bir daha sorma” dersen hatırlarız (Ayarlar’dan değiştirirsin). Mobil veri görünüyorsa önce sana sorarız; kararı sen verirsin. Sınav, söz ve konu listeleri gibi küçük veri dosyaları ise mobil veride de arka planda güncellenebilir (birkaç yüz KB).',
         'İnternet gerektirenler: videolar, resmî sayfa bağlantıları, kamu ilanlarının güncellenmesi ve bağlantının karşı tarafa gönderilmesi.',
         'Karekod yan yana iki cihaz arasında okutulabilir; karşı cihazın sayfayı açabilmesi için internet gerekebilir.'
@@ -423,6 +423,14 @@
       el('nav', { class: 'ns-atla', 'aria-label': 'Bölümlere git' }));
     kap.appendChild(kisaOzet(rol));
     kap.appendChild(giris);
+    /* "Telefonuna nasıl yüklenir?": sabit adres nasil/#yukle (gönderilerde ve sorulara cevapta verilen tek bağlantı). Adımlar tanıtımdaki bölümle aynı kaynaktan çizilir. */
+    if (CM.karsilama && CM.karsilama.yukleCiz) {
+      var yk = el('section', { class: 'kart ns-grup ns-yukle', id: 'yukle', tabindex: '-1', 'aria-labelledby': 'nsYukleBaslik' },
+        el('h2', { id: 'nsYukleBaslik', class: 'kart-baslik' }, 'Telefonuna nasıl yüklenir?'), CM.karsilama.yukleCiz({ h: 'h3' }));
+      kutular.yukle = yk;
+      kap.appendChild(yk);
+      giris.lastChild.appendChild(el('button', { type: 'button', class: 'dugme ikinci ns-git', 'data-ns': 'yukle' }, 'Telefonuna ekle'));
+    }
     sira.forEach(function (g) {
       var kutu = el('section', { class: 'kart ns-grup', tabindex: '-1', 'aria-label': g.ad },
         el('h2', { class: 'kart-baslik' }, g.ad), el('p', { class: 'ikincil' }, g.alt));
@@ -469,7 +477,7 @@
     });
     var ilet = el('section', { class: 'kart ns-iletisim', 'aria-label': 'Bize ulaş' },
       el('h2', { class: 'kart-baslik' }, 'Bize yaz'),
-      el('p', null, 'Soru, öneri ya da bir sorun: kısaca yaz. Sorun bildirirken e-postaya hangi cihaz bilgisinin ekleneceğini önce sen görür ve seçersin. Kayıtların, notların ve sınav sonuçların hiçbir zaman eklenmez.'),
+      el('p', null, 'Soru, öneri ya da bir sorun: kısaca yaz. Sorun bildirirken mesaja hangi cihaz bilgisinin ekleneceğini önce sen görür ve seçersin. Kayıtların, notların ve sınav sonuçların hiçbir zaman eklenmez.'),
       el('p', { class: 'ns-soz' }, 'Ekibimiz ilgilenir; en geç 24 saat içinde cevap veririz.'),
       el('div', { class: 'dugmeler' },
         CM.sorun ? CM.sorun.dugme({ sinif: 'dugme ana' }) : null,
@@ -489,8 +497,18 @@
   document.addEventListener('DOMContentLoaded', function () {
     var kap = document.getElementById('nsKap');
     if (!kap) return;
-    function rol() { var h = (window.location.hash || '').replace('#', ''); return h === 'ogretmen' ? 'ogretmen' : h === 'ogrenci' ? 'ogrenci' : 'veli'; }
-    ciz(kap, rol());
-    window.addEventListener('hashchange', function () { ciz(kap, rol()); });
+    function capa() { return (window.location.hash || '').replace('#', ''); }
+    function rol() { var h = capa(); return h === 'ogretmen' ? 'ogretmen' : h === 'ogrenci' || h === 'yukle' ? 'ogrenci' : 'veli'; }
+    /* nasil/#yukle: sayfa betikle çizildiği için tarayıcı çapaya kendiliğinden inemez; çizimden sonra (ve yazı tipleri yerleşince bir kez daha) o başlığa inilir. */
+    function yukleyeIn() {
+      if (capa() !== 'yukle') return;
+      var y = document.getElementById('yukle'); if (!y) return;
+      try { y.scrollIntoView({ block: 'start' }); } catch (e) { y.scrollIntoView(true); }
+      try { y.focus({ preventScroll: true }); } catch (e) { /* eski tarayıcı */ }
+    }
+    function hepsi() { ciz(kap, rol()); yukleyeIn(); if (window.requestAnimationFrame) window.requestAnimationFrame(yukleyeIn); }
+    hepsi();
+    if (document.readyState !== 'complete') window.addEventListener('load', yukleyeIn);
+    window.addEventListener('hashchange', hepsi);
   });
 })();

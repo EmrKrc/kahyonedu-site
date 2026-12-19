@@ -3,9 +3,13 @@
    ZAMANLAMA
    · iPhone/iPad Safari: tanıtımdaki "Masama geç"ten hemen sonra, öğrenci kayıt girmeden. Ana ekrandaki uygulama Safari'den ayrı kayıt alanı
      kullanabilir; erken eklenirse kayıtlar bölünmez. Safari 7 gün açılmayan sitenin kayıtlarını silebilir; ana ekran bunu önler.
-   · Chrome/Edge (istem var) ve diğer tarayıcılar: ilk anlamlı işten sonra (ilk kayıt ya da plan) ya da masa ikinci farklı günde açılınca; hangisi önce gelirse.
+   · Android, Chrome/Edge ve diğer tarayıcılar:
+       - masayı ilk kez kuran kişi: ilk kurulum biter bitmez bir kez (19.12; ilk gün çıkan geri gelmeyebilir);
+       - kurulumu önceden yapılmış kişi: ilk anlamlı işten sonra (ilk kayıt ya da plan) ya da masa ikinci farklı günde açılınca;
+         tanıtım gösterilen oturumda tanıtımın hemen ardından değil, o oturumda bir kayıt girilince.
+   · Bir uygulamanın kendi penceresinde (Instagram, Facebook, LinkedIn…) kart HİÇ çıkmaz: o pencerede "Ana ekrana ekle" yoktur; kişi tanıtımdaki şeritle tarayıcıya yönlendirilir.
    SIKLIK: "Sonra" → en çok 7 gün sonra bir kez daha; ikinci "Sonra" ya da "Bir daha gösterme" → bir daha hiç.
-   Araya GİRMEZ: pencere/diyalog, odak sayacı, açılış sahnesi, ilk kurulum rehberi, tanıtım, sınav haftası ekranı ya da sınav günü, bildirim şeridi.
+   Araya GİRMEZ: pencere/diyalog, odak sayacı, açılış sahnesi, kısa tur (iPhone dışında), ilk kurulum rehberi, tanıtım, sınav haftası ekranı ya da sınav günü, bildirim şeridi.
    Durum cihazda (CM.veri.hizli 'kurDavet'): {gosterildi, sonraSayi, sonraTarih, kapali, tetik, gunler}. Kişisel veri yok. */
 (function () {
   'use strict';
@@ -14,13 +18,17 @@
   var ANAHTAR = 'kurDavet', BEKLE_GUN = 7;
   var ISLER = { gunler: 1, plan: 1, testler: 1, denemeler: 1, yanlislar: 1, konular: 1, notlar: 1 };
 
-  var kart = null, oncekiOdak = null, acildi = false, tanitimOturumda = false, zaman = null;
+  var kart = null, oncekiOdak = null, acildi = false, zaman = null;
+  var ilkBekle = false, ilkBitti = false, oturumIs = false;   // ilk kurulum bekleniyor · bu oturumda bitti · bu oturumda kayıt girildi
 
   function h() { return CM.veri && CM.veri.hizli; }
   function oku() { var d = h() ? h().al(ANAHTAR, null) : null; return d && typeof d === 'object' ? d : {}; }
   function yaz(fn) { var d = oku(); fn(d); if (h()) h().koy(ANAHTAR, d); return d; }
   function bugun() { return ui.tarih.bugun(); }
   function gunFark(a, b) { return ui.tarih.gunFark(b, a); }   // b − a (gün)
+
+  function kurulumVar() { try { var p = CM.veri.al('profil', null); return !!(p && p.kurulum); } catch (e) { return true; } }
+  function tanitimGoruldu() { return !!(CM.kur && CM.kur.tanitim); }
 
   /* Platform: 'ios' · 'istem' (tarayıcının kendi kurulum penceresi var) · 'masaustuFirefox' · 'genel' */
   function tur() {
@@ -41,6 +49,7 @@
   /* ---------- uygun mu / engel var mı ---------- */
   function uygun() {
     if (!CM.kur || CM.kur.kurulu()) return false;
+    if (CM.kur.ic) return false;                     // uygulama içi pencere: olmayan menü tarif edilmez
     var d = oku();
     if (d.kapali || (d.sonraSayi || 0) >= 2) return false;
     if ((d.sonraSayi || 0) === 1 && d.sonraTarih && gunFark(d.sonraTarih, bugun()) < BEKLE_GUN) return false;
@@ -49,7 +58,8 @@
   function tetiklendi() {
     var d = oku();
     if (CM.kur.ios) return true;
-    if (tanitimOturumda) return false;               // tanıtım gösterilen oturumda başka davet yok
+    if (ilkBitti) return true;                       // ilk kurulum bu oturumda bitti: bir kez, hemen
+    if (tanitimGoruldu() && !oturumIs) return false; // tanıtım gösterilen oturumda davet tanıtımın ardından gelmez; kişi bir kayıt girince gelir
     return !!d.tetik || (d.gunler || []).length >= 2;
   }
   function engel() {
@@ -57,6 +67,7 @@
     if (ui.pencereAcik()) return true;
     var b = document.body;
     if (!b || b.classList.contains('odak-acik') || b.classList.contains('ks-acik')) return true;
+    if (!CM.kur.ios && (b.classList.contains('rehberde') || document.querySelector('.tur'))) return true;   // kısa tur sürerken araya girmez (iPhone'da eski davranış: kayıt girmeden önce)
     if (document.getElementById('acilis') || document.getElementById('kisiKapi') || document.querySelector('.rehber')) return true;
     if (CM.odak && CM.odak.devamVar && CM.odak.devamVar()) return true;
     if (document.querySelector('#cmSerit .serit')) return true;
@@ -80,11 +91,21 @@
     return s;
   }
 
+  /* Tarayıcının kendi kurulum penceresi yoksa: cihaza ve tarayıcıya göre doğru tarif ("Telefonuna ekle" anlatımıyla aynı adımlar). */
+  function genelTarif() {
+    var o = CM.ortam ? CM.ortam() : {};
+    if (o.android && o.tarayici === 'samsung') return 'Alttaki üç çizgiye dokun › “Sayfayı şuraya ekle” › “Ana ekran”.';
+    if (o.android && o.tarayici === 'firefox') return 'Üç noktaya (⋮) dokun › “Ana ekrana ekle”.';
+    if (o.android && o.tarayici === 'chrome') return 'Sağ üstteki üç noktaya (⋮) dokun › “Ana ekrana ekle” (bazı telefonlarda “Uygulamayı yükle”) › “Yükle”.';
+    if (o.cihaz === 'pc' && (o.tarayici === 'chrome' || o.tarayici === 'edge')) return 'Adres çubuğunun sağ ucundaki yükle simgesine tıkla › “Yükle”.';
+    return 'Tarayıcının menüsünü aç (⋮ ya da ⋯) ve “Ana ekrana ekle” ya da “Uygulamayı yükle” seçeneğine bas.';
+  }
+
   function icerik(t, kayit) {
     var yarar = ['Tek dokunuşla açılır.', 'İnternet olmadan da çalışır.'];
     if (t === 'ios') yarar.push('Kayıtların silinmeye karşı korunur.');
     var liste = el('ul', { class: 'kd-liste' }, yarar.map(function (y) { return el('li', y); }));
-    var ek = [];
+    var ek = [el('p', { class: 'kd-guven' }, 'Dosya inmez. Hesap ve ödeme istemez.')];
     if (t === 'ios') {
       ek.push(el('ol', { class: 'kd-adim' },
         el('li', 'Paylaş simgesine dokun ', paylasSimge(), ' (kare içinden yukarı çıkan ok; iPhone’da altta, iPad’de üstte).'),
@@ -96,7 +117,7 @@
     } else if (t === 'masaustuFirefox') {
       ek.push(el('p', { class: 'kd-not' }, 'Bu tarayıcıda uygulama olarak yükleme yok. Sayfayı yer imlerine ekle (Ctrl + D); böylece tek tıkla açarsın.'));
     } else if (t === 'genel') {
-      ek.push(el('p', { class: 'kd-not' }, 'Tarayıcının menüsünü aç (⋮ ya da ⋯) ve “Ana ekrana ekle” ya da “Uygulamayı yükle” seçeneğine bas.'));
+      ek.push(el('p', { class: 'kd-not' }, genelTarif()));
     }
     return [liste].concat(ek);
   }
@@ -154,6 +175,8 @@
   function dene() {
     if (zaman) { clearTimeout(zaman); zaman = null; }
     if (!acildi) return;
+    /* İlk kurulum bu oturumda bitti: davet bir kez, hemen (Android dahil). Kalıcı işaret de yazılır: kart bu oturumda çıkamazsa sonraki açılışta gelir. */
+    if (ilkBekle && kurulumVar()) { ilkBekle = false; ilkBitti = true; yaz(function (x) { x.tetik = true; }); }
     var d = oku();
     if (kart && kart.getAttribute('data-zorla')) { /* elle denenen kart */ }
     else if (kart) {
@@ -175,24 +198,19 @@
     });
   }
 
-  /* Tanıtım ("Masama geç") bu oturumda gösterildi mi? */
-  if (CM.karsilama && typeof CM.karsilama.ac === 'function') {
-    var asil = CM.karsilama.ac;
-    CM.karsilama.ac = function (o) {
-      var p = asil.apply(this, arguments);
-      if (o && o.anahtar === 'karsilamaOgrenci2') tanitimOturumda = true;
-      return p;
-    };
-  }
+  /* Tanıtım ("Masama geç") bu oturumda gösterildi mi? → CM.kur.tanitim (kabuk.js tanıtımı açarken işaretler).
+     19.12'ye kadar burada karsilama.ac sarılıp 'karsilamaOgrenci2' anahtarına bakılıyordu; oturum tanıtımı anahtarsız açıldığı için işaret hiç doğru olmuyordu. */
 
   CM.olay.dinle('acilis-bitti', function () {
     gunKaydet();
+    ilkBekle = !kurulumVar() && !oku().gosterildi;   // masayı ilk kez kuran kişi (kayıtlı kullanıcıda hiç doğru olmaz)
     acildi = true;
     if (zaman) clearTimeout(zaman);
     zaman = setTimeout(dene, 1500);
   });
   if (CM.veri && CM.veri.dinle) CM.veri.dinle(function (ad, b) {
     if (!ISLER[ad] || (b && b.dis)) return;
+    if (acildi) oturumIs = true;
     if (!oku().tetik) { var x = CM.veri.al(ad, null); if (x && (Array.isArray(x) ? x.length : Object.keys(x).length)) { yaz(function (d) { d.tetik = true; }); } }
     if (acildi) dene();
   });

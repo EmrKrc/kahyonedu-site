@@ -2,7 +2,9 @@
    Tam açılış: masa kurulur → öğrenci gelir → lamba ipi → ışık → dünün sözü silinir, bugününki yazılır → masa açılır.
    Kısa açılış: aynı sahne hızlı kurulur, bugünün sözü doğrudan görünür.
    Her açılış tamdır (~5 sn kurulum, dünün sözü ~1,5 sn, silme + harf harf yazma ~2,5 sn, yazı bitince söz uzunluğuna göre 5–7 sn okuma; toplam ~15 sn).
-   Görünür "geç" düğmesi yoktur; yalnız ekran okuyucu/klavye için görünmez atlama düğmesi ve Esc kalır.
+   Kurulumu yapılmış (eski) kullanıcıda görünür "geç" düğmesi yoktur; yalnız ekran okuyucu/klavye için görünmez atlama düğmesi ve Esc kalır.
+   Masayı ilk kez açan (kurulumu yapılmamış) kişide sahnenin başından beri görünür bir "Geç" düğmesi durur (19.12): basınca sahne kısa bir
+   geçişle kapanır, bütün zamanlayıcılar durur, sıradaki adım (kısa tur ve kurulum) hemen gelir.
    Yalnız Ayarlar'da "Açılışı kısa göster" açıksa kısa. Azaltılmış harekette sahne son hâliyle sakin durur. */
 (function () {
   'use strict';
@@ -23,9 +25,11 @@
       var kip = az ? 'sakin' : (kisa ? 'kisa' : 'tam');
       var zamanlar = [], bitti = false;
       function sonra(ms, fn) { var z = setTimeout(function () { if (!bitti) fn(); }, ms); zamanlar.push(z); return z; }
+      function tus(e) { if (e.key === 'Escape' && !bitti) bitir(); }
       function bitir() {
         if (bitti) return; bitti = true;
-        zamanlar.forEach(clearTimeout);
+        zamanlar.forEach(clearTimeout);   // setInterval kimlikleri de aynı havuzdadır; hepsi durur
+        document.removeEventListener('keydown', tus);
         hizli.koy('sonAcilis', bugun);
         o.classList.add('bitti');
         document.body.classList.remove('acilista');
@@ -35,11 +39,21 @@
       document.body.classList.add('acilista');
       if (CM.sahne) CM.sahne.ekle(o);   // tüm ekranı kaplayan, günün saatine uyan sakin arka plan
       // Güvenlik sınırı: ne olursa olsun (söz dosyası gelmedi, bir hata çıktı) açılış en çok 22 sn sürer, masa açılır.
-      setTimeout(function () { if (!bitti) bitir(); }, 22000);
+      sonra(22000, bitir);
       if (kip !== 'tam') o.classList.add(kip);
       var gec = document.getElementById('acGec');
       if (gec) gec.addEventListener('click', bitir);
-      document.addEventListener('keydown', function tus(e) { if (e.key === 'Escape' && !bitti) { document.removeEventListener('keydown', tus); bitir(); } });
+      document.addEventListener('keydown', tus);
+      /* İlk kez gelen (kurulum yapılmamış) kişi: görünür "Geç". Kayıtlar okunmadan karar verilmez; okunamazsa düğme görünmez kalır (eski davranış). */
+      if (gec && CM.veri.hazirla) {
+        Promise.resolve().then(function () { return CM.veri.hazirla(); }).then(function () {
+          if (bitti) return;
+          var p = CM.veri.al('profil', null);
+          if (p && p.kurulum) return;
+          gec.textContent = 'Geç'; gec.setAttribute('aria-label', 'Açılışı geç');
+          o.classList.add('yeni');
+        }).catch(function () { /* düğme görünmez kalır */ });
+      }
 
       var kutu = document.getElementById('acSozKutu'), q = document.getElementById('acSoz'), kay = document.getElementById('acSozKaynak'), et = document.getElementById('acSozEtiket');
       function sozYaz(s, etiket) {

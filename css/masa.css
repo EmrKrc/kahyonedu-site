@@ -689,6 +689,7 @@ body.okuma-satir :where(h1,h2,h3){line-height:1.4}
 .kd-liste li,.kd-adim li{margin:2px 0}
 .kd-paylas{display:inline-block;vertical-align:-5px;color:var(--vurgu-yazi)}
 .kd-not{margin:0;font-size:.9375rem;line-height:1.5;color:var(--yazi2)}
+.kd-guven{margin:0;font-size:.9375rem;line-height:1.5;font-weight:600}
 .kd-dugmeler{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 @media (min-width:1024px){.kd-kart{left:auto;right:24px;bottom:24px;width:380px;margin:0}}
 @media (max-height:520px) and (orientation:landscape){.kd-kart{max-height:calc(100vh - var(--alt-boy) - 24px);overflow-y:auto}}

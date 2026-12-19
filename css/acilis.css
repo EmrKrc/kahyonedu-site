@@ -35,6 +35,12 @@
 #acilis .acyazi{color:var(--yazi);font-size:inherit}
 #acilis .accaret{display:inline-block;width:2px;height:1.05em;background:var(--vurgu);vertical-align:-3px;margin-left:1px;animation:ac-yanip .8s steps(1) infinite}
 #acilis .gec{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}  /* görsel düğme yok: yalnız ekran okuyucu */
+/* 19.12 · yalnız masayı ilk kez açan kişide (#acilis.yeni) görünür "Geç": sahnenin başından beri sağ altta, 48 px, klavyeyle de çalışır. */
+#acilis.yeni .gec{position:fixed;z-index:3;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:auto;height:auto;min-width:96px;min-height:48px;margin:0;padding:10px 24px;overflow:visible;clip:auto;clip-path:none;border:1px solid var(--kenar);border-radius:999px;background:var(--yuzey);color:var(--yazi);font-size:1rem;font-weight:600;line-height:1.25;cursor:pointer;box-shadow:0 6px 18px -10px rgba(0,0,0,.45)}
+#acilis.yeni .gec:hover{background:var(--yuzey2)}
+#acilis.yeni .gec:focus-visible{outline:3px solid var(--odak);outline-offset:3px}
+#acilis.yeni.bitti{transition-duration:.35s}
+@media (max-height:520px) and (orientation:landscape){#acilis.yeni{padding-bottom:72px}}
 
 /* sahne öğeleri */
 #acilis .zemin{stroke-dasharray:340;stroke-dashoffset:340;animation:ac-ciz calc(.9s*var(--hiz)) ease .1s forwards}

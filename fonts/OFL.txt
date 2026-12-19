@@ -1,4 +1,4 @@
-Kahyon Çalışma Masası · yazı tipi lisansları
+Masadayım · yazı tipi lisansları
 Inter ve Source Serif 4, SIL Open Font License 1.1 ile lisanslıdır. Dosyalar Google Fonts'tan (fonts.gstatic.com) alınmış, değiştirilmemiştir.
 
 ===== Inter =====

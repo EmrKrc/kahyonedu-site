@@ -18,7 +18,7 @@
     { ad: 'Telefona bildirim (yalnız açarsan)', dosya: 'api.kahyonmasa.com.tr', ne: 'Açarsan tarayıcının bildirim adresi, bildirim kipi (anlık ya da günlük) ve sessiz saatlerin gider; öğrenim, puan, il, ad gitmez. Kapatınca adres silinir.' },
     { ad: 'Yeni sürüm denetimi', dosya: 'js/cekirdek/surum.js', ne: 'Masa açılırken ve açık kaldığı sürede ara sıra yeni sürüm olup olmadığına bakar; yalnız bu dosya okunur.' },
     { ad: 'Sessiz kütüphane sayacı', dosya: 'api.kahyonmasa.com.tr', ne: 'Yalnız odak sayacı açıkken ve ayar açıksa, dakikada bir “bir masa açık” bilgisi gider; ad, cihaz, konum gitmez, kaydedilmez. Ayarlar’dan kapatılabilir.' },
-    { ad: 'Günlük isimsiz sayım', dosya: 'api.kahyonmasa.com.tr', ne: 'Günde bir kez yalnız “bugün açıldı” bilgisi gider (kaç cihazın kullandığını bilelim diye); kimlik, IP, cihaz gitmez, sunucu yalnız günlük toplamı tutar. Sessiz kütüphane ayarı kapalıysa gitmez.' },
+    { ad: 'Günlük isimsiz sayım', dosya: 'api.kahyonmasa.com.tr', ne: 'Günde bir kez yalnız “bugün açıldı” bilgisi gider (kaç cihazın kullandığını bilelim diye); kimlik ve cihaz bilgisi gitmez, IP adresin kaydedilmez, sunucu yalnız günlük toplamı tutar. Sessiz kütüphane ayarı kapalıysa gitmez.' },
     { ad: 'Duyurular', dosya: 'api.kahyonmasa.com.tr', ne: 'Masa açılınca ekibin kısa duyurusu (bakım, yenilik) okunur; senden bir şey gitmez.' },
     { ad: 'Bize yaz (yalnız gönderirsen)', dosya: 'api.kahyonmasa.com.tr', ne: 'Yazdığın mesaj “Gönder”e basınca gider; IP kaydedilmez, 180 gün sonra silinir.' },
     { ad: 'Cihazlar arası eşitleme (yalnız açarsan)', dosya: 'api.kahyonmasa.com.tr', ne: 'Kayıtların cihazında kilitlenip api.kahyonmasa.com.tr’ye gider; anahtar sende kalır, biz okuyamayız. Açmazsan hiçbir şey gitmez; Ayarlar’dan kapatınca sunucudaki kayıt içeriği silinir.' },
@@ -73,7 +73,7 @@
     return false;
   }
   function ciz(kap) {
-    var baslik = metin('p', esitleAcik() ? 'Masa kayıtlarını yalnız kilitli olarak eşitleme için gönderiyor.' : 'Masa şu an hiçbir yere kişisel veri göndermiyor.', 'ag-baslik');
+    var baslik = metin('p', esitleAcik() ? 'Masa kayıtlarını yalnız kilitli olarak eşitleme için gönderiyor.' : 'Çalışma kayıtların bu cihazda duruyor; masa onları hiçbir yere göndermiyor.', 'ag-baslik');
     baslik.style.cssText = 'font-weight:700;margin:0 0 6px';
     var canli = metin('p', '', 'ag-canli');
     canli.setAttribute('role', 'status'); canli.setAttribute('aria-live', 'polite');
@@ -91,10 +91,10 @@
     var ayrinti = document.createElement('details'); ayrinti.className = 'ag-ayrinti';
     var ozet = metin('summary', 'Ayrıntıları göster'); ozet.style.cssText = 'cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600';
     ayrinti.appendChild(ozet);
-    ayrinti.appendChild(metin('p', 'Masanın kendi kodunun yaptığı okumalar (sayfa dosyalarının kendisi hariç). Hepsi ' + benimHost() + ' adresinden okunur; yalnız sessiz kütüphane sayacı masanın kendi sayaç sunucusuna gider. Kodda bulunanların tamamı:'));
+    ayrinti.appendChild(metin('p', 'Masanın kendi kodunun yaptığı bağlantılar (sayfa dosyalarının kendisi hariç). Sitenin dosyaları ' + benimHost() + ' adresinden okunur; karşısında ' + SAYAC + ' yazanlar masanın kendi sunucusuna gider. Kodda bulunanların tamamı:'));
     ayrinti.appendChild(liste);
     ayrinti.appendChild(metin('p', DIS));
-    ayrinti.appendChild(metin('p', 'Bu isteklerde kayıtların, notların ya da adın gönderilmez: yalnız dosya okunur. Sitenin barındırıcısı (GitHub Pages) her istekte teknik erişim kaydı (ör. IP adresi, saat) tutabilir; bunu masa değiştiremez. Yukarıdaki sayı tarayıcının kendi kaydından gelir.', 'ikincil'));
+    ayrinti.appendChild(metin('p', 'Bu bağlantılarda kayıtların, notların ya da adın açık hâlde gönderilmez; eşitlemeyi açtıysan kayıtların yalnız kilitli olarak gider. Sitenin barındırıcısı (GitHub Pages) her istekte teknik erişim kaydı (ör. IP adresi, saat) tutabilir; bunu masa değiştiremez. Yukarıdaki sayı tarayıcının kendi kaydından gelir.', 'ikincil'));
     kap.appendChild(baslik);
     kap.appendChild(canli);
     kap.appendChild(ayrinti);
