@@ -154,16 +154,19 @@
     return CM.veri.degistir('ayarlar', function (a) { if (a.menuKarar !== 1) { a.menuKarar = 1; if (typeof a.menuTumu !== 'boolean') a.menuTumu = dolu; } }, {});
   }
 
-  /* Renk seçeneği kararı (18.12), profil başına bir kez: önceden kullanan (veri dolu) profilin rengi habersiz değişmez → o an görünen renk
-     (klasik) profil ayarına yazılır ve yeni renkler bir kez duyurulur (adnotu.js). Yeni profilde ayar yazılmaz: lavanta ile başlar, rengi kurulumda seçer. */
+  /* Renk seçeneği kararı, profil başına bir kez. 19.12: masanın kendi rengi lavanta. Rengini kendi seçmemiş eski profil (18.12'de "klasik"te
+     bırakılan ya da o günden beri hiç açılmamış olan) bir kez lavantaya geçer ve küçük bir notla duyurulur (adnotu.js · renkYeni); bilerek seçilmiş
+     renge (klasik dahil) dokunulmaz. Yeni profilde ayar yazılmaz: lavanta ile başlar, rengi kurulumda seçer. */
   function renkKarari() {
-    var R = CM.renk;
-    if (!R || ayarlar().renkKarar === 1) return Promise.resolve();
+    var R = CM.renk, a0 = ayarlar();
+    if (!R || (a0.renkKarar === 1 && (a0.renkGecis === 1 || !R.gecis))) return Promise.resolve();
     var dolu = veriDolu(), gorunen = CM.veri.hizli.al('renk', null);
     return CM.veri.degistir('ayarlar', function (a) {
-      if (a.renkKarar === 1) return;
-      a.renkKarar = 1;
-      if (!R.gecerli(a.renk) && dolu) { a.renk = R.gecerli(gorunen) ? gorunen : R.ESKI; if (a.renk === R.ESKI) a.renkEski = 1; }
+      if (a.renkKarar !== 1) {
+        a.renkKarar = 1;
+        if (!R.gecerli(a.renk) && dolu) { a.renk = R.gecerli(gorunen) ? gorunen : R.VARSAYILAN; if (a.renk === R.ESKI) a.renkEski = 1; else if (a.renk === R.VARSAYILAN) a.renkYeni = 1; }
+      }
+      if (R.gecis) R.gecis(a);
     }, {});
   }
 

@@ -195,7 +195,7 @@
       ] },
       { ad: 'Rengi nasıl değiştiririm?', m: [
         'Ayarlar › Görünüm › Renk: dört seçenek var (Lavanta, Gök ve şeftali, Adaçayı ve bal, Klasik). Dokununca hemen değişir; açık ve koyu temada geçerlidir.',
-        'Yeni kurulan masa Lavanta ile açılır. Önceden kullanıyorsan renklerin Klasik olarak aynı kaldı; istersen yenilerinden birini seçersin.',
+        'Masanın kendi rengi Lavanta’dır: yeni masa onunla açılır. Eski renkler “Klasik” adıyla durur; kendi seçtiğin renge dokunulmaz.',
         'Cihazlarını bağladıysan seçtiğin renk onlarda da aynı olur. Veli ve öğretmen sayfalarının rengi kendi ayarlarından ayrıca seçilir.'
       ] },
       { ad: 'Kayıtların nerede durur?', m: [

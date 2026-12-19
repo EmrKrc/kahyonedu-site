@@ -1,6 +1,6 @@
 /* Kahyon Çalışma Masası · içerik sayfaları (sınav programları, Masa Bülteni) için tema tercihi.
    Masadaki güneş/ay düğmesiyle aynı 'tema' anahtarını (cm2_hizli) okur ve yazar; seçim yoksa cihazın renk ayarı geçerlidir.
-   Renk seçeneği de (18.12; lavanta · gok · adacayi · klasik) aynı kayıttan okunur: 'renk' yoksa dolu kayıt = klasik, boş kayıt = lavanta
+   Renk seçeneği de (18.12; lavanta · gok · adacayi · klasik) aynı kayıttan okunur: 'renk' yoksa lavanta (19.12: masanın kendi rengi)
    (js/cekirdek/renkerken.js ile aynı kural; bu sayfalar o dosyayı yüklemediği için küçük tablo burada da durur).
    Başka veri okumaz, ağa bağlanmaz. Sayfanın <head> içinde (boyamadan önce) yüklenir. */
 (function () {
@@ -9,11 +9,9 @@
   var GUNES = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>';
   var AY = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.2A8.5 8.5 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.2z"/></svg>';
   function oku() { try { var o = JSON.parse(window.localStorage.getItem(ANAHTAR) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
-  var ZEMIN = { lavanta: ['#F7F6FC', '#181824'], gok: ['#F3F8FB', '#13202A'], adacayi: ['#F4F7F1', '#171E19'], klasik: ['#F7F5F0', '#141B24'] };
+  var ZEMIN = { lavanta: ['#FAF8F4', '#181824'], gok: ['#F3F8FB', '#13202A'], adacayi: ['#F4F7F1', '#171E19'], klasik: ['#F7F5F0', '#141B24'] };
   function renk(o) {
-    if (typeof o.renk === 'string' && ZEMIN.hasOwnProperty(o.renk)) return o.renk;
-    for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) return 'klasik';
-    return 'lavanta';
+    return typeof o.renk === 'string' && ZEMIN.hasOwnProperty(o.renk) ? o.renk : 'lavanta';
   }
   function tercih() { var t = oku().tema; return t === 'koyu' || t === 'kontrast' ? 'koyu' : t === 'acik' ? 'acik' : null; }
   function koyuMu() { var t = tercih(); if (t) return t === 'koyu'; try { return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { return false; } }

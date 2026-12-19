@@ -241,13 +241,13 @@
     koy: function (k, v) {
       try {
         var o = hizli.hepsi();
-        // Renk seçeneği (18.12): kayıtta henüz yoksa ilk yazışta damgalanır; dolu kayıt = önceden kullanan = klasik, boş = lavanta (renkerken.js · karar).
+        // Renk seçeneği (18.12): kayıtta henüz yoksa ilk yazışta damgalanır (renkerken.js · karar: masanın kendi rengi).
         if (RN && k !== 'renk' && !RN.gecerli(o.renk)) o.renk = RN.karar(o);
         o[k] = v; window.localStorage.setItem(HIZLI, JSON.stringify(o));
       } catch (e) { /* özel gezinme */ }
     }
   };
-  /* Bu profilin rengi: kayıtlı seçim, yoksa karar (eski kullanıcı klasik, yeni gelen lavanta). */
+  /* Bu profilin rengi: kayıtlı seçim, yoksa masanın kendi rengi (lavanta). */
   function renkAl() { return RN ? RN.karar(hizli.hepsi()) : 'klasik'; }
 
   /* Tema ve yazı boyutu: sayfa boyanmadan uygulanır (bu dosya yüklenir yüklenmez). */
@@ -481,7 +481,6 @@
     var a = bellek.ayarlar || {};
     if (RN) {
       if (RN.gecerli(a.renk)) hizli.koy('renk', a.renk);
-      else if (!RN.gecerli(hizli.al('renk', null)) && a.renkKarar !== 1 && nesneMi(bellek.profil) && (bellek.profil.kurulum || bellek.profil.program)) hizli.koy('renk', RN.ESKI);   // hızlı ayarı silinmiş eski kullanıcı: renk habersiz değişmez
     }
     hizli.koy('tema', a.tema || 'oto'); hizli.koy('yazi', a.yazi || 'normal'); hizli.koy('acilisKisa', !!a.acilisKisa);
     hizli.koy('harf', a.harfGenis === true); hizli.koy('satirAralik', a.satirGenis === true);

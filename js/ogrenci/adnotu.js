@@ -1,7 +1,8 @@
 /* Masadayım · ad değişikliği notu: uygulamanın adı değişti; kayıtlara dokunmaz.
    Bir kez görünür, "Anladım" ile kapanır (cihazda CM.veri.hizli 'adNotu' = 1). Kişisel veri yok.
-   Renk notu (18.12): önceden kullanan profilin rengi değişmedi (klasik); yeni renk seçenekleri bir kez, sakin bir satırla duyurulur.
-   Ad notu görünüyorsa aynı anda çıkmaz (sonraki açılışa kalır). "Kapat" ya da "Renklere bak" ile kapanır (hizli 'renkNotu' = 1). */
+   Renk notu (19.12): rengini kendi seçmemiş eski profil masanın kendi rengine (lavanta) geçti; bir kez, sakin bir satırla duyurulur
+   (ayarlar.renkYeni = 1; kabuk.js · renkKarari koyar). Ad notu görünüyorsa aynı anda çıkmaz (sonraki açılışa kalır).
+   "Kapat" ya da "Renklere bak" ile kapanır (ayarlar.renkYeni silinir). Kendi rengini seçmiş olana not çıkmaz, rengi değişmez. */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
@@ -9,15 +10,16 @@
   function h() { return CM.veri && CM.veri.hizli; }
   var RENK_ANAHTAR = 'renkNotu';
   function renkGoster() {
-    if (!h() || h().al(RENK_ANAHTAR, 0) || !CM.renk || !CM.veri.renkAl) return;
+    if (!h() || !CM.renk || !CM.veri.renkAl || !CM.veri.degistir) return;
     if (document.getElementById('adNotu') || document.getElementById('renkNotu')) return;
     var a = (CM.veri.al && CM.veri.al('ayarlar', null)) || {};
-    if (a.renkEski !== 1 || CM.veri.renkAl() !== CM.renk.ESKI) return;   // yalnız rengi klasik bırakılan eski profil
+    if (a.renkYeni !== 1) return;                                          // yalnız rengi bu sürümde yenilenen eski profil
+    if (CM.veri.renkAl() !== CM.renk.VARSAYILAN) { CM.veri.degistir('ayarlar', function (x) { delete x.renkYeni; }, {}); return; }   // bu arada kendi rengini seçmiş: not gereksiz
     var ui = CM.ui, el = ui && ui.el, orta = document.querySelector('.orta'), ic = document.getElementById('icerik');
     if (!el || !orta || !ic) return;
-    function kapat() { h().koy(RENK_ANAHTAR, 1); if (kap.parentNode) kap.parentNode.removeChild(kap); }
+    function kapat() { h().koy(RENK_ANAHTAR, 2); CM.veri.degistir('ayarlar', function (x) { delete x.renkYeni; }, {}); if (kap.parentNode) kap.parentNode.removeChild(kap); }
     var kap = el('div', { id: 'renkNotu', class: 'ad-notu', role: 'note' },
-      el('span', 'Yeni renk seçenekleri eklendi. Renklerin aynı kaldı; istersen Ayarlar’dan değiştirebilirsin.'),
+      el('span', 'Masanın rengi yenilendi. Ayarlar’dan eskisine dönebilirsin.'),
       el('button', { type: 'button', class: 'dugme ikinci', onclick: function () { kapat(); if (CM.ekran && CM.ekran.git) CM.ekran.git('ayarlar', 'gorunum'); } }, 'Renklere bak'),
       el('button', { type: 'button', class: 'dugme sade', onclick: kapat }, 'Kapat'));
     orta.insertBefore(kap, ic);

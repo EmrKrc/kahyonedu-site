@@ -1,8 +1,9 @@
 /* Masadayım · renk seçeneği, sayfa boyanmadan uygulanır (18.12).
    <head> içinde, stil dosyalarından hemen sonra ve "defer" olmadan yüklenir: yanlış renk parlamasın diye.
    Yalnız bu cihazdaki hızlı ayarı (cm2_hizli ya da açık profilin cm2_hizli_<id> kaydı) okur; ağa bağlanmaz, hiçbir şey yazmaz.
-   Seçenekler: lavanta (yeni profilin varsayılanı) · gok · adacayi · klasik (eski renkler; css/renk.css'te kuralı yoktur).
-   Kayıtta "renk" yoksa: hızlı ayarı dolu olan (önceden kullanan) → klasik, boş olan (yeni gelen) → lavanta.
+   Seçenekler: lavanta (masanın kendi rengi, varsayılan) · gok · adacayi · klasik (eski renkler; css/renk.css'te kuralı yoktur).
+   Kayıtta "renk" yoksa lavanta (19.12: masanın kendi rengi; eskiden dolu kayıt klasik sayılırdı).
+   Rengini kendi seçmemiş eski kullanıcı bir kez lavantaya geçer (gecis; kabuk.js çağırır, adnotu.js bir kez duyurur). Bilerek seçilen renge dokunulmaz.
    Diğer dosyalar CM.renk üzerinden aynı tabloyu kullanır (veri.js, ayarlar, ilk kurulum). */
 (function () {
   'use strict';
@@ -10,7 +11,7 @@
   var kok = document.documentElement;
   /* zemin: tarayıcı çubuğunun rengi (theme-color) [açık, koyu] */
   var LISTE = [
-    { kod: 'lavanta', ad: 'Lavanta', alt: 'Açık mor, sakin', zemin: ['#F7F6FC', '#181824'] },
+    { kod: 'lavanta', ad: 'Lavanta', alt: 'Masanın rengi; sıcak ışık', zemin: ['#FAF8F4', '#181824'] },
     { kod: 'gok', ad: 'Gök ve şeftali', alt: 'Açık mavi, sıcak dokunuş', zemin: ['#F3F8FB', '#13202A'] },
     { kod: 'adacayi', ad: 'Adaçayı ve bal', alt: 'Yumuşak yeşil', zemin: ['#F4F7F1', '#171E19'] },
     { kod: 'klasik', ad: 'Klasik', alt: 'Lacivert ve yeşil', zemin: ['#F7F5F0', '#141B24'] }
@@ -18,12 +19,16 @@
   var VARSAYILAN = 'lavanta', ESKI = 'klasik';
   function bul(k) { for (var i = 0; i < LISTE.length; i++) if (LISTE[i].kod === k) return LISTE[i]; return null; }
   function gecerli(k) { return typeof k === 'string' && !!bul(k); }
-  /* o: hızlı ayar nesnesi. Kayıtlı geçerli renk varsa o; yoksa dolu kayıt = eski kullanıcı = klasik, boş = lavanta. */
-  function karar(o) {
-    if (o && gecerli(o.renk)) return o.renk;
-    var dolu = false, k;
-    if (o && typeof o === 'object') for (k in o) if (Object.prototype.hasOwnProperty.call(o, k)) { dolu = true; break; }
-    return dolu ? ESKI : VARSAYILAN;
+  /* o: hızlı ayar nesnesi. Kayıtlı geçerli renk varsa o; yoksa masanın kendi rengi. */
+  function karar(o) { return o && gecerli(o.renk) ? o.renk : VARSAYILAN; }
+  /* Tek seferlik geçiş (19.12). a: profilin 'ayarlar' kaydı (yerinde değişir). Rengi kendisi seçmemiş, "klasik"te bırakılmış profil (renkEski = 1)
+     masanın kendi rengine geçer ve bir kez duyurulur (renkYeni = 1). Bilerek seçilmiş renk (klasik dahil) olduğu gibi kalır. → renk değişti mi */
+  function gecis(a) {
+    if (!a || a.renkGecis === 1) return false;
+    a.renkGecis = 1;
+    if (a.renkEski !== 1 || a.renk !== ESKI) return false;
+    a.renk = VARSAYILAN; delete a.renkEski; a.renkYeni = 1;
+    return true;
   }
   function nesne(metin) { try { var o = JSON.parse(metin || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
   /* Hangi profilin hızlı ayarı: veri.js'teki açılış seçimiyle aynı kural (veli/ ve ogretmen/ hep ilk profil). */
@@ -58,7 +63,7 @@
     if (m) m.setAttribute('content', temaRengi(renk, tema));
     return renk;
   }
-  CM.renk = { LISTE: LISTE, VARSAYILAN: VARSAYILAN, ESKI: ESKI, bul: bul, gecerli: gecerli, karar: karar, temaRengi: temaRengi, uygula: uygula };
+  CM.renk = { LISTE: LISTE, VARSAYILAN: VARSAYILAN, ESKI: ESKI, bul: bul, gecerli: gecerli, karar: karar, gecis: gecis, temaRengi: temaRengi, uygula: uygula };
   var o = hizli(), t = o.tema;
   if (t === 'acik' || t === 'koyu' || t === 'kontrast') kok.setAttribute('data-tema', t);
   uygula(karar(o), t);
