@@ -20,7 +20,9 @@
   function bul(k) { for (var i = 0; i < LISTE.length; i++) if (LISTE[i].kod === k) return LISTE[i]; return null; }
   function gecerli(k) { return typeof k === 'string' && !!bul(k); }
   /* o: hızlı ayar nesnesi. Kayıtlı geçerli renk varsa o; yoksa masanın kendi rengi. */
-  function karar(o) { return o && gecerli(o.renk) ? o.renk : VARSAYILAN; }
+  /* Hızlı kayıttaki "klasik" eskiden kendiliğinden damgalanıyordu; profil açılmadan görünen sayfalar (tanıtım, şifre kapısı, veli, öğretmen) bu yüzden eski renkte
+     kalıyordu. Klasik yalnız profil açılıp onaylandıysa (renkTamam = 1; veri.js yazar) geçerlidir, yoksa masanın kendi rengi. */
+  function karar(o) { return o && gecerli(o.renk) && (o.renk !== ESKI || o.renkTamam === 1) ? o.renk : VARSAYILAN; }
   /* Tek seferlik geçiş (19.12). a: profilin 'ayarlar' kaydı (yerinde değişir). Rengi kendisi seçmemiş, "klasik"te bırakılmış profil (renkEski = 1)
      masanın kendi rengine geçer ve bir kez duyurulur (renkYeni = 1). Bilerek seçilmiş renk (klasik dahil) olduğu gibi kalır. → renk değişti mi */
   function gecis(a) {

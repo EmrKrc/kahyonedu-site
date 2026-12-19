@@ -11,7 +11,7 @@
   function oku() { try { var o = JSON.parse(window.localStorage.getItem(ANAHTAR) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
   var ZEMIN = { lavanta: ['#FAF8F4', '#181824'], gok: ['#F3F8FB', '#13202A'], adacayi: ['#F4F7F1', '#171E19'], klasik: ['#F7F5F0', '#141B24'] };
   function renk(o) {
-    return typeof o.renk === 'string' && ZEMIN.hasOwnProperty(o.renk) ? o.renk : 'lavanta';
+    return typeof o.renk === 'string' && ZEMIN.hasOwnProperty(o.renk) && (o.renk !== 'klasik' || o.renkTamam === 1) ? o.renk : 'lavanta';   // renkTamam: renkerken.js · karar
   }
   function tercih() { var t = oku().tema; return t === 'koyu' || t === 'kontrast' ? 'koyu' : t === 'acik' ? 'acik' : null; }
   function koyuMu() { var t = tercih(); if (t) return t === 'koyu'; try { return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { return false; } }

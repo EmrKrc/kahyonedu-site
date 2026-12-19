@@ -397,7 +397,7 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 /* ---- Telefon turu: masanın gerçek ekranları, telefonun içinden kumanda (13.12) ---- */
 .ks-tur-izgara{display:grid;gap:40px;align-items:center;justify-content:center;grid-template-columns:auto minmax(0,440px)}
 .ks-tur-telefon{justify-self:center}
-.ks-tur-cerceve{position:relative;width:252px;aspect-ratio:390/844;padding:8px;border-radius:40px;background:linear-gradient(145deg,#2A3441,#10151C);box-shadow:0 0 0 2px #3A4757 inset,0 26px 60px rgba(0,0,0,.45),0 0 60px rgba(141,179,221,.12);display:flex;flex-direction:column}
+.ks-tur-cerceve{position:relative;width:252px;aspect-ratio:390/844;padding:8px;border-radius:40px;background:linear-gradient(145deg,#34324A,#15141F);box-shadow:0 0 0 2px #4A4763 inset,0 26px 60px rgba(0,0,0,.45),0 0 60px rgba(183,178,240,.12);display:flex;flex-direction:column}
 .ks-tur-centik{position:absolute;z-index:3;top:14px;left:50%;transform:translateX(-50%);width:70px;height:19px;border-radius:11px;background:#0A0E14}
 .ks-tur-ekran{position:relative;flex:1;border-radius:32px 32px 0 0;overflow:hidden;background:var(--tk-zemin);cursor:pointer;touch-action:pan-y;user-select:none}
 .ks-tur-ekran::before{content:'';position:absolute;z-index:1;left:0;right:0;top:0;height:26px;background:var(--tk-serit)}

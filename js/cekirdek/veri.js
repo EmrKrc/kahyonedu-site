@@ -295,7 +295,7 @@
      (yedeğe girer, ayarpaylas.js ile bağlı cihazlara gider). Seçim hemen uygulanır. */
   function renkKoy(r) {
     if (!RN || !RN.gecerli(r)) return Promise.resolve(false);
-    hizli.koy('renk', r); temaUygula();
+    hizli.koy('renkTamam', 1); hizli.koy('renk', r); temaUygula();
     try {
       var s = V.degistir('ayarlar', function (a) { a.renk = r; a.renkKarar = 1; delete a.renkEski; }, {});
       return s && s.then ? s.then(function () { return true; }, function () { return true; }) : Promise.resolve(true);   // profil henüz açık değilse hızlı ayar yeter
@@ -480,7 +480,7 @@
   function ayarYansit() {
     var a = bellek.ayarlar || {};
     if (RN) {
-      if (RN.gecerli(a.renk)) hizli.koy('renk', a.renk);
+      if (RN.gecerli(a.renk)) { hizli.koy('renk', a.renk); if (a.renkGecis === 1) hizli.koy('renkTamam', 1); }
     }
     hizli.koy('tema', a.tema || 'oto'); hizli.koy('yazi', a.yazi || 'normal'); hizli.koy('acilisKisa', !!a.acilisKisa);
     hizli.koy('harf', a.harfGenis === true); hizli.koy('satirAralik', a.satirGenis === true);
