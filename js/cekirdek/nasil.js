@@ -165,7 +165,8 @@
       { ad: 'Videoda kaldığın yer', m: [
         'Videoyu masada “Burada oynat” ile izlersen kaldığın dakika kendiliğinden yazılır; bir dahaki sefere video oradan başlar. Oynatma listesinde hangi videoda kaldığın da tutulur.',
         'Dakika yazılamazsa oynatıcıyı kapatınca sorulur. “Aç” ile YouTube’da açarsan video da kaldığın dakikadan başlar.',
-        'Yarım kalan video Bugün ekranında “Devam et” ile karşına çıkar. Eşitlemeyi açtıysan kaldığın yer diğer cihazına da gelir.'
+        'Yarım kalan video Bugün ekranında “Devam et” ile karşına çıkar. Eşitlemeyi açtıysan kaldığın yer diğer cihazına da gelir.',
+        'Videolar ekranı kalan süreni toplar; günde kaç dakika izleyeceğini yazarsan tahmini bitiş gününü gösterir (süreleri sen yazarsın, dinlenme günlerin sayılmaz). Videoya dakikalı kısa not ekleyebilir, bitirince istersen kendi sözcüğünle üç satır yazabilirsin.'
       ] },
       { ad: 'İpucu merdiveni', m: [
         'Alıştırma sorularında cevaba bakmadan önce ipuçlarını sırayla açarsın: “Soru ne istiyor?”, “Hangi bilgi lazım?”, “İlk adım”. İlk adım, sen “Denedim” deyince açılır.',
