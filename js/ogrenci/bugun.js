@@ -707,7 +707,8 @@
   function selam() {
     var s = new Date().getHours(), ad = ((CM.veri.kisi && CM.veri.kisi.aktif() ? CM.veri.kisi.aktif().ad : '') || profil().takmaAd || '').trim();
     var m = s >= 5 && s < 11 ? 'Günaydın' : s >= 11 && s < 18 ? 'İyi günler' : s >= 18 && s < 23 ? 'İyi akşamlar' : 'İyi geceler';
-    return el('div', { class: 'b-selam' }, el('h2', m + (ad ? ', ' + ad : '')), el('p', T.trTarih(T.bugun(), { yil: true, gun: true })));
+    return el('div', { class: 'b-selam' }, el('h2', m + (ad ? ', ' + ad : '')), el('p', T.trTarih(T.bugun(), { yil: true, gun: true })),
+      CM.odam && CM.odam.bag ? CM.odam.bag() : null);
   }
 
   /* ---------- bu haftanın özetini gönder (son paylaşımın üstünden 7 gün geçtiyse) ---------- */

@@ -13,7 +13,7 @@
     { ad: 'Çalışma', simge: 'kitap', kodlar: ['plan', 'odak', 'tekrar', 'analiz', 'hedef', 'video', 'notlar', 'kaynak', 'disders', 'dersprogrami', 'karne', 'kagit'] },
     { ad: 'Sınav', simge: 'takvim', kodlar: ['takvim', 'sinavhaftasi', 'cikmis', 'sonra', 'ilan'] },
     { ad: 'Paylaşım', simge: 'paylas', kodlar: ['paylas', 'odev'] },
-    { ad: 'Ben', simge: 'kisi', kodlar: ['guclu', 'destek', 'rozet', 'mektup', 'nasil', 'ayarlar'] }
+    { ad: 'Ben', simge: 'kisi', kodlar: ['odam', 'guclu', 'destek', 'rozet', 'mektup', 'nasil', 'ayarlar'] }
   ];
   /* Sınava göre: tek cümle + en çok işe yarayan dört ekran (ekran kodu, o sınavdaki işi). program = sinavlar.json kodu (ders listesi için). */
   var SINAV = [

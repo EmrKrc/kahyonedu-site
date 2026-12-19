@@ -75,6 +75,9 @@
         'Masa bildirim göndermez ve telefonunun “rahatsız etme” modunu açamaz; onu sen açarsın.',
         'Deneme kipinde mola ve duraklatma yoktur; sınavın gerçek süresi işler. Biten süre, sen istersen o günün çalışma süresine eklenir.'
       ] },
+      { ad: 'Odam', m: [
+        'Daha › Odam: kendi çalışma odan. Her eşya bir ekrana açılır ve kendi kaydını gösterir (lamba odak modu, kitaplık konular, kutu yanlışlar). “Odayı düzenle” ile manzarayı, masayı, bitkiyi, oda arkadaşını seçersin; hepsi baştan açık.'
+      ] },
       { ad: 'Mektuplar', m: [
         'Daha › Mektuplarım: geleceğine ya da ailene mektup yazarsın; ailenden biri de sana yazabilir (telefonu ona uzatırsın). Mektup, senin seçtiğin anda açılır: seçtiğin gün, sınavdan 7 gün önce, sınav sabahı ya da sen istediğinde.',
         'Mektuplar yalnız cihazında durur ve hiçbir özete ya da paylaşım bağlantısına girmez. Kapalı zarf şifreleme değildir: yedek dosyası mektupları açık metin olarak içerir, dosyayı kimseye vermeden önce bunu bil.'

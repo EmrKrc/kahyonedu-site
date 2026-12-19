@@ -35,3 +35,7 @@
 .sg-liste small{display:block;margin-top:4px;font-size:.875rem;color:var(--yazi2)}
 .sg-liste li{border-bottom:1px solid var(--cizgi)}
 .sg-liste li:last-child{border-bottom:0}
+/* Bugün: Odam bağlantısı (kart değil; js/ogrenci/odam.js · bag) */
+.b-odam{display:flex;align-items:center;gap:4px;margin:2px 0 0}
+.b-odam a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding-right:8px;font-weight:600}
+.b-odam .dugme{min-height:44px;color:var(--yazi2)}
