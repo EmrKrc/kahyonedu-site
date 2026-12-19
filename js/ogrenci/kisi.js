@@ -258,6 +258,9 @@
           kutu.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Şifremi unuttum', { tur: 'sade', tikla: unuttum })));
         }
         ic.appendChild(kutu);
+        /* Öğrenci olmayan ya da yanlış yere gelen burada takılmasın: ana sayfa, veli ve öğretmen sayfası tek dokunuş. */
+        ic.appendChild(el('nav', { class: 'kk-yol', 'aria-label': 'Başka sayfalar' },
+          el('a', { href: (CM.KOK || './') + '?tanitim' }, 'Ana sayfa'), el('a', { href: (CM.KOK || './') + 'veli/' }, 'Veli'), el('a', { href: (CM.KOK || './') + 'ogretmen/' }, 'Öğretmen')));
         var h = kok.querySelector('[data-ilk-odak]') || kok.querySelector('#kkBaslik');
         if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
       }
