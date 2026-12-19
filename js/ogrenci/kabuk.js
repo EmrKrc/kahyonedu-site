@@ -463,8 +463,9 @@
       /* 'acik': tanıtım açıkken yenilendi → aynı tanıtım sayfası geri gelir (13.12 hata: yenileyince şifre ekranına atıyordu). '1': masaya geçti → masada kalır. */
       var durum = null; try { durum = window.sessionStorage.getItem('cm-tanitim-oturum'); } catch (e) { durum = '1'; }
       var gordu = durum === '1', yarim = durum === 'acik';
-      var oto = false; try { oto = window.sessionStorage.getItem('cm-oto-sessiz') === '1'; } catch (e) { /* yok say */ }
-      if (!CM.karsilama || oto || baglaGeldi || !(/[?&]tanitim\b/.test(q) || yarim || (!uygulama && !gordu))) return;
+      /* 'cm-oto-sessiz' burada BAKILMAZ (19.12): yeni sürüme kendiliğinden geçince işaret kalıyor, şirket sitesinden ya da veli/öğretmen düğmesinden
+         gelen herkes tanıtım yerine şifre ekranına düşüyordu. Masadayken yenilenen sayfada zaten durum '1' olur, tanıtım çıkmaz. */
+      if (!CM.karsilama || baglaGeldi || !(/[?&]tanitim\b/.test(q) || yarim || (!uygulama && !gordu))) return;
       try { window.sessionStorage.setItem('cm-tanitim-oturum', 'acik'); } catch (e) { /* yok say */ }
       onTanitim = true;
       try { window.history.replaceState(null, '', window.location.pathname + q.replace(/([?&])tanitim(=[^&]*)?(&|$)/, '$1').replace(/[?&]$/, '') + window.location.hash); } catch (e) { /* yok say */ }

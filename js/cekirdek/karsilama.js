@@ -593,6 +593,7 @@
         if (h === EV) return { ad: o.son || ETIKET[h], f: function () { kapat(); } };
         return { ad: ETIKET[h], f: function () {
           try { if (o.anahtar && CM.veri && CM.veri.hizli) CM.veri.hizli.koy(o.anahtar, new Date().toISOString().slice(0, 10)); } catch (e) { /* yok say */ }
+          if (h !== 'masa') { try { window.sessionStorage.setItem('cm-tanitim-goruldu', h); } catch (e) { /* yok say */ } }   // aynı tanıtım öbür sayfada ikinci kez açılmasın
           window.location.href = (CM.KOK || './') + (h === 'masa' ? '' : h + '/');
         } };
       }
@@ -1110,6 +1111,13 @@
     if (!b) return;
     var anahtar = b === 'veli' ? 'karsilamaVeli' : 'karsilamaOgretmen';
     if (CM.veri && CM.veri.hizli && CM.veri.hizli.al(anahtar, null)) return;
+    try {
+      if (window.sessionStorage.getItem('cm-tanitim-goruldu') === b) {
+        window.sessionStorage.removeItem('cm-tanitim-goruldu');
+        if (CM.veri && CM.veri.hizli) CM.veri.hizli.koy(anahtar, new Date().toISOString().slice(0, 10));
+        return;
+      }
+    } catch (e) { /* yok say */ }
     /* Öğrencinin paylaştığı bağlantıyla gelen (#p=…) doğrudan özeti görsün; tanıtım araya girmesin (Hakkında'dan açılabilir). */
     if (/^#p=/.test(window.location.hash || '')) return;
     CM.karsilama.ac({ anahtar: anahtar, rol: b, sayfa: b, son: b === 'veli' ? 'Veli sayfası →' : 'Öğretmen ekranı →' });

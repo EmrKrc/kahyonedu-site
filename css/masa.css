@@ -828,6 +828,8 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
 .sahneli .kk-kutu{padding:22px 20px;border-radius:22px;background:rgba(20,27,36,.9);background:color-mix(in srgb,var(--zemin) 90%,transparent);border:1px solid var(--cizgi);box-shadow:0 18px 50px rgba(0,0,0,.4)}
 #kisiKapi h1{font-size:1.625rem}
 .kk-aciklama{line-height:1.5}
+.kk-yol{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin-top:10px}
+.kk-yol a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--yazi);font-weight:600;text-underline-offset:4px}
 .kk-rozet{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ana);color:var(--ana-ustu);font-weight:800;font-size:1.125rem}
 .kk-profil .kk-kilit{display:inline-flex;align-items:center;gap:4px}
 /* kurulum sahnesi (13.12, js/ogrenci/kurulumsahne.js): "Masanı kur" penceresinin ve profil kapısının arkasında gece göğü; yavaş renk değiştiren bulut (::before/::after) + tek canvas (yıldızlar, takımyıldızlar) */
