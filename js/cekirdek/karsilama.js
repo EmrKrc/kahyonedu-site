@@ -1151,13 +1151,7 @@
         try { window.sessionStorage.setItem('cm-tanitim-sayfa', kod); } catch (e) { /* yok say */ }   // yenilenirse aynı sayfa gelsin
         var gg = gecis2(kod); gec.textContent = gg.ad; gecF = gg.f; satirDenetle();
         Object.keys(navDugme).forEach(function (x) { if (x === kod) navDugme[x].setAttribute('aria-current', 'page'); else navDugme[x].removeAttribute('aria-current'); });
-        var d = navDugme[kod];
-        /* Menü yana taşıyorsa seçilen düğme yalnız görünmüyorsa kaydırılır (görünüyorsa menü yerinde kalır, düğmeler parmağın altından kaçmaz). */
-        if (d && nav.scrollWidth > nav.clientWidth) {
-          var sol = d.offsetLeft, sag = sol + d.offsetWidth;   // nav position:relative: offsetLeft menüye göre
-          if (sol < nav.scrollLeft) nav.scrollLeft = Math.max(0, sol - 12); else if (sag > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = sag - nav.clientWidth + 12;
-        }
-        navKenar();
+        seciliGorunsun();
         if (gizliDinle) { gizliDinle(); gizliDinle = null; }
         while (ekran.firstChild) ekran.removeChild(ekran.firstChild);
         var s = el('div', { class: 'ks-sayfa ks-sayfa-' + kod });
@@ -1215,11 +1209,22 @@
         nav.classList.toggle('ks-nav-sag', tasar && nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4);
       }
       nav.addEventListener('scroll', navKenar, { passive: true });
+      /* Menü yana taşıyorsa seçilen düğme, kenardaki solmanın (40 px, CSS) dışında tam görünür; zaten öyleyse menü yerinde kalır, düğmeler parmağın altından kaçmaz. */
+      var navEn = 0;
+      function seciliGorunsun() {
+        var d = navDugme[etkin], PAY = 46; navEn = nav.clientWidth;
+        if (d && nav.scrollWidth > nav.clientWidth) {
+          var sol = d.offsetLeft, sag = sol + d.offsetWidth;   // nav position:relative: offsetLeft menüye göre
+          if (sol - PAY < nav.scrollLeft) nav.scrollLeft = Math.max(0, sol - PAY); else if (sag + PAY > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = sag - nav.clientWidth + PAY;
+        }
+        navKenar();
+      }
       /* Menü tek satıra sığmıyorsa (uzun düğme yazısı, yakın görünüm) ikinci satıra iner; sığdığı sürece tek satırda kalır. */
       function satirDenetle() {
         var b0 = kok.querySelector('.ks-bar'); if (!b0) return;
         b0.classList.remove('ks-bar-adsiz');
         satirIc(); adDenetle(b0);
+        if (nav.clientWidth !== navEn) seciliGorunsun();   // ekran döndü ya da yazı tipi yerleşti; kişinin kendi kaydırması (genişlik aynı) bozulmaz
       }
       function satirIc() {
         var bar = kok.querySelector('.ks-bar'); if (!bar) return;
