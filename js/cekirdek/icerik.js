@@ -1,0 +1,48 @@
+/* Masadayım · panelden yayınlanan kısa tanıtım içeriği (duyuru şeridi, ana cümle, görsel bandı). Karşılama sayfası kullanır.
+   Sayfanın kendi metni VARSAYILANDIR: sunucu kapalıysa, geç kalırsa (1,5 sn), yanıt bozuksa ya da içerik boşsa hiçbir şey değişmez.
+   Zıplama olmasın diye karşılama yalnız SON KOPYAYI (localStorage) kullanır; yeni yanıt bir sonraki açılışta görünür.
+   Yalnız düz metin, https ve izinli alan adına bağlantı, kendi sunucumuzdaki görsel. Giden istekte kimlik, kayıt ya da çerez yoktur.
+   CM.icerik.al() → {serit, alt_cumle, bant} | null · CM.icerik.gorsel(img, dosya) → görseli okuyup resme koyar */
+(function () {
+  'use strict';
+  var CM = window.CM = window.CM || {};
+  var API = 'https://api.kahyonmasa.com.tr', AD = 'kahyon_masa_tanitim'   /* 'cm_' ile başlamaz: veri.js o ön eki eski kayıt sayıp taşır ve siler */;
+  var ALAN = /(^|\.)(kahyon\.com\.tr|kahyonmasa\.com\.tr|kahyon\.com|linkedin\.com|instagram\.com|osym\.gov\.tr|meb\.gov\.tr)$/;
+  var GORSEL = /^\/v1\/icerik\/gorsel\/[0-9a-f]{40}\.(webp|jpg|png)$/;
+  function metin(x, n) { return typeof x === 'string' && x.length <= n && !/[<>]/.test(x) ? x : ''; }
+  function bag(x) { try { var u = new URL(x); return u.protocol === 'https:' && !u.username && !u.port && ALAN.test(u.hostname) ? u.href : ''; } catch (e) { return ''; } }
+  function al() {
+    var d, r = {}, i, x;
+    try { d = JSON.parse(localStorage.getItem(AD) || 'null'); d = d && d.tr; } catch (e) { d = null; }
+    if (!d || typeof d !== 'object') return null;
+    if (metin(d.alt_cumle, 220)) r.alt_cumle = d.alt_cumle;
+    if (d.serit && typeof d.serit === 'object' && metin(d.serit.metin, 140)) r.serit = { metin: d.serit.metin, baglanti: bag(d.serit.baglanti), baglanti_metni: metin(d.serit.baglanti_metni, 40) || 'Ayrıntı' };
+    if (Array.isArray(d.bant)) {
+      r.bant = [];
+      for (i = 0; i < d.bant.length && r.bant.length < 3; i++) { x = d.bant[i]; if (x && GORSEL.test(x.dosya) && metin(x.alt, 160)) r.bant.push({ dosya: x.dosya, alt: x.alt, aciklama: metin(x.aciklama, 160), en: +x.en > 0 ? +x.en : 4, boy: +x.boy > 0 ? +x.boy : 3 }); }
+      if (!r.bant.length) delete r.bant;
+    }
+    return r.alt_cumle || r.serit || r.bant ? r : null;
+  }
+  /* görsel: sayfanın güvenlik kuralı dış adresten resim göstermez; dosya okunur ve resme veri adresi olarak konur */
+  function gorsel(img, dosya) {
+    if (!GORSEL.test(dosya) || !window.fetch || !window.FileReader) return;
+    fetch(API + dosya, { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (y) { if (!y.ok) throw 0; return y.blob(); }).then(function (b) {
+      if (!/^image\/(webp|jpeg|png)$/.test(b.type) || b.size > 450 * 1024) return;
+      var o = new FileReader(); o.onload = function () { img.src = o.result; }; o.readAsDataURL(b);
+    }).catch(function () { /* görsel gelmezse yeri boş kalır */ });
+  }
+  function sor() {
+    if (!window.fetch || navigator.onLine === false) return;
+    var d = window.AbortController ? new AbortController() : null, zm = d ? setTimeout(function () { d.abort(); }, 1500) : 0;
+    fetch(API + '/v1/icerik/masadayim', { credentials: 'omit', referrerPolicy: 'no-referrer', signal: d ? d.signal : undefined }).then(function (y) { if (!y.ok) throw 0; return y.text(); }).then(function (t) {
+      clearTimeout(zm);
+      var j = JSON.parse(t), ic = j && j.icerik;
+      if (!ic || typeof ic !== 'object' || t.length > 40000) return;
+      try { if (Object.keys(ic).length) localStorage.setItem(AD, JSON.stringify(ic)); else localStorage.removeItem(AD); } catch (e) { /* depo kapalı */ }
+    }).catch(function () { clearTimeout(zm); });
+  }
+  function bosAnda() { if (window.requestIdleCallback) requestIdleCallback(sor, { timeout: 5000 }); else setTimeout(sor, 1500); }
+  if (document.readyState === 'complete') bosAnda(); else window.addEventListener('load', bosAnda);
+  CM.icerik = { al: al, gorsel: gorsel };
+})();

@@ -568,3 +568,10 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 .ks-res svg{display:block;width:100%;height:100%;border-radius:18px;border:1px solid var(--cizgi)}
 @media (min-width:860px){.ks-sayfa-bas.ks-resli{grid-template-columns:minmax(0,1fr) minmax(300px,380px)}}
 @media print{.ks-res{display:none!important}}
+/* panelden yayınlanan kısa içerik (js/cekirdek/icerik.js): yalnız içerik varsa çizilir */
+.ks-yuva-serit{margin:0 0 14px;padding:10px 16px;border-radius:14px;border:1px solid var(--vurgu);background:var(--yuzey2);text-align:center;font-weight:600;overflow-wrap:anywhere}
+.ks-yuva-serit a{margin-left:10px;color:inherit;text-underline-offset:3px}
+.ks-yuva-bant{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));margin:18px 0}
+.ks-yuva-bant figure{margin:0;display:grid;gap:6px}
+.ks-yuva-bant img{width:100%;height:auto;border-radius:14px;background:var(--yuzey2);display:block}
+.ks-yuva-bant figcaption{color:var(--yazi2);font-size:.9375rem}

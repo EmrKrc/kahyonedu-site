@@ -1,7 +1,8 @@
 /* Kahyon Çalışma Masası · karşılama sayfası (css/karsilama.css ile birlikte).
    İlk ziyarette açılış sahnesinden ÖNCE gösterilir; "Hakkında" bağlantısıyla istenen zaman yeniden açılır.
    Yalnız bugün kodda var olan özellikler yazılır; olmayanın yanına "Planlandı" etiketi konur (özellik açılınca `y` işareti kaldırılır).
-   Kayıt gerekmez; görüldü bilgisi cihazda (CM.veri.hizli) tutulur. Dış istek yok; karekod yerel üretilir (CM.qr).
+   Kayıt gerekmez; görüldü bilgisi cihazda (CM.veri.hizli) tutulur. Karekod yerel üretilir (CM.qr).
+   Panelden yayınlanan kısa içerik (duyuru şeridi, ana cümle, görsel bandı) varsa CM.icerik'in son kopyasından gelir; yoksa sayfanın kendi metni kalır.
    CM.karsilama.ac({anahtar, rol, son}) → Promise (kapanınca çözülür) · CM.karsilama.ICERIK (nasil.js kısa özet için). */
 (function () {
   'use strict';
@@ -853,18 +854,25 @@
       /* ---- sayfalar ---- */
       var CIZ = {};
       CIZ.ana = function (s) {
-        var sh = sahneYap();
+        var sh = sahneYap(), yi = null;
         gizliDinle = sh.durdur;
+        try { yi = CM.icerik ? CM.icerik.al() : null; } catch (e) { yi = null; }
+        if (yi && yi.serit) { var yb = yi.serit.baglanti ? el('a', { href: yi.serit.baglanti, rel: 'noopener' }, yi.serit.baglanti_metni) : null; s.appendChild(el('p', { class: 'ks-yuva-serit', role: 'note' }, el('span', null, yi.serit.metin), yb)); }
         s.appendChild(el('div', { class: 'ks-hero' },
           el('div', { class: 'ks-hero-yazi' },
             el('div', { class: 'ks-ust' }, logo('ks-logo'), el('p', { class: 'ks-ust-etiket' }, 'Reklamsız · Hesap gerekmez · Kayıtların sende')),
             el('h1', { class: 'ks-h1 ks-h1-buyuk', tabindex: '-1' }, 'Masadayım'),
             el('p', { class: 'ks-urun' }, 'Bir Kahyon projesi'),
-            el('p', { class: 'ks-ana' }, ANA),
+            el('p', { class: 'ks-ana' }, (yi && yi.alt_cumle) || ANA),
             el('p', { class: 'ks-gecis' }, 'Adımız artık Masadayım. Adres, kayıtların ve şifren aynı.'),
             el('p', { class: 'ks-amac' }, 'Amacımız: her öğrencinin, nereden başlayacağını bilerek ve kimseyle kıyaslanmadan, kendi masasında düzenli çalışabilmesi.'),
             (function () { var d = el('div', { class: 'ks-hero-dugme' }); var g1 = gecis2('ana'), a = el('button', { type: 'button', class: 'dugme ana' }, g1.ad); a.addEventListener('click', g1.f); var b = el('button', { type: 'button', class: 'dugme ikinci' }, 'Sınavları incele'); b.addEventListener('click', function () { sayfaAc('sinav', true); }); d.appendChild(a); d.appendChild(b); return d; })()),
           el('div', { class: 'ks-hero-sahne' }, sh.sahne, sh.adimlar)));
+        if (yi && yi.bant) {
+          var yk = el('div', { class: 'ks-yuva-bant' });
+          yi.bant.forEach(function (x) { var im = el('img', { alt: x.alt, width: String(x.en), height: String(x.boy), decoding: 'async' }); CM.icerik.gorsel(im, x.dosya); yk.appendChild(el('figure', null, im, x.aciklama ? el('figcaption', null, x.aciklama) : null)); });
+          s.appendChild(yk);
+        }
 
         var n = bolum('Neden yaptık?');
         var nk = el('ul', { class: 'ks-kartlar ks-kartlar-4' });
