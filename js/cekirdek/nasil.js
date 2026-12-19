@@ -13,7 +13,8 @@
         'Her adımı atlayabilirsin. Hepsini sonradan Ayarlar’dan değiştirirsin.',
         'Masana bir ad yazarsın; gerçek adın olması gerekmez, takma ad olur. Okulun, telefonun ve doğum tarihin sorulmaz; e-posta yalnız bize yazarken, istersen yazılır. Hesap açman gerekmez.',
         'Telefonda alttaki çubuktan, bilgisayarda soldaki menüden ekranlar arasında gezersin. Telefonda diğer ekranlar “Daha” altındadır.',
-        'Daha › Masayı tanı: sınavına göre en çok işine yarayan ekranlar, her ekranın ne işe yaradığı ve masanın bağlandığı adresler. Tanıtımı oradan yeniden açarsın.'
+        'Daha › Masayı tanı: sınavına göre en çok işine yarayan ekranlar, her ekranın ne işe yaradığı ve masanın bağlandığı adresler. Tanıtımı oradan yeniden açarsın.',
+        'Takılırsan Daha › Kılavuz ya da her ekran başlığındaki “?”: ne yapmak istediğini seçersin, masa adım adım gösterir.'
       ] },
       { ad: '“Bugün senin dersin” nasıl seçilir?', m: [
         'Haftalık planında bugüne ders yazdıysan önce o gelir.',

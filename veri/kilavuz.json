@@ -1,0 +1,719 @@
+{
+  "surum": 1,
+  "not": "Kılavuzun tek içerik kaynağı. Adım metni en çok 90 karakter. hedef = ekrandaki düğmenin görünen adı (a|b ile seçenekli) ya da data-kilavuz işareti; ekran = ekran kodu (veli ve öğretmen sayfalarında veli, veliayar, ogretmen). Eskime testi her hedefi gerçek ekranda arar.",
+  "isler": [
+    {
+      "kod": "bugun-calis",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": true,
+      "baslik": "Bugün ne çalışayım?",
+      "esAnlam": [
+        "ders",
+        "öneri",
+        "nereden başlayayım",
+        "günün dersi",
+        "bugün",
+        "başla"
+      ],
+      "adimlar": [
+        {
+          "metin": "Bugün ekranını aç; önerilen ders ilk kartta durur.",
+          "ekran": "bugun"
+        },
+        {
+          "metin": "Dersi beğenmezsen “Başka ders seç”le kendin seç.",
+          "ekran": "bugun",
+          "hedef": "Başka ders seç"
+        },
+        {
+          "metin": "Hemen başlamak için “Yalnız 5 dakika başla”ya bas.",
+          "ekran": "bugun",
+          "hedef": "Yalnız 5 dakika başla"
+        },
+        {
+          "metin": "Süreyi sonradan eklemek istersen “Çalıştığım süreyi ekle”ye bas.",
+          "ekran": "bugun",
+          "hedef": "Çalıştığım süreyi ekle"
+        }
+      ]
+    },
+    {
+      "kod": "plan-kur",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": true,
+      "baslik": "Haftalık planımı kurayım",
+      "esAnlam": [
+        "plan",
+        "program",
+        "haftam",
+        "ders dağıt",
+        "çizelge",
+        "takvim kur"
+      ],
+      "adimlar": [
+        {
+          "metin": "Haftalık plan ekranını aç.",
+          "ekran": "plan",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "Hazır istersen “Planı benim için öner”e bas.",
+          "ekran": "plan",
+          "hedef": "Planı benim için öner"
+        },
+        {
+          "metin": "Kendin yazmak istersen bir güne dokunup blok ekle.",
+          "ekran": "plan",
+          "hedef": "Blok ekle|Günleri kendim doldurayım"
+        }
+      ]
+    },
+    {
+      "kod": "yanlis-duzelt",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": true,
+      "baslik": "Yanlışımı düzelteyim",
+      "esAnlam": [
+        "yanlış",
+        "yanlış defteri",
+        "hata",
+        "soru",
+        "çözemedim",
+        "tekrar çöz"
+      ],
+      "adimlar": [
+        {
+          "metin": "Testler ekranını aç.",
+          "ekran": "test",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "“Yanlış defteri” sekmesine geç.",
+          "ekran": "test",
+          "hedef": "Yanlış defteri"
+        },
+        {
+          "metin": "Yeni yanlışı “Yanlış ekle” ile yaz; nedenini seç.",
+          "ekran": "test",
+          "ac": "Yanlış defteri",
+          "hedef": "Yanlış ekle"
+        }
+      ]
+    },
+    {
+      "kod": "deneme-gir",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": true,
+      "baslik": "Denememi gireyim",
+      "esAnlam": [
+        "deneme",
+        "net",
+        "sonuç",
+        "doğru yanlış",
+        "puan",
+        "sınav sonucu"
+      ],
+      "adimlar": [
+        {
+          "metin": "Denemeler ekranını aç.",
+          "ekran": "deneme",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "“Deneme gir”e bas (ilk denemede “İlk denemeni gir”).",
+          "ekran": "deneme",
+          "hedef": "Deneme gir|İlk denemeni gir"
+        },
+        {
+          "metin": "Her test için doğru, yanlış ve boş sayını yaz; net kendiliğinden çıkar."
+        }
+      ]
+    },
+    {
+      "kod": "takildim",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": true,
+      "baslik": "Takıldım, çalışasım gelmiyor",
+      "esAnlam": [
+        "isteksiz",
+        "motivasyon",
+        "zor gün",
+        "yorgun",
+        "bunaldım",
+        "bırakmak",
+        "moral"
+      ],
+      "adimlar": [
+        {
+          "metin": "Zor günler için ekranını aç.",
+          "ekran": "destek",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "Bugünü küçült: “Yalnız 5 dakika başla”.",
+          "ekran": "bugun",
+          "hedef": "Yalnız 5 dakika başla"
+        },
+        {
+          "metin": "Gün ağırsa “Bugün zor geçiyor”a bas; küçük başlangıç ya da rahat gün seçersin.",
+          "ekran": "bugun",
+          "hedef": "Bugün zor geçiyor"
+        }
+      ]
+    },
+    {
+      "kod": "cihaz-bagla",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": true,
+      "baslik": "Telefonumu ve bilgisayarımı bağlayayım",
+      "esAnlam": [
+        "cihaz",
+        "senkron",
+        "eşitle",
+        "telefon",
+        "tablet",
+        "bilgisayar",
+        "şifre",
+        "karekod",
+        "yedek"
+      ],
+      "adimlar": [
+        {
+          "metin": "Ayarlar ekranını aç.",
+          "ekran": "ayarlar",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "Eşitleme için masanın şifreli olması gerekir; şifren yoksa Ayarlar’dan koy.",
+          "ekran": "ayarlar"
+        },
+        {
+          "metin": "“Cihazlarım” bölümünden yeni cihaz bağla; karekodu diğer cihazla okut.",
+          "ekran": "ayarlar",
+          "hedef": "Cihazlarım"
+        }
+      ]
+    },
+    {
+      "kod": "paylas-aile",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": true,
+      "baslik": "Velime ya da öğretmenime göstereyim",
+      "esAnlam": [
+        "veli",
+        "öğretmen",
+        "paylaş",
+        "özet",
+        "anne",
+        "baba",
+        "hoca",
+        "bağlantı"
+      ],
+      "adimlar": [
+        {
+          "metin": "Paylaş ekranını aç.",
+          "ekran": "paylas",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "“Velime” ya da “Öğretmenime”ye dokun.",
+          "ekran": "paylas",
+          "hedef": "Velime|Öğretmenime"
+        },
+        {
+          "metin": "Görünecek satırları seç; bağlantıyı kendi yolunla gönder."
+        }
+      ]
+    },
+    {
+      "kod": "kadro-bak",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": false,
+      "baslik": "Kadrolara ve ilanlara bakayım",
+      "esAnlam": [
+        "kadro",
+        "ilan",
+        "atama",
+        "tercih",
+        "başvuru",
+        "kamu",
+        "memur"
+      ],
+      "adimlar": [
+        {
+          "metin": "Kamu ilanları ekranını aç.",
+          "ekran": "ilan",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "Profilini gir; ilanlar sana göre ayrılsın.",
+          "ekran": "ilan",
+          "hedef": "Profilimi gir"
+        },
+        {
+          "metin": "Her ilandan “Resmî ilanı aç” ile asıl sayfaya git.",
+          "ekran": "ilan",
+          "hedef": "Resmî ilanı aç"
+        }
+      ]
+    },
+    {
+      "kod": "tarih-bak",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": false,
+      "baslik": "Sınav ve başvuru tarihlerine bakayım",
+      "esAnlam": [
+        "takvim",
+        "tarih",
+        "başvuru",
+        "ne zaman",
+        "geri sayım",
+        "sınav günü",
+        "son gün"
+      ],
+      "adimlar": [
+        {
+          "metin": "Sınav takvimi ekranını aç.",
+          "ekran": "takvim",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "Kendi tarihini eklemek için “Tarih ekle”ye bas.",
+          "ekran": "takvim",
+          "hedef": "Tarih ekle"
+        }
+      ]
+    },
+    {
+      "kod": "konu-isaretle",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": false,
+      "baslik": "Çalıştığım konuyu işaretleyeyim",
+      "esAnlam": [
+        "konu",
+        "bitirdim",
+        "çalıştım",
+        "işaretle",
+        "ilerleme",
+        "müfredat"
+      ],
+      "adimlar": [
+        {
+          "metin": "Konular ekranını aç ve bir ders seç.",
+          "ekran": "konu",
+          "hedef": "Konular"
+        },
+        {
+          "metin": "Bir dersi aç; çalıştığın konuda “Çalıştım”a bas.",
+          "ekran": "konu",
+          "hedef": "Ders ya da konu ara"
+        }
+      ]
+    },
+    {
+      "kod": "test-gir",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": false,
+      "baslik": "Test sonucumu yazayım",
+      "esAnlam": [
+        "test",
+        "soru çözdüm",
+        "doğru",
+        "yanlış",
+        "boş",
+        "net"
+      ],
+      "adimlar": [
+        {
+          "metin": "Testler ekranını aç.",
+          "ekran": "test",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "Dersi seç, doğru, yanlış ve boş sayını yaz.",
+          "ekran": "test",
+          "hedef": "Kaydet"
+        }
+      ]
+    },
+    {
+      "kod": "tekrar-yap",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": false,
+      "baslik": "Unutmadan tekrar edeyim",
+      "esAnlam": [
+        "tekrar",
+        "unuttum",
+        "hatırlat",
+        "aralıklı",
+        "kart"
+      ],
+      "adimlar": [
+        {
+          "metin": "Tekrar ekranını aç.",
+          "ekran": "tekrar",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "Önce hatırlamaya çalış; sonra kendine uygun düğmeye bas."
+        }
+      ]
+    },
+    {
+      "kod": "odak-sayac",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": false,
+      "baslik": "Süre tutarak çalışayım",
+      "esAnlam": [
+        "odak",
+        "sayaç",
+        "pomodoro",
+        "süre",
+        "mola",
+        "kronometre"
+      ],
+      "adimlar": [
+        {
+          "metin": "Odak modu ekranını aç.",
+          "ekran": "odak",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "Süreyi seç ve “Başla”ya bas; bitince süre kendiliğinden yazılır.",
+          "ekran": "odak",
+          "hedef": "Başla"
+        }
+      ]
+    },
+    {
+      "kod": "kitap-ekle",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": false,
+      "baslik": "Kitabımı ekleyeyim",
+      "esAnlam": [
+        "kitap",
+        "soru bankası",
+        "kaynak",
+        "test kitabı",
+        "yayın"
+      ],
+      "adimlar": [
+        {
+          "metin": "Kaynak kitaplarım ekranını aç.",
+          "ekran": "kaynak",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "“Kaynak ekle”ye bas; adını ve kaç test olduğunu yaz.",
+          "ekran": "kaynak",
+          "hedef": "Kaynak ekle"
+        }
+      ]
+    },
+    {
+      "kod": "hedef-yaz",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": false,
+      "baslik": "Hedef netimi yazayım",
+      "esAnlam": [
+        "hedef",
+        "net hedefi",
+        "kaç net",
+        "amaç"
+      ],
+      "adimlar": [
+        {
+          "metin": "Hedef ekranını aç.",
+          "ekran": "hedef",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "Her testin karşısına hedef netini yaz."
+        }
+      ]
+    },
+    {
+      "kod": "karne-bak",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": false,
+      "baslik": "Haftama bakayım",
+      "esAnlam": [
+        "karne",
+        "haftalık",
+        "özet",
+        "ne kadar çalıştım",
+        "analiz"
+      ],
+      "adimlar": [
+        {
+          "metin": "Haftalık karne ekranını aç.",
+          "ekran": "karne",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "Velinle paylaşmak istersen “Velimle paylaş”a bas.",
+          "ekran": "karne",
+          "hedef": "Velimle paylaş"
+        }
+      ]
+    },
+    {
+      "kod": "yedek-al",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": false,
+      "baslik": "Yedek alayım",
+      "esAnlam": [
+        "yedek",
+        "kayıtlarım",
+        "kaybolmasın",
+        "indir",
+        "geri yükle",
+        "telefon değişti"
+      ],
+      "adimlar": [
+        {
+          "metin": "Ayarlar ekranını aç.",
+          "ekran": "ayarlar",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "Yedek bölümünden yedeği indir; yeni cihazda “Yedekten geri yükle”.",
+          "ekran": "ayarlar",
+          "hedef": "Yedekten geri yükle"
+        }
+      ]
+    },
+    {
+      "kod": "veli-ozet",
+      "kime": [
+        "veli"
+      ],
+      "ana": true,
+      "baslik": "Çocuğumun özetini nasıl görürüm?",
+      "esAnlam": [
+        "özet",
+        "çocuk",
+        "bağlantı",
+        "haftalık",
+        "çalışma",
+        "görmek"
+      ],
+      "adimlar": [
+        {
+          "metin": "Çocuğunuz kendi masasından size bir bağlantı gönderir."
+        },
+        {
+          "metin": "Bağlantıya dokunun; özet bu sayfada açılır.",
+          "ekran": "veli"
+        },
+        {
+          "metin": "Bağlantıyı elle yapıştıracaksanız “Özeti aç”a basın.",
+          "ekran": "veli",
+          "hedef": "Özeti aç"
+        }
+      ]
+    },
+    {
+      "kod": "veli-ornek",
+      "kime": [
+        "veli"
+      ],
+      "ana": true,
+      "baslik": "Önce örnekle gezeyim",
+      "esAnlam": [
+        "örnek",
+        "deneme",
+        "nasıl görünüyor",
+        "gez",
+        "tanıt"
+      ],
+      "adimlar": [
+        {
+          "metin": "Ana sayfada “Örnekle gez”e basın.",
+          "ekran": "veli",
+          "hedef": "Örnekle gez"
+        },
+        {
+          "metin": "Örnek hiçbir kayıt bırakmaz; çıkmak için “Örnekten çık”.",
+          "ekran": "veliornek",
+          "hedef": "Örnekten çık"
+        }
+      ]
+    },
+    {
+      "kod": "veli-ayar",
+      "kime": [
+        "veli"
+      ],
+      "ana": true,
+      "baslik": "Ekran kilidi koyayım, yedek alayım",
+      "esAnlam": [
+        "şifre",
+        "kilit",
+        "yedek",
+        "ayar",
+        "gizlilik",
+        "silmek",
+        "hitap"
+      ],
+      "adimlar": [
+        {
+          "metin": "Veli ayarları ekranını açın.",
+          "ekran": "veliayar",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "Ekran kilidini buradan kurarsınız; kayıtlar yalnız bu cihazda durur.",
+          "ekran": "veliayar",
+          "hedef": "Ekran kilidi"
+        }
+      ]
+    },
+    {
+      "kod": "ogr-sinif",
+      "kime": [
+        "ogretmen"
+      ],
+      "ana": true,
+      "baslik": "Sınıf oluşturup öğrencileri çağırayım",
+      "esAnlam": [
+        "sınıf",
+        "oluştur",
+        "karekod",
+        "öğrenci",
+        "davet",
+        "duyuru"
+      ],
+      "adimlar": [
+        {
+          "metin": "Sınıf adını yazıp “Sınıfı oluştur”a basın (sonraki sınıflar için “Yeni sınıf”).",
+          "ekran": "ogretmen",
+          "param": "arac",
+          "hedef": "Sınıfı oluştur|Yeni sınıf"
+        },
+        {
+          "metin": "Karekodu tahtada gösterin; öğrenci okutup bağlantı gönderir.",
+          "ekran": "ogretmen",
+          "param": "bakis",
+          "hedef": "Karekodu göster|Karekod ve duyuru"
+        }
+      ]
+    },
+    {
+      "kod": "ogr-ozet",
+      "kime": [
+        "ogretmen"
+      ],
+      "ana": true,
+      "baslik": "Gelen özetleri ekleyeyim",
+      "esAnlam": [
+        "özet",
+        "ekle",
+        "bağlantı",
+        "öğrenci",
+        "gelen",
+        "yapıştır"
+      ],
+      "adimlar": [
+        {
+          "metin": "Sınıfı açın, “Özet ekle”ye basın.",
+          "ekran": "ogretmen",
+          "param": "bakis",
+          "hedef": "Özet ekle"
+        },
+        {
+          "metin": "Öğrencilerin bağlantılarını yapıştırın; “Ayıkla ve göster”e basın."
+        }
+      ]
+    },
+    {
+      "kod": "ogr-odev",
+      "kime": [
+        "ogretmen"
+      ],
+      "ana": true,
+      "baslik": "Ek çalışma önereyim",
+      "esAnlam": [
+        "ödev",
+        "ek çalışma",
+        "öner",
+        "konu",
+        "görev"
+      ],
+      "adimlar": [
+        {
+          "metin": "Sınıf sayfasında “Ek çalışma öner”e basın.",
+          "ekran": "ogretmen",
+          "param": "bakis",
+          "hedef": "Ek çalışma öner"
+        },
+        {
+          "metin": "Takip için “Ek çalışmalar” sekmesine bakın.",
+          "ekran": "ogretmen",
+          "param": "odev",
+          "hedef": "Ek çalışmalar"
+        }
+      ]
+    },
+    {
+      "kod": "ogr-sessiz",
+      "kime": [
+        "ogretmen"
+      ],
+      "ana": true,
+      "baslik": "Kimden haber yok, bakayım",
+      "esAnlam": [
+        "haber yok",
+        "özet gelmeyen",
+        "sessiz",
+        "eksik",
+        "uyarı"
+      ],
+      "adimlar": [
+        {
+          "metin": "Sınıfın Genel bakış sekmesini açın.",
+          "ekran": "ogretmen",
+          "param": "bakis",
+          "hedef": "Genel bakış"
+        },
+        {
+          "metin": "“Kimden haber yok?” kartı iki haftadır özet göndermeyenleri sayar."
+        }
+      ]
+    }
+  ]
+}

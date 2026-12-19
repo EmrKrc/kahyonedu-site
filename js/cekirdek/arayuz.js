@@ -772,8 +772,10 @@
     /* "Masayı tanı": bütün ekranların tek cümlelik tanıtımı (öğrenci masasında ekran, veli/öğretmen sayfasından masaya bağlantı). */
     var masada = !!(CM.ekran && CM.ekran.var), taniBag = anahtar === 'tani' || (masada && !CM.ekran.var('tani')) ? null
       : el('a', { class: 'yb-tani', href: (masada ? '' : (CM.KOK || '../')) + '#/tani' }, simge('soru', { boyut: 18 }), el('span', masada ? 'Masayı tanı: bütün ekranlar' : 'Öğrenci masasını tanı'));
+    /* Kılavuz (veri/kilavuz.json): bu ekranın işlerine gider; kılavuz yüklü değilse (js/cekirdek/kilavuz.js) bağlantı çıkmaz. */
+    var kilBag = window.CM && CM.kilavuz && CM.kilavuz.yardimBag ? CM.kilavuz.yardimBag(anahtar, function () { degis(false); }) : null;
     var panel = el('div', { class: 'yardim-balon', id: id, role: 'region', 'aria-label': 'Bu ekran hakkında', hidden: true },
-      satirlar.map(function (x) { return el('div', { class: 'yb-satir' }, el('b', x[0]), el('p', x[1])); }), taniBag);
+      satirlar.map(function (x) { return el('div', { class: 'yb-satir' }, el('b', x[0]), el('p', x[1])); }), kilBag, taniBag);
     if (taniBag) taniBag.addEventListener('click', function () { degis(false); });
     var dugme = el('button', { type: 'button', class: 'yardim-dugme', 'aria-label': 'Bu ekran hakkında yardım', 'aria-expanded': 'false', 'aria-controls': id }, el('span', { class: 'yd-halka', 'aria-hidden': 'true' }, '?'));
     var kok = el('span', { class: 'yardim' }, dugme, panel);
