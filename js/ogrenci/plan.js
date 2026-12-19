@@ -4,7 +4,7 @@
    hafta:'ISO Pazartesi' → yalnız o hafta geçerli ek blok ("planı bu haftaya uyarla");
    haftası geçen ek bloklar kendiliğinden silinir.
    Günlük süre sınırı ("müsait değilim"): destek.planSinir = {gün(0-6): dk}.
-   Öneri kural tabanlıdır ve gerekçesiyle gösterilir; öğrenci onaylamadan hiçbir şey yazılmaz. */
+   Öneri kural tabanlıdır ve gerekçesiyle gösterilir; öğrenci onaylamadan hiçbir şey yazılmaz. Vardiya eki: vardiya.js (ekran açılınca yüklenir). */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
@@ -88,7 +88,8 @@
     SIRA.forEach(function (g) {
       gunler[g] = [];
       if (din.indexOf(g) >= 0) { kalan[g] = 0; return; }
-      var s = sinir(g), dis = CM.disders ? CM.disders.sablonDk(g) : 0, kap = Math.max(0, Math.min(ayar.gunlukDk, tavan, s != null ? s : 9999) - dis);   // dışarıdan ders saatleri "müsait değilim" sayılır
+      var s = sinir(g), dis = CM.disders ? CM.disders.sablonDk(g) : 0, vt = VR('tavan') ? CM.vardiya.tavan(g) : null;
+      var kap = Math.max(0, Math.min(ayar.gunlukDk, tavan, s != null ? s : 9999, vt != null ? vt : 9999) - dis);   // dışarıdan ders saatleri "müsait değilim" sayılır
       var n = kap < 15 ? 0 : Math.max(1, Math.min(enCokBlok, Math.round(kap / ayar.blokDk)));
       kalan[g] = n; uzun[g] = n ? Math.max(15, bes(kap / n)) : 0; toplamBlok += n;
     });
@@ -105,6 +106,7 @@
     if (din.length) notlar.push('Dinlenme günlerin (' + din.map(function (g) { return T.GUN[g]; }).join(', ') + ') boş bırakıldı.');
     if (CM.disders && SIRA.some(function (g) { return CM.disders.sablonDk(g) > 0; })) notlar.push('Dışarıdan dersin olduğu günlerde çalışma süresi, ders süresi kadar azaltıldı; dersin kendisi çalışma süresine sayılmaz.');
     if (SIRA.some(function (g) { return sinir(g) != null && din.indexOf(g) < 0; })) notlar.push('Müsait olmadığını söylediğin günlerde sınırın aşılmadı.');
+    if (VR('oneriNotu') && CM.vardiya.oneriNotu()) notlar.push(CM.vardiya.oneriNotu());
     notlar.push('Plan yalnız çalışma süresini sayar. Bloklar arasına ' + (lgs ? '10' : '10–15') + ' dakika mola koy.');
     if (!dersler.length || !toplamBlok) return { gunler: gunler, aciklama: [], notlar: notlar, disarda: [], toplamDk: 0 };
 
@@ -329,6 +331,7 @@
           return el('button', { type: 'button', class: 'gd-plan-blok' + (b.hafta ? ' ek' : ''), 'aria-label': T.GUN[g.gun] + ', ' + dersAd(b.ders) + ', ' + b.dk + ' dakika' + (b.hafta ? ', yalnız bu hafta' : '') + ': düzelt, taşı ya da sil', onclick: function () { blokPencere(g.gun, i); } },
             el('span', { class: 'gd-plan-blok-ad' }, dersAd(b.ders)), el('span', { class: 'gd-plan-blok-dk rakam' }, b.dk + ' dk'), b.hafta ? el('span', { class: 'ikincil' }, 'yalnız bu hafta') : null);
         })) : null,
+        VR('gunEk') ? CM.vardiya.gunEk(g) : null,
         ui.dugme('Blok ekle', { tur: 'sade', simge: 'arti', etiket: T.GUN[g.gun] + ' gününe blok ekle', tikla: function () { blokPencere(g.gun, null); } }));
     })));
     kart.appendChild(el('div', { class: 'dugmeler' },
@@ -358,10 +361,21 @@
         return ui.alan(T.GUN[g], ui.secim({ secenekler: sec, secili: S0[g] != null ? String(S0[g]) : '', degisti: function (v) {
           V.degistir('destek', function (d) { if (!d.planSinir || typeof d.planSinir !== 'object') d.planSinir = {}; if (v === '') delete d.planSinir[g]; else d.planSinir[g] = +v; }, {}).then(function () { CM.ekran.yenile(); });
         } }));
-      }))], { acik: dolu });
+      })), VR('giris') ? CM.vardiya.giris() : null], { acik: dolu });
   }
 
-  function ciz(kap) {
+  function VR(ad) { return !!(CM.vardiya && CM.vardiya[ad]); }
+  var vSoz = null;
+  function ciz(kap, param, vDenendi) {
+    if (!VR('kart') && !vDenendi) {
+      vSoz = vSoz || new Promise(function (coz) {
+        var b = document.createElement('script'); b.src = CM.KOK + 'js/ogrenci/vardiya.js';
+        b.onload = b.onerror = function () { if (!VR('kart')) { vSoz = null; if (b.parentNode) b.parentNode.removeChild(b); } coz(); };
+        document.head.appendChild(b);
+      });
+      vSoz.then(function () { if (kap.isConnected && CM.ekran.aktif() === 'plan') { ui.bosalt(kap); ciz(kap, param, true); } });
+      return;
+    }
     temizle();
     if (!S.hazir) {
       kap.appendChild(ui.kutu('dikkat', 'Sınav bilgileri yüklenemedi', el('div', { class: 'yigin sik' }, el('p', 'İnternete bağlıyken yeniden dene.'), el('div', ui.dugme('Yeniden dene', { tikla: function () { S.yenidenYukle().then(function () { CM.ekran.yenile(); }); } })))));
@@ -371,18 +385,20 @@
       kap.appendChild(ui.kart(null, ui.bos({ simge: 'hedef', baslik: 'Önce sınavını seç', metin: 'Haftalık plan, hazırlandığın sınavın derslerinden kurulur.', eylem: { ad: 'Sınavını seç', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } })));
       return;
     }
-    var hp = G.haftaPlani();
+    var hp = G.haftaPlani(), vk = VR('kart') ? CM.vardiya.kart() : null;
     if (!hp.var && !elleAcik) {
       kap.appendChild(ui.kart(null,
         ui.bos({ simge: 'takvim', baslik: 'Haftanı bir kez kur', metin: 'Hangi gün hangi derse çalışacağını bir kez yaz; her gün yeniden düşünme.', eylem: { ad: 'Planı benim için öner', tikla: onerPencere } }),
         el('div', { class: 'gd-orta' }, ui.dugme('Günleri kendim doldurayım', { tur: 'sade', tikla: function () { elleAcik = true; CM.ekran.yenile(); } }))));
       if (hp.disAdet) kap.appendChild(disDersKart(hp));
+      if (vk) kap.appendChild(vk);
       kap.appendChild(sinirKart());
       return;
     }
     var hk = hp.var && CM.hatirlat ? CM.hatirlat.kart() : null;   // geniş ekranda sağ sütun boş kalmasın: hatırlatma kartı sağda durur
     if (hp.var) kap.appendChild(el('div', { class: 'izgara iki gd-ust-hiza gd-plan-ust' }, haftaKart(hp),
       el('div', { class: 'yigin genis' }, sinirKart(), ui.kutu('ipucu', 'Plan bir çerçevedir, sınav değil', 'Tutmayan haftada planı küçültmek de bir çözümdür.', { neden: 'Tutmayan hafta, planın sana uymadığını gösterir; küçük ama tutan plan daha çok işe yarar.' }), hk)));
+    if (vk) kap.appendChild(vk);
     kap.appendChild(sablonKart(hp));
     if (!hp.var) kap.appendChild(sinirKart());
   }

@@ -52,6 +52,7 @@
         }
       }));
       kap.appendChild(el('p', { class: 'ikincil', 'aria-live': 'polite' }, turCumle(tur, D.gunHedefi(bugun, gh >= 15 ? gh : 120), ozel, tekrar && tekrar.sinir)));
+      if (!ozel && D.vardiyaRahat && D.vardiyaRahat(bugun)) kap.appendChild(el('p', { class: 'ikincil' }, 'Gece vardiyası çıkışı: bugün Rahat önerildi. İstersen değiştir.'));
       if (tur === 'dinlenme') return kap;
       kap.appendChild(el('h3', 'Ne kadar vaktin var?'));
     }

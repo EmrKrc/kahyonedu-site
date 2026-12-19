@@ -4,7 +4,7 @@
    Günün türü: Rahat = hafifGunler (eski "hafif gün") · Yoğun = yogunGunler · gunHedef = güne özel hedef.
    Koleksiyonlar:
      destek = {neden:'', nedenSoruldu:'ISO', hafifGunler:['ISO'], yogunGunler:['ISO'], gunHedef:{'ISO':dk}, zorNot:{'ISO':'metin'},
-               besDk:[{ilk: ms, tarih:'ISO', ders, sonuc:'devam|yeter'|null}], planSinir:{gün:dk} (plan.js), toparla:{…} (toparla.js)}
+               besDk:[{ilk: ms, tarih:'ISO', ders, sonuc:'devam|yeter'|null}], planSinir:{gün:dk} (plan.js), toparla:{…} (toparla.js), vardiya:{…}, normalGunler:['ISO'] (vardiya.js)}
      haller = {'ISO': {h:1-5, not:''}}
    Buradaki hiçbir şey paylaşım özetine girmez. Sahte sayı, hazır motivasyon cümlesi yoktur. */
 (function () {
@@ -54,7 +54,22 @@
   function yogunMi(iso) { return (destek().yogunGunler || []).indexOf(iso || T.bugun()) >= 0; }
   function yogunHedef(asil) { asil = asil || hedefDk(); return Math.max(asil, Math.min(profil().program === 'lgs' ? 240 : 480, bes(asil * 1.5))); }
   function ozelHedef(iso) { var h = (destek().gunHedef || {})[iso || T.bugun()]; return h >= 5 ? h : null; }
-  function gunTuru(iso) { iso = iso || T.bugun(); return S.dinlenmeMi(iso) ? 'dinlenme' : hafifMi(iso) ? 'rahat' : yogunMi(iso) ? 'yogun' : 'normal'; }
+  /* O gün hangi vardiya (tek kaynak; ayrıntı vardiya.js) → {k, s:[saat, saat]|null, hafif: gece çıkışı} | null */
+  var VS = { g: [8, 16], a: [16, 24], n: [0, 8] };
+  function vardiya(iso, ic) {
+    var v = destek().vardiya, n = 0, L, k, s;
+    iso = iso || T.bugun();
+    while (v && v.acik && iso < (v.ilk || v.bas) && n++ < 9) v = v.onceki;
+    L = v && v.acik && Array.isArray(v.sira) && v.sira.length ? v.sira : null;
+    if (!L || !T.gecerli(v.bas) || !(iso >= (v.ilk || v.bas)) || (v.son && iso > v.son)) return null;
+    k = L[((T.gunFark(iso, v.bas) % L.length) + L.length) % L.length];
+    s = VS[k] ? (v.saat && Array.isArray(v.saat[k]) && v.saat[k][0] >= 0 && v.saat[k][1] <= 24 ? v.saat[k] : VS[k]) : null;
+    var d = ic ? null : vardiya(T.ekle(iso, -1), 1);
+    return { k: s ? k : 'i', s: s, hafif: !!(s && s[0] < 4 && s[1] > s[0] || d && d.s && d.s[1] < d.s[0]) };
+  }
+  function normalMi(iso) { return (destek().normalGunler || []).indexOf(iso) >= 0; }
+  function vardiyaRahat(iso) { return !!(vardiya(iso) || {}).hafif && !normalMi(iso); }
+  function gunTuru(iso) { iso = iso || T.bugun(); return S.dinlenmeMi(iso) ? 'dinlenme' : hafifMi(iso) ? 'rahat' : yogunMi(iso) ? 'yogun' : vardiyaRahat(iso) ? 'rahat' : 'normal'; }
   function gunHedefi(iso, asil) {
     asil = asil || hedefDk();
     var t = gunTuru(iso);
@@ -70,6 +85,7 @@
     }
     var is = degistir(function (d) {
       isaret(d, 'hafifGunler', tur === 'rahat'); isaret(d, 'yogunGunler', tur === 'yogun');
+      if (d.vardiya) isaret(d, 'normalGunler', tur === 'normal' && !!(vardiya(bugun) || {}).hafif);     // öğrencinin Normal seçimi vardiya önerisinden üstündür
       if (d.gunHedef && typeof d.gunHedef === 'object') delete d.gunHedef[bugun];
     });
     if (din === 'hafta' || (tur === 'dinlenme') === (din === 'tarih')) return is;
@@ -493,6 +509,7 @@
   CM.destek = {
     hafifMi: hafifMi, hafifHedef: hafifHedef, hafifYap: hafifYap,
     gunTuru: gunTuru, gunTuruKoy: gunTuruKoy, gunHedefi: gunHedefi, isTavani: isTavani, ozelHedef: ozelHedef, yogunHedef: yogunHedef,
+    vardiya: vardiya, vardiyaRahat: function (iso) { return vardiyaRahat(iso) && gunTuru(iso) === 'rahat' && !hafifMi(iso); },
     zorGun: zorGun, bugunAlt: bugunAlt, besSayac: besSayac,
     bugunKartlar: function () { return [halKart(), nedenKart()]; },
     neden: nedenAl
