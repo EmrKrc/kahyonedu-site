@@ -22,7 +22,7 @@
     { ad: 'Sessiz kütüphane sayacı', dosya: 'api.kahyonmasa.com.tr', ne: 'Yalnız odak sayacı açıkken ve ayar açıksa, dakikada bir “bir masa açık” bilgisi gider; ad, cihaz, konum gitmez, kaydedilmez. Ayarlar’dan kapatılabilir.' },
     { ad: 'Günlük isimsiz sayım', dosya: 'api.kahyonmasa.com.tr', ne: 'Günde bir kez yalnız “bugün açıldı” bilgisi gider (kaç cihazın kullandığını bilelim diye); kimlik ve cihaz bilgisi gitmez, IP adresin kaydedilmez, sunucu yalnız günlük toplamı tutar. Sessiz kütüphane ayarı kapalıysa gitmez.' },
     { ad: 'Duyurular', dosya: 'api.kahyonmasa.com.tr', ne: 'Masa açılınca ekibin kısa duyurusu (bakım, yenilik) okunur; senden bir şey gitmez.' },
-    { ad: 'Bize yaz (yalnız gönderirsen)', dosya: 'api.kahyonmasa.com.tr', ne: 'Yazdığın mesaj “Gönder”e basınca gider; IP kaydedilmez, 180 gün sonra silinir.' },
+    { ad: 'Bize yaz (yalnız gönderirsen)', dosya: 'api.kahyonmasa.com.tr', ne: 'Yazdığın mesaj “Gönder”e basınca gider; IP kaydedilmez; en çok 210 gün sonra silinir.' },
     { ad: 'Cihazlar arası eşitleme (yalnız açarsan)', dosya: 'api.kahyonmasa.com.tr', ne: 'Kayıtların cihazında kilitlenip api.kahyonmasa.com.tr’ye gider; anahtar sende kalır, biz okuyamayız. Açmazsan hiçbir şey gitmez; Ayarlar’dan kapatınca sunucudaki kayıt içeriği silinir.' },
     { ad: 'Çevrimdışı kopya', dosya: 'masanın kendi dosyaları', ne: 'Masanın dosyaları internetsiz açılsın diye cihaza kaydedilir.' }
   ];

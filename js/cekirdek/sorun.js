@@ -204,7 +204,7 @@
         (baskaYol = el('details', { class: 'sb-detay' }, el('summary', null, 'Başka yolla gönder (e-posta, ekran görüntüsü)'),
           el('p', { class: 'sb-not' }, 'Ekran görüntüsü eklemek istersen e-posta uygulamanda ekle; önce üzerinde adın ya da notların görünmediğinden emin ol. E-posta uygulaman açılmazsa metni kopyalayıp ' + ADR + ' adresine kendi e-postandan gönder.'),
           el('div', { class: 'dugmeler' }, gonder, kopyala), onizle)),
-        el('p', { class: 'sb-soz' }, SOZ + ' Mesajın Türkiye’deki sunucumuzda durur, 180 gün sonra silinir.')),
+        el('p', { class: 'sb-soz' }, SOZ + ' Mesajın Türkiye’deki sunucumuzda durur; cevaplanınca 180 gün, cevap beklerken en çok 210 gün sonra silinir.')),
       el('div', { class: 'pencere-alt' }, yolla, kapatDugme));
 
     function kapat(odakVer) {
