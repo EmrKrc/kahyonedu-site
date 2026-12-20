@@ -1396,6 +1396,11 @@ html[data-ornek] .ust{top:var(--ornek-boy,0px)}
 .ack-ozet{color:var(--yazi2);font-size:.875rem;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
 .ack-ozet:empty,.ack[open]:not(.ac-kapaniyor) > summary .ack-ozet{display:none}
 .kb + .ack-ozet{padding-left:46px;margin-top:-5px}
+/* kapalı kartta simge, başlık ve özetin ortasında durur */
+.ack:not([open]) > summary .ack-bas:has(> .ack-ozet:not(:empty)) > .kb,.ack.ac-kapaniyor > summary .ack-bas:has(> .ack-ozet:not(:empty)) > .kb{padding-left:46px;min-height:0}
+.ack:not([open]) > summary .ack-bas:has(> .ack-ozet:not(:empty)),.ack.ac-kapaniyor > summary .ack-bas:has(> .ack-ozet:not(:empty)){position:relative}
+.ack:not([open]) > summary .ack-bas:has(> .ack-ozet:not(:empty)) > .kb > :first-child,.ack.ac-kapaniyor > summary .ack-bas:has(> .ack-ozet:not(:empty)) > .kb > :first-child{position:absolute;left:0;top:50%;translate:0 -50%}
+.ack:not([open]) > summary .ack-bas:has(> .ack-ozet:not(:empty)) > .kb + .ack-ozet,.ack.ac-kapaniyor > summary .ack-bas:has(> .ack-ozet:not(:empty)) > .kb + .ack-ozet{margin-top:0}
 .ack-ozet.uyari{color:var(--sari);font-weight:650}
 .ack-ozet.uyari::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:currentColor;vertical-align:1px}
 .ack-ic{display:grid;gap:12px;align-content:start;min-width:0;padding:4px 16px 16px}
