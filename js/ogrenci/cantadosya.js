@@ -103,7 +103,7 @@
     return null;
   }
   function adTemizle(ad) {
-    var s = String(ad || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+    var s = String(ad || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
     return (s || 'Adsız dosya').slice(0, AD_EN_COK);
   }
   /* İlk baytlar okunabiliyor mu? */
@@ -149,7 +149,7 @@
     if (!f) return Promise.resolve({ hata: 'Dosya seçilmedi.' });
     var boy = f.size;
     if (!(boy > 0)) return Promise.resolve({ hata: 'Bu dosya boş; eklenmedi.' });
-    if (boy > DOSYA_EN_COK) return Promise.resolve({ hata: 'Bu dosya ' + mbYaz(boy) + '; en çok 300 MB eklenir.' });
+    if (boy > DOSYA_EN_COK) return Promise.resolve({ hata: 'Bu dosya ' + (mbYaz(boy) === '300 MB' ? '300 MB’tan büyük' : mbYaz(boy)) + '; en çok 300 MB eklenir.' });
     var t = turBul(f);
     if (!t) return Promise.resolve({ hata: 'Yalnız ses ve video dosyası eklenir.' });
     return okunur(f).then(function (ok) {
@@ -190,8 +190,13 @@
       return null;
     });
   }
-  D.sil = function (id) { setTimeout(function () { D.liste().then(null, function () { /* yok say */ }); }, SIL_BEKLEME + 500); return silIsaret(id, true); };
-  D.geriAl = function (id) { return silIsaret(id, false); };
+  /* Bu cihazdan silinen dosyaların kimliği (yalnız kimlik; ad yok): çantada "eklendiği cihazda" ile "bu cihazdan sildin" karışmasın. V.ic: yedeğe ve eşitlemeye girmez. */
+  function silinenler() { var o = V.ic('dosyaSilinen'); return Array.isArray(o) ? o.filter(function (x) { return typeof x === 'string'; }) : []; }
+  D.silindiMi = function (id) { return silinenler().indexOf(id) >= 0; };
+  function silinenYaz(id, var_) { var L = silinenler().filter(function (x) { return x !== id; }); if (var_) L.push(id); V.ic('dosyaSilinen', L.slice(-100)); }
+  D.yokYazi = function (id) { return D.silindiMi(id) ? 'Bu dosyayı bu cihazdan sildin' : 'Bu dosya eklendiği cihazda'; };
+  D.sil = function (id) { silinenYaz(id, true); setTimeout(function () { D.liste().then(null, function () { /* yok say */ }); }, SIL_BEKLEME + 500); return silIsaret(id, true); };
+  D.geriAl = function (id) { silinenYaz(id, false); return silIsaret(id, false); };
   /* Çanta öğesi bu cihazda var mı ve ilk bayt okunuyor mu? → Promise<'tamam'|'yok'|'bozuk'> */
   D.denetle = function (id) {
     return D.al(id).then(function (m) {

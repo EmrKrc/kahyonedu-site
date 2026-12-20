@@ -1,7 +1,7 @@
 /* Masadayım · "Son 30 gün" kartı ve "Haftayı böl" (20.12). TEMBEL yüklenir: js/ogrenci/sinavhaftasi.js, sınava 30–8 gün kala Bugün'de bu kartı ister.
    Üç satır yalnız öğrencinin kendi kayıtlarından: en çok yanlış yapılan 3 konu (test sonuçları ve yanlış defteri, son 30 gün) · sırası gelen tekrar sayısı · son denemeden bu yana gün.
    Kayıt yoksa o satır çıkmaz; uydurma öneri yazılmaz. Sonuç vaadi ya da geri sayım baskısı yok.
-   "Haftayı böl": kalan hafta sayısına göre yalnız İÇİNDEKİ HAFTA için hafif ek bloklar önerir (yeni konu azalır, tekrar ve deneme artar; son hafta yeni konu yok).
+   "Haftayı böl": kalan hafta sayısına göre yalnız İÇİNDEKİ HAFTA için hafif ek bloklar önerir (yeni konu azalır, tekrar ve deneme artar).
    Önce ön izleme ve onay; plana yalnız "bu hafta" bloğu olarak (hafta + bol işaretli) eklenir, var olan plan silinmez ya da üstüne yazılmaz; geri alınır.
    Dinlenme günü, "müsait değilim" sınırı, dışarıdan ders ve vardiya tavanı korunur. */
 (function () {
@@ -76,20 +76,19 @@
   };
 
   /* ---------- Haftayı böl ---------- */
-  /* Kalan hafta sayısı → [yeni konu, tekrar, deneme] payı (yüzde). Yeni konu azalır, tekrar ve deneme artar; son hafta yeni konu yok. */
+  /* Kalan hafta sayısı → [yeni konu, tekrar, deneme] payı (yüzde). Yeni konu azalır, tekrar ve deneme artar. Kart yalnız 30–8 gün kala çıktığı için hafta sayısı 2–5 arasıdır;
+     son haftada (7 gün ve altı) bu kart yoktur, "Sınav haftası" kartı vardır. */
   K.paylar = function (hafta) {
     if (hafta >= 5) return [50, 35, 15];
     if (hafta === 4) return [40, 40, 20];
     if (hafta === 3) return [30, 45, 25];
-    if (hafta === 2) return [15, 55, 30];
-    return [0, 60, 40];
+    return [15, 55, 30];
   };
   /* n blok için en büyük kalan yöntemiyle tür dağılımı: [konu, tekrar, deneme] */
   function dagit(n, pay) {
     var x = pay.map(function (p) { return n * p / 100; }), t = x.map(Math.floor), art = n - t.reduce(function (a, b) { return a + b; }, 0), i;
     var sira = [0, 1, 2].sort(function (a, b) { return (x[b] - t[b]) - (x[a] - t[a]) || b - a; });
     for (i = 0; i < art; i++) t[sira[i % 3]]++;
-    if (pay[0] === 0) { t[1] += t[0]; t[0] = 0; }
     return t;
   }
   function vardiyaYukle() {
@@ -145,7 +144,7 @@
         ui.pencere({ baslik: 'Haftayı böl', icerik: icerik, eylemler: [{ ad: 'Tamam', tur: 'ana' }] });
         return;
       }
-      var yuzde = el('li', ui.simge('oksag', { boyut: 18 }), el('span', el('b', h.hafta + ' hafta kaldı: '), 'yeni konu %' + h.paylar[0] + ', tekrar %' + h.paylar[1] + ', deneme %' + h.paylar[2] + ' olacak şekilde hafifçe kaydırıldı' + (h.paylar[0] === 0 ? '; son haftada yeni konu yok.' : '.')));
+      var yuzde = el('li', ui.simge('oksag', { boyut: 18 }), el('span', el('b', h.hafta + ' hafta kaldı: '), 'yeni konu %' + h.paylar[0] + ', tekrar %' + h.paylar[1] + ', deneme %' + h.paylar[2] + ' olacak şekilde hafifçe kaydırıldı.'));
       icerik = [
         ui.neden('Bu haftaya küçük bloklar eklenir; planın değişmez.', 'Bloklar yalnız bu hafta geçerlidir, hafta bitince kendiliğinden kalkar. Dinlenme günlerin, müsait olmadığın günler, dışarıdan derslerin ve vardiyan korunur. Onaylamadan hiçbir şey yazılmaz; geri alabilirsin.', { ad: 'Planım değişir mi?' }),
         el('ul', { class: 'madde-liste' }, h.bloklar.map(function (b) { return el('li', ui.simge('arti', { boyut: 18 }), el('span', el('b', T.gunAd(b.iso) + ': '), blokYaz(b))); })),

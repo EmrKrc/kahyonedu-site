@@ -220,12 +220,12 @@
   function hepsiniSil() {
     var p = ui.pencere({
       baslik: 'Tüm verimi sil',
-      icerik: [el('p', 'Bütün kayıtların bu cihazdan silinir. Yedek almadıysan geri getirilemez.'), ui.neden(null, el('div', el('p', 'Çalışma süreleri, testler, denemeler, konu işaretleri, notlar ve ayarlar silinir; başka yerde kopyası yoktur.'), el('p', 'Cihazlar arası eşitleme açıksa bu cihazda kapanır; sunucudaki kilitli kopya ve diğer cihazlar yerinde kalır (kopyayı da silmek için önce Eşitlemeyi kapat).'), el('p', 'Silinmeyenler: bu tarayıcıda veli ya da öğretmen ekranı kullanıldıysa oradaki kayıtlar yerinde kalır; onlar kendi ekranlarından silinir.')), { ad: 'Ayrıntı' })],
+      icerik: [el('p', 'Bütün kayıtların bu cihazdan silinir. Yedek almadıysan geri getirilemez.'), CM.kayitKoru ? CM.kayitKoru.dosyaUyari() : null, ui.neden(null, el('div', el('p', 'Çalışma süreleri, testler, denemeler, konu işaretleri, notlar ve ayarlar silinir; başka yerde kopyası yoktur.'), el('p', 'Cihazlar arası eşitleme açıksa bu cihazda kapanır; sunucudaki kilitli kopya ve diğer cihazlar yerinde kalır (kopyayı da silmek için önce Eşitlemeyi kapat).'), el('p', 'Silinmeyenler: bu tarayıcıda veli ya da öğretmen ekranı kullanıldıysa oradaki kayıtlar yerinde kalır; onlar kendi ekranlarından silinir.')), { ad: 'Ayrıntı' })],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Önce yedek al', tur: 'ikinci', tikla: function () { yedekAl(); return false; } }, { ad: 'Silmeye devam et', tur: 'tehlike', deger: 'devam' }]
     });
     p.bitti.then(function (v) {
       if (v !== 'devam') return;
-      ui.onayla({ baslik: 'Son onay', metin: 'Öğrenci kayıtlarının hepsi kalıcı olarak silinecek.', evet: 'Hepsini sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (evet) {
+      ui.onayla({ baslik: 'Son onay', metin: 'Öğrenci kayıtlarının hepsi kalıcı olarak silinecek; kendi ses ve video dosyaların da. Dosyalar yedeğe girmediği için geri gelmez.', evet: 'Hepsini sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (evet) {
         if (!evet) return;
         (CM.esitle && CM.esitle.cihazdanKaldir ? CM.esitle.cihazdanKaldir() : Promise.resolve()).then(function () { return V.ogrenciSil(); }).then(function () {
           try { window.history.replaceState(null, '', window.location.pathname + window.location.search + '#/bugun'); } catch (e) { /* yok say */ }
@@ -281,6 +281,7 @@
       V.kisi.aktif() ? el('p', { class: 'ikincil' }, 'Şu an “' + V.kisi.aktif().ad + '” profilindesin: yedek, geri yükleme ve silme yalnız bunu kapsar. Her profil kendi yedeğini almalı.') : null,
       saglikOzeti(sonGun),
       el('p', { class: 'ikincil' }, 'Fotoğrafların küçük kopyası yedekte.'),
+      el('p', { class: 'ikincil' }, 'Çantadaki kendi ses ve video dosyaların yedeğe girmez; yalnız bu cihazda durur.'),
       nedenSatir('Soru fotoğraflarının ve ders programının küçültülmüş kopyası yedeğe girer (yer sınırına sığanlar); tam boyutlu hâli yalnız çekildiği cihazda kalır.'),
       el('p', { class: 'ikincil' }, (sonGun ? 'Son yedek: ' + T.trTarih(sonGun, { yil: true }) + ' (' + T.goreli(sonGun) + ').' : 'Henüz yedek alınmadı.') + ' Kayıtların yaklaşık ' + (boyut < 1024 ? boyut + ' bayt' : Math.round(boyut / 1024) + ' KB') + ' yer tutuyor.'),
       el('div', { class: 'dugmeler' },

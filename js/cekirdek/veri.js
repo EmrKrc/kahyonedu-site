@@ -715,6 +715,38 @@
        başka sekmeleri depodan yeniden okutur, dinleyicilere haber('*', {esitle:true}) verir. veli_* / ogr_* ve geçersiz adlara dokunmaz. Promise<bool> */
     koleksiyonlar: { nesne: NESNE.slice(), dizi: DIZI.slice() },
     esitleDbAd: function () { return profilAdlari(aktifId).esitle; },
+    /* Haftalık plan blokları TEK okuma yolu (20.12): bir günün bu hafta SAYILAN blokları. "Yalnız bu hafta" bloklarında (hafta alanı: Pazartesi ISO)
+       haftası geçmiş ya da gelmemiş blok sayılmaz, ama KAYIT silinmez. secenek: 'sabit' (yalnız hafta alanı olmayan şablon blokları) · 'hafta' (yalnız bu haftanın ek blokları) · yok = ikisi. */
+    /* Bu cihazdaki kendi ses/video dosyalarının özeti (cantadosya.js'in ayrı veritabanı; modülü yüklemeden okunur, veritabanı yoksa oluşturmaz). id yoksa açık profil. → Promise<{n, boyut}> */
+    dosyaOzet: function (id) {
+      var bos = { n: 0, boyut: 0 }, ad = profilAdlari(id === undefined ? aktifId : id).dosya;
+      return new Promise(function (coz) {
+        try {
+          if (!window.indexedDB || !window.indexedDB.databases) return coz(bos);
+          window.indexedDB.databases().then(function (L) {
+            if (!(L || []).some(function (x) { return x && x.name === ad; })) return coz(bos);
+            var ist = window.indexedDB.open(ad);
+            ist.onerror = ist.onblocked = function () { coz(bos); };
+            ist.onsuccess = function () {
+              var d = ist.result;
+              if (!d.objectStoreNames.contains('meta')) { d.close(); return coz(bos); }
+              var g = d.transaction('meta').objectStore('meta').getAll();
+              g.onsuccess = function () { var L2 = (g.result || []).filter(function (m) { return m && !m.silinme; }); d.close(); coz({ n: L2.length, boyut: L2.reduce(function (a, m) { return a + (m.boyut > 0 ? m.boyut : 0); }, 0) }); };
+              g.onerror = function () { d.close(); coz(bos); };
+            };
+          }, function () { coz(bos); });
+        } catch (e) { coz(bos); }
+      });
+    },
+    planBloklari: function (gunNo, secenek, hb) {
+      var p = bellek.plan, L = p && typeof p === 'object' && Array.isArray(p[gunNo]) ? p[gunNo] : [], T = window.CM && window.CM.ui && window.CM.ui.tarih;
+      hb = hb || (T ? T.haftaBasi(T.bugun()) : null);
+      return L.filter(function (b) {
+        if (!b || !(b.dk > 0)) return false;
+        if (!b.hafta) return secenek !== 'hafta';
+        return secenek !== 'sabit' && b.hafta === hb;
+      });
+    },
     dosyaDbAd: function () { return profilAdlari(aktifId).dosya; },   // "Kendi dosyaların": profil başına ayrı veritabanı (başka profil göremez)
     esitleUygula: function (parcalar) {
       var islemler = [];

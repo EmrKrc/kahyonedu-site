@@ -137,7 +137,7 @@
   K.blokEtiket = function (id) { var k = bul(id); return k ? k.ad : null; };
   /* Bugün ekranı, "Bugün senin dersin" kartında tek satır: bugünün plan bloğunda bu ders için kitap seçilmişse. */
   K.bugunSatir = function (dersKod) {
-    var p = (V.al('plan', {}) || {})[new Date().getDay()]; if (!Array.isArray(p) || !dersKod) return null;
+    var p = V.planBloklari(new Date().getDay()); if (!p.length || !dersKod) return null;
     for (var i = 0; i < p.length; i++) {
       var b = p[i], k = b && b.ders === dersKod && b.kitap ? bul(b.kitap) : null;
       if (k && !k.bitti) return el('p', { class: 'ikincil b-kitap' }, 'Kitabın: ' + k.ad + ' · ' + ilerlemeYaz(k));

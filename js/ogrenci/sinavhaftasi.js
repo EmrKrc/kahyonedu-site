@@ -186,7 +186,12 @@
   /* ---------- Son 30 gün (20.12): sınava 30–8 gün kala Bugün'de tek kart; kodu js/ogrenci/son30.js (tembel) ----------
      7 gün ve altında yukarıdaki sınav haftası kartı yerini alır; ikisi birlikte görünmez. Tarihi belli olmayan sınavda (kalan gün yok) çıkmaz.
      "Bu sınavda gösterme": sınav + tarih anahtarıyla bu cihazda saklanır (V.ic 'son30Gizli'; yedeğe girmez). */
-  function son30Anahtar() { var t = siradaki(); return t && t.tarih ? String(profil().program || '') + ':' + t.tarih : null; }
+  function son30Anahtar() {
+    var t = siradaki(); if (!t || !t.tarih) return null;
+    /* Yılda çok tarihi olan sınavda (YDS ve e-YDS: onlarca oturum) anahtar yalnız program: her yeni tarihte kart geri gelmesin. Az tarihlisinde program + tarih. */
+    var P = null; try { P = S.program(profil().program); } catch (e) { P = null; }
+    return String(profil().program || '') + ':' + (P && Array.isArray(P.tarihler) && P.tarihler.length >= 6 ? '*' : t.tarih);
+  }
   function son30Gizli() { var a = son30Anahtar(), o = V.ic('son30Gizli'); return !!(a && o && Array.isArray(o.k) && o.k.indexOf(a) >= 0); }
   function son30Var() { var g = kalanGun(); return g !== null && g >= 8 && g <= 30 && !son30Gizli(); }
   function son30Gizle(gizle) {

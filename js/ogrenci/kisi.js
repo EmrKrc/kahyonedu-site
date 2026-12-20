@@ -298,7 +298,7 @@
             } }] });
         }
         function sil() {
-          ui.onayla({ baslik: 'Profil silinsin mi?', metin: ui.neden('“' + p.ad + '” profili ve kayıtları bu cihazdan kalıcı silinir. Yedeğin yoksa geri gelmez.', 'Yedek dosyan varsa sonra yedekten geri yükleyebilirsin. Diğer profillere dokunulmaz.'), evet: 'Profili ve kayıtlarını sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (e) {
+          ui.onayla({ baslik: 'Profil silinsin mi?', metin: el('div', { class: 'yigin sik' }, ui.neden('“' + p.ad + '” profili ve kayıtları bu cihazdan kalıcı silinir. Yedeğin yoksa geri gelmez.', 'Yedek dosyan varsa sonra yedekten geri yükleyebilirsin. Kendi ses ve video dosyaların yedeğe girmez, onlar geri gelmez. Diğer profillere dokunulmaz.'), CM.kayitKoru ? CM.kayitKoru.dosyaUyari(p.id) : null), evet: 'Profili ve kayıtlarını sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (e) {
             if (!e) return;
             K.sil(p.id).then(function (r) {
               if (r.hata) { ui.bildir(r.hata, { tur: 'uyari' }); return; }
@@ -386,7 +386,7 @@
   }
   function sil(p) {
     function onay() {
-      ui.onayla({ baslik: '“' + p.ad + '” profili silinsin mi?', metin: ui.neden('Bu profilin bütün kayıtları bu cihazdan kalıcı silinir. Başka yerde kopyası yoksa geri gelmez.', 'Çalışma süreleri, testler, yanlış defteri ve fotoğrafları, notlar, mektuplar ve ayarlar silinir. Diğer profillere dokunulmaz.', { ad: 'Neler silinir?' }), evet: 'Profili ve kayıtlarını sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (e) {
+      ui.onayla({ baslik: '“' + p.ad + '” profili silinsin mi?', metin: el('div', { class: 'yigin sik' }, ui.neden('Bu profilin bütün kayıtları bu cihazdan kalıcı silinir. Başka yerde kopyası yoksa geri gelmez.', 'Çalışma süreleri, testler, yanlış defteri ve fotoğrafları, notlar, mektuplar ve ayarlar silinir. Kendi ses ve video dosyaların da silinir; yedeğe girmedikleri için geri gelmezler. Diğer profillere dokunulmaz.', { ad: 'Neler silinir?' }), CM.kayitKoru ? CM.kayitKoru.dosyaUyari(p.id) : null), evet: 'Profili ve kayıtlarını sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (e) {
         if (!e) return;
         K.sil(p.id).then(function (r) { if (r.hata) ui.bildir(r.hata, { tur: 'uyari' }); else { ui.bildir('Profil silindi.'); CM.ekran.yenile(); } });
       });

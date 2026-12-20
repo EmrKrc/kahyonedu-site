@@ -152,7 +152,7 @@
     function bul(kod) { for (var i = 0; i < dersler.length; i++) if (dersler[i].kod === kod) return dersler[i]; return null; }
     if (elleSecim && elleSecim.tarih === bugun && bul(elleSecim.ders)) return { ders: bul(elleSecim.ders), neden: 'elle', sayac: sayac[elleSecim.ders] || 0 };
     // 1) haftalık planda bugüne yazılmış, henüz tamamlanmamış ders
-    var plan = (V.al('plan', {}) || {})[new Date().getDay()], i;
+    var plan = V.planBloklari(new Date().getDay()), i;   // haftası geçmiş "yalnız bu hafta" blokları sayılmaz (kayıt silinmez)
     if (Array.isArray(plan)) for (i = 0; i < plan.length; i++) {
       var pd = plan[i] && bul(plan[i].ders);
       if (pd && bugunErt.indexOf(pd.kod) < 0 && bugunDersDk(pd.kod) < (plan[i].dk > 0 ? plan[i].dk : 1)) return { ders: pd, neden: 'plan', planDk: plan[i].dk > 0 ? plan[i].dk : null, sayac: sayac[pd.kod] || 0 };

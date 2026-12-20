@@ -89,7 +89,7 @@
         return dosyaYukle().then(function () {
           return Promise.all(dosyalar.map(function (o) { return CM.cantaDosya.denetle(o.ref).then(function (d) { return d; }); }));
         }, function () { return dosyalar.map(function () { return 'yok'; }); }).then(function (D) {
-          if (D.some(function (d) { return d === 'yok'; })) eksik.push('Bu dosya eklendiği cihazda.');
+          D.forEach(function (d, i) { if (d === 'yok') { var y = (CM.cantaDosya && CM.cantaDosya.yokYazi ? CM.cantaDosya.yokYazi(dosyalar[i].ref) : 'Bu dosya eklendiği cihazda') + '.'; if (eksik.indexOf(y) < 0) eksik.push(y); } });
           if (D.some(function (d) { return d === 'bozuk'; })) eksik.push('Çantadaki bir dosya bu cihazda okunamıyor; yeniden ekle.');
         });
       });
@@ -225,7 +225,7 @@
         var yok = secim.ogeler.filter(function (o) { return o.tur === 'dosya' && !L.some(function (m) { return m.id === o.ref; }); });
         if (!L.length && !yok.length) { dosyaGrup.hidden = true; sayYaz(); return; }
         dosyaGrup.hidden = false; dosyaGrup.appendChild(el('b', 'Dosyaların'));
-        dosyaGrup.appendChild(el('div', { class: 'cipler' }, L.map(function (m) { return cipYap({ tur: 'dosya', ref: m.id, ad: 'Dosya' }, m.ad); }).concat(yok.map(function (o) { return cipYap(o, 'Dosya · eklendiği cihazda'); }))));
+        dosyaGrup.appendChild(el('div', { class: 'cipler' }, L.map(function (m) { return cipYap({ tur: 'dosya', ref: m.id, ad: 'Dosya' }, m.ad); }).concat(yok.map(function (o) { return cipYap(o, 'Dosya · ' + CM.cantaDosya.yokYazi(o.ref).replace('Bu dosyayı ', '').replace('Bu dosya ', '')); }))));
         sayYaz();
       }, function () { /* dosya kodu inmedi: bölüm gizli kalır */ });
     }
@@ -251,7 +251,7 @@
     var ad = el('span', 'Dosya'), yer = el('span', { class: 'ct-dosya-yer' }), li = el('li', { class: 'ct-oge' }, el('label', { class: 'ct-sec' }, kutu, el('span', el('span', { class: 'ikincil' }, 'Dosya · '), ad)), yer);
     dosyaYukle().then(function () { return CM.cantaDosya.al(o.ref); }).then(function (m) {
       if (!li.isConnected && !li.parentNode) return;
-      if (!m) { ad.textContent = 'Bu dosya eklendiği cihazda'; return; }
+      if (!m) { ad.textContent = CM.cantaDosya.yokYazi(o.ref); return; }
       ad.textContent = m.ad;
       yer.appendChild(ui.dugme(m.tur === 'ses' ? 'Dinle' : 'Oynat', { tur: 'sade', sinif: 'kucuk', etiket: m.ad + ': ' + (m.tur === 'ses' ? 'dinle' : 'oynat'), tikla: function () { CM.cantaDosya.oynat(o.ref); } }));
     }, function () { ad.textContent = 'Bu dosya eklendiği cihazda'; });

@@ -14,9 +14,13 @@
   }
   function dersAd(k) { var a = null; try { a = S.dersAd(k); } catch (e) { a = null; } return a || String(k || 'Ders'); }
   function planOlaylari(saat) {
-    var plan = V.al('plan', {}) || {}, O = [];
+    var O = [], hb = T.haftaBasi(T.bugun());
     [1, 2, 3, 4, 5, 6, 0].forEach(function (g) {
-      var L = Array.isArray(plan[g]) ? plan[g].filter(function (b) { return b && b.dk > 0; }) : [];
+      /* "Yalnız bu hafta" blokları (Haftayı böl, plana uyarla) haftalık tekrarlı olaya girmez: bu haftaya ait olanlar tek seferlik olay olur, haftası geçenler yok sayılır. */
+      var L = V.planBloklari(g, 'sabit'), H = V.planBloklari(g, 'hafta', hb), gun = T.ekle(hb, [1, 2, 3, 4, 5, 6, 0].indexOf(g));
+      if (H.length && gun >= T.bugun()) O.push({ id: 'plan-' + g + '-' + hb, tarih: gun, saat: saat, sureDk: Math.max(15, H.reduce(function (t, b) { return t + Math.round(+b.dk || 0); }, 0)), alarmDk: [10],
+        baslik: 'Çalışma (bu hafta): ' + H.map(function (b) { return b.tur === 'deneme' ? 'Deneme' : b.ders ? dersAd(b.ders) + (b.tur ? ' ' + ({ konu: 'yeni konu', tekrar: 'tekrar' }[b.tur] || '') : '') : ({ konu: 'Yeni konu', tekrar: 'Tekrar' }[b.tur] || 'Çalışma'); }).slice(0, 3).join(', '),
+        aciklama: H.map(function (b) { return (b.tur === 'deneme' ? 'Deneme' : b.ders ? dersAd(b.ders) : ({ konu: 'Yeni konu', tekrar: 'Tekrar' }[b.tur] || 'Çalışma')) + ' · ' + b.dk + ' dk'; }).join('\n') + '\nYalnız bu haftanın bloğu.' });
       if (!L.length) return;
       var toplam = L.reduce(function (t, b) { return t + Math.round(+b.dk || 0); }, 0);
       O.push({

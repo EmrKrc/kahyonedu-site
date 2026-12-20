@@ -46,6 +46,16 @@
     return kart;
   };
 
+  /* Silme onaylarında: kendi ses/video dosyaları da silinir (sayı ve boyutla). Dosya yoksa boş kalır. id: profil kimliği (yoksa açık profil). → <p> (içi eşzamansız dolar) */
+  K.dosyaUyari = function (id) {
+    var p = el('p', { class: 'uyari-satir', role: 'note' });
+    V.dosyaOzet(id).then(function (o) {
+      if (!o.n) return;
+      var mb = o.boyut < 1048576 ? Math.max(1, Math.round(o.boyut / 1024)) + ' KB' : (Math.round(o.boyut / 104857.6) / 10).toString().replace('.', ',') + ' MB';
+      p.textContent = 'Bu cihazdaki ' + o.n + ' kendi ses ya da video dosyan (' + mb + ') da silinir. Yedeğe girmedikleri için yedekle geri gelmezler.';
+    });
+    return p;
+  };
   /* Kalıcı saklama durumu: tek sade yazı → Promise<string> */
   K.kaliciYazi = function (siz) {
     return (V.kaliciDurum ? V.kaliciDurum() : Promise.resolve(null)).then(function (v) {

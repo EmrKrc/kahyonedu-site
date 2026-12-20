@@ -37,8 +37,8 @@
   function temizle() {
     var hb = T.haftaBasi(T.bugun()), p = V.al('plan'), eski = false;
     if (!p || typeof p !== 'object') return;
-    SIRA.forEach(function (g) { if (Array.isArray(p[g]) && p[g].some(function (b) { return b && b.hafta && b.hafta < hb; })) eski = true; });
-    if (eski) V.degistir('plan', function (x) { SIRA.forEach(function (g) { if (Array.isArray(x[g])) x[g] = x[g].filter(function (b) { return !(b && b.hafta && b.hafta < hb); }); }); }, {});
+    SIRA.forEach(function (g) { if (Array.isArray(p[g]) && p[g].some(function (b) { return b && b.hafta && !b.bol && b.hafta < hb; })) eski = true; });
+    if (eski) V.degistir('plan', function (x) { SIRA.forEach(function (g) { if (Array.isArray(x[g])) x[g] = x[g].filter(function (b) { return !(b && b.hafta && !b.bol && b.hafta < hb); }); }); }, {});   // "Haftayı böl" blokları kendiliğinden silinmez (yalnız sayılmaz: V.planBloklari)
   }
 
   /* {var, hb, planDk, yapilanDk, gunler:[Pzt..Paz {gun, iso, bloklar:[{ders, dersAd, dk, hafta}], planDk, yapilanDk, dinlenme, sinir}],

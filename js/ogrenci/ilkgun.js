@@ -467,7 +467,7 @@
     var V = CM.veri, i;
     if (a === 'bes') { var g = V.al('gunler', {}) || {}; return Object.keys(g).some(function (k) { return g[k] && g[k].dk > 0; }); }
     if (a === 'test') return (V.al('testler', []) || []).length > 0;
-    if (a === 'hafta') { var p = V.al('plan', {}) || {}; for (i = 0; i < 7; i++) if (Array.isArray(p[i]) && p[i].some(function (b) { return b && b.dk > 0; })) return true; return false; }
+    if (a === 'hafta') { for (i = 0; i < 7; i++) if (V.planBloklari(i).length) return true; return false; }
     return false;
   }
   function yolKayit() { var ig = CM.veri.al('ilkGun', {}) || {}; return ig.yol && typeof ig.yol === 'object' ? ig.yol : null; }

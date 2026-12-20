@@ -846,6 +846,7 @@
       return V.degistir('veli_ogrenciler', function (L) {
         gelenler.forEach(function (c) {
           if (!c || !Array.isArray(c.ozetler) || typeof c.kimlik !== 'string' || !D_KIMLIK.test(c.kimlik)) return;
+          var yerelVardi = !!kartBul(L, c.kimlik);
           var eski = (Array.isArray(c.eski) ? c.eski : []).filter(function (k) { return typeof k === 'string' && D_KIMLIK.test(k); }).slice(-10);
           if (eski.length) {   // kimliği yenilenmiş kart: eski kimlikli özetler de aynı karta dönsün
             var kartim = kartBul(L, c.kimlik);
@@ -860,7 +861,8 @@
             var r = ozetIsle(L, o);
             if (r === 'yeni' || r === 'guncel') eklenen++;
           });
-          for (var bi = L.length - 1; bi >= 0; bi--) if (L[bi] && L[bi].kimlik === c.kimlik && L[bi].bekliyor !== true && !(L[bi].ozetler || []).length) L.splice(bi, 1);
+          /* Yalnız bu çağrıda geçici açılmış boş kart atılır; bu cihazda zaten var olan kart (notlu, adı değişmiş, bekleyen, özetsiz bile) ASLA silinmez. */
+          if (!yerelVardi) for (var bi = L.length - 1; bi >= 0; bi--) if (L[bi] && L[bi].kimlik === c.kimlik && L[bi].bekliyor !== true && !(L[bi].ozetler || []).length) L.splice(bi, 1);
           // Özet bekleyen (boş) kart: yalnız adı ve sınavı alınır.
           if (c.bekliyor === true && !c.ozetler.length && kirp(c.etiket, 30) && !kartBul(L, c.kimlik)) {
             L.push({ kimlik: c.kimlik, takmaAd: '', program: typeof c.program === 'string' && D_KIMLIK.test(c.program) ? c.program : null, etiket: kirp(c.etiket, 30), ozetler: [], not: '', bekliyor: true });
@@ -876,7 +878,7 @@
         ui.bildir(eklenen || kart ? 'Yedekten ' + [eklenen ? eklenen + ' haftalık özet' : '', kart ? kart + ' çocuk kartı' : ''].filter(Boolean).join(' ve ') + ' eklendi.' : 'Yedekte bu cihazda olmayan veli kaydı bulunamadı.');
       });
       });
-    }, function () { ui.bildir('Dosya okunamadı.', { tur: 'uyari' }); });
+    }, function (e) { ui.bildir(e && /büyük/i.test(e.message || '') ? 'Bu dosya çok büyük (en çok 20 MB); bir veli yedeği olamaz.' : 'Dosya okunamadı.', { tur: 'uyari' }); });
   }
   function tumunuSil() { return Promise.all([V.koy('veli_ogrenciler', undefined), V.koy('veli_ayar', undefined)]); }
   function hepsiniSil() {
