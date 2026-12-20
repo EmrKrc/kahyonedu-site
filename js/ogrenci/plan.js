@@ -23,6 +23,9 @@
     SIRA.forEach(function (g) { o[g] = Array.isArray(p[g]) ? p[g].filter(function (b) { return b && b.dk > 0; }) : []; });
     return o;
   }
+  /* "Haftayı böl" (son30.js) blokları tür taşır: yeni konu · tekrar · deneme. Etiket yalnız gösterimdir; kayıt biçimi aynı. */
+  var TUR_AD = { konu: 'yeni konu', tekrar: 'tekrar', deneme: 'deneme' };
+  function blokAd(b) { return b && b.tur && TUR_AD[b.tur] ? (b.tur === 'deneme' ? 'Deneme' : (b.ders ? dersAd(b.ders) + ' · ' : '') + TUR_AD[b.tur]) : dersAd(b && b.ders); }
   function planVar(p) { return SIRA.some(function (g) { return p[g].length > 0; }); }
   function sinirlar() { var s = (V.al('destek', {}) || {}).planSinir; return s && typeof s === 'object' ? s : {}; }
   function sinir(g) { var x = sinirlar()[g]; return typeof x === 'number' && x >= 0 ? x : null; }
@@ -229,7 +232,7 @@
       eylemler: u.ekler.length ? [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Kalan günlere ekle', tur: 'ana', tikla: function () {
         var yedek = JSON.parse(JSON.stringify(V.al('plan', {}) || {}));
         return planYaz(function (p) {
-          SIRA.forEach(function (g) { p[g] = p[g].filter(function (b) { return !(b && b.hafta === u.hb); }); });
+          SIRA.forEach(function (g) { p[g] = p[g].filter(function (b) { return !(b && b.hafta === u.hb && !b.bol); }); });
           u.ekler.forEach(function (e) { p[e.gun].push({ ders: e.ders, dk: e.dk, hafta: u.hb }); });
         }).then(function () {
           ui.bildir('Bu haftaya ' + u.ekler.length + ' ek blok yazıldı.', { geriAl: function () { V.koy('plan', yedek).then(function () { CM.ekran.yenile(); }); } });
@@ -264,6 +267,8 @@
       var yg = +gunSec.value, b = { ders: ders.value || null, dk: dk.al(), bas: eski ? (eski.bas || undefined) : T.bugun() };
       if (!b.bas) delete b.bas;
       if (eski && eski.hafta) b.hafta = eski.hafta;
+      if (eski && eski.tur) b.tur = eski.tur;
+      if (eski && eski.bol) b.bol = eski.bol;
       var kid = kitapSec ? kitapSec.al() : null; if (kid) b.kitap = kid;
       return planYaz(function (x) {
         if (eski) x[gun].splice(indeks, 1);
@@ -330,8 +335,8 @@
         g.sinir != null ? el('span', { class: asim ? 'uyari-satir' : 'ikincil' }, asim ? 'Sınırın ' + g.sinir + ' dk; plan ' + g.planDk + ' dk.' : 'Sınır ' + g.sinir + ' dk') : null,
         p.length ? el('div', { class: 'gd-plan-bloklar' }, p.map(function (b, i) {
           if (b.hafta && b.hafta !== hp.hb) return null;
-          return el('button', { type: 'button', class: 'gd-plan-blok' + (b.hafta ? ' ek' : ''), 'aria-label': T.GUN[g.gun] + ', ' + dersAd(b.ders) + ', ' + b.dk + ' dakika' + (b.hafta ? ', yalnız bu hafta' : '') + ': düzelt, taşı ya da sil', onclick: function () { blokPencere(g.gun, i); } },
-            el('span', { class: 'gd-plan-blok-ad' }, dersAd(b.ders)), el('span', { class: 'gd-plan-blok-dk rakam' }, b.dk + ' dk'), b.hafta ? el('span', { class: 'ikincil' }, 'yalnız bu hafta') : null, b.kitap && CM.kaynak && CM.kaynak.blokEtiket && CM.kaynak.blokEtiket(b.kitap) ? el('span', { class: 'ikincil' }, CM.kaynak.blokEtiket(b.kitap)) : null);
+          return el('button', { type: 'button', class: 'gd-plan-blok' + (b.hafta ? ' ek' : ''), 'aria-label': T.GUN[g.gun] + ', ' + blokAd(b) + ', ' + b.dk + ' dakika' + (b.hafta ? ', yalnız bu hafta' : '') + ': düzelt, taşı ya da sil', onclick: function () { blokPencere(g.gun, i); } },
+            el('span', { class: 'gd-plan-blok-ad' }, blokAd(b)), el('span', { class: 'gd-plan-blok-dk rakam' }, b.dk + ' dk'), b.hafta ? el('span', { class: 'ikincil' }, 'yalnız bu hafta') : null, b.kitap && CM.kaynak && CM.kaynak.blokEtiket && CM.kaynak.blokEtiket(b.kitap) ? el('span', { class: 'ikincil' }, CM.kaynak.blokEtiket(b.kitap)) : null);
         })) : null,
         VR('gunEk') ? CM.vardiya.gunEk(g) : null,
         ui.dugme('Blok ekle', { tur: 'sade', simge: 'arti', etiket: T.GUN[g.gun] + ' gününe blok ekle', tikla: function () { blokPencere(g.gun, null); } }));

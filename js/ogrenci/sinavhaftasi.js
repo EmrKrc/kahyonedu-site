@@ -178,14 +178,55 @@
     if (gun === null) ust.appendChild(el('p', 'Sınav tarihin henüz belli değil. Takvim ekranından sınavını seçince kalan gün burada görünür.'));
     else ust.appendChild(el('p', (t.ad ? t.ad + ': ' : '') + (gun === 0 ? 'sınav bugün.' : gun + ' gün kaldı.') + (gun <= 7 ? ' Yeni şeylere girmek yerine pekiştirme zamanı.' : '')));
     kap.appendChild(el('p', { class: 'gu-giris' }, 'Sınav öncesi için sade öneriler. Yalnız sana yarayanı al.'));
+    if (gun !== null && gun >= 8 && gun <= 30 && son30Gizli()) kap.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('“Son 30 gün” kartını Bugün’de göster', { tur: 'sade', tikla: function () { son30Gizle(false); ui.bildir('Kart Bugün’de görünecek.'); CM.ekran.yenile(); } })));
     kap.appendChild(ui.sutunlu([ust, gunKart(), dengeKart(), oneriKart(gun), uykuKart(), listeKart(), kaygiKart(),
       CM.ekran.var('destek') ? ui.kart(ui.baslik('kalp', 'Zor bir gün mü?'), el('p', '5 dakikayla başlamak ya da hafif bir gün yapmak için Zor günler ekranına bak.'), el('div', { class: 'dugmeler' }, ui.dugme('Zor günler için', { tur: 'ikinci', simge: 'kalp', tikla: function () { CM.ekran.git('destek'); } }))) : null]));
   }
 
-  /* Bugün: sınava ≤ 7 gün kala tam kart; her zaman tek satır erişim. */
+  /* ---------- Son 30 gün (20.12): sınava 30–8 gün kala Bugün'de tek kart; kodu js/ogrenci/son30.js (tembel) ----------
+     7 gün ve altında yukarıdaki sınav haftası kartı yerini alır; ikisi birlikte görünmez. Tarihi belli olmayan sınavda (kalan gün yok) çıkmaz.
+     "Bu sınavda gösterme": sınav + tarih anahtarıyla bu cihazda saklanır (V.ic 'son30Gizli'; yedeğe girmez). */
+  function son30Anahtar() { var t = siradaki(); return t && t.tarih ? String(profil().program || '') + ':' + t.tarih : null; }
+  function son30Gizli() { var a = son30Anahtar(), o = V.ic('son30Gizli'); return !!(a && o && Array.isArray(o.k) && o.k.indexOf(a) >= 0); }
+  function son30Var() { var g = kalanGun(); return g !== null && g >= 8 && g <= 30 && !son30Gizli(); }
+  function son30Gizle(gizle) {
+    var a = son30Anahtar(); if (!a) return;
+    var o = V.ic('son30Gizli'), k = o && Array.isArray(o.k) ? o.k.filter(function (x) { return x !== a; }) : [];
+    if (gizle) k.push(a);
+    V.ic('son30Gizli', { k: k.slice(-20) });
+  }
+  var son30Soz = null;
+  function son30Yukle() {
+    if (CM.son30 && CM.son30.kart) return Promise.resolve();
+    if (!son30Soz) {
+      son30Soz = new Promise(function (coz, ret) {
+        var s = document.createElement('script'); s.src = CM.KOK + 'js/ogrenci/son30.js';
+        s.onload = function () { if (CM.son30 && CM.son30.kart) coz(); else { son30Soz = null; ret(new Error('eksik')); } };
+        s.onerror = function () { son30Soz = null; if (s.parentNode) s.parentNode.removeChild(s); ret(new Error('inmedi')); };
+        document.head.appendChild(s);
+      });
+    }
+    return son30Soz;
+  }
+  function son30Kart() {
+    if (CM.son30 && CM.son30.kart) return CM.son30.kart();
+    /* İlk açılışta kodu inene kadar kartın yeri ayrılır; inince aynı yerde asıl kart çizilir. İnmezse eski tek satır kalır. */
+    var yer = el('section', { class: 'kart b-son30', 'aria-label': 'Son 30 gün' }, ui.baslik('takvim', 'Son 30 gün'), el('p', { class: 'ikincil', role: 'status' }, 'Açılıyor…'));
+    son30Yukle().then(function () {
+      if (!yer.isConnected) return;
+      var k = CM.son30.kart(); if (k) yer.replaceWith(k); else yer.remove();
+    }, function () {
+      if (!yer.isConnected) return;
+      yer.replaceWith(el('div', { class: 'liste b-sinavsatir' }, ui.satir({ simge: 'ay', baslik: 'Sınav kaygısı ve uyku', alt: 'Sınav günü listesi, uyku ve kaygı notu', tikla: function () { CM.ekran.git('sinavhaftasi'); } })));
+    });
+    return yer;
+  }
+
+  /* Bugün: sınava ≤ 7 gün kala tam kart; 30–8 gün kala "Son 30 gün"; her zaman tek satır erişim. */
   function bugunKart() {
     if (!CM.ekran.var('sinavhaftasi')) return null;
     var gun = kalanGun();
+    if (son30Var()) return son30Kart();
     if (gun !== null && gun <= 7) {
       return el('section', { class: 'kart vurgu b-sinavhaftasi', 'aria-label': 'Sınav haftası' },
         el('h2', { class: 'kart-baslik' }, gun === 0 ? 'Sınav günü' : 'Sınav haftası · ' + gun + ' gün kaldı'),
@@ -195,6 +236,6 @@
     return el('div', { class: 'liste b-sinavsatir' }, ui.satir({ simge: 'ay', baslik: 'Sınav kaygısı ve uyku', alt: 'Sınav günü listesi, uyku ve kaygı notu', tikla: function () { CM.ekran.git('sinavhaftasi'); } }));
   }
 
-  CM.sinavHaftasi = { bugunKart: bugunKart, kalan: kalanGun };
+  CM.sinavHaftasi = { bugunKart: bugunKart, kalan: kalanGun, son30Var: son30Var, son30Gizle: son30Gizle, son30Gizli: son30Gizli };
   CM.ekran.kaydet({ kod: 'sinavhaftasi', ad: 'Sınav haftası ve uyku', kisaAd: 'Sınav haftası', simge: 'ay', sira: 155, grup: 'daha', ciz: ciz });
 })();

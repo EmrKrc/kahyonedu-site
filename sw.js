@@ -136,6 +136,7 @@ var DOSYALAR = [
   'js/ogrenci/canta.js',
   'js/ogrenci/baslangic.js',
   'js/ogrenci/sinavhaftasi.js',
+  'js/ogrenci/son30.js',
   'js/ogrenci/takvim.js',
   'js/ogrenci/hatirlat.js',
   'js/ogrenci/sesli.js',
