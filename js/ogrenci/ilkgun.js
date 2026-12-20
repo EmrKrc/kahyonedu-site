@@ -441,7 +441,7 @@
       kaydet(t).then(function () {
         // Bugün ekranının görünümü: bir kez yazılır (seçilmediyse sade); ayarlar.bugunKarar kabuk.js'in kararıyla aynı alan.
         return CM.veri.degistir('ayarlar', function (a) { a.bugunKarar = 1; a.bugunSecim = 1; a.bugunTumu = gorunum === 'tum'; delete a.bugunEski; }, {});
-      }).then(function () {
+      }).then(function () { return yolBasla(); }).then(function () {
         acik = false;
         document.body.classList.remove('rehberde');
         if (kok.parentNode) kok.parentNode.removeChild(kok);
@@ -455,6 +455,112 @@
     document.body.appendChild(kok);
     git(0);
   }
+
+  /* ---------- üç günlük küçük adım turu (A2 · madde 5) ----------
+     Anlatan tur yerine yaptıran tur: günde tek küçük adım, en çok üç gün. Yalnız kurulumu bu sürümde yapan yeni profilde başlar
+     (kurulum, ilkGun.yol = {basla} yazar); eski kullanıcıda bu kayıt hiç olmadığı için tur hiç çıkmaz.
+     ilkGun.yol = { basla, gun, adim, sunulan:[], sonra, ok, kapandi, bitti }  (yeni koleksiyon yok; ilkGun zaten yedekte ve eşitlemede)
+     Adım gerçek kayıttan "yapıldı" sayılır (süre, test, plan); yapılmış adım önerilmez. Gün atlanırsa sıradaki adım gelir.
+     Seri, sayaç, kayıp, kıyas, puan yok. Bitince tek satır "Her şey kılavuzda" ve bir daha çıkmaz. */
+  var YOL_SIRA = ['bes', 'test', 'hafta'];
+  function yolTamam(a) {
+    var V = CM.veri, i;
+    if (a === 'bes') { var g = V.al('gunler', {}) || {}; return Object.keys(g).some(function (k) { return g[k] && g[k].dk > 0; }); }
+    if (a === 'test') return (V.al('testler', []) || []).length > 0;
+    if (a === 'hafta') { var p = V.al('plan', {}) || {}; for (i = 0; i < 7; i++) if (Array.isArray(p[i]) && p[i].some(function (b) { return b && b.dk > 0; })) return true; return false; }
+    return false;
+  }
+  function yolKayit() { var ig = CM.veri.al('ilkGun', {}) || {}; return ig.yol && typeof ig.yol === 'object' ? ig.yol : null; }
+  /* Kurulum bitince bir kez: yalnız hiç kaydı olmayan, listesini kapatmamış profilde. */
+  function yolBasla() {
+    var V = CM.veri, ig = V.al('ilkGun', {}) || {};
+    if (ig.yol || ig.kapandi) return Promise.resolve();
+    var bos = !Object.keys(V.al('gunler', {}) || {}).length && !(V.al('testler', []) || []).length && !(V.al('yanlislar', []) || []).length && !YOL_SIRA.some(function (a) { return a !== 'bes' && yolTamam(a); });
+    if (!bos) return Promise.resolve();
+    return V.degistir('ilkGun', function (g) { if (!g.yol) g.yol = { basla: T.bugun() }; }, {});
+  }
+  /* Saf karar: { t:'adim'|'tamam'|'bitti', a, yaz } ya da null. Yazma gerekiyorsa çağıran yazar. */
+  function yolDurum(bugun) {
+    var V = CM.veri, ig = V.al('ilkGun', {}) || {}, y = ig.yol;
+    if (!y || typeof y !== 'object' || y.kapandi || ig.kapandi) return null;
+    if (!(V.al('profil', {}) || {}).kurulum) return null;
+    if (y.bitti) return y.bitti === bugun && !y.kapandi ? { t: 'bitti' } : null;
+    var sun = Array.isArray(y.sunulan) ? y.sunulan : [], a, yaz = false;
+    if (y.gun === bugun && y.adim) a = y.adim;
+    else {
+      a = YOL_SIRA.filter(function (x) { return !yolTamam(x) && sun.indexOf(x) < 0; })[0];
+      if (!a) return { t: 'bitti', yaz: true };
+      yaz = true;
+    }
+    if (y.gun === bugun && y.sonra === bugun) return null;
+    if (yolTamam(a)) return y.ok === bugun && y.gun === bugun ? null : { t: 'tamam', a: a, yaz: yaz };
+    if (a === 'bes') { var sy = V.al('sayac'); if (sy && typeof sy.ilk === 'number') return yaz ? { t: 'gizli', a: a, yaz: true } : null; }   // sayaç kartı zaten yol gösteriyor
+    return { t: 'adim', a: a, yaz: yaz };
+  }
+  function yolYaz(fn) { return CM.veri.degistir('ilkGun', function (g) { if (g.yol && typeof g.yol === 'object') fn(g.yol); }, {}); }
+
+  var YOL_METIN = {
+    bes: { s: 'Bir ders, yalnız 5 dakika.', bit: 'İlk adım atıldı. İstersen odana bak; günün hediyesi her gün orada.' },
+    test: { s: 'Bir test sonucu yaz; yanlışların deftere kendiliğinden düşer.', bit: 'Yazdın. Yanlışların Yanlış defterinde, tekrar için hazır.', bit2: 'Yazdın. Sonucun gidiş grafiğine düştü.' },
+    hafta: { s: 'Haftanı bir kez kur; her gün yeniden düşünmezsin.', bit: 'Haftan kuruldu. Bugün ne çalışacağını artık Bugün söyler.' }
+  };
+  function odamErisim(not) {
+    var cevrimdisi = window.navigator && window.navigator.onLine === false;
+    function git() { CM.ekran.git('odam'); }
+    if (!cevrimdisi || (CM.odam && CM.odam.ciz && CM.odam.hediye)) return git();
+    var CK = window.caches;
+    var dosyalar = ['css/ekran-oda.css', 'js/ogrenci/odamsahne.js'];
+    var sor = CK && CK.match ? Promise.all(dosyalar.map(function (d) { return CK.match(CM.KOK + d).then(function (r) { return !!r; }, function () { return false; }); })).then(function (l) { return l.every(Boolean); }) : Promise.resolve(false);
+    sor.then(function (var_) { if (var_) git(); else { not.textContent = 'Odana sonra bakarsın.'; not.hidden = false; } });
+  }
+  function yolKart() {
+    var bugun = T.bugun(), d = yolDurum(bugun);
+    if (!d) return null;
+    if (d.yaz) Promise.resolve().then(function () {
+      return yolYaz(function (y) {
+        if (d.t === 'bitti') { if (!y.bitti) y.bitti = bugun; return; }
+        if (y.gun === bugun && y.adim) return;
+        y.gun = bugun; y.adim = d.a; y.sunulan = (Array.isArray(y.sunulan) ? y.sunulan : []).filter(function (x) { return x !== d.a; }).concat(d.a);
+        delete y.sonra; delete y.ok;
+      });
+    });
+    if (d.t === 'gizli') return null;
+    var yenile = function () { CM.ekran.yenile(); };
+    var kapat = ui.dugme('Turu kapat', { tur: 'sade', etiket: 'Küçük adım turunu kapat', tikla: function () { yolYaz(function (y) { y.kapandi = true; }).then(yenile); } });
+    var not = el('p', { class: 'ikincil', role: 'status', hidden: true });
+    if (d.t === 'bitti') {
+      return el('section', { class: 'kart sakin b-ilkgun b-yol', 'aria-label': 'Kılavuz' },
+        el('p', el('a', { href: '#/kilavuz' }, 'Her şey kılavuzda')),
+        el('div', ui.dugme('Tamam', { tur: 'sade', tikla: function () { yolYaz(function (y) { y.kapandi = true; }).then(yenile); } })));
+    }
+    var m = YOL_METIN[d.a], dugmeler = [], satir;
+    if (d.t === 'tamam') {
+      satir = d.a === 'test' && !(CM.veri.al('yanlislar', []) || []).length ? m.bit2 : m.bit;
+      if (d.a === 'bes') dugmeler.push(ui.dugme('Odana bak', { tur: 'ana', simge: 'oda', tikla: function () { odamErisim(not); } }));
+      if (d.a === 'test' && (CM.veri.al('yanlislar', []) || []).length) dugmeler.push(ui.dugme('Deftere bak', { tur: 'ana', tikla: function () { CM.ekran.git('test', 'yanlis'); } }));
+      dugmeler.push(ui.dugme('Tamam', { tur: d.a === 'hafta' ? 'ana' : 'ikinci', tikla: function () { yolYaz(function (y) { y.ok = bugun; }).then(yenile); } }));
+    } else {
+      satir = m.s;
+      if (d.a === 'bes') dugmeler.push(ui.dugme('İlk 5 dakikanı başlat', { tur: 'ana', tikla: function () { if (CM.bugun && CM.bugun.besBasla) CM.bugun.besBasla(); } }));
+      if (d.a === 'test') dugmeler.push(ui.dugme('Test sonucu yaz', { tur: 'ana', tikla: function () { CM.ekran.git('test'); } }));
+      if (d.a === 'hafta') dugmeler.push(ui.dugme('Haftanı kur', { tur: 'ana', tikla: function () {
+        CM.ekran.git('plan');
+        setTimeout(function () {
+          var b = [].filter.call(document.querySelectorAll('main button, #icerik button, button'), function (x) { return /Planı benim için öner/.test(x.textContent); })[0];
+          if (b) { try { b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+        }, 400);
+      } }));
+      dugmeler.push(ui.dugme('Sonra', { tur: 'ikinci', tikla: function () { yolYaz(function (y) { y.sonra = bugun; }).then(yenile); } }));
+    }
+    dugmeler.push(kapat);
+    return el('section', { class: 'kart sakin b-ilkgun b-yol', 'aria-label': 'Bugünün küçük adımı' },
+      ui.baslik('lamba', 'Bugünün küçük adımı'),
+      el('p', { class: 'b-yol-metin' }, satir),
+      not,
+      el('div', { class: 'dugmeler' }, dugmeler));
+  }
+  /* Tur kaydı olan profilde eski ilk gün listesi çıkmaz: aynı anda iki yönlendirme olmaz. */
+  function yolVar() { return !!yolKayit(); }
 
   /* ---------- ilk gün kontrol listesi (Bugün ekranındaki kart bunu kullanır) ---------- */
   function liste() {
@@ -477,6 +583,7 @@
   CM.olay.dinle('ekran', function (kod) { if (kod === 'konu' && CM.veri.al('profil')) isaretle('konu'); });
 
   CM.ilkgun = {
+    yolKart: yolKart, yolVar: yolVar, yolDurum: yolDurum,
     ac: ac, tur: tur, turGordu: turGordu, liste: liste, isaretle: isaretle, kaydet: kaydet, taslak: taslakAl,
     sinavSecici: sinavSecici, alanSecici: alanSecici, alanAd: alanAd, tarihSecici: tarihSecici, hedefSecici: hedefSecici, kimlikSecici: kimlikSecici
   };

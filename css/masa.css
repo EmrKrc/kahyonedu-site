@@ -1359,3 +1359,6 @@ dialog.ek-kilit::backdrop{background:var(--zemin)}
 /* 19.12 (denetim) · özet ızgarası: veli ve öğretmen görünümünde tam genişlik isteyen kart (ince "testler" satırı, grafik kartı, tek kalan kart).
    Sınıfı yalnız CM.ozetCiz {kim:'veli'|'ogretmen'} koyar; öğrencinin ön izlemesi etkilenmez. */
 @media (min-width:768px){.izgara.iki > .oz-tam{grid-column:1 / -1}}
+/* A2 · küçük adım turu: kılavuz satırı dokunmatikte 44 px */
+.b-yol a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.b-yol .b-yol-metin{margin:0}

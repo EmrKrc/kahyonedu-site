@@ -667,6 +667,7 @@
   /* ---------- ilk gün listesi, yedek hatırlatma ---------- */
   function ilkGunKart() {
     if (!CM.ilkgun || !profil().kurulum) return null;
+    if (CM.ilkgun.yolVar && CM.ilkgun.yolVar()) return CM.ilkgun.yolKart();      // A2: yeni profilde küçük adım turu listenin yerine tek kart
     var ig = V.al('ilkGun', {}) || {};
     if (ig.kapandi) return null;
     var L = CM.ilkgun.liste();
