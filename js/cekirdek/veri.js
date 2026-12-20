@@ -468,6 +468,10 @@
     eskiSil();
     return islemler;
   }
+  /* Soru panosunun bu cihazdaki üç kaydı (cihaz kimliği, 18 yaş onayı, şikâyet ettiklerim): "Tüm verimi sil"de gider. Yedeğe, eşitlemeye, taşımaya zaten girmez. */
+  function panoYerelSil() {
+    ['cm2_pano_cihaz', 'cm2_pano_yas', 'cm2_pano_sik'].forEach(function (k) { try { window.localStorage.removeItem(k); } catch (e) { /* yok say */ } });
+  }
   function eskiSil() {
     try {
       var sil = [], i;
@@ -725,6 +729,7 @@
       V.degisiklikGunlugu = [];
       eskiSil();
       try { window.localStorage.removeItem(HIZLI); } catch (e) { /* yok say */ }
+      panoYerelSil();
       if (aktifId) V.kisi.bioSil(aktifId);                  // "Tüm verimi sil": parmak izi / yüz kaydı da silinir (şifre ve profil adı kalır)
       if (aktifId) resimKaldir(aktifId);                    // profil resmi de silinir
       temaUygula();
@@ -736,6 +741,7 @@
       bellek = {}; V.degisiklikGunlugu = [];
       eskiSil();
       try { window.localStorage.removeItem(HIZLI); } catch (e) { /* yok say */ }
+      panoYerelSil();
       temaUygula();
       var is = !db ? Promise.resolve(true) : new Promise(function (coz) {
         try {

@@ -318,7 +318,7 @@
      bosta:true → açılış bittikten sonra boş anda kendiliğinden de iner (arka planda yenileme yapan ilan ve atama). sw.js önbellek listesinde dururlar. */
   var sonKonum = 0, TEMBEL = [
     { kod: 'nasil', dosya: 'js/cekirdek/nasil.js', ad: 'Nasıl kullanılır?', kisaAd: 'Nasıl?', simge: 'bilgi', sira: 980 },
-    { kod: 'pano', dosya: 'js/ogrenci/pano.js', ad: 'Soru panosu', kisaAd: 'Pano', simge: 'konus', sira: 140, bolum: 'Paylaşım' },
+    { kod: 'pano', dosya: 'js/ogrenci/pano.js', ad: 'Soru panosu', kisaAd: 'Pano', simge: 'konus', sira: 140, bolum: 'Paylaşım', yasGizli: true },
     { kod: 'kagit', dosya: 'js/ogrenci/kagit.js', ad: 'Kâğıt masa', kisaAd: 'Kâğıt', simge: 'liste', sira: 59, bolum: 'Çalışma' },
     { kod: 'hedef', dosya: 'js/ogrenci/hedef.js', ad: 'Hedef', simge: 'hedef', sira: 90 },
     { kod: 'odev', dosya: 'js/ogrenci/odev.js', ad: 'Ek çalışmalar', simge: 'odev', sira: 120 },
@@ -338,7 +338,7 @@
     return inenler[t.kod];
   }
   TEMBEL.forEach(function (t) {
-    var e = { kod: t.kod, ad: t.ad, kisaAd: t.kisaAd, simge: t.simge, sira: t.sira, grup: 'daha', gizli: false, tembel: true };
+    var e = { kod: t.kod, ad: t.ad, kisaAd: t.kisaAd, simge: t.simge, sira: t.sira, grup: 'daha', gizli: !!t.yasGizli, tembel: true };   // yasGizli: 18 yaş üstü olduğu kesin değilse (on8Alti !== false) başta gizli
     if (t.bolum) e.bolum = t.bolum;
     e.ciz = function (k, param) {
       var konumu = sonKonum, bekle = el('p', { class: 'ikincil', role: 'status', hidden: true }, 'Açılıyor…'), z = setTimeout(function () { bekle.hidden = false; }, 300);
@@ -353,9 +353,10 @@
     };
     CM.ekran.kaydet(e);
     /* LGS'de ilan ve atama menüde durmaz (gerçek dosyadaki kuralın aynısı, dosya inene kadar). */
-    if (t.lgsGizli) CM.olay.dinle('ekran', function () {
+    if (t.lgsGizli || t.yasGizli) CM.olay.dinle('ekran', function () {
       if (ekranlar[t.kod] !== e) return;
-      var gizle = ((CM.veri.al('profil', null) || {}).program || '') === 'lgs';
+      var pr = CM.veri.al('profil', null) || {};
+      var gizle = t.yasGizli ? pr.on8Alti !== false : (pr.program || '') === 'lgs';
       if (e.gizli !== gizle) { e.gizli = gizle; CM.ekran.kaydet(e); }
     });
   });
