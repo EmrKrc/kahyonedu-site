@@ -298,6 +298,9 @@
       }
       ekle(r, k); if (mezar) delete mezar[k];
     });
+    if (mezar) bA.sira.forEach(function (k) {                  // tabanda olup iki yanda da olmayan: silindiği kaydedilir (yedekten dönen kasa geri getirmesin)
+      if (!(k in lA.map) && !(k in rA.map) && !mezar[k]) mezar[k] = [ctx.simdi, ozet(kanon(bA.map[k]))];
+    });
     return sonuc;
   }
 
@@ -361,9 +364,33 @@
     if (ks.length > MEZAR_EN) ks.sort(function (a, b) { return o[a][0] < o[b][0] ? 1 : -1; }).slice(MEZAR_EN).forEach(function (k) { delete o[k]; });
     return o;
   }
+  /* {koleksiyon: mezar} bütünü; boş olanlar yazılmaz. (Eskiden bütüne tek koleksiyon gibi bakılıyordu: silme kaydı varken her okuma gereksiz bir yazma doğuruyordu.) */
+  function mezarHepsi(M, simdi) {
+    var o = {};
+    if (duz(M)) Object.keys(M).forEach(function (ad) { var m = mezarTemizle(M[ad], simdi); if (Object.keys(m).length) o[ad] = m; });
+    return o;
+  }
   function mezarBirlestir(a, c, simdi) {
     var o = mezarTemizle(a, simdi), k2 = mezarTemizle(c, simdi);
     Object.keys(k2).forEach(function (k) { if (!o[k] || o[k][0] < k2[k][0]) o[k] = k2[k]; });
+    return o;
+  }
+
+  /* Bu cihazın silme kaydı olduğu hâlde kayıt yerelde duruyorsa kullanıcı onu GERİ ALMIŞTIR: o silme (ve daha eskisi) geçersizdir, kayıt yaşar. */
+  function dirilt(mz, yMezar, L) {
+    if (!yMezar) return;
+    anahtarla(L).sira.forEach(function (k) { if (mz[k] && Array.isArray(yMezar[k]) && mz[k][0] <= yMezar[k][0]) delete mz[k]; });
+  }
+  /* Uzak kasa okunmayan turda (uzak = taban) bu cihazda silinenlerin mezar kaydı. */
+  function silmeKaydi(taban, yerel, mezar, simdi) {
+    var o = {};
+    koleksiyonlar().dizi.forEach(function (ad) {
+      var m = mezarTemizle(mezar[ad], simdi), Y = anahtarla(dizi(yerel[ad])), T = anahtarla(dizi(taban[ad]));
+      Y.sira.forEach(function (k) { delete m[k]; });
+      T.sira.forEach(function (k) { if (!(k in Y.map)) m[k] = [simdi, ozet(kanon(T.map[k]))]; });
+      m = mezarTemizle(m, simdi);
+      if (Object.keys(m).length) o[ad] = m;
+    });
     return o;
   }
 
@@ -397,6 +424,7 @@
       if (K.dizi.indexOf(ad) >= 0) {
         ctx.yMezar = gi.yerelMezar ? gi.yerelMezar[ad] : null;
         var mz = mezarBirlestir(gi.uzakMezar ? gi.uzakMezar[ad] : null, gi.yerelMezar ? gi.yerelMezar[ad] : null, simdi);
+        if (!ctx.geri) dirilt(mz, ctx.yMezar, dizi(Lv));
         if (Rv === undefined) veri[ad] = kopya(dizi(Lv));       // uzakta bu koleksiyon hiç yok: bilgi yok, yerel aynen kalır
         else veri[ad] = kopya(diziBirlestir(ad, dizi(Bv), dizi(Lv), dizi(Rv), mz, ctx, { kopya: true }));
         mezar[ad] = mz;
@@ -609,7 +637,7 @@
           if (yeniIs && taban && d.v && !d.katil) { pcag = isaret; kendiGeri = false; if (!geri) geriZ = isaret.split('|')[0]; geri = true; }
           else if (geri) pcag = pcagYeni || (pcagYeni = yeniIsaret());
           else if (isaret) pcag = isaret;
-          else if (d.pcag && taban && !d.katil) { geri = true; geriZ = d.pcag.split('|')[0]; }      // işareti tanımayan eski sürüm yazmış: kendi eski hâliyle ezmiş olabilir, birleştirip işareti geri koy
+          else if (d.pcag && taban && !d.katil) { geri = true; kendiGeri = false; geriZ = d.pcag.split('|')[0]; }      // işareti tanımayan eski sürüm yazmış: kendi eski hâliyle ezmiş olabilir, birleştirip işareti geri koy
         }
       }
       var yerelMezar = d.mezar || {}, zY = d.zamanlar || {};
@@ -622,7 +650,7 @@
           sonuc = (E._birlestir || birlestir)(girdi);
         }
         if (sonuc.kayip.length) return { durum: 'guvenlik', kayip: sonuc.kayip.length };
-      } else { sonuc = { veri: yerel, mezar: yerelMezar, z: zY, celiski: [], izinli: {}, kayip: [] }; if (geri) pcag = pcagYeni || (pcagYeni = yeniIsaret()); }
+      } else { sonuc = { veri: yerel, mezar: taban && !d.katil ? silmeKaydi(taban, yerel, yerelMezar, new Date().toISOString()) : yerelMezar, z: zY, celiski: [], izinli: {}, kayip: [] }; if (geri) pcag = pcagYeni || (pcagYeni = yeniIsaret()); }
       var birOzet = veriOzet(sonuc.veri), yerelDegisir = birOzet !== yerelOzet;
       if (yerelDegisir) {
         await yedekEkle(yerel, 'eslestirme');
@@ -635,7 +663,7 @@
       }
       var uzakOzet = uzakVeri ? veriOzet(uzakVeri) : null;
       var uzakKaldiZ = uzakKaldi && uzakKaldi.z ? uzakKaldi.z : 0;
-      var yazGerek = !uzakVeri || (geri && kendiGeri) || birOzet !== uzakOzet || (kaldiGerek && d.kaldi.z > uzakKaldiZ) || kanon(sonuc.mezar) !== kanon(mezarTemizle(uzakMezar, new Date().toISOString())) || uzak && kanon(sonuc.z) !== kanon(uzakZ);
+      var yazGerek = !uzakVeri || (geri && kendiGeri) || birOzet !== uzakOzet || (kaldiGerek && d.kaldi.z > uzakKaldiZ) || kanon(sonuc.mezar) !== kanon(mezarHepsi(uzakMezar, new Date().toISOString())) || uzak && kanon(sonuc.z) !== kanon(uzakZ);
       if (!yazGerek) {
         await tabanVeDurum(d, sonuc, uzakV, null, uzakC, pcag);
         return { durum: 'tamam', degisti: yerelDegisir, kaldi: uzakKaldi };
