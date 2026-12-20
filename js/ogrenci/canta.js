@@ -53,7 +53,7 @@
     var eksik = [], dosya = [];
     if (!window.caches || !navigator.serviceWorker) return Promise.resolve({ hazir: false, eksik: ['Bu tarayıcı masayı internetsiz açamıyor.'], dosya: [] });
     var L = [].map.call(document.querySelectorAll('script[src],link[rel="stylesheet"][href]'), function (x) { return x.src || x.href; })
-      .concat(['veri/sinavlar.json', 'veri/konular.json'].map(function (x) { return new URL(CM.KOK + x, window.location.href).href; }), [new URL(CM.KOK || './', window.location.href).href])
+      .concat(['veri/sinavlar.json', 'veri/konular.json'].concat(CM.ekran.tembelDosyalar ? CM.ekran.tembelDosyalar() : []).map(function (x) { return new URL(CM.KOK + x, window.location.href).href; }), [new URL(CM.KOK || './', window.location.href).href])
       .filter(function (a, i, D) { return a.indexOf(window.location.origin) === 0 && D.indexOf(a) === i; });
     return caches.open(CM.SURUM).then(function (kasa) {
       return Promise.all(L.map(function (a) { return kasa.match(a, { ignoreSearch: true }).then(function (y) { if (!y) dosya.push(a); }); }));

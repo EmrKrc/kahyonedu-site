@@ -491,6 +491,7 @@
     }));
     var govde = el('div', { class: 'yigin genis', role: 'tabpanel', 'aria-label': sekme === 'yanlis' ? 'Yanlış defteri' : 'Test kayıtları' });
     if (sekme === 'yanlis') takip.yanlisSekme(govde); else testSekme(govde);
+    if (sekme === 'test' && CM.arkadas && CM.arkadas.dugme) kap.appendChild(el('div', { class: 'dugmeler tk-takildim' }, CM.arkadas.dugme({ ders: taslak.ders, konu: taslak.konu })));
     kap.appendChild(govde);
   }
 
