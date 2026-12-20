@@ -73,6 +73,8 @@ var DOSYALAR = [
   'js/cekirdek/kutuphane.js',
   'js/cekirdek/surum.js',
   'js/cekirdek/logoanim.js',
+  'js/cekirdek/ornekkip.js',
+  'js/ogrenci/ornekmasa.js',
   'js/cekirdek/renkerken.js',
   'js/cekirdek/veri.js',
   'js/ogrenci/kabuk.js',

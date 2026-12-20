@@ -1364,3 +1364,11 @@ dialog.ek-kilit::backdrop{background:var(--zemin)}
 /* A2 · küçük adım turu: kılavuz satırı dokunmatikte 44 px */
 .b-yol a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .b-yol .b-yol-metin{margin:0}
+
+/* ───────── Örnek masa şeridi (?ornek=) ───────── */
+.ornek-serit{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:var(--vurgu-zemin);color:var(--yazi);border-bottom:1px solid var(--cizgi)}
+.ornek-serit p{margin:0;font-size:.9375rem;line-height:1.4}
+.ornek-dugmeler{display:flex;flex-wrap:wrap;gap:8px}
+html[data-ornek] .ust{top:var(--ornek-boy,0px)}
+@media (min-width:1024px){html[data-ornek] .yan{top:var(--ornek-boy,0px);height:calc(100vh - var(--ornek-boy,0px));height:calc(100dvh - var(--ornek-boy,0px))}}
+@media print{.ornek-serit{display:none!important}}

@@ -644,3 +644,7 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 .ks-nav.ks-nav-sag{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
 .ks-nav.ks-nav-sol{-webkit-mask-image:linear-gradient(to right,transparent,#000 40px);mask-image:linear-gradient(to right,transparent,#000 40px)}
 .ks-nav.ks-nav-sol.ks-nav-sag{-webkit-mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+
+/* Örnek masa bağlantıları (20.12) */
+.ks-ornek{width:100%;max-width:420px;text-decoration:none}
+.ks-ornek-bag{display:inline-block;padding:10px 0}

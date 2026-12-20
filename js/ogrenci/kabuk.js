@@ -428,6 +428,12 @@
     return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
   }
 
+  /* Örnek masa kayıtları: yalnız ?ornek= kipinde iner. İnemezse boş örnek masa yerine normal adrese dönülür. */
+  function ornekYukle() {
+    return new Promise(function (coz, ret) {
+      var s = document.createElement('script'); s.src = CM.KOK + 'js/ogrenci/ornekmasa.js'; s.onload = coz; s.onerror = ret; document.head.appendChild(s);
+    }).then(function () { return CM.ornekDoldur(); }).catch(function () { CM.ornekCik(); });
+  }
   function basla() {
     kap = document.getElementById('ekranKap'); baslikEl = document.getElementById('ekranBaslik');
     yanEl = document.getElementById('yanMenu'); altEl = document.getElementById('altCubuk'); geriEl = document.getElementById('geriDugme');
@@ -492,6 +498,7 @@
     var kapi = onceki.then(function () { return CM.kisi && CM.kisi.kapi ? CM.kisi.kapi() : null; });
     var acilisBitti = kapi.then(surumDenetle).then(karsilama).then(function () { return CM.acilis ? CM.acilis.baslat() : null; });
     var hazir = kapi.then(function () { return Promise.all([CM.veri.hazirla(), CM.sinav.yukle(), CM.soz ? CM.soz.yukle() : null]); });
+    if (CM.ornekKip) hazir = hazir.then(ornekYukle);   // örnek masa: uydurma kayıtlar yalnız belleğe (js/cekirdek/ornekkip.js)
     var rehberGerek = false;
 
     var menuHazir = hazir.then(renkKarari).catch(function () { /* yok say: renk olduğu gibi kalır */ }).then(menuKarari).catch(function () { /* yok say: karar verilemezse sade menü */ }).then(bugunKarari).catch(function () { /* yok say: karar verilemezse kurulmuş profil hepsini, yeni profil sade görür */ });
@@ -511,7 +518,7 @@
         else ui.bildir('Başka bir sekmede değişiklik yapıldı.', { eylem: { ad: 'Güncelle', tikla: function () { CM.ekran.yenile(); } }, sure: 0 });
       });
       CM.olay.dinle('veri-hata', function (h) { ui.bildir(h.ileti + ' Ayarlar’dan yedek alıp yer açmayı dene.', { tur: 'uyari', sure: 0 }); });
-      if (!CM.veri.kalici) ui.bildir('Bu tarayıcı kayıtları saklayamıyor (gizli sekme olabilir). Sayfayı kapatınca kayıtların gider.', { tur: 'uyari', sure: 0 });
+      if (!CM.veri.kalici && !CM.ornekKip) ui.bildir('Bu tarayıcı kayıtları saklayamıyor (gizli sekme olabilir). Sayfayı kapatınca kayıtların gider.', { tur: 'uyari', sure: 0 });
       geceyiKur();
       document.addEventListener('visibilitychange', function () { if (!document.hidden) gunDenetle(); });
       window.addEventListener('focus', gunDenetle); window.addEventListener('pageshow', gunDenetle);

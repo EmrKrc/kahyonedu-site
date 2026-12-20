@@ -829,6 +829,7 @@
         var g2 = gecis2(kod), gec2 = el('button', { type: 'button', class: 'dugme ana ks-gec' }, g2.ad);
         gec2.addEventListener('click', g2.f);
         son.appendChild(gec2);
+        if (hedefi(kod) === 'masa') son.appendChild(el('a', { class: 'dugme ks-ornek', href: (CM.KOK || './') + '?ornek=kpss' }, 'Örnek masaya bak'));   // kurulum yapmadan, uydurma kayıtlarla
         /* Alt bilgi: gruplu, sade (13.12) */
         function grup(baslik, L, sinif) {
           var ul = el('ul', null);
@@ -993,7 +994,7 @@
               return el('p', { class: 'ks-hero-sinav' }, ic);
             })(),
             (function () { var d = el('div', { class: 'ks-hero-dugme' }); var g1 = gecis2('ana'), a = el('button', { type: 'button', class: 'dugme ana' }, g1.ad); a.addEventListener('click', g1.f); var b = el('button', { type: 'button', class: 'dugme ikinci' }, 'Sınavları incele'); b.addEventListener('click', function () { sayfaAc('sinav', true); }); d.appendChild(a); d.appendChild(b); return d; })(),
-            el('p', { class: 'ks-hero-guven' }, 'Ücretsiz. Hesap ve reklam yok.'),
+            el('p', { class: 'ks-hero-guven' }, 'Ücretsiz. Hesap ve reklam yok. ', el('a', { class: 'ks-dis ks-ornek-bag', href: (CM.KOK || './') + '?ornek=kpss' }, 'Önce örnek masaya bak')),
             el('p', { class: 'ks-amac' }, 'Amacımız: her öğrencinin, nereden başlayacağını bilerek ve kimseyle kıyaslanmadan, kendi masasında düzenli çalışabilmesi.')),
           el('div', { class: 'ks-hero-sahne' }, sh.sahne, sh.adimlar)));
         if (yi && yi.bant) {
