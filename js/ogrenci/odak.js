@@ -27,7 +27,8 @@
     return d && typeof d === 'object' && (d.mod === 'odak' || d.mod === 'deneme') && (d.faz === 'calis' || d.faz === 'mola' || d.faz === 'bekle' || d.faz === 'bitti') && d.toplamMs > 0;
   }
   /* Sayaç şu an işliyor mu (çalışma ya da mola, duraklatılmamış)? Otomatik kilit bu sırada devreye girmez. */
-  O.calisiyor = function () { var d = V.ic(IC); return gecerli(d) && (d.faz === 'calis' || d.faz === 'mola') && d.duraklat == null; };
+  var molada = false, molaPanel = null;   // 60 saniyelik mola paneli açık (sayaç durmuştur ama masa bu sırada kendiliğinden kilitlenmez)
+  O.calisiyor = function () { var d = V.ic(IC); if (molada && !kok) molada = false; return molada || (gecerli(d) && (d.faz === 'calis' || d.faz === 'mola') && d.duraklat == null); };
   O.devamVar = function () { var d = V.ic(IC); return gecerli(d) && d.faz !== 'bitti'; };
 
   /* ════════ günlük kayıt ════════ */
@@ -124,6 +125,7 @@
     kilitAl(); tamEkran();
   }
   function katmanKapat() {
+    molada = false; if (molaPanel) { try { molaPanel.temizle(); } catch (e) { /* yok say */ } molaPanel = null; }   // mola açıkken katman kapanırsa: kilit yeniden çalışır, sayaç duraklatılmış kalır
     if (tik) { clearInterval(tik); tik = null; }
     if (CM.kutuphane) CM.kutuphane.durdur();
     kilitBirak(); tamEkranBirak();
@@ -131,6 +133,44 @@
     if (kok && kok.parentNode) kok.parentNode.removeChild(kok);
     kok = null; document.body.classList.remove('odak-acik'); uygulama(false);
     CM.ekran.yenile();
+  }
+
+  /* ════════ 60 saniyelik mola (20.12) ════════
+     Çalışma sürerken küçük düğme: sayaç var olan duraklatma yoluyla durur (kayıt biçimi değişmez), mola bitince ya da çıkınca sürer.
+     Mola süresi çalışma süresine sayılmaz, çünkü sayaç o sürede işlemez. Deneme kipinde yoktur. mola60.js tembel gelir. */
+  var molaSoz = null;
+  O.mola60Yukle = function () {
+    if (CM.mola60 && CM.mola60.panel) return Promise.resolve();
+    if (!molaSoz) {
+      molaSoz = new Promise(function (coz, ret) {
+        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = CM.KOK + 'css/mola60.css';
+        var s = document.createElement('script'); s.src = CM.KOK + 'js/ogrenci/mola60.js';
+        var bitti = 0, hata = false;
+        function son() { if (++bitti < 2) return; if (hata || !CM.mola60 || !CM.mola60.panel) { molaSoz = null; ret(new Error('inmedi')); } else coz(); }
+        l.onload = s.onload = son;
+        l.onerror = s.onerror = function () { hata = true; if (this.parentNode) this.parentNode.removeChild(this); son(); };
+        document.head.appendChild(l); document.head.appendChild(s);
+      });
+    }
+    return molaSoz;
+  };
+  function molaSurdur() {
+    molada = false;
+    if (!durum || durum.duraklat == null) return;
+    durum.bitis = Date.now() + durum.duraklat; durum.duraklat = null; kaydet();
+    if (kok) ciz();
+  }
+  function molaAc() {
+    if (!durum || !kok || bitiyor || durum.mod === 'deneme' || durum.faz !== 'calis' || durum.duraklat != null || kalanMs(durum) <= 0) return;
+    durum.duraklat = kalanMs(durum); durum.bitis = null; kaydet(); molada = true;
+    if (CM.kutuphane) CM.kutuphane.durdur();
+    O.mola60Yukle().then(function () {
+      if (!kok || !durum || durum.duraklat == null) { molada = false; return; }
+      ui.bosalt(kok);
+      var panel = molaPanel = CM.mola60.panel({ devam: 'Devam et', bitti: function () { panel.temizle(); if (molaPanel === panel) molaPanel = null; molaSurdur(); } });
+      kok.appendChild(el('div', { class: 'odak-ic' }, panel));
+      panel.odak();
+    }, function () { molaSurdur(); ui.bildir('Mola şu an açılamadı. Yeniden dene.', { tur: 'uyari' }); });
   }
 
   /* ════════ akış ════════ */
@@ -196,7 +236,10 @@
         ? ui.dugme('Duraklat', { tur: 'ikinci', simge: 'duraklat', tikla: function () { durum.duraklat = kalanMs(durum); durum.bitis = null; kaydet(); ciz(); } })
         : ui.dugme('Sürdür', { tur: 'ana', simge: 'oynat', tikla: function () { durum.bitis = Date.now() + durum.duraklat; durum.duraklat = null; kaydet(); ciz(); } }));
       if (d.faz === 'mola') L.push(ui.dugme('Molayı bitir', { tur: 'ikinci', tikla: function () { molaBitti(); } }));
-      else L.push(ui.dugme('Şimdi bitir', { tur: 'ikinci', tikla: function () { calisBitti(true); } }));
+      else {
+        L.push(ui.dugme('Şimdi bitir', { tur: 'ikinci', tikla: function () { calisBitti(true); } }));
+        if (d.duraklat == null) L.push(ui.dugme('60 saniye mola', { tur: 'sade', simge: 'nefes', tikla: molaAc }));
+      }
     }
     return L;
   }

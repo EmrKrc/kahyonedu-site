@@ -389,7 +389,11 @@
       ['alarm', 'Molanın sonunu belirle', 'On dakika dediysen on dakika; sayaç kurmak kolaylaştırır.']
     ];
     var uyku = gencMi() ? 'Gecede 8–10 saat uyku önerilir (13–18 yaş).' : 'Gecede en az 7 saat uyku önerilir (yetişkin).';
-    return ui.kart(ui.baslik('nefes', 'Mola ve uyku'),
+    var mola60 = CM.odak && CM.odak.mola60Yukle ? el('div', { class: 'yigin sik dk-mola60' }, el('p', 'Bir dakika yeter: nefes, göz ya da esneme.'),
+      el('div', { class: 'dugmeler' }, ui.dugme('60 saniye mola', { tur: 'ana', simge: 'nefes', tikla: function () {
+        CM.odak.mola60Yukle().then(function () { CM.mola60.ac(); }, function () { ui.bildir('Mola şu an açılamadı. Yeniden dene.', { tur: 'uyari' }); });
+      } }))) : null;
+    return ui.kart(ui.baslik('nefes', 'Mola ve uyku'), mola60,
       el('ul', { class: 'madde-liste' }, M.map(function (m) { return el('li', ui.simge(m[0], { boyut: 22 }), el('span', el('b', m[1] + ': '), m[2])); })),
       ui.kutu('ipucu', 'Uyku', el('div', { class: 'yigin sik' }, el('p', uyku + ' Öğrendiğin şey uykuda yerine oturur.'), el('small', { class: 'kt-kaynak' }, 'Kaynak: Amerikan Uyku Tıbbı Akademisi.'))));
   }

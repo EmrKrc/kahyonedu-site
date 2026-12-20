@@ -1,0 +1,15 @@
+/* Masadayım · 60 saniyelik mola (js/ogrenci/mola60.js ile birlikte, tembel gelir). Renkler masa.css değişkenlerinden: açık ve koyu temada aynı kural. */
+.ml-kap{width:100%}
+.ml-ic{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;width:100%}
+.ml-baslik{margin:0;font-size:1.25rem;font-weight:600;color:var(--vurgu-yazi)}
+.ml-metin{margin:0;color:var(--yazi)}
+.ml-acik{margin:0;min-height:1.5em}
+.ml-adim{margin:0;font-size:clamp(1.5rem,6vw,2rem);font-weight:650;line-height:1.2;color:var(--yazi)}
+.ml-sure{font-size:1.5rem;font-weight:650;color:var(--yazi2)}
+.ml-cubuk{width:min(320px,100%);height:8px;border-radius:99px;background:var(--cizgi);overflow:hidden}
+.ml-cubuk i{display:block;height:100%;background:var(--vurgu);transform-origin:left;transform:scaleX(0);border-radius:99px}
+.ml-not{margin:0}
+.ml-daire{width:min(52vw,200px);aspect-ratio:1;border-radius:50%;background:var(--vurgu-zemin);border:3px solid var(--vurgu);transform:scale(.55);will-change:transform}
+.ml-dugme{justify-content:center}
+.ml-kap .cipler{justify-content:center}
+@media (prefers-reduced-motion:reduce){.ml-daire{display:none}.ml-daire,.ml-cubuk i{transition:none}}
