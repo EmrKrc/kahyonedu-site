@@ -23,6 +23,8 @@
 .od-baslik{font-size:1.0625rem}
 .od-kalan{display:flex;gap:8px;align-items:flex-start;color:var(--yazi);font-size:.9375rem}
 .od-kalan .ik{color:var(--yazi2);margin-top:1px}
+.od-kitap{display:flex;gap:8px;align-items:flex-start;margin:0;font-size:.9375rem;min-width:0;overflow-wrap:anywhere}
+.od-kitap .ik{flex:none;color:var(--vurgu-yazi);margin-top:1px}
 .od-rozetler{gap:6px}
 .od-rozetler .rozet{white-space:normal}
 .od-bilgiler{display:grid;gap:0;border:1px solid var(--cizgi);border-radius:var(--r2);overflow:hidden}

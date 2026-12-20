@@ -264,10 +264,11 @@
     return Promise.resolve({ kimlik: mevcut || null, sil: null });
   }
 
-  function pencere(k) {
+  function pencere(k, on) {   // on: yeni kitap için hazır değerler {ad, ders, birim} (ek çalışmadan gelen kitap)
     var yeni = !k, bugun = T.bugun();
     var son = liste().slice(-1)[0];   // son eklenen kitap: ders, birim ve toplam hazır gelir
     k = k || { ad: '', ders: son && son.ders || '', birim: son && son.birim === 'sayfa' ? 'sayfa' : 'test', toplam: son ? son.toplam : 40, elle: 0 };
+    if (yeni && on) { k.ad = on.ad || ''; if (on.ders) k.ders = on.ders; if (on.birim) k.birim = on.birim === 'sayfa' ? 'sayfa' : 'test'; }
     var ad = ui.girdi({ deger: k.ad || '', en: 60, yer: 'Örnek: TYT Matematik soru bankası', autocomplete: 'off', 'aria-label': 'Kaynağın adı' });
     var dersler = S.dersler().map(function (d) { return { deger: d.kod, ad: d.ad }; });
     if (k.ders && !dersler.some(function (d) { return d.deger === k.ders; })) dersler.push({ deger: k.ders, ad: dersAd(k.ders) });
@@ -384,7 +385,9 @@
       eylemler: eylemler
     });
   }
-  K.ekle = function () { pencere(null); };
+  K.ekle = function (on) { pencere(null, on && typeof on === 'object' && typeof on.ad === 'string' ? on : null); };
+  /* Adı birebir uyan kitabın ilerlemesi (ek çalışma kartı): 'Ad · 34/120 test' ya da null */
+  K.adIlerleme = function (ad) { var a = norm(ad), k = a ? liste().filter(function (x) { return norm(x.ad) === a; })[0] : null; return k ? k.ad + ' · ' + ilerlemeYaz(k) : null; };
 
   /* ════════ ekran ════════ */
   function oge(k) {

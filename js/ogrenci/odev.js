@@ -1,7 +1,8 @@
 /* Kahyon Çalışma Masası · Ek çalışmalar ekranı.
    Ek çalışma, öğretmenin gönderdiği bağlantıyla gelir (#odev=<kod>; kabuk CM.gelen = {tur:'odev', kod} bırakır) ya da
    kod elle yapıştırılır. Çözme ve şema denetimi CM.paylasim.coz(); kayıt biçimi CM.paylasim.odevKaydi().
-   Koleksiyon: odevler [{id, ogretmen, sinif, baslik, ders, konu, soru, dk, sonTarih, alindi, bitti:'YYYY-AA-GG'|null}].
+   Koleksiyon: odevler [{id, ogretmen, sinif, baslik, ders, konu, soru, dk, sonTarih, alindi, bitti:'YYYY-AA-GG'|null,
+                         kitapAd?, aralik?, birim?:'test'|'sayfa' (kitap ödevi)}].
    Biten ek çalışma öğretmene, öğrencinin bir sonraki özetindeki "ek çalışma durumu" satırıyla yansır.
    "Takıldım": kayıtta isteğe bağlı takildi:{not (en çok 200 karakter), tarih}; özete yalnız öğrencinin seçimiyle (öğretmen ve/veya veli; varsayılan yalnız öğretmen) ve önizlemede görünür hâlde girer (paylasim.js `ot`). */
 (function () {
@@ -51,6 +52,8 @@
     if (f === 0) return 'Son gün bugün';
     return 'Son gün ' + gun + ' idi; bitirdiğinde yine işaretleyebilirsin';
   }
+  /* Kitap ödevi: 'Kitap adı · sayfa 34–41' ya da null */
+  function kitapYaz(o) { return o.kitapAd ? o.kitapAd + (o.aralik ? ' · ' + (o.birim === 'sayfa' ? 'sayfa ' : 'test ') + o.aralik : '') : null; }
   function ayrinti(o) {       // o: odevler kaydı
     var r = [];
     if (o.ders) r.push(ui.rozet(dersAd(o.ders), 'mavi'));
@@ -78,13 +81,13 @@
     }
     var k = CM.paylasim.odevKaydi(bekleyen), eski = odevler().filter(function (o) { return o && o.id === k.id; })[0] || null, varMi = !!eski;
     // Öğretmen ek çalışmayı düzeltip aynı kimlikle yeniden gönderdiyse: ikinci kayıt açılmaz, eldeki kayıt güncellenir (bitti durumu korunur).
-    var ALANLAR = ['ogretmen', 'sinif', 'baslik', 'ders', 'konu', 'soru', 'dk', 'sonTarih'];
+    var ALANLAR = ['ogretmen', 'sinif', 'baslik', 'ders', 'konu', 'soru', 'dk', 'sonTarih', 'kitapAd', 'aralik', 'birim'];
     var degisen = varMi && ALANLAR.some(function (a) { return (eski[a] == null ? '' : String(eski[a])) !== (k[a] == null ? '' : String(k[a])); });
     kart.appendChild(el('div', { class: 'yigin sik' }, ui.etiket(degisen ? 'Öğretmenin bu ek çalışmayı güncelledi' : 'Öğretmeninden ek çalışma geldi'), el('h2', { class: 'kart-baslik', tabindex: '-1', 'data-od-odak': '' }, k.baslik)));
     var bilgiler = [];
     function satir(ad, deger) { if (deger != null && deger !== '') bilgiler.push(el('div', { class: 'od-bilgi' }, el('span', { class: 'ikincil' }, ad), el('span', String(deger)))); }
     satir('Öğretmen', k.ogretmen); satir('Sınıf', k.sinif); satir('Ders', dersAd(k.ders)); satir('Konu', konuAd(k.konu));
-    satir('Soru sayısı', k.soru); satir('Süre', k.dk != null ? T.dkYaz(k.dk) : null);
+    satir('Kitap', kitapYaz(k)); satir('Soru sayısı', k.soru); satir('Süre', k.dk != null ? T.dkYaz(k.dk) : null);
     satir('Son gün', k.sonTarih ? T.trTarih(k.sonTarih, { yil: true, gun: true }) : null);
     kart.appendChild(el('div', { class: 'od-bilgiler' }, bilgiler));
     var profil = V.al('profil', {}) || {};
@@ -95,7 +98,7 @@
     }
     if (degisen) {
       // Neyin değiştiğini açıkça söyle: öğrenci iki kartı karşılaştırmak zorunda kalmasın.
-      var AD = { ogretmen: 'öğretmen', sinif: 'sınıf', baslik: 'başlık', ders: 'ders', konu: 'konu', soru: 'soru sayısı', dk: 'süre', sonTarih: 'son gün' };
+      var AD = { ogretmen: 'öğretmen', sinif: 'sınıf', baslik: 'başlık', ders: 'ders', konu: 'konu', soru: 'soru sayısı', dk: 'süre', sonTarih: 'son gün', kitapAd: 'kitap', aralik: 'aralık', birim: 'birim' };
       var yazim = function (a, v) {
         if (v == null || v === '') return 'yok';
         if (a === 'ders') return dersAd(v); if (a === 'konu') return konuAd(v);
@@ -109,7 +112,7 @@
       kart.appendChild(el('div', { class: 'dugmeler' },
         ui.dugme('Ek çalışmayı güncelle', { tur: 'ana', simge: 'tik', tikla: function () {
           V.degistir('odevler', function (L) {
-            L.forEach(function (o) { if (o && o.id === k.id) { ALANLAR.forEach(function (a) { o[a] = k[a]; }); o.guncellendi = T.bugun(); } });
+            L.forEach(function (o) { if (o && o.id === k.id) { ALANLAR.forEach(function (a) { if (k[a] === undefined) delete o[a]; else o[a] = k[a]; }); o.guncellendi = T.bugun(); } });
           }, []).then(function () { bekleyen = null; ui.bildir('Ek çalışma güncellendi.'); yenile(); });
         } }),
         ui.dugme('Eskisi kalsın', { tur: 'sade', tikla: function () { bekleyen = null; yenile(); } })));
@@ -186,7 +189,10 @@
     var govde = el('div', { class: 'yigin sik od-govde' },
       el('h3', { class: 'od-baslik' }, o.baslik || 'Ek çalışma'),
       alt ? el('p', { class: 'ikincil' }, alt) : null,
+      o.kitapAd ? el('p', { class: 'od-kitap' }, ui.simge('kitap', { boyut: 20 }), el('span', 'Kitap: ' + kitapYaz(o))) : null,
       ayrinti(o));
+    var kitabim = o.kitapAd && CM.kaynak && CM.kaynak.adIlerleme ? CM.kaynak.adIlerleme(o.kitapAd) : null;
+    if (kitabim) govde.appendChild(el('p', { class: 'ikincil' }, 'Kitaplarında: ' + kitabim));
     var tk = !biten && o.takildi && typeof o.takildi === 'object' ? o.takildi : null;
     if (tk) {
       var tn = notTemizle(tk.not);
@@ -201,6 +207,7 @@
     if (!biten) dugmeler.appendChild(ui.dugme(tk ? 'Notu değiştir' : 'Takıldım', { tur: 'ikinci', etiket: (o.baslik || 'Ek çalışma') + (tk ? ': takıldım notunu değiştir' : ': takıldım'), tikla: function () { takildim(o); } }));
     if (tk) dugmeler.appendChild(ui.dugme('Takılmadım artık', { tur: 'sade', tikla: function () { takilmadim(o); } }));
     if (o.ders && dersKodMu(o.ders) && CM.ekran.var('test')) dugmeler.appendChild(ui.dugme('Test sonucunu gir', { tur: 'ikinci', tikla: function () { CM.ekran.git('test', { ders: o.ders, konu: o.konu && CM.sinav.konu(o.konu) ? o.konu : null }); } }));
+    if (!biten && o.kitapAd && !kitabim && CM.kaynak && CM.kaynak.ekle) dugmeler.appendChild(ui.dugme('Kitaplarıma ekle', { tur: 'sade', tikla: function () { CM.kaynak.ekle({ ad: o.kitapAd, ders: dersKodMu(o.ders) ? o.ders : '', birim: o.birim }); } }));
     if (biten) dugmeler.appendChild(ui.dugme('Bitmedi yap', { tur: 'sade', tikla: function () { isaretle(o, false); } }));
     dugmeler.appendChild(ui.dugme('', { tur: 'sade', simge: 'cop', sinif: 'simgeli', etiket: (o.baslik || 'Ek çalışma') + ' ek çalışmasını sil', tikla: function () { sil(o); } }));
     return el('article', { class: 'od-oge' + (biten ? ' biten' : '') }, govde, dugmeler);

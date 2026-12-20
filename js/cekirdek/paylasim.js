@@ -303,6 +303,12 @@
     if (var_(n, 'soru')) c.soru = tam(n.soru, 0, 2000, 'soru');
     if (var_(n, 'dk')) c.dk = tam(n.dk, 0, 1440, 'dk');
     if (var_(n, 'son')) c.son = tarih(n.son, 'son');
+    // Kitap ödevi (20.12, isteğe bağlı): kt kitap adı · ar aralık ("34–41") · br 'test'|'sayfa'. Eski masa bu alanları atar, ek çalışma yine açılır.
+    if (var_(n, 'kt')) {
+      c.kt = metin(n.kt, 60, 'kt');
+      if (var_(n, 'ar')) c.ar = metin(n.ar, 20, 'ar', true);
+      if (var_(n, 'br')) { if (n.br !== 'test' && n.br !== 'sayfa') throw hata('sema', 'br'); c.br = n.br; }
+    }
     return c;
   }
 
@@ -721,6 +727,8 @@
     if (o.dk != null && o.dk !== '') n.dk = Number(o.dk);
     var son = sec('son', 'sonTarih');
     if (son != null && son !== '') n.son = String(son).slice(0, 10);
+    var kt = sec('kt', 'kitapAd'), ar = sec('ar', 'aralik');
+    if (kt != null && kt !== '') { n.kt = String(kt); if (ar != null && ar !== '') n.ar = String(ar); n.br = sec('br', 'birim') === 'sayfa' ? 'sayfa' : 'test'; }
     try { return dogrula(n); }
     catch (e) { var u = hata('uretim', e.alan); u.neden = e; throw u; }
   }
@@ -728,11 +736,13 @@
   /* odevKaydi(odevV1) → öğrencinin `odevler` koleksiyonuna eklenecek kayıt (mimari §2 biçimi). */
   function odevKaydi(n) {
     n = odevDenetle(n);
-    return {
+    var k = {
       id: n.id, ogretmen: n.og, sinif: n.sn, baslik: n.bs, ders: n.ders || null, konu: n.konu || null,
       soru: n.soru != null ? n.soru : null, dk: n.dk != null ? n.dk : null, sonTarih: n.son || null,
       alindi: new Date().toISOString(), bitti: null
     };
+    if (n.kt) { k.kitapAd = n.kt; k.aralik = n.ar || ''; k.birim = n.br || 'test'; }
+    return k;
   }
 
   /* oneriUret({k, tarih}) → veli dinlenme önerisi v1. k = öğrencinin paylaşım kimliği, tarih = 'YYYY-AA-GG' ya da Date. */

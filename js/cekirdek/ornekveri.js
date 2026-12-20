@@ -92,13 +92,13 @@
     });
     var odevler = [
       { id: OD1, baslik: 'Üslü ifadeler tekrar testi', ders: '', dersAd: 'Matematik', konu: '', konuAd: 'Üslü İfadeler', soru: 20, dk: 40, sonTarih: gun(-3), olusturma: gun(-8) + 'T09:00:00.000Z', kod: '' },
-      { id: OD2, baslik: 'Paragraf: ana düşünce', ders: '', dersAd: 'Türkçe', konu: '', konuAd: 'Paragraf', soru: 15, dk: 30, sonTarih: gun(6), olusturma: gun(-2) + 'T09:00:00.000Z', kod: '' }
+      { id: OD2, baslik: 'Paragraf: ana düşünce', ders: '', dersAd: 'Türkçe', konu: '', konuAd: 'Paragraf', soru: 15, dk: 30, kitapAd: 'Sınıftaki soru bankası', aralik: '12–14', birim: 'test', sonTarih: gun(6), olusturma: gun(-2) + 'T09:00:00.000Z', kod: '' }
     ];
     var s = { id: 'orneksinif', ad: 'Örnek sınıf (8-A)', program: 'lgs', ogretmen: '', olusturma: new Date().toISOString(), ogrenciler: ogrenciler, odevler: odevler };
     // Bağlantı kodu gerçek ek çalışmayla aynı yoldan üretilir ("Bağlantı ve karekod" penceresi örnekte de çalışsın diye).
     odevler.forEach(function (od) {
       try {
-        P.kodla(P.odevUret({ id: od.id, ogretmen: '', sinif: s.ad, baslik: od.baslik, pr: s.program, ders: od.dersAd, konu: od.konuAd, soru: od.soru, dk: od.dk, sonTarih: od.sonTarih }))
+        P.kodla(P.odevUret({ id: od.id, ogretmen: '', sinif: s.ad, baslik: od.baslik, pr: s.program, ders: od.dersAd, konu: od.konuAd, soru: od.soru, dk: od.dk, sonTarih: od.sonTarih, kitapAd: od.kitapAd, aralik: od.aralik, birim: od.birim }))
           .then(function (kod) { od.kod = kod; }, function () { /* kodsuz kalır */ });
       } catch (e) { /* kodsuz kalır */ }
     });
