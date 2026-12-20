@@ -541,8 +541,12 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
    kart ve kutular sayfa sonunda ikiye bölünmez. Öğretmen tablosu gibi özel baskılar kendi kurallarını korur. */
 @media print{
   @page{margin:14mm 14mm 16mm}
-  :root,:root[data-tema],:root:not([data-tema="acik"]){color-scheme:light;--zemin:#fff;--yuzey:#fff;--yuzey2:#fff;--cizgi:#cfcfcf;--kenar:#9a9a9a;--yazi:#111;--yazi2:#444;--vurgu:#0b6e55;--vurgu-yazi:#0b6e55;--vurgu-zemin:#fff;--vurgu-ustu:#fff;--ustg:0px;--altg:0px}
+  :root,:root[data-tema],:root:not([data-tema="acik"]){color-scheme:light!important;--zemin:#fff!important;--yuzey:#fff!important;--yuzey2:#fff!important;--cizgi:#cfcfcf!important;--kenar:#9a9a9a!important;--yazi:#111!important;--yazi2:#444!important;--vurgu:#0b6e55!important;--vurgu-yazi:#0b6e55!important;--vurgu-zemin:#fff!important;--vurgu-ustu:#fff!important;--ustg:0px!important;--altg:0px!important}
   html,body{background:#fff!important;color:#111!important}
+  /* koyu temada basınca renkli kutular ve yazılar da kâğıda göre: yazı koyu, kutu beyaz */
+  .ekran *,#vlKap *,#ogrKap *{color:#111!important}
+  .ekran .etiket,.ekran td,.ekran th,.ekran li,#vlKap td,#vlKap th,#ogrKap td,#ogrKap th{background:transparent!important}
+  .ekran .kt,.ekran .bilgi,.ekran .rozet,#vlKap .kt,#ogrKap .kt,.ekran .kart,#vlKap .kart,#ogrKap .kart{background:#fff!important;border:1px solid #cfcfcf!important}
   *,*::before,*::after{animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important}
   .ust,.yan,.alt,.serit-kap,.atla,.sahne,.dugme,.dugmeler,.cip-secim,.ns-atla,button.ks-sk-tum{display:none!important}
   .kabuk{opacity:1!important;transform:none!important;min-height:0!important}
