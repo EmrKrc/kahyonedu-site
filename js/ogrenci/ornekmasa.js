@@ -37,13 +37,13 @@
         notlar: [{ id: 'on1', tarih: g(6), guncel: g(6), baslik: 'Karıştırdığım iki kavram', metin: 'İkisini aynı cümlede kullanıp farkını yazdım.', ders: D[0].kod, sabit: true }],
         ilkGun: { kapandi: true }, ayarlar: { bugunKarar: 1, bugunSecim: 1, bugunTumu: true } };
       return Object.keys(yaz).reduce(function (s, ad) { return s.then(function () { return V.koy(ad, yaz[ad]); }); }, Promise.resolve());
-    }).then(serit);
+    }).then(function () { V.ic('yedekErtele', T.ekle(T.bugun(), 30)); serit(); });
   }
   function serit() {
     if (document.getElementById('ornekSerit')) return;
     var yks = CM.ornekKip === 'yks';
     var s = el('div', { id: 'ornekSerit', class: 'ornek-serit', role: 'region', 'aria-label': 'Örnek masa' },
-      el('p', el('b', 'Örnek masa'), el('span', ' Kayıtlar uydurmadır; yazdıkların kaydedilmez.')),
+      el('p', el('b', 'Örnek masa'), el('span', ' Uydurma kayıtlar; yazdıkların kaydedilmez.')),
       el('div', { class: 'ornek-dugmeler' },
         el('a', { class: 'dugme sade kucuk', href: '?ornek=' + (yks ? 'kpss' : 'yks') }, (yks ? 'KPSS' : 'YKS') + ' örneği'),
         ui.dugme('Kendi masamı kur', { tur: 'ana', sinif: 'kucuk', tikla: function () { CM.ornekCik(); } })));

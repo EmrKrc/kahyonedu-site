@@ -7,7 +7,7 @@
   'use strict';
   var CM = window.CM = window.CM || {};
   var ANAHTAR = 'adNotu';
-  function h() { return CM.veri && CM.veri.hizli; }
+  function h() { return !CM.ornekKip && CM.veri && CM.veri.hizli; }   // örnek masada duyuru çıkmaz
   var RENK_ANAHTAR = 'renkNotu';
   function renkGoster() {
     if (!h() || !CM.renk || !CM.veri.renkAl || !CM.veri.degistir) return;

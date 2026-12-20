@@ -63,7 +63,7 @@
     return !!d.tetik || (d.gunler || []).length >= 2;
   }
   function engel() {
-    if (document.hidden) return true;
+    if (document.hidden || CM.ornekKip) return true;   // örnek masada ana ekrana ekleme önerilmez
     if (ui.pencereAcik()) return true;
     var b = document.body;
     if (!b || b.classList.contains('odak-acik') || b.classList.contains('ks-acik')) return true;
