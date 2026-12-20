@@ -200,7 +200,7 @@
       { ad: 'Rengi nasıl değiştiririm?', m: [
         'Ayarlar › Görünüm › Renk: dört seçenek var (Lavanta, Gök ve şeftali, Adaçayı ve bal, Klasik). Dokununca hemen değişir; açık ve koyu temada geçerlidir.',
         'Masanın kendi rengi Lavanta’dır: yeni masa onunla açılır. Eski renkler “Klasik” adıyla durur; kendi seçtiğin renge dokunulmaz.',
-        'Cihazlarını bağladıysan seçtiğin renk onlarda da aynı olur. Veli ve öğretmen sayfalarının rengi kendi ayarlarından ayrıca seçilir.'
+        'Cihazlarını bağladıysan seçtiğin renk onlarda da aynı olur. Veli sayfasının ve öğretmen ekranının rengi kendi ayarlarından ayrıca seçilir.'
       ] },
       { ad: 'Kayıtların nerede durur?', m: [
         'Bütün kayıtların bu cihazda, bu tarayıcının içinde durur. Aynı telefonu paylaşan kardeşler için her profil ayrı bir kayıt alanıdır.',
@@ -273,7 +273,7 @@
         'Bir masadan ilk kez özet geldiğinde sayfa “Bu özet hangi çocuğunuzun?” diye sorar; kartı siz seçersiniz. Sonraki özetler kendiliğinden aynı karta gelir.',
         '“Kaydet”e basarsanız özet sizin cihazınızda saklanır. Kaydetmezseniz sayfayı kapatınca gider.',
         'Bağlantı açılmazsa kopyalayıp veli sayfasındaki kutuya yapıştırabilirsiniz.',
-        'Ücretsiz. Hesap ve reklam yok.'
+        'Ücretsiz ve reklamsız. Hesap yok.'
       ] },
       { ad: 'Neyi görürsünüz, neyi görmezsiniz?', m: [
         'Yalnız çocuğunuzun açık bıraktığı satırları görürsünüz. Kapalı satır “paylaşılmadı” diye görünür.',
@@ -348,7 +348,7 @@
     ] },
     { kod: 'sss', ad: 'Sık sorulanlar', alt: 'Farkımız ve en çok sorulan sorular.', bolumler: [
       { ad: 'Masadayım’ın farkı nedir?', m: [
-        'Ücretsiz. Hesap ve reklam yok.',
+        'Ücretsiz ve reklamsız. Hesap yok.',
         'Masa soruyu çözmez, ders anlatmaz. Çalışmanı, tekrarını ve yanlışlarını düzenler; düşünmeyi sen yaparsın, masa kolaylaştırır.',
         'Kayıtların, fotoğrafların ve mektupların cihazında durur; hesap istenmez. İstersen başka cihazınla kilitli olarak eşitlersin; biz içini okuyamayız.',
         'Kardeşlerin profilleri ayrıdır: aynı telefonu paylaşırsanız her biriniz kendi kayıtlarını görür, birbirinizi görmezsiniz. Her profil şifreyle açılır; şifreni kimseyle paylaşma.',
@@ -367,7 +367,7 @@
         'Karekod yan yana iki cihaz arasında okutulabilir; karşı cihazın sayfayı açabilmesi için internet gerekebilir.'
       ] },
       { ad: 'Ücreti var mı?', m: [
-        'Ücretsiz. Hesap ve reklam yok. Veli sayfası ve öğretmen ekranı da ücretsizdir.'
+        'Ücretsiz ve reklamsız. Hesap yok. Veli sayfası ve öğretmen ekranı da ücretsizdir.'
       ] },
       { ad: 'Hesap açmak gerekir mi?', m: [
         'Hayır. Hesap, e-posta ya da telefon numarası istenmez. Profiller ve eşitleme 4 haneli bir şifreyle korunur; şifre yalnız bu cihazda durur.',

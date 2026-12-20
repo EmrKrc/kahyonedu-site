@@ -301,7 +301,7 @@
   /* ---------- ortak kartlar ---------- */
   /* Kısa güven satırı: ilk bakışta okunur; ayrıntısı Gizlilik kartında. */
   function guvenSatiri() {
-    return el('ul', { class: 'vl-guven', 'aria-label': 'Kısaca' }, ['Ücretsiz', 'Hesap ve reklam yok', 'Kayıtlar yalnız bu cihazda'].map(function (m) {
+    return el('ul', { class: 'vl-guven', 'aria-label': 'Kısaca' }, ['Ücretsiz ve reklamsız', 'Hesap yok', 'Kayıtlar yalnız bu cihazda'].map(function (m) {
       return el('li', ui.simge('tik', { boyut: 20 }), el('span', m));
     }));
   }
@@ -309,7 +309,7 @@
     return el('section', { class: 'kart sakin' }, ui.baslik('kilit', 'Gizlilik'),
       el('ul', { class: 'madde-liste' },
         el('li', ui.simge('kilit', { boyut: 20 }), el('span', 'Özetler yalnız sizin cihazınızda saklanır; bize ya da başka bir sunucuya gönderilmez.')),
-        el('li', ui.simge('kilit', { boyut: 20 }), el('span', 'Ücretsiz. Hesap ve reklam yok; izleme de yok.')),
+        el('li', ui.simge('kilit', { boyut: 20 }), el('span', 'Ücretsiz ve reklamsız. Hesap yok; izleme de yok.')),
         el('li', ui.simge('kilit', { boyut: 20 }), el('span', 'Açtığınız bağlantıdaki bilgi adres çubuğundan hemen silinir; yine de bağlantının kendisi mesajlaşma uygulamanızda durur.'))),
       ui.neden(null, DURUST, { ad: 'Bağlantı nasıl çalışır?' }));
   }

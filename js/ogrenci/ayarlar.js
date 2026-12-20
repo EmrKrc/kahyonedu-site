@@ -339,7 +339,7 @@
     return el('section', { class: 'kart', 'aria-label': 'Hakkında ve gizlilik' },
       ui.baslik('kilit', 'Hakkında ve gizlilik'),
       el('ul', { class: 'madde-liste' },
-        m('Ücretsiz. Hesap ve reklam yok.'),
+        m('Ücretsiz ve reklamsız. Hesap yok.'),
         m('Reklam ve üçüncü taraf izleme yok; öğrenciler birbirine mesaj atamaz.'),
         m('Kayıtların bu cihazda durur. Hesap, okul, telefon, doğum tarihi gerekmez.', 'E-posta adresini yalnız bize yazarken, istersen, cevap için yazarsın.'),
         m('Kayıtların, cihazlarını bağlamadıkça hiçbir yere gitmez. Kendiliğinden yalnız isimsiz bir sayım gider; kapatabilirsin. Pano, bildirim, Bize yaz ve eşitleme yalnız sen kullanırsan çalışır.', el('div', el('p', 'Masa yalnız kendi sitemizden ve sunucumuzdan bilgi okur: sınav, soru, duyuru, ilan, tanıtım sayıları.'), el('p', 'İsimsiz bir sayım gider: günde bir “bugün açıldı”, odak sırasında sessiz kütüphane sayacı. Ayarlar’dan kapatırsın.'), el('p', 'Cihazlarını bağlarsan kayıtların yalnız kilitli olarak gider. Bunun dışında yalnız tıkladığın dış bağlantılar ve onayladığın video oynatıcı vardır.'))),

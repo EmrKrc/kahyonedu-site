@@ -34,7 +34,7 @@
   }
 
   /* Mağaza cümlesi (19.12, onaylı): sitede ve sosyal medyada aynı anlam. */
-  var MAGAZA = 'Masadayım şu an internet sitesinden açılıyor. Telefonunda kahyonmasa.com.tr’yi aç, ana ekranına ekle; uygulama gibi kullan. Mağaza uygulaması da hazırlanıyor.';
+  var MAGAZA = 'Masadayım şu an internet sitesinden açılıyor. Telefonunda kahyonmasa.com.tr’yi aç, ana ekranına ekle; uygulama gibi kullan.';
   var MAGAZA_KISA = 'Masadayım şu an internet sitesinden açılıyor. Telefonunda kahyonmasa.com.tr’yi aç, ana ekranına ekle; uygulama gibi kullan.';
 
   /* "Telefonuna ekle": cihaza göre üç adım. Tanıtım ana sayfası ve "Nasıl kullanılır?" (nasil/#yukle) aynı listeyi çizer (CM.karsilama.yukleCiz). */
@@ -115,7 +115,7 @@
       { q: 'İnternet olmadan çalışır mı?', a: 'Bir kez açtıktan sonra çoğu bölüm internetsiz de açılır. Masanın dosyaları sıkıştırılmış hâliyle toplam yaklaşık 1,5 MB tutar; tarayıcı bunları ilk açılışta, internetsiz de açılabilsin diye cihaza kaydeder ve sonraki açılışlarda yeniden indirmez. Video ve resmî sayfa bağlantıları internet ister.' },
       { q: 'Hangi sınavı seçeceğim? Sonra değiştirebilir miyim?', a: 'İlk açılışta hazırlandığın sınavı seçersin; istersen bu adımı atlarsın. Ayarlar’dan istediğin zaman değiştirirsin.' },
       { q: 'Sınav kaygısı ve uyku için bir şey var mı?', a: 'Evet. “Sınav haftası ve uyku” sayfasında sade öneriler, isteğe bağlı bir kaygı notu (senin cihazlarında kalır, kimseyle paylaşılmaz, istediğinde silersin) ve sınav sabahı listesi var. Gece geç çalışırken seni bir kez, yargılamadan hatırlatır. Bugün ekranından ya da Daha menüsünden ulaşırsın.' },
-      { q: 'Ücreti var mı?', a: 'Hayır, ücretsiz. Hesap açman gerekmez, reklam yok.' },
+      { q: 'Ücreti var mı?', a: 'Hayır, ücretsiz ve reklamsız. Hesap açman gerekmez, reklam yok.' },
       { q: 'Güçlü yanlarım ve “Kendini tanı” bir test mi?', a: 'Hayır. Kendini tanıma aracıdır; doğru ya da yanlış cevap yok, puan da yok. Güçlü yanların yalnız kendi kayıtlarından çıkar. Kesin yönlendirme için rehber öğretmenle konuş.' },
       { q: 'Güçlü yanlarımı ve ilgi alanlarımı kim görür?', a: 'Sen. Özet bağlantısı hazırlarsan, bağlantıyı açan kişi de görür. 18 yaşından küçüksen ya da yaşını belirtmediysen bu bölümler kapalı başlar; yalnız sen açarsan gider. 18 yaşındaysan ya da büyüksen çıkarabilirsin. Notların hiçbir zaman gitmez.' },
       { q: 'Öğretmenim ya da ailem neyi görür?', a: 'Yalnız senin paylaştığını. Paylaş ekranında hangi bilgilerin gideceğini sen işaretlersin ve göndermeden önce özeti görürsün. Notların özete girmez.' },
@@ -129,7 +129,7 @@
       { q: 'Çalışıyorum, vaktim kısıtlı. Nasıl kullanırım?', a: 'Bugün ekranında 15, 30, 45, 60 ya da 90 dakikadan birini seçersin; o süreye sığan tek bir yol çıkar. Haftalık planını takvimine de ekleyebilirsin.' },
       { q: 'Veli onayı ya da hesap gerekir mi?', a: 'Hayır. Hesap ve veli onayı gerekmez. Kayıtların bu cihazda durur; özetini yalnız istersen paylaşırsın. İstersen başka cihazınla kilitli olarak eşitlersin.' },
       { q: 'Kamu ilanlarını nasıl kullanırım?', a: 'Öğrenim durumunu, puanını ve tercih ettiğin illeri girersin; ilanlar buna göre süzülür. “Uygunsun” denmez; son karar için resmî ilanı okursun.' },
-      { q: 'Ücretli bir bölümü var mı?', a: 'Ücretsiz. Hesap ve reklam yok.' },
+      { q: 'Ücretli bir bölümü var mı?', a: 'Ücretsiz ve reklamsız. Hesap yok.' },
       { q: 'Güçlü yanlar ve “Kendini tanı” bana ne sağlar?', a: 'Güçlü yanların kendi kayıtlarından çıkar; “Kendini tanı” ise isteğe bağlı bir ilgi envanteridir ve bir test değildir. Sonuçlar cihazında durur; paylaşmak senin kararındır.' },
       { q: 'Hangi sınavlara hazırlanabilirim?', a: 'KPSS (Lisans, Ön lisans, Ortaöğretim ve A grubu), ALES, DGS, YDS ve AGS. Her birinin konu listesi, net kuralı ve resmî takvimden gelen tarihi masada hazırdır.' }
     ],
@@ -138,7 +138,7 @@
       { q: 'Özeti nasıl alırım?', a: 'Çocuğunuz bağlantıyı size mesajla gönderir ya da karekodu telefonunuzla okutursunuz. Hesap açmanız gerekmez. Önerimiz, haftada bir Pazar günü birlikte bakmanızdır.' },
       { q: 'Çocuğumun notlarını görebilir miyim?', a: 'Hayır. Notlar çocuğun kendi çalışma defteridir ve özete girmez; çocuk rahat yazsın diye böyle tasarlandı. Siz haftalık özeti görürsünüz.' },
       { q: 'Güçlü yanlar ve ilgi alanları nedir? Görür müyüm?', a: 'Çocuğunuzun kendi çalışma kayıtlarından çıkan olumlu cümleler ve isteğe bağlı bir ilgi envanteri; puan, sıralama ve karşılaştırma yoktur. Çocuğunuz bu bölümleri açıp özetini paylaşırsa görürsünüz; 18 yaşından küçükse ya da yaşını belirtmediyse kapalı başlar. Özet kendiliğinden güncellenmez; çocuğunuz yeni bağlantı gönderince güncellenir.' },
-      { q: 'Ücret ya da reklam var mı?', a: 'Ücretsiz. Hesap ve reklam yok. Veli sayfası da ücretsizdir.' },
+      { q: 'Ücret ya da reklam var mı?', a: 'Ücretsiz ve reklamsız. Hesap yok. Veli sayfası da ücretsizdir.' },
       { q: 'Bilgiler satılıyor mu?', a: 'Hayır. Çocuğunuzun bilgileri satılmaz, kimseyle paylaşılmaz. Kayıtlar cihazlarda durur; öğrenci eşitlemeyi açarsa bile kilitli gider, biz içini okuyamayız.' },
       { q: 'Çocuğum 18 yaşından küçükse?', a: 'Çocuğunuzdan, özetini paylaşmadan önce sizinle birlikte bakması istenir. Güçlü yanları ve ilgi alanları kapalı başlar; yalnız çocuğunuz açarsa size gelir.' },
       { q: 'Çocuğuma nasıl destek olabilirim?', a: 'Özetteki hazır sorularla, sorgulamadan konuşmaya başlayabilirsiniz. Yorgun görünüyorsa dinlenme günü önerebilirsiniz; sınav yaklaşırken uyku ve sakin bir sabah, ek çalışmadan daha çok işe yarar.' },
@@ -180,7 +180,7 @@
   /* Sözümüz kartı: ücretsiz, hesap ve reklam yok. Gelecekteki ücretten söz edilmez (site sahibi, 14.12). */
   var UCRET = {
     baslik: 'Sözümüz',
-    giris: 'Ücretsiz. Hesap ve reklam yok.',
+    giris: 'Ücretsiz ve reklamsız. Hesap yok.',
     maddeler: [
       ['Kayıtların senin.', 'Kayıtların cihazında durur; yedeğini istediğin zaman alırsın.'],
       ['Veli ve öğretmen için de ücretsiz.', 'Veli sayfası ve öğretmen ekranı da ücretsizdir.'],
@@ -255,7 +255,7 @@
   var MEKTUP = [
     'Ben de sınavlara hazırlandım. En zor anlarımdan biri, masaya oturup “bugün hangi dersten başlayacağım?” sorusuna cevap bulamamaktı. Sevdiğim derse kayıyor, ötekini erteliyordum; emeğimin nereye gittiğini göremiyordum.',
     'Masadayım’ı bunun için kurduk. Her gün nereden başlayacağını göstersin, emeğin kaybolmasın, ama düşünmek ve karar vermek hep sende kalsın.',
-    'Herkesin dershaneye, özel derse imkânı yok; biliyorum. Bu yüzden masa ücretsiz ve reklamsız. Bilgilerin satılmaz; kayıtların senin cihazında duracak.',
+    'Herkesin dershaneye, özel derse imkânı yok; biliyorum. Bu yüzden masa ücretsiz ve reklamsız. Bilgilerin satılmaz; kayıtların senin cihazında durur.',
     'Hedefimiz büyük: bir gün bu masayı, imkânı kısıtlı gençlere de açık bir eğitim vakfının çatısı altına taşımak.',
     'Sana kolay gelsin. Yolun açık olsun.'
   ];
@@ -1024,7 +1024,7 @@
               return el('p', { class: 'ks-hero-sinav' }, ic);
             })(),
             (function () { var d = el('div', { class: 'ks-hero-dugme' }); var g1 = gecis2('ana'), a = el('button', { type: 'button', class: 'dugme ana' }, g1.ad); a.addEventListener('click', g1.f); var b = el('button', { type: 'button', class: 'dugme ikinci' }, M('ana.hero.2', 'Sınavları incele')); b.addEventListener('click', function () { sayfaAc('sinav', true); }); d.appendChild(a); d.appendChild(b); return d; })(),
-            el('p', { class: 'ks-hero-guven' }, 'Ücretsiz. Hesap ve reklam yok. ', el('a', { class: 'ks-dis ks-ornek-bag', href: (CM.KOK || './') + '?ornek=kpss' }, 'Önce örnek masaya bak')),
+            el('p', { class: 'ks-hero-guven' }, 'Ücretsiz ve reklamsız. Hesap yok. ', el('a', { class: 'ks-dis ks-ornek-bag', href: (CM.KOK || './') + '?ornek=kpss' }, 'Önce örnek masaya bak')),
             el('p', { class: 'ks-amac' }, M('ana.hero.3', 'Amacımız: her öğrencinin, nereden başlayacağını bilerek ve kimseyle kıyaslanmadan, kendi masasında düzenli çalışabilmesi.'))),
           el('div', { class: 'ks-hero-sahne' }, sh.sahne, sh.adimlar)));
         if (yi && yi.bant) {

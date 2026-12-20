@@ -288,10 +288,10 @@
     return L.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
   }
   /* Döner: {durum:'veriAz'|'eski'|'yok'|'bak'|'gorus', nedenler:[metin], kapali:bool}
-     Kural (ekranda "Bu uyarı nasıl hesaplanır?" bölümünde aynen yazar):
+     Kural (ekranda "Bu işaret nasıl hesaplanır?" bölümünde aynen yazar):
      A süre  : süre satırı olan ve haftasının Cuma günü ya da sonrasında hazırlanmış en az 4 özet; son iki özetin her biri, onlardan önceki en çok 4 özetin ortalamasının yarısından az.
      B ek çalışma  : son günü geçmiş bir ek çalışma son özette "sürüyor".      C deneme: son üç denemede iki kez üst üste düşüş, toplam düşüş ≥ %10.
-     A ve (B ya da C) → 'gorus'; yalnız biri → 'bak'. 2'den az özet ya da güncel olmayan özet → uyarı yok. */
+     A ve (B ya da C) → 'gorus'; yalnız biri → 'bak'. 2'den az özet ya da güncel olmayan özet → işaret yok. */
   function sinyal(s, o) {
     var oz = sonOzet(o), c = { durum: 'yok', nedenler: [], kapali: false, sure: false, odev: false, deneme: false };
     if (o.ozetler.length < 2) { c.durum = 'veriAz'; return c; }
@@ -327,20 +327,20 @@
     o.gorusme = { tarih: bugun };
     var satir = T.trTarih(bugun, { yil: true }) + ': Görüşüldü. ' + sn.nedenler.join(' ');
     o.not = kirp2((o.not ? o.not + '\n' : '') + satir, 4000);
-    return yaz().then(function () { ui.bildir('Uyarı kapatıldı; öğrenci notuna tarihle yazıldı.'); ciz(); });
+    return yaz().then(function () { ui.bildir('İşaret kapatıldı; öğrenci notuna tarihle yazıldı.'); ciz(); });
   }
   function kirp2(x, n) { x = String(x || ''); return x.length > n ? x.slice(x.length - n) : x; }
 
   function kuralAciklama() {
-    return ui.akordeon('Bu uyarı nasıl hesaplanır?', el('ul', { class: 'ogr-madde' },
-      el('li', 'Uyarılar yalnız en az 2 özeti bulunan ve son özeti bu haftaya ya da geçen haftaya ait olan öğrenciler için hesaplanır. Daha az veriyle hiçbir uyarı üretilmez.'),
+    return ui.akordeon('Bu işaret nasıl hesaplanır?', el('ul', { class: 'ogr-madde' },
+      el('li', 'İşaretler yalnız en az 2 özeti bulunan ve son özeti bu haftaya ya da geçen haftaya ait olan öğrenciler için hesaplanır. Daha az veriyle hiçbir işaret üretilmez.'),
       el('li', el('b', 'Süre: '), 'öğrencinin son iki özetindeki haftalık sürenin ikisi de, onlardan önceki en çok dört özetinin ortalamasının yarısından azsa. Karşılaştırma sınıfla değil, öğrencinin kendi düzeniyle yapılır; bunun için süre satırı paylaşılmış en az dört özet gerekir. Haftasının Cuma gününden önce hazırlanmış özet, hafta henüz sürdüğü için bu hesaba hiç girmez.'),
       el('li', el('b', 'Ek çalışma: '), 'son günü geçmiş bir ek çalışma, öğrencinin son özetinde hâlâ sürüyor görünüyorsa. Ek çalışma bilgisi hiç gelmediyse sinyal sayılmaz.'),
       el('li', el('b', 'Deneme: '), 'son üç denemede toplam net iki kez üst üste düştüyse ve toplam düşüş ilk denemenin en az yüzde 10’uysa. Tek denemedeki düşüş sayılmaz.'),
       el('li', el('b', 'Görüşmek iyi olabilir: '), 'süre sinyaliyle birlikte ek çalışma ya da deneme sinyali varsa. ', el('b', 'Göz atın: '), 'bunlardan yalnız biri varsa.'),
-      el('li', '“Görüştüm” dediğinizde uyarı ' + GORUSME_SUS + ' gün gizlenir ve öğrenci notuna tarihle yazılır.'),
-      el('li', el('b', 'Uyarı yanlış olabilir: '), 'öğrenci çalıştığı hâlde kaydetmemiş olabilir; okul sınavı haftası, hastalık ya da aile durumu süreyi düşürmüş olabilir; denemeler farklı zorlukta olabilir; öğrenci bir satırı paylaşmamayı seçmiş olabilir (paylaşılmayan satırdan uyarı üretilmez).'),
-      el('li', 'Bu bir tahmindir; öğrenciyle konuşmadan sonuç çıkarmayın. Özet gelmemesi, çalışılmadığı anlamına gelmez. Uyarıyı öğrenciye ya da velisine “sistem böyle gösterdi” diye aktarmayın; yalnız size bir hatırlatmadır. Öğrenci çok zorlanıyorsa rehberlik servisine yönlendirin; ALO 183 Sosyal Destek Hattı ücretsizdir ve 7 gün 24 saat açıktır, acil durumda 112.')));
+      el('li', '“Görüştüm” dediğinizde işaret ' + GORUSME_SUS + ' gün gizlenir ve öğrenci notuna tarihle yazılır.'),
+      el('li', el('b', 'İşaret yanlış olabilir: '), 'öğrenci çalıştığı hâlde kaydetmemiş olabilir; okul sınavı haftası, hastalık ya da aile durumu süreyi düşürmüş olabilir; denemeler farklı zorlukta olabilir; öğrenci bir satırı paylaşmamayı seçmiş olabilir (paylaşılmayan satırdan uyarı üretilmez).'),
+      el('li', 'Bu bir tahmindir; öğrenciyle konuşmadan sonuç çıkarmayın. Özet gelmemesi, çalışılmadığı anlamına gelmez. İşareti öğrenciye ya da velisine “sistem böyle gösterdi” diye aktarmayın; yalnız size bir hatırlatmadır. Öğrenci çok zorlanıyorsa rehberlik servisine yönlendirin; ALO 183 Sosyal Destek Hattı ücretsizdir ve 7 gün 24 saat açıktır, acil durumda 112.')));
   }
 
   /* ================= satır modeli ve sınıf toplamları ================= */
@@ -518,7 +518,7 @@
       f.oge,
       el('div', { class: 'dugmeler' }, ui.dugme('Sınıfı oluştur', { tur: 'ana', tikla: function () { var d = f.al(); if (d) sinifOlustur(d); } }),
         ui.dugme('Yedekten geri yükle', { tur: 'sade', simge: 'yukle', tikla: geriYukle })),
-      ikincil('Ücretsiz. Hesap ve reklam yok; sınıf bilgileri yalnız bu cihazda durur.'));
+      ikincil('Ücretsiz ve reklamsız. Hesap yok; sınıf bilgileri yalnız bu cihazda durur.'));
     var anlat = el('div', { class: 'yigin genis' },
       el('div', { class: 'yigin' },
         el('h2', { class: 'ogr-buyuk' }, 'Sınıfınızın haftalık çalışmasını tek ekranda görün'),
@@ -542,14 +542,14 @@
   }
 
   /* ================= duyuru (öğrencilere yönerge) ================= */
-  var KISA_YONERGE = 'Masadayım’ı aç → Daha → Paylaş → Öğretmenime → bağlantıyı yalnız bana gönder';
+  var KISA_YONERGE = 'Masadayım’ı aç → Daha › Paylaş › Öğretmenime → bağlantıyı yalnız bana gönder';
   function yonergeMetni(s) {
     return ['Merhaba,',
       'Çalışmalarını birlikte izleyebilmemiz için haftada bir kez Masadayım’daki haftalık özetini benimle paylaşmanı rica ediyorum. En uygun zaman hafta sonu, tercihen Pazar akşamı: özet Pazartesi–Pazar haftasını taşır.',
       '',
       'Nasıl yapılır:',
       '1. Masadayım’ı aç: ' + CM.KOK,
-      '2. Daha → Paylaş → Öğretmenime',
+      '2. Daha › Paylaş › Öğretmenime',
       '3. Hangi satırların gideceğini seç, “Bağlantıyı hazırla”ya dokun.',
       '4. Bağlantıyı bu gruba DEĞİL, yalnız bana özel mesajla gönder.',
       '(Masadayım’ı ilk kez açıyorsan önce kısa kurulumu yap ve birkaç gün çalışmanı kaydet; özet o kayıtlardan oluşur.)',
@@ -713,7 +713,7 @@
   function uyariSatiri(s, m, tur) {
     return el('li', { class: 'ogr-uyari' },
       el('div', { class: 'sira ara' }, el('div', { class: 'sira' }, ogrDugme(s, m.o), ui.rozet(tur === 'gorus' ? 'Görüşmek iyi olabilir' : 'Göz atın', tur === 'gorus' ? 'kirmizi' : 'sari')),
-        ui.dugme('Görüştüm', { tur: 'ikinci', sinif: 'kucuk', simge: 'tik', etiket: gorunenAd(m.o) + ' ile görüştüm, uyarıyı kapat', tikla: function () { gorustum(s, m.o, m.sinyal); } })),
+        ui.dugme('Görüştüm', { tur: 'ikinci', sinif: 'kucuk', simge: 'tik', etiket: gorunenAd(m.o) + ' ile görüştüm, işareti kapat', tikla: function () { gorustum(s, m.o, m.sinyal); } })),
       el('ul', { class: 'ogr-madde' }, m.sinyal.nedenler.map(function (n) { return el('li', n); })));
   }
   function uyariKart(s, M) {
@@ -721,14 +721,14 @@
     var gorus = acik.filter(function (m) { return m.sinyal.durum === 'gorus'; }), bak = acik.filter(function (m) { return m.sinyal.durum === 'bak'; });
     var kapali = M.filter(function (m) { return m.sinyal.kapali && (m.sinyal.durum === 'gorus' || m.sinyal.durum === 'bak'); }).length;
     var k = el('section', { class: 'kart' }, el('div', { class: 'kart-ust' }, ui.baslik('goz', 'Erken fark etme'),
-      gorus.length + bak.length ? null : ui.rozet('uyarı yok', 'iyi')));
+      gorus.length + bak.length ? null : ui.rozet('işaret yok', 'iyi')));
     if (gorus.length + bak.length) {
       k.appendChild(el('ul', { class: 'ogr-uyarilar' }, gorus.map(function (m) { return uyariSatiri(s, m, 'gorus'); }), bak.map(function (m) { return uyariSatiri(s, m, 'bak'); })));
       k.appendChild(ikincil('Bu bir tahmindir; öğrenciyle konuşmadan sonuç çıkarmayın. Sayılar öğrencinin kendi paylaştığı özetlerden gelir.'));
     } else {
       k.appendChild(el('p', 'Şu an kurallara göre dikkat çeken bir öğrenci yok.'));
     }
-    if (kapali) k.appendChild(ikincil(kapali + ' uyarı “görüştüm” denildiği için gizli.'));
+    if (kapali) k.appendChild(ikincil(kapali + ' işaret “görüştüm” denildiği için gizli.'));
     k.appendChild(kuralAciklama());
     return k;
   }
@@ -905,7 +905,7 @@
         el('ul', { class: 'ogr-madde' }, sn.nedenler.map(function (n) { return el('li', n); })),
         ikincil('Bu bir tahmindir; öğrenciyle konuşmadan sonuç çıkarmayın.'), kuralAciklama()));
     } else if (sn.durum === 'veriAz') {
-      kap.appendChild(ui.bilgi('Tek özetle uyarı hesaplanmaz; öğrencinin kendi düzeni birkaç hafta sonra belli olur.'));
+      kap.appendChild(ui.bilgi('Tek özetle işaret hesaplanmaz; öğrencinin kendi düzeni birkaç hafta sonra belli olur.'));
     }
     parca(function () {
     var sol = el('div', { class: 'yigin genis' }), sag = el('div', { class: 'yigin genis' });
@@ -1498,7 +1498,7 @@
           el('div', { class: 'alan' },
             el('span', { class: 'alan-etiket' }, 'Renk'),
             ui.renkSecim({ etiket: 'Renk', secili: V.renkOnce || V.renkAl(), degisti: function (v) { V.koy('ogr_ayar', { renk: v }).then(renkUygula); } }),
-            el('span', { class: 'alan-ipucu' }, 'Yalnız öğretmen sayfasını değiştirir. Açık ve koyu temada geçerlidir.'))) : null,
+            el('span', { class: 'alan-ipucu' }, 'Yalnız öğretmen ekranını değiştirir. Açık ve koyu temada geçerlidir.'))) : null,
         CM.ogrKilit ? CM.ogrKilit.kart(function () { ciz(); }) : null,
         ui.kart(ui.baslik('cop', 'Tüm öğretmen verisini sil'),
           el('p', 'Bütün sınıflarınız, öğrenci özetleri, notlarınız ve ek çalışma listeleri bu cihazdan silinir. Geri alınamaz; gerekiyorsa önce yedek alın.'),
