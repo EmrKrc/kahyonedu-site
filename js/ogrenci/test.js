@@ -114,11 +114,13 @@
   function temiz(k) {
     function s(x) { x = Math.round(+x); return isFinite(x) && x > 0 ? Math.min(999, x) : 0; }
     var dk = Math.round(+k.dk);
-    return {
+    var t = {
       id: k.id || V.kimlik(), tarih: T.gecerli(k.tarih) ? k.tarih : T.bugun(), ders: k.ders || null, konu: k.konu || null,
       d: s(k.d), y: s(k.y), b: s(k.b), dk: isFinite(dk) && dk > 0 ? Math.min(600, dk) : null,
       kaynak: k.kaynak ? String(k.kaynak).replace(/\s+/g, ' ').trim().slice(0, 60) || null : null, neden: nedenAd(k.neden) ? k.neden : null
     };
+    if (t.kaynak && typeof k.kitap === 'string' && k.kitap) t.kitap = k.kitap.slice(0, 40);   // kitap kimliği isteğe bağlı; yoksa alan hiç yazılmaz
+    return t;
   }
   /* testEkle({tarih, ders, konu, d, y, b, dk, kaynak}, {sureEkle}) → Promise<kayıt> (ekranı yenilemez, bildirmez) */
   takip.testEkle = function (k, s) {
@@ -259,6 +261,7 @@
     var lid = 'tk-kaynak-' + V.kimlik(), kaynaklar = sonKaynaklar();
     var kaynak = ui.girdi({ deger: k.kaynak && IC_KAYNAK.indexOf(k.kaynak) < 0 ? k.kaynak : (yeni ? '' : (k.kaynak || '')), en: 60, yer: 'Kitap ya da yayın adı', list: lid, autocomplete: 'off' });
     kitapKutu = CM.kaynak ? CM.kaynak.cipler(kaynak, function () { return ders.value || null; }) : null;
+    if (k.kitap) kaynak.dataset.kitap = k.kitap;
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
     var elleSure = false, sureAcik = yeni ? true : !!k.sureEklendi;
     var anahtar = ui.anahtar({ acik: sureAcik, etiket: 'Bu süreyi çalışma süreme ekle', degisti: function (v) { sureAcik = v; elleSure = true; } });
@@ -310,7 +313,7 @@
         if (em < 0 || th + em > v.d) { hata.textContent = 'Emin olmadığın ve tahminle bulduğun doğrular, doğru sayından fazla olamaz.'; emin.focus(); return null; }
         var ekle = dk > 0 && sureAcik;
         if (ekle && !sureSigar(iso, dk, k.id)) { hata.textContent = 'Bu süre eklenirse o gün 24 saati aşıyor. Süreyi düzelt ya da “çalışma süreme ekle”yi kapat.'; sure.focus(); return null; }
-        return { kayit: { tarih: iso, ders: ders.value, konu: konu.al(), d: v.d, y: v.y, b: v.b, dk: dk, kaynak: kaynak.value }, sureEkle: ekle, tahmin: th, emin: em };
+        return { kayit: { tarih: iso, ders: ders.value, konu: konu.al(), d: v.d, y: v.y, b: v.b, dk: dk, kaynak: kaynak.value, kitap: CM.kaynak && CM.kaynak.kimlikOku ? CM.kaynak.kimlikOku(kaynak, true) : null }, sureEkle: ekle, tahmin: th, emin: em };
       }
     };
   }

@@ -83,6 +83,7 @@
     var kullanilan = {};
     yanlislar().forEach(function (y) { if (y && y.foto) kullanilan[y.foto] = 1; });
     if (CM.dersProgrami && CM.dersProgrami.dosyaId) { var dp = CM.dersProgrami.dosyaId(); if (dp) kullanilan[dp] = 1; } // ders programı fotoğrafı da kullanılıyor
+    if (CM.kaynak && CM.kaynak.fotolar) CM.kaynak.fotolar().forEach(function (id) { kullanilan[id] = 1; });   // kitap kapak ve içindekiler fotoğrafları da kullanılıyor
     return V.foto.adlar().then(function (L) {
       var k = F.fotoKarar({ saglikli: true, adlar: L, kullanilan: kullanilan, korunan: korunan, yetim: V.ic('fotoYetim') || {}, bugun: T.bugun(), gun: 7 });
       V.ic('fotoYetim', k.yetim);
@@ -134,7 +135,7 @@
   }
 
   /* Bir durağın sonucu: 'oku' · 1 Yine yanlış · 2 Zor çözdüm · 3 Çözdüm · 4 Kolay çözdüm · 'tahmin' */
-  function isle(y, sonuc, benzer) {
+  function isle(y, sonuc, benzer, benzerKitap) {
     var bugun = T.bugun(), d = durakGuncel(y, bugun), yeni = F.durakIsle(d, sonuc, bugun, { tarih: planla }), ad = baslik(y);
     var m;
     if (yeni.bitti) m = ad + ': son kontrol tamam, kayıt kapandı.';
@@ -145,7 +146,7 @@
       x.durak = { i: yeni.i, sonraki: yeni.sonraki, f: yuvarla(yeni.f) };
       x.cozuldu = yeni.bitti ? bugun : null;
       if (sonuc === 'tahmin') x.tahminSay = (x.tahminSay || 0) + 1;
-      if (benzer !== undefined) { if (benzer) x.benzer = benzer; else delete x.benzer; }
+      if (benzer !== undefined) { if (benzer) x.benzer = benzer; else delete x.benzer; if (benzer && benzerKitap) x.benzerKitap = benzerKitap; else delete x.benzerKitap; }
     }, m);
   }
 
@@ -164,12 +165,13 @@
     if (d.i === 0) {
       var benzer = ui.girdi({ deger: y.benzer || '', en: 80, yer: 'Örnek: Soru bankası, sayfa 34, soru 12', 'aria-label': 'Kitabından benzer soru: kaynak ve sayfa' });
       var kitapKutu = CM.kaynak ? CM.kaynak.cipler(benzer, function () { return y.ders || null; }, ', sayfa ') : null;
+      if (y.benzerKitap) benzer.dataset.kitap = y.benzerKitap;
       return el('div', { class: 'yigin sik' },
         el('p', { class: 'ikincil' }, em ? 'Bugün: çözümüne bir kez daha bak; neden emin olamadığını bul.' : 'Bugün: doğru çözümü öğren, hatanın nedenini seç.'),
         ui.alan('Kitabından bu konuya benzer bir soru bul, sayfasını yaz (isteğe bağlı)', el('div', { class: 'yigin sik' }, benzer, kitapKutu), { ipucu: 'Soruyu sen seçersin; masa soru önermez. Kaynak kitaplarımdan seçince adı yazılır, sayfayı sen eklersin. Yarın hem kendi sorunu hem bunu çözebilirsin.' }),
         ui.dugme(em ? 'Çözümüne baktım' : 'Doğrusunu öğrendim', { tur: 'ana', simge: 'tik', etiket: ad + (em ? ': çözümüne baktım' : ': doğrusunu öğrendim'), tikla: function () {
           var b = benzer.value.replace(/\s+/g, ' ').trim().slice(0, 80);
-          isle(y, 'oku', b);
+          isle(y, 'oku', b, CM.kaynak && CM.kaynak.kimlikOku ? CM.kaynak.kimlikOku(benzer, false) : null);
         } }));
     }
     return el('div', { class: 'yigin sik' },
