@@ -956,6 +956,31 @@
         b.appendChild(ul);
         return b;
       }
+      /* "Sayılarla masa": varsayılan KAPALI. Sunucu açmadıkça sayfada hiç iz yok (boşluk, zıplama, konsol hatası yok). İstek sayfa oturduktan sonra ve yalnız bölüm görünür alana yaklaşınca yapılır. */
+      var SAYI_ETIKET = [['cihaz', 'Masayı kullanmaya başlayan cihaz'], ['acilis_30gun', 'Son 30 günde masanın açılışı'], ['calisma_30gun', 'Son 30 günde başlayan çalışma oturumu'], ['bagli', 'Cihazlarını birbirine bağlayan kullanıcı']];
+      function sayilarIzle(s, onceki) {
+        try {
+          if (!('IntersectionObserver' in window) || !CM.icerik || !CM.icerik.sayilar) return;
+          var go = new IntersectionObserver(function (L) {
+            if (!L.some(function (x) { return x.isIntersecting; })) return;
+            go.disconnect();
+            CM.icerik.sayilar().then(function (r) { if (r && onceki.isConnected) onceki.parentNode.insertBefore(sayilarBolumu(r), onceki.nextSibling); }).catch(function () { /* iz bırakma */ });
+          }, { rootMargin: '600px 0px' });
+          go.observe(onceki);
+        } catch (e) { /* iz bırakma */ }
+      }
+      function sayilarBolumu(r) {
+        var b = bolum('Sayılarla masa', 'ks-sayilar'), ul = el('ul', { class: 'ks-sayi-liste' }), t = r.zaman, ad = 'ksSayilarB';
+        b.setAttribute('aria-labelledby', ad); b.firstChild.id = ad;
+        SAYI_ETIKET.forEach(function (x) {
+          if (r.sayilar[x[0]] == null) return;
+          ul.appendChild(el('li', { class: 'ks-sayi' }, el('span', { class: 'ks-sayi-on' }, 'en az'), el('b', null, r.sayilar[x[0]].toLocaleString('tr-TR')), el('span', { class: 'ks-sayi-ad' }, x[1])));
+        });
+        b.appendChild(ul);
+        b.appendChild(el('p', { class: 'ks-not' }, 'Bunlar gerçek sayılardır; aşağı yuvarlanır, küçük sayılar gösterilmez. Kimlik, cihaz ya da konum bilgisi toplanmaz; IP adresi kaydedilmez; sunucu yalnız günlük toplam sayıyı tutar. ', el('a', { class: 'ks-dis', href: (CM.KOK || '') + 'gizlilik/' }, 'Gizlilik')));
+        b.appendChild(el('p', { class: 'ks-not' }, 'Son güncelleme: ' + t.toLocaleDateString('tr-TR') + ' ' + t.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })));
+        return b;
+      }
       function yukleBolumu() {
         var b = bolum(M('ana.yukle.1', 'Telefonuna ekle'), 'ks-yukle');
         b.id = 'ksYukle';
@@ -1029,6 +1054,7 @@
         });
         k.appendChild(kk); s.appendChild(k);
 
+        sayilarIzle(s, k);
         s.appendChild(sss([SSS.ogrenci[0], SSS.ogrenci[1], SSS.ogrenci[2], SSS.ogrenci[3], SSS.ogrenci[5], SSS.ogrenci[8], SSS.ogrenci[11], SSS.ogrenci[12]], 'Önce bunları merak edebilirsiniz'));
       };
 

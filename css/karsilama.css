@@ -648,3 +648,9 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 /* Örnek masa bağlantıları (20.12) */
 .ks-ornek{width:100%;max-width:420px;text-decoration:none}
 .ks-ornek-bag{display:inline-block;padding:10px 0}
+
+/* Sayılarla masa (varsayılan kapalı; açıkken küçük ve sakin) */
+.ks-sayi-liste{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.ks-sayi{display:grid;gap:2px;align-content:start;padding:14px 16px;border:1px solid var(--cizgi);border-radius:var(--r);background:var(--yuzey)}
+.ks-sayi b{font-size:1.5rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--vurgu-yazi)}
+.ks-sayi-on,.ks-sayi-ad{font-size:.9375rem;color:var(--yazi2);line-height:1.4}

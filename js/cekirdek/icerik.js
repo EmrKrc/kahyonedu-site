@@ -28,6 +28,25 @@
       return r.t;
     } catch (e) { return t; }
   }
+  /* "Sayılarla masa" (defter m321): yalnız /v1/ozellikler'de sayilar:true ise /v1/sayilar okunur. Kapalı, yanıtsız, yavaş (4 sn), bozuk ya da internetsiz: null (sayfada hiç iz kalmaz).
+     Yalnız sunucunun verdiği, yuvarlanmış ve 100 ve üstü tam sayılar alınır; başka alan yok sayılır. */
+  var SAYI_ALAN = ['cihaz', 'acilis_30gun', 'calisma_30gun', 'bagli'];
+  function getir(yol) {
+    var d = window.AbortController ? new AbortController() : null, zm = d ? setTimeout(function () { d.abort(); }, 4000) : 0;
+    return fetch(API + yol, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: d ? d.signal : undefined }).then(function (y) { clearTimeout(zm); if (!y.ok) throw 0; return y.json(); }, function (e) { clearTimeout(zm); throw e; });
+  }
+  function sayilar() {
+    if (!window.fetch || navigator.onLine === false) return Promise.resolve(null);
+    return getir('/v1/ozellikler').then(function (o) {
+      if (!o || o.sayilar !== true) return null;
+      return getir('/v1/sayilar').then(function (j) {
+        var S = j && j.sayilar, r = {}, n = 0;
+        if (!S || typeof S !== 'object') return null;
+        SAYI_ALAN.forEach(function (k) { var v = S[k]; if (typeof v === 'number' && v % 1 === 0 && v >= 100 && v <= 1e9) { r[k] = v; n++; } });
+        return n ? { sayilar: r, zaman: new Date() } : null;
+      });
+    }).catch(function () { return null; });
+  }
   function al() {
     var d, r = {}, i, x;
     try { d = JSON.parse(localStorage.getItem(AD) || 'null'); d = d && d.tr; } catch (e) { d = null; }
@@ -61,5 +80,5 @@
   }
   function bosAnda() { if (window.requestIdleCallback) requestIdleCallback(sor, { timeout: 5000 }); else setTimeout(sor, 1500); }
   if (document.readyState === 'complete') bosAnda(); else window.addEventListener('load', bosAnda);
-  CM.icerik = { al: al, gorsel: gorsel, m: m };
+  CM.icerik = { al: al, gorsel: gorsel, m: m, sayilar: sayilar };
 })();
