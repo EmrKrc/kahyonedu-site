@@ -13,6 +13,8 @@
                        GÜVENLİK KİLİDİ: birleşik sonuç yerelden (silme kuralları dışında) kayıt eksiltiyorsa hiçbir şey yazılmaz.
    4) Motor          : aç → /surum → gerekirse /oku → birleştir → yerelde uygula (öncesinde yedek, en çok 3) → /yaz (409 ise en çok 3 kez yeniden).
                        Çözülemeyen/bilinmeyen sürümlü uzak veri için hiçbir şey yazılmaz.
+                       GERİ GİTMİŞ KASA (20.12): sunucu yedekten dönmüş ya da kasa yeniden kurulmuşsa (sürüm bildiğimizden küçük, kasa çağı 'c' değişmiş ya da paketteki
+                       'cag' işareti yeni) "uzakta yok" silinmiş demek DEĞİLDİR: taban yalnız bu cihazda silinenleri bilmek için kullanılır, yerel kayıt düşmez.
    5) Arayüz         : Ayarlar kartı, kod/karekod pencereleri, #bagla=KOD akışı, "kaldığın yer" önerisi.
    6) Telefondan bağla: kamerasız cihaz (bilgisayar) GEÇİCİ bir kod + karekod (#ver=KOD) gösterir; eşitlemesi açık cihaz (telefon) gerçek sırrı
                        geçici koddan türetilen anahtarla şifreleyip geçici kasaya yazar; bilgisayar okur, kasayı siler, gerçek sırla katılır.
@@ -33,6 +35,7 @@
   var DISLA = ['ayarlar', 'sayac'];                             // eşitlenmeyen koleksiyonlar
   var EK_NESNE = ['videoKonum'];                                // veri.js listesi yüklenmese de eşitlenir; birleştirme kuralı burada yazılı
   var MEZAR_GUN = 180, MEZAR_EN = 1000, YEDEK_EN = 3;
+  var AG_BEKLE = 25000, AG_TABAN_HIZ = 10000, AG_EN = 600000;   // yanıt bekleme: 25 sn + gönderilen boy / 10 KB/sn (yavaş mobil hat), en çok 10 dk
   var KALDI_ARALIK = 5 * 60000, CANLI_ARALIK = 5000, SAKIN_ARALIK = 30000, sonEtkilesim = Date.now(), sonSoru = 0;
 
   /* ------------------------------------------------------------------ 1) KOD ------------------------------------------------------------------ */
@@ -111,7 +114,7 @@
     var ak = new Blob([u8]).stream().pipeThrough(yon === 'sik' ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw'));
     return new Response(ak).arrayBuffer().then(function (b) { return new Uint8Array(b); });
   }
-  function hataKodu(kod) { var e = new Error(kod); e.kod = kod; return e; }
+  function hataKodu(kod, bekle) { var e = new Error(kod); e.kod = kod; if (bekle) e.bekle = bekle; return e; }
   /* nesne → base64 paket */
   function sifrele(nesne, anahtar) {
     var duz = TE.encode(JSON.stringify(nesne));
@@ -215,8 +218,8 @@
     var kl = kanon(l), kr = kanon(r);
     if (kl === kr) return l;
     var kb = kanon(b);
-    if (b !== undefined && kl === kb) { if (r === undefined) ctx.izinli[yol.join('/')] = 1; return r; }
-    if (b !== undefined && kr === kb) return l;
+    if (b !== undefined && kl === kb && !ctx.geri) { if (r === undefined) ctx.izinli[yol.join('/')] = 1; return r; }
+    if (b !== undefined && kr === kb) return l;                 // (geri gitmiş kasada da: uzak eski hâl, yerel değişmiş ya da bu cihazda silinmiş)
     var o = ctx.ozel ? ctx.ozel(yol, b, l, r, ctx) : undefined;
     if (o) return o.v;
     if (l === undefined) return r;                              // silme ile düzenleme: düzenleme kalır
@@ -254,8 +257,17 @@
     function ekle(o, k) { sonuc.push(o); if (k) gorulen[k] = 1; }
     lA.sira.forEach(function (k) {
       var l = lA.map[k], hasR = k in rA.map, hasB = k in bA.map, r = rA.map[k], b = bA.map[k], kl = kanon(l);
+      if (ctx.geri && !hasR) {                                  // geri gitmiş kasa: uzakta olmaması silindiği anlamına gelmez
+        if (ctx.geriZ && mezar && mezar[k] && mezar[k][1] === ozet(kl) && mezar[k][0] > ctx.geriZ) { izin(k); return; }   // ancak dönüşten SONRA, aynı hâliyle silindiği kayıtlıysa
+        ekle(l, k); if (mezar) delete mezar[k]; return;
+      }
       if (hasR) {
         if (kl === kanon(r)) { ekle(l, k); if (mezar) delete mezar[k]; return; }
+        if (ctx.geri && hasB && kl === kanon(b)) {              // yerel eşitlenmişti, uzak başka: zaman alanı varsa yenisi, yoksa ikisi de kalır
+          var zk = zamanKarsilastir(l, r);
+          if (zk) { ekle(zk > 0 ? r : l, k); if (mezar) delete mezar[k]; return; }
+          hasB = false;
+        }
         if (hasB) {
           var kb = kanon(b);
           if (kl === kb) { ekle(r, k); return; }
@@ -279,6 +291,7 @@
     rA.sira.forEach(function (k) {
       if (k in lA.map || gorulen[k]) return;
       var r = rA.map[k], hasB = k in bA.map;
+      if (ctx.geri && !hasB && ctx.yMezar && ctx.yMezar[k] && ctx.yMezar[k][1] === ozet(kanon(r))) { izin(k); if (mezar) mezar[k] = ctx.yMezar[k]; return; }   // bu cihazda silinmişti, yedek geri getirdi
       if (hasB) {
         if (kanon(r) === kanon(bA.map[k])) { izin(k); if (mezar) mezar[k] = [ctx.simdi, ozet(kanon(r))]; return; }   // yerelde silinmiş, uzakta değişmemiş
         ekle(r, k); if (mezar) delete mezar[k]; return;         // uzakta değişmiş → kalır
@@ -372,25 +385,27 @@
     return sorun;
   }
 
-  /* giris: {taban|null, yerel, uzak, yerelMezar, uzakMezar, zY, zU, katil, simdi}
+  /* giris: {taban|null, yerel, uzak, yerelMezar, uzakMezar, zY, zU, katil, geri, simdi} ; geri: uzak kasa geriye gitmiş (yedekten dönüş) → hiçbir yerel kayıt düşmez
      → {veri, mezar, z, celiski[], izinli, kayip[]} */
   function birlestir(gi) {
     var K = koleksiyonlar(), simdi = gi.simdi || new Date().toISOString();
-    var ctx = { katil: !!gi.katil, zY: gi.zY || {}, zU: gi.zU || {}, izinli: {}, celiski: [], simdi: simdi, ad: null, ozel: null, coz: null };
+    var ctx = { katil: !!gi.katil, geri: !!gi.geri && !gi.katil, geriZ: gi.geriZ || null, yMezar: null, zY: gi.zY || {}, zU: gi.zU || {}, izinli: {}, celiski: [], simdi: simdi, ad: null, ozel: null, coz: null };
     var veri = {}, mezar = {}, z = {}, taban = gi.taban || null;
     K.hepsi.forEach(function (ad) {
       ctx.ad = ad;
       var Lv = gi.yerel ? gi.yerel[ad] : undefined, Rv = gi.uzak ? gi.uzak[ad] : undefined, Bv = taban ? taban[ad] : undefined;
       if (K.dizi.indexOf(ad) >= 0) {
+        ctx.yMezar = gi.yerelMezar ? gi.yerelMezar[ad] : null;
         var mz = mezarBirlestir(gi.uzakMezar ? gi.uzakMezar[ad] : null, gi.yerelMezar ? gi.yerelMezar[ad] : null, simdi);
         if (Rv === undefined) veri[ad] = kopya(dizi(Lv));       // uzakta bu koleksiyon hiç yok: bilgi yok, yerel aynen kalır
         else veri[ad] = kopya(diziBirlestir(ad, dizi(Bv), dizi(Lv), dizi(Rv), mz, ctx, { kopya: true }));
         mezar[ad] = mz;
       } else {
-        ctx.ozel = ozelKural(ad);
+        ctx.ozel = ozelKural(ad); ctx.yMezar = null;
         ctx.coz = function (l, r) {
           if (ctx.katil) return r;
           var a = ctx.zY[ad], c = ctx.zU[ad];
+          if (ctx.geri) return a && c && c > a ? r : l;          // uzak eski olabilir: ancak açıkça daha yeniyse alınır
           if (a && c && a !== c) return c > a ? r : l;
           if (a && !c) return l;
           if (!a && c) return r;
@@ -455,14 +470,34 @@
   /* ------------------------------------------------------------------ ağ ------------------------------------------------------------------ */
   /* TEK AĞ KAPISI. Denemelerde bu işlev sahte sunucuyla değiştirilir. → Promise<{d: durum kodu, j: gövde|null}> ; ağ hatasında reddeder */
   E._ag = function (yol, govde, sec) {
-    var ctl = typeof AbortController === 'function' ? new AbortController() : null, zaman = ctl ? setTimeout(function () { ctl.abort(); }, 25000) : null;
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null, zaman = null, metin = JSON.stringify(govde), bas = Date.now();
+    function kur(ms) { if (!ctl) return; clearTimeout(zaman); zaman = setTimeout(function () { ctl.abort(); }, Math.max(1, Math.min(ms, AG_EN - (Date.now() - bas)))); }
+    function bitir() { if (zaman) clearTimeout(zaman); }
+    kur(AG_BEKLE + Math.ceil(metin.length / AG_TABAN_HIZ) * 1000);
     return g.fetch(API + yol, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde), credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: metin, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
       keepalive: !!(sec && sec.keepalive), signal: ctl ? ctl.signal : undefined
     }).then(function (r) {
-      return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) { /* yok say */ } if (zaman) clearTimeout(zaman); return { d: r.status, j: j }; });
-    }, function (e) { if (zaman) clearTimeout(zaman); throw e; });
+      var b = 0;
+      try { b = Math.max(0, Math.min(3600, parseInt(r.headers.get('Retry-After'), 10) || 0)); } catch (e) { b = 0; }
+      return govdeOku(r, function () { kur(AG_BEKLE); }).then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) { /* yok say */ } bitir(); return { d: r.status, j: j, b: b }; });
+    }).catch(function (e) { bitir(); throw e; });
   };
+  /* Yanıt gövdesi: parça geldikçe bekleme süresi tazelenir (yavaş hatta büyük kasa yarıda kesilmesin; veri akmıyorsa 25 sn'de bırakılır). */
+  function govdeOku(r, tazele) {
+    tazele();
+    var ok = null;
+    try { ok = r.body && typeof r.body.getReader === 'function' && TD ? r.body.getReader() : null; } catch (e) { ok = null; }
+    if (!ok) return r.text();
+    var cozucu = new TextDecoder(), p = [];
+    return (function sonraki() {
+      return ok.read().then(function (x) {
+        if (x.done) { p.push(cozucu.decode()); return p.join(''); }
+        tazele(); p.push(cozucu.decode(x.value, { stream: true }));
+        return sonraki();
+      });
+    })();
+  }
   function istek(yol, govde, sec) { return E._ag(yol, govde, sec); }
 
   /* ------------------------------------------------------------------ yerel anlık görüntü ------------------------------------------------------------------ */
@@ -491,7 +526,7 @@
     var pa = null; try { pa = CM.veri.kisi.aktif(); } catch (e) { pa = null; }
     var k = d && d.kaldi && hashGecerli(d.kaldi.hash) ? { z: d.kaldi.z, hash: d.kaldi.hash, ekran: String(d.kaldi.ekran || '').slice(0, 40), cihaz: d.kaldi.cihaz || cihazEtiketi(), cid: d.cid || '' } : null;
     if (k && d.kaldi.odak !== undefined) k.odak = d.kaldi.odak;
-    return { surum: PAKET_SURUM, profilAdi: pa ? pa.ad : undefined, zaman: new Date().toISOString(), veri: veri, mezar: mezar || {}, z: z || {}, kaldi: k || undefined };
+    return { surum: PAKET_SURUM, cag: (d && d.pcag) || undefined, profilAdi: pa ? pa.ad : undefined, zaman: new Date().toISOString(), veri: veri, mezar: mezar || {}, z: z || {}, kaldi: k || undefined };
   }
 
   /* ------------------------------------------------------------------ motor ------------------------------------------------------------------ */
@@ -526,6 +561,8 @@
     return durumYaz(Object.assign({}, d, { kopuk: true })).then(function () { bayrak(false); yay('kopuk'); return { durum: 'kopuk' }; });
   }
 
+  function cagAl(j) { return j && typeof j.c === 'string' && j.c ? j.c : null; }       // eski sunucu çağ göndermez → null: davranış eskisi gibi
+  function yeniIsaret() { return new Date().toISOString() + '|' + hexYaz(g.crypto.getRandomValues(new Uint8Array(8))); }
   /* Tek eşitleme turu (kilit içinde). sec: {zorla, gizlenme} → {durum, ...} */
   async function tur(sec) {
     sec = sec || {};
@@ -537,40 +574,55 @@
     var K = await turet(d.sir), uzakV, yok, r, deneme, uzakKaldi = null;
     r = await istek('/v1/kasa/surum', { k: K.k, t: K.t });
     if (r.d === 403) return kopar(d);
-    if (r.d === 429) throw hataKodu('hiz');
-    if (r.d !== 200 || !r.j) throw hataKodu('sunucu');
+    if (r.d === 429) throw hataKodu('hiz', r.b);
+    if (r.d !== 200 || !r.j) throw hataKodu('sunucu', r.b);
     yok = !!r.j.yok; uzakV = yok ? 0 : (+r.j.v || 0);
-    var zorlaOku = false;
+    var pcagYeni = null, zorlaOku = false, uzakC = cagAl(r.j), geri = false, geriZ = null, pcag = d.pcag || null;
     for (deneme = 0; deneme < 3; deneme++) {
       var yerel = yerelTopla(), taban = await tabanOku(), yerelOzet = veriOzet(yerel), tabanOzet = taban ? veriOzet(taban) : null;
       d = (await durumOku()) || d;
       var yerelDegisti = yerelOzet !== tabanOzet;
+      if (taban && d.v && !d.katil && (yok || uzakV < d.v || (uzakC && d.cag && uzakC !== d.cag))) geri = true;   // kasa geriye gitmiş ya da yeniden kurulmuş
       var kaldiGerek = !!(d.kaldi && hashGecerli(d.kaldi.hash) && d.kaldi.z > (d.kaldiYazilan || 0) + (sec.gizlenme ? 0 : KALDI_ARALIK));
-      if (!yok && !zorlaOku && uzakV === d.v && taban && !yerelDegisti && !kaldiGerek && !sec.zorla) {
-        await dbGuncelle('durum', function (x) { return x ? Object.assign({}, x, { son: Date.now() }) : undefined; });
+      if (!yok && !geri && !zorlaOku && uzakV === d.v && taban && !yerelDegisti && !kaldiGerek && !sec.zorla) {
+        await dbGuncelle('durum', function (x) { return x ? Object.assign({}, x, { son: Date.now() }, uzakC ? { cag: uzakC } : {}) : undefined; });
+        if (bellek && uzakC) bellek.cag = uzakC;
         durumBilgi.son = Date.now(); return { durum: 'tamam', degisti: false };
       }
-      var uzak = null, uzakVeri = null, uzakMezar = {}, uzakZ = {};
-      if (!yok && (zorlaOku || uzakV !== d.v || !taban || sec.zorla)) {
+      var kendiGeri = true, uzak = null, uzakVeri = null, uzakMezar = {}, uzakZ = {};
+      if (!yok && (geri || zorlaOku || uzakV !== d.v || !taban || sec.zorla)) {
         var o = await istek('/v1/kasa/oku', { k: K.k, t: K.t });
         if (o.d === 403) return kopar(d);
-        if (o.d === 429) throw hataKodu('hiz');
-        if (o.d !== 200 || !o.j) throw hataKodu('sunucu');
+        if (o.d === 429) throw hataKodu('hiz', o.b);
+        if (o.d !== 200 || !o.j) throw hataKodu('sunucu', o.b);
         if (o.j.yok) { yok = true; uzakV = 0; }
         else {
-          uzakV = +o.j.v || 0;
+          uzakV = +o.j.v || 0; uzakC = cagAl(o.j) || uzakC;
+          if (taban && d.v && !d.katil && (uzakV < d.v || (uzakC && d.cag && uzakC !== d.cag))) geri = true;
           try { uzak = await coz(String(o.j.veri || ''), K.anahtar); }
           catch (e) { return { durum: e && e.kod === 'surum' ? 'yeni-surum' : 'okunamadi' }; }       // HİÇBİR ŞEY yazılmaz
           if (uzak.iptal === true) return kopar(d);                            // kod yenilenmiş ya da eşitleme başka cihazdan kapatılmış
           uzakVeri = uzak.veri; uzakMezar = uzak.mezar || {}; uzakZ = uzak.z || {}; uzakKaldi = uzak.kaldi || null;
+          /* Başka bir cihaz kasanın geri gittiğini görüp birleştirmişse pakete işaret koyar: sürüm bizimkini geçmiş olsa da tabansız birleştirilir. */
+          var isaret = typeof uzak.cag === 'string' && uzak.cag ? uzak.cag.slice(0, 40) : null, yeniIs = isaret && isaret !== (d.pcag || null);
+          geriZ = null;
+          if (yeniIs && taban && d.v && !d.katil) { pcag = isaret; kendiGeri = false; if (!geri) geriZ = isaret.split('|')[0]; geri = true; }
+          else if (geri) pcag = pcagYeni || (pcagYeni = yeniIsaret());
+          else if (isaret) pcag = isaret;
+          else if (d.pcag && taban && !d.katil) { geri = true; geriZ = d.pcag.split('|')[0]; }      // işareti tanımayan eski sürüm yazmış: kendi eski hâliyle ezmiş olabilir, birleştirip işareti geri koy
         }
       }
       var yerelMezar = d.mezar || {}, zY = d.zamanlar || {};
       var sonuc;
       if (uzakVeri) {
-        sonuc = (E._birlestir || birlestir)({ taban: taban, yerel: yerel, uzak: uzakVeri, yerelMezar: yerelMezar, uzakMezar: uzakMezar, zY: zY, zU: uzakZ, katil: !!d.katil });
+        var girdi = { taban: taban, yerel: yerel, uzak: uzakVeri, yerelMezar: yerelMezar, uzakMezar: uzakMezar, zY: zY, zU: uzakZ, katil: !!d.katil, geri: geri, geriZ: geriZ };
+        sonuc = (E._birlestir || birlestir)(girdi);
+        if (sonuc.kayip.length && !geri && taban) {              // uzak, silme kuralıyla açıklanamayan bir eksik taşıyor: durup kalmak yerine yereli koruyarak birleştir
+          geri = true; pcag = pcagYeni || (pcagYeni = yeniIsaret()); girdi.geri = true; girdi.geriZ = null;
+          sonuc = (E._birlestir || birlestir)(girdi);
+        }
         if (sonuc.kayip.length) return { durum: 'guvenlik', kayip: sonuc.kayip.length };
-      } else sonuc = { veri: yerel, mezar: yerelMezar, z: zY, celiski: [], izinli: {}, kayip: [] };
+      } else { sonuc = { veri: yerel, mezar: yerelMezar, z: zY, celiski: [], izinli: {}, kayip: [] }; if (geri) pcag = pcagYeni || (pcagYeni = yeniIsaret()); }
       var birOzet = veriOzet(sonuc.veri), yerelDegisir = birOzet !== yerelOzet;
       if (yerelDegisir) {
         await yedekEkle(yerel, 'eslestirme');
@@ -583,32 +635,34 @@
       }
       var uzakOzet = uzakVeri ? veriOzet(uzakVeri) : null;
       var uzakKaldiZ = uzakKaldi && uzakKaldi.z ? uzakKaldi.z : 0;
-      var yazGerek = !uzakVeri || birOzet !== uzakOzet || (kaldiGerek && d.kaldi.z > uzakKaldiZ) || kanon(sonuc.mezar) !== kanon(mezarTemizle(uzakMezar, new Date().toISOString())) || uzak && kanon(sonuc.z) !== kanon(uzakZ);
+      var yazGerek = !uzakVeri || (geri && kendiGeri) || birOzet !== uzakOzet || (kaldiGerek && d.kaldi.z > uzakKaldiZ) || kanon(sonuc.mezar) !== kanon(mezarTemizle(uzakMezar, new Date().toISOString())) || uzak && kanon(sonuc.z) !== kanon(uzakZ);
       if (!yazGerek) {
-        await tabanVeDurum(d, sonuc, uzakV, null);
+        await tabanVeDurum(d, sonuc, uzakV, null, uzakC, pcag);
         return { durum: 'tamam', degisti: yerelDegisir, kaldi: uzakKaldi };
       }
-      var paket = paketYap(sonuc.veri, sonuc.mezar, sonuc.z, d);
+      var paket = paketYap(sonuc.veri, sonuc.mezar, sonuc.z, Object.assign({}, d, { pcag: pcag }));
       var b64 = await sifrele(paket, K.anahtar);
       if (b64.length > MAX_B64) return { durum: 'buyuk' };
-      var y = await istek('/v1/kasa/yaz', { k: K.k, t: K.t, v: uzakV, veri: b64 });
+      var y = await istek('/v1/kasa/yaz', { k: K.k, t: K.t, v: uzakV, veri: b64, c: uzakC && !yok ? uzakC : undefined });
       if (y.d === 403) return kopar(d);
       if (y.d === 413) return { durum: 'buyuk' };
-      if (y.d === 429) throw hataKodu('hiz');
-      if (y.d === 409 && y.j) { uzakV = +y.j.v || 0; yok = false; zorlaOku = true; continue; }
-      if (y.d !== 200 || !y.j) throw hataKodu('sunucu');
-      await tabanVeDurum(d, sonuc, +y.j.v || 0, d.kaldi ? d.kaldi.z : null);
+      if (y.d === 429) throw hataKodu('hiz', y.b);
+      if (y.d === 409 && y.j) { uzakV = +y.j.v || 0; uzakC = cagAl(y.j) || uzakC; yok = false; zorlaOku = true; continue; }
+      if (y.d !== 200 || !y.j) throw hataKodu('sunucu', y.b);
+      await tabanVeDurum(d, sonuc, +y.j.v || 0, d.kaldi ? d.kaldi.z : null, cagAl(y.j) || uzakC, pcag);
       return { durum: 'tamam', degisti: yerelDegisir, kaldi: uzakKaldi, yazildi: true };
     }
     return { durum: 'cakisma' };
   }
   /* Başarılı tur: taban = birleşik hâl, v, zamanlar, mezar kaydedilir. */
-  async function tabanVeDurum(d, sonuc, v, kaldiYazilan) {
+  async function tabanVeDurum(d, sonuc, v, kaldiYazilan, cag, pcag) {
     await dbYaz('taban', kopya(sonuc.veri));
     var yeni = await dbGuncelle('durum', function (x) {
       if (!x) return undefined;
       var n = Object.assign({}, x, { v: v, son: Date.now(), katil: false, zamanlar: sonuc.z, mezar: sonuc.mezar });
       if (kaldiYazilan) n.kaldiYazilan = kaldiYazilan;
+      if (cag) n.cag = cag;
+      if (pcag) n.pcag = pcag;
       return n;
     });
     durumBilgi.son = Date.now();
@@ -617,7 +671,7 @@
     return yeni;
   }
   function bellekGuncelle(d, tabanVeri) {
-    bellek = { sir: d.sir, v: d.v || 0, tabanOzet: tabanVeri ? veriOzet(tabanVeri) : null, mezar: d.mezar || {}, z: d.zamanlar || {}, kaldi: d.kaldi || null, cid: d.cid, kopuk: !!d.kopuk, duraklat: !!d.duraklat };
+    bellek = { sir: d.sir, v: d.v || 0, cag: d.cag || null, pcag: d.pcag || null, tabanOzet: tabanVeri ? veriOzet(tabanVeri) : null, mezar: d.mezar || {}, z: d.zamanlar || {}, kaldi: d.kaldi || null, cid: d.cid, kopuk: !!d.kopuk, duraklat: !!d.duraklat };
   }
 
   /* Elle (kullanıcı "Şimdi eşitle" dedi ya da başka bir işlem açıkça istedi) çağrı, o an arka planda kendiliğinden eşitleme sürüyorsa
@@ -657,7 +711,10 @@
       else yay(s.durum, s);
       return s;
     }, function (e) {
-      hataSay++; izinZaman = Date.now() + Math.min(3600, 15 * Math.pow(2, hataSay)) * 1000;
+      hataSay++;
+      var ustel = Math.min(3600, 15 * Math.pow(2, hataSay)), bekle = e && e.bekle ? (hataSay <= 3 ? e.bekle : Math.max(e.bekle, ustel)) : ustel;   // sunucu süre söylediyse (Retry-After) ona uyulur
+      if (e && e.bekle) bekle *= 1 + Math.random() / 2;                        // aynı okulun cihazları aynı anda dönmesin
+      izinZaman = Date.now() + bekle * 1000;
       var kod = e && e.kod === 'hiz' ? 'bekliyor' : ((g.navigator && g.navigator.onLine === false) || !(e && e.kod) ? 'cevrimdisi' : 'bekliyor');
       yay(kod);
       return { durum: kod, hata: e && e.kod };
@@ -754,10 +811,10 @@
       if (veriOzet(yerel) === bellek.tabanOzet) return;
       var b = bellek;
       turet(b.sir).then(function (K) {
-        var d = { kaldi: b.kaldi, cid: b.cid };
+        var d = { kaldi: b.kaldi, cid: b.cid, pcag: b.pcag };
         return sifrele(paketYap(yerel, b.mezar, b.z, d), K.anahtar).then(function (b64) {
           if (b64.length > HIZLI_B64) return;
-          return istek('/v1/kasa/yaz', { k: K.k, t: K.t, v: b.v, veri: b64 }, { keepalive: true });
+          return istek('/v1/kasa/yaz', { k: K.k, t: K.t, v: b.v, veri: b64, c: b.cag || undefined }, { keepalive: true });
         });
       }).catch(function () { /* yok say: bir sonraki açılış yeniden dener */ });
     } catch (e) { /* yok say */ }
@@ -932,13 +989,13 @@
     var d = await durumOku(); if (!d) return { durum: 'kapali' };
     var eski = await turet(d.sir), sir = yeniSir(), yeni = await turet(sir);
     var yerel = yerelTopla(), taban = (await tabanOku()) || yerel;
-    var paket = paketYap(yerel, d.mezar, d.zamanlar, d), b64 = await sifrele(paket, yeni.anahtar);
+    var paket = paketYap(yerel, d.mezar, d.zamanlar, Object.assign({}, d, { pcag: null })), b64 = await sifrele(paket, yeni.anahtar);
     if (b64.length > MAX_B64) return { durum: 'buyuk' };
     var y;
     try { y = await istek('/v1/kasa/yaz', { k: yeni.k, t: yeni.t, v: 0, veri: b64 }); } catch (e) { return { durum: 'ag' }; }
     if (y.d !== 200 || !y.j) return { durum: y.d === 409 ? 'cakisma' : 'sunucu' };
     await dbYaz('taban', kopya(yerel));
-    await dbYaz('durum', Object.assign({}, d, { sir: hexYaz(sir), v: +y.j.v || 0, son: Date.now(), kopuk: false }));
+    await dbYaz('durum', Object.assign({}, d, { sir: hexYaz(sir), v: +y.j.v || 0, cag: cagAl(y.j), pcag: null, son: Date.now(), kopuk: false }));
     turetOnbellek = { hex: null, soz: null };
     try { await kasayiIptalEt(eski, 'yenile'); } catch (e) { /* eski kasa 12 ayda kendiliğinden silinir; eski kodlu cihazlar bir sonraki turda 403 ya da iptal işaretini görür */ }
     var dd = await durumOku(); if (dd) bellekGuncelle(dd, taban ? yerel : null);
