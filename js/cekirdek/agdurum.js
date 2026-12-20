@@ -11,6 +11,7 @@
   var ISTEKLER = [
     { ad: 'Sınav, konu ve takvim bilgisi', dosya: 'veri/sinavlar.json, veri/konular.json', ne: 'Masa açılırken okunur; sınav tarihleri ve konu listeleri buradadır.' },
     { ad: 'ÖABT çalışma alt konuları (yalnız AGS ÖABT dersi açarsan)', dosya: 'veri/oabt-alt.json', ne: 'AGS’de ÖABT alanı seçince ya da bir ÖABT dersinin konularını açınca bir kez okunur ve cihazda saklanır; internetsizken de açılır. Senden bir şey gitmez.' },
+    { ad: 'Takıldım basamakları', dosya: 'veri/takildim.json', ne: 'Yanlış defterinde ya da test ekranında “Takıldım” düğmesine ilk bastığında bir kez okunur; yazdığın cümle hiçbir yere gitmez ve kaydedilmez.' },
     { ad: 'Günün sözü', dosya: 'veri/sozler.json', ne: 'Söz listesi okunur.' },
     { ad: 'Alıştırma soruları ve ipuçları', dosya: 'veri/sorular.json, veri/ipuclari.json', ne: 'Sorular Bugün ya da soru ekranı açılınca, ipuçları soru ekranı açılınca okunur.' },
     { ad: 'Kamu ilanları', dosya: 'api.kahyonmasa.com.tr, veri/ilanlar.json', ne: 'İlan ekranı açılınca (veri tasarrufu ayarına göre) güncel liste masanın sunucusundan okunur; ulaşılamazsa sitedeki dosya ve cihazdaki son kopya kullanılır. Senden bir şey gitmez.' },

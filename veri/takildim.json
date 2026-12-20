@@ -1,0 +1,156 @@
+{
+ "surum": 1,
+ "guncelleme": "2026-12-20",
+ "aciklama": "Takıldım: ders ailesine göre 3 basamak × 2 yol. n = Soru ne istiyor? · b = Hangi bilgi lazım? · a = İlk adım. Genel çalışma yöntemi soruları; cevap vermez, çözüm yazmaz, konu bilgisi iddia etmez. Ders kodu → aile eşlemesi js/ogrenci/takildim.js içindedir.",
+ "basamaklar": [
+  {
+   "kod": "n",
+   "ad": "Soru ne istiyor?"
+  },
+  {
+   "kod": "b",
+   "ad": "Hangi bilgi lazım?"
+  },
+  {
+   "kod": "a",
+   "ad": "İlk adım"
+  }
+ ],
+ "aileler": {
+  "matematik": {
+   "ad": "Matematik ve sayısal",
+   "n": [
+    "Soruyu bir kez oku. Sonunda tam olarak neyin istendiğini tek satıra yaz.",
+    "Verilenleri bir yere, istenen şeyi başka bir yere yaz. Aralarında ne eksik?"
+   ],
+   "b": [
+    "Bu soru hangi konu başlığından? Notuna ya da kitabına dönüp o başlığa bak.",
+    "Soruda hangi sayılar ya da şekiller var? Onlarla ilgili kuralı notundan bul."
+   ],
+   "a": [
+    "Verdiklerinden birini seç. Onunla yapabileceğin en küçük işlemi yaz.",
+    "Soruyu kendi seçtiğin küçük bir örnekle dene; ne olduğunu yaz."
+   ]
+  },
+  "paragraf": {
+   "ad": "Paragraf ve sözel",
+   "n": [
+    "Soru kökü ne soruyor? Soru sözcüğünün altını çiz, kendi cümlenle yeniden söyle.",
+    "Soruyu metne bakmadan kendi sözlerinle tek cümleyle anlat."
+   ],
+   "b": [
+    "Cevap metinde yazıyor mu, yoksa metinden çıkarılıyor mu? Önce buna karar ver.",
+    "Metin neyi anlatıyor? Her paragraf için tek kısa not yaz."
+   ],
+   "a": [
+    "Metni bir kez oku. Her paragrafın yanına tek sözcük yaz, sonra soruya dön.",
+    "Bir şıkkı seç. Metinde ona dayanan cümleyi bulmaya çalış."
+   ]
+  },
+  "tarih": {
+   "ad": "Tarih ve genel kültür",
+   "n": [
+    "Soru hangi olayı, dönemi ya da kişiyi soruyor? Soru kökünü tek satıra yaz.",
+    "Soru neden mi, sonuç mu, sıra mı soruyor? Hangisi olduğunu yaz."
+   ],
+   "b": [
+    "Bu konu notunda hangi başlıkta? Oraya dön ve ilk satırı oku.",
+    "Zaman çizgisinde bu olay nerede? Önce ve sonra neler olduğunu not et."
+   ],
+   "a": [
+    "Aklına gelen tek tarih, kişi ya da yer ne? Onu yaz, soruyla bağını kur.",
+    "Elediğin bir şıkkı seç. Neden elediğini bir cümleyle yaz."
+   ]
+  },
+  "cografya": {
+   "ad": "Coğrafya",
+   "n": [
+    "Soru bir yeri, bir olayı ya da bir ilişkiyi mi soruyor? Hangisi olduğunu yaz.",
+    "Soruda harita, tablo ya da grafik var mı? Önce başlığına ve birimlerine bak."
+   ],
+   "b": [
+    "Bu soru hangi konu başlığından? Notuna dön, o başlığın ilk satırını oku.",
+    "Haritada ya da atlasta ilgili yere bak. Aklına gelen ilk ilişkiyi yaz."
+   ],
+   "a": [
+    "Soruda verilen yeri ya da veriyi kendi sözlerinle tek cümleyle anlat.",
+    "Kesinlikle olmayacağını düşündüğün şıkkı ele. Nedenini bir cümleyle yaz."
+   ]
+  },
+  "fen": {
+   "ad": "Fen ve sayısal bilimler",
+   "n": [
+    "Soru neyi bulmanı istiyor? Verilenleri ve istenen şeyi iki ayrı satıra yaz.",
+    "Soruda bir olay, bir deney ya da bir kavram mı anlatılıyor? Hangisi olduğunu yaz."
+   ],
+   "b": [
+    "Bu soru hangi konu başlığından? Notuna dön ve o başlığı bul.",
+    "Soruda hangi kavramlar ya da büyüklükler geçiyor? Her birinin yanına adını yaz."
+   ],
+   "a": [
+    "Soruyu küçük bir çizimle göster. Verilenleri çizimin üstüne yaz.",
+    "Bildiğin en küçük parçayı yaz: bu soruda hangi tek şeyi biliyorsun?"
+   ]
+  },
+  "dilbilgisi": {
+   "ad": "Dil bilgisi",
+   "n": [
+    "Soru ne soruyor: bir kural mı, bir hata mı, bir sözcüğün görevi mi? Hangisi olduğunu yaz.",
+    "Soru kökü doğruyu mu, yanlışı mı arıyor? Bunu soruda işaretle."
+   ],
+   "b": [
+    "Bu soru hangi kural başlığından? Defterine dön ve o başlığı bul.",
+    "Notundaki örnek cümleyle sorudaki cümleyi yan yana koy. Neyi karşılaştırıyorsun?"
+   ],
+   "a": [
+    "Her şıktaki cümleyi sesli oku. Hangisinde takıldığını işaretle.",
+    "Bir şıkkı seç. Hangi kurala dayandığını yazmaya çalış; yazamazsan notuna dön."
+   ]
+  },
+  "yabancidil": {
+   "ad": "Yabancı dil",
+   "n": [
+    "Soru ne istiyor: boşluk mu, anlam mı, cümle sırası mı? Hangisi olduğunu yaz.",
+    "Soru kökünü Türkçe, kendi sözlerinle tek cümleyle anlat."
+   ],
+   "b": [
+    "Bilmediğin bir sözcük mü var, bir yapı mı? Hangisi olduğunu ayır.",
+    "Cümlenin öznesini ve eylemini bul. Geri kalanını sonra ele."
+   ],
+   "a": [
+    "Bilmediğin sözcüğü atla. Geri kalanla cümlenin genel anlamını yaz.",
+    "Cümleyi Türkçeye kendi sözlerinle çevir. Boşluğa ne gerektiğini yaz."
+   ]
+  },
+  "mevzuat": {
+   "ad": "Mevzuat, kavram ve eğitim",
+   "n": [
+    "Soru bir madde ya da kavram mı soruyor, bir durum mu? Hangisi olduğunu yaz.",
+    "Soru kökünde “hangisi doğrudur” ya da “hangisi değildir” var mı? Onu işaretle."
+   ],
+   "b": [
+    "Bu kavram ya da madde hangi başlığın altında? Notuna ya da kaynağına dön.",
+    "Kavramın tanımını notundan bul. Kendi cümlenle bir kez yaz."
+   ],
+   "a": [
+    "Soruda geçen kavramlardan birini seç. Ne anlama geldiğini kendi sözlerinle yaz.",
+    "Bir şıkkı ele. Hangi kavrama ya da maddeye dayandığını yazmaya çalış."
+   ]
+  },
+  "genel": {
+   "ad": "Genel",
+   "n": [
+    "Soruyu bir kez oku. Ne istediğini kendi cümlenle tek satıra yaz.",
+    "Soruda verilenleri ve istenen şeyi iki ayrı yere yaz."
+   ],
+   "b": [
+    "Bu soru hangi konu başlığından? Notuna ya da kitabına dön, o başlığa bak.",
+    "Bu soru için neye ihtiyacın var? Bildiklerini ve bilmediklerini ayır."
+   ],
+   "a": [
+    "Soruda bildiğin en küçük parçayı yaz. Oradan başla.",
+    "Soruyu küçük parçalara böl. İlk parçayı yaz."
+   ]
+  }
+ }
+}
