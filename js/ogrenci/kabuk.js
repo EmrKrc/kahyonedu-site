@@ -255,7 +255,7 @@
     bekleyenParam = undefined;
     if (aktifKod && !yeniden) konum[aktifKod] = window.scrollY;
     var eskiKonum = yeniden ? window.scrollY : (ileriGidis ? 0 : (konum[e.kod] || 0));
-    ileriGidis = false;
+    ileriGidis = false; sonKonum = eskiKonum;
     if (temizle) { try { temizle(); } catch (x) { console.error(x); } temizle = null; }
     /* Yeniden çizimde (ör. başka cihazdan güncelleme gelince) açık bölümler açık kalsın. */
     var acikBolum = yeniden && e.kod === aktifKod ? acikOzetler(kap) : null;
@@ -311,6 +311,64 @@
     yenile: function () { if (basladi && aktifKod) ciz(true); },
     baslik: function (metin) { if (baslikEl) baslikEl.textContent = metin; }
   };
+
+  /* ---------- sonradan inen ekranlar (hız, madde 18 · 20.12) ----------
+     Bu ekranların adı, simgesi ve adresi açılışta bilinir (menü, derin bağlantı, arama eskisi gibi çalışır); kodu ilk açılışta iner.
+     Kural: buraya yalnız açılışta başka iş yapmayan (olay dinlemeyen, başka dosyaya işlev vermeyen) ekranlar girer.
+     bosta:true → açılış bittikten sonra boş anda kendiliğinden de iner (arka planda yenileme yapan ilan ve atama). sw.js önbellek listesinde dururlar. */
+  var sonKonum = 0, TEMBEL = [
+    { kod: 'nasil', dosya: 'js/cekirdek/nasil.js', ad: 'Nasıl kullanılır?', kisaAd: 'Nasıl?', simge: 'bilgi', sira: 980 },
+    { kod: 'pano', dosya: 'js/ogrenci/pano.js', ad: 'Soru panosu', kisaAd: 'Pano', simge: 'konus', sira: 140, bolum: 'Paylaşım' },
+    { kod: 'kagit', dosya: 'js/ogrenci/kagit.js', ad: 'Kâğıt masa', kisaAd: 'Kâğıt', simge: 'liste', sira: 59, bolum: 'Çalışma' },
+    { kod: 'hedef', dosya: 'js/ogrenci/hedef.js', ad: 'Hedef', simge: 'hedef', sira: 90 },
+    { kod: 'odev', dosya: 'js/ogrenci/odev.js', ad: 'Ek çalışmalar', simge: 'odev', sira: 120 },
+    { kod: 'tani', dosya: 'js/ogrenci/tani.js', ad: 'Masayı tanı', kisaAd: 'Tanı', simge: 'soru', sira: 985, bolum: 'Yardım' },
+    { kod: 'notlar', dosya: 'js/ogrenci/notlar.js', ad: 'Notlar', simge: 'not', sira: 100 },
+    { kod: 'sonra', dosya: 'js/ogrenci/sonra.js', ad: 'Sınavdan sonra', simge: 'ilan', sira: 128 },
+    { kod: 'ilan', dosya: 'js/ogrenci/ilan.js', ad: 'Kamu ilanları', kisaAd: 'İlanlar', simge: 'ilan', sira: 130, bosta: true, lgsGizli: true },
+    { kod: 'kadro', dosya: 'js/ogrenci/kadro.js', ad: 'Merkezi atama', kisaAd: 'Atama', simge: 'bina', sira: 131, bosta: true, lgsGizli: true }
+  ], inenler = {};
+  function tembelIndir(t) {
+    if (!inenler[t.kod]) inenler[t.kod] = new Promise(function (coz, ret) {
+      var s = document.createElement('script'); s.src = CM.KOK + t.dosya;
+      s.onload = function () { coz(); };
+      s.onerror = function () { delete inenler[t.kod]; if (s.parentNode) s.parentNode.removeChild(s); ret(new Error('inmedi')); };
+      document.head.appendChild(s);
+    });
+    return inenler[t.kod];
+  }
+  TEMBEL.forEach(function (t) {
+    var e = { kod: t.kod, ad: t.ad, kisaAd: t.kisaAd, simge: t.simge, sira: t.sira, grup: 'daha', gizli: false, tembel: true };
+    if (t.bolum) e.bolum = t.bolum;
+    e.ciz = function (k, param) {
+      var konumu = sonKonum, bekle = el('p', { class: 'ikincil', role: 'status', hidden: true }, 'Açılıyor…'), z = setTimeout(function () { bekle.hidden = false; }, 300);
+      k.appendChild(bekle);
+      function tekrar() { if (aktifKod !== t.kod) return; aktifKod = null; konum[t.kod] = konumu; bekleyenParam = param; ciz(false); }
+      tembelIndir(t).then(tekrar, function () {
+        if (aktifKod !== t.kod) return;
+        ui.bosalt(k);
+        k.appendChild(ui.bos({ simge: 'uyari', baslik: 'Bu ekran henüz inmedi', metin: 'İnternete bağlanınca yeniden dene. Kayıtların yerinde duruyor.', eylem: { ad: 'Yeniden dene', tikla: tekrar } }));
+      });
+      return function () { clearTimeout(z); };
+    };
+    CM.ekran.kaydet(e);
+    /* LGS'de ilan ve atama menüde durmaz (gerçek dosyadaki kuralın aynısı, dosya inene kadar). */
+    if (t.lgsGizli) CM.olay.dinle('ekran', function () {
+      if (ekranlar[t.kod] !== e) return;
+      var gizle = ((CM.veri.al('profil', null) || {}).program || '') === 'lgs';
+      if (e.gizli !== gizle) { e.gizli = gizle; CM.ekran.kaydet(e); }
+    });
+  });
+  CM.ekran.tembelDosyalar = function () { return TEMBEL.map(function (t) { return t.dosya; }); };
+  CM.olay.dinle('acilis-bitti', function () {
+    var isle = function () {
+      TEMBEL.filter(function (t) { return t.bosta; }).reduce(function (s, t) { return s.then(function () { return tembelIndir(t); }); }, Promise.resolve()).then(function () {
+        var var_ = false; try { var_ = !!(CM.ilanYaklasan && CM.ilanYaklasan(7).length); } catch (x) { /* yok say */ }
+        if (var_ && aktifKod === 'bugun' && !ui.pencereAcik() && !yaziliyor()) CM.ekran.yenile();   // izlenen ilanın yaklaşan son günü Bugün'e gelsin
+      }, function () { /* internet yok: ekran açılınca yeniden denenir */ });
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(isle, { timeout: 4000 }); else setTimeout(isle, 1500);
+  });
 
   /* ---------- gelen bağlantılar: #odev=<kod> · #oneri=<kod> ---------- */
   function gelenOku() {
