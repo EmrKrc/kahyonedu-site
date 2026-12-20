@@ -205,9 +205,9 @@
   var PAZAR_SORU = ['Bu hafta neyi başardın?', 'Neyi zor buldun?', 'Gelecek hafta benden ne istersin?'];
   var ILGI_KOD = {};
   ILGI.forEach(function (x) { ILGI_KOD[x.kod] = true; });
-  /* Yaş kuralı: 18 yaşından küçük öğrencide güçlü yanlar ve ilgi alanları her paylaşımda yer alır (çıkarılamaz).
-     Yaş belirtilmemişse ya da 18 ve üstüyse bölümler varsayılan olarak dahildir ama öğrenci çıkarabilir. */
-  function kilitli(profil) { return !!profil && profil.on8Alti === true; }
+  /* Yaş kuralı (20.12): 18 yaşından küçük ya da yaşı belirtilmemiş öğrencide güçlü yanlar ve ilgi alanları her paylaşımda KAPALI başlar;
+     yalnız öğrenci açarsa gider. 18 ve üstünde varsayılan açıktır, öğrenci çıkarabilir. Yaş yalnız açıkça "Hayır" denince 18 ve üstü sayılır. */
+  function kapaliBaslar(profil) { return !profil || profil.on8Alti !== false; }
 
   // Özet v1: yalnız bilinen alanlar, denetlenmiş olarak yeni nesneye alınır.
   function ozetDenetle(n) {
@@ -458,7 +458,7 @@
   }
 
   /* ozetUret({kime:'v'|'o', satirlar:{sure,ihmal,dersSure,deneme,konu,test,zayif,odev,dinlenme}, simdi?})
-     → özet v1 nesnesi (kodla()'ya verilmeye hazır). satirlar verilmezse bütün satırlar açıktır.
+     → özet v1 nesnesi (kodla()'ya verilmeye hazır). satirlar verilmezse güçlü yan ve ilgi dışındaki satırlar açıktır; bu ikisi yalnız açıkça istenince girer (yaş kuralını çağıran ekran uygular: kapaliBaslar).
      simdi (Date) yalnız sınama içindir. */
   function ozetUret(sec) {
     sec = sec || {};
@@ -758,7 +758,7 @@
     ILGI: ILGI,
     DESTEK: DESTEK,
     PAZAR_SORU: PAZAR_SORU,
-    kilitli: kilitli,
+    kapaliBaslar: kapaliBaslar,
     // Sınama için saf yardımcılar
     _b64url: b64url,
     _kokYol: kokYol,

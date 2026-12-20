@@ -108,6 +108,7 @@
     var o = (CM.veri.al('takvimIsaret', {}) || {}).ozel;
     return (Array.isArray(o) ? o : []).filter(function (x) { return x && isoGecerli(x.tarih) && x.ad; });
   }
+  function ucretGecerli(u) { return !!u && typeof u === 'object' && typeof u.tutar === 'number' && isFinite(u.tutar) && u.tutar > 0 && typeof u.yil === 'number' && isFinite(u.yil); }
   function aralik(d) { return Array.isArray(d) && isoGecerli(d[0]) ? [d[0], isoGecerli(d[1]) && d[1] >= d[0] ? d[1] : d[0]] : null; }
   function ortakOnEk(adlar) {
     if (adlar.length < 2) return adlar[0] || '';
@@ -129,12 +130,15 @@
     var harita = {}, sira = [];
     kayitlar.forEach(function (k, i) {
       var b = aralik(k.basvuru), an = b ? b.join('|') : 'tek-' + i;
-      if (!harita[an]) { harita[an] = { anahtar: an, kayitlar: [], basvuru: b, gec: null, sonuc: null, kaynak: null, program: p }; sira.push(harita[an]); }
+      if (!harita[an]) { harita[an] = { anahtar: an, kayitlar: [], basvuru: b, gec: null, sonuc: null, kaynak: null, ucret: null, belge: null, tercih: null, program: p }; sira.push(harita[an]); }
       var d = harita[an];
       d.kayitlar.push(k);
       if (!d.gec) d.gec = aralik(k.gecBasvuru);
       if (!d.sonuc && isoGecerli(k.sonuc)) d.sonuc = k.sonuc;
       if (!d.kaynak && k.kaynak) d.kaynak = k.kaynak;
+      if (!d.ucret && ucretGecerli(k.ucret)) d.ucret = k.ucret;
+      if (!d.belge && isoGecerli(k.girisBelgesi)) d.belge = k.girisBelgesi;
+      if (!d.tercih) d.tercih = aralik(k.tercih);
     });
     sira.forEach(function (d) {
       var on = ortakOnEk(d.kayitlar.map(function (k) { return String(k.ad || ''); }));
@@ -162,6 +166,12 @@
     var gelecek = L.filter(function (d) { return d.son && d.son >= bugun; });
     return { donem: gelecek[0] || L[0] || null, secilmis: false };
   }
+  /* Öğrencinin kendi işareti: takvimIsaret.adim = {'<program>:<ilk kaydın adı>': {basvuru:1, ucret:1, belge:1, tercih:1}} */
+  var TUR_ALAN = { 'basvuru-bas': 'basvuru', 'basvuru-bit': 'basvuru', 'gec-basvuru': 'basvuru', 'giris-belgesi': 'belge', 'tercih': 'tercih' };
+  function adimAl() { var o = (CM.veri.al('takvimIsaret', {}) || {}).adim; return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
+  function isaretAnahtar(d) { var k = d.kayitlar[0] || {}; return String(k.id || (d.program.kod + ':' + (k.ad || d.anahtar))); }
+  function isaretli(d, alan) { var a = adimAl()[isaretAnahtar(d)]; return !!(a && typeof a === 'object' && a[alan] === 1); }
+  function olayIsaretli(d, o) { return !!TUR_ALAN[o.tur] && isaretli(d, TUR_ALAN[o.tur]); }
   function donemOlaylari(d) {
     var O = [];
     if (d.basvuru) {
@@ -169,8 +179,10 @@
       O.push({ tur: 'basvuru-bit', tarih: d.basvuru[1], ad: d.ad + ' başvurusunun son günü' });
     }
     if (d.gec) O.push({ tur: 'gec-basvuru', tarih: d.gec[0], bitis: d.gec[1], ad: d.ad + ' geç başvuru' + (d.gec[0] === d.gec[1] ? ' günü' : ' günleri') });
+    if (d.belge) O.push({ tur: 'giris-belgesi', tarih: d.belge, ad: d.ad + ' giriş belgesi' });
     d.kayitlar.forEach(function (k) { if (isoGecerli(k.tarih)) O.push({ tur: 'sinav', tarih: k.tarih, ad: k.ad, saat: k.saat || null }); });
     if (d.sonuc) O.push({ tur: 'sonuc', tarih: d.sonuc, ad: d.ad + ' sonuçları (planlanan tarih)' });
+    if (d.tercih) O.push({ tur: 'tercih', tarih: d.tercih[0], bitis: d.tercih[1], ad: d.ad + ' tercih dönemi' });
     return O;
   }
   var KAYNAK_NOTU = 'Tarihler ÖSYM/MEB takvimindendir; değişebilir. Resmî duyuruyu izle.';
@@ -182,7 +194,7 @@
         baslik: o.ad, tarih: o.tarih, bitis: o.bitis || null,
         aciklama: KAYNAK_NOTU + (o.tur === 'sinav' && !o.saat ? ' Sınav saati kılavuzda ya da duyuruda açıklanır.' : '') + (o.tur === 'sinav' && o.saat ? ' Saat: ' + o.saat + '.' : '') + (d.kaynak ? ' Kaynak: ' + d.kaynak : ''),
         adres: d.kaynak || null,
-        alarmGun: o.tur === 'basvuru-bit' ? [3, 1] : []
+        alarmGun: o.tur === 'basvuru-bit' ? [3, 1] : o.tur === 'tercih' ? [1] : []
       };
     });
   }
@@ -197,12 +209,14 @@
     function kalan(n) { return n === 0 ? 'bugün' : n === 1 ? 'yarın' : n + ' gün sonra'; }
     (sec.donem ? [sec.donem] : []).forEach(function (d) {
       donemOlaylari(d).forEach(function (o) {
-        if (o.tur === 'sinav' || o.tur === 'sonuc') return;
+        if (o.tur === 'sinav' || o.tur === 'sonuc' || olayIsaretli(d, o)) return;
         var n = t.gunFark(o.tarih, bugun), m;
-        if (o.tur === 'gec-basvuru' && n < 0 && o.bitis >= bugun) n = 0;
+        if ((o.tur === 'gec-basvuru' || o.tur === 'tercih') && n < 0 && o.bitis >= bugun) n = 0;
         if (n < 0 || n > gun) return;
         if (o.tur === 'basvuru-bas') m = d.ad + ' başvurusu ' + kalan(n) + ' başlıyor.';
         else if (o.tur === 'basvuru-bit') m = d.ad + ' başvurusunun son günü ' + (n === 0 ? 'bugün.' : kalan(n) + ' (' + t.trTarih(o.tarih) + ').');
+        else if (o.tur === 'giris-belgesi') m = d.ad + ' giriş belgesi ' + (n === 0 ? 'bugün açılıyor.' : kalan(n) + ' açılıyor.');
+        else if (o.tur === 'tercih') m = d.ad + ' tercihleri ' + (t.gunFark(o.tarih, bugun) < 0 ? 'açık, son gün ' + t.trTarih(o.bitis) + '.' : kalan(n) + ' başlıyor.');
         else m = d.ad + ' geç başvurusu ' + (n === 0 ? 'bugün yapılabiliyor.' : kalan(n) + '.');
         C.push({ tur: o.tur, ad: o.ad, tarih: o.tarih, gun: n, metin: m, kaynak: d.kaynak || null });
       });
@@ -243,15 +257,6 @@
     if (b > 0) return { metin: 'başlamasına ' + b + ' gün', tur: b <= 7 ? 'sari' : 'iyi', gecti: false };
     return { metin: s === 0 ? 'açık · bugün son gün' : 'açık · bitmesine ' + s + ' gün', tur: s <= 7 ? 'sari' : 'iyi', gecti: false };
   }
-  function cizgiSatir(etiket, deger, durum, ek) {
-    return el('li', { class: 'tk-satir' + (durum && durum.gecti ? ' tk-gecti' : '') + (durum && !durum.gecti && durum.tur === 'sari' ? ' tk-yakin' : '') },
-      el('span', { class: 'tk-nokta', 'aria-hidden': 'true' }),
-      el('div', { class: 'tk-govde' },
-        el('span', { class: 'tk-etiket' }, etiket),
-        el('span', { class: 'tk-deger rakam' }, deger),
-        ek ? el('span', { class: 'ikincil' }, ek) : null),
-      durum ? ui.rozet(durum.metin, durum.tur) : null);
-  }
   function disBag(adres, ad) {
     return el('a', { href: adres, target: '_blank', rel: 'noopener noreferrer', class: 'tk-bag' }, ad, el('span', { class: 'gizli' }, ' (yeni sekmede açılır)'), ui.simge('baglanti', { boyut: 18 }));
   }
@@ -259,25 +264,112 @@
     ui.bildir(n + ' tarih takvim dosyasına yazıldı. Dosyayı açınca cihazının takvimi eklemeyi sorar.');
   }
 
-  function donemKart(d, secili) {
-    var bos = 'açıklanınca eklenecek';
-    var satirlar = [];
-    satirlar.push(d.basvuru ? cizgiSatir('Başvuru', aralikYaz(d.basvuru), durumAralik(d.basvuru)) : cizgiSatir('Başvuru', bos, null));
-    if (d.gec) satirlar.push(cizgiSatir('Geç başvuru', aralikYaz(d.gec), durumAralik(d.gec)));
-    d.kayitlar.forEach(function (k) {
-      var tek = d.kayitlar.length === 1;
-      if (!isoGecerli(k.tarih)) { satirlar.push(cizgiSatir(tek ? 'Sınav' : k.ad, bos, null, k.aciklama || null)); return; }
-      satirlar.push(cizgiSatir(tek ? 'Sınav' : k.ad, T().trTarih(k.tarih, { yil: true, gun: true }) + (k.saat ? ' · ' + k.saat : ''), durumTek(k.tarih),
-        (k.saat ? '' : 'Saat kılavuzda ya da duyuruda açıklanır.') + (k.aciklama ? (k.saat ? '' : ' ') + k.aciklama : '')));
+  /* ════════ tek kısa tarih kartı: Başvuru · Geç başvuru · Ücret · Giriş belgesi · Sınav · Sonuç · Tercih ════════
+     Bilinmeyen alan = null = "Açıklanınca eklenecek". Ücret geçen yılınsa yılı açıkça yazılır. */
+  var BOS = 'Açıklanınca eklenecek';
+  function ucretYaz(d) {
+    var u = d.ucret, y = d.ilk ? d.ilk.slice(0, 4) : null;
+    if (!u) return null;
+    var tl = u.tutar.toLocaleString('tr-TR') + ' TL', birim = typeof u.birim === 'string' && u.birim ? u.birim + ' ' : '';
+    if (y && String(u.yil) === y) return birim + tl;
+    return u.yil + ' ücreti: ' + birim + tl + '; ' + (y || 'yeni yıl') + ' açıklanınca eklenecek.';
+  }
+  function ucretKaynak(u) {
+    try { var h = new URL(u.kaynak).hostname; return h ? 'Kaynak: ' + h : null; } catch (e) { return null; }
+  }
+  /* Kartın satırları + bilinmeyenlerin tek satırı. Program düzeyinde `adimYok:[…]` o adımın satırını gizler (veri gelirse görünür). */
+  function satirlariKur(d) {
+    var t = T(), S = [], tek = d.kayitlar.length === 1, yok = Array.isArray(d.program.adimYok) ? d.program.adimYok : [], bilinmeyen = [];
+    function gorunur(ad, dolu) { return !!dolu || yok.indexOf(ad) < 0; }
+    function durumu(r) {
+      var du = r.aralik ? durumAralik(r.aralik) : r.gun ? durumTek(r.gun) : null;
+      r.durum = du; r.gecti = !!(du && du.gecti);
+    }
+    var basvurdu = isaretli(d, 'basvuru');
+    if (d.basvuru) S.push({ id: 'basvuru', etiket: 'Başvuru', deger: aralikYaz(d.basvuru), aralik: d.basvuru, isaret: 'basvuru', isaretAd: 'Başvurdum' });
+    else bilinmeyen.push('başvuru');
+    if (d.gec) S.push({ id: 'gec', etiket: 'Geç başvuru', deger: basvurdu ? 'Gerekmiyor' : aralikYaz(d.gec), aralik: basvurdu ? null : d.gec, gerekmiyor: basvurdu });
+    if ((d.basvuru || d.ucret) && gorunur('ucret', d.ucret)) S.push({ id: 'ucret', etiket: 'Ücret', deger: ucretYaz(d), bosGizli: true, isaret: 'ucret', isaretAd: 'Ücreti yatırdım' });
+    if (!d.ucret && gorunur('ucret', null)) bilinmeyen.push('ücret');
+    if (d.belge) S.push({ id: 'belge', etiket: 'Giriş belgesi', deger: t.trTarih(d.belge, { yil: true, gun: true }), gun: d.belge, isaret: 'belge', isaretAd: 'Belgemi aldım' });
+    else bilinmeyen.push('giriş belgesi');
+    d.kayitlar.forEach(function (k, i) {
+      var var_ = isoGecerli(k.tarih);
+      S.push({ id: 'sinav' + i, etiket: tek ? 'Sınav' : k.ad, deger: var_ ? t.trTarih(k.tarih, { yil: true, gun: true }) + (k.saat ? ' · ' + k.saat : '') : null, gun: var_ ? k.tarih : null,
+        ek: k.aciklama || null, sinav: true, saatYok: var_ && !k.saat });
     });
-    satirlar.push(d.sonuc ? cizgiSatir('Sonuç (planlanan)', T().trTarih(d.sonuc, { yil: true, gun: true }), durumTek(d.sonuc)) : cizgiSatir('Sonuç', bos, null));
-    var ics = donemIcs(d);
-    return el('section', { class: 'tk-donem' + (secili ? ' tk-secili' : '') },
+    if (d.sonuc) S.push({ id: 'sonuc', etiket: 'Sonuç (planlanan)', deger: t.trTarih(d.sonuc, { yil: true, gun: true }), gun: d.sonuc });
+    else bilinmeyen.push('sonuç');
+    if (d.tercih) S.push({ id: 'tercih', etiket: 'Tercih', deger: aralikYaz(d.tercih), aralik: d.tercih, isaret: 'tercih', isaretAd: 'Tercihimi yaptım' });
+    else if (gorunur('tercih', null)) bilinmeyen.push('tercih');
+    S.forEach(function (r) {
+      durumu(r);
+      r.isaretli = !!r.isaret && isaretli(d, r.isaret);
+      r.bitti = r.isaretli || r.gecti || !!r.gerekmiyor || (r.id === 'ucret' && d.bitti);
+    });
+    // Sıradaki adım: tarihi olan ilk bitmemiş satır; ücret, başvurulduktan sonra (sınav geçmediyse) tarihsiz de sıra olabilir.
+    var ilk = null;
+    S.forEach(function (r) {
+      if (ilk || r.bitti) return;
+      if (r.aralik || r.gun || (r.id === 'ucret' && basvurdu && !d.bitti)) ilk = r;
+    });
+    if (ilk) ilk.sirada = true;
+    return { satirlar: S, bilinmeyen: bilinmeyen };
+  }
+  function isaretYaz(anahtar, alan, deger) {
+    return V.degistir('takvimIsaret', function (o) {
+      if (!o.adim || typeof o.adim !== 'object' || Array.isArray(o.adim)) o.adim = {};
+      var a = o.adim[anahtar];
+      if (!a || typeof a !== 'object' || Array.isArray(a)) a = o.adim[anahtar] = {};
+      if (deger) a[alan] = 1;
+      else { delete a[alan]; if (!Object.keys(a).length) delete o.adim[anahtar]; }
+    }, {});
+  }
+  function isaretDegistir(d, r, deger) {
+    var anahtar = isaretAnahtar(d), imza = anahtar + '|' + r.isaret;
+    return isaretYaz(anahtar, r.isaret, deger).then(function () {
+      CM.ekran.yenile();
+      var b = document.querySelectorAll('[data-tkk]'), i;
+      for (i = 0; i < b.length; i++) if (b[i].getAttribute('data-tkk') === imza) { try { b[i].focus({ preventScroll: true }); } catch (x) { /* yok say */ } break; }
+      ui.bildir(deger ? '“' + r.isaretAd + '” olarak işaretlendi.' : 'İşaret kaldırıldı.', { geriAl: function () {
+        isaretYaz(anahtar, r.isaret, !deger).then(function () { CM.ekran.yenile(); });
+      } });
+    });
+  }
+  function satirCiz(d, r) {
+    var durumYazi = r.sirada && r.durum ? ' · ' + r.durum.metin : (r.gecti && !r.isaretli ? ' · geçti' : '');
+    var dugme = null;
+    if (r.isaret) {
+      dugme = ui.dugme(r.isaretAd, {
+        tur: 'ikinci', sinif: 'kucuk tkk-isaret', simge: r.isaretli ? 'tik' : null,
+        etiket: d.ad + ' · ' + r.etiket + ': ' + r.isaretAd,
+        tikla: function () { isaretDegistir(d, r, !r.isaretli); }
+      });
+      dugme.setAttribute('aria-pressed', r.isaretli ? 'true' : 'false');
+      dugme.setAttribute('data-tkk', isaretAnahtar(d) + '|' + r.isaret);
+    }
+    return el('li', { class: 'tkk-satir' + (dugme ? ' tkk-dugmeli' : ' tkk-duz') + (r.sirada ? ' tkk-sirada' : '') + (r.bitti ? ' tkk-bitti' : '') + (r.deger ? '' : ' tkk-bos') },
+      el('div', { class: 'tkk-metin' },
+        el('span', { class: 'tkk-etiket' }, r.etiket, r.sirada ? ui.rozet('Sıradaki', 'mavi') : null),
+        r.deger || !r.bosGizli ? el('span', { class: 'tkk-deger rakam' }, r.deger || BOS, durumYazi ? el('span', { class: 'tkk-durum' }, durumYazi) : null) : null,
+        r.ek ? el('span', { class: 'ikincil tkk-ek' }, r.ek) : null),
+      dugme);
+  }
+
+  function donemKart(d, secili) {
+    var veri = S.hazir && S.veri ? S.veri() : null, ics = donemIcs(d), kur = satirlariKur(d), satirlar = kur.satirlar, bil = kur.bilinmeyen.slice();
+    var bilYazi = null;
+    if (bil.length) { var sonAd = bil.pop(); bilYazi = (bil.length ? bil.join(', ') + ' ve ' + sonAd : sonAd); bilYazi = bilYazi.charAt(0).toLocaleUpperCase('tr') + bilYazi.slice(1) + ' açıklanınca eklenecek.'; }
+    return el('section', { class: 'tk-donem tkk-kart' + (secili ? ' tk-secili' : '') },
       el('div', { class: 'kart-ust' }, el('h3', { class: 'tk-donem-ad' }, d.ad), secili ? ui.rozet(secili, 'mavi') : null),
-      el('ol', { class: 'tk-cizgi' }, satirlar),
+      el('ol', { class: 'tkk-liste', 'aria-label': d.ad + ' tarihleri' }, satirlar.map(function (r) { return satirCiz(d, r); })),
+      bilYazi ? el('p', { class: 'ikincil tkk-bil' }, bilYazi) : null,
+      el('small', { class: 'ikincil tkk-kontrol' }, (satirlar.some(function (r) { return r.saatYok; }) ? 'Saat kılavuzda ya da duyuruda açıklanır. ' : '') +
+        (d.ucret && ucretKaynak(d.ucret) ? 'Ücret kaynağı: ' + ucretKaynak(d.ucret).replace('Kaynak: ', '') + '. ' : '') +
+        (veri && veri.guncelleme ? 'Son kontrol: ' + T().trTarih(veri.guncelleme, { yil: true }) + '. ' : '') + 'Tarihler değişebilir.'),
       el('div', { class: 'dugmeler' },
         ics.length ? ui.dugme('Takvime ekle', { simge: 'takvim', sinif: 'kucuk', etiket: d.ad + ' tarihlerini takvim dosyası olarak indir', tikla: function () { icsIndir('kahyon-' + d.ad, ics, { ad: d.ad }); indirBildir(ics.length); } }) : null,
-        d.kaynak ? disBag(d.kaynak, 'Resmî takvim') : null));
+        d.kaynak ? disBag(d.kaynak, 'Resmî sayfa') : null));
   }
 
   function ozelPencere(kayit) {
@@ -323,7 +415,7 @@
     /* --- yaklaşanlar --- */
     var yakin = [];
     (sec.secilmis || L.length < 2 ? (sec.donem ? [sec.donem] : []) : L).forEach(function (d) {
-      donemOlaylari(d).forEach(function (o) { if (o.tarih >= bugun) yakin.push({ tarih: o.tarih, ad: o.ad }); });
+      donemOlaylari(d).forEach(function (o) { if (o.tarih >= bugun && !olayIsaretli(d, o)) yakin.push({ tarih: o.tarih, ad: o.ad }); });
     });
     ozel.forEach(function (x) { if (x.tarih >= bugun) yakin.push({ tarih: x.tarih, ad: x.ad, ozel: true }); });
     yakin.sort(function (a, b) { return a.tarih < b.tarih ? -1 : a.tarih > b.tarih ? 1 : 0; });
@@ -398,7 +490,7 @@
       hepsi.length ? ui.neden(hepsi.length + ' gelecek tarih tek dosyaya (.ics) yazılır.', 'Dosya yalnız cihazına iner. Tarih değişirse dosyayı yeniden indirip eklemen gerekir.' + (L.length > 1 ? ' Öbür oturumları kendi kartlarındaki “Takvime ekle” ile ekleyebilirsin.' : ''), { ad: 'Dosya nereye gider?' }) : el('p', { class: 'ikincil' }, 'Eklenecek gelecek tarih yok.'));
 
     var disKart = CM.disders ? CM.disders.takvimKart() : null;
-    var sol = el('div', { class: 'tk-kol' }, ustKart, resmiKart), sag = el('div', { class: 'tk-kol' }, ozelKart, disKart, notKart);
+    var sol = el('div', { class: 'tk-kol' }, resmiKart, ustKart), sag = el('div', { class: 'tk-kol' }, ozelKart, disKart, notKart);
     kap.appendChild(el('div', { class: 'tk-duzen' }, sol, sag));
   }
 

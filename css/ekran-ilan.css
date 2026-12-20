@@ -247,3 +247,31 @@ textarea.nt-metin-alani{min-height:200px;line-height:1.6}
   .il-izgara > .il-kart > .il-eylem{grid-column:2;grid-row:2 / span 2;align-self:center;justify-content:flex-end;flex-wrap:nowrap}
 }
 @media (min-width:1700px){.il-izgara{grid-template-columns:minmax(0,1fr)}}
+/* Tek kısa tarih kartı (tkk-): geçmiş satır küçük ama okunur, sıradaki adım öne çıkar */
+.tkk-kart{gap:6px}
+.tkk-liste{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.tkk-satir{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;padding:4px 10px;border:1px solid transparent;border-radius:10px;min-width:0}
+.tkk-metin{flex:1 1 9rem;min-width:0;display:grid;gap:0}
+.tkk-etiket{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:.875rem;font-weight:600;color:var(--yazi2);overflow-wrap:anywhere}
+.tkk-deger{font-size:1rem;font-weight:500;color:var(--yazi);overflow-wrap:anywhere}
+.tkk-durum{font-size:.875rem;font-weight:400;color:var(--yazi2)}
+.tkk-ek{font-size:.875rem;overflow-wrap:anywhere}
+.tkk-bitti .tkk-deger{font-size:.875rem;color:var(--yazi2)}
+.tkk-bos .tkk-deger{font-size:.875rem;color:var(--yazi2)}
+.tkk-sirada{padding:10px 12px;background:var(--vurgu-zemin);border-color:var(--vurgu)}
+.tkk-sirada .tkk-deger{font-size:1.0625rem;font-weight:700;color:var(--yazi)}
+.tkk-sirada .tkk-etiket{color:var(--vurgu-yazi)}
+.dugme.tkk-isaret{flex:none;min-height:44px;padding:6px 14px;gap:6px;font-size:.9375rem}
+.dugme.tkk-isaret[aria-pressed="true"]{background:var(--vurgu-zemin);border-color:var(--vurgu);color:var(--vurgu-yazi)}
+.tkk-kontrol{display:block}
+.tkk-duz .tkk-metin{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+.tkk-duz .tkk-deger{font-size:.9375rem}
+.tkk-duz .tkk-etiket{flex:none;max-width:100%}
+.tkk-duz .tkk-ek{flex-basis:100%}
+.tkk-dugmeli{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
+.tkk-dugmeli .tkk-metin{display:contents}
+.tkk-dugmeli .tkk-etiket{grid-column:1;grid-row:1}
+.tkk-dugmeli .dugme{grid-column:2;grid-row:1}
+.tkk-dugmeli .tkk-deger{grid-column:1/-1;grid-row:2}
+.tkk-dugmeli .tkk-ek{grid-column:1/-1;grid-row:3}
+.tkk-bil{margin:2px 0 0;padding:0 10px}

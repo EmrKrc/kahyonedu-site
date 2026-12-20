@@ -2,8 +2,8 @@
    1) Güçlü yanlar: öğrencinin KENDİ kayıtlarından, kanıtlı ve hep olumlu cümleler. Yeterli veri yoksa söylenmez.
       Zayıf yan başlığı, sıralama, yüzdelik ve başkasıyla karşılaştırma yoktur. Notlar hiçbir zaman girmez.
    2) Kendini tanı: isteğe bağlı ilgi envanteri (js/ogrenci/ilgi.js). Puan değil; en çok ilgi duyulan 2–3 alan.
-   3) Paylaşım: 18 yaşından küçük öğrencide bu bölümler her paylaşımda yer alır (velinin ve öğretmenin yönlendirebilmesi için);
-      yaş belirtilmemişse ya da 18 ve üstüyse varsayılan dahildir, Paylaş ekranında çıkarılabilir. Sunucu yok: paylaşım öğrencinin bağlantısıyla gider.
+   3) Paylaşım: 18 yaşından küçük ya da yaşı belirtilmemiş öğrencide bu bölümler kapalı başlar, yalnız öğrenci açarsa gider;
+      18 ve üstünde varsayılan dahildir, Paylaş ekranında çıkarılabilir. Sunucu yok: paylaşım öğrencinin bağlantısıyla gider.
    CM.guclu.hesapla(simdi?) → [[kod, parametreler…]] (CM.paylasim.gyYaz ile metne çevrilir); CM.guclu.bugunKart() → Bugün ekranı için küçük kart | null. */
 (function () {
   'use strict';
@@ -128,11 +128,11 @@
   }
 
   /* ---------- yaş kuralı ---------- */
-  function kilit() { return CM.paylasim && CM.paylasim.kilitli ? CM.paylasim.kilitli(V.al('profil', {}) || {}) : false; }
+  function kapali() { return !(CM.paylasim && CM.paylasim.kapaliBaslar) || CM.paylasim.kapaliBaslar(V.al('profil', {}) || {}); }
   /* Başlatmadan önce ve sonuç ekranında gösterilen açık bilgilendirme. */
   function seffaflik() {
-    return kilit()
-      ? 'Bu sonuçlar velinle ve öğretmeninle paylaşacağın özete girer. Velin ve öğretmenin seni doğru yönlendirebilsin diye bu bölüm her paylaşımda yer alır.'
+    return kapali()
+      ? 'Bu sonuçlar sende kalır. Velinin ya da öğretmeninin görmesini istersen Paylaş ekranında açarsın.'
       : 'Bu sonuçlar velinle ve öğretmeninle paylaşacağın özete girer; istersen Paylaş ekranında çıkarabilirsin.';
   }
   function rehber() {
@@ -168,7 +168,7 @@
     if (!r) {
       k.appendChild(el('p', '30 kısa maddeyle hangi işlerden hoşlandığına bak. Yaklaşık 5 dakika.'));
       k.appendChild(ui.kutu('ipucu', 'Test değil, kendini tanıma aracı', 'Doğru ya da yanlış cevap yok. ' + rehber()));
-      k.appendChild(ui.kutu('dikkat', 'Paylaştığın özete girer', seffaflik()));
+      k.appendChild(ui.kutu('dikkat', kapali() ? 'Sen açmadıkça paylaşılmaz' : 'Paylaştığın özete girer', seffaflik()));
       k.appendChild(el('div', { class: 'dugmeler' },
         ui.dugme('Başla', { tur: 'ana', simge: 'lamba', tikla: function () { durum = { mod: 'envanter', adim: 0, cev: [] }; yenile(); } })));
       k.appendChild(kaynakAkordeon());
@@ -192,7 +192,7 @@
       }
     }
     k.appendChild(ui.kutu('ipucu', 'Test değil, kendini tanıma aracı', 'Doğru ya da yanlış cevap yok. ' + rehber()));
-    k.appendChild(ui.kutu('dikkat', 'Paylaştığın özete girer', seffaflik()));
+    k.appendChild(ui.kutu('dikkat', kapali() ? 'Sen açmadıkça paylaşılmaz' : 'Paylaştığın özete girer', seffaflik()));
     k.appendChild(el('div', { class: 'dugmeler' },
       ui.dugme('Yeniden yap', { tur: 'ikinci', simge: 'tekrar', tikla: function () { durum = { mod: 'envanter', adim: 0, cev: [] }; yenile(); } }),
       ui.dugme('Sonucu sil', { tur: 'sade', simge: 'cop', tikla: function () {
@@ -212,8 +212,8 @@
 
   function paylasKart() {
     var k = el('section', { class: 'kart gu-kart' }, ui.baslik('goz', 'Kimler görür?'));
-    k.appendChild(ui.neden('Sen göndermedikçe kimse görmez.', (kilit()
-      ? 'Velin ve öğretmenin seni doğru yönlendirebilsin diye güçlü yanların ve ilgi alanların, onlarla paylaştığın her özette yer alır. Okul rehber öğretmenine de “Öğretmenime” bağlantısıyla gönderebilirsin.'
+    k.appendChild(ui.neden('Sen göndermedikçe kimse görmez.', (kapali()
+      ? 'Paylaş ekranında güçlü yanların ve ilgi alanların kapalı başlar; istersen açarsın. Okul rehber öğretmenine de “Öğretmenime” bağlantısıyla gönderebilirsin.'
       : 'İstersen velinle, öğretmeninle ya da okul rehber öğretmeninle paylaşabilirsin. Paylaş ekranında bu bölümleri açık ya da kapalı bırakırsın; varsayılan olarak açıktır.') + ' Özet, senin hazırladığın bağlantıyla gider; sunucuya gitmez. Notların hiçbir zaman gitmez.', { ad: 'Ayrıntı' }));
     k.appendChild(el('div', { class: 'dugmeler' },
       ui.dugme('Velime paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'veli'); } }),
@@ -272,6 +272,6 @@
   }
 
   CM.olay.dinle('ekran', function (kod) { if (kod !== 'guclu') durum = { mod: 'ana', adim: 0, cev: [] }; });
-  CM.guclu = { hesapla: hesapla, bugunKart: bugunKart, kilit: kilit };
+  CM.guclu = { hesapla: hesapla, bugunKart: bugunKart };
   CM.ekran.kaydet({ kod: 'guclu', ad: 'Güçlü yanlarım', kisaAd: 'Güçlü yanlar', simge: 'rozet', sira: 112, grup: 'daha', ciz: ciz });
 })();

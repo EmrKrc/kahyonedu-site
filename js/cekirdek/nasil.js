@@ -120,7 +120,7 @@
         'Güçlü yanlarım ekranı (Daha › Ben), kendi kayıtlarından çıkan olumlu cümleleri kanıtlarıyla gösterir. Yeterli kayıt yoksa bir şey söylemez.',
         'Zayıf yan listesi, sıralama ve başkasıyla karşılaştırma yoktur. Notların hiçbir yere girmez.',
         '“Kendini tanı”, 30 maddelik isteğe bağlı bir ilgi envanteridir. Test değildir ve puan vermez; en çok ilgi duyduğun 2–3 alanı gösterir. Kesin yönlendirme için rehber öğretmenle konuş.',
-        '18 yaşından küçükse güçlü yanların ve ilgi alanların, velinle ve öğretmeninle paylaştığın her özette yer alır; böylece seni doğru yönlendirebilirler. 18 yaşındaysan ya da büyüksen Paylaş ekranında çıkarabilirsin.'
+        '18 yaşından küçüksen ya da yaşını belirtmediysen güçlü yanların ve ilgi alanların Paylaş ekranında kapalı başlar; yalnız sen açarsan gider. 18 yaşındaysan ya da büyüksen istersen çıkarırsın.'
       ] },
       { ad: 'Tekrarda önce hatırla', m: [
         'Tekrar sırası gelen konuda “Önce hatırla, sonra bak”a basarsın. Kitaba bakmadan aklında kalanı yazarsın; bu adım atlanabilir ve yazdıkların kaydedilmez.',

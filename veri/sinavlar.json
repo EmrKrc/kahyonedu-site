@@ -7,6 +7,7 @@
    "kod": "lgs",
    "ad": "LGS – Sınavla Öğrenci Alacak Ortaöğretim Kurumlarına İlişkin Merkezî Sınav",
    "kisaAd": "LGS",
+   "adimYok": ["ucret"],
    "kurum": "MEB",
    "yanlisGoturur": 3,
    "durumNotu": null,
@@ -21,6 +22,10 @@
      "gecBasvuru": null,
      "sonuc": null,
      "durum": "resmi",
+     "id": "lgs:2027-1",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://odsgm.meb.gov.tr/meb_iys_dosyalar/2026_10/6ae1f9bdee789687307821_2027_YILI_SINAV_UYGULAMA_TAKVIMI.pdf",
      "duyuru": "https://odsgm.meb.gov.tr/www/lgs-kapsamindaki-merkezi-sinavin-tarihi-belli-oldu/icerik/1755/tr",
      "oturumlar": [
@@ -329,6 +334,10 @@
      ],
      "sonuc": "2027-07-21",
      "durum": "resmi",
+     "id": "yks:2027-1",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "oturumlar": [
       "tyt"
@@ -348,6 +357,10 @@
      ],
      "sonuc": "2027-07-21",
      "durum": "resmi",
+     "id": "yks:2027-2",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "oturumlar": [
       "ayt"
@@ -367,6 +380,10 @@
      ],
      "sonuc": "2027-07-21",
      "durum": "resmi",
+     "id": "yks:2027-3",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "oturumlar": [
       "ydt"
@@ -784,6 +801,10 @@
      "gecBasvuru": null,
      "sonuc": null,
      "durum": "aciklanmadi",
+     "id": "kpss-lisans:2028-1",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "aciklama": "KPSS iki yılda bir yapılır; 2027'de yalnız KPSS A Grubu var. 2028 tarihi ÖSYM takviminde açıklanınca eklenecek.",
      "oturumlar": null
@@ -932,6 +953,10 @@
      "gecBasvuru": null,
      "sonuc": null,
      "durum": "aciklanmadi",
+     "id": "kpss-onlisans:2028-1",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "aciklama": "KPSS iki yılda bir yapılır; 2028 tarihi ÖSYM takviminde açıklanınca eklenecek.",
      "oturumlar": null
@@ -1050,6 +1075,10 @@
      "gecBasvuru": null,
      "sonuc": null,
      "durum": "aciklanmadi",
+     "id": "kpss-ortaogretim:2028-1",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "aciklama": "KPSS iki yılda bir yapılır; 2028 tarihi ÖSYM takviminde açıklanınca eklenecek.",
      "oturumlar": null
@@ -1255,6 +1284,10 @@
      ],
      "sonuc": "2027-10-13",
      "durum": "resmi",
+     "id": "kpss-a:2027-1",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "oturumlar": [
       "gygk"
@@ -1274,6 +1307,10 @@
      ],
      "sonuc": "2027-10-13",
      "durum": "resmi",
+     "id": "kpss-a:2027-2",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "oturumlar": null,
      "aciklama": "Hangi alan testinin hangi gün ve saatte yapılacağı 2027 kılavuzunda açıklanacak; oturumlardaki sıra 2026 düzenidir."
@@ -1292,6 +1329,10 @@
      ],
      "sonuc": "2027-10-13",
      "durum": "resmi",
+     "id": "kpss-a:2027-3",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "oturumlar": null,
      "aciklama": "Hangi alan testinin hangi gün ve saatte yapılacağı 2027 kılavuzunda açıklanacak; oturumlardaki sıra 2026 düzenidir."
@@ -2482,6 +2523,7 @@
    "kod": "ags",
    "ad": "MEB-AGS – Millî Eğitim Bakanlığı Akademi Giriş Sınavı",
    "kisaAd": "AGS",
+   "adimYok": ["tercih"],
    "kurum": "ÖSYM",
    "yanlisGoturur": 4,
    "durumNotu": null,
@@ -2687,6 +2729,10 @@
      ],
      "sonuc": "2027-06-11",
      "durum": "resmi",
+     "id": "ags:2027-1",
+     "ucret": {"tutar": 800, "yil": 2026, "birim": "oturum başına", "kaynak": "https://dokuman.osym.gov.tr/web/2026/7/basvuru-kilavuzu-p9djhk-30105733.pdf"},
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "oturumlar": [
       "ags"
@@ -2706,6 +2752,10 @@
      ],
      "sonuc": "2027-06-11",
      "durum": "resmi",
+     "id": "ags:2027-2",
+     "ucret": {"tutar": 800, "yil": 2026, "birim": "oturum başına", "kaynak": "https://dokuman.osym.gov.tr/web/2026/7/basvuru-kilavuzu-p9djhk-30105733.pdf"},
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "oturumlar": [
       "oabt"
@@ -3120,6 +3170,7 @@
    "kod": "ales",
    "ad": "ALES – Akademik Personel ve Lisansüstü Eğitimi Giriş Sınavı",
    "kisaAd": "ALES",
+   "adimYok": ["tercih"],
    "kurum": "ÖSYM",
    "yanlisGoturur": 4,
    "durumNotu": null,
@@ -3140,6 +3191,10 @@
      ],
      "sonuc": "2027-05-07",
      "durum": "resmi",
+     "id": "ales:2027-1",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "oturumlar": [
       "ales"
@@ -3159,6 +3214,10 @@
      ],
      "sonuc": "2027-07-30",
      "durum": "resmi",
+     "id": "ales:2027-2",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "oturumlar": [
       "ales"
@@ -3178,6 +3237,10 @@
      ],
      "sonuc": "2027-12-17",
      "durum": "resmi",
+     "id": "ales:2027-3",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "oturumlar": [
       "ales"
@@ -3305,6 +3368,10 @@
      ],
      "sonuc": "2027-08-12",
      "durum": "resmi",
+     "id": "dgs:2027-1",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "oturumlar": [
       "dgs"
@@ -3417,6 +3484,7 @@
    "kod": "yds",
    "ad": "YDS – Yabancı Dil Bilgisi Seviye Tespit Sınavı (ve e-YDS)",
    "kisaAd": "YDS",
+   "adimYok": ["tercih"],
    "kurum": "ÖSYM",
    "yanlisGoturur": 0,
    "durumNotu": null,
@@ -3437,6 +3505,10 @@
      ],
      "sonuc": "2027-04-21",
      "durum": "resmi",
+     "id": "yds:2027-1",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "tur": "yds",
      "oturumlar": [
@@ -3457,6 +3529,10 @@
      ],
      "sonuc": "2027-12-10",
      "durum": "resmi",
+     "id": "yds:2027-2",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "tur": "yds",
      "oturumlar": [
@@ -3474,6 +3550,10 @@
      "gecBasvuru": null,
      "sonuc": "2027-01-16",
      "durum": "resmi",
+     "id": "yds:2027-3",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "tur": "e-yds",
      "oturumlar": [
@@ -3491,6 +3571,10 @@
      "gecBasvuru": null,
      "sonuc": "2027-02-06",
      "durum": "resmi",
+     "id": "yds:2027-4",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "tur": "e-yds",
      "oturumlar": [
@@ -3508,6 +3592,10 @@
      "gecBasvuru": null,
      "sonuc": "2027-04-17",
      "durum": "resmi",
+     "id": "yds:2027-5",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "tur": "e-yds",
      "oturumlar": [
@@ -3525,6 +3613,10 @@
      "gecBasvuru": null,
      "sonuc": "2027-04-24",
      "durum": "resmi",
+     "id": "yds:2027-6",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "tur": "e-yds",
      "oturumlar": [
@@ -3542,6 +3634,10 @@
      "gecBasvuru": null,
      "sonuc": "2027-05-02",
      "durum": "resmi",
+     "id": "yds:2027-7",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "tur": "e-yds",
      "oturumlar": [
@@ -3559,6 +3655,10 @@
      "gecBasvuru": null,
      "sonuc": "2027-06-26",
      "durum": "resmi",
+     "id": "yds:2027-8",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "tur": "e-yds",
      "oturumlar": [
@@ -3576,6 +3676,10 @@
      "gecBasvuru": null,
      "sonuc": "2027-07-03",
      "durum": "resmi",
+     "id": "yds:2027-9",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "tur": "e-yds",
      "oturumlar": [
@@ -3593,6 +3697,10 @@
      "gecBasvuru": null,
      "sonuc": "2027-07-04",
      "durum": "resmi",
+     "id": "yds:2027-10",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "tur": "e-yds",
      "oturumlar": [
@@ -3610,6 +3718,10 @@
      "gecBasvuru": null,
      "sonuc": "2027-08-21",
      "durum": "resmi",
+     "id": "yds:2027-11",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "tur": "e-yds",
      "oturumlar": [
@@ -3627,6 +3739,10 @@
      "gecBasvuru": null,
      "sonuc": "2027-09-25",
      "durum": "resmi",
+     "id": "yds:2027-12",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "tur": "e-yds",
      "oturumlar": [
@@ -3644,6 +3760,10 @@
      "gecBasvuru": null,
      "sonuc": "2027-10-16",
      "durum": "resmi",
+     "id": "yds:2027-13",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "tur": "e-yds",
      "oturumlar": [
@@ -3661,6 +3781,10 @@
      "gecBasvuru": null,
      "sonuc": "2027-12-18",
      "durum": "resmi",
+     "id": "yds:2027-14",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "tur": "e-yds",
      "oturumlar": [
@@ -3740,6 +3864,7 @@
    "kod": "msu",
    "ad": "MSÜ – Millî Savunma Üniversitesi Askerî Öğrenci Aday Belirleme Sınavı",
    "kisaAd": "MSÜ",
+   "adimYok": ["tercih"],
    "kurum": "ÖSYM",
    "yanlisGoturur": 4,
    "durumNotu": null,
@@ -3760,6 +3885,10 @@
      ],
      "sonuc": "2027-04-15",
      "durum": "resmi",
+     "id": "msu:2027-1",
+     "ucret": null,
+     "girisBelgesi": null,
+     "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
      "oturumlar": [
       "msu"
