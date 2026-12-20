@@ -329,6 +329,11 @@
         }
       }
       if (ad === 'gunler' && yol.length === 2) return gunBirlestir(b, l, r, ctx);
+      /* Kimliksiz öğe dizileri (haftalık plan: gün → blok dizisi; erteleme kayıtları): aynı dizi iki yanda da değiştiyse son yazan tümünü ezmesin (20.12).
+         Taban ile üç yönlü KÜME birleştirme: iki yanın silmediği öğeler kalır, bir yanın sildiği (öbür yan dokunmadıysa) gider, iki yanın eklediği ya da değiştirdiği öğelerin
+         hepsi kalır (düzenlenen blokta iki değer de görünür), aynı içerik tek kez. Taban yoksa hiçbir öğe atılmaz. Yalnız çakışma anında çalışır; kayıt biçimi aynı. */
+      if (((ad === 'plan' && yol.length === 2) || (ad === 'erteleme' && yol.length === 2 && yol[1] === 'kayit')) && Array.isArray(l) && Array.isArray(r))
+        return { v: diziBirlestir(ad + '/' + yol[1], dizi(b), l, r, null, ctx, { kopya: false }) };
       return undefined;
     };
   }
@@ -361,6 +366,7 @@
       if (!duz(l)) return;
       var m = veri[ad];
       Object.keys(l).forEach(function (k) {
+        if (ad === 'gorunumPaylas' && k === 't') return;   // 't' = görünüm alan zamanları (isteğe bağlı, türetilmiş); eski sürüm yazınca düşer, kayıp değildir (karışık sürümde "güvenlik" durdurması olmasın)
         if ((!duz(m) || !(k in m)) && !izinli[ad + '/' + k] && !izinli[ad]) sorun.push(ad + '/' + k);
       });
     });
