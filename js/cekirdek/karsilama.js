@@ -206,7 +206,7 @@
     { b: 'Kıyas yok, kendi yolun var', m: 'Sıralama, liste ve öğrenciler arası mesaj yok. Herkes yalnız kendi dünüyle karşılaştırılır.' }
   ];
   var ADIMLAR = [
-    { b: M('ana.adim.2', 'Sınavını seç'), m: M('ana.adim.3', 'Masayı açınca hazırlandığın sınavı seçersin. Konu listesi ve sınav tarihi kendiliğinden gelir.') },
+    { b: M('ana.adim.2', 'Sınavını seç'), m: 'Masayı açınca hazırlandığın sınavı seçersin. Konu listesi ve sınav tarihi kendiliğinden gelir.'      /* kilitli: sınav tarihi vaadi (katalog_uret.py MASA_KILIT) */ },
     { b: M('ana.adim.4', 'Her gün masaya otur'), m: M('ana.adim.5', 'Bugün ekranı ne çalışacağını önerir: tekrar sırası gelen konu, uzun süredir bakmadığın ders, vaktine uyan kısa yol.') },
     { b: M('ana.adim.6', 'Kaydet ve gör'), m: M('ana.adim.7', 'Konu, test ve denemelerini yazarsın. Netin, gidişatın ve güçlü yanların kendi kayıtlarından çıkar.') },
     { b: 'İstersen paylaş', m: 'Haftalık özetini velinle ya da öğretmeninle bağlantı veya karekodla paylaşırsın. Göndermeden önce neyin gideceğini görürsün.' }
@@ -978,7 +978,7 @@
         });
         b.appendChild(ul);
         b.appendChild(el('p', { class: 'ks-not' }, 'Bunlar gerçek sayılardır; aşağı yuvarlanır, küçük sayılar gösterilmez. Kimlik, cihaz ya da konum bilgisi toplanmaz; IP adresi kaydedilmez; sunucu yalnız günlük toplam sayıyı tutar. ', el('a', { class: 'ks-dis', href: (CM.KOK || '') + 'gizlilik/' }, 'Gizlilik')));
-        b.appendChild(el('p', { class: 'ks-not' }, 'Son güncelleme: ' + t.toLocaleDateString('tr-TR') + ' ' + t.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })));
+        if (t) b.appendChild(el('p', { class: 'ks-not' }, 'Son güncelleme: ' + t.toLocaleDateString('tr-TR') + ' ' + t.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })));
         return b;
       }
       function yukleBolumu() {

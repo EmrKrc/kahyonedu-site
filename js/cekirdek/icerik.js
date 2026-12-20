@@ -43,7 +43,9 @@
         var S = j && j.sayilar, r = {}, n = 0;
         if (!S || typeof S !== 'object') return null;
         SAYI_ALAN.forEach(function (k) { var v = S[k]; if (typeof v === 'number' && v % 1 === 0 && v >= 100 && v <= 1e9) { r[k] = v; n++; } });
-        return n ? { sayilar: r, zaman: new Date() } : null;
+        /* hesaplama anı: yalnız SUNUCUNUN verdiği UTC dakika damgası; yoksa ya da bozuksa zaman yok (istemci saatiyle tahmin edilmez) */
+        var z = typeof j.guncelleme === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:00Z$/.test(j.guncelleme) ? new Date(j.guncelleme) : null;
+        return n ? { sayilar: r, zaman: z && !isNaN(z.getTime()) ? z : null } : null;
       });
     }).catch(function () { return null; });
   }
