@@ -272,6 +272,6 @@
   }
 
   CM.olay.dinle('ekran', function (kod) { if (kod !== 'guclu') durum = { mod: 'ana', adim: 0, cev: [] }; });
-  CM.guclu = { hesapla: hesapla, bugunKart: bugunKart, kilit: kilit };
+  CM.guclu = { hesapla: hesapla, bugunKart: bugunKart };
   CM.ekran.kaydet({ kod: 'guclu', ad: 'Güçlü yanlarım', kisaAd: 'Güçlü yanlar', simge: 'rozet', sira: 112, grup: 'daha', ciz: ciz });
 })();
