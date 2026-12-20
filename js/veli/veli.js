@@ -444,7 +444,7 @@
   function gorurGormezKart() {
     function madde(sim) { return function (m) { return el('li', ui.simge(sim, { boyut: 20 }), el('span', m)); }; }
     return el('section', { class: 'kart' }, ui.baslik('goz', 'Neyi görürsünüz?'),
-      el('ul', { class: 'madde-liste' }, ['Çalışılan günler ve kabaca süre', 'Dinlenme günleri', 'Ders süreleri ve konu ilerlemesi', 'Çocuğunuz açtıysa: deneme gidişi, test toplamı, ek çalışma, dışarıdan ders süresi', 'Çocuğunuz açtıysa: sizden istediği destek ve Pazar 10 dakikası', 'Çocuğunuz isterse: takıldığı ek çalışma ve yazdığı kısa not', '18 yaşından küçükse: güçlü yanları ve ilgi alanları'].map(madde('tik'))),
+      el('ul', { class: 'madde-liste' }, ['Çalışılan günler ve kabaca süre', 'Dinlenme günleri', 'Ders süreleri ve konu ilerlemesi', 'Çocuğunuz açtıysa: deneme gidişi, test toplamı, ek çalışma, dışarıdan ders süresi', 'Çocuğunuz açtıysa: sizden istediği destek ve Pazar 10 dakikası', 'Çocuğunuz isterse: takıldığı ek çalışma ve yazdığı kısa not', 'Çocuğunuz açtıysa: güçlü yanları ve ilgi alanları'].map(madde('tik'))),
       el('h3', 'Neyi görmezsiniz?'),
       el('ul', { class: 'madde-liste vl-gorunmez' }, ['Çalışma notlarını ve kişisel ayrıntıları (çocuğunuzun isteğiyle gelen kısa “takıldım” notu hariç)', 'Tek tek yanlışları ve test kayıtlarını', 'Saat saat ne zaman çalıştığını', 'Paylaşmayı seçmediği satırları'].map(madde('kilit'))),
       ui.neden(null, 'Göndermeden önce çocuğunuz, sizin göreceğiniz ekranı aynen görür. 18 yaşından küçükse uygulama, satırlara sizinle birlikte bakmasını ister. Dışarıdan derslerde hoca adı ve ders içeriği gitmez.', { ad: 'Çocuğum neyi gönderdiğini görür mü?' }),
