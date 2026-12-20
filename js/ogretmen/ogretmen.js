@@ -99,8 +99,8 @@
     adGuncelle(o);
     return 'hafta';
   }
-  /* Güçlü yanlar ve ilgi alanları: öğrencinin bu alanları taşıyan en son özeti. */
-  function sonAlanli(o, alan) { var i; for (i = o.ozetler.length - 1; i >= 0; i--) if (Array.isArray(o.ozetler[i][alan]) && o.ozetler[i][alan].length) return o.ozetler[i]; return null; }
+  /* Güçlü yanlar ve ilgi alanları: yalnız öğrencinin EN SON özetinden. Öğrenci bölümü kapattıysa eski haftanınki gösterilmez. */
+  function sonAlanli(o, alan) { var oz = o.ozetler[o.ozetler.length - 1]; return oz && Array.isArray(oz[alan]) && oz[alan].length ? oz : null; }
   function ilgiAdlari(o) {
     var oz = sonAlanli(o, 'il');
     return oz ? oz.il.map(function (k) { var a = P.ILGI.filter(function (x) { return x.kod === k; })[0]; return a ? a.ad : null; }).filter(Boolean) : [];

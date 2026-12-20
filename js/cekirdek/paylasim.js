@@ -458,7 +458,7 @@
   }
 
   /* ozetUret({kime:'v'|'o', satirlar:{sure,ihmal,dersSure,deneme,konu,test,zayif,odev,dinlenme}, simdi?})
-     → özet v1 nesnesi (kodla()'ya verilmeye hazır). satirlar verilmezse bütün satırlar açıktır.
+     → özet v1 nesnesi (kodla()'ya verilmeye hazır). satirlar verilmezse güçlü yan ve ilgi dışındaki satırlar açıktır; bu ikisi yalnız açıkça istenince girer (yaş kuralını çağıran ekran uygular: kapaliBaslar).
      simdi (Date) yalnız sınama içindir. */
   function ozetUret(sec) {
     sec = sec || {};

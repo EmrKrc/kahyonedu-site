@@ -168,7 +168,7 @@
     if (!r) {
       k.appendChild(el('p', '30 kısa maddeyle hangi işlerden hoşlandığına bak. Yaklaşık 5 dakika.'));
       k.appendChild(ui.kutu('ipucu', 'Test değil, kendini tanıma aracı', 'Doğru ya da yanlış cevap yok. ' + rehber()));
-      k.appendChild(ui.kutu('dikkat', 'Paylaştığın özete girer', seffaflik()));
+      k.appendChild(ui.kutu('dikkat', kapali() ? 'Sen açmadıkça paylaşılmaz' : 'Paylaştığın özete girer', seffaflik()));
       k.appendChild(el('div', { class: 'dugmeler' },
         ui.dugme('Başla', { tur: 'ana', simge: 'lamba', tikla: function () { durum = { mod: 'envanter', adim: 0, cev: [] }; yenile(); } })));
       k.appendChild(kaynakAkordeon());
@@ -192,7 +192,7 @@
       }
     }
     k.appendChild(ui.kutu('ipucu', 'Test değil, kendini tanıma aracı', 'Doğru ya da yanlış cevap yok. ' + rehber()));
-    k.appendChild(ui.kutu('dikkat', 'Paylaştığın özete girer', seffaflik()));
+    k.appendChild(ui.kutu('dikkat', kapali() ? 'Sen açmadıkça paylaşılmaz' : 'Paylaştığın özete girer', seffaflik()));
     k.appendChild(el('div', { class: 'dugmeler' },
       ui.dugme('Yeniden yap', { tur: 'ikinci', simge: 'tekrar', tikla: function () { durum = { mod: 'envanter', adim: 0, cev: [] }; yenile(); } }),
       ui.dugme('Sonucu sil', { tur: 'sade', simge: 'cop', tikla: function () {

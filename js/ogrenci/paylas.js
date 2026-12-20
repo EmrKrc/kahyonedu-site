@@ -133,7 +133,14 @@
     kap.appendChild(kart);
   }
 
+  /* Paylaşım sürerken yaş bilgisi değişirse (ör. başka cihazdan gelirse) bölümler yeniden kapanır. */
+  function yasDenetle() {
+    var k = kapaliBaslar();
+    if (k && akis.kapali === false) { akis.satirlar.guclu = false; akis.satirlar.ilgi = false; }
+    akis.kapali = k;
+  }
   function satirAdimi(kap) {
+    yasDenetle();
     var k = KIME[akis.kime], uyari = el('p', { class: 'uyari-satir', role: 'alert', hidden: true }, 'En az bir satır seç.');
     var kart = el('section', { class: 'kart py-akis' }, adimBasligi(1, 3, 'Hangi satırlar gitsin?'),
       el('p', k.kisi + ' yalnız açık bıraktığın satırları görür.'));
@@ -171,6 +178,7 @@
   }
   function ozetHazirla() {
     var st = {};
+    yasDenetle();
     satirTanim(akis.kime).forEach(function (s) { st[s.kod] = akis.satirlar[s.kod] ? 1 : 0; });
     return CM.paylasim.ozetUret({ kime: KIME[akis.kime].kod, satirlar: st, takildi: takildiAcik() });
   }
