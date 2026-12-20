@@ -1,7 +1,7 @@
 {
  "surum": "veri-2026.12.20-1",
  "guncelleme": "2026-12-20",
- "kaynakNotu": "Tarihler ÖSYM 2027 Sınav Takviminden ve MEB 2027 Yılı Sınav Uygulama Takviminden okunmuştur; ikisi de 19 Aralık 2026'da yeniden kontrol edildi. Sınav yapısı ve ağırlıklar 2026 kılavuzlarındandır; 2027 kılavuzları yayımlanınca güncellenecek. ÖSYM takvimi güncel gelişmelere göre yenilenebilir; sonuç tarihleri planlanan tarihlerdir.",
+ "kaynakNotu": "Tarihler ÖSYM 2027 Sınav Takviminden ve MEB 2027 Yılı Sınav Uygulama Takviminden okunmuştur; ikisi de 19 Aralık 2026’da yeniden kontrol edildi. Sınav yapısı ve ağırlıklar 2026 kılavuzlarındandır; 2027 kılavuzları yayımlanınca güncellenecek. ÖSYM takvimi güncel gelişmelere göre yenilenebilir; sonuç tarihleri planlanan tarihlerdir.",
  "programlar": [
   {
    "kod": "lgs",
@@ -165,8 +165,8 @@
     "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
     "2027 sınav tarihi (13 Haziran 2027 Pazar) MEB 2027 Yılı Sınav Uygulama Takvimi ve ODSGM duyurusundan (30.10.2026) doğrulandı.",
     "2027 başvuru tarihleri, sınav saati ve sonuç tarihi açıklanmadı: 2027 Başvuru ve Uygulama Kılavuzu henüz yayımlanmadı.",
-    "Oturumlar, soru sayıları, süreler, 3 yanlış 1 doğru kuralı ve katsayılar 2026 kılavuzundan; 2027'de değişiklik olup olmadığı 2027 kılavuzu çıkmadan doğrulanamaz.",
-    "2026'da oturum saatleri: birinci oturum 09.30, ikinci oturum 11.30 (2026 kılavuzu). Her soru 4 seçenekli.",
+    "Oturumlar, soru sayıları, süreler, 3 yanlış 1 doğru kuralı ve katsayılar 2026 kılavuzundan; 2027’de değişiklik olup olmadığı 2027 kılavuzu çıkmadan doğrulanamaz.",
+    "2026’da oturum saatleri: birinci oturum 09.30, ikinci oturum 11.30 (2026 kılavuzu). Her soru 4 seçenekli.",
     "Net kuralı: her alt testte ham puan = doğru − yanlış/3 (2026 kılavuzu, md. 11-b).",
     "Muafiyet: din kültürü alt testinden muaf öğrencide birinci oturum 60 dakika (2026 kılavuzu).",
     "Örnek sorular MEBİ platformunda yayımlanıyor (ODSGM duyurusu 26.11.2026); çıkmış sorular bağlantısı 2026 sınavının ODSGM duyurusudur.",
@@ -753,7 +753,7 @@
       "ydt": "Yabancı Dil Testi"
      },
      "birim": "yuzde",
-     "not": "Tablo 1E (%). YDT'den en az 0,5 ham puan ve TYT puanı şart. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "not": "Tablo 1E (%). YDT’den en az 0,5 ham puan ve TYT puanı şart. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
      "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf"
     }
    ],
@@ -767,17 +767,17 @@
    "kilavuzYili": 2026,
    "notlar": [
     "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
-    "2027 tarihleri ÖSYM 2027 Sınav Takviminden; takvimde saat yok. 2026'da TYT 10.15'te başladı (2026 kılavuzu).",
+    "2027 tarihleri ÖSYM 2027 Sınav Takviminden; takvimde saat yok. 2026’da TYT 10.15’te başladı (2026 kılavuzu).",
     "Geç başvuru: 16–18 Mart 2027.",
     "Standart puan ortalaması/sapması son sınıf düzeyindeki adayların ham puanlarından hesaplanır (2026 kılavuzu 3.10.1).",
     "Baraj: 2026 kılavuzunda 150/180 puan barajı yok; ön lisans tercihi için TYT puanının hesaplanmış olması yeterli (Tablo 1F). Özel yetenek öğretmenlik programlarında TYT başarı sırası en düşük 800.000.",
-    "Din Kültürü dersinden muaf adaylar 5 Din Kültürü sorusu yerine 5 ilave Felsefe sorusu cevaplar; kitapçıkta Sosyal Bilimler 25 soru görünür, değerlendirilen 20'dir.",
-    "Takvimde saat yok. 2026'da AYT 10.15'te başladı.",
+    "Din Kültürü dersinden muaf adaylar 5 Din Kültürü sorusu yerine 5 ilave Felsefe sorusu cevaplar; kitapçıkta Sosyal Bilimler 25 soru görünür, değerlendirilen 20’dir.",
+    "Takvimde saat yok. 2026’da AYT 10.15’te başladı.",
     "Yerleştirme puanı = sınav puanı + OBP×0,12 (önceki yıl yerleşenlerde katsayı yarıya iner; meslek lisesi ek puanı OBP×0,06).",
     "Baraj yok; lisans tercihi için ilgili puan türünün hesaplanmış olması gerekir. Başarı sırası şartları (Tablo 1G, 2026): Hukuk EA 100.000; Mühendislik SAY 300.000; Mimarlık SAY 250.000; Tıp SAY 50.000; Öğretmenlik ilgili puan türünde 300.000; Eczacılık SAY 100.000; Diş Hekimliği SAY 80.000.",
     "Aday yalnız hedeflediği puan türünün testlerini cevaplar; süre 180 dakika tümü için ortaktır.",
     "Sosyal Bilimler-2: Din Kültüründen muaf adaylar 6 Din Kültürü sorusu yerine 6 ilave Felsefe Grubu sorusu cevaplar (kitapçıkta 46 soru).",
-    "Takvimde saat yok. 2026'da YDT AYT ile aynı gün 15.45'te başladı.",
+    "Takvimde saat yok. 2026’da YDT AYT ile aynı gün 15.45’te başladı.",
     "YDT Almanca, Arapça, Fransızca, İngilizce ve Rusça yapılır; konu listesi yalnız İngilizce için hazırlanmıştır.",
     "Temel Matematik ve AYT Matematik testlerinde matematik/geometri soru dağılımı resmî olarak açıklanmaz."
    ]
@@ -788,7 +788,7 @@
    "kisaAd": "KPSS Lisans",
    "kurum": "ÖSYM",
    "yanlisGoturur": 4,
-   "durumNotu": "KPSS iki yılda bir yapılır. Son sınav 6 Eylül 2026 günü yapıldı; sonraki sınavın 2028'de olması bekleniyor. Tarih, ÖSYM 2028 takvimini açıklayınca eklenecek. 2026 puanınla açılan kamu ilanlarını İlanlar ekranında takip edebilirsin.",
+   "durumNotu": "KPSS iki yılda bir yapılır. Son sınav 6 Eylül 2026 günü yapıldı; sonraki sınavın 2028’de olması bekleniyor. Tarih, ÖSYM 2028 takvimini açıklayınca eklenecek. 2026 puanınla açılan kamu ilanlarını İlanlar ekranında takip edebilirsin.",
    "sonUygulama": "2026-09-06",
    "alanlar": null,
    "branslar": null,
@@ -806,7 +806,7 @@
      "girisBelgesi": null,
      "tercih": null,
      "kaynak": "https://www.osym.gov.tr/Sayfa/SinavTakvimi",
-     "aciklama": "KPSS iki yılda bir yapılır; 2027'de yalnız KPSS A Grubu var. 2028 tarihi ÖSYM takviminde açıklanınca eklenecek.",
+     "aciklama": "KPSS iki yılda bir yapılır; 2027’de yalnız KPSS A Grubu var. 2028 tarihi ÖSYM takviminde açıklanınca eklenecek.",
      "oturumlar": null
     }
    ],
@@ -926,12 +926,12 @@
    "kilavuzYili": 2026,
    "notlar": [
     "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
-    "2027'de KPSS Lisans (B grubu) sınavı YOK: 2027 takviminde yalnız '2027-KPSS A Grubu' yer alıyor. Son lisans sınavı 6 Eylül 2026'da yapıldı (sonuç 7 Ekim 2026).",
+    "2027’de KPSS Lisans (B grubu) sınavı YOK: 2027 takviminde yalnız “2027-KPSS A Grubu” yer alıyor. Son lisans sınavı 6 Eylül 2026’da yapıldı (sonuç 7 Ekim 2026).",
     "2026-KPSS sonuçları açıklanmasından itibaren iki yıl geçerli (2026 kılavuzu 1.11). Bir sonraki B grubu lisans sınavının tarihi açıklanmadı.",
-    "2026'da oturum 10.15'te başladı, 130 dakika, 120 soru (GY 60 + GK 60).",
+    "2026’da oturum 10.15’te başladı, 130 dakika, 120 soru (GY 60 + GK 60).",
     "Genel Yetenek ve Genel Kültür alt bölümleri için kılavuz soru sayısı değil yaklaşık ağırlık (%) verir; bu yüzden ders başına soru sayısı gösterilmez.",
     "KPSS: bir testte en az 1 ham puanı (net) olmayan adaya o test için standart puan ve ilgili KPSS puanı hesaplanmaz. KPSS Puanı = 70 + 30·[2(ASP−X)−S]/[2(B−X)−S] (ASP ağırlıklı standart puan, X ortalama, S standart sapma, B en yüksek ASP).",
-    "2026-KPSS Lisans kılavuzunda Eğitim Bilimleri ve ÖABT oturumu yoktur (öğretmenlik için MEB-AGS'ye bakınız)."
+    "2026-KPSS Lisans kılavuzunda Eğitim Bilimleri ve ÖABT oturumu yoktur (öğretmenlik için MEB-AGS’ye bakınız)."
    ]
   },
   {
@@ -940,7 +940,7 @@
    "kisaAd": "KPSS Ön Lisans",
    "kurum": "ÖSYM",
    "yanlisGoturur": 4,
-   "durumNotu": "KPSS iki yılda bir yapılır. Son sınav 4 Ekim 2026 günü yapıldı; sonraki sınavın 2028'de olması bekleniyor. Tarih, ÖSYM 2028 takvimini açıklayınca eklenecek. 2026 puanınla açılan kamu ilanlarını İlanlar ekranında takip edebilirsin.",
+   "durumNotu": "KPSS iki yılda bir yapılır. Son sınav 4 Ekim 2026 günü yapıldı; sonraki sınavın 2028’de olması bekleniyor. Tarih, ÖSYM 2028 takvimini açıklayınca eklenecek. 2026 puanınla açılan kamu ilanlarını İlanlar ekranında takip edebilirsin.",
    "sonUygulama": "2026-10-04",
    "alanlar": null,
    "branslar": null,
@@ -1048,9 +1048,9 @@
    "kilavuzYili": 2026,
    "notlar": [
     "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
-    "2027'de KPSS Ön Lisans sınavı YOK (2027 ÖSYM takviminde yer almıyor). Son sınav 4 Ekim 2026 tarihinde yapıldı (sonuç 30 Ekim 2026; ÖSYM 2026 takvimi).",
+    "2027’de KPSS Ön Lisans sınavı YOK (2027 ÖSYM takviminde yer almıyor). Son sınav 4 Ekim 2026 tarihinde yapıldı (sonuç 30 Ekim 2026; ÖSYM 2026 takvimi).",
     "Sonuçlar açıklanmasından itibaren iki yıl geçerli (2026 kılavuzu 1.11). Bir sonraki sınavın tarihi açıklanmadı.",
-    "2026'da sınav 10.15'te başladı; 130 dakika; Genel Yetenek 60 + Genel Kültür 60 soru.",
+    "2026’da sınav 10.15’te başladı; 130 dakika; Genel Yetenek 60 + Genel Kültür 60 soru.",
     "Genel Yetenek ve Genel Kültür alt bölümleri için kılavuz soru sayısı değil yaklaşık ağırlık (%) verir; bu yüzden ders başına soru sayısı gösterilmez.",
     "KPSS: bir testte en az 1 ham puanı (net) olmayan adaya o test için standart puan ve ilgili KPSS puanı hesaplanmaz. KPSS Puanı = 70 + 30·[2(ASP−X)−S]/[2(B−X)−S] (ASP ağırlıklı standart puan, X ortalama, S standart sapma, B en yüksek ASP).",
     "Konu listesi KPSS Lisans ile aynıdır; kılavuzdaki kapsam tablosu başlık ve yüzde olarak aynı, fark soruların düzeyindedir."
@@ -1062,7 +1062,7 @@
    "kisaAd": "KPSS Ortaöğretim",
    "kurum": "ÖSYM",
    "yanlisGoturur": 4,
-   "durumNotu": "KPSS iki yılda bir yapılır. Son sınav 25 Ekim 2026 günü yapıldı; sonraki sınavın 2028'de olması bekleniyor. Tarih, ÖSYM 2028 takvimini açıklayınca eklenecek. 2026 puanınla açılan kamu ilanlarını İlanlar ekranında takip edebilirsin.",
+   "durumNotu": "KPSS iki yılda bir yapılır. Son sınav 25 Ekim 2026 günü yapıldı; sonraki sınavın 2028’de olması bekleniyor. Tarih, ÖSYM 2028 takvimini açıklayınca eklenecek. 2026 puanınla açılan kamu ilanlarını İlanlar ekranında takip edebilirsin.",
    "sonUygulama": "2026-10-25",
    "alanlar": null,
    "branslar": null,
@@ -1170,9 +1170,9 @@
    "kilavuzYili": 2026,
    "notlar": [
     "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
-    "2027'de KPSS Ortaöğretim sınavı YOK (2027 ÖSYM takviminde yer almıyor). Son sınav 25 Ekim 2026 tarihinde yapıldı (sonuç 19 Kasım 2026; ÖSYM 2026 takvimi).",
+    "2027’de KPSS Ortaöğretim sınavı YOK (2027 ÖSYM takviminde yer almıyor). Son sınav 25 Ekim 2026 tarihinde yapıldı (sonuç 19 Kasım 2026; ÖSYM 2026 takvimi).",
     "Sonuçlar açıklanmasından itibaren iki yıl geçerli (2026 kılavuzu 1.11). Bir sonraki sınavın tarihi açıklanmadı.",
-    "2026'da sınav 10.15'te başladı; 130 dakika; Genel Yetenek 60 + Genel Kültür 60 soru.",
+    "2026’da sınav 10.15’te başladı; 130 dakika; Genel Yetenek 60 + Genel Kültür 60 soru.",
     "Genel Yetenek ve Genel Kültür alt bölümleri için kılavuz soru sayısı değil yaklaşık ağırlık (%) verir; bu yüzden ders başına soru sayısı gösterilmez.",
     "KPSS: bir testte en az 1 ham puanı (net) olmayan adaya o test için standart puan ve ilgili KPSS puanı hesaplanmaz. KPSS Puanı = 70 + 30·[2(ASP−X)−S]/[2(B−X)−S] (ASP ağırlıklı standart puan, X ortalama, S standart sapma, B en yüksek ASP).",
     "Konu listesi KPSS Lisans ile aynıdır; kılavuzdaki kapsam tablosu başlık ve yüzde olarak aynı, fark soruların düzeyindedir."
@@ -2509,7 +2509,7 @@
    "notlar": [
     "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
     "2027 tarihleri ÖSYM 2027 Sınav Takviminden; takvimde saat yok.",
-    "2027-KPSS A Grubu kılavuzu yayımlanmadı; test yapısı 2026-KPSS Lisans kılavuzundan (aynı kılavuz A grubu alan oturumlarını kapsıyor). 2027'de oturum düzeni değişebilir.",
+    "2027-KPSS A Grubu kılavuzu yayımlanmadı; test yapısı 2026-KPSS Lisans kılavuzundan (aynı kılavuz A grubu alan oturumlarını kapsıyor). 2027’de oturum düzeni değişebilir.",
     "Her alan testi 40 soru; süre 50 dakika, İstatistik 60 dakika. Her testin kitapçığı kendi süresi dolunca toplanır.",
     "2026 saatleri: GY-GK 10.15; alan sabah 10.15, öğleden sonra 14.45.",
     "Genel Yetenek ve Genel Kültür alt bölümleri için kılavuz soru sayısı değil yaklaşık ağırlık (%) verir; bu yüzden ders başına soru sayısı gösterilmez.",
@@ -2701,16 +2701,16 @@
       "Korece",
       "Rusça"
      ],
-     "kisa": "Bu alanda ÖABT yok; AGS'ye ek olarak YDS ya da e-YDS puanın sayılır.",
-     "uzun": "2026 MEB-AGS Kılavuzuna göre yabancı dil öğretmenliği adaylarında ÖABT yapılmaz. Onun yerine, o yıl AGS'den önce girilen YDS ya da e-YDS puanı kullanılır (MEB-AGS-P3). Aynı dilde birden çok sonuç varsa en yüksek olan sayılır; dil grubunu AGS başvurusunda seçersin.",
+     "kisa": "Bu alanda ÖABT yok; AGS’ye ek olarak YDS ya da e-YDS puanın sayılır.",
+     "uzun": "2026 MEB-AGS Kılavuzuna göre yabancı dil öğretmenliği adaylarında ÖABT yapılmaz. Onun yerine, o yıl AGS’den önce girilen YDS ya da e-YDS puanı kullanılır (MEB-AGS-P3). Aynı dilde birden çok sonuç varsa en yüksek olan sayılır; dil grubunu AGS başvurusunda seçersin.",
      "kaynak": "2026 MEB-AGS Kılavuzu, madde 1.3 ve 3.10"
     },
     {
      "kod": "yok",
      "ad": "Alanım listede yok",
      "puanTuru": "MEB-AGS-P1",
-     "kisa": "Ayrı alan sınavın yok; AGS'ye hazırlanırsın.",
-     "uzun": "2026 MEB-AGS Kılavuzuna göre ÖABT ya da YDS/e-YDS yapılmayan öğretmenlik alanlarında yalnız AGS puanı (MEB-AGS-P1) esas alınır. Alanının 17 ÖABT alanı ile 11 yabancı dil arasında olmadığından eminsen bunu seç; ders listen AGS'nin 6 bölümünden oluşur.",
+     "kisa": "Ayrı alan sınavın yok; AGS’ye hazırlanırsın.",
+     "uzun": "2026 MEB-AGS Kılavuzuna göre ÖABT ya da YDS/e-YDS yapılmayan öğretmenlik alanlarında yalnız AGS puanı (MEB-AGS-P1) esas alınır. Alanının 17 ÖABT alanı ile 11 yabancı dil arasında olmadığından eminsen bunu seç; ders listen AGS’nin 6 bölümünden oluşur.",
      "kaynak": "2026 MEB-AGS Kılavuzu, madde 3.1"
     }
    ],
@@ -3131,7 +3131,7 @@
       "yds": "YDS / e-YDS puanı"
      },
      "birim": "yuzde",
-     "not": "İlgili yılda AGS'den önce yapılan YDS/e-YDS sonucu kullanılır (en yüksek puan).",
+     "not": "İlgili yılda AGS’den önce yapılan YDS/e-YDS sonucu kullanılır (en yüksek puan).",
      "kaynak": "https://dokuman.osym.gov.tr/web/2026/7/basvuru-kilavuzu-p9djhk-30105733.pdf"
     }
    ],
@@ -3155,13 +3155,13 @@
    "kilavuzYili": 2026,
    "notlar": [
     "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
-    "Geç başvuru: 6 Nisan 2027. Takvimde saat yok. 2026'da AGS 10.15, ÖABT 14.45 (aynı gün, 26 Temmuz 2026).",
-    "AGS'nin 6 konusu ayrı alt test olarak standart puana çevrilir. Kılavuz alt konular için soru sayısı değil yaklaşık yüzde verir.",
-    "AGS'de en az 1 ham puanı (net) olmayan adaya hiçbir sınav puanı hesaplanmaz. Sınav puanı 100 üzerinden dönüştürülür.",
+    "Geç başvuru: 6 Nisan 2027. Takvimde saat yok. 2026’da AGS 10.15, ÖABT 14.45 (aynı gün, 26 Temmuz 2026).",
+    "AGS’nin 6 konusu ayrı alt test olarak standart puana çevrilir. Kılavuz alt konular için soru sayısı değil yaklaşık yüzde verir.",
+    "AGS’de en az 1 ham puanı (net) olmayan adaya hiçbir sınav puanı hesaplanmaz. Sınav puanı 100 üzerinden dönüştürülür.",
     "2026 KPSS kılavuzunda Eğitim Bilimleri ve ÖABT oturumları yok; ÖABT, MEB-AGS kapsamında uygulanıyor.",
-    "ÖABT artık KPSS oturumu değil; ÖSYM takviminde 'MEB-AGS-ÖABT' adıyla yer alıyor. 2027'de AGS 8 Mayıs, ÖABT 9 Mayıs (ayrı günler); 2026'da ikisi aynı gün yapılmıştı (26 Temmuz 2026, ÖABT 14.45).",
-    "ÖABT'de en az 1 ham puanı olmayan adaya ilgili standart puan hesaplanmaz. AGS puanları bir sonraki sınavın sonuçları açıklanana kadar geçerlidir (2026 kılavuzu 1.4).",
-    "ÖABT'ye yalnız kendi alanında test bulunan adaylar girer (17 alan). ÖABT ya da YDS/e-YDS kullanılmayan alanlarda MEB-AGS-P1 puanı esas alınır.",
+    "ÖABT artık KPSS oturumu değil; ÖSYM takviminde “MEB-AGS-ÖABT” adıyla yer alıyor. 2027’de AGS 8 Mayıs, ÖABT 9 Mayıs (ayrı günler); 2026’da ikisi aynı gün yapılmıştı (26 Temmuz 2026, ÖABT 14.45).",
+    "ÖABT’de en az 1 ham puanı olmayan adaya ilgili standart puan hesaplanmaz. AGS puanları bir sonraki sınavın sonuçları açıklanana kadar geçerlidir (2026 kılavuzu 1.4).",
+    "ÖABT’ye yalnız kendi alanında test bulunan adaylar girer (17 alan). ÖABT ya da YDS/e-YDS kullanılmayan alanlarda MEB-AGS-P1 puanı esas alınır.",
     "Yabancı dil öğretmenliklerinde ÖABT yerine YDS/e-YDS puanı kullanılır (MEB-AGS-P3): Almanca, Arapça, Çince, Farsça, Fransızca, İngilizce, İspanyolca, İtalyanca, Japonca, Korece, Rusça."
    ]
   },
@@ -3338,9 +3338,9 @@
    "kilavuzYili": 2026,
    "notlar": [
     "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
-    "2027'de üç oturum var (ALES/1, /2, /3). Takvimde saat yok; 2026'da 10.15, 150 dakika.",
+    "2027’de üç oturum var (ALES/1, /2, /3). Takvimde saat yok; 2026’da 10.15, 150 dakika.",
     "Net: doğru − yanlış/4 (kılavuz 3.9). ALES Puanı = 70 + 30·[2(AP−X)−S]/[2(B−X)−S]; 100 üzerinden.",
-    "Sonuçlar 5 yıl geçerli. En az puan: lisansüstü programlara başvuruda ilgili puan türünde en az 55 (tezsiz YL'de senato daha düşük belirleyebilir); lisans diplomasıyla doktoraya en az 80; öğretim/araştırma görevlisi kadroları için en az 70 (2026-ALES kılavuzu 1.5–1.7)."
+    "Sonuçlar 5 yıl geçerli. En az puan: lisansüstü programlara başvuruda ilgili puan türünde en az 55 (tezsiz YL’de senato daha düşük belirleyebilir); lisans diplomasıyla doktoraya en az 80; öğretim/araştırma görevlisi kadroları için en az 70 (2026-ALES kılavuzu 1.5–1.7)."
    ]
   },
   {
@@ -3475,7 +3475,7 @@
    "kilavuzYili": 2026,
    "notlar": [
     "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
-    "Takvimde saat yok; 2026'da 10.15, 135 dakika, 100 soru.",
+    "Takvimde saat yok; 2026’da 10.15, 135 dakika, 100 soru.",
     "Net: doğru − yanlış/4. DGS puanının hesaplanması için sayısal ve sözel bölümlerin her ikisinden de en az 1 ham puan gerekir (2026 kılavuzu 4.3). Sonuç yalnız o yılın yerleştirmesinde geçerlidir (1.6)."
    ]
   },
@@ -3850,10 +3850,10 @@
    "kilavuzYili": 2026,
    "notlar": [
     "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
-    "Yanlış doğruyu GÖTÜRMEZ: 'yalnız doğru cevaplar dikkate alınacak, yanlış cevaplar dikkate alınmayacaktır' (YDS kılavuzu 3.8; e-YDS kılavuzu 3.6).",
-    "2027'de kâğıt YDS iki kez (YDS/1 ve YDS/2). Takvimde saat yok; 2026'da 10.15, 180 dakika.",
+    "Yanlış doğruyu GÖTÜRMEZ: “yalnız doğru cevaplar dikkate alınacak, yanlış cevaplar dikkate alınmayacaktır” (YDS kılavuzu 3.8; e-YDS kılavuzu 3.6).",
+    "2027’de kâğıt YDS iki kez (YDS/1 ve YDS/2). Takvimde saat yok; 2026’da 10.15, 180 dakika.",
     "e-YDS: 2027 takviminde 12 oturum listeli (2027/1–12). e-YDS 80 soru, 180 dakika, 13.45 (2026 e-YDS kılavuzu); takvimde sonuç tarihi sınavla aynı gün görünüyor. Yalnız 2027/12 için saat takvimde yazılı.",
-    "e-YDS'de merkezlerin kapasitesi dolunca başvuru süresi bitmese de ödeme alınmaz (2026 e-YDS kılavuzu 2.2).",
+    "e-YDS’de merkezlerin kapasitesi dolunca başvuru süresi bitmese de ödeme alınmaz (2026 e-YDS kılavuzu 2.2).",
     "Gereken puanı ve geçerlilik süresini puanı isteyen kurum belirler (2026 YDS kılavuzu 1.15). Doçentlik ve doktora için en az 55, TUS/DUS/EUS için en az 50 puan istenir (1.2, 1.5).",
     "Soru türü başına soru sayısı kılavuzda yazmaz; bu yüzden ders başına soru sayısı gösterilmez.",
     "Konu listesi yalnız İngilizce için hazırlanmıştır."
@@ -4075,9 +4075,9 @@
    "notlar": [
     "Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.",
     "Sınavı ÖSYM uygular. Bu, birinci seçim aşamasıdır; sonuç yalnız sınavın yapıldığı yıl için geçerlidir (2026 kılavuzu 1.4).",
-    "Takvimde saat yok; 2026'da 10.15, 165 dakika, 120 soru.",
+    "Takvimde saat yok; 2026’da 10.15, 165 dakika, 120 soru.",
     "Net: doğru − yanlış/4; standart puan tüm adayların ham puanlarından.",
-    "Sabit baraj yok: 2. seçim aşamasına çağrı taban puanını MSB belirler; ayrıca harp okulları için aynı yıl YKS'de TYT+AYT'ye, astsubay MYO için TYT'ye girmek zorunlu (2026 kılavuzu)."
+    "Sabit baraj yok: 2. seçim aşamasına çağrı taban puanını MSB belirler; ayrıca harp okulları için aynı yıl YKS’de TYT+AYT’ye, astsubay MYO için TYT’ye girmek zorunlu (2026 kılavuzu)."
    ]
   }
  ]

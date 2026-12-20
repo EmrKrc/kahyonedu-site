@@ -177,7 +177,7 @@
     var tarih = KENAR.test(String(r.t || '')) ? ' · ' + T.trTarih(r.t, { yil: true }) : '';
     k.appendChild(el('p', { class: 'ikincil' }, 'Son yaptığın' + tarih + '. Bir puan ya da tanı değildir; ilgi zamanla değişebilir.'));
     if (!r.a.length) {
-      k.appendChild(ui.neden('Bu sefer belirgin bir ilgi çıkmadı; bu da olur.', '“Emin değilim” dediğin madde çok olabilir. Birkaç hafta sonra yeniden deneyebilirsin.', { ad: 'Ne yapabilirim?' }));
+      k.appendChild(ui.neden('Yanıtların belirgin bir alan göstermiyor; bu da olur.', '“Emin değilim” dediğin madde çok olabilir. Birkaç hafta sonra yeniden deneyebilirsin.', { ad: 'Ne yapabilirim?' }));
     } else {
       k.appendChild(el('p', 'En çok ilgi duyduğun alanlar:'));
       k.appendChild(el('ul', { class: 'gy-liste' }, r.a.map(alanSatiri).filter(Boolean)));

@@ -144,7 +144,7 @@
         ui.pencere({ baslik: 'Haftayı böl', icerik: icerik, eylemler: [{ ad: 'Tamam', tur: 'ana' }] });
         return;
       }
-      var yuzde = el('li', ui.simge('oksag', { boyut: 18 }), el('span', el('b', h.hafta + ' hafta kaldı: '), 'yeni konu %' + h.paylar[0] + ', tekrar %' + h.paylar[1] + ', deneme %' + h.paylar[2] + ' olacak şekilde hafifçe kaydırıldı.'));
+      var yuzde = el('li', ui.simge('oksag', { boyut: 18 }), el('span', el('b', (h.gun !== null && h.gun !== undefined ? h.gun + ' gün kaldı: ' : h.hafta + ' hafta kaldı: ')), 'yeni konu %' + h.paylar[0] + ', tekrar %' + h.paylar[1] + ', deneme %' + h.paylar[2] + ' olacak şekilde hafifçe kaydırıldı.'));
       icerik = [
         ui.neden('Bu haftaya küçük bloklar eklenir; planın değişmez.', 'Bloklar yalnız bu hafta geçerlidir, hafta bitince kendiliğinden kalkar. Dinlenme günlerin, müsait olmadığın günler, dışarıdan derslerin ve vardiyan korunur. Onaylamadan hiçbir şey yazılmaz; geri alabilirsin.', { ad: 'Planım değişir mi?' }),
         el('ul', { class: 'madde-liste' }, h.bloklar.map(function (b) { return el('li', ui.simge('arti', { boyut: 18 }), el('span', el('b', T.gunAd(b.iso) + ': '), blokYaz(b))); })),

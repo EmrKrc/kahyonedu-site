@@ -56,6 +56,14 @@
     return 'Yeni haftada tek hedef koy: çalıştığın gün sayısını bir artır. Gün sayısı, uzun bir günden daha çok işe yarar.';
   }
 
+  /* Haftanın adı seçime göre: Bu hafta · Geçen hafta · "14–20 Aralık haftasında" */
+  function haftaAd(hb) {
+    var bu = T.haftaBasi(T.bugun());
+    if (hb === bu) return 'Bu hafta';
+    if (hb === T.ekle(bu, -7)) return 'Geçen hafta';
+    var a = T.cozumle(hb), b = T.cozumle(T.ekle(hb, 6));
+    return a.getMonth() === b.getMonth() ? a.getDate() + '–' + b.getDate() + ' ' + T.AY[b.getMonth()] + ' haftasında' : a.getDate() + ' ' + T.AY[a.getMonth()] + ' – ' + b.getDate() + ' ' + T.AY[b.getMonth()] + ' haftasında';
+  }
   function aralikYaz(o) { return T.trTarih(o.hb) + ' – ' + T.trTarih(o.bit, { yil: true }); }
 
   /* Paylaşılacak düz metin (yalnız sayılar ve öneri) */
@@ -95,16 +103,16 @@
     var bos = o.dk <= 0 && !o.soru && !o.konu && !o.biten.length;
     if (bos) {
       /* Boş hafta: sıfırlarla dolu tablo yerine tek cümle davet + tek düğme */
-      kart.appendChild(ui.davet({ simge: 'filiz', metin: 'Bu hafta kayıt yok. Yeni hafta temiz bir sayfa.', eylem: CM.ekran.var('bugun') ? { ad: 'Bugüne git', simge: 'oksag', tikla: function () { CM.ekran.git('bugun'); } } : null }));
+      kart.appendChild(ui.davet({ simge: 'filiz', metin: haftaAd(o.hb) + ' kayıt yok. Yeni hafta temiz bir sayfa.', eylem: CM.ekran.var('bugun') ? { ad: 'Bugüne git', simge: 'oksag', tikla: function () { CM.ekran.git('bugun'); } } : null }));
     } else {
-      kart.appendChild(el('p', null, 'Bu hafta ' + (o.gun ? o.gun + ' gün, ' : '') + T.dkYaz(o.dk) + ' çalıştın. Bu emeğin hepsi birikiyor.'));
+      kart.appendChild(el('p', null, haftaAd(o.hb) + ' ' + (o.gun ? o.gun + ' gün, ' : '') + T.dkYaz(o.dk) + ' çalıştın. Bu emeğin hepsi birikiyor.'));
     }
     if (!bos) kart.appendChild(el('div', { class: 'kr-izgara' },
       kutu('Çalışma süresi', T.dkYaz(o.dk), o.gun + ' gün'),
       kutu('Çözülen soru', say(o.soru), o.test ? o.test + ' test' : 'test kaydı yok'),
       kutu('Konu', say(o.konu), 'çalıştığın ya da tekrar ettiğin'),
       kutu('Biten kaynak', say(o.biten.length), o.kapananYanlis ? o.kapananYanlis + ' yanlış kapandı' : null)));
-    if (o.biten.length) kart.appendChild(ui.kutu('iyi', 'Bu hafta bitirdiğin kaynak', o.biten.map(function (k) { return '“' + k.ad + '”'; }).join(', ') + '. Emeğine sağlık.'));
+    if (o.biten.length) kart.appendChild(ui.kutu('iyi', haftaAd(o.hb) + ' bitirdiğin kaynak', o.biten.map(function (k) { return '“' + k.ad + '”'; }).join(', ') + '. Emeğine sağlık.'));
     if (o.dersler.length) {
       var en = o.dersler[0].dk || 1;
       kart.appendChild(el('div', { class: 'yigin sik', role: 'group', 'aria-label': 'Derslere göre süre' }, o.dersler.slice(0, 4).map(function (d) {
@@ -147,7 +155,7 @@
     if (!(o.dk > 0) && !o.soru) return null;   /* o hafta hiç kayıt yoksa "karnen hazır" deme (yeni profilde yanıltıcı) */
     return el('section', { class: 'kart vurgu b-karne', 'aria-label': 'Haftalık karne' },
       ui.baslik('grafik', 'Haftalık karnen hazır'),
-      el('p', null, o.dk > 0 ? 'Bu hafta ' + T.dkYaz(o.dk) + ' çalıştın' + (o.soru ? ', ' + o.soru + ' soru çözdün' : '') + '. Tamamına bak, gelecek haftaya tek öneriyi gör.' : 'Haftanı tek bakışta görmek için karneni aç.'),
+      el('p', null, o.dk > 0 ? haftaAd(hb) + ' ' + T.dkYaz(o.dk) + ' çalıştın' + (o.soru ? ', ' + o.soru + ' soru çözdün' : '') + '. Tamamına bak, gelecek haftaya tek öneriyi gör.' : 'Haftanı tek bakışta görmek için karneni aç.'),
       el('div', { class: 'dugmeler' },
         ui.dugme('Karneyi aç', { tur: 'ana', simge: 'grafik', tikla: function () { seciliHafta = hb; CM.ekran.git('karne'); } }),
         ui.dugme('Şimdi değil', { tur: 'sade', tikla: function () { V.hizli.koy(GIZLI, hb); CM.ekran.yenile(); } })));

@@ -18,7 +18,7 @@
   /* Türkçe harfe duyarsız arama anahtarı. */
   function norm(s) {
     return String(s == null ? '' : s).toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
-      .replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[âà]/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u').replace(/\s+/g, ' ').trim();
+      .replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[âà]/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u').replace(/[’‘'`]/g, '').replace(/\s+/g, ' ').trim();
   }
   takip.norm = norm;
   function kisaOturum(ad) { return String(ad || '').split(' · ')[0].split(' – ')[0].trim(); }

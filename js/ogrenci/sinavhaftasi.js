@@ -148,12 +148,12 @@
     var k = V.al('kaygi', null), metin = ui.metinAlani({ satir: 5, en: 1500, deger: k && k.metin ? k.metin : '', yer: 'Sınavla ilgili aklını kurcalayanları buraya yazabilirsin…' });
     var kart = ui.kart(ui.baslik('not', 'Kaygını yaz (isteğe bağlı)'),
       el('p', 'İçindekileri yazmak bazı kişilere iyi gelir. Denemek istersen alan senin.'),
-      ui.alan('Yazdıkların', metin, { ipucu: 'Yalnız bu cihazda durur. Kimseyle paylaşılmaz, özete girmez. İstediğin zaman silersin.' }),
+      ui.alan('Yazdıkların', metin, { ipucu: 'Senin cihazlarında kalır; bağlı cihazların varsa kilitli gider, yedeğe girer. Kimseyle paylaşılmaz, özete girmez. İstediğin zaman silersin.' }),
       el('div', { class: 'dugmeler' },
         ui.dugme('Kaydet', { tur: 'ana', tikla: function () {
           var m = metin.value.trim();
           if (!m) { return V.koy('kaygi', undefined).then(function () { ui.bildir('Boş olduğu için bir şey saklanmadı.'); }); }
-          return V.koy('kaygi', { metin: m.slice(0, 1500), tarih: T.bugun() }).then(function () { ui.bildir('Kaydedildi. Yalnız bu cihazda.'); });
+          return V.koy('kaygi', { metin: m.slice(0, 1500), tarih: T.bugun() }).then(function () { ui.bildir('Kaydedildi. Kimseyle paylaşılmaz.'); });
         } }),
         ui.dugme('Sil', { tur: 'sade', simge: 'cop', tikla: function () {
           if (!V.al('kaygi', null) && !metin.value.trim()) return;

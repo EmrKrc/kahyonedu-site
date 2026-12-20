@@ -25,15 +25,19 @@
   var CEVAP = [{ d: 2, ad: 'Hoşlanırım' }, { d: 1, ad: 'Emin değilim' }, { d: 0, ad: 'Hoşlanmam' }];
 
   /* cevaplar: 30 elemanlı dizi (0|1|2) → {a: en çok ilgi duyulan 2–3 alan kodu | [] (belirgin ilgi çıkmadıysa)}.
-     Kural: alan toplamı 0–10. En yüksek iki alan, toplamı en az 4 ise girer; üçüncü, ikinciyle eşitse ya da bir fark içindeyse ve en az 4 ise girer.
-     Hepsi 4'ün altındaysa ya da en yüksek alan "hoşlanmam"larla eşitse belirgin ilgi çıkmaz (zorla sonuç üretilmez). */
+     Kural: alan toplamı 0–10 (Hoşlanırım 2 · Emin değilim 1 · Hoşlanmam 0). Bir alan girmek için toplamı en az 4 olmalı VE en az iki maddede "Hoşlanırım" denmiş olmalı
+     ("Emin değilim"ler tek başına ilgi sayılmaz). Alanlar arasında ayırt edici fark yoksa (en yüksek ile en düşük arası 3'ten az) belirgin ilgi çıkmaz.
+     En çok 3 alan; üçüncü ve dördüncü eşitse eşit olanlar listeye alınmaz (sıra kod sırasına göre verilmez). Zorla sonuç üretilmez. */
   function hesapla(cevaplar) {
-    var top = {}, sira;
-    KODLAR.forEach(function (k) { top[k] = 0; });
-    MADDELER.forEach(function (m, i) { top[m.alan] += (cevaplar[i] === 2 ? 2 : cevaplar[i] === 1 ? 1 : 0); });
+    var top = {}, hos = {}, sira, i;
+    KODLAR.forEach(function (k) { top[k] = 0; hos[k] = 0; });
+    MADDELER.forEach(function (m, i) { var c = cevaplar[i]; top[m.alan] += (c === 2 ? 2 : c === 1 ? 1 : 0); if (c === 2) hos[m.alan]++; });
+    var yuksek = Math.max.apply(null, KODLAR.map(function (k) { return top[k]; })), dusuk = Math.min.apply(null, KODLAR.map(function (k) { return top[k]; }));
+    if (yuksek - dusuk < 3) return { a: [] };
     sira = KODLAR.slice().sort(function (x, y) { return top[y] - top[x] || KODLAR.indexOf(x) - KODLAR.indexOf(y); });
-    var a = sira.filter(function (k, i) { return i < 2 ? top[k] >= 4 : top[k] >= 4 && top[sira[1]] - top[k] <= 1; }).slice(0, 3);
-    return { a: a };
+    var a = sira.filter(function (k, i) { return top[k] >= 4 && hos[k] >= 2 && (i < 2 || top[sira[1]] - top[k] <= 1); });
+    if (a.length > 3) { var e = top[a[2]]; a = a.filter(function (k) { return top[k] !== e; }); }
+    return { a: a.slice(0, 3) };
   }
 
   function oku() { var x = CM.veri && CM.veri.al ? CM.veri.al('ilgi', null) : null; return x && typeof x === 'object' && Array.isArray(x.a) ? x : null; }

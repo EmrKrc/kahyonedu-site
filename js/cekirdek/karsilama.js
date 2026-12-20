@@ -16,13 +16,13 @@
 
   /* Sınav grupları: uygulamadaki gerçek listeye göre (veri/sinavlar.json programları). Tarih yazılmaz; tarihler uygulamada ÖSYM ve MEB takviminden gelir. */
   var SINAVLAR = [
-    { ad: 'KPSS', alt: 'Lisans · Ön lisans · Ortaöğretim · A grubu', m: 'Genel Yetenek–Genel Kültür konuları; A grubunda branşına göre. Kamu ilanlarını profiline göre süzer.' },,
-    { ad: 'YKS', alt: 'TYT · AYT · YDT', m: 'Sayısal, Eşit Ağırlık, Sözel ve Dil alanlarına göre konu listeleri. Dört yanlış bir doğruyu götürür.' },,
-    { ad: 'LGS', alt: '8. sınıf', m: 'Altı dersin konu listesi. Üç yanlış bir doğruyu götürür; net buna göre hesaplanır.' },,
-    { ad: 'ALES', alt: 'ALES/1 · ALES/2 · ALES/3', m: 'Konu listeleri ve yaklaşan ALES döneminin tarihine geri sayım.' },,
-    { ad: 'DGS', alt: 'Dikey Geçiş Sınavı', m: 'Konu listeleri ve sınav tarihine geri sayım.' },,
-    { ad: 'YDS', alt: 'YDS · e-YDS', m: 'Yanlış doğruyu götürmez; net buna göre hesaplanır. İki sınavın tarihi takvimde.' },,
-    { ad: 'AGS', alt: 'MEB-AGS · AGS-ÖABT', m: 'Branşına göre konu listeleri; iki sınavın tarihi de takvimde.' },,
+    { ad: 'KPSS', alt: 'Lisans · Ön lisans · Ortaöğretim · A grubu', m: 'Genel Yetenek–Genel Kültür konuları; A grubunda branşına göre. Kamu ilanlarını profiline göre süzer.' },
+    { ad: 'YKS', alt: 'TYT · AYT · YDT', m: 'Sayısal, Eşit Ağırlık, Sözel ve Dil alanlarına göre konu listeleri. Dört yanlış bir doğruyu götürür.' },
+    { ad: 'LGS', alt: '8. sınıf', m: 'Altı dersin konu listesi. Üç yanlış bir doğruyu götürür; net buna göre hesaplanır.' },
+    { ad: 'ALES', alt: 'ALES/1 · ALES/2 · ALES/3', m: 'Konu listeleri ve yaklaşan ALES döneminin tarihine geri sayım.' },
+    { ad: 'DGS', alt: 'Dikey Geçiş Sınavı', m: 'Konu listeleri ve sınav tarihine geri sayım.' },
+    { ad: 'YDS', alt: 'YDS · e-YDS', m: 'Yanlış doğruyu götürmez; net buna göre hesaplanır. İki sınavın tarihi takvimde.' },
+    { ad: 'AGS', alt: 'MEB-AGS · AGS-ÖABT', m: 'Branşına göre konu listeleri; iki sınavın tarihi de takvimde.' },
     { ad: 'MSÜ', alt: 'Millî Savunma Üniversitesi', m: 'Askerî öğrenci aday belirleme sınavı için konu listeleri ve geri sayım.' }
   ];
 
@@ -98,7 +98,7 @@
     { kod: 'ogretmen', ad: 'Öğretmenim', baslik: 'Öğretmen için', ozet: 'Öğretmen: öğrencilerin paylaştığı özetlerle sınıfın gidişatını, öğrenci paylaşmayı seçtiyse güçlü yanlarını ve ilgi alanlarını görür, isteğe bağlı ek çalışma önerir.', m: [
       { t: 'Öğrencilerin paylaştığı özetlerle sınıfın gidişatını tek tabloda görürsünüz; güçlü yanlar ve ilgi alanları, öğrenci paylaşmayı seçtiyse görünür. Öğrenciler birbirinin bilgisini görmez.' },
       { t: 'İsteğe bağlı ek çalışma önerirsiniz; öğrencinin Bugün ekranında görünür. Bu, okulun resmî ödevinin yerine geçmez.' },
-      { t: 'Sınıf ya da tek öğrenci açma ve öğrencilere ek çalışma önerme.' }
+      { t: 'Sınıf ya da tek öğrenci açarsınız, öğrencilere ek çalışma önerirsiniz.' }
     ] },
     { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', ozet: 'Okul yöneticisi: öğretmen ekranı ücretsiz ve reklamsız; öğrenci bilgisi satılmaz. Öğretmen ekranı hesap istemez.', m: [
       { t: 'Öğretmen ekranı hesap istemez; öğretmenin kimliği doğrulanmaz. Öğrenci, özetini yalnız tanıdığı öğretmene gönderir.' },
@@ -115,7 +115,7 @@
       { q: 'Kayıtlarım nerede durur? Telefonumu değiştirirsem ne olur?', a: 'Kayıtların bu cihazda, tarayıcının içinde durur. Telefon değiştireceksen eski telefonda Ayarlar › Verin › “Yedek al” ile bir dosya indir, yenisinde “Yedekten geri yükle” de. Ya da Ayarlar › Cihazlarım ile cihazlarını bağla: kayıtların kilitli gider, biz içini okuyamayız.' },
       { q: 'İnternet olmadan çalışır mı?', a: 'Bir kez açtıktan sonra çoğu bölüm internetsiz de açılır. Masanın dosyaları sıkıştırılmış hâliyle toplam yaklaşık 1,5 MB tutar; tarayıcı bunları ilk açılışta, internetsiz de açılabilsin diye cihaza kaydeder ve sonraki açılışlarda yeniden indirmez. Video ve resmî sayfa bağlantıları internet ister.' },
       { q: 'Hangi sınavı seçeceğim? Sonra değiştirebilir miyim?', a: 'İlk açılışta hazırlandığın sınavı seçersin; istersen bu adımı atlarsın. Ayarlar’dan istediğin zaman değiştirirsin.' },
-      { q: 'Sınav kaygısı ve uyku için bir şey var mı?', a: 'Evet. “Sınav haftası ve uyku” sayfasında sade öneriler, isteğe bağlı bir kaygı notu (cihazında kalır, istediğinde silersin) ve sınav sabahı listesi var. Gece geç çalışırken seni bir kez, yargılamadan hatırlatır. Bugün ekranından ya da Daha menüsünden ulaşırsın.' },
+      { q: 'Sınav kaygısı ve uyku için bir şey var mı?', a: 'Evet. “Sınav haftası ve uyku” sayfasında sade öneriler, isteğe bağlı bir kaygı notu (senin cihazlarında kalır, kimseyle paylaşılmaz, istediğinde silersin) ve sınav sabahı listesi var. Gece geç çalışırken seni bir kez, yargılamadan hatırlatır. Bugün ekranından ya da Daha menüsünden ulaşırsın.' },
       { q: 'Ücreti var mı?', a: 'Hayır, ücretsiz. Hesap açman gerekmez, reklam yok.' },
       { q: 'Güçlü yanlarım ve “Kendini tanı” bir test mi?', a: 'Hayır. Kendini tanıma aracıdır; doğru ya da yanlış cevap yok, puan da yok. Güçlü yanların yalnız kendi kayıtlarından çıkar. Kesin yönlendirme için rehber öğretmenle konuş.' },
       { q: 'Güçlü yanlarımı ve ilgi alanlarımı kim görür?', a: 'Sen. Özet bağlantısı hazırlarsan, bağlantıyı açan kişi de görür. 18 yaşından küçüksen ya da yaşını belirtmediysen bu bölümler kapalı başlar; yalnız sen açarsan gider. 18 yaşındaysan ya da büyüksen çıkarabilirsin. Notların hiçbir zaman gitmez.' },
@@ -123,7 +123,7 @@
       { q: 'Günde ne kadar çalışmalıyım?', a: 'Bunu sen belirlersin. İlk gün günlük hedefini yazarsın; Plan ekranı haftalık vaktini derslere dengeli dağıtır ve yaşına göre fazla yüklemez. Haftada bir dinlenme günü de önerilir.' },
       { q: 'Bir gün çalışamazsam ne olur?', a: 'Hiçbir şey kaybolmaz; puan düşmez, kimse uyarılmaz. Ertesi gün Bugün ekranı kaldığın yerden önerir, tekrar sırası gelen konular sıraya girer. İçinden gelmeyen bir günde “Yalnız 5 dakika” ile başlayabilirsin.' },
       { q: 'Sohbet uygulamalarından farkı ne?', a: 'Masa, sınav tarihine ve konu listene göre her gün ne çalışacağını düzenler; konu, test, deneme ve tekrar kayıtların tek yerde birikir. Hesap gerekmez, kayıtlar cihazında kalır; istersen veline ve öğretmenine gösterirsin. Tarihler ve kurallar resmî kaynaktan gelir; masa soru çözmez, tahmin yürütmez. Alıştırma soruları Kahyon’un hazırladığı, çıkmış soru olmayan örneklerdir. Sohbet uygulamalarını yasaklamıyoruz: masada düzen ve takip vardır.' },
-      { q: 'Müfredata uygun mu?', a: 'Konu listeleri ÖSYM kılavuzlarına ve MEB öğretim programlarına göre hazırlandı. LGS için MEB, 2026-2027’de 8. sınıflarda mevcut programın sürdüğünü duyurdu; 2027 LGS bu programa göre yapılıyor ve masadaki liste de ona göre. Yeni Maarif Modeli’ne geçiş resmî takvime göre güncellenecek. Son söz her zaman MEB ve ÖSYM’nin resmî duyurusudur.' },
+      { q: 'Müfredata uygun mu?', a: 'Konu listeleri ÖSYM kılavuzlarına ve MEB öğretim programlarına göre hazırlandı. LGS için MEB’in 26 Kasım 2026’da yayımladığı örnek sorular 8. sınıf öğretim programlarındaki konu ve kazanımlara göre hazırlandı; masadaki liste de ona göre. Yeni Maarif Modeli’ne geçiş resmî takvime göre güncellenecek. Son söz her zaman MEB ve ÖSYM’nin resmî duyurusudur.' },
       { q: 'Telefonuma uygulama gibi kurabilir miyim?', a: 'Evet. ' + MAGAZA_KISA + ' Adımlar ana sayfadaki “Telefonuna ekle” bölümünde.' }
     ],
     yetiskin: [
@@ -150,7 +150,7 @@
     ],
     ogretmen: [
       { q: 'Öğrencim tabloma nasıl eklenir?', a: 'Öğretmen ekranında sınıf oluşturursunuz. Öğrenci kendi masasında “Paylaş › Öğretmenime” ile bağlantı ya da karekod hazırlar; siz açınca öğrenci sınıfınıza eklenir. Bağlantı göndermeyen öğrenci eklenmez.' },
-      { q: 'Ek çalışma nasıl öneririm? Bu bir ödev mi?', a: 'Öğretmen ekranında ek çalışma hazırlayınca bir karekod ve bağlantı oluşur; sınıfta karekodu gösterirsiniz, isteyen öğrenci okutur ve çalışma Bugün ekranında görünür. Bitirdiğinde sonraki özetinde size yansır. Bu, okulun resmî ödevi değildir. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; mesajlaşma grubundan ek çalışma gönderilmez (MEB 2026-2027 genelgesi).' },
+      { q: 'Ek çalışma nasıl öneririm? Bu bir ödev mi?', a: 'Öğretmen ekranında ek çalışma hazırlayınca bir karekod ve bağlantı oluşur; sınıfta karekodu gösterirsiniz, isteyen öğrenci okutur ve çalışma Bugün ekranında görünür. Bitirdiğinde sonraki özetinde size yansır. Bu, okulun resmî ödevi değildir. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.' },
       { q: 'Öğrencilerin özel bilgilerini görür müyüm?', a: 'Hayır. Yalnız öğrencinin sizinle paylaşmayı seçtiği özeti görürsünüz: çalışma süreleri, konu, test ve deneme özetleri gibi. Okulu, telefonu ve notları özette yer almaz; öğrenciyi masasına yazdığı adla ya da sizin verdiğiniz adla görürsünüz.' },
       { q: 'Güçlü yanları ve ilgi alanlarını nerede görürüm?', a: 'Öğrenci özetini size paylaşınca, sınıf tablosunda “İlgi alanları” sütununda ve öğrencinin sayfasında “Güçlü yanlar” ile “İlgi alanları” kartlarında. 18 yaşından küçük ya da yaşını belirtmemiş öğrencide bu bölümler kapalı başlar; son özetinde açmadıysa görünmez.' },
       { q: 'Ücret var mı?', a: 'Ücretsiz. Öğretmen ekranı hesap ve reklam içermez.' },
@@ -160,7 +160,7 @@
       { q: 'Birden fazla sınıfım var, olur mu?', a: 'Evet. İstediğiniz kadar sınıf açarsınız; her sınıfın öğrencileri ve ek çalışmaları ayrı durur.' },
       { q: 'Öğrenci özet göndermeyi bırakırsa ne olur?', a: 'Tabloda bir süredir özet gelmediği görünür. Paylaşım öğrencinin kararıdır; onu zorlayamazsınız, ama sınıfta nazikçe hatırlatabilirsiniz.' },
       { q: 'Sınıf tablosunu dışa aktarabilir miyim?', a: 'Evet. Tabloyu kopyalayıp bir hesap tablosuna yapıştırabilir ya da öğretmen ekranından yedek alabilirsiniz.' },
-      { q: 'Öğrencilerle mesajlaşabilir miyim?', a: 'Hayır, mesajlaşma bilerek yoktur. Öğrenciler de birbirine özel mesaj atamaz. İletişim okulun resmî kanalından sürer; MEB genelgesi de mesajlaşma grubundan ödev gönderilmemesini ister.' }
+      { q: 'Öğrencilerle mesajlaşabilir miyim?', a: 'Hayır, mesajlaşma bilerek yoktur. Öğrenciler de birbirine özel mesaj atamaz. İletişim okulun resmî kanalından sürer; MEB’in 2026-2027 genelgesi de ödevde Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister.' }
     ],
     yonetici: [
       { q: 'Okulumuzda nasıl kullanılır?', a: 'Öğrenciler adresi kendi telefon ya da bilgisayarından açar; kurulum, okul sunucusu ya da hesap gerekmez. Öğretmenler ayrı bir ekran kullanır; veliler çocuklarından gelen bağlantıyla bakar.' },
@@ -169,7 +169,7 @@
       { q: 'Kurumsal anlaşma ya da ödeme gerekir mi?', a: 'Öğretmen ekranı ücretsizdir; okul için sözleşme, kayıt ya da ödeme yoktur. Öğrenci masası da ücretsiz.' },
       { q: 'Rehber öğretmenlerimiz güçlü yanları ve ilgi alanlarını nasıl kullanır?', a: 'Öğrenci özetini rehber öğretmene de paylaşabilir. Bu bölümler görüşmeye başlamak için bir zemin sağlar; bir test ya da tanı değildir.' },
       { q: 'Öğrenciler birbirinin bilgisini görür mü?', a: 'Hayır. Öğrenciler birbirinin kayıtlarını görmez ve sıralanmaz; puan tablosu ve özel mesaj yoktur. Soru Panosu açıldığında yalnız 18 yaş üstü içindir ve sorular isimsiz görünür.' },
-      { q: 'MEB genelgesiyle nasıl bir arada kullanılır?', a: 'Masadayım öğrencinin kendi çalışma aracıdır; okulun resmî ödev ve duyuru kanalının yerine geçmez. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; mesajlaşma grubundan ek çalışma gönderilmez (MEB 2026-2027 genelgesi).' },
+      { q: 'MEB genelgesiyle nasıl bir arada kullanılır?', a: 'Masadayım öğrencinin kendi çalışma aracıdır; okulun resmî ödev ve duyuru kanalının yerine geçmez. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.' },
       { q: 'Öğretmen hesapları doğrulanıyor mu?', a: 'Hayır. Öğretmen ekranı hesap gerektirmez, bu yüzden doğrulama da yoktur. Öğrenci özetini kime göndereceğini kendisi seçer; yalnız tanıdığı öğretmene göndermelidir.' },
       { q: 'Hangi sınavları kapsıyor?', a: 'Sekiz sınav: KPSS, YKS, LGS, ALES, DGS, YDS, AGS ve MSÜ. Ortaokul (LGS) ve lise (YKS, MSÜ) öğrencileri ile mezun ve yetişkin adaylar kullanır.' },
       { q: 'Okuldaki telefon kuralıyla çelişir mi?', a: 'Hayır. Masadayım evde, öğrencinin kendi zamanında kullanılır; okulda telefon kuralınız aynen sürer.' },
@@ -185,8 +185,7 @@
     maddeler: [
       ['Kayıtların senin.', 'Kayıtların cihazında durur; yedeğini istediğin zaman alırsın.'],
       ['Veli ve öğretmen için de ücretsiz.', 'Veli sayfası ve öğretmen ekranı da ücretsizdir.'],
-      ['Reklam yok, bilgi satışı yok.', 'Masada reklam olmaz, bilgilerin satılmaz, kimseyle paylaşılmaz.'],
-      ['Verilerin satılmaz.', 'Öğrenci bilgileri satılmaz ve kimseyle paylaşılmaz.']
+      ['Reklam yok, bilgi satışı yok.', 'Masada reklam olmaz, bilgilerin satılmaz, kimseyle paylaşılmaz.']
     ]
   };
 
@@ -237,7 +236,7 @@
       'Öğretmen ekranını açıp bir sınıf oluşturursunuz (aşağıdaki bağlantı).',
       'Öğrenci kendi masasında “Paylaş › Öğretmenime” ile bağlantı hazırlayıp size gönderir.',
       'Sınıf tablosunda gidişatı görürsünüz; güçlü yanlar ve ilgi alanları, öğrenci açtıysa görünür.',
-      'İsterseniz ek çalışma hazırlayıp karekodunu sınıfta gösterirsiniz; okutan öğrencinin Bugün ekranına düşer. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; mesajlaşma grubundan ek çalışma gönderilmez (MEB 2026-2027 genelgesi).'
+      'İsterseniz ek çalışma hazırlayıp karekodunu sınıfta gösterirsiniz; okutan öğrencinin Bugün ekranına düşer. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.'
     ] },
     yonetici: { neden: 'Okulunuz kurulum, sözleşme ve ücret olmadan öğrencilerine düzenli bir çalışma aracı sunabilsin diye.', adim: [
       'Adresi ya da karekodu öğrencilerle paylaşın.',
@@ -1165,7 +1164,7 @@
       ROLLER.forEach(function (r) { CIZ[r.kod] = rolSayfa(r.kod); });
 
       CIZ.soz = function (s) {
-        s.appendChild(baslik('Sözümüz', 'Verilerin satılmaz', 'Masadayım’ı neden böyle kurduğumuzu, her sözün arkasındaki nedenle birlikte anlatıyoruz.', 'soz'));
+        s.appendChild(baslik('Sözümüz', 'Bilgilerin satılmaz', 'Masadayım’ı neden böyle kurduğumuzu, her sözün arkasındaki nedenle birlikte anlatıyoruz.', 'soz'));
         var ul = el('ul', { class: 'ks-soz-liste' });
         SOZ.forEach(function (x, i) { ul.appendChild(el('li', { class: 'ks-kart' }, el('h3', null, x), el('p', null, SOZ_NEDEN[i] || ''))); });
         s.appendChild(ul);

@@ -18,8 +18,7 @@
     "D 169"
    ],
    "dogru": 1,
-   "aciklama": "√144 = 12 ve √25 = 5 olduğundan 12 + 5 = 17.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "√144 = 12 ve √25 = 5 olduğundan 12 + 5 = 17."
   },
   {
    "id": "lgs-mat-02",
@@ -36,8 +35,7 @@
     "D 16"
    ],
    "dogru": 1,
-   "aciklama": "Tabanlar aynı olduğunda üsler toplanır: 2⁵⁺⁽⁻³⁾ = 2² = 4.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "Tabanlar aynı olduğunda üsler toplanır: 2⁵⁺⁽⁻³⁾ = 2² = 4."
   },
   {
    "id": "lgs-mat-03",
@@ -54,8 +52,7 @@
     "D 1/3"
    ],
    "dogru": 2,
-   "aciklama": "Toplam 3 + 5 = 8 top vardır; 3'ü kırmızıdır. Olasılık = istenen durum sayısı / tüm durum sayısı = 3/8.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "Toplam 3 + 5 = 8 top vardır; 3’ü kırmızıdır. Olasılık = istenen durum sayısı / tüm durum sayısı = 3/8."
   },
   {
    "id": "lgs-mat-04",
@@ -72,8 +69,7 @@
     "D 14"
    ],
    "dogru": 2,
-   "aciklama": "2x − 6 = x + 4 → 2x − x = 4 + 6 → x = 10. Sağlama: 2·(10 − 3) = 14 ve 10 + 4 = 14.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "2x − 6 = x + 4 → 2x − x = 4 + 6 → x = 10. Sağlama: 2·(10 − 3) = 14 ve 10 + 4 = 14."
   },
   {
    "id": "lgs-fen-01",
@@ -90,8 +86,7 @@
     "D Sütün ekşimesi"
    ],
    "dogru": 2,
-   "aciklama": "Buz eridiğinde yalnız hâl değiştirir; madde yine sudur. Yanma, paslanma ve ekşimede yeni maddeler oluşur; bunlar kimyasal değişimdir.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) bağımsız kör çözücü aynı şıkkı buldu. Hâl değişimi fiziksel, yanma/paslanma/ekşime kimyasal (ortaokul fen programı bilgisi; ayrı kaynak sayfası açılmadı)."
+   "aciklama": "Buz eridiğinde yalnız hâl değiştirir; madde yine sudur. Yanma, paslanma ve ekşimede yeni maddeler oluşur; bunlar kimyasal değişimdir."
   },
   {
    "id": "lgs-fen-02",
@@ -108,8 +103,7 @@
     "D 4 katına çıkar"
    ],
    "dogru": 2,
-   "aciklama": "Katı basıncı = kuvvet / yüzey alanı (P = F/A). Kuvvet aynı kalıp alan yarıya inince basınç 2 katına çıkar.",
-   "denetim": "İki yolla doğrulandı: 1) P = F/A ile çözüm; 2) python/sayı örneği (G=10, S=2→1: 5→10) ve bağımsız kör çözücü aynı sonucu verdi."
+   "aciklama": "Katı basıncı = kuvvet / yüzey alanı (P = F/A). Kuvvet aynı kalıp alan yarıya inince basınç 2 katına çıkar."
   },
   {
    "id": "lgs-tur-01",
@@ -126,8 +120,7 @@
     "D 4"
    ],
    "dogru": 2,
-   "aciklama": "“koşarak” zarf-fiil (-arak), “gelen” sıfat-fiil (-en), “gülmeyi” isim-fiildir (-me). “unutmuştu” çekimli fiildir, fiilimsi değildir. Toplam 3.",
-   "denetim": "İki yolla doğrulandı: 1) ek çözümlemesi (-arak, -en, -me); 2) bağımsız kör çözücü aynı sayıyı buldu, başka okuma olmadığını belirtti."
+   "aciklama": "“koşarak” zarf-fiil (-arak), “gelen” sıfat-fiil (-en), “gülmeyi” isim-fiildir (-me). “unutmuştu” çekimli fiildir, fiilimsi değildir. Toplam 3."
   },
   {
    "id": "lgs-ink-01",
@@ -144,8 +137,7 @@
     "D 29 Ekim 1923"
    ],
    "dogru": 1,
-   "aciklama": "TBMM 23 Nisan 1920'de Ankara'da açıldı. 19 Mayıs 1919 Mustafa Kemal'in Samsun'a çıkışı, 30 Ağustos 1922 Başkomutanlık Meydan Muharebesi, 29 Ekim 1923 Cumhuriyet'in ilanıdır.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) bağımsız kör çözücü tr.wikipedia TBMM maddesinde 23 Nisan 1920'yi gördü (tbmm.gov.tr tarihçe sayfası açılamadı; arama özetinde aynı tarih)."
+   "aciklama": "TBMM 23 Nisan 1920’de Ankara’da açıldı. 19 Mayıs 1919 Mustafa Kemal’in Samsun’a çıkışı, 30 Ağustos 1922 Başkomutanlık Meydan Muharebesi, 29 Ekim 1923 Cumhuriyet’in ilanıdır."
   },
   {
    "id": "tyt-mat-01",
@@ -170,8 +162,7 @@
     "E %4 artmıştır"
    ],
    "dogru": 0,
-   "aciklama": "İlk fiyat 100 olsun. %20 artışla 120 olur; 120'nin %20'si 24'tür, indirimle 96 olur. 100'den 96'ya: %4 azalma.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "İlk fiyat 100 olsun. %20 artışla 120 olur; 120’nin %20’si 24’tür, indirimle 96 olur. 100’den 96’ya: %4 azalma."
   },
   {
    "id": "tyt-mat-02",
@@ -196,8 +187,7 @@
     "E 27"
    ],
    "dogru": 2,
-   "aciklama": "Sayılar n − 1, n, n + 1 olsun. Toplam 3n = 72 → n = 24. Sayılar 23, 24, 25; en büyüğü 25.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "Sayılar n − 1, n, n + 1 olsun. Toplam 3n = 72 → n = 24. Sayılar 23, 24, 25; en büyüğü 25."
   },
   {
    "id": "tyt-mat-03",
@@ -218,8 +208,7 @@
     "E 13"
    ],
    "dogru": 1,
-   "aciklama": "f(4) = 2·4 − 3 = 5. f(5) = 2·5 − 3 = 7.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "f(4) = 2·4 − 3 = 5. f(5) = 2·5 − 3 = 7."
   },
   {
    "id": "tyt-geo-01",
@@ -231,7 +220,7 @@
    ],
    "ders": "Geometri",
    "konu": "Dik üçgen",
-   "soru": "Dik kenarları 6 cm ve 8 cm olan bir dik üçgende hipotenüse ait yükseklik kaç cm'dir?",
+   "soru": "Dik kenarları 6 cm ve 8 cm olan bir dik üçgende hipotenüse ait yükseklik kaç cm’dir?",
    "secenekler": [
     "A 4",
     "B 4,8",
@@ -240,8 +229,7 @@
     "E 7,2"
    ],
    "dogru": 1,
-   "aciklama": "Hipotenüs √(6² + 8²) = 10 cm. Alan iki yoldan: (6·8)/2 = 24 = (10·h)/2 → h = 4,8 cm.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "Hipotenüs √(6² + 8²) = 10 cm. Alan iki yoldan: (6·8)/2 = 24 = (10·h)/2 → h = 4,8 cm."
   },
   {
    "id": "tyt-mat-04",
@@ -266,8 +254,7 @@
     "E 72"
    ],
    "dogru": 2,
-   "aciklama": "12 = 2²·3, 18 = 2·3². EBOB = 2·3 = 6, EKOK = 2²·3² = 36. Toplam 6 + 36 = 42.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "12 = 2²·3, 18 = 2·3². EBOB = 2·3 = 6, EKOK = 2²·3² = 36. Toplam 6 + 36 = 42."
   },
   {
    "id": "tyt-fiz-01",
@@ -286,8 +273,7 @@
     "E 1080"
    ],
    "dogru": 2,
-   "aciklama": "72 km/sa = 72000 m / 3600 s = 20 m/s. Yol = hız · zaman = 20 · 15 = 300 m.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "72 km/sa = 72000 m / 3600 s = 20 m/s. Yol = hız · zaman = 20 · 15 = 300 m."
   },
   {
    "id": "tyt-kim-01",
@@ -306,8 +292,7 @@
     "E 34"
    ],
    "dogru": 2,
-   "aciklama": "Kütle numarası = proton sayısı + nötron sayısı. Nötron sayısı = 23 − 11 = 12.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "Kütle numarası = proton sayısı + nötron sayısı. Nötron sayısı = 23 − 11 = 12."
   },
   {
    "id": "tyt-biy-01",
@@ -326,8 +311,7 @@
     "E Sentrozom"
    ],
    "dogru": 3,
-   "aciklama": "Protein sentezi ribozomda gerçekleşir. Mitokondri enerji üretir, lizozom hücre içi sindirim yapar, Golgi cisimciği salgı maddelerini paketler, sentrozom hücre bölünmesinde görev alır.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) bağımsız kör çözücü en.wikipedia “Organelle” sayfasında ribozom = protein sentezi bilgisini gördü (Britannica açılamadı)."
+   "aciklama": "Protein sentezi ribozomda gerçekleşir. Mitokondri enerji üretir, lizozom hücre içi sindirim yapar, Golgi cisimciği salgı maddelerini paketler, sentrozom hücre bölünmesinde görev alır."
   },
   {
    "id": "tyt-tur-01",
@@ -352,8 +336,7 @@
     "E deniz"
    ],
    "dogru": 2,
-   "aciklama": "“gözlük”, “göz” adına “-lük” yapım eki getirilerek türetilmiştir. Diğer sözcükler kök hâlindedir (basit sözcük).",
-   "denetim": "İki yolla doğrulandı: 1) kök-ek çözümlemesi (göz + -lük); 2) bağımsız kör çözücü aynı şıkkı buldu, diğer dört sözcüğün basit olduğunu doğruladı."
+   "aciklama": "“gözlük”, “göz” adına “-lük” yapım eki getirilerek türetilmiştir. Diğer sözcükler kök hâlindedir (basit sözcük)."
   },
   {
    "id": "tyt-cog-01",
@@ -376,8 +359,7 @@
     "E 13.30"
    ],
    "dogru": 3,
-   "aciklama": "Ardışık iki meridyen arasında 4 dakika fark vardır. 15 meridyen · 4 dk = 60 dk. Doğudaki yerde saat ileridir: 12.00 + 1 saat = 13.00.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "Ardışık iki meridyen arasında 4 dakika fark vardır. 15 meridyen · 4 dk = 60 dk. Doğudaki yerde saat ileridir: 12.00 + 1 saat = 13.00."
   },
   {
    "id": "say-01",
@@ -400,8 +382,7 @@
     "E 9"
    ],
    "dogru": 2,
-   "aciklama": "3x + 5 = 26 → 3x = 21 → x = 7.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "3x + 5 = 26 → 3x = 21 → x = 7."
   },
   {
    "id": "say-02",
@@ -424,8 +405,7 @@
     "E 9"
    ],
    "dogru": 1,
-   "aciklama": "Bir günde Ayşe işin 1/12'sini, Burak 1/6'sını yapar. Birlikte 1/12 + 1/6 = 3/12 = 1/4. İş 4 günde biter.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "Bir günde Ayşe işin 1/12’sini, Burak 1/6’sını yapar. Birlikte 1/12 + 1/6 = 3/12 = 1/4. İş 4 günde biter."
   },
   {
    "id": "say-03",
@@ -448,8 +428,7 @@
     "E 15"
    ],
    "dogru": 2,
-   "aciklama": "Oğul x, baba 4x olsun. 4x + 20 = 2(x + 20) → 4x + 20 = 2x + 40 → x = 10. Sağlama: bugün 10 ve 40; 20 yıl sonra 30 ve 60.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "Oğul x, baba 4x olsun. 4x + 20 = 2(x + 20) → 4x + 20 = 2x + 40 → x = 10. Sağlama: bugün 10 ve 40; 20 yıl sonra 30 ve 60."
   },
   {
    "id": "say-04",
@@ -472,8 +451,7 @@
     "E 5"
    ],
    "dogru": 2,
-   "aciklama": "Birbirine doğru giden araçların hızları toplanır: 60 + 90 = 150 km/sa. Süre = 450 / 150 = 3 saat.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "Birbirine doğru giden araçların hızları toplanır: 60 + 90 = 150 km/sa. Süre = 450 / 150 = 3 saat."
   },
   {
    "id": "say-05",
@@ -496,8 +474,7 @@
     "E 18"
    ],
    "dogru": 2,
-   "aciklama": "Tuz miktarı 300 · 0,20 = 60 gram ve değişmez. Yeni karışım 400 gram: 60 / 400 = 0,15 = %15.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "Tuz miktarı 300 · 0,20 = 60 gram ve değişmez. Yeni karışım 400 gram: 60 / 400 = 0,15 = %15."
   },
   {
    "id": "say-06",
@@ -520,8 +497,7 @@
     "E 56"
    ],
    "dogru": 2,
-   "aciklama": "Kural n·(n + 1): 1·2, 2·3, 3·4, 4·5, 5·6. Altıncı terim 6·7 = 42.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "Kural n·(n + 1): 1·2, 2·3, 3·4, 4·5, 5·6. Altıncı terim 6·7 = 42."
   },
   {
    "id": "say-07",
@@ -544,8 +520,7 @@
     "E 22,5"
    ],
    "dogru": 2,
-   "aciklama": "İşçi sayısı ile süre ters orantılıdır: 4 · 15 = 6 · x → x = 10 gün.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "İşçi sayısı ile süre ters orantılıdır: 4 · 15 = 6 · x → x = 10 gün."
   },
   {
    "id": "say-08",
@@ -568,8 +543,7 @@
     "E 20"
    ],
    "dogru": 1,
-   "aciklama": "Satış fiyatı 400 · 1,25 = 500 TL. %10 indirimle 450 TL. Kâr 450 − 400 = 50 TL; 50 / 400 = %12,5.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "Satış fiyatı 400 · 1,25 = 500 TL. %10 indirimle 450 TL. Kâr 450 − 400 = 50 TL; 50 / 400 = %12,5."
   },
   {
    "id": "say-09",
@@ -592,8 +566,7 @@
     "E 15"
    ],
    "dogru": 1,
-   "aciklama": "n(F ∪ B) = n(F) + n(B) − n(F ∩ B) → 30 = 18 + 15 − x → x = 3.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "n(F ∪ B) = n(F) + n(B) − n(F ∩ B) → 30 = 18 + 15 − x → x = 3."
   },
   {
    "id": "say-10",
@@ -607,7 +580,7 @@
    ],
    "ders": "Matematik",
    "konu": "Ortalama",
-   "soru": "Beş sayının aritmetik ortalaması 12'dir. Bu sayılardan biri çıkarıldığında kalan dört sayının ortalaması 10 olduğuna göre çıkarılan sayı kaçtır?",
+   "soru": "Beş sayının aritmetik ortalaması 12’dir. Bu sayılardan biri çıkarıldığında kalan dört sayının ortalaması 10 olduğuna göre çıkarılan sayı kaçtır?",
    "secenekler": [
     "A 2",
     "B 10",
@@ -616,8 +589,7 @@
     "E 22"
    ],
    "dogru": 3,
-   "aciklama": "Beş sayının toplamı 5 · 12 = 60; kalan dört sayının toplamı 4 · 10 = 40. Çıkarılan sayı 60 − 40 = 20.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "Beş sayının toplamı 5 · 12 = 60; kalan dört sayının toplamı 4 · 10 = 40. Çıkarılan sayı 60 − 40 = 20."
   },
   {
    "id": "say-11",
@@ -640,8 +612,7 @@
     "E 36"
    ],
    "dogru": 1,
-   "aciklama": "Sıra önemli olmadığından kombinasyon: C(6,2) = (6 · 5) / 2 = 15.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "Sıra önemli olmadığından kombinasyon: C(6,2) = (6 · 5) / 2 = 15."
   },
   {
    "id": "say-12",
@@ -662,8 +633,7 @@
     "E 37"
    ],
    "dogru": 0,
-   "aciklama": "Çarpımı 36 olan pozitif tam sayı çiftleri: (1,36), (2,18), (3,12), (4,9), (6,6). Toplamlar 37, 20, 15, 13, 12. En küçüğü 12. (a ile b'nin farklı olması istenmediği için 6 ve 6 alınabilir.)",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) python ile hesap (Fraction/tarama) aynı sonucu verdi; 3) bağımsız kör çözücü aynı şıkkı buldu ve seçenekleri yerine koyarak sağladı."
+   "aciklama": "Çarpımı 36 olan pozitif tam sayı çiftleri: (1,36), (2,18), (3,12), (4,9), (6,6). Toplamlar 37, 20, 15, 13, 12. En küçüğü 12. (a ile b’nin farklı olması istenmediği için 6 ve 6 alınabilir.)"
   },
   {
    "id": "soz-01",
@@ -688,8 +658,7 @@
     "E genişletir"
    ],
    "dogru": 4,
-   "aciklama": "Yüklem, cümlede yargıyı bildiren ögedir: “genişletir”. “Kitap okumak” özne, “insanın ufkunu” belirtili nesnedir.",
-   "denetim": "İki yolla doğrulandı: 1) öge çözümlemesi; 2) bağımsız kör çözücü aynı şıkkı buldu (tek çekimli fiil)."
+   "aciklama": "Yüklem, cümlede yargıyı bildiren ögedir: “genişletir”. “Kitap okumak” özne, “insanın ufkunu” belirtili nesnedir."
   },
   {
    "id": "soz-02",
@@ -714,8 +683,7 @@
     "E Ağır valizi bagaja zor yerleştirdi."
    ],
    "dogru": 2,
-   "aciklama": "C'de “ağır”, “kırıcı, dokunaklı” anlamındadır; sözlerin tartılabilir bir ağırlığı yoktur (mecaz). Diğer cümlelerde “tartıda çok çeken” gerçek anlamıyla kullanılmıştır.",
-   "denetim": "İki yolla doğrulandı: 1) anlam çözümlemesi; 2) bağımsız kör çözücü aynı şıkkı buldu; D seçeneği başka okumayı kapatmak için “ağır olan kefesi” yapıldı."
+   "aciklama": "“Bu ağır sözler onu çok üzdü.” cümlesinde “ağır”, “kırıcı, dokunaklı” anlamındadır; sözlerin tartılabilir bir ağırlığı yoktur (mecaz). Diğer cümlelerde “tartıda çok çeken” gerçek anlamıyla kullanılmıştır."
   },
   {
    "id": "soz-03",
@@ -729,7 +697,7 @@
    ],
    "ders": "Sözel Mantık",
    "konu": "Sıralama",
-   "soru": "Ali, Banu'dan uzundur. Banu, Cem'den uzundur. Deniz, Ali'den uzundur. Buna göre en kısa boylu olan kimdir?",
+   "soru": "Ali, Banu’dan uzundur. Banu, Cem’den uzundur. Deniz, Ali’den uzundur. Buna göre en kısa boylu olan kimdir?",
    "secenekler": [
     "A Ali",
     "B Banu",
@@ -738,8 +706,7 @@
     "E Verilenlerle belirlenemez"
    ],
    "dogru": 2,
-   "aciklama": "Sıralama (uzundan kısaya): Deniz > Ali > Banu > Cem. En kısa Cem'dir.",
-   "denetim": "İki yolla doğrulandı: 1) sıralama çıkarımı (Deniz > Ali > Banu > Cem); 2) bağımsız kör çözücü aynı şıkkı buldu, sıralamanın eksiksiz olduğunu doğruladı."
+   "aciklama": "Sıralama (uzundan kısaya): Deniz > Ali > Banu > Cem. En kısa Cem’dir."
   },
   {
    "id": "gk-tar-01",
@@ -751,7 +718,7 @@
    ],
    "ders": "Tarih",
    "konu": "Osmanlı Devleti kuruluş dönemi",
-   "soru": "Aşağıdaki şehirlerden hangisi Osmanlı Devleti'nin kuruluş döneminde fethedilmiştir?",
+   "soru": "Aşağıdaki şehirlerden hangisi Osmanlı Devleti’nin kuruluş döneminde fethedilmiştir?",
    "secenekler": [
     "A Bursa",
     "B Kahire",
@@ -760,8 +727,7 @@
     "E Belgrad"
    ],
    "dogru": 0,
-   "aciklama": "Bursa 1326'da Orhan Bey döneminde alındı ve başkent oldu. Trabzon (1461) Fatih Sultan Mehmed, Kahire (1517) Yavuz Sultan Selim, Belgrad (1521) ve Rodos (1522) Kanuni Sultan Süleyman döneminde alındı; hepsi İstanbul'un fethinden (1453) sonradır.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) bağımsız kör çözücü TDV İslam Ansiklopedisi Bursa, Trabzon, Belgrad, Kahire maddelerini açtı; eski “Konya” seçeneği kuruluş döneminde de alındığı için (TDV: 1397) çıkarıldı, yerine Rodos kondu (TDV “Rodos”: 20 Aralık 1522, ana denetimde açıldı)."
+   "aciklama": "Bursa 1326’da Orhan Bey döneminde alındı ve başkent oldu. Trabzon (1461) Fatih Sultan Mehmed, Kahire (1517) Yavuz Sultan Selim, Belgrad (1521) ve Rodos (1522) Kanuni Sultan Süleyman döneminde alındı; hepsi İstanbul’un fethinden (1453) sonradır."
   },
   {
    "id": "gk-tar-02",
@@ -784,8 +750,7 @@
     "E Ali Şîr Nevâî"
    ],
    "dogru": 1,
-   "aciklama": "Kutadgu Bilig'i 11. yüzyılda Karahanlılar döneminde Yusuf Has Hacib yazdı. Kaşgarlı Mahmud Dîvânu Lugâti't-Türk'ün, Edib Ahmed Yüknekî Atabetü'l-Hakayık'ın, Ahmed Yesevî Dîvân-ı Hikmet'in, Ali Şîr Nevâî Muhâkemetü'l-Lugateyn'in yazarıdır.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) bağımsız kör çözücü TDV İslam Ansiklopedisi'nde beş eserin maddesini açıp yazarları doğruladı."
+   "aciklama": "Kutadgu Bilig’i 11. yüzyılda Karahanlılar döneminde Yusuf Has Hacib yazdı. Kaşgarlı Mahmud Dîvânu Lugâti’t-Türk’ün, Edib Ahmed Yüknekî Atabetü’l-Hakayık’ın, Ahmed Yesevî Dîvân-ı Hikmet’in, Ali Şîr Nevâî Muhâkemetü’l-Lugateyn’in yazarıdır."
   },
   {
    "id": "gk-tar-03",
@@ -808,8 +773,7 @@
     "E 1243"
    ],
    "dogru": 2,
-   "aciklama": "Malazgirt Savaşı 1071'de Büyük Selçuklular ile Bizans arasında yapıldı. 1040 Dandanakan, 1048 Pasinler, 1176 Miryokefalon, 1243 Kösedağ savaşlarının yılıdır.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) bağımsız kör çözücü TDV İslam Ansiklopedisi Malazgirt, Dandanakan, Miryokefalon, Kösedağ maddelerini ve tr.wikipedia Pasinler maddesini açtı."
+   "aciklama": "Malazgirt Savaşı 1071’de Büyük Selçuklular ile Bizans arasında yapıldı. 1040 Dandanakan, 1048 Pasinler, 1176 Miryokefalon, 1243 Kösedağ savaşlarının yılıdır."
   },
   {
    "id": "gk-cog-01",
@@ -822,7 +786,7 @@
     "msu"
    ],
    "ders": "Coğrafya",
-   "konu": "Türkiye'nin akarsuları",
+   "konu": "Türkiye’nin akarsuları",
    "soru": "Türkiye toprakları içinde doğup yine Türkiye toprakları içinde denize dökülen en uzun akarsu aşağıdakilerden hangisidir?",
    "secenekler": [
     "A Fırat",
@@ -832,8 +796,7 @@
     "E Kızılırmak"
    ],
    "dogru": 4,
-   "aciklama": "Kızılırmak (yaklaşık 1.355 km) Sivas'ta doğar ve Bafra'da Karadeniz'e dökülür; kaynağı ve ağzı Türkiye'de olan en uzun akarsudur. Fırat ve Dicle Türkiye'de doğar ama ülke dışına çıkar; Sakarya ve Yeşilırmak daha kısadır.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) bağımsız kör çözücü tr.wikipedia Kızılırmak maddesinde 1.355 km ve “sınırlar içinde doğup dökülen en uzun akarsu” bilgisini gördü (Ankara Üniversitesi açık ders ve TÜBİTAK arama özetinde aynı)."
+   "aciklama": "Kızılırmak (yaklaşık 1.355 km) Sivas’ta doğar ve Bafra’da Karadeniz’e dökülür; kaynağı ve ağzı Türkiye’de olan en uzun akarsudur. Fırat ve Dicle Türkiye’de doğar ama ülke dışına çıkar; Sakarya ve Yeşilırmak daha kısadır."
   },
   {
    "id": "gk-ede-01",
@@ -842,7 +805,7 @@
    ],
    "ders": "Edebiyat",
    "konu": "Eser-yazar",
-   "soru": "Aşağıdaki eserlerden hangisi Mehmet Âkif Ersoy'a aittir?",
+   "soru": "Aşağıdaki eserlerden hangisi Mehmet Âkif Ersoy’a aittir?",
    "secenekler": [
     "A Kendi Gök Kubbemiz",
     "B Han Duvarları",
@@ -851,8 +814,7 @@
     "E Safahat"
    ],
    "dogru": 4,
-   "aciklama": "Safahat, Mehmet Âkif Ersoy'un şiirlerini topladığı eserdir. Kendi Gök Kubbemiz Yahya Kemal Beyatlı'nın, Han Duvarları Faruk Nafiz Çamlıbel'in, Çile Necip Fazıl Kısakürek'in, Rübâb-ı Şikeste Tevfik Fikret'indir.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) bağımsız kör çözücü TDV İslam Ansiklopedisi'nde Safahat ve dört şairin maddelerini açıp eser-yazar eşleşmelerini doğruladı."
+   "aciklama": "Safahat, Mehmet Âkif Ersoy’un şiirlerini topladığı eserdir. Kendi Gök Kubbemiz Yahya Kemal Beyatlı’nın, Han Duvarları Faruk Nafiz Çamlıbel’in, Çile Necip Fazıl Kısakürek’in, Rübâb-ı Şikeste Tevfik Fikret’indir."
   },
   {
    "id": "ags-egt-01",
@@ -861,7 +823,7 @@
    ],
    "ders": "Eğitim Bilimleri",
    "konu": "Gelişim psikolojisi",
-   "soru": "Piaget'nin bilişsel gelişim kuramında ilk dönem aşağıdakilerden hangisidir?",
+   "soru": "Piaget’nin bilişsel gelişim kuramında ilk dönem aşağıdakilerden hangisidir?",
    "secenekler": [
     "A İşlem öncesi dönem",
     "B Duyusal-motor dönem",
@@ -870,8 +832,7 @@
     "E Özerkliğe karşı utanç ve kuşku dönemi"
    ],
    "dogru": 1,
-   "aciklama": "Piaget'nin dönemleri sırasıyla duyusal-motor (0-2 yaş), işlem öncesi, somut işlemler ve soyut işlemlerdir. “Özerkliğe karşı utanç ve kuşku” Erikson'ın psikososyal gelişim kuramına aittir.",
-   "denetim": "İki yolla doğrulandı: 1) elle çözüm; 2) bağımsız kör çözücü en.wikipedia Piaget ve Erikson maddelerinde dönem sırasını doğruladı (Britannica açılamadı)."
+   "aciklama": "Piaget’nin dönemleri sırasıyla duyusal-motor (0-2 yaş), işlem öncesi, somut işlemler ve soyut işlemlerdir. “Özerkliğe karşı utanç ve kuşku” Erikson’ın psikososyal gelişim kuramına aittir."
   }
  ]
 }

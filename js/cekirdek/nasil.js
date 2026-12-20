@@ -150,7 +150,7 @@
         'Daha › Sınav altındaki “Sınav haftası ve uyku” sayfasında sade öneriler, kaygını yazma alanı ve sınav günü kontrol listesi vardır. Sınava 7 gün kala Bugün ekranında da bir kart çıkar.',
         'Sınav günü kontrol listesi (şu an YKS ve LGS için): giriş belgesi, kimlik, yanına alabileceğin ve alamayacağın eşyalar, kalem ve silgi, binaya giriş ve salondan çıkış saatleri. Kurallar yalnız resmî kılavuzdan (ÖSYM, MEB) yazılır; her kuralın yanında kaynak maddesi ve son kontrol tarihi görünür.',
         'Kılavuzdan doğrulayamadığımız ya da henüz yazmadığımız sınavlar için kural uydurmayız; o sınavın resmî kılavuzuna bağlanırız. Kurallar her yıl değişebilir: geçerli olan her zaman kılavuzdur, listeyi sınavdan önce kılavuzla karşılaştır.',
-        'İstersen kaygını yazabilirsin. Yazdıkların yalnız cihazında durur, paylaşılmaz, istediğin zaman silersin. Yazmanın herkese iyi geleceğini söylemiyoruz; denemek istersen alan senin.',
+        'İstersen kaygını yazabilirsin. Yazdıkların senin cihazlarında kalır (bağlı cihazların varsa kilitli gider, yedeğe girer), kimseyle paylaşılmaz, istediğin zaman silersin. Yazmanın herkese iyi geleceğini söylemiyoruz; denemek istersen alan senin.',
         'Gece 00.00–04.00 arasında çalışmaya başlarken, gece başına bir kez, yargılamadan bir uyku hatırlatması görürsün.'
       ] },
       { ad: 'Takvime hatırlatma ekleme', m: [
@@ -330,7 +330,7 @@
       ] },
       { ad: 'Ek çalışma önerme ve takibi', sirali: true, m: [
         'Sınıfın içinde isteğe bağlı bir ek çalışma yazarsınız: başlık, ders, konu, soru sayısı, süre ve son tarih.',
-        'Ekran bir bağlantı ve karekod üretir. Karekodu sınıfta tahtaya yansıtırsınız; isteyen öğrenci okutur. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; mesajlaşma grubundan ek çalışma gönderilmez (MEB 2026-2027 genelgesi).',
+        'Ekran bir bağlantı ve karekod üretir. Karekodu sınıfta tahtaya yansıtırsınız; isteyen öğrenci okutur. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.',
         'Öğrenci karekodu okutunca çalışma kendi masasındaki Ek çalışmalar ekranına eklenir.',
         'Çalışmanın durumu size öğrencinin bir sonraki özetindeki “ek çalışma durumu” satırıyla döner. Anlık bildirim gelmez.'
       ] },

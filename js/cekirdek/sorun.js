@@ -116,7 +116,7 @@
       yedekPanel.hidden = tur !== 'kayip';
       tekKap.hidden = !sorunMu();
       metin.setAttribute('placeholder', tur === 'soru' ? 'Merak ettiğini yaz.' : tur === 'oneri' ? 'Ne olsun? Hangi işini kolaylaştırır?' : 'Ne oldu, ne bekliyordun? Hangi adımda oldu?');
-      etiket.textContent = tur === 'soru' ? 'Sorunun metni' : tur === 'oneri' ? 'Önerin' : 'Ne oldu? Birkaç cümleyle yaz';
+      etiket.textContent = tur === 'soru' ? 'Sorunu yaz' : tur === 'oneri' ? 'Önerin' : 'Ne oldu? Birkaç cümleyle yaz';
     }
 
     /* tür seçimi */
