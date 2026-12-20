@@ -460,6 +460,7 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .b-gorunum p{margin:0}
 .b-selam h2{font-size:1.5rem}
 .b-selam p{color:var(--yazi2)}
+.b-selam .b-arkadas{position:relative;margin:6px 0 0;padding-right:48px;color:var(--yazi);line-height:1.5}.b-arkadas .b-ark-ad{font-weight:700}.b-ark-kapat{position:absolute;right:0;top:-10px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--yazi2);border-radius:12px;cursor:pointer}
 .b-sayac{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 16px}
 .b-sayac-sayi{grid-row:span 2;display:grid;justify-items:center;gap:2px;text-align:center}
 .b-sayac-sayi .ikincil{white-space:nowrap}

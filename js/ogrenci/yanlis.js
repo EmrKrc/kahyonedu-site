@@ -216,6 +216,7 @@
         ui.dugme(y.not ? 'Düzelt' : 'Not ekle', { tur: 'sade', simge: 'kalem', etiket: ad + ': ' + (y.not ? 'düzelt' : 'not ekle'), tikla: function () { takip.yanlisPencere(y); } }),
         y.konu && konuAd(y.konu) && CM.ekran.var('konu') ? ui.dugme('Bu konuya bak', { tur: 'sade', simge: 'kitap', etiket: ad + ': bu konuya bak', tikla: function () { CM.ekran.git('konu', y.konu); } }) : null,
         CM.disders ? hocayaDugme(y, ad) : null,
+        CM.arkadas && CM.arkadas.dugme ? CM.arkadas.dugme({ yanlis: y, ders: y.ders, konu: y.konu }) : null,
         ui.dugme('Artık gerek yok, kapat', { tur: 'sade', simge: 'tik', etiket: ad + ': kaydı kapat', tikla: function () {
           yaz(y, function (x) { x.cozuldu = bugun; }, ad + ' kapatıldı.');
         } })));
@@ -421,7 +422,7 @@
     if (r.dinlenme) kart.appendChild(ui.kutu('iyi', 'Bugün dinlenme günün', 'Yanlışların sırası bir sonraki çalışma gününe kaydı.'));
     else if (r.liste.length) kart.appendChild(el('div', { class: 'tk-tekrar-liste' }, r.liste.map(function (x) { return oge(x.y, { eylem: true }); })));
     else kart.appendChild(ui.davet({ simge: 'tik', metin: acik.length ? 'Bugün yeniden bakılacak yanlış yok.' : 'Açık kayıt kalmadı. Yeni yanlışlar test kaydından sonra buraya düşer.' }));
-    kart.appendChild(el('div', ui.dugme('Yanlış ekle', { tur: 'ikinci', simge: 'arti', tikla: function () { takip.yanlisPencere(null); } })));
+    kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Yanlış ekle', { tur: 'ikinci', simge: 'arti', tikla: function () { takip.yanlisPencere(null); } }), CM.arkadas && CM.arkadas.dugme ? CM.arkadas.dugme({}) : null));
     sol.appendChild(kart);
     if (bekleyen.length) sol.appendChild(ui.akordeon('Sıradaki durağı bekleyenler (' + bekleyen.length + ')',
       [el('div', { class: 'tk-tekrar-liste' }, sirala(bekleyen).slice(0, 60).map(function (y) { return oge(y, { eylem: false }); })),

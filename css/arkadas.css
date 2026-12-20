@@ -1,0 +1,12 @@
+/* Masadayım · Takıldım penceresi (tembel: js/ogrenci/arkadas.js ilk kullanımda yükler). Merdiven görünümü masa.css'teki .im-* sınıflarını kullanır. */
+.ark-kap{display:grid;gap:14px;min-width:0}
+.ark-ilk{margin:0;padding:10px 14px;border-radius:var(--r2);border:1px solid var(--cizgi);background:var(--yuzey2);color:var(--yazi);font-weight:600}
+.ark-foto{display:grid;gap:6px;justify-items:start}
+.ark-yazi{margin:0;padding:10px 14px;border-radius:var(--r2);border:1px solid var(--cizgi);border-left:5px solid var(--cizgi);background:var(--yuzey2);display:grid;gap:2px}
+.ark-yazi p{margin:0;overflow-wrap:anywhere}
+.ark-dene{margin:0;font-weight:600}
+.ark-kayit{display:grid;gap:8px;min-width:0}
+.ark-kayit h3{margin:0;font-size:1.0625rem}
+.ark-zor{margin:0}
+.ark-kap .dugmeler{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:480px){.ark-kap .dugmeler .dugme{flex:1 1 100%}}
