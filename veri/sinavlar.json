@@ -1,6 +1,6 @@
 {
- "surum": "veri-2026.12.19-1",
- "guncelleme": "2026-12-19",
+ "surum": "veri-2026.12.20-1",
+ "guncelleme": "2026-12-20",
  "kaynakNotu": "Tarihler ÖSYM 2027 Sınav Takviminden ve MEB 2027 Yılı Sınav Uygulama Takviminden okunmuştur; ikisi de 19 Aralık 2026'da yeniden kontrol edildi. Sınav yapısı ve ağırlıklar 2026 kılavuzlarındandır; 2027 kılavuzları yayımlanınca güncellenecek. ÖSYM takvimi güncel gelişmelere göre yenilenebilir; sonuç tarihleri planlanan tarihlerdir.",
  "programlar": [
   {
@@ -3158,12 +3158,11 @@
     "Geç başvuru: 6 Nisan 2027. Takvimde saat yok. 2026'da AGS 10.15, ÖABT 14.45 (aynı gün, 26 Temmuz 2026).",
     "AGS'nin 6 konusu ayrı alt test olarak standart puana çevrilir. Kılavuz alt konular için soru sayısı değil yaklaşık yüzde verir.",
     "AGS'de en az 1 ham puanı (net) olmayan adaya hiçbir sınav puanı hesaplanmaz. Sınav puanı 100 üzerinden dönüştürülür.",
-    "AGS, KPSS Eğitim Bilimleri/ÖABT'nin yerini aldı: 2026 KPSS kılavuzunda bu oturumlar yok; ÖABT, MEB-AGS kapsamında uygulanıyor.",
+    "2026 KPSS kılavuzunda Eğitim Bilimleri ve ÖABT oturumları yok; ÖABT, MEB-AGS kapsamında uygulanıyor.",
     "ÖABT artık KPSS oturumu değil; ÖSYM takviminde 'MEB-AGS-ÖABT' adıyla yer alıyor. 2027'de AGS 8 Mayıs, ÖABT 9 Mayıs (ayrı günler); 2026'da ikisi aynı gün yapılmıştı (26 Temmuz 2026, ÖABT 14.45).",
     "ÖABT'de en az 1 ham puanı olmayan adaya ilgili standart puan hesaplanmaz. AGS puanları bir sonraki sınavın sonuçları açıklanana kadar geçerlidir (2026 kılavuzu 1.4).",
     "ÖABT'ye yalnız kendi alanında test bulunan adaylar girer (17 alan). ÖABT ya da YDS/e-YDS kullanılmayan alanlarda MEB-AGS-P1 puanı esas alınır.",
-    "Yabancı dil öğretmenliklerinde ÖABT yerine YDS/e-YDS puanı kullanılır (MEB-AGS-P3): Almanca, Arapça, Çince, Farsça, Fransızca, İngilizce, İspanyolca, İtalyanca, Japonca, Korece, Rusça.",
-    "KPSS Eğitim Bilimleri oturumu artık yapılmıyor (son uygulama 14 Temmuz 2024); bu yüzden ayrı bir sınav olarak listede yer almaz."
+    "Yabancı dil öğretmenliklerinde ÖABT yerine YDS/e-YDS puanı kullanılır (MEB-AGS-P3): Almanca, Arapça, Çince, Farsça, Fransızca, İngilizce, İspanyolca, İtalyanca, Japonca, Korece, Rusça."
    ]
   },
   {

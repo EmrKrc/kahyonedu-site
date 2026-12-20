@@ -162,8 +162,8 @@
           });
         } })),
       el('p', { class: 'ikincil' }, genc()
-        ? 'Çok bunaldığını hissediyorsan güvendiğin bir yetişkinle ya da okulundaki rehber öğretmenle konuş.'
-        : 'Çok bunaldığını hissediyorsan güvendiğin biriyle ya da bir uzmanla konuşabilirsin.'));
+        ? 'Çok bunaldığını hissediyorsan güvendiğin bir yetişkinle ya da okulundaki rehber öğretmenle konuş. Konuşmak istersen ALO 183 Sosyal Destek Hattı ücretsizdir ve 7 gün 24 saat açıktır; acil durumda 112.'
+        : 'Çok bunaldığını hissediyorsan güvendiğin biriyle ya da bir uzmanla konuşabilirsin. ALO 183 Sosyal Destek Hattı ücretsizdir ve 7 gün 24 saat açıktır; acil durumda 112.'));
     return kart;
   }
   function listeKart() {

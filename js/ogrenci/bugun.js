@@ -614,7 +614,7 @@
       if (!n || !T.gecerli(n.tarih)) throw new Error('tarih');
       // Öneri hangi öğrenci için hazırlandıysa ona aittir: kimlik uyuşmuyorsa kart açılmaz, nazik bir not düşülür.
       var benim = profil().paylasimKimligi;
-      if (n.k && (!benim || n.k !== benim)) { oneriHata = 'Bu öneri sana ait görünmüyor. Velinden senin özetinden yeni bir bağlantı iste.'; return; }
+      if (n.k && (!benim || n.k !== benim)) { oneriHata = 'Bu öneri başka bir öğrenci için hazırlanmış görünüyor. Velinden yeni bir öneri bağlantısı iste.'; return; }
       if (n.tarih < T.bugun()) { oneriHata = 'Bu dinlenme önerisinin tarihi geçmiş.'; return; }
       return V.degistir('dinlenme', function (d) {
         if (!Array.isArray(d.veliOnerileri)) d.veliOnerileri = [];

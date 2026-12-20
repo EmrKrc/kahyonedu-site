@@ -132,7 +132,7 @@
     if (bugunL.length) satirlar.push(el('p', el('b', 'Bugün okulda: '), bugunL.join(', ')));
     else if (GUNLER.some(function (g) { return dersler(k, g[0]).length; })) satirlar.push(el('p', { class: 'ikincil' }, gun === 0 ? 'Bugün okul yok. İyi dinlen.' : 'Bugün için programda ders yazılı değil.'));
     if ((aksam || !bugunL.length) && yarinL.length) satirlar.push(el('p', el('b', 'Yarın: '), yarinL.join(', ')));
-    if (bugunL.length && aksam) satirlar.push(el('p', { class: 'ikincil' }, 'Bugün gördüğün derslerden birine 15 dakika tekrar, yarın derste her şeyi daha kolay hatırlatır.'));
+    if (bugunL.length && aksam) satirlar.push(el('p', { class: 'ikincil' }, 'Bugün gördüğün derslerden birine 15 dakika tekrar, yarın derste her şeyi daha kolay hatırlamana yardım eder.'));
     return ui.kart('Ders programım', satirlar.length ? satirlar : el('p', { class: 'ikincil' }, 'Programın burada; dokununca tam ekran açılır.'),
       el('div', { class: 'dugmeler' },
         k.dosya ? ui.dugme('Programı aç', { tur: 'ana', simge: 'takvim', tikla: P.ac }) : null,

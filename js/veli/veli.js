@@ -415,7 +415,7 @@
     var S = CM.sinav, ilk = !c && !ornek && !ayar().hitap;   // hitap adı henüz yoksa yeni kartla birlikte sorulur
     var hitap = ilk ? ui.girdi({ en: 30, yer: 'ör. Ayşe Hanım', autocomplete: 'off' }) : null;
     var ad = ui.girdi({ en: 30, deger: c ? c.etiket || '' : '', yer: 'ör. büyük kızım', autocomplete: 'off' });
-    var prog = S && S.hazir ? ui.secim({ secenekler: S.programlar().map(function (p) { return [p.kod, p.kisaAd || p.ad]; }), bosAd: 'Henüz belli değil' }) : null;
+    var prog = S && S.hazir ? ui.secim({ secenekler: S.siraliProgramlar().map(function (p) { return [p.kod, p.kisaAd || p.ad]; }), bosAd: 'Henüz belli değil' }) : null;
     if (prog && c && c.program) prog.value = c.program;
     var hata = el('p', { class: 'uyari-satir', role: 'alert', hidden: true });
     ui.pencere({ baslik: c ? 'Çocuk kartını düzenle' : 'Çocuk kartı oluştur',
@@ -967,6 +967,7 @@
         el('a', { href: '../' }, 'Öğrenci misin? Masadayım'),
         el('a', { href: '../ogretmen/' }, 'Öğretmen misiniz?'),
         el('a', { href: '../yenilikler/' }, 'Yenilikler'),
+        el('a', { href: '../gizlilik/' }, 'Gizlilik ve KVKK'),
         ui.dugme('Hakkında', { tur: 'sade', tikla: function () { if (CM.karsilama) CM.karsilama.ac({ rol: 'veli', son: 'Kapat' }); } }),
         ui.dugme('Bize yaz', { tur: 'sade', tikla: function () { if (CM.sorun) CM.sorun.ac({ ekran: 'veli', kucuk: false }); else ui.oneriAc({ rol: 'Veli', ekran: rota() === 'ayarlar' ? 'Ayarlar' : 'Özet', siz: true }); } })),
       el('p', { class: 'ikincil' }, 'Masadayım · Bir Kahyon projesi · reklamsız · sürüm ' + (CM.SURUM_AD || ''))));

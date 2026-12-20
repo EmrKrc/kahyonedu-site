@@ -1,12 +1,12 @@
 /* Kahyon Çalışma Masası · "Bize yaz" penceresi (soru, öneri, sorun tek yerde; 13.12).
-   Sunucu yok, ağ isteği yok: e-posta kişinin kendi uygulamasında açılır (mailto). Önce masanın içinde ne gideceği gösterilir;
+   Gönder düğmesi mesajı masa sunucusuna iletir (IP kaydedilmez, 180 gün sonra silinir); e-posta uygulamasında açma (mailto) yedek yol olarak durur. Önce masanın içinde ne gideceği gösterilir;
    her teknik satırı öğrenci tek tek çıkarabilir. Kayıt, not, sınav sonucu, ad, okul, tam tarayıcı kimliği HİÇ eklenmez.
    Başka dosyaya bağlı değildir (ayrı sayfalarda da çalışır). CM.sorun.ac({ekran, kucuk}) · CM.sorun.SOZ = yanıt sözü. */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
   var ADR = 'calisma@kahyon.com.tr';
-  var SOZ = 'Ekibimiz ilgilenir; en geç 24 saat içinde cevap veririz.';
+  var SOZ = 'Ekibimiz ilgilenir; genellikle bir gün içinde cevap veririz.';
   var TURLER = [
     ['soru', 'Bir sorum var'],
     ['oneri', 'Masaya bir şey eklensin istiyorum'],
@@ -115,8 +115,8 @@
       gonder.setAttribute('href', 'mailto:' + ADR + '?subject=' + encodeURIComponent(konu()) + '&body=' + encodeURIComponent(g));
       yedekPanel.hidden = tur !== 'kayip';
       tekKap.hidden = !sorunMu();
-      metin.setAttribute('placeholder', tur === 'soru' ? 'Sorunu yaz.' : tur === 'oneri' ? 'Ne olsun? Hangi işini kolaylaştırır?' : 'Ne oldu, ne bekliyordun? Hangi adımda oldu?');
-      etiket.textContent = tur === 'soru' ? 'Sorun' : tur === 'oneri' ? 'Önerin' : 'Ne oldu? Birkaç cümleyle yaz';
+      metin.setAttribute('placeholder', tur === 'soru' ? 'Merak ettiğini yaz.' : tur === 'oneri' ? 'Ne olsun? Hangi işini kolaylaştırır?' : 'Ne oldu, ne bekliyordun? Hangi adımda oldu?');
+      etiket.textContent = tur === 'soru' ? 'Sorunun metni' : tur === 'oneri' ? 'Önerin' : 'Ne oldu? Birkaç cümleyle yaz';
     }
 
     /* tür seçimi */
@@ -183,7 +183,7 @@
           bitti = true;
           var g = dlg.querySelector('.pencere-govde'); while (g.firstChild) g.removeChild(g.firstChild);
           g.appendChild(el('div', { class: 'sb-tamam' }, el('p', { class: 'sb-tamam-baslik' }, 'Mesajın bize ulaştı.'),
-            el('p', null, e ? 'Ekibimiz en geç 24 saat içinde ' + e + ' adresine cevap verir.' : 'Ekibimiz okuyacak. Cevap istersen bir dahaki sefere e-posta adresini de yaz.')));
+            el('p', null, e ? 'Ekibimiz genellikle bir gün içinde ' + e + ' adresine cevap verir.' : 'Ekibimiz okuyacak. Cevap istersen bir dahaki sefere e-posta adresini de yaz.')));
           var alt = dlg.querySelector('.pencere-alt'); while (alt.firstChild) alt.removeChild(alt.firstChild);
           var tm = el('button', { type: 'button', class: 'dugme ana' }, 'Tamam'); tm.addEventListener('click', function () { kapat(); }); alt.appendChild(tm);
           try { tm.focus(); } catch (x) { /* yok say */ }

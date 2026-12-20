@@ -117,7 +117,7 @@
         return;
       }
       var liste = el('div', { class: 'secenekler iki', role: 'group', 'aria-label': 'Sınavlar' });
-      CM.sinav.programlar().forEach(function (p) {
+      CM.sinav.siraliProgramlar().forEach(function (p) {
         var b = secenek(p.kisaAd || p.ad, p.kisaAd && p.ad !== p.kisaAd ? p.ad : null, t.program === p.kod, function () {
           if (t.program !== p.kod) { t.program = p.kod; t.alan = null; t.brans = null; t.bransDurum = null; t.dilAlani = null; t.alanTestleri = []; t.sinavTarihi = null; }
           ciz(p.kod); if (degisti) degisti();

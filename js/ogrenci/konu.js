@@ -371,7 +371,7 @@
         siradaki ? el('p', 'Sıradaki konu: ', el('b', siradaki.ad)) : el('p', { class: 'ikincil' }, 'Bu dersin bütün konularına başladın.'),
         el('div', ui.dugme(siradaki ? 'Devam et' : 'Derse git', { tur: 'ana', simge: 'oksag', tikla: function () { suzgec = 'hepsi'; odakKonu = (siradaki || ozet.son).id; CM.ekran.git('konu', ozet.son.ders); } }))));
     } else {
-      sol.appendChild(ui.kutu('ipucu', 'Bitirdiğin konunun halkasına dokun', 'Tekrar günlerini masa hatırlatır.', { neden: 'Aralıklı tekrar unutmayı azaltır; beş tekrardan sonra konu pekişir ve tekrar listesinden çıkar.' }));
+      sol.appendChild(ui.kutu('ipucu', 'Bitirdiğin konunun halkasına dokun', 'Tekrar günlerini masa hatırlatır.', { neden: 'Aralıklı tekrar unutmayı azaltır; tekrar aralığı 60 günü geçince konu pekişir ve tekrar listesinden çıkar.' }));
     }
 
     /* genel ilerleme + ders listesi */

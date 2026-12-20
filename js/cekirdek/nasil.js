@@ -9,7 +9,7 @@
   var GRUPLAR = [
     { kod: 'ogrenci', ad: 'Öğrenci', alt: 'Masanı kurmaktan yedek almaya kadar.', bolumler: [
       { ad: 'İlk gün: masanı kur', m: [
-        'İlk açılışta altı kısa adımlık bir tanıtım görürsün; sonra sınavını, sınav tarihini ve günlük çalışma hedefini seçersin.',
+        'İlk açılışta iki adımda kurulursun: sınavını seçersin, masan hazır olur; sınav tarihini ve günlük hedefini istersen sonra yazarsın. Altı adımlık kısa tur Daha › Masayı tanı’dadır.',
         'Her adımı atlayabilirsin. Hepsini sonradan Ayarlar’dan değiştirirsin.',
         'Masana bir ad yazarsın; gerçek adın olması gerekmez, takma ad olur. Okulun, telefonun ve doğum tarihin sorulmaz; e-posta yalnız bize yazarken, istersen yazılır. Hesap açman gerekmez.',
         'Telefonda alttaki çubuktan, bilgisayarda soldaki menüden ekranlar arasında gezersin. Telefonda diğer ekranlar “Daha” altındadır.',
@@ -35,7 +35,7 @@
         'Netten puan hesaplanmaz. Puan her yıl değişen katsayılara bağlıdır; yanlış bir sayı göstermek istemeyiz.'
       ] },
       { ad: 'Tekrar ve hedef', m: [
-        'Çalıştığın konu Tekrar ekranında sırası gelince karşına çıkar. Konuyu hatırlayıp hatırlamadığına göre “Unuttum”, “Zor”, “İyi” ya da “Kolay”a basarsın; bir sonraki tekrar tarihi buna göre ayarlanır (FSRS adlı, herkese açık bir aralıklı tekrar yöntemi; genel ayarlarla çalışır, sana özel öğrenmez).',
+        'Çalıştığın konu Tekrar ekranında sırası gelince karşına çıkar. Konuyu hatırlayıp hatırlamadığına göre “Unuttum”, “Zor”, “İyi” ya da “Kolay”a basarsın; bir sonraki tekrar tarihi buna göre ayarlanır (herkese açık bir aralıklı tekrar yöntemi, adı FSRS; genel ayarlarla çalışır, sana özel öğrenmez).',
         '“Tahminle buldum” düğmesi, doğru bilsen bile konuyu öğrenilmemiş sayar ve yarın yeniden önüne koyar. Tahminle bulunan, bilinen değildir.',
         'Tekrar aralığı uzun bir süreye ulaşınca konu “pekişti” sayılır.',
         'Hedefini net olarak yazarsın (örnek: Türkçe 30 net). Hedef ekranı “şu anki durum” olarak son üç denemenin ortalamasını gösterir.'
@@ -44,7 +44,7 @@
         'Testler › Yanlış defteri: test kaydındaki yanlışlarını ya da “Yanlış ekle” ile tek tek sorularını yazarsın. İstersen sorunun fotoğrafını eklersin. Tam boyutlu fotoğraf yalnız cihazında durur; küçültülmüş kopyası yedeğe girer (yer sınırına sığanlar).',
         'Yanlışın nedenini seçersin: bilgi eksiği, kavram karıştı, işlem hatası, dikkat ya da okuma, süre yetmedi, tahmin.',
         'Her yanlış dört durak geçer: bugün, 1 gün sonra, 1 hafta sonra (kendi sorunu yeniden çözersin) ve 1 ay sonra son kontrol. Durak tarihlerini tekrar yöntemi ayarlar. Yine yanlış yaparsan ya da tahminle bulursan döngü baştan başlar.',
-        'İlk durakta “kitabından bu konuya benzer bir soru bul, sayfasını yaz” denir. Masa soru önermez, soru çözmez ve ders anlatmaz; düşünmeni kolaylaştırır.',
+        'İlk durakta “kitabından bu konuya benzer bir soru bul, sayfasını yaz” denir. Yanlış defteri sana soru önermez, soru çözmez ve ders anlatmaz; düşünmeni kolaylaştırır.',
         'Doğru yaptığın ama emin olamadığın soruları da yazabilirsin: test kaydında sayısını girersin ya da “Yanlış ekle”de “Doğru ama emin değildim”i seçersin. Aynı duraklardan geçer; yanlış sayılmaz, netin ve istatistiklerin değişmez.'
       ] },
       { ad: 'Kendi kuralın', m: [
@@ -361,7 +361,7 @@
         'Cihazların bağlıysa yedeğe gerek kalmaz: yeni cihazda “Başka cihazımdaki masamı getir” ile bağlantı kodunu okutursun. Soru fotoğraflarının küçültülmüş kopyası da gelir (yer sınırına sığanlar).'
       ] },
       { ad: 'İnternet yoksa çalışır mı?', m: [
-        'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. İlk açılışta yaklaşık 1,5 MB veri iner; ardından tarayıcı, internetsiz açılış için arka planda yaklaşık 1,3 MB daha indirir (sıkıştırılmış hâliyle; 19.12 sürümünün dosya boyutları toplanarak hesaplandı). Yeni bir sürüm yayımlanınca uygulama dosyaları (yaklaşık 1,3 MB) arka planda bir kez yeniden iner.',
+        'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. Masanın dosyaları sıkıştırılmış hâliyle toplam yaklaşık 1,5 MB tutar; tarayıcı bunları ilk açılışta, internetsiz açılış için cihaza kaydeder. Yeni bir sürüm yayımlanınca değişen dosyalar arka planda bir kez yeniden iner.',
         'Veri tasarrufu: video oynatıcısı ve kamu ilanlarının güncellenmesi varsayılan olarak yalnız Wi-Fi’da yapılır (Ayarlar › Veri tasarrufu). Tarayıcın bağlantı türünü söylemiyorsa: bilgisayarda sormayız, telefonda ve tablette bir kez sorarız ve “bir daha sorma” dersen hatırlarız (Ayarlar’dan değiştirirsin). Mobil veri görünüyorsa önce sana sorarız; kararı sen verirsin. Sınav, söz ve konu listeleri gibi küçük veri dosyaları ise mobil veride de arka planda güncellenebilir (birkaç yüz KB).',
         'İnternet gerektirenler: videolar, resmî sayfa bağlantıları, kamu ilanlarının güncellenmesi ve bağlantının karşı tarafa gönderilmesi.',
         'Karekod yan yana iki cihaz arasında okutulabilir; karşı cihazın sayfayı açabilmesi için internet gerekebilir.'
@@ -383,7 +383,7 @@
         'Öğrenci: Ayarlar ekranındaki “Bize yaz” düğmesi (soru, öneri, sorun tek yerde).',
         'Veli ve öğretmen: sayfanın en altındaki “Bize yaz” düğmesi.',
         '“Gönder”e basınca mesajınız doğrudan bize (Türkiye’deki sunucumuza) gelir; isterseniz aynı pencereden e-postayla da yazabilirsiniz. Siz göndermedikçe bize bir şey ulaşmaz.',
-        'Ekibimiz ilgilenir; en geç 24 saat içinde cevap veririz.'
+        'Ekibimiz ilgilenir; genellikle bir gün içinde cevap veririz.'
       ] }
     ] }
   ];
@@ -482,10 +482,14 @@
     var ilet = el('section', { class: 'kart ns-iletisim', 'aria-label': 'Bize ulaş' },
       el('h2', { class: 'kart-baslik' }, 'Bize yaz'),
       el('p', null, 'Soru, öneri ya da bir sorun: kısaca yaz. Sorun bildirirken mesaja hangi cihaz bilgisinin ekleneceğini önce sen görür ve seçersin. Kayıtların, notların ve sınav sonuçların hiçbir zaman eklenmez.'),
-      el('p', { class: 'ns-soz' }, 'Ekibimiz ilgilenir; en geç 24 saat içinde cevap veririz.'),
+      el('p', { class: 'ns-soz' }, 'Ekibimiz ilgilenir; genellikle bir gün içinde cevap veririz.'),
       el('div', { class: 'dugmeler' },
         CM.sorun ? CM.sorun.dugme({ sinif: 'dugme ana' }) : null,
         el('a', { class: 'dugme ikinci', href: (CM.KOK || '../') + 'yenilikler/' }, 'Yenilikler ve bilinen sorunlar')));
+    kap.appendChild(el('section', { class: 'kart ns-sinavlar', 'aria-label': 'Sınav sayfaları' },
+      el('h2', { class: 'kart-baslik' }, 'Sınav sayfaları'),
+      el('p', null, 'Her sınav için tarihler, sınav yapısı ve örnek haftalık plan:'),
+      el('p', null, [['kpss', 'KPSS'], ['yks', 'YKS'], ['lgs', 'LGS'], ['ales', 'ALES'], ['dgs', 'DGS'], ['yds', 'YDS'], ['ags', 'AGS'], ['msu', 'MSÜ']].map(function (x, i) { return [i ? ' · ' : '', el('a', { href: (CM.KOK || '../') + x[0] + '-calisma-programi/' }, x[1])]; }))));
     kap.appendChild(ilet);
     kap.appendChild(el('p', { class: 'ikincil ns-son' }, 'Masadayım · Bir Kahyon projesi · reklamsız' + (CM.SURUM_AD ? ' · sürüm ' + CM.SURUM_AD : '')));
   }

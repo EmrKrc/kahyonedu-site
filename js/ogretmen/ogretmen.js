@@ -22,6 +22,7 @@
     yollar: [['../?tanitim', 'Ana sayfa'], ['../veli/', 'Veli sayfası'], ['../', 'Öğrenci masası']] }) : null;
 
   /* ================= küçük yardımcılar ================= */
+  function trIleti(e, yedek) { var m = e && e.message ? String(e.message) : ''; return m && /[çğıöşüÇĞİÖŞÜ]|yedek|dosya|kayıt/i.test(m) && !/quota|error|exception/i.test(m) ? m : yedek; }
   function ornekMi() { return /^#\/ornek(\/|$)/.test(window.location.hash || '') && !!CM.ornek; }
   function liste() {
     if (ornekMi()) { if (!ornekL) { try { ornekL = CM.ornek.sinif(); } catch (e) { ornekL = []; } } return ornekL; }
@@ -468,7 +469,7 @@
   function sinifFormu(s) {
     s = s || {};
     var ad = ui.girdi({ en: 40, deger: s.ad || '', yer: 'ör. 8-A ya da öğrencinin adı', autocomplete: 'off' });
-    var prog = ui.secim({ secenekler: S.programlar().map(function (p) { return [p.kod, p.kisaAd || p.ad]; }), secili: s.program || '', bosAd: 'Sınav seçin…' });
+    var prog = ui.secim({ secenekler: S.siraliProgramlar().map(function (p) { return [p.kod, p.kisaAd || p.ad]; }), secili: s.program || '', bosAd: 'Sınav seçin…' });
     var ogr = ui.girdi({ en: 40, deger: s.ogretmen || '', yer: 'ör. Ayşe Yılmaz, matematik', autocomplete: 'off' });
     var uyari = el('p', { class: 'uyari-satir', role: 'alert' });
     return {
@@ -1397,7 +1398,7 @@
       if (!d) return;
       var n, temiz;
       try { n = JSON.parse(d.metin); } catch (e) { ui.bildir('Bu dosya okunamadı; yedek dosyası olduğundan emin olun.', { tur: 'uyari', sure: 0 }); return; }
-      try { V.dogrula(n); } catch (e) { ui.bildir(e.message, { tur: 'uyari', sure: 0 }); return; }
+      try { V.dogrula(n); } catch (e) { ui.bildir(trIleti(e, 'Bu dosya bir Masadayım yedeği olmayabilir.'), { tur: 'uyari', sure: 0 }); return; }
       temiz = temizSiniflar(n.veri.ogr_siniflar);
       if (!temiz.length) { ui.bildir('Bu yedekte sınıf bilgisi yok. Öğrenci masasının yedeği olabilir; o dosya öğrenci uygulamasından yüklenir.', { tur: 'uyari', sure: 0 }); return; }
       var ogr = topla(temiz.map(function (s) { return s.ogrenciler.length; })), var_ = liste().length;
@@ -1407,7 +1408,7 @@
         if (!evet) return;
         V.koy(KOL, temiz).then(function () { swKur(); sonra(function () { window.location.hash = '#/'; ciz(); ui.bildir('Yedek geri yüklendi.'); }); });
       });
-    }, function (e) { ui.bildir((e && e.message) || 'Dosya okunamadı.', { tur: 'uyari' }); });
+    }, function (e) { ui.bildir(trIleti(e, 'Dosya okunamadı.'), { tur: 'uyari' }); });
   }
   function duzTablo(s) {
     var M = sirala(modeller(s));

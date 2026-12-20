@@ -6,6 +6,8 @@
   var CM = window.CM = window.CM || {};
   var ui = CM.ui, el = ui.el, T = ui.tarih, V = CM.veri, S = CM.sinav;
   /* Ayarlar satırında uzun sınav notu yerine kısa durum: "Henüz açıklanmadı · 2028'de bekleniyor" (ayrıntı Sınav takvimi ekranında). */
+  /* Tarayıcının İngilizce/teknik hata iletisi ekrana çıkmasın: yalnız Türkçe iletiler gösterilir. */
+  function trIleti(e, yedek) { var m = e && e.message ? String(e.message) : ''; return m && /[çğıöşüÇĞİÖŞÜ]|yedek|dosya|kayıt/i.test(m) && !/quota|error|exception/i.test(m) ? m : yedek; }
   function kisaNot(not) {
     if (!not) return 'Tarih yok';
     var m = /(\d{4})['’]de olması bekleniyor/.exec(not);
@@ -190,7 +192,7 @@
       if (!d) return;
       var nesne, s;
       try { nesne = JSON.parse(d.metin); s = V.dogrula(nesne); }
-      catch (e) { ui.pencere({ baslik: 'Yedek okunamadı', icerik: el('p', e instanceof SyntaxError ? 'Bu dosya bozuk ya da Masadayım yedeği değil.' : e.message), eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
+      catch (e) { ui.pencere({ baslik: 'Yedek okunamadı', icerik: el('p', e instanceof SyntaxError ? 'Bu dosya bozuk ya da Masadayım yedeği değil.' : trIleti(e, 'Bu dosya Masadayım yedeği olmayabilir.')), eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
       var tarih = s.tarih && T.gecerli(s.tarih.slice(0, 10)) ? T.trTarih(s.tarih.slice(0, 10), { yil: true, gun: true }) : 'bilinmiyor';
       var satirlar = ozetSatirlari(nesne.veri), pa = V.kisi.aktif();
       if (Array.isArray(nesne.haric) && nesne.haric.indexOf('mektuplar') >= 0) satirlar.push('Mektuplar bu yedekte yok; bu cihazdakiler yerinde kalır.');
@@ -213,10 +215,10 @@
             V.ic('sonYedek', s.tarih || new Date().toISOString());
             ui.bildir('Yedek geri yüklendi.');
             CM.ekran.yenile();
-          }, function (e) { ui.bildir(e.message || 'Geri yüklenemedi.', { tur: 'uyari' }); });
+          }, function (e) { ui.bildir(trIleti(e, 'Geri yüklenemedi.'), { tur: 'uyari' }); });
         } }]
       });
-    }, function (e) { ui.bildir(e.message || 'Dosya okunamadı.', { tur: 'uyari' }); });
+    }, function (e) { ui.bildir(trIleti(e, 'Dosya okunamadı.'), { tur: 'uyari' }); });
   }
   function hepsiniSil() {
     var p = ui.pencere({
@@ -340,7 +342,7 @@
         m('Ücretsiz. Hesap ve reklam yok.'),
         m('Reklam, izleme ve mesajlaşma yok.'),
         m('Kayıtların bu cihazda durur. Hesap, okul, telefon, doğum tarihi gerekmez.', 'E-posta adresini yalnız bize yazarken, istersen, cevap için yazarsın.'),
-        m('Kayıtların, cihazlarını bağlamadıkça hiçbir yere gitmez. Yalnız isimsiz bir sayım gider; kapatabilirsin.', el('div', el('p', 'Masa yalnız kendi sitemizden ve sunucumuzdan bilgi okur: sınav, soru, duyuru, ilan.'), el('p', 'İsimsiz bir sayım gider: günde bir “bugün açıldı”, odak sırasında sessiz kütüphane sayacı. Ayarlar’dan kapatırsın.'), el('p', 'Cihazlarını bağlarsan kayıtların yalnız kilitli olarak gider. Bunun dışında yalnız tıkladığın dış bağlantılar ve onayladığın video oynatıcı vardır.'))),
+        m('Kayıtların, cihazlarını bağlamadıkça hiçbir yere gitmez. Yalnız isimsiz bir sayım gider (pano, bildirim, Bize yaz ve eşitleme ancak sen kullanırsan); kapatabilirsin.', el('div', el('p', 'Masa yalnız kendi sitemizden ve sunucumuzdan bilgi okur: sınav, soru, duyuru, ilan, tanıtım sayıları.'), el('p', 'İsimsiz bir sayım gider: günde bir “bugün açıldı”, odak sırasında sessiz kütüphane sayacı. Ayarlar’dan kapatırsın.'), el('p', 'Cihazlarını bağlarsan kayıtların yalnız kilitli olarak gider. Bunun dışında yalnız tıkladığın dış bağlantılar ve onayladığın video oynatıcı vardır.'))),
         m('Bir kez açtıktan sonra çoğu bölüm internetsiz çalışır.'),
         m('Net hesabı sınavın kuralına göre yapılır; puan hesabı yapılmaz.', 'Puanı ÖSYM ve MEB, o sınava girenlerin sonuçlarına göre hesaplar.')),
       ui.neden('Velin ve öğretmenin yalnız senin gönderdiğini görür.', durust(), { ad: 'Nasıl çalışır?' }),
@@ -375,7 +377,7 @@
   function zorlanmaKart() {
     return el('section', { class: 'kart sakin', 'aria-label': 'Zorlandığında' },
       ui.baslik('kalp', 'Zorlandığında'),
-      el('p', 'Kendini çok yorgun ya da bunalmış hissediyorsan ' + ((V.al('profil', {}) || {}).on8Alti === false ? 'güvendiğin biriyle ya da bir uzmanla' : 'okulundaki rehber öğretmenle ya da güvendiğin bir yetişkinle') + ' konuş. Mola vermek geri kalmak değildir.'));
+      el('p', 'Kendini çok yorgun ya da bunalmış hissediyorsan ' + ((V.al('profil', {}) || {}).on8Alti === false ? 'güvendiğin biriyle ya da bir uzmanla' : 'okulundaki rehber öğretmenle ya da güvendiğin bir yetişkinle') + ' konuş. Mola vermek geri kalmak değildir. ALO 183 Sosyal Destek Hattı ücretsizdir ve 7 gün 24 saat açıktır; acil durumda 112.'));
   }
 
   /* ---------- açılır kartlar: kapalıyken görünen tek satır ---------- */

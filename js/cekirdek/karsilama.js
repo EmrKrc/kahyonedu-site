@@ -16,13 +16,13 @@
 
   /* Sınav grupları: uygulamadaki gerçek listeye göre (veri/sinavlar.json programları). Tarih yazılmaz; tarihler uygulamada ÖSYM ve MEB takviminden gelir. */
   var SINAVLAR = [
-    { ad: 'LGS', alt: '8. sınıf', m: 'Altı dersin konu listesi. Üç yanlış bir doğruyu götürür; net buna göre hesaplanır.' },
-    { ad: 'YKS', alt: 'TYT · AYT · YDT', m: 'Sayısal, Eşit Ağırlık, Sözel ve Dil alanlarına göre konu listeleri. Dört yanlış bir doğruyu götürür.' },
-    { ad: 'KPSS', alt: 'Lisans · Ön lisans · Ortaöğretim · A grubu', m: 'Genel Yetenek–Genel Kültür konuları; A grubunda branşına göre. Kamu ilanlarını profiline göre süzer.' },
-    { ad: 'AGS', alt: 'MEB-AGS · AGS-ÖABT', m: 'Branşına göre konu listeleri; iki sınavın tarihi de takvimde.' },
-    { ad: 'ALES', alt: 'ALES/1 · ALES/2 · ALES/3', m: 'Konu listeleri ve yaklaşan ALES döneminin tarihine geri sayım.' },
-    { ad: 'DGS', alt: 'Dikey Geçiş Sınavı', m: 'Konu listeleri ve sınav tarihine geri sayım.' },
-    { ad: 'YDS', alt: 'YDS · e-YDS', m: 'Yanlış doğruyu götürmez; net buna göre hesaplanır. İki sınavın tarihi takvimde.' },
+    { ad: 'KPSS', alt: 'Lisans · Ön lisans · Ortaöğretim · A grubu', m: 'Genel Yetenek–Genel Kültür konuları; A grubunda branşına göre. Kamu ilanlarını profiline göre süzer.' },,
+    { ad: 'YKS', alt: 'TYT · AYT · YDT', m: 'Sayısal, Eşit Ağırlık, Sözel ve Dil alanlarına göre konu listeleri. Dört yanlış bir doğruyu götürür.' },,
+    { ad: 'LGS', alt: '8. sınıf', m: 'Altı dersin konu listesi. Üç yanlış bir doğruyu götürür; net buna göre hesaplanır.' },,
+    { ad: 'ALES', alt: 'ALES/1 · ALES/2 · ALES/3', m: 'Konu listeleri ve yaklaşan ALES döneminin tarihine geri sayım.' },,
+    { ad: 'DGS', alt: 'Dikey Geçiş Sınavı', m: 'Konu listeleri ve sınav tarihine geri sayım.' },,
+    { ad: 'YDS', alt: 'YDS · e-YDS', m: 'Yanlış doğruyu götürmez; net buna göre hesaplanır. İki sınavın tarihi takvimde.' },,
+    { ad: 'AGS', alt: 'MEB-AGS · AGS-ÖABT', m: 'Branşına göre konu listeleri; iki sınavın tarihi de takvimde.' },,
     { ad: 'MSÜ', alt: 'Millî Savunma Üniversitesi', m: 'Askerî öğrenci aday belirleme sınavı için konu listeleri ve geri sayım.' }
   ];
 
@@ -34,7 +34,8 @@
   }
 
   /* Mağaza cümlesi (19.12, onaylı): sitede ve sosyal medyada aynı anlam. */
-  var MAGAZA = 'Masadayım şu an internet sitesinden açılıyor. Telefonunda kahyonmasa.com.tr’yi aç, ana ekranına ekle; uygulama gibi kullan. Google Play ve App Store için de hazırlanıyoruz, yakında orada da olacağız.';
+  var MAGAZA = 'Masadayım şu an internet sitesinden açılıyor. Telefonunda kahyonmasa.com.tr’yi aç, ana ekranına ekle; uygulama gibi kullan. Mağaza uygulaması da hazırlanıyor.';
+  var MAGAZA_KISA = 'Masadayım şu an internet sitesinden açılıyor. Telefonunda kahyonmasa.com.tr’yi aç, ana ekranına ekle; uygulama gibi kullan.';
 
   /* "Telefonuna ekle": cihaza göre üç adım. Tanıtım ana sayfası ve "Nasıl kullanılır?" (nasil/#yukle) aynı listeyi çizer (CM.karsilama.yukleCiz). */
   var YUKLE = {
@@ -102,7 +103,7 @@
     { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', ozet: 'Okul yöneticisi: öğretmen ekranı ücretsiz ve reklamsız; öğrenci bilgisi satılmaz. Öğretmen ekranı hesap istemez.', m: [
       { t: 'Öğretmen ekranı hesap istemez; öğretmenin kimliği doğrulanmaz. Öğrenci, özetini yalnız tanıdığı öğretmene gönderir.' },
       { t: 'Öğretmen ekranı hep ücretsizdir; okul için sözleşme ya da ödeme yoktur. Öğrenci masası da ücretsiz. Reklam yoktur. Öğrenci bilgisi satılmaz, kimseyle paylaşılmaz.' },
-      { t: 'Öğrenciler birbirini görmez ve sıralamaz; puan tablosu ve öğrenciler arası mesaj yoktur. Öğrencinin paylaştığı özeti, bağlantıyı gönderdiği kişi görür; bu yüzden yalnız güvendiği kişiye gönderir.' },
+      { t: 'Öğrenciler birbirinin kayıtlarını görmez, sıralanmaz ve birbirine özel mesaj atamaz; puan tablosu yoktur. İsteğe bağlı Soru Panosu yalnız 18 yaş üstü içindir; sorular isimsiz görünür. Öğrencinin paylaştığı özeti, bağlantıyı gönderdiği kişi görür; bu yüzden yalnız güvendiği kişiye gönderir.' },
       { t: 'Rehber öğretmenleriniz, öğrencinin paylaştığı güçlü yanlar ve ilgi alanlarıyla görüşmeye hazırlanabilir. Veli toplantısı için aşağıda yazdırılabilir tek sayfa var.' }
     ] }
   ];
@@ -112,7 +113,7 @@
     ogrenci: [
       { q: 'Hesap açmam gerekir mi?', a: 'Hayır. Hesap ya da e-posta gerekmez; adresi açar, kullanmaya başlarsın. İstersen kayıtlarını başka cihazınla kilitli olarak eşitlersin; 18 yaşından küçüksen bunu velinle birlikte açarsın.' },
       { q: 'Kayıtlarım nerede durur? Telefonumu değiştirirsem ne olur?', a: 'Kayıtların bu cihazda, tarayıcının içinde durur. Telefon değiştireceksen eski telefonda Ayarlar › Verin › “Yedek al” ile bir dosya indir, yenisinde “Yedekten geri yükle” de. Ya da Ayarlar › Cihazlarım ile cihazlarını bağla: kayıtların kilitli gider, biz içini okuyamayız.' },
-      { q: 'İnternet olmadan çalışır mı?', a: 'Bir kez açtıktan sonra çoğu bölüm internetsiz de açılır. İlk açılışta yaklaşık 1,5 MB veri iner (birkaç fotoğraf kadar); ardından tarayıcı, internetsiz de açılabilsin diye arka planda yaklaşık 1,3 MB daha indirir. Sonraki açılışlarda bunlar yeniden inmez. Video ve resmî sayfa bağlantıları internet ister.' },
+      { q: 'İnternet olmadan çalışır mı?', a: 'Bir kez açtıktan sonra çoğu bölüm internetsiz de açılır. Masanın dosyaları sıkıştırılmış hâliyle toplam yaklaşık 1,5 MB tutar; tarayıcı bunları ilk açılışta, internetsiz de açılabilsin diye cihaza kaydeder ve sonraki açılışlarda yeniden indirmez. Video ve resmî sayfa bağlantıları internet ister.' },
       { q: 'Hangi sınavı seçeceğim? Sonra değiştirebilir miyim?', a: 'İlk açılışta hazırlandığın sınavı seçersin; istersen bu adımı atlarsın. Ayarlar’dan istediğin zaman değiştirirsin.' },
       { q: 'Sınav kaygısı ve uyku için bir şey var mı?', a: 'Evet. “Sınav haftası ve uyku” sayfasında sade öneriler, isteğe bağlı bir kaygı notu (cihazında kalır, istediğinde silersin) ve sınav sabahı listesi var. Gece geç çalışırken seni bir kez, yargılamadan hatırlatır. Bugün ekranından ya da Daha menüsünden ulaşırsın.' },
       { q: 'Ücreti var mı?', a: 'Hayır, ücretsiz. Hesap açman gerekmez, reklam yok.' },
@@ -121,9 +122,9 @@
       { q: 'Öğretmenim ya da ailem neyi görür?', a: 'Yalnız senin paylaştığını. Paylaş ekranında hangi bilgilerin gideceğini sen işaretlersin ve göndermeden önce özeti görürsün. Notların özete girmez.' },
       { q: 'Günde ne kadar çalışmalıyım?', a: 'Bunu sen belirlersin. İlk gün günlük hedefini yazarsın; Plan ekranı haftalık vaktini derslere dengeli dağıtır ve yaşına göre fazla yüklemez. Haftada bir dinlenme günü de önerilir.' },
       { q: 'Bir gün çalışamazsam ne olur?', a: 'Hiçbir şey kaybolmaz; puan düşmez, kimse uyarılmaz. Ertesi gün Bugün ekranı kaldığın yerden önerir, tekrar sırası gelen konular sıraya girer. İçinden gelmeyen bir günde “Yalnız 5 dakika” ile başlayabilirsin.' },
-      { q: 'ChatGPT gibi bir sohbet aracından farkı ne?', a: 'Masa, sınav tarihine ve konu listene göre her gün ne çalışacağını düzenler; konu, test, deneme ve tekrar kayıtların tek yerde birikir. Hesap gerekmez, kayıtlar cihazında kalır; istersen veline ve öğretmenine gösterirsin. Masa soru uydurmaz, tahmin yapmaz. Sohbet aracını yasaklamıyoruz: masada düzen ve takip vardır.' },
+      { q: 'Sohbet uygulamalarından farkı ne?', a: 'Masa, sınav tarihine ve konu listene göre her gün ne çalışacağını düzenler; konu, test, deneme ve tekrar kayıtların tek yerde birikir. Hesap gerekmez, kayıtlar cihazında kalır; istersen veline ve öğretmenine gösterirsin. Tarihler ve kurallar resmî kaynaktan gelir; masa soru çözmez, tahmin yürütmez. Alıştırma soruları Kahyon’un hazırladığı, çıkmış soru olmayan örneklerdir. Sohbet uygulamalarını yasaklamıyoruz: masada düzen ve takip vardır.' },
       { q: 'Müfredata uygun mu?', a: 'Konu listeleri ÖSYM kılavuzlarına ve MEB öğretim programlarına göre hazırlandı. LGS için MEB, 2026-2027’de 8. sınıflarda mevcut programın sürdüğünü duyurdu; 2027 LGS bu programa göre yapılıyor ve masadaki liste de ona göre. Yeni Maarif Modeli’ne geçiş resmî takvime göre güncellenecek. Son söz her zaman MEB ve ÖSYM’nin resmî duyurusudur.' },
-      { q: 'Telefonuma uygulama gibi kurabilir miyim?', a: 'Evet. ' + MAGAZA + ' Adımlar ana sayfadaki “Telefonuna ekle” bölümünde.' }
+      { q: 'Telefonuma uygulama gibi kurabilir miyim?', a: 'Evet. ' + MAGAZA_KISA + ' Adımlar ana sayfadaki “Telefonuna ekle” bölümünde.' }
     ],
     yetiskin: [
       { q: 'Çalışıyorum, vaktim kısıtlı. Nasıl kullanırım?', a: 'Bugün ekranında 15, 30, 45, 60 ya da 90 dakikadan birini seçersin; o süreye sığan tek bir yol çıkar. Haftalık planını takvimine de ekleyebilirsin.' },
@@ -159,7 +160,7 @@
       { q: 'Birden fazla sınıfım var, olur mu?', a: 'Evet. İstediğiniz kadar sınıf açarsınız; her sınıfın öğrencileri ve ek çalışmaları ayrı durur.' },
       { q: 'Öğrenci özet göndermeyi bırakırsa ne olur?', a: 'Tabloda bir süredir özet gelmediği görünür. Paylaşım öğrencinin kararıdır; onu zorlayamazsınız, ama sınıfta nazikçe hatırlatabilirsiniz.' },
       { q: 'Sınıf tablosunu dışa aktarabilir miyim?', a: 'Evet. Tabloyu kopyalayıp bir hesap tablosuna yapıştırabilir ya da öğretmen ekranından yedek alabilirsiniz.' },
-      { q: 'Öğrencilerle mesajlaşabilir miyim?', a: 'Hayır, mesajlaşma bilerek yoktur. Öğrenciler de birbirine yazamaz. İletişim okulun resmî kanalından sürer; MEB genelgesi de mesajlaşma grubundan ödev gönderilmemesini ister.' }
+      { q: 'Öğrencilerle mesajlaşabilir miyim?', a: 'Hayır, mesajlaşma bilerek yoktur. Öğrenciler de birbirine özel mesaj atamaz. İletişim okulun resmî kanalından sürer; MEB genelgesi de mesajlaşma grubundan ödev gönderilmemesini ister.' }
     ],
     yonetici: [
       { q: 'Okulumuzda nasıl kullanılır?', a: 'Öğrenciler adresi kendi telefon ya da bilgisayarından açar; kurulum, okul sunucusu ya da hesap gerekmez. Öğretmenler ayrı bir ekran kullanır; veliler çocuklarından gelen bağlantıyla bakar.' },
@@ -167,13 +168,13 @@
       { q: 'Öğrenci bilgisi nerede durur?', a: 'Öğrencinin kendi cihazında. Okula kendiliğinden ulaşmaz; öğrenci eşitlemeyi açarsa bile kilitli gider, biz içini okuyamayız. Öğretmen yalnız öğrencinin paylaştığını görür.' },
       { q: 'Kurumsal anlaşma ya da ödeme gerekir mi?', a: 'Öğretmen ekranı ücretsizdir; okul için sözleşme, kayıt ya da ödeme yoktur. Öğrenci masası da ücretsiz.' },
       { q: 'Rehber öğretmenlerimiz güçlü yanları ve ilgi alanlarını nasıl kullanır?', a: 'Öğrenci özetini rehber öğretmene de paylaşabilir. Bu bölümler görüşmeye başlamak için bir zemin sağlar; bir test ya da tanı değildir.' },
-      { q: 'Öğrenciler birbirinin bilgisini görür mü?', a: 'Hayır. Öğrenciler birbirini görmez ve sıralamaz; puan tablosu ve öğrenciler arası mesaj yoktur.' },
+      { q: 'Öğrenciler birbirinin bilgisini görür mü?', a: 'Hayır. Öğrenciler birbirinin kayıtlarını görmez ve sıralanmaz; puan tablosu ve özel mesaj yoktur. İsteğe bağlı Soru Panosu yalnız 18 yaş üstü içindir; sorular isimsiz görünür.' },
       { q: 'MEB genelgesiyle nasıl bir arada kullanılır?', a: 'Masadayım öğrencinin kendi çalışma aracıdır; okulun resmî ödev ve duyuru kanalının yerine geçmez. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; mesajlaşma grubundan ek çalışma gönderilmez (MEB 2026-2027 genelgesi).' },
       { q: 'Öğretmen hesapları doğrulanıyor mu?', a: 'Hayır. Öğretmen ekranı hesap gerektirmez, bu yüzden doğrulama da yoktur. Öğrenci özetini kime göndereceğini kendisi seçer; yalnız tanıdığı öğretmene göndermelidir.' },
-      { q: 'Hangi sınavları kapsıyor?', a: 'Ortaokulda LGS, lisede YKS ve MSÜ; mezun ve yetişkinler için KPSS, ALES, DGS, YDS ve AGS.' },
+      { q: 'Hangi sınavları kapsıyor?', a: 'Sekiz sınav: KPSS, YKS, LGS, ALES, DGS, YDS, AGS ve MSÜ. Ortaokul (LGS) ve lise (YKS, MSÜ) öğrencileri ile mezun ve yetişkin adaylar kullanır.' },
       { q: 'Okuldaki telefon kuralıyla çelişir mi?', a: 'Hayır. Masadayım evde, öğrencinin kendi zamanında kullanılır; okulda telefon kuralınız aynen sürer.' },
       { q: 'Farklı ihtiyacı olan öğrenciler kullanabilir mi?', a: 'Evet. Ayarlar’dan yazı büyütülür ve tema seçilir; cihazda hareketi azaltma tercihi açıksa canlandırmalar durur. Ekran okuyucular için başlıklar ve etiketler eklenmiştir.' },
-      { q: 'Bir sorun ya da öneriyi nereye iletiriz?', a: 'Her sayfanın sık sorulanlar bölümündeki “Bize yaz” ile calisma@kahyon.com.tr adresine yazabilirsiniz. Ekibimiz ilgilenir; en geç 24 saat içinde cevap veririz.' }
+      { q: 'Bir sorun ya da öneriyi nereye iletiriz?', a: 'Her sayfanın sık sorulanlar bölümündeki “Bize yaz” ile calisma@kahyon.com.tr adresine yazabilirsiniz. Ekibimiz ilgilenir; genellikle bir gün içinde cevap veririz.' }
     ]
   };
 
@@ -190,10 +191,10 @@
   };
 
   var SOZ = [
-    'Senin yerine düşünmez, düşünmeni kolaylaştırır: masa senin yerine soru çözmez, cevap vermez.',
+    'Senin yerine düşünmez, düşünmeni kolaylaştırır: masa senin yerine soru çözmez; cevabı bulmak, hatanı anlamak ve karar vermek sende kalır.',
     'Ücretsiz, reklamsız. Masa hiçbir şirkete satılmaz.',
     'Öğrencinin bilgileri satılmaz, kimseyle paylaşılmaz. Kayıtlar öğrencinin cihazında durur; neyi kime göstereceğine öğrenci karar verir; 18 yaşından küçükse velisiyle birlikte.',
-    'Herkes kendi yolunda: öğrenciler birbirini görmez ve sıralamaz; puan tablosu ve öğrenciler arası mesaj yok.',
+    'Herkes kendi yolunda: öğrenciler birbirinin kayıtlarını görmez ve sıralanmaz; puan tablosu ve özel mesaj yok.',
     'Hedefimiz: Kahyon’un eğitim vakfını kurmak. Masadayım hiçbir zaman satılmayacak; vakıf kurulunca masa ve öğrenci desteği onun çatısı altında sürecek.',
     'Doğru bilgi: sınav tarihleri ve ilanlar resmî kaynaktan gelir; uydurma bilgi, söz ya da vaat yoktur.'
   ];
@@ -204,7 +205,7 @@
     { b: 'Nereden başlayacağını bilmek', m: 'Sınava hazırlanmak çoğu zaman yalnız yapılan bir iş. Ne çalıştığını görmek ve bugün nereden başlayacağını bilmek yükü hafifletir. Masa bunun için var.' },
     { b: 'Herkese aynı imkân', m: 'Ücretli bir uygulamaya ya da kursa erişemeyen öğrenci de aynı düzenle çalışabilsin diye: reklamsız ve herkese aynı.' },
     { b: 'Bilgi öğrencinin elinde', m: 'Hesap zorunlu değil. Kayıtlar öğrencinin cihazında durur; neyin kime gideceğine öğrenci karar verir.' },
-    { b: 'Kıyas yok, kendi yolun var', m: 'Sıralama, liste ve öğrenciler arası mesaj yok. Herkes yalnız kendi dünüyle karşılaştırılır.' }
+    { b: 'Kıyas yok, kendi yolun var', m: 'Sıralama, liste ve özel mesaj yok. Herkes yalnız kendi dünüyle karşılaştırılır.' }
   ];
   var ADIMLAR = [
     { b: M('ana.adim.2', 'Sınavını seç'), m: 'Masayı açınca hazırlandığın sınavı seçersin. Konu listesi ve sınav tarihi kendiliğinden gelir.'      /* kilitli: sınav tarihi vaadi (katalog_uret.py MASA_KILIT) */ },
@@ -803,7 +804,7 @@
           el('div', null, el('h3', null, 'Sorunun cevabı burada yok mu?'),
             el('p', null, 'Soru, öneri ya da bir sorun: hepsini tek yerden yaz. Sık gelen soruları bu listeye ekleriz.')),
           el('div', { class: 'dugmeler' }, d),
-          el('p', { class: 'ks-yaz-soz' }, 'Ekibimiz ilgilenir; en geç 24 saat içinde cevap veririz.'));
+          el('p', { class: 'ks-yaz-soz' }, 'Ekibimiz ilgilenir; genellikle bir gün içinde cevap veririz.'));
       }
       function payYap(h) {
         var pay = bolum(h || 'Öğretmenine ve velilere göster', 'ks-pay');
@@ -949,7 +950,7 @@
         { s: 'reklam', b: 'Reklam yok', m: 'Ekranda reklam, açılır satış penceresi ya da ödül avı yok.' },
         { s: 'hesap', b: 'Hesap gerekmez', m: 'Masayı kullanmak için e-posta, telefon numarası ya da kimlik gerekmez; yalnız masana bir ad (takma ad olur) yazıp başlarsın.' },
         { s: 'sende', b: 'Kayıtlar sende', m: 'Çalışmaların cihazında durur. Cihazlarını bağlasan bile kilitli gider; biz okuyamayız.' },
-        { s: 'indir', b: 'Uygulama gibi açılır', m: 'Şu an internet sitesinden açılıyor: ana ekranına ekler, uygulama gibi kullanırsın; internet yokken de çalışır. Google Play ve App Store için de hazırlanıyoruz, yakında orada da olacağız.' },
+        { s: 'indir', b: 'Uygulama gibi açılır', m: 'Şu an internet sitesinden açılıyor: ana ekranına ekler, uygulama gibi kullanırsın; internet yokken de çalışır.' },
         { s: 'bagli', b: 'Her cihazda aynı masa', m: 'Telefon, tablet ve bilgisayar tek karekodla bağlanır; nerede kaldıysan oradan sürer.' }
       ];
       function farkBolumu() {

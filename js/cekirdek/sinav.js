@@ -98,6 +98,12 @@
       return L;
     },
     programlar: function () { return sinavVeri ? sinavVeri.programlar : []; },
+    /* Yalnız GÖSTERİM sırası (seçiciler): KPSS · YKS · LGS · ALES · DGS · YDS · AGS · MSÜ. Kayıtlı kod ve veri sırası değişmez. */
+    siraliProgramlar: function () {
+      var SIRA = ['kpss-lisans', 'kpss-onlisans', 'kpss-ortaogretim', 'kpss-a', 'yks', 'lgs', 'ales', 'dgs', 'yds', 'ags', 'msu'], L = S.programlar().slice();
+      function s(p) { var i = SIRA.indexOf(p.kod); return i < 0 ? 99 : i; }
+      return L.map(function (p, i) { return { p: p, i: i }; }).sort(function (a, b) { return (s(a.p) - s(b.p)) || (a.i - b.i); }).map(function (x) { return x.p; });
+    },
     program: function (kod) { return bul(S.programlar(), kod); },
 
     /* Profildeki programın alan/branşa göre süzülmüş hâli. Program seçilmemişse ya da veri yoksa null. */

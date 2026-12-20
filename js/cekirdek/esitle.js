@@ -1368,7 +1368,7 @@
         var alt = el('span', { class: 'cihaz-alt' });
         cihazSatirlar.push([alt, c]);
         var eski = !c.bu && c.son && Date.now() - c.son > 30 * 86400000;
-        var cik = eski ? ui.dugme('Listeden çıkar', { tur: 'sade', tikla: function () { CM.cihazlar.cikar(c.id); ui.bildir('Listeden çıkarıldı. O cihaz yeniden açılırsa yine görünür; tamamen ayırmak için "Kodu yenile".', { sure: 5000 }); yukle(); } }) : null;
+        var cik = eski ? ui.dugme('Listeden çıkar', { tur: 'sade', tikla: function () { CM.cihazlar.cikar(c.id); ui.bildir('Listeden çıkarıldı. O cihaz yeniden açılırsa yine görünür; tamamen ayırmak için “Kodu yenile”.', { sure: 5000 }); yukle(); } }) : null;
         ul.appendChild(el('li', { class: 'cihaz' + (c.bu ? ' bu' : '') }, ui.simge(c.tur === 'telefon' ? 'telefon' : c.tur === 'tablet' ? 'tablet' : 'bilgisayar', { boyut: 22 }),
           el('span', { class: 'cihaz-yazi' }, el('b', c.ad), alt), cik));
       });
