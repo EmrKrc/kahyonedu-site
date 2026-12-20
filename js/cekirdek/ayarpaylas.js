@@ -41,17 +41,56 @@
     var E = CM.esitle;
     return (E && E.acikMi ? E.acikMi() : Promise.resolve(false)).then(function (v) { return !!v; }, function () { return false; }).then(function (v) { esitleAcikVar = v; });
   }
-  function bek() { var o = V.ic('gorunumBekleyen'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
-  function bekYaz(o) { V.ic('gorunumBekleyen', Object.keys(o).length ? o : null); }
+  /* Bekleyen alan: {alan: {d: değer, t: düzenleme zamanı (bu cihazın saati), ta: düzenlemenin yapıldığı andaki taban değeri}}. Yeni anahtar 'gorunumBekleyen2'.
+     Eski biçim (cm-201..203; düz değer, zaman yok) 'gorunumBekleyen'de kalır, burada okunur ve zamansız sayılır: zamansız bekleyen HER ZAMAN kazanır (eski davranış, güvenli kural).
+     Eşitlemede aynı alanı iki cihaz değiştirdiyse SON DEĞİŞTİREN kazanır, bağlanma sırası önemli değildir:
+       - uzak değer tabandan farklı DEĞİLSE (kimse dokunmadıysa) ya da bekleyenle aynıysa: bekleyen kazanır (çakışma yok);
+       - ikisi de değiştirdiyse: bekleyen düzenleme zamanı (sunucu farkıyla düzeltilmiş, "şimdi"yi geçemez) ile uzak kaydın zamanı (sunucunun son yazma damgasını geçemez) karşılaştırılır; bekleyen yalnız kesin daha yeniyse kazanır.
+     Cihaz saati yanlışsa (ileri ya da geri) etkisi sınırlıdır: sunucu farkı son yazma yanıtından ölçülür (V.ic 'sunucuSaat'), uzak zaman sunucu damgasından büyük sayılmaz. Kaydın alanları değişmez (yalnız z, artık sunucu zaman çizgisinde). */
+  var BEK = 'gorunumBekleyen2';
+  function bek() {
+    var s = {}, o = V.ic(BEK), eski = V.ic('gorunumBekleyen');
+    if (o && typeof o === 'object' && !Array.isArray(o)) Object.keys(o).forEach(function (k) { var x = o[k]; if (x && typeof x === 'object' && 'd' in x) { s[k] = { d: x.d, t: typeof x.t === 'number' ? x.t : null }; if ('ta' in x) s[k].ta = x.ta; } });
+    if (eski && typeof eski === 'object' && !Array.isArray(eski)) Object.keys(eski).forEach(function (k) { if (!(k in s)) s[k] = { d: eski[k], t: null }; });
+    return s;
+  }
+  function bekYaz(o) { V.ic(BEK, Object.keys(o).length ? o : null); if (V.ic('gorunumBekleyen')) V.ic('gorunumBekleyen', null); }
   function bekSade(o, b) { var c = {}; Object.keys(o || {}).forEach(function (k) { if (!(k in b)) c[k] = o[k]; }); return c; }
+  function sunucuOz() { var o = V.ic('sunucuSaat'); return o && typeof o === 'object' ? o : {}; }
+  function fark() { var f = sunucuOz().f; return typeof f === 'number' && isFinite(f) ? f : 0; }
+  function simdi() { return Date.now() + fark(); }
+  /* Sunucunun yanıtındaki z (saniye): yazma yanıtında "şimdi", okuma yanıtında "son yazma". Eşitleme koduna dokunmadan ağ kapısı sarılır. */
+  function saatSar(yol, r) {
+    if (!r || r.d !== 200 || !r.j || typeof r.j.z !== 'number' || !(r.j.z > 0)) return;
+    var z = r.j.z * 1000, o = sunucuOz(), n = { f: o.f, kz: z };
+    if (/\/kasa\/yaz$/.test(String(yol))) n.f = z - Date.now();
+    if (n.kz !== o.kz || (typeof n.f === 'number' && Math.abs(n.f - (o.f || 0)) > 1500)) V.ic('sunucuSaat', n);
+  }
+  (function () {
+    var E = CM.esitle; if (!E || typeof E._ag !== 'function' || E._agSarildi) return;
+    var og = E._ag; E._agSarildi = true;
+    E._ag = function (yol) { return og.apply(this, arguments).then(function (r) { try { saatSar(yol, r); } catch (e) { /* yok say */ } return r; }); };
+  })();
   function bekleyenYaz() {
     var b = bek(), bk = Object.keys(b); if (!bk.length) return;
-    var v = V.al(ANAHTAR, null), m = {};
-    if (v && v.ayar) Object.keys(v.ayar).forEach(function (k) { m[k] = v.ayar[k]; });
-    bk.forEach(function (k) { if (b[k] === null) delete m[k]; else m[k] = b[k]; });
+    var v = V.al(ANAHTAR, null), taban = v && v.ayar ? v.ayar : {}, m = {}, tm = {}, oz = sunucuOz(), s = simdi(), rz = v && typeof v.z === 'number' ? v.z : 0;
+    var ust = typeof oz.f === 'number' ? s : (typeof oz.kz === 'number' ? oz.kz + 300000 : s);   // sunucu farkı bilinmiyorsa düzenleme zamanı sunucunun son yazma damgasının 5 dk ötesini geçemez
+    Object.keys(taban).forEach(function (k) { m[k] = taban[k]; });
+    if (v && v.t && typeof v.t === 'object') Object.keys(v.t).forEach(function (k) { if (typeof v.t[k] === 'number') tm[k] = v.t[k]; });
+    bk.forEach(function (k) {
+      var e = b[k], r = k in taban ? taban[k] : null, pt = typeof e.t === 'number' ? Math.min(e.t + fark(), ust) : s;
+      var cakisma = typeof e.t === 'number' && 'ta' in e && JSON.stringify(r) !== JSON.stringify(e.ta) && JSON.stringify(r) !== JSON.stringify(e.d);
+      if (cakisma) {
+        var rt = typeof tm[k] === 'number' ? tm[k] : rz;   // uzak değerin alan zamanı (yoksa kaydın zamanı: eski sürüm yazmıştır)
+        if (typeof oz.kz === 'number' && rt > oz.kz) rt = oz.kz;   // uzak zaman, sunucunun son yazma damgasını geçemez
+        if (!(pt > rt)) return;   // uzak daha yeni ya da eşit: uzak kazanır, bekleyen düşer
+      }
+      if (e.d === null) delete m[k]; else m[k] = e.d;
+      tm[k] = pt;
+    });
     bekYaz({});
-    if (v && v.ayar && ayni(m, v.ayar)) return;
-    V.koy(ANAHTAR, { ayar: m, z: Date.now() });
+    if (!(v && v.ayar && ayni(m, v.ayar))) V.koy(ANAHTAR, { ayar: m, z: s, t: tm });
+    oku();   // yerel görünüm son hâle gelsin (kaybeden bekleyen alan uzak değeri alır)
   }
   if (CM.olay) CM.olay.dinle('esitle-durum', function (d) {
     if (!d || d.kod !== 'esitlendi' || esitleOkundu) return;
@@ -77,10 +116,19 @@
         if (k === 'bugunTumu' && !bugunVar(v.ayar)) return;
         if (JSON.stringify(o[k]) !== JSON.stringify(v.ayar[k])) f[k] = k in o ? o[k] : null;
       });
-      if (Object.keys(f).length) { var b = bek(); Object.keys(f).forEach(function (k) { b[k] = f[k]; }); bekYaz(b); }
+      if (Object.keys(f).length) { var b = bek(), t = Date.now(); Object.keys(f).forEach(function (k) {
+          var o = b[k];
+          if (o && JSON.stringify(o.d) === JSON.stringify(f[k])) return;   // aynı değer yeniden görüldü (açılış, yenileme): düzenleme zamanı KORUNUR, yeniden damgalanmaz
+          b[k] = { d: f[k], t: t, ta: o && 'ta' in o ? o.ta : (k in v.ayar ? v.ayar[k] : null) };
+        });
+        bekYaz(b);
+      }
       return;
     }
-    V.koy(ANAHTAR, { ayar: o, z: Date.now() });
+    var s = simdi(), ay = v && v.ayar ? v.ayar : {}, tm = {};   // alan zamanları (isteğe bağlı 't'): hangi alan ne zaman değişti; eski sürümler yok sayar
+    if (v && v.t && typeof v.t === 'object') Object.keys(v.t).forEach(function (k) { if (typeof v.t[k] === 'number') tm[k] = v.t[k]; });
+    PAY.forEach(function (k) { if ((k in o || k in ay) && JSON.stringify(o[k]) !== JSON.stringify(ay[k])) tm[k] = s; });
+    V.koy(ANAHTAR, { ayar: o, z: s, t: tm });
   }
   function oku() {
     var v = V.al(ANAHTAR, null), b = bek();
@@ -104,5 +152,5 @@
     else if (ad === ANAHTAR || ad === '*') setTimeout(oku, 0);
   });
   if (V.hazirla) V.hazirla().then(function () { acikOgren().then(function () { setTimeout(function () { oku(); acilisOkundu = true; if (!esitleOkunmadi()) bekleyenYaz(); yaz(); }, 400); }); }, function () { acilisOkundu = true; });
-  CM.ayarPaylas = { PAY: PAY, _yaz: yaz, _oku: oku };
+  CM.ayarPaylas = { PAY: PAY, _yaz: yaz, _oku: oku, _bekleyenYaz: bekleyenYaz, _bek: bek };
 })();
