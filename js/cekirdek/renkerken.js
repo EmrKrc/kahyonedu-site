@@ -11,10 +11,10 @@
   var kok = document.documentElement;
   /* zemin: tarayıcı çubuğunun rengi (theme-color) [açık, koyu] */
   var LISTE = [
-    { kod: 'lavanta', ad: 'Lavanta', alt: 'Masanın rengi; sıcak ışık', zemin: ['#FAF8F4', '#181824'] },
-    { kod: 'gok', ad: 'Gök ve şeftali', alt: 'Açık mavi, sıcak dokunuş', zemin: ['#F3F8FB', '#13202A'] },
-    { kod: 'adacayi', ad: 'Adaçayı ve bal', alt: 'Yumuşak yeşil', zemin: ['#F4F7F1', '#171E19'] },
-    { kod: 'klasik', ad: 'Klasik', alt: 'Lacivert ve yeşil', zemin: ['#F7F5F0', '#141B24'] }
+    { kod: 'lavanta', ad: 'Lavanta', alt: 'Masanın rengi; sıcak ışık', zemin: ['#FAF8F4', '#181824'], simge: null },
+    { kod: 'gok', ad: 'Gök ve şeftali', alt: 'Açık mavi, sıcak dokunuş', zemin: ['#F3F8FB', '#13202A'], simge: ['#5A9BD2', '#2D6598'] },
+    { kod: 'adacayi', ad: 'Adaçayı ve bal', alt: 'Yumuşak yeşil', zemin: ['#F4F7F1', '#171E19'], simge: ['#6FA37E', '#3A6B4D'] },
+    { kod: 'klasik', ad: 'Klasik', alt: 'Lacivert ve yeşil', zemin: ['#F7F5F0', '#141B24'], simge: ['#3F6592', '#1B2E48'] }
   ];
   var VARSAYILAN = 'lavanta', ESKI = 'klasik';
   function bul(k) { for (var i = 0; i < LISTE.length; i++) if (LISTE[i].kod === k) return LISTE[i]; return null; }
@@ -58,11 +58,29 @@
     var r = bul(renk) || bul(VARSAYILAN);
     return r.zemin[koyuMu(tema) ? 1 : 0];
   }
+  /* Sekme ve uygulama penceresi simgesi (20.12): masadayim-m1.svg'nin aynı çizimi, seçilen rengin iki tonuyla bellekte boyanır (data: URL).
+     Lavanta (varsayılan) ve yüksek kontrast bugünkü mor dosyada kalır. Ana ekran simgesi (manifest) değişmez. Hata olursa simge olduğu gibi kalır. */
+  var SIMGE_ILK = null, SIMGE_SON = null;
+  function simge(renk, tema) {
+    try {
+      var d = document, a = d.querySelector ? d.querySelector('link[rel="icon"][type="image/svg+xml"]') : null;
+      if (!a) return;
+      if (SIMGE_ILK === null) SIMGE_ILK = a.getAttribute('href') || '';
+      var r = bul(renk), t = r && r.simge && tema !== 'kontrast' ? r.simge : null;
+      var h = t ? 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><linearGradient id="mz" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="' + t[0] + '"/><stop offset="1" stop-color="' + t[1] + '"/></linearGradient></defs><rect width="512" height="512" rx="128" fill="url(#mz)"/><circle cx="256" cy="167" r="46" fill="#FFC9A6"/><path d="M130 365V203l126 100 126-100v162" fill="none" stroke="#FFFAF4" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/></svg>') : SIMGE_ILK;
+      if (!h || h === SIMGE_SON || (SIMGE_SON === null && h === SIMGE_ILK)) { SIMGE_SON = h; return; }
+      SIMGE_SON = h;
+      var n = a.cloneNode(false);   // yeni öğe: bazı tarayıcılar yalnız href değişince simgeyi yenilemez
+      n.setAttribute('href', h);
+      a.parentNode.replaceChild(n, a);
+    } catch (e) { /* simge bugünkü kalır */ }
+  }
   function uygula(renk, tema) {
     renk = gecerli(renk) ? renk : VARSAYILAN;
     if (kok.getAttribute('data-renk') !== renk) kok.setAttribute('data-renk', renk);
     var m = document.querySelector ? document.querySelector('meta[name="theme-color"]') : null;
     if (m) m.setAttribute('content', temaRengi(renk, tema));
+    simge(renk, tema);
     return renk;
   }
   CM.renk = { LISTE: LISTE, VARSAYILAN: VARSAYILAN, ESKI: ESKI, bul: bul, gecerli: gecerli, karar: karar, gecis: gecis, temaRengi: temaRengi, uygula: uygula };
