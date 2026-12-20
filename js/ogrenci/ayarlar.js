@@ -167,7 +167,7 @@
     ui.dosyaIndir('kahyon-calisma-masasi-yedek' + pAd + '-' + T.bugun() + '.json', JSON.stringify(n));
     V.ic('sonYedek', new Date().toISOString());
     if (CM.ilkgun) CM.ilkgun.isaretle('yedek');
-    ui.bildir('Yedek dosyası indirildi. Dosyayı kaybetmeyeceğin bir yere koy.');
+    ui.bildir(V.mektupHaric() ? 'Yedek dosyası indirildi; mektupların dosyada yok. Dosyayı kaybetmeyeceğin bir yere koy.' : 'Yedek dosyası indirildi. Dosyayı kaybetmeyeceğin bir yere koy.');
     yenile('#yedekAlDugme');
   }
   CM.yedekAl = yedekAl;
@@ -192,6 +192,7 @@
       catch (e) { ui.pencere({ baslik: 'Yedek okunamadı', icerik: el('p', e instanceof SyntaxError ? 'Bu dosya bozuk ya da Masadayım yedeği değil.' : e.message), eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
       var tarih = s.tarih && T.gecerli(s.tarih.slice(0, 10)) ? T.trTarih(s.tarih.slice(0, 10), { yil: true, gun: true }) : 'bilinmiyor';
       var satirlar = ozetSatirlari(nesne.veri), pa = V.kisi.aktif();
+      if (Array.isArray(nesne.haric) && nesne.haric.indexOf('mektuplar') >= 0) satirlar.push('Mektuplar bu yedekte yok; bu cihazdakiler yerinde kalır.');
       var profilNot = !pa ? null : (typeof nesne.profilAd === 'string' && nesne.profilAd !== pa.ad
         ? ui.bilgi('Bu yedek “' + nesne.profilAd + '” profilinden alınmış; şu an “' + pa.ad + '” profilindesin. Devam edersen “' + pa.ad + '” profilinin kayıtları yedektekilerle değişir; diğer profillere dokunulmaz.', 'uyari')
         : ui.bilgi('Yedek yalnız şu an açık olan “' + pa.ad + '” profilinin kayıtlarının yerine yazılır; diğer profillere dokunulmaz.'));
@@ -203,7 +204,10 @@
           satirlar.length ? el('ul', { class: 'madde-liste' }, satirlar.map(function (m) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', m)); })) : null,
           ui.bilgi('Bu cihazdaki öğrenci kayıtlarının yerine yedektekiler yazılacak. Aynı tarayıcıda veli ya da öğretmen kaydı varsa onlara dokunulmaz. Bu işlem geri alınamaz; emin değilsen önce buradaki kayıtların yedeğini al. Yedekte kaynak kitabı ya da mektup bölümü yoksa bu cihazdakiler korunur; başka birinin yedeğini yüklüyorsan önce bu cihazdaki kitap ve mektuplarını kontrol et. Fotoğraflar yedeğe girmez; yedek yüklenince bu cihazda kaydı kalmayan soru fotoğrafları silinir. Yedekte kaydı olan sorunun fotoğrafı bu cihazda yoksa kayıt fotoğrafsız gelir.', 'uyari')],
         eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Üstüne yaz', tur: 'tehlike', tikla: function () {
+          var haricOnce = V.mektupHaric();                       // "Mektuplarımı yedeğe koyma" bu cihazın seçimidir; dosyadaki ayar onu değiştirmesin
           return V.iceAktar(nesne, { ustune: true, kapsam: 'ogrenci' }).then(function () {
+            return V.mektupHaric() !== haricOnce ? ayarKoy('mektupHaric', haricOnce) : null;
+          }).then(function () {
             if (CM.esitle && CM.esitle.tabaniSifirla) CM.esitle.tabaniSifirla();     // eşitleme açıksa sonraki tur BİRLEŞTİRİR; yedekte olmayan kayıtlar diğer cihazlardan silinmez
             V.ic('sonYedek', s.tarih || new Date().toISOString());
             ui.bildir('Yedek geri yüklendi.');
@@ -230,31 +234,72 @@
       });
     });
   }
+  /* Sağlık özeti: üç satır; her satır ya durum (tik) ya tek eylem düğmesi. Korkutucu dil yok. */
+  function saglikSatir(ad, alt, sag) { return el('div', { class: 'ayar-satir' }, el('div', el('span', ad), el('small', alt)), sag); }
+  function saglikOzeti(sonGun) {
+    var tik = function () { return ui.simge('tik', { boyut: 22 }); };
+    var gun = sonGun ? T.gunFark(T.bugun(), sonGun) : null, taze = gun !== null && gun < 14;
+    var s1 = saglikSatir('Son yedek', sonGun ? T.goreli(sonGun) : 'Henüz yok',
+      taze ? tik() : ui.dugme('Yedek al', { tur: 'ana', simge: 'indir', tikla: yedekAl }));
+    var k2 = el('div'), a2 = saglikSatir('Kalıcı koruma', 'Denetleniyor…', k2), alt2 = a2.querySelector('small');
+    function koruma(v) {
+      ui.bosalt(k2);
+      if (!V.kalici) { alt2.textContent = 'Bu sekmede kayıtlar saklanmaz; yedek al'; return; }
+      if (v === true) { alt2.textContent = 'Açık'; k2.appendChild(tik()); }
+      else if (v === false) { alt2.textContent = 'Henüz verilmedi'; k2.appendChild(ui.dugme('Koruma iste', { tur: 'ikinci', tikla: function () { V.kaliciIste().then(function () { return V.kaliciDurum(); }).then(koruma); } })); }
+      else alt2.textContent = 'Tarayıcı bilgi vermiyor';
+    }
+    if (V.kalici) V.kaliciDurum().then(koruma, function () { koruma(null); }); else koruma(null);
+    var k3 = el('div'), a3 = saglikSatir('Bağlı cihaz', 'Denetleniyor…', k3), alt3 = a3.querySelector('small');
+    function cihaz(acik) {
+      ui.bosalt(k3);
+      if (acik) { var n = CM.cihazlar ? CM.cihazlar.liste().length : 1; alt3.textContent = n + ' cihaz'; k3.appendChild(tik()); return; }
+      alt3.textContent = 'Henüz yok';
+      if (document.getElementById('bolum-esitle')) k3.appendChild(ui.dugme('Cihaz bağla', { tur: 'ikinci', tikla: function () { var b = document.getElementById('bolum-esitle'), h = b && b.querySelector('h2'); if (b) { b.scrollIntoView({ block: 'start' }); if (h) h.focus({ preventScroll: true }); } } }));
+    }
+    if (CM.esitle && CM.esitle.acikMi) CM.esitle.acikMi().then(cihaz, function () { cihaz(false); }); else cihaz(false);
+    return el('div', { class: 'kt-saglik', role: 'group', 'aria-label': 'Yedek sağlığı' }, s1, a2, a3);
+  }
   function veriKart() {
     var son = V.ic('sonYedek'), sonGun = typeof son === 'string' && T.gecerli(son.slice(0, 10)) ? son.slice(0, 10) : null;
-    var kalici = el('p', { class: 'ikincil', 'aria-live': 'polite' }, V.kalici ? 'Depolama durumu denetleniyor…' : 'Bu tarayıcı kayıt saklayamıyor (gizli sekme olabilir). Sayfayı kapatınca kayıtların gider.');
-    var kaliciDugme = el('div', { hidden: true }, ui.dugme('Korumayı yeniden iste', { tur: 'ikinci', tikla: function () { V.kaliciIste().then(function () { yenile('#bolum-veri h2'); }); } }));
-    if (V.kalici) V.kaliciDurum().then(function (v) {
-      if (v === true) kalici.textContent = 'Tarayıcı kayıtlarını kalıcı korumaya aldı: yer açmak için kendiliğinden silmez.';
-      else if (v === false) { kalici.textContent = 'Tarayıcı kalıcı koruma vermedi. Cihazda yer azalırsa kayıtları silebilir; düzenli yedek al' + (CM.kur.kurulu() ? '.' : ' ve uygulamayı ana ekrana ekle.'); kaliciDugme.hidden = false; }
-      else kalici.textContent = 'Bu tarayıcı depolama koruması bilgisini vermiyor; düzenli yedek al.';
-    });
-    var boyut = 0; try { boyut = JSON.stringify(V.disaAktar().veri).length; } catch (e) { /* yok say */ }
+    var boyut = 0; try { boyut = JSON.stringify(V.disaAktar({ kapsam: 'ogrenci' }).veri).length; } catch (e) { /* yok say */ }
+    var sonuc = el('div', { id: 'yedekSonuc', 'aria-live': 'polite' });
+    function denetle(dugme) {
+      ui.bosalt(sonuc);
+      dugme.disabled = true;
+      function goster(tamam, cumle) { ui.bosalt(sonuc); sonuc.appendChild(ui.bilgi(cumle, tamam ? 'iyi' : 'uyari')); dugme.disabled = false; }
+      ui.dosyaSec({ kabul: '.json,application/json,text/plain,*/*' }).then(function (d) {
+        if (!d) { dugme.disabled = false; return; }
+        sonuc.appendChild(el('p', { class: 'ikincil' }, 'Denetleniyor…'));
+        setTimeout(function () { var r = V.yedekDenetle(d.metin, d.metin.length); goster(r.tamam, r.cumle); }, 30);
+      }, function (e) { goster(false, /büyük/.test(e && e.message || '') ? 'Bu dosya çok büyük; bir yedek dosyası olamaz.' : 'Bu dosya okunamadı.'); });
+    }
+    var denetleDugme = ui.dugme('Yedeğimi denetle', { tur: 'ikinci', simge: 'goz', tikla: function () { denetle(denetleDugme); } });
     return el('section', { class: 'kart', id: 'bolum-veri', 'aria-label': 'Verin' },
       ui.baslik('arsiv', 'Verin', { tabindex: '-1' }),
       el('p', 'Kayıtların bu cihazda durur. Yedek dosyası, onları kendi seçtiğin bir yerde ayrıca saklamanın yoludur.'),
       V.kisi.aktif() ? el('p', { class: 'ikincil' }, 'Şu an “' + V.kisi.aktif().ad + '” profilindesin: yedek, geri yükleme ve silme yalnız bu profilin kayıtlarını kapsar. Her profil kendi yedeğini almalı.') : null,
-      el('p', { class: 'ikincil' }, 'Soru fotoğraflarının ve ders programının küçültülmüş kopyası da yedeğe girer (yer sınırına sığanlar); tam boyutlu hâli yalnız çekildiği cihazda kalır.'),
+      saglikOzeti(sonGun),
+      el('p', { class: 'ikincil' }, 'Fotoğrafların küçük kopyası yedekte.'),
+      nedenSatir('Soru fotoğraflarının ve ders programının küçültülmüş kopyası yedeğe girer (yer sınırına sığanlar); tam boyutlu hâli yalnız çekildiği cihazda kalır.'),
       el('p', { class: 'ikincil' }, (sonGun ? 'Son yedek: ' + T.trTarih(sonGun, { yil: true }) + ' (' + T.goreli(sonGun) + ').' : 'Henüz yedek alınmadı.') + ' Kayıtların yaklaşık ' + (boyut < 1024 ? boyut + ' bayt' : Math.round(boyut / 1024) + ' KB') + ' yer tutuyor.'),
       el('div', { class: 'dugmeler' },
         el('button', { type: 'button', class: 'dugme ana', id: 'yedekAlDugme', onclick: yedekAl }, ui.simge('indir', { boyut: 20 }), 'Yedek al'),
-        ui.dugme('Yedekten geri yükle', { tur: 'ikinci', simge: 'yukle', tikla: geriYukle })),
+        ui.dugme('Yedekten geri yükle', { tur: 'ikinci', simge: 'yukle', tikla: geriYukle }), denetleDugme),
+      sonuc,
+      el('div', { class: 'ayar-satir', id: 'mektupYedekSatir' },
+        el('div', el('span', 'Mektuplarımı yedeğe koyma'), el('small', 'Bu yedekle yeni cihaza geçersen mektupların gelmez.')),
+        ui.anahtar({ acik: V.mektupHaric(), etiket: 'Mektuplarımı yedeğe koyma', degisti: function (v) {
+          ayarKoy('mektupHaric', !!v).then(function () { return CM.esitle && CM.esitle.haricDegisti ? CM.esitle.haricDegisti() : null; }).then(function () {
+            ui.bildir(v ? 'Mektupların yedeğe ve eşitlemeye girmiyor; bu cihazda duruyor.' : 'Mektupların yeniden yedeğe ve eşitlemeye giriyor.');
+          }, function () { ui.bildir('Ayar kaydedilemedi.', { tur: 'uyari' }); });
+        } })),
+      nedenSatir('Anahtar açıkken mektupların ne yedek dosyasına ne de cihazlar arası eşitlemeye girer; bu cihazda durur. Hiçbir cihazdaki mektup silinmez. Kapatınca mektupların yeniden girer ve diğer cihazlardakilerle birleşir. Yedek dosyası mektupları okunabilir metin olarak içerir.'),
       ui.akordeon('Cihaz değiştiriyorum', el('ol', { class: 'adimlar' },
         el('li', el('span', 'Eski cihazında “Yedek al”a bas; inen dosyayı (kahyon-calisma-masasi-yedek-….json) kendine gönder ya da bulut klasörüne koy.')),
         el('li', el('span', 'Yeni cihazında Masadayım’ı aç, ilk kurulumu “Şimdilik geç” ile atla.')),
         el('li', el('span', 'Ayarlar › Verin › “Yedekten geri yükle”ye bas ve dosyayı seç.')),
         el('li', el('span', 'Kayıtlarını yeni cihazda gördükten sonra eski cihazdakileri silebilirsin.')))),
-      kalici, kaliciDugme,
       CM.kur.ios && !CM.kur.kurulu() ? ui.bilgi('iPhone ve iPad’de Safari, yedi gün açılmayan sitelerin kayıtlarını silebilir. Uygulamayı ana ekrana eklemek ve ara sıra yedek almak kayıtlarını korur.', 'uyari') : null,
       el('div', { class: 'ayar-satir' },
         el('div', el('span', 'Tüm verimi sil'), el('small', 'Bu cihazdaki öğrenci kayıtlarını kalıcı olarak siler. Veli ve öğretmen kayıtlarına dokunmaz.')),

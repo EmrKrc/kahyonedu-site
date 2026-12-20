@@ -13,6 +13,8 @@
   var IC_GUNLUK = '_gunluk', IC = '_ic';
   /* "Üstüne yükle"de yedekte anahtarı olmayan bu koleksiyonlar silinmez (eski yedekte hiç yoktu; geri alınamaz içerik: mektup, kaynak kitabı). */
   var KORU = ['kitaplar', 'mektuplar', 'kapsul'];
+  /* "Mektuplarımı yedeğe koyma" (ayarlar.mektupHaric, cihaza özgü): bu iki koleksiyon yedek dosyasına ve eşitlemeye girmez; hiçbir yerden SİLİNMEZ (bkz. esitle.js haricGecir). */
+  var MEKTUP_HARIC = ['mektuplar', 'kapsul'];
 
   var NESNE = ['profil', 'haller', 'destek', 'takvimIsaret', 'gunler', 'dinlenme', 'konular', 'plan', 'erteleme', 'rozetler', 'ilanProfil', 'ayarlar',
     'sayac', 'ilkGun', 'veli_ayar', 'ilgi', 'kaygi', 'baslangic', 'destekIstek', 'pazar10', 'videoKonum', 'ipucu', 'profilResmi', 'gorunumPaylas', 'fotoPaylas', 'cihazlar'];
@@ -616,10 +618,16 @@
 
     /* Aynı tarayıcıda veli (veli_*) ve öğretmen (ogr_*) kayıtları da durabilir; kapsam:'ogrenci' bunlara dokunmaz. */
     baskasininMi: function (k) { return /^(veli_|ogr_)/.test(k); },
+    mektupHaric: function () { var a = bellek.ayarlar; return !!(a && typeof a === 'object' && a.mektupHaric === true); },
+    haricAdlar: function () { return V.mektupHaric() ? MEKTUP_HARIC.slice() : []; },
+    MEKTUP_HARIC: MEKTUP_HARIC.slice(),
+    /* secenek.haric: dosyaya girmeyecek koleksiyonlar; verilmezse öğrenci kapsamında "mektupları yedeğe koyma" anahtarı uygulanır. Dosyaya yalnız ad listesi (haric) yazılır. */
     disaAktar: function (secenek) {
       var veri = {}, ogr = secenek && secenek.kapsam === 'ogrenci';
-      V.adlar().forEach(function (k) { if (ogr && V.baskasininMi(k)) return; veri[k] = kopya(bellek[k]); });
+      var haric = secenek && Array.isArray(secenek.haric) ? secenek.haric : (ogr ? V.haricAdlar() : []);
+      V.adlar().forEach(function (k) { if (ogr && V.baskasininMi(k)) return; if (haric.indexOf(k) >= 0) return; veri[k] = kopya(bellek[k]); });
       var cikti = { uygulama: 'kahyon-cm', surum: CM.SURUM, tarih: new Date().toISOString(), veri: veri };
+      if (haric.length) cikti.haric = haric.slice();
       var pa = V.kisi.aktif(); if (pa && ogr) cikti.profilAd = pa.ad;     // yedek PROFİL BAŞINA; adı yalnız bilgi içindir (geri yüklemede uyarı)
       return cikti;
     },
@@ -638,6 +646,35 @@
       });
       if (!yazilan.length) throw new Error('Yedek dosyasında okunabilir kayıt yok.');
       return { yazilan: yazilan, atlanan: atlanan, tarih: typeof nesne.tarih === 'string' ? nesne.tarih : null };
+    },
+    /* "Yedeğimi denetle": HİÇBİR ŞEY yazmaz (ne kayıt, ne ayar, ne "son yedek"). Metni okur, tek cümle döner: {tamam, cumle}. Hiçbir durumda fırlatmaz. */
+    yedekDenetle: function (metin, bayt) {
+      var no = function (c) { return { tamam: false, cumle: c }; };
+      try {
+        if (typeof bayt === 'number' && bayt > 25 * 1024 * 1024) return no('Bu dosya çok büyük; bir yedek dosyası olamaz.');
+        var s = typeof metin === 'string' ? metin.replace(/^\uFEFF/, '') : '';
+        if (!s.trim()) return no('Bu dosya boş.');
+        var n;
+        try { n = JSON.parse(s); } catch (e) { return no('Bu dosya bozuk ya da bir yedek dosyası değil.'); }
+        if (!nesneMi(n)) return no('Bu dosya Masadayım yedeği değil.');
+        if (n.uygulama !== 'kahyon-cm') return no(typeof n.uygulama === 'string' && n.uygulama ? 'Bu dosya başka bir uygulamanın yedeği.' : 'Bu dosya Masadayım yedeği değil.');
+        if (!nesneMi(n.veri)) return no('Yedek dosyasının içi okunamıyor.');
+        var adlar = Object.keys(n.veri), ogr = adlar.filter(function (k) { return !V.baskasininMi(k); });
+        if (!ogr.length) return no(adlar.length ? 'Bu dosya veli ya da öğretmen yedeği; kendi ekranından yüklenir.' : 'Dosyada okunabilir kayıt yok.');
+        var d; try { d = V.dogrula(n); } catch (e) { return no('Dosyada okunabilir kayıt yok.'); }
+        var say = function (x) { return Array.isArray(x) ? x.length : 0; }, v = n.veri, p = [];
+        var g = nesneMi(v.gunler) ? Object.keys(v.gunler).length : 0;
+        if (g) p.push(g + ' gün'); if (say(v.testler)) p.push(say(v.testler) + ' test'); if (say(v.denemeler)) p.push(say(v.denemeler) + ' deneme');
+        if (say(v.notlar)) p.push(say(v.notlar) + ' not'); if (say(v.mektuplar)) p.push(say(v.mektuplar) + ' mektup');
+        var haric = Array.isArray(n.haric) && n.haric.indexOf('mektuplar') >= 0;
+        var m = /^cm-(\d{4})\.(\d{2})\.(\d{2})-(\d+)$/.exec(String(n.surum || '')), simdi = /^cm-(\d{4})\.(\d{2})\.(\d{2})-(\d+)$/.exec(String(CM.SURUM || ''));
+        var sk = function (r) { return r ? +r[1] * 1e9 + +r[2] * 1e7 + +r[3] * 1e5 + +r[4] : 0; };
+        if (m && simdi && sk(m) > sk(simdi)) return no('Bu yedek masanın daha yeni bir sürümünden; masayı güncelleyince yüklenir.');
+        var eski = !m || (simdi && sk(simdi) - sk(m) > 3e7), yas = '';
+        var t = Date.parse(d.tarih || '');
+        if (t && t <= Date.now() + 864e5) { var gun = Math.max(0, Math.floor((Date.now() - t) / 864e5)); yas = gun === 0 ? 'bugün alınmış' : gun === 1 ? 'dün alınmış' : gun + ' gün önce alınmış'; }
+        return { tamam: true, cumle: 'Dosya sağlam' + (eski ? ' ve eski bir sürümden' : '') + ': ' + (p.length ? p.join(', ') : ogr.length + ' kayıt bölümü') + (haric ? '; mektuplar dosyada yok' : '') + (yas ? '; ' + yas : '') + '.' };
+      } catch (e) { return no('Bu dosya okunamadı.'); }
     },
     iceAktar: function (nesne, secenek) {
       var s;
