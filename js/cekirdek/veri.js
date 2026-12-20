@@ -13,7 +13,8 @@
   var IC_GUNLUK = '_gunluk', IC = '_ic';
   /* "Üstüne yükle"de yedekte anahtarı olmayan bu koleksiyonlar silinmez (eski yedekte hiç yoktu; geri alınamaz içerik: mektup, kaynak kitabı). */
   var KORU = ['kitaplar', 'mektuplar', 'kapsul'];
-  /* "Mektuplarımı yedeğe koyma" (ayarlar.mektupHaric, cihaza özgü): bu iki koleksiyon yedek dosyasına ve eşitlemeye girmez; hiçbir yerden SİLİNMEZ (bkz. esitle.js haricGecir). */
+  /* "Mektuplarımı yedeğe koyma" (ayarlar.mektupHaric, cihaza özgü): bu iki koleksiyon YALNIZ yedek dosyasına girmez; cihazdan silinmez.
+     Eşitleme bundan etkilenmez (20.12: eşitlemeden de çıkarmak, anahtar kapanırken öbür cihazlardaki mektubun silinmesine yol açabiliyordu; bilerek yapılmadı). */
   var MEKTUP_HARIC = ['mektuplar', 'kapsul'];
 
   var NESNE = ['profil', 'haller', 'destek', 'takvimIsaret', 'gunler', 'dinlenme', 'konular', 'plan', 'erteleme', 'rozetler', 'ilanProfil', 'ayarlar',

@@ -50,10 +50,11 @@
       kart.appendChild(el('p', 'Ne zaman, nerede, ne kadar? Tek cümleyle karar ver; başlamak kolaylaşır.'));
       kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Başlangıç cümlemi yaz', { tur: 'ikinci', simge: 'kalem', tikla: cumlePenceresi })));
     }
+    var cantaDugme = CM.canta ? CM.canta.dugme() : null;
     if (bugunCalisti() || b.devam[bugun]) {
       if (b.devam[bugun]) kart.appendChild(el('p', { class: 'ikincil' }, 'Yarın için notun: “' + b.devam[bugun] + '”'));
-      kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme(b.devam[bugun] ? 'Notu düzelt' : 'Yarın nereden devam edeceğim?', { tur: 'sade', simge: 'kalem', tikla: devamPenceresi }), CM.canta ? CM.canta.dugme() : null));
-    }
+      kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme(b.devam[bugun] ? 'Notu düzelt' : 'Yarın nereden devam edeceğim?', { tur: 'sade', simge: 'kalem', tikla: devamPenceresi }), cantaDugme));
+    } else if (cantaDugme && new Date().getHours() >= 17) kart.appendChild(el('div', { class: 'dugmeler' }, cantaDugme));
     return kart;
   }
 

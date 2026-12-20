@@ -452,7 +452,7 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .bugun{display:flex;flex-direction:column;gap:16px}
 .bugun-kol{display:contents}
 /* Telefon sırası: önce "ne çalışacağım", sonra süresi olan şeyler (yaklaşan tarih, yedek, ödev, tekrar), en sonda bilgi kartları. Sırasız kart (order:0) selamın üstüne çıkar; her karta sıra ver. */
-.bugun .b-selam{order:1}.bugun .b-oneri{order:2}.bugun .b-ders{order:3}.bugun .b-yaklasan{order:4}.bugun .b-sayac,.bugun .b-sayac-yok{order:5}.bugun .b-hedef{order:6}
+.bugun .b-selam{order:1}.bugun .b-oneri,.bugun .b-canta{order:2}.bugun .b-ders{order:3}.bugun .b-yaklasan{order:4}.bugun .b-sayac,.bugun .b-sayac-yok{order:5}.bugun .b-hedef{order:6}
 .bugun .b-yedek{order:7}.bugun .b-ilkgun{order:8}.bugun .b-odev{order:9}.bugun .b-tekrar{order:10}.bugun .b-soz{order:12}.bugun .b-hafta{order:13}
 .bugun .b-paylas{order:14}.bugun .b-dinlenme{order:15}.bugun .b-not{order:17}
 /* S1 · sade görünüm satırı: selamın hemen altında, tek satır; dar ekranda düğme alta iner */

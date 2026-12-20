@@ -290,11 +290,11 @@
       el('div', { class: 'ayar-satir', id: 'mektupYedekSatir' },
         el('div', el('span', 'Mektuplarımı yedeğe koyma'), el('small', 'Bu yedekle yeni cihaza geçersen mektupların gelmez.')),
         ui.anahtar({ acik: V.mektupHaric(), etiket: 'Mektuplarımı yedeğe koyma', degisti: function (v) {
-          ayarKoy('mektupHaric', !!v).then(function () { return CM.esitle && CM.esitle.haricDegisti ? CM.esitle.haricDegisti() : null; }).then(function () {
-            ui.bildir(v ? 'Mektupların yedeğe ve eşitlemeye girmiyor; bu cihazda duruyor.' : 'Mektupların yeniden yedeğe ve eşitlemeye giriyor.');
+          ayarKoy('mektupHaric', !!v).then(function () {
+            ui.bildir(v ? 'Mektupların yedek dosyasına girmeyecek; masanda duruyor.' : 'Mektupların yeniden yedeğe giriyor.');
           }, function () { ui.bildir('Ayar kaydedilemedi.', { tur: 'uyari' }); });
         } })),
-      nedenSatir('Anahtar açıkken mektupların ne yedek dosyasına ne de cihazlar arası eşitlemeye girer; bu cihazda durur. Hiçbir cihazdaki mektup silinmez. Kapatınca mektupların yeniden girer ve diğer cihazlardakilerle birleşir. Yedek dosyası mektupları okunabilir metin olarak içerir.'),
+      nedenSatir('Yedek dosyası mektupları okunabilir metin olarak içerir. Anahtar açıkken mektupların dosyaya girmez; masandan silinmez. Cihazlarını bağladıysan mektupların onların arasında yine kilitli olarak taşınır.'),
       ui.akordeon('Cihaz değiştiriyorum', el('ol', { class: 'adimlar' },
         el('li', el('span', 'Eski cihazında “Yedek al”a bas; inen dosyayı (kahyon-calisma-masasi-yedek-….json) kendine gönder ya da bulut klasörüne koy.')),
         el('li', el('span', 'Yeni cihazında Masadayım’ı aç, ilk kurulumu “Şimdilik geç” ile atla.')),
