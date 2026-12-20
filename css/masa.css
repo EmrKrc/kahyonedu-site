@@ -551,6 +551,8 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 /* ───────── Kaynak kitaplarım (madde 5) ───────── */
 .kk-oge{display:flex;flex-direction:column;gap:6px}
 .kk-oge .cubuk{margin:0 4px}
+.kk-kapak{display:block;max-width:100%;max-height:120px;width:auto;border-radius:8px;object-fit:contain;margin-inline:4px;align-self:flex-start}
+.kk-oku{display:flex;flex-direction:column;gap:8px}
 .kk-baglanti{text-decoration:none;color:inherit}
 .kk-baglanti .ik{flex:none;color:var(--vurgu-yazi)}
 

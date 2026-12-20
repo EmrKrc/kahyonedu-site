@@ -367,6 +367,7 @@
       el('span', { class: 'etiket' }, 'Bugün senin dersin'),
       el('div', { class: 'b-ders-ad' }, d.ad),
       el('p', { class: 'b-neden' }, el('b', 'Neden bu ders? '), nedenYaz(o)),
+      CM.kaynak && CM.kaynak.bugunSatir ? CM.kaynak.bugunSatir(d.kod) : null,   // plan bloğunda kitap seçilmişse tek satır
       biten,
       ui.alan('Ne kadar çalışacaksın?', sure),
       el('div', { class: 'dugmeler' },

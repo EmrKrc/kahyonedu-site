@@ -10,7 +10,7 @@
   var CM = window.CM = window.CM || {};
   var V = CM.veri;
   if (!V || !V.dinle || !V.foto) return;
-  var ANAHTAR = 'fotoPaylas', BUTCE = 2400000, SORU_EN = 90000, PROGRAM_EN = 450000, PDF_EN = 1200000;
+  var ANAHTAR = 'fotoPaylas', BUTCE = 2400000, SORU_EN = 90000, PROGRAM_EN = 450000, PDF_EN = 1200000, KAPAK_EN = 50000, ICINDEKI_EN = 90000;
   var son = { tasinan: 0, kalan: 0 }, zaman = null, mesgul = false, bekleyen = false;
   /* Kısa parmak izi: dosya değişti mi? (boy + baştan/sondan parçalar) */
   function iz(v) { v = String(v || ''); return v.length + ':' + v.slice(100, 180) + v.slice(-160); }
@@ -43,6 +43,11 @@
     function sira(a, b) { return String(b.tarih || '').localeCompare(String(a.tarih || '')); }
     Y.filter(function (y) { return !y.cozuldu; }).sort(sira).concat(Y.filter(function (y) { return y.cozuldu; }).sort(sira))
       .forEach(function (y) { L.push({ id: y.foto, en: SORU_EN, ust: 1000 }); });
+    /* Kitap kapak ve içindekiler fotoğrafları EN SONA: bütçe dolarsa yalnız bu cihazda kalır (ders programı ve yanlış sorular önce taşınır). */
+    (V.al('kitaplar', []) || []).forEach(function (k) {
+      if (k && typeof k.kapak === 'string' && k.kapak) L.push({ id: k.kapak, en: KAPAK_EN, ust: 700 });
+      if (k && typeof k.icFoto === 'string' && k.icFoto) L.push({ id: k.icFoto, en: ICINDEKI_EN, ust: 1000 });
+    });
     return L;
   }
   /* Bu cihazdaki dosyalardan paylaşılan kaydı kurar. Başka cihazın eklediği ama bu cihazda olmayan dosyalar korunur. */
@@ -93,7 +98,7 @@
   function planla(yerelDegisti) { if (yerelDegisti) bekleyen = true; clearTimeout(zaman); zaman = setTimeout(function () { yaz(); }, 2500); }
   V.dinle(function (ad, bilgi) {
     if (ad === ANAHTAR || ad === '*') { setTimeout(function () { oku().then(function () { if (!(bilgi && bilgi.esitle)) planla(); }); }, 0); return; }
-    if ((ad === 'yanlislar' || ad === 'dersProgrami') && !(bilgi && bilgi.esitle)) planla(true);
+    if ((ad === 'yanlislar' || ad === 'dersProgrami' || ad === 'kitaplar') && !(bilgi && bilgi.esitle)) planla(true);
   });
   if (V.hazirla) V.hazirla().then(function () { setTimeout(function () { oku().then(planla); }, 1500); }, function () { });
   CM.fotoPaylas = { durum: function () { return son; }, _yaz: yaz, _oku: oku, BUTCE: BUTCE };
