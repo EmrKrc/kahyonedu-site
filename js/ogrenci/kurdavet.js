@@ -72,6 +72,7 @@
     if (CM.odak && CM.odak.devamVar && CM.odak.devamVar()) return true;
     if (document.querySelector('#cmSerit .serit')) return true;
     var e = CM.ekran && CM.ekran.aktif && CM.ekran.aktif();
+    if (e === 'kilavuz' || document.querySelector('.kl-serit')) return true;   // kılavuz açıkken araya girmez
     if (e === 'sinavhaftasi') return true;
     var k = CM.sinavHaftasi && CM.sinavHaftasi.kalan ? CM.sinavHaftasi.kalan() : null;
     if (k === 0) return true;                        // sınav günü

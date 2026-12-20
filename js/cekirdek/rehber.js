@@ -179,6 +179,11 @@
         nasil: 'Sınavını seç; sana en çok yarayan ekranlar öne gelir.',
         baglanti: 'Kartlardaki düğmeler o ekranı açar. Dış bağlantılar kartı, masanın hangi siteye neden bağlandığını yazar.'
       },
+      kilavuz: {
+        ne: 'Ne yapmak istediğini seçersin; masa adımları kısa kısa gösterir.',
+        neden: 'Hangi ekranda ne yapılacağını aramak zorunda kalmazsın.',
+        nasil: 'Bir iş seç; bir adımda “Göster”e bas, doğru düğme çerçevelenir.'
+      },
       ayarlar: {
         ne: 'Profilini, görünümü, yedeğini ve gizlilik seçeneklerini buradan yönetirsin. İstersen “Cihazlarım” ile telefonunu, tabletini ve bilgisayarını bağlarsın.',
         neden: 'Masa senin cihazında çalışır; ayarların da yalnız bu cihazda durur.',

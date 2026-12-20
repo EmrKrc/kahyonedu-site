@@ -904,6 +904,7 @@
       el('nav', { class: 'vl-alt-baglar', 'aria-label': 'Diğer sayfalar' },
         el('a', { href: '../?tanitim' }, 'Ana sayfa'),
         el('a', { href: '../nasil/#veli' }, 'Nasıl kullanılır?'),
+        CM.kilavuz ? ui.dugme('Kılavuz', { tur: 'sade', tikla: function () { CM.kilavuz.pencereAc({ ekran: rota() === 'ayarlar' ? 'veliayar' : 'veli' }); } }) : null,
         el('a', { href: '../' }, 'Öğrenci misin? Masadayım'),
         el('a', { href: '../ogretmen/' }, 'Öğretmen misiniz?'),
         el('a', { href: '../yenilikler/' }, 'Yenilikler'),
