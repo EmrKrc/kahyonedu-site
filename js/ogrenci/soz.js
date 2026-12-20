@@ -54,7 +54,7 @@
       if (y.status === 404) { yaz(k.yil === yil ? k.v : null); return null; }   // sunucuda takvim yok: 12 saat sonra yeniden sorulur
       if (!y.ok) throw new Error('yok');
       return y.json().then(function (v) { var t = takvimTemizle(v, yil); if (!t) throw new Error('bicim'); takvim = t; yaz(v); });
-    }).catch(function () { /* internet yok: son kopya ya da dosya */ });
+    }).catch(function () { if (navigator.onLine !== false) yaz(k.yil === yil ? k.v : null); /* internet yoksa son kopya ya da dosya; sunucu yanıtsızsa 12 saat sonra yeniden sorulur */ });
   }
 
   CM.soz = {

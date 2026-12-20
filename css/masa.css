@@ -455,6 +455,11 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .bugun .b-selam{order:1}.bugun .b-oneri,.bugun .b-canta{order:2}.bugun .b-ders{order:3}.bugun .b-yaklasan{order:4}.bugun .b-sayac,.bugun .b-sayac-yok{order:5}.bugun .b-hedef{order:6}
 .bugun .b-yedek{order:7}.bugun .b-ilkgun{order:8}.bugun .b-odev{order:9}.bugun .b-tekrar{order:10}.bugun .b-soz{order:12}.bugun .b-hafta{order:13}
 .bugun .b-paylas{order:14}.bugun .b-dinlenme{order:15}.bugun .b-not{order:17}
+/* 20.12: telefonda hiçbir kart selamın üstüne çıkmaz. Sırası yazılmamış kart 11. sıraya düşer; zamanı gelen kartlar (mektup, karne, bugünün dersi) öndedir. Geniş ekran düzeni değişmez. */
+@media (max-width:767.98px){
+  .bugun-kol > *{order:11}
+  .bugun .b-mektup{order:2}.bugun .b-karne,.bugun .b-disders{order:4}.bugun .b-pazar{order:7}.bugun .b-gecmis{order:13}.bugun .b-kpss-ilan{order:14}
+}
 /* S1 · sade görünüm satırı: selamın hemen altında, tek satır; dar ekranda düğme alta iner */
 .bugun .b-gorunum{order:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:2px 0}
 .b-gorunum p{margin:0}
