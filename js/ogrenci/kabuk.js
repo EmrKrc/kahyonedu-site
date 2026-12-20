@@ -495,7 +495,7 @@
       try { window.localStorage.setItem('cm2_karsilama_cihaz', '1'); } catch (e) { /* özel gezinme */ }   // bu cihaz tanıtımı gördü: ana ekrandaki uygulamada yeniden çıkmaz
       onceki = CM.karsilama.ac({ rol: 'ogrenci', sayfa: ilk }).then(function (r) { try { window.sessionStorage.setItem('cm-tanitim-oturum', '1'); window.sessionStorage.removeItem('cm-tanitim-sayfa'); } catch (e) { /* yok say */ } return r; });
     })();
-    var kapi = onceki.then(function () { return CM.kisi && CM.kisi.kapi ? CM.kisi.kapi() : null; });
+    var kapi = onceki.then(function () { return CM.kisi && CM.kisi.kapi && !CM.ornekKip ? CM.kisi.kapi() : null; });   // örnek masada profil ve şifre yoktur
     var acilisBitti = kapi.then(surumDenetle).then(karsilama).then(function () { return CM.acilis ? CM.acilis.baslat() : null; });
     var hazir = kapi.then(function () { return Promise.all([CM.veri.hazirla(), CM.sinav.yukle(), CM.soz ? CM.soz.yukle() : null]); });
     if (CM.ornekKip) hazir = hazir.then(ornekYukle);   // örnek masa: uydurma kayıtlar yalnız belleğe (js/cekirdek/ornekkip.js)
