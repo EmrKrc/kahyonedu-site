@@ -236,7 +236,7 @@
 
   function ciz(kap) {
     if (!S.aktif()) {
-      kap.appendChild(ui.bos({ simge: 'analiz', baslik: 'Önce sınavını seç', metin: 'Test kaydı girdikçe hangi konuya bakman gerektiği burada görünür.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Ayarlara git', tikla: function () { CM.ekran.git('ayarlar'); } } : null }));
+      kap.appendChild(ui.bos({ simge: 'analiz', baslik: 'Önce sınavını seç', metin: 'Test kaydı girdikçe hangi konuya bakman gerektiği burada görünür.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Ayarlara git', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } : null }));
       return;
     }
     var hepsi = testler(), bugun = T.bugun(), esik = T.ekle(bugun, -(PENCERE - 1)), gunler = V.al('gunler', {}) || {};
@@ -249,9 +249,10 @@
     }
     var konular = takip.konuDegerlendir();
     kap.appendChild(oneriKart(oneriler(konular)));
-    if (CM.gecmisSen && CM.gecmisSen.gelisimKart) kap.appendChild(CM.gecmisSen.gelisimKart());
-    var sol = el('div', { class: 'yigin genis' }, konuKart(konular));
-    var sag = el('div', { class: 'yigin genis' }, dersKart(hepsi));
+    function acilir(kod, kart, ozet) { return CM.acilir.kart(kart, { ekran: 'analiz', kod: kod, ilk: true, ozet: ozet }); }
+    if (CM.gecmisSen && CM.gecmisSen.gelisimKart) kap.appendChild(acilir('gelisim', CM.gecmisSen.gelisimKart(), 'Önceki döneminle yan yana'));
+    var sol = el('div', { class: 'yigin genis' }, acilir('konu', konuKart(konular), konular.length ? konular.length + ' konu' : 'Henüz yeterli kayıt yok'));
+    var sag = el('div', { class: 'yigin genis' }, acilir('ders', dersKart(hepsi), 'Süre ve soru dağılımı'));
     if (hepsi.length) sag.appendChild(egilimKart(hepsi));
     var yl = (V.al('yanlislar', []) || []).filter(function (k) { return k && gunu(k) >= esik; }), dag = takip.nedenDagilim ? takip.nedenDagilim(yl, 'Yanlış nedeni dağılımı') : null;
     var defter = function () { CM.ekran.git('test', 'yanlis'); };

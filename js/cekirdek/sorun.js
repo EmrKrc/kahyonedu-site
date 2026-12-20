@@ -132,7 +132,7 @@
     var ayarDugme = null;
     if (CM.ekran && CM.ekran.var && CM.ekran.var('ayarlar')) {
       ayarDugme = el('button', { type: 'button', class: 'dugme ikinci' }, 'Ayarlar’ı aç');
-      ayarDugme.addEventListener('click', function () { kapat(false); CM.ekran.git('ayarlar'); });
+      ayarDugme.addEventListener('click', function () { kapat(false); CM.ekran.git('ayarlar', 'veri'); });
     }
     yedekPanel.appendChild(el('h3', null, 'Önce yedekten geri yüklemeyi dene'));
     yedekPanel.appendChild(el('ol', { class: 'sb-adim' },

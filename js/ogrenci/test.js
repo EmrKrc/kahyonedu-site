@@ -456,7 +456,7 @@
           ozetKutu('Bugün', toplam(hepsi.filter(function (t) { return gunu(t) === bugun; }))),
           ozetKutu('Bu hafta', toplam(hepsi.filter(function (t) { return gunu(t) >= hb && gunu(t) <= bugun; })))),
         ui.neden(null, 'Başarı yüzdesi = doğru / (doğru + yanlış + boş). ' + kuralCumle(), { ad: 'Nasıl hesaplanır?' })));
-      sag.appendChild(listeKart(hepsi));
+      sag.appendChild(CM.acilir.kart(listeKart(hepsi), { ekran: 'test', kod: 'kayitlar', ilk: true, ozet: hepsi.length + ' kayıt' }));
     }
     kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, sol, sag)));
   }
@@ -479,7 +479,7 @@
     }
     sekme = param === 'yanlis' ? 'yanlis' : 'test';
     if (!S.aktif()) {
-      kap.appendChild(ui.bos({ simge: 'test', baslik: 'Önce sınavını seç', metin: 'Sınavını seçtiğinde dersleri ve net kuralı buraya gelir; test kayıtlarını ona göre tutarsın.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Ayarlara git', tikla: function () { CM.ekran.git('ayarlar'); } } : null }));
+      kap.appendChild(ui.bos({ simge: 'test', baslik: 'Önce sınavını seç', metin: 'Sınavını seçtiğinde dersleri ve net kuralı buraya gelir; test kayıtlarını ona göre tutarsın.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Ayarlara git', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } : null }));
       return;
     }
     if (taslak.ders && !S.dersler().some(function (d) { return d.kod === taslak.ders; })) { taslak.ders = ''; taslak.konu = ''; }

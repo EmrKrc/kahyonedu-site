@@ -109,7 +109,7 @@
           el('div', el('b', x.ad), el('small', x.adres), el('span', x.neden)));
       })),
       ui.neden(null, 'Resmî kurum bağlantıları yeni sekmede açılır; masa o sitelere senin hakkında bilgi göndermez. Ayarlar’daki ağ göstergesi hangi adrese kaç istek gittiğini sayıyla gösterir.', { ad: 'Emin olmak istersen' }),
-      el('div', { class: 'dugmeler' }, ui.dugme('Ağ göstergesini aç', { tur: 'ikinci', sinif: 'kucuk', simge: 'ayar', tikla: function () { CM.ekran.git('ayarlar'); } })));
+      el('div', { class: 'dugmeler' }, ui.dugme('Ağ göstergesini aç', { tur: 'ikinci', sinif: 'kucuk', simge: 'ayar', tikla: function () { CM.ekran.git('ayarlar', 'ag'); } })));
   }
 
   function ciz(kap) {
@@ -133,7 +133,7 @@
         el('h2', { class: 'tn-grup-ad' }, el('span', { class: 'kb-simge' }, ui.simge(g.simge, { boyut: 20 })), el('span', g.ad), ui.rozet(K.length + ' ekran')),
         el('div', { class: 'tn-izgara' }, K)));
     });
-    kap.appendChild(disKart());
+    kap.appendChild(CM.acilir.kart(disKart(), { ekran: 'tani', kod: 'dis', ilk: true, ozet: DIS.length + ' adres' }));
   }
 
   CM.ekran.kaydet({ kod: 'tani', ad: 'Masayı tanı', kisaAd: 'Tanı', simge: 'soru', sira: 985, grup: 'daha', bolum: 'Yardım', ciz: ciz });

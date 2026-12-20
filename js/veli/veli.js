@@ -528,12 +528,12 @@
   }
   function sohbetKart(o, eski) {
     if (eski) o = { v: 1, tip: 'ozet', hb: T.haftaBasi(), ut: new Date().toISOString() };
-    return el('section', { class: 'kart vl-sohbet' }, ui.baslik('konus', 'Çocuğunuzla konuşurken'),
+    return CM.acilir.kart(el('section', { class: 'kart vl-sohbet' }, ui.baslik('konus', 'Çocuğunuzla konuşurken'),
       el('div', { class: 'vl-olumlu' }, el('h3', 'Söyleyebileceğiniz güzel bir cümle'), el('p', '“' + olumluCumle(o) + '”')),
       el('p', 'Rakamı sormak yerine bu sorulardan biriyle devam edin.'),
       el('ul', { class: 'vl-sorular' }, sohbetSorulari(o).map(function (s) { return el('li', '“' + s + '”'); })),
       pazarSorulari(o),
-      ui.neden(null, 'Amaç sorgulamak değil, dinlemektir; kendi cümlenizle sormanız en iyisidir. Sık sorgulanmak ve başkalarıyla kıyaslanmak çoğu çocukta kaygıyı artırır; ilgi ve güven çalışmayı kolaylaştırır.', { ad: 'Neden rakamı sormuyoruz?' }));
+      ui.neden(null, 'Amaç sorgulamak değil, dinlemektir; kendi cümlenizle sormanız en iyisidir. Sık sorgulanmak ve başkalarıyla kıyaslanmak çoğu çocukta kaygıyı artırır; ilgi ve güven çalışmayı kolaylaştırır.', { ad: 'Neden rakamı sormuyoruz?' })), { ekran: 'veli', kod: 'sohbet', ilk: true, ozet: 'Güzel bir cümle ve sorular' });
   }
   /* Pazar 10 dakikası: Pazar günü öğrencinin Bugün ekranındaki üç soruyla aynı sorular. Cevaplar özette paylaşıldıysa ayrı bir kartta görünür; yoksa burada yalnız sorular durur. */
   function pazarSorulari(o) {
@@ -934,7 +934,22 @@
     sag.appendChild(gizlilikKart());
     return el('div', { class: 'yigin genis' },
       el('div', { class: 'vl-geri' }, el('a', { class: 'dugme sade', href: '#/' }, ui.simge('oksol', { boyut: 20 }), 'Veli sayfasına dön')),
-      ui.sutunlu([].slice.call(sol.children).concat([].slice.call(sag.children))));
+      CM.acilir.cubuk(function () { return kap; }),
+      ui.sutunlu([].slice.call(sol.children).concat([].slice.call(sag.children)).map(ayarKart)));
+  }
+  /* Veli ayarlarının her kartı açılır kapanır (js/cekirdek/acilir.js); kapalıyken başlığın altında tek satır özet durur. */
+  function ayarKart(kart, i) {
+    var ad = kart.querySelector('h2').textContent, L = cocuklar(), son = V.ic('veliSonYedek'), gecerli = typeof son === 'string' && T.gecerli(son);
+    var O = {
+      'Çocuk kartları': ['cocuk', L.length ? L.length + ' çocuk' : 'Henüz kart yok'],
+      'Hitap': ['hitap', function () { return ayar().hitap || 'Yazılmadı'; }],
+      'Görünüm': ['gorunum', 'Tema ve renk'],
+      'Yedek': ['yedek', { metin: 'Son yedek: ' + (gecerli ? T.goreli(son) : 'henüz yok'), uyari: L.length > 0 && (!gecerli || T.gunFark(T.bugun(), son) >= 30) }],
+      'Ekran kilidi': ['kilit', V.kisi && V.kisi.veliKilit && V.kisi.veliKilit.var() ? 'Açık' : 'Kapalı'],
+      'Kayıtları sil': ['sil', 'Yalnız bu cihazdaki veli kayıtları'],
+      'Gizlilik': ['gizlilik', 'Kayıtlar yalnız bu cihazda']
+    }[ad] || [ad, ''];
+    return CM.acilir.kart(kart, { ekran: 'veliayar', kod: O[0], ilk: i === 0, ozet: O[1] });
   }
 
   /* ---------- sayfa ---------- */

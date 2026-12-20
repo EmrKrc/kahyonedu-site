@@ -11,7 +11,7 @@
   var KAP = '.bugun,.tk-iki,.izgara.iki,.sutunlu,.tk-duzen';
   var SAR = '.yigin,.bugun-kol,.tk-kol';
   var TAM = '.b-selam,[data-dengele="tam"]';
-  var UZAMAZ = '.bos,.tk-form,form,[data-dengele-uzama="hayir"]';
+  var UZAMAZ = '.bos,.tk-form,form,[data-dengele-uzama="hayir"],[data-ack="kapali"]';
   var IZ_ESNEK = '.tn-izgara,.tn-one,.rz-izgara,.mk-zarflar,.nt-izgara';
   var IZ_SABIT = '.daha-izgara';
   var SATIR_SINIR = 9000;
@@ -323,6 +323,12 @@
     planla();
   }
   document.addEventListener('toggle', function (ev) { yenile(ev.target); }, true);
-  CM.dengele = { calistir: hepsi, yenile: yenile };
+  /* "Hepsini aç / Hepsini kapat" (acilir.js): bütün boylar birden değişir; hatırlanan yerleşim unutulur, sütunlar baştan dengelenir. */
+  function sifirla(kok2) {
+    hafiza = {};
+    kaplar.forEach(function (k) { if (!kok2.contains(k)) return; if (k._dg) { k._dg.en = -1; k._dg.say = 0; } if (kirli.indexOf(k) < 0) kirli.push(k); });
+    planla();
+  }
+  CM.dengele = { calistir: hepsi, yenile: yenile, sifirla: sifirla };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kur); else kur();
 })();

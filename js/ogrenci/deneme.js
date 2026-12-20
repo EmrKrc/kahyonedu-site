@@ -597,6 +597,7 @@
       })),
       D.length > gosterDeneme ? el('div', { class: 'dugmeler' }, ui.dugme('Daha eski denemeleri göster (' + (D.length - gosterDeneme) + ')', { tur: 'ikinci', tikla: function () { gosterDeneme += 30; CM.ekran.yenile(); } })) : null,
       siklikNotu(L));
+    CM.acilir.kart(listeKart, { ekran: 'deneme', kod: 'kayitlar', ilk: true });
     kap.appendChild(el('div', { class: 'izgara iki gd-ust-hiza' },
       el('div', { class: 'yigin genis' }, sonKart, listeKart, hazirlik(Y)),
       el('div', { class: 'yigin genis' }, grafikKart, birimler.length ? dersKart : null)));

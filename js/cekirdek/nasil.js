@@ -112,6 +112,9 @@
       { ad: 'Sınavdan sonra', m: [
         'Daha › Sınavdan sonra: sonuç tarihi, resmî kılavuz bağlantısı ve (KPSS için) kamu ilanları ile ilan profilin tek kartta toplanır. Yeni bilgi eklemez; var olan ekranlara kısa yollar verir.'
       ] },
+      { ad: 'Kartları açıp kapatmak', m: [
+        'Ayarlar’daki her kartın başlığına dokununca kart açılır, yeniden dokununca kapanır; kapalıyken kısa bir özeti görünür. “Hepsini aç” ve “Hepsini kapat” en üsttedir. Test kayıtların gibi uzun kartlar da böyle kapanır. Seçimin yalnız bu cihazda hatırlanır.'
+      ] },
       { ad: 'Okuma kolaylığı ve ağ durumu', m: [
         'Ayarlar › Okuma kolaylığı: daha geniş harf aralığı, daha geniş satır aralığı, yüksek karşıtlık ve büyük yazı. Seçimlerin yalnız bu cihazda durur.',
         'Ayarlar › “Masa neye bağlanıyor?” (ve Gizlilik sayfası): masanın yaptığı ağ okumalarının listesi ve bu oturumda tarayıcının kaydettiği isteklerin hangi adrese gittiği.'

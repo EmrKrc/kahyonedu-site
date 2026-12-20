@@ -622,7 +622,7 @@
     parca(function () { M = modeller(s); uclu.appendChild(sessizKart(s, M)); });
     parca(function () { uclu.appendChild(konuKart(s)); uclu.appendChild(odevKart(s)); });
     parca(function () { kap.appendChild(uyariKart(s, M)); });
-    parca(function () { kap.appendChild(tabloKart(s, M)); });
+    parca(function () { kap.appendChild(CM.acilir.kart(tabloKart(s, M), { ekran: 'ogrbakis', kod: 'ogrenciler', ilk: true, ozet: s.ogrenciler.length + ' öğrenci' })); });
   }
 
   function sessizKart(s, M) {
@@ -1325,7 +1325,7 @@
       if (sirali.length > gost.length) k.appendChild(ikincil('Tabloda son ' + gost.length + ' ek çalışma gösterilir.'));
       k.appendChild(nedenKutu('“Bilgi yok” ne demek?', 'Durum, öğrencinin gönderdiği özetlerden okunur. “Bilgi yok”: ek çalışmadan sonra özet gelmedi, ek çalışma satırı paylaşılmadı ya da öğrenci ek çalışmayı masasına almadı; yapılmadığı anlamına gelmez.'));
     }
-    kap.appendChild(k);
+    kap.appendChild(s.ogrenciler.length ? CM.acilir.kart(k, { ekran: 'ogrodev', kod: 'takip', ilk: true, ozet: s.ogrenciler.length + ' öğrenci' }) : k);
   }
 
   /* ================= araçlar ve gizlilik ================= */
@@ -1459,6 +1459,7 @@
         gizlilikKutusu()));
       return;
     }
+    kap.appendChild(CM.acilir.cubuk(function () { return kap; }));
     var L = liste(), sonYedek = ic('ogrSonYedek'), kalici = el('p', { class: 'ikincil', role: 'status' });
     if (CM.kayitKoru) CM.kayitKoru.kaliciYazi(true).then(function (t) { kalici.textContent = t; });
     kap.appendChild(el('div', { class: 'ogr-ikili' },
@@ -1509,6 +1510,16 @@
               tumunuSil().then(function () { sonra(function () { window.location.hash = '#/'; ciz(); ui.bildir('Tüm öğretmen verisi silindi.'); }); });
             });
           } }))))));
+    /* Bu sekmenin her kartı açılır kapanır (js/cekirdek/acilir.js); kapalıyken başlığın altında tek satır özet durur. */
+    var yedekVar = !!(sonYedek && T.gecerli(sonYedek)), O = {
+      'Bu sınıf': ['sinif', s.ad + ' · ' + programAd(s.program)], 'Sınıflarınız': ['siniflar', L.length + ' sınıf'],
+      'Yedek': ['yedek', { metin: 'Son yedek: ' + (yedekVar ? T.goreli(sonYedek) : 'henüz yok'), uyari: !yedekVar || T.gunFark(T.bugun(), sonYedek) >= 30 }],
+      'Gizlilik ve sorumluluk': ['gizlilik', 'Veriler yalnız bu tarayıcıda'], 'Görünüm': ['gorunum', 'Renk'],
+      'Ekran kilidi': ['kilit', V.kisi && V.kisi.ozelKilit && V.kisi.ozelKilit.var() ? 'Açık' : 'Kapalı'], 'Tüm öğretmen verisini sil': ['sil', 'Geri alınamaz']
+    };
+    [].forEach.call(kap.querySelectorAll('.ogr-ikili > .yigin > .kart'), function (k) {
+      var o = O[k.querySelector('h2').textContent]; if (o) CM.acilir.kart(k, { ekran: 'ograrac', kod: o[0], ilk: o[0] === 'sinif', ozet: o[1] });
+    });
   }
 
   /* ================= başlangıç ================= */

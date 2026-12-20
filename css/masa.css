@@ -1379,5 +1379,28 @@ dialog.ek-kilit::backdrop{background:var(--zemin)}
 .ornek-dugmeler{display:flex;flex-wrap:wrap;gap:8px}
 @media (max-width:599.98px){.ornek-serit{gap:4px 8px;padding-top:6px;padding-bottom:6px}.ornek-serit p{font-size:.875rem;flex-basis:100%}.ornek-serit .dugme{padding-top:6px;padding-bottom:6px;min-height:44px}}
 html[data-ornek] .ust{top:var(--ornek-boy,0px)}
-@media (min-width:1024px){html[data-ornek] .yan{top:var(--ornek-boy,0px);height:calc(100vh - var(--ornek-boy,0px));height:calc(100dvh - var(--ornek-boy,0px))}}
+@media (min-width:1024px){html[data-ornek] .ust{top:0}html[data-ornek] .yan{top:var(--ornek-boy,0px);height:calc(100vh - var(--ornek-boy,0px));height:calc(100dvh - var(--ornek-boy,0px))}}
 @media print{.ornek-serit{display:none!important}}
+
+/* ───────── açılır kart (20.12, js/cekirdek/acilir.js · CM.acilir.kart) ─────────
+   Başlık satırının tamamı dokunulur (en az 44 px); kapalıyken altında tek satır özet. Uyarı gereken özet sarı ve noktalıdır, kapalıyken de görünür. */
+.kart.ack-kart{padding:0;display:block}
+.ack > summary{display:flex;align-items:center;gap:12px;min-height:68px;padding:12px 16px;cursor:pointer;list-style:none;border-radius:calc(var(--r) - 1px);transition:background-color .15s ease;-webkit-tap-highlight-color:transparent}
+.ack > summary::-webkit-details-marker{display:none}
+.ack > summary:hover{background:var(--yuzey2)}
+.kart.sakin > .ack > summary:hover{background:var(--yuzey)}
+.ack > summary:focus-visible{outline:3px solid var(--odak);outline-offset:-3px;border-radius:calc(var(--r) - 1px)}
+.ack-bas{flex:1;min-width:0;display:grid;gap:2px}
+.ack-ok{flex:none;color:var(--yazi2);transition:transform .2s ease-out}
+.ack[open]:not(.ac-kapaniyor) > summary > .ack-ok{transform:rotate(180deg)}
+.ack-ozet{color:var(--yazi2);font-size:.875rem;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+.ack-ozet:empty,.ack[open]:not(.ac-kapaniyor) > summary .ack-ozet{display:none}
+.kb + .ack-ozet{padding-left:46px;margin-top:-5px}
+.ack-ozet.uyari{color:var(--sari);font-weight:650}
+.ack-ozet.uyari::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:currentColor;vertical-align:1px}
+.ack-ic{display:grid;gap:12px;align-content:start;min-width:0;padding:4px 16px 16px}
+.ack-ic > p{max-width:75ch}
+.ack-cubuk{display:flex;flex-wrap:wrap;gap:0 8px;margin:-4px 0 -4px -4px}
+.ack-cubuk .dugme{min-height:44px;padding:8px 10px}
+@media (min-width:768px){.ack > summary{padding:14px 20px}.ack-ic{gap:14px;padding:2px 20px 20px}}
+@media print{.ack > summary > .ack-ok,.ack-cubuk{display:none!important}}

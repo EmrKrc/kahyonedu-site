@@ -53,8 +53,9 @@
   /* ---------- hedef bulma ---------- */
   var ADAY = 'button,a,summary,[role="tab"],[role="switch"],input,select,textarea,label,h2,h3,[data-kilavuz]';
   function gorunur(n) {
-    if (!n || !n.getClientRects || !n.getClientRects().length) return false;
-    var s = window.getComputedStyle(n);
+    if (!n || !n.getClientRects) return false;
+    var s = window.getComputedStyle(n), kapali = n.closest('.ack:not([open])');
+    if (!(kapali && !n.closest('[hidden]')) && !n.getClientRects().length) return false;   // kapalı kartın içindeki hedef bulunur sayılır; "Göster" kartı açar
     return s.visibility !== 'hidden' && s.display !== 'none';
   }
   function adiOf(n) { return n.getAttribute('data-kilavuz-ad') || n.getAttribute('aria-label') || n.getAttribute('title') || n.placeholder || n.textContent || ''; }
@@ -86,6 +87,7 @@
     if (enIyi && /^(label|h2|h3)$/i.test(enIyi.tagName)) {   // etiket → içindeki ya da bağlı alan
       var f = enIyi.control || enIyi.querySelector('input,select,textarea,button');
       if (f && gorunur(f)) return f;
+      var oz = enIyi.closest('.ack > summary'); if (oz) return oz;   // açılır kartın başlığı: çerçeve bütün başlık satırına çizilir
     }
     return enIyi;
   }
@@ -96,6 +98,7 @@
   }
   function isaretle(n) {
     isaretiKaldir();
+    if (CM.acilir && CM.acilir.ac && n.closest('.ack')) CM.acilir.ac(n, { kaydir: false, odak: false });
     isaretli = n; n.classList.add('kl-isaret');
     isaretZaman = setTimeout(isaretiKaldir, SURE);
     try { n.scrollIntoView({ block: 'center', inline: 'nearest', behavior: hareketsiz() ? 'auto' : 'smooth' }); } catch (e) { n.scrollIntoView(true); }

@@ -749,7 +749,7 @@
 
     boya_();
     kok.appendChild(el('div', { class: 'od-sol' }, sahneKap, yonP, el('p', { class: 'ikincil od-ipucu' }, el('span', { class: 'od-genis' }, 'Bir eşyaya dokun; ilgili ekran açılır.'), el('span', { class: 'od-dar' }, 'Eşyalar aşağıdaki listede; dokununca ilgili ekran açılır.')), arkadasKap));
-    kok.appendChild(el('section', { class: 'kart od-liste-kart', 'aria-label': 'Odandaki eşyalar' }, ui.baslik('oda', 'Odandaki eşyalar'), listeKap));
+    kok.appendChild(CM.acilir.kart(el('section', { class: 'kart od-liste-kart', 'aria-label': 'Odandaki eşyalar' }, ui.baslik('oda', 'Odandaki eşyalar'), listeKap), { ekran: 'odam', kod: 'esyalar', ilk: true, ozet: 'Her eşya bir ekranı açar' }));
     kok.appendChild(duzenle);
     kap.appendChild(kok);
 

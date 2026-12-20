@@ -1,5 +1,6 @@
 /* Kahyon Çalışma Masası · Ayarlar — profil, görünüm, veri (yedek / geri yükle / sil), ana ekrana ekleme, hakkında ve gizlilik.
-   Adres: #/ayarlar · #/ayarlar/profil · #/ayarlar/veri · #/ayarlar/kur (ilgili bölüme iner). */
+   Adres: #/ayarlar · #/ayarlar/profil · #/ayarlar/veri · #/ayarlar/kur (ilgili kartı açar ve ona iner).
+   Her kart açılır kapanır (js/cekirdek/acilir.js); kapalıyken başlığın altında tek satır özet durur. */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
@@ -255,7 +256,7 @@
       ui.bosalt(k3);
       if (acik) { var n = CM.cihazlar ? CM.cihazlar.liste().length : 1; alt3.textContent = n + ' cihaz'; k3.appendChild(tik()); return; }
       alt3.textContent = 'Henüz yok';
-      if (document.getElementById('bolum-esitle')) k3.appendChild(ui.dugme('Cihaz bağla', { tur: 'ikinci', tikla: function () { var b = document.getElementById('bolum-esitle'), h = b && b.querySelector('h2'); if (b) { b.scrollIntoView({ block: 'start' }); if (h) h.focus({ preventScroll: true }); } } }));
+      if (document.getElementById('bolum-esitle')) k3.appendChild(ui.dugme('Cihaz bağla', { tur: 'ikinci', tikla: function () { CM.acilir.ac(document.getElementById('bolum-esitle')); } }));
     }
     if (CM.esitle && CM.esitle.acikMi) CM.esitle.acikMi().then(cihaz, function () { cihaz(false); }); else cihaz(false);
     return el('div', { class: 'kt-saglik', role: 'group', 'aria-label': 'Yedek sağlığı' }, s1, a2, a3);
@@ -313,7 +314,7 @@
     if (CM.kur.kurulu()) govde = [ui.bilgi('Uygulama ana ekranından açılmış görünüyor. Bir kez açtıktan sonra çoğu bölüm internetsiz çalışır.', 'iyi')];
     else if (CM.kur.istem) govde = [
       el('p', 'Ana ekrana eklersen uygulama gibi tek dokunuşla açılır, internet olmadan da çalışır.'),
-      el('div', ui.dugme('Ana ekrana ekle', { tur: 'ana', simge: 'telefon', tikla: function () { CM.kur.iste().then(function (t) { if (t && CM.ilkgun) CM.ilkgun.isaretle('anaEkran'); yenile('#bolum-kur h2'); }); } }))];
+      el('div', ui.dugme('Ana ekrana ekle', { tur: 'ana', simge: 'telefon', tikla: function () { CM.kur.iste().then(function (t) { if (t && CM.ilkgun) CM.ilkgun.isaretle('anaEkran'); yenile('#bolum-kur summary'); }); } }))];
     else if (CM.kur.ios) govde = [
       el('p', 'iPhone ve iPad’de Safari ile:'),
       el('ol', { class: 'adimlar' },
@@ -376,15 +377,55 @@
       el('p', 'Kendini çok yorgun ya da bunalmış hissediyorsan ' + ((V.al('profil', {}) || {}).on8Alti === false ? 'güvendiğin biriyle ya da bir uzmanla' : 'okulundaki rehber öğretmenle ya da güvendiğin bir yetişkinle') + ' konuş. Mola vermek geri kalmak değildir.'));
   }
 
-  function ciz(kap, param) {
-    kap.appendChild(ui.sutunlu([profilKart(), CM.kisi ? CM.kisi.kart() : null, gorunumKart(), okumaKart(), erisKart(), tasarrufKart(), CM.zil ? CM.zil.ayarKart() : null, kutuphaneKart(), agKart(), veriKart(), koruKart(), CM.esitle && CM.esitle.destek ? CM.esitle.kart() : null, kurKart(), hakkindaKart(), oneriKart(), zorlanmaKart()]));
-    if (param === 'veri' && CM.ilkgun && profil().kurulum) CM.ilkgun.isaretle('yedek');
-    if (param === 'profil' || param === 'veri' || param === 'kur' || param === 'profiller' || param === 'gorunum') {
-      var b = document.getElementById('bolum-' + param);
-      if (b) setTimeout(function () {
-        try { b.scrollIntoView({ block: 'start' }); var h = b.querySelector('h2'); if (h) h.focus({ preventScroll: true }); } catch (e) { /* yok say */ }
-      }, 0);
+  /* ---------- açılır kartlar: kapalıyken görünen tek satır ---------- */
+  var TEMA_AD = { oto: 'Cihaza uyar', acik: 'Açık', koyu: 'Koyu', kontrast: 'Yüksek kontrast' };
+  function acikKapali(v) { return v ? 'Açık' : 'Kapalı'; }
+  var OZET = {
+    profil: function () { var p = profil(), g = S.program(p.program); return g ? (g.kisaAd || g.ad) + ' · günde ' + T.dkYaz(p.gunlukHedefDk >= 15 ? p.gunlukHedefDk : 120) : 'Sınavını seç'; },
+    profiller: function () { var n = V.kisi.liste().length, a = V.kisi.aktif(); return n ? n + ' profil' + (a ? ' · şu an ' + a.ad : '') : 'Tek kişi kullanıyor'; },
+    gorunum: function () { var a = ayar(), r = CM.renk && V.renkAl ? CM.renk.bul(V.renkAl()) : null; return (TEMA_AD[a.tema] || TEMA_AD.oto) + (r && a.tema !== 'kontrast' ? ' · ' + r.ad : '') + (a.yazi === 'buyuk' ? ' · büyük yazı' : ''); },
+    okuma: function () { var a = ayar(), n = [a.harfGenis === true, a.satirGenis === true, a.tema === 'kontrast', a.yazi === 'buyuk'].filter(Boolean).length; return n ? n + ' seçenek açık' : 'Hepsi kapalı'; },
+    erisim: function () { return 'Sesli okuma ' + acikKapali(ayar().sesli === true).toLocaleLowerCase('tr'); },
+    tasarruf: function () { return ayar().veriKip === 'her' ? 'Her bağlantıda' : 'Yalnız Wi-Fi’da'; },
+    bildirim: function () { var a = V.hizli && V.hizli.al('zilAyar', null); return a && a.mod === 'anlik' ? 'Anlık' : a && a.mod === 'gunluk' ? 'Günlük özet' : 'Kapalı'; },
+    kutuphane: function () { return acikKapali(ayar().kutuphane !== false); },
+    ag: 'Bağlandığı adresler',
+    veri: function () {
+      if (!V.kalici) return { metin: 'Bu sekmede kayıtlar saklanmaz', uyari: true };
+      var son = V.ic('sonYedek'), g = typeof son === 'string' && T.gecerli(son.slice(0, 10)) ? son.slice(0, 10) : null;
+      return { metin: 'Son yedek: ' + (g ? T.goreli(g) : 'henüz yok'), uyari: !g || T.gunFark(T.bugun(), g) >= 14 };
+    },
+    koru: 'Şifre konmadı',
+    kur: function () { return CM.kur.kurulu() ? 'Ana ekrandan açıldı' : { metin: 'Henüz eklenmedi', uyari: !!CM.kur.ios }; },
+    hakkinda: function () { return 'Sürüm ' + CM.SURUM_AD; },
+    oneri: 'Soru, öneri ya da sorun',
+    zorlanma: 'Yorgunsan ya da bunaldıysan'
+  };
+  function acilirKart(kod, kart) { return kart && CM.acilir.kart(kart, { ekran: 'ayarlar', kod: kod, ilk: kod === 'profil', ozet: OZET[kod] }); }
+  /* Cihazlarım kartı kendi içini eşitleme durumu değiştikçe yeniden çizer (esitle.js); özet satırı karttaki sayıdan ve uyarıdan okunur. */
+  function cihazKart() {
+    var k = CM.esitle && CM.esitle.destek ? CM.esitle.kart() : null;
+    if (!k) return null;
+    acilirKart('esitle', k);
+    var ic = k.querySelector('.ack-ic');
+    function oku() {
+      var say = ic.querySelector('.cihaz-say'), u = ic.querySelector('.bilgi.uyari'), m = u ? u.textContent.trim() : '', f = /^(\d+) fotoğraf/.exec(m);
+      if (u) return { metin: CM.esitle.durum && CM.esitle.durum().kod === 'cevrimdisi' && !f ? 'İnternet yok; gelince eşitlenir' : f ? f[1] + ' fotoğraf yalnız çekildiği cihazda' : m.split(/[.;]/)[0], uyari: true };
+      return say ? say.textContent.trim() : ic.querySelector('.dugme') ? 'Henüz bağlı cihaz yok' : 'Denetleniyor…';
     }
+    CM.acilir.ozet(k, oku);
+    if (window.MutationObserver) new window.MutationObserver(function () { CM.acilir.ozet(k, oku); }).observe(ic, { childList: true, subtree: true });
+    return k;
+  }
+
+  function ciz(kap, param, yeniden) {
+    var sutun = ui.sutunlu([acilirKart('profil', profilKart()), CM.kisi ? acilirKart('profiller', CM.kisi.kart()) : null, acilirKart('gorunum', gorunumKart()), acilirKart('okuma', okumaKart()), acilirKart('erisim', erisKart()), acilirKart('tasarruf', tasarrufKart()),
+      CM.zil ? acilirKart('bildirim', CM.zil.ayarKart()) : null, acilirKart('kutuphane', kutuphaneKart()), acilirKart('ag', agKart()), acilirKart('veri', veriKart()), acilirKart('koru', koruKart()), cihazKart(), acilirKart('kur', kurKart()), acilirKart('hakkinda', hakkindaKart()), acilirKart('oneri', oneriKart()), acilirKart('zorlanma', zorlanmaKart())]);
+    kap.appendChild(CM.acilir.cubuk(function () { return kap; }));
+    kap.appendChild(sutun);
+    if (param === 'veri' && CM.ilkgun && profil().kurulum) CM.ilkgun.isaretle('yedek');
+    /* #/ayarlar/<kart>: kart kapalıysa açılır, sayfa ona iner. Aynı ekran yeniden çizilince (yeniden) kişinin kapattığı kart açılmaz, sayfa yerinden oynamaz. */
+    if (!yeniden && typeof param === 'string' && /^[a-z]+$/.test(param)) CM.acilir.ac(document.getElementById('bolum-' + param));
     return function () { if (agTemizle) { agTemizle(); agTemizle = null; } };
   }
 

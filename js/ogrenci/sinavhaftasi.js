@@ -179,7 +179,7 @@
     else ust.appendChild(el('p', (t.ad ? t.ad + ': ' : '') + (gun === 0 ? 'sınav bugün.' : gun + ' gün kaldı.') + (gun <= 7 ? ' Yeni şeylere girmek yerine pekiştirme zamanı.' : '')));
     kap.appendChild(el('p', { class: 'gu-giris' }, 'Sınav öncesi için sade öneriler. Yalnız sana yarayanı al.'));
     if (gun !== null && gun >= 8 && gun <= 30 && son30Gizli()) kap.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('“Son 30 gün” kartını Bugün’de göster', { tur: 'sade', tikla: function () { son30Gizle(false); ui.bildir('Kart Bugün’de görünecek.'); CM.ekran.yenile(); } })));
-    kap.appendChild(ui.sutunlu([ust, gunKart(), dengeKart(), oneriKart(gun), uykuKart(), listeKart(), kaygiKart(),
+    kap.appendChild(ui.sutunlu([ust, gunKart(), CM.acilir.kart(dengeKart(), { ekran: 'sinavhaftasi', kod: 'denge', ilk: true, ozet: 'Önceki gece ve sabah listesi' }), CM.acilir.kart(oneriKart(gun), { ekran: 'sinavhaftasi', kod: 'oneri', ilk: true, ozet: 'Dört kısa öneri' }), uykuKart(), listeKart(), kaygiKart(),
       CM.ekran.var('destek') ? ui.kart(ui.baslik('kalp', 'Zor bir gün mü?'), el('p', '5 dakikayla başlamak ya da hafif bir gün yapmak için Zor günler ekranına bak.'), el('div', { class: 'dugmeler' }, ui.dugme('Zor günler için', { tur: 'ikinci', simge: 'kalp', tikla: function () { CM.ekran.git('destek'); } }))) : null]));
   }
 

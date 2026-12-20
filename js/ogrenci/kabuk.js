@@ -238,10 +238,11 @@
 
   var boyZaman = null;
   function ozetMetni(d) { var s = d.querySelector(':scope > summary'); return s ? s.textContent.trim() : ''; }
-  function acikOzetler(kok) { return [].map.call(kok.querySelectorAll('details[open]'), ozetMetni).filter(Boolean); }
+  /* .ack (açılır kart) kendi hâlini kendisi hatırlar: js/cekirdek/acilir.js */
+  function acikOzetler(kok) { return [].map.call(kok.querySelectorAll('details[open]:not(.ack)'), ozetMetni).filter(Boolean); }
   function acikGeriAc(kok, L) {
     var kalan = L.slice();
-    [].forEach.call(kok.querySelectorAll('details'), function (d) { var i = kalan.indexOf(ozetMetni(d)); if (i >= 0) { d.open = true; kalan.splice(i, 1); } });
+    [].forEach.call(kok.querySelectorAll('details:not(.ack)'), function (d) { var i = kalan.indexOf(ozetMetni(d)); if (i >= 0) { d.open = true; kalan.splice(i, 1); } });
   }
   CM.acikBolum = { al: acikOzetler, geriAc: acikGeriAc };
   function ciz(yeniden) {
@@ -271,7 +272,7 @@
     geriEl.hidden = altta(e.kod) || e.kod === 'daha' || !altListe().daha;
     menuCiz();
     try {
-      var r = e.ciz(kap, param);
+      var r = e.ciz(kap, param, !!yeniden);
       if (typeof r === 'function') temizle = r;
     } catch (x) {
       console.error(x);

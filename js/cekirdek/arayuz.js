@@ -820,17 +820,28 @@
      sonra bir kart uzasa da hiçbir kart yer değiştirmez. Dar ekranda sütunlar kalkar, okuma sırası DOM sırasıdır (order). */
   function sutunlu(cocuklar) {
     var k = el('div', { class: 'sutunlu' }, cocuklar), n = 0;
-    (function bekle() {
+    function bekle() {
       if (!k.isConnected) { if (n++ < 240) setTimeout(bekle, n < 20 ? 16 : 250); return; }
       if (CM.dengele || k.classList.contains('sabit')) return;
-      var C = [].slice.call(k.children);
+      dagit([].slice.call(k.children));
+    }
+    bekle();
+    function dagit(C) {
       if (C.length < 2) return;
       var h = C.map(function (c) { return c.getBoundingClientRect().height || 0; });
       if (!k.offsetParent || !h.some(function (x) { return x > 0; })) { setTimeout(bekle, 250); return; }   // gizliyken (ör. tanıtım açık) ölçülemez; görününce yerleşir
       var s1 = el('div', { class: 'sutunlu-sutun' }), s2 = el('div', { class: 'sutunlu-sutun' }), t1 = 0, t2 = 0;
       C.forEach(function (c, i) { c.style.order = String(i); if (t1 <= t2) { s1.appendChild(c); t1 += h[i]; } else { s2.appendChild(c); t2 += h[i]; } });
       k.appendChild(s1); k.appendChild(s2); k.classList.add('sabit');
-    })();
+    }
+    /* Bütün kartlar birden açılıp kapanınca (acilir.js · hepsi) sütunlar yeni boylara göre bir kez daha dağıtılır. */
+    k._dagit = function () {
+      if (!k.classList.contains('sabit') || !k.offsetParent) return;
+      var S = [].slice.call(k.children), C = [];
+      S.forEach(function (s) { C = C.concat([].slice.call(s.children)); });
+      C.sort(function (a, b) { return a.style.order - b.style.order; });
+      dagit(C); S.forEach(function (s) { k.removeChild(s); });
+    };
     return k;
   }
   /* Klavye mi, işaretçi mi? (tabindex=-1 başlıklardaki odak çerçevesi yalnız klavyede görünür.) */

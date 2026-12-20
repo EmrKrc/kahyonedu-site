@@ -379,7 +379,7 @@
       return;
     }
     /* Kartlar iki sütuna yükseklik dengeli akar (boş sütun kalmaz); okuma sırası = bu sıra. */
-    kap.appendChild(ui.sutunlu([kimeKart(), CM.aile ? CM.aile.destekKart() : null, oneriKart(), gecmisKart(), durdurKart(), aslaKart()].filter(Boolean)));
+    kap.appendChild(ui.sutunlu([kimeKart(), CM.aile ? CM.acilir.kart(CM.aile.destekKart(), { ekran: 'paylas', kod: 'destek', ilk: true, ozet: 'İsteğe bağlı' }) : null, oneriKart(), gecmisKart(), durdurKart(), aslaKart()].filter(Boolean)));
   }
 
   CM.ekran.kaydet({ kod: 'paylas', ad: 'Paylaş', simge: 'paylas', sira: 150, grup: 'daha', ciz: ciz });

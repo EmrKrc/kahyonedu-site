@@ -437,7 +437,7 @@
     if (!S.hazir) {
       resmiKart = ui.kart(ui.baslik('bina', 'Resmî tarihler'), ui.kutu('dikkat', 'Sınav bilgileri yüklenemedi', 'Bağlantın gelince sayfayı yenile; kendi tarihlerin yerinde duruyor.'));
     } else if (!program) {
-      resmiKart = ui.kart(ui.baslik('bina', 'Resmî tarihler'), ui.davet({ simge: 'takvim', metin: 'Sınavını seç; başvuru, sınav ve sonuç tarihleri burada sıralansın.', eylem: { ad: 'Sınavını seç', tur: 'ana', tikla: function () { CM.ekran.git('ayarlar'); } } }));
+      resmiKart = ui.kart(ui.baslik('bina', 'Resmî tarihler'), ui.davet({ simge: 'takvim', metin: 'Sınavını seç; başvuru, sınav ve sonuç tarihleri burada sıralansın.', eylem: { ad: 'Sınavını seç', tur: 'ana', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } }));
     } else {
       var govde = [];
       if (program.durumNotu) {

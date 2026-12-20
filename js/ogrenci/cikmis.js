@@ -312,7 +312,7 @@
   function ciz(kap) {
     var akt = S.aktif();
     if (!akt) {
-      kap.appendChild(ui.bos({ simge: 'arsiv', baslik: 'Önce sınavını seç', metin: 'Resmî çıkmış soru sayfası ve alıştırma soruları burada görünür.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Ayarlara git', tikla: function () { CM.ekran.git('ayarlar'); } } : null }));
+      kap.appendChild(ui.bos({ simge: 'arsiv', baslik: 'Önce sınavını seç', metin: 'Resmî çıkmış soru sayfası ve alıştırma soruları burada görünür.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Ayarlara git', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } : null }));
       return;
     }
     var kutu = el('section', { class: 'kart tk-alistirma', 'aria-label': 'Kahyon alıştırma soruları' });

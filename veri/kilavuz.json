@@ -631,6 +631,11 @@
           "metin": "Ekran kilidini buradan kurarsınız; kayıtlar yalnız bu cihazda durur.",
           "ekran": "veliayar",
           "hedef": "Ekran kilidi"
+        },
+        {
+          "metin": "Kartın başlığına dokununca açılır, yeniden dokununca kapanır.",
+          "ekran": "veliayar",
+          "hedef": "Hepsini kapat"
         }
       ]
     },
@@ -743,6 +748,60 @@
         },
         {
           "metin": "“Kimden haber yok?” kartı iki haftadır özet göndermeyenleri sayar."
+        }
+      ]
+    },
+    {
+      "kod": "kart-kapat",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": false,
+      "baslik": "Uzun ekranı kısaltayım",
+      "esAnlam": [
+        "kart",
+        "aç",
+        "kapat",
+        "uzun",
+        "kısalt",
+        "ayar",
+        "topla"
+      ],
+      "adimlar": [
+        {
+          "metin": "Ayarlar ekranını aç.",
+          "ekran": "ayarlar",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "“Hepsini kapat” kartları toplar; başlığına dokunduğun kart açılır.",
+          "ekran": "ayarlar",
+          "hedef": "Hepsini kapat"
+        }
+      ]
+    },
+    {
+      "kod": "ogr-kart",
+      "kime": [
+        "ogretmen"
+      ],
+      "ana": false,
+      "baslik": "Uzun sayfayı kısaltayım",
+      "esAnlam": [
+        "kart",
+        "aç",
+        "kapat",
+        "uzun",
+        "kısalt",
+        "ayar",
+        "topla"
+      ],
+      "adimlar": [
+        {
+          "metin": "“Daha” sekmesinde “Hepsini kapat” kartları toplar; başlığa dokununca kart açılır.",
+          "ekran": "ogretmen",
+          "param": "arac",
+          "hedef": "Hepsini kapat"
         }
       ]
     }

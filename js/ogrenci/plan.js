@@ -406,7 +406,7 @@
     if (hp.var) kap.appendChild(el('div', { class: 'izgara iki gd-ust-hiza gd-plan-ust' }, haftaKart(hp),
       el('div', { class: 'yigin genis' }, sinirKart(), ui.kutu('ipucu', 'Plan bir çerçevedir, sınav değil', 'Tutmayan haftada planı küçültmek de bir çözümdür.', { neden: 'Tutmayan hafta, planın sana uymadığını gösterir; küçük ama tutan plan daha çok işe yarar.' }), hk)));
     if (vk) kap.appendChild(vk);
-    kap.appendChild(sablonKart(hp));
+    kap.appendChild(hp.var ? CM.acilir.kart(sablonKart(hp), { ekran: 'plan', kod: 'sablon', ilk: true }) : sablonKart(hp));
     if (!hp.var) kap.appendChild(sinirKart());
   }
 

@@ -464,14 +464,16 @@
       el('p', { class: 'ikincil gd-guven' }, v.guvenlik));
   }
   function hikayeKarti() {
-    var kart = el('section', { class: 'kart', 'aria-label': 'Bu haftanın hikâyesi' }, ui.baslik('kitap', 'Bu haftanın hikâyesi'));
+    var kart = el('section', { class: 'kart', 'aria-label': 'Bu haftanın hikâyesi' }, ui.baslik('kitap', 'Bu haftanın hikâyesi')), ic = el('div', { class: 'yigin' });
+    kart.appendChild(ic); CM.acilir.kart(kart, { ekran: 'destek', kod: 'hikaye', ilk: true, ozet: 'Her hafta yeni bir hikâye' });
     yardimYukle().then(function (v) {
       if (!kart.isConnected && !kart.parentNode) return;
-      if (!v) { kart.appendChild(el('p', { class: 'ikincil' }, 'Hikâye şu an yüklenemedi. Bağlantını kontrol edip ekranı yeniden aç.')); return; }
+      if (!v) { ic.appendChild(el('p', { class: 'ikincil' }, 'Hikâye şu an yüklenemedi. Bağlantını kontrol edip ekranı yeniden aç.')); return; }
       var L = v.hikayeler, n = L.length, sec = hikayeSecimi(T.bugun(), n), i = sec.simdi, onceki = sec.onceki.map(function (x) { return L[x]; });
-      kart.appendChild(el('h3', { class: 'gd-hik-baslik' }, L[i].baslik));
-      kart.appendChild(hikayeIc(L[i], v));
-      if (onceki.length) kart.appendChild(ui.akordeon('Önceki hikâyeler (' + onceki.length + ')',
+      CM.acilir.ozet(kart, L[i].baslik);
+      ic.appendChild(el('h3', { class: 'gd-hik-baslik' }, L[i].baslik));
+      ic.appendChild(hikayeIc(L[i], v));
+      if (onceki.length) ic.appendChild(ui.akordeon('Önceki hikâyeler (' + onceki.length + ')',
         el('div', { class: 'yigin' }, onceki.map(function (h) { return ui.akordeon(h.baslik, hikayeIc(h, v)); }))));
     });
     return kart;

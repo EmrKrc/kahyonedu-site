@@ -242,7 +242,7 @@
   /* Ayarlar sayfası için kart */
   function ayarKart() {
     if (program() === 'lgs') return null;
-    return el('section', { class: 'kart', 'aria-label': 'Bildirimler' }, ui.baslik('zil', 'Bildirimler'), pushKutu());
+    return el('section', { class: 'kart', id: 'bolum-bildirim', 'aria-label': 'Bildirimler' }, ui.baslik('zil', 'Bildirimler'), pushKutu());
   }
   /* Bugün ekranı için küçük kart: yalnız yeni bir şey varsa */
   function bugunKart() {
