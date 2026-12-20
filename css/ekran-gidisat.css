@@ -138,6 +138,7 @@ blockquote.gd-neden{margin:0;padding:10px 14px;border-left:4px solid var(--vurgu
 .gs-grafikler > *{min-width:0;margin:0}
 .gs-gelisim .cubuklar{height:148px}
 .gs-gelisim .cubuk-ad,.gs-gelisim .cubuk-deger{font-size:.875rem;letter-spacing:-.01em}
+@media (max-width:379.98px){.gs-alti .cubuklar{gap:3px}.gs-alti .cubuk-sutun:nth-child(odd) .cubuk-ad{visibility:hidden}}
 @media (min-width:760px){.gs-grafikler{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 28px}}
 
 /* ───────── Haftalık karne: tek A4 sayfa baskı ───────── */
@@ -147,5 +148,5 @@ blockquote.gd-neden{margin:0;padding:10px 14px;border-left:4px solid var(--vurgu
   .kr-baski .kr-izgara{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}
   .kr-baski .kr-kutu{padding:8px}
   .kr-baski .kr-sayi{font-size:1.25rem!important}
-  .kr-baski .gs-kapsul{display:none!important}
+  .kr-baski .gs-kapsul,.kr-baski .cipler{display:none!important}
 }

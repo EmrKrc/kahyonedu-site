@@ -156,7 +156,7 @@
       var bs = basari(s), bp = p ? basari(p) : null;
       if (bs != null) cizim.push(grafik('Başarı (doğru / bütün sorular)', 'yüzde', D.map(function (x) { var b = basari(x); return b == null ? 0 : yuzde(b); }), function (v) { return v ? '%' + v : 'az kayıt'; }, ozet('%' + yuzde(bs), bp == null ? null : '%' + yuzde(bp))));
     }
-    kart.appendChild(el('div', { class: 'gs-grafikler' }, cizim));
+    kart.appendChild(el('div', { class: 'gs-grafikler' + (W === 90 ? ' gs-alti' : '') }, cizim));
     if (!p) kart.appendChild(el('p', { class: 'ikincil' }, 'Önceki ' + W + ' günle kıyas, kaydın ' + 2 * W + ' güne ulaşınca görünür.'));
     return kart;
   };
