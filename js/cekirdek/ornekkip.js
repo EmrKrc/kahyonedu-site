@@ -22,7 +22,8 @@
     koy(window, 'indexedDB', undefined);
     if ('BroadcastChannel' in window) koy(window, 'BroadcastChannel', undefined), delete window.BroadcastChannel;
     if ('BroadcastChannel' in window) koy(window, 'BroadcastChannel', function () { this.postMessage = this.close = this.addEventListener = this.removeEventListener = bos; });
-    ['Notification', 'PushManager'].forEach(function (a) { if (a in window) koy(window, a, undefined); });
+    /* Kod "'Notification' in window" diye baktığı için ad tümüyle kaldırılır; kaldırılamazsa hep "engelli" diyen boş karşılık konur. */
+    ['Notification', 'PushManager'].forEach(function (a) { if (!(a in window)) return; koy(window, a, undefined); delete window[a]; if (a in window) koy(window, a, { permission: 'denied', requestPermission: function () { return Promise.resolve('denied'); } }); });
     if (window.fetch) {
       var gercekIste = window.fetch.bind(window), koken = window.location.origin;
       koy(window, 'fetch', function (istek, sec) {
