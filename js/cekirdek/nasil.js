@@ -489,7 +489,7 @@
     kap.appendChild(el('section', { class: 'kart ns-sinavlar', 'aria-label': 'Sınav sayfaları' },
       el('h2', { class: 'kart-baslik' }, 'Sınav sayfaları'),
       el('p', null, 'Her sınav için tarihler, sınav yapısı ve örnek haftalık plan:'),
-      el('p', null, [['kpss', 'KPSS'], ['yks', 'YKS'], ['lgs', 'LGS'], ['ales', 'ALES'], ['dgs', 'DGS'], ['yds', 'YDS'], ['ags', 'AGS'], ['msu', 'MSÜ']].map(function (x, i) { return [i ? ' · ' : '', el('a', { href: (CM.KOK || '../') + x[0] + '-calisma-programi/' }, x[1])]; }))));
+      (function () { var p = el('p', null); [['kpss', 'KPSS'], ['yks', 'YKS'], ['lgs', 'LGS'], ['ales', 'ALES'], ['dgs', 'DGS'], ['yds', 'YDS'], ['ags', 'AGS'], ['msu', 'MSÜ']].forEach(function (x, i) { if (i) p.appendChild(document.createTextNode(' · ')); p.appendChild(el('a', { href: (CM.KOK || '../') + x[0] + '-calisma-programi/' }, x[1])); }); return p; })()));
     kap.appendChild(ilet);
     kap.appendChild(el('p', { class: 'ikincil ns-son' }, 'Masadayım · Bir Kahyon projesi · reklamsız' + (CM.SURUM_AD ? ' · sürüm ' + CM.SURUM_AD : '')));
   }
