@@ -439,6 +439,37 @@
       ]
     },
     {
+      "kod": "canta-hazirla",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": false,
+      "baslik": "Yarının çantasını hazırlayayım",
+      "esAnlam": [
+        "çanta",
+        "yolda",
+        "otobüs",
+        "internetsiz",
+        "ses özeti",
+        "yarın"
+      ],
+      "adimlar": [
+        {
+          "metin": "Yarının çantası ekranını aç.",
+          "ekran": "canta",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "En çok 3 şey seç; istersen kendi sesinle özet kaydet. “Çantayı hazırla”ya bas.",
+          "ekran": "canta",
+          "hedef": "Çantayı hazırla|Çantayı güncelle"
+        },
+        {
+          "metin": "“Çantan hazır; internetsiz açılır.” yazısını görünce tamam. Yarın Bugün ekranında çıkar."
+        }
+      ]
+    },
+    {
       "kod": "hedef-yaz",
       "kime": [
         "ogrenci"

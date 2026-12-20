@@ -39,7 +39,7 @@
     // dünden (ya da son birkaç günden) kalan "nereden devam" notu
     var gunler = Object.keys(b.devam || {}).filter(function (d) { return d < bugun && T.gunFark(bugun, d) <= 3; }).sort();
     var son = gunler.length ? gunler[gunler.length - 1] : null;
-    if (son && b.gorulen !== bugun) {
+    if (son && b.gorulen !== bugun && !(CM.canta && CM.canta.bugunku() && son === T.ekle(bugun, -1))) {   // dünkü not çantada yazıyorsa burada yinelenmez
       kart.appendChild(ui.bilgi([el('span', (T.gunFark(bugun, son) === 1 ? 'Dün' : T.trTarih(son)) + ' kendine şunu yazmıştın: '), el('b', '“' + b.devam[son] + '”'),
         el('div', ui.dugme('Tamam', { tur: 'sade', tikla: function () { yaz(function (x) { x.gorulen = bugun; }).then(yenile); } }))]));
     }
@@ -52,7 +52,7 @@
     }
     if (bugunCalisti() || b.devam[bugun]) {
       if (b.devam[bugun]) kart.appendChild(el('p', { class: 'ikincil' }, 'Yarın için notun: “' + b.devam[bugun] + '”'));
-      kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme(b.devam[bugun] ? 'Notu düzelt' : 'Yarın nereden devam edeceğim?', { tur: 'sade', simge: 'kalem', tikla: devamPenceresi })));
+      kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme(b.devam[bugun] ? 'Notu düzelt' : 'Yarın nereden devam edeceğim?', { tur: 'sade', simge: 'kalem', tikla: devamPenceresi }), CM.canta ? CM.canta.dugme() : null));
     }
     return kart;
   }

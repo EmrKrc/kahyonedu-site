@@ -790,6 +790,7 @@
       k('karne', 'sol', function () { return CM.karne ? CM.karne.bugunKart() : null; }, false, false),
       k('gecmisSen', 'sol', function () { return CM.gecmisSen ? CM.gecmisSen.bugunKart() : null; }, false, false),
       k('mektup', 'sol', function () { return CM.mektup ? CM.mektup.bugunKart() : null; }, false, true),                 // açılmaya hazır mektup
+      k('canta', 'sol', function () { return CM.canta ? CM.canta.kart() : null; }, false, true),                         // öğrencinin dün hazırladığı çanta
       k('baslangic', 'sol', function () { return CM.baslangic ? CM.baslangic.kart() : null; }, false, false),
       k('veliOneri', 'sol', oneriKart, false, true),                                                                     // veli dinlenme önerisi (dışarıdan gelir)
       k('toparla', 'sol', function () { return CM.toparla ? CM.toparla.kart() : null; }, false, false),

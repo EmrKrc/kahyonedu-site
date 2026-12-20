@@ -58,6 +58,11 @@
         nasil: 'Kitabının adını ve kaç test olduğunu yaz.',
         baglanti: 'Resmî kaynak bağlantıları kurumun kendi sitesini yeni sekmede açar.'
       },
+      canta: {
+        ne: 'Yarın yolda bakacağın en çok 3 şeyi hazırlar; internetsiz açılır.',
+        neden: 'Yolda “neye baksam” diye düşünmezsin.',
+        nasil: 'Akşam seç, istersen kendi sesinle kısa bir özet kaydet; ses yalnız bu cihazda durur.'
+      },
       karne: {
         ne: 'Haftanın çalışma süresini, çözdüğün soruyu ve gelecek haftaya tek öneriyi gösterir.',
         neden: 'Haftaya bir kez, sakin bir gözle bakman için. Kimseyle kıyas yok.',

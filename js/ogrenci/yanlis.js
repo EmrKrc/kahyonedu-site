@@ -84,6 +84,7 @@
     yanlislar().forEach(function (y) { if (y && y.foto) kullanilan[y.foto] = 1; });
     if (CM.dersProgrami && CM.dersProgrami.dosyaId) { var dp = CM.dersProgrami.dosyaId(); if (dp) kullanilan[dp] = 1; } // ders programı fotoğrafı da kullanılıyor
     if (CM.kaynak && CM.kaynak.fotolar) CM.kaynak.fotolar().forEach(function (id) { kullanilan[id] = 1; });   // kitap kapak ve içindekiler fotoğrafları da kullanılıyor
+    if (CM.canta && CM.canta.sesId) { var ss = CM.canta.sesId(); if (ss) kullanilan[ss] = 1; }   // çantadaki ses özeti de kullanılıyor
     return V.foto.adlar().then(function (L) {
       var k = F.fotoKarar({ saglikli: true, adlar: L, kullanilan: kullanilan, korunan: korunan, yetim: V.ic('fotoYetim') || {}, bugun: T.bugun(), gun: 7 });
       V.ic('fotoYetim', k.yetim);
