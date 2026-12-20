@@ -10,14 +10,16 @@
 <title>LGS çalışma programı 2027 · Masadayım</title>
 <meta name="description" content="LGS 2027 ne zaman, hangi dersten kaç soru var, örnek haftalık çalışma planı. Reklamsız, hesap gerekmeyen Masadayım.">
 <link rel="canonical" href="https://kahyonmasa.com.tr/lgs-calisma-programi/">
-<link rel="icon" href="../kahyon-favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/masadayim-m1.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" href="/masadayim-m1.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/masadayim-m1-apple-180.png">
 <meta property="og:type" content="article">
 <meta property="og:title" content="LGS çalışma programı · 2027">
 <meta property="og:description" content="LGS 2027 ne zaman, hangi dersten kaç soru var, örnek haftalık çalışma planı. Reklamsız, hesap gerekmeyen Masadayım.">
 <meta property="og:url" content="https://kahyonmasa.com.tr/lgs-calisma-programi/">
 <meta property="og:site_name" content="Masadayım · Kahyon">
 <meta property="og:locale" content="tr_TR">
-<meta property="og:image" content="https://kahyonmasa.com.tr/masa-paylasim.png">
+<meta property="og:image" content="https://kahyonmasa.com.tr/masadayim-m1-paylasim.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Masadayım: KPSS, YKS, LGS, ALES, DGS, YDS, AGS ve MSÜ için çalışma masası">
@@ -89,15 +91,12 @@
   }
   .dugme:active,.tema-dugme:active{transform:translateY(1px) scale(.98);box-shadow:none}
   @media (prefers-reduced-motion:reduce){*{transition:color .2s,background-color .2s,border-color .2s!important}.kart:hover,.liste a:hover,.neden div:hover,.dugme:hover,.dugme:active,.tema-dugme:hover,.tema-dugme:active{transform:none!important;box-shadow:none!important}}
-  /* logo: noktalar dalga gibi parlar, mühür basılır (sade sürüm: hale yok); sekme gizliyken durur, hareketi azalt tercihinde hareket yok */
+  /* logo (20.12, M): baş arada bir yumuşakça kalkıp iner; sekme gizliyken durur, hareketi azalt tercihinde hareket yok */
   @media (prefers-reduced-motion:no-preference){
-    .marka svg g circle{fill:#FFFFFF;opacity:.8;transform-box:fill-box;transform-origin:center;animation:lgNokta 3.9s ease-in-out infinite}
-    .marka svg g circle:nth-child(2){animation-delay:.15s}.marka svg g circle:nth-child(3){animation-delay:.30s}.marka svg g circle:nth-child(4){animation-delay:.45s}.marka svg g circle:nth-child(5){animation-delay:.60s}.marka svg g circle:nth-child(6){animation-delay:.75s}
-    .marka svg > circle:not(.lg-hale){transform-box:fill-box;transform-origin:center;animation:lgMuhur 3.9s ease-in-out .9s infinite}
+    .marka svg .lg-bas{transform-box:fill-box;transform-origin:center;animation:lgBas 5.2s ease-in-out infinite}
     [data-gizli] .marka svg *{animation-play-state:paused!important}
   }
-  @keyframes lgNokta{0%{opacity:.8;transform:scale(1)}6%{opacity:1;transform:scale(1.25)}13%,100%{opacity:.8;transform:scale(1)}}
-  @keyframes lgMuhur{0%{transform:scale(1)}5%{transform:scale(1.35)}12%,100%{transform:scale(1)}}
+  @keyframes lgBas{0%,18%,100%{transform:translateY(0)}9%{transform:translateY(-14%)}}
   @media print{:root{color-scheme:light;--zemin:#fff;--yuzey:#fff;--yuzey2:#fff;--cizgi:#ccc;--yazi:#111;--yazi2:#222;--vurgu:#0b6e55;--ana:#111;--sari:#7a5200}.ust .sag,.tema-dugme{display:none}}
   /* tablolar dar ekrana sığar */
   table.dar,table.yigin{min-width:0}
@@ -144,7 +143,7 @@
 </head>
 <body>
 <main>
-  <div class="ust"><a class="marka" href="../"><svg viewBox="2 2 44 44" aria-hidden="true" focusable="false"><rect x="2" y="2" width="44" height="44" rx="11" fill="#1E8A68"/><path d="M24 9.5 A14.5 14.5 0 0 0 24 38.5" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><g fill="#CDEFE2"><circle cx="29.6" cy="10.6" r="2"/><circle cx="34.6" cy="13.8" r="2"/><circle cx="37.8" cy="18.7" r="2"/><circle cx="37.8" cy="29.3" r="2"/><circle cx="34.6" cy="34.2" r="2"/><circle cx="29.6" cy="37.4" r="2"/></g><circle cx="38.5" cy="24" r="2.7" fill="#FFFFFF" stroke="#14664D" stroke-width="1.1"/><path d="M19.5 16 V32 M21 24.5 L28.5 16 M23.5 22.5 L29 32" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>← Masadayım</span></a><span class="sag"><a href="../nasil/">Nasıl kullanılır?</a><button type="button" class="tema-dugme" data-tema-dugme aria-label="Koyu temaya geç"></button></span></div>
+  <div class="ust"><a class="marka" href="../"><svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><defs><linearGradient id="mzLogo" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#6F63C6"/><stop offset="1" stop-color="#43378C"/></linearGradient></defs><rect width="512" height="512" rx="128" fill="url(#mzLogo)"/><circle class="lg-bas" cx="256" cy="167" r="46" fill="#FFC9A6"/><path d="M130 365V203l126 100 126-100v162" fill="none" stroke="#FFFAF4" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/></svg><span>← Masadayım</span></a><span class="sag"><a href="../nasil/">Nasıl kullanılır?</a><button type="button" class="tema-dugme" data-tema-dugme aria-label="Koyu temaya geç"></button></span></div>
   <h1>LGS çalışma programı · 2027</h1>
   <div class="tarih">Son güncelleme: 19.12.2026 · tarih ve soru sayıları resmî kaynaklardan</div>
   <p>8. sınıftasın ve LGS&#x27;ye hazırlanıyorsun. Bu sayfada sınavın tarihi, hangi dersten kaç soru geldiği ve haftaya nasıl yayabileceğin tek yerde.</p>

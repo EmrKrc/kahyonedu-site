@@ -42,12 +42,12 @@
       { kod: 'android', ad: 'Android', alt: 'Chrome ile', adim: [
         ['Sağ üstteki üç noktaya dokun', 'Chrome’da adres çubuğunun yanındaki ⋮ düğmesi.'],
         ['“Ana ekrana ekle”yi seç', 'Bazı telefonlarda “Uygulamayı yükle” yazar.'],
-        ['“Yükle”ye bas', 'Yeşil K simgesi ana ekranına gelir; dokununca masa tam ekran açılır.']
+        ['“Yükle”ye bas', 'Mor M simgesi ana ekranına gelir; dokununca masa tam ekran açılır.']
       ], not: 'Samsung Internet’te: alttaki üç çizgi › “Sayfayı şuraya ekle” › “Ana ekran”. Menü adları telefona göre biraz değişebilir.' },
       { kod: 'ios', ad: 'iPhone ve iPad', kisa: 'iPhone', alt: 'Safari ile', adim: [
         ['Paylaş düğmesine dokun', 'Kare içinden yukarı çıkan ok; iPhone’da altta, iPad’de üstte. Görünmüyorsa önce ⋯ düğmesine bas.'],
         ['“Ana Ekrana Ekle”yi seç', 'Listeyi aşağı kaydırınca çıkar.'],
-        ['Sağ üstteki “Ekle”ye bas', 'Yeşil K simgesi ana ekranına gelir.']
+        ['Sağ üstteki “Ekle”ye bas', 'Mor M simgesi ana ekranına gelir.']
       ], not: 'iPhone’da önce ekle, sonra kullanmaya başla. Daha önce kayıt girdiysen önce Ayarlar’dan “Yedek al”.' },
       { kod: 'pc', ad: 'Bilgisayar', alt: 'Chrome ya da Edge ile', adim: [
         ['Adres çubuğundaki yükle simgesine tıkla', 'Adres çubuğunun sağ ucunda durur.'],
@@ -59,8 +59,9 @@
       'Dosya inmez. Hesap ve ödeme istemez.',
       '“Bilinmeyen kaynak” izni gerekmez.',
       'Eklerken kamera, konum ya da rehber izni istemez.',
-      'İstemezsen simgeye basılı tutup kaldırırsın. Kayıtların telefonunda durur; kaldırmadan önce Ayarlar’dan “Yedek al”.'
+      'İstemezsen simgeye basılı tutup kaldırırsın. Kaldırmadan önce Ayarlar’dan “Yedek al”; iPhone’da kayıtların da silinebilir.'
     ],
+    simge: 'Telefonun “uygulama simgesi güncellensin mi?” diye sorarsa onaylayabilirsin; iPhone ve iPad’de eski simge kalabilir, uygulamayı silme, kayıtların gidebilir.',
     adres: 'Tek adres kahyonmasa.com.tr. Biri sana dosya gönderirse yükleme.'
   };
 
@@ -293,8 +294,9 @@
     for (i = 2; i < arguments.length; i++) { c = arguments[i]; if (c === null || c === undefined) continue; e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }
     return e;
   }
-  var LOGO = '<svg viewBox="2 2 44 44" aria-hidden="true" focusable="false"><rect x="2" y="2" width="44" height="44" rx="11" fill="#1E8A68"/><path d="M24 9.5 A14.5 14.5 0 0 0 24 38.5" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><g fill="#CDEFE2"><circle cx="29.6" cy="10.6" r="2"/><circle cx="34.6" cy="13.8" r="2"/><circle cx="37.8" cy="18.7" r="2"/><circle cx="37.8" cy="29.3" r="2"/><circle cx="34.6" cy="34.2" r="2"/><circle cx="29.6" cy="37.4" r="2"/></g><circle class="lg-hale" cx="38.5" cy="24" r="2.7" fill="#CDEFE2" opacity="0"/><circle cx="38.5" cy="24" r="2.7" fill="#FFFFFF" stroke="#14664D" stroke-width="1.1"/><path d="M19.5 16 V32 M21 24.5 L28.5 16 M23.5 22.5 L29 32" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function logo(sinif) { var s = el('span', { class: sinif, 'aria-hidden': 'true' }); s.innerHTML = LOGO; return s; }
+  /* Masadayım simgesi (masadayim-m1.svg ile aynı çizim); renk geçişinin kimliği her kopyada ayrı. */
+  var LOGO = '<svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><defs><linearGradient id="mzKs#" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#6F63C6"/><stop offset="1" stop-color="#43378C"/></linearGradient></defs><rect width="512" height="512" rx="128" fill="url(#mzKs#)"/><circle class="lg-bas" cx="256" cy="167" r="46" fill="#FFC9A6"/><path d="M130 365V203l126 100 126-100v162" fill="none" stroke="#FFFAF4" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/></svg>', logoNo = 0;
+  function logo(sinif) { var s = el('span', { class: sinif, 'aria-hidden': 'true' }); s.innerHTML = LOGO.split('mzKs#').join('mzKs' + (++logoNo)); return s; }
   function adres() { return CM.KOK && /^https?:/.test(CM.KOK) ? CM.KOK : (window.location.origin + window.location.pathname.replace(/(veli|ogretmen|nasil)\/(index\.html)?$/, '')); }
   function qrYap(url, boyut) {
     var k = el('span', { class: 'ks-qr', role: 'img', 'aria-label': 'Masadayım adresinin karekodu' });
@@ -383,6 +385,7 @@
     var gv = el('ul', { class: 'ks-yk-guven' });
     YUKLE.guven.forEach(function (x) { gv.appendChild(el('li', null, x)); });
     kap.appendChild(gv);
+    kap.appendChild(el('p', { class: 'ks-not' }, el('b', null, 'Zaten ekli mi? '), YUKLE.simge));
     kap.appendChild(el('p', { class: 'ks-yk-adres' }, YUKLE.adres));
     if (o.baglanti) kap.appendChild(el('p', { class: 'ks-yk-git' }, el('a', { class: 'ks-dis', href: (CM.KOK || '') + 'nasil/#yukle' }, 'Bu anlatımı ayrı sayfada aç')));
     return kap;

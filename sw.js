@@ -162,14 +162,18 @@ var DOSYALAR = [
   'veri/sozler.json',
   'veri/takildim.json',
   'veri/yardim.json',
-  '../kahyon-k-96.png',
-  '../kahyon-k-180.png',
-  '../kahyon-k-192.png',
-  '../kahyon-k-512.png',
-  '../kahyon-k-maskable-192.png',
-  '../kahyon-k-maskable-512.png',
-  '../kahyon-favicon.svg',
-  '../kahyon-favicon.ico'
+  'masadayim-m1.svg',
+  'masadayim-m1.ico',
+  'masadayim-m1-apple-180.png',
+  'masadayim-m1-48.png',
+  'masadayim-m1-96.png',
+  'masadayim-m1-192.png',
+  'masadayim-m1-512.png',
+  'masadayim-m1-maskable-192.png',
+  'masadayim-m1-maskable-512.png',
+  'masadayim-m1-tekrenk-192.png',
+  'masadayim-m1-tekrenk-512.png',
+  'masadayim-m1-rozet-96.png'
 ];
 
 function kendiKaynagi(adres) { return adres.origin === self.location.origin; }
@@ -267,7 +271,7 @@ self.addEventListener('fetch', function (olay) {
   if (/\/bakim\.json$/.test(adres.pathname)) return;       // bakım bayrağı: hiç önbelleğe alınmaz, doğrudan ağa (çevrimdışıyken istek düşer, kutu çıkmaz)
   var kapsam = new URL(self.registration.scope).pathname;
   var kapsamda = adres.pathname.indexOf(kapsam) === 0;
-  var simge = /\/kahyon-[a-z0-9-]+\.(png|svg|ico)$/.test(adres.pathname);
+  var simge = /\/(kahyon|masadayim)-[a-z0-9-]+\.(png|svg|ico)$/.test(adres.pathname);
   if (!kapsamda && !simge) return;
   // Hepsi önce ağ: yenileyince her zaman yayındaki son hâl gelir. Ağ yoksa ya da yavaşsa önbellek (çevrimdışı çalışır).
   // Gezinmede sorgu dizgesi anahtar dışı (?karsilama gibi).
@@ -311,7 +315,7 @@ function listeAl(yol) {
 function bildirimGoster(govde, ekran) {
   var k = self.registration.scope;
   return self.registration.showNotification('Masadayım', {
-    body: govde, tag: 'kahyon-masa', lang: 'tr', icon: new URL('kahyon-k-192.png', k).href, badge: new URL('kahyon-k-96.png', k).href, data: { ekran: ekran }
+    body: govde, tag: 'kahyon-masa', lang: 'tr', icon: new URL('masadayim-m1-192.png', k).href, badge: new URL('masadayim-m1-rozet-96.png', k).href, data: { ekran: ekran }
   });
 }
 var OGR_SIRA = { ilkogretim: 0, ortaogretim: 1, onlisans: 2, lisans: 3 };

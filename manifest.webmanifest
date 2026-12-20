@@ -13,14 +13,15 @@
   "theme_color": "#181824",
   "categories": ["education", "productivity"],
   "icons": [
-    { "src": "../kahyon-k-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
-    { "src": "../kahyon-k-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "../kahyon-k-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "../kahyon-k-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "../kahyon-k-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "masadayim-m1-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "masadayim-m1-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "masadayim-m1-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "masadayim-m1-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "masadayim-m1-tekrenk-192.png", "sizes": "192x192", "type": "image/png", "purpose": "monochrome" },
+    { "src": "masadayim-m1-tekrenk-512.png", "sizes": "512x512", "type": "image/png", "purpose": "monochrome" }
   ],
   "shortcuts": [
-    { "name": "Bugün", "short_name": "Bugün", "url": "./#/bugun", "icons": [{ "src": "../kahyon-k-180.png", "sizes": "180x180", "type": "image/png" }] },
-    { "name": "Ayarlar ve yedek", "short_name": "Ayarlar", "url": "./#/ayarlar", "icons": [{ "src": "../kahyon-k-180.png", "sizes": "180x180", "type": "image/png" }] }
+    { "name": "Bugün", "short_name": "Bugün", "url": "./#/bugun", "icons": [{ "src": "masadayim-m1-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Ayarlar ve yedek", "short_name": "Ayarlar", "url": "./#/ayarlar", "icons": [{ "src": "masadayim-m1-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }
