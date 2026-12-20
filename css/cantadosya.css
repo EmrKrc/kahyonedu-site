@@ -1,0 +1,12 @@
+/* Masadayım · "Yanında olsun" kartı ve oynatıcı (js/ogrenci/cantadosya.js ile birlikte, tembel gelir). */
+.cd-kart{display:grid;gap:12px}
+.cd-yerel{margin:0;display:flex;align-items:flex-start;gap:8px;color:var(--yazi);font-size:.9375rem}
+.cd-yerel .ik{margin-top:2px;color:var(--vurgu-yazi)}
+.cd-liste{display:grid;gap:8px}
+.cd-oge{display:grid;gap:8px;padding:12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey)}
+.cd-ad{display:grid;gap:2px;min-width:0}
+.cd-ad b{overflow-wrap:anywhere}
+.cd-dugme{gap:8px}
+.cd-medya{width:100%;max-width:100%;display:block;border-radius:var(--r2);background:var(--yuzey2)}
+.cd-video{max-height:60vh;background:#000}
+.cd-ses{min-height:54px}

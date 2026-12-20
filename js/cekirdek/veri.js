@@ -89,8 +89,8 @@
   var aktifId = null, secimCoz = null, secimSozu = Promise.resolve();
   var SABIT_TEMEL = /\/(veli|ogretmen)\//.test(window.location.pathname || '');
   function profilAdlari(id) {
-    if (!id || id === TEMEL_ID) return { db: 'kahyon-cm', foto: 'kahyon-cm-foto', hizli: 'cm2_hizli', kanal: 'kahyon-cm', esitle: 'kahyon-cm-esitle' };
-    return { db: 'kahyon-cm-' + id, foto: 'kahyon-cm-foto-' + id, hizli: 'cm2_hizli_' + id, kanal: 'kahyon-cm-' + id, esitle: 'kahyon-cm-esitle-' + id };
+    if (!id || id === TEMEL_ID) return { db: 'kahyon-cm', foto: 'kahyon-cm-foto', hizli: 'cm2_hizli', kanal: 'kahyon-cm', esitle: 'kahyon-cm-esitle', dosya: 'cm2_dosyalar' };
+    return { db: 'kahyon-cm-' + id, foto: 'kahyon-cm-foto-' + id, hizli: 'cm2_hizli_' + id, kanal: 'kahyon-cm-' + id, esitle: 'kahyon-cm-esitle-' + id, dosya: 'cm2_dosyalar_' + id };
   }
   function kayitOku() {
     try {
@@ -247,6 +247,11 @@
       var bitti = false; function son() { if (!bitti) { bitti = true; c(); } }
       try { var i = window.indexedDB.deleteDatabase(ad); i.onsuccess = i.onerror = i.onblocked = son; setTimeout(son, 3000); } catch (e) { son(); }
     });
+  }
+  /* "Kendi dosyaların" (çantadaki ses/video, 20.12): ayrı veritabanı (cm2_dosyalar[_profil]); yalnız bu cihaz. Açık bağlantıyı (V.dosyaBirak, cantadosya.js) önce bırakır. */
+  function dosyaDbSil(ad) {
+    try { if (V.dosyaBirak) V.dosyaBirak(); } catch (e) { /* yok say */ }
+    return dbSilBekle(ad);
   }
   /* İlk profil: veli_* ve ogr_* kayıtları AYNI DB'de durduğu için DB silinmez; yalnız öğrenci kayıtları silinir. */
   function temelOgrenciSil() {
@@ -710,6 +715,7 @@
        başka sekmeleri depodan yeniden okutur, dinleyicilere haber('*', {esitle:true}) verir. veli_* / ogr_* ve geçersiz adlara dokunmaz. Promise<bool> */
     koleksiyonlar: { nesne: NESNE.slice(), dizi: DIZI.slice() },
     esitleDbAd: function () { return profilAdlari(aktifId).esitle; },
+    dosyaDbAd: function () { return profilAdlari(aktifId).dosya; },   // "Kendi dosyaların": profil başına ayrı veritabanı (başka profil göremez)
     esitleUygula: function (parcalar) {
       var islemler = [];
       Object.keys(parcalar || {}).forEach(function (k) {
@@ -734,7 +740,8 @@
       if (aktifId) resimKaldir(aktifId);                    // profil resmi de silinir
       temaUygula();
       if (V.foto) V.foto.hepsiniSil();
-      return yaz(islemler).then(function (t) { yayinla({ tur: 'yukle' }); haber('*', {}); return t; });
+      var dsil = dosyaDbSil(profilAdlari(aktifId).dosya);
+      return Promise.all([yaz(islemler), dsil]).then(function (r) { var t = r[0]; yayinla({ tur: 'yukle' }); haber('*', {}); return t; });
     },
 
     hepsiniSil: function () {
@@ -752,7 +759,8 @@
         } catch (e) { coz(false); }
       });
       if (V.foto) V.foto.hepsiniSil();
-      return is.then(function (t) { yayinla({ tur: 'sil' }); haber('*', {}); return t; });
+      var dsil = dosyaDbSil(profilAdlari(aktifId).dosya);
+      return Promise.all([is, dsil]).then(function (r) { var t = r[0]; yayinla({ tur: 'sil' }); haber('*', {}); return t; });
     },
 
     kimlik: function () {
@@ -994,7 +1002,7 @@
       var a = profilAdlari(id);
       try { if ('BroadcastChannel' in window) { var bc = new window.BroadcastChannel(a.kanal); bc.postMessage({ tur: 'profilsil', kimden: '-' }); setTimeout(function () { bc.close(); }, 200); } } catch (e) { /* yok say */ }
       /* Eşitleme durumu (kod, son görülen kayıtlar, yedekler) da profille birlikte silinir; sunucudaki kilitli kasa dokunulmadan kalır (12 ay kullanılmazsa kendiliğinden silinir). */
-      var is = id === TEMEL_ID ? Promise.all([temelOgrenciSil(), dbSilBekle(a.foto), dbSilBekle(a.esitle)]) : Promise.all([dbSilBekle(a.db), dbSilBekle(a.foto), dbSilBekle(a.esitle)]);
+      var is = id === TEMEL_ID ? Promise.all([temelOgrenciSil(), dbSilBekle(a.foto), dbSilBekle(a.esitle), dbSilBekle(a.dosya)]) : Promise.all([dbSilBekle(a.db), dbSilBekle(a.foto), dbSilBekle(a.esitle), dbSilBekle(a.dosya)]);
       return is.then(function (r) {
         if (id === TEMEL_ID && r[0] === false) return { hata: 'Profilin kayıtları silinemedi (başka bir sekmede açık olabilir). Diğer sekmeleri kapatıp yeniden dene.' };
         try { window.localStorage.removeItem(a.hizli); } catch (e) { /* yok say */ }

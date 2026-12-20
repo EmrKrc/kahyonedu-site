@@ -3,6 +3,8 @@
    Kayıt: destek.canta = {gun:'ISO' (hangi günün çantası), ogeler:[{tur:'tekrar'|'yanlis'|'not'|'kitap', ref:kimlik, ad}], bitti:[anahtar], ses:'ses-…'|null}.
    `destek` yedekte ve eşitlemede olduğu için liste öbür cihaza da gelir. SES YALNIZ BU CİHAZDADIR: fotoğraf deposunda durur, eşitlemeye, yedeğe ve
    hiçbir paylaşıma girmez; yeni çanta hazırlanınca silinir.
+   "Yanında olsun" (20.12, js/ogrenci/cantadosya.js, tembel): öğrencinin KENDİ ses/video dosyası; çantaya tur:'dosya' olarak girebilir. Çanta kaydında (eşitlenir) yalnız rastgele kimlik ve genel "Dosya" adı durur;
+   dosyanın adı ve içeriği yalnız bu cihazdaki ayrı veritabanındadır. Başka cihazda dosya yoksa "Bu dosya eklendiği cihazda" denir.
    "İnternetsiz hazır mı?" yalnız gerçekten bakılanı söyler: masanın dosyaları önbellekte mi, seçilen soruların fotoğrafı bu cihazda mı. Video kapsam dışıdır. */
 (function () {
   'use strict';
@@ -45,7 +47,27 @@
     return (k && k.ad) || d || kisalt(y.not, 40) || 'Soru';
   }
   var YER = { tekrar: ['tekrar'], yanlis: ['test', 'yanlis'], not: ['notlar'], kitap: ['kaynak'] };
-  var TUR_AD = { tekrar: 'Tekrar', yanlis: 'Yanlış', not: 'Not', kitap: 'Kitap' };
+  var TUR_AD = { tekrar: 'Tekrar', yanlis: 'Yanlış', not: 'Not', kitap: 'Kitap', dosya: 'Dosya' };
+
+  /* ---------- kendi dosyaların (tembel) ---------- */
+  var dosyaSoz = null;
+  function dosyaYukle() {
+    if (CM.cantaDosya && CM.cantaDosya.kart) return Promise.resolve();
+    if (!dosyaSoz) {
+      dosyaSoz = new Promise(function (coz, ret) {
+        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = CM.KOK + 'css/cantadosya.css';
+        var s = document.createElement('script'); s.src = CM.KOK + 'js/ogrenci/cantadosya.js';
+        var bitti = 0, hata = false;
+        function son() { if (++bitti < 2) return; if (hata || !CM.cantaDosya || !CM.cantaDosya.kart) { dosyaSoz = null; ret(new Error('inmedi')); } else coz(); }
+        l.onload = s.onload = son;
+        l.onerror = s.onerror = function () { hata = true; if (this.parentNode) this.parentNode.removeChild(this); son(); };
+        document.head.appendChild(l); document.head.appendChild(s);
+      });
+    }
+    return dosyaSoz;
+  }
+  /* Çantada dosya varsa internetsiz hazır denetimi onun kodunu da sayar. */
+  C.ekDosyalar = function (c) { return c && c.ogeler.some(function (o) { return o.tur === 'dosya'; }) ? ['js/ogrenci/cantadosya.js', 'css/cantadosya.css'] : []; };
 
   /* ---------- "İnternetsiz hazır mı?" ---------- */
   /* → Promise<{hazir:bool, eksik:[metin], dosya:[adres] (önbellekte olmayanlar)}> */
@@ -53,14 +75,24 @@
     var eksik = [], dosya = [];
     if (!window.caches || !navigator.serviceWorker) return Promise.resolve({ hazir: false, eksik: ['Bu tarayıcı masayı internetsiz açamıyor.'], dosya: [] });
     var L = [].map.call(document.querySelectorAll('script[src],link[rel="stylesheet"][href]'), function (x) { return x.src || x.href; })
-      .concat(['veri/sinavlar.json', 'veri/konular.json'].concat(CM.ekran.tembelDosyalar ? CM.ekran.tembelDosyalar() : []).map(function (x) { return new URL(CM.KOK + x, window.location.href).href; }), [new URL(CM.KOK || './', window.location.href).href])
+      .concat(['veri/sinavlar.json', 'veri/konular.json'].concat(CM.ekran.tembelDosyalar ? CM.ekran.tembelDosyalar() : [], C.ekDosyalar(c)).map(function (x) { return new URL(CM.KOK + x, window.location.href).href; }), [new URL(CM.KOK || './', window.location.href).href])
       .filter(function (a, i, D) { return a.indexOf(window.location.origin) === 0 && D.indexOf(a) === i; });
     return caches.open(CM.SURUM).then(function (kasa) {
       return Promise.all(L.map(function (a) { return kasa.match(a, { ignoreSearch: true }).then(function (y) { if (!y) dosya.push(a); }); }));
     }).then(function () {
       if (!navigator.serviceWorker.controller || dosya.length) eksik.push('Masanın dosyaları bu cihaza henüz tam inmedi.');
       var fotolar = c.ogeler.filter(function (o) { return o.tur === 'yanlis'; }).map(function (o) { return liste('yanlislar').filter(function (y) { return y && y.id === o.ref; })[0]; }).filter(function (y) { return y && y.foto; });
-      return Promise.all(fotolar.map(function (y) { return V.foto.al(y.foto).then(function (v) { if (!v) eksik.push('“' + yanlisAd(y) + '” sorusunun fotoğrafı bu cihazda yok.'); }); }));
+      var dosyalar = c.ogeler.filter(function (o) { return o.tur === 'dosya'; });
+      return Promise.all(fotolar.map(function (y) { return V.foto.al(y.foto).then(function (v) { if (!v) eksik.push('“' + yanlisAd(y) + '” sorusunun fotoğrafı bu cihazda yok.'); }); })).then(function () {
+        if (!dosyalar.length) return null;
+        /* Dosya gerçekten bu cihazda mı ve okunabiliyor mu? (ilk bayt) */
+        return dosyaYukle().then(function () {
+          return Promise.all(dosyalar.map(function (o) { return CM.cantaDosya.denetle(o.ref).then(function (d) { return d; }); }));
+        }, function () { return dosyalar.map(function () { return 'yok'; }); }).then(function (D) {
+          if (D.some(function (d) { return d === 'yok'; })) eksik.push('Bu dosya eklendiği cihazda.');
+          if (D.some(function (d) { return d === 'bozuk'; })) eksik.push('Çantadaki bir dosya bu cihazda okunamıyor; yeniden ekle.');
+        });
+      });
     }).then(function () { return { hazir: !eksik.length, eksik: eksik, dosya: dosya }; }, function () { return { hazir: false, eksik: ['Denetlenemedi; internete bağlıyken yeniden dene.'], dosya: [] }; });
   };
   function tamamla(r) {   // eksik dosyaları önbelleğe alır (internet varsa)
@@ -171,27 +203,60 @@
     var sol = el('div', { class: 'yigin genis' }), sag = el('div', { class: 'yigin genis' });
     var kart = el('section', { class: 'kart' }, ui.baslik('canta', (secim.gun === T.bugun() ? 'Bugünün' : 'Yarının') + ' çantası'), el('p', 'En çok 3 şey seç; yolda internetsiz açılır.'));
     if (hazir) { kart.appendChild(hazirSatir(kayitli)); }
+    function cipYap(o, etiket) {
+      var d = el('button', { type: 'button', class: 'cip', onclick: function () {
+        var i = -1; secim.ogeler.forEach(function (x, j) { if (anahtar(x) === anahtar(o)) i = j; });
+        if (i >= 0) secim.ogeler.splice(i, 1); else if (secim.ogeler.length < EN_COK) secim.ogeler.push(o);
+        sayYaz();
+      } }, etiket || o.ad);
+      cipler.push({ d: d, a: anahtar(o), dosya: o.tur === 'dosya' }); return d;
+    }
     G.forEach(function (g) {
-      kart.appendChild(el('div', { class: 'yigin sik', role: 'group', 'aria-label': g.ad }, el('b', g.ad), el('div', { class: 'cipler' }, g.ogeler.map(function (o) {
-        var d = el('button', { type: 'button', class: 'cip', onclick: function () {
-          var i = -1; secim.ogeler.forEach(function (x, j) { if (anahtar(x) === anahtar(o)) i = j; });
-          if (i >= 0) secim.ogeler.splice(i, 1); else if (secim.ogeler.length < EN_COK) secim.ogeler.push(o);
-          sayYaz();
-        } }, o.ad);
-        cipler.push({ d: d, a: anahtar(o) }); return d;
-      }))));
+      kart.appendChild(el('div', { class: 'yigin sik', role: 'group', 'aria-label': g.ad }, el('b', g.ad), el('div', { class: 'cipler' }, g.ogeler.map(function (o) { return cipYap(o); }))));
     });
-    if (!G.length) kart.appendChild(el('p', { class: 'ikincil' }, 'Tekrarın, yanlışın, notun ya da kitabın olunca burada seçersin. Şimdilik kendi sesinle özet koyabilirsin.'));
+    /* Kendi dosyaların: liste bu cihazdaki ayrı veritabanından gelir; çantaya yalnız kimlik ve genel "Dosya" adı yazılır (dosya adı eşitlenen kayda girmez). */
+    var dosyaGrup = el('div', { class: 'yigin sik', role: 'group', 'aria-label': 'Dosyaların', hidden: true });
+    kart.appendChild(dosyaGrup);
+    function dosyaGrubuYaz() {
+      dosyaYukle().then(function () { return CM.cantaDosya.liste(); }).then(function (L) {
+        if (!dosyaGrup.isConnected) return;
+        var i; for (i = cipler.length - 1; i >= 0; i--) if (cipler[i].dosya) cipler.splice(i, 1);
+        ui.bosalt(dosyaGrup);
+        var yok = secim.ogeler.filter(function (o) { return o.tur === 'dosya' && !L.some(function (m) { return m.id === o.ref; }); });
+        if (!L.length && !yok.length) { dosyaGrup.hidden = true; sayYaz(); return; }
+        dosyaGrup.hidden = false; dosyaGrup.appendChild(el('b', 'Dosyaların'));
+        dosyaGrup.appendChild(el('div', { class: 'cipler' }, L.map(function (m) { return cipYap({ tur: 'dosya', ref: m.id, ad: 'Dosya' }, m.ad); }).concat(yok.map(function (o) { return cipYap(o, 'Dosya · eklendiği cihazda'); }))));
+        sayYaz();
+      }, function () { /* dosya kodu inmedi: bölüm gizli kalır */ });
+    }
+    dosyaGrubuYaz();
+    if (!G.length) kart.appendChild(el('p', { class: 'ikincil' }, 'Tekrarın, yanlışın, notun ya da kitabın olunca burada seçersin. Şimdilik kendi sesinle özet ya da dosyanı koyabilirsin.'));
     kart.appendChild(say); sayYaz();
     kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme(hazir ? 'Çantayı güncelle' : 'Çantayı hazırla', { tur: 'ana', tikla: kaydet }),
       hazir ? ui.dugme('Çantayı boşalt', { tur: 'sade', tikla: function () { var e = canta(); yaz(null).then(function () { secim = null; CM.ekran.yenile(); ui.bildir('Çanta boşaltıldı.', { geriAl: function () { yaz(e).then(function () { secim = null; CM.ekran.yenile(); }); } }); }); } }) : null));
     sol.appendChild(kart);
     var sk = sesKart(); if (sk) sag.appendChild(sk);
-    sag.appendChild(el('section', { class: 'kart sakin' }, ui.baslik('video', 'Videolar'), el('p', 'Videolar internet ister. Yolda izleyeceksen evde, videonun kendi uygulamasından indir.')));
+    var dosyaYer = el('div', { class: 'yigin' });
+    sag.appendChild(dosyaYer);
+    dosyaYukle().then(function () { if (dosyaYer.isConnected) dosyaYer.appendChild(CM.cantaDosya.kart({ degisti: dosyaGrubuYaz })); }, function () {
+      if (dosyaYer.isConnected) dosyaYer.appendChild(el('section', { class: 'kart sakin' }, ui.baslik('canta', 'Yanında olsun'), el('p', 'Bu bölüm şu an açılamadı. İnternete bağlanınca yeniden dene.')));
+    });
+    sag.appendChild(el('section', { class: 'kart sakin' }, ui.baslik('video', 'Videolar'), el('p', 'Videolar internet ister. Yolda izleyeceksen evde, videonun kendi uygulamasından indir.'), el('p', { class: 'ikincil' }, 'Kendi dosyan varsa yukarıdan ekle.')));
     kap.appendChild(el('div', { class: 'izgara iki gd-ust-hiza' }, sol, sag));
   }
 
   /* ---------- Bugün: çantan ---------- */
+  /* Dosya satırı: gerçek ad bu cihazdaki depodan gelir (çanta kaydında yok). Dosya bu cihazda yoksa "Bu dosya eklendiği cihazda". */
+  function dosyaSatiri(o, kutu) {
+    var ad = el('span', 'Dosya'), yer = el('span', { class: 'ct-dosya-yer' }), li = el('li', { class: 'ct-oge' }, el('label', { class: 'ct-sec' }, kutu, el('span', el('span', { class: 'ikincil' }, 'Dosya · '), ad)), yer);
+    dosyaYukle().then(function () { return CM.cantaDosya.al(o.ref); }).then(function (m) {
+      if (!li.isConnected && !li.parentNode) return;
+      if (!m) { ad.textContent = 'Bu dosya eklendiği cihazda'; return; }
+      ad.textContent = m.ad;
+      yer.appendChild(ui.dugme(m.tur === 'ses' ? 'Dinle' : 'Oynat', { tur: 'sade', sinif: 'kucuk', etiket: m.ad + ': ' + (m.tur === 'ses' ? 'dinle' : 'oynat'), tikla: function () { CM.cantaDosya.oynat(o.ref); } }));
+    }, function () { ad.textContent = 'Bu dosya eklendiği cihazda'; });
+    return li;
+  }
   C.kart = function () {
     var c = C.bugunku(); if (!c) return null;
     var bitti = Array.isArray(c.bitti) ? c.bitti : [], kart = el('section', { class: 'kart vurgu b-canta', 'aria-label': 'Çantan' }, ui.baslik('canta', 'Çantan'));
@@ -203,6 +268,7 @@
         var i = this.checked;
         V.degistir('destek', function (d) { if (!d.canta) return; var L = Array.isArray(d.canta.bitti) ? d.canta.bitti : []; d.canta.bitti = L.filter(function (x) { return x !== a; }).concat(i ? [a] : []); }, {});
       } });
+      if (o.tur === 'dosya') return dosyaSatiri(o, kutu);
       return el('li', { class: 'ct-oge' }, el('label', { class: 'ct-sec' }, kutu, el('span', el('span', { class: 'ikincil' }, (TUR_AD[o.tur] || '') + ' · '), o.ad)),
         YER[o.tur] && CM.ekran.var(YER[o.tur][0]) ? ui.dugme('Aç', { tur: 'sade', sinif: 'kucuk', etiket: o.ad + ': aç', tikla: function () { CM.ekran.git.apply(CM.ekran, YER[o.tur]); } }) : null);
     })));
