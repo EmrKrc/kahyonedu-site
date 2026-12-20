@@ -691,7 +691,8 @@
   }
   function yedekKart() {
     var p = profil(); if (!p.kurulum) return null;
-    var bugun = T.bugun(), kayitVar = Object.keys(V.al('gunler', {}) || {}).length > 0 || (V.al('testler', []) || []).length > 0;
+    var bugun = T.bugun(), kayitVar = Object.keys(V.al('gunler', {}) || {}).length > 0 || (V.al('testler', []) || []).length > 0 ||
+      ['notlar', 'yanlislar', 'denemeler', 'mektuplar', 'kitaplar'].some(function (k) { return (V.al(k, []) || []).length > 0; }) || Object.keys(V.al('konular', {}) || {}).length > 0;
     if (!kayitVar) return null;
     var ertele = V.ic('yedekErtele'); if (typeof ertele === 'string' && ertele > bugun) return null;
     var son = V.ic('sonYedek'), sonGun = typeof son === 'string' ? son.slice(0, 10) : null;
