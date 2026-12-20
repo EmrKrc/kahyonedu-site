@@ -542,6 +542,7 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
   .ust,.yan,.alt,.serit-kap,.atla,.sahne,.dugme,.dugmeler,.cip-secim,.ns-atla,button.ks-sk-tum{display:none!important}
   .kabuk{opacity:1!important;transform:none!important;min-height:0!important}
   main,.icerik,.ekran{padding:0!important;margin:0!important;max-width:none!important}
+  #ekranKap{min-height:0!important}
   h1,h2,h3,h4{break-after:avoid;page-break-after:avoid;color:#111!important}
   p,li{orphans:3;widows:3}
   .kart,li,tr,.akordeon,.ks-sk-k{break-inside:avoid;page-break-inside:avoid}
