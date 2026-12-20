@@ -102,8 +102,8 @@
     ] },
     { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', ozet: 'Okul yöneticisi: öğretmen ekranı ücretsiz ve reklamsız; öğrenci bilgisi satılmaz. Öğretmen ekranı hesap istemez.', m: [
       { t: 'Öğretmen ekranı hesap istemez; öğretmenin kimliği doğrulanmaz. Öğrenci, özetini yalnız tanıdığı öğretmene gönderir.' },
-      { t: 'Öğretmen ekranı hep ücretsizdir; okul için sözleşme ya da ödeme yoktur. Öğrenci masası da ücretsiz. Reklam yoktur. Öğrenci bilgisi satılmaz, kimseyle paylaşılmaz.' },
-      { t: 'Öğrenciler birbirinin kayıtlarını görmez, sıralanmaz ve birbirine özel mesaj atamaz; puan tablosu yoktur. İsteğe bağlı Soru Panosu yalnız 18 yaş üstü içindir; sorular isimsiz görünür. Öğrencinin paylaştığı özeti, bağlantıyı gönderdiği kişi görür; bu yüzden yalnız güvendiği kişiye gönderir.' },
+      { t: 'Öğretmen ekranı ücretsiz ve reklamsızdır; okul için sözleşme ya da ödeme yoktur. Öğrenci masası da ücretsiz. Reklam yoktur. Öğrenci bilgisi satılmaz, kimseyle paylaşılmaz.' },
+      { t: 'Öğrenciler birbirinin kayıtlarını görmez, sıralanmaz ve birbirine özel mesaj atamaz; puan tablosu yoktur. Soru Panosu açıldığında yalnız 18 yaş üstü içindir ve sorular isimsiz görünür. Öğrencinin paylaştığı özeti, bağlantıyı gönderdiği kişi görür; bu yüzden yalnız güvendiği kişiye gönderir.' },
       { t: 'Rehber öğretmenleriniz, öğrencinin paylaştığı güçlü yanlar ve ilgi alanlarıyla görüşmeye hazırlanabilir. Veli toplantısı için aşağıda yazdırılabilir tek sayfa var.' }
     ] }
   ];
@@ -168,7 +168,7 @@
       { q: 'Öğrenci bilgisi nerede durur?', a: 'Öğrencinin kendi cihazında. Okula kendiliğinden ulaşmaz; öğrenci eşitlemeyi açarsa bile kilitli gider, biz içini okuyamayız. Öğretmen yalnız öğrencinin paylaştığını görür.' },
       { q: 'Kurumsal anlaşma ya da ödeme gerekir mi?', a: 'Öğretmen ekranı ücretsizdir; okul için sözleşme, kayıt ya da ödeme yoktur. Öğrenci masası da ücretsiz.' },
       { q: 'Rehber öğretmenlerimiz güçlü yanları ve ilgi alanlarını nasıl kullanır?', a: 'Öğrenci özetini rehber öğretmene de paylaşabilir. Bu bölümler görüşmeye başlamak için bir zemin sağlar; bir test ya da tanı değildir.' },
-      { q: 'Öğrenciler birbirinin bilgisini görür mü?', a: 'Hayır. Öğrenciler birbirinin kayıtlarını görmez ve sıralanmaz; puan tablosu ve özel mesaj yoktur. İsteğe bağlı Soru Panosu yalnız 18 yaş üstü içindir; sorular isimsiz görünür.' },
+      { q: 'Öğrenciler birbirinin bilgisini görür mü?', a: 'Hayır. Öğrenciler birbirinin kayıtlarını görmez ve sıralanmaz; puan tablosu ve özel mesaj yoktur. Soru Panosu açıldığında yalnız 18 yaş üstü içindir ve sorular isimsiz görünür.' },
       { q: 'MEB genelgesiyle nasıl bir arada kullanılır?', a: 'Masadayım öğrencinin kendi çalışma aracıdır; okulun resmî ödev ve duyuru kanalının yerine geçmez. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; mesajlaşma grubundan ek çalışma gönderilmez (MEB 2026-2027 genelgesi).' },
       { q: 'Öğretmen hesapları doğrulanıyor mu?', a: 'Hayır. Öğretmen ekranı hesap gerektirmez, bu yüzden doğrulama da yoktur. Öğrenci özetini kime göndereceğini kendisi seçer; yalnız tanıdığı öğretmene göndermelidir.' },
       { q: 'Hangi sınavları kapsıyor?', a: 'Sekiz sınav: KPSS, YKS, LGS, ALES, DGS, YDS, AGS ve MSÜ. Ortaokul (LGS) ve lise (YKS, MSÜ) öğrencileri ile mezun ve yetişkin adaylar kullanır.' },
@@ -186,16 +186,16 @@
       ['Kayıtların senin.', 'Kayıtların cihazında durur; yedeğini istediğin zaman alırsın.'],
       ['Veli ve öğretmen için de ücretsiz.', 'Veli sayfası ve öğretmen ekranı da ücretsizdir.'],
       ['Reklam yok, bilgi satışı yok.', 'Masada reklam olmaz, bilgilerin satılmaz, kimseyle paylaşılmaz.'],
-      ['Masa satılmaz.', 'Kahyon bu masayı hiçbir şirkete satmaz.']
+      ['Verilerin satılmaz.', 'Öğrenci bilgileri satılmaz ve kimseyle paylaşılmaz.']
     ]
   };
 
   var SOZ = [
     'Senin yerine düşünmez, düşünmeni kolaylaştırır: masa senin yerine soru çözmez; cevabı bulmak, hatanı anlamak ve karar vermek sende kalır.',
-    'Ücretsiz, reklamsız. Masa hiçbir şirkete satılmaz.',
+    'Ücretsiz ve reklamsız.',
     'Öğrencinin bilgileri satılmaz, kimseyle paylaşılmaz. Kayıtlar öğrencinin cihazında durur; neyi kime göstereceğine öğrenci karar verir; 18 yaşından küçükse velisiyle birlikte.',
     'Herkes kendi yolunda: öğrenciler birbirinin kayıtlarını görmez ve sıralanmaz; puan tablosu ve özel mesaj yok.',
-    'Hedefimiz: Kahyon’un eğitim vakfını kurmak. Masadayım hiçbir zaman satılmayacak; vakıf kurulunca masa ve öğrenci desteği onun çatısı altında sürecek.',
+    'Amacımız: Kahyon’un eğitim vakfını kurmak ve masa ile öğrenci desteğini zamanla bu çatı altında sürdürmek.',
     'Doğru bilgi: sınav tarihleri ve ilanlar resmî kaynaktan gelir; uydurma bilgi, söz ya da vaat yoktur.'
   ];
 
@@ -248,16 +248,16 @@
   };
   var SOZ_NEDEN = [
     'Sınavda da hayatta da düşünen sensin. Masa ne çalışacağını görmeni ve düzenli çalışmanı kolaylaştırır; cevabı bulmak, hatanı anlamak ve karar vermek sende kalır. Kendi başına düşünme alışkanlığı, her sınavdan daha uzun yaşar.',
-    'Masa ücretsizdir; veli ve okuldan para alınmaz. Reklam ve uygulama içi satış hiç olmaz: öğrencinin dikkati satılan bir şeye dönüşmez; masa, çalışmak için var.',
+    'Masa ücretsiz ve reklamsızdır; veli ve okuldan para alınmaz. Uygulama içi satış yoktur: öğrencinin dikkati satılan bir şeye dönüşmez; masa, çalışmak için var.',
     'Hesap zorunlu değildir; kayıtlar öğrencinin cihazında durur. İleride hesap açan öğrencinin bilgisi de satılmaz, kimseyle paylaşılmaz. Paylaşım, öğrencinin kendi hazırladığı bağlantıyla olur.',
     'Kıyaslama çoğu zaman çalışma isteğini değil kaygıyı artırır. Her öğrenci yalnız kendi gidişatını görür.',
-    'Masadayım, Kahyon’un eğitim projesinin ilk adımıdır. İlerleyen yıllarda kuracağımız vakfın hedefi, imkânı kısıtlı gençlere de açık vakıf okulları ve bir vakıf üniversitesidir. Masa vakfın güvencesine girince bu sözler tek bir kişinin ya da şirketin kararına bağlı kalmaz; kalıcı olur.',
+    'Masadayım, Kahyon’un eğitim projesinin ilk adımıdır. Uzun vadeli amacımız, bir vakıf kurup imkânı kısıtlı gençlere de açık vakıf okulları ve bir vakıf üniversitesi hedefine çalışmaktır.',
     'Yanlış bir tarih ya da yanlış bir bilgi, aylarca emeği boşa çıkarabilir. Bu yüzden sınav tarihlerini ÖSYM ve MEB takviminden, ilanları resmî kaynaktan alırız; günün sözünün kaynağı yazılıdır. Kesin olmayanı kesinmiş gibi göstermeyiz; başvurudan önce resmî duyuruyu okumanı her zaman hatırlatırız.'
   ];
   var MEKTUP = [
     'Ben de sınavlara hazırlandım. En zor anlarımdan biri, masaya oturup “bugün hangi dersten başlayacağım?” sorusuna cevap bulamamaktı. Sevdiğim derse kayıyor, ötekini erteliyordum; emeğimin nereye gittiğini göremiyordum.',
     'Masadayım’ı bunun için kurduk. Her gün nereden başlayacağını göstersin, emeğin kaybolmasın, ama düşünmek ve karar vermek hep sende kalsın.',
-    'Herkesin dershaneye, özel derse imkânı yok; biliyorum. Bu yüzden masa ücretsiz. Reklam yok, bu masa hiçbir şirkete satılmayacak, bilgilerin senin cihazında duracak.',
+    'Herkesin dershaneye, özel derse imkânı yok; biliyorum. Bu yüzden masa ücretsiz ve reklamsız. Bilgilerin satılmaz; kayıtların senin cihazında duracak.',
     'Hedefimiz büyük: bir gün bu masayı, imkânı kısıtlı gençlere de açık bir eğitim vakfının çatısı altına taşımak.',
     'Sana kolay gelsin. Yolun açık olsun.'
   ];
@@ -1165,7 +1165,7 @@
       ROLLER.forEach(function (r) { CIZ[r.kod] = rolSayfa(r.kod); });
 
       CIZ.soz = function (s) {
-        s.appendChild(baslik('Sözümüz', 'Bu masa kimseye satılmaz', 'Masadayım’ı neden böyle kurduğumuzu, her sözün arkasındaki nedenle birlikte anlatıyoruz.', 'soz'));
+        s.appendChild(baslik('Sözümüz', 'Verilerin satılmaz', 'Masadayım’ı neden böyle kurduğumuzu, her sözün arkasındaki nedenle birlikte anlatıyoruz.', 'soz'));
         var ul = el('ul', { class: 'ks-soz-liste' });
         SOZ.forEach(function (x, i) { ul.appendChild(el('li', { class: 'ks-kart' }, el('h3', null, x), el('p', null, SOZ_NEDEN[i] || ''))); });
         s.appendChild(ul);

@@ -116,7 +116,7 @@
       },
       sinavhaftasi: {
         ne: 'Sınava yakın günlerde belge, eşya ve uyku hazırlığını listelerle takip etmeni sağlar.',
-        neden: 'Sınav sabahı aklında tutacağın şey azalsın, acele etmeden çıkabil.',
+        neden: 'Sınav sabahı aklında tutacağın şey azalsın, acele etmeden çıkabilesin.',
         nasil: 'Sınava bir hafta kala aç, listeyi işaretle.',
         baglanti: 'Resmî kılavuz bağlantısı kuralların asıl kaynağıdır ve yeni sekmede açılır. Geçerli olan her zaman kılavuzdur.'
       },

@@ -312,7 +312,7 @@
       }
       /* getir: "Başka cihazımdaki masamı getir" — önce yeni profil (ad + şifre), profil açılınca eşitleme kodu sorulur (esitle.js). */
       function yeniProfil(getir) {
-        var ad = ui.girdi({ tur: 'text', en: 20, autocomplete: 'off', yer: 'Örn. Ayşe' }), hata = el('p', { class: 'kk-hata', role: 'alert' });
+        var ad = ui.girdi({ tur: 'text', en: 20, autocomplete: 'off', yer: 'Örn. takma ad' }), hata = el('p', { class: 'kk-hata', role: 'alert' });
         var a = sifreGirdi('Yeni profilin şifresi, 4 rakam'), b = sifreGirdi('Şifreyi tekrar yaz');
         temizle(a, hata); temizle(b, hata);
         ui.pencere({
@@ -348,7 +348,7 @@
   function ekle() {
     var ilk = !K.var(), pa = ilk ? ((V.al('profil', {}) || {}).takmaAd || 'Ben') : null;
     var ilkAd = ui.girdi({ tur: 'text', en: 20, deger: String(pa || '').slice(0, 20), autocomplete: 'off' });
-    var yeni = ui.girdi({ tur: 'text', en: 20, autocomplete: 'off', yer: 'Örn. Ayşe' });
+    var yeni = ui.girdi({ tur: 'text', en: 20, autocomplete: 'off', yer: 'Örn. takma ad' });
     var s1 = ilk ? sifreGirdi('Şu anki kayıtlarının profili için şifre, 4 rakam') : null, s1b = ilk ? sifreGirdi('Bu şifreyi tekrar yaz') : null;
     var s2 = sifreGirdi('Yeni profilin şifresi, 4 rakam'), s2b = sifreGirdi('Yeni profilin şifresini tekrar yaz');
     var hata = el('p', { class: 'kk-hata', role: 'alert' });

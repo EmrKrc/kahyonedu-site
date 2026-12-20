@@ -413,7 +413,7 @@
   /* Çocuk kartı penceresi. c verilirse (özet bekleyen kart) düzenler; verilmezse yeni kart açar. */
   function cocukFormu(c) {
     var S = CM.sinav, ilk = !c && !ornek && !ayar().hitap;   // hitap adı henüz yoksa yeni kartla birlikte sorulur
-    var hitap = ilk ? ui.girdi({ en: 30, yer: 'ör. Ayşe Hanım', autocomplete: 'off' }) : null;
+    var hitap = ilk ? ui.girdi({ en: 30, yer: 'ör. Anne', autocomplete: 'off' }) : null;
     var ad = ui.girdi({ en: 30, deger: c ? c.etiket || '' : '', yer: 'ör. büyük kızım', autocomplete: 'off' });
     var prog = S && S.hazir ? ui.secim({ secenekler: S.siraliProgramlar().map(function (p) { return [p.kod, p.kisaAd || p.ad]; }), bosAd: 'Henüz belli değil' }) : null;
     if (prog && c && c.program) prog.value = c.program;
@@ -586,6 +586,7 @@
         madde('Paylaşılmayan satırı sorgulamak yerine paylaşılan için teşekkür etmek, bir sonraki özetin gelmesini kolaylaştırır.'))),
       ui.akordeon('Ne zaman destek istemeli?', [
         el('p', 'Birkaç haftadır süren isteksizlik, uyku ya da iştah düzeninde belirgin değişiklik, sürekli gerginlik ya da içe kapanma fark ederseniz okulun rehber öğretmeniyle (rehberlik servisi) görüşmek iyi bir ilk adımdır.'),
+        el('p', 'Konuşmak isterseniz ALO 183 Sosyal Destek Hattı ücretsizdir ve 7 gün 24 saat açıktır; acil durumda 112’yi arayın.'),
         el('p', { class: 'ikincil' }, 'Bu sayfa yalnız çalışma kayıtlarını gösterir; sağlıkla ilgili bir değerlendirme yapmaz.')]));
   }
   function oneriKart(c) {
@@ -909,7 +910,7 @@
     sol.appendChild(cocukKart);
     var kalici = el('p', { class: 'ikincil', role: 'status' });
     if (CM.kayitKoru) CM.kayitKoru.kaliciYazi(true).then(function (t) { kalici.textContent = t; });
-    var hitapGirdi = ui.girdi({ en: 30, deger: a.hitap || '', yer: 'ör. Ayşe Hanım', autocomplete: 'off' });
+    var hitapGirdi = ui.girdi({ en: 30, deger: a.hitap || '', yer: 'ör. Anne', autocomplete: 'off' });
     sol.appendChild(el('section', { class: 'kart' }, ui.baslik('kalp', 'Hitap'),
       alanSatir('Size nasıl hitap edelim?', hitapGirdi, 'Sayfanın başında “Merhaba, …” diye görünür. Boş bırakabilirsiniz.',
         ui.dugme('Kaydet', { tur: 'ikinci', tikla: function () { ayarKoy('hitap', kirp(hitapGirdi.value, 30)).then(function () { ui.bildir('Kaydedildi.'); }); } }))));

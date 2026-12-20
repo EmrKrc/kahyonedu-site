@@ -340,7 +340,7 @@
       el('li', el('b', 'Görüşmek iyi olabilir: '), 'süre sinyaliyle birlikte ek çalışma ya da deneme sinyali varsa. ', el('b', 'Göz atın: '), 'bunlardan yalnız biri varsa.'),
       el('li', '“Görüştüm” dediğinizde uyarı ' + GORUSME_SUS + ' gün gizlenir ve öğrenci notuna tarihle yazılır.'),
       el('li', el('b', 'Uyarı yanlış olabilir: '), 'öğrenci çalıştığı hâlde kaydetmemiş olabilir; okul sınavı haftası, hastalık ya da aile durumu süreyi düşürmüş olabilir; denemeler farklı zorlukta olabilir; öğrenci bir satırı paylaşmamayı seçmiş olabilir (paylaşılmayan satırdan uyarı üretilmez).'),
-      el('li', 'Bu bir tahmindir; öğrenciyle konuşmadan sonuç çıkarmayın. Özet gelmemesi, çalışılmadığı anlamına gelmez. Uyarıyı öğrenciye ya da velisine “sistem böyle gösterdi” diye aktarmayın; yalnız size bir hatırlatmadır.')));
+      el('li', 'Bu bir tahmindir; öğrenciyle konuşmadan sonuç çıkarmayın. Özet gelmemesi, çalışılmadığı anlamına gelmez. Uyarıyı öğrenciye ya da velisine “sistem böyle gösterdi” diye aktarmayın; yalnız size bir hatırlatmadır. Öğrenci çok zorlanıyorsa rehberlik servisine yönlendirin; ALO 183 Sosyal Destek Hattı ücretsizdir ve 7 gün 24 saat açıktır, acil durumda 112.')));
   }
 
   /* ================= satır modeli ve sınıf toplamları ================= */
@@ -470,7 +470,7 @@
     s = s || {};
     var ad = ui.girdi({ en: 40, deger: s.ad || '', yer: 'ör. 8-A ya da öğrencinin adı', autocomplete: 'off' });
     var prog = ui.secim({ secenekler: S.siraliProgramlar().map(function (p) { return [p.kod, p.kisaAd || p.ad]; }), secili: s.program || '', bosAd: 'Sınav seçin…' });
-    var ogr = ui.girdi({ en: 40, deger: s.ogretmen || '', yer: 'ör. Ayşe Yılmaz, matematik', autocomplete: 'off' });
+    var ogr = ui.girdi({ en: 40, deger: s.ogretmen || '', yer: 'ör. matematik öğretmeni', autocomplete: 'off' });
     var uyari = el('p', { class: 'uyari-satir', role: 'alert' });
     return {
       oge: el('div', { class: 'yigin' },
