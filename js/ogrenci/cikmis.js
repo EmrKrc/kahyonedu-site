@@ -284,7 +284,7 @@
       var dersSay = {}, adlar = [];
       uygun.forEach(function (s) { if (!dersSay[s.ders]) { dersSay[s.ders] = 0; adlar.push(s.ders); } dersSay[s.ders]++; });
       if (seciliDers && !dersSay[seciliDers]) seciliDers = '';
-      kutu.appendChild(ui.neden(uygun.length + ' kısa soru. Takılırsan ipucu al; soruyu yine sen çözersin.', 'Bunlar çıkmış soru değildir; Kahyon’un hazırladığı, iki kez denetlenmiş alıştırma sorularıdır. İpuçları sırayla açılır: soru ne istiyor, hangi bilgi lazım, ilk adım. Cevap en sonda, istersen.', { ad: 'Nasıl çalışır?' }));
+      kutu.appendChild(ui.neden(uygun.length + ' kısa soru. Takılırsan ipucu al; soruyu yine sen çözersin.', 'Bunlar çıkmış soru değil, Kahyon’un hazırladığı, iki kez denetlenmiş alıştırma sorularıdır. İpuçları sırayla açılır; cevap en sonda.', { ad: 'Nasıl çalışır?' }));
       var IK = ipKayitlar(), ipsiz = 0, ipli = 0;
       uygun.forEach(function (s) { var e = IK[s.id]; if (e && e.d === 1) { if (e.b > 0) ipli++; else ipsiz++; } });
       if (ipsiz + ipli) kutu.appendChild(el('div', { class: 'im-ozet', role: 'group', 'aria-label': 'Kendi çözdüklerin' },

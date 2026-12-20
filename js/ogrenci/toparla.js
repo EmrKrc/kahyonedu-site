@@ -156,7 +156,7 @@
           return el('li', el('b', (m.t === 'k' ? 'Konu tekrarı: ' : m.e ? 'Emin olamadığın doğru: ' : 'Yanlış: ') + (m.ad || '')), ' → ' + T.trTarih(m.yeni, { gun: true }));
         }), tas.length > 30 ? el('li', 've ' + (tas.length - 30) + ' tekrar daha') : null) : null,
         k.yerinde ? el('p', { class: 'ikincil' }, k.yerinde + ' tekrar için sınavdan önce boş gün kalmadı; onlar yerinde duruyor.') : null,
-        el('p', { class: 'ikincil' }, 'Hiçbir kayıt silinmedi; yalnız tekrar günleri değişti. Haftalık planın aynı duruyor; geçen günlerin planı bugüne eklenmedi.')],
+        ui.neden('Hiçbir kayıt silinmedi; yalnız tekrar günleri değişti.', 'Haftalık planın aynı duruyor; geçen günlerin planı bugüne eklenmedi.', { ad: 'Ayrıntı' })],
       eylemler: [{ ad: 'Kapat', tur: 'ikinci' }, { ad: 'Geri al', tur: 'ikinci', tikla: function () { geri(); } }]
     });
   }

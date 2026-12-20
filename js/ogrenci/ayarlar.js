@@ -10,7 +10,7 @@
     var m = /(\d{4})['’]de olması bekleniyor/.exec(not);
     return 'Henüz açıklanmadı' + (m ? ' · ' + m[1] + '’de bekleniyor' : '');
   }
-  var DURUST = 'Veli ve öğretmen, yalnız öğrencinin gönderdiği paylaşım bağlantısıyla özeti görür; yeni haftayı görmeleri için yeni bir bağlantı gönderirsin. Öğrencinin kendi cihazlarını bağlaması şimdiden çalışıyor (Ayarlar › Cihazlarım).';
+  function durust() { return CM.paylasDurust || ''; }   // uzun açıklama paylas.js'te tek yerde tanımlı
 
   function profil() { return V.al('profil', {}) || {}; }
   function ayar() { return V.al('ayarlar', {}) || {}; }
@@ -26,7 +26,7 @@
     var t = CM.ilkgun.taslak();
     ui.pencere({
       baslik: baslik, genis: true,
-      icerik: [not ? ui.bilgi(not) : null, kur(t)],
+      icerik: [not ? ui.bilgi(typeof not === 'string' ? not : ui.neden(not[0], not[1])) : null, kur(t)],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Kaydet', tur: 'ana', tikla: function () { return CM.ilkgun.kaydet(t).then(function () { ui.bildir('Kaydedildi.'); yenile(odak); }); } }]
     });
   }
@@ -37,7 +37,7 @@
       ui.baslik('kisi', 'Profil', { tabindex: '-1' }),
       el('div', { class: 'liste' },
         ui.satir({ simge: 'hedef', baslik: prog ? (prog.kisaAd || prog.ad) : 'Sınav', alt: sinavAlt, etiket: 'Sınavı ve alanı değiştir', tikla: function () {
-          duzenle('Sınav ve alan', function (t) { return CM.ilkgun.sinavSecici(t); }, p.program ? 'Sınavını değiştirirsen kayıtların silinmez: süre, test ve deneme kayıtların yerinde kalır. Yalnız ders listesi, konu ağacı ve öneriler yeni sınava göre gelir.' : null, '#bolum-profil .satir');
+          duzenle('Sınav ve alan', function (t) { return CM.ilkgun.sinavSecici(t); }, p.program ? ['Sınavını değiştirirsen kayıtların silinmez.', 'Süre, test ve deneme kayıtların yerinde kalır; ders listesi, konu ağacı ve öneriler yeni sınava göre gelir.'] : null, '#bolum-profil .satir');
         } }),
         ui.satir({ simge: 'takvim', baslik: 'Sınav tarihi', alt: st.tarih ? T.trTarih(st.tarih, { yil: true, gun: true }) + (st.elle ? ' · kendi girdiğin' : (p.sinavTarihi ? '' : ' · sıradaki resmî tarih')) : kisaNot(st.not), etiket: 'Sınav tarihini değiştir', tikla: function () {
           duzenle('Sınav tarihi', function (t) { return CM.ilkgun.tarihSecici(t); }, null, '#bolum-profil .satir:nth-child(2)');
@@ -66,7 +66,7 @@
         el('div', el('span', 'Açılışı kısa göster'), el('small', 'Masanın kuruluşu her açılışta kısa geçer. Kapalıyken günün ilk açılışında tam oynar.')),
         ui.anahtar({ acik: !!a.acilisKisa, etiket: 'Açılışı kısa göster', degisti: function (v) { ayarKoy('acilisKisa', v); } })),
       el('div', { class: 'ayar-satir' },
-        el('div', el('span', 'Bütün ekranları her zaman göster'), el('small', 'Kapalıyken menüde yalnız temel ekranlar durur; gerisi “Tüm ekranlar”dadır. Açıkken bütün ekranlar menüde sıralanır.')),
+        el('div', el('span', 'Bütün ekranları her zaman göster'), el('small', 'Kapalıyken menüde temel ekranlar durur; gerisi “Tüm ekranlar”da.')),
         ui.anahtar({ acik: a.menuTumu === true, etiket: 'Bütün ekranları her zaman göster', degisti: function (v) { ayarKoy('menuTumu', !!v); } })),
       el('div', { class: 'ayar-satir' },
         el('div', el('span', 'Bugün’de bütün kartları göster'), el('small', 'Kapalıyken Bugün ekranında yalnız gerekenler durur. Açıkken bütün kartlar çıkar.')),
@@ -114,7 +114,7 @@
       ui.baslik('erisim', 'Erişilebilirlik', { tabindex: '-1' }),
       el('p', { class: 'ikincil' }, 'Yüksek kontrast için Görünüm › Tema › “Yüksek kontrast”ı seç; yazıyı büyütmek için “Yazı boyutu”nu kullan.'),
       el('div', { class: 'ayar-satir' },
-        el('div', el('span', 'Sesli okuma'), el('small', 'Açıkken üst çubukta “Bu ekranı sesli oku” düğmesi çıkar. Okuma cihazının kendi Türkçe sesiyle yapılır; hiçbir şey dışarı gönderilmez.')),
+        el('div', el('span', 'Sesli okuma'), el('small', 'Üst çubukta “Bu ekranı sesli oku” çıkar. Cihazın sesiyle okur; hiçbir şey dışarı gitmez.')),
         ui.anahtar({ acik: a.sesli === true, etiket: 'Sesli okuma', degisti: function (v) { ayarKoy('sesli', v); } })),
       durum,
       el('div', { class: 'dugmeler' }, ui.dugme('Sesi dene', { tur: 'ikinci', simge: 'ses', tikla: function () { if (CM.sesli) CM.sesli.oku('Merhaba. Masadayım sesli okuma çalışıyor.'); } })),
@@ -131,7 +131,7 @@
     return el('section', { class: 'kart', id: 'bolum-tasarruf', 'aria-label': 'Veri tasarrufu' },
       ui.baslik('indir', 'Veri tasarrufu', { tabindex: '-1' }),
       el('p', 'Video ve kamu ilanı güncellemesi çok veri harcayabilir; varsayılan olarak yalnız Wi-Fi’da yapılır.'),
-      nedenSatir('Mobil veride önce sorulur ya da son kayıtlı kopya gösterilir. Sınav, söz ve konu listeleri gibi küçük veri dosyaları mobil veride de arka planda güncellenebilir; bu ayar onları kapsamaz. Bilgisayarda bağlantı türü sorulmaz; “bir daha sorma” dersen seçenek “Her bağlantıda”ya geçer.'),
+      nedenSatir('Mobil veride önce sorulur ya da son kayıtlı kopya gösterilir. Sınav, söz ve konu listeleri gibi küçük dosyalar mobil veride de arka planda güncellenebilir. “Bir daha sorma” dersen seçenek “Her bağlantıda”ya geçer.'),
       ui.alan('Ne zaman?', ui.cipSecim({ etiket: 'Veri tasarrufu', secili: a.veriKip === 'her' ? 'her' : 'wifi', secenekler: [{ deger: 'wifi', ad: 'Yalnız Wi-Fi’da (önerilen)' }, { deger: 'her', ad: 'Her bağlantıda' }], degisti: function (v) { if (v) ayarKoy('veriKip', v); } })),
       el('p', { class: 'ikincil' }, simdi),
       el('p', { class: 'ikincil' }, 'Kayıtların zaten internetsiz tutulur; bu ayar yalnız video ve ilana bakar.'));
@@ -152,7 +152,7 @@
     var videolar = V.al('videolar', []) || [], tekTek = videolar.some(function (v) { return v && v.gomOnay; });
     if (!a.videoGomOnay && !tekTek) return null;
     return el('div', { class: 'ayar-satir' },
-      el('div', el('span', 'Video oynatıcı onayı'), el('small', 'Videoları sayfanın içinde oynatmayı onaylamıştın. Yeniden sorulsun istersen sıfırla; oynatıcı açılmadan önce yine sorarız.')),
+      el('div', el('span', 'Video oynatıcı onayı'), el('small', 'Videoları sayfa içinde oynatmayı onaylamıştın. Sıfırlarsan oynatmadan önce yine sorarız.')),
       ui.dugme('Yeniden sor', { tur: 'ikinci', sinif: 'kucuk', etiket: 'Video oynatıcı onayını yeniden sor', tikla: function () {
         var is = V.degistir('ayarlar', function (x) { delete x.videoGomOnay; }, {});
         if (tekTek) is = is.then(function () { return V.degistir('videolar', function (L) { L.forEach(function (v) { if (v) delete v.gomOnay; }); }, []); });
@@ -202,7 +202,7 @@
           profilNot,
           el('p', el('b', 'Yedek tarihi: '), tarih),
           satirlar.length ? el('ul', { class: 'madde-liste' }, satirlar.map(function (m) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', m)); })) : null,
-          ui.bilgi('Bu cihazdaki öğrenci kayıtlarının yerine yedektekiler yazılacak. Aynı tarayıcıda veli ya da öğretmen kaydı varsa onlara dokunulmaz. Bu işlem geri alınamaz; emin değilsen önce buradaki kayıtların yedeğini al. Yedekte kaynak kitabı ya da mektup bölümü yoksa bu cihazdakiler korunur; başka birinin yedeğini yüklüyorsan önce bu cihazdaki kitap ve mektuplarını kontrol et. Fotoğraflar yedeğe girmez; yedek yüklenince bu cihazda kaydı kalmayan soru fotoğrafları silinir. Yedekte kaydı olan sorunun fotoğrafı bu cihazda yoksa kayıt fotoğrafsız gelir.', 'uyari')],
+          ui.bilgi(ui.neden('Bu cihazdaki kayıtların yerine yedektekiler yazılır. Geri alınamaz; önce buradakilerin yedeğini al.', el('div', el('p', 'Aynı tarayıcıda veli ya da öğretmen kaydı varsa onlara dokunulmaz.'), el('p', 'Yedekte kaynak kitabı ya da mektup bölümü yoksa bu cihazdakiler korunur. Başka birinin yedeğini yüklüyorsan önce kitap ve mektuplarını kontrol et.'), el('p', 'Fotoğraflar yedeğe girmez: kaydı kalmayan soru fotoğrafları silinir; yedekte kaydı olup fotoğrafı bu cihazda olmayan soru fotoğrafsız gelir.'))), 'uyari')],
         eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Üstüne yaz', tur: 'tehlike', tikla: function () {
           var haricOnce = V.mektupHaric();                       // "Mektuplarımı yedeğe koyma" bu cihazın seçimidir; dosyadaki ayar onu değiştirmesin
           return V.iceAktar(nesne, { ustune: true, kapsam: 'ogrenci' }).then(function () {
@@ -220,7 +220,7 @@
   function hepsiniSil() {
     var p = ui.pencere({
       baslik: 'Tüm verimi sil',
-      icerik: [el('p', 'Profilin, çalışma süreleri, testler, denemeler, konu işaretleri, notlar ve ayarlar bu cihazdan silinir. Başka bir yerde kopyası yoktur; yedek almadıysan geri getirilemez.'), el('p', 'Cihazlar arası eşitleme açıksa bu cihazda kapanır; sunucudaki kilitli kopya ve diğer cihazlar yerinde kalır (kopyayı da silmek için önce Eşitlemeyi kapat).'), el('p', 'Silinmeyenler: bu tarayıcıda veli ekranı ya da öğretmen ekranı kullanıldıysa oradaki kayıtlar yerinde kalır; onlar kendi ekranlarından silinir.')],
+      icerik: [el('p', 'Bütün kayıtların bu cihazdan silinir. Yedek almadıysan geri getirilemez.'), ui.neden(null, el('div', el('p', 'Çalışma süreleri, testler, denemeler, konu işaretleri, notlar ve ayarlar silinir; başka yerde kopyası yoktur.'), el('p', 'Cihazlar arası eşitleme açıksa bu cihazda kapanır; sunucudaki kilitli kopya ve diğer cihazlar yerinde kalır (kopyayı da silmek için önce Eşitlemeyi kapat).'), el('p', 'Silinmeyenler: bu tarayıcıda veli ya da öğretmen ekranı kullanıldıysa oradaki kayıtlar yerinde kalır; onlar kendi ekranlarından silinir.')), { ad: 'Ayrıntı' })],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Önce yedek al', tur: 'ikinci', tikla: function () { yedekAl(); return false; } }, { ad: 'Silmeye devam et', tur: 'tehlike', deger: 'devam' }]
     });
     p.bitti.then(function (v) {
@@ -278,7 +278,7 @@
     return el('section', { class: 'kart', id: 'bolum-veri', 'aria-label': 'Verin' },
       ui.baslik('arsiv', 'Verin', { tabindex: '-1' }),
       el('p', 'Kayıtların bu cihazda durur. Yedek dosyası, onları kendi seçtiğin bir yerde ayrıca saklamanın yoludur.'),
-      V.kisi.aktif() ? el('p', { class: 'ikincil' }, 'Şu an “' + V.kisi.aktif().ad + '” profilindesin: yedek, geri yükleme ve silme yalnız bu profilin kayıtlarını kapsar. Her profil kendi yedeğini almalı.') : null,
+      V.kisi.aktif() ? el('p', { class: 'ikincil' }, 'Şu an “' + V.kisi.aktif().ad + '” profilindesin: yedek, geri yükleme ve silme yalnız bunu kapsar. Her profil kendi yedeğini almalı.') : null,
       saglikOzeti(sonGun),
       el('p', { class: 'ikincil' }, 'Fotoğrafların küçük kopyası yedekte.'),
       nedenSatir('Soru fotoğraflarının ve ders programının küçültülmüş kopyası yedeğe girer (yer sınırına sığanlar); tam boyutlu hâli yalnız çekildiği cihazda kalır.'),
@@ -300,7 +300,7 @@
         el('li', el('span', 'Yeni cihazında Masadayım’ı aç, ilk kurulumu “Şimdilik geç” ile atla.')),
         el('li', el('span', 'Ayarlar › Verin › “Yedekten geri yükle”ye bas ve dosyayı seç.')),
         el('li', el('span', 'Kayıtlarını yeni cihazda gördükten sonra eski cihazdakileri silebilirsin.')))),
-      CM.kur.ios && !CM.kur.kurulu() ? ui.bilgi('iPhone ve iPad’de Safari, yedi gün açılmayan sitelerin kayıtlarını silebilir. Uygulamayı ana ekrana eklemek ve ara sıra yedek almak kayıtlarını korur.', 'uyari') : null,
+      CM.kur.ios && !CM.kur.kurulu() ? ui.bilgi(ui.neden('iPhone’da kayıtlar silinebilir: masayı ana ekrana ekle, ara sıra yedek al.', 'Safari, yedi gün açılmayan sitelerin kayıtlarını silebilir. Ana ekrana eklenmiş uygulama ve düzenli yedek kayıtlarını korur.'), 'uyari') : null,
       el('div', { class: 'ayar-satir' },
         el('div', el('span', 'Tüm verimi sil'), el('small', 'Bu cihazdaki öğrenci kayıtlarını kalıcı olarak siler. Veli ve öğretmen kayıtlarına dokunmaz.')),
         ui.dugme('Sil', { tur: 'tehlike', etiket: 'Tüm verimi sil', tikla: hepsiniSil })));
@@ -319,9 +319,9 @@
         el('li', el('span', 'Ekranın altındaki (iPad’de üstündeki) Paylaş simgesine dokun: kare içinden yukarı çıkan ok.')),
         el('li', el('span', '“Ana Ekrana Ekle”yi seç.')),
         el('li', el('span', 'Sağ üstteki “Ekle”ye bas.'))),
-      ui.bilgi('Ana ekrandaki uygulama, Safari sekmesinden ayrı bir kayıt alanı kullanabilir. Daha önce kayıt girdiysen önce “Yedek al”, ekledikten sonra oradan “Yedekten geri yükle”.', 'uyari')];
+      ui.bilgi(ui.neden('Kayıt girdiysen önce “Yedek al”; ekledikten sonra “Yedekten geri yükle”.', 'Ana ekrandaki uygulama, Safari sekmesinden ayrı bir kayıt alanı kullanabilir.'), 'uyari')];
     else govde = [
-      el('p', 'Tarayıcının menüsünü aç (⋮ ya da ⋯) ve “Ana ekrana ekle” ya da “Uygulamayı yükle” seçeneğine bas. Bilgisayarda adres çubuğundaki yükle simgesi de aynı işi görür.'),
+      ui.neden('Tarayıcı menüsünden (⋮ ya da ⋯) “Ana ekrana ekle” ya da “Uygulamayı yükle”ye bas.', 'Bilgisayarda adres çubuğundaki yükle simgesi de aynı işi görür.', { ad: 'Bilgisayarda?' }),
       el('p', { class: 'ikincil' }, 'Seçenek görünmüyorsa tarayıcın bu özelliği desteklemiyor olabilir; uygulama sekmede de aynı şekilde çalışır.')];
     return el('section', { class: 'kart', id: 'bolum-kur', 'aria-label': 'Ana ekrana ekle' },
       ui.baslik('telefon', 'Ana ekrana ekle', { tabindex: '-1' }), govde,
@@ -330,17 +330,17 @@
 
   /* ---------- hakkında ve gizlilik ---------- */
   function hakkindaKart() {
-    function m(metin) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', metin)); }
+    function m(metin, ayrinti) { return el('li', ui.simge('tik', { boyut: 20 }), ayrinti ? ui.neden(metin, ayrinti) : el('span', metin)); }
     return el('section', { class: 'kart', 'aria-label': 'Hakkında ve gizlilik' },
       ui.baslik('kilit', 'Hakkında ve gizlilik'),
       el('ul', { class: 'madde-liste' },
         m('Ücretsiz. Hesap ve reklam yok.'),
         m('Reklam, izleme ve mesajlaşma yok.'),
-        m('Kayıtların bu cihazda durur; hesap açman gerekmez. Okul, telefon, doğum tarihi sormuyoruz; e-posta adresini yalnız bize yazarken, istersen, cevap için yazarsın.'),
-        m('Masa kendiliğinden yalnız kendi sitemizden ve sunucumuzdan bilgi okur (sınav, soru, duyuru, ilan); ayrıca isimsiz bir sayım gider (günde bir “bugün açıldı”, odak sırasında sessiz kütüphane sayacı), onu da Ayarlar’dan kapatırsın. Kayıtların, cihazlarını bağlamadıkça hiçbir yere gönderilmez; bağlarsan yalnız kilitli olarak gider. Bunların dışında yalnız senin tıkladığın dış bağlantılar ve açıkça onayladığın video oynatıcı vardır.'),
+        m('Kayıtların bu cihazda durur. Hesap, okul, telefon, doğum tarihi gerekmez.', 'E-posta adresini yalnız bize yazarken, istersen, cevap için yazarsın.'),
+        m('Kayıtların, cihazlarını bağlamadıkça hiçbir yere gitmez. Yalnız isimsiz bir sayım gider; kapatabilirsin.', el('div', el('p', 'Masa yalnız kendi sitemizden ve sunucumuzdan bilgi okur: sınav, soru, duyuru, ilan.'), el('p', 'İsimsiz bir sayım gider: günde bir “bugün açıldı”, odak sırasında sessiz kütüphane sayacı. Ayarlar’dan kapatırsın.'), el('p', 'Cihazlarını bağlarsan kayıtların yalnız kilitli olarak gider. Bunun dışında yalnız tıkladığın dış bağlantılar ve onayladığın video oynatıcı vardır.'))),
         m('Bir kez açtıktan sonra çoğu bölüm internetsiz çalışır.'),
-        m('Net hesabı sınavın kuralına göre yapılır; puan hesabı yapılmaz, çünkü puanı ÖSYM ve MEB o sınava girenlerin sonuçlarına göre hesaplar.')),
-      el('p', DURUST),
+        m('Net hesabı sınavın kuralına göre yapılır; puan hesabı yapılmaz.', 'Puanı ÖSYM ve MEB, o sınava girenlerin sonuçlarına göre hesaplar.')),
+      ui.neden('Velin ve öğretmenin yalnız senin gönderdiğini görür.', durust(), { ad: 'Nasıl çalışır?' }),
       el('div', { class: 'dugmeler' },
         el('a', { class: 'dugme ikinci', href: 'veli/' }, 'Veli misiniz?'),
         el('a', { class: 'dugme ikinci', href: 'ogretmen/' }, 'Öğretmen misiniz?')),

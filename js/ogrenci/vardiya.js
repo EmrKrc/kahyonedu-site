@@ -133,7 +133,7 @@
   CM.vardiya.oneriNotu = function () {
     var hb = T.haftaBasi(T.bugun()), var_ = false, i;
     for (i = 0; i < 7; i++) if (tavanAl(T.ekle(hb, i)) != null) var_ = true;
-    return var_ ? 'Öneri bu haftanın vardiyasına göre yapıldı: vardiya günlerine ve gece çıkışı günlerine daha az süre yazıldı. Vardiyan haftadan haftaya değişiyorsa yeni haftada öneriyi yeniden alabilirsin; plan kendiliğinden değişmez.' : '';
+    return var_ ? 'Vardiya günlerine daha az süre yazıldı. Plan kendiliğinden değişmez; vardiyan değişirse öneriyi yeniden al.' : '';
   };
   /* plan.js · şablonda gün kutusu: o günün vardiyası, uygun aralık, plan önerilen süreyi aşıyorsa sakin not. g: {iso, planDk} */
   CM.vardiya.gunEk = function (g) {
@@ -178,8 +178,8 @@
       })));
     }
     kart.appendChild(ui.neden('Vardiya, başladığı güne yazılır.', el('div', { class: 'yigin sik' },
-      el('p', '16–24 o gün başlar, gece yarısı biter. 00–08 gece yarısı başlar ve yazıldığı günün sabahı biter: “Salı 00–08”, Pazartesi’yi Salı’ya bağlayan gecedir. Gece yarısını aşan vardiya (örnek: 22–06) başladığı güne yazılır, ertesi sabah biter.'),
-      el('p', 'Uygun aralık 08.00–23.00 arasında, vardiyadan önce ve sonra dinlenme payı bırakılarak bulunur. Gece çıkışı günlerinde Bugün ekranı “Rahat” önerir ve plan önerisi o güne daha az süre yazar. Hepsi öneridir: kendi seçimin üstündür, hiçbir kaydın taşınmaz ya da silinmez.')), { ad: 'Hangi gün, hangi aralık?' }));
+      el('p', '16–24 o gün başlar, gece yarısı biter. 00–08 gece yarısı başlar, yazıldığı günün sabahı biter (“Salı 00–08”: Pazartesi’yi Salı’ya bağlayan gece). 22–06 gibi vardiya başladığı güne yazılır.'),
+      el('p', 'Uygun aralık 08.00–23.00 arasında, vardiyanın öncesi ve sonrası dinlenme payı bırakılarak bulunur. Gece çıkışı günlerinde Bugün “Rahat” önerir. Hepsi öneridir: kendi seçimin üstündür, kaydın silinmez.')), { ad: 'Hangi gün, hangi aralık?' }));
     kart.appendChild(el('div', { class: 'dugmeler' },
       ui.dugme('Düzeni değiştir', { tur: 'ikinci', simge: 'kalem', tikla: function () { kurulum(); } }),
       ui.dugme('Vardiyayı kapat', { tur: 'sade', tikla: kapat })));

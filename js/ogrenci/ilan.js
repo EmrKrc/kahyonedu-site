@@ -90,7 +90,7 @@
     }
 
     if (ilan.tur === 'düzeltme ilanı') { ekle('oku', 'Bu bir düzeltme ilanıdır; asıl ilandaki tarih ya da şartlar değişmiş olabilir. Asıl ilanı da kontrol et.', 'Asıl ilanın tarihi ya da şartı değişmiş olabilir.'); return son('duzeltme'); }
-    if (ilan.tur === 'iptal ilanı') { ekle('oku', 'Bu bir iptal ilanıdır; aynı kurumun asıl ilanı ya da bir bölümü iptal edilmiş olabilir. Asıl ilanı da kontrol et.', 'Kurumun asıl ilanı ya da bir bölümü iptal edilmiş olabilir.'); return son('iptal'); }
+    if (ilan.tur === 'iptal ilanı') { ekle('oku', 'Bu bir iptal ilanıdır; asıl ilan ya da bir bölümü iptal edilmiş olabilir. Asıl ilanı kontrol et.', 'Kurumun asıl ilanı ya da bir bölümü iptal edilmiş olabilir.'); return son('iptal'); }
     if (ilan.ayristirma === 'metin_yok') { ekle('bilgi', 'İlan metni okunamadı (taranmış belge). Şartlar burada değerlendirilemiyor; resmî ilanı aç.', 'İlan metni okunamadı; şartlar resmî ilanda.'); return son(profilDolu(p) ? 'bilgi' : null); }
     if (ilan.ayristirma !== 'metin') { ekle('bilgi', 'Bu tür ilanlar (' + ilan.tur + ') yalnız başlıkla listelenir. Şartlar burada değerlendirilmez; resmî ilanı aç.', 'Yalnız başlığı okunabildi; şartlar resmî ilanda.'); return son(profilDolu(p) ? 'bilgi' : null); }
     if (!profilDolu(p)) return son(null);
@@ -483,7 +483,7 @@
         el('li', ui.simge('tik', { boyut: 18 }), el('span', 'Kılavuzda her kadronun yanında nitelik kodları yazar; en çok 30 tercih yapılır.')),
         el('li', ui.simge('tik', { boyut: 18 }), el('span', 'Şartını taşımadığın kadroya yerleşirsen ataman yapılmaz; belgelerin tercihin son günü elinde olmalı.'))), nedenAd: 'Nasıl işler?' }),
       bana ? el('p', el('b', bana)) : null,
-      el('p', { class: 'ikincil' }, 'Kaynak: ÖSYM KPSS-2025/2 Tercih Kılavuzu (18 Aralık 2025). Yeni dönemde kurallar değişebilir; burada taban puan tahmini yapılmaz.'),
+      ui.neden('Kaynak: ÖSYM KPSS-2025/2 Tercih Kılavuzu (18 Aralık 2025); taban puan tahmini yapılmaz.', 'Yeni dönemde kurallar değişebilir.', { ad: 'Ayrıntı' }),
       el('div', { class: 'dugmeler' }, disBag('https://www.osym.gov.tr/', 'ÖSYM duyuruları', 'dugme ikinci kucuk'), disBag('https://ais.osym.gov.tr/', 'ÖSYM tercih işlemleri', 'dugme ikinci kucuk'))));
   }
 
@@ -564,7 +564,7 @@
         adaylar.length ? el('p', 'En yakın son başvuru: ', el('b', adaylar[0].kurum), ' · ' + (enYakin ? (enYakin.buyuk + ' ' + enYakin.kucuk).toLocaleLowerCase('tr') : '') + '.')
           : el('p', 'Şu an bilinen şartlarla çelişmeyen açık ilan yok. Liste her güncellemede değişir.'),
         el('p', { class: 'ikincil' }, 'Profilin: ' + ozet),
-        ui.neden(null, '“Aday olabilirsin” kesin uygunluk değildir: bölüm şartı ve kadroya özel şartlar burada okunamıyor. Bir ilanın şartı tutmuyorsa bu senin değerini göstermez; her dönem yeni ilanlar çıkar.', { ad: '“Aday” ne demek?' })));
+        ui.neden(null, '“Aday olabilirsin” kesin uygunluk değildir: bölüm ve kadroya özel şartlar burada okunamıyor. Şartı tutmayan ilan senin değerini göstermez; her dönem yeni ilanlar çıkar.', { ad: '“Aday” ne demek?' })));
     }
 
     /* sekmeler */

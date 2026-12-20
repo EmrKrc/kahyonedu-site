@@ -222,9 +222,9 @@
       } else if (kr.fark <= -1) {
         // Üç deneme üst üste düştüyse "tek deneme" demek inandırıcı olmaz; düşüşü adıyla söyle, suçlamadan yol göster.
         P.push(el('p', 'Bu deneme ' + n + ' ', el('b', ui.sayi(-kr.fark) + ' net aşağıda'), kr.ustUste
-          ? '. Son üç denemede netin her seferinde düştü. Bu, emeğinin boşa gittiğini göstermez: yorgunluk, uykusuzluk, denemenin zorluğu ya da yeni açılan konular da neti aşağı çeker.'
+          ? '. Son üç denemede netin her seferinde düştü; bu emeğinin boşa gittiğini göstermez.'
           : '. Bir deneme tek bir günün fotoğrafıdır; gidişi tek deneme belirlemez.'));
-        if (kr.ustUste) P.push(el('p', 'Yeni bir denemeye girmeden önce birkaç günü aşağıdaki derslerin yanlışlarına ayırmak, üst üste deneme çözmekten daha çok işe yarar.'));
+        if (kr.ustUste) P.push(ui.neden('Yeni denemeden önce birkaç gün aşağıdaki derslerin yanlışlarına bak.', 'Bu, üst üste deneme çözmekten daha çok işe yarar. Yorgunluk, uykusuzluk, denemenin zorluğu ya da yeni açılan konular da neti aşağı çeker.', { ad: 'Neden?' }));
         if (az.length) {
           P.push(el('p', 'Farkın çoğu ' + (az.length === 1 ? 'şu dersten' : 'şu iki dersten') + ' geliyor:'));
           P.push(el('ul', { class: 'madde-liste' }, az.map(function (b) {
@@ -513,8 +513,8 @@
   function siklikNotu(L) {
     if (!L.length) return null;
     var bugun = T.bugun(), yedi = L.filter(function (h) { return T.gunFark(bugun, h.tarih) <= 6; }).length;
-    var m = 'Ne sıklıkla deneme çözeceğine sen karar verirsin. Ölçü şu olabilir: her denemeden sonra yanlışlarına bakacak zamanın kalıyorsa sıklığın yerindedir.';
-    if (yedi >= 3) m = 'Son yedi günde ' + yedi + ' deneme girdin. Yanlışlarına bakmaya vakit kalıyorsa sorun yok; kalmıyorsa bir denemeyi çalışmaya çevirmek daha çok işe yarayabilir.';
+    var m = 'Deneme sıklığına sen karar verirsin; yanlışlarına bakacak zaman kalıyorsa yerindedir.';
+    if (yedi >= 3) m = 'Son yedi günde ' + yedi + ' deneme girdin. Yanlışlarına bakacak vakit kalmıyorsa bir denemeyi çalışmaya çevir.';
     return el('p', { class: 'ikincil' }, m);
   }
 

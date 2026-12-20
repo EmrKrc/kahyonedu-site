@@ -340,7 +340,7 @@
     ui.pencere({
       baslik: 'Birlikte çalışma daveti',
       icerik: [
-        el('p', { class: 'ikincil' }, 'Bir arkadaşına göndereceğin düz bir metin hazırlanır. Uygulama mesaj göndermez; metni sen paylaşırsın. İçinde adın ya da kayıtların yoktur.'),
+        el('p', { class: 'ikincil' }, 'Düz bir metin hazırlanır; içinde adın ya da kayıtların yoktur. Mesajı sen paylaşırsın.'),
         el('div', { class: 'form-izgara' }, ui.alan('Saat', saat), ui.alan('Süre', sure)),
         ui.alan('Davet metni (değiştirebilirsin)', metin)],
       eylemler: eylemler
@@ -399,11 +399,11 @@
       el('div', ui.dugme('Birlikte çalışma daveti hazırla', { tur: 'ikinci', simge: 'paylas', tikla: davetPencere })));
   }
   function konusKarti() {
-    var kim = gencMi() ? 'Okulundaki rehber öğretmen ve ailen, konuşabileceğin ilk kişilerdir.' : 'Güvendiğin bir yakının ya da bir uzman, konuşabileceğin ilk kişilerdir; öğrenciysen okulunun rehberlik birimine de gidebilirsin.';
+    var kim = gencMi() ? 'Okulundaki rehber öğretmen ve ailen, konuşabileceğin ilk kişilerdir.' : 'Güvendiğin bir yakınına, bir uzmana ya da okulunun rehberlik birimine ulaşabilirsin.';
     return el('section', { class: 'kart sakin', 'aria-label': 'Biriyle konuşmak iyi gelir' },
       ui.baslik('konus', 'Biriyle konuşmak iyi gelir'),
       el('p', 'Kaygı uykunu, iştahını ya da günlük hayatını haftalardır etkiliyorsa tek başına taşımak zorunda değilsin. ' + kim),
-      el('p', { class: 'ikincil' }, 'Bu uygulama bir sağlık hizmeti değildir; tanı koymaz, tedavi önermez. Acil durumda 112 Acil Çağrı Merkezi’ni arayabilirsin.'));
+      el('p', { class: 'ikincil' }, 'Sağlık hizmeti değildir; tanı koymaz, tedavi önermez. Acil durumda 112’yi ara.'));
   }
   /* ---------- Bu haftanın hikâyesi · KPSS sık sorulan sorular (veri/yardim.json, ekran açılınca tembel yüklenir) ----------
      Hikâyeler uydurma "gerçek olay" değildir: açıkça örnek öğrenci durumudur. Haftalık seçim: ISO hafta numarası + yıla bağlı karışık sıra (yıl içinde tekrarsız, internetsiz çalışır). */
@@ -485,7 +485,7 @@
     var liste = el('div', { class: 'yigin gd-sss' }, el('p', { class: 'ikincil' }, 'Sorular yükleniyor…'));
     kap.appendChild(el('section', { class: 'kart', 'aria-label': 'KPSS sık sorulan sorular' },
       ui.baslik('soru', 'KPSS sık sorulan sorular'),
-      ui.kutu('resmi', 'Resmî kaynak önce gelir', 'Cevaplar ÖSYM’nin 2026 kılavuzlarına dayanır. Kurallar her dönem değişebilir; karar vermeden önce güncel kılavuza ve ilana bak.'),
+      ui.kutu('resmi', 'Resmî kaynak önce gelir', 'Cevaplar ÖSYM’nin 2026 kılavuzlarına dayanır; karar vermeden önce güncel kılavuza bak.'),
       liste));
     yardimYukle().then(function (v) {
       liste.textContent = '';

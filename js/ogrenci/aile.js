@@ -27,14 +27,14 @@
     function kaydet() {
       var yeni = { hafta: hafta(), secim: secim.al(), not: not.value.trim().slice(0, 120) };
       return V.koy('destekIstek', yeni).then(function () {
-        durum.textContent = yeni.secim.length || yeni.not ? 'Kaydedildi. Velinle paylaşmak için “Velime” akışında “Bu hafta senden isteklerim” satırını açman gerekir; açmazsan velin görmez.' : 'Boş olduğu için bir şey saklanmadı.';
+        durum.textContent = yeni.secim.length || yeni.not ? 'Kaydedildi. Velin görsün istersen “Velime” akışında “Bu hafta senden isteklerim” satırını aç.' : 'Boş olduğu için bir şey saklanmadı.';
       });
     }
     return el('section', { class: 'kart', 'aria-label': 'Bu hafta bana nasıl destek olabilirsin?' },
       ui.baslik('kalp', 'Bu hafta bana nasıl destek olabilirsin?'),
       el('p', 'Evdekilerden bu hafta ne istediğini seç. Bu yalnız bir rica; velin istersen görür, istemezsen görmez.'),
       ui.alan('Seçenekler', secim),
-      ui.alan('Kısa not (isteğe bağlı)', not, { ipucu: 'Kaydettiğin şey bu cihazda durur ve yalnız sen paylaşırsan velinin sayfasında görünür. Her hafta yeniden seçersin.' }),
+      ui.alan('Kısa not (isteğe bağlı)', not, { ipucu: 'Bu cihazda durur; yalnız sen paylaşırsan velinin sayfasında görünür. Her hafta yeniden seçersin.' }),
       el('div', { class: 'dugmeler' },
         ui.dugme('Kaydet', { tur: 'ana', simge: 'tik', tikla: kaydet }),
         ui.dugme('Temizle', { tur: 'sade', simge: 'cop', tikla: function () {
@@ -68,7 +68,7 @@
         } }),
         CM.ekran.var('paylas') ? ui.dugme('Velimle paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'veli'); } }) : null),
       durum,
-      el('p', { class: 'ikincil' }, 'Velin de Pazar günü kendi sayfasında aynı üç soruyu görür. Cevapların, “Velime” özetinde “Pazar 10 dakikası cevapların” satırını açmazsan paylaşılmaz.'));
+      ui.neden('Cevapların, sen açmadıkça veline gitmez.', 'Velin de Pazar günü kendi sayfasında aynı üç soruyu görür. Cevapların, “Velime” özetinde “Pazar 10 dakikası cevapların” satırını açarsan paylaşılır.', { ad: 'Ayrıntı' }));
   }
 
   CM.aile = { destekKart: destekKart, pazarKart: pazarKart, destekVar: destekVar, pazarVar: pazarVar };

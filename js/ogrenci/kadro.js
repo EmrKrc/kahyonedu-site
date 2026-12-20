@@ -491,7 +491,7 @@
     if (!P.dolu) {
       kap.appendChild(el('section', { class: 'kart vurgu il-giris' },
         ui.baslik('kisi', 'Kadroları sana göre ayıralım'),
-        el('p', 'Öğrenim düzeyini, KPSS puanını ve tercih ettiğin illeri bir kez gir. Her kadro için neden uyabileceğini ya da neden uymadığını yazarız.'),
+        el('p', 'Düzeyini, puanını ve illerini bir kez gir; her kadro için uyup uymadığını yazarız.'),
         el('div', { class: 'dugmeler' }, ui.dugme('Bilgilerimi gir', { tur: 'ana', simge: 'kisi', tikla: profilFormu })),
         el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Bilgilerin yalnız bu cihazda durur.'))));
     } else {

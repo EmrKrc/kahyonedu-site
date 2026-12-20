@@ -773,6 +773,7 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
 .ls-simge{flex:none;margin-top:1px;color:var(--vurgu-yazi)}
 .ls-metin{flex:1;min-width:0;line-height:1.45}
 .ls-alt{display:block;margin-top:4px;font-size:.875rem;color:var(--yazi2)}
+.ls-ayr{margin:2px 0 0 12px}
 
 /* küçük kart ızgarası (Sınava yaklaşırken…) */
 .mini-izgara{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}

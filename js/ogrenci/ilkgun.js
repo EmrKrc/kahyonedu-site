@@ -72,7 +72,7 @@
       parca.push(grup('ÖABT yapılan alanlar', oab));
       if (dil) parca.push(grup('Yabancı dil öğretmenliği', dilL, 'ÖABT yerine YDS ya da e-YDS puanı sayılır.'));
       if (yokVar) parca.push(el('div', { class: 'ig-alan-grup' },
-        !oab.length && !dilL.length ? el('p', { class: 'ikincil' }, 'Yazdığın ad 17 ÖABT alanı ile 11 yabancı dil arasında yok. Alanın ikisinde de yoksa yalnız AGS puanın esas alınır.') : null,
+        !oab.length && !dilL.length ? el('p', { class: 'ikincil' }, 'Yazdığın ad 17 ÖABT alanı ve 11 dilde yok; ikisinde de yoksa yalnız AGS puanın esas alınır.') : null,
         el('div', { class: 'cipler' }, chip(yok.ad, su === 'yok', function () { sec('yok'); }))));
       ui.bosalt(liste); parca.forEach(function (x) { if (x) liste.appendChild(x); });
       ui.bosalt(bilgi);
@@ -231,7 +231,7 @@
     var not = el('div', { 'aria-live': 'polite' });
     function notYaz() {
       ui.bosalt(not);
-      if (t.on8Alti === true) not.appendChild(ui.bilgi('Çalışma özetini veli ya da öğretmenle paylaşıp paylaşmamaya velinle birlikte karar verirsin. Neyin paylaşılacağını her seferinde sen seçersin.'));
+      if (t.on8Alti === true) not.appendChild(ui.bilgi('Paylaşıp paylaşmamaya velinle birlikte karar verirsin; neyi paylaşacağını her seferinde sen seçersin.'));
     }
     notYaz();
     return el('div', { class: 'yigin genis' },

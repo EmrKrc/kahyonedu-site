@@ -681,7 +681,7 @@
     ui.pencere({
       baslik: 'Radyo · odak sesleri',
       icerik: ses.destek() ? [ui.alan('Odak sesi', secim), ui.alan('Ses düzeyi', seviye), durumP,
-        el('p', { class: 'ikincil' }, 'Ses bu cihazda üretilir; internet ve dosya gerekmez. Sen kapatana kadar çalar; çalarken her ekranın üstünde “Sesi kapat” düğmesi durur.')]
+        ui.neden('Sen kapatana kadar çalar; çalarken üstte “Sesi kapat” düğmesi durur.', 'Ses bu cihazda üretilir; internet ve dosya gerekmez.', { ad: 'Ayrıntı' })]
         : [el('p', 'Bu tarayıcı ses üretemiyor.')],
       eylemler: [{ ad: 'Kapat', tur: 'ikinci' }]
     });

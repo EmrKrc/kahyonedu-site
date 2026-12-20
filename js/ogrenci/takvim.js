@@ -440,10 +440,14 @@
       resmiKart = ui.kart(ui.baslik('bina', 'Resmî tarihler'), ui.davet({ simge: 'takvim', metin: 'Sınavını seç; başvuru, sınav ve sonuç tarihleri burada sıralansın.', eylem: { ad: 'Sınavını seç', tur: 'ana', tikla: function () { CM.ekran.git('ayarlar'); } } }));
     } else {
       var govde = [];
-      if (program.durumNotu) govde.push(ui.kutu('dikkat', null, program.durumNotu));
-      // Takvimde olmayan sınav (2027'de KPSS Lisans/Ön Lisans/Ortaöğretim): son uygulama günü veride varsa söyle, yol göster.
-      if (program.durumNotu && isoGecerli(program.sonUygulama) && !L.some(function (d) { return d.ilk; })) govde.push(el('p',
-        'Son sınav ' + t.trTarih(program.sonUygulama, { yil: true }) + ' günü yapıldı. Yeni tarih açıklanınca buraya eklenir; o zamana kadar aşağıdan kendi hedef tarihini ekleyip çalışmanı sürdürebilirsin.'));
+      if (program.durumNotu) {
+        // Aynı bilgi tek kısa cümle + açılır: "Son sınav…" cümlesi görünür, kalanı Ayrıntı içinde.
+        var dCum = String(program.durumNotu).split('. '), dIx = 0, dKalan;
+        dCum.forEach(function (c, i) { if (!dIx && c.indexOf('Son sınav') === 0) dIx = i; });
+        dKalan = dCum.filter(function (c, i) { return i !== dIx; }).map(function (c) { return c.replace(/\.$/, '') + '.'; });
+        if (isoGecerli(program.sonUygulama) && !L.some(function (d) { return d.ilk; })) dKalan.push('Bu arada aşağıdan kendi hedef tarihini ekleyebilirsin.');
+        govde.push(ui.kutu('dikkat', null, dCum[dIx].replace(/\.$/, '') + '.', { neden: dKalan.join(' '), nedenAd: 'Ayrıntı' }));
+      }
       var gelecek = L.filter(function (d) { return !d.bitti; });
       if (L.length > 1) {
         var elleMi = isoGecerli(profil.sinavTarihi) && !sec.secilmis && profil.sinavTarihi >= bugun;
@@ -460,7 +464,7 @@
         });
         govde.push(ui.alan('Gireceğin oturum', secKutu, { ipucu: 'Bugün ekranındaki gün sayacı ve yaklaşan başvuru hatırlatması seçtiğin oturuma göre çalışır.' }));
       }
-      if (!L.length) govde.push(el('p', 'Bu sınav için takvimde kayıt yok; açıklanınca eklenecek.'));
+      if (!L.length && !program.durumNotu) govde.push(el('p', 'Bu sınav için takvimde kayıt yok; açıklanınca eklenecek.'));
       var ana = sec.donem, digerleri = L.filter(function (d) { return d !== ana; });
       if (ana) govde.push(donemKart(ana, L.length > 1 ? (sec.secilmis ? 'Seçtiğin oturum' : 'Sıradaki') : null));
       if (digerleri.length) govde.push(ui.akordeon('Diğer oturumlar (' + digerleri.length + ')', el('div', { class: 'yigin genis' }, digerleri.map(function (d) { return donemKart(d, null); }))));

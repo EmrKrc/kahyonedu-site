@@ -33,7 +33,7 @@
       el('div', { class: 'liste' }, satirlar));
     var resmi = ui.kutu('resmi', 'Kuralı kılavuz belirler',
       kil ? el('p', el('a', { href: kil, target: '_blank', rel: 'noopener noreferrer' }, 'Resmî kılavuzu aç', el('span', { class: 'gizli' }, ' (yeni sekmede açılır)'))) : el('p', 'Tarihleri resmî duyurudan takip et.'),
-      { nedenAd: 'Ayrıntı', neden: kpss ? 'Tercih ve yerleştirme kuralları kılavuzda ve ÖSYM duyurularında yazar. ÖSYM’nin merkezî yerleştirmesi kamu ilanları listesinde yoktur; açıklaması Kamu ilanları ekranındaki “ÖSYM merkezî yerleştirme” bölümündedir.' : 'Başvuru, tercih ve yerleştirme kuralları kılavuzda yazar. Tarihler açıklanınca resmî duyurudan takip et.' });
+      { nedenAd: 'Ayrıntı', neden: kpss ? 'Tercih ve yerleştirme kuralları kılavuzda ve ÖSYM duyurularında yazar. Merkezî yerleştirme kamu ilanları listesinde yoktur; Kamu ilanları ekranındaki “ÖSYM merkezî yerleştirme” bölümüne bak.' : 'Başvuru, tercih ve yerleştirme kuralları kılavuzda yazar. Tarihler açıklanınca resmî duyurudan takip et.' });
     kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, kart, resmi)));
   }
 

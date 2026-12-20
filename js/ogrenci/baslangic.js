@@ -14,7 +14,7 @@
   function cumlePenceresi() {
     var g = ui.girdi({ en: 140, deger: veri().cumle || '', yer: 'Akşam yemeğinden sonra, masada, 25 dk matematik' });
     ui.pencere({ baslik: 'Başlangıç cümlen', icerik: [
-      el('p', 'Ne zaman, nerede ve ne kadar çalışacağını tek cümleyle yaz. Böyle önceden karar vermek, başlamayı kolaylaştırır.'),
+      ui.neden('Ne zaman, nerede ve ne kadar çalışacağını tek cümleyle yaz.', 'Böyle önceden karar vermek, başlamayı kolaylaştırır.'),
       ui.alan('Cümlen', g, { ipucu: 'Örnek: “Akşam yemeğinden sonra, masada, 25 dk matematik.” İstediğin zaman değiştirirsin.' })],
       eylemler: [{ ad: 'Vazgeç', tur: 'sade' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
         var m = g.value.trim().slice(0, 140);

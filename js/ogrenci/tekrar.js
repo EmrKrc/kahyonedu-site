@@ -210,7 +210,7 @@
     function ilk() {
       while (govde.firstChild) govde.removeChild(govde.firstChild);
       govde.appendChild(el('p', el('b', x.ad), x.dersAd ? ' · ' + x.dersAd : ''));
-      govde.appendChild(el('p', 'Kitabına ya da notuna bakmadan, bu konuda aklında kalanları yaz ya da kendine söyle. Hatırlamaya çalışmak, tekrarı kalıcı yapar.'));
+      govde.appendChild(el('p', 'Bakmadan, aklında kalanları yaz ya da kendine söyle; hatırlamaya çalışmak tekrarı kalıcı yapar.'));
       govde.appendChild(ui.alan('Aklımda kalanlar (isteğe bağlı)', yaz, { ipucu: 'Yazdıkların kaydedilmez; yalnız bu pencerede durur.' }));
       govde.appendChild(el('div', { class: 'dugmeler' },
         ui.dugme('Şimdi kontrol et', { tur: 'ana', tikla: ikinci }),
@@ -305,12 +305,12 @@
   }
   function nasilCalisir(c) {
     var p = [
-      el('p', 'Yeni öğrenilen bilgi ilk günlerde daha hızlı unutulur; araya zaman koyup yeniden bakmak onu daha kalıcı yapar. Tekrarın zamanını FSRS adlı, açık kaynaklı bir zamanlayıcının kuralı belirler (FSRS-5, hedef: bilgiyi yaklaşık %90 hatırlıyor olman).'),
-      el('p', 'Bir konuyu çalışıldı diye işaretlediğinde yarın ilk tekrarına gelir. Tekrardan sonra nasıl geçtiğini söylersin: Unuttum, Zor, İyi ya da Kolay. İyi hatırladıkça aralık açılır (günler, haftalar, aylar); unuttuysan konu yakında yeniden gelir. Aralık yeterince uzayınca (60 günü geçince) konu pekişir.'),
+      ui.neden('Araya zaman koyup yeniden bakmak bilgiyi kalıcı yapar.', 'Yeni öğrenilen bilgi ilk günlerde daha hızlı unutulur. Zamanı FSRS adlı, açık kaynaklı bir zamanlayıcının kuralı belirler (FSRS-5, hedef: bilgiyi yaklaşık %90 hatırlıyor olman).', { ad: 'Ayrıntı' }),
+      ui.neden('İşaretlediğin konu yarın tekrara gelir; iyi hatırladıkça aralık açılır.', 'Tekrardan sonra nasıl geçtiğini söylersin: Unuttum, Zor, İyi ya da Kolay. Unuttuysan konu yakında yeniden gelir. Aralık 60 günü geçince konu pekişir.', { ad: 'Ayrıntı' }),
       el('p', '“Tahminle buldum” dersen doğru bile olsa öğrenilmiş sayılmaz; konu yarın yeniden gelir.'),
-      el('p', 'Tekrar aralığı sınava kalan günün beşte birini geçmez; sınava 14 günden az kala uzun aralık açılmaz, konular kısa aralıklarla döner.'),
+      ui.neden('Sınava yaklaştıkça aralıklar kısalır.', 'Tekrar aralığı sınava kalan günün beşte birini geçmez; 14 günden az kala uzun aralık açılmaz, konular kısa aralıklarla döner.', { ad: 'Ayrıntı' }),
       el('p', 'Günde en çok ' + c.sinir + ' konu öne çıkar; fazlası sırada bekler. Dinlenme gününe düşen tekrar ertesi güne kayar.'),
-      el('p', { class: 'ikincil' }, 'Dürüst not: FSRS’nin parametreleri genel varsayılanlardır; senin verinle ayarlanmaz (verilerin cihazından çıkmaz). Zamanlayıcı bir tahmindir; en iyi tekrar, konuya yeniden bakmak değil kısa bir test çözmektir.')
+      ui.neden('Zamanlar tahmindir.', 'FSRS’nin parametreleri genel varsayılanlardır; senin verinle ayarlanmaz (verilerin cihazından çıkmaz). En iyi tekrar, konuya yeniden bakmak değil kısa bir test çözmektir.', { ad: 'Dürüst not' })
     ];
     return ui.akordeon('Tekrar nasıl çalışır?', p);
   }

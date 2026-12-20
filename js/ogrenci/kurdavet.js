@@ -112,9 +112,10 @@
         el('li', 'Paylaş simgesine dokun ', paylasSimge(), ' (kare içinden yukarı çıkan ok; iPhone’da altta, iPad’de üstte).'),
         el('li', '“Ana Ekrana Ekle”yi seç.'),
         el('li', 'Sağ üstteki “Ekle”ye bas.')));
-      ek.push(el('p', { class: 'kd-not' }, kayit
-        ? 'Ana ekrandaki uygulama Safari’den ayrı kayıt alanı kullanabilir. Kayıt girdiğin için önce Ayarlar’dan “Yedek al”, ekledikten sonra “Yedekten geri yükle”.'
-        : 'Ana ekrandaki uygulama Safari’den ayrı kayıt alanı kullanabilir; şimdi eklersen kayıtların bölünmez. Safari, yedi gün açılmayan sitenin kayıtlarını silebilir; ana ekrana eklemek bunu önler.'));
+      ek.push(el('div', { class: 'kd-not' }, ui.neden(kayit
+        ? 'Kayıt girdiysen önce Ayarlar’dan “Yedek al”; ekledikten sonra “Yedekten geri yükle”.'
+        : 'Şimdi eklersen kayıtların tek yerde birikir.',
+        kayit ? 'Ana ekrandaki uygulama Safari’den ayrı kayıt alanı kullanabilir.' : 'Ana ekrandaki uygulama Safari’den ayrı kayıt alanı kullanabilir. Safari, yedi gün açılmayan sitenin kayıtlarını silebilir; ana ekrana eklemek bunu önler.', { ad: 'Neden?' })));
     } else if (t === 'masaustuFirefox') {
       ek.push(el('p', { class: 'kd-not' }, 'Bu tarayıcıda uygulama olarak yükleme yok. Sayfayı yer imlerine ekle (Ctrl + D); böylece tek tıkla açarsın.'));
     } else if (t === 'genel') {

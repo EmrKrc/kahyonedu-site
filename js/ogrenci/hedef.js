@@ -168,7 +168,7 @@
         sirali.sort(function (x, y) { return y.oran - x.oran; });
         kart.appendChild(ui.akordeon('Bir net artışın en çok işe yaradığı testler', [
           el('ol', { class: 'adimlar' }, sirali.map(function (r) { return el('li', el('span', el('b', r.ad), ' · payı %' + ui.sayi(r.deger) + ', ' + ui.sayi(r.soru) + ' soru')); })),
-          el('p', { class: 'ikincil' }, 'Sıralama, payın soru sayısına bölümüne göredir: payı yüksek ve sorusu az olan testte bir net, puan türüne daha çok yansır. Standart puan nedeniyle kesin değildir; o yılki sınava girenlerin sonuçlarına göre değişir.')]));
+          ui.neden('Payı yüksek, sorusu az testte bir net puanı daha çok değiştirir. Kesin değildir.', 'Sıralama, payın soru sayısına bölümüne göredir. Standart puan nedeniyle sonuç, o yılki sınava girenlerin sonuçlarına göre değişir.', { ad: 'Neden kesin değil?' })]));
       }
       if (satirlar.some(function (r) { return r.soru == null; }) && yuzde) kart.appendChild(el('p', { class: 'ikincil' }, 'Soru sayısı bu uygulamada tutulmayan satırlar (başka sınav ya da okul başarı puanı gibi) sıralamaya girmez.'));
     }

@@ -8,7 +8,8 @@
   'use strict';
   var CM = window.CM, ui = CM.ui, el = ui.el, V = CM.veri, T = ui.tarih;
 
-  var DURUST = 'Veli ve öğretmen, yalnız öğrencinin gönderdiği paylaşım bağlantısıyla özeti görür; yeni haftayı görmeleri için yeni bir bağlantı gönderirsin. Öğrencinin kendi cihazlarını bağlaması şimdiden çalışıyor (Ayarlar › Cihazlarım).';
+  var DURUST = 'Veli ve öğretmen özeti yalnız senin gönderdiğin bağlantıyla görür; yeni haftayı görmeleri için yeni bağlantı gönderirsin. Kendi cihazlarını Ayarlar › Cihazlarım’dan bağlayabilirsin.';
+  CM.paylasDurust = DURUST;      // ayarlar.js aynı metni buradan okur (tek tanım)
   var KIME = {
     veli: { ad: 'Velime', kisi: 'Velin', kod: 'v', tur: 'veli', varsayilan: { sure: 1, dinlenme: 1, dersSure: 1, konu: 1, odev: 1, guclu: 1, ilgi: 1 } },
     ogretmen: { ad: 'Öğretmenime', kisi: 'Öğretmenin', kod: 'o', tur: 'ogretmen', varsayilan: { sure: 1, dinlenme: 1, dersSure: 1, ihmal: 1, konu: 1, deneme: 1, test: 1, odev: 1, zayif: 1, guclu: 1, ilgi: 1 } }
@@ -119,7 +120,7 @@
       kart.appendChild(el('p', '18 yaşından küçük olduğun için özetini velinle birlikte hazırla.'));
       kart.appendChild(el('ul', { class: 'madde-liste' },
         el('li', ui.simge('kisi', { boyut: 20 }), el('span', 'Velin yanındaysa: sonraki adımda satırları birlikte seçin.')),
-        el('li', ui.simge('kisi', { boyut: 20 }), el('span', 'Yanında değilse: satırları sen seç. Önizleme, velinin göreceği ekranın aynısıdır; istersen göndermeden önce ona gösterebilirsin.'))));
+        el('li', ui.simge('kisi', { boyut: 20 }), ui.neden('Yanında değilse: satırları sen seç.', 'Önizleme, velinin göreceği ekranın aynısıdır; istersen göndermeden önce ona gösterebilirsin.', { ad: 'Önizleme' }))));
       kart.appendChild(el('p', { class: 'ikincil' }, 'Velin de kendi sayfasında neyi görüp neyi göremeyeceğini okuyabilir.'));
     } else {
       kart.appendChild(el('p', 'Öğretmenine özet göndermeden önce velin de bilsin. Neyin gideceğine sonraki adımda birlikte bakabilirsiniz.'));
@@ -199,7 +200,7 @@
       var tk = KIME[akis.kime], acik = takildiAcik();
       ust.appendChild(el('div', { class: 'ayar-satir py-takildi' },
         el('div', el('b', '“Takıldım” notların ' + (akis.kime === 'veli' ? 'velinde de görünsün' : 'öğretmeninde görünsün')),
-          el('small', akis.kime === 'veli' ? 'Kapalıyken velinin özetine takıldığına dair hiçbir şey girmez. Açarsan takıldığın ek çalışma ve yazdığın not aşağıdaki çerçevede görünür.' : 'Kapatırsan takıldığın ek çalışma ve notun bu özete girmez. Aşağıdaki çerçevede göreceğin kadarı gider.')),
+          el('small', akis.kime === 'veli' ? 'Kapalıyken takıldığın şeyler özete girmez; açarsan aşağıdaki çerçevede görünür.' : 'Kapatırsan takıldığın ek çalışma ve notun özete girmez; gidecek olanı çerçevede görürsün.')),
         ui.anahtar({ acik: acik, etiket: '“Takıldım” notların ' + (akis.kime === 'veli' ? 'velinin' : 'öğretmenin') + ' özetinde görünsün', degisti: function (v) { akis.takildi = v; CM.ekran.yenile(); } })));
     }
     var hazirla = ui.dugme('Bağlantıyı hazırla', { tur: 'ana', simge: 'baglanti', tikla: function () {
@@ -338,7 +339,7 @@
         el('li', ui.simge('bilgi', { boyut: 20 }), el('span', 'Sen göndermedikçe kimse yeni bir şey göremez.')),
         el('li', ui.simge('bilgi', { boyut: 20 }), el('span', 'Karşı taraftan kayıtlı özetlerini silmesini isteyebilirsin; veli sayfasının ayarlarında bunun düğmesi var.'))), { ad: 'Gönderdiğim bağlantı ne olur?' }),
       ui.akordeon('Paylaşım kimliğimi yenile', [
-        el('p', 'Özetlerin, karşı tarafta aynı öğrencinin haftaları olarak birleşsin diye rastgele bir kimlik taşır (kimliğin adınla ilgisi yoktur). Özette masana yazdığın ad da görünür; görünmesini istemiyorsan Ayarlar › Profiller’den adını bir takma adla değiştir. Yenilersen bundan sonra göndereceğin özetler yeni bir öğrenci gibi görünür; eski kayıtlarla bağı kopar.'),
+        ui.neden('Özetlerin rastgele bir kimlik ve masana yazdığın adı taşır. Yenilersen eski kayıtlarla bağı kopar.', 'Kimlik, karşı tarafta aynı öğrencinin haftalarının birleşmesi içindir; adınla ilgisi yoktur. Adın görünmesini istemezsen Ayarlar › Profiller’den takma ad kullan. Yenilersen yeni özetlerin yeni bir öğrenci gibi görünür.', { ad: 'Ayrıntı' }),
         el('p', { class: 'ikincil' }, 'Daha önce gönderdiğin bağlantılar yine açılır; yenilemek onları silmez.'),
         el('div', { class: 'dugmeler' }, ui.dugme('Kimliği yenile', { tur: 'ikinci', simge: 'tekrar', tikla: kimlikYenile }))
       ]));

@@ -143,7 +143,7 @@
       dugme('Bu konuyu sil', { tur: 'sade', simge: 'cop', tikla: yap(function () { ozelSil(konu); }) });
     } else if (!konu.alt) dugme('Bu konuyu gizle', { tur: 'sade', tikla: yap(function () { gizle(konu); }) });
     if (h === 2 && !k.el) bilgiler.push(el('p', { class: 'ikincil' }, 'Tekrar aralığı 60 günü geçti; bu konu pekişti, tekrar listesinden çıktı.'));
-    if (h < 2) bilgiler.push(el('p', { class: 'ikincil' }, 'Pekişti durumu tekrarlarla kendiliğinden gelir. Konuyu biliyorsan doğrudan işaretleyebilirsin; geri alınabilir.'));
+    if (h < 2) bilgiler.push(el('p', { class: 'ikincil' }, 'Pekişti durumu tekrarlarla gelir. Konuyu biliyorsan doğrudan işaretle; geri alınabilir.'));
     p = ui.pencere({ baslik: konu.ad, icerik: [el('div', { class: 'yigin sik' }, bilgiler), el('div', { class: 'yigin sik' }, D)], eylemler: [{ ad: 'Kapat', tur: 'ikinci' }] });
   }
 

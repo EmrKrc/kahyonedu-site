@@ -30,7 +30,7 @@
   }
   var DURUM_METIN = {
     yok: 'Bu tarayıcı sesli okumayı desteklemiyor.',
-    sessiz: 'Bu cihazda Türkçe ses yok, bu yüzden sesli okuma çalışmaz. Başka dilde bir ses Türkçeyi doğru okuyamaz; o yüzden onu kullanmıyoruz. Cihazının ayarlarından (Erişilebilirlik ya da Metin okuma) Türkçe ses yüklersen çalışır.',
+    sessiz: 'Bu cihazda Türkçe ses yok; sesli okuma çalışmaz. Cihaz ayarlarından Türkçe ses yükle.',
     yerel: 'Cihazının Türkçe sesi bulundu. Ses cihazında üretilir; internet gerekmez.',
     cevrimici: 'Türkçe ses bulundu ama bu ses internet kullanıyor olabilir. İnternetsizken çalışmayabilir.',
     bekle: 'Cihazın sesleri henüz yüklenmedi ya da hiç ses yok. Birkaç saniye sonra yeniden dene.'
@@ -78,7 +78,7 @@
     var d = durum();
     if (d === 'yok' || d === 'sessiz' || d === 'bekle') { ui.bildir(DURUM_METIN[d], { tur: 'uyari', sure: 9000 }); return false; }
     var t = trSes();
-    if (!t.yerel && navigator.onLine === false) { ui.bildir('Bu Türkçe ses internet kullanıyor ve şu an internet yok. Cihaz ayarlarından yerel bir Türkçe ses yüklersen internetsiz de çalışır.', { tur: 'uyari', sure: 9000 }); return false; }
+    if (!t.yerel && navigator.onLine === false) { ui.bildir('Bu ses internet kullanıyor ve internet yok. Cihaz ayarlarından yerel Türkçe ses yüklersen çalışır.', { tur: 'uyari', sure: 9000 }); return false; }
     var P = parcalar(metin == null ? ekranMetni() : metin);
     if (!P.length) { ui.bildir('Okunacak yazı yok.'); return false; }
     try { SS.cancel(); } catch (e) { /* yok say */ }

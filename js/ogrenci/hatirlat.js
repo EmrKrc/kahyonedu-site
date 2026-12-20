@@ -55,8 +55,9 @@
       } })),
       durum,
       ui.akordeon('Dosyayı takvimine nasıl eklerim?', [
-        el('p', 'Telefonda: indirilen dosyaya dokun, “Takvime ekle”yi seç. Bilgisayarda: dosyayı çift tıklayıp takvim uygulamanda aç ya da Google Takvim’de Ayarlar › İçe aktar yolunu kullan.'),
-        el('p', { class: 'ikincil' }, 'Planını değiştirirsen dosyayı yeniden indirip eklemek yeterli; eski olay aynı kimlikle güncellenir. Hatırlatmayı kapatmak için olayı takvimden silersin.')
+        el('p', 'Telefonda: indirilen dosyaya dokun, “Takvime ekle”yi seç.'),
+        el('p', 'Bilgisayarda: dosyayı takvim uygulamanda aç ya da Google Takvim’de Ayarlar › İçe aktar’ı kullan.'),
+        el('p', { class: 'ikincil' }, 'Planını değiştirirsen dosyayı yeniden ekle; eski olay güncellenir. Kapatmak için olayı takvimden sil.')
       ]));
     return k;
   }

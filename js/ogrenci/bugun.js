@@ -203,7 +203,7 @@
     // 00.00–04.00 arası çalışma başlarken, gece başına bir kez, yargılamadan nazik hatırlatma. Gece sonundaki "Geç oldu" notuyla birleşir: çift uyarı çıkmaz.
     if (geceSaati() && V.ic('geceHatir') !== geceAnahtar()) {
       V.ic('geceHatir', geceAnahtar()); V.ic('geceNotKapandi', geceAnahtar());
-      ui.bildir('Saat gece yarısını geçti. İstersen çalışmaya devam et; uyku da öğrendiklerini yerine oturtur. Dinlenmek istediğinde sayacı durdurabilirsin.', { sure: 9000 });
+      ui.bildir('Gece yarısını geçti. Uyku da öğrendiklerini yerine oturtur; dinlenmek istersen sayacı durdur.', { sure: 9000 });
     }
     yenile('.b-ders [data-odak]');
   }
@@ -351,7 +351,7 @@
       return el('section', { class: 'kart b-ders', 'aria-label': 'Bugün senin dersin' },
         el('h2', { class: 'kart-baslik' }, 'Bugün senin dersin'),
         biten,
-        el('p', { class: 'b-neden' }, 'Önerilen derslerin hepsini başka zamana bıraktın. Birini kendin seçebilir ya da bugünü dinlenme günü yapabilirsin.'),
+        el('p', { class: 'b-neden' }, 'Önerilenlerin hepsini bıraktın. Birini seçebilir ya da bugünü dinlenme günü yapabilirsin.'),
         el('div', { class: 'dugmeler' },
           el('button', { type: 'button', class: 'dugme ana', 'data-odak': '', onclick: dersSecPencere }, 'Ders seç'),
           ui.dugme('Bugünü dinlenme günü yap', { tur: 'ikinci', simge: 'ay', tikla: function () { dinlenmeBugun(true); } })));
@@ -614,7 +614,7 @@
       if (!n || !T.gecerli(n.tarih)) throw new Error('tarih');
       // Öneri hangi öğrenci için hazırlandıysa ona aittir: kimlik uyuşmuyorsa kart açılmaz, nazik bir not düşülür.
       var benim = profil().paylasimKimligi;
-      if (n.k && (!benim || n.k !== benim)) { oneriHata = 'Bu öneri başka bir öğrenci için hazırlanmış görünüyor. Velinden, senin paylaştığın özetten yeni bir öneri bağlantısı isteyebilirsin.'; return; }
+      if (n.k && (!benim || n.k !== benim)) { oneriHata = 'Bu öneri sana ait görünmüyor. Velinden senin özetinden yeni bir bağlantı iste.'; return; }
       if (n.tarih < T.bugun()) { oneriHata = 'Bu dinlenme önerisinin tarihi geçmiş.'; return; }
       return V.degistir('dinlenme', function (d) {
         if (!Array.isArray(d.veliOnerileri)) d.veliOnerileri = [];
@@ -701,7 +701,7 @@
     if (!gerek) return null;
     return el('section', { class: 'kart sakin b-yedek', 'aria-label': 'Yedek hatırlatması' },
       ui.baslik('indir', 'Kayıtların yalnız bu cihazda. Yedek al.'),
-      el('p', sonGun ? 'Son yedeğin ' + T.trTarih(sonGun, { yil: true }) + ' tarihli. Cihazın değişirse ya da tarayıcı temizlenirse kayıtların gider; iki haftada bir yedek almak onları korur.' : 'Henüz yedek almadın. Bir yedek dosyası indirirsen cihazın değişse de kayıtların kaybolmaz.'),
+      el('p', sonGun ? 'Son yedeğin ' + T.trTarih(sonGun, { yil: true }) + ' tarihli. İki haftada bir yedek almak kayıtlarını korur.' : 'Henüz yedek almadın. Bir yedek dosyası indirirsen cihazın değişse de kayıtların kaybolmaz.'),
       el('div', { class: 'dugmeler' },
         ui.dugme('Yedek al', { tur: 'ana', simge: 'indir', tikla: function () { if (CM.yedekAl) CM.yedekAl(); else CM.ekran.git('ayarlar', 'veri'); } }),
         ui.dugme('Kapat', { tur: 'sade', etiket: 'Yedek hatırlatmasını kapat; 14 gün sonra yeniden hatırlatılır', tikla: function () { V.ic('yedekErtele', T.ekle(bugun, 14)); yenile(); } })));

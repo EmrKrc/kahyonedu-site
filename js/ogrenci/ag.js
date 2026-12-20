@@ -50,7 +50,7 @@
     return ui.onayla({
       baslik: baslik,
       metin: ui.el('div', { class: 'yigin' },
-        ui.el('p', METIN[t] + ' ' + ad + ' Veri tasarrufu açık olduğu için bunu Wi-Fi’da yapmanı öneririz. Wi-Fi’dayım ya da harcamayı kabul ediyorum diyorsan devam et; kararı sen verirsin.'),
+        ui.el('p', METIN[t] + ' ' + ad + ' Veri tasarrufu açık; Wi-Fi’da yapmanı öneririz. Wi-Fi’dayım ya da harcamayı kabul ediyorum diyorsan devam et.'),
         ui.el('label', { class: 'vd-onay' }, hatirla, ui.el('span', 'Bir daha sorma (Ayarlar › Veri tasarrufu’ndan değiştirebilirsin)'))),
       evet: 'Devam et', hayir: 'Vazgeç'
     }).then(function (e) {

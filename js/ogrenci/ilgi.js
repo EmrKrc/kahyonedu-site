@@ -83,10 +83,10 @@
     var ad = function (k) { return (CM.paylasim && CM.paylasim.ILGI ? CM.paylasim.ILGI.filter(function (x) { return x.kod === k; })[0] : { ad: k }).ad; };
     var satirlar = alanlar.map(function (k) { return { alan: ad(k), metin: T[k] }; });
     if (g === 'lise') return { grup: g, baslik: 'Bu ilgilere yakın olabilecek lise türleri', satirlar: satirlar,
-      not: 'Mesleki ve teknik Anadolu liseleri, ilgine ve güçlü yanlarına uyan alanlarda değerli bir yoldur; “notu düşük olanların gittiği yer” değildir. Alan adları ve kontenjanlar her yıl değişebilir; güncel bilgi için MEB’in resmî sayfasına bak ve rehber öğretmeninle konuş.',
+      not: 'Mesleki ve teknik Anadolu liseleri ilgine uyan alanlarda değerli bir yoldur.', ayrinti: '“Notu düşük olanların gittiği yer” değildir. Alan adları ve kontenjanlar her yıl değişebilir; güncel bilgi için MEB’in resmî sayfasına bak ve rehber öğretmeninle konuş.',
       baglanti: { ad: 'MEB resmî sayfası', adres: 'https://www.meb.gov.tr' } };
     if (g === 'yks') return { grup: g, baslik: 'Bu ilgilere yakın olabilecek üniversite alanları', satirlar: satirlar,
-      not: 'Bu bir bölüm önerisi değildir. Bölüm seçimi puanına, ilgine ve hayatına göre değişir. Bölümleri ve programları YÖK Atlas’tan inceleyebilirsin.',
+      not: 'Bu bir bölüm önerisi değildir.', ayrinti: 'Bölüm seçimi puanına, ilgine ve hayatına göre değişir. Bölümleri ve programları YÖK Atlas’tan inceleyebilirsin.',
       baglanti: { ad: 'YÖK Atlas', adres: 'https://yokatlas.yok.gov.tr' } };
     return { grup: g, baslik: 'Bu ilgilere yakın olabilecek kamu görev alanları', satirlar: satirlar,
       not: 'Bunlar genel alanlardır; bir ilan için “uygunsun” demez. Son karar için her zaman resmî ilanı oku.',

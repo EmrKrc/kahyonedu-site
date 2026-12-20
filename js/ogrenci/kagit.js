@@ -83,7 +83,7 @@
         qr ? el('div', { class: 'kg-qr-kap' }, qr) : null,
         el('div', { class: 'kg-alt-yazi' },
           el('p', null, el('b', 'Planlı çalışma: '), T.dkYaz(tp.toplam) + (tp.dis ? ' · dışarıdan ders: ' + T.dkYaz(tp.dis) : '')),
-          el('p', null, 'Kâğıtta yaptıklarını işaretle; sonra karekodu telefonla okut, aynı kutuları masada tek dokunuşla işaretle. Karekod yalnız senin cihazında işe yarar.'),
+          el('p', null, 'Kâğıtta işaretle, sonra karekodu okut; kutular masada da işaretlenir. Karekod yalnız senin cihazında çalışır.'),
           el('p', { class: 'kg-ince' }, 'Masadayım · Bir Kahyon projesi · reklamsız · kayıtlar yalnız öğrencinin cihazında durur.')));
     return el('section', { class: 'kg-sayfa', 'aria-label': (bos ? 'Boş haftalık çalışma çizelgesi' : 'Haftalık plan') + (say > 1 ? ', sayfa ' + no + '/' + say : '') },
       el('header', { class: 'kg-ust' },

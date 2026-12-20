@@ -177,13 +177,13 @@
     var tarih = KENAR.test(String(r.t || '')) ? ' · ' + T.trTarih(r.t, { yil: true }) : '';
     k.appendChild(el('p', { class: 'ikincil' }, 'Son yaptığın' + tarih + '. Bir puan ya da tanı değildir; ilgi zamanla değişebilir.'));
     if (!r.a.length) {
-      k.appendChild(el('p', 'Bu sefer belirgin bir ilgi çıkmadı. Bu da olur: “Emin değilim” dediğin madde çok olabilir. Birkaç hafta sonra yeniden deneyebilirsin.'));
+      k.appendChild(ui.neden('Bu sefer belirgin bir ilgi çıkmadı; bu da olur.', '“Emin değilim” dediğin madde çok olabilir. Birkaç hafta sonra yeniden deneyebilirsin.', { ad: 'Ne yapabilirim?' }));
     } else {
       k.appendChild(el('p', 'En çok ilgi duyduğun alanlar:'));
       k.appendChild(el('ul', { class: 'gy-liste' }, r.a.map(alanSatiri).filter(Boolean)));
       var y = CM.ilgi.yonlendirme((V.al('profil', {}) || {}).program, r.a);
       if (y) {
-        var ic = [el('ul', { class: 'gy-liste' }, y.satirlar.map(function (s) { return el('li', el('b', s.alan), el('span', { class: 'ikincil' }, s.metin)); })), el('p', y.not)];
+        var ic = [el('ul', { class: 'gy-liste' }, y.satirlar.map(function (s) { return el('li', el('b', s.alan), el('span', { class: 'ikincil' }, s.metin)); })), y.ayrinti ? ui.neden(y.not, y.ayrinti, { ad: 'Ayrıntı' }) : el('p', y.not)];
         if (y.baglanti) {
           if (y.baglanti.adres) ic.push(el('p', el('a', { href: y.baglanti.adres, target: '_blank', rel: 'noopener noreferrer' }, y.baglanti.ad + ' (yeni sekmede açılır)')));
           else if (y.baglanti.ekran && CM.ekran.var(y.baglanti.ekran)) ic.push(el('div', { class: 'dugmeler' }, ui.dugme(y.baglanti.ad, { tur: 'ikinci', tikla: function () { CM.ekran.git(y.baglanti.ekran); } })));
@@ -205,8 +205,9 @@
   }
   function kaynakAkordeon() {
     return ui.akordeon('Bu araç nereden geliyor?', [
-      el('p', 'Altı ilgi alanı yaklaşımı (RIASEC), ABD Çalışma Bakanlığı’nın kamuya açık O*NET Mini Interest Profiler’ından esinlenir. Maddeler bu uygulama için sade Türkçeyle yeniden yazılmıştır; resmî bir ölçek ya da çeviri değildir.'),
-      el('p', { class: 'ikincil' }, 'Sonuç bu cihazda durur. İnternet gerekmez, hiçbir yere gönderilmez; yalnız sen bir özet bağlantısı hazırlarsan o özete girer.')
+      el('p', 'Altı ilgi alanı (RIASEC), ABD Çalışma Bakanlığı’nın O*NET Mini Interest Profiler’ından esinlenir.'),
+      el('p', 'Maddeler sade Türkçeyle yeniden yazılmıştır; resmî bir ölçek ya da çeviri değildir.'),
+      el('p', { class: 'ikincil' }, 'Sonuç bu cihazda durur; yalnız sen özet bağlantısı hazırlarsan o özete girer.')
     ]);
   }
 

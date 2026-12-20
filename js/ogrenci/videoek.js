@@ -143,7 +143,7 @@
           } }, ui.simge('cop'))));
       });
       liste.hidden = !N.length;
-      bos.hidden = !!N.length; bos.textContent = 'Henüz not yok. Önemli bir yere geldiğinde dakikasını ve tek cümlelik notunu yaz; sonra o dakikayı kolayca bulursun.';
+      bos.hidden = !!N.length; bos.textContent = 'Henüz not yok. Önemli yerin dakikasını ve tek cümlelik notunu yaz; sonra kolay bulursun.';
       var dolu = N.length >= NOT_SINIR;
       form.hidden = dolu;
       if (dolu) hata.textContent = '';

@@ -8,7 +8,8 @@
   var CM = window.CM = window.CM || {};
   var ui = CM.ui, el = ui.el, V = CM.veri, K = V.kisi;
 
-  var KILIT_NOT = 'Şifre dosyaları şifrelemez; kayıtların bu cihazın tarayıcısında durur. Şifre, masayı açarken kardeşinin ya da bir başkasının yanlışlıkla bakmasını engeller. Gerçek gizlilik için cihazının ekran kilidini de kullan. Şifreni unutursan geri getirilemez; bu yüzden yedek almayı unutma.';
+  var KILIT_NOT = 'Şifre yalnız masayı açarken sorulur. Unutursan geri getirilemez; yedek al.';
+  var KILIT_AYRINTI = 'Şifre dosyaları şifrelemez; kayıtların bu cihazın tarayıcısında durur. Şifre, kardeşinin ya da bir başkasının yanlışlıkla bakmasını engeller. Gerçek gizlilik için cihazının ekran kilidini de kullan.';
   var BASIT = 'Bu şifre kolay tahmin edilir; başka bir şifre seç.';
 
   /* Kapı tercihleri (yalnız bu cihazda, profil kayıtlarının dışında):
@@ -87,7 +88,7 @@
     if (adG) adG.addEventListener('input', function () { hata.textContent = ''; });
     var pen = ui.pencere({
       baslik: o.baslik, kapatilabilir: !o.zorunlu,
-      icerik: [o.not ? el('p', o.not) : null, adG ? ui.alan('Adın', adG, o.zorunlu ? { ipucu: 'Bu cihazda masanın adı olur; paylaştığın özette de görünür.' } : undefined) : null, mev ? ui.alan('Şimdiki şifre', mev) : null, ui.alan(o.mevcut ? 'Yeni şifre (4 rakam)' : 'Şifre (4 rakam)', a), ui.alan('Şifreyi tekrar yaz', b), hata, o.kisa ? null : ui.bilgi(KILIT_NOT, 'uyari')],
+      icerik: [o.not ? (typeof o.not === 'string' ? el('p', o.not) : ui.neden(o.not[0], o.not[1], { ad: o.not[2] })) : null, adG ? ui.alan('Adın', adG, o.zorunlu ? { ipucu: 'Bu cihazda masanın adı olur; paylaştığın özette de görünür.' } : undefined) : null, mev ? ui.alan('Şimdiki şifre', mev) : null, ui.alan(o.mevcut ? 'Yeni şifre (4 rakam)' : 'Şifre (4 rakam)', a), ui.alan('Şifreyi tekrar yaz', b), hata, o.kisa ? null : ui.bilgi(ui.neden(KILIT_NOT, KILIT_AYRINTI), 'uyari')],
       eylemler: [o.zorunlu ? null : { ad: 'Vazgeç', tur: 'ikinci', deger: false }, o.geri ? { ad: 'Geri', tur: 'ikinci', tikla: function () { o.geri(); return false; } } : null, { ad: o.zorunlu ? 'Masamı aç' : 'Tamam', tur: 'ana', tikla: function () {
         function git() {
           var h = yeniSifreHata(a.value, b.value);
@@ -147,7 +148,7 @@
     return sifreBelirle({ zorunlu: true, kisa: true, ad: (a && a.ad) || '',
       geri: ilkKurulum ? function () { try { window.location.assign(window.location.pathname + '?tanitim'); } catch (e) { /* yok say */ } } : null,
       baslik: bagla ? 'Önce bu cihazda masanı kur' : 'Masanı kur',
-      not: bagla ? 'Adını ve 4 haneli bir şifre yaz; sonra diğer cihazındaki masan buraya gelir.' : 'Masan yalnız senin için açılsın: adını ve 4 haneli bir şifre yaz. Şifreni unutursan kayıtlarını yalnız yedekten ya da eşitlediğin diğer cihazından geri alabilirsin.',
+      not: bagla ? 'Adını ve 4 haneli bir şifre yaz; sonra diğer cihazındaki masan buraya gelir.' : ['Adını ve 4 haneli bir şifre yaz; masan yalnız senin için açılır.', 'Şifreni unutursan kayıtlarını yalnız yedekten ya da eşitlediğin diğer cihazından geri alabilirsin.', 'Şifremi unutursam'],
       tamam: function (s, ad) {
         return K.temelKoru(ad, s).then(function (r) {
           if (r.hata) return r;
@@ -297,7 +298,7 @@
             } }] });
         }
         function sil() {
-          ui.onayla({ baslik: 'Profil silinsin mi?', metin: '“' + p.ad + '” profili ve bu profilin bütün kayıtları bu cihazdan kalıcı olarak silinir. Yedek dosyan varsa sonra yedekten geri yükleyebilirsin. Diğer profillere dokunulmaz.', evet: 'Profili ve kayıtlarını sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (e) {
+          ui.onayla({ baslik: 'Profil silinsin mi?', metin: ui.neden('“' + p.ad + '” profili ve kayıtları bu cihazdan kalıcı silinir. Yedeğin yoksa geri gelmez.', 'Yedek dosyan varsa sonra yedekten geri yükleyebilirsin. Diğer profillere dokunulmaz.'), evet: 'Profili ve kayıtlarını sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (e) {
             if (!e) return;
             K.sil(p.id).then(function (r) {
               if (r.hata) { ui.bildir(r.hata, { tur: 'uyari' }); return; }
@@ -355,7 +356,7 @@
     ui.pencere({
       baslik: 'Profil ekle',
       icerik: [
-        ilk ? ui.bilgi('Şu anki kayıtların ilk profilde olduğu gibi kalır; hiçbiri silinmez ya da taşınmaz. Yeni profil boş başlar ve ikisi birbirini görmez. Her profil şifreyle açılır.', 'iyi') : null,
+        ilk ? ui.bilgi(ui.neden('Şu anki kayıtların ilk profilde aynen kalır; hiçbiri silinmez.', 'Yeni profil boş başlar; ikisi birbirini görmez. Her profil şifreyle açılır.', { ad: 'Ayrıntı' }), 'iyi') : null,
         ilk ? ui.alan('Şu anki kayıtlarının profil adı', ilkAd) : null,
         ilk ? ui.alan('Bu profilin şifresi (4 rakam)', s1) : null,
         ilk ? ui.alan('Bu şifreyi tekrar yaz', s1b) : null,
@@ -385,7 +386,7 @@
   }
   function sil(p) {
     function onay() {
-      ui.onayla({ baslik: '“' + p.ad + '” profili silinsin mi?', metin: 'Bu profilin bütün kayıtları (çalışma süreleri, testler, yanlış defteri ve fotoğrafları, notlar, mektuplar, ayarlar) bu cihazdan kalıcı olarak silinir. Başka bir yerde kopyası yoksa geri getirilemez. Diğer profillere dokunulmaz.', evet: 'Profili ve kayıtlarını sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (e) {
+      ui.onayla({ baslik: '“' + p.ad + '” profili silinsin mi?', metin: ui.neden('Bu profilin bütün kayıtları bu cihazdan kalıcı silinir. Başka yerde kopyası yoksa geri gelmez.', 'Çalışma süreleri, testler, yanlış defteri ve fotoğrafları, notlar, mektuplar ve ayarlar silinir. Diğer profillere dokunulmaz.', { ad: 'Neler silinir?' }), evet: 'Profili ve kayıtlarını sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (e) {
         if (!e) return;
         K.sil(p.id).then(function (r) { if (r.hata) ui.bildir(r.hata, { tur: 'uyari' }); else { ui.bildir('Profil silindi.'); CM.ekran.yenile(); } });
       });
@@ -494,7 +495,7 @@
     var L = K.liste();
     var k = el('section', { class: 'kart', id: 'bolum-profiller', 'aria-label': 'Bu cihazdaki profiller' }, ui.baslik('kisi', 'Bu cihazdaki profiller', { tabindex: '-1' }));
     if (!L.length) {
-      k.appendChild(el('p', 'Şu an bu cihazda tek kişi var. Kardeşin de kullanacaksa her biriniz için ayrı profil aç: kayıtlar, plan, yanlış defteri, soru fotoğrafları ve mektuplar birbirinden ayrı durur; profiller birbirini görmez. Her profil kendi şifresiyle açılır.'));
+      k.appendChild(ui.neden('Bu cihazda tek kişi var; kardeşin de kullanacaksa ona ayrı profil aç.', 'Kayıtlar, plan, yanlış defteri, soru fotoğrafları ve mektuplar profiller arasında ayrı durur; profiller birbirini görmez. Her profil kendi şifresiyle açılır.', { ad: 'Ayrıntı' }));
       k.appendChild(el('p', { class: 'ikincil' }, 'Profil eklemek şu anki kayıtlarına dokunmaz; onlar “ilk profil” olarak aynen kalır.'));
       k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Profil ekle', { tur: 'ana', simge: 'arti', tikla: ekle })));
       return k;
@@ -514,9 +515,9 @@
     });
     k.appendChild(ul);
     k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Profil ekle', { tur: 'ikinci', simge: 'arti', tikla: ekle }), ui.dugme('Profil değiştir', { tur: 'ana', simge: 'kisi', tikla: function () { try { window.sessionStorage.setItem(LISTE_ISTE, '1'); } catch (e) { /* yok say */ } K.degistir(); } })));
-    k.appendChild(el('p', { class: 'ikincil' }, 'Yedek al, yedekten geri yükle ve “Tüm verimi sil” yalnız şu an açık profilin kayıtlarını kapsar; her profil kendi yedeğini almalı. Açık profili silmek için önce başka profile geç.'));
+    k.appendChild(ui.neden('Yedek ve silme yalnız açık profili kapsar.', 'Her profil kendi yedeğini almalı. Açık profili silmek için önce başka profile geç.', { ad: 'Ayrıntı' }));
     k.appendChild(otoKart());
-    k.appendChild(ui.bilgi(KILIT_NOT, 'uyari'));
+    k.appendChild(ui.bilgi(ui.neden(KILIT_NOT, KILIT_AYRINTI), 'uyari'));
     return k;
   }
 
@@ -571,7 +572,7 @@
   function otoKart() {
     var sel = el('select', { class: 'girdi', id: 'otoKilitSec', 'aria-label': 'Otomatik kilit süresi' }, OTO_SECENEK.map(function (n) { return el('option', { value: String(n), selected: n === otoDk() }, otoAd(n)); }));
     sel.addEventListener('change', function () { otoYaz(+sel.value); sonEtki = Date.now(); ui.bildir('Otomatik kilit ' + (+sel.value === 60 ? '1 saat.' : sel.value + ' dakika.')); });
-    return el('div', { class: 'kk-oto' }, ui.alan('Otomatik kilit', sel, { ipucu: 'Masaya bu kadar süre dokunmazsan ya da başka uygulamaya geçip 5 dakika dönmezsen profil yeniden şifre ister. Odak sayacı çalışırken ve video oynarken kilitlenmez.' }));
+    return el('div', { class: 'kk-oto' }, ui.alan('Otomatik kilit', sel, { ipucu: 'Süre dolunca ya da 5 dakika başka uygulamada kalınca şifre sorulur; odak ve video sırasında sorulmaz.' }));
   }
 
   /* ---------- üst çubukta kim açık ---------- */

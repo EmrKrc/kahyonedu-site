@@ -104,7 +104,7 @@
     }
     if (ayar.gunlukDk > tavan) notlar.push('Öneride bir güne en çok ' + T.dkYaz(tavan) + ' yazdım' + (lgs ? '; okul ve ödevin yanında bu yaşta daha fazlası yorucu olur' : '') + '. İstersen sonra elle artırabilirsin.');
     if (din.length) notlar.push('Dinlenme günlerin (' + din.map(function (g) { return T.GUN[g]; }).join(', ') + ') boş bırakıldı.');
-    if (CM.disders && SIRA.some(function (g) { return CM.disders.sablonDk(g) > 0; })) notlar.push('Dışarıdan dersin olduğu günlerde çalışma süresi, ders süresi kadar azaltıldı; dersin kendisi çalışma süresine sayılmaz.');
+    if (CM.disders && SIRA.some(function (g) { return CM.disders.sablonDk(g) > 0; })) notlar.push('Dışarıdan dersin olan günlerde çalışma süresi, ders süresi kadar azaltıldı; ders çalışma süresine sayılmaz.');
     if (SIRA.some(function (g) { return sinir(g) != null && din.indexOf(g) < 0; })) notlar.push('Müsait olmadığını söylediğin günlerde sınırın aşılmadı.');
     if (VR('oneriNotu') && CM.vardiya.oneriNotu()) notlar.push(CM.vardiya.oneriNotu());
     notlar.push('Plan yalnız çalışma süresini sayar. Bloklar arasına ' + (lgs ? '10' : '10–15') + ' dakika mola koy.');
@@ -217,7 +217,7 @@
     var u = uyarlaHesap();
     var icerik;
     if (!u.ekler.length) {
-      icerik = [el('p', u.eksik.length ? 'Geçen günlerden kalan süre var ama haftanın kalan günlerinde yer yok. Sorun değil; yeni hafta Pazartesi başlar.' : 'Haftanın geçen günlerinde planından geride kalan bir ders yok.')];
+      icerik = [el('p', u.eksik.length ? 'Kalan süre var ama bu haftada yer yok; yeni hafta Pazartesi başlar.' : 'Haftanın geçen günlerinde planından geride kalan bir ders yok.')];
     } else {
       icerik = [
         ui.neden('Yapılamayan süre, kalan günlere küçük bloklar olarak eklenir.', 'Şablonun değişmez; bu bloklar yalnız bu hafta geçerlidir.', { ad: 'Şablonum değişir mi?' }),

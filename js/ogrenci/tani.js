@@ -108,7 +108,7 @@
         return el('li', el('span', { class: 'tn-dis-simge' }, ui.simge(x.simge, { boyut: 20 })),
           el('div', el('b', x.ad), el('small', x.adres), el('span', x.neden)));
       })),
-      ui.neden(null, 'Resmî kurum bağlantıları yeni sekmede açılır; masa o sitelere senin hakkında bilgi göndermez. Ayarlar’daki ağ göstergesi, bu oturumda hangi adrese kaç istek gittiğini sayıyla gösterir.', { ad: 'Emin olmak istersen' }),
+      ui.neden(null, 'Resmî kurum bağlantıları yeni sekmede açılır; masa o sitelere senin hakkında bilgi göndermez. Ayarlar’daki ağ göstergesi hangi adrese kaç istek gittiğini sayıyla gösterir.', { ad: 'Emin olmak istersen' }),
       el('div', { class: 'dugmeler' }, ui.dugme('Ağ göstergesini aç', { tur: 'ikinci', sinif: 'kucuk', simge: 'ayar', tikla: function () { CM.ekran.git('ayarlar'); } })));
   }
 

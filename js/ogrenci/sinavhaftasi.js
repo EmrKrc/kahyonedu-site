@@ -33,27 +33,27 @@
     yks: {
       kurum: 'ÖSYM', belge: '2026 YKS Başvuru Kılavuzu',
       maddeler: [
-        { id: 'belge', m: 'Sınava Giriş Belgesi: sınavın ilgili oturumuna ait çıktıyı (renkli ya da siyah-beyaz) yanında bulundur; üzerinde fotoğrafın görünmesi zorunlu. ais.osym.gov.tr adresinden, sınavdan yaklaşık 10 gün önce başlayarak T.C. kimlik numarası ve şifrenle edinilir. Çıktıya yazı, resim ya da işaret ekleme; eklenirse sınav geçersiz sayılır.', k: 'madde 3.2' },
-        { id: 'kimlik', m: 'Fotoğraflı kimlik belgesinin aslı: fotoğraflı nüfus cüzdanı, fotoğraflı T.C. Kimlik Kartı ya da geçerlilik süresi dolmamış fotoğraflı pasaport. Başka hangi belgelerin kabul edildiği kılavuzda yazar. Belgelerden biri eksikse sınava alınmazsın. Yüzün kimlik tespitine uygun, açık olmalı.', k: 'madde 3.2 ve 3.4' },
-        { id: 'esya', m: 'Yanına eşya alma: sınav binalarında eşya emanete alınmaz. Çanta, cüzdan, cep telefonu, her türlü saat, kulaklık, takı ve elektronik ya da mekanik cihazlar yasaktır; girişte üst arama yapılır. Sade, metal aksesuarsız bir kıyafet önerilir.', k: 'madde 3.3' },
-        { id: 'kalem', m: 'Kalem, silgi ve kalemtıraşı ÖSYM verir; kendi kalem, silgi ve kalemtıraşını getirme, yasaktır.', k: 'madde 3.2 ve 3.3' },
-        { id: 'su', m: 'Su: yalnız bandajı çıkarılmış şeffaf pet şişe içinde su getirebilirsin; başka yiyecek ve içecek yasaktır.', k: 'madde 3.2 ve 3.3' },
-        { id: 'zaman', m: 'Zaman: sınav binasının kapısında sınav saatinden en az 1 saat önce hazır ol. Sabah oturumunda saat 10.00’dan sonra binaya alınmazsın; cevaplama süresi başladıktan sonra da salona alınmazsın (TYT ve AYT sabahı 10.15’te başlar).', k: 'madde 3.3 ve 3.4' },
-        { id: 'cikis', m: 'Çıkış: sınav evrakı dağıtıldıktan sonra TYT’de ilk 120, AYT’de ilk 135, YDT’de ilk 90 dakika dolmadan ve sınavın son 15 dakikasında salondan çıkamazsın; tuvalet de dâhil. Çıkan aday salona geri alınmaz.', k: 'madde 3.4' },
-        { id: 'yer', m: 'Sınava gireceğin binayı ve adresini önceden gidip görmen, sınav günü sana kolaylık sağlar (kılavuzun önerisi). Giriş belgesinde yazan salon dışında bir yerde sınava giremezsin.', k: 'madde 3.2' }
+        { id: 'belge', b: 'Sınava giriş belgesi', m: 'Sınava Giriş Belgesi: sınavın ilgili oturumuna ait çıktıyı (renkli ya da siyah-beyaz) yanında bulundur; üzerinde fotoğrafın görünmesi zorunlu. ais.osym.gov.tr adresinden, sınavdan yaklaşık 10 gün önce başlayarak T.C. kimlik numarası ve şifrenle edinilir. Çıktıya yazı, resim ya da işaret ekleme; eklenirse sınav geçersiz sayılır.', k: 'madde 3.2' },
+        { id: 'kimlik', b: 'Kimlik belgesi', m: 'Fotoğraflı kimlik belgesinin aslı: fotoğraflı nüfus cüzdanı, fotoğraflı T.C. Kimlik Kartı ya da geçerlilik süresi dolmamış fotoğraflı pasaport. Başka hangi belgelerin kabul edildiği kılavuzda yazar. Belgelerden biri eksikse sınava alınmazsın. Yüzün kimlik tespitine uygun, açık olmalı.', k: 'madde 3.2 ve 3.4' },
+        { id: 'esya', b: 'Yasak eşyalar', m: 'Yanına eşya alma: sınav binalarında eşya emanete alınmaz. Çanta, cüzdan, cep telefonu, her türlü saat, kulaklık, takı ve elektronik ya da mekanik cihazlar yasaktır; girişte üst arama yapılır. Sade, metal aksesuarsız bir kıyafet önerilir.', k: 'madde 3.3' },
+        { id: 'kalem', b: 'Kalem', m: 'Kalem, silgi ve kalemtıraşı ÖSYM verir; kendi kalem, silgi ve kalemtıraşını getirme, yasaktır.', k: 'madde 3.2 ve 3.3' },
+        { id: 'su', b: 'Su', m: 'Su: yalnız bandajı çıkarılmış şeffaf pet şişe içinde su getirebilirsin; başka yiyecek ve içecek yasaktır.', k: 'madde 3.2 ve 3.3' },
+        { id: 'zaman', b: 'Zaman', m: 'Zaman: sınav binasının kapısında sınav saatinden en az 1 saat önce hazır ol. Sabah oturumunda saat 10.00’dan sonra binaya alınmazsın; cevaplama süresi başladıktan sonra da salona alınmazsın (TYT ve AYT sabahı 10.15’te başlar).', k: 'madde 3.3 ve 3.4' },
+        { id: 'cikis', b: 'Çıkış', m: 'Çıkış: sınav evrakı dağıtıldıktan sonra TYT’de ilk 120, AYT’de ilk 135, YDT’de ilk 90 dakika dolmadan ve sınavın son 15 dakikasında salondan çıkamazsın; tuvalet de dâhil. Çıkan aday salona geri alınmaz.', k: 'madde 3.4' },
+        { id: 'yer', b: 'Sınav yeri', m: 'Sınava gireceğin binayı ve adresini önceden gidip görmen, sınav günü sana kolaylık sağlar (kılavuzun önerisi). Giriş belgesinde yazan salon dışında bir yerde sınava giremezsin.', k: 'madde 3.2' }
       ]
     },
     lgs: {
       kurum: 'MEB', belge: '2026 LGS Merkezî Sınav Başvuru ve Uygulama Kılavuzu',
       maddeler: [
-        { id: 'belge', m: 'Fotoğraflı, onaylı sınav giriş belgen yanında olsun. Geçerli kimlik belgesiyle birlikte yoksa sınava alınmazsın.', k: 'madde 10.d' },
-        { id: 'kimlik', m: 'Geçerli kimlik belgesi: süresi dolmamış T.C. kimlik numaralı nüfus cüzdanı, T.C. kimlik kartı ya da pasaport. Nüfus müdürlüğünden alınan fotoğraflı, barkodlu-karekodlu geçici kimlik belgesiyle de sınava girilebilir. Diğer kabul edilen belgeler kılavuzda yazar.', k: 'madde 10.d' },
-        { id: 'kalem', m: 'Kalem: kalemtıraş, leke bırakmayan yumuşak bir silgi ve en az iki adet koyu siyah, yumuşak kurşun kalem getir. (YKS gibi ÖSYM sınavlarında kalem verilir; LGS’de öğrenci getirir.)', k: 'madde 10.d' },
-        { id: 'zaman', m: 'Zaman: sınava girdiğin binada en geç 09.00’da hazır ol (2026’da birinci oturum 09.30’da, ikinci oturum 11.30’da başladı). Sınavın ilk 15 dakikası içinde gelirsen alınırsın ama ek süre verilmez; 15 dakikadan sonra gelen alınmaz.', k: 'madde 10.a, 10.d ve 10.f' },
-        { id: 'esya', m: 'Yasak eşyalar: cep telefonu, her türlü saat, çanta, cüzdan, kulaklık ve kablosuz cihaz, takılar, kalemlik, kitap, defter ve ders notu, yiyecek ve içecek. Sınav anında yanında bulunursa sınavın geçersiz sayılır. İzin verilen bazı küçük eşyaların (ulaşım kartı, kâğıt para, anahtarlıksız basit anahtar, şeffaf numaralı gözlük gibi) tam listesi kılavuzda yazar.', k: 'madde 10.e' },
-        { id: 'su', m: 'Su: yalnız bandajı çıkarılmış şeffaf pet şişe içinde su getirebilirsin.', k: 'madde 10.e' },
-        { id: 'cikis', m: 'Çıkış: sınavın ilk 30 ve son 15 dakikasında salondan çıkamazsın.', k: 'madde 10.f' },
-        { id: 'yer', m: 'Giriş belgende yazan salonda ve sıra numaranda otur.', k: 'madde 10.g' }
+        { id: 'belge', b: 'Sınava giriş belgesi', m: 'Fotoğraflı, onaylı sınav giriş belgen yanında olsun. Geçerli kimlik belgesiyle birlikte yoksa sınava alınmazsın.', k: 'madde 10.d' },
+        { id: 'kimlik', b: 'Kimlik belgesi', m: 'Geçerli kimlik belgesi: süresi dolmamış T.C. kimlik numaralı nüfus cüzdanı, T.C. kimlik kartı ya da pasaport. Nüfus müdürlüğünden alınan fotoğraflı, barkodlu-karekodlu geçici kimlik belgesiyle de sınava girilebilir. Diğer kabul edilen belgeler kılavuzda yazar.', k: 'madde 10.d' },
+        { id: 'kalem', b: 'Kalem', m: 'Kalem: kalemtıraş, leke bırakmayan yumuşak bir silgi ve en az iki adet koyu siyah, yumuşak kurşun kalem getir. (YKS gibi ÖSYM sınavlarında kalem verilir; LGS’de öğrenci getirir.)', k: 'madde 10.d' },
+        { id: 'zaman', b: 'Zaman', m: 'Zaman: sınava girdiğin binada en geç 09.00’da hazır ol (2026’da birinci oturum 09.30’da, ikinci oturum 11.30’da başladı). Sınavın ilk 15 dakikası içinde gelirsen alınırsın ama ek süre verilmez; 15 dakikadan sonra gelen alınmaz.', k: 'madde 10.a, 10.d ve 10.f' },
+        { id: 'esya', b: 'Yasak eşyalar', m: 'Yasak eşyalar: cep telefonu, her türlü saat, çanta, cüzdan, kulaklık ve kablosuz cihaz, takılar, kalemlik, kitap, defter ve ders notu, yiyecek ve içecek. Sınav anında yanında bulunursa sınavın geçersiz sayılır. İzin verilen bazı küçük eşyaların (ulaşım kartı, kâğıt para, anahtarlıksız basit anahtar, şeffaf numaralı gözlük gibi) tam listesi kılavuzda yazar.', k: 'madde 10.e' },
+        { id: 'su', b: 'Su', m: 'Su: yalnız bandajı çıkarılmış şeffaf pet şişe içinde su getirebilirsin.', k: 'madde 10.e' },
+        { id: 'cikis', b: 'Çıkış', m: 'Çıkış: sınavın ilk 30 ve son 15 dakikasında salondan çıkamazsın.', k: 'madde 10.f' },
+        { id: 'yer', b: 'Sınav yeri', m: 'Giriş belgende yazan salonda ve sıra numaranda otur.', k: 'madde 10.g' }
       ]
     }
   };
@@ -79,9 +79,10 @@
     var kk = ui.kart(bas,
       el('p', 'Hazır olduğunu işaretle; işaretlerin yalnız bu cihazda durur.'),
       ui.liste(K.maddeler.map(function (m) {
-        return { anahtar: m.id, simge: GUN_SIMGE[m.id] || 'tik', metin: m.m, alt: 'Kaynak: ' + K.kurum + ', ' + K.belge + ', ' + m.k + ' · son kontrol: ' + SON_KONTROL };
+        return { anahtar: m.id, simge: GUN_SIMGE[m.id] || 'tik', metin: m.b || m.m,
+          ayrinti: { ad: 'Kuralın tamamı', icerik: el('div', el('p', m.m), el('p', { class: 'ikincil' }, 'Kaynak: ' + K.kurum + ', ' + K.belge + ', ' + m.k + ' · son kontrol: ' + SON_KONTROL)) } };
       }), { ilerleme: true, etiket: 'Sınav günü listesi', isaretli: sec, degisti: function (id, acik) { isaretKoy(pr, id, acik); } }),
-      ui.kutu('resmi', 'Geçerli olan her zaman kılavuzdur', 'Bu kurallar ' + K.belge + 'ndan okunarak yazıldı (son kontrol: ' + SON_KONTROL + ').', { neden: 'Kılavuz her yıl yenilenir; bu yılın kılavuzu yayımlanınca kuralları yeniden kontrol edeceğiz. Burada eksik ya da farklı bir şey olabilir; sınavdan önce kılavuzu sen de oku.' }),
+      ui.kutu('resmi', 'Geçerli olan her zaman kılavuzdur', 'Bu kurallar ' + K.belge + 'ndan okunarak yazıldı (son kontrol: ' + SON_KONTROL + ').', { neden: 'Kılavuz her yıl yenilenir. Burada eksik ya da farklı bir şey olabilir; sınavdan önce kılavuzu sen de oku.' }),
       kilavuz,
       CM.oneriAc ? el('div', { class: 'dugmeler' }, ui.dugme('Yanlış ya da eksik bir bilgi mi var?', { tur: 'sade', simge: 'bilgi', tikla: CM.oneriAc })) : null);
     kk.classList.add('parcali');   // uzun liste iki sütun arasında bölünebilir (sütunlar dengeli kalsın)

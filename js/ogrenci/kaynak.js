@@ -256,7 +256,7 @@
     if (d.yeni) {
       var id = V.kimlik();
       return V.foto.koy(id, d.yeni).then(function (ok) {
-        if (!ok) { hata.textContent = 'Fotoğraf saklanamadı (cihazda yer kalmamış olabilir). Fotoğrafsız kaydedebilir ya da yer açıp yeniden deneyebilirsin.'; return false; }
+        if (!ok) { hata.textContent = 'Fotoğraf saklanamadı; yer kalmamış olabilir. Fotoğrafsız kaydet ya da yer açıp yeniden dene.'; return false; }
         return { kimlik: id, sil: mevcut || null };
       });
     }
@@ -379,7 +379,7 @@
     } });
     ui.pencere({
       baslik: yeni ? 'Kaynak ekle' : 'Kaynağı düzelt', genis: true,
-      icerik: [not ? ui.bilgi(not) : null, ui.alan('Kaynağın adı', ad, { ipucu: 'Test kaydı girerken aynı kaynağı seçersen ilerleme kendiliğinden dolar; sonradan adı değiştirsen de bağ kopmaz.' }),
+      icerik: [not ? ui.bilgi(not) : null, ui.alan('Kaynağın adı', ad, { ipucu: 'Test kaydında bu kaynağı seçersen ilerleme kendiliğinden dolar; adı değişse bağ kopmaz.' }),
         ui.alan('Ders (isteğe bağlı)', ders), ui.alan('İlerleme neyle sayılır', birim), ui.alan('Toplam', toplam),
         ekstra.length ? ui.akordeon('Fotoğraf ve ayrıntılar (isteğe bağlı)', ekstra, { acik: !yeni && !!(k.kapak || k.icFoto || k.elle > 0 || icindekiler.length) }) : null, hata],
       eylemler: eylemler

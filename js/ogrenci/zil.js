@@ -197,7 +197,7 @@
     kok.appendChild(el('h3', { class: 'zil-baslik' }, 'Telefona bildirim'));
     var ios = iosMu();
     if (ios && !anaEkranda()) {
-      kok.appendChild(el('p', 'iPhone ve iPad’de bildirim yalnız ana ekrana eklenmiş masada çalışır. Önce Safari’de Paylaş düğmesine dokun, “Ana Ekrana Ekle”yi seç; sonra masayı ana ekrandaki simgeden aç ve buraya yeniden gel.'));
+      kok.appendChild(ui.neden('iPhone’da bildirim için önce masayı ana ekrana ekle.', 'Bildirim yalnız ana ekrana eklenmiş masada çalışır. Safari’de Paylaş düğmesine dokun, “Ana Ekrana Ekle”yi seç; sonra masayı ana ekrandaki simgeden aç ve buraya yeniden gel.', { ad: 'Nasıl?' }));
       return kok;
     }
     if (!desteklenir()) {

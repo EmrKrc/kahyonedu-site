@@ -151,7 +151,7 @@
     var lIzl = ui.sayiAlani({ deger: v && listeMi(v) ? (v.izlenenSay || 0) : 0, min: 0, max: 2000, adim: 1, etiket: 'İzlediğin video', birim: 'video' });
 
     /* çok bağlantı */
-    var tAlan = ui.metinAlani({ satir: 6, en: 60000, yer: 'Bağlantıları buraya yapıştır: her satıra bir tane ya da karışık bir metin; YouTube bağlantıları içinden ayıklanır.' });
+    var tAlan = ui.metinAlani({ satir: 6, en: 60000, yer: 'Bağlantıları yapıştır; YouTube bağlantıları metnin içinden ayıklanır.' });
     var tAd = ui.girdi({ en: 60, yer: 'ör. AYT Fizik kampı', list: dlId });
     var tSonuc = el('p', { class: 'ikincil rakam', role: 'status' });
     var bulunan = { videolar: [], listeler: [] };
@@ -167,8 +167,8 @@
     /* tek video bağlantısı bir oynatma listesiyse yol göster */
     function adresDenetle() {
       var c = adresCoz(adres.value);
-      if (c && c.yt && !c.yt.id && c.yt.liste) { adresNot.hidden = false; adresNot.textContent = 'Bu bir oynatma listesi bağlantısı. Listeyi tek seferde eklemek için yukarıdan “Oynatma listesi”ni seç; bağlantı oraya taşınır.'; }
-      else if (c && c.yt && c.yt.id && c.yt.liste) { adresNot.hidden = false; adresNot.textContent = 'Bu video bir oynatma listesinin içinde. Yalnız bu videoyu ekliyorsun; listenin tamamı için “Oynatma listesi”ni seç.'; }
+      if (c && c.yt && !c.yt.id && c.yt.liste) { adresNot.hidden = false; adresNot.textContent = 'Bu bir liste bağlantısı. Tek seferde eklemek için yukarıdan “Oynatma listesi”ni seç.'; }
+      else if (c && c.yt && c.yt.id && c.yt.liste) { adresNot.hidden = false; adresNot.textContent = 'Video bir listenin içinde; yalnız bu videoyu ekliyorsun. Tamamı için “Oynatma listesi”ni seç.'; }
       else adresNot.hidden = true;
     }
     adres.addEventListener('input', adresDenetle); adresDenetle();
@@ -310,7 +310,7 @@
         hizli,
         el('label', { class: 'vd-onay' }, bitti, el('span', 'Bu videoyu bitirdim')),
         CM.bugun && CM.bugun.sureEkle ? el('label', { class: 'vd-onay' }, sure, sureMetin) : null,
-        CM.bugun && CM.bugun.sureEkle ? el('p', { class: 'ikincil' }, 'İşaretlersen kaydettikten sonra süre penceresi açılır; dakikayı orada düzeltebilirsin (hızlı izlediysen ya da ara verdiysen).') : null),
+        CM.bugun && CM.bugun.sureEkle ? el('p', { class: 'ikincil' }, 'İşaretlersen kayıttan sonra süre penceresi açılır; dakikayı orada düzeltebilirsin.') : null),
       eylemler: [{ ad: oynaticidan ? 'Değiştirme' : 'Vazgeç' }, { ad: 'Kaydet', tur: 'ana', tikla: kaydet }]
     });
   }
@@ -442,7 +442,7 @@
       baslik: 'Video burada oynatılsın mı?',
       icerik: el('div', { class: 'yigin' },
         ui.bilgi('Bu video YouTube’dan yüklenir; YouTube bu sırada cihazınla bağlantı kurar.', 'uyari'),
-        el('p', 'Masadayım kendiliğinden hiçbir dış adrese bağlanmaz. Onaylarsan yalnız bu oynatıcı YouTube’a bağlanır; istemezsen videoyu yeni sekmede de açabilirsin.'),
+        ui.neden('Onaylarsan yalnız bu oynatıcı YouTube’a bağlanır; istemezsen yeni sekmede aç.', 'Masadayım kendiliğinden hiçbir dış adrese bağlanmaz.', { ad: 'Neden soruyoruz?' }),
         el('label', { class: 'vd-onay' }, sorma, el('span', 'Öbür videolarda bir daha sorma'))),
       eylemler: [{ ad: 'Vazgeç' }, { ad: 'Burada oynat', tur: 'ana', tikla: function () {
         var is = sorma.checked ? V.degistir('ayarlar', function (a) { a.videoGomOnay = true; }, {}) : guncelle(v.id, function (x) { x.gomOnay = true; });
@@ -602,7 +602,7 @@
       kap.appendChild(el('div', { class: 'dugmeler' },
         ui.dugme('Oynatma listesi ekle', { tur: 'ikinci', simge: 'video', tikla: function () { videoPencere(null, 'liste'); } }),
         ui.dugme('Çok bağlantı ekle', { tur: 'ikinci', simge: 'arti', tikla: function () { videoPencere(null, 'toplu'); } })));
-      kap.appendChild(el('p', { class: 'ikincil' }, 'Video adreslerin yalnız bu cihazda durur; veli ve öğretmen paylaşımına girmez. Videolar, sen açana kadar hiçbir dış adrese bağlanmaz.'));
+      kap.appendChild(ui.neden('Video adreslerin yalnız bu cihazda durur; paylaşıma girmez.', 'Videolar, sen açana kadar hiçbir dış adrese bağlanmaz.', { ad: 'Ayrıntı' }));
       return;
     }
     /* özet + süzgeç (ders · kaynak) */
@@ -666,7 +666,7 @@
           k && hepsi.length > 1 ? ui.dugme('Listeyi sil', { tur: 'sade', sinif: 'kucuk', simge: 'cop', tikla: function () { grubuSil(k); } }) : null) : null));
     });
     if (!gosterilen && !G.length) kap.appendChild(ui.kart(null, el('p', 'Bu süzgeçte video yok.')));
-    kap.appendChild(el('p', { class: 'ikincil' }, 'Video adreslerin yalnız bu cihazda durur; veli ve öğretmen paylaşımına girmez. “Aç” düğmeleri dış bağlantıdır, yeni sekmede açılır.' + (gomIzinli() ? ' “Burada oynat” yalnız sen onaylayınca YouTube’a bağlanır; orada izlerken kaldığın yer kendiliğinden yazılır.' : '')));
+    kap.appendChild(ui.neden('Video adreslerin yalnız bu cihazda durur; paylaşıma girmez.', '“Aç” düğmeleri dış bağlantıdır, yeni sekmede açılır.' + (gomIzinli() ? ' “Burada oynat” yalnız sen onaylayınca YouTube’a bağlanır; orada izlerken kaldığın yer kendiliğinden yazılır.' : ''), { ad: 'Ayrıntı' }));
   }
 
   /* Konu süzgeci yalnız o gezinti için geçerlidir: başka ekrana geçilince temizlenir. */

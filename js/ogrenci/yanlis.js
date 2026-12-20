@@ -169,7 +169,7 @@
       if (y.benzerKitap) benzer.dataset.kitap = y.benzerKitap;
       return el('div', { class: 'yigin sik' },
         el('p', { class: 'ikincil' }, em ? 'Bugün: çözümüne bir kez daha bak; neden emin olamadığını bul.' : 'Bugün: doğru çözümü öğren, hatanın nedenini seç.'),
-        ui.alan('Kitabından bu konuya benzer bir soru bul, sayfasını yaz (isteğe bağlı)', el('div', { class: 'yigin sik' }, benzer, kitapKutu), { ipucu: 'Soruyu sen seçersin; masa soru önermez. Kaynak kitaplarımdan seçince adı yazılır, sayfayı sen eklersin. Yarın hem kendi sorunu hem bunu çözebilirsin.' }),
+        ui.alan('Kitabından bu konuya benzer bir soru bul, sayfasını yaz (isteğe bağlı)', el('div', { class: 'yigin sik' }, benzer, kitapKutu), { ipucu: 'Soruyu sen seçersin; masa önermez. Sayfayı sen yaz; yarın ikisini birlikte çözersin.' }),
         ui.dugme(em ? 'Çözümüne baktım' : 'Doğrusunu öğrendim', { tur: 'ana', simge: 'tik', etiket: ad + (em ? ': çözümüne baktım' : ': doğrusunu öğrendim'), tikla: function () {
           var b = benzer.value.replace(/\s+/g, ' ').trim().slice(0, 80);
           isle(y, 'oku', b, CM.kaynak && CM.kaynak.kimlikOku ? CM.kaynak.kimlikOku(benzer, false) : null);
@@ -265,7 +265,7 @@
         if (yeniVeri) {
           var id = V.kimlik();
           return V.foto.koy(id, yeniVeri).then(function (ok) {
-            if (!ok) { hata.textContent = 'Fotoğraf saklanamadı (cihazda yer kalmamış olabilir). Fotoğrafsız kaydedebilir ya da yer açıp yeniden deneyebilirsin.'; return false; }
+            if (!ok) { hata.textContent = 'Fotoğraf saklanamadı; yer kalmamış olabilir. Fotoğrafsız kaydet ya da yer açıp yeniden dene.'; return false; }
             return { id: id, sil: k.foto || null };
           });
         }
@@ -397,13 +397,13 @@
   /* İsteğe bağlı: kaynaklı çalışma ipuçları (Dunlosky ve ark., 2013 derlemesi) */
   function ipucuKart() {
     return ui.akordeon('Kaynaklı çalışma ipuçları', [
-      el('p', 'Dunlosky ve arkadaşları (2013), öğrencilerin sık kullandığı on çalışma yöntemini incelemiş; yararı en iyi gösterilenler şunlar:'),
+      el('p', 'Dunlosky ve arkadaşları (2013) on çalışma yöntemini incelemiş; yararı en iyi gösterilenler:'),
       el('ul', { class: 'madde-liste' },
         el('li', ui.simge('tik', { boyut: 18 }), el('span', el('b', 'Kendini sınamak '), '(kitaba bakmadan hatırlamaya çalışmak, soru çözmek) · yüksek fayda')),
         el('li', ui.simge('tik', { boyut: 18 }), el('span', el('b', 'Aralıklı çalışmak '), '(tekrarı günlere yaymak) · yüksek fayda')),
         el('li', ui.simge('oksag', { boyut: 18 }), el('span', el('b', 'Nedenini sorgulamak ve kendine açıklamak '), '· orta fayda')),
         el('li', ui.simge('oksag', { boyut: 18 }), el('span', el('b', 'Altını çizmek, yeniden okumak, tek başına özet çıkarmak '), '· düşük fayda'))),
-      el('p', { class: 'ikincil' }, 'Kaynak: Dunlosky, Rawson, Marsh, Nathan, Willingham (2013), Psychological Science in the Public Interest 14(1), 4–58. Bu genel bir değerlendirmedir; her öğrenci için aynı sonucu garanti etmez. Dört durak ve tekrar ekranı bu iki yüksek yararlı fikre dayanır.')]);
+      ui.neden(null, 'Dunlosky, Rawson, Marsh, Nathan, Willingham (2013), Psychological Science in the Public Interest 14(1), 4–58. Bu genel bir değerlendirmedir; her öğrenci için aynı sonucu garanti etmez. Dört durak ve tekrar ekranı bu iki yüksek yararlı fikre dayanır.', { ad: 'Kaynak' })]);
   }
 
   /* ════════ Yanlış defteri sekmesi ════════ */
@@ -431,9 +431,9 @@
       ui.neden(null, 'Bilgi eksiği çoksa konuya dön; dikkat ve süre çoksa süre tutarak çözmeyi dene.', { ad: 'Buna göre ne yapmalı?' })));
     var kk = kuralKart(); if (kk) sag.appendChild(kk);
     sag.appendChild(ui.akordeon('Dört durak nasıl çalışır?', [
-      el('p', 'Bir yanlışı bir kez görmek yetmez. Her kayıt dört durakta yeniden önüne gelir: bugün doğrusunu öğrenirsin; 1 gün, 1 hafta ve 1 ay sonra kendi sorunu yeniden çözersin.'),
-      el('p', 'Durakların tarihini FSRS adlı zamanlayıcı ayarlar: rahat çözdüğün soru daha geç, zorlandığın soru daha erken gelir. Yine yanlış yaparsan ya da “tahminle buldum” dersen doğru bile olsa öğrenilmiş sayılmaz; döngü baştan başlar.'),
-      el('p', 'Doğru yapıp emin olamadığın soruyu da ekleyebilirsin (“Doğru ama emin değildim”): aynı duraklardan geçer, yanlış sayılmaz, netin değişmez.'),
+      ui.neden('Her yanlış dört kez önüne gelir: bugün, 1 gün, 1 hafta, 1 ay sonra.', 'Bir yanlışı bir kez görmek yetmez. Bugün doğrusunu öğrenirsin; sonraki üç durakta kendi sorunu yeniden çözersin.', { ad: 'Ayrıntı' }),
+      ui.neden('Rahat çözdüğün geç, zorlandığın erken gelir.', 'Durakların tarihini FSRS adlı zamanlayıcı ayarlar. Yine yanlış yaparsan ya da “tahminle buldum” dersen doğru bile olsa öğrenilmiş sayılmaz; döngü baştan başlar.', { ad: 'Ayrıntı' }),
+      ui.neden('Emin olmadığın doğruyu da ekle; netin değişmez.', '“Doğru ama emin değildim” diye eklediğin soru aynı duraklardan geçer; yanlış sayılmaz.', { ad: 'Ayrıntı' }),
       el('p', { class: 'ikincil' }, 'Masa soruyu çözmez, benzer soru üretmez. Dördüncü durağı da geçince kayıt kapanır.')]));
     sag.appendChild(ipucuKart());
     if (kapali.length) sag.appendChild(ui.akordeon('Kapananlar (' + kapali.length + ')', el('div', { class: 'liste' }, sirala(kapali).slice(0, 100).map(function (k) {

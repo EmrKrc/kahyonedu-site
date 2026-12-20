@@ -760,7 +760,8 @@
       ul.appendChild(el('li', { class: 'ls-oge' }, el('label', { for: id, class: 'ls-etiket' },
         g, el('span', { class: 'ls-kutu', 'aria-hidden': 'true' }, simge('tik', { boyut: 18 })),
         o.simge ? el('span', { class: 'ls-simge' }, simge(o.simge, { boyut: 22 })) : null,
-        el('span', { class: 'ls-metin' }, o.metin, o.alt ? el('small', { class: 'ls-alt' }, o.alt) : null))));
+        el('span', { class: 'ls-metin' }, o.metin, o.alt ? el('small', { class: 'ls-alt' }, o.alt) : null)),
+        o.ayrinti ? el('details', { class: 'kt-neden ls-ayr' }, el('summary', o.ayrinti.ad || 'Ayrıntı', simge('okasagi', { boyut: 18 })), el('div', { class: 'kt-neden-ic' }, o.ayrinti.icerik)) : null));
     });
     guncelle();
     return el('div', { class: 'ls' }, s.ilerleme ? el('div', { class: 'ls-ust' }, say, cb) : null, ul);
