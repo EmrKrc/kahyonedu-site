@@ -1,36 +1,89 @@
-/* Kahyon Çalışma Masası · günün sözü. Sözler yalnız veri/sozler.json dosyasından gelir
-   ({sozler:[{metin, kisi, kaynak, ataturk, aciklama? (eski sözcüklerin kısa anlamı)}]}); kodda gömülü söz yoktur. Dosya yoksa şerit hiç görünmez.
-   Seçim tarihe göre sabittir: aynı gün herkes aynı sözü görür. */
+/* Masadayım · günün sözü (üç yaş grubu ve panelden yazılan takvim: 20.12).
+   Kaynak sırası: 1) panelden yazılan gün (sunucu takvimi; son kopyası bu cihazda) · 2) o güne ayrılmış söz (ozelGun) · 3) grubun dönen listesi.
+   Dosya: veri/sozler.json {sozler:[{metin, kisi, kaynak, ataturk, aciklama?, grup?:['orta','lise','yetiskin'], ozelGun?:'AA-GG'}]}; kodda gömülü söz yoktur.
+   grup yoksa söz üç grupta da döner. Dosya yoksa şerit hiç görünmez.
+   GRUP CİHAZDA seçilir, sunucuya GİTMEZ: LGS → orta · YKS, MSÜ ya da 18 altı → lise · öbürleri → yetişkin · belli değilse lise.
+   Sunucu yoksa, yanıt bozuksa ya da takvim boşsa dosyadaki sözler aynen sürer. Aynı gün, aynı gruptaki herkes aynı sözü görür. */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
-  var sozler = null, soz = null;
+  var API = 'https://api.kahyonmasa.com.tr/v1/soz', AD = 'cm2_soz_takvim', ARA = 12 * 36e5, EN = 160;
+  var GRUP = ['orta', 'lise', 'yetiskin'];
+  var sozler = null, soz = null, takvim = null;
 
-  function gunSira(kaydir) {
-    var n = new Date(), d = new Date(n.getFullYear(), n.getMonth(), n.getDate() + (kaydir || 0));
-    return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+  function gunu(kaydir) { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate() + (kaydir || 0)); }
+  function gunSira(d) { return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
+  function ayGun(d) { return ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function metinMi(x, en) { return typeof x === 'string' && !!x.trim() && x.length <= en; }
+  function gecerli(s) { return !!s && typeof s === 'object' && metinMi(s.metin, 400) && metinMi(s.kisi, 120); }
+
+  /* ---------- yaş grubu ---------- */
+  function grupBul() {
+    var p = null, h = null;
+    try { p = CM.veri && CM.veri.al ? CM.veri.al('profil', null) : null; } catch (e) { p = null; }
+    try { h = CM.veri && CM.veri.hizli ? CM.veri.hizli.al('sozGrup', null) : null; } catch (e) { h = null; }
+    if (!p || !p.program) return GRUP.indexOf(h) >= 0 ? h : 'lise';            // kayıtlar açılmadan (açılış sahnesi) son bilinen grup
+    var g = p.program === 'lgs' ? 'orta' : (p.program === 'yks' || p.program === 'msu' || p.on8Alti === true) ? 'lise' : 'yetiskin';
+    if (h !== g) { try { CM.veri.hizli.koy('sozGrup', g); } catch (e) { /* yok say */ } }
+    return g;
+  }
+
+  /* ---------- panelden yazılan takvim ---------- */
+  /* {yil:2026, gunler:{'12-20':{orta:{m,k,s}, lise:…, yetiskin:…}}}: yalnız elle yazılmış günler gelir. m metin · k kişi · s kaynak */
+  function takvimTemizle(v, yil) {
+    if (!v || typeof v !== 'object' || v.yil !== yil || !v.gunler || typeof v.gunler !== 'object') return null;
+    var o = { yil: yil, gunler: {} };
+    Object.keys(v.gunler).slice(0, 400).forEach(function (g) {
+      if (!/^\d{2}-\d{2}$/.test(g)) return;
+      var x = v.gunler[g], y = {};
+      GRUP.forEach(function (k) {
+        var s = x && x[k]; if (!s || !metinMi(s.m, EN)) return;
+        y[k] = { metin: s.m.trim(), kisi: metinMi(s.k, 80) ? s.k.trim() : 'Masadayım', kaynak: metinMi(s.s, 160) ? s.s.trim() : '' };
+      });
+      if (Object.keys(y).length) o.gunler[g] = y;
+    });
+    return o;
+  }
+  function kopyaOku() { try { var o = JSON.parse(window.localStorage.getItem(AD) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  function takvimYukle() {
+    var yil = new Date().getFullYear(), k = kopyaOku();
+    takvim = takvimTemizle(k.v, yil);
+    if (CM.ornekKip || !window.fetch || (k.yil === yil && Date.now() - (+k.zaman || 0) < ARA && Date.now() >= (+k.zaman || 0))) return;
+    function yaz(v) { try { window.localStorage.setItem(AD, JSON.stringify({ yil: yil, zaman: Date.now(), v: v || null })); } catch (e) { /* yer yok: bir sonraki açılışta yeniden */ } }
+    fetch(API + '?yil=' + yil, { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (y) {
+      if (y.status === 404) { yaz(k.yil === yil ? k.v : null); return null; }   // sunucuda takvim yok: 12 saat sonra yeniden sorulur
+      if (!y.ok) throw new Error('yok');
+      return y.json().then(function (v) { var t = takvimTemizle(v, yil); if (!t) throw new Error('bicim'); takvim = t; yaz(v); });
+    }).catch(function () { /* internet yok: son kopya ya da dosya */ });
   }
 
   CM.soz = {
-    hazir: false,
+    hazir: false, GRUPLAR: GRUP, grup: grupBul,
     /* Promise<bool> — reddetmez */
     yukle: function () {
       if (soz) return soz;
+      try { takvimYukle(); } catch (e) { takvim = null; }
       soz = fetch(CM.KOK + 'veri/sozler.json', { credentials: 'same-origin' }).then(function (y) {
         if (!y.ok) throw new Error('yok');
         return y.json();
       }).then(function (v) {
-        var L = v && Array.isArray(v.sozler) ? v.sozler.filter(function (s) { return s && typeof s.metin === 'string' && s.metin.trim() && typeof s.kisi === 'string' && s.kisi.trim(); }) : [];
+        var L = v && Array.isArray(v.sozler) ? v.sozler.filter(gecerli) : [];
         sozler = L.length ? L : null; CM.soz.hazir = !!sozler;
         return CM.soz.hazir;
       }).catch(function () { sozler = null; CM.soz.hazir = false; return false; });
       return soz;
     },
-    /* gunun(0) bugünün, gunun(-1) dünün sözü: {metin, kisi, kaynak, ataturk} | null */
-    gunun: function (kaydir) {
+    /* gunun(0) bugünün, gunun(-1) dünün sözü: {metin, kisi, kaynak, ataturk} | null. grup verilmezse öğrencinin kendi grubu. */
+    gunun: function (kaydir, grup) {
       if (!sozler) return null;
-      var i = gunSira(kaydir) % sozler.length;
-      return sozler[i < 0 ? i + sozler.length : i];
+      var d = gunu(kaydir), g = GRUP.indexOf(grup) >= 0 ? grup : grupBul(), ag = ayGun(d), t = takvim && takvim.yil === d.getFullYear() && takvim.gunler[ag];
+      if (t && t[g]) return t[g];
+      var L = sozler.filter(function (s) { return !Array.isArray(s.grup) || !s.grup.length || s.grup.indexOf(g) >= 0; });
+      if (!L.length) L = sozler;
+      var ozel = L.filter(function (s) { return s.ozelGun === ag; });
+      if (ozel.length) return ozel[d.getFullYear() % ozel.length];
+      var D = L.filter(function (s) { return !s.ozelGun; }); if (!D.length) D = L;
+      return D[(gunSira(d) + GRUP.indexOf(g) * 17) % D.length];
     },
     kaynakYaz: function (s) { return s.kisi + (s.kaynak ? ' · ' + s.kaynak : ''); },
     /* Bugün ekranındaki şerit; söz yoksa null */
