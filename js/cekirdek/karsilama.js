@@ -7,6 +7,9 @@
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
+  /* Panelden değişebilen görünen yazılar: M('anahtar', 'sayfadaki metin'). Panelde yazılmış bir metin YALNIZ sayfadaki metnin özeti kayıtlıyla aynıysa kullanılır
+     (sayfanın kendi metni değişmişse eski özel metin basılmaz); sunucu kapalıysa ya da kayıt yoksa sayfadaki metin aynen kalır. Anahtarlar katalog_uret.py ile kataloğa alınır. */
+  function M(k, t) { try { return CM.icerik && CM.icerik.m ? CM.icerik.m(k, t) : t; } catch (e) { return t; } }
 
   var ANA = 'Sınava hazırlananlar için çalışma masası: bugün ne çalışacağını gösterir; konu, test ve denemelerini tek yerde tutar.';
   var ANA_KISA = 'Bugün ne çalışacağını gösteren; konu, test ve denemelerini tek yerde tutan çalışma masası.';   // kahramanda, "Sınava hazırlananlar için" etiketinin altında
@@ -203,9 +206,9 @@
     { b: 'Kıyas yok, kendi yolun var', m: 'Sıralama, liste ve öğrenciler arası mesaj yok. Herkes yalnız kendi dünüyle karşılaştırılır.' }
   ];
   var ADIMLAR = [
-    { b: 'Sınavını seç', m: 'Masayı açınca hazırlandığın sınavı seçersin. Konu listesi ve sınav tarihi kendiliğinden gelir.' },
-    { b: 'Her gün masaya otur', m: 'Bugün ekranı ne çalışacağını önerir: tekrar sırası gelen konu, uzun süredir bakmadığın ders, vaktine uyan kısa yol.' },
-    { b: 'Kaydet ve gör', m: 'Konu, test ve denemelerini yazarsın. Netin, gidişatın ve güçlü yanların kendi kayıtlarından çıkar.' },
+    { b: M('ana.adim.2', 'Sınavını seç'), m: M('ana.adim.3', 'Masayı açınca hazırlandığın sınavı seçersin. Konu listesi ve sınav tarihi kendiliğinden gelir.') },
+    { b: M('ana.adim.4', 'Her gün masaya otur'), m: M('ana.adim.5', 'Bugün ekranı ne çalışacağını önerir: tekrar sırası gelen konu, uzun süredir bakmadığın ders, vaktine uyan kısa yol.') },
+    { b: M('ana.adim.6', 'Kaydet ve gör'), m: M('ana.adim.7', 'Konu, test ve denemelerini yazarsın. Netin, gidişatın ve güçlü yanların kendi kayıtlarından çıkar.') },
     { b: 'İstersen paylaş', m: 'Haftalık özetini velinle ya da öğretmeninle bağlantı veya karekodla paylaşırsın. Göndermeden önce neyin gideceğini görürsün.' }
   ];
   /* Rol sayfaları: neden + nasıl başlanır (hepsi bugün uygulamada var). */
@@ -947,28 +950,28 @@
         { s: 'bagli', b: 'Her cihazda aynı masa', m: 'Telefon, tablet ve bilgisayar tek karekodla bağlanır; nerede kaldıysan oradan sürer.' }
       ];
       function farkBolumu() {
-        var b = bolum('Masayı farklı kılan', 'ks-fark');
+        var b = bolum(M('ana.fark.1', 'Masayı farklı kılan'), 'ks-fark');
         var ul = el('ul', { class: 'ks-fark-liste' });
         FARK.forEach(function (x) { ul.appendChild(el('li', { class: 'ks-fark-kart' }, simge(x.s), el('h3', null, x.b), el('p', null, x.m))); });
         b.appendChild(ul);
         return b;
       }
       function yukleBolumu() {
-        var b = bolum('Telefonuna ekle', 'ks-yukle');
+        var b = bolum(M('ana.yukle.1', 'Telefonuna ekle'), 'ks-yukle');
         b.id = 'ksYukle';
         b.appendChild(yukleCiz({ baglanti: true }));
         return b;
       }
       function kocBolumu() {
-        var b = bolum('Koçunla ya da özel öğretmeninle birlikte', 'ks-koc');
-        b.appendChild(el('p', { class: 'ks-koc-giris' }, 'Masa koçunun ya da özel öğretmeninin yerine geçmez; onun verdiği programı her gün uygulamana yardım eder.'));
+        var b = bolum(M('ana.koc.1', 'Koçunla ya da özel öğretmeninle birlikte'), 'ks-koc');
+        b.appendChild(el('p', { class: 'ks-koc-giris' }, M('ana.koc.2', 'Masa koçunun ya da özel öğretmeninin yerine geçmez; onun verdiği programı her gün uygulamana yardım eder.')));
         var ol = el('ol', { class: 'ks-koc-adim' });
-        [['Programı masaya yaz', 'Koçunun verdiği haftalık programı Haftalık plan’a, birebir derslerini Dışarıdan dersler’e eklersin.'],
-         ['Çalıştıkça kaydet', 'Konu, test ve denemelerin masada birikir; neyi ne kadar yaptığın kendiliğinden görünür.'],
-         ['Haftalık özeti gönder', 'Paylaş ekranından bağlantı ya da karekodla gönderirsin. Koçun yalnız senin paylaştığını görür.']
+        [[M('ana.koc.3', 'Programı masaya yaz'), M('ana.koc.4', 'Koçunun verdiği haftalık programı Haftalık plan’a, birebir derslerini Dışarıdan dersler’e eklersin.')],
+         [M('ana.koc.5', 'Çalıştıkça kaydet'), M('ana.koc.6', 'Konu, test ve denemelerin masada birikir; neyi ne kadar yaptığın kendiliğinden görünür.')],
+         [M('ana.koc.7', 'Haftalık özeti gönder'), 'Paylaş ekranından bağlantı ya da karekodla gönderirsin. Koçun yalnız senin paylaştığını görür.']
         ].forEach(function (x, i) { ol.appendChild(el('li', null, el('span', { class: 'ks-koc-no', 'aria-hidden': 'true' }, String(i + 1)), el('div', null, el('b', null, x[0]), el('span', null, x[1])))); });
         b.appendChild(ol);
-        var d = el('button', { type: 'button', class: 'dugme ikinci ks-koc-git' }, 'Koç ve öğretmenler için ayrıntılar →');
+        var d = el('button', { type: 'button', class: 'dugme ikinci ks-koc-git' }, M('ana.koc.8', 'Koç ve öğretmenler için ayrıntılar →'));
         d.addEventListener('click', function () { sayfaAc('ogretmen', true); });
         b.appendChild(d);
         return b;
@@ -983,7 +986,7 @@
         if (yi && yi.serit) { var yb = yi.serit.baglanti ? el('a', { href: yi.serit.baglanti, rel: 'noopener' }, yi.serit.baglanti_metni) : null; s.appendChild(el('p', { class: 'ks-yuva-serit', role: 'note' }, el('span', null, yi.serit.metin), yb)); }
         s.appendChild(el('div', { class: 'ks-hero' },
           el('div', { class: 'ks-hero-yazi' },
-            el('div', { class: 'ks-ust' }, logo('ks-logo'), el('p', { class: 'ks-ust-etiket' }, 'Sınava hazırlananlar için')),
+            el('div', { class: 'ks-ust' }, logo('ks-logo'), el('p', { class: 'ks-ust-etiket' }, M('ana.hero.1', 'Sınava hazırlananlar için'))),
             el('h1', { class: 'ks-h1 ks-h1-buyuk', tabindex: '-1' }, 'Masadayım'),
             el('p', { class: 'ks-urun' }, 'Bir Kahyon projesi'),
             el('p', { class: 'ks-ana' }, (yi && yi.alt_cumle) || ANA_KISA),
@@ -993,9 +996,9 @@
               [A.slice(0, yari), A.slice(yari)].forEach(function (g) { if (g.length) ic.appendChild(el('span', null, g.join(' · '))); });
               return el('p', { class: 'ks-hero-sinav' }, ic);
             })(),
-            (function () { var d = el('div', { class: 'ks-hero-dugme' }); var g1 = gecis2('ana'), a = el('button', { type: 'button', class: 'dugme ana' }, g1.ad); a.addEventListener('click', g1.f); var b = el('button', { type: 'button', class: 'dugme ikinci' }, 'Sınavları incele'); b.addEventListener('click', function () { sayfaAc('sinav', true); }); d.appendChild(a); d.appendChild(b); return d; })(),
+            (function () { var d = el('div', { class: 'ks-hero-dugme' }); var g1 = gecis2('ana'), a = el('button', { type: 'button', class: 'dugme ana' }, g1.ad); a.addEventListener('click', g1.f); var b = el('button', { type: 'button', class: 'dugme ikinci' }, M('ana.hero.2', 'Sınavları incele')); b.addEventListener('click', function () { sayfaAc('sinav', true); }); d.appendChild(a); d.appendChild(b); return d; })(),
             el('p', { class: 'ks-hero-guven' }, 'Ücretsiz. Hesap ve reklam yok. ', el('a', { class: 'ks-dis ks-ornek-bag', href: (CM.KOK || './') + '?ornek=kpss' }, 'Önce örnek masaya bak')),
-            el('p', { class: 'ks-amac' }, 'Amacımız: her öğrencinin, nereden başlayacağını bilerek ve kimseyle kıyaslanmadan, kendi masasında düzenli çalışabilmesi.')),
+            el('p', { class: 'ks-amac' }, M('ana.hero.3', 'Amacımız: her öğrencinin, nereden başlayacağını bilerek ve kimseyle kıyaslanmadan, kendi masasında düzenli çalışabilmesi.'))),
           el('div', { class: 'ks-hero-sahne' }, sh.sahne, sh.adimlar)));
         if (yi && yi.bant) {
           var yk = el('div', { class: 'ks-yuva-bant' });
@@ -1003,7 +1006,7 @@
           s.appendChild(yk);
         }
 
-        var n = bolum('Neden yaptık?');
+        var n = bolum(M('ana.neden.1', 'Neden yaptık?'));
         var nk = el('ul', { class: 'ks-kartlar ks-kartlar-4' });
         NEDEN.forEach(function (x) { nk.appendChild(el('li', { class: 'ks-kart' }, el('h3', null, x.b), el('p', null, x.m))); });
         n.appendChild(nk); s.appendChild(n);
@@ -1013,11 +1016,11 @@
         s.appendChild(farkBolumu());
         s.appendChild(kocBolumu());
 
-        var a = bolum('Masa nasıl çalışır?');
+        var a = bolum(M('ana.adim.1', 'Masa nasıl çalışır?'));
         a.appendChild(adimlar(ADIMLAR)); s.appendChild(a);
 
-        var k = bolum('Kimin için?');
-        k.appendChild(el('p', { class: 'ks-not' }, 'Kendinize uyan karta dokunun; o sayfada neyi nasıl yapacağınız adım adım anlatılıyor.'));
+        var k = bolum(M('ana.kimin.1', 'Kimin için?'));
+        k.appendChild(el('p', { class: 'ks-not' }, M('ana.kimin.2', 'Kendinize uyan karta dokunun; o sayfada neyi nasıl yapacağınız adım adım anlatılıyor.')));
         var kk = el('div', { class: 'ks-kartlar ks-rol-kartlar' });
         ROLLER.forEach(function (r) {
           var d = el('button', { type: 'button', class: 'ks-kart ks-kart-dugme' }, el('h3', null, r.baslik), el('p', null, r.ozet.replace(/^[^:]+:\s*/, '')), el('span', { class: 'ks-kart-git' }, 'Ayrıntılar →'));

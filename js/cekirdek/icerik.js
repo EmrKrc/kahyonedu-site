@@ -2,6 +2,8 @@
    Sayfanın kendi metni VARSAYILANDIR: sunucu kapalıysa, geç kalırsa (1,5 sn), yanıt bozuksa ya da içerik boşsa hiçbir şey değişmez.
    Zıplama olmasın diye karşılama yalnız SON KOPYAYI (localStorage) kullanır; yeni yanıt bir sonraki açılışta görünür.
    Yalnız düz metin, https ve izinli alan adına bağlantı, kendi sunucumuzdaki görsel. Giden istekte kimlik, kayıt ya da çerez yoktur.
+   Sayfa yazıları: CM.icerik.m('ana.bolum.n', 'sayfadaki metin') → panelde yazılmış metin YA DA sayfadaki metin. Özel metin yalnız kayıtlı özgün özeti sayfadakiyle aynıysa kullanılır
+   (sayfanın kendi metni değişmişse eski özel metin basılmaz). Özet: boşluklar tek boşluk, FNV-1a 32 bit, UTF-16 birimleri (sunucudaki kahyon_site.ozet ile aynı).
    CM.icerik.al() → {serit, alt_cumle, bant} | null · CM.icerik.gorsel(img, dosya) → görseli okuyup resme koyar */
 (function () {
   'use strict';
@@ -11,6 +13,21 @@
   var GORSEL = /^\/v1\/icerik\/gorsel\/[0-9a-f]{40}\.(webp|jpg|png)$/;
   function metin(x, n) { return typeof x === 'string' && x.length <= n && !/[<>]/.test(x) ? x : ''; }
   function bag(x) { try { var u = new URL(x); return u.protocol === 'https:' && !u.username && !u.port && ALAN.test(u.hostname) ? u.href : ''; } catch (e) { return ''; } }
+  function ozet(t) {
+    t = t.replace(/[ \t\n\r\f\v\u00a0]+/g, ' ').replace(/^ | $/g, ''); var h = 0x811C9DC5, i;
+    for (i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return ('00000000' + (h >>> 0).toString(16)).slice(-8);
+  }
+  var kopya = { ham: null, m: null };
+  function m(k, t) {
+    try {
+      var ham = localStorage.getItem(AD);
+      if (ham !== kopya.ham) { var d = JSON.parse(ham || 'null'); kopya = { ham: ham, m: d && d.tr && d.tr.m && typeof d.tr.m === 'object' ? d.tr.m : null }; }
+      var r = kopya.m && kopya.m[k];
+      if (!r || typeof r.t !== 'string' || typeof r.o !== 'string' || !r.t || r.t.length > 600 || /[<>]/.test(r.t) || r.o !== ozet(t)) return t;
+      return r.t;
+    } catch (e) { return t; }
+  }
   function al() {
     var d, r = {}, i, x;
     try { d = JSON.parse(localStorage.getItem(AD) || 'null'); d = d && d.tr; } catch (e) { d = null; }
@@ -38,11 +55,11 @@
     fetch(API + '/v1/icerik/masadayim', { credentials: 'omit', referrerPolicy: 'no-referrer', signal: d ? d.signal : undefined }).then(function (y) { if (!y.ok) throw 0; return y.text(); }).then(function (t) {
       clearTimeout(zm);
       var j = JSON.parse(t), ic = j && j.icerik;
-      if (!ic || typeof ic !== 'object' || t.length > 40000) return;
+      if (!ic || typeof ic !== 'object' || t.length > 120000) return;
       try { if (Object.keys(ic).length) localStorage.setItem(AD, JSON.stringify(ic)); else localStorage.removeItem(AD); } catch (e) { /* depo kapalı */ }
     }).catch(function () { clearTimeout(zm); });
   }
   function bosAnda() { if (window.requestIdleCallback) requestIdleCallback(sor, { timeout: 5000 }); else setTimeout(sor, 1500); }
   if (document.readyState === 'complete') bosAnda(); else window.addEventListener('load', bosAnda);
-  CM.icerik = { al: al, gorsel: gorsel };
+  CM.icerik = { al: al, gorsel: gorsel, m: m };
 })();
