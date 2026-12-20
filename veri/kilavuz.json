@@ -483,9 +483,9 @@
           "hedef": "@baslik"
         },
         {
-          "metin": "Velinle paylaşmak istersen “Velimle paylaş”a bas.",
+          "metin": "Velinle paylaşmak istersen “Velime özet gönder”e bas.",
           "ekran": "karne",
-          "hedef": "Velimle paylaş"
+          "hedef": "Velime özet gönder"
         }
       ]
     },

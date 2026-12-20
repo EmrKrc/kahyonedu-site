@@ -132,3 +132,20 @@ blockquote.gd-neden{margin:0;padding:10px 14px;border-left:4px solid var(--vurgu
 .gd-sss .gd-sss-izgara .akordeon[open] > summary:hover{background:transparent}
 .gd-sss .gd-sss-izgara .akordeon[open] > .akordeon-ic{border-top:0;margin:0 62px 0 20px;padding:0 0 18px;max-width:72ch}
 @media (max-width:640px){.gd-sss .gd-sss-izgara .akordeon > summary{padding:12px 14px}.gd-sss .gd-sss-izgara .akordeon[open] > .akordeon-ic{margin:0 14px}}
+
+/* ───────── Gelişimin: 7 · 30 · 90 gün (Analiz) ───────── */
+.gs-grafikler{display:grid;gap:20px;min-width:0}
+.gs-grafikler > *{min-width:0;margin:0}
+.gs-gelisim .cubuklar{height:148px}
+.gs-gelisim .cubuk-ad,.gs-gelisim .cubuk-deger{font-size:.875rem;letter-spacing:-.01em}
+@media (min-width:760px){.gs-grafikler{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 28px}}
+
+/* ───────── Haftalık karne: tek A4 sayfa baskı ───────── */
+@media print{
+  .kr-baski{gap:10px!important}
+  .kr-baski .kart{padding:12px 14px!important}
+  .kr-baski .kr-izgara{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}
+  .kr-baski .kr-kutu{padding:8px}
+  .kr-baski .kr-sayi{font-size:1.25rem!important}
+  .kr-baski .gs-kapsul{display:none!important}
+}

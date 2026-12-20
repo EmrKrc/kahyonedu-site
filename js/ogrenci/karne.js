@@ -122,11 +122,13 @@
     var secenekler = [0, 1, 2, 3].map(function (i) { var h = T.ekle(hb0, -7 * i); return [h, i === 0 ? 'Bu hafta' : i === 1 ? 'Geçen hafta' : i + ' hafta önce']; });
     var o = R.hesap(sec);
     var sekme = ui.cipSecim({ etiket: 'Hangi hafta', secenekler: secenekler, secili: sec, degisti: function (v) { if (v) { seciliHafta = v; CM.ekran.yenile(); } } });
-    var govde = el('div', { class: 'yigin genis' }, el('div', { class: 'yigin sik' }, sekme), karneKart(o), CM.gecmisSen ? CM.gecmisSen.detay() : null,
+    var govde = el('div', { class: 'yigin genis kr-baski' }, el('div', { class: 'yigin sik' }, sekme), karneKart(o), CM.gecmisSen ? CM.gecmisSen.detay() : null,
       ui.kutu('ipucu', 'Paylaşım senin elinde', 'Yalnız sayılar ve öneri gider. 18 yaşından küçüksen önce velinle birlikte bak.', { neden: 'Masa kendiliğinden hiçbir şey göndermez; paylaşımı sen başlatırsın. Karne kimseyle kıyaslanmaz.' }),
       el('div', { class: 'dugmeler' },
-        ui.dugme('Velimle paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { paylas(o); } }),
-        ui.dugme('Yazdır', { tur: 'sade', simge: 'indir', tikla: function () { window.print(); } })));
+        CM.ekran.var('paylas') ? ui.dugme('Velime özet gönder', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'veli'); } }) : null,
+        ui.dugme('Karneyi metin olarak gönder', { tur: 'sade', tikla: function () { paylas(o); } }),
+        ui.dugme('Yazdır', { tur: 'sade', simge: 'indir', tikla: function () { window.print(); } }),
+        CM.ekran.var('analiz') ? ui.dugme('30 ve 90 günlük gelişimin', { tur: 'sade', simge: 'grafik', tikla: function () { CM.ekran.git('analiz'); } }) : null));
     kap.appendChild(el('div', { class: 'tk-kap' }, govde));
   }
 

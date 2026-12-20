@@ -249,6 +249,7 @@
     }
     var konular = takip.konuDegerlendir();
     kap.appendChild(oneriKart(oneriler(konular)));
+    if (CM.gecmisSen && CM.gecmisSen.gelisimKart) kap.appendChild(CM.gecmisSen.gelisimKart());
     var sol = el('div', { class: 'yigin genis' }, konuKart(konular));
     var sag = el('div', { class: 'yigin genis' }, dersKart(hepsi));
     if (hepsi.length) sag.appendChild(egilimKart(hepsi));

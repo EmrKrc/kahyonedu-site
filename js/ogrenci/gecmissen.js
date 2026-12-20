@@ -96,6 +96,71 @@
   var YETERSIZ = 'Bir ay sonra burada kendi ilerlemeni göreceksin.';
   function oran(o) { return o.oran == null ? '—' : '%' + yuzde(o.oran); }
 
+  /* ---------- Gelişimin: 7 · 30 · 90 gün (Analiz ekranının üstündeki kart) ----------
+     Yalnız kendi geçmişi: son W gün, aynı uzunluktaki önceki dönemle yan yana. Yeni kayıt tutulmaz; seçilen dönem yalnız bu cihazda (hızlı ayar).
+     Soru ve başarı Analiz ve karnedeki ölçütle aynıdır: soru = doğru + yanlış + boş, başarı = doğru / soru.
+     "Tekrar edilen konu" grafiği yoktur: masa her konunun yalnız SON tarihini saklar, eski dönem hep eksik görünürdü. */
+  var GEL = { 7: { dilim: 7, gun: 1 }, 30: { dilim: 5, gun: 6 }, 90: { dilim: 6, gun: 15 } }, GEL_AD = 'gelisimGun';
+  G.gelisim = function (W) {
+    var y = GEL[W] || GEL[7], bugun = T.bugun(), ilk = ilkKayit(), i;
+    W = y.dilim * y.gun;
+    var o = { W: W, kayit: ilk ? T.gunFark(bugun, ilk) + 1 : 0, dilimler: [], son: null, once: null };
+    var bas = T.ekle(bugun, -(W - 1)), oBas = T.ekle(bugun, -(2 * W - 1));
+    function bosOlc() { return { dk: 0, gun: 0, soru: 0, dogru: 0 }; }
+    o.son = bosOlc(); o.once = o.kayit >= 2 * W ? bosOlc() : null;   // önceki dönemin tamamı kayıtlı değilse kıyas yapılmaz
+    for (i = 0; i < y.dilim; i++) { var x = bosOlc(); x.bas = T.ekle(bas, i * y.gun); x.bit = T.ekle(x.bas, y.gun - 1); o.dilimler.push(x); }
+    function yere(k, fn) {
+      if (!T.gecerli(k) || k < oBas || k > bugun) return;
+      if (k < bas) { if (o.once) fn(o.once); return; }
+      fn(o.son); fn(o.dilimler[Math.min(y.dilim - 1, Math.floor(T.gunFark(k, bas) / y.gun))]);
+    }
+    var g = V.al('gunler', {}) || {};
+    Object.keys(g).forEach(function (k) { var dk = g[k] && +g[k].dk; if (dk > 0) yere(k, function (x) { x.dk += dk; x.gun++; }); });
+    liste('testler').forEach(function (t) {
+      if (!t) return; var d = +t.d || 0, n = d + (+t.y || 0) + (+t.b || 0);
+      if (n > 0) yere(gun10(t.tarih), function (x) { x.dogru += d; x.soru += n; });
+    });
+    return o;
+  };
+  function saat(dk) { return ui.sayi(Math.round(dk / 6) / 10); }
+  function basari(x) { return x.soru >= MIN_SORU ? x.dogru / x.soru : null; }
+  G.gelisimKart = function () {
+    var W = +V.hizli.al(GEL_AD, 7); if (!GEL[W]) W = 7;
+    var o = G.gelisim(W), kart = el('section', { class: 'kart gs-gelisim', 'aria-label': 'Gelişimin' });
+    kart.appendChild(el('div', { class: 'kart-ust' }, ui.baslik('filiz', 'Gelişimin'),
+      ui.cipSecim({ etiket: 'Gelişim dönemi', secili: W, secenekler: [[7, '7 gün'], [30, '30 gün'], [90, '90 gün']], degisti: function (v) {
+        if (!v) return; V.hizli.koy(GEL_AD, v); CM.ekran.yenile();
+        var b = document.querySelector('#ekranKap .gs-gelisim .cip[aria-pressed="true"]'); if (b) { try { b.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+      } })));
+    if (W > 7 && o.kayit < W / 2) {   // az veride grafik çizilmez
+      var kucuk = W === 90 && o.kayit >= 15 ? 30 : 7;
+      kart.appendChild(el('p', null, W + ' günlük görünüm için kaydın henüz az (' + o.kayit + ' gün). ' + kucuk + ' günlüğe bak.'));
+      return kart;
+    }
+    if (!o.son.dk && !o.son.soru) { kart.appendChild(el('p', null, 'Bu dönemde kayıt yok. Bugün kısa bir çalışmayla başlamak yeter.')); return kart; }
+    function ad(x, i) { return W === 7 ? T.gunAd(x.bas, true) : T.trTarih(x.bas, { kisa: true }); }
+    function uzun(x) { return W === 7 ? T.trTarih(x.bas, { gun: true }) : T.trTarih(x.bas) + ' – ' + T.trTarih(x.bit); }
+    function ozet(simdi, once) { return 'Bu dönem: ' + simdi + (once == null ? '' : ' · önceki ' + W + ' gün: ' + once); }
+    function grafik(baslik, birim, degerler, yaz, oz) {
+      return ui.cubukGrafik({ baslik: baslik, birim: birim, degerYaz: yaz, ozet: oz, veri: o.dilimler.map(function (x, i) {
+        return { ad: ad(x, i), uzunAd: uzun(x), deger: degerler[i], tur: i === o.dilimler.length - 1 ? 'vurgu' : null };
+      }) });
+    }
+    var D = o.dilimler, kisa = W === 7, s = o.son, p = o.once, cizim = [];
+    if (s.dk) {
+      cizim.push(grafik(kisa ? 'Çalışma süresi (dakika)' : 'Çalışma süresi (saat)', kisa ? 'dakika' : 'saat', D.map(function (x) { return x.dk; }), kisa ? function (v) { return String(Math.round(v)); } : saat, ozet(T.dkYaz(s.dk), p && T.dkYaz(p.dk))));
+      if (!kisa) cizim.push(grafik('Çalıştığın gün', 'gün', D.map(function (x) { return x.gun; }), String, ozet(s.gun + ' gün', p && p.gun + ' gün')));
+    }
+    if (s.soru) {
+      cizim.push(grafik('Çözdüğün soru', 'soru', D.map(function (x) { return x.soru; }), String, ozet(ui.sayi(s.soru), p && ui.sayi(p.soru))));
+      var bs = basari(s), bp = p ? basari(p) : null;
+      if (bs != null) cizim.push(grafik('Başarı (doğru / bütün sorular)', 'yüzde', D.map(function (x) { var b = basari(x); return b == null ? 0 : yuzde(b); }), function (v) { return v ? '%' + v : 'az kayıt'; }, ozet('%' + yuzde(bs), bp == null ? null : '%' + yuzde(bp))));
+    }
+    kart.appendChild(el('div', { class: 'gs-grafikler' }, cizim));
+    if (!p) kart.appendChild(el('p', { class: 'ikincil' }, 'Önceki ' + W + ' günle kıyas, kaydın ' + 2 * W + ' güne ulaşınca görünür.'));
+    return kart;
+  };
+
   /* ---------- zaman kapsülü ---------- */
   function kapsullar() { return liste('kapsul').filter(function (k) { return k && typeof k.metin === 'string' && k.id; }); }
   function etkin() {
