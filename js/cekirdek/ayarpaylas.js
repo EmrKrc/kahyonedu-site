@@ -61,6 +61,11 @@
   function yaz() {
     var o = yerel(), v = V.al(ANAHTAR, null), bekle = esitleOkunmadi();
     if (renkSistem() && v && v.ayar && renkGecerli(v.ayar.renk)) o.renk = v.ayar.renk;   // sistem rengi başka cihazın seçimini ezmesin: kayıttaki renk aynen taşınır
+    if (bekle && v && v.ayar) {   // beklerken eski hâline döndürülen seçim artık bekleyen değildir (vazgeçilen seçim bağlanınca geri gelmesin)
+      var eb = bek(), en = Object.keys(eb).length;
+      Object.keys(eb).forEach(function (k) { if (JSON.stringify(k in o ? o[k] : null) === JSON.stringify(k in v.ayar ? v.ayar[k] : null)) delete eb[k]; });
+      if (Object.keys(eb).length !== en) bekYaz(eb);
+    }
     if (v && v.ayar && ayni(v.ayar, o)) return;
     if (v && v.ayar && !('renk' in v.ayar) && RN && o.renk === RN.ESKI && ayni(v.ayar, renksiz(o))) return;   // "klasik" = renk alanı olmayan eski kaydın anlamı: tek başına gönderilmez
     if (bekle) {
