@@ -29,7 +29,7 @@
     if (!a || a.renkGecis === 1) return false;
     a.renkGecis = 1;
     if (a.renkEski !== 1 || a.renk !== ESKI) return false;
-    a.renk = VARSAYILAN; delete a.renkEski; a.renkYeni = 1;
+    a.renk = VARSAYILAN; delete a.renkEski; a.renkYeni = 1; a.renkSistem = 1;   // sistemin verdiği renk: eşitlemeye kişinin seçimi gibi yazılmaz
     return true;
   }
   function nesne(metin) { try { var o = JSON.parse(metin || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }

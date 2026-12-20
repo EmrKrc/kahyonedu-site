@@ -341,7 +341,7 @@
     if (!RN || !RN.gecerli(r)) return Promise.resolve(false);
     hizli.koy('renkTamam', 1); hizli.koy('renk', r); temaUygula();
     try {
-      var s = V.degistir('ayarlar', function (a) { a.renk = r; a.renkKarar = 1; delete a.renkEski; }, {});
+      var s = V.degistir('ayarlar', function (a) { a.renk = r; a.renkKarar = 1; delete a.renkEski; delete a.renkSistem; }, {});
       return s && s.then ? s.then(function () { return true; }, function () { return true; }) : Promise.resolve(true);   // profil henüz açık değilse hızlı ayar yeter
     } catch (e) { return Promise.resolve(true); }
   }

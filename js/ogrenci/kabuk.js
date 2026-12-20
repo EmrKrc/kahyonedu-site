@@ -176,7 +176,7 @@
     return CM.veri.degistir('ayarlar', function (a) {
       if (a.renkKarar !== 1) {
         a.renkKarar = 1;
-        if (!R.gecerli(a.renk) && dolu) { a.renk = R.gecerli(gorunen) ? gorunen : R.VARSAYILAN; if (a.renk === R.ESKI) a.renkEski = 1; else if (a.renk === R.VARSAYILAN) a.renkYeni = 1; }
+        if (!R.gecerli(a.renk) && dolu) { a.renk = R.gecerli(gorunen) ? gorunen : R.VARSAYILAN; a.renkSistem = 1; if (a.renk === R.ESKI) a.renkEski = 1; else if (a.renk === R.VARSAYILAN) a.renkYeni = 1; }   // renkSistem: rengi sistem verdi, kişi seçmedi (ayarpaylas.js bunu başka cihaza yazmaz)
       }
       if (R.gecis) R.gecis(a);
     }, {});

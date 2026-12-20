@@ -789,6 +789,11 @@
     function k(kod, kol, ciz, ilkHafta, hep) { return { kod: kod, kol: kol, ciz: ciz, ilkHafta: !!ilkHafta, hep: hep || false }; }
     var sinavYakin = function () { var g = null; try { g = CM.sinavHaftasi ? CM.sinavHaftasi.kalan() : null; } catch (e) { g = null; } return g !== null && g !== undefined && (g <= 7 || (CM.sinavHaftasi.son30Var && CM.sinavHaftasi.son30Var())); };
     var T0 = [
+      k('kayitKoru', 'sol', function () {   // iPhone: ana ekrana eklenmemişse kayıtlar silinebilir (kayitkoru.js); yalnız iOS ve ilk gerçek kayıttan sonra
+        return CM.kayitKoru ? CM.kayitKoru.kart({ rol: 'ogrenci', yedekAl: CM.yedekAl, gercek: function () {
+          return Object.keys(V.al('gunler', {}) || {}).length > 0 || ['testler', 'notlar', 'yanlislar', 'denemeler', 'mektuplar', 'kitaplar'].some(function (a) { return (V.al(a, []) || []).length > 0; }) || Object.keys(V.al('konular', {}) || {}).length > 0;
+        } }) : null;
+      }, false, function () { return !!(CM.kayitKoru && CM.kayitKoru.uygun()); }),
       k('karne', 'sol', function () { return CM.karne ? CM.karne.bugunKart() : null; }, false, false),
       k('gecmisSen', 'sol', function () { return CM.gecmisSen ? CM.gecmisSen.bugunKart() : null; }, false, false),
       k('mektup', 'sol', function () { return CM.mektup ? CM.mektup.bugunKart() : null; }, false, true),                 // açılmaya hazır mektup

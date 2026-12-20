@@ -42,8 +42,11 @@
   function sonOzet(o) { return o.ozetler.length ? o.ozetler[o.ozetler.length - 1] : null; }
   function topla(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
   function sure(oz) { return oz && Array.isArray(oz.g) ? topla(oz.g) : null; }
-  function utMs(oz) { var m = Date.parse(oz.ut); return isNaN(m) ? 0 : m; }
-  function utGun(oz) { var m = utMs(oz); return m ? T.iso(new Date(m)) : oz.hb; }
+  /* Özeti olmayan öğrenci (ozetler: []) için oz null gelir: bozuk ya da eksik tek kayıt bütün ekranı kapatmasın. */
+  function utMs(oz) { var m = oz ? Date.parse(oz.ut) : NaN; return isNaN(m) ? 0 : m; }
+  function utGun(oz) { if (!oz) return ''; var m = utMs(oz); return m ? T.iso(new Date(m)) : oz.hb; }
+  function sonOzetYazi(oz) { return oz && T.gecerli(utGun(oz)) ? T.trTarih(utGun(oz)) : 'Henüz özet yok'; }
+  function ozetSira(a, b) { var x = a.oz ? utMs(a.oz) : Infinity, y = b.oz ? utMs(b.oz) : Infinity; return x === y ? 0 : x < y ? -1 : 1; }   // özeti olmayan sona
   function guncelMi(oz) { return !!oz && oz.hb >= T.ekle(T.haftaBasi(), -7); }
   function haftaAd(hb) { return T.trTarih(hb, { kisa: true }) + ' haftası'; }
   function ort(a) { return a.length ? topla(a) / a.length : 0; }
@@ -446,6 +449,8 @@
     if (!Array.isArray(s.ogrenciler)) s.ogrenciler = [];
     if (!Array.isArray(s.odevler)) s.odevler = [];
     document.title = (orn ? 'Örnek · ' : s.ad + ' · ') + 'Öğretmen ekranı · Masadayım (Kahyon)';
+    var kkart = !orn && CM.kayitKoru ? CM.kayitKoru.kart({ rol: 'ogretmen', siz: true, yedekAl: yedekAl, gercek: function () { return liste().length > 0; } }) : null;   // iPhone: ana ekrana eklenmemişse kayıtlar silinebilir
+    if (kkart) kap.appendChild(kkart);
     if (r.bolum === 'o') {
       var o = ogrBul(s, r.param);
       if (o) { ogrenciEkrani(s, o); return ayni ? y : 0; }
@@ -621,7 +626,7 @@
   }
 
   function sessizKart(s, M) {
-    var sessiz = M.filter(function (m) { return !m.guncel; }).sort(function (a, b) { return utMs(a.oz) - utMs(b.oz); });
+    var sessiz = M.filter(function (m) { return !m.guncel; }).sort(ozetSira);
     var k = el('section', { class: 'kart' }, el('div', { class: 'kart-ust' }, ui.baslik('zil', 'Kimden haber yok?'),
       sessiz.length ? ui.rozet(sessiz.length + ' öğrenci', 'sari') : buHaftaBekleyen(M) ? ui.rozet('bu hafta ' + buHaftaBekleyen(M) + ' bekleniyor', 'sari') : ui.rozet('hepsi güncel', 'iyi')));
     if (!sessiz.length) {
@@ -630,7 +635,7 @@
       return k;
     }
     k.appendChild(el('ul', { class: 'liste' }, sessiz.slice(0, 6).map(function (m) {
-      return el('li', { class: 'ogr-satir' }, ogrDugme(s, m.o), ikincil('son özet ' + T.trTarih(utGun(m.oz))));
+      return el('li', { class: 'ogr-satir' }, ogrDugme(s, m.o), ikincil(m.oz ? 'son özet ' + sonOzetYazi(m.oz) : 'Henüz özet yok'));
     })));
     if (sessiz.length > 6) k.appendChild(ikincil('ve ' + (sessiz.length - 6) + ' öğrenci daha; tabloyu “son özete göre” sıralayabilirsiniz.'));
     k.appendChild(ikincil('Güncel bilgi yok demek, çalışılmadı demek değildir: ' + (sessiz.length === 1 ? 'bu öğrenciden' : 'bu öğrencilerden') + ' iki haftadır özet gelmedi.'));
@@ -741,7 +746,7 @@
   function durumSira(m) { return m.sinyal.kapali ? 3 : m.sinyal.durum === 'gorus' ? 0 : m.sinyal.durum === 'bak' ? 1 : !m.guncel ? 2 : 3; }
   function sirala(M) {
     var L = M.slice();
-    if (siralama === 'ozet') L.sort(function (a, b) { return utMs(a.oz) - utMs(b.oz); });
+    if (siralama === 'ozet') L.sort(ozetSira);
     else if (siralama === 'sure') L.sort(function (a, b) { return (a.sure == null ? 1e9 : a.sure) - (b.sure == null ? 1e9 : b.sure); });
     else L.sort(function (a, b) { return gorunenAd(a.o).localeCompare(gorunenAd(b.o), 'tr', { numeric: true }); });
     if (siralama === 'durum') L.sort(function (a, b) { return durumSira(a) - durumSira(b); });   // kararlı sıralama: eşitler ada göre kalır
@@ -767,7 +772,7 @@
         var oz = m.oz, o = m.o;
         return el('tr', { class: m.guncel ? null : 'ogr-eski' },
           el('th', { scope: 'row' }, ogrDugme(s, o), o.ad && o.takmaAd ? el('span', { class: 'ikincil ogr-blok' }, o.takmaAd) : null),
-          td('Son özet', [T.trTarih(utGun(oz)), el('span', { class: 'ikincil ogr-blok' }, haftaAd(oz.hb))]),
+          td('Son özet', oz ? [sonOzetYazi(oz), el('span', { class: 'ikincil ogr-blok' }, haftaAd(oz.hb))] : 'Henüz özet yok'),
           td('Haftalık süre', m.sure == null ? paylasilmadi() : T.dkYaz(m.sure), 'r'),
           td('Gün', m.gun == null ? paylasilmadi() : m.gun + ' / 7', 'r'),
           td('Önceki haftaya göre', m.sure == null ? paylasilmadi() : yonHucre(m)),
@@ -875,6 +880,12 @@
   function ogrenciEkrani(s, o) {
     var oz = sonOzet(o), sn = sinyal(s, o), gun = guncelMi(oz);
     document.title = gorunenAd(o) + ' · ' + s.ad + ' · Öğretmen ekranı';
+    if (!oz) {   // özeti olmayan öğrenci: ekran açılır, kayıt silinmez
+      kap.appendChild(el('div', { class: 'ogr-bas' }, el('div', { class: 'ogr-bas-ad' },
+        el('a', { class: 'dugme sade kucuk ogr-geri', href: adres(s.id) }, ui.simge('oksol', { boyut: 20 }), s.ad), el('h2', { class: 'ogr-buyuk' }, gorunenAd(o)))));
+      kap.appendChild(ui.bilgi('Bu öğrenciden henüz özet gelmedi. Özet geldikçe burada görünür.', 'bilgi'));
+      return;
+    }
     kap.appendChild(el('div', { class: 'ogr-bas' },
       el('div', { class: 'ogr-bas-ad' },
         el('a', { class: 'dugme sade kucuk ogr-geri', href: adres(s.id) }, ui.simge('oksol', { boyut: 20 }), s.ad),
@@ -1402,7 +1413,7 @@
     var M = sirala(modeller(s));
     var bas = ['Öğrenci', 'Son özet', 'Haftalık süre', 'Gün', 'Önceki hafta', 'Son deneme (net)', 'Konu', 'Ek çalışma (biten)'];
     var satirlar = M.map(function (m) {
-      return [gorunenAd(m.o), (m.guncel ? '' : 'güncel bilgi yok · ') + T.trTarih(utGun(m.oz)), m.sure == null ? 'paylaşılmadı' : T.dkYaz(m.sure), m.gun == null ? 'paylaşılmadı' : m.gun + ' / 7',
+      return [gorunenAd(m.o), m.oz ? (m.guncel ? '' : 'güncel bilgi yok · ') + sonOzetYazi(m.oz) : 'Henüz özet yok', m.sure == null ? 'paylaşılmadı' : T.dkYaz(m.sure), m.gun == null ? 'paylaşılmadı' : m.gun + ' / 7',
         m.onceki > 0 ? T.dkYaz(m.onceki) : 'kayıt yok', !m.denemeVar ? 'paylaşılmadı' : m.net == null ? 'deneme yok' : ui.sayi(m.net), m.konu == null ? 'paylaşılmadı' : '%' + Math.round(m.konu * 100),
         !m.odevN ? '—' : (!m.odev.bitti && !m.odev.surer) ? 'bilgi yok' : m.odev.bitti + ' / ' + m.odevN + (m.odev.yok ? ' (' + m.odev.yok + ' bilgi yok)' : '')];
     });
@@ -1448,7 +1459,8 @@
         gizlilikKutusu()));
       return;
     }
-    var L = liste(), sonYedek = ic('ogrSonYedek');
+    var L = liste(), sonYedek = ic('ogrSonYedek'), kalici = el('p', { class: 'ikincil', role: 'status' });
+    if (CM.kayitKoru) CM.kayitKoru.kaliciYazi(true).then(function (t) { kalici.textContent = t; });
     kap.appendChild(el('div', { class: 'ogr-ikili' },
       el('div', { class: 'yigin genis' },
         ui.kart(ui.baslik('kisi', 'Bu sınıf'),
@@ -1477,6 +1489,7 @@
         ui.kart(ui.baslik('indir', 'Yedek'),
           el('p', 'Sınıf bilgileri yalnız bu tarayıcıda durur. Tarayıcı verisi silinirse ya da cihaz değişirse geri gelmesi için ara sıra yedek alın.'),
           ikincil(sonYedek && T.gecerli(sonYedek) ? 'Bu cihazda son yedek: ' + T.trTarih(sonYedek, { yil: true }) + '.' : 'Bu cihazda henüz yedek alınmadı.'),
+          kalici,
           el('div', { class: 'dugmeler' }, ui.dugme('Yedek dosyası indir', { tur: 'ana', simge: 'indir', tikla: yedekAl }), ui.dugme('Yedekten geri yükle', { simge: 'yukle', tikla: geriYukle })),
           ikincil('Yedek dosyası bütün sınıflarınızı, öğrenci özetlerini ve notlarınızı içerir; şifreli değildir. Paylaşmayın.'))),
       el('div', { class: 'yigin genis' },
