@@ -61,7 +61,7 @@
       'Eklerken kamera, konum ya da rehber izni istemez.',
       'İstemezsen simgeye basılı tutup kaldırırsın. Kaldırmadan önce Ayarlar’dan “Yedek al”; iPhone’da kayıtların da silinebilir.'
     ],
-    simge: 'Telefonun “uygulama simgesi güncellensin mi?” diye sorarsa onaylayabilirsin; iPhone ve iPad’de eski simge kalabilir, uygulamayı silme, kayıtların gidebilir.',
+    simge: 'Telefonun “uygulama simgesi güncellensin mi?” diye sorarsa onaylayabilirsin; iPhone ve iPad’de eski simge kalabilir. Uygulamayı silme; kayıtların gidebilir.',
     adres: 'Tek adres kahyonmasa.com.tr. Biri sana dosya gönderirse yükleme.'
   };
 

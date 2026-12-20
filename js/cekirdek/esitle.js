@@ -366,7 +366,6 @@
       if (!duz(l)) return;
       var m = veri[ad];
       Object.keys(l).forEach(function (k) {
-        if (ad === 'gorunumPaylas' && k === 't') return;   // 't' = görünüm alan zamanları (isteğe bağlı, türetilmiş); eski sürüm yazınca düşer, kayıp değildir (karışık sürümde "güvenlik" durdurması olmasın)
         if ((!duz(m) || !(k in m)) && !izinli[ad + '/' + k] && !izinli[ad]) sorun.push(ad + '/' + k);
       });
     });

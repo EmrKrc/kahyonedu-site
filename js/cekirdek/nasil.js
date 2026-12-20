@@ -164,7 +164,7 @@
         'Kayıtların cihazında kilitlenip öyle gönderilir. Kilidin anahtarı bağlantı kodundadır ve yalnız sende durur; biz içini okuyamayız. Kodu kaybedersen biz de açamayız: bir kâğıda yazıp sakla, kimseye gösterme.',
         'Eşitleme için masanın 4 haneli şifresi olmalı; şifresiz masada önce “Masanı şifreyle koru” açılır. Kodu göstermek ve bağlantıyı kapatmak da şifre ister.',
         '18 yaşından küçüksen cihazlarını velinle birlikte bağlarsın.',
-        'Soru fotoğrafların, ders programın, profil resmin ve görünüm ayarların da taşınır; her şeyde en son değiştiren cihaz geçerlidir. Yalnız “Veri tasarrufu” cihaza özgü kalır. Kilitli kutu sınırlı olduğu için çok sayıda fotoğrafta en eski çözülmüş soruların fotoğrafları yalnız çekildiği cihazda kalır; masa bunu Cihazlarım kartında yazar. Bağlantıyı kapatınca sunucudaki kilitli kopya silinir; kayıtların cihazlarında kalır.'
+        'Soru fotoğrafların, ders programın, profil resmin ve görünüm ayarların da taşınır. Aynı şeyi iki cihazda değiştirdiysen en son değiştirdiğin geçerlidir. Aynı günün planını iki cihazda internetsizken değiştirdiysen hiçbir çalışma kaybolmaz: ikisi de görünür, fazlasını silersin. Yalnız “Veri tasarrufu” cihaza özgü kalır. Kilitli kutu sınırlı olduğu için çok sayıda fotoğrafta en eski çözülmüş soruların fotoğrafları yalnız çekildiği cihazda kalır; masa bunu Cihazlarım kartında yazar. Bağlantıyı kapatınca sunucudaki kilitli kopya silinir; kayıtların cihazlarında kalır.'
       ] },
       { ad: 'Videoda kaldığın yer', m: [
         'Videoyu masada “Burada oynat” ile izlersen kaldığın dakika kendiliğinden yazılır; bir dahaki sefere video oradan başlar. Oynatma listesinde hangi videoda kaldığın da tutulur.',

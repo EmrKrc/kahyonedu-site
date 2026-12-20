@@ -312,7 +312,7 @@
   function kurKart() {
     var govde;
     if (CM.kur.kurulu()) govde = [ui.bilgi('Uygulama ana ekranından açılmış görünüyor. Bir kez açtıktan sonra çoğu bölüm internetsiz çalışır.', 'iyi'),
-      el('p', { class: 'ikincil' }, 'Telefonun “uygulama simgesi güncellensin mi?” diye sorarsa onaylayabilirsin; iPhone ve iPad’de eski simge kalabilir, uygulamayı silme, kayıtların gidebilir.')];
+      el('p', { class: 'ikincil' }, 'Telefonun “uygulama simgesi güncellensin mi?” diye sorarsa onaylayabilirsin; iPhone ve iPad’de eski simge kalabilir. Uygulamayı silme; kayıtların gidebilir.')];
     else if (CM.kur.istem) govde = [
       el('p', 'Ana ekrana eklersen uygulama gibi tek dokunuşla açılır, internet olmadan da çalışır.'),
       el('div', ui.dugme('Ana ekrana ekle', { tur: 'ana', simge: 'telefon', tikla: function () { CM.kur.iste().then(function (t) { if (t && CM.ilkgun) CM.ilkgun.isaretle('anaEkran'); yenile('#bolum-kur summary'); }); } }))];

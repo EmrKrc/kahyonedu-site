@@ -61,15 +61,15 @@
        ozet : kapalıyken başlığın altındaki tek satır: 'metin' | { metin, uyari: true } | işlev (kapanınca yeniden okunur).
      CM.acilir.ozet(section, ozet) özeti sonradan değiştirir · ac(öğe, {kaydir, odak}) öğenin içinde durduğu kapalı bölümleri açar
      · hepsi(kap, açıkMı) · cubuk(kapİşlevi) "Hepsini aç / Hepsini kapat". */
-  var ANAHTAR = 'cm2_acikkart', gecici = {}, gecYer = bolge();
+  var ANAHTAR = 'cm2_acikkart', bellek = null, gecici = {}, gecYer = bolge();
   function bolge() { return String(window.location.hash || '').replace(/^#\/?/, '').split('/')[0]; }
   /* Bağlantıyla açılan kart, kişi o ekrandan çıkana kadar açık kalır (yeniden çizimde kapanmaz); kalıcı seçim sayılmaz. */
   window.addEventListener('hashchange', function () { var y = bolge(); if (y !== gecYer) { gecYer = y; gecici = {}; } });
-  function oku() { try { var o = JSON.parse(window.localStorage.getItem(ANAHTAR) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+  function oku() { if (bellek) return bellek; try { var o = JSON.parse(window.localStorage.getItem(ANAHTAR) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
   function yaz(L) {
     var o = oku();
     L.forEach(function (x) { if (!o[x[0]] || typeof o[x[0]] !== 'object') o[x[0]] = {}; o[x[0]][x[1]] = x[2] ? 1 : 0; });
-    try { window.localStorage.setItem(ANAHTAR, JSON.stringify(o)); } catch (e) { /* saklanamazsa yalnız hatırlanmaz */ }
+    try { window.localStorage.setItem(ANAHTAR, JSON.stringify(o)); } catch (e) { bellek = o; }      /* tarayıcı saklamaya izin vermiyorsa seçim sayfa açık kaldıkça bellekte durur */
   }
   function elde() {   // telefon ya da tablet mi?
     var o = CM.ortam ? CM.ortam() : null;
