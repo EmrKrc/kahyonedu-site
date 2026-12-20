@@ -741,7 +741,7 @@
       ui.baslik('hedef', 'KPSS puanınla ilanlar'),
       el('p', puan ? 'KPSS 2026 ' + tur + ' puanın: ' + String(puan).replace('.', ',') + '. Açılan kamu ilanlarını bu puanla karşılaştırıyoruz.'
         : 'KPSS 2026 puanları açıklandı. Puanını bir kez yaz; açılan kamu ilanlarını puanınla karşılaştıralım.'),
-      el('p', { class: 'ikincil' }, 'Puanın yalnız bu cihazda durur; hiçbir paylaşıma girmez.'),
+      el('p', { class: 'ikincil' }, 'Puanın senin cihazlarında kalır; hiçbir paylaşıma girmez.'),
       el('div', { class: 'dugmeler' }, ui.dugme(puan ? 'İlanlara bak' : 'Puanımı yaz', { tur: 'ana', simge: 'hedef', tikla: function () { CM.ekran.git('ilan'); } })));
   }
 

@@ -130,7 +130,7 @@
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
     ui.pencere({
       baslik: 'Ders sonu · ' + gunYaz(o.tarih),
-      icerik: [el('p', { class: 'ikincil' }, baslik(x) + ' · üç kısa satır yeter. Yalnız bu cihazda durur.'),
+      icerik: [el('p', { class: 'ikincil' }, baslik(x) + ' · üç kısa satır yeter. Senin cihazlarında kalır.'),
         ui.alan('1. Bugün ne işlendi?', islendi), ui.alan('2. Verilen ödev', odev), ui.alan('Ödev teslim günü', teslim, { ipucu: 'Ödev yazdıysan Bugün ekranına ve Takvim’e düşer.' }),
         ui.alan('3. Bir sonraki derse kadar ne yapacaksın?', sonraki), hata],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
@@ -252,7 +252,7 @@
     } });
     ui.pencere({
       baslik: yeni ? 'Dışarıdan ders ekle' : 'Dersi düzelt', genis: true,
-      icerik: [ui.alan('Türü', tur), ui.alan('Ders', ders), ui.alan('Hoca ya da kurum (isteğe bağlı)', hoca, { ipucu: 'Yalnız bu cihazda durur; veliye ya da öğretmene gitmez. Ücret, ödeme ve telefon yazılmaz.' }),
+      icerik: [ui.alan('Türü', tur), ui.alan('Ders', ders), ui.alan('Hoca ya da kurum (isteğe bağlı)', hoca, { ipucu: 'Senin cihazlarında kalır; veliye ya da öğretmene gitmez. Ücret, ödeme ve telefon yazılmaz.' }),
         ui.alan('Ne sıklıkla', tekrar), gunAlan, tarihAlan, ui.alan('Başlangıç saati', saat), ui.alan('Süre', sure), hata],
       eylemler: eylemler
     });

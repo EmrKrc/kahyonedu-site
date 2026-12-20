@@ -310,7 +310,7 @@
       el('p', '“Tahminle buldum” dersen doğru bile olsa öğrenilmiş sayılmaz; konu yarın yeniden gelir.'),
       ui.neden('Sınava yaklaştıkça aralıklar kısalır.', 'Tekrar aralığı sınava kalan günün beşte birini geçmez; 14 günden az kala uzun aralık açılmaz, konular kısa aralıklarla döner.', { ad: 'Ayrıntı' }),
       el('p', 'Günde en çok ' + c.sinir + ' konu öne çıkar; fazlası sırada bekler. Dinlenme gününe düşen tekrar ertesi güne kayar.'),
-      ui.neden('Zamanlar tahmindir.', 'FSRS’nin parametreleri genel varsayılanlardır; senin verinle ayarlanmaz (verilerin cihazından çıkmaz). En iyi tekrar, konuya yeniden bakmak değil kısa bir test çözmektir.', { ad: 'Dürüst not' })
+      ui.neden('Zamanlar tahmindir.', 'FSRS’nin parametreleri genel varsayılanlardır; senin verinle ayarlanmaz (verilerin senin cihazlarında kalır). En iyi tekrar, konuya yeniden bakmak değil kısa bir test çözmektir.', { ad: 'Dürüst not' })
     ];
     return ui.akordeon('Tekrar nasıl çalışır?', p);
   }

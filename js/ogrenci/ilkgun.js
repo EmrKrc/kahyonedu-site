@@ -396,7 +396,7 @@
     var ADIM = [
       function () {
         return [el('h2', { tabindex: '-1' }, 'Hangi sınava hazırlanıyorsun?'),
-          el('p', 'Dersler ve konular sınavına göre gelir. Kayıtların yalnız bu cihazda durur.'),
+          el('p', 'Dersler ve konular sınavına göre gelir. Kayıtların senin cihazlarında kalır.'),
           sinavSecici(t),
           yasSorusu()];
       },

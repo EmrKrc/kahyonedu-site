@@ -97,12 +97,11 @@
     ] },
     { kod: 'ogretmen', ad: 'Öğretmenim', baslik: 'Öğretmen için', ozet: 'Öğretmen: öğrencilerin paylaştığı özetlerle sınıfın gidişatını, öğrenci paylaşmayı seçtiyse güçlü yanlarını ve ilgi alanlarını görür, isteğe bağlı ek çalışma önerir.', m: [
       { t: 'Öğrencilerin paylaştığı özetlerle sınıfın gidişatını tek tabloda görürsünüz; güçlü yanlar ve ilgi alanları, öğrenci paylaşmayı seçtiyse görünür. Öğrenciler birbirinin bilgisini görmez.' },
-      { t: 'İsteğe bağlı ek çalışma önerirsiniz; öğrencinin Bugün ekranında görünür. Bu, okulun resmî ödevinin yerine geçmez.' },
-      { t: 'Sınıf ya da tek öğrenci açarsınız, öğrencilere ek çalışma önerirsiniz.' }
+      { t: 'İsteğe bağlı ek çalışma önerirsiniz; öğrencinin Bugün ekranında görünür. Bu, okulun resmî ödevinin yerine geçmez.' },
     ] },
     { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', ozet: 'Okul yöneticisi: öğretmen ekranı ücretsiz ve reklamsız; öğrenci bilgisi satılmaz. Öğretmen ekranı hesap istemez.', m: [
       { t: 'Öğretmen ekranı hesap istemez; öğretmenin kimliği doğrulanmaz. Öğrenci, özetini yalnız tanıdığı öğretmene gönderir.' },
-      { t: 'Öğretmen ekranı ücretsiz ve reklamsızdır; okul için sözleşme ya da ödeme yoktur. Öğrenci masası da ücretsiz. Reklam yoktur. Öğrenci bilgisi satılmaz, kimseyle paylaşılmaz.' },
+      { t: 'Öğretmen ekranı ücretsiz ve reklamsızdır; okul için sözleşme ya da ödeme yoktur. Öğrenci masası da ücretsiz. Öğrenci bilgisi satılmaz, kimseyle paylaşılmaz.' },
       { t: 'Öğrenciler birbirinin kayıtlarını görmez, sıralanmaz ve birbirine özel mesaj atamaz; puan tablosu yoktur. Soru Panosu açıldığında yalnız 18 yaş üstü içindir ve sorular isimsiz görünür. Öğrencinin paylaştığı özeti, bağlantıyı gönderdiği kişi görür; bu yüzden yalnız güvendiği kişiye gönderir.' },
       { t: 'Rehber öğretmenleriniz, öğrencinin paylaştığı güçlü yanlar ve ilgi alanlarıyla görüşmeye hazırlanabilir. Veli toplantısı için aşağıda yazdırılabilir tek sayfa var.' }
     ] }

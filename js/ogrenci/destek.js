@@ -104,7 +104,7 @@
     var bugun = T.bugun(), g = ui.girdi({ en: 140, deger: (destek().zorNot || {})[bugun] || '' });
     ui.pencere({
       baslik: mesaj,
-      icerik: [ui.alan('Bugün ne zorladı? (isteğe bağlı)', g, { ipucu: 'Tek satır yeter. Yalnız bu cihazda durur; kimseyle paylaşılmaz.' })],
+      icerik: [ui.alan('Bugün ne zorladı? (isteğe bağlı)', g, { ipucu: 'Tek satır yeter. Senin cihazlarında kalır; kimseyle paylaşılmaz.' })],
       eylemler: [{ ad: 'Geç', tur: 'ikinci' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
         var m = g.value.trim();
         return degistir(function (d) {

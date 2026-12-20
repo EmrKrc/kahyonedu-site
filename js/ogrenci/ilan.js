@@ -494,7 +494,7 @@
 
     if (!veri || !veri.ilanlar.length) {
       var bekliyor = yukleme && !yuklemeHata && !veri;
-      kap.appendChild(ui.kart(null, ui.bos({ simge: 'ilan', baslik: bekliyor ? 'İlanlar yükleniyor' : 'İlanlar şu an açılamadı',
+      kap.appendChild(ui.kart(null, ui.bos({ simge: 'ilan', baslik: bekliyor ? 'İlanlar yükleniyor' : (wifiBekliyor ? 'İlanlar Wi-Fi’da yüklenecek' : 'İlanlar şu an açılamadı'),
         metin: bekliyor ? 'Birazdan burada olacak.' : (wifiBekliyor ? 'Veri tasarrufu açık: liste Wi-Fi’da yüklenir. ' + (kendiliginden() ? 'Wi-Fi’ya bağlanınca kendiliğinden gelir.' : 'Wi-Fi’dayken “Şimdi yükle”ye bas.') : 'Liste şu an açılamadı. Profilini şimdiden doldurabilirsin.'),
         eylem: { ad: dolu ? 'Profilimi düzelt' : 'Profilimi gir', tikla: function () { CM.ekran.git('ilan', 'profil'); } } }),
         wifiBekliyor ? el('div', { class: 'dugmeler' }, ui.dugme('Şimdi yükle', { tur: 'ikinci', simge: 'indir', tikla: simdiGuncelle })) : null,

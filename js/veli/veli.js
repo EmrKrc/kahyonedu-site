@@ -533,7 +533,7 @@
       el('p', 'Rakamı sormak yerine bu sorulardan biriyle devam edin.'),
       el('ul', { class: 'vl-sorular' }, sohbetSorulari(o).map(function (s) { return el('li', '“' + s + '”'); })),
       pazarSorulari(o),
-      ui.neden(null, 'Amaç sorgulamak değil, dinlemektir; kendi cümlenizle sormanız en iyisidir. Sık sorgulanmak ve başkalarıyla kıyaslanmak çoğu çocukta kaygıyı artırır; ilgi ve güven çalışmayı kolaylaştırır.', { ad: 'Neden rakamı sormuyoruz?' })), { ekran: 'veli', kod: 'sohbet', ilk: true, ozet: 'Güzel bir cümle ve sorular' });
+      ui.neden(null, 'Amaç sorgulamak değil, dinlemektir; kendi cümlenizle sormanız en iyisidir. Sık sorgulanmak ve başkalarıyla kıyaslanmak kaygıyı artırabilir; ilgi ve güven çalışmayı kolaylaştırabilir.', { ad: 'Neden rakamı sormuyoruz?' })), { ekran: 'veli', kod: 'sohbet', ilk: true, ozet: 'Güzel bir cümle ve sorular' });
   }
   /* Pazar 10 dakikası: Pazar günü öğrencinin Bugün ekranındaki üç soruyla aynı sorular. Cevaplar özette paylaşıldıysa ayrı bir kartta görünür; yoksa burada yalnız sorular durur. */
   function pazarSorulari(o) {

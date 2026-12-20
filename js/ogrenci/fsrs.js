@@ -1,7 +1,7 @@
 /* Kahyon Çalışma Masası · FSRS-5 (aralıklı tekrar zamanlayıcı) ve yanlış soruların "4 durak"ı.
    Saf hesap: CM.veri / ekran bilmez, yalnız sayı ve tarih döndürür (tekrar.js ve yanlis.js kullanır).
    Kart: {s: kalıcılık (gün), z: zorluk 1–10, n: tekrar sayısı, l: unutma sayısı, son: 'ISO'}.
-   Parametreler FSRS-5'in yayımlanmış varsayılanlarıdır; öğrencinin kendi verisiyle ayarlanmaz (bu masada yapay zekâ ve sunucu yok).
+   Parametreler FSRS-5'in yayımlanmış varsayılanlarıdır; öğrencinin kendi verisiyle ayarlanmaz.
    Kaynak: open-spaced-repetition/fsrs4anki (FSRS-5 formülleri). Hedef hatırlama oranı %90. */
 (function (g) {
   'use strict';

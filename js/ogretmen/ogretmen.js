@@ -664,7 +664,7 @@
       if (dersAd && d.ad === dersAd) { t.ders = d.kod; if (!konuAd) return true; }
       if (!konuAd) return false;
       var a = S.konuAgaci(d.kod, { gizliDahil: true });
-      return !!a && a.uniteler.some(function (u) { return u.konular.some(function (x) { if (x.ad === konuAd) { t.ders = d.kod; t.dersAd = d.ad; t.konu = x.id; return true; } return false; }); });
+      return !!a && a.uniteler.some(function (u) { return u.konular.some(function (x) { if (String(x.ad).replace(/[’‘'`]/g, '') === String(konuAd).replace(/[’‘'`]/g, '')) { t.ders = d.kod; t.dersAd = d.ad; t.konu = x.id; return true; } return false; }); });
     });
     odevFormu(s, null, t);
   }

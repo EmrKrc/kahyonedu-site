@@ -58,7 +58,7 @@
     });
   }
   function pdfMi(dosya) { return /pdf$/i.test(dosya.type || '') || /\.pdf$/i.test(dosya.name || ''); }
-  /* Kayıtlı veri PDF mi? (Başka cihazdan büyük PDF'in ilk sayfası resim olarak gelebilir.) */
+  /* Kayıtlı veri PDF mi? (Başka cihazdan büyük PDF’in ilk sayfası resim olarak gelebilir.) */
   function pdfVeri(v) { return /^data:application\/pdf/.test(String(v || '')); }
   /* 4 MB üstü PDF: ilk sayfası resme çevrilir (programlar çoğunlukla tek sayfa). */
   function buyukPdfResim(dosya) {
@@ -176,7 +176,7 @@
       yaz(y); ui.bildir('Günler kaydedildi. Bugün ekranında görünecek.'); yenile();
     }
     return ui.kart('Günlere yaz (isteğe bağlı)',
-      el('p', { class: 'ikincil' }, 'Yazarsan Bugün ekranı "Bugün okulda: …" der; akşam da yarının derslerini gösterir. Dersleri virgülle ayır.'),
+      el('p', { class: 'ikincil' }, 'Yazarsan Bugün ekranı “Bugün okulda: …” der; akşam da yarının derslerini gösterir. Dersleri virgülle ayır.'),
       liste,
       el('div', { class: 'dugmeler' }, ui.dugme('Kaydet', { tur: 'ana', simge: 'tik', tikla: kaydet })));
   }

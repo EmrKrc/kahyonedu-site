@@ -36,7 +36,7 @@
     if (yuksek - dusuk < 3) return { a: [] };
     sira = KODLAR.slice().sort(function (x, y) { return top[y] - top[x] || KODLAR.indexOf(x) - KODLAR.indexOf(y); });
     var a = sira.filter(function (k, i) { return top[k] >= 4 && hos[k] >= 2 && (i < 2 || top[sira[1]] - top[k] <= 1); });
-    if (a.length > 3) { var e = top[a[2]]; a = a.filter(function (k) { return top[k] !== e; }); }
+    if (a.length > 3) { var e = top[a[2]]; a = a.filter(function (k, i) { return i < 2 || top[k] !== e; }); }
     return { a: a.slice(0, 3) };
   }
 

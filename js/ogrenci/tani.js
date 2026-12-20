@@ -17,20 +17,20 @@
   ];
   /* Sınava göre: tek cümle + en çok işe yarayan dört ekran (ekran kodu, o sınavdaki işi). program = sinavlar.json kodu (ders listesi için). */
   var SINAV = [
-    { kod: 'lgs', ad: 'LGS', program: 'lgs', cumle: 'Altı ders var: her gün biraz çalış, düzenli tekrar et.',
-      ekranlar: [['bugun', 'Günün dersini söyler'], ['konu', '8. sınıf konuları ders ders'], ['tekrar', 'Unutmadan yeniden önüne getirir'], ['sinavhaftasi', 'Sınav sabahı listesi']] },
-    { kod: 'yks', ad: 'YKS', program: 'yks', cumle: 'TYT ve AYT ayrı ilerler; netini denemeyle, hedefini sayıyla izle.',
-      ekranlar: [['konu', 'TYT ve AYT konuları alanına göre'], ['deneme', 'TYT/AYT netlerin ve gidişin'], ['hedef', 'Her test için hedef net'], ['takvim', 'Başvuru ve tercih günleri']] },
     { kod: 'kpss', ad: 'KPSS', program: 'kpss-lisans', cumle: 'Genel yetenek, genel kültür ve ilanlar: puanın kadar başvuru günü de önemli.',
       ekranlar: [['ilan', 'Açık ilanlar, sana göre ayrılmış'], ['konu', 'Genel yetenek ve genel kültür konuları'], ['deneme', 'Netin ve gidişin'], ['takvim', 'Sınav ve tercih günleri']] },
+    { kod: 'yks', ad: 'YKS', program: 'yks', cumle: 'TYT ve AYT ayrı ilerler; netini denemeyle, hedefini sayıyla izle.',
+      ekranlar: [['konu', 'TYT ve AYT konuları alanına göre'], ['deneme', 'TYT/AYT netlerin ve gidişin'], ['hedef', 'Her test için hedef net'], ['takvim', 'Başvuru ve tercih günleri']] },
+    { kod: 'lgs', ad: 'LGS', program: 'lgs', cumle: 'Altı ders var: her gün biraz çalış, düzenli tekrar et.',
+      ekranlar: [['bugun', 'Günün dersini söyler'], ['konu', '8. sınıf konuları ders ders'], ['tekrar', 'Unutmadan yeniden önüne getirir'], ['sinavhaftasi', 'Sınav sabahı listesi']] },
     { kod: 'ales', ad: 'ALES', program: 'ales', cumle: 'Sayısal ve sözel hız işi: süreli test ve yanlış defteri.',
       ekranlar: [['test', 'Süreli test kayıtların, yanlış defterin'], ['deneme', 'Sayısal ve sözel netin'], ['odak', 'Süre tutarak çalış'], ['takvim', 'Başvuru ve sınav günleri']] },
     { kod: 'dgs', ad: 'DGS', program: 'dgs', cumle: 'Sayısal ve sözel yetenek: konu eksiğini kapat, denemeyle ölç.',
       ekranlar: [['konu', 'Sayısal ve sözel konular'], ['analiz', 'Hangi konuya dönmelisin'], ['deneme', 'Netin ve gidişin'], ['takvim', 'Başvuru ve tercih günleri']] },
-    { kod: 'ags', ad: 'AGS', program: 'ags', cumle: 'Geniş konu listesi: plan ve aralıklı tekrar işini kolaylaştırır.',
-      ekranlar: [['konu', 'AGS ve alan konuları'], ['plan', 'Haftaya ders dağıt'], ['tekrar', 'Unutmadan yeniden önüne getirir'], ['takvim', 'Başvuru ve sınav günleri']] },
     { kod: 'yds', ad: 'YDS', program: 'yds', cumle: 'Kelime ve okuma: az ama her gün, notlarını tek yerde tut.',
       ekranlar: [['notlar', 'Kelime ve kalıp notların'], ['tekrar', 'Aralıklı tekrar'], ['deneme', 'Netin ve gidişin'], ['takvim', 'Sınav günleri']] },
+    { kod: 'ags', ad: 'AGS', program: 'ags', cumle: 'Geniş konu listesi: plan ve aralıklı tekrar işini kolaylaştırır.',
+      ekranlar: [['konu', 'AGS ve alan konuları'], ['plan', 'Haftaya ders dağıt'], ['tekrar', 'Unutmadan yeniden önüne getirir'], ['takvim', 'Başvuru ve sınav günleri']] },
     { kod: 'msu', ad: 'MSÜ', program: 'msu', cumle: 'Sınav yalnız ilk adım: konu çalış, tarihleri kaçırma.',
       ekranlar: [['konu', 'Sınav konuları'], ['deneme', 'Netin ve gidişin'], ['sinavhaftasi', 'Sınav sabahı listesi'], ['takvim', 'Başvuru ve sınav günleri']] }
   ];

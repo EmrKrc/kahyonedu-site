@@ -290,7 +290,7 @@
     var yanlis = h.birimler.filter(function (b) { return b.y > 0; });
     var kart = el('section', { class: 'kart', 'aria-label': 'Yanlışların nedeni' }, ui.baslik('soru', 'Yanlışların nedeni'));
     if (!yanlis.length) { kart.appendChild(el('p', { class: 'ikincil' }, 'Bu denemede yanlışın yok; işaretlenecek bir şey kalmadı.')); return kart; }
-    kart.appendChild(ui.neden('İsteğe bağlı: yanlışın olduğu derste nedenini seç.', 'Kayıplarının nerede olduğunu görürsün. Yalnız bu cihazda durur, kimseyle paylaşılmaz.'));
+    kart.appendChild(ui.neden('İsteğe bağlı: yanlışın olduğu derste nedenini seç.', 'Kayıplarının nerede olduğunu görürsün. Senin cihazlarında kalır, kimseyle paylaşılmaz.'));
     var satirlar = yanlis.map(function (b) {
       var e = eski[b.kod] || {}, konular = konuSecenekleri(b.kod);
       var sec = ui.cipSecim({ etiket: b.ad + ': yanlışların nedeni', secenekler: YNEDEN, secili: e.n || null, bosOlabilir: true, degisti: guncelle });
@@ -484,7 +484,7 @@
       (!eski && CM.bugun && CM.bugun.geceGunSec) ? CM.bugun.geceGunSec(tarih) : null,
       el('div', { class: 'form-izgara' }, ui.alan('Tarih', tarih), ui.alan('Deneme adı (isteğe bağlı)', ad)),
       oturumSec ? ui.alan('Oturum', oturumSec) : null,
-      ui.alan('Kaynak (isteğe bağlı)', kaynakSec, { ipucu: 'Denemeyi nereden aldın? Yalnız bu cihazda durur; velinle ya da öğretmeninle paylaştığın özete girmez.' }),
+      ui.alan('Kaynak (isteğe bağlı)', kaynakSec, { ipucu: 'Denemeyi nereden aldın? Senin cihazlarında kalır; velinle ya da öğretmeninle paylaştığın özete girmez.' }),
       el('p', { class: 'ikincil' }, 'Yalnız doğru ve yanlışı yaz; boş kendiliğinden hesaplanır. Çözmediğin dersi boş bırak, kayda girmez.'),
       satirKap, hata,
       el('div', { class: 'gd-db-alt' }, toplam, el('div', { class: 'dugmeler' },

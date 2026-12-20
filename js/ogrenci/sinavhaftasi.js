@@ -33,12 +33,12 @@
     yks: {
       kurum: 'ÖSYM', belge: '2026 YKS Başvuru Kılavuzu',
       maddeler: [
-        { id: 'belge', b: 'Sınava giriş belgesi', m: 'Sınava Giriş Belgesi: sınavın ilgili oturumuna ait çıktıyı (renkli ya da siyah-beyaz) yanında bulundur; üzerinde fotoğrafın görünmesi zorunlu. ais.osym.gov.tr adresinden, sınavdan yaklaşık 10 gün önce başlayarak T.C. kimlik numarası ve şifrenle edinilir. Çıktıya yazı, resim ya da işaret ekleme; eklenirse sınav geçersiz sayılır.', k: 'madde 3.2' },
+        { id: 'belge', b: 'Sınava giriş belgesi', m: 'Sınava Giriş Belgesi: sınavın ilgili oturumuna ait çıktıyı (renkli ya da siyah-beyaz) yanında bulundur; üzerinde fotoğrafın görünmesi zorunlu. ais.osym.gov.tr adresinden T.C. kimlik numarası ve şifrenle edinilir; ne zaman edinileceğini kılavuzdan kontrol et. Çıktıya yazı, resim ya da işaret ekleme; bunun sonucunu kılavuzdan kontrol et.', k: 'madde 3.2' },
         { id: 'kimlik', b: 'Kimlik belgesi', m: 'Fotoğraflı kimlik belgesinin aslı: fotoğraflı nüfus cüzdanı, fotoğraflı T.C. Kimlik Kartı ya da geçerlilik süresi dolmamış fotoğraflı pasaport. Başka hangi belgelerin kabul edildiği kılavuzda yazar. Belgelerden biri eksikse sınava alınmazsın. Yüzün kimlik tespitine uygun, açık olmalı.', k: 'madde 3.2 ve 3.4' },
-        { id: 'esya', b: 'Yasak eşyalar', m: 'Yanına eşya alma: sınav binalarında eşya emanete alınmaz. Çanta, cüzdan, cep telefonu, her türlü saat, kulaklık, takı ve elektronik ya da mekanik cihazlar yasaktır; girişte üst arama yapılır. Sade, metal aksesuarsız bir kıyafet önerilir.', k: 'madde 3.3' },
+        { id: 'esya', b: 'Yasak eşyalar', m: 'Yanına eşya alma: sınav binalarında eşya emanete alınmaz. Yasak eşyaların tam listesini kılavuzdan kontrol et.', k: 'madde 3.3' },
         { id: 'kalem', b: 'Kalem', m: 'Kalem, silgi ve kalemtıraşı ÖSYM verir; kendi kalem, silgi ve kalemtıraşını getirme, yasaktır.', k: 'madde 3.2 ve 3.3' },
         { id: 'su', b: 'Su', m: 'Su: yalnız bandajı çıkarılmış şeffaf pet şişe içinde su getirebilirsin; başka yiyecek ve içecek yasaktır.', k: 'madde 3.2 ve 3.3' },
-        { id: 'zaman', b: 'Zaman', m: 'Zaman: sınav binasının kapısında sınav saatinden en az 1 saat önce hazır ol. Sabah oturumunda saat 10.00’dan sonra binaya alınmazsın; cevaplama süresi başladıktan sonra da salona alınmazsın (TYT ve AYT sabahı 10.15’te başlar).', k: 'madde 3.3 ve 3.4' },
+        { id: 'zaman', b: 'Zaman', m: 'Zaman: sınav binasının kapısında sınav saatinden en az 1 saat önce hazır ol. Sabah oturumunda saat 10.00’dan sonra binaya alınmazsın; geç kalırsan ne olacağını kılavuzdan kontrol et (TYT ve AYT sabahı 10.15’te başlar).', k: 'madde 3.3 ve 3.4' },
         { id: 'cikis', b: 'Çıkış', m: 'Çıkış: sınav evrakı dağıtıldıktan sonra TYT’de ilk 120, AYT’de ilk 135, YDT’de ilk 90 dakika dolmadan ve sınavın son 15 dakikasında salondan çıkamazsın; tuvalet de dâhil. Çıkan aday salona geri alınmaz.', k: 'madde 3.4' },
         { id: 'yer', b: 'Sınav yeri', m: 'Sınava gireceğin binayı ve adresini önceden gidip görmen, sınav günü sana kolaylık sağlar (kılavuzun önerisi). Giriş belgesinde yazan salon dışında bir yerde sınava giremezsin.', k: 'madde 3.2' }
       ]

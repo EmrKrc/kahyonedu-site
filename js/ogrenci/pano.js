@@ -401,7 +401,7 @@
     kutu.addEventListener('change', function () { devam.disabled = !kutu.checked; });
     kap.appendChild(el('section', { class: 'kart pano-kapi', 'aria-label': 'Soru panosuna giriş' },
       el('h2', { class: 'pano-d-baslik' }, 'Soru panosu'),
-      el('p', 'Başka adayların sorduğu soruları okuyabilir, soru sorabilir ve yanıt yazabilirsin. Adın görünmez; herkes "Bir öğrenci" olarak görünür.'),
+      el('p', 'Başka adayların sorduğu soruları okuyabilir, soru sorabilir ve yanıt yazabilirsin. Adın görünmez; herkes “Bir öğrenci” olarak görünür.'),
       el('div', { class: 'pano-kural' }, el('p', { class: 'pano-kural-baslik' }, 'Kurallar'), kuralListesi(),
         el('label', { class: 'vd-onay' }, kutu, el('span', sunucuYas + ' yaşından büyüğüm'))),
       el('p', { class: 'ikincil' }, 'Bu işaret yalnız bu cihazda durur.'),
