@@ -4,6 +4,8 @@
    iner (o sığmıyorsa sondan başa doğru ilk uygun kart; düz listede en dengeli dağılım). Kalan küçük fark yalnız kısa sütunun en alttaki kartına verilir (kart araları eşit kalır); boş durum kartı
    ve form uzatılmaz. Dar ekranda (tek sütun) hiçbir şey yazılmaz; ekranın kendi düzeni geçerlidir.
    Çıkış: kaba data-dengele="hayir". Tam genişlik başlık: data-dengele="tam". Uzamasın: data-dengele-uzama="hayir".
+   Düz kart listesi (.sutunlu: Ayarlar, veli ve öğretmen ayarları …) kişi ekrandayken de dengede tutulur (yenidenDagit, 20.12): görünen kartlar ve dokunulan
+   kart yerinde kalır, yalnız ekranın altında kalan kartlar kısa sütuna geçer. Veli ve öğretmen sayfalarında yalnız bu düz liste dengelenir.
    Yapışkan (sticky) sütun kısa olan sütunsa kap ellenmez (form, uzun listenin yanında görünür kalır). Stil: css/masa.css "G6 · denge". */
 (function () {
   'use strict';
@@ -27,6 +29,7 @@
     var L = kok ? [].slice.call(kok.querySelectorAll(KAP)) : [];
     return location.hash + '#' + L.indexOf(kap) + '@' + Math.round(kap.clientWidth / 40);
   }
+  window.addEventListener('hashchange', function () { hafiza = {}; });   // başka ekrana geçince unutulur: aynı ekrana dönünce sütunlar o anki boylara göre kurulur
   function kartAnahtar(el) {
     var h = el.id || el.getAttribute('aria-label') || '';
     if (!h) { var b = el.querySelector('h2,h3'); h = b ? b.textContent.trim().slice(0, 40) : ''; }
@@ -85,6 +88,43 @@
     var ilk = el.firstElementChild;
     return !(ilk && el.children.length === 1 && ilk.classList.contains('bos'));
   }
+  /* Kişi ekrandayken düz kart listesi dengesini korur. Kart kapatılıp açıldıkça sütunlardan biri kısalır; sütunlar hep kilitli kalsaydı aşağı inen kişi
+     boş bir sütun görürdü. Oynatılabilen kartlar:
+       1. Ekranın altında kalanlar: kişi görmeden yer değiştirir, dokunduğu kart ve gördüğü hiçbir kart oynamaz.
+       2. Fark hâlâ en uzun karttan büyükse ve kişi az önce bir karta dokunduysa, o karttan aşağıda başlayanlar (görünse de).
+     Açılma-kapanma sürerken beklenir (acilir.js bitince haber verir). Yine de kapanmayan fark (sayfanın dibinde) kaydırma durunca yeniden denenir. */
+  function yenidenDagit(kap, d, S, bas, toplam, boy, g, serbest) {
+    d.egik = false;
+    if (CM.acAnim > 0) return;
+    var enUzun = Math.max.apply(null, S[0].concat(S[1]).map(function (o) { return o.h; })) + g, ustSinir = window.innerHeight - kap.getBoundingClientRect().top, ust = 0;
+    bas.forEach(function (o) { ust += o.h + g; });
+    function fark(A) { return Math.abs(toplam(A[0], 0) - toplam(A[1], 1)); }
+    function dene(sinir) {
+      var A = [[], []], bos = [], H = [0, 0];
+      [0, 1].forEach(function (k) {
+        var y = ust;
+        S[k].forEach(function (o) { (y > sinir ? bos : A[k]).push(o); y += boy(o, k) + g; });
+        H[k] = toplam(A[k], k);
+      });
+      if (!bos.length) return null;
+      var D = [].slice.call(kap.children);
+      bos.sort(function (a, b) { return D.indexOf(a.el) - D.indexOf(b.el); });   // okuma sırası korunur
+      function yer(L) { var h = H.slice(), B = [[], []]; L.forEach(function (o) { var k = h[0] <= h[1] ? 0 : 1; B[k].push(o); h[k] += boy(o, k) + g; }); return [A[0].concat(B[0]), A[1].concat(B[1])]; }
+      var R = yer(bos);
+      if (fark(R) > enUzun / 2) {   // uzun kart sona kaldıysa: önce uzunlar paylaşılır, her sütunun içi yine okuma sırasında kalır
+        var U = yer(bos.slice().sort(function (a, b) { return b.h - a.h; }));
+        if (fark(U) < fark(R) - 40) R = [0, 1].map(function (k) { return A[k].concat(U[k].slice(A[k].length).sort(function (a, b) { return bos.indexOf(a) - bos.indexOf(b); })); });
+      }
+      return R;
+    }
+    function al(R) { if (R && fark(R) < fark(S) - 40) { S[0] = R[0]; S[1] = R[1]; } }
+    if (fark(S) > 60) al(dene(ustSinir));
+    var t = d.dokunulan;
+    if (fark(S) > enUzun && serbest && t && t.nodeType === 1) [0, 1].forEach(function (k) {
+      var y = ust; S[k].slice().some(function (o) { if (o.el.contains(t)) { al(dene(y)); return true; } y += boy(o, k) + g; return false; });
+    });
+    d.egik = fark(S) > enUzun;
+  }
   function dengele(kap) {
     var d = kap._dg || (kap._dg = { en: -1, els: [], imza: '', say: 0, an: 0 });
     if (kap.getAttribute('data-dengele') === 'hayir' || !gorunur(kap)) { soy(kap); return; }
@@ -96,10 +136,11 @@
       return;
     }
     if (d.en !== en || !d.duzen) {
-      soy(kap); d.duzen = dogal(kap, T) || { yok: true }; d.en = en; d.ilkAn = simdi; d.kilit = false;
+      var yeniKap = d.en < 0 && !d.kuruldu;
+      soy(kap); d.duzen = dogal(kap, T) || { yok: true }; d.en = en; d.ilkAn = simdi; d.kilit = false; d.kuruldu = true;
       /* Bu ekranın bu kabı az önce çizildiyse eski sütunlar geri yüklenir ve kilitlenir. */
       var es = hafiza[yerAnahtar(kap)];
-      if (es && !d.duzen.yok) {
+      if (es && yeniKap && !d.duzen.yok) {   // yalnız yeniden çizilen kap; pencere ya da yön değişince sütunlar yeni boylara göre baştan kurulur
         var hepsi = true;
         T.ogeler.forEach(function (o) { if (o.tam || o.el.nodeType !== 1) return; var k = kartAnahtar(o.el); if (k && es[k]) { o.el._dgK = es[k][0]; o.el._dgSira = es[k][1]; o.el._dgAyr = es[k][2]; o.el.style.setProperty('--dg-k', String(es[k][0] + 1)); } else hepsi = false; });
         if (hepsi) d.kilit = true;
@@ -131,7 +172,7 @@
     /* İstisna (14.12): kişi bir bölümü açıp KAPATINCA kutular da kapanmalı; dokunma anından sonraki 1,5 sn'de hiçbir kart eski boyuna zorlanmaz (sütun yerleri yine kilitli kalır). */
     var serbest = d.serbest && simdi - d.serbest < 1500;
     /* 14.12 akşam: serbest anda da diğer kartlar DOKUNMA ANINDAKİ boylarının altına inmez (yoksa uzatılmış kartlar küçülür, bütün sütun yukarı kayar). */
-    if (d.kilit) O.forEach(function (o) { o.zorUza = false; var alt = serbest ? o.el._dgDok : o.el._dgAyr; if (o.h > 0 && alt > o.h && uzar(o.el) && !(d.dokunulan && o.el.contains(d.dokunulan))) { o.h = alt; o.zorUza = true; } });
+    if (d.kilit) O.forEach(function (o) { o.zorUza = false; var alt = serbest ? o.el._dgDok : o.el._dgAyr; if (o.h > 0 && alt > o.h && alt - o.h <= UZAT_SINIR && uzar(o.el) && !(d.dokunulan && o.el.contains(d.dokunulan))) { o.h = alt; o.zorUza = true; } });
     var G = O.filter(function (o) { return o.h > 0; }), g = D.bosluk, w = D.w, esit = Math.abs(w[0] - w[1]) < 1.5;
     var bas = G.filter(function (o) { return o.tam; }), K = G.filter(function (o) { return !o.tam; });
     function boy(o, k) { return esit || o.simdi === k || o.simdi < 0 ? o.h : Math.round(o.h * w[o.simdi] / w[k]); }
@@ -143,6 +184,7 @@
       K.forEach(function (o) { S[o.simdi].push(o); });
       /* sütun içindeki sıra da korunur (alta taşınmış kart yine altta kalır) */
       [0, 1].forEach(function (k) { S[k].sort(function (a, b) { return (a.el._dgSira == null ? 1e6 : a.el._dgSira) - (b.el._dgSira == null ? 1e6 : b.el._dgSira); }); });
+      if (K.length > 2 && K[0].kol == null) yenidenDagit(kap, d, S, bas, toplam, boy, g, serbest);
     } else if (K.length && K[0].kol == null) {
       /* düz liste: "en kısa sütuna ekle" ile "ilk k kart sola, kalanı sağa" yerleşimlerinden farkı küçük olan */
       K.forEach(function (o) { var k = toplam(S[0], 0) <= toplam(S[1], 1) ? 0 : 1; S[k].push(o); });
@@ -299,11 +341,31 @@
     }
     if (var_) planla();
   }
+  var kayZaman = 0;
   function kur() {
     kok = document.getElementById('ekranKap');
+    if (!kok) {   // veli ve öğretmen sayfası: yalnız düz kart listesi
+      kok = document.getElementById('vlKap') || document.getElementById('ogrKap');
+      KAP = '.sutunlu'; IZ_ESNEK = IZ_SABIT = '.dg-yok';
+      if (kok) kok.classList.add('dg-kok');
+    }
     if (!kok || !window.requestAnimationFrame) return;
     if (window.ResizeObserver) ro = new window.ResizeObserver(boyutDegisti);
     if (window.MutationObserver) { mo = new window.MutationObserver(function () { tara = true; planla(); }); mo.observe(kok, { childList: true, subtree: true }); }
+    /* Yazı boyu ya da harf/satır aralığı değişince eski boylar geçersizdir: kartlar sütununda kalır, boylar yeniden okunur. */
+    function yaziHal() { return document.documentElement.getAttribute('data-yazi') + ['okuma-harf', 'okuma-satir'].map(function (c) { return document.body.classList.contains(c); }); }
+    var yaziSon = yaziHal(), yaziGoz = window.MutationObserver && new window.MutationObserver(function () {
+      if (yaziHal() === yaziSon) return; yaziSon = yaziHal();
+      Object.keys(hafiza).forEach(function (a) { Object.keys(hafiza[a]).forEach(function (b) { hafiza[a][b][2] = null; }); });
+      kaplar.forEach(function (k) { if (!k._dg) return; k._dg.els.forEach(function (e) { if (e.nodeType === 1) e._dgAyr = e._dgDok = null; }); if (kirli.indexOf(k) < 0) kirli.push(k); });
+      planla();
+    });
+    if (yaziGoz) { yaziGoz.observe(document.documentElement, { attributes: true, attributeFilter: ['data-yazi'] }); yaziGoz.observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
+    window.addEventListener('scroll', function () {
+      if (!kaplar.some(function (k) { return k._dg && k._dg.egik; })) return;
+      clearTimeout(kayZaman);
+      kayZaman = setTimeout(function () { kaplar.forEach(function (k) { if (k._dg && k._dg.egik && k.isConnected && kirli.indexOf(k) < 0) kirli.push(k); }); planla(); }, 200);
+    }, { passive: true });
     /* Yapışkan sütun kuralı ekran yüksekliğine de bağlı: pencere boyu değişince düzen yeniden okunur. */
     var sonBoy = window.innerHeight;
     window.addEventListener('resize', function () {

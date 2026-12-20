@@ -1175,14 +1175,14 @@ dialog.pencere.kur-ustu::backdrop{background:rgba(10,14,20,.3)}
    Kartların DOM sırası değişmez; betik yalnız ızgara konumunu yazar (--dg-k sütun, --dg-b satır başı, --dg-s satır sayısı).
    Betik çalışmazsa ya da ekran darsa aşağıdaki kurallar devreye girmez: ekranın kendi düzeni geçerlidir. Yazdırmada da yok. */
 @media screen{
-  [data-ekran] .dengeli.dengeli{display:grid;grid-auto-rows:var(--dg-u,1px);row-gap:0;align-items:start;column-count:auto}
-  [data-ekran] .sutunlu.dengeli{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
-  [data-ekran] .dengeli.dengeli > .dg-kol.dg-kol{display:contents}
-  [data-ekran] .dengeli.dengeli > *,[data-ekran] .dengeli.dengeli > .dg-kol.dg-kol > *{grid-column:var(--dg-k);grid-row:var(--dg-b,auto) / span var(--dg-s,1);align-self:start;margin:0;min-width:0;order:0;flex:none}
-  [data-ekran] .dengeli.dg-uzat > .dg-uza.dg-uza,[data-ekran] .dengeli.dg-uzat > .dg-kol.dg-kol > .dg-uza.dg-uza{align-self:start;min-height:var(--dg-h,auto);margin-bottom:0}
+  :is([data-ekran],.dg-kok) .dengeli.dengeli{display:grid;grid-auto-rows:var(--dg-u,1px);row-gap:0;align-items:start;column-count:auto}
+  :is([data-ekran],.dg-kok) .sutunlu.dengeli{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+  :is([data-ekran],.dg-kok) .dengeli.dengeli > .dg-kol.dg-kol{display:contents}
+  :is([data-ekran],.dg-kok) .dengeli.dengeli > *,:is([data-ekran],.dg-kok) .dengeli.dengeli > .dg-kol.dg-kol > *{grid-column:var(--dg-k);grid-row:var(--dg-b,auto) / span var(--dg-s,1);align-self:start;margin:0;min-width:0;order:0;flex:none}
+  :is([data-ekran],.dg-kok) .dengeli.dg-uzat > .dg-uza.dg-uza,:is([data-ekran],.dg-kok) .dengeli.dg-uzat > .dg-kol.dg-kol > .dg-uza.dg-uza{align-self:start;min-height:var(--dg-h,auto);margin-bottom:0}
   /* Kart ızgarası: satırlar eşit; yarım kalan son satır ortalanır ya da kartları esner (sütun sayısını betik yazar). */
-  [data-ekran] .dg-iz{grid-template-columns:repeat(var(--dg-n),minmax(0,1fr))}
-  [data-ekran] .dg-iz > *{grid-column:span 2}
+  :is([data-ekran],.dg-kok) .dg-iz{grid-template-columns:repeat(var(--dg-n),minmax(0,1fr))}
+  :is([data-ekran],.dg-kok) .dg-iz > *{grid-column:span 2}
 }
 /* Profil resmi: 16 hazır ikon telefonda 4×4, geniş pencerede 8×2 (yarım satır yok). */
 .pr-izgara{grid-template-columns:repeat(4,minmax(0,1fr))}

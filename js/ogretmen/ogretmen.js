@@ -1463,8 +1463,7 @@
     kap.appendChild(CM.acilir.cubuk(function () { return kap; }));
     var L = liste(), sonYedek = ic('ogrSonYedek'), kalici = el('p', { class: 'ikincil', role: 'status' });
     if (CM.kayitKoru) CM.kayitKoru.kaliciYazi(true).then(function (t) { kalici.textContent = t; });
-    kap.appendChild(el('div', { class: 'ogr-ikili' },
-      el('div', { class: 'yigin genis' },
+    kap.appendChild(ui.sutunlu([
         ui.kart(ui.baslik('kisi', 'Bu sınıf'),
           aracSatir('Sınıf bilgileri', s.ad + ' · ' + programAd(s.program) + (s.ogretmen ? ' · ' + s.ogretmen : ''), ui.dugme('Düzenle', { simge: 'kalem', tikla: function () {
             var f = sinifFormu(s);
@@ -1493,8 +1492,7 @@
           ikincil(sonYedek && T.gecerli(sonYedek) ? 'Bu cihazda son yedek: ' + T.trTarih(sonYedek, { yil: true }) + '.' : 'Bu cihazda henüz yedek alınmadı.'),
           kalici,
           el('div', { class: 'dugmeler' }, ui.dugme('Yedek dosyası indir', { tur: 'ana', simge: 'indir', tikla: yedekAl }), ui.dugme('Yedekten geri yükle', { simge: 'yukle', tikla: geriYukle })),
-          ikincil('Yedek dosyası bütün sınıflarınızı, öğrenci özetlerini ve notlarınızı içerir; şifreli değildir. Paylaşmayın.'))),
-      el('div', { class: 'yigin genis' },
+          ikincil('Yedek dosyası bütün sınıflarınızı, öğrenci özetlerini ve notlarınızı içerir; şifreli değildir. Paylaşmayın.')),
         gizlilikKutusu(),
         ui.renkSecim && V.renkAl ? ui.kart(ui.baslik('gunes', 'Görünüm'),
           el('div', { class: 'alan' },
@@ -1510,7 +1508,7 @@
               if (!evet) return;
               tumunuSil().then(function () { sonra(function () { window.location.hash = '#/'; ciz(); ui.bildir('Tüm öğretmen verisi silindi.'); }); });
             });
-          } }))))));
+          } })))].filter(Boolean)));
     /* Bu sekmenin her kartı açılır kapanır (js/cekirdek/acilir.js); kapalıyken başlığın altında tek satır özet durur. */
     var yedekVar = !!(sonYedek && T.gecerli(sonYedek)), O = {
       'Bu sınıf': ['sinif', s.ad + ' · ' + programAd(s.program)], 'Sınıflarınız': ['siniflar', L.length + ' sınıf'],
@@ -1518,7 +1516,7 @@
       'Gizlilik ve sorumluluk': ['gizlilik', 'Veriler yalnız bu tarayıcıda'], 'Görünüm': ['gorunum', 'Renk'],
       'Ekran kilidi': ['kilit', V.kisi && V.kisi.ozelKilit && V.kisi.ozelKilit.var() ? 'Açık' : 'Kapalı'], 'Tüm öğretmen verisini sil': ['sil', 'Geri alınamaz']
     };
-    [].forEach.call(kap.querySelectorAll('.ogr-ikili > .yigin > .kart'), function (k) {
+    [].forEach.call(kap.querySelectorAll('.sutunlu > .kart'), function (k) {
       var o = O[k.querySelector('h2').textContent]; if (o) CM.acilir.kart(k, { ekran: 'ograrac', kod: o[0], ilk: o[0] === 'sinif', ozet: o[1] });
     });
   }
