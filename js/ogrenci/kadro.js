@@ -446,13 +446,17 @@
     var bekliyor = durum === 'bekliyor' || !!yukleme;
     var donem = bekleyen && bekleyen.bekleyenDonem ? donemAd(bekleyen.bekleyenDonem) : 'KPSS-2026/2';
     var baslik, metin, eylem = null;
-    if (bekliyor) { baslik = 'Liste yükleniyor'; metin = 'Birazdan burada olacak.'; }
+    if (CM.ornekKip) {   // örnek masa sunucuya bağlanmaz: internet uyarısı yanıltır (21.12)
+      baslik = 'Bu liste kendi masanda açılır';
+      metin = 'Örnek masa sunucuya bağlanmaz. Kendi masanda ' + donem + ' kadrolarını öğrenim düzeyine, puanına ve illere göre süzersin.';
+      eylem = { ad: 'Kendi masamı kur', tikla: function () { CM.ornekCik(); } };
+    } else if (bekliyor) { baslik = 'Liste yükleniyor'; metin = 'Birazdan burada olacak.'; }
     else if (durum === 'yok') { baslik = 'Liste henüz yayımlanmadı'; metin = donem + ' tercih kılavuzu ÖSYM’de yayınlanınca liste burada kendiliğinden görünür.'; }
     else if (wifiBekliyor) { baslik = 'Liste Wi-Fi’da yüklenir'; metin = 'Veri tasarrufu açık. Wi-Fi’ya bağlanınca ya da aşağıdan isteyince yüklenir.'; eylem = { ad: 'Şimdi yükle', tikla: function () { ac(true); } }; }
     else { baslik = 'Liste açılamadı'; metin = 'İnternet bağlantını kontrol edip yeniden dene. Cihazında kayıtlı bir liste de yok.'; eylem = { ad: 'Yeniden dene', tikla: function () { ac(true); } }; }
     kap.appendChild(ui.kart(null, ui.bos({ simge: 'bina', baslik: baslik, metin: metin, eylem: eylem }),
       durum === 'yok' && bekleyen && bekleyen.bekleyenDonem ? el('p', { class: 'ikincil ka-bekleyen' }, 'Beklenen dönem: ' + donemAd(bekleyen.bekleyenDonem) + '.') : null));
-    kap.appendChild(el('p', { class: 'ikincil' }, 'Bu arada profilini İlanlar ekranında doldurabilirsin; liste gelince kadrolar sana göre ayrılır.'));
+    if (!CM.ornekKip) kap.appendChild(el('p', { class: 'ikincil' }, 'Bu arada profilini İlanlar ekranında doldurabilirsin; liste gelince kadrolar sana göre ayrılır.'));
     kap.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Kamu ilanlarına git', { tur: 'ikinci', simge: 'ilan', tikla: function () { CM.ekran.git('ilan'); } })));
   }
   function ac(zorla) {
