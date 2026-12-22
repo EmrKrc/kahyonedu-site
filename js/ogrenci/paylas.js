@@ -3,9 +3,9 @@
    kime → (18 yaş altıysa: velinle birlikte karar) → satırlar → ön izleme (karşı tarafın göreceği ekranın aynısı) → bağlantı.
    TEK KURAL (22.12): öğrencinin serbest yazısı ("Takıldım" notu, destek notu, Pazar cevapları) yalnız öğrenci o satırı açarsa gider; alıcı öğretmen de olsa,
    geçen hafta açılmış da olsa her paylaşımda kapalı başlar (KENDI).
-   Koleksiyonlar: paylasimlar [{id, kime:'veli'|'ogretmen', tarih:'ISO', satirlar:[kod]}] (içerik saklanmaz),
+   Koleksiyonlar: paylasimlar [{id, kime:'veli'|'ogretmen', tarih:'ISO', satirlar:[kod], atla?:'hafta başı'}] (içerik saklanmaz; atla = "Bu hafta göndermeyeceğim"),
    profil.paylasimKimligi / on8Alti, dinlenme.veliOnerileri (yalnız listelenir; karar Bugün ekranındaki kartta).
-   Dışa açılan: CM.paylasDurum() → {veli:{son:'ISO'|null, gun:n|null}, ogretmen:{…}} */
+   Dışa açılan: CM.paylasDurum() → {veli:{son:'ISO'|null, gun:n|null, atla:'hafta başı'|null}, ogretmen:{…}} · CM.paylasAtla(['veli'], haftaBasi|null) */
 (function () {
   'use strict';
   var CM = window.CM, ui = CM.ui, el = ui.el, V = CM.veri, T = ui.tarih;
@@ -49,11 +49,23 @@
     var c = {};
     ['veli', 'ogretmen'].forEach(function (k) {
       var s = sonPaylasim(k);
-      c[k] = { son: s ? s.tarih : null, gun: s ? gunOnce(s.tarih) : null };
+      c[k] = { son: s ? s.tarih : null, gun: s ? gunOnce(s.tarih) : null, atla: s && typeof s.atla === 'string' ? s.atla : null };
     });
     return c;
   }
   CM.paylasDurum = paylasDurum;
+  /* "Bu hafta göndermeyeceğim" (Bugün'deki haftalık kart): alıcının SON paylaşım kaydına atla = hafta başı yazılır; hb null ise işaret kalkar (geri al).
+     Yeni kayıt EKLENMEZ: sonPaylasim onu son paylaşım sayar, "kaç gün önce" sıfırlanır ve açık gelen satırlar varsayılana dönerdi. Kayıt yoksa hiçbir şey yazılmaz. */
+  CM.paylasAtla = function (kimler, hb) {
+    return V.degistir('paylasimlar', function (L) {
+      (kimler || []).forEach(function (kime) {
+        var son = null;
+        L.forEach(function (p) { if (p && p.kime === kime && typeof p.tarih === 'string' && (!son || p.tarih > son.tarih)) son = p; });
+        if (!son) return;
+        if (T.gecerli(hb)) son.atla = hb; else delete son.atla;
+      });
+    }, []);
+  };
 
   /* Güçlü yanlar ve ilgi alanları: 18 yaşından küçük ya da yaşı belirtilmemiş öğrencide her paylaşımda kapalı başlar, öğrenci isterse açar
      (kural okunamazsa da kapalı); 18 ve üstünde varsayılan dahildir. İlgi satırı yalnız "Kendini tanı" yapıldıysa listelenir. */
@@ -251,6 +263,7 @@
     if (!akis.baglanti) { adimGit('onizleme'); return; }
     var veli = akis.kime === 'veli';
     var kart = el('section', { class: 'kart py-akis' }, adimBasligi(3, 3, 'Bağlantın hazır'),
+      el('p', 'Özetin hazır. İstersen gönderebilirsin.'),
       iletimKutu(),
       CM.ozetCiz.paylasKutu({ baglanti: akis.baglanti, siz: false, alici: akis.kime, baslik: 'Masadayım · haftalık özet', metin: 'Bu haftaki çalışma özetim:' }),
       ui.neden('Bu bağlantı şu anki özetindir; kendiliğinden güncellenmez.', (veli ? '' : 'Kursta ya da özel derste karekodu gösterebilirsin. ') +
@@ -269,7 +282,7 @@
   }
 
   function kimeKart() {
-    var d = paylasDurum();
+    var d = paylasDurum(), kucuk = (V.al('profil', {}) || {}).on8Alti !== false;      // 18 yaş altı ya da yaşı belirsiz: paylasim.js · kapaliBaslar ile aynı ölçü
     function alt(kime) {
       var x = d[kime];
       if (x.son === null || x.gun === null) return 'Henüz bağlantı hazırlamadın.';
@@ -278,7 +291,7 @@
     }
     return el('section', { class: 'kart vurgu' }, ui.baslik('paylas', 'Bu haftanın özetini paylaş'),
       el('p', 'Neyin gideceğini sen seçersin; göndermeden önce aynısını görürsün.'),
-      el('p', { class: 'ikincil' }, 'Öğretmenime: okul, dershane ya da özel ders öğretmenin.'),
+      el('p', { class: 'ikincil' }, 'Yalnız tanıdığın öğretmenine gönder: okul, kurs ya da özel ders.' + (kucuk ? ' Emin değilsen veline sor.' : '')),
       el('div', { class: 'liste' },
         ui.satir({ simge: 'kisi', baslik: 'Velime', alt: alt('veli'), tikla: function () { basla('veli'); } }),
         ui.satir({ simge: 'kitap', baslik: 'Öğretmenime', alt: alt('ogretmen'), tikla: function () { basla('ogretmen'); } })),

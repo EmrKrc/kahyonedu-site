@@ -674,10 +674,44 @@
       })),
       el('div', ui.dugme('Listeyi kapat', { tur: 'sade', tikla: function () { V.degistir('ilkGun', function (g) { g.kapandi = true; }, {}).then(function () { yenile(); }); } })));
   }
+  function kayitVarMi() {
+    return Object.keys(V.al('gunler', {}) || {}).length > 0 || (V.al('testler', []) || []).length > 0 ||
+      ['notlar', 'yanlislar', 'denemeler', 'mektuplar', 'kitaplar'].some(function (k) { return (V.al(k, []) || []).length > 0; }) || Object.keys(V.al('konular', {}) || {}).length > 0;
+  }
+  /* ---------- kayıt satırı (sade görünümün en üstü): kayıtların ne durumda, tek satır ----------
+     Beş hâl. "Eşitleme durdu" öbür dördünden önce denetlenir: o durumlarda eşitleme kendiliğinden yenilenmez, "yenilenir" denmez.
+     "İnternete bağlanınca yenilenir" yalnız eşitleme gerçekten sırada beklerken yazılır. Kaydı olmayan ve cihaz bağlamamış kişiye satır çıkmaz.
+     Bütün kartlar görünümünde bu satır yoktur; oradaki yedek kartı aynen kalır. → {kod, metin, dugme?} | null */
+  var ESIT_DURDU = ['kopuk', 'duraklat', 'buyuk', 'okunamadi', 'guvenlik', 'yeni-surum'], ESIT_SIRADA = ['bekliyor', 'cevrimdisi', 'cakisma'];
+  function kayitHal() {
+    var d = null, simdi = Date.now();
+    try { d = CM.esitle && CM.esitle.durum ? CM.esitle.durum() : null; } catch (e) { d = null; }
+    if (d && d.acik) {
+      if (ESIT_DURDU.indexOf(d.kod) >= 0) return { kod: 'durdu', metin: 'Eşitleme durdu. Ayarlar › Cihazlarım’a bak.', dugme: 'Cihazlarım’ı aç' };
+      if (d.son > 0 && d.son <= simdi + 60000) {
+        var gun = Math.floor((simdi - d.son) / 864e5);
+        if (gun < 1) return { kod: 'esit', metin: 'Son eşitleme bugün.' };
+        return { kod: 'eski', metin: 'Son eşitleme ' + gun + ' gün önce.' + (ESIT_SIRADA.indexOf(d.kod) >= 0 ? ' İnternete bağlanınca yenilenir.' : '') };
+      }
+    }
+    if (!profil().kurulum || !kayitVarMi()) return null;
+    var son = V.ic('sonYedek'), sonGun = typeof son === 'string' && T.gecerli(son.slice(0, 10)) ? son.slice(0, 10) : null;
+    if (sonGun) {
+      var g = Math.max(0, T.gunFark(T.bugun(), sonGun));
+      return { kod: 'yedek', metin: 'Son yedeğin ' + (g === 0 ? 'bugün' : g === 1 ? 'dün' : g + ' gün önce') + '. Dosyayı başka bir yerde de sakla.' };
+    }
+    return { kod: 'yok', metin: 'Yedeğin yok. 1 dakikada al.', dugme: 'Yedek al', yedek: true };
+  }
+  function kayitSatiri() {
+    var h = kayitHal(); if (!h) return null;
+    var dugme = !h.dugme ? null : ui.dugme(h.dugme, { tur: 'sade', tikla: function () {
+      if (h.yedek && CM.yedekAl) CM.yedekAl(); else CM.ekran.git('ayarlar', h.yedek ? 'veri' : 'esitle');
+    } });
+    return el('div', { class: 'b-kayit', role: 'group', 'aria-label': 'Kayıtlarının durumu', 'data-hal': h.kod }, el('p', { class: 'ikincil' }, h.metin), dugme);
+  }
   function yedekKart() {
     var p = profil(); if (!p.kurulum) return null;
-    var bugun = T.bugun(), kayitVar = Object.keys(V.al('gunler', {}) || {}).length > 0 || (V.al('testler', []) || []).length > 0 ||
-      ['notlar', 'yanlislar', 'denemeler', 'mektuplar', 'kitaplar'].some(function (k) { return (V.al(k, []) || []).length > 0; }) || Object.keys(V.al('konular', {}) || {}).length > 0;
+    var bugun = T.bugun(), kayitVar = kayitVarMi();
     if (!kayitVar) return null;
     var ertele = V.ic('yedekErtele'); if (typeof ertele === 'string' && ertele > bugun) return null;
     var son = V.ic('sonYedek'), sonGun = typeof son === 'string' ? son.slice(0, 10) : null;
@@ -700,17 +734,26 @@
       CM.odam && CM.odam.bag ? CM.odam.bag() : null);
   }
 
-  /* ---------- bu haftanın özetini gönder (son paylaşımın üstünden 7 gün geçtiyse) ---------- */
+  /* ---------- bu haftanın özeti (son bağlantının üstünden 7 gün geçtiyse) ----------
+     "Bu hafta göndermeyeceğim": o alıcının SON paylaşım kaydına atla = hafta başı yazılır (paylas.js · CM.paylasAtla). Yeni kayıt eklenmez:
+     "kaç gün önce" sayısı ve bir sonraki paylaşımda açık gelen satırlar değişmez; kart yalnız o hafta susar. */
   function paylasKart() {
     if (!CM.paylasDurum || !CM.ekran.var('paylas')) return null;
     var d; try { d = CM.paylasDurum(); } catch (e) { return null; }
-    var L = [['veli', 'Velime gönder', 'velinle'], ['ogretmen', 'Öğretmenime gönder', 'öğretmeninle']].filter(function (x) { var k = d && d[x[0]]; return k && k.son !== null && k.gun >= 7; });
+    var hb = T.haftaBasi(T.bugun());
+    var L = [['veli', 'Velime gönder', 'velin'], ['ogretmen', 'Öğretmenime gönder', 'öğretmenin']].filter(function (x) { var k = d && d[x[0]]; return k && k.son !== null && k.gun >= 7 && k.atla !== hb; });
     if (!L.length) return null;
-    var kim = L.length === 2 ? 'velinle ve öğretmeninle' : L[0][2], gun = Math.min.apply(null, L.map(function (x) { return d[x[0]].gun; }));
-    return el('section', { class: 'kart b-paylas', 'aria-label': 'Bu haftanın özetini gönder' },
-      ui.baslik('paylas', 'Bu haftanın özetini gönder'),
-      el('p', { class: 'ikincil' }, 'Son özetini ' + kim + ' ' + gun + ' gün önce paylaştın. İstersen bu haftanınkini de gönder; neyin gideceğini yine sen seçersin.'),
-      el('div', { class: 'dugmeler' }, L.map(function (x) { return ui.dugme(x[1], { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', x[0]); } }); })));
+    var kim = L.length === 2 ? 'velin ve öğretmenin' : L[0][2], gun = Math.min.apply(null, L.map(function (x) { return d[x[0]].gun; })), kimler = L.map(function (x) { return x[0]; });
+    return el('section', { class: 'kart b-paylas', 'aria-label': 'Bu haftanın özeti' },
+      ui.baslik('paylas', 'Bu haftanın özeti'),
+      el('p', { class: 'ikincil' }, 'Son özetini ' + kim + ' için ' + gun + ' gün önce hazırladın. İstersen bu haftanınkini de hazırla; neyin gideceğini yine sen seçersin.'),
+      el('div', { class: 'dugmeler b-paylas-dugme' }, L.map(function (x) { return ui.dugme(x[1], { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', x[0]); } }); }),
+        CM.paylasAtla ? ui.dugme('Bu hafta göndermeyeceğim', { tur: 'ikinci', tikla: function () {
+          CM.paylasAtla(kimler, hb).then(function () {
+            ui.bildir('Tamam. Bu hafta bu kart çıkmaz.', { geriAl: function () { CM.paylasAtla(kimler, null).then(function () { yenile(); }); } });
+            yenile();
+          });
+        } }) : null));
   }
 
   /* ---------- KPSS 2026 sonrası: puanla kamu ilanı takibi (13.12 başkan) ----------
@@ -851,16 +894,23 @@
     var tum = tumGoster();
     var sol = el('div', { class: 'bugun-kol' }), sag = el('div', { class: 'bugun-kol' });
     var gorunum = gorunumSatiri(tum);
-    var kok = el('div', { class: 'bugun' }, selam(), gorunum, sol, sag);
+    var kayit = tum ? null : kayitSatiri();        // sade görünümde yedek kartının yerini bu satır tutar
+    var kok = el('div', { class: 'bugun' }, selam(), gorunum, kayit, sol, sag);
     kartlar().forEach(function (x) {
       var goster = tum || x.ilkHafta || (islevMi(x.hep) ? !!x.hep() : x.hep === true);
-      if (!goster) return;
+      if (!goster || (kayit && x.kod === 'yedek')) return;
       var n = x.ciz();
       var hedef = x.kol === 'sol' ? sol : sag;
       (Array.isArray(n) ? n : [n]).forEach(function (e) { if (e) hedef.appendChild(e); });
     });
     kap.appendChild(kok);
-    return function () { if (tik) { clearInterval(tik); tik = null; } };
+    // Eşitleme durumu değişince (bağlandı, durdu, eşitlendi) yalnız kayıt satırı yenilenir; ekranın geri kalanına dokunulmaz.
+    var dinle = !tum && CM.olay ? CM.olay.dinle('esitle-durum', function () {
+      var eski = kok.querySelector('.b-kayit'), yeni = kayitSatiri();
+      if (eski && yeni && eski.getAttribute('data-hal') === yeni.getAttribute('data-hal') && eski.textContent === yeni.textContent) return;
+      if (eski && yeni) kok.replaceChild(yeni, eski); else if (eski) kok.removeChild(eski); else if (yeni) kok.insertBefore(yeni, sol);
+    }) : null;
+    return function () { if (tik) { clearInterval(tik); tik = null; } if (dinle) dinle(); };
   }
 
   CM.bugun = { geceGunSec: geceGunSec, gorunumKoy: gorunumKoy, tumGoster: tumGoster, sureEkle: surePencere, oneri: oneri, sayacBaslat: function (ders, dk) { sayacBaslat(ders, dk); },

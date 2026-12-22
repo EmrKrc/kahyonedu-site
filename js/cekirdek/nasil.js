@@ -184,6 +184,7 @@
       { ad: 'Yedek al ve geri yükle', m: [
         'Ayarlar › Verin › “Yedek al”a basınca bütün kayıtların tek bir dosya olarak iner.',
         'Dosyayı kaybetmeyeceğin bir yere koy: kendine gönder ya da bulut klasörüne at.',
+        'Sade Bugün ekranının en üstündeki satır kayıtlarının durumunu söyler. Cihazların bağlıysa: “Son eşitleme bugün.” ya da “Son eşitleme 3 gün önce.” (sırada bekliyorsa “İnternete bağlanınca yenilenir.” eklenir). Bağlı değilse: “Son yedeğin 3 gün önce. Dosyayı başka bir yerde de sakla.” ya da “Yedeğin yok. 1 dakikada al.” Eşitleme kendiliğinden yenilenmeyecek bir hâldeyse “Eşitleme durdu. Ayarlar › Cihazlarım’a bak.” yazar.',
         'Geri yüklemek için Ayarlar › Verin › “Yedekten geri yükle”ye basıp dosyayı seçersin.',
         'Cihazında kayıt varsa “Birleştir”i seç: buradaki kayıtların kalır, yedekte olup burada olmayanlar eklenir. Sonradan değiştirdiğin bir notun eski hâli de yedekteyse ikisi de kalır. Yanlışlıkla yüklersen “Geri al”a bas: yalnız yedekten gelenler çıkar, sonra yaptıkların durur.',
         'Birden fazla profil varsa yedek yalnız o anda açık olan profilin kayıtlarını kapsar; her profil kendi yedeğini almalıdır.',
@@ -236,7 +237,8 @@
         'Velin için: yanındaysa “Karekod göster”e bas; değilse bağlantıyı ailenin kullandığı yoldan ilet.',
         'Öğretmenin için: “Bağlantıyı kopyala”ya bas. Okulunun ya da kursunun resmî kanalından ilet. Özel mesajla gönderme, herkesin gördüğü bir gruba yazma. Böyle bir kanal yoksa göndermen gerekmez.',
         'Bağlantıyı elinde bulunduran herkes özeti açabilir; yalnız göndermek istediğin kişiye gönder.',
-        'Uygulama kimseye kendiliğinden bir şey göndermez; bağlantıyı her zaman sen iletirsin.'
+        'Uygulama kimseye kendiliğinden bir şey göndermez; bağlantıyı her zaman sen iletirsin.',
+        'Son özetinin üstünden 7 gün geçince Bugün ekranında “Bu haftanın özeti” kartı çıkar. Göndermek istemezsen “Bu hafta göndermeyeceğim”e bas; kart o hafta çıkmaz.'
       ] },
       { ad: 'Karekod nedir, nasıl okutulur?', sirali: true, m: [
         'Karekod, bağlantının resim hâlidir. İçinde bağlantıdan başka bir şey yoktur.',

@@ -596,6 +596,10 @@
           "metin": "Yedek bölümünden yedeği indir; yeni cihazda “Yedekten geri yükle”.",
           "ekran": "ayarlar",
           "hedef": "Yedekten geri yükle"
+        },
+        {
+          "metin": "Sade Bugün’ün en üst satırı son yedeğini ya da son eşitlemeni söyler.",
+          "ekran": "bugun"
         }
       ]
     },

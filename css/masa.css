@@ -464,6 +464,10 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 /* S1 · sade görünüm satırı: selamın hemen altında, tek satır; dar ekranda düğme alta iner */
 .bugun .b-gorunum{order:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:2px 0}
 .b-gorunum p{margin:0}
+/* Kayıt satırı (sade görünüm): selamın altında tek satır; düğmesi varsa sağda durur, dar ekranda alta iner */
+.bugun .b-kayit{order:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-height:44px}
+.b-kayit p{margin:0;flex:1 1 200px;min-width:0}
+.b-paylas-dugme .dugme{flex:1 1 160px}
 .b-selam h2{font-size:1.5rem}
 .b-selam p{color:var(--yazi2)}
 .b-selam .b-arkadas{position:relative;margin:6px 0 0;padding-right:48px;color:var(--yazi);line-height:1.5}.b-arkadas .b-ark-ad{font-weight:700}.b-ark-kapat{position:absolute;right:0;top:-10px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--yazi2);border-radius:12px;cursor:pointer}
@@ -503,6 +507,7 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
   .bugun-kol{display:grid;gap:20px;align-content:start;min-width:0}
   .bugun .b-selam{grid-column:1/-1;order:-1}
   .bugun .b-gorunum{grid-column:1/-1;order:-1}
+  .bugun .b-kayit{grid-column:1/-1;order:-1}
   .gun7-cubuk{max-width:56px}
   .b-selam h2{font-size:1.75rem}
 }
