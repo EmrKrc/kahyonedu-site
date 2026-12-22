@@ -7,7 +7,7 @@
   'use strict';
   var CM = window.CM = window.CM || {};
   var ADR = 'merhaba@kahyonmasa.com.tr';
-  var SOZ = 'Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.';
+  var SOZ = 'Ekibimiz okur; e-posta adresi bırakana döneriz.';
   var TURLER = [
     ['soru', 'Bir sorum var'],
     ['oneri', 'Masaya bir şey eklensin istiyorum'],
@@ -226,7 +226,7 @@
           bitti = true;
           var g = dlg.querySelector('.pencere-govde'); while (g.firstChild) g.removeChild(g.firstChild);
           g.appendChild(el('div', { class: 'sb-tamam' }, el('p', { class: 'sb-tamam-baslik' }, d('Mesajınız bize ulaştı.', 'Mesajın bize ulaştı.')),
-            el('p', null, e ? 'Ekibimiz en geç üç iş günü içinde ' + e + ' adresine cevap verir.' : 'Ekibimiz okuyacak. ' + (epostaVar ? d('Cevap isterseniz bir dahaki sefere e-posta adresinizi de yazın.', 'Cevap istersen bir dahaki sefere e-posta adresini de yaz.') : CEVAP))));
+            el('p', null, e ? 'Ekibimiz okur ve ' + e + ' adresine döner.' : 'Ekibimiz okuyacak. ' + (epostaVar ? d('Cevap isterseniz bir dahaki sefere e-posta adresinizi de yazın.', 'Cevap istersen bir dahaki sefere e-posta adresini de yaz.') : CEVAP))));
           var alt = dlg.querySelector('.pencere-alt'); while (alt.firstChild) alt.removeChild(alt.firstChild);
           var tm = el('button', { type: 'button', class: 'dugme ana' }, 'Tamam'); tm.addEventListener('click', function () { kapat(); }); alt.appendChild(tm);
           try { tm.focus(); } catch (x) { /* yok say */ }

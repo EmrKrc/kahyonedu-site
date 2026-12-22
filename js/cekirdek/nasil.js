@@ -410,7 +410,7 @@
         'Öğrenci: Ayarlar ekranındaki “Bize yaz” düğmesi (soru, öneri, sorun tek yerde).',
         'Veli ve öğretmen: sayfanın en altındaki “Bize yaz” düğmesi.',
         '“Gönder”e basınca mesajınız doğrudan bize (Türkiye’deki sunucumuza) gelir; isterseniz aynı pencereden e-postayla da yazabilirsiniz. Siz göndermedikçe bize bir şey ulaşmaz.',
-        'Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.'
+        'Ekibimiz okur; e-posta adresi bırakana döneriz.'
       ] }
     ] }
   ];
@@ -513,7 +513,7 @@
     var ilet = el('section', { class: 'kart ns-iletisim', 'aria-label': 'Bize ulaş' },
       el('h2', { class: 'kart-baslik' }, 'Bize yaz'),
       el('p', null, 'Soru, öneri ya da bir sorun: kısaca yaz. Sorun bildirirken mesaja eklenecek cihaz bilgisini önce görürsün; istemezsen kutuyu kaldırırsın. Kayıtların, notların ve sınav sonuçların hiçbir zaman eklenmez.'),
-      el('p', { class: 'ns-soz' }, 'Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.'),
+      el('p', { class: 'ns-soz' }, 'Ekibimiz okur; e-posta adresi bırakana döneriz.'),
       el('div', { class: 'dugmeler' },
         CM.sorun ? CM.sorun.dugme({ sinif: 'dugme ana' }) : null,
         el('a', { class: 'dugme ikinci', href: (CM.KOK || '../') + 'yenilikler/' }, 'Yenilikler ve bilinen sorunlar')));

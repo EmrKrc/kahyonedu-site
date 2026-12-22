@@ -114,7 +114,7 @@
       { t: 'Masadayım, öğrencinin evde, kendi zamanında kullandığı ücretsiz ve reklamsız bir çalışma masasıdır.' },
       { t: 'Okuldan öğrenci listesi almayız, okula hesap açmayız; kayıtlar öğrencinin kendi cihazında, gönderdiği özet de onu kaydeden kişinin cihazında durur.' },
       { t: 'Masadayım okulun resmî ödev ve duyuru yolunun, EBA’nın ve MEBİ’nin yerine geçmez.' },
-      { t: 'Siz istemedikçe okulunuza gelmeyiz, sizi aramayız.' }
+      { t: 'Sorunuz olursa bize yazın, döneriz: e-posta merhaba@kahyonmasa.com.tr, Instagram @kahyon_masa, LinkedIn Kahyon.' }
     ] }
   ];
 
@@ -854,7 +854,7 @@
           el('div', null, el('h3', null, 'Sorunun cevabı burada yok mu?'),
             el('p', null, 'Soru, öneri ya da bir sorun: hepsini tek yerden yaz. Sık gelen soruları bu listeye ekleriz.')),
           el('div', { class: 'dugmeler' }, d),
-          el('p', { class: 'ks-yaz-soz' }, 'Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.'));
+          el('p', { class: 'ks-yaz-soz' }, 'Ekibimiz okur; e-posta adresi bırakana döneriz.'));
       }
       function payYap(h, kod) {
         var kopya = sayfaAdresi(url, kod);   // kartın tek adresi: kopyalanan bağlantı, karekod ve yazılı adres aynıdır (veli → /veli/, öğretmen → /ogretmen/, okul → /okul/)
