@@ -5,7 +5,9 @@
    Pano yalnız profilinde "18 yaşından küçük değilim" diyene açılır (CM.panoKapali, kabuk.js; LGS'de ve yaşını yeni değiştirende kapalı); 18 altı ya da belirsiz olana menüde/aramada/kılavuzda yoktur, adresle gelene "18 yaş üstü içindir" denir.
    18 yaş onayı bu cihazda (localStorage 'cm2_pano_yas', değer = onaylanan en küçük yaş); onaysız ne okunur ne yazılır. Sunucu yanıtında ek "yas" (18–25) gelirse o sınır uygulanır, yoksa 18.
    Görünen ad hep "Bir öğrenci".
-   Kullanıcı metinleri yalnız textContent ile basılır (innerHTML yok). Soru ayrıntısı adreste: #/pano/<id>. */
+   Kullanıcı metinleri yalnız textContent ile basılır (innerHTML yok). Soru ayrıntısı adreste: #/pano/<id>.
+   Destek kartı (23.12, destekkart.js): Gönder'in ilk adımı cihazdaki denetimdir; eşleşme varsa kart yazma penceresinin üstüne çizilir, yazı formda kalır,
+   durum satırı sunucunun gerçek yanıtına göre dolar. Sunucu "destek" nesnesi dönerse (yeni sunucu) kart onun kademesiyle çizilir; bugünkü sunucu dönmez. */
 (function () {
   'use strict';
   var CM = window.CM, ui = CM.ui, el = ui.el, V = CM.veri;
@@ -92,8 +94,14 @@
   function kuralListesi() {
     return el('ul', el('li', 'Kişisel bilgi, telefon numarası ve bağlantı paylaşma.'), el('li', 'Küfür ve hakaret yok.'), el('li', 'Kopya ve soru satışı yok.'), el('li', 'Gönderiler kontrol edilebilir; kurallara uymayanlar kaldırılır.'));
   }
+  /* Her zaman duran satır: kural bir cümleyi kaçırsa da yardım yolu ekrandadır. */
+  function zorSatir() {
+    if (!CM.ekran.var('destek')) return null;
+    return el('p', { class: 'ikincil dk-zor-satir' }, 'Zor bir gün mü? ', ui.dugme('Zor günler için ›', { tur: 'sade', tikla: function () { CM.ekran.git('destek', 'konus'); } }));
+  }
   function altBilgi(gonderiNo) {
     return el('div', { class: 'pano-alt' },
+      zorSatir(),
       el('details', { class: 'pano-kurallar' }, el('summary', 'Pano kuralları'), kuralListesi()),
       el('p', { class: 'ikincil' }, 'Bir gönderi hakkını ihlal ediyorsa: ', hakBaglanti(gonderiNo)));
   }
@@ -203,9 +211,37 @@
       p.alt.appendChild(tamam);
       try { tamam.focus(); } catch (e) { /* yok say */ }
     }
+    /* ---- destek kartı ---- */
+    var kart = null, kartMetin = null;
+    function DK() { return CM.destekKart && CM.destekKart.ac ? CM.destekKart : null; }
+    function kartAcik() { return !!(kart && kart.acik()); }
+    function gonderilen() { return (soru ? baslik.value.trim() + '\n' : '') + metin.value.trim(); }
+    function kartAc(b) {
+      var K = DK();
+      if (!K || !b) return null;
+      try {
+        kartMetin = gonderilen();
+        kart = K.ac({
+          kap: p.dialog, kademe: b.kademe, acikDa: b.acikDa, siz: false, yetiskin: true, yer: 'pano',
+          zorGunler: CM.ekran.var('destek') ? function () { CM.ekran.git('destek', 'konus'); } : null,
+          yenidenDene: function () { if (!bekliyor) gonder(); },
+          kapandi: function (teslim, gidiyor) {
+            if (teslim === 'pano-yayinda') { p.sonKonu = soru ? konuSec.value : null; p.kapat('yayinda'); return; }
+            if (teslim === 'pano-saklandi' || teslim === 'pano-inceleme') { p.kapat('inceleme'); return; }
+            if (gidiyor) p.kapat(undefined);
+          }
+        });
+      } catch (e) { kart = null; }
+      return kart;
+    }
     function gonder() {
       if (!uygun()) return false;
       var k = cihazKimlik();
+      /* İlk adım cihaz denetimidir. Başkasına yazılmış kışkırtmada kart çıkmaz. */
+      var K = DK(), b = null;
+      try { b = K ? K.bak(gonderilen()) : null; } catch (e) { b = null; }
+      if (b && gonderilen() !== kartMetin) kartAc(b);
+      if (b && kartAcik()) kart.durum('gidiyor');
       bekliyor = true; denetle(); hataYaz('');
       var yol = soru ? '/yaz' : '/yanit';
       var gov = soru
@@ -214,6 +250,24 @@
       return istek(yol, gov).then(function (r) {
         bekliyor = false;
         var j = r.j || {};
+        /* Yeni sunucu: destek: {kademe, metin} + saklandi. Cihaz eşleşmediyse kart sunucunun kademesiyle şimdi çizilir. */
+        var sd = j.destek && typeof j.destek === 'object' && /^(acik|zarar|genis)$/.test(String(j.destek.kademe)) ? j.destek : null;
+        if (r.durum === 200 && sd && !b) { b = { kademe: sd.kademe, acikDa: false }; kartAc(b); }
+        if (b) {
+          /* Destek ifadeli gönderi: ret cümlesi ve "incelemeye alındı" gösterilmez; yalnız kart ve gerçek sonucu söyleyen durum satırı. */
+          var kod = r.ag ? 'hata' : r.durum === 200 ? (j.saklandi === false ? 'pano-saklanmadi' : j.durum === 'yayinda' ? 'pano-yayinda' : j.saklandi === true || j.durum === 'destek' ? 'pano-saklandi' : j.durum === 'inceleme' ? 'pano-inceleme' : 'hata')
+            : r.durum === 422 ? 'pano-saklanmadi' : 'hata';
+          if (r.durum === 403 && j.hata === 'yas') { lsSil(YAS_AD); kilitli = true; }
+          if (r.durum === 403 && j.hata === 'engelli') kilitli = true;
+          if (r.durum === 403 && j.hata === 'kapali') sonKapali = true;
+          var MD = K && K.M ? K.M.durum : {}, sm = kod === 'hata' ? MD.hataPano : kod === 'pano-saklanmadi' ? MD.panoSaklanmadi : '';
+          hataYaz(sm || ''); denetle();
+          if (kartAcik()) { kart.durum(kod); return false; }
+          /* Kart gönderim bitmeden kapatıldı: sonuç kısa bildirime yazılır; pencere yalnız yazı ulaştıysa kapanır. */
+          if (kod === 'pano-yayinda') { p.sonKonu = soru ? konuSec.value : null; ui.bildir(MD.panoYayinda); p.kapat('yayinda'); }
+          else if (kod === 'pano-saklandi' || kod === 'pano-inceleme') { ui.bildir(kod === 'pano-saklandi' ? MD.panoSaklandi : MD.panoInceleme); p.kapat('inceleme'); }
+          return false;
+        }
         if (r.ag) { hataYaz(MSG_AG); denetle(); return false; }
         if (r.durum === 200) {
           if (j.durum === 'yayinda') { p.sonKonu = soru ? konuSec.value : null; return 'yayinda'; }
