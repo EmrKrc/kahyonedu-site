@@ -164,6 +164,8 @@
           if (r.hata) return r;
           kuruldu = Date.now();
           if (getir) { try { window.sessionStorage.setItem('cm-bagla-iste', '1'); } catch (e) { /* yok say */ } }
+          /* Masa GERÇEKTEN kuruldu: işaret yokken ya da kişi bu oturumda masayı bilerek seçtiyse ('cm-masa-onay') bu cihaz masayla açılır. Başka yolla seçilmiş bir rolü değiştirmez. */
+          if (CM.rol && (!CM.rol.al() || CM.rol.masaOnay.var())) CM.rol.yaz('masa');
           return true;
         });
       } }).bitti.then(function (v) {
@@ -171,9 +173,33 @@
         kisiDugmeKur(true); otoKilitKur();
       });
   }
+  /* Son koruma (22.12): "Masanı kur" açılmadan önce, HER yoldan (tarayıcı dahil). Cihazda profil yokken veli ya da öğretmen kaydı (ya da rolü) varsa:
+     adı konmamış eski masa varsa "Bu masa benim" denmeden, masa yoksa "Masamı aç" denmeden pencere açılmaz. Velinin adı ve şifresi çocuğun kayıtlarına konmaz.
+     Aynı soru bu sayfada (ya da "Kendi masanız" için bu oturumda) zaten yanıtlandıysa yeniden sorulmaz. Hiçbir kayıt yazılmaz, yalnız okunur. → Promise<bool> */
+  function masaKorumasi() {
+    var R = CM.rol, V = CM.veri;
+    if (!R || CM.ornekKip || K.var() || !V || !V.hazirla) return Promise.resolve(true);
+    var bagla = !!(CM.esitle && CM.esitle.bekleyenVar && CM.esitle.bekleyenVar());
+    return V.hazirla().then(function () {
+      if (V.kalici === false) return true;
+      var r = R.al(), veli = R.kayitVar('veli'), ogretmen = R.kayitVar('ogretmen');
+      if (!(r === 'veli' || r === 'ogretmen' || veli || ogretmen)) return true;
+      function don() {
+        var nere = r === 'veli' || r === 'ogretmen' ? r : (veli && !ogretmen ? 'veli' : ogretmen && !veli ? 'ogretmen' : null);
+        try { if (nere) window.location.replace((CM.KOK || './') + nere + '/'); else window.location.assign(window.location.pathname + '?tanitim'); } catch (e) { /* yok say */ }
+        return new Promise(function () { /* sayfa değişiyor: pencere açılmaz */ });
+      }
+      if (V.masaVar()) {
+        if (R.adsizOnay) return true;
+        return R.adsizSor().then(function (benim) { if (!benim) return don(); R.adsizOnay = true; return true; });
+      }
+      if (bagla || R.masaOnay.var()) return true;
+      return R.kendiMasaSor(true).then(function (evet) { if (!evet) return don(); R.masaOnay.yaz(); return true; });
+    }, function () { return true; });
+  }
   /* ---------- açılış kapısı ---------- */
   function kapiGerekirse() {
-    if (!K.bekliyor()) return zorunluGerek() ? zorunluKur() : Promise.resolve();
+    if (!K.bekliyor()) return zorunluGerek() ? masaKorumasi().then(function () { return zorunluKur(); }) : Promise.resolve();
     return new Promise(function (coz) {
       var inertler = [document.getElementById('acilis'), document.getElementById('uygulama')].filter(Boolean);
       var kok = el('div', { id: 'kisiKapi', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'kkBaslik' });
@@ -196,7 +222,13 @@
         var L = K.liste();
         var kutu = el('div', { class: 'kk-kutu' },
           el('h1', { id: 'kkBaslik', tabindex: '-1' }, 'Kim çalışıyor?'),
-          secili ? null : el('p', { class: 'kk-aciklama' }, 'Bu cihazı kardeşinle paylaşıyorsan her biriniz kendi masasını açar.'));
+          /* Rol değiştir (22.12): masaların üstünde, iki görünümde de (liste ve şifre) başlığın hemen altında; kaydırmadan görünür. */
+          CM.rol ? el('div', { class: 'kk-rol', role: 'group', 'aria-labelledby': 'kkRolBaslik' },
+            el('h2', { id: 'kkRolBaslik', class: 'kk-rol-baslik' }, 'Rol değiştir'),
+            el('div', { class: 'kk-rol-sira' },
+              el('button', { type: 'button', class: 'dugme ikinci kk-rol-d', onclick: function () { CM.rol.sec('veli', { kapidan: true }); } }, 'Veli sayfası'),
+              el('button', { type: 'button', class: 'dugme ikinci kk-rol-d', onclick: function () { CM.rol.sec('ogretmen', { kapidan: true }); } }, 'Öğretmen ekranı'))) : null,
+          secili ? null : el('p', { class: 'kk-aciklama' }, 'Bu cihazı başka biriyle paylaşıyorsan her biriniz kendi masasını açar.'));
         if (!secili) {
           var ul = el('ul', { class: 'kk-liste' }), son = sonOku();
           L.forEach(function (p, i) {
@@ -276,7 +308,7 @@
         ic.appendChild(kutu);
         /* Öğrenci olmayan ya da yanlış yere gelen burada takılmasın: ana sayfa, veli ve öğretmen sayfası tek dokunuş. */
         ic.appendChild(el('nav', { class: 'kk-yol', 'aria-label': 'Başka sayfalar' },
-          el('a', { href: (CM.KOK || './') + '?tanitim' }, 'Ana sayfa'), el('a', { href: (CM.KOK || './') + 'veli/' }, 'Veli'), el('a', { href: (CM.KOK || './') + 'ogretmen/' }, 'Öğretmen')));
+          el('a', { href: (CM.KOK || './') + '?tanitim' }, 'Ana sayfa'), CM.rol ? null : el('a', { href: (CM.KOK || './') + 'veli/' }, 'Veli'), CM.rol ? null : el('a', { href: (CM.KOK || './') + 'ogretmen/' }, 'Öğretmen')));
         var h = kok.querySelector('[data-ilk-odak]') || kok.querySelector('#kkBaslik');
         if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
       }
@@ -500,6 +532,7 @@
   function kart() {
     var L = K.liste();
     var k = el('section', { class: 'kart', id: 'bolum-profiller', 'aria-label': 'Bu cihazdaki profiller' }, ui.baslik('kisi', 'Bu cihazdaki profiller', { tabindex: '-1' }));
+    if (CM.rol && !CM.ornekKip) k.appendChild(CM.rol.satir('rol-satir-ust'));   // üstteki ad düğmesi buraya getirir: rol değiştir en üstte (22.12)
     if (!L.length) {
       k.appendChild(ui.neden('Bu cihazda tek kişi var; kardeşin de kullanacaksa ona ayrı profil aç.', 'Kayıtlar, plan, yanlış defteri, soru fotoğrafları ve mektuplar profiller arasında ayrı durur; profiller birbirini görmez. Her profil kendi şifresiyle açılır.', { ad: 'Ayrıntı' }));
       k.appendChild(el('p', { class: 'ikincil' }, 'Profil eklemek şu anki kayıtlarına dokunmaz; onlar “ilk profil” olarak aynen kalır.'));
@@ -589,7 +622,7 @@
     if (!a || !K.var()) { if (var_) var_.parentNode.removeChild(var_); var kd0 = document.getElementById('kilitDugme'); if (kd0) kd0.parentNode.removeChild(kd0); return; }
     if (var_ && !yenile) return;
     if (var_) var_.parentNode.removeChild(var_);
-    ust.appendChild(el('button', { type: 'button', id: 'kisiDugme', class: 'dugme sade', 'aria-label': 'Açık profil: ' + a.ad + '. Profilleri yönet', title: 'Profilleri yönet',
+    ust.appendChild(el('button', { type: 'button', id: 'kisiDugme', class: 'dugme sade', 'aria-label': 'Açık profil: ' + a.ad + '. Profiller ve rol değiştir', title: 'Profiller ve rol değiştir',
       onclick: function () { CM.ekran.git('ayarlar', 'profiller'); } }, resimVar(a) ? rozet(a, 0, 'pr-kucuk') : ui.simge('kisi', { boyut: 20 }), el('span', { class: 'kisi-ad' }, a.ad)));
     /* Çıkış: masayı kilitler, şifre ekranına döner (kayıtlar yerinde kalır). */
     var kd = document.getElementById('kilitDugme'); if (kd) kd.parentNode.removeChild(kd);

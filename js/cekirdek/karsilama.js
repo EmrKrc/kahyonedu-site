@@ -59,9 +59,16 @@
     guven: [
       'Dosya inmez. Hesap ve ödeme istemez.',
       '“Bilinmeyen kaynak” izni gerekmez.',
-      'Eklerken kamera, konum ya da rehber izni istemez.',
-      'İstemezsen simgeye basılı tutup kaldırırsın. Kaldırmadan önce Ayarlar’dan “Yedek al”; iPhone’da kayıtların da silinebilir.'
+      'Eklerken kamera, konum ya da rehber izni istemez.'
     ],
+    /* Tek uygulama (22.12): veli ve öğretmen de aynı Masadayım'ı ekler; rol ilk açılışta sorulur. */
+    tek: 'Tek uygulama, herkes için: öğrenci, veli ve öğretmen aynı Masadayım’ı ekler. İlk açılışta kimin kullanacağını sorar.',
+    /* Kaldırma uyarısı cihaza göre: bu cihazdaki öğrenci, veli ve öğretmen kayıtları aynı yerde durur. */
+    kaldir: {
+      android: 'İstemezsen simgeye basılı tutup kaldırırsın. Kaldırırken “site verilerini de sil” gibi bir seçenek çıkarsa işaretleme: bu cihazdaki öğrenci, veli ve öğretmen kayıtları aynı yerde durur, hepsi birlikte silinir. Önce Ayarlar’dan “Yedek al”.',
+      pc: 'İstemezsen kaldırırsın. Kaldırırken “verileri de sil” gibi bir seçenek çıkarsa işaretleme: bu cihazdaki öğrenci, veli ve öğretmen kayıtları aynı yerde durur, hepsi birlikte silinir. Önce Ayarlar’dan “Yedek al”.',
+      ios: 'Uygulamayı silmek kayıtlarını da silebilir. Silmeden önce Ayarlar’dan “Yedek al”.'
+    },
     simge: 'Telefonun “uygulama simgesi güncellensin mi?” diye sorarsa onaylayabilirsin; iPhone ve iPad’de eski simge kalabilir. Uygulamayı silme; kayıtların gidebilir.',
     adres: 'Tek adres kahyonmasa.com.tr. Biri sana dosya gönderirse yükleme.'
   };
@@ -358,12 +365,13 @@
     o = o || {};
     var ort = ortam(), no = ++ykSayac;
     var kap = el('div', { class: 'ks-yk' });
+    kap.appendChild(el('p', { class: 'ks-yk-tek' }, YUKLE.tek));
     kap.appendChild(el('p', { class: 'ks-yk-giris' }, MAGAZA));
     if (ort.ic) kap.appendChild(el('p', { class: 'ks-yk-once' }, el('b', null, 'Önce tarayıcıda aç: '), icTarif(ort) + ' (adı ' + icDigerAd(ort) + ' da olabilir). Bu pencerede ana ekrana ekleme yok.'));
     var sira = YUKLE.cihazlar.slice().sort(function (a, b) { return (a.kod === ort.cihaz ? 0 : 1) - (b.kod === ort.cihaz ? 0 : 1); });
     var cipler = el('div', { class: 'ks-cipler ks-yk-cipler', role: 'group', 'aria-label': 'Cihazını seç' });
     var panel = el('div', { class: 'ks-yk-panel', id: 'ksYkPanel' + no, 'aria-live': 'polite' });
-    var dug = {};
+    var dug = {}, kaldirLi = el('li', null, '');
     function sec(kod) {
       var c = YUKLE.cihazlar.filter(function (x) { return x.kod === kod; })[0] || sira[0];
       Object.keys(dug).forEach(function (k) { dug[k].setAttribute('aria-pressed', k === c.kod ? 'true' : 'false'); });
@@ -373,6 +381,7 @@
       c.adim.forEach(function (a, i) { ol.appendChild(el('li', null, el('span', { class: 'ks-yk-no', 'aria-hidden': 'true' }, String(i + 1)), el('div', null, el('b', null, a[0]), el('span', null, a[1])))); });
       panel.appendChild(ol);
       panel.appendChild(el('p', { class: 'ks-not' }, c.not));
+      kaldirLi.textContent = YUKLE.kaldir[c.kod] || YUKLE.kaldir.android;
     }
     sira.forEach(function (c) {
       var d = el('button', { type: 'button', class: 'ks-cip ks-cip-kucuk', 'aria-pressed': 'false', 'aria-controls': panel.id, 'aria-label': c.ad }, c.kisa || c.ad);
@@ -383,6 +392,7 @@
     kap.appendChild(cipler); kap.appendChild(panel);
     var gv = el('ul', { class: 'ks-yk-guven' });
     YUKLE.guven.forEach(function (x) { gv.appendChild(el('li', null, x)); });
+    gv.appendChild(kaldirLi);
     kap.appendChild(gv);
     kap.appendChild(el('p', { class: 'ks-not' }, el('b', null, 'Zaten ekli mi? '), YUKLE.simge));
     kap.appendChild(el('p', { class: 'ks-yk-adres' }, YUKLE.adres));
@@ -704,15 +714,57 @@
       /* "Geç" düğmeleri okunan sekmeye göre değişir: Veli → veli sayfası, Öğretmen → öğretmen ekranı, öğrenci sekmeleri → masa.
          Gidilecek yer bulunduğumuz sayfaysa karşılama kapanır; değilse o sayfaya gidilir (veli öğretmen ekranına yönlendirilmez). */
       var EV = (document.body && document.body.getAttribute('data-ks')) || 'masa';
+      /* Rol sorusu (22.12): o.rolSoru = {zorunlu, kayitli}. zorunlu: tanıtımı ana ekrandaki uygulama, cihazda masa yokken açtı; çıkış yalnız rol seçimidir
+         (üst çubukta "Masama geç" çizilmez, Esc kapatmaz: kimse rol seçmeden "Masanı kur" şifre penceresine düşmez). kayitli: veli ve öğretmen düğmesi "Bu cihazda kaydınız var" diye işaretlenir. */
+      var RS = o.rolSoru || {}, ZOR = !!RS.zorunlu, R = CM.rol || null;
+      function gorulduYaz() { try { if (o.anahtar && CM.veri && CM.veri.hizli) CM.veri.hizli.koy(o.anahtar, new Date().toISOString().slice(0, 10)); } catch (e) { /* yok say */ } }
+      function rolSec(rol) {
+        if (!R) { if ((rol === 'masa' ? 'masa' : rol) === EV) kapat(); else window.location.href = (CM.KOK || './') + (rol === 'masa' ? '' : rol + '/'); return; }
+        if (rol === 'masa' && EV === 'masa') { masaSecKok(true); return; }
+        if (rol === EV) { R.yaz(rol); kapat(); return; }
+        gorulduYaz();
+        R.sec(rol, { degistir: ZOR, sessiz: true });
+      }
+      /* Kök sayfada masa seçildi ("Sınava hazırlanıyorum" ya da "Masama geç"). Bu cihazda veli ya da öğretmen kaydı (ya da rolü) varsa ve profil yoksa önce sorulur:
+         masa yoksa "Kendi masanız"; adı konmamış eski bir masa varsa uyarı (velinin adı çocuğun kayıtlarına konmasın). Kayıt yalnız okunur.
+         bilincli: rol sorusunun yanıtı (işaret yazılır); değilse işaret yalnız hiç yokken yazılır (seçilmiş bir rolü "Masama geç" değiştirmez). */
+      function masaSecKok(bilincli) {
+        /* Masa zaten varsa (profil) işaret şimdi yazılır. Yoksa yalnız oturum onayı konur; 'masa' işareti masa gerçekten kurulunca yazılır (kisi.js):
+           "Masanı kur"u yarıda bırakan kişi sonraki açılışta yine rol sorusunu görür. */
+        function gec() { if (R) { if (R.profilVar()) { if (bilincli || !R.al()) R.yaz('masa'); } else R.masaOnay.yaz(); } kapat(); }
+        var V = CM.veri;
+        if (!R || CM.ornekKip || R.profilVar() || !V || !V.hazirla) { gec(); return; }
+        V.hazirla().then(function () {
+          var once = R.al(), baskasi = once === 'veli' || once === 'ogretmen' || R.kayitVar('veli') || R.kayitVar('ogretmen');
+          if (V.kalici === false || !baskasi) { gec(); return; }
+          var adsiz = V.masaVar();
+          (adsiz ? R.adsizSor() : R.kendiMasaSor(true)).then(function (evet) { if (evet) { if (adsiz) R.adsizOnay = true; bilincli = true; gec(); } });
+        }, gec);
+      }
       var ETIKET = { masa: 'Masama geç →', veli: 'Veli sayfası →', ogretmen: 'Öğretmen ekranı →' };
       function hedefi(kod) { return kod === 'veli' ? 'veli' : kod === 'ogretmen' ? 'ogretmen' : (kod === 'yonetici' || kod === 'soz') ? EV : 'masa'; }
+      /* Zorunlu rol sorusunda ilk ekrana (rol sorusuna) dönüş: Esc ve rol seçimi sayılmayan sayfaların sonundaki düğme. */
+      function ilkEkranaDon() {
+        if (etkin !== 'ana') { sayfaAc('ana', true); return; }
+        if (CM.kay) CM.kay(0, false); else window.scrollTo(0, 0);
+        var rh = kok.querySelector('.ks-h1'); if (rh) { try { rh.focus({ preventScroll: true }); } catch (e2) { /* yok say */ } }
+      }
       function gecis2(kod) {
         var h = hedefi(kod);
-        if (h === EV) return { ad: o.son || ETIKET[h], f: function () { kapat(); } };
+        /* Zorunlu kipte yalnız öğrenci, yetişkin, veli ve öğretmen sayfasının düğmesi rol yanıtıdır. Ana sayfa, sınavlar, okullar ve sözümüz sayfasının
+           sonundaki düğme rol SEÇMEZ: rol sorusuna döndürür (okul yöneticisi rol seçmeden "Masanı kur"a düşmesin). */
+        if (ZOR && !/^(ogrenci|yetiskin|veli|ogretmen)$/.test(kod)) return { ad: 'Rol seçimine dön', f: ilkEkranaDon };
+        /* "Masama geç": henüz rol seçilmemişse (ya da tanıtım rol sorusu için açıldıysa) bu da bir rol yanıtıdır. Seçilmiş bir rolü değiştirmez. */
+        if (h === EV) return { ad: o.son || ETIKET[h], f: function () { if (EV === 'masa' && !o.son) masaSecKok(ZOR); else kapat(); } };
         return { ad: ETIKET[h], f: function () {
-          try { if (o.anahtar && CM.veri && CM.veri.hizli) CM.veri.hizli.koy(o.anahtar, new Date().toISOString().slice(0, 10)); } catch (e) { /* yok say */ }
+          gorulduYaz();
+          if (ZOR && R) { R.sec(h, { degistir: true, sessiz: true }); return; }
+          /* Veli sayfasından ya da öğretmen ekranından masaya: "Rol değiştir"deki aynı soru (masa yoksa "Kendi masanız", adı konmamış eski masa varsa uyarı). Seçilmiş rol değişmez. */
+          if (h === 'masa' && R && EV !== 'masa') { R.sec('masa', { yazma: true }); return; }
           if (h !== 'masa') { try { window.sessionStorage.setItem('cm-tanitim-goruldu', h); } catch (e) { /* yok say */ } }   // aynı tanıtım öbür sayfada ikinci kez açılmasın
-          window.location.href = (CM.KOK || './') + (h === 'masa' ? '' : h + '/');
+          /* Masaya '?masa' ile gidilir: rolü veli ya da öğretmen olan cihazda kök sayfa geri atmaz. Tanıtım az önce görüldü: kök sayfa yeniden göstermez. */
+          if (h === 'masa') { try { window.sessionStorage.setItem('cm-tanitim-oturum', '1'); } catch (e) { /* yok say */ } }
+          window.location.href = (CM.KOK || './') + (h === 'masa' ? '?masa' : h + '/');
         } };
       }
       var gec = el('button', { type: 'button', class: 'dugme ana ks-gec-ust' }, o.son || ETIKET[EV]);
@@ -726,7 +778,7 @@
       });
       kok.appendChild(el('div', { class: 'ks-bar' }, el('div', { class: 'ks-bar-ic' },
         el('button', { type: 'button', class: 'ks-bar-ad', 'aria-label': 'Ana sayfa' }, logo('ks-logo-k'), el('span', null, 'Masadayım', el('span', { class: 'ks-bar-alt' }, ' · Kahyon'))),
-        nav, el('div', { class: 'ks-bar-sag' }, CM.veri && CM.veri.temaDugmesi ? CM.veri.temaDugmesi() : null, gec))));
+        nav, el('div', { class: 'ks-bar-sag' }, CM.veri && CM.veri.temaDugmesi ? CM.veri.temaDugmesi() : null, ZOR ? null : gec))));
       kok.querySelector('.ks-bar-ad').addEventListener('click', function () { sayfaAc('ana', true); });
       kok.appendChild(ic);
       var ekran = el('div', { class: 'ks-ekran' });
@@ -1011,22 +1063,43 @@
         gizliDinle = sh.durdur;
         try { yi = CM.icerik ? CM.icerik.al() : null; } catch (e) { yi = null; }
         if (yi && yi.serit) { var yb = yi.serit.baglanti ? el('a', { href: yi.serit.baglanti, rel: 'noopener' }, yi.serit.baglanti_metni) : null; s.appendChild(el('p', { class: 'ks-yuva-serit', role: 'note' }, el('span', null, yi.serit.metin), yb)); }
-        s.appendChild(el('div', { class: 'ks-hero' },
+        /* İlk ekran (22.12): rol sorusu. İkinci bir kapı değildir; var olan ana sayfanın en üstüdür. Hitapsız yazılır (öğrenci de veli de görür).
+           "Sınava hazırlanıyorum" eski "Masama geç" yolunu izler. Kayıtlı rol varsa o düğmede "Geçen seferki seçim" yazar; hiçbir seçenek kendiliğinden tıklanmaz. */
+        function rolDugme(rol, ad, aciklama, ana) {
+          var isaret = R && R.al() === rol ? 'Geçen seferki seçim' : (RS.kayitli && rol !== 'masa' ? 'Bu cihazda kaydınız var' : '');
+          var b = el('button', { type: 'button', class: 'ks-rol-d' + (ana ? ' ks-rol-ana' : ''), 'data-rol': rol },
+            isaret ? el('span', { class: 'ks-rol-isaret' }, isaret) : null, el('b', null, ad), el('span', { class: 'ks-rol-ne' }, aciklama));
+          b.addEventListener('click', function () { rolSec(rol); });
+          return b;
+        }
+        var okul = el('button', { type: 'button', class: 'ks-rol-okul-d' }, 'Okullar için');
+        okul.addEventListener('click', function () { sayfaAc('yonetici', true); });
+        s.appendChild(el('div', { class: 'ks-hero ks-hero-rol' },
           el('div', { class: 'ks-hero-yazi' },
-            el('div', { class: 'ks-ust' }, logo('ks-logo'), el('p', { class: 'ks-ust-etiket' }, M('ana.hero.1', 'Sınava hazırlananlar için'))),
-            el('h1', { class: 'ks-h1 ks-h1-buyuk', tabindex: '-1' }, 'Masadayım'),
-            el('p', { class: 'ks-urun' }, 'Bir Kahyon projesi'),
-            el('p', { class: 'ks-ana' }, (yi && yi.alt_cumle) || ANA_KISA),
+            el('div', { class: 'ks-ust' }, logo('ks-logo'), el('div', { class: 'ks-ust-yazi' },
+              el('h1', { class: 'ks-h1 ks-h1-buyuk', tabindex: '-1' }, 'Masadayım'),
+              el('p', { class: 'ks-rol-alt' }, 'Ücretsiz ve reklamsız çalışma masası.'))),
+            el('div', { class: 'ks-rol', role: 'group', 'aria-labelledby': 'ksRolSoru' },
+              el('h2', { class: 'ks-rol-soru', id: 'ksRolSoru' }, 'Masadayım’ı kim kullanacak?'),
+              rolDugme('masa', 'Sınava hazırlanıyorum', 'Öğrenci, mezun ya da çalışan aday: çalışmamı burada tutacağım.', true),
+              rolDugme('veli', 'Veliyim', 'Çocuğumun bana gönderdiği haftalık özeti okuyacağım.'),
+              rolDugme('ogretmen', 'Öğretmenim', 'Öğrencilerimin gönderdiği özetleri bir arada göreceğim.'),
+              el('p', { class: 'ks-rol-okul' }, 'Okul yöneticileri için: ', okul)),
+            el('p', { class: 'ks-rol-not' }, 'Kayıtlar bu cihazda durur. Veli ve öğretmen yalnız öğrencinin kendi seçip gönderdiğini görür.'),
             /* Sekiz sınav: geniş ekranda tek satır, dar ekranda dengeli iki satır (4 + 4). Öbekler bölünmez; satır başına düşen ayırıcı kırpılır (CSS). */
             (function () {
               var A = sinavAdlari(), yari = Math.ceil(A.length / 2), ic = el('span', { class: 'ks-hero-sinav-ic' });
               [A.slice(0, yari), A.slice(yari)].forEach(function (g) { if (g.length) ic.appendChild(el('span', null, g.join(' · '))); });
               return el('p', { class: 'ks-hero-sinav' }, ic);
             })(),
-            (function () { var d = el('div', { class: 'ks-hero-dugme' }); var g1 = gecis2('ana'), a = el('button', { type: 'button', class: 'dugme ana' }, g1.ad); a.addEventListener('click', g1.f); var b = el('button', { type: 'button', class: 'dugme ikinci' }, M('ana.hero.2', 'Sınavları incele')); b.addEventListener('click', function () { sayfaAc('sinav', true); }); d.appendChild(a); d.appendChild(b); return d; })(),
-            el('p', { class: 'ks-hero-guven' }, 'Ücretsiz ve reklamsız. Hesap yok. ', el('a', { class: 'ks-dis ks-ornek-bag', href: (CM.KOK || './') + '?ornek=kpss' }, 'Önce örnek masaya bak')),
-            el('p', { class: 'ks-amac' }, M('ana.hero.3', 'Amacımız: her öğrencinin, nereden başlayacağını bilerek ve kimseyle kıyaslanmadan, kendi masasında düzenli çalışabilmesi.'))),
+            null),
           el('div', { class: 'ks-hero-sahne' }, sh.sahne, sh.adimlar)));
+        /* Rol sorusunun altındaki ilk bölüm: masanın ne olduğu, sınavlar ve örnek masa. (Eski ilk ekrandaki "Masama geç" düğmesinin işini "Sınava hazırlanıyorum" görür.) */
+        s.appendChild(el('div', { class: 'ks-hero-devam' },
+          el('p', { class: 'ks-ust-etiket' }, M('ana.hero.1', 'Sınava hazırlananlar için')),
+          el('p', { class: 'ks-ana' }, (yi && yi.alt_cumle) || ANA_KISA),
+          (function () { var d = el('div', { class: 'ks-hero-dugme' }); var b = el('button', { type: 'button', class: 'dugme ikinci' }, M('ana.hero.2', 'Sınavları incele')); b.addEventListener('click', function () { sayfaAc('sinav', true); }); d.appendChild(b); d.appendChild(el('a', { class: 'ks-dis ks-ornek-bag', href: (CM.KOK || './') + '?ornek=kpss' }, 'Önce örnek masaya bak')); return d; })(),
+          el('p', { class: 'ks-amac' }, M('ana.hero.3', 'Amacımız: her öğrencinin, nereden başlayacağını bilerek ve kimseyle kıyaslanmadan, kendi masasında düzenli çalışabilmesi.'))));
         if (yi && yi.bant) {
           var yk = el('div', { class: 'ks-yuva-bant' });
           yi.bant.forEach(function (x) { var im = el('img', { alt: x.alt, width: String(x.en), height: String(x.boy), decoding: 'async' }); CM.icerik.gorsel(im, x.dosya); yk.appendChild(el('figure', null, im, x.aciklama ? el('figcaption', null, x.aciklama) : null)); });
@@ -1237,7 +1310,13 @@
         coz();
       }
       function tus(e) {
-        if (e.key === 'Escape') { e.preventDefault(); kapat(); return; }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          if (!ZOR) { kapat(); return; }
+          /* Rol seçilmeden kapanmaz: ilk ekrana (rol sorusuna) döner. */
+          ilkEkranaDon();
+          return;
+        }
         if (e.key !== 'Tab') return;
         var L = [].filter.call(kok.querySelectorAll('button:not([disabled]),a[href],summary,[tabindex="0"]'), function (x) { return x.offsetParent !== null; });
         if (!L.length) return;
@@ -1249,7 +1328,7 @@
       document.addEventListener('keydown', tus, true);
       /* Dar telefonda ad ile sağdaki düğme arasında en az 10 px kalır (düğmenin 3 px'lik halkası hariç); sığmıyorsa yalnız logo kalır. */
       function adDenetle(bar) {
-        var ad = kok.querySelector('.ks-bar-ad'); if (!ad) return;
+        var ad = kok.querySelector('.ks-bar-ad'); if (!ad || !gec.isConnected) return;
         if (gec.getBoundingClientRect().left - ad.getBoundingClientRect().right < 13) bar.classList.add('ks-bar-adsiz');
       }
       /* Menü yana taşıyorsa kenarı yumuşakça solar: sağda devamı var, kaydırınca solda da (CSS maskesi; renge ve temaya bağlı değildir). */
@@ -1311,15 +1390,16 @@
   /* İnternetsiz açılış (19.12): veli ve öğretmen sayfası servis çalışanını YALNIZ cihazda kayıt varsa kaydeder
      (ilk çocuk kartı, ilk sınıf ya da kaydedilen ilk özet; veli.js ve ogretmen.js çağırır). Yalnız bakıp çıkan ziyaretçiye
      bütün masa paketi indirilmez. Kayıt birkaç saniye sonra yapılır; birden çok çağrı tek kayıttır. */
-  var swIstendi = false;
-  CM.swKaydet = function () {
-    if (swIstendi) return;
+  /* hemen (22.12): "Uygulamayı yükle" kabul edildiği anda beklemeden kaydedilir; kurulan uygulama internetsiz ilk açılışta da gelsin. */
+  var swIstendi = false, swHemen = false;
+  CM.swKaydet = function (hemen) {
+    if (swIstendi && (!hemen || swHemen)) return;
     try {
       if (!('serviceWorker' in navigator) || !/^https?:$/.test(window.location.protocol) || !CM.KOK) return;
-      swIstendi = true;
+      swIstendi = true; if (hemen) swHemen = true;
       setTimeout(function () {
         try { navigator.serviceWorker.register(CM.KOK + 'sw.js', { scope: CM.KOK, updateViaCache: 'none' }).catch(function () { /* internetsiz destek kurulamadı; sayfa yine çalışır */ }); } catch (e) { /* yok say */ }
-      }, 4000);
+      }, hemen ? 0 : 4000);
     } catch (e) { /* yok say */ }
   };
   /* Veli ve öğretmen sayfaları: ilk ziyarette kendiliğinden, ilgili sekme seçili. (Öğrenci uygulamasında kabuk.js çağırır.) */

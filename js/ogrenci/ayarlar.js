@@ -417,7 +417,7 @@
         m('Bir kez açtıktan sonra çoğu bölüm internetsiz çalışır.'),
         m('Net hesabı sınavın kuralına göre yapılır; puan hesabı yapılmaz.', 'Puanı ÖSYM ve MEB, o sınava girenlerin sonuçlarına göre hesaplar.')),
       ui.neden('Velin ve öğretmenin yalnız senin gönderdiğini görür.', durust(), { ad: 'Nasıl çalışır?' }),
-      el('div', { class: 'dugmeler' },
+      CM.rol && !CM.ornekKip ? CM.rol.satir() : el('div', { class: 'dugmeler' },
         el('a', { class: 'dugme ikinci', href: 'veli/' }, 'Veli misiniz?'),
         el('a', { class: 'dugme ikinci', href: 'ogretmen/' }, 'Öğretmen misiniz?')),
       el('p', { class: 'ikincil' }, 'Sürüm ' + CM.SURUM_AD + (S.veri() && S.veri().guncelleme ? ' · sınav bilgileri ' + T.trTarih(S.veri().guncelleme, { yil: true }) + ' tarihli' : '')));

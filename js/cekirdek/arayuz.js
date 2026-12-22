@@ -776,7 +776,8 @@
     var satirlar = [['Bu ekran ne işe yarar?', R.ne], ['Neden burada?', R.neden], R.baglanti ? ['Buradaki bağlantılar neden var?', R.baglanti] : null].filter(function (x) { return x && x[1]; });
     /* "Masayı tanı": bütün ekranların tek cümlelik tanıtımı (öğrenci masasında ekran, veli/öğretmen sayfasından masaya bağlantı). */
     var masada = !!(CM.ekran && CM.ekran.var), taniBag = anahtar === 'tani' || (masada && !CM.ekran.var('tani')) ? null
-      : el('a', { class: 'yb-tani', href: (masada ? '' : (CM.KOK || '../')) + '#/tani' }, simge('soru', { boyut: 18 }), el('span', masada ? 'Masayı tanı: bütün ekranlar' : 'Öğrenci masasını tanı'));
+      : el('a', { class: 'yb-tani', href: (masada ? '' : (CM.KOK || '../') + '?masa') + '#/tani' },   // veli/öğretmen sayfasından '?masa': rolü veli ya da öğretmen olan cihazda kök sayfa geri atmaz (rol.js)
+        simge('soru', { boyut: 18 }), el('span', masada ? 'Masayı tanı: bütün ekranlar' : 'Öğrenci masasını tanı'));
     /* Kılavuz (veri/kilavuz.json): bu ekranın işlerine gider; kılavuz yüklü değilse (js/cekirdek/kilavuz.js) bağlantı çıkmaz. */
     var kilBag = window.CM && CM.kilavuz && CM.kilavuz.yardimBag ? CM.kilavuz.yardimBag(anahtar, function () { degis(false); }) : null;
     var panel = el('div', { class: 'yardim-balon', id: id, role: 'region', 'aria-label': 'Bu ekran hakkında', hidden: true },

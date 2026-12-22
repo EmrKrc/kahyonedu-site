@@ -637,6 +637,33 @@
       ]
     },
     {
+      "kod": "rol-veli",
+      "kime": [
+        "veli"
+      ],
+      "ana": true,
+      "baslik": "Rolümü değiştireyim",
+      "esAnlam": [
+        "rol",
+        "veli",
+        "öğretmen",
+        "değiştir",
+        "kim kullanacak",
+        "masa",
+        "uygulama"
+      ],
+      "adimlar": [
+        {
+          "metin": "Ana ekranınıza eklediyseniz Masadayım seçtiğiniz rolle açılır."
+        },
+        {
+          "metin": "Üstteki “Rol değiştir”e basın, rolünüzü seçin. Kayıtlarınız olduğu gibi kalır.",
+          "ekran": "veli",
+          "hedef": "Rol değiştir"
+        }
+      ]
+    },
+    {
       "kod": "veli-ozet",
       "kime": [
         "veli"
@@ -761,6 +788,33 @@
         {
           "metin": "Kodunuz yoksa 7 gün bekleyip yeni şifre koyarsınız. Kayıtlar silinmez.",
           "ekran": "veliayar"
+        }
+      ]
+    },
+    {
+      "kod": "rol-ogretmen",
+      "kime": [
+        "ogretmen"
+      ],
+      "ana": true,
+      "baslik": "Rolümü değiştireyim",
+      "esAnlam": [
+        "rol",
+        "veli",
+        "öğretmen",
+        "değiştir",
+        "kim kullanacak",
+        "masa",
+        "uygulama"
+      ],
+      "adimlar": [
+        {
+          "metin": "Ana ekranınıza eklediyseniz Masadayım seçtiğiniz rolle açılır."
+        },
+        {
+          "metin": "Üstteki “Rol değiştir”e basın, rolünüzü seçin. Kayıtlarınız olduğu gibi kalır.",
+          "ekran": "ogretmen",
+          "hedef": "Rol değiştir"
         }
       ]
     },
@@ -968,6 +1022,35 @@
           "ekran": "ogretmen",
           "param": "arac",
           "hedef": "Hepsini kapat"
+        }
+      ]
+    },
+    {
+      "kod": "rol-ogrenci",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": false,
+      "baslik": "Veli sayfasına ya da öğretmen ekranına geçeyim",
+      "esAnlam": [
+        "rol",
+        "veli",
+        "öğretmen",
+        "değiştir",
+        "kim kullanacak",
+        "masa",
+        "uygulama"
+      ],
+      "adimlar": [
+        {
+          "metin": "Ayarlar ekranını aç.",
+          "ekran": "ayarlar",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "“Bu cihazdaki profiller” kartının en üstünde “Rol değiştir” durur.",
+          "ekran": "ayarlar",
+          "hedef": "Bu cihazdaki profiller"
         }
       ]
     }

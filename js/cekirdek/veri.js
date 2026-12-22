@@ -1033,6 +1033,19 @@
 
     /* Aynı tarayıcıda veli (veli_*) ve öğretmen (ogr_*) kayıtları da durabilir; kapsam:'ogrenci' bunlara dokunmaz. */
     baskasininMi: function (k) { return /^(veli_|ogr_)/.test(k); },
+    /* Bu cihazda öğrenci masası var mı (P7, rol kararı)? Profil listesi dolu YA DA açık depoda, aşağıdaki cihaz/ayar kayıtları dışında, veli_/ogr_ önekli
+       olmayan, iç kayıt olmayan herhangi bir koleksiyon dolu. Sayılmayanlar çalışma kaydı değildir; masa hiç kurulmadan da yazılabilir:
+       `ayarlar` (tanıtımdaki tema düğmesi; veli ve öğretmen sayfasında da yazılır) · `gorunumPaylas` (ayarların eşitleme kopyası, ayarpaylas.js) ·
+       `ilkGun` (uygulama kurulunca) · `cihazlar` · `sayac` · `ipucu`. Yalnız okur. */
+    masaVar: function () {
+      if (kayitOku().liste.length) return true;
+      var SAYILMAZ = { ayarlar: 1, gorunumPaylas: 1, ilkGun: 1, cihazlar: 1, sayac: 1, ipucu: 1 };
+      return Object.keys(bellek).some(function (k) {
+        if (icMi(k) || V.baskasininMi(k) || SAYILMAZ[k] === 1) return false;
+        var v = bellek[k];
+        return Array.isArray(v) ? v.length > 0 : nesneMi(v) ? Object.keys(v).length > 0 : v != null && v !== '' && v !== false;
+      });
+    },
     mektupHaric: function () { var a = bellek.ayarlar; return !!(a && typeof a === 'object' && a.mektupHaric === true); },
     haricAdlar: function () { return V.mektupHaric() ? MEKTUP_HARIC.slice() : []; },
     MEKTUP_HARIC: MEKTUP_HARIC.slice(),

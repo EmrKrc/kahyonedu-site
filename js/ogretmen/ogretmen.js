@@ -19,7 +19,7 @@
   CM.ogrKilit = CM.ekranKilit ? CM.ekranKilit({ kimlik: '_ogr', K: V.kisi.ozelKilit, yer: 'Öğretmen ekranı',
     kayitlar: 'bütün öğretmen kayıtlarınız (sınıflar, öğrenci özetleri, notlar, ek çalışma listeleri)', kayitKisa: 'öğretmen kayıtları',
     sil: function () { return tumunuSil(); }, yenile: function () { window.location.hash = '#/'; ciz(); },
-    yollar: [['../?tanitim', 'Ana sayfa'], ['../veli/', 'Veli sayfası'], ['../', 'Öğrenci masası']] }) : null;
+    yollar: [['../?masa', 'Çalışma masasına geç'], ['../veli/', 'Veli sayfası'], ['../?tanitim', 'Ana sayfa']] }) : null;
 
   /* ================= küçük yardımcılar ================= */
   function trIleti(e, yedek) { var m = e && e.message ? String(e.message) : ''; return m && /[çğıöşüÇĞİÖŞÜ]|yedek|dosya|kayıt/i.test(m) && !/quota|error|exception/i.test(m) ? m : yedek; }

@@ -109,3 +109,8 @@ body.veli .kart .dugmeler > .dugme.sade:last-child{margin-right:0}
 .vl-alt-baglar{display:block;text-wrap:balance}
 .vl-alt-baglar > *{margin-right:20px;vertical-align:middle}
 .vl-alt-baglar > :last-child{margin-right:0}
+
+/* üst çubuk: "Rol değiştir" her ekranda görünür; dar telefonda marka yazısı kısalır */
+.vl-ust .rol-degistir{padding-left:10px;padding-right:10px}
+@media (max-width:440px){.vl-ust .marka-ad small{display:none}}
+@media (max-width:359.98px){.vl-ust .marka-ad{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.vl-ust .marka{min-width:44px;justify-content:center}}

@@ -173,7 +173,7 @@ dialog.ogr-tam::backdrop{background:#fff}
   .ogr-uclu > :first-child:nth-last-child(3){grid-column:1 / -1}
 }
 @media (min-width:1024px){
-  .ogr-ust,.ogr-alt{padding-left:max(32px,calc((100vw - 1455px) / 2));padding-right:max(32px,calc((100vw - 1455px) / 2))}
+  .ogr-ust,.ogr-alt,body.ogr .rol-serit-ic{padding-left:max(32px,calc((100vw - 1455px) / 2));padding-right:max(32px,calc((100vw - 1455px) / 2))}
   .ogr-ust > *{flex:none}
   body.ogr .ogr-ekran{padding:24px 32px 48px;max-width:1504px}
   .ogr-alt > *{max-width:1440px}
@@ -258,3 +258,8 @@ body.ogr .kart .dugmeler > .dugme.sade:last-child{margin-right:0}
 /* ek çalışma listesinde "takıldı": ad ile rozetler aynı satırda, not altında sola yaslı */
 .ogr-odev-ogr .ogr-takildi{display:contents}
 .ogr-odev-ogr .ogr-takildi-not{flex:1 1 100%}
+
+/* üst çubuk: "Rol değiştir" markanın karşısında; dar ekranda sayfa başlığı alt satıra iner */
+.ogr-ust .rol-degistir{min-height:44px;padding:8px 10px;margin-left:auto}
+body.ogr .rol-serit-ic{max-width:none}
+@media (max-width:640px){.ogr-ust .ogr-baslik-kap,.ogr-ust > h1{order:3;flex:1 1 100%}}
