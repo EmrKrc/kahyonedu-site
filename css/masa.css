@@ -468,6 +468,28 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .bugun .b-kayit{order:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-height:44px}
 .b-kayit p{margin:0;flex:1 1 200px;min-width:0}
 .b-paylas-dugme .dugme{flex:1 1 160px}
+/* Sade görünümün sırası: kayıt satırı · ders · tekrar · sınava kalan gün · bugün ne yaptım · Diğer kartlar (kapalı). Dışarıdan gelen kartlar kendi sırasında kalır. */
+.bugun.sade .b-devam{order:2}.bugun.sade .b-tekrar{order:3}.bugun.sade .b-sayac,.bugun.sade .b-sayac-yok{order:5}.bugun.sade .b-hedef{order:6}
+.bugun .b-diger{order:20;display:grid;gap:16px;min-width:0}
+.b-diger-dugme{justify-self:start}
+.b-diger-dugme .ik{transition:transform .15s ease}.b-diger-dugme[aria-expanded="true"] .ik{transform:rotate(180deg)}
+.b-diger-ic{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;align-items:start;min-width:0}
+.b-diger-ic[hidden]{display:none}
+.b-diger-ic > *{min-width:0}
+/* Çalışma bitince kutusu (odak katmanı ve sade Bugün): başlık, iki sayı kutusu, onay satırı, yarının ilk işi, Tamam / Atla */
+.bt-kutu{display:grid;gap:12px;width:100%;min-width:0;padding:16px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey);color:var(--yazi);text-align:left}
+.bt-kutu p{margin:0}
+.bt-baslik{font-size:1.125rem}
+.bt-soru{display:grid;gap:8px}
+.bt-sayilar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bt-sayilar .girdi{width:100%;min-width:0}
+.bt-onay{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.bt-onay input{flex:none;width:24px;height:24px;accent-color:var(--vurgu)}
+.bt-onay span{min-width:0;overflow-wrap:anywhere}
+.bt-yarin{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-width:0}
+.bt-yarin > span{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.bt-yarin .alan{flex:1 1 100%}
+.bt-dugme .dugme{flex:1 1 120px}
 .b-selam h2{font-size:1.5rem}
 .b-selam p{color:var(--yazi2)}
 .b-selam .b-arkadas{position:relative;margin:6px 0 0;padding-right:48px;color:var(--yazi);line-height:1.5}.b-arkadas .b-ark-ad{font-weight:700}.b-ark-kapat{position:absolute;right:0;top:-10px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--yazi2);border-radius:12px;cursor:pointer}
@@ -508,6 +530,7 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
   .bugun .b-selam{grid-column:1/-1;order:-1}
   .bugun .b-gorunum{grid-column:1/-1;order:-1}
   .bugun .b-kayit{grid-column:1/-1;order:-1}
+  .bugun .b-diger{grid-column:1/-1}
   .gun7-cubuk{max-width:56px}
   .b-selam h2{font-size:1.75rem}
 }
@@ -599,6 +622,9 @@ body.odak-acik{overflow:hidden}
 .odak-cubuk{width:100%}
 .odak-dugme{justify-content:center}
 .odak-not{margin:0;max-width:44ch}
+/* Kutulu ekran (çalışma bitince) telefonda ekrandan uzun olabilir: ortalanır ama üstü kesilmez; sayaç küçülür */
+.odak-kap{align-items:flex-start}.odak-ic{margin:auto}
+.odak-kutulu .odak-sure{font-size:clamp(2.5rem,14vw,4rem)}
 
 /* ───────── Mektuplarım (madde 8) ───────── */
 .mk-oge{display:flex;flex-direction:column;gap:6px}

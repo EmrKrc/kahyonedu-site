@@ -22,6 +22,13 @@
         'Bugün çalıştığın ders geriye düşer. Bir dersi üç kez ertelersen o ders öne alınır.',
         'Öneriyi beğenmezsen dersi kendin seçebilir ya da erteleyebilirsin. Karar her zaman senindir.'
       ] },
+      { ad: 'Bugün ekranı: sade görünüm', m: [
+        'Sade görünümde Bugün ekranı yukarıdan aşağıya şöyle durur: kayıtlarının durumu, bugünün dersi, sırası gelen tekrar ve yanlışlar, sınava kalan gün, bugün ne yaptığın.',
+        'Öbür kartların hepsi en alttaki “Diğer kartlar”ın altındadır; dokununca açılır. Hiçbir kart silinmez.',
+        'Bütün kartları hep görmek istersen “Hepsini göster”e bas; Ayarlar › Görünüm’den de değiştirirsin. Bütün kartlar görünümünü kullanıyorsan ekranın olduğu gibi kalır.',
+        'Sade görünümde sayacı bitirince tek bir kutu çıkar: kaç soru çözdüğünü yazarsın (boş bırakabilirsin), yarının ilk işine bakarsın, “Tamam” dersin; istemezsen “Atla”. Süren o anda yazılmıştır; soru kaydı aynı süreyi ikinci kez eklemez.',
+        '“Yarının ilk işi” ertesi gün Bugün ekranında dersinin üstünde seni karşılar.'
+      ] },
       { ad: 'Süre, test ve deneme kaydı', m: [
         'Süre: Bugün ekranında sayacı başlatırsın ya da çalıştığın süreyi sonradan elle eklersin.',
         'Test: Testler ekranında dersi (istersen konuyu) seçip doğru, yanlış ve boş sayını yazarsın. Yanlışlarını yanlış defterine alabilirsin.',
@@ -73,7 +80,8 @@
         'Dil cesaret vericidir; kimseyle ya da önceki haftanla kıyas yoktur. İstersen velinle paylaşırsın: paylaşılan metinde yalnız sayılar ve genel bir öneri olur; ad, kaynak adı ve ders bilgisi girmez.'
       ] },
       { ad: 'Odak modu', m: [
-        'Daha › Odak modu: tam ekran bir sayaç ve mola. Çalışma süresini (25, 45, 60 ya da 90 dakika) ve molayı seçersin. Tarayıcı destekliyorsa ekran açık kalır; desteklemiyorsa ekranda bunu yazar.',
+        'Daha › Odak modu: tam ekran bir sayaç ve mola. Çalışma süresini (25, 45, 60 ya da 90 dakika) ve molayı seçersin; istersen konuyu da seçersin. Tarayıcı destekliyorsa ekran açık kalır; desteklemiyorsa ekranda bunu yazar.',
+        'Çalışma bitince aynı ekranda bir kutu çıkar (mola seçtiysen mola ekranının içinde): kaç soru çözdüğünü yazarsın, konu seçtiysen “yarın tekrara gelsin” satırını görürsün, yarının ilk işine bakarsın. Mola bitse de yazdıkların kutuda durur; “Atla” ile hiçbirini yazmadan geçersin.',
         'Odak modu bildirim göndermez ve telefonunun “rahatsız etme” modunu açamaz; onu sen açarsın.',
         'Deneme kipinde mola ve duraklatma yoktur; sınavın gerçek süresi işler. Biten süre, sen istersen o günün çalışma süresine eklenir.'
       ] },

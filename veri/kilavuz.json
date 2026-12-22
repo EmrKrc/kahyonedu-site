@@ -36,6 +36,9 @@
           "metin": "Süreyi sonradan eklemek istersen “Çalıştığım süreyi ekle”ye bas.",
           "ekran": "bugun",
           "hedef": "Çalıştığım süreyi ekle"
+        },
+        {
+          "metin": "Sade görünümde öbür kartlar en alttaki “Diğer kartlar”ın altındadır."
         }
       ]
     },
@@ -459,6 +462,9 @@
           "metin": "Süreyi seç ve “Başla”ya bas; bitince süre kendiliğinden yazılır.",
           "ekran": "odak",
           "hedef": "Başla"
+        },
+        {
+          "metin": "Bitince çıkan kutuya kaç soru çözdüğünü yaz; istemezsen “Atla”ya bas."
         }
       ]
     },
