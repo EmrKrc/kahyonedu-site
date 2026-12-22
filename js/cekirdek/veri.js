@@ -432,12 +432,42 @@
       } catch (e) { hata(e); coz(false); }
     });
   }
-  /* İlk demodan alınan kayıtlar (ad listesi) yeni depoya yazılamadıysa burada bekler; sonraki ilk başarılı yazmada son hâlleriyle yazılır, eski kopya ancak o zaman silinir. */
-  var eskiBekler = null;
+  /* İlk demodan (localStorage cm_*) belleğe alınan kayıtlar: eskiBekler = {adlar, tarihler}. Depoya TEK işlemde, depodaki okunarak eklenir: orada olan kayda ve güne
+     dokunulmaz, başka sekmenin yazdığı ezilmez. Değer o anki bellekten okunur (kişinin sildiği gün geri gelmez). Yazma tutmazsa bekler, sonraki ilk başarılı yazmada
+     yeniden denenir. Eski kopya ancak yazıldığı görülünce silinir; eski kopya kalkmışsa (başka sekme aldı ya da kişi hepsini sildi) hiçbir şey yazılmaz. */
+  var eskiBekler = null, eskiYolda = false;
+  function eskiVar() {
+    try { for (var i = 0; i < window.localStorage.length; i++) if (String(window.localStorage.key(i)).indexOf('cm_') === 0) return true; } catch (e) { /* yok say */ }
+    return false;
+  }
   function eskiYaz() {
-    var L = eskiBekler; eskiBekler = null;
-    if (!L) return;
-    yaz(L.map(function (ad) { return [ad, bellek[ad]]; })).then(function (tamam) { if (tamam) eskiSil(); else eskiBekler = L; });
+    if (!eskiBekler || eskiYolda || !db) return;
+    if (!eskiVar()) { eskiBekler = null; return; }
+    var yazilan = [], tut = false;
+    function bitti(tamam) {
+      eskiYolda = false;
+      if (!tamam) return;
+      if (eskiBekler && !tut) eskiSil();
+      eskiBekler = null;
+      yazilan.forEach(function (ad) { yayinla({ tur: 'koy', ad: ad }); });
+    }
+    try {
+      var tx = db.transaction(DEPO, 'readwrite'), depo = tx.objectStore(DEPO);
+      eskiYolda = true;
+      eskiBekler.adlar.forEach(function (ad) {
+        var q = depo.get(ad);
+        q.onsuccess = function () {
+          var d = q.result, m = bellek[ad];
+          if (!eskiBekler || !eskiVar() || m === undefined) return;            // bu arada silindi
+          if (ad !== 'gunler') { if (d === undefined) { depo.put(m, ad); yazilan.push(ad); } return; }
+          if (d !== undefined && !nesneMi(d)) { tut = true; return; }          // okunamayan kayda dokunulmaz, eski kopya da durur
+          var g = d || {}, ek = eskiBekler.tarihler.filter(function (k) { return m[k] && !g[k]; });
+          if (ek.length) { ek.forEach(function (k) { g[k] = m[k]; }); depo.put(g, ad); yazilan.push(ad); }
+        };
+      });
+      tx.oncomplete = function () { bitti(true); };
+      tx.onerror = tx.onabort = function () { hata(tx.error); bitti(false); };
+    } catch (e) { hata(e); bitti(false); }
   }
   /* İç kayıt (_ic) tek nesnedir ama üç sayfa (masa, veli, öğretmen) birlikte kullanır. Yazan sekme yalnız KENDİ değiştirdiği adı,
      aynı işlemde depodan okuyup değiştirir: bellekteki eski kopya bütünüyle yazılınca öbür sekmenin yeni şablonu siliniyordu (22.12). */
@@ -484,11 +514,8 @@
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
   function eskiGoc() {
-    var islemler = [], varMi = false, i;
-    try {
-      for (i = 0; i < window.localStorage.length; i++) if (String(window.localStorage.key(i)).indexOf('cm_') === 0) { varMi = true; break; }
-    } catch (e) { return islemler; }
-    if (!varMi) return islemler;
+    var o = { adlar: [], tarihler: [], tut: false };
+    if (!eskiVar()) return o;
     var PR = { LGS: 'lgs', YKS: 'yks', AGS: 'ags', ALES: 'ales', DGS: 'dgs', YDS: 'yds', 'MSÜ': 'msu' };
     var sinav = eskiOku('sinav'), hedef = eskiOku('hedefDk'), gunluk = eskiOku('gunluk'), dinlen = eskiOku('dinlen'), duzey = eskiOku('kpssDuzey');
     if (hedef == null) hedef = eskiOku('hedef');
@@ -496,9 +523,10 @@
       var pr = {};
       if (typeof sinav === 'string') pr.program = sinav === 'KPSS' ? 'kpss-' + (/^(lisans|onlisans|ortaogretim)$/.test(duzey) ? duzey : 'lisans') : (PR[sinav] || null);
       if (typeof hedef === 'number' && hedef >= 15 && hedef <= 600) pr.gunlukHedefDk = Math.round(hedef);
-      if (pr.program || pr.gunlukHedefDk) { bellek.profil = pr; islemler.push(['profil', pr]); }
+      if (pr.program || pr.gunlukHedefDk) { bellek.profil = pr; o.adlar.push('profil'); }
     }
-    if (nesneMi(gunluk)) {
+    if (nesneMi(gunluk) && bellek.gunler !== undefined && !nesneMi(bellek.gunler)) o.tut = true;      // okunamayan kayda dokunulmaz, eski kopya da silinmez
+    else if (nesneMi(gunluk)) {
       var g = {};
       Object.keys(gunluk).forEach(function (k) { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof gunluk[k] === 'number' && gunluk[k] > 0) g[k] = Math.min(1440, Math.round(gunluk[k])); });
       // Eski demo ilk açılışta son altı güne 60, 95, 0, 120, 45, 80 dakikalık gösterim verisi yazıyordu.
@@ -514,10 +542,10 @@
       var yeni = {};
       Object.keys(g).forEach(function (k) { yeni[k] = { dk: g[k], oturumlar: [{ ders: null, dk: g[k], saat: null, kaynak: 'elle' }] }; });
       /* Depoda günler varsa yalnız orada OLMAYAN tarihler eklenir: var olan güne dokunulmaz, hiçbir gün iki kez sayılmaz, hiçbiri atılmaz. */
-      var olan = nesneMi(bellek.gunler) ? bellek.gunler : {}, eksik = Object.keys(yeni).filter(function (k) { return !olan[k]; });
+      var olan = bellek.gunler || {}, eksik = Object.keys(yeni).filter(function (k) { return !olan[k]; });
       if (eksik.length) {
         var hepsi = kopya(olan); eksik.forEach(function (k) { hepsi[k] = yeni[k]; });
-        bellek.gunler = hepsi; islemler.push(['gunler', hepsi]);
+        bellek.gunler = hepsi; o.adlar.push('gunler'); o.tarihler = eksik;
       }
     }
     if (!bellek.dinlenme && nesneMi(dinlen) && nesneMi(dinlen.ben)) {
@@ -526,9 +554,9 @@
         tarihler: (dinlen.ben.tarihler || []).filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x); }),
         veliOnerileri: []
       };
-      if (dn.haftaGunleri.length || dn.tarihler.length) { bellek.dinlenme = dn; islemler.push(['dinlenme', dn]); }
+      if (dn.haftaGunleri.length || dn.tarihler.length) { bellek.dinlenme = dn; o.adlar.push('dinlenme'); }
     }
-    return islemler;
+    return o;
   }
   /* Soru panosunun bu cihazdaki üç kaydı (cihaz kimliği, 18 yaş onayı, şikâyet ettiklerim): "Tüm verimi sil"de gider. Yedeğe, eşitlemeye, taşımaya zaten girmez. */
   function panoYerelSil() {
@@ -641,8 +669,8 @@
         /* Eski kopya ancak yeni depoya yazıldığı GÖRÜLÜNCE silinir (22.12): depo açılamadıysa ya da cihaz doluysa günler eski yerinde durur, sonraki açılışta yeniden alınır. */
         if (!aktifId || aktifId === TEMEL_ID) {
           var goc = eskiGoc();
-          if (goc.length) yaz(goc).then(function (tamam) { if (tamam) eskiSil(); else eskiBekler = goc.map(function (i) { return i[0]; }); });
-          else if (V.kalici) eskiSil();
+          if (goc.adlar.length && !goc.tut) { eskiBekler = goc; eskiYaz(); }
+          else if (V.kalici && !goc.tut) eskiSil();
         }
         kanalKur();
         if (V.tasima && V.tasima.durum !== 'hata') setTimeout(function () {
