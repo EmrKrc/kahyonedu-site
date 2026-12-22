@@ -649,14 +649,15 @@
       } catch (e) { ret(e); }
     });
   }
+  /* Okunamazsa reddeder: "kayıt yok" (undefined) ile "okunamadı" karışmasın. */
   function birOku(ad) {
-    return new Promise(function (coz) {
-      if (!db) return coz(undefined);
+    return new Promise(function (coz, ret) {
+      if (!db) return ret(new Error('depo'));
       try {
         var ist = db.transaction(DEPO, 'readonly').objectStore(DEPO).get(ad);
         ist.onsuccess = function () { coz(ist.result); };
-        ist.onerror = function () { coz(undefined); };
-      } catch (e) { coz(undefined); }
+        ist.onerror = function () { ret(ist.error); };
+      } catch (e) { ret(e); }
     });
   }
   /* işlemler: [[ad, deger]] ; deger === undefined → sil */
@@ -700,6 +701,7 @@
   }
   function hata(e) {
     var kota = e && (e.name === 'QuotaExceededError' || /quota/i.test(String(e.message || '')));
+    V.yazilamadi = true;                                                       // eşitleme bu oturumda "ortak hâl"i ilerletmez (esitle.js tabanVeDurum)
     V.sonHata = { zaman: Date.now(), kota: !!kota, ileti: kota ? 'Cihazda yer kalmadı; kayıt saklanamadı.' : 'Kayıt saklanamadı.' };
     CM.olay.yay('veri-hata', V.sonHata);
   }
@@ -791,7 +793,7 @@
           setTimeout(function () { window.location.reload(); }, 1500);
           return;
         }
-        if (m.tur === 'sil') { bellek = {}; V.degisiklikGunlugu = []; haber('*', { dis: true }); return; }
+        if (m.tur === 'sil') { bellek = {}; V.bosaltildi = true; V.degisiklikGunlugu = []; haber('*', { dis: true }); return; }
         /* Başka sekmede yedek geri yüklendi: depoyu baştan oku (boş kalma). */
         if (m.tur === 'yukle') {
           if (!db) return;
@@ -813,7 +815,7 @@
             if (v === undefined) delete bellek[m.ad]; else bellek[m.ad] = v;
             if (m.ad === 'ayarlar') ayarYansit();
             haber(m.ad, { dis: true });
-          });
+          }, function () { /* okunamadı: eldeki kayıt kalır */ });
         }
       };
     } catch (e) { kanal = null; }
@@ -855,13 +857,19 @@
 
     hazirla: function () {
       if (hazirSoz) return hazirSoz;
-      hazirSoz = secimSozu.then(dbAc).then(function (d) {
-        db = d; V.kalici = true;
+      hazirSoz = secimSozu.then(function () {
+        /* Bu masa bu tarayıcıda daha önce açıldı mı? (kayıt deposu açılamazsa söylenecek söz buna göre seçilir) */
+        try { V.oncedenVar = !!hizli.al('sonAcilis', null) || window.localStorage.getItem('cm2_esitle_acik_' + V.esitleDbAd()) === '1'; if (hizli.al('depoYok', 0)) V.oncedenVar = false; } catch (e) { V.oncedenVar = false; }      // depoYok: bu tarayıcıda depo hiç açılmadı, eski kayıt da yok
+        return dbAc();
+      }).then(function (d) {
+        db = d;
         return hepsiniOku();
       }).then(function (hepsi) {
-        bellek = hepsi || {};
+        bellek = hepsi || {}; V.kalici = true;                                 // ancak kayıtlar gerçekten okununca (eşitleme buna bakar)
+        if (hizli.al('depoYok', 0)) hizli.koy('depoYok', 0);
         if (Array.isArray(bellek[IC_GUNLUK])) V.degisiklikGunlugu = bellek[IC_GUNLUK];
       }).catch(function () {
+        if (!V.oncedenVar) hizli.koy('depoYok', 1);
         db = null; V.kalici = false; bellek = {};
       }).then(function () { kanalKur(); return tasiUygula(); }).then(function () {        // kanal önce: soru ekrandayken başka sekmede yazılan görülsün
         var goc = !aktifId || aktifId === TEMEL_ID ? eskiGoc() : [];

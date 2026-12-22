@@ -165,6 +165,7 @@
 
   /* ---------- veri ---------- */
   function yedekAl() {
+    if (!V.kalici && V.oncedenVar) { ui.bildir('Kayıtların şu an açılamadı; alacağın yedek eksik olurdu. Sayfayı yenileyip yeniden dene.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { window.location.reload(); } } }); return; }
     var n = V.disaAktar({ kapsam: 'ogrenci' });
     ui.dosyaIndir('masadayim-yedek-' + T.bugun() + '.json', JSON.stringify(n));   // dosya adında kişi adı yok; hangi profilin yedeği olduğu dosyanın içinde yazar
     V.ic('sonYedek', new Date().toISOString());
@@ -301,7 +302,7 @@
     var k2 = el('div'), a2 = saglikSatir('Kalıcı koruma', 'Denetleniyor…', k2), alt2 = a2.querySelector('small');
     function koruma(v) {
       ui.bosalt(k2);
-      if (!V.kalici) { alt2.textContent = 'Bu sekmede kayıtlar saklanmaz; yedek al'; return; }
+      if (!V.kalici) { alt2.textContent = V.oncedenVar ? 'Kayıtların şu an açılamadı; sayfayı yenile' : 'Bu sekmede kayıtlar saklanmaz; yedek al'; return; }
       if (v === true) { alt2.textContent = 'Açık'; k2.appendChild(tik()); }
       else if (v === false) { alt2.textContent = 'Henüz verilmedi'; k2.appendChild(ui.dugme('Koruma iste', { tur: 'ikinci', tikla: function () { V.kaliciIste().then(function () { return V.kaliciDurum(); }).then(koruma); } })); }
       else alt2.textContent = 'Tarayıcı bilgi vermiyor';
@@ -448,7 +449,7 @@
     kutuphane: function () { return acikKapali(ayar().kutuphane !== false); },
     ag: 'Bağlandığı adresler',
     veri: function () {
-      if (!V.kalici) return { metin: 'Bu sekmede kayıtlar saklanmaz', uyari: true };
+      if (!V.kalici) return { metin: V.oncedenVar ? 'Kayıtların şu an açılamadı; sayfayı yenile' : 'Bu sekmede kayıtlar saklanmaz', uyari: true };
       var son = V.ic('sonYedek'), g = typeof son === 'string' && T.gecerli(son.slice(0, 10)) ? son.slice(0, 10) : null;
       return { metin: 'Son yedek: ' + (g ? T.goreli(g) : 'henüz yok'), uyari: !g || T.gunFark(T.bugun(), g) >= 14 };
     },
