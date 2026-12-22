@@ -138,15 +138,30 @@
     @media (prefers-color-scheme:dark){:root[data-renk="adacayi"]:not([data-tema="acik"]):not([data-tema="kontrast"]){color-scheme:dark;--zemin:#171E19;--yuzey:#202922;--yuzey2:#29342B;--cizgi:#37443A;--kenar:#6C7F70;--yazi:#EBF0E7;--yazi2:#B5C0B1;--ana:#A9CFA8;--ana-ustu:#132016;--ana-koyu:#C4E2C3;--vurgu:#C4E2C3;--yesil:#A9CFA8;--vurgu-zemin:#322B18;--golge:rgba(0,0,0,.3);--odak:#C4E2C3}}
   }
   /* renk:son */
+  /* geri sayım ve net hesabı (js/disari/sinavsayfa.js doldurur; betik ya da internet yoksa iki kutu da görünmez) */
+  .gs{margin:14px 0 6px;padding:14px 18px;border:1px solid var(--yesil);border-radius:16px;background:var(--yuzey)}
+  .gs p{margin:0;overflow-wrap:anywhere}
+  .gs .gs-gun{font-size:22px;font-weight:600;line-height:1.3;color:var(--yazi)}
+  .gs .gs-gun b{font-family:var(--serif);font-size:34px;line-height:1.1}
+  .gs .gs-bas{margin-top:8px;font-weight:600;color:var(--yazi)}
+  .net-form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:12px 0}
+  .net-form label{display:grid;gap:4px;min-width:0;font-weight:600;color:var(--yazi)}
+  .net-form .net-test{grid-column:1 / -1}
+  .net-form select,.net-form input{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:8px 12px;border:1px solid var(--kenar);border-radius:12px;background:var(--yuzey);color:var(--yazi);font:inherit}
+  .net-form [aria-invalid="true"]{border-width:2px;border-color:var(--yazi)}
+  .net-sonuc{min-height:1.6em;margin:0;font-size:22px;font-weight:600;color:var(--yazi);overflow-wrap:anywhere}
+  .net-sonuc.uyari{font-size:16px}
 .atla{position:absolute;left:12px;top:-80px;z-index:100;background:var(--yazi);color:var(--zemin);padding:12px 16px;border-radius:10px;font-weight:600;text-decoration:none}.atla:focus{top:8px}</style>
 <script src="/js/cekirdek/yazitema.js"></script>
 <script defer src="/js/cekirdek/bakim.js"></script>
+<script defer src="/js/disari/sinavsayfa.js"></script>
 </head>
 <body>
 <a class="atla" href="#icerik">İçeriğe geç</a>
 <main id="icerik" tabindex="-1">
   <div class="ust"><a class="marka" href="../"><svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><defs><linearGradient id="mzLogo" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#6F63C6"/><stop offset="1" stop-color="#43378C"/></linearGradient></defs><rect width="512" height="512" rx="128" fill="url(#mzLogo)"/><circle class="lg-bas" cx="256" cy="167" r="46" fill="#FFC9A6"/><path d="M130 365V203l126 100 126-100v162" fill="none" stroke="#FFFAF4" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/></svg><span>← Masadayım</span></a><span class="sag"><a href="../nasil/">Nasıl kullanılır?</a><button type="button" class="tema-dugme" data-tema-dugme aria-label="Koyu temaya geç"></button></span></div>
   <h1>KPSS çalışma programı</h1>
+  <div class="gs" id="geriSayim" data-sinav="kpss" hidden></div>
   <div class="tarih">Son güncelleme: 20.12.2026 · tarih ve soru sayıları resmî kaynaklardan</div>
   <p>KPSS iki yılda bir yapılır. Bu sayfada sıradaki sınavların durumu, Genel Yetenek-Genel Kültür&#x27;ün yapısı, örnek bir haftalık plan ve 2026 puanınla açılan ilanları nasıl takip edeceğin var.</p>
   <section class="kart vurgu"><h2>Sınav ne zaman?</h2><p class="buyuk">2027’de yalnız KPSS A Grubu var: 12 Eylül 2027 Pazar</p><p>Bu, Genel Yetenek-Genel Kültür oturumudur. Alan Bilgisi oturumları: 18 Eylül 2027 Cumartesi ve 19 Eylül 2027 Pazar.</p><p>A Grubu başvurusu: 8 Temmuz 2027 Perşembe – 19 Temmuz 2027 Pazartesi · geç başvuru: 28 Temmuz 2027 Çarşamba – 29 Temmuz 2027 Perşembe · sonuç: 13 Ekim 2027 Çarşamba.</p><ul><li><b>Lisans (B Grubu):</b> son sınav 6 Eylül 2026; sıradaki 2028’de bekleniyor.</li><li><b>Ön Lisans:</b> son sınav 4 Ekim 2026; sıradaki 2028’de bekleniyor.</li><li><b>Ortaöğretim:</b> son sınav 25 Ekim 2026; sıradaki 2028’de bekleniyor.</li></ul><p>2028 tarihleri ÖSYM takvimi açıklanınca eklenecek. 2026 puanın iki yıl geçerlidir; açılan kamu ilanlarını masada takip edebilirsin.</p><p class="tarih">Kaynak: <a href="https://www.osym.gov.tr/Sayfa/SinavTakvimi" rel="noopener">ÖSYM sınav takvimi</a>. Tarihler masada da otomatik güncellenir.</p></section>
@@ -156,6 +171,7 @@
     <p>Yanlış cevaplar doğruyu götürür: <b>4 yanlış 1 doğruyu</b> siler.</p>
     <p class="tarih">Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 A Grubu kılavuzu yayımlanınca güncellenecek, oturum düzeni değişebilir.</p>
   </section>
+  <section class="kart" id="netHesap" data-sinav="kpss" hidden></section>
   <section class="kart"><h2>Örnek haftalık plan</h2>
     <p>Günde yaklaşık 1–1,5 saat için bir örnek. Kendi vaktine göre değiştir; masa ayırabildiğin süreyi sorup planı senin için kurar.</p>
     <div class="tablo"><table class="dar"><caption>Örnek haftalık plan</caption><thead><tr><th scope="col">Gün</th><th scope="col">Ne çalışırsın?</th></tr></thead><tbody><tr><th scope="row">Pazartesi</th><td>Matematik 45 dk · Türkçe 30 dk</td></tr><tr><th scope="row">Salı</th><td>Tarih 45 dk · Matematik 30 dk</td></tr><tr><th scope="row">Çarşamba</th><td>Türkçe 45 dk · Coğrafya 30 dk</td></tr><tr><th scope="row">Perşembe</th><td>Matematik 45 dk · Vatandaşlık 30 dk</td></tr><tr><th scope="row">Cuma</th><td>Tarih 30 dk · Güncel bilgiler + tekrar 30 dk</td></tr><tr><th scope="row">Cumartesi</th><td>Deneme + yanlışlarına bakış</td></tr><tr><th scope="row">Pazar</th><td>Dinlen · ilanlara göz at</td></tr></tbody></table></div>

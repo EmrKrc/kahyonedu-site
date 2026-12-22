@@ -1,0 +1,165 @@
+/* Masadayım · sınav sayfalarının küçük ortak betiği (23.12, w067). Yalnız sekiz "…-calisma-programi" sayfasında yüklenir; masanın parçası değildir.
+   Tek kaynak: veri/sinavlar.json. İki iş yapar:
+   1) #geriSayim: "X gün kaldı" + başvuru satırı. Yalnız resmî ve gelecekteki tarihle çizilir; tarihi açıklanmayan ya da geçmiş sınavda hiçbir şey çizilmez.
+      Gün, yerel takvim günüyle sayılır (saat ve saat dilimi karışmaz); gece yarısı ve sayfaya dönüşte yeniden hesaplanır.
+   2) #netHesap: doğru ve yanlıştan net. Kural veriden (yanlisGoturur: 3 → 3 yanlış 1 doğruyu siler · 4 → 4 yanlış · 0 → yanlış götürmez). Puan tahmini YOKTUR.
+   Betik ya da internet yoksa iki kutu da gizli kalır; sayfadaki düz tarih yazısı aynen durur. Hiçbir şey saklanmaz, hiçbir yere gönderilmez. */
+(function (g) {
+  'use strict';
+  var d = g.document;
+  var AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  var GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+
+  /* ---------- gün hesabı (yerel takvim günü) ---------- */
+  function iso(t) { function iki(n) { return (n < 10 ? '0' : '') + n; } return t.getFullYear() + '-' + iki(t.getMonth() + 1) + '-' + iki(t.getDate()); }
+  function parca(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); return m ? [+m[1], +m[2], +m[3]] : null; }
+  function gecerli(s) { var p = parca(s); if (!p) return false; var t = new Date(p[0], p[1] - 1, p[2]); return t.getFullYear() === p[0] && t.getMonth() === p[1] - 1 && t.getDate() === p[2]; }
+  /* a − b, gün. İki tarih de takvim günüdür: saat dilimi ve yaz saati sonucu değiştirmez. */
+  function gunFark(a, b) { var x = parca(a), y = parca(b); return Math.round((Date.UTC(x[0], x[1] - 1, x[2]) - Date.UTC(y[0], y[1] - 1, y[2])) / 86400000); }
+  function trTarih(s) { var p = parca(s); return p[2] + ' ' + AY[p[1] - 1] + ' ' + p[0] + ' ' + GUN[new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()]; }
+
+  /* ---------- sayfanın sınavı ---------- */
+  /* 'kpss' → kpss-lisans, kpss-onlisans, kpss-ortaogretim, kpss-a · öbürleri tek program */
+  function programlari(veri, kod) {
+    var L = veri && Array.isArray(veri.programlar) ? veri.programlar : [];
+    return L.filter(function (p) { return p && typeof p.kod === 'string' && (p.kod === kod || p.kod.indexOf(kod + '-') === 0); });
+  }
+  function aralik(x) { return Array.isArray(x) && x.length === 2 && gecerli(x[0]) && gecerli(x[1]) && x[0] <= x[1] ? x : null; }
+  /* → { sayac: {gun, ad, tarih} | null, basvuru: {tur: 'yakin' | 'suruyor', gun, ad, bas, son} | null }
+     sayac: bugün ya da sonraki ilk resmî sınav günü. haric: adı bununla başlayan oturumlar gün sayacına girmez (YDS sayfasında e-YDS), başvuru satırına girer.
+     basvuru: sınavı henüz yapılmamış, başvurusu bitmemiş resmî kayıtlardan önce süren (son günü en yakın), yoksa en yakın başlayacak olan. */
+  function hesapla(progs, bugun, haric) {
+    var S = [], B = [], gordu = {};
+    (progs || []).forEach(function (p) {
+      (Array.isArray(p.tarihler) ? p.tarihler : []).forEach(function (t) {
+        if (!t || t.durum !== 'resmi' || !gecerli(t.tarih) || t.tarih < bugun) return;
+        var ad = String(t.ad || p.kisaAd || p.ad || '');
+        if (!(haric && ad.indexOf(haric) === 0)) S.push({ gun: gunFark(t.tarih, bugun), ad: ad, tarih: t.tarih });
+        var b = aralik(t.basvuru);
+        if (b && b[1] >= bugun && b[1] <= t.tarih && !gordu[b[0] + b[1]]) { gordu[b[0] + b[1]] = 1; B.push({ tur: b[0] <= bugun ? 'suruyor' : 'yakin', gun: b[0] <= bugun ? gunFark(b[1], bugun) : gunFark(b[0], bugun), ad: ad, bas: b[0], son: b[1] }); }
+      });
+    });
+    S.sort(function (a, b) { return a.gun - b.gun; });
+    B.sort(function (a, b) { return (a.tur === b.tur ? 0 : a.tur === 'suruyor' ? -1 : 1) || (a.gun - b.gun); });
+    return { sayac: S[0] || null, basvuru: S[0] && B[0] ? B[0] : null };
+  }
+
+  /* ---------- net ---------- */
+  function sayi(n) { return (Math.round(n * 100) / 100).toFixed(2).replace(/\.?0+$/, '').replace('.', ',').replace(/^-/, '−'); }
+  function tamMi(s) { return /^\d+$/.test(s); }
+  /* dogru, yanlis: kutuya yazılan metin · soru: testin soru sayısı · kural: kaç yanlış bir doğruyu siler (0: götürmez)
+     → { bos: true } (henüz yazılmadı) | { hata: '…' } | { net, bosSoru } */
+  function net(dogru, yanlis, soru, kural) {
+    var D = String(dogru == null ? '' : dogru).trim(), Y = String(yanlis == null ? '' : yanlis).trim();
+    if (!D && !Y) return { bos: true };
+    if (/^[-−]/.test(D) || /^[-−]/.test(Y)) return { hata: 'Eksi sayı olmaz. Doğru ve yanlış sayını 0 ya da daha büyük yaz.' };
+    if ((D && !tamMi(D)) || (Y && !tamMi(Y))) return { hata: 'Yalnız tam sayı yaz (örnek: 28).' };
+    var a = D ? parseInt(D, 10) : 0, b = Y ? parseInt(Y, 10) : 0;
+    if (!(soru > 0)) return { hata: 'Önce testi seç.' };
+    if (a > soru || b > soru || a + b > soru) return { hata: 'Bu testte ' + soru + ' soru var. Doğru ile yanlışın toplamı ' + soru + '’' + ekDat(soru) + ' geçemez; şu an ' + (a + b) + '.' };
+    return { net: kural > 0 ? a - b / kural : a, bosSoru: soru - a - b };
+  }
+  /* Sayının yönelme eki (40’ı, 50’yi, 80’i, 120’yi, 60’ı): son okunan heceye göre. */
+  function ekDat(n) {
+    var s = String(n), son = +s.charAt(s.length - 1), on = +s.charAt(s.length - 2) || 0;
+    if (son) return ['', 'i', 'yi', 'ü', 'ü', 'i', 'yı', 'yi', 'i', 'u'][son];
+    if (on) return ['', 'u', 'yi', 'u', 'ı', 'yi', 'ı', 'i', 'i', 'ı'][on];
+    return /000$/.test(s) ? 'i' : 'ü';
+  }
+  function kuralYazi(kural) {
+    return kural > 0 ? kural + ' yanlış 1 doğruyu siler. Net = doğru − yanlış ÷ ' + kural + '.' : 'Yanlış cevap doğruyu götürmez. Net, doğru sayındır.';
+  }
+  /* Sayfanın testleri: her oturumun her testi ayrı (net test test hesaplanır). Aynı test birden çok programda varsa bir kez. */
+  function testleri(progs) {
+    var L = [], gordu = {};
+    (progs || []).forEach(function (p) {
+      (Array.isArray(p.oturumlar) ? p.oturumlar : []).forEach(function (o) {
+        var T = Array.isArray(o.testler) ? o.testler : [], kisa = String(o.ad || '').split(' · ')[0];
+        T.forEach(function (t) {
+          if (!t || !(t.soru > 0) || gordu[t.kod]) return;
+          gordu[t.kod] = 1;
+          L.push({ kod: t.kod, soru: t.soru, ad: (T.length > 1 && kisa && kisa !== t.ad ? kisa + ' · ' : '') + t.ad + ' (' + t.soru + ' soru)' });
+        });
+      });
+    });
+    return L;
+  }
+
+  var API = { iso: iso, gunFark: gunFark, trTarih: trTarih, programlari: programlari, hesapla: hesapla, net: net, sayi: sayi, kuralYazi: kuralYazi, testleri: testleri, ekDat: ekDat };
+  g.MasadayimSinavSayfa = API;
+  if (!d || !d.getElementById) return;
+
+  /* Sitenin kökü bu betiğin adresinden okunur (betik çalışırken; sonradan currentScript boştur). */
+  var kokAdres = (function () { try { var s = d.currentScript && d.currentScript.src; return s ? s.replace(/js\/disari\/[^\/]*$/, '') : '/'; } catch (e) { return '/'; } })();
+
+  /* ---------- çizim ---------- */
+  function el(ad, oz) {
+    var e = d.createElement(ad), i, c;
+    if (oz) Object.keys(oz).forEach(function (k) { e.setAttribute(k, oz[k]); });
+    for (i = 2; i < arguments.length; i++) { c = arguments[i]; if (c == null) continue; e.appendChild(typeof c === 'string' ? d.createTextNode(c) : c); }
+    return e;
+  }
+  function bosalt(e) { while (e.firstChild) e.removeChild(e.firstChild); }
+
+  function sayacCiz(kap, progs) {
+    var h = hesapla(progs, iso(new Date()), kap.getAttribute('data-sayac-haric') || ''), s = h.sayac, b = h.basvuru;
+    bosalt(kap);
+    if (!s) { kap.hidden = true; return; }
+    kap.appendChild(s.gun === 0 ? el('p', { class: 'gs-gun' }, 'Sınav bugün') : el('p', { class: 'gs-gun' }, el('b', null, String(s.gun)), ' gün kaldı'));
+    kap.appendChild(el('p', { class: 'gs-ad' }, s.ad + ' · ' + trTarih(s.tarih)));
+    if (b) {
+      var kime = b.ad !== s.ad ? ' (' + b.ad + ')' : '';
+      kap.appendChild(el('p', { class: 'gs-bas' }, b.tur === 'suruyor'
+        ? 'Başvuru sürüyor' + kime + ': son gün ' + trTarih(b.son) + (b.gun === 0 ? ' (bugün)' : '')
+        : 'Başvuruya ' + b.gun + ' gün' + kime + ': ' + trTarih(b.bas) + ' – ' + trTarih(b.son)));
+    }
+    kap.hidden = false;
+  }
+
+  function netCiz(kap, progs) {
+    var T = testleri(progs), kural = progs.length && typeof progs[0].yanlisGoturur === 'number' ? progs[0].yanlisGoturur : null;
+    bosalt(kap);
+    if (!T.length || kural === null) { kap.hidden = true; return; }
+    var sec = el('select', { id: 'netTest' }), dg = el('input', { id: 'netDogru', type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '4', 'aria-describedby': 'netSonuc' }),
+      yn = el('input', { id: 'netYanlis', type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '4', 'aria-describedby': 'netSonuc' }),
+      sonuc = el('p', { id: 'netSonuc', class: 'net-sonuc', role: 'status' });
+    T.forEach(function (t) { sec.appendChild(el('option', { value: String(t.soru) }, t.ad)); });
+    function yaz() {
+      var r = net(dg.value, yn.value, +sec.value, kural);
+      sonuc.className = 'net-sonuc' + (r.hata ? ' uyari' : '');
+      sonuc.textContent = r.bos ? '' : r.hata ? r.hata : 'Net: ' + sayi(r.net) + ' · Boş: ' + r.bosSoru;
+      [dg, yn].forEach(function (x) { if (r.hata) x.setAttribute('aria-invalid', 'true'); else x.removeAttribute('aria-invalid'); });
+    }
+    [sec, dg, yn].forEach(function (x) { x.addEventListener('input', yaz); x.addEventListener('change', yaz); });
+    kap.appendChild(el('h2', null, 'Netini hesapla'));
+    kap.appendChild(el('p', null, kuralYazi(kural)));
+    kap.appendChild(el('div', { class: 'net-form' },
+      el('label', { class: 'net-test', for: 'netTest' }, 'Test', sec),
+      el('label', { for: 'netDogru' }, 'Doğru', dg),
+      el('label', { for: 'netYanlis' }, 'Yanlış', yn)));
+    kap.appendChild(sonuc);
+    kap.hidden = false;
+  }
+
+  function basla() {
+    var gs = d.getElementById('geriSayim'), nh = d.getElementById('netHesap'), kod = gs ? gs.getAttribute('data-sinav') : nh ? nh.getAttribute('data-sinav') : null;
+    if (!kod || !g.fetch) return;
+    g.fetch(kokAdres + 'veri/sinavlar.json', { credentials: 'same-origin' }).then(function (y) { if (!y.ok) throw new Error('yok'); return y.json(); }).then(function (veri) {
+      var progs = programlari(veri, kod), sonGun = iso(new Date()), zaman = null;
+      if (!progs.length) return;
+      if (nh) { try { netCiz(nh, progs); } catch (e) { nh.hidden = true; } }
+      if (!gs) return;
+      function ciz() { try { sayacCiz(gs, progs); } catch (e) { gs.hidden = true; } }
+      function gunDenetle() { var b = iso(new Date()); if (b !== sonGun) { sonGun = b; ciz(); } }
+      function geceyiKur() {
+        var n = new Date(), y = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 2);
+        if (zaman) g.clearTimeout(zaman);
+        zaman = g.setTimeout(function () { gunDenetle(); geceyiKur(); }, Math.min(y - n, 2147483000));
+      }
+      ciz(); geceyiKur();
+      d.addEventListener('visibilitychange', function () { if (!d.hidden) gunDenetle(); });
+      g.addEventListener('pageshow', gunDenetle); g.addEventListener('focus', gunDenetle);
+    }).catch(function () { /* internet ya da dosya yok: kutular gizli kalır, sayfadaki düz tarih yazısı durur */ });
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', basla); else basla();
+})(typeof window !== 'undefined' ? window : this);

@@ -138,15 +138,30 @@
     @media (prefers-color-scheme:dark){:root[data-renk="adacayi"]:not([data-tema="acik"]):not([data-tema="kontrast"]){color-scheme:dark;--zemin:#171E19;--yuzey:#202922;--yuzey2:#29342B;--cizgi:#37443A;--kenar:#6C7F70;--yazi:#EBF0E7;--yazi2:#B5C0B1;--ana:#A9CFA8;--ana-ustu:#132016;--ana-koyu:#C4E2C3;--vurgu:#C4E2C3;--yesil:#A9CFA8;--vurgu-zemin:#322B18;--golge:rgba(0,0,0,.3);--odak:#C4E2C3}}
   }
   /* renk:son */
+  /* geri sayım ve net hesabı (js/disari/sinavsayfa.js doldurur; betik ya da internet yoksa iki kutu da görünmez) */
+  .gs{margin:14px 0 6px;padding:14px 18px;border:1px solid var(--yesil);border-radius:16px;background:var(--yuzey)}
+  .gs p{margin:0;overflow-wrap:anywhere}
+  .gs .gs-gun{font-size:22px;font-weight:600;line-height:1.3;color:var(--yazi)}
+  .gs .gs-gun b{font-family:var(--serif);font-size:34px;line-height:1.1}
+  .gs .gs-bas{margin-top:8px;font-weight:600;color:var(--yazi)}
+  .net-form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:12px 0}
+  .net-form label{display:grid;gap:4px;min-width:0;font-weight:600;color:var(--yazi)}
+  .net-form .net-test{grid-column:1 / -1}
+  .net-form select,.net-form input{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:8px 12px;border:1px solid var(--kenar);border-radius:12px;background:var(--yuzey);color:var(--yazi);font:inherit}
+  .net-form [aria-invalid="true"]{border-width:2px;border-color:var(--yazi)}
+  .net-sonuc{min-height:1.6em;margin:0;font-size:22px;font-weight:600;color:var(--yazi);overflow-wrap:anywhere}
+  .net-sonuc.uyari{font-size:16px}
 .atla{position:absolute;left:12px;top:-80px;z-index:100;background:var(--yazi);color:var(--zemin);padding:12px 16px;border-radius:10px;font-weight:600;text-decoration:none}.atla:focus{top:8px}</style>
 <script src="/js/cekirdek/yazitema.js"></script>
 <script defer src="/js/cekirdek/bakim.js"></script>
+<script defer src="/js/disari/sinavsayfa.js"></script>
 </head>
 <body>
 <a class="atla" href="#icerik">İçeriğe geç</a>
 <main id="icerik" tabindex="-1">
   <div class="ust"><a class="marka" href="../"><svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><defs><linearGradient id="mzLogo" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#6F63C6"/><stop offset="1" stop-color="#43378C"/></linearGradient></defs><rect width="512" height="512" rx="128" fill="url(#mzLogo)"/><circle class="lg-bas" cx="256" cy="167" r="46" fill="#FFC9A6"/><path d="M130 365V203l126 100 126-100v162" fill="none" stroke="#FFFAF4" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/></svg><span>← Masadayım</span></a><span class="sag"><a href="../nasil/">Nasıl kullanılır?</a><button type="button" class="tema-dugme" data-tema-dugme aria-label="Koyu temaya geç"></button></span></div>
   <h1>DGS çalışma programı · 2027</h1>
+  <div class="gs" id="geriSayim" data-sinav="dgs" hidden></div>
   <div class="tarih">Son güncelleme: 20.12.2026 · tarih ve soru sayıları resmî kaynaklardan</div>
   <p>Ön lisanstan lisansa geçmek için DGS&#x27;ye (Dikey Geçiş Sınavı) hazırlanıyorsun. Bu sayfada sınavın günü, başvuru günleri, sınavın yapısı, puanın nasıl oluştuğu ve haftaya nasıl yayabileceğin var.</p>
   <section class="kart vurgu"><h2>Sınav ne zaman?</h2><p class="buyuk">18 Temmuz 2027 Pazar</p><p>Başvuru: 26 Mayıs 2027 Çarşamba – 3 Haziran 2027 Perşembe · geç başvuru: 15 Haziran 2027 Salı · sonuç: 12 Ağustos 2027 Perşembe.</p><p class="tarih">Kaynak: <a href="https://www.osym.gov.tr/Sayfa/SinavTakvimi" rel="noopener">ÖSYM sınav takvimi</a>.</p></section>
@@ -154,6 +169,7 @@
     <div class="tablo"><table class="dar"><caption>Bölümler ve soru sayıları</caption><thead><tr><th scope="col">Bölüm</th><th scope="col">Soru</th><th scope="col">Ne ölçer?</th></tr></thead><tbody><tr><th scope="row">Sayısal Bölüm</th><td><span class="dg">50</span></td><td><span class="dg">Sayısal akıl yürütme</span></td></tr><tr><th scope="row">Sözel Bölüm</th><td><span class="dg">50</span></td><td><span class="dg">Sözel akıl yürütme</span></td></tr></tbody></table></div><p>Toplam <b>100 soru</b>, tek oturum, <b>135 dakika</b>. </p><p>Yanlış cevaplar doğruyu götürür: <b>4 yanlış 1 doğruyu</b> siler. İki bölümün her birinden en az 1 netin yoksa DGS puanın hesaplanmaz.</p><div class="tablo"><table class="dar"><caption>Puan türleri: standart puanların ve ÖBP&#x27;nin katsayıları</caption><thead><tr><th scope="col">Puan türü</th><th scope="col">Sayısal</th><th scope="col">Sözel</th><th scope="col">ÖBP</th></tr></thead><tbody><tr><th scope="row">DGS Sayısal puanı</th><td><span class="dg">3</span></td><td><span class="dg">0,6</span></td><td><span class="dg">0,6</span></td></tr><tr><th scope="row">DGS Sözel puanı</th><td><span class="dg">0,6</span></td><td><span class="dg">3</span></td><td><span class="dg">0,6</span></td></tr><tr><th scope="row">DGS Eşit Ağırlık puanı</th><td><span class="dg">1,8</span></td><td><span class="dg">1,8</span></td><td><span class="dg">0,6</span></td></tr></tbody></table></div><p><b>ÖBP</b>, Ön Lisans Başarı Puanıdır: ön lisans not ortalaman (100 üzerinden, en az 50 sayılır) 0,8 ile çarpılır; 40 ile 80 arasında bir puan çıkar ve katsayısıyla DGS puanına eklenir. 2026-DGS ile bir programa yerleştiysen, 2027-DGS’de ÖBP’n 0,45 katsayısıyla çarpılır.</p>
     <p class="tarih">Soru sayıları, süreler ve ağırlıklar 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.</p>
   </section>
+  <section class="kart" id="netHesap" data-sinav="dgs" hidden></section>
   <section class="kart"><h2>Örnek haftalık plan</h2>
     <p>Günde yaklaşık 1–1,5 saat için bir örnek. Kendi vaktine göre değiştir; masa ayırabildiğin süreyi sorup planı senin için kurar.</p>
     <div class="tablo"><table class="dar"><caption>Örnek haftalık plan</caption><thead><tr><th scope="col">Gün</th><th scope="col">Ne çalışırsın?</th></tr></thead><tbody><tr><th scope="row">Pazartesi</th><td>Sayısal 45 dk · Sözel 30 dk</td></tr><tr><th scope="row">Salı</th><td>Sözel 45 dk · Sayısal 30 dk</td></tr><tr><th scope="row">Çarşamba</th><td>Sayısal 45 dk · haftanın yanlışları 30 dk</td></tr><tr><th scope="row">Perşembe</th><td>Sözel 45 dk · Sayısal 30 dk</td></tr><tr><th scope="row">Cuma</th><td>Hedef puan türünde ağır basan bölüm 45 dk · tekrar 30 dk</td></tr><tr><th scope="row">Cumartesi</th><td>Deneme (100 soru, 135 dk) + yanlışlarına bakış</td></tr><tr><th scope="row">Pazar</th><td>Dinlen · istersen 20 dk kısa tekrar</td></tr></tbody></table></div>
