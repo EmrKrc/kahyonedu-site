@@ -185,6 +185,11 @@
       });
     }).catch(function () { });
   }
+  /* Masa silinince: önce kayıtlar silinir, bildirim aboneliği ve cihazdaki özet arkadan, en çok 3 saniye beklenerek kapatılır (silme hiç takılmaz). Sonuç hep çözülür. */
+  function izSil(yalnizOzet) {
+    var ozet = window.caches ? caches.open(SW_KASA).then(function (c) { return c.delete(new URL('__bildirim/durum', CM.KOK).href); }).catch(function () { }) : Promise.resolve();
+    return Promise.race([Promise.all([ozet, yalnizOzet ? null : abonelikKapat()]), new Promise(function (c) { setTimeout(c, 3000); })]).then(function () { return true; }, function () { return false; });
+  }
   function hataMetni(e) {
     var k = e && e.kod;
     if (k === 'izin') return 'Tarayıcı bildirime izin vermedi. İzni tarayıcının site ayarlarından açabilirsin.';
@@ -280,5 +285,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', baslat); else baslat();
 
-  CM.zil = { hesapla: hesapla, ac: ac, bugunKart: bugunKart, ayarKart: ayarKart, pushKutu: pushKutu, gordu: gordu };
+  CM.zil = { hesapla: hesapla, ac: ac, bugunKart: bugunKart, ayarKart: ayarKart, pushKutu: pushKutu, gordu: gordu, izSil: izSil };
 })();

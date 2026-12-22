@@ -166,8 +166,7 @@
   /* ---------- veri ---------- */
   function yedekAl() {
     var n = V.disaAktar({ kapsam: 'ogrenci' });
-    var pa = V.kisi.aktif(), pAd = pa ? '-' + pa.ad.toLocaleLowerCase('tr').replace(/[^a-z0-9çğıöşü]+/g, '-').replace(/^-+|-+$/g, '') : '';
-    ui.dosyaIndir('kahyon-calisma-masasi-yedek' + pAd + '-' + T.bugun() + '.json', JSON.stringify(n));
+    ui.dosyaIndir('masadayim-yedek-' + T.bugun() + '.json', JSON.stringify(n));   // dosya adında kişi adı yok; hangi profilin yedeği olduğu dosyanın içinde yazar
     V.ic('sonYedek', new Date().toISOString());
     if (CM.ilkgun) CM.ilkgun.isaretle('yedek');
     ui.bildir(V.mektupHaric() ? 'Yedek dosyası indirildi; mektupların dosyada yok. Dosyayı kaybetmeyeceğin bir yere koy.' : 'Yedek dosyası indirildi. Dosyayı kaybetmeyeceğin bir yere koy.');
@@ -260,7 +259,7 @@
       if (v !== 'devam') return;
       ui.onayla({ baslik: 'Son onay', metin: 'Öğrenci kayıtlarının hepsi kalıcı olarak silinecek; kendi ses ve video dosyaların da. Dosyalar yedeğe girmediği için geri gelmez.', evet: 'Hepsini sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (evet) {
         if (!evet) return;
-        (CM.esitle && CM.esitle.cihazdanKaldir ? CM.esitle.cihazdanKaldir() : Promise.resolve()).then(function () { return V.ogrenciSil(); }).then(function () {
+        (CM.esitle && CM.esitle.cihazdanKaldir ? CM.esitle.cihazdanKaldir() : Promise.resolve()).then(function () { return V.ogrenciSil(); }).then(function (t) { return CM.zil && CM.zil.izSil ? CM.zil.izSil().then(function () { return t; }) : t; }).then(function () {
           try { window.history.replaceState(null, '', window.location.pathname + window.location.search + '#/bugun'); } catch (e) { /* yok say */ }
           window.location.reload();
         });
@@ -330,7 +329,7 @@
         } })),
       nedenSatir('Yedek dosyası mektupları okunabilir metin olarak içerir. Anahtar açıkken mektupların dosyaya girmez; masandan silinmez. Cihazlarını bağladıysan mektupların onların arasında yine kilitli olarak taşınır.'),
       ui.akordeon('Cihaz değiştiriyorum', el('ol', { class: 'adimlar' },
-        el('li', el('span', 'Eski cihazında “Yedek al”a bas; inen dosyayı (kahyon-calisma-masasi-yedek-….json) kendine gönder ya da bulut klasörüne koy.')),
+        el('li', el('span', 'Eski cihazında “Yedek al”a bas; inen dosyayı (adı masadayim-yedek- ile başlar) kendine gönder ya da bulut klasörüne koy.')),
         el('li', el('span', 'Yeni cihazında Masadayım’ı aç, ilk kurulumu “Şimdilik geç” ile atla.')),
         el('li', el('span', 'Ayarlar › Verin › “Yedekten geri yükle”ye bas ve dosyayı seç.')),
         el('li', el('span', 'Kayıtlarını yeni cihazda gördükten sonra eski cihazdakileri silebilirsin.')))),

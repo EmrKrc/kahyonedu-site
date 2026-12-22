@@ -138,7 +138,7 @@
     yedekPanel.appendChild(el('ol', { class: 'sb-adim' },
       el('li', null, 'Masayı kayıtlarını girdiğin cihazda ve aynı tarayıcıda aç. Başka bir tarayıcıda, gizli sekmede ya da ana ekrana eklenmiş uygulamada kayıtların görünmeyebilir; ana ekrandaki uygulama tarayıcıdan ayrı bir kayıt alanı kullanabilir.'),
       el('li', null, 'Birden çok profil varsa profil seçiciden diğer profillere de bak.'),
-      el('li', null, 'Daha önce “Yedek al” ile bir dosya indirdiysen (adı kahyon-calisma-masasi-yedek-… ile başlar): Ayarlar › Verin › “Yedekten geri yükle”ye bas ve o dosyayı seç.'),
+      el('li', null, 'Daha önce “Yedek al” ile bir dosya indirdiysen (adı masadayim-yedek- ya da eski adıyla kahyon-calisma-masasi-yedek- ile başlar): Ayarlar › Verin › “Yedekten geri yükle”ye bas ve o dosyayı seç.'),
       el('li', null, 'Yedek dosyan yoksa kayıtları biz de geri getiremeyiz; kayıtların bizde değil, yalnız cihazında durur.')));
     if (ayarDugme) yedekPanel.appendChild(el('div', { class: 'dugmeler' }, ayarDugme));
     yedekPanel.appendChild(el('p', { class: 'sb-not' }, 'Yedek dosyası e-postaya kendiliğinden eklenmez. Dosyayı bize göndermek istersen yalnız sen karar verirsin; 18 yaşından küçüksen velinle birlikte karar ver. Çoğu zaman geri yükleme için bize göndermen gerekmez.'));

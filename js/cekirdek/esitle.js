@@ -530,7 +530,8 @@
 
   /* ------------------------------------------------------------------ yerel anlık görüntü ------------------------------------------------------------------ */
   function yerelTopla() {
-    var tum = CM.veri.disaAktar({ kapsam: 'ogrenci' }).veri, K = koleksiyonlar(), s = {};
+    /* haric: [] şart (22.12): "Mektuplarımı yedeğe koyma" yalnız yedek DOSYASINI ilgilendirir. Verilmezse mektuplar burada yok görünür, eşitleme onları silinmiş sayar. */
+    var tum = CM.veri.disaAktar({ kapsam: 'ogrenci', haric: [] }).veri, K = koleksiyonlar(), s = {};
     K.hepsi.forEach(function (ad) {
       var v = tum[ad];
       if (K.dizi.indexOf(ad) >= 0) s[ad] = Array.isArray(v) ? v : [];
@@ -1091,7 +1092,12 @@
     var simdiki = yerelTopla();
     await yedekEkle(simdiki, 'donus');
     var parcalar = {}, K = koleksiyonlar();
-    K.hepsi.forEach(function (ad) { parcalar[ad] = x.veri[ad] !== undefined ? x.veri[ad] : (K.dizi.indexOf(ad) >= 0 ? [] : undefined); });
+    var mektup = CM.veri.MEKTUP_HARIC || ['mektuplar', 'kapsul'];
+    K.hepsi.forEach(function (ad) {
+      /* Eski hâl mektupsuz alınmış olabilir (22.12 öncesi): mektup ve kapsül o hâlde yoksa cihazdakine dokunulmaz. */
+      if (mektup.indexOf(ad) >= 0 && !(Array.isArray(x.veri[ad]) && x.veri[ad].length) && simdiki[ad] && simdiki[ad].length) return;
+      parcalar[ad] = x.veri[ad] !== undefined ? x.veri[ad] : (K.dizi.indexOf(ad) >= 0 ? [] : undefined);
+    });
     var t = await CM.veri.esitleUygula(parcalar);
     if (t === false) return { durum: 'depo' };
     await dbYaz('taban', kopya(simdiki));

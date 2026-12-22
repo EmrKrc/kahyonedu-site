@@ -60,6 +60,7 @@
   function sinifDersleri(s) { var a = S.aktif({ program: s.program }); return a ? a.dersler : []; }
   function kirp(x, n) { x = String(x == null ? '' : x).replace(/\s+/g, ' ').trim(); return x.length > n ? x.slice(0, n) : x; }
   function ikincil(m) { return el('span', { class: 'ikincil' }, m); }
+  function noktala(x) { return /[.!?…]$/.test(x) ? x : x + '.'; }   // “Mert K.” ile biten cümlede çift nokta olmaz
   /* Uzun açıklama görünürde yer tutmaz: katlanır satırın içinde durur (görsel dil: tek cümle + ayrıntı). */
   function nedenKutu(ad, metin) { return ui.neden(null, metin, { ad: ad }); }
   function paylasilmadi() { return el('span', { class: 'ikincil' }, 'paylaşılmadı'); }
@@ -650,7 +651,7 @@
   function buHaftaEksik(s, M, k) {
     var hb = T.haftaBasi(), eksik = M.filter(function (m) { return m.guncel && m.oz.hb < hb; }), gelen = M.filter(function (m) { return m.oz && m.oz.hb >= hb; }).length;
     k.appendChild(el('h3', 'Bu haftanın özeti'));
-    k.appendChild(el('p', gelen + ' / ' + M.length + ' öğrenciden geldi.' + (eksik.length ? ' Geçen hafta gönderip bu hafta henüz göndermeyen: ' + eksik.slice(0, 8).map(function (m) { return gorunenAd(m.o); }).join(', ') + (eksik.length > 8 ? ' ve ' + (eksik.length - 8) + ' öğrenci daha' : '') + '.' : '')));
+    k.appendChild(el('p', noktala(gelen + ' / ' + M.length + ' öğrenciden geldi' + (eksik.length ? '. Geçen hafta gönderip bu hafta henüz göndermeyen: ' + eksik.slice(0, 8).map(function (m) { return gorunenAd(m.o); }).join(', ') + (eksik.length > 8 ? ' ve ' + (eksik.length - 8) + ' öğrenci daha' : '') : ''))));
     if (gelen < M.length) {
       k.appendChild(el('div', { class: 'dugmeler' }, kopyaDugme('Hatırlatma metnini kopyala', HATIRLATMA)));
       k.appendChild(ikincil('Hatırlatma metni ad içermez; sınıf grubuna yazılabilir. Hafta Pazartesi başlar, Pazar biter.'));
@@ -1099,7 +1100,7 @@
         duzeltildi ? ui.bilgi('Bu yeni bir bağlantıdır. Eski bağlantıyı daha önce açmış öğrencinin masasındaki ek çalışma kendiliğinden değişmez; değişikliği sınıfta ayrıca duyurun.', 'uyari') : null,
         el('p', el('b', od.baslik), odevAciklama(od) ? ' · ' + odevAciklama(od) : '', od.sonTarih ? ' · son gün ' + T.trTarih(od.sonTarih) : ''),
         el('p', 'Öğrenci bunu görür: “' + ogrenciCumle(s, od) + '”.'),
-        el('p', { class: 'ikincil' }, od.alicilar ? 'Takipte gösterilecek öğrenciler (' + alicilar(s, od).length + '): ' + alicilar(s, od).map(gorunenAd).join(', ') + '.' : 'Takipte gösterilecek: sınıfın tümü.'),
+        el('p', { class: 'ikincil' }, od.alicilar ? 'Takipte gösterilecek öğrenciler (' + alicilar(s, od).length + '): ' + noktala(alicilar(s, od).map(gorunenAd).join(', ')) : 'Takipte gösterilecek: sınıfın tümü.'),
         el('div', { class: 'ogr-odev-paylas' },
           el('div', { class: 'yigin' }, ui.alan('Bağlantı', bagG), dugmeler,
             el('div', { class: 'yigin sik' }, el('h3', 'Duyuru metni'), el('pre', { class: 'ogr-metin', tabindex: '0' }, duyuru), el('div', { class: 'dugmeler' }, kopyaDugme('Duyuru metnini kopyala', duyuru)))),

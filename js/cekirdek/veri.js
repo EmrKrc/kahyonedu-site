@@ -253,6 +253,15 @@
     try { if (V.dosyaBirak) V.dosyaBirak(); } catch (e) { /* yok say */ }
     return dbSilBekle(ad);
   }
+  /* İç kayıtta (_ic) veli ve öğretmene ait olanlar: adı veli/ogr ile başlayanlar (şablonlar, son yedek tarihi…) ve iPhone uyarısının onlara ait satırları.
+     Öğrencinin silmesi bunlara dokunmaz (22.12: aynı cihazdaki öğretmenin şablonları da gidiyordu). Öğrenciye ait yeni bir iç ad veli/ogr ile BAŞLAMAZ. */
+  function icBaskasinin(o) {
+    var s = {}, u;
+    if (!nesneMi(o)) return null;
+    Object.keys(o).forEach(function (k) { if (/^(veli|ogr)(?!enci)/.test(k)) s[k] = o[k]; });
+    if (nesneMi(o.iosUyari)) { u = {}; ['veli', 'ogretmen'].forEach(function (k) { if (k in o.iosUyari) u[k] = o.iosUyari[k]; }); if (Object.keys(u).length) s.iosUyari = u; }
+    return Object.keys(s).length ? s : null;
+  }
   /* İlk profil: veli_* ve ogr_* kayıtları AYNI DB'de durduğu için DB silinmez; yalnız öğrenci kayıtları silinir. */
   function temelOgrenciSil() {
     return new Promise(function (c) {
@@ -265,7 +274,7 @@
           var d = ist.result;
           try {
             var tx = d.transaction(DEPO, 'readwrite'), o = tx.objectStore(DEPO), q = o.openCursor();
-            q.onsuccess = function () { var cur = q.result; if (cur) { if (!/^(veli_|ogr_)/.test(String(cur.key))) cur.delete(); cur.continue(); } };
+            q.onsuccess = function () { var cur = q.result; if (cur) { var ad = String(cur.key), kal = ad === IC ? icBaskasinin(cur.value) : null; if (kal) cur.update(kal); else if (!/^(veli_|ogr_)/.test(ad)) cur.delete(); cur.continue(); } };
             tx.oncomplete = function () { d.close(); son(true); };
             tx.onerror = tx.onabort = function () { d.close(); son(false); };
           } catch (e) { d.close(); son(false); }
@@ -762,8 +771,9 @@
 
     /* Yalnız öğrenci kayıtlarını siler; veli_* ve ogr_* koleksiyonları yerinde kalır. */
     ogrenciSil: function () {
-      var islemler = [];
+      var islemler = [], kal = icBaskasinin(bellek[IC]);
       Object.keys(bellek).forEach(function (k) { if (V.baskasininMi(k)) return; delete bellek[k]; islemler.push([k, undefined]); });
+      if (kal) { bellek[IC] = kal; islemler = islemler.filter(function (x) { return x[0] !== IC; }).concat([[IC, kal]]); }
       V.degisiklikGunlugu = [];
       eskiSil();
       try { window.localStorage.removeItem(HIZLI); } catch (e) { /* yok say */ }
@@ -1037,7 +1047,10 @@
       var is = id === TEMEL_ID ? Promise.all([temelOgrenciSil(), dbSilBekle(a.foto), dbSilBekle(a.esitle), dbSilBekle(a.dosya)]) : Promise.all([dbSilBekle(a.db), dbSilBekle(a.foto), dbSilBekle(a.esitle), dbSilBekle(a.dosya)]);
       return is.then(function (r) {
         if (id === TEMEL_ID && r[0] === false) return { hata: 'Profilin kayıtları silinemedi (başka bir sekmede açık olabilir). Diğer sekmeleri kapatıp yeniden dene.' };
+        var bildirimli = function (pid) { try { var z = JSON.parse(window.localStorage.getItem(profilAdlari(pid).hizli) || '{}').zilAyar; return !!z && (z.mod === 'anlik' || z.mod === 'gunluk'); } catch (e) { return false; } };
+        var kapat = bildirimli(id) && !k.liste.some(function (x) { return x.id !== id && bildirimli(x.id); });      // telefon bildirimi cihaz başınadır: başka profil kullanıyorsa açık kalır
         try { window.localStorage.removeItem(a.hizli); } catch (e) { /* yok say */ }
+        if (CM.zil && CM.zil.izSil) CM.zil.izSil(!kapat);      // silinen masanın öğrenim/puan özeti cihazda kalmaz
         var h = pinHatalari(); delete h[id]; pinHataYaz(h);
         resimKaldir(id);
         k.liste = k.liste.filter(function (x) { return x.id !== id; });
