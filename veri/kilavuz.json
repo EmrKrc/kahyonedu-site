@@ -36,6 +36,9 @@
           "metin": "Süreyi sonradan eklemek istersen “Çalıştığım süreyi ekle”ye bas.",
           "ekran": "bugun",
           "hedef": "Çalıştığım süreyi ekle"
+        },
+        {
+          "metin": "Sade görünümde öbür kartlar en alttaki “Diğer kartlar”ın altındadır."
         }
       ]
     },
@@ -403,7 +406,7 @@
           "hedef": "@baslik"
         },
         {
-          "metin": "Dersi seç, doğru, yanlış ve boş sayını yaz.",
+          "metin": "Dersi seç, doğru ve yanlış sayını yaz; gerisi “Ayrıntı ekle”nin altında.",
           "ekran": "test",
           "hedef": "Kaydet"
         }
@@ -431,6 +434,9 @@
         },
         {
           "metin": "Önce hatırlamaya çalış; sonra kendine uygun düğmeye bas."
+        },
+        {
+          "metin": "Sırası gelen konudan test kaydedersen “Evet, sayılsın” ile tekrarın da işlenir."
         }
       ]
     },
@@ -459,6 +465,9 @@
           "metin": "Süreyi seç ve “Başla”ya bas; bitince süre kendiliğinden yazılır.",
           "ekran": "odak",
           "hedef": "Başla"
+        },
+        {
+          "metin": "Bitince çıkan kutuya kaç soru çözdüğünü yaz; istemezsen “Atla”ya bas."
         }
       ]
     },
@@ -596,6 +605,10 @@
           "metin": "Yedek bölümünden yedeği indir; yeni cihazda “Yedekten geri yükle”.",
           "ekran": "ayarlar",
           "hedef": "Yedekten geri yükle"
+        },
+        {
+          "metin": "Sade Bugün’ün en üst satırı son yedeğini ya da son eşitlemeni söyler.",
+          "ekran": "bugun"
         }
       ]
     },

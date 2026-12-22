@@ -34,15 +34,20 @@
     setTimeout(function () { try { g.focus(); } catch (e) { /* yok say */ } }, 60);
   }
 
-  function kart() {
-    var b = veri(), bugun = T.bugun(), kart = el('section', { class: 'kart b-baslangic', 'aria-label': 'Başlangıç cümlen' }, ui.baslik('filiz', 'Bugün nasıl başlayacaksın?'));
-    // dünden (ya da son birkaç günden) kalan "nereden devam" notu
+  /* Dünden (ya da son üç günden) kalan "nereden devam" notu: bilgi kutusu ya da null. Kart ve sade Bugün aynı kutuyu çizer.
+     Söz "notun" der, "yazmıştın" demez: not çalışma bitince çıkan kutunun önerisi de olabilir (öğrenci yalnız "Tamam" demiştir). */
+  function devamKutu() {
+    var b = veri(), bugun = T.bugun();
     var gunler = Object.keys(b.devam || {}).filter(function (d) { return d < bugun && T.gunFark(bugun, d) <= 3; }).sort();
     var son = gunler.length ? gunler[gunler.length - 1] : null;
-    if (son && b.gorulen !== bugun && !(CM.canta && CM.canta.bugunku() && son === T.ekle(bugun, -1))) {   // dünkü not çantada yazıyorsa burada yinelenmez
-      kart.appendChild(ui.bilgi([el('span', (T.gunFark(bugun, son) === 1 ? 'Dün' : T.trTarih(son)) + ' kendine şunu yazmıştın: '), el('b', '“' + b.devam[son] + '”'),
-        el('div', ui.dugme('Tamam', { tur: 'sade', tikla: function () { yaz(function (x) { x.gorulen = bugun; }).then(yenile); } }))]));
-    }
+    if (!son || b.gorulen === bugun || (CM.canta && CM.canta.bugunku() && son === T.ekle(bugun, -1))) return null;   // dünkü not çantada yazıyorsa burada yinelenmez
+    return ui.bilgi([el('span', (T.gunFark(bugun, son) === 1 ? 'Dünden kalan notun: ' : T.trTarih(son) + ' tarihli notun: ')), el('b', '“' + b.devam[son] + '”'),
+      el('div', ui.dugme('Tamam', { tur: 'sade', tikla: function () { yaz(function (x) { x.gorulen = bugun; }).then(yenile); } }))]);
+  }
+  function kart(sec) {
+    var b = veri(), bugun = T.bugun(), kart = el('section', { class: 'kart b-baslangic', 'aria-label': 'Başlangıç cümlen' }, ui.baslik('filiz', 'Bugün nasıl başlayacaksın?'));
+    var dunku = sec && sec.notsuz ? null : devamKutu();      // sade Bugün notu dersin üstünde çizer; kartta ikinci kez görünmez
+    if (dunku) kart.appendChild(dunku);
     if (b.cumle) {
       kart.appendChild(el('p', el('b', '“' + b.cumle + '”')));
       kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Cümleyi değiştir', { tur: 'sade', simge: 'kalem', tikla: cumlePenceresi })));
@@ -58,5 +63,8 @@
     return kart;
   }
 
-  CM.baslangic = { kart: kart };
+  /* devamOku/devamYaz: çalışma bitince çıkan kutu "Yarının ilk işi"ni aynı nota (devam[gün]) yazar; yeni alan yok. */
+  CM.baslangic = { kart: kart, devamKutu: devamKutu,
+    devamOku: function (iso) { var m = (veri().devam || {})[iso]; return typeof m === 'string' ? m : ''; },
+    devamYaz: function (iso, metin) { var m = String(metin || '').trim().slice(0, 140); return yaz(function (b) { if (m) b.devam[iso] = m; else delete b.devam[iso]; }); } };
 })();

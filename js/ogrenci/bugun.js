@@ -208,15 +208,15 @@
     yenile('.b-ders [data-odak]');
   }
   function sayacYaz(s, dk) {
-    var d0 = new Date(s.ilk), iso0 = T.iso(d0);
+    var d0 = new Date(s.ilk), iso0 = T.iso(d0), yazilanGun = iso0;
     V.koy('sayac', undefined);
     return geceGunSor().then(function (secilen) {
-      var iso = secilen || iso0;
+      var iso = secilen || iso0; yazilanGun = iso;
       return oturumEkle(iso, { ders: s.ders || null, dk: dk, saat: T.saat(d0), kaynak: 'sayac' }).then(function () { if (secilen) ui.bildir('Kayıt ' + T.trTarih(iso) + ' gününe yazıldı.'); });
     }).then(function () {
       if (geceMi()) V.ic('geceNot', geceAnahtar());
-      sonBiten = { tarih: T.bugun(), ders: s.ders || null, dk: dk };
-      yenile('.b-ders [data-odak]');
+      sonBiten = { tarih: T.bugun(), ders: s.ders || null, dk: dk, iso: yazilanGun, z: Date.now() };
+      yenile(tumGoster() ? '.b-ders [data-odak]' : '.b-ders .bt-baslik, .b-ders [data-odak]');      // sade: odak kutunun başlığına gider (ekran okuyucu "Bitti…" sözünü duyar); kutu yoksa eskisi gibi
     });
   }
   function sayacBitir() {
@@ -318,6 +318,13 @@
   function bitenNotu() {
     if (!sonBiten || sonBiten.tarih !== T.bugun()) return null;
     var b = sonBiten;
+    // Sade görünüm: çalışma bitince tek kutu (odak.js · bittiKutu): kaç soru, yarının ilk işi. Süre yazılmıştır; soru kaydı süre eklemez. Bütün kartlar görünümünde eski not aynen kalır.
+    if (!tumGoster() && !b.soruldu && CM.odak && CM.odak.bittiKutu) {
+      var kapat = function () { b.soruldu = true; yenile('.b-ders [data-odak]'); };
+      return CM.odak.bittiKutu({ anahtar: 'bugun:' + b.z, ders: b.ders, konu: null, dk: b.dk, iso: b.iso || b.tarih, tamam: kapat, atla: kapat });
+    }
+    // Sade görünümde kutu yanıtlandıysa (Tamam ya da Atla) aynı soru ikinci kez sorulmaz: düğmesiz tek satır kalır.
+    if (!tumGoster() && b.soruldu) return ui.kutu('iyi', (dersAd(b.ders) ? dersAd(b.ders) + ' · ' : '') + T.dkYaz(b.dk) + ' kaydedildi');
     return ui.kutu('iyi', dersAd(b.ders) + ' · ' + T.dkYaz(b.dk) + ' kaydedildi', el('div', { class: 'yigin sik' },
       el('p', 'Kısa bir mola iyi gelir.'),
       CM.ekran.var('test') ? el('div', ui.dugme('Test kaydı gir', { tur: 'ikinci', simge: 'test', tikla: function () { CM.ekran.git('test', { ders: b.ders }); } })) : null));
@@ -674,10 +681,55 @@
       })),
       el('div', ui.dugme('Listeyi kapat', { tur: 'sade', tikla: function () { V.degistir('ilkGun', function (g) { g.kapandi = true; }, {}).then(function () { yenile(); }); } })));
   }
+  function kayitVarMi() {
+    return Object.keys(V.al('gunler', {}) || {}).length > 0 || (V.al('testler', []) || []).length > 0 ||
+      ['notlar', 'yanlislar', 'denemeler', 'mektuplar', 'kitaplar'].some(function (k) { return (V.al(k, []) || []).length > 0; }) || Object.keys(V.al('konular', {}) || {}).length > 0;
+  }
+  /* ---------- kayıt satırı (sade görünümün en üstü): kayıtların ne durumda, tek satır ----------
+     Beş hâl. "Eşitleme durdu" öbür dördünden önce denetlenir: o durumlarda eşitleme kendiliğinden yenilenmez, "yenilenir" denmez.
+     "İnternete bağlanınca yenilenir" yalnız eşitleme gerçekten sırada beklerken yazılır. Kaydı olmayan ve cihaz bağlamamış kişiye satır çıkmaz.
+     Bütün kartlar görünümünde bu satır yoktur; oradaki yedek kartı aynen kalır. → {kod, metin, dugme?} | null */
+  var ESIT_DURDU = ['kopuk', 'duraklat', 'buyuk', 'okunamadi', 'guvenlik', 'yeni-surum'], ESIT_SIRADA = ['bekliyor', 'cevrimdisi', 'cakisma'];
+  /* "esitleniyor" geçici bir durumdur: eşitleme açık ekranda birkaç saniyede bir dener ve her denemenin başında bu kodu yayar.
+     Satır o anda değişmez; son kesin kod (sonEsitKod) geçerli sayılır. Yoksa duraklatılmış cihazda satır "durdu" ile "gün önce" arasında gidip gelirdi. */
+  var sonEsitKod = null;
+  function esitKod(d) {
+    if (!d || !d.acik) { sonEsitKod = null; return d ? d.kod : null; }
+    if (d.kod !== 'esitleniyor') sonEsitKod = d.kod;
+    return sonEsitKod || d.kod;
+  }
+  function kayitHal() {
+    var d = null, simdi = Date.now(), kod;
+    try { d = CM.esitle && CM.esitle.durum ? CM.esitle.durum() : null; } catch (e) { d = null; }
+    kod = esitKod(d);
+    if (d && d.acik) {
+      if (ESIT_DURDU.indexOf(kod) >= 0) return { kod: 'durdu', metin: 'Eşitleme durdu. Ayarlar › Cihazlarım’a bak.', dugme: 'Cihazlarım’ı aç' };
+      if (d.son > 0 && d.son <= simdi + 60000) {
+        var gun = Math.floor((simdi - d.son) / 864e5);
+        if (gun < 1) return { kod: 'esit', metin: 'Son eşitleme bugün.' };
+        return { kod: 'eski', metin: 'Son eşitleme ' + gun + ' gün önce.' + (ESIT_SIRADA.indexOf(kod) >= 0 ? ' İnternete bağlanınca yenilenir.' : '') };
+      }
+    }
+    if (!profil().kurulum || !kayitVarMi()) return null;
+    var son = V.ic('sonYedek'), sonGun = typeof son === 'string' && T.gecerli(son.slice(0, 10)) ? son.slice(0, 10) : null;
+    if (sonGun) {
+      var g = Math.max(0, T.gunFark(T.bugun(), sonGun));
+      // 14 gün ve daha eski yedek (Bütün kartlar'daki yedek kartının ve Ayarlar'daki özetin sınırı): yenisi istenir, düğme satırdadır.
+      if (g >= 14) return { kod: 'yedek-eski', metin: 'Son yedeğin ' + g + ' gün önce. Yenisini al.', dugme: 'Yedek al', yedek: true };
+      return { kod: 'yedek', metin: 'Son yedeğin ' + (g === 0 ? 'bugün' : g === 1 ? 'dün' : g + ' gün önce') + '. Dosyayı başka bir yerde de sakla.' };
+    }
+    return { kod: 'yok', metin: 'Yedeğin yok. 1 dakikada al.', dugme: 'Yedek al', yedek: true };
+  }
+  function kayitSatiri() {
+    var h = kayitHal(); if (!h) return null;
+    var dugme = !h.dugme ? null : ui.dugme(h.dugme, { tur: 'sade', tikla: function () {
+      if (h.yedek && CM.yedekAl) CM.yedekAl(); else CM.ekran.git('ayarlar', h.yedek ? 'veri' : 'esitle');
+    } });
+    return el('div', { class: 'b-kayit', role: 'group', 'aria-label': 'Kayıtlarının durumu', 'data-hal': h.kod }, el('p', { class: 'ikincil' }, h.metin), dugme);
+  }
   function yedekKart() {
     var p = profil(); if (!p.kurulum) return null;
-    var bugun = T.bugun(), kayitVar = Object.keys(V.al('gunler', {}) || {}).length > 0 || (V.al('testler', []) || []).length > 0 ||
-      ['notlar', 'yanlislar', 'denemeler', 'mektuplar', 'kitaplar'].some(function (k) { return (V.al(k, []) || []).length > 0; }) || Object.keys(V.al('konular', {}) || {}).length > 0;
+    var bugun = T.bugun(), kayitVar = kayitVarMi();
     if (!kayitVar) return null;
     var ertele = V.ic('yedekErtele'); if (typeof ertele === 'string' && ertele > bugun) return null;
     var son = V.ic('sonYedek'), sonGun = typeof son === 'string' ? son.slice(0, 10) : null;
@@ -700,17 +752,26 @@
       CM.odam && CM.odam.bag ? CM.odam.bag() : null);
   }
 
-  /* ---------- bu haftanın özetini gönder (son paylaşımın üstünden 7 gün geçtiyse) ---------- */
+  /* ---------- bu haftanın özeti (son bağlantının üstünden 7 gün geçtiyse) ----------
+     "Bu hafta göndermeyeceğim": o alıcının SON paylaşım kaydına atla = hafta başı yazılır (paylas.js · CM.paylasAtla). Yeni kayıt eklenmez:
+     "kaç gün önce" sayısı ve bir sonraki paylaşımda açık gelen satırlar değişmez; kart yalnız o hafta susar. */
   function paylasKart() {
     if (!CM.paylasDurum || !CM.ekran.var('paylas')) return null;
     var d; try { d = CM.paylasDurum(); } catch (e) { return null; }
-    var L = [['veli', 'Velime gönder', 'velinle'], ['ogretmen', 'Öğretmenime gönder', 'öğretmeninle']].filter(function (x) { var k = d && d[x[0]]; return k && k.son !== null && k.gun >= 7; });
+    var hb = T.haftaBasi(T.bugun());
+    var L = [['veli', 'Velime gönder', 'velin'], ['ogretmen', 'Öğretmenime gönder', 'öğretmenin']].filter(function (x) { var k = d && d[x[0]]; return k && k.son !== null && k.gun >= 7 && k.atla !== hb; });
     if (!L.length) return null;
-    var kim = L.length === 2 ? 'velinle ve öğretmeninle' : L[0][2], gun = Math.min.apply(null, L.map(function (x) { return d[x[0]].gun; }));
-    return el('section', { class: 'kart b-paylas', 'aria-label': 'Bu haftanın özetini gönder' },
-      ui.baslik('paylas', 'Bu haftanın özetini gönder'),
-      el('p', { class: 'ikincil' }, 'Son özetini ' + kim + ' ' + gun + ' gün önce paylaştın. İstersen bu haftanınkini de gönder; neyin gideceğini yine sen seçersin.'),
-      el('div', { class: 'dugmeler' }, L.map(function (x) { return ui.dugme(x[1], { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', x[0]); } }); })));
+    var kim = L.length === 2 ? 'velin ve öğretmenin' : L[0][2], gun = Math.min.apply(null, L.map(function (x) { return d[x[0]].gun; })), kimler = L.map(function (x) { return x[0]; });
+    return el('section', { class: 'kart b-paylas', 'aria-label': 'Bu haftanın özeti' },
+      ui.baslik('paylas', 'Bu haftanın özeti'),
+      el('p', { class: 'ikincil' }, 'Son özetini ' + kim + ' için ' + gun + ' gün önce hazırladın. İstersen bu haftanınkini de hazırla; neyin gideceğini yine sen seçersin.'),
+      el('div', { class: 'dugmeler b-paylas-dugme' }, L.map(function (x) { return ui.dugme(x[1], { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', x[0]); } }); }),
+        CM.paylasAtla ? ui.dugme('Bu hafta göndermeyeceğim', { tur: 'ikinci', tikla: function () {
+          CM.paylasAtla(kimler, hb).then(function () {
+            ui.bildir('Tamam. Bu hafta bu kart çıkmaz.', { geriAl: function () { CM.paylasAtla(kimler, null).then(function () { yenile(); }); } });
+            yenile();
+          });
+        } }) : null));
   }
 
   /* ---------- KPSS 2026 sonrası: puanla kamu ilanı takibi (13.12 başkan) ----------
@@ -765,14 +826,21 @@
 
   /* ---------- kart tablosu (S1 · sade görünüm) ----------
      Bugün'ün bütün kartları tek tabloda: {kod, kol, ciz, ilkHafta, hep}.
-       ilkHafta: sade görünümde de çıkar (ilk günlerde gereken kartlar)
+       ilkHafta: sade görünümde de çıkar (sade sıranın sabit kartları: ders, sınava kalan gün, bugün ne yaptım; ilk günlerde küçük adımlar)
        hep:      dışarıdan gelen ya da zamanı dar bir iş taşıdığı için sade görünümde de çıkar (bool ya da işlev)
+     Sade görünümün sırası (yukarıdan aşağıya): kayıt satırı · ders · tekrar (bugün sırası gelen konu ve yanlış varsa) · sınava kalan gün · bugün ne yaptım ·
+     "Diğer kartlar" (kapalı; sade görünümde çizilmeyen her kart oradadır, hiçbiri kaybolmaz). Sırayı stil verir (.bugun.sade).
      Hiçbir kart gün ya da ilerleme şartına bağlı değildir; "Hepsini göster" ilk günden açar. Sıra ve kol eskisiyle aynıdır:
      hepsi açıkken ekran, bu paketten önceki ekranla birebir aynı kartları aynı sırayla çizer. */
   function islevMi(n) { return typeof n === 'function'; }
   function kartlar() {
     function k(kod, kol, ciz, ilkHafta, hep) { return { kod: kod, kol: kol, ciz: ciz, ilkHafta: !!ilkHafta, hep: hep || false }; }
     var sinavYakin = function () { var g = null; try { g = CM.sinavHaftasi ? CM.sinavHaftasi.kalan() : null; } catch (e) { g = null; } return g !== null && g !== undefined && (g <= 7 || (CM.sinavHaftasi.son30Var && CM.sinavHaftasi.son30Var())); };
+    var tekrarVar = function () {   // bugün sırası gelen konu ya da yanlış defterinden soru varsa (sayı günlük tavana uyar: tekrar.js · sinir)
+      var r = null, y = null;
+      try { r = CM.takip && CM.takip.tekrarBugun ? CM.takip.tekrarBugun() : null; y = CM.takip && CM.takip.yanlisBugun ? CM.takip.yanlisBugun() : null; } catch (e) { return false; }
+      return !!((r && r.liste && r.liste.length) || (y && y.liste && y.liste.length));
+    };
     var T0 = [
       k('cihaz', 'sol', function () { return CM.cihazlar && CM.cihazlar.bugunKart ? CM.cihazlar.bugunKart() : null; }, false,       // "Masana yeni bir cihaz bağlandı" (cihazlar.js); yalnız sorulacak cihaz varken
         function () { return !!(CM.cihazlar && CM.cihazlar.bekleyen && CM.cihazlar.bekleyen()); }),
@@ -791,7 +859,7 @@
       k('gecmisSen', 'sol', function () { return CM.gecmisSen ? CM.gecmisSen.bugunKart() : null; }, false, false),
       k('mektup', 'sol', function () { return CM.mektup ? CM.mektup.bugunKart() : null; }, false, true),                 // açılmaya hazır mektup
       k('canta', 'sol', function () { return CM.canta ? CM.canta.kart() : null; }, false, true),                         // öğrencinin dün hazırladığı çanta
-      k('baslangic', 'sol', function () { return CM.baslangic ? CM.baslangic.kart() : null; }, false, false),
+      k('baslangic', 'sol', function () { return CM.baslangic ? CM.baslangic.kart({ notsuz: !tumGoster() }) : null; }, false, false),   // sade: dünden kalan not dersin üstündedir, kartta yinelenmez
       k('veliOneri', 'sol', oneriKart, false, true),                                                                     // veli dinlenme önerisi (dışarıdan gelir)
       k('toparla', 'sol', function () { return CM.toparla ? CM.toparla.kart() : null; }, false, false),
       k('vakit', 'sol', function () { return CM.vakit ? CM.vakit.kart() : null; }, false, false),
@@ -808,8 +876,8 @@
       k('kpssIlan', 'sag', kpssIlanKart, false, false),
       k('zil', 'sag', function () { return CM.zil ? CM.zil.bugunKart() : null; }, false, false),
       k('yaklasan', 'sag', yaklasanKart, false, true),                                                                   // 7 gün içindeki tarih
-      k('soz', 'sag', function () { var s = CM.soz ? CM.soz.serit() : null; if (s) s.classList.add('b-soz'); return s; }, true, false),   // günün sözü
-      k('tekrar', 'sag', tekrarKart, false, false),
+      k('soz', 'sag', function () { var s = CM.soz ? CM.soz.serit() : null; if (s) s.classList.add('b-soz'); return s; }, false, false),  // günün sözü (sade görünümde "Diğer kartlar"da)
+      k('tekrar', 'sag', tekrarKart, false, tekrarVar),
       k('odev', 'sag', odevKart, false, true),                                                                           // gelen ek çalışma
       k('guclu', 'sag', function () { return CM.guclu ? CM.guclu.bugunKart() : null; }, false, false),
       k('paylas', 'sag', paylasKart, false, false),
@@ -845,22 +913,53 @@
       ui.dugme(tum ? 'Sade görünüme dön' : 'Hepsini göster', { tur: 'ikinci', etiket: tum ? 'Bugün ekranını sade görünüme döndür' : 'Bugün ekranında bütün kartları göster', tikla: function () { gorunumKoy(!tum); } }));
   }
 
+  /* "Diğer kartlar" (sade görünümün sonu, kapalı): sade sırada çizilmeyen kartlar. Açılınca çizilir; açık kalması oturum boyunca hatırlanır (kayda yazılmaz). */
+  var digerAcik = false;
+  function digerBolum(L) {
+    var ic = el('div', { class: 'b-diger-ic', id: 'bDigerIc', hidden: !digerAcik }), dg;
+    function doldur() {
+      ui.bosalt(ic);
+      L.forEach(function (x) { var n = x.ciz(); (Array.isArray(n) ? n : [n]).forEach(function (e) { if (e) ic.appendChild(e); }); });
+    }
+    dg = el('button', { type: 'button', class: 'dugme ikinci b-diger-dugme', 'aria-expanded': String(digerAcik), 'aria-controls': 'bDigerIc', onclick: function () {
+      digerAcik = !digerAcik; dg.setAttribute('aria-expanded', String(digerAcik)); ic.hidden = !digerAcik;
+      if (digerAcik) doldur(); else ui.bosalt(ic);
+    } }, 'Diğer kartlar', ui.simge('okasagi', { boyut: 20 }));
+    if (digerAcik) doldur();
+    return el('section', { class: 'b-diger', 'aria-label': 'Diğer kartlar' }, dg, ic);
+  }
+
   function ciz(kap) {
     if (tik) { clearInterval(tik); tik = null; }
     gelenIsle();
     var tum = tumGoster();
     var sol = el('div', { class: 'bugun-kol' }), sag = el('div', { class: 'bugun-kol' });
     var gorunum = gorunumSatiri(tum);
-    var kok = el('div', { class: 'bugun' }, selam(), gorunum, sol, sag);
+    var kayit = tum ? null : kayitSatiri();        // sade görünümde yedek kartının yerini bu satır tutar
+    var kok = el('div', { class: 'bugun' + (tum ? '' : ' sade') }, selam(), gorunum, kayit, sol, sag), diger = [];
     kartlar().forEach(function (x) {
       var goster = tum || x.ilkHafta || (islevMi(x.hep) ? !!x.hep() : x.hep === true);
-      if (!goster) return;
+      if (kayit && x.kod === 'yedek') return;
+      if (!goster) { diger.push(x); return; }
       var n = x.ciz();
       var hedef = x.kol === 'sol' ? sol : sag;
       (Array.isArray(n) ? n : [n]).forEach(function (e) { if (e) hedef.appendChild(e); });
     });
+    if (!tum) {
+      // Dünden kalan "Yarının ilk işi" notu her zaman dersin hemen üstünde karşılar ("Diğer kartlar" açık da olsa; karttaki kopya sade görünümde çizilmez).
+      var dunku = CM.baslangic && CM.baslangic.devamKutu ? CM.baslangic.devamKutu() : null;
+      if (dunku) { dunku.classList.add('b-devam'); sol.insertBefore(dunku, sol.firstChild); }
+      kok.appendChild(digerBolum(diger));
+    }
     kap.appendChild(kok);
-    return function () { if (tik) { clearInterval(tik); tik = null; } };
+    // Eşitleme durumu değişince (bağlandı, durdu, eşitlendi) yalnız kayıt satırı yenilenir; ekranın geri kalanına dokunulmaz.
+    var dinle = !tum && CM.olay ? CM.olay.dinle('esitle-durum', function (d) {
+      if (d && d.kod === 'esitleniyor') return;          // geçici durum: satıra dokunulmaz (düğme ve üstündeki odak yerinde kalır)
+      var eski = kok.querySelector('.b-kayit'), yeni = kayitSatiri();
+      if (eski && yeni && eski.getAttribute('data-hal') === yeni.getAttribute('data-hal') && eski.textContent === yeni.textContent) return;
+      if (eski && yeni) kok.replaceChild(yeni, eski); else if (eski) kok.removeChild(eski); else if (yeni) kok.insertBefore(yeni, sol);
+    }) : null;
+    return function () { if (tik) { clearInterval(tik); tik = null; } if (dinle) dinle(); };
   }
 
   CM.bugun = { geceGunSec: geceGunSec, gorunumKoy: gorunumKoy, tumGoster: tumGoster, sureEkle: surePencere, oneri: oneri, sayacBaslat: function (ders, dk) { sayacBaslat(ders, dk); },

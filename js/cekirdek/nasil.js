@@ -13,6 +13,7 @@
         'Her adımı atlayabilirsin. Hepsini sonradan Ayarlar’dan değiştirirsin.',
         'Masana bir ad yazarsın; gerçek adın olması gerekmez, takma ad olur. Okulun, telefonun ve doğum tarihin sorulmaz; e-posta yalnız bize yazarken, istersen yazılır. Hesap açman gerekmez.',
         'Telefonda alttaki çubuktan, bilgisayarda soldaki menüden ekranlar arasında gezersin. Telefonda diğer ekranlar “Daha” altındadır.',
+        'Sade menüde “Daha”nın üstünde bir arama kutusu ve “Sık kullandıkların” durur: paylaşım, temel ekranlar, sabitlediklerin ve en çok açtıkların. Çok açtığın ekran üste kısa yol olarak gelir; “Tüm ekranlar”daki yeri değişmez. Arama alt çubuktaki ekranları da bulur; “veli”, “öğretmen” ya da “özet” yazınca paylaşım kutusu çıkar. KPSS dışında bir sınava hazırlanıyorsan Kamu ilanları, Merkezi atama ve KPSS sık sorulan sorular “Tüm ekranlar”ın en altındaki kapalı kutuda durur; hiçbiri silinmez. Hangi ekranı kaç kez açtığın yalnız bu cihazda durur.',
         'Daha › Masayı tanı: sınavına göre en çok işine yarayan ekranlar, her ekranın ne işe yaradığı ve masanın bağlandığı adresler. Tanıtımı oradan yeniden açarsın.',
         'Takılırsan Daha › Kılavuz ya da her ekran başlığındaki “?”: ne yapmak istediğini seçersin, masa adım adım gösterir.'
       ] },
@@ -22,9 +23,16 @@
         'Bugün çalıştığın ders geriye düşer. Bir dersi üç kez ertelersen o ders öne alınır.',
         'Öneriyi beğenmezsen dersi kendin seçebilir ya da erteleyebilirsin. Karar her zaman senindir.'
       ] },
+      { ad: 'Bugün ekranı: sade görünüm', m: [
+        'Sade görünümde Bugün ekranı yukarıdan aşağıya şöyle durur: kayıtlarının durumu, bugünün dersi, sırası gelen tekrar ve yanlışlar, sınava kalan gün, bugün ne yaptığın.',
+        'Öbür kartların hepsi en alttaki “Diğer kartlar”ın altındadır; dokununca açılır. Hiçbir kart silinmez; yalnız yedek hatırlatmasının yerini en üstteki kayıt satırı tutar.',
+        'Bütün kartları hep görmek istersen “Hepsini göster”e bas; Ayarlar › Görünüm’den de değiştirirsin. Bütün kartlar görünümünü kullanıyorsan ekranın olduğu gibi kalır.',
+        'Sade görünümde sayacı bitirince tek bir kutu çıkar: kaç soru çözdüğünü yazarsın (boş bırakabilirsin), istersen yarının ilk işini yazarsın, “Tamam” dersin; istemezsen “Atla”. Kutu bir kez çıkar; kapanınca yalnız “kaydedildi” satırı kalır. Süren o anda yazılmıştır; soru kaydı aynı süreyi ikinci kez eklemez.',
+        '“Yarının ilk işi” ertesi gün Bugün ekranında dersinin üstünde “Dünden kalan notun” diye seni karşılar.'
+      ] },
       { ad: 'Süre, test ve deneme kaydı', m: [
         'Süre: Bugün ekranında sayacı başlatırsın ya da çalıştığın süreyi sonradan elle eklersin.',
-        'Test: Testler ekranında dersi (istersen konuyu) seçip doğru, yanlış ve boş sayını yazarsın. Yanlışlarını yanlış defterine alabilirsin.',
+        'Test: Testler ekranında dersi seçip doğru ve yanlış sayını yazar, “Kaydet”e basarsın; kısa formda son seçtiğin ders hatırlanır. Konu, boş sayısı, süre, gün ve kaynak “Ayrıntı ekle”nin altındadır; bu alanları daha önce kullandıysan form açık gelir ve dersi her seferinde kendin seçersin. Çalışma bitince çıkan kutudan yazdığın sorular listede “Çalışma sonu” diye görünür. Yanlışlarını yanlış defterine alabilirsin.',
         'Deneme: Denemeler ekranında her test için doğru, yanlış ve boş sayını girersin; netin kendiliğinden hesaplanır.',
         'Yanlış girdiğin kaydı düzeltebilir ya da silebilirsin.'
       ] },
@@ -38,6 +46,7 @@
         'Çalıştığın konu Tekrar ekranında sırası gelince karşına çıkar. Konuyu hatırlayıp hatırlamadığına göre “Unuttum”, “Zor”, “İyi” ya da “Kolay”a basarsın; bir sonraki tekrar tarihi buna göre ayarlanır (herkese açık bir aralıklı tekrar yöntemi, adı FSRS; genel ayarlarla çalışır, sana özel öğrenmez).',
         '“Tahminle buldum” düğmesi, doğru bilsen bile konuyu öğrenilmemiş sayar ve yarın yeniden önüne koyar. Tahminle bulunan, bilinen değildir.',
         'Tekrar aralığı uzun bir süreye ulaşınca konu “pekişti” sayılır.',
+        'Tekrar sırası gelmiş bir konudan en az 5 soruluk test kaydedersen masa “Bu test tekrarın sayılsın mı?” diye sorar. “Evet, sayılsın” dersen doğru oranına göre işlenir: %70 ve üstü “İyi”, %50–70 “Zor”, altı “Unuttum”; tahminle bulduğun doğrular sayılmaz. “Geri al”a basarsan ya da o testi silersen tekrar kaydın eski hâline döner. Testte yanlışın varsa önce yanlışların nedeni sorulur; “Geri al” o pencere kapanınca çıkar.',
         'Hedefini net olarak yazarsın (örnek: Türkçe 30 net). Hedef ekranı “şu anki durum” olarak son üç denemenin ortalamasını gösterir.'
       ] },
       { ad: 'Yanlış defteri ve 4 durak', m: [
@@ -73,7 +82,8 @@
         'Dil cesaret vericidir; kimseyle ya da önceki haftanla kıyas yoktur. İstersen velinle paylaşırsın: paylaşılan metinde yalnız sayılar ve genel bir öneri olur; ad, kaynak adı ve ders bilgisi girmez.'
       ] },
       { ad: 'Odak modu', m: [
-        'Daha › Odak modu: tam ekran bir sayaç ve mola. Çalışma süresini (25, 45, 60 ya da 90 dakika) ve molayı seçersin. Tarayıcı destekliyorsa ekran açık kalır; desteklemiyorsa ekranda bunu yazar.',
+        'Daha › Odak modu: tam ekran bir sayaç ve mola. Çalışma süresini (25, 45, 60 ya da 90 dakika) ve molayı seçersin; istersen konuyu da seçersin. Tarayıcı destekliyorsa ekran açık kalır; desteklemiyorsa ekranda bunu yazar.',
+        'Çalışma bitince aynı ekranda bir kutu çıkar (mola seçtiysen mola ekranının içinde): kaç soru çözdüğünü yazarsın, konu seçtiysen “yarın tekrara gelsin” satırını ve yarının ilk işi için sıradaki konuyu görürsün (“Değiştir” ile kendin yazarsın); konu seçmediysen “Yarının ilk işini yaz”a basıp yazabilirsin. Mola bitse de yazdıkların kutuda durur; “Atla” ile hiçbirini yazmadan geçersin.',
         'Odak modu bildirim göndermez ve telefonunun “rahatsız etme” modunu açamaz; onu sen açarsın.',
         'Deneme kipinde mola ve duraklatma yoktur; sınavın gerçek süresi işler. Biten süre, sen istersen o günün çalışma süresine eklenir.'
       ] },
@@ -184,6 +194,7 @@
       { ad: 'Yedek al ve geri yükle', m: [
         'Ayarlar › Verin › “Yedek al”a basınca bütün kayıtların tek bir dosya olarak iner.',
         'Dosyayı kaybetmeyeceğin bir yere koy: kendine gönder ya da bulut klasörüne at.',
+        'Sade Bugün ekranının en üstündeki satır kayıtlarının durumunu söyler. Cihazların bağlıysa: “Son eşitleme bugün.” ya da “Son eşitleme 3 gün önce.” (sırada bekliyorsa “İnternete bağlanınca yenilenir.” eklenir). Bağlı değilse: “Son yedeğin 3 gün önce. Dosyayı başka bir yerde de sakla.” ya da “Yedeğin yok. 1 dakikada al.” Yedeğin 14 günden eskiyse “Yenisini al.” yazar; yanındaki “Yedek al” düğmesiyle hemen alırsın. Eşitleme kendiliğinden yenilenmeyecek bir hâldeyse “Eşitleme durdu. Ayarlar › Cihazlarım’a bak.” yazar.',
         'Geri yüklemek için Ayarlar › Verin › “Yedekten geri yükle”ye basıp dosyayı seçersin.',
         'Cihazında kayıt varsa “Birleştir”i seç: buradaki kayıtların kalır, yedekte olup burada olmayanlar eklenir. Sonradan değiştirdiğin bir notun eski hâli de yedekteyse ikisi de kalır. Yanlışlıkla yüklersen “Geri al”a bas: yalnız yedekten gelenler çıkar, sonra yaptıkların durur.',
         'Birden fazla profil varsa yedek yalnız o anda açık olan profilin kayıtlarını kapsar; her profil kendi yedeğini almalıdır.',
@@ -236,7 +247,8 @@
         'Velin için: yanındaysa “Karekod göster”e bas; değilse bağlantıyı ailenin kullandığı yoldan ilet.',
         'Öğretmenin için: “Bağlantıyı kopyala”ya bas. Okulunun ya da kursunun resmî kanalından ilet. Özel mesajla gönderme, herkesin gördüğü bir gruba yazma. Böyle bir kanal yoksa göndermen gerekmez.',
         'Bağlantıyı elinde bulunduran herkes özeti açabilir; yalnız göndermek istediğin kişiye gönder.',
-        'Uygulama kimseye kendiliğinden bir şey göndermez; bağlantıyı her zaman sen iletirsin.'
+        'Uygulama kimseye kendiliğinden bir şey göndermez; bağlantıyı her zaman sen iletirsin.',
+        'Son özetinin üstünden 7 gün geçince Bugün ekranında “Bu haftanın özeti” kartı çıkar (sade görünümde “Diğer kartlar”ın altında). Göndermek istemezsen “Bu hafta göndermeyeceğim”e bas; kart o hafta çıkmaz.'
       ] },
       { ad: 'Karekod nedir, nasıl okutulur?', sirali: true, m: [
         'Karekod, bağlantının resim hâlidir. İçinde bağlantıdan başka bir şey yoktur.',

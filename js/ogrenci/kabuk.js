@@ -206,6 +206,21 @@
     if (sabitDurum === undefined) return a;
     return el('div', { class: 'daha-hucre' }, a, sabitDugme(e, sabitDurum, 'daha-sabit'));
   }
+  /* Daha · en çok açılanlar ve arama (yalnız sade menüde; "Bütün ekranları her zaman göster" açıkken Daha aynen kalır). */
+  var COK_ESIK = 3, dahaAra = '';
+  /* Arama tek harf düzeninde yapılır: "calisma" da "ÇALIŞMA" da "çalışma"yı bulur. */
+  var DAHA_HARF = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' };
+  function dahaNorm(m) { return String(m || '').toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, function (h) { return DAHA_HARF[h]; }).replace(/\s+/g, ' ').trim(); }
+  /* Ekranın adında geçmeyen ama aranırken yazılan sözler (üstteki "Velime / Öğretmenime paylaş" kutusu). */
+  var DAHA_EK = { paylas: 'Velime Öğretmenime paylaş veli öğretmen özet' };
+  function dahaSay() { var o = CM.veri && CM.veri.hizli ? CM.veri.hizli.al('dahaSay', null) : null; return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
+  function dahaSayEkle(kod) {
+    try { var o = {}, e = dahaSay(); Object.keys(e).forEach(function (a) { if (typeof e[a] === 'number' && ekranlar[a]) o[a] = e[a]; }); o[kod] = Math.min(9999, (o[kod] || 0) + 1); CM.veri.hizli.koy('dahaSay', o); } catch (x) { /* yok say */ }
+  }
+  /* Sınavla ilgisi olmayan kutular: KPSS'ye bağlı üç ekran (Kamu ilanları, Merkezi atama, KPSS sık sorulan sorular), başka bir sınava hazırlanan kişide.
+     KPSS'de yerlerinde durur. Sınav seçilmediyse hiçbir kutu ayrılmaz. Sabitlenen ya da çok açılan kutu üstte yine görünür. */
+  var KPSS_KUTU = ['ilan', 'kadro', 'kpssyardim'];
+  function ilgisizMi(e) { var pr = String((CM.veri.al('profil', null) || {}).program || ''); return !!pr && KPSS_KUTU.indexOf(e.kod) >= 0 && pr.indexOf('kpss') !== 0; }
   function dahaCiz(k) {
     var L = sirali().filter(function (e) { return !altta(e.kod); });
     if (menuTumu()) {
@@ -215,22 +230,47 @@
           el('div', { class: 'daha-izgara' }, b.ogeler.map(function (e) { return dahaHucre(e); }))));
       });
     } else {
+      /* Sade menüde Daha: arama · üstte "Sık kullandıkların" (paylaşım sabit, temel ekranlar, sabitlediklerin, en çok açtıkların) · "Tüm ekranlar".
+         En çok açılan ekran üste kısa yol olarak gelir; "Tüm ekranlar"daki yerinden OYNAMAZ. Sınavla ilgisi olmayan kutu "Tüm ekranlar"ın en altında, kapalı durur.
+         Hiçbir kutu silinmez. Açılış sayıları ve arama yalnız bu cihazda durur (hızlı ayar dahaSay; yedeğe ve eşitlemeye girmez). */
       var sab = sabitler(), ust = L.filter(function (e) { return TEMEL.indexOf(e.kod) >= 0 || sab.indexOf(e.kod) >= 0; }), kalan = L.filter(function (e) { return ust.indexOf(e) < 0; });
-      if (ust.length) k.appendChild(el('section', { class: 'daha-bolum', 'aria-label': 'Sık kullandıkların' },
-        el('h2', { class: 'daha-baslik' }, 'Sık kullandıkların'),
-        el('div', { class: 'daha-izgara' }, ust.map(function (e) { return TEMEL.indexOf(e.kod) >= 0 ? dahaHucre(e) : dahaHucre(e, true); }))));
-      if (kalan.length) {
-        k.appendChild(el('div', { class: 'daha-bolum' }, tumDugme('daha-tum dugme ikinci', kalan.length)));
-        if (tumAcik()) {
-          var kutu = el('div', { id: 'dahaTum', class: 'daha-bolum' });
-          bolumle(kalan).forEach(function (b) {
-            kutu.appendChild(el('section', { class: 'daha-bolum', 'aria-label': b.ad },
-              el('h2', { class: 'daha-baslik' }, b.ad),
-              el('div', { class: 'daha-izgara' }, b.ogeler.map(function (e) { return e.eylem ? dahaHucre(e) : dahaHucre(e, false); }))));
-          });
-          k.appendChild(kutu);
+      var say = dahaSay(), cok = kalan.filter(function (e) { return e.kod !== 'paylas' && say[e.kod] >= COK_ESIK; }).sort(function (a, b) { return say[b.kod] - say[a.kod]; }).slice(0, 4);
+      var paylasVar = !!ekranlar.paylas && !ekranlar.paylas.gizli;
+      var ara = ui.girdi({ tur: 'search', yer: 'Ekran ara', 'aria-label': 'Ekran ara', autocomplete: 'off', deger: dahaAra }), govde = el('div', { class: 'daha-govde' });
+      var doldur = function () {
+        var q = dahaNorm(dahaAra);
+        ui.bosalt(govde);
+        if (q) {
+          // Bütün görünür ekranlarda aranır: alt çubuktakiler (Bugün, Konular, Testler, Denemeler) de bulunur.
+          var B = sirali().filter(function (e) { return e.kod !== 'daha' && dahaNorm(e.ad + ' ' + (e.kisaAd || '') + ' ' + (DAHA_EK[e.kod] || '')).indexOf(q) >= 0; });
+          govde.appendChild(el('section', { class: 'daha-bolum', 'aria-label': 'Bulunan ekranlar', 'aria-live': 'polite' },
+            B.length ? el('div', { class: 'daha-izgara' }, B.map(function (e) { return e.kod === 'paylas' ? dahaHucre({ kod: e.kod, simge: e.simge, ad: 'Velime / Öğretmenime paylaş' }) : dahaHucre(e); })) : el('p', { class: 'ikincil' }, 'Bu adla bir ekran yok. Başka bir sözcük dene.')));
+          return;
         }
-      }
+        var ustHucre = (paylasVar ? [el('a', { href: '#/paylas', class: 'daha-oge', 'data-sabit': 'paylas' }, el('span', { class: 'daha-simge' }, ui.simge('paylas')), el('span', 'Velime / Öğretmenime paylaş'))] : [])
+          .concat(ust.filter(function (e) { return !(paylasVar && e.kod === 'paylas'); }).map(function (e) { return TEMEL.indexOf(e.kod) >= 0 ? dahaHucre(e) : dahaHucre(e, true); }))
+          .concat(cok.map(function (e) { return dahaHucre(e, false); }));
+        if (ustHucre.length) govde.appendChild(el('section', { class: 'daha-bolum', 'aria-label': 'Sık kullandıkların' },
+          el('h2', { class: 'daha-baslik' }, 'Sık kullandıkların'),
+          el('div', { class: 'daha-izgara' }, ustHucre)));
+        if (kalan.length) {
+          govde.appendChild(el('div', { class: 'daha-bolum' }, tumDugme('daha-tum dugme ikinci', kalan.length)));
+          if (tumAcik()) {
+            var kutu = el('div', { id: 'dahaTum', class: 'daha-bolum' }), ilgisiz = kalan.filter(ilgisizMi);
+            bolumle(kalan.filter(function (e) { return !ilgisizMi(e); })).forEach(function (b) {
+              kutu.appendChild(el('section', { class: 'daha-bolum', 'aria-label': b.ad },
+                el('h2', { class: 'daha-baslik' }, b.ad),
+                el('div', { class: 'daha-izgara' }, b.ogeler.map(function (e) { return e.eylem ? dahaHucre(e) : dahaHucre(e, false); }))));
+            });
+            if (ilgisiz.length) kutu.appendChild(ui.akordeon('Sınavınla ilgisi olmayanlar (' + ilgisiz.length + ')', el('div', { class: 'daha-izgara' }, ilgisiz.map(function (e) { return dahaHucre(e, false); }))));
+            govde.appendChild(kutu);
+          }
+        }
+      };
+      ara.addEventListener('input', function () { dahaAra = ara.value; doldur(); });
+      k.appendChild(el('div', { class: 'daha-bolum daha-ara' }, ara));
+      doldur();
+      k.appendChild(govde);
     }
     k.appendChild(el('div', { class: 'daha-bolum' },
       CM.sorun ? ui.dugme('Bize yaz', { tur: 'sade', simge: 'konus', tikla: function () { var e = aktifKod; CM.sorun.ac({ ekran: e || '' }); } }) : (CM.oneriAc ? ui.dugme('Bize yaz', { tur: 'sade', simge: 'bilgi', tikla: CM.oneriAc }) : null)));
@@ -263,6 +303,8 @@
     var acikBolum = yeniden && e.kod === aktifKod ? acikOzetler(kap) : null;
     /* Yeniden çizimde sayfa boyu bir an kısalıp kaydırma yukarı atmasın: eski boy, içerik oturana kadar korunur. */
     if (yeniden && e.kod === aktifKod) { clearTimeout(boyZaman); kap.style.minHeight = kap.offsetHeight + 'px'; boyZaman = setTimeout(function () { kap.style.minHeight = ''; }, 1500); }
+    if (!yeniden && aktifKod !== e.kod && e.grup === 'daha' && e.kod !== 'daha' && !CM.ornekKip) dahaSayEkle(e.kod);   // Daha'nın "Sık kullandıkların" bölümü için (yalnız bu cihazda)
+    if (e.kod !== 'daha') dahaAra = '';
     aktifKod = e.kod; aktifParam = param;
     ui.bosalt(kap);
     kap.setAttribute('data-ekran', e.kod);
@@ -311,6 +353,7 @@
     },
     /* Açık ekranı baştan çizer (kaydırma konumu korunur). */
     yenile: function () { if (basladi && aktifKod) ciz(true); },
+    dahaCiz: dahaCiz,          // Daha sayfasının çizimi (denemeler doğrudan çağırır)
     baslik: function (metin) { if (baslikEl) baslikEl.textContent = metin; }
   };
 

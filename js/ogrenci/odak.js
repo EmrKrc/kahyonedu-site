@@ -3,7 +3,8 @@
    Masa bildirim göndermez; telefonun "Rahatsız etme" modunu öğrenci kendisi açar (masa bunu açamaz).
    DENEME KİPİ: mola yok, duraklatma yok; süre sınavın gerçek oturum süresidir (ya da öğrencinin kendi yazdığı süre).
    Süre zaman damgasıyla ölçülür (sekme arkada kalsa, sayfa yenilense de şaşmaz). Devam eden oturum iç kayıtta (V.ic 'odak', yedeğe girmez) durur.
-   Çalışma bitince geçen süre günlük kayda 'sayac' kaynağıyla yazılır (Bugün'deki sayaçla aynı: "sayaçla"). Deneme süresi yalnız öğrenci onaylarsa yazılır. */
+   Çalışma bitince geçen süre günlük kayda 'sayac' kaynağıyla yazılır (Bugün'deki sayaçla aynı: "sayaçla"). Deneme süresi yalnız öğrenci onaylarsa yazılır.
+   Çalışma bitince tek kutu (O.bittiKutu): kaç soru, konu seçildiyse yarın tekrar, yarının ilk işi. İç kayıtta buna ait alanlar: konu, turDk, turSon, soruldu. */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
@@ -13,7 +14,7 @@
   var IC = 'odak';
 
   var kok = null, tik = null, kilit = null, kilitVar = null, durum = null, bitiyor = false;
-  var taslak = { mod: 'odak', ders: '', calis: 25, mola: 5, oturum: '', kendi: 60 };
+  var taslak = { mod: 'odak', ders: '', konu: '', calis: 25, mola: 5, oturum: '', kendi: 60 };
 
   function dersAd(kod) { return kod ? (S.dersAd(kod) || 'Ders') : null; }
   function iki(n) { return ('0' + n).slice(-2); }
@@ -173,6 +174,92 @@
     }, function () { molaSurdur(); ui.bildir('Mola şu an açılamadı. Yeniden dene.', { tur: 'uyari' }); });
   }
 
+  /* ════════ çalışma bitince: tek kutu ════════
+     "Bitti. 45 dakika çalıştın." · kaç soru (doğru, yanlış; boş bırakılabilir) · konu seçildiyse ve takipte değilse "yarın tekrara gelsin" · "Yarının ilk işi" · Tamam / Atla.
+     Odak katmanında (bitti, mola ve "mola bitti" ekranları) ve sade Bugün'de sayaç bitince aynı kutu çizilir.
+     Süre, çalışma bittiği anda günlük kayda yazılmıştır: buradaki soru kaydı test kaydına SÜRE EKLEMEDEN girer (aynı süre iki kez sayılmaz).
+     Kutulara yazılan, ekran yeniden çizilince (mola bitti, duraklat) silinmesin diye bellekte taslak olarak durur; iç kayda ve depoya yazılmaz.
+     sec: {anahtar, ders, konu, dk, iso (sürenin yazıldığı gün), toplam (oturumun toplam dakikası), tamam(), atla()} → öğe */
+  var kutuTaslak = {};
+  var sonOneri = null;      // {gun, metin}: kutunun kendi önerip öğrencinin değiştirmeden kaydettiği not (yalnız bellekte); aynı gün ikinci çalışmada yerini yeni öneri alır
+  function sayiOku(v) { v = Math.round(+v); return isFinite(v) && v > 0 ? Math.min(999, v) : 0; }
+  function sonrakiKonu(ders, konu) {
+    var a = ders && konu ? S.konuAgaci(ders) : null, L = [], i;
+    if (!a) return null;
+    (a.uniteler || []).forEach(function (u) { (u.konular || []).forEach(function (k) { L.push(k); }); });
+    for (i = 0; i < L.length - 1; i++) if (L[i].id === konu) return L[i + 1];
+    return null;
+  }
+  O.bittiKutu = function (sec) {
+    var takip = CM.takip || {}, bugun = T.bugun(), yarin = T.ekle(bugun, 1), mesgul = false;
+    var t = kutuTaslak[sec.anahtar];
+    if (!t) { kutuTaslak = {}; t = kutuTaslak[sec.anahtar] = { d: '', y: '', tekrar: true, yarin: null, duzen: false }; }
+    var konu = sec.konu ? S.konu(sec.konu) : null, kayitli = sec.konu ? (V.al('konular', {}) || {})[sec.konu] : null;
+    // Yarın tekrar: yalnız konu seçildiyse ve konu takipte değilse (takip.tekrarGir takipteki konuya dokunmaz); sınavdan önce gün kalmadıysa satır yok.
+    var ilkGun = konu && takip.tekrarGir && takip.hesap && takip.baglam && !(kayitli && +kayitli.d >= 1) ? takip.hesap.tarih(bugun, 1, takip.baglam()) : null;
+    var yarinVar = !!(CM.baslangic && CM.baslangic.devamYaz) && !S.dinlenmeMi(yarin);
+    if (yarinVar && t.yarin == null) {
+      /* Öneri yalnız konu seçildiyse yazılır ("Matematik, Köklü sayılar"). Konu yokken yalnız ders adı önerilmez: ertesi gün masanın kendi
+         ders önerisiyle çelişirdi ve öğrencinin yazmadığı bir not olurdu; o zaman satırda yalnız "Yarının ilk işini yaz" düğmesi durur.
+         Bugün için bir not varsa o gösterilir; ama o not bu oturumda kutunun kendi önerisiyse (öğrenci dokunmadı) yerini bu çalışmanın önerisi alır. */
+      var eskiNot = CM.baslangic.devamOku(bugun), sk = sonrakiKonu(sec.ders, sec.konu), da = dersAd(sec.ders);
+      var oneri = da && konu ? da + ', ' + (sk ? sk.ad : konu.ad) : '';
+      if (eskiNot && oneri && sonOneri && sonOneri.gun === bugun && sonOneri.metin === eskiNot) eskiNot = '';
+      t.yarin = eskiNot || oneri; t.oneri = eskiNot ? '' : oneri;
+    }
+    var dG = ui.girdi({ tur: 'number', min: 0, max: 999, step: 1, inputmode: 'numeric', yer: '0', deger: t.d, 'data-bt': 'd' });
+    var yG = ui.girdi({ tur: 'number', min: 0, max: 999, step: 1, inputmode: 'numeric', yer: '0', deger: t.y, 'data-bt': 'y' });
+    dG.addEventListener('input', function () { t.d = dG.value; }); yG.addEventListener('input', function () { t.y = yG.value; });
+    var tekrarKutu = ilkGun ? el('input', { type: 'checkbox', checked: !!t.tekrar, 'data-bt': 't', onchange: function () { t.tekrar = this.checked; } }) : null;
+    var yarinKap = el('div', { class: 'bt-yarin' }), hata = el('p', { class: 'uyari-satir', role: 'alert' });
+    function yarinCiz(odakla) {
+      ui.bosalt(yarinKap);
+      if (t.duzen) {
+        var g = ui.girdi({ en: 140, deger: t.yarin || '', yer: 'Örnek: Üçgenlerde 12. sorudan devam', 'data-bt': 'yarin' });
+        g.addEventListener('input', function () { t.yarin = g.value; });
+        yarinKap.appendChild(ui.alan('Yarının ilk işi', g));
+        if (odakla) { try { g.focus(); } catch (e) { /* yok say */ } }
+      } else if (!t.yarin) {
+        yarinKap.appendChild(ui.dugme('Yarının ilk işini yaz', { tur: 'sade', simge: 'kalem', tikla: function () { t.duzen = true; yarinCiz(true); } }));
+      } else {
+        yarinKap.appendChild(el('span', 'Yarının ilk işi: ', el('b', t.yarin), /[.!?…]$/.test(t.yarin) ? '' : '.'));
+        yarinKap.appendChild(ui.dugme('Değiştir', { tur: 'sade', etiket: 'Yarının ilk işini değiştir', tikla: function () { t.duzen = true; yarinCiz(true); } }));
+      }
+    }
+    if (yarinVar) yarinCiz(false);
+    function bitir(kaydet) {
+      if (mesgul) return; mesgul = true;
+      var dS = sayiOku(dG.value), yS = sayiOku(yG.value), is = Promise.resolve(), kayit = null, yarinM = yarinVar ? String(t.yarin || '').trim() : '';
+      if (kaydet) {
+        if (dS + yS > 0 && takip.testEkle) is = is.then(function () { return takip.testEkle({ tarih: sec.iso, ders: sec.ders || null, konu: konu ? sec.konu : null, d: dS, y: yS, b: 0, dk: null, kaynak: 'Çalışma sonu' }, {}); }).then(function (x) { kayit = x; });
+        if (tekrarKutu && tekrarKutu.checked) is = is.then(function () { return takip.tekrarGir(sec.konu); });
+        if (yarinM && yarinM !== CM.baslangic.devamOku(bugun)) is = is.then(function () { return CM.baslangic.devamYaz(bugun, yarinM); }).then(function () { sonOneri = t.oneri && yarinM === t.oneri ? { gun: bugun, metin: yarinM } : null; });
+      }
+      is.then(function () {
+        delete kutuTaslak[sec.anahtar];
+        if (kayit) ui.bildir((dersAd(sec.ders) ? dersAd(sec.ders) + ' · ' : '') + (dS + yS) + ' soru kaydedildi.', { geriAl: function () { takip.testSil(kayit.id, { sessiz: true }).then(function () { CM.ekran.yenile(); }); } });
+        (kaydet ? sec.tamam : sec.atla)();
+      }, function () { mesgul = false; hata.textContent = 'Kaydedilemedi. Yeniden dene; yazdıkların duruyor.'; });
+    }
+    return el('div', { class: 'bt-kutu', role: 'group', 'aria-label': 'Çalışma bitti' },
+      el('p', { class: 'bt-baslik', tabindex: '-1' }, el('b', 'Bitti. ' + sec.dk + ' dakika çalıştın.'), sec.toplam > sec.dk ? ' Bu oturumda toplam ' + T.dkYaz(sec.toplam) + '.' : ''),
+      el('div', { class: 'bt-soru', role: 'group', 'aria-label': 'Kaç soru çözdün?' },
+        el('p', el('b', 'Kaç soru çözdün?'), ' Boş bırakabilirsin.'),
+        el('div', { class: 'bt-sayilar' }, ui.alan('Doğru', dG), ui.alan('Yanlış', yG))),
+      tekrarKutu ? el('label', { class: 'bt-onay' }, tekrarKutu, el('span', '“' + konu.ad + '” ' + (ilkGun === yarin ? 'yarın' : T.trTarih(ilkGun, { gun: true }) + ' günü') + ' tekrara gelsin')) : null,
+      yarinVar ? yarinKap : null,
+      hata,
+      el('div', { class: 'dugmeler bt-dugme' },
+        ui.dugme('Tamam', { tur: 'ana', simge: 'tik', tikla: function () { bitir(true); } }),
+        ui.dugme('Atla', { tur: 'sade', etiket: 'Atla: soru kaydı girmeden geç', tikla: function () { bitir(false); } })));
+  };
+  /* Odak katmanında kutu gerekiyor mu: son tur en az 1 dakika sürdü ve o tur için henüz Tamam ya da Atla denmedi. Eski sürümden kalan oturumda turDk yoktur: kutu çıkmaz. */
+  function kutuGerek(d) { return d.mod === 'odak' && d.turDk >= 1 && d.soruldu !== d.tur; }
+  function odakKutu(d, kapat) {
+    function bitti() { if (!durum) return; durum.soruldu = durum.tur; if (kapat) { durum = null; kaydet(); katmanKapat(); } else { kaydet(); ciz(); } }
+    return O.bittiKutu({ anahtar: d.kimlik + ':' + d.tur, ders: d.ders, konu: d.konu || null, dk: d.turDk, iso: T.iso(new Date((d.turSon || Date.now()) - 1)), toplam: d.yazilan || 0, tamam: bitti, atla: bitti });
+  }
+
   /* ════════ akış ════════ */
   function etiket(d) {
     if (d.mod === 'deneme') return 'Deneme · ' + (d.ad || 'süreli çalışma');
@@ -197,6 +284,7 @@
       bitiyor = false;
       if (!durum) return;
       if (r.yazilan) durum.yazilan = (durum.yazilan || 0) + r.yazilan;
+      durum.turDk = dk; durum.turSon = sonMs;      // çalışma bitince çıkan kutu için (bu turun süresi ve bittiği an)
       titret(false);
       if (erken || durum.molaDk <= 0) { durum.faz = 'bitti'; durum.bitis = null; kaydet(); ciz(); }
       else fazBaslat('mola', durum.molaDk, sonMs);
@@ -246,18 +334,24 @@
 
   function ciz() {
     if (!durum || !kok) return;
-    var d = durum;
+    var d = durum, kutulu = kutuGerek(d) && d.faz !== 'calis';
+    var odakli = document.activeElement && document.activeElement.getAttribute && kok.contains(document.activeElement) ? document.activeElement.getAttribute('data-bt') : null;   // kutuya yazarken ekran yeniden çizilirse odak aynı kutuda kalır
     ui.bosalt(kok);
-    var govde = el('div', { class: 'odak-ic' });
+    var govde = el('div', { class: 'odak-ic' + (kutulu ? ' odak-kutulu' : '') });
     if (d.faz === 'calis' || d.faz === 'mola') {
       govde.appendChild(el('p', { class: 'odak-faz' }, etiket(d) + (d.duraklat != null ? ' · duraklatıldı' : '')));
       govde.appendChild(el('div', { class: 'odak-sure rakam', 'aria-hidden': 'true' }, sureYaz(kalanMs(d))));
       govde.appendChild(el('div', { class: 'odak-canli gizli', role: 'status', 'aria-live': 'polite' }));
       govde.appendChild(el('div', { class: 'cubuk odak-cubuk', 'aria-hidden': 'true' }, el('i')));
       if (d.mod === 'deneme') govde.appendChild(el('p', { class: 'ikincil' }, 'Gerçek sınav süresi: ' + Math.round(d.toplamMs / 60000) + ' dakika. Mola ve duraklatma yok.'));
-      else if (d.faz === 'mola') govde.appendChild(el('p', { class: 'ikincil' }, 'Su iç, ayağa kalk, gözlerini dinlendir. Telefona bakmak mola sayılmaz.'));
+      else if (d.faz === 'mola') {
+        // Konu seçilmiş çalışmanın molasında cümlenin başına: kalkmadan önce aklında kalanı söyle (ayrı satır değil, aynı cümle).
+        govde.appendChild(el('p', { class: 'ikincil' }, d.konu && S.konu(d.konu) ? 'Kalkmadan önce aklında kalan üç şeyi söyle. Sonra su iç, gözlerini dinlendir. Telefona bakmak mola sayılmaz.' : 'Su iç, ayağa kalk, gözlerini dinlendir. Telefona bakmak mola sayılmaz.'));
+        if (kutulu) govde.appendChild(odakKutu(d, false));      // mola sayacı işlerken kutular durur
+      }
     } else if (d.faz === 'bekle') {
       govde.appendChild(el('p', { class: 'odak-faz' }, 'Mola bitti'));
+      if (kutulu) govde.appendChild(odakKutu(d, false));        // kutular "Tamam" ya da "Atla"ya kadar durur; "Yeni tur" denirse sorulmamış sayılır
       govde.appendChild(el('p', { class: 'odak-mesaj' }, 'Bir tur daha çalışmak ister misin? ' + (d.yazilan ? 'Şimdiye kadar ' + T.dkYaz(d.yazilan) + ' yazıldı.' : '')));
       govde.appendChild(el('div', { class: 'dugmeler odak-dugme' },
         ui.dugme('Yeni tur', { tur: 'ana', simge: 'oynat', tikla: function () { durum.tur = (durum.tur || 1) + 1; fazBaslat('calis', durum.calisDk); } }),
@@ -265,7 +359,7 @@
     } else {
       /* bitti */
       var den = d.mod === 'deneme';
-      govde.appendChild(el('p', { class: 'odak-faz' }, den ? (d.denemeKalan > 0 ? 'Deneme bitirildi' : 'Süre bitti') : 'Odak oturumu tamam'));
+      if (den || !kutulu) govde.appendChild(el('p', { class: 'odak-faz' }, den ? (d.denemeKalan > 0 ? 'Deneme bitirildi' : 'Süre bitti') : 'Odak oturumu tamam'));
       if (den) {
         var gec = Math.max(0, Math.round((d.toplamMs - (d.denemeKalan || 0)) / 60000));
         govde.appendChild(el('p', { class: 'odak-mesaj' }, (d.denemeKalan > 0 ? '' : 'Kalemleri bırak. ') + (gec > 0 ? gec + ' dakika çalıştın.' : '')));
@@ -277,6 +371,8 @@
         govde.appendChild(el('div', { class: 'dugmeler odak-dugme' }, gec >= 1 ? ekle : null,
           ui.dugme('Kapat', { tur: 'ana', tikla: function () { durum = null; kaydet(); katmanKapat(); } })));
         govde.appendChild(el('p', { class: 'ikincil' }, 'Netlerini Denemeler ekranından girebilirsin.'));
+      } else if (kutulu) {
+        govde.appendChild(odakKutu(d, true));                     // tek ekran: "Tamam" da "Atla" da oturumu kapatır
       } else {
         govde.appendChild(el('p', { class: 'odak-mesaj' }, (d.yazilan ? T.dkYaz(d.yazilan) + ' çalışma günlük kaydına yazıldı. ' : 'Kaydedilecek süre oluşmadı. ') + 'Güzel iş.'));
         govde.appendChild(el('div', { class: 'dugmeler odak-dugme' }, ui.dugme('Kapat', { tur: 'ana', tikla: function () { durum = null; kaydet(); katmanKapat(); } })));
@@ -292,14 +388,14 @@
     if (tik) clearInterval(tik);
     tik = (d.faz === 'calis' || d.faz === 'mola') ? setInterval(tikla, 500) : null;
     tikla();
-    var ilk = kok.querySelector('.dugme.ana') || kok.querySelector('.dugme');
+    var ilk = (odakli && kok.querySelector('[data-bt="' + odakli + '"]')) || kok.querySelector('.dugme.ana') || kok.querySelector('.dugme');
     if (ilk) { try { ilk.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
   }
 
   /* Başlat (kullanıcı hareketi içinde çağrılmalı: tam ekran istemi bunu ister) */
   function basla(ayar) {
     var den = ayar.mod === 'deneme';
-    durum = { mod: den ? 'deneme' : 'odak', ders: ayar.ders || null, ad: ayar.ad || null, calisDk: ayar.calis, molaDk: den ? 0 : ayar.mola, kimlik: V.kimlik(), faz: 'calis', toplamMs: ayar.calis * 60000, bitis: Date.now() + ayar.calis * 60000, duraklat: null, tur: 1, yazilan: 0, sonDk: -1 };
+    durum = { mod: den ? 'deneme' : 'odak', ders: ayar.ders || null, konu: !den && ayar.ders && ayar.konu ? ayar.konu : null, ad: ayar.ad || null, calisDk: ayar.calis, molaDk: den ? 0 : ayar.mola, kimlik: V.kimlik(), faz: 'calis', toplamMs: ayar.calis * 60000, bitis: Date.now() + ayar.calis * 60000, duraklat: null, tur: 1, yazilan: 0, sonDk: -1 };
     kaydet(); katmanAc(); ciz();
   }
   /* Yenilemeden sonra devam */
@@ -316,7 +412,9 @@
     var mod = ui.cipSecim({ etiket: 'Ne için', secenekler: [['odak', 'Odak çalışması'], ['deneme', 'Deneme (gerçek süre)']], secili: taslak.mod, degisti: function (v) { if (v) { taslak.mod = v; CM.ekran.yenile(); } } });
     var govde = el('div', { class: 'yigin' });
     var dersler = S.dersler().map(function (x) { return { deger: x.kod, ad: x.ad }; });
-    var ders = ui.secim({ secenekler: dersler, bosAd: 'Ders belirtmeden', secili: taslak.ders, etiket: 'Hangi ders', degisti: function (v) { taslak.ders = v; } });
+    var konu = CM.takip && CM.takip.konuSecim ? CM.takip.konuSecim(taslak.ders, taslak.konu) : null;      // isteğe bağlı: seçilirse çalışma bitince "yarın tekrara gelsin" sorulur
+    if (konu) konu.addEventListener('change', function () { taslak.konu = konu.al() || ''; });
+    var ders = ui.secim({ secenekler: dersler, bosAd: 'Ders belirtmeden', secili: taslak.ders, etiket: 'Hangi ders', degisti: function (v) { taslak.ders = v; taslak.konu = ''; if (konu) konu.dersDegisti(v); } });
     var baslat;
     if (taslak.mod === 'deneme') {
       var akt = S.aktif(), ot = akt ? akt.oturumlar.filter(function (o) { return o.sure > 0; }) : [];
@@ -334,8 +432,8 @@
     } else {
       var calis = ui.cipSecim({ etiket: 'Çalışma süresi', secenekler: [[25, '25 dk'], [45, '45 dk'], [60, '60 dk'], [90, '90 dk']], secili: taslak.calis, degisti: function (v) { if (v) taslak.calis = +v; } });
       var mola = ui.cipSecim({ etiket: 'Mola', secenekler: [[0, 'Mola yok'], [5, '5 dk'], [10, '10 dk']], secili: taslak.mola, degisti: function (v) { taslak.mola = +v || 0; } });
-      govde.appendChild(ui.alan('Ders', ders)); govde.appendChild(ui.alan('Çalışma süresi', calis)); govde.appendChild(ui.alan('Mola', mola));
-      baslat = function () { basla({ mod: 'odak', ders: taslak.ders || null, calis: taslak.calis, mola: taslak.mola }); };
+      govde.appendChild(ui.alan('Ders', ders)); if (konu) govde.appendChild(ui.alan('Konu (isteğe bağlı)', konu)); govde.appendChild(ui.alan('Çalışma süresi', calis)); govde.appendChild(ui.alan('Mola', mola));
+      baslat = function () { basla({ mod: 'odak', ders: taslak.ders || null, konu: konu ? konu.al() : null, calis: taslak.calis, mola: taslak.mola }); };
     }
     var kart = el('section', { class: 'kart', 'aria-label': 'Odak modu' }, ui.baslik('saat', 'Odak modu'),
       ui.neden('Tam ekran sayaç: süreyi seç, başla.', 'Cihazın destekliyorsa ekran açık tutulur. Masa bildirim göndermez; telefonunun “Rahatsız etme” modunu istersen sen açarsın.', { ad: 'Ekran ve bildirimler' }),
@@ -344,7 +442,7 @@
         ui.dugme('Başla', { tur: 'ana', simge: 'oynat', sinif: 'tam', tikla: function () { if (O.devamVar()) { O.devamEt(); return; } baslat(); } })));
     kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, el('div', { class: 'yigin genis' }, kart),
       el('div', { class: 'yigin genis' }, ui.kart(ui.baslik('lamba', 'Nasıl çalışır'), el('ul', { class: 'madde-liste' },
-        el('li', ui.simge('tik', { boyut: 20 }), el('span', el('b', 'Süre kendiliğinden yazılır. '), 'Bitince günlük kaydına eklenir.')),
+        el('li', ui.simge('tik', { boyut: 20 }), el('span', el('b', 'Süre kendiliğinden yazılır. '), 'Bitince günlük kaydına eklenir; kaç soru çözdüğünü aynı ekranda yazabilirsin.')),
         el('li', ui.simge('kilit', { boyut: 20 }), el('span', el('b', 'Telefonu kilitlesen de sayar. '), 'Sayaç saatle ölçülür.')),
         el('li', ui.simge('test', { boyut: 20 }), el('span', el('b', 'Deneme kipi gerçek süredir. '), 'Mola ve duraklatma yok.')))),
       ui.kart(ui.baslik('hedef', 'Neden odak modu?'), el('ul', { class: 'madde-liste' },
