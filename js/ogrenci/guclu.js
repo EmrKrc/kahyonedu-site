@@ -214,8 +214,8 @@
   function paylasKart() {
     var k = el('section', { class: 'kart gu-kart' }, ui.baslik('goz', 'Kimler görür?'));
     k.appendChild(ui.neden('Sen göndermedikçe kimse görmez.', (kapali()
-      ? 'Paylaş ekranında güçlü yanların ve ilgi alanların kapalı başlar; istersen açarsın. Okul rehber öğretmenine de “Öğretmenime” bağlantısıyla gönderebilirsin.'
-      : 'İstersen velinle, öğretmeninle ya da okul rehber öğretmeninle paylaşabilirsin. Paylaş ekranında bu bölümleri açık ya da kapalı bırakırsın; varsayılan olarak açıktır.') + ' Özet, senin hazırladığın bağlantıyla gider; bizim sunucumuza gitmez. Çalışma notların özete girmez; “Takıldım” notu, destek notu ve Pazar cevapları yalnız sen açarsan gider.', { ad: 'Ayrıntı' }));
+      ? 'Paylaş ekranında güçlü yanların ve ilgi alanların kapalı başlar; istersen açarsın. Okul rehber öğretmeninle konuşurken haftalık karneni yazdırıp yanında götürebilirsin.'
+      : 'İstersen velinle ya da öğretmeninle paylaşabilirsin. Paylaş ekranında bu bölümleri açık ya da kapalı bırakırsın; varsayılan olarak açıktır. Okul rehber öğretmeninle konuşurken haftalık karneni yazdırıp yanında götürebilirsin.') + ' Özet, senin hazırladığın bağlantıyla gider; bizim sunucumuza gitmez. Çalışma notların özete girmez; “Takıldım” notu, destek notu ve Pazar cevapları yalnız sen açarsan gider.', { ad: 'Ayrıntı' }));
     k.appendChild(el('div', { class: 'dugmeler' },
       ui.dugme('Velime paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'veli'); } }),
       ui.dugme('Öğretmenime paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'ogretmen'); } })));

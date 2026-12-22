@@ -869,7 +869,7 @@
           "hedef": "Sınıfı oluştur|Yeni sınıf"
         },
         {
-          "metin": "Karekodu tahtada gösterin; öğrenciler okutup kendi masalarını açar.",
+          "metin": "Karekodu kursta ya da özel derste gösterin; öğrenciler okutup kendi masalarını açar. Okulda adresi verin; öğrenci evde açar.",
           "ekran": "ogretmen",
           "param": "bakis",
           "hedef": "Karekodu göster|Karekod ve duyuru"

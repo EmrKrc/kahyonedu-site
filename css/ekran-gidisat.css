@@ -148,5 +148,5 @@ blockquote.gd-neden{margin:0;padding:10px 14px;border-left:4px solid var(--vurgu
   .kr-baski .kr-izgara{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}
   .kr-baski .kr-kutu{padding:8px}
   .kr-baski .kr-sayi{font-size:1.25rem!important}
-  .kr-baski .gs-kapsul,.kr-baski .cipler{display:none!important}
+  .kr-baski .gs-kapsul,.kr-baski .cipler,.kr-baski .kr-baski-yok{display:none!important}
 }

@@ -323,7 +323,7 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 
 /* ===== Yazdırma / PDF (tek kural, dosyanın sonunda: önceki ekran kurallarını ezer) =====
    Tarayıcıdan yazdır ya da PDF'e kaydet: açık sayfa beyaz kâğıda, kartlar açık, tek sütun, hiçbir kart sayfa sonunda bölünmez.
-   "Yazdır (toplantı için tek sayfa)" düğmesi body.ks-tek ekler: yalnız tek sayfalık özet basılır. */
+   "Yazdır (tek sayfa)" düğmesi body.ks-tek ekler: yalnız tek sayfalık özet basılır. */
 @media print{
   @page{margin:14mm 14mm 16mm}
   .ks,.ks *{animation:none!important;transition:none!important}

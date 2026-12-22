@@ -31,6 +31,7 @@
   a{color:var(--vurgu)}
   h1{font-size:28px;line-height:1.25;margin:8px 0 6px}
   h2{font-size:20px;line-height:1.3;margin:30px 0 8px}
+  h3{font-size:18px;line-height:1.3;margin:24px 0 6px}
   p,li{color:var(--yazi2)}
   ul{padding-left:22px}
   .ust{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
@@ -64,20 +65,20 @@
   <div class="not" role="note"><b>Bugün bu sayfada yazdığı gibi davranıyoruz.</b> Metin henüz avukat incelemesinden geçmedi; incelemeden sonra değişen her madde tarihiyle burada yazılır. Şirket kuruluşu ve avukat görüşüyle bazı bölümler (veri sorumlusu, sorumluluk sınırı) son hâlini alacaktır.</div>
 
   <div class="kutu">
-    <h2>Kısaca</h2>
+    <h2 id="kisaca">Kısaca</h2>
     <ul>
       <li>Çalışma kayıtların <b>kendi cihazında</b>, tarayıcının içinde durur. İstersen açabileceğin cihazlar arası eşitlemede kilitli olarak gider; biz içini okuyamayız (<a href="#esitleme">7. bölüm</a>).</li>
-      <li>Hesap açmak gerekmez. Telefon, okul ya da kimlik numarası sorulmaz; masayı kullanmak için e-posta da gerekmez. Yalnız 18 yaşından büyüksen, bize yazarken cevap için istersen e-posta adresini yazarsın (<a href="#bize-yaz">5. bölüm</a>). Masana bir ad yazarsın (gerçek adın olması gerekmez, takma ad olur); ad cihazında durur, paylaşım özetini sen hazırlarsan o özette görünür.</li>
+      <li>Hesap açmak gerekmez. Telefon, okul ya da kimlik numarası sorulmaz; masayı kullanmak için e-posta da gerekmez. Yalnız 18 yaşından büyüksen, bize yazarken cevap için istersen e-posta adresini yazarsın (<a href="#bize-yaz">5. bölüm</a>). Masana bir ad yazarsın (gerçek adın olması gerekmez, takma ad olur); ad cihazında durur, paylaşım özetini sen hazırlarsan o özette görünür. Masanı kurarken hazırlandığın sınavı seçersin ve 18 yaşından küçük olup olmadığın sorulur; bu soruyu boş bırakabilirsin, doğum tarihi sorulmaz. İkisi de cihazında durur.</li>
       <li>Reklam, üçüncü taraf izleme aracı, ölçüm çerezi ve öğrenciler arası özel mesajlaşma yoktur.</li>
       <li>Neyi kiminle paylaşacağına sen karar verirsin; 18 yaşından küçüksen velinle birlikte.</li>
       <li>Masa ücretsiz ve reklamsızdır. Öğrenci bilgisi satılmaz; reklam ya da pazarlama için kimseyle paylaşılmaz.</li>
     </ul>
   </div>
 
-  <h2>1. Veri sorumlusu</h2>
+  <h2 id="sorumlu">1. Veri sorumlusu</h2>
   <p>Kahyon kuruluş aşamasındadır. Veri sorumlusunun unvanı, adresi ve MERSİS numarası şirket kurulunca buraya yazılacaktır. İletişim: <a href="mailto:merhaba@kahyonmasa.com.tr">merhaba@kahyonmasa.com.tr</a></p>
 
-  <h2>2. Cihazında tutulanlar</h2>
+  <h2 id="cihaz">2. Cihazında tutulanlar</h2>
   <p><b>Mikrofon (isteğe bağlı):</b> yalnız “Yarının çantası”nda sesli özet kaydetmek istersen sorulur. Ses yalnız bu cihazda durur; eşitlemeye, yedeğe ve özetlere girmez, yeni çanta hazırlayınca silinir.</p>
   <p><b>Kamera (isteğe bağlı):</b> yalnız cihaz bağlarken “Kamerayla okut”a basarsan sorulur. Görüntü cihazında okunur; kaydedilmez, gönderilmez.</p>
   <p><b>Sesli okuma (isteğe bağlı):</b> Cihazın kendi sesiyle okur; masa hiçbir şeyi dışarı göndermez.</p>
@@ -89,15 +90,24 @@
   <p>Masanı istersen parmak izinle ya da yüzünle de açabilir, şifreni unutursan yenileyebilirsin. Parmak izin ya da yüzün bize gelmez; tanımayı cihazın kendisi yapar. Masada yalnız cihazının verdiği bir anahtar kaydı durur; o da yedeğe ve eşitlemeye girmez.</p>
   <p>Profiline resim koyarsan (hazır bir ikon ya da kendi fotoğrafın) o da sunucumuza gitmez ve paylaştığın özetlere girmez. Resmin yedek dosyana girer; cihazların bağlıysa kilitli olarak diğer cihazına da gelir (biz içini okuyamayız). Fotoğrafın cihazında küçültülür; dosyadaki konum ve çekim bilgisi saklanmaz.</p>
 
-  <h2>3. Paylaşım (veli ve öğretmen)</h2>
-  <p>Haftalık özetini paylaşmak isteğe bağlıdır. Paylaşım bağlantısını sen üretirsin ve göndermeden önce içinde ne olduğunu görürsün. Özet, bağlantı adresinin <b>#</b> işaretinden sonraki parçasında taşınır; bu parça bizim sunucumuza gitmez. Bağlantıyı hangi uygulamayla iletirsen o uygulama bağlantının tamamını taşır. Özette masana yazdığın ad görünür (gerçek adın yerine takma ad yazabilirsin); okul bilgin özete girmez. Çalışma notların, hâl işaretin ve notun, kaygı yazın, mektupların ve ilan profilin özete girmez. “Takıldım” notun, destek isteğin ve Pazar cevapların her paylaşımda kapalı başlar; yalnız sen açarsan gider. “Kendini tanı” sonucunu ve güçlü yanlarını da açar ya da kapatırsın; başta açık mı kapalı mı geldiği 6. bölümdedir. Veli için hazırlanan özet yalnız veli sayfasında, öğretmen için hazırlanan özet yalnız öğretmen ekranında açılır. Bağlantıyı elinde bulunduran herkes özeti açabilir; yalnız göndermek istediğin kişiye gönder. Gönderilmiş bir bağlantı geri çağrılamaz; karşı taraftan kayıtlı özetleri silmesini isteyebilirsin.</p>
+  <h2 id="paylasim">3. Paylaşım (veli ve öğretmen)</h2>
+  <p>Haftalık özetini paylaşmak isteğe bağlıdır. Paylaşım bağlantısını sen üretirsin ve göndermeden önce içinde ne olduğunu görürsün. Özet, bağlantı adresinin <b>#</b> işaretinden sonraki parçasında taşınır; bu parça bizim sunucumuza gitmez. Bağlantıyı hangi uygulamayla iletirsen o uygulama bağlantının tamamını taşır. Özette masana yazdığın ad görünür (gerçek adın yerine takma ad yazabilirsin); okul bilgin özete girmez. Çalışma notların, hâl işaretin ve notun, kaygı yazın, mektupların ve ilan profilin özete girmez. “Takıldım” notun, destek isteğin ve Pazar cevapların her paylaşımda kapalı başlar; yalnız sen açarsan gider. “Kendini tanı” sonucunu ve güçlü yanlarını da açar ya da kapatırsın; başta açık mı kapalı mı geldiği 6. bölümdedir. Veli için hazırlanan özet yalnız veli sayfasında, öğretmen için hazırlanan özet yalnız öğretmen ekranında açılır. Bağlantıyı elinde bulunduran herkes özeti açabilir; yalnız göndermek istediğin kişiye gönder. Veli sayfası ve öğretmen ekranı hesap istemez; karşındaki kişinin kimliğini biz doğrulamayız. Gönderilmiş bir bağlantı geri çağrılamaz; karşı taraftan kayıtlı özetleri silmesini isteyebilirsin.</p>
+
+  <h3 id="karsi-cihaz">Öğretmenin ve velinin cihazında ne durur</h3>
+  <p>Gönderdiğin özeti öğretmenin ya da velin kaydederse, özet onun kendi cihazında durur; bize gelmez. O cihazda senden gelen özetler, öğretmenin yazdığı notlar ve ek çalışma listesi, velinin hazırladığı öneriler ve indirdikleri yedek dosyası durur. Veli ve öğretmen kayıtları eşitlemeye girmez.</p>
+  <ul>
+    <li><b>Öğretmen</b> bu kayıtları kendi ekranındaki “Sınıfı sil” ya da “Tüm öğretmen verisini sil” ile siler.</li>
+    <li><b>Veli</b> bir çocuğun kaydını “Kaldır” ile, bütün kayıtları “Bütün veli kayıtlarını sil” ile siler.</li>
+    <li>İndirilen yedek dosyası bu düğmelerle silinmez; dosyayı indiren kişinin onu ayrıca silmesi gerekir.</li>
+    <li>Özetlerinin silinmesini öğretmeninden ya da velinden isteyebilirsin. Kayıtlar onların cihazında durduğu için biz oradan silemeyiz.</li>
+  </ul>
 
   <div class="kutu" id="ag-durum" aria-live="polite">
     <h2>Masa şu an neye bağlanıyor?</h2>
     <div id="ag-kap"><p><b>Çalışma kayıtların, sen eşitlemeyi açmadıkça hiçbir yere gönderilmez.</b></p><p>Masanın kendiliğinden kurduğu bağlantılar ve sen isteyince gidenler aşağıda, 4. ve 5. bölümde tek tek yazılıdır. Buradaki canlı gösterge için tarayıcında betik çalışmalı; çalışmasa da o bölümler geçerlidir.</p></div>
   </div>
 
-  <h2>4. Dışarıya bağlanan yerler</h2>
+  <h2 id="disari">4. Dışarıya bağlanan yerler</h2>
   <ul>
     <li><b>Barındırma:</b> Masanın dosyaları Türkiye’deki bir sunucuda durur (Türk Ticaret Net). Bu sunucu, hizmeti sunmak ve güvenliği sağlamak için teknik erişim kayıtları tutar (IP adresi, tarih ve saat, açılan sayfa, tarayıcı bilgisi). Bu kayıtlara yalnız güvenlik ve arıza için bakarız; içlerinde çalışma kayıtların, notların ya da adın yoktur.</li>
     <li><b>Videolar:</b> Eklediğin video bağlantıları senin cihazlarında durur; eşitlemeyi açtıysan kilitli olarak diğer cihazına da gider. “Videoyu aç” yeni sekmede o siteyi açar. “Burada oynat” yalnız sen onaylarsan YouTube’un çerezsiz oynatıcısını (youtube-nocookie.com) yükler; bu sırada YouTube cihazınla bağlantı kurar. Orada izlerken kaldığın yer (hangi video, kaçıncı saniye) da aynı şekilde saklanır; sunucumuz bu bilgiyi okuyamaz. Oynatıcı açılırken YouTube’a yalnız videonun ya da oynatma listesinin kimliği, başlayacağı saniye ve masanın adresi gider; başka bir bilgi göndermeyiz.</li>
@@ -116,7 +126,7 @@
   <h2 id="bize-yaz">5. Bize yazarsan</h2>
   <p>“Bize yaz” penceresinden “Gönder”e basarsan mesajın Türkiye’deki masa sunucumuza gider. Saklanan yalnız şunlardır: mesajın türü (soru, öneri, sorun), yazdığın metin, gönderim zamanı, cevap için yazdıysan e-posta adresin ve sorun bildirirken eklemeyi seçtiysen teknik bilgiler: masa sürümü, cihaz türü (telefon, tablet, bilgisayar), işletim sistemi, tarayıcı ve ana sürümü, bulunduğun ekran, masanın ana ekrana eklenip eklenmediği, çevrimdışı çalışma parçasının durumu ve dil. Teknik bilginin gidip gitmeyeceğini tek kutuyla sen seçersin (sorun bildirirken işaretli gelir); içinde ne olduğunu göndermeden önce görürsün. Eklersen tek bir not olarak (en çok 600 karakter) mesajınla birlikte saklanır, yalnız ekibimizin yönetim ekranında “Cihaz bilgisi” olarak görünür ve mesajla birlikte silinir. IP adresini kaydetmeyiz; kayıtların ve notların gönderilmez. Mesajlar yalnız sana cevap vermek ve masayı geliştirmek için okunur; cevaplananlar 180 gün, cevap bekleyenler en çok 210 gün sonra silinir. İstersen aynı pencereden kendi e-posta uygulamanla da yazabilirsin; e-posta kutumuz da Türkiye’dedir. Adını, okulunu ya da telefonunu yazman gerekmez. Masada 18 yaşından küçük olduğunu yazdıysan ya da yaşını belirtmediysen e-posta adresi sorulmaz; tanıtım ve “Nasıl kullanılır?” sayfalarından yazan kimseye de sorulmaz. Cevap istersen merhaba@kahyonmasa.com.tr adresine e-postayla yaz; 18 yaşından küçüksen velin yazsın. Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.</p>
 
-  <h2>6. 18 yaşından küçükler</h2>
+  <h2 id="kucukler">6. 18 yaşından küçükler</h2>
   <p>Masa hesap istemediği ve kayıtları cihazda tuttuğu için çocuklardan zorunlu olarak kişisel veri istemez ve toplamaz; isteğe bağlı özellikler bu metinde tek tek sayılmıştır. 18 yaşından küçük öğrenciden, paylaşmadan önce velisiyle birlikte bakması istenir; öğretmene özet göndermeden önce velinin de bilmesi istenir. Güçlü yanlar ve ilgi alanları 18 yaşından küçüklerde ve yaşını belirtmeyenlerde her paylaşımda kapalı başlar; yalnız öğrenci açarsa özete girer. 18 yaş ve üstünde ilk paylaşımda açık gelir; istemeyen kapatır. İleride isteğe bağlı hesap gelirse 18 yaşından küçükler için yalnız veli onayıyla açılacaktır. Çocuklara ilişkin açık rıza ve veli onayı ayrıntıları hukuki incelemeden sonra bu bölüme eklenecektir.</p>
 
   <h2 id="esitleme">7. İsteğe bağlı: cihazlar arası eşitleme</h2>
@@ -133,11 +143,16 @@
     <li>Sunucuyu işleten barındırıcı, her istekte teknik erişim kaydı (ör. IP adresi, saat) tutabilir; bunu masa değiştiremez.</li>
   </ul>
 
-  <h2>8. Hakların</h2>
+  <h2 id="haklar">8. Hakların</h2>
   <p>6698 sayılı Kişisel Verilerin Korunması Kanunu’nun 11. maddesindeki haklarını kullanmak için <a href="mailto:merhaba@kahyonmasa.com.tr">merhaba@kahyonmasa.com.tr</a> adresine yazabilirsin; en geç 30 gün içinde cevaplarız. Cihazındaki kayıtları istediğin an Ayarlar’dan kendin silebilirsin; cihazların bağlıysa önce <a href="#esitleme">7. bölümdeki</a> gibi bağlantıyı kapat. Kişisel Verileri Koruma Kurulu’na şikâyet hakkın saklıdır.</p>
 
-  <h2>9. Değişiklikler</h2>
+  <h2 id="degisiklik">9. Değişiklikler</h2>
   <p>Bu metni değiştirirsek yeni sürümü tarihiyle bu sayfada yayımlarız.</p>
+  <h3 id="kayit">Değişiklik kaydı</h3>
+  <ul>
+    <li><b>23.12.2026:</b> “Öğretmenin ve velinin cihazında ne durur” bölümü eklendi (3. bölümün altında). Masayı kurarken sorulanlar “Kısaca” bölümüne, karşıdaki kişinin kimliğinin doğrulanmadığı 3. bölüme yazıldı. Değişiklik kaydı tutulmaya başlandı.</li>
+    <li><b>22.12.2026:</b> İletişim adresi merhaba@kahyonmasa.com.tr oldu. Seçilen rolün ve şifre açma kodunun yalnız cihazda durduğu, özetin yalnız gönderildiği kişinin sayfasında açıldığı yazıldı.</li>
+  </ul>
 </main>
 <script src="../js/cekirdek/agdurum.js"></script>
 </body>

@@ -131,7 +131,8 @@
     var o = R.hesap(sec);
     var sekme = ui.cipSecim({ etiket: 'Hangi hafta', secenekler: secenekler, secili: sec, degisti: function (v) { if (v) { seciliHafta = v; CM.ekran.yenile(); } } });
     var govde = el('div', { class: 'yigin genis kr-baski' }, el('div', { class: 'yigin sik' }, sekme), karneKart(o), CM.gecmisSen ? CM.gecmisSen.detay() : null,
-      ui.kutu('ipucu', 'Paylaşım senin elinde', 'Yalnız sayılar ve öneri gider. 18 yaşından küçüksen önce velinle birlikte bak.', { neden: 'Masa kendiliğinden hiçbir şey göndermez; paylaşımı sen başlatırsın. Karne kimseyle kıyaslanmaz.' }),
+      /* kr-baski-yok: bu kutu kâğıda çıkmaz (23.12). Kâğıtta bitirilen kaynakların adı da basılır; "yalnız sayılar gider" sözü orada doğru olmaz. */
+      el('div', { class: 'kr-baski-yok' }, ui.kutu('ipucu', 'Paylaşım senin elinde', 'Yalnız sayılar ve öneri gider. 18 yaşından küçüksen önce velinle birlikte bak.', { neden: 'Masa kendiliğinden hiçbir şey göndermez; paylaşımı sen başlatırsın. Karne kimseyle kıyaslanmaz.' })),
       el('div', { class: 'dugmeler' },
         CM.ekran.var('paylas') ? ui.dugme('Velime özet gönder', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'veli'); } }) : null,
         ui.dugme('Karneyi metin olarak gönder', { tur: 'sade', tikla: function () { paylas(o); } }),
