@@ -7,6 +7,8 @@
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
+  /* Okul içeriğinin kendi adresi var: okul/ (23.12). Eski ?tanitim=yonetici bağlantısı oraya götürür; bu sırada kayıt okunmaz, yazılmaz. */
+  try { if (/[?&]tanitim=yonetici(?:&|$)/.test(window.location.search || '')) window.location.replace((CM.KOK || './') + 'okul/'); } catch (e) { /* yok say */ }
   /* Panelden değişebilen görünen yazılar: M('anahtar', 'sayfadaki metin'). Panelde yazılmış bir metin YALNIZ sayfadaki metnin özeti kayıtlıyla aynıysa kullanılır
      (sayfanın kendi metni değişmişse eski özel metin basılmaz); sunucu kapalıysa ya da kayıt yoksa sayfadaki metin aynen kalır. Anahtarlar katalog_uret.py ile kataloğa alınır. */
   function M(k, t) { try { return CM.icerik && CM.icerik.m ? CM.icerik.m(k, t) : t; } catch (e) { return t; } }
@@ -106,11 +108,12 @@
       { t: 'Öğrencilerin paylaştığı özetlerle sınıfın gidişatını tek tabloda görürsünüz; güçlü yanlar ve ilgi alanları, öğrenci paylaşmayı seçtiyse görünür. Öğrenciler birbirinin bilgisini görmez.' },
       { t: 'İsteğe bağlı ek çalışma önerirsiniz; öğrencinin Bugün ekranında görünür. Bu, okulun resmî ödevinin yerine geçmez.' },
     ] },
-    { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', ozet: 'Okul yöneticisi: öğretmen ekranı ücretsiz ve reklamsız; öğrenci bilgisi satılmaz. Öğretmen ekranı hesap istemez.', m: [
-      { t: 'Öğretmen ekranı hesap istemez; öğretmenin kimliği doğrulanmaz. Öğrenci, özetini yalnız tanıdığı öğretmene gönderir.' },
-      { t: 'Öğretmen ekranı ücretsiz ve reklamsızdır; okul için sözleşme ya da ödeme yoktur. Öğrenci masası da ücretsiz. Öğrenci bilgisi satılmaz; reklam ya da pazarlama için kimseyle paylaşılmaz.' },
-      { t: 'Öğrenciler birbirinin kayıtlarını görmez, sıralanmaz ve birbirine özel mesaj atamaz; puan tablosu yoktur. Soru Panosu açıldığında yalnız 18 yaş üstü içindir ve sorular isimsiz görünür. Öğrencinin paylaştığı özeti, bağlantıyı gönderdiği kişi görür; bu yüzden yalnız göndermek istediği kişiye gönderir.' },
-      { t: 'Rehber öğretmenleriniz, öğrencinin paylaştığı güçlü yanlar ve ilgi alanlarıyla görüşmeye hazırlanabilir. Veli toplantısı için aşağıda yazdırılabilir tek sayfa var.' }
+    /* Okul içeriğinin tek kopyası okul/ sayfasındadır (23.12): burada yalnız dört cümle ve o sayfanın bağlantısı kalır. h1: sayfa başlığı (kartta 'baslik' görünür). */
+    { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', h1: 'İnceleyin; karar okulunuzun.', ozet: 'Okul yöneticisi: Masadayım’ın ne olduğunu “Okullar için” sayfasından inceler. Okuldan öğrenci listesi alınmaz, okula hesap açılmaz.', m: [
+      { t: 'Masadayım, öğrencinin evde, kendi zamanında kullandığı ücretsiz ve reklamsız bir çalışma masasıdır.' },
+      { t: 'Okuldan öğrenci listesi almayız, okula hesap açmayız; kayıtlar öğrencinin kendi cihazında durur.' },
+      { t: 'Masadayım okulun resmî ödev ve duyuru yolunun, EBA’nın ve MEBİ’nin yerine geçmez.' },
+      { t: 'Siz istemedikçe okulunuza gelmeyiz, sizi aramayız.' }
     ] }
   ];
 
@@ -167,20 +170,6 @@
       { q: 'Öğrenci özet göndermeyi bırakırsa ne olur?', a: 'Tabloda bir süredir özet gelmediği görünür. Paylaşım öğrencinin kararıdır; onu zorlayamazsınız, ama sınıfta nazikçe hatırlatabilirsiniz.' },
       { q: 'Sınıf tablosunu dışa aktarabilir miyim?', a: 'Evet. Tabloyu kopyalayıp bir hesap tablosuna yapıştırabilir ya da öğretmen ekranından yedek alabilirsiniz.' },
       { q: 'Öğrencilerle mesajlaşabilir miyim?', a: 'Hayır, mesajlaşma bilerek yoktur. Öğrenciler de birbirine özel mesaj atamaz. İletişim okulun resmî kanalından sürer; MEB’in 2026-2027 genelgesi de ödevde Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister.' }
-    ],
-    yonetici: [
-      { q: 'Okulumuzda nasıl kullanılır?', a: 'Öğrenciler adresi kendi telefon ya da bilgisayarından açar; kurulum, okul sunucusu ya da hesap gerekmez. Öğretmenler ayrı bir ekran kullanır; veliler çocuklarından gelen bağlantıyla bakar.' },
-      { q: 'Velilere nasıl anlatırız?', a: 'Bu sayfanın en altındaki “Yazdır” düğmesi tek sayfalık bir özet hazırlar: sözümüz, kimler için olduğu ve karekod. Veli toplantısında dağıtabilirsiniz.' },
-      { q: 'Öğrenci bilgisi nerede durur?', a: 'Öğrencinin kendi cihazında. Okula kendiliğinden ulaşmaz; öğrenci eşitlemeyi açarsa bile kilitli gider, biz içini okuyamayız. Öğretmen yalnız öğrencinin paylaştığını görür.' },
-      { q: 'Kurumsal anlaşma ya da ödeme gerekir mi?', a: 'Öğretmen ekranı ücretsizdir; okul için sözleşme, kayıt ya da ödeme yoktur. Öğrenci masası da ücretsiz.' },
-      { q: 'Rehber öğretmenlerimiz güçlü yanları ve ilgi alanlarını nasıl kullanır?', a: 'Öğrenci özetini rehber öğretmene de paylaşabilir. Bu bölümler görüşmeye başlamak için bir zemin sağlar; bir test ya da tanı değildir.' },
-      { q: 'Öğrenciler birbirinin bilgisini görür mü?', a: 'Hayır. Öğrenciler birbirinin kayıtlarını görmez ve sıralanmaz; puan tablosu ve özel mesaj yoktur. Soru Panosu açıldığında yalnız 18 yaş üstü içindir ve sorular isimsiz görünür.' },
-      { q: 'MEB genelgesiyle nasıl bir arada kullanılır?', a: 'Masadayım öğrencinin kendi çalışma aracıdır; okulun resmî ödev ve duyuru kanalının yerine geçmez. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.' },
-      { q: 'Öğretmen hesapları doğrulanıyor mu?', a: 'Hayır. Öğretmen ekranı hesap gerektirmez, bu yüzden doğrulama da yoktur. Öğrenci özetini kime göndereceğini kendisi seçer; yalnız tanıdığı öğretmene göndermelidir.' },
-      { q: 'Hangi sınavları kapsıyor?', a: 'Sekiz sınav: KPSS, YKS, LGS, ALES, DGS, YDS, AGS ve MSÜ. Ortaokul (LGS) ve lise (YKS, MSÜ) öğrencileri ile mezun ve yetişkin adaylar kullanır.' },
-      { q: 'Okuldaki telefon kuralıyla çelişir mi?', a: 'Hayır. Masadayım evde, öğrencinin kendi zamanında kullanılır; okulda telefon kuralınız aynen sürer.' },
-      { q: 'Farklı ihtiyacı olan öğrenciler kullanabilir mi?', a: 'Evet. Ayarlar’dan yazı büyütülür ve tema seçilir; cihazda hareketi azaltma tercihi açıksa canlandırmalar durur. Ekran okuyucular için başlıklar ve etiketler eklenmiştir.' },
-      { q: 'Bir sorun ya da öneriyi nereye iletiriz?', a: 'Her sayfanın sık sorulanlar bölümündeki “Bize yaz” ile merhaba@kahyonmasa.com.tr adresine yazabilirsiniz. Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.' }
     ]
   };
 
@@ -244,12 +233,7 @@
       'Sınıf tablosunda gidişatı görürsünüz; güçlü yanlar ve ilgi alanları, öğrenci açtıysa görünür.',
       'İsterseniz ek çalışma hazırlayıp karekodunu sınıfta gösterirsiniz; okutan öğrencinin Bugün ekranına düşer. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.'
     ] },
-    yonetici: { neden: 'Okulunuz kurulum, sözleşme ve ücret olmadan öğrencilerine düzenli bir çalışma aracı sunabilsin diye.', adim: [
-      'Adresi ya da karekodu öğrencilerle paylaşın.',
-      'Öğretmenlerinize öğretmen ekranını tanıtın.',
-      'Veli toplantısında aşağıdaki “Yazdır” ile tek sayfalık özeti dağıtın.',
-      'Rehber öğretmenleriniz görüşmeye öğrencinin paylaştığı özetle hazırlanabilir.'
-    ] }
+    yonetici: { neden: 'Öğrencileriniz ya da öğretmenleriniz Masadayım’ı kullanıyorsa ne olduğunu bilin diye.' }
   };
   var SOZ_NEDEN = [
     'Sınavda da hayatta da düşünen sensin. Masa ne çalışacağını görmeni ve düzenli çalışmanı kolaylaştırır; cevabı bulmak, hatanı anlamak ve karar vermek sende kalır. Kendi başına düşünme alışkanlığı, her sınavdan daha uzun yaşar.',
@@ -858,11 +842,11 @@
       }
       function payYap(h) {
         var pay = bolum(h || 'Öğretmenine ve velilere göster', 'ks-pay');
-        pay.appendChild(el('p', null, 'Bağlantıyı gönderin ya da karekodu telefonla okutun. Veli toplantısı için tek sayfalık özeti yazdırabilirsiniz.'));
+        pay.appendChild(el('p', null, 'Bağlantıyı gönderin ya da karekodu telefonla okutun. İsterseniz tek sayfalık özeti yazdırın.'));
         var durum = el('p', { class: 'ks-durum', role: 'status' });
         var dk = el('button', { type: 'button', class: 'dugme ikinci' }, 'Bağlantıyı kopyala');
         dk.addEventListener('click', function () { kopyala(url).then(function (t) { durum.textContent = t ? 'Bağlantı kopyalandı.' : 'Kopyalanamadı. Adres: ' + url; }); });
-        var yd = el('button', { type: 'button', class: 'dugme ikinci' }, 'Yazdır (toplantı için tek sayfa)');
+        var yd = el('button', { type: 'button', class: 'dugme ikinci' }, 'Yazdır (tek sayfa)');
         yd.addEventListener('click', function () {
           /* yalnız tek sayfalık özet basılsın (CSS: body.ks-tek); yazdırma bitince sayfanın kendi baskısına dönülür */
           document.body.classList.add('ks-tek');
@@ -1222,7 +1206,12 @@
       function rolSayfa(kod) {
         return function (s) {
           var r = rolBul(kod), ek = ROL_EK[kod] || {};
-          s.appendChild(baslik(r.ad, r.baslik, ek.neden, kod));
+          s.appendChild(baslik(r.ad, r.h1 || r.baslik, ek.neden, kod));
+          if (kod === 'yonetici') {   // okul: dört cümle + okul/ sayfası. Adımlar, sorular ve veli notu orada düz yazıdır; burada yazdırma ve karekod kutusu ÇİZİLMEZ.
+            var bo = bolum('Kısaca'); bo.appendChild(maddeler(r.m)); s.appendChild(bo);
+            s.appendChild(el('p', null, el('a', { class: 'dugme ana', href: (CM.KOK || '') + 'okul/' }, 'Okullar için sayfayı aç')));
+            return;
+          }
           var iki = el('div', { class: 'ks-iki' });
           var b1 = bolum('Neler yapar?'); b1.appendChild(maddeler(r.m)); iki.appendChild(b1);
           var b2 = bolum('Nasıl başlanır?'); b2.appendChild(adimlar(ek.adim || [])); iki.appendChild(b2);
@@ -1230,7 +1219,7 @@
           if (kod === 'ogretmen') s.appendChild(el('p', null, el('a', { class: 'ks-dis', href: (CM.KOK || '') + 'ogretmen/' }, 'Öğretmen ekranını aç')));
           if (kod === 'veli') s.appendChild(el('p', null, el('a', { class: 'ks-dis', href: (CM.KOK || '') + 'veli/' }, 'Veli sayfasını aç')));
           s.appendChild(sss(SSS[kod] || []));
-          if (kod === 'yonetici' || kod === 'ogretmen' || kod === 'veli') s.appendChild(payYap(kod === 'yonetici' ? 'Okulunuzda tanıtın' : null));
+          if (kod === 'ogretmen' || kod === 'veli') s.appendChild(payYap());
         };
       }
       ROLLER.forEach(function (r) { CIZ[r.kod] = rolSayfa(r.kod); });
