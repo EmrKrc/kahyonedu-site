@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
-  /* Okul içeriğinin kendi adresi var: okul/ (23.12). Eski ?tanitim=yonetici bağlantısı oraya götürür; bu sırada kayıt okunmaz, yazılmaz. */
-  try { if (/[?&]tanitim=yonetici(?:&|$)/.test(window.location.search || '')) window.location.replace((CM.KOK || './') + 'okul/'); } catch (e) { /* yok say */ }
+  /* Okul içeriğinin kendi adresi var: okul/ (23.12). Eski ?tanitim=yonetici bağlantısı oraya götürür.
+     CM.rol.yonleniyor: kabuk bunu görünce tanıtımı çizmez, cihaza ve oturuma hiçbir işaret yazmaz (rol yönlendirmesiyle aynı kalıp: js/cekirdek/rol.js). */
+  try { if (/[?&]tanitim=yonetici(?:&|$)/.test(window.location.search || '')) { if (CM.rol) CM.rol.yonleniyor = true; window.location.replace((CM.KOK || './') + 'okul/'); } } catch (e) { if (CM.rol) CM.rol.yonleniyor = false; }
   /* Panelden değişebilen görünen yazılar: M('anahtar', 'sayfadaki metin'). Panelde yazılmış bir metin YALNIZ sayfadaki metnin özeti kayıtlıyla aynıysa kullanılır
      (sayfanın kendi metni değişmişse eski özel metin basılmaz); sunucu kapalıysa ya da kayıt yoksa sayfadaki metin aynen kalır. Anahtarlar katalog_uret.py ile kataloğa alınır. */
   function M(k, t) { try { return CM.icerik && CM.icerik.m ? CM.icerik.m(k, t) : t; } catch (e) { return t; } }
@@ -109,9 +110,9 @@
       { t: 'İsteğe bağlı ek çalışma önerirsiniz; öğrencinin Bugün ekranında görünür. Bu, okulun resmî ödevinin yerine geçmez.' },
     ] },
     /* Okul içeriğinin tek kopyası okul/ sayfasındadır (23.12): burada yalnız dört cümle ve o sayfanın bağlantısı kalır. h1: sayfa başlığı (kartta 'baslik' görünür). */
-    { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', h1: 'İnceleyin; karar okulunuzun.', ozet: 'Okul yöneticisi: Masadayım’ın ne olduğunu “Okullar için” sayfasından inceler. Okuldan öğrenci listesi alınmaz, okula hesap açılmaz.', m: [
+    { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', h1: 'İnceleyin; karar okulunuzun.', ozet: 'Okul yöneticisi: Masadayım’ın ne olduğunu kahyonmasa.com.tr/okul sayfasından inceler. Okuldan öğrenci listesi alınmaz, okula hesap açılmaz.', m: [
       { t: 'Masadayım, öğrencinin evde, kendi zamanında kullandığı ücretsiz ve reklamsız bir çalışma masasıdır.' },
-      { t: 'Okuldan öğrenci listesi almayız, okula hesap açmayız; kayıtlar öğrencinin kendi cihazında durur.' },
+      { t: 'Okuldan öğrenci listesi almayız, okula hesap açmayız; kayıtlar öğrencinin kendi cihazında, gönderdiği özet de onu kaydeden kişinin cihazında durur.' },
       { t: 'Masadayım okulun resmî ödev ve duyuru yolunun, EBA’nın ve MEBİ’nin yerine geçmez.' },
       { t: 'Siz istemedikçe okulunuza gelmeyiz, sizi aramayız.' }
     ] }
@@ -159,7 +160,7 @@
     ],
     ogretmen: [
       { q: 'Öğrencim tabloma nasıl eklenir?', a: 'Öğretmen ekranında sınıf oluşturursunuz. Öğrenci kendi masasında “Paylaş › Öğretmenime” ile bağlantı ya da karekod hazırlar; siz açınca öğrenci sınıfınıza eklenir. Bağlantı göndermeyen öğrenci eklenmez.' },
-      { q: 'Ek çalışma nasıl öneririm? Bu bir ödev mi?', a: 'Öğretmen ekranında ek çalışma hazırlayınca bir karekod ve bağlantı oluşur; sınıfta karekodu gösterirsiniz, isteyen öğrenci okutur ve çalışma Bugün ekranında görünür. Bitirdiğinde sonraki özetinde size yansır. Bu, okulun resmî ödevi değildir. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.' },
+      { q: 'Ek çalışma nasıl öneririm? Bu bir ödev mi?', a: 'Öğretmen ekranında ek çalışma hazırlayınca bir karekod ve bağlantı oluşur; kursta ya da özel derste karekodu gösterirsiniz, isteyen öğrenci okutur ve çalışma Bugün ekranında görünür. Bitirdiğinde sonraki özetinde size yansır. Bu, okulun resmî ödevi değildir. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.' },
       { q: 'Öğrencilerin özel bilgilerini görür müyüm?', a: 'Hayır. Yalnız öğrencinin sizinle paylaşmayı seçtiği özeti görürsünüz: çalışma süreleri, konu, test ve deneme özetleri gibi. Okulu ve telefonu özette yer almaz. Çalışma notları özete girmez; öğrenci isterse “Takıldım” notunu ekleyebilir. Öğrenciyi masasına yazdığı adla ya da sizin verdiğiniz adla görürsünüz.' },
       { q: 'Güçlü yanları ve ilgi alanlarını nerede görürüm?', a: 'Öğrenci özetini size paylaşınca, sınıf tablosunda “İlgi alanları” sütununda ve öğrencinin sayfasında “Güçlü yanlar” ile “İlgi alanları” kartlarında. 18 yaşından küçük ya da yaşını belirtmemiş öğrencide bu bölümler kapalı başlar; son özetinde açmadıysa görünmez.' },
       { q: 'Ücret var mı?', a: 'Ücretsiz. Öğretmen ekranı hesap ve reklam içermez.' },
@@ -231,7 +232,7 @@
       'Öğretmen ekranını açıp bir sınıf oluşturursunuz (aşağıdaki bağlantı).',
       'Öğrenci kendi masasında “Paylaş › Öğretmenime” ile bağlantı hazırlayıp size gönderir.',
       'Sınıf tablosunda gidişatı görürsünüz; güçlü yanlar ve ilgi alanları, öğrenci açtıysa görünür.',
-      'İsterseniz ek çalışma hazırlayıp karekodunu sınıfta gösterirsiniz; okutan öğrencinin Bugün ekranına düşer. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.'
+      'İsterseniz ek çalışma hazırlayıp karekodunu kursta ya da özel derste gösterirsiniz; okutan öğrencinin Bugün ekranına düşer. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.'
     ] },
     yonetici: { neden: 'Öğrencileriniz ya da öğretmenleriniz Masadayım’ı kullanıyorsa ne olduğunu bilin diye.' }
   };
@@ -841,7 +842,7 @@
           el('p', { class: 'ks-yaz-soz' }, 'Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.'));
       }
       function payYap(h) {
-        var pay = bolum(h || 'Öğretmenine ve velilere göster', 'ks-pay');
+        var pay = bolum(h || 'Masadayım’ı göstermek için', 'ks-pay');
         pay.appendChild(el('p', null, 'Bağlantıyı gönderin ya da karekodu telefonla okutun. İsterseniz tek sayfalık özeti yazdırın.'));
         var durum = el('p', { class: 'ks-durum', role: 'status' });
         var dk = el('button', { type: 'button', class: 'dugme ikinci' }, 'Bağlantıyı kopyala');
