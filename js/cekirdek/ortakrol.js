@@ -8,6 +8,8 @@
                                                Yeni alanların ayrı koleksiyonu (22.12 kararı): kol 'veli_ek' | 'ogr_ek'; iz 'veli_ayar' | 'ogr_ayar'. Aşağıda.
      dosyaVer(ad, metin, tur) → Promise<'paylasildi'|'indirildi'|'vazgecildi'>
                                                Dosyayı paylaşma penceresiyle verir (kişi kendi e-postasını, bulut klasörünü, belleğini seçer); desteklenmiyorsa indirir.
+                                               Tarayıcı .json dosyasını paylaşmıyorsa aynı içerik .txt adıyla (text/plain) paylaşılır: yedek YÜKLEYEN pencere .txt'yi de
+                                               kabul etmelidir (kabul: '.json,.txt,application/json,text/plain'). 'indirildi' dönerse dosya BU CİHAZA inmiştir; çağıran söyler.
      ortakCihazSor({rol, onay, yedekVer, kilitKur, okul}) → Promise<'hayir'|'evet'|'okul'|null>
                                                "Bu cihazı başkası da kullanıyor mu?" · önce yedek, sonra kilit. Sorulduğunu ÇAĞIRAN saklar (ek kayıt).
                                                onay: az önceki kaydın onay cümlesi (ör. "Özet bu cihaza kaydedildi."); pencerenin ilk satırında yazılır, çünkü
@@ -191,18 +193,20 @@
   O.dosyaVer = function (ad, metin, tur) {
     var n = w.navigator || {}, dosya = null;
     tur = tur || 'application/json';
-    try {
-      if (n.share && n.canShare && typeof w.File === 'function') { dosya = new w.File([metin], ad, { type: tur }); if (!n.canShare({ files: [dosya] })) dosya = null; }
-    } catch (e) { dosya = null; }
+    /* Bazı tarayıcılar (Android'de Chrome) .json dosyasını paylaşmaz, düz metni paylaşır: aynı içerik .txt adıyla denenir (gerçek cihazda ölçülmedi). */
+    function dene(a, t) { try { var d = new w.File([metin], a, { type: t }); return n.canShare({ files: [d] }) ? d : null; } catch (e) { return null; } }
+    if (n.share && n.canShare && typeof w.File === 'function') dosya = dene(ad, tur) || (/\.json$/i.test(ad) ? dene(ad.replace(/\.json$/i, '.txt'), 'text/plain') : null);
     if (!dosya) { ui.dosyaIndir(ad, metin, tur); return Promise.resolve('indirildi'); }
-    return n.share({ files: [dosya], title: ad }).then(function () { return 'paylasildi'; }, function (e) {
+    return n.share({ files: [dosya], title: dosya.name || ad }).then(function () { return 'paylasildi'; }, function (e) {
       if (e && e.name === 'AbortError') return 'vazgecildi';
       ui.dosyaIndir(ad, metin, tur); return 'indirildi';
     });
   };
 
   /* ---------- ortak cihaz sorusu: önce yedek, sonra kilit (P13) ----------
-     s.yedekVer(): yedeği verir → Promise<'paylasildi'|'indirildi'|'vazgecildi'> · s.kilitKur(): 4 haneli şifre penceresini açar
+     s.yedekVer(): yedeği verir → Promise<'paylasildi'|'indirildi'|'vazgecildi'|'alinamadi'> (alinamadi: kayıtlar açılamadı, yedek üretilemedi)
+     s.kilitKur(): 4 haneli şifre penceresini açar. "Evet, aldım: kilidi kur" yalnız dosya gerçekten verildiyse ('paylasildi' | 'indirildi') çıkar;
+     verilmediyse ana düğme "Yeniden ver"dir ve yedeksiz kilit ancak risk cümlesi görülerek kurulur.
      s.okul: { yedek(), sil() } yalnız öğretmende: okulun ortak bilgisayarında kilit ÖNERİLMEZ (kilit kayıtları şifrelemez, yedeği de korumaz). */
   O.ortakCihazSor = function (s) {
     s = s || {};
@@ -210,22 +214,34 @@
     function kilit() { A.kapat(); if (s.kilitKur) setTimeout(s.kilitKur, 120); }
     function ver(sonra) { Promise.resolve(s.yedekVer ? s.yedekVer() : 'vazgecildi').then(sonra, function () { sonra('vazgecildi'); }); }
     function aldinizMi(sonuc) {
+      if (sonuc === 'alinamadi') {
+        A.goster({ baslik: 'Yedek alınamadı',
+          icerik: [el('p', { role: 'status' }, 'Kayıtlarınız şu an açılamadı; alınacak yedek eksik olurdu. Sayfayı yenileyip yeniden deneyin.')],
+          eylemler: [{ ad: 'Yedeksiz kilit kur', tikla: yedeksiz }, { ad: 'Kapat', tur: 'ana', tikla: function () { A.kapat(); } }] });
+        return;
+      }
+      if (sonuc !== 'paylasildi' && sonuc !== 'indirildi') {   // paylaşma penceresi kapatıldı: "aldım" denemez
+        A.goster({ baslik: 'Dosya verilmedi',
+          icerik: [el('p', { role: 'status' }, 'Paylaşma penceresi kapandı; yedek dosyası alınmadı.')],
+          eylemler: [{ ad: 'Yedeksiz kilit kur', tikla: yedeksiz }, { ad: 'Yeniden ver', tur: 'ana', tikla: function () { ver(aldinizMi); } }] });
+        return;
+      }
       A.goster({ baslik: 'Dosyayı kendinize aldınız mı?',
-        icerik: [
-          sonuc === 'vazgecildi' ? el('p', { role: 'status' }, 'Dosya verilmedi.') : null,
-          el('p', 'Kendi belleğiniz, e-postanız ya da bulut klasörünüz olabilir.'),
-          el('p', 'Bu cihazın İndirilenler klasörüne indiyse oradan silmeyi unutmayın.')],
+        icerik: sonuc === 'indirildi'
+          ? [el('p', { role: 'status' }, el('b', 'Dosya bu cihazın İndirilenler klasörüne indi.'), ' Kendi belleğinize, e-postanıza ya da bulut klasörünüze aldıktan sonra oradan silin.')]
+          : [el('p', 'Kendi belleğiniz, e-postanız ya da bulut klasörünüz olabilir.'),
+            el('p', 'Bu cihazdaki bir klasöre kaydettiyseniz kendinize aldıktan sonra oradan silin.')],
         eylemler: [{ ad: 'Hayır, yeniden ver', tikla: function () { ver(aldinizMi); } }, { ad: 'Evet, aldım: kilidi kur', tur: 'ana', tikla: kilit }] });
     }
     function yedeksiz() {
       A.goster({ baslik: 'Yedeksiz kilit',
-        icerik: [el('p', 'Yedek almadan kilit kurarsanız ve şifreyi unutursanız açma kodunuz ya da 7 günlük bekleme dışında yol kalmaz; kayıtları silerek açarsanız geri gelmez.')],
+        icerik: [el('p', 'Şifreyi unutursanız açma kodunuzla hemen, kodunuz yoksa 7 gün bekleyerek yeni şifre koyarsınız; kayıtlarınız durur. Kayıtları silerek açarsanız yedek olmadan geri gelmez.')],
         eylemler: [{ ad: 'Vazgeç', tikla: onceYedek }, { ad: 'Yine de kur', tur: 'ana', tikla: kilit }] });
     }
     function onceYedek() {
       A.goster({ baslik: 'Önce yedek, sonra kilit',
         icerik: [
-          el('p', 'Kilit, sayfayı 4 haneli şifreyle kapatır. Şifreyi unutursanız açma kodunuzla ya da 7 gün bekleyerek yeni şifre koyarsınız; beklemeden açmanın tek yolu kayıtları silmektir ve silinen kayıtlar yalnız yedek dosyasından döner.'),
+          el('p', 'Kilit, sayfayı 4 haneli şifreyle kapatır. Kurunca size bir açma kodu önerilir; şifreyi unutursanız bu kodla hemen, kodunuz yoksa 7 gün bekleyerek yeni şifre koyarsınız. Kayıtları silerseniz yalnız yedek dosyasından döner.'),
           el('p', el('b', 'Yedek dosyası şifreli değildir; bu cihazı kullanan herkes açabilir.'), ' Dosyayı kendi belleğinize ya da kendinize alın, sonra buradan silin.')],
         eylemler: [{ ad: 'Şimdi değil', tur: 'sade', tikla: function () { A.kapat(); } }, { ad: 'Yedeksiz kilit kur', tikla: yedeksiz }, { ad: 'Yedek al ve kilit kur', tur: 'ana', tikla: function () { ver(aldinizMi); } }] });
     }

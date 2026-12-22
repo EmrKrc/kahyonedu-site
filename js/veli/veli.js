@@ -1102,18 +1102,19 @@
       } }] });
   }
   /* Yedek dosyasının adı ve metni. Yalnız veli kayıtları: aynı tarayıcıyı kullanan öğrencinin notları ve kayıtları velinin dosyasına girmez. */
-  function yedekMetni() {
-    if (!V.kalici && V.oncedenVar) { ui.bildir('Kayıtlarınız şu an açılamadı; alacağınız yedek eksik olurdu. Sayfayı yenileyip yeniden deneyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { window.location.reload(); } } }); return null; }
+  function yedekMetni(sessiz) {
+    if (!V.kalici && V.oncedenVar) { if (!sessiz) ui.bildir('Kayıtlarınız şu an açılamadı; alacağınız yedek eksik olurdu. Sayfayı yenileyip yeniden deneyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { window.location.reload(); } } }); return null; }
     var y = V.disaAktar(), veri = {};
     ['veli_ogrenciler', 'veli_ayar', 'veli_ek'].forEach(function (ad) { if (y.veri && y.veri[ad] !== undefined) veri[ad] = y.veri[ad]; });
     y.veri = veri; y.kapsam = 'veli';
     return { ad: 'kahyon-veli-yedek-' + T.bugun() + '.json', metin: JSON.stringify(y) };
   }
   /* Ortak cihazda yedek (P13): cihaz destekliyorsa dosya paylaşma penceresiyle verilir (kişi kendi e-postasını, bulut klasörünü ya da belleğini seçer;
-     ortak cihazın İndirilenler klasörüne düşmez), desteklemiyorsa iner. Promise<'paylasildi'|'indirildi'|'vazgecildi'> */
+     ortak cihazın İndirilenler klasörüne düşmez), desteklemiyorsa iner. Promise<'paylasildi'|'indirildi'|'vazgecildi'|'alinamadi'>
+     alinamadi: kayıtlar açılamadı; nedenini soran pencere kendi içinde yazar (arkadaki şerit okunamazdı). */
   function yedekVer() {
-    var d = yedekMetni(), OR = CM.ortakRol, soz;
-    if (!d) return Promise.resolve('vazgecildi');
+    var d = yedekMetni(true), OR = CM.ortakRol, soz;
+    if (!d) return Promise.resolve('alinamadi');
     if (OR && OR.dosyaVer) soz = OR.dosyaVer(d.ad, d.metin, 'application/json');
     else { ui.dosyaIndir(d.ad, d.metin, 'application/json'); soz = Promise.resolve('indirildi'); }
     return soz.then(function (s) { if (s !== 'vazgecildi') V.ic('veliSonYedek', T.bugun()); return s; });
@@ -1158,7 +1159,7 @@
     a.oneriler = L.slice(-30);
   }
   function yedekYukle() {
-    ui.dosyaSec({ kabul: '.json,application/json' }).then(function (d) {
+    ui.dosyaSec({ kabul: '.json,.txt,application/json,text/plain' }).then(function (d) {   // .txt: paylaşma penceresi .json'u kabul etmeyen tarayıcıda yedek bu adla verilir (ortakrol.js dosyaVer)
       if (!d) return;
       var n, gelenler, eklenen = 0, kart = 0, hitap = '', yerYok = false;
       if (typeof d.metin !== 'string' || d.metin.length > 20000000) { ui.bildir('Bu dosya çok büyük; bir veli yedeği olmayabilir.', { tur: 'uyari', sure: 0 }); return; }
