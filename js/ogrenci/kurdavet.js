@@ -225,6 +225,7 @@
     /* Deneme için: CM.kurDavet.goster('ios'|'istem'|'genel'|'masaustuFirefox'): kartı koşulsuz gösterir, kayıt tutmaz. */
     goster: function (t) { var k = goster(t || tur()); k.setAttribute('data-zorla', '1'); return k; },
     kapat: function () { kapat(false); },
-    durum: oku, tetikle: tetikle
+    durum: oku, tetikle: tetikle,
+    icerik: icerik   // aynı anlatım, kurulumdan önce de gösterilir (kabuk.js sinavOnce, w063)
   };
 })();

@@ -50,7 +50,7 @@
   /* ---------- saf karar (ana ekrandaki uygulamanın kök sayfası) ----------
      d = {ornek, bagla, is, masaIstendi, kurulu, rol, onay, oturum, oturumYazilir, profil, kalici, masa, veli, ogretmen}
        onay: bu oturumda masa bilerek seçildi (masa henüz kurulmadı): rol sorusu ve "Kendi masanız" yeniden sorulmaz, yönlenme yapılmaz
-       is: adres iş taşıyor (#p= #odev= #oneri= #bagla= #ver= #tasi= ?tanitim ?karsilama ?sinav ?ornek) · masaIstendi: adreste ?masa vardı
+       is: adres iş taşıyor (#p= #odev= #oneri= #bagla= #ver= #tasi= ?tanitim ?karsilama ?ornek ve bilinen bir sınavla ?sinav=) · masaIstendi: adreste ?masa vardı
        masa / veli / ogretmen: temel depodaki kayıtlardan (masa === undefined → henüz okunmadı)
      →  'yok'            hiçbir şey yapma (bugünkü yol: kapı ya da şifre ekranı)
         'yon:veli|ogretmen'   o sayfaya yönlen (oturumda bir kez)
@@ -81,7 +81,15 @@
 
   /* ---------- adres: sayfa yüklenirken, başka hiçbir kod adresi temizlemeden önce okunur ---------- */
   var q0 = String(w.location.search || ''), h0 = String(w.location.hash || '');
-  var isGeldi = /^#(p|odev|oneri|bagla|ver|tasi)=/.test(h0) || /[?&](tanitim|karsilama|sinav|ornek)(?:[=&]|$)/.test(q0);
+  /* '?sinav=<kod>' (23.12, w063): sınav sayfasındaki "… masamı kur" düğmesi. Yalnız sekiz bilinen kod iş sayılır; başka değer (?sinav=abc) normal açılıştır.
+     Seçili gelecek sınav yalnız bu oturumda tutulur (sessionStorage 'cm-sinav-istek'); kayıt değildir, yalnız masası olmayan cihazda yazılır, kurulum bitince silinir. */
+  var SINAVLAR = ['kpss', 'yks', 'lgs', 'ales', 'dgs', 'yds', 'ags', 'msu'], ISTEK = 'cm-sinav-istek', istekBellek = null;
+  function sinavOku(q) { var m = /[?&]sinav=([^&#]*)/.exec(String(q || '')), k = m ? m[1].toLowerCase() : ''; return SINAVLAR.indexOf(k) >= 0 ? k : null; }
+  function istekAl() { var v = istekBellek; if (!v) { try { v = w.sessionStorage.getItem(ISTEK); } catch (e) { v = null; } } return SINAVLAR.indexOf(v) >= 0 ? v : null; }
+  function istekYaz(k) { if (SINAVLAR.indexOf(k) < 0) return; istekBellek = k; try { w.sessionStorage.setItem(ISTEK, k); } catch (e) { /* yalnız bellekte kalır */ } }
+  function istekSil() { istekBellek = null; try { w.sessionStorage.removeItem(ISTEK); } catch (e) { /* yok say */ } }
+  var sinavGeldi = alt ? null : sinavOku(q0);
+  var isGeldi = /^#(p|odev|oneri|bagla|ver|tasi)=/.test(h0) || /[?&](tanitim|karsilama|ornek)(?:[=&]|$)/.test(q0) || !!sinavGeldi;
   var masaIstendi = false, yonleniyor = false;
   function durum(ek) {
     var s = { ornek: !!CM.ornekKip, bagla: false, is: isGeldi, masaIstendi: masaIstendi, kurulu: kurulu(), rol: al(), onay: onayVar(), oturum: oturumVar(), oturumYazilir: oturumYazilir(), profil: profilVar() };
@@ -99,7 +107,8 @@
     ANAHTAR: ANAHTAR, burasi: BURASI, AD: AD,
     al: al, yaz: yaz, kurulu: kurulu, profilVar: profilVar, karar: karar, durum: durum, yonlen: yonlen,
     oturum: { var: oturumVar, yaz: oturumYaz }, masaOnay: { var: onayVar, yaz: onayYaz }, adsizOnay: false,
-    isGeldi: isGeldi, masaIstendi: false, yonleniyor: false
+    isGeldi: isGeldi, masaIstendi: false, yonleniyor: false,
+    sinavIstendi: sinavGeldi, sinavOku: sinavOku, sinavIstek: { al: istekAl, yaz: istekYaz, sil: istekSil }
   };
 
   if (!alt && !CM.ornekKip) {
@@ -115,6 +124,28 @@
   function masaVar() { var V = CM.veri; try { return profilVar() || !!(V && V.masaVar && V.masaVar()); } catch (e) { return profilVar(); } }
   function kayitVar(rol) { var L; try { L = CM.veri.al(rol === 'veli' ? 'veli_ogrenciler' : 'ogr_siniflar', []); } catch (e) { L = []; } return Array.isArray(L) && L.length > 0; }
   R.masaVar = masaVar; R.kayitVar = kayitVar;
+
+  /* ---------- '?sinav=<kod>' ile gelen kişi (w063) ---------- → Promise<'yok' | 'var' | 'yeni'>
+     'var': cihazda profil ya da masa var (ya da kayıtlar okunamadı). HİÇBİR ŞEY yazılmaz: sınav, kayıt, seçili profil, rol olduğu gibi kalır; kişi kendi masasını açar.
+     'yeni': cihazda masa yok. Sınav bu oturum için not edilir, kurulum o sınav seçili açılır (ilkgun.js). Veli ya da öğretmen rolü/kaydı olan cihazda masa onayı
+             YAZILMAZ: "Kendi masanız" sorusu kapıda aynen sorulur (kisi.js masaKorumasi). 'masa' işareti masa gerçekten kurulunca yazılır (kisi.js).
+     Ad adresten iş bitince silinir: yenilemede yeniden işlemez. o.bagla: karekodla gelindi, sınav adresi işlenmez. */
+  function sinavIsle(o) {
+    var kod = sinavGeldi, V = CM.veri; o = o || {};
+    if (!kod || alt || CM.ornekKip || o.bagla || R.sinavIslendi) return Promise.resolve('yok');
+    R.sinavIslendi = true;
+    try { w.history.replaceState(null, '', w.location.pathname + String(w.location.search || '').replace(/([?&])sinav(=[^&]*)?(&|$)/, '$1').replace(/[?&]$/, '') + String(w.location.hash || '')); } catch (e) { /* adres olduğu gibi kalır */ }
+    if (profilVar() || !V || !V.hazirla) return Promise.resolve('var');
+    return Promise.resolve(V.hazirla()).then(function () {
+      if (V.kalici === false || V.masaVar()) return 'var';
+      istekYaz(kod);
+      try { w.localStorage.setItem('cm2_karsilama_cihaz', '1'); } catch (e) { /* özel gezinme */ }   // tanıtım araya girmedi: ana ekrandaki uygulamada da sonradan kendiliğinden açılmaz
+      var r = al();
+      if (!(r === 'veli' || r === 'ogretmen' || kayitVar('veli') || kayitVar('ogretmen'))) onayYaz();
+      return 'yeni';
+    }, function () { return 'var'; });
+  }
+  R.sinavIsle = sinavIsle; R.sinavIslendi = false;
 
   /* ---------- geçişler ---------- */
   function git(adres, degistir) { try { if (degistir) w.location.replace(adres); else w.location.href = adres; } catch (e) { w.location.href = adres; } }

@@ -105,8 +105,11 @@
   }
 
   /* ---------- sınav seçici ---------- */
-  function sinavSecici(t, degisti) {
-    var kok = el('div', { class: 'yigin genis' });
+  /* o.istek (w063): sınav sayfasındaki "… masamı kur" düğmesinden gelen sekiz koddan biri. Yalnız sınavı seçilmemiş taslakta işler: sınav seçili gelir;
+     'kpss'te yalnız dört düzey sorulur ("Başka bir sınav seç" bütün listeyi açar). o.kpss(acik): başlık buna göre yazılır. Ayarlar bu seçeneği vermez. */
+  function sinavSecici(t, degisti, o) {
+    var kok = el('div', { class: 'yigin genis' }), istek = o && o.istek ? o.istek : null, kpss = false;
+    function kpssYaz(v) { kpss = v; if (o && o.kpss) o.kpss(v); }
     function ciz(odakKod) {
       ui.bosalt(kok);
       if (!CM.sinav.hazir) {
@@ -116,8 +119,14 @@
         ], 'uyari'));
         return;
       }
-      var liste = el('div', { class: 'secenekler iki', role: 'group', 'aria-label': 'Sınavlar' });
+      if (istek) {
+        if (!t.program) { if (istek === 'kpss') kpssYaz(true); else if (CM.sinav.program(istek)) t.program = istek; }
+        istek = null;
+      }
+      if (kpss && t.program) kpssYaz(false);
+      var liste = el('div', { class: 'secenekler iki', role: 'group', 'aria-label': kpss ? 'KPSS düzeyleri' : 'Sınavlar' });
       CM.sinav.siraliProgramlar().forEach(function (p) {
+        if (kpss && p.kod.indexOf('kpss-') !== 0) return;
         var b = secenek(p.kisaAd || p.ad, p.kisaAd && p.ad !== p.kisaAd ? p.ad : null, t.program === p.kod, function () {
           if (t.program !== p.kod) { t.program = p.kod; t.alan = null; t.brans = null; t.bransDurum = null; t.dilAlani = null; t.alanTestleri = []; t.sinavTarihi = null; }
           ciz(p.kod); if (degisti) degisti();
@@ -126,6 +135,7 @@
         liste.appendChild(b);
       });
       kok.appendChild(liste);
+      if (kpss) kok.appendChild(el('div', ui.dugme('Başka bir sınav seç', { tur: 'sade', tikla: function () { kpssYaz(false); ciz(); var ilk = kok.querySelector('button[data-kod]'); if (ilk) ilk.focus({ preventScroll: true }); } })));
       var p = CM.sinav.program(t.program);
       if (p) {
         var alt = el('div', { class: 'yigin', 'aria-live': 'polite' });
@@ -395,9 +405,10 @@
     }
     var ADIM = [
       function () {
-        return [el('h2', { tabindex: '-1' }, 'Hangi sınava hazırlanıyorsun?'),
+        var SORU = 'Hangi sınava hazırlanıyorsun?', bas = el('h2', { tabindex: '-1' }, SORU);
+        return [bas,
           el('p', 'Dersler ve konular sınavına göre gelir. Kayıtların senin cihazlarında kalır.'),
-          sinavSecici(t),
+          sinavSecici(t, null, { istek: CM.rol && CM.rol.sinavIstek ? CM.rol.sinavIstek.al() : null, kpss: function (acik) { bas.textContent = acik ? 'KPSS’de hangi düzeye hazırlanıyorsun?' : SORU; } }),
           yasSorusu()];
       },
       function () {
@@ -438,6 +449,7 @@
       var b = govde.querySelector('h2'); if (b) { try { b.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
     }
     function bitir(bes) {
+      if (CM.rol && CM.rol.sinavIstek) CM.rol.sinavIstek.sil();   // sınav sayfasından gelen seçim bir kez kullanılır (w063)
       kaydet(t).then(function () {
         // Bugün ekranının görünümü: bir kez yazılır (seçilmediyse sade); ayarlar.bugunKarar kabuk.js'in kararıyla aynı alan.
         return CM.veri.degistir('ayarlar', function (a) { a.bugunKarar = 1; a.bugunSecim = 1; a.bugunTumu = gorunum === 'tum'; delete a.bugunEski; }, {});

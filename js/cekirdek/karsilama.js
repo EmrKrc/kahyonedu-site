@@ -334,7 +334,7 @@
   }
   function icDigerAd(ort) { return ort.ios ? '“Safari’de aç”' : '“Chrome’da aç”'; }
   var IC_ANAHTAR = 'cm-ic-serit', icKapandi = false;
-  function icSerit(ort, kopyaAdres) {
+  function icSerit(ort, kopyaAdres, kapatsiz) {   // kapatsiz: pencere içinde kullanılır (kabuk.js, '?sinav' ile gelen yeni masa); kapatma düğmesi çizilmez
     try { if (window.sessionStorage.getItem(IC_ANAHTAR) === '1') icKapandi = true; } catch (e) { /* yok say */ }
     if (!ort || !ort.ic || icKapandi) return null;
     var durum = el('p', { class: 'ks-ic-alt', role: 'status' });   // kopyalayınca dolar
@@ -342,7 +342,7 @@
     var kapa = el('button', { type: 'button', class: 'ks-ic-kapat', 'aria-label': 'Bu öneriyi kapat' });
     kapa.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     var serit = el('aside', { class: 'ks-ic-serit', 'aria-label': 'Tarayıcıda açma önerisi' },
-      el('p', { class: 'ks-ic-ana' }, el('b', null, 'En rahat hâli tarayıcıda: '), icTarif(ort) + ' ya da ' + icDigerAd(ort) + '.'), durum, kp, kapa);
+      el('p', { class: 'ks-ic-ana' }, el('b', null, 'En rahat hâli tarayıcıda: '), icTarif(ort) + ' ya da ' + icDigerAd(ort) + '.'), durum, kp, kapatsiz ? null : kapa);
     kp.addEventListener('click', function () {
       kopyala(kopyaAdres).then(function (ok) {
         durum.textContent = ok ? 'Adres kopyalandı. Tarayıcını aç, adres çubuğuna yapıştır.' : 'Kopyalanamadı. Tarayıcını açıp şu adresi yaz: ' + kopyaAdres.replace(/^https?:\/\//, '').replace(/\/$/, '');
@@ -399,7 +399,7 @@
     if (o.baglanti) kap.appendChild(el('p', { class: 'ks-yk-git' }, el('a', { class: 'ks-dis', href: (CM.KOK || '') + 'nasil/#yukle' }, 'Bu anlatımı ayrı sayfada aç')));
     return kap;
   }
-  CM.karsilama.yukleCiz = yukleCiz;
+  CM.karsilama.yukleCiz = yukleCiz; CM.karsilama.icSerit = icSerit;
 
 
   /* Pencere saate duyarlıdır (cihazın yerel saati): sabah 06–11, gündüz 11–17, akşam 17–20, gece 20–06. */

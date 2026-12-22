@@ -540,6 +540,7 @@
          tanıtımı yeniden görmesin diye ayrıca cihaz geneli işaret tutulur (12.12, başkan: profil seçince tanıtım açılıyordu). */
       var cihazGordu = false; try { cihazGordu = window.localStorage.getItem('cm2_karsilama_cihaz') === '1' || /"karsilamaOgrenci2"\s*:\s*[^n]/.test(window.localStorage.getItem('cm2_hizli') || ''); } catch (e) { /* özel gezinme */ }
       if (onTanitim) return null;                                                     // tanıtım profil seçiminden önce zaten gösterildi
+      if (sinavGel) return null;                                                      // sınav sayfasından gelindi: tanıtım araya girmez (w063)
       if (baglaGeldi) return null;                                                    // karekodla gelen önce onay sorusunu görür
       if (!CM.karsilama || (!inceleme && !tek && (cihazGordu || h.al('karsilamaOgrenci2', null)))) return null;
       return CM.veri.hazirla().then(function () {
@@ -560,8 +561,12 @@
     var onTanitim = false;
     var baglaGeldi = !!(CM.esitle && CM.esitle.bekleyenVar && CM.esitle.bekleyenVar());   // karekod bağlantısıyla geldi
     var onceki = Promise.resolve();
+    /* '?sinav=<kod>' (23.12, w063): sınav sayfasındaki "… masamı kur". Tanıtım ve rol sorusu araya girmez. Masası olan kişide hiçbir şey değişmez, kendi masası açılır;
+       masası olmayanda kurulum o sınav seçili açılır (js/cekirdek/rol.js sinavIsle, js/ogrenci/ilkgun.js). ?tanitim ile birlikte gelirse tanıtım açılır, sınav adresi işlenmez. */
+    var sinavGel = !!(CM.rol && CM.rol.sinavIstendi) && !CM.ornekKip && !baglaGeldi && !/[?&]tanitim\b/.test(location.search);
     (function () {
       var q = location.search, sm = /[?&]tanitim=([a-z]+)/.exec(q);
+      if (sinavGel) { try { window.sessionStorage.setItem('cm-tanitim-oturum', '1'); window.sessionStorage.removeItem('cm-tanitim-sayfa'); } catch (e) { /* yok say */ } return; }   // yenileyince de tanıtım çıkmaz
       /* Tarayıcıdan (ana ekrana eklenmemiş) açan herkes, her yeni oturumda önce tanıtım ana sayfasını görür; ana ekrandaki uygulama doğrudan açılır.
          Aynı oturumda yenileyince tekrar çıkmaz (13.12 başkan: "Google'dan açınca ana sayfa gelsin, masama geç deyince profilim"). */
       var uygulama = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
@@ -625,7 +630,24 @@
       }
       return uygula(R.karar(s));
     }
-    if (!onTanitim) onceki = Promise.resolve().then(rolKarari);
+    /* Yeni masa kurulmadan ÖNCE (w063): uygulama içi pencerede (Instagram vb.) tarayıcıya yönlendirme, tanıtımdaki şeridin aynısıyla; orada kurulan masa tarayıcıya geçmez.
+       iPhone ve iPad tarayıcısında ana ekrana ekleme, davet kartının aynı anlatımıyla (kurdavet.js): ana ekrandaki uygulamanın kayıt alanı ayrı olabilir. */
+    function sinavOnce() {
+      var o = {}, icerik = null, baslik = '';
+      try { o = CM.ortam ? CM.ortam() : {}; } catch (e) { o = {}; }
+      if (o.kurulu) return null;
+      if (o.ic) {
+        var serit = CM.karsilama && CM.karsilama.icSerit ? CM.karsilama.icSerit(o, window.location.origin + window.location.pathname + '?sinav=' + CM.rol.sinavIstendi, true) : null;
+        if (serit) { baslik = 'Önce tarayıcıda aç'; icerik = [serit, el('p', 'Bu pencerede kurduğun masa tarayıcına geçmez.')]; }
+      } else if (o.ios && CM.kurDavet && CM.kurDavet.icerik) { baslik = 'Masanı ana ekrana ekle'; icerik = CM.kurDavet.icerik('ios', false); }
+      if (!icerik) return null;
+      return ui.pencere({ baslik: baslik, kapatilabilir: false, icerik: icerik, eylemler: [{ ad: 'Burada devam et', tur: 'ikinci', deger: true }] }).bitti;
+    }
+    function sinavKarari() {
+      if (!sinavGel) return null;
+      return CM.rol.sinavIsle({ bagla: baglaGeldi }).then(function (s) { return s === 'yeni' ? sinavOnce() : null; });
+    }
+    if (!onTanitim) onceki = Promise.resolve().then(sinavKarari).then(rolKarari);
     if (!onTanitim && CM.renk && CM.renk.site) CM.renk.site(false);   // tanıtım açılmıyor: masa kendi renginde
     /* Oturum işareti KARARDAN SONRA, kapı çizilmeden hemen önce yazılır (22.12): kök sayfa bu oturumda yönlenmeden masaya geçiyor (#odev=, #oneri=, #bagla=, ?tanitim, kapı).
        Rolü veli ya da öğretmen olan cihazda masadaki kişi "Çıkış"ta, yenilemede, otomatik kilitte veli sayfasına atılmaz. Karardan önce yazılsaydı eski kullanıcı göçünün yönlenmesi bozulurdu. */
