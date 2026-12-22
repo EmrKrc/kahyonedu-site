@@ -159,10 +159,13 @@
         'Bu hatırlatma için Masadayım bildirim göndermez ve bu dosyayla ilgili hiçbir şey kaydetmez. Planı değiştirirsen dosyayı yeniden indirirsin; olaylar aynı kimlikle güncellenir.'
       ] },
       { ad: 'Cihazlarım (telefon, tablet, bilgisayar)', m: [
-        'İsteğe bağlıdır. Ayarlar › Cihazlarım › “Cihaz bağla”. Bir kez bağlarsın; sana bir bağlantı kodu ve karekod gösterilir.',
-        'Öbür cihazında masayı aç, “Başka cihazımdaki masamı getir”i seç; karekodu okut ya da kodu yaz. Kayıtlar birleşir, hiçbiri silinmez. Kaç cihazın varsa hepsi aynı kodla bağlanır; sonra kendiliğinden aynı kalır, düğmeye basmazsın.',
-        'Kayıtların cihazında kilitlenip öyle gönderilir. Kilidin anahtarı bağlantı kodundadır ve yalnız sende durur; biz içini okuyamayız. Kodu kaybedersen biz de açamayız: bir kâğıda yazıp sakla, kimseye gösterme.',
-        'Biri sana “sınıfa katıl” ya da başka bir nedenle bağlantı kodu gönderirse kabul etme: kabul edersen o kişi bütün kayıtlarını görür. Öğretmenin bu kodu istemez. Masa bu yüzden kodun kendi cihazında yazdığını işaretlemeni ister.',
+        'İsteğe bağlıdır. Kayıtlarının olduğu cihazda Ayarlar › Cihazlarım › “Cihaz bağla”ya bas, “Bu cihazda”yı seç. Kurtarma kodun çıkar; kâğıda yaz.',
+        'Yeni cihazında Masadayım’ı aç, “Başka cihazımdaki masamı getir”i seç; ekranda bir karekod çıkar.',
+        'Kayıtlarının olduğu cihazda “Yeni cihazını bağla” penceresindeki “Kamerayla okut” ile bu karekodu okut. Telefonun kendi Kamera uygulamasını kullanma. Kameran yoksa “Kodu elle yaz”a bas. Kod 5 dakika geçerlidir.',
+        'Kayıtlar birleşir, hiçbiri silinmez. Bütün cihazlarını aynı yolla bağlarsın; sonra kendiliğinden aynı kalırlar, düğmeye basmazsın.',
+        'Kayıtların cihazında kilitlenip öyle gönderilir. Kilidin anahtarı kurtarma kodundadır ve yalnız sende durur; biz içini okuyamayız. Kodu kaybedersen biz de açamayız: yalnız kâğıda yazıp sakla, fotoğrafını çekme, kimseye gösterme.',
+        'Biri sana “sınıfa katıl” ya da başka bir nedenle böyle bir kod gönderirse kabul etme: o kişi bütün kayıtlarını görür ve değiştirebilir. Öğretmenin bu kodu istemez. Masa bu yüzden bağlanmadan önce hangi masaya bağlanacağını gösterir ve kodun senin olduğunu işaretlemeni ister.',
+        'Masana yeni bir cihaz bağlanınca öbür cihazlarında Bugün ekranında bir kart çıkar. Sen bağlamadıysan karttaki düğmeyle bağlantıyı kesersin: kodun yenilenir, öbür cihazların bağı kopar, kayıtların bu cihazda kalır.',
         'Eşitleme için masanın 4 haneli şifresi olmalı; şifresiz masada önce “Masanı şifreyle koru” açılır. Kodu göstermek ve bağlantıyı kapatmak da şifre ister.',
         '18 yaşından küçüksen cihazlarını velinle birlikte bağlarsın.',
         'Soru fotoğrafların, ders programın, profil resmin ve görünüm ayarların da taşınır. Aynı şeyi iki cihazda değiştirdiysen en son değiştirdiğin geçerlidir. Aynı günün planını iki cihazda internetsizken değiştirdiysen hiçbir çalışma kaybolmaz: ikisi de görünür, fazlasını silersin. Yalnız “Veri tasarrufu” cihaza özgü kalır. Kilitli kutu sınırlı olduğu için çok sayıda fotoğrafta en eski çözülmüş soruların fotoğrafları yalnız çekildiği cihazda kalır; masa bunu Cihazlarım kartında yazar. Bağlantıyı kapatınca sunucudaki kilitli kopya silinir; kayıtların cihazlarında kalır.'
@@ -361,7 +364,7 @@
         'Kayıtlar eski cihazda kalır; yeni cihaza kendiliğinden geçmez.',
         'Eski cihazda Ayarlar › Verin › “Yedek al” ile dosyayı indirip kendine gönder.',
         'Yeni cihazda Masadayım’ı açıp “Yedekten geri yükle” ile dosyayı seç.',
-        'Cihazların bağlıysa yedeğe gerek kalmaz: yeni cihazda “Başka cihazımdaki masamı getir” ile bağlantı kodunu okutursun. Soru fotoğraflarının küçültülmüş kopyası da gelir (yer sınırına sığanlar).'
+        'Cihazların bağlıysa yedeğe gerek kalmaz: yeni cihazda “Başka cihazımdaki masamı getir”i seçer, çıkan karekodu eski cihazınla okutursun. Soru fotoğraflarının küçültülmüş kopyası da gelir (yer sınırına sığanlar).'
       ] },
       { ad: 'İnternet yoksa çalışır mı?', m: [
         'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. Masanın dosyaları sıkıştırılmış hâliyle toplam yaklaşık 1,5 MB tutar; tarayıcı bunları ilk açılışta, internetsiz açılış için cihaza kaydeder. Yeni bir sürüm yayımlanınca değişen dosyalar arka planda bir kez yeniden iner.',

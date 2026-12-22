@@ -458,6 +458,7 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 /* 20.12: telefonda hiçbir kart selamın üstüne çıkmaz. Sırası yazılmamış kart 11. sıraya düşer; zamanı gelen kartlar (mektup, karne, bugünün dersi) öndedir. Geniş ekran düzeni değişmez. */
 @media (max-width:767.98px){
   .bugun-kol > *{order:11}
+  .bugun .b-cihaz{order:1}
   .bugun .b-mektup{order:2}.bugun .b-karne,.bugun .b-disders{order:4}.bugun .b-pazar{order:7}.bugun .b-gecmis{order:13}.bugun .b-kpss-ilan{order:14}
 }
 /* S1 · sade görünüm satırı: selamın hemen altında, tek satır; dar ekranda düğme alta iner */
@@ -1213,6 +1214,28 @@ dialog.pencere.kur-ustu::backdrop{background:rgba(10,14,20,.3)}
 .cihaz-alt{font-size:.875rem;color:var(--yazi2,inherit)}
 .cihaz.bu .cihaz-alt{color:var(--vurgu,#5FC9A2);font-weight:600}
 .cihaz .dugme{flex:none}
+
+/* Cihaz bağlama pencereleri ve Bugün'deki cihaz kartı (22.12) */
+.es-adim{list-style:decimal;padding-left:1.5em;display:grid;gap:10px}
+.es-adim small{display:block;font-size:.875rem;color:var(--yazi2)}
+.es-qr{background:#fff;padding:8px;border-radius:12px;width:max-content;max-width:100%;margin:0 auto}
+.es-qr svg{display:block;max-width:100%;height:auto}
+@media (max-height:660px){.es-qr svg{width:160px}}   /* kısa ekranda karekodun tamamı kaydırmadan görünsün */
+.es-kod{font:600 1.25rem/1.6 ui-monospace,Consolas,monospace;letter-spacing:.04em;text-align:center}
+.es-kod span{display:inline-block}
+.es-kod.gizlendi{font:inherit;letter-spacing:normal}
+.es-bekle{font-weight:600;text-align:center}
+.es-sayac{text-align:center}
+.es-masa{overflow-wrap:anywhere}
+textarea.girdi.es-girdi{min-height:76px;resize:none;font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em}
+/* En az 44 px yazıdan gelir: satırın kendisine min-height verilirse pencere daralınca grid satırı 44 px'e iner, uzun yazı alttakinin üstüne biner. */
+.es-onay{display:flex;gap:12px;align-items:flex-start;padding:4px 0;cursor:pointer}
+.es-onay span{min-height:36px}
+.es-onay input{width:24px;height:24px;flex:none;margin:0}
+.es-video{width:100%;max-height:260px;border-radius:12px;background:#000}
+.es-ayri{border-top:1px solid var(--cizgi);padding-top:12px;display:grid;gap:8px}
+.b-cihaz-liste{display:grid;gap:8px}
+.b-cihaz-liste .ikincil{display:block}
 
 /* Kaydırma çubuğu belirip kaybolunca sayfa yana kaymasın (13.12) */
 html{scrollbar-gutter:stable}

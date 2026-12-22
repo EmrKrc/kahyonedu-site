@@ -220,7 +220,10 @@
       });
       function bitir(soz, metin, birlesti) {
         var haricOnce = V.mektupHaric();                         // "Mektuplarımı yedeğe koyma" bu cihazın seçimidir; dosyadaki ayar onu değiştirmesin
+        var bagli = !!(CM.esitle && CM.esitle.durum && CM.esitle.durum().acik), cihazOnce = V.al('cihazlar', null);   // bağlı cihazlar listesi şu anki bağa aittir; eski dosyadaki liste kopmuş bir cihazı "yeni bağlandı" gösterirdi
         return soz().then(function () {
+          return bagli && cihazOnce ? V.koy('cihazlar', cihazOnce) : null;
+        }).then(function () {
           return V.mektupHaric() !== haricOnce ? ayarKoy('mektupHaric', haricOnce) : null;
         }).then(function () {
           if (CM.esitle && CM.esitle.tabaniSifirla) CM.esitle.tabaniSifirla();       // eşitleme açıksa sonraki tur BİRLEŞTİRİR; yedekte olmayan kayıtlar diğer cihazlardan silinmez

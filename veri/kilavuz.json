@@ -200,7 +200,10 @@
           "ekran": "ayarlar"
         },
         {
-          "metin": "“Cihazlarım” bölümünden yeni cihaz bağla; karekodu diğer cihazla okut.",
+          "metin": "Yeni cihazında Masadayım’ı aç: “Başka cihazımdaki masamı getir”. Ekrana bir karekod gelir; 5 dakika geçerlidir."
+        },
+        {
+          "metin": "Bu cihazda “Cihazlarım” bölümünden “Yeni cihazını bağla”ya bas (ilk kez ise “Cihaz bağla”). Karekodu oradaki “Kamerayla okut” ile okut ya da kodu elle yaz. Telefonun kendi Kamera uygulamasını kullanma.",
           "ekran": "ayarlar",
           "hedef": "Cihazlarım"
         }
