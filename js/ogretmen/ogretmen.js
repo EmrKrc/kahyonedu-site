@@ -327,10 +327,14 @@
     var bugun = T.bugun();
     o.gorusme = { tarih: bugun };
     var satir = T.trTarih(bugun, { yil: true }) + ': Görüşüldü. ' + sn.nedenler.join(' ');
-    o.not = kirp2((o.not ? o.not + '\n' : '') + satir, 4000);
-    return yaz().then(function () { ui.bildir('İşaret kapatıldı; öğrenci notuna tarihle yazıldı.'); ciz(); });
+    /* Not 4.000 harfle sınırlı. Eskiden dolunca en eski satırlar sessizce kesiliyordu; artık öğretmenin yazdığı hiçbir şey silinmez (22.12). */
+    var yeni = (o.not ? o.not + '\n' : '') + satir, dolu = yeni.length > 4000;
+    if (!dolu) o.not = yeni;
+    return yaz().then(function () {
+      ui.bildir(dolu ? 'İşaret kapatıldı. Bu öğrencinin notu dolduğu için görüşme nota eklenemedi; notunuz olduğu gibi duruyor.' : 'İşaret kapatıldı; öğrenci notuna tarihle yazıldı.', dolu ? { tur: 'uyari', sure: 0 } : undefined);
+      ciz();
+    });
   }
-  function kirp2(x, n) { x = String(x || ''); return x.length > n ? x.slice(x.length - n) : x; }
 
   function kuralAciklama() {
     return ui.akordeon('Bu işaret nasıl hesaplanır?', el('ul', { class: 'ogr-madde' },
@@ -1614,6 +1618,7 @@
   /* ================= başlangıç ================= */
   function ilkAc(f) { if (CM.ogrKilit) CM.ogrKilit.acilinca(f); else f(); }
   function tumunuSil() { return Promise.all([V.koy(KOL, undefined), V.koy('ogr_ayar', undefined)]).then(function () { ic('ogrSonYedek', null); ic(SABLON_KOL, null); renkUygula(); }); }
+  CM.otoEngel = function () { return !!bekleyen || CM.ornekKip === true || /^#\/ornek/.test(window.location.hash || ''); };   // sınıf bekleyen özet ya da örnek gezisi varken yenilenmez
   function basla() {
     kap = document.getElementById('ogrKap');
     var bEl = document.getElementById('ogrBaslik'), yEl = ui.yardim ? ui.yardim('ogretmen') : null;
@@ -1627,6 +1632,7 @@
       swKur();
       if (CM.ogrKilit) CM.ogrKilit.baslat();
       ilkAc(function () { gelenOku(); ciz(); });
+      if (CM.olay) CM.olay.yay('acilis-bitti');
       window.addEventListener('hashchange', function () {
         if (CM.ogrKilit && CM.ogrKilit.kilitliMi()) {   // kilitliyken yeni özet açılmaz; kilit açılınca okunur
           if (P.adrestenOku()) CM.ogrKilit.acilinca(function () { gelenOku(); ciz(); });

@@ -87,7 +87,7 @@
      yedeğe ve eşitlemeye girmez (cm2_profiller ikisinde de yoktur). Doğrulama js/cekirdek/bio.js'te yereldir. */
   var P_KAYIT = 'cm2_profiller', P_SEC = 'cm2_aktif_profil', P_ACIK = 'cm2_acik_profil', P_HATA = 'cm2_pin_hata', P_BIO_HATA = 'cm2_bio_hata', BIO_SINIR = 5, TEMEL_ID = 'p1';
   var aktifId = null, secimCoz = null, secimSozu = Promise.resolve();
-  var SABIT_TEMEL = /\/(veli|ogretmen)\//.test(window.location.pathname || '');
+  var SABIT_TEMEL = /\/(veli|ogretmen)(\/|$)/.test(window.location.pathname || '');
   function profilAdlari(id) {
     if (!id || id === TEMEL_ID) return { db: 'kahyon-cm', foto: 'kahyon-cm-foto', hizli: 'cm2_hizli', kanal: 'kahyon-cm', esitle: 'kahyon-cm-esitle', dosya: 'cm2_dosyalar' };
     return { db: 'kahyon-cm-' + id, foto: 'kahyon-cm-foto-' + id, hizli: 'cm2_hizli_' + id, kanal: 'kahyon-cm-' + id, esitle: 'kahyon-cm-esitle-' + id, dosya: 'cm2_dosyalar_' + id };
@@ -423,6 +423,33 @@
       } catch (e) { hata(e); coz(false); }
     });
   }
+  /* İç kayıt (_ic) tek nesnedir ama üç sayfa (masa, veli, öğretmen) birlikte kullanır. Yazan sekme yalnız KENDİ değiştirdiği adı,
+     aynı işlemde depodan okuyup değiştirir: bellekteki eski kopya bütünüyle yazılınca öbür sekmenin yeni şablonu siliniyordu (22.12). */
+  var icBekleyen = {};
+  function icYaz(k, v) {
+    if (!db) return;
+    icBekleyen[k] = (icBekleyen[k] || 0) + 1;
+    function bitti() { if (--icBekleyen[k] <= 0) delete icBekleyen[k]; }
+    try {
+      var tx = db.transaction(DEPO, 'readwrite'), depo = tx.objectStore(DEPO), q = depo.get(IC);
+      q.onsuccess = function () { var o = nesneMi(q.result) ? q.result : {}; if (v === undefined) delete o[k]; else o[k] = v; depo.put(o, IC); };
+      tx.oncomplete = function () { bitti(); yayinla({ tur: 'koy', ad: IC }); };
+      tx.onerror = tx.onabort = function () { bitti(); hata(tx.error); };
+    } catch (e) { bitti(); hata(e); }
+  }
+  /* Öğrenci kayıtlarını siler; iç kaydın veli ve öğretmene ait kısmı bellekten değil aynı işlemde depodan okunur, yerinde kalır. */
+  function ogrenciSilYaz(adlar) {
+    if (!db) { var y = icBaskasinin(bellek[IC]); if (y) bellek[IC] = y; else delete bellek[IC]; return Promise.resolve(false); }
+    return new Promise(function (coz) {
+      try {
+        var tx = db.transaction(DEPO, 'readwrite'), depo = tx.objectStore(DEPO), q = depo.get(IC);
+        adlar.forEach(function (ad) { if (ad !== IC) depo.delete(ad); });
+        q.onsuccess = function () { var kal = icBaskasinin(q.result); if (kal) { bellek[IC] = kal; depo.put(kal, IC); } else { delete bellek[IC]; depo.delete(IC); } };
+        tx.oncomplete = function () { coz(true); };
+        tx.onerror = tx.onabort = function () { hata(tx.error); coz(false); };
+      } catch (e) { hata(e); coz(false); }
+    });
+  }
   function hata(e) {
     var kota = e && (e.name === 'QuotaExceededError' || /quota/i.test(String(e.message || '')));
     V.sonHata = { zaman: Date.now(), kota: !!kota, ileti: kota ? 'Cihazda yer kalmadı; kayıt saklanamadı.' : 'Kayıt saklanamadı.' };
@@ -524,6 +551,11 @@
         }
         if (m.tur === 'koy' && typeof m.ad === 'string') {
           birOku(m.ad).then(function (v) {
+            if (m.ad === IC) {   // iç kayıt: yalnız bellek tazelenir (ekran çizilmez); bu sekmenin henüz yazılmakta olan adları korunur
+              var yeni = nesneMi(v) ? v : {}, eski = nesneMi(bellek[IC]) ? bellek[IC] : {};
+              Object.keys(icBekleyen).forEach(function (k) { if (k in eski) yeni[k] = eski[k]; else delete yeni[k]; });
+              bellek[IC] = yeni; return;
+            }
             if (v === undefined) delete bellek[m.ad]; else bellek[m.ad] = v;
             if (m.ad === 'ayarlar') ayarYansit();
             haber(m.ad, { dis: true });
@@ -771,9 +803,8 @@
 
     /* Yalnız öğrenci kayıtlarını siler; veli_* ve ogr_* koleksiyonları yerinde kalır. */
     ogrenciSil: function () {
-      var islemler = [], kal = icBaskasinin(bellek[IC]);
-      Object.keys(bellek).forEach(function (k) { if (V.baskasininMi(k)) return; delete bellek[k]; islemler.push([k, undefined]); });
-      if (kal) { bellek[IC] = kal; islemler = islemler.filter(function (x) { return x[0] !== IC; }).concat([[IC, kal]]); }
+      var silinen = [];
+      Object.keys(bellek).forEach(function (k) { if (V.baskasininMi(k) || k === IC) return; delete bellek[k]; silinen.push(k); });
       V.degisiklikGunlugu = [];
       eskiSil();
       try { window.localStorage.removeItem(HIZLI); } catch (e) { /* yok say */ }
@@ -783,7 +814,7 @@
       temaUygula();
       if (V.foto) V.foto.hepsiniSil();
       var dsil = dosyaDbSil(profilAdlari(aktifId).dosya);
-      return Promise.all([yaz(islemler), dsil]).then(function (r) { var t = r[0]; yayinla({ tur: 'yukle' }); haber('*', {}); return t; });
+      return Promise.all([ogrenciSilYaz(silinen), dsil]).then(function (r) { var t = r[0]; yayinla({ tur: 'yukle' }); haber('*', {}); return t; });
     },
 
     hepsiniSil: function () {
@@ -816,7 +847,8 @@
     ic: function (k, v) {
       var o = nesneMi(bellek[IC]) ? bellek[IC] : {};
       if (arguments.length < 2) return o[k];
-      o[k] = v; bellek[IC] = o; yaz([[IC, o]]);
+      if (v === undefined) delete o[k]; else o[k] = v;
+      bellek[IC] = o; icYaz(k, v);
       return v;
     },
 

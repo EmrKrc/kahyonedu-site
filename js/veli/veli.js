@@ -1061,6 +1061,7 @@
   function yaziliyor() { var a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
 
   function kilitliMi() { return !!kilit && kilit.kilitliMi(); }
+  CM.otoEngel = function () { return !!gelen || !!ornek; };     // kaydedilmemiş özet ya da örnek gezisi varken sayfa kendiliğinden yenilenmez
   function basla() {
     kap = document.getElementById('vlKap'); baslikEl = document.getElementById('vlBaslik');
     if (!kap || !baslikEl) return;
@@ -1080,6 +1081,7 @@
       if (kilit) kilit.baslat();
       // Kilitliyken gelen #p= bekler; kilit açılınca okunur (özet şifre sorulmadan gösterilmez).
       acilinca(function () { if (!gelenIsle()) ciz(); });
+      if (CM.olay) CM.olay.yay('acilis-bitti');
       window.addEventListener('hashchange', function () {
         acilinca(function () {
           if (gelenIsle()) return;
