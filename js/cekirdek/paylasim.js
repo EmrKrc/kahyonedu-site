@@ -386,8 +386,43 @@
     });
   }
 
-  // kod (ya da kodu içeren tam bağlantı) → denetlenmiş nesne. sec.tip verilirse tip de eşleşmelidir.
+  /* Yapıştırılan metin → {tur: 'p'|'odev'|'oneri'|null, kod} | null (23.12, P9). Üç biçim tanınır: yalnız kod, tam adres, içinde bağlantı geçen ileti
+     ("Bu haftaki özetim: https://…/#p=KOD iyi akşamlar"). tur yalnız metinde "#p=", "#odev=" ya da "#oneri=" görülürse dolar; yalnız kodda null'dır
+     (tür, kod çözülünce içindeki tip alanından anlaşılır: yapistirCoz). Kod ilk yabancı harfte biter; sondaki nokta cümlenin noktasıdır. Hiçbir şey çözmez. */
+  function metindenOku(metin) {
+    var s = String(metin == null ? '' : metin), m = /#(p|odev|oneri)=([A-Za-z0-9._%-]+)/.exec(s), kod;
+    if (m) {
+      kod = m[2];
+      try { kod = decodeURIComponent(kod); } catch (e) { /* olduğu gibi kalsın */ }
+      kod = kod.replace(/[^A-Za-z0-9._-]/g, '').replace(/\.+$/, '');
+      return kod ? { tur: m[1], kod: kod } : null;
+    }
+    m = /(?:^|[^A-Za-z0-9._-])(\d{1,4}\.[dj]\.[A-Za-z0-9_-]{4,})(?![A-Za-z0-9_-])/.exec(s);
+    return m ? { tur: null, kod: m[1] } : null;
+  }
+
+  // kod (ya da kodu içeren tam bağlantı ya da ileti metni) → denetlenmiş nesne. sec.tip verilirse tip de eşleşmelidir.
   function coz(kod, sec) {
+    return cozKodlu(kod).then(function (x) {
+      if (sec && sec.tip && x.nesne.tip !== sec.tip) throw hata('tur');
+      return x.nesne;
+    });
+  }
+  /* Yapıştırılan metni çözer → Promise<{tur: 'p'|'odev'|'oneri', kod, nesne}>. tur, çözülen içeriğin tipinden gelir (adres parçasına güvenilmez);
+     kod, çözülen yalın koddur. Öğrenci masasındaki “Bağlantı yapıştır” ve adresle gelen bağlantı aynı kodla aynı yoldan geçer. */
+  function yapistirCoz(metin) {
+    return cozKodlu(metin).then(function (x) {
+      return { tur: x.nesne.tip === 'odev' ? 'odev' : x.nesne.tip === 'oneri' ? 'oneri' : 'p', kod: x.kod, nesne: x.nesne };
+    });
+  }
+  /* Önce ayıklanan kod denenir (ileti metni içindeki bağlantı); okunamazsa eski yol: bütün boşluklar atılır (satıra bölünmüş kod). */
+  function cozKodlu(metin) {
+    var aday = typeof metin === 'string' ? metindenOku(metin) : null;
+    if (!aday) return cozTek(metin);
+    return cozTek(aday.kod).catch(function (e) { if (!e || e.kod !== 'eksik') throw e; return cozTek(metin); });
+  }
+  function cozTek(kod) {
+    var yalin = '';
     return Promise.resolve().then(function () {
       if (typeof kod !== 'string') throw hata('eksik');
       kod = kod.replace(/\s+/g, '');
@@ -398,6 +433,7 @@
         kod = okunan.kod;
       }
       if (!kod || kod.length > EN_UZUN_KOD) throw hata('eksik');
+      yalin = kod;
       var parca = kod.split('.');
       if (parca.length !== 3 || !/^\d{1,4}$/.test(parca[0])) throw hata('eksik');
       var surum = parseInt(parca[0], 10);
@@ -418,9 +454,7 @@
       var nesne;
       try { nesne = JSON.parse(utf8Oku(bayt)); }
       catch (e) { throw hata('eksik'); }
-      var temiz = dogrula(nesne);
-      if (sec && sec.tip && temiz.tip !== sec.tip) throw hata('tur');
-      return temiz;
+      return { kod: yalin, nesne: dogrula(nesne) };
     });
   }
 
@@ -815,6 +849,8 @@
     oneriUret: oneriUret,
     baglanti: baglanti,
     adrestenOku: adrestenOku,
+    metindenOku: metindenOku,
+    yapistirCoz: yapistirCoz,
     gyYaz: gyYaz, gyPaylas: gyPaylas,
     ILGI: ILGI,
     DESTEK: DESTEK,

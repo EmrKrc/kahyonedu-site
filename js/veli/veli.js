@@ -16,7 +16,7 @@
   var DURUST = 'Bu sayfa, çocuğunuzun gönderdiği paylaşım bağlantısıyla özeti gösterir; yeni haftayı görmek için yeni bir bağlantı gerekir.';
   var EN_COK_OZET = 104;                                                       // iki yıl: 12 haftadan sonra eski hafta sessizce siliniyordu (22.12)
   var kap, baslikEl;
-  var gelen = null;         // {ozet} — açılan ama henüz kaydedilmemiş özet (yalnız veli için hazırlanmış olan)
+  var gelen = null;         // {ozet, kod} — açılan ama henüz kaydedilmemiş özet (yalnız veli için hazırlanmış olan); kod: “Bağlantıyı kopyala” için, yalnız bellekte, sayfa kapanınca gider
   var gelenHata = null;     // 'metin' ya da {baslik, metin}
   var gosterilen = null;    // seçili çocukta gösterilen özetin ut değeri (null = en yeni)
   var oneriSonuc = null;    // {kimlik, tarih, baglanti}
@@ -112,16 +112,20 @@
     try { window.history.replaceState(null, '', window.location.pathname + window.location.search + (hedef || '#/')); } catch (e) { /* yok say */ }
   }
   /* Yapıştırılan metin bütün bir ileti olabilir ("Bu haftaki özetim: https://…#p=KOD iyi akşamlar"): yalnız kod alınır. */
+  /* Ayıklayıcı ortaktır (CM.paylasim.metindenOku: yalnız kod, tam adres, ileti metni); öğrenci masası ve öğretmen ekranı aynı işlevi kullanır. */
   function koduAyikla(metin) {
-    var m = /#(p|odev|oneri)=([A-Za-z0-9._-]+)/.exec(String(metin || ''));
+    var o = P.metindenOku ? P.metindenOku(metin) : null, m;
+    if (o) return (o.tur ? '#' + o.tur + '=' : '') + o.kod;
+    m = /#(p|odev|oneri)=([A-Za-z0-9._-]+)/.exec(String(metin || ''));
     return m ? '#' + m[1] + '=' + m[2] : metin;
   }
   /* Öğretmen için hazırlanan özet bu sayfada açılmaz: çizilmez, kaydedilmez. Süzgeç yalnız yeni gelen bağlantı ve yapıştırma içindir;
      önceden kaydedilmiş özete ve yedekten gelene dokunulmaz. */
   function kodAc(metin) {
-    return P.coz(koduAyikla(metin), { tip: 'ozet' }).then(function (n) {
+    var yalin = koduAyikla(metin), ay = P.metindenOku ? P.metindenOku(yalin) : null;
+    return P.coz(yalin, { tip: 'ozet' }).then(function (n) {
       if (n.kime !== 'v') { gelenHata = { baslik: 'Bu özet öğretmen için hazırlanmış', metin: 'Bu sayfada açılmaz. Çocuğunuz size “Paylaş › Velime” ile ayrı bir özet gönderebilir.' }; return; }
-      gelen = { ozet: n }; gelenHata = null; gelenHedef = null;
+      gelen = { ozet: n, kod: ay ? ay.kod : null }; gelenHata = null; gelenHedef = null;
     }, function (e) {
       gelen = null;
       gelenHata = e && e.kod === 'tur' ? 'Bu bağlantı bir özet bağlantısı değil; çocuğunuzun kendi Masadayım uygulamasında açılması gerekir.'
@@ -401,23 +405,47 @@
     var es = kayitli ? null : eslestirme(o);
     if (es) kart.appendChild(es);
     kart.appendChild(el('p', ayniHafta
-      ? 'Bu haftanın daha önce gelen özeti kayıtlı. Kaydederseniz yenisi eskisinin yerine geçer.'
+      ? 'Bu haftanın daha önce gelen özeti kayıtlı. Saklarsanız yenisi eskisinin yerine geçer.'
       : kayitli
-        ? 'Kaydederseniz ' + cocukAd(kayitli) + ' kartına eklenir; önceki haftasıyla yan yana görürsünüz.'
-        : 'Kaydederseniz özet bu cihazda saklanır; sonraki haftaların özetleri de yanına eklenir.'));
-    kart.appendChild(el('div', { class: 'dugmeler' },
-      ui.dugme('Bu özeti kaydet', { tur: 'ana', simge: 'tik', tikla: function () {
-        if (es && !gelenHedef) { var h = kap.querySelector('#vlEslesHata'); if (h) h.hidden = false; var ilk = es.querySelector('button'); if (ilk) ilk.focus(); return; }
-        var dugme = this, dolu = es && gelenHedef !== '+yeni' ? cocuklar().filter(function (c) { return c.kimlik === gelenHedef && !bekliyorMu(c); })[0] : null;
-        if (!dolu) { dugme.disabled = true; gelenKaydet(); return; }
-        // Dolu karta başka masanın özeti: yanlış çocuğa yazılmasın diye bir kez daha sorulur.
-        ui.onayla({ siz: true, baslik: 'Bu özet ' + cocukAd(dolu) + ' kartındaki çocuğunuza mı ait?',
-          metin: 'Evet derseniz bu özet ve aynı masadan gelecek sonraki özetler ' + cocukAd(dolu) + ' kartına eklenir.' + (o.a ? ' Özeti gönderen masadaki ad: ' + o.a + '.' : '') + ' Başka bir çocuğunuzsa vazgeçip “Başka bir çocuğum (yeni kart)” seçin.',
-          evet: 'Evet, ' + cocukAd(dolu), hayir: 'Vazgeç' }).then(function (evet) { if (evet && gelen) { dugme.disabled = true; gelenKaydet(); } });
-      } }),
-      ui.dugme('Kaydetmeden kapat', { tur: 'sade', tikla: function () { gelen = null; gelenHedef = null; ciz(); } })));
-    kart.appendChild(el('p', { class: 'ikincil' }, 'Kaydetmezseniz sayfayı kapattığınızda özet bu cihazda kalmaz.'));
+        ? 'Saklarsanız ' + cocukAd(kayitli) + ' kartına eklenir; önceki haftasıyla yan yana görürsünüz.'
+        : 'Saklarsanız özet bu cihazda durur; sonraki haftaların özetleri de yanına eklenir.'));
+    kart.appendChild(el('p', { class: 'ikincil' }, 'Saklamazsanız sayfayı kapattığınızda özet bu cihazda kalmaz.'));
     return kart;
+  }
+  /* ---------- “Bu özeti sakla” (23.12, P9) ----------
+     Düğmeler altta sabit çubukta durur (özet okunurken de elin altında). Açılışta araya hiçbir şey girmez; iPhone ve iPad TARAYICISINDA
+     “Bu özeti sakla”ya basınca önce özetin ana ekrandaki uygulamaya nasıl geçeceği gösterilir (js/cekirdek/ortakrol.js): orada uygulamanın kaydı
+     Safari'dekinden ayrıdır. Android ve bilgisayarda düğme doğrudan saklar. */
+  function gelenAyni() {
+    if (!gelen) return false;
+    var o = gelen.ozet, k = kartBul(cocuklar(), o.k);
+    return !!k && ozetleri(k).some(function (x) { return x.ut === o.ut && JSON.stringify(x) === JSON.stringify(o); });
+  }
+  function saklaBurada(dugme) {
+    if (!gelen) return;
+    var o = gelen.ozet, es = kartBul(cocuklar(), o.k) ? null : kap.querySelector('.vl-esles');
+    if (es && !gelenHedef) {
+      var h = kap.querySelector('#vlEslesHata'), ilk = es.querySelector('button');
+      if (h) h.hidden = false;
+      if (ilk) { ilk.focus(); try { es.scrollIntoView({ block: 'center' }); } catch (e) { /* yok say */ } }
+      return;
+    }
+    var dolu = es && gelenHedef !== '+yeni' ? cocuklar().filter(function (c) { return c.kimlik === gelenHedef && !bekliyorMu(c); })[0] : null;
+    if (!dolu) { if (dugme) dugme.disabled = true; gelenKaydet(); return; }
+    // Dolu karta başka masanın özeti: yanlış çocuğa yazılmasın diye bir kez daha sorulur.
+    ui.onayla({ siz: true, baslik: 'Bu özet ' + cocukAd(dolu) + ' kartındaki çocuğunuza mı ait?',
+      metin: 'Evet derseniz bu özet ve aynı masadan gelecek sonraki özetler ' + cocukAd(dolu) + ' kartına eklenir.' + (o.a ? ' Özeti gönderen masadaki ad: ' + o.a + '.' : '') + ' Başka bir çocuğunuzsa vazgeçip “Başka bir çocuğum (yeni kart)” seçin.',
+      evet: 'Evet, ' + cocukAd(dolu), hayir: 'Vazgeç' }).then(function (evet) { if (evet && gelen) { if (dugme) dugme.disabled = true; gelenKaydet(); } });
+  }
+  function sakla(dugme) {
+    var OR = CM.ortakRol, kod = gelen && gelen.kod;
+    if (OR && OR.iosSor && kod && OR.iosSor({ rol: 'veli', baglanti: function () { return P.baglanti('veli', kod); }, burada: function () { saklaBurada(dugme); } })) return;
+    saklaBurada(dugme);
+  }
+  function saklaCubugu() {
+    return el('div', { class: 'vl-cubuk', role: 'group', 'aria-label': 'Açılan özet' },
+      ui.dugme('Bu özeti sakla', { tur: 'ana', simge: 'tik', tikla: function () { sakla(this); } }),
+      ui.dugme('Kaydetmeden kapat', { tur: 'sade', tikla: function () { gelen = null; gelenHedef = null; ciz(); } }));
   }
 
   /* ---------- kurulum: çocuk kartı, hitap, davet ---------- */
@@ -1163,6 +1191,7 @@
           parca(function () { kutu.appendChild(sohbetKart(gelenOzet, kacGunOnce(gelenOzet) >= 7, true)); if (!cocuklar().length) kutu.appendChild(gizlilikKart()); });
           return [kutu];
         }, 'Daha', 'gelen'));
+        if (!gelenAyni()) kap.appendChild(saklaCubugu());   // “zaten kayıtlı” özetin kendi düğmesi kartındadır
         parca(function () {
           if (!cocuklar().length) return;
           // Kayıtlı çocuklar kapalı bölümde durur; içerik ilk açılışta kurulur.

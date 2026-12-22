@@ -281,7 +281,8 @@
         'Çocuğunuz kendi Masadayım uygulamasında “Paylaş › Velime” ile bir bağlantı ya da karekod hazırlar.',
         'Bağlantıya dokunursunuz ya da karekodu telefonunuzun kamerasıyla okutursunuz. Özet veli sayfasında açılır.',
         'Bir masadan ilk kez özet geldiğinde sayfa “Bu özet hangi çocuğunuzun?” diye sorar; kartı siz seçersiniz. Sonraki özetler kendiliğinden aynı karta gelir.',
-        '“Kaydet”e basarsanız özet sizin cihazınızda saklanır. Kaydetmezseniz sayfayı kapatınca gider.',
+        '“Bu özeti sakla”ya basarsanız özet sizin cihazınızda saklanır. Saklamazsanız sayfayı kapatınca gider.',
+        'iPhone ve iPad’de özetler ana ekrandaki Masadayım uygulamasında saklanır. “Bu özeti sakla”ya basınca adımlar gösterilir: önce ana ekrana ekleyin (bir kez), sonra özeti uygulamada açın. Sonraki haftalarda yalnız bağlantıyı kopyalayıp uygulamada açarsınız.',
         'Bağlantı açılmazsa kopyalayın; veli sayfasında “Çocuğumun gönderdiği özeti aç”a basın ya da açılan kutuya yapıştırın. Düğme yalnız kopyaladığınız bağlantıyı panodan alır; tarayıcınız izin sorabilir.',
         'Ücretsiz ve reklamsız. Hesap yok.'
       ] },

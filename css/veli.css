@@ -90,6 +90,9 @@ body.veli .serit-kap{bottom:calc(16px + var(--altg));left:50%}
 .vl-tasindi{margin:0;padding:10px 14px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2);color:var(--yazi)}
 .vl-yapistir{padding:12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey)}
 .vl-baska-ad{font-size:1rem;font-weight:600;color:var(--yazi2)}
+/* 23.12 · “Bu özeti sakla” çubuğu: ekranın altında durur; sayfanın sonuna gelinince kendi yerine oturur (özetin son satırını örtmez) */
+.vl-cubuk{position:sticky;bottom:calc(8px + var(--altg));z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid var(--kenar);border-radius:var(--r2);background:var(--yuzey);box-shadow:0 2px 10px var(--golge)}
+.vl-cubuk > .dugme{flex:1 1 auto;min-width:0}
 .vl-baska{gap:4px 8px}
 .vl-karsilama > .vl-basla{max-width:760px}
 /* Girdi + düğme satırı: düğme kendi genişliğinde ve tek satır; sığmazsa girdinin altına iner (boyu girdiyle aynı kalır) */
