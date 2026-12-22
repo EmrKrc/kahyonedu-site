@@ -129,23 +129,30 @@
      'var': cihazda profil ya da masa var (ya da kayıtlar okunamadı). HİÇBİR ŞEY yazılmaz: sınav, kayıt, seçili profil, rol olduğu gibi kalır; kişi kendi masasını açar.
      'yeni': cihazda masa yok. Sınav bu oturum için not edilir, kurulum o sınav seçili açılır (ilkgun.js). Veli ya da öğretmen rolü/kaydı olan cihazda masa onayı
              YAZILMAZ: "Kendi masanız" sorusu kapıda aynen sorulur (kisi.js masaKorumasi). 'masa' işareti masa gerçekten kurulunca yazılır (kisi.js).
-     Ad adresten iş bitince silinir: yenilemede yeniden işlemez. o.bagla: karekodla gelindi, sınav adresi işlenmez. */
+     Ad adresten iş bitince silinir: yenilemede yeniden işlemez. o.bagla: karekodla gelindi, sınav adresi işlenmez.
+     o.adresKalsin (uygulama içi pencere): sonuç 'yeni' ise ad adreste KALIR; “Tarayıcıda aç” sayfanın o anki adresini açar, sınav seçimi tarayıcıya onunla geçer.
+       Çağıran, “Önce tarayıcıda aç” penceresi kapanınca sinavAdresSil() ile siler (kabuk.js). Pencere açıkken yenilenirse aynı pencere yeniden gelir. */
+  function sinavAdresSil() {
+    var q = String(w.location.search || '');
+    if (!/[?&]sinav(?:[=&]|$)/.test(q)) return;
+    try { w.history.replaceState(null, '', w.location.pathname + q.replace(/([?&])sinav(=[^&]*)?(&|$)/, '$1').replace(/[?&]$/, '') + String(w.location.hash || '')); } catch (e) { /* adres olduğu gibi kalır */ }
+  }
   function sinavIsle(o) {
     var kod = sinavGeldi, V = CM.veri; o = o || {};
     if (!kod || alt || CM.ornekKip || o.bagla || R.sinavIslendi) return Promise.resolve('yok');
     R.sinavIslendi = true;
-    try { w.history.replaceState(null, '', w.location.pathname + String(w.location.search || '').replace(/([?&])sinav(=[^&]*)?(&|$)/, '$1').replace(/[?&]$/, '') + String(w.location.hash || '')); } catch (e) { /* adres olduğu gibi kalır */ }
-    if (profilVar() || !V || !V.hazirla) return Promise.resolve('var');
+    if (!o.adresKalsin) sinavAdresSil();
+    if (profilVar() || !V || !V.hazirla) { sinavAdresSil(); return Promise.resolve('var'); }
     return Promise.resolve(V.hazirla()).then(function () {
-      if (V.kalici === false || V.masaVar()) return 'var';
+      if (V.kalici === false || V.masaVar()) { sinavAdresSil(); return 'var'; }
       istekYaz(kod);
       try { w.localStorage.setItem('cm2_karsilama_cihaz', '1'); } catch (e) { /* özel gezinme */ }   // tanıtım araya girmedi: ana ekrandaki uygulamada da sonradan kendiliğinden açılmaz
       var r = al();
       if (!(r === 'veli' || r === 'ogretmen' || kayitVar('veli') || kayitVar('ogretmen'))) onayYaz();
       return 'yeni';
-    }, function () { return 'var'; });
+    }, function () { sinavAdresSil(); return 'var'; });
   }
-  R.sinavIsle = sinavIsle; R.sinavIslendi = false;
+  R.sinavIsle = sinavIsle; R.sinavAdresSil = sinavAdresSil; R.sinavIslendi = false;
 
   /* ---------- geçişler ---------- */
   function git(adres, degistir) { try { if (degistir) w.location.replace(adres); else w.location.href = adres; } catch (e) { w.location.href = adres; } }

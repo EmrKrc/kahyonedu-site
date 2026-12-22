@@ -643,9 +643,15 @@
       if (!icerik) return null;
       return ui.pencere({ baslik: baslik, kapatilabilir: false, icerik: icerik, eylemler: [{ ad: 'Burada devam et', tur: 'ikinci', deger: true }] }).bitti;
     }
+    /* Uygulama içi pencerede '?sinav' adreste kalır (23.12): pencerenin önerdiği ilk yol “Tarayıcıda aç” sayfanın o anki adresini açar; sınav seçimi tarayıcıya adresle geçer.
+       Ad, kişi “Burada devam et” deyince silinir. */
     function sinavKarari() {
       if (!sinavGel) return null;
-      return CM.rol.sinavIsle({ bagla: baglaGeldi }).then(function (s) { return s === 'yeni' ? sinavOnce() : null; });
+      var ic = false; try { var o = CM.ortam ? CM.ortam() : {}; ic = !!o.ic && !o.kurulu; } catch (e) { ic = false; }
+      return CM.rol.sinavIsle({ bagla: baglaGeldi, adresKalsin: ic }).then(function (s) {
+        if (s !== 'yeni') return null;
+        return Promise.resolve(sinavOnce()).then(function () { CM.rol.sinavAdresSil(); });
+      });
     }
     if (!onTanitim) onceki = Promise.resolve().then(sinavKarari).then(rolKarari);
     if (!onTanitim && CM.renk && CM.renk.site) CM.renk.site(false);   // tanıtım açılmıyor: masa kendi renginde
