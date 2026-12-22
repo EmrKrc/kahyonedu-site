@@ -2,6 +2,7 @@
    1) iPhone/iPad erken uyarı kartı: Safari, ana ekrana eklenmemiş sitenin kayıtlarını uzun süre açılmazsa silebilir. Yalnız iOS + ana ekrandan açılmamış + uygulama içi pencere değil
       + ilk gerçek kayıttan sonra (aynı gün) çıkar. "Sonra" 3 gün susturur; kurulana kadar döner. Hiçbir kayıt biçimi değişmez; susturma V.ic'te (yedeğe girmez).
    2) Kalıcı saklama durumu: tek sade yazı (Ayarlar / Yedek kartında). Kalıcı saklama isteği veri.js'te ilk kayıtta zaten yapılır.
+   3) Saklanamayan kayıt şeridi: cihaz doluyken ya da kayıt yalnız açık sayfadayken "önce yedek al, sonra yenile" (aşağıda K.uyari).
    iPhone'da ana ekrandaki uygulamanın kaydı Safari'dekiyle ORTAK DEĞİLDİR: eklemeden önce yedek, ekledikten sonra yedekten geri yükleme (ya da karekodla taşıma) açıkça yazılır. */
 (function () {
   'use strict';
@@ -65,5 +66,75 @@
         : v === false ? 'Tarayıcı bu kayıtları kalıcı saklamıyor; cihaz yer açarken silebilir. ' + (siz ? 'Ara sıra yedek alın.' : 'Ara sıra yedek al.')
         : 'Bu tarayıcı kalıcı saklama durumunu bildirmiyor. ' + (siz ? 'Ara sıra yedek alın.' : 'Ara sıra yedek al.');
     }, function () { return ''; });
+  };
+
+  /* ---------- 3) saklanamayan kayıt (22.12): öğrenci, veli ve öğretmen sayfasında AYNI şerit ----------
+     Cihaz doluysa ya da kayıt deposu açılamadıysa son yazılan yalnız açık sayfadadır; sayfa kapanınca gider. Sayfa bu hâlde kendini yenilemez (otoguncel.js),
+     bu yüzden yeni sürüm de gelmez: şerit başlığın altında durur, "Önce yedek al, sonra yenile" der. Yedek alınana kadar sayfadan çıkarken tarayıcı da sorar.
+     uyari({rol, siz, yedekAl}) sayfa açılıp kayıtlar okununca bir kez çağrılır. Buradan hiçbir kayıt yazılmaz ve silinmez. */
+  var U = null, hataVar = false, yedekli = false, gizle = false, cikiyor = false, serit = null, cikisDinliyor = false;
+  /* Yalnız "son yedek" tarihi yazılamadıysa kaybolan bir kayıt yoktur. */
+  K.kayitDegil = function (h) { return !!h && /^(sonYedek|veliSonYedek|ogrSonYedek)$/.test(h.ic || ''); };
+  /* Kayıt deposu açılamamış ve bu rolün bu sayfada yazdığı bir şey var mı? */
+  K.yalnizSayfada = function (rol) {
+    rol = rol || (U && U.rol);
+    if (CM.ornekKip || V.kalici !== false) return false;
+    return V.adlar().some(function (k) { return rol === 'veli' ? k.indexOf('veli_') === 0 : rol === 'ogretmen' ? k.indexOf('ogr_') === 0 : !V.baskasininMi(k); }) ||
+      (rol === 'ogretmen' && (V.ic('ogrSablonlar') || []).length > 0);
+  };
+  /* Yedeklenmemiş, yalnız bu sayfada duran kayıt var mı? */
+  K.risk = function () { return !!U && !CM.ornekKip && !yedekli && (hataVar || K.yalnizSayfada()); };
+  K.yedeklendi = function () { yedekli = true; gizle = false; K.uyariCiz(); };
+  function git() { cikiyor = true; window.location.reload(); }
+  /* Sayfa yenilenmeden ya da kilitlenmeden önce: kayıp olacaksa sorar. evetAd: 'Yedeksiz yenile' */
+  K.cikisSor = function (fn, evetAd) {
+    if (!K.risk()) { fn(); return; }
+    var siz = U.siz;
+    ui.pencere({ baslik: 'Yedek almadan devam edilsin mi?',
+      icerik: el('p', siz ? 'Son değişikliğiniz bu cihaza saklanamadı; bu sayfa kapanınca kaybolabilir.' : 'Son değişikliğin bu cihaza saklanamadı; bu sayfa kapanınca kaybolabilir.'),
+      eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: siz ? 'Önce yedek alın' : 'Önce yedek al', tur: 'ana', deger: 'yedek' }, { ad: evetAd, tur: 'tehlike', deger: 'git' }]
+    }).bitti.then(function (v) {
+      if (v === 'yedek') U.yedekAl();
+      if (v === 'git') setTimeout(function () { cikiyor = true; fn(); }, 80);      // pencerenin geri adımı bitsin
+    });
+  };
+  K.yenile = function () { K.cikisSor(git, 'Yedeksiz yenile'); };
+  function cikarken(e) { if (cikiyor || !K.risk()) return; e.preventDefault(); e.returnValue = ''; }
+  function yeniSurum() { try { return !!(CM.otoGuncel && CM.otoGuncel.bekliyor()) && (!!V.sonHata || K.yalnizSayfada()); } catch (e) { return false; } }
+  /* degisti: depo açılamamışken yeni bir şey yazıldı; alınmış yedek eskidi. */
+  K.uyariCiz = function (degisti) {
+    if (!U) return;
+    if (degisti === true) { yedekli = false; cikiyor = false; }
+    var siz = U.siz, risk = K.risk(), yeni = yeniSurum(), metin = '', ad = function (a, b) { return siz ? a : b; }, kota = V.sonHata && V.sonHata.kota;
+    if (risk !== cikisDinliyor) { cikisDinliyor = risk; window[risk ? 'addEventListener' : 'removeEventListener']('beforeunload', cikarken); }
+    if (yeni) metin = !yedekli ? 'Yeni sürüm hazır. ' + ad('Önce yedek alın, sonra yenileyin.', 'Önce yedek al, sonra yenile.')
+      : 'Yeni sürüm hazır. ' + ad('Yedek dosyanız indiyse yenileyin.', 'Yedek dosyan indiyse yenile.');
+    else if (risk && !gizle) metin = hataVar ? (kota ? 'Cihazda yer kalmadı; ' + ad('son değişikliğiniz', 'son değişikliğin') : ad('Son değişikliğiniz', 'Son değişikliğin')) + ' saklanamadı. ' + ad('Sayfayı kapatmadan yedek alın.', 'Sayfayı kapatmadan yedek al.')
+      : ad('Yazdıklarınız yalnız bu sayfada duruyor; kapatınca gider. Kapatmadan yedek alın.', 'Yazdıkların yalnız bu sayfada duruyor; kapatınca gider. Kapatmadan yedek al.');
+    else if (hataVar && yedekli && !gizle) metin = ad('Yedek dosyanız indiyse ', 'Yedek dosyan indiyse ') + (kota ? ad('cihazda yer açın ve sayfayı yenileyin', 'cihazda yer aç ve sayfayı yenile') : ad('sayfayı yenileyin', 'sayfayı yenile')) + '. Eksik kayıt kalırsa “Yedekten geri yükle” ile geri gelir.';
+    if (!metin) { if (serit) serit.hidden = true; return; }
+    if (!serit) {
+      var ana = document.getElementById('icerik'); if (!ana || !ana.parentNode) return;
+      serit = el('div', { id: 'kayitSerit', class: 'surum-serit', role: 'status' }); ana.parentNode.insertBefore(serit, ana);
+    }
+    if (!serit.hidden && serit.getAttribute('data-metin') === metin) return;      // aynı yazı yeniden okunmasın, odak düşmesin
+    var odakta = serit.contains(document.activeElement);
+    ui.bosalt(serit); serit.setAttribute('data-metin', metin);
+    serit.appendChild(el('span', metin));
+    if (yeni ? !yedekli : risk) serit.appendChild(ui.dugme('Yedek al', { tur: 'ana', simge: 'indir', tikla: function () { U.yedekAl(); } }));
+    if (yeni || (hataVar && yedekli)) serit.appendChild(ui.dugme('Yenile', { tur: yedekli ? 'ana' : 'ikinci', tikla: K.yenile }));
+    if (!yeni) serit.appendChild(ui.dugme('Kapat', { tur: 'sade', etiket: 'Uyarıyı kapat', tikla: function () { gizle = true; K.uyariCiz(); } }));
+    serit.hidden = false;
+    if (odakta) { var ilk = serit.querySelector('button'); if (ilk) { try { ilk.focus({ preventScroll: true }); } catch (e) { /* yok say */ } } }
+  };
+  K.uyari = function (o) {
+    if (U || !o || typeof o.yedekAl !== 'function') return;
+    U = { rol: o.rol, siz: !!o.siz, yedekAl: o.yedekAl };
+    hataVar = !!V.sonHata && !K.kayitDegil(V.sonHata);
+    CM.olay.dinle('veri-hata', function (h) { if (K.kayitDegil(h)) return; hataVar = true; yedekli = false; gizle = false; cikiyor = false; K.uyariCiz(); });
+    CM.olay.dinle('surum-bekliyor', function () { K.uyariCiz(); });
+    /* Depo hiç açılamadıysa yazma hatası bildirilmez: her yeni değişiklik yedeği eskitir. */
+    V.dinle(function (ad, b) { if (V.kalici === false && !(b && b.dis)) K.uyariCiz(true); });
+    K.uyariCiz();
   };
 })();

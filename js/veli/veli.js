@@ -796,14 +796,25 @@
         return degistir('veli_ogrenciler', function (L) { L.forEach(function (x) { if (x && x.kimlik === c.kimlik) x.etiket = v; }); }).then(function () { ciz(); });
       } }] });
   }
+  /* Yalnız bu sayfada duran kayıt varsa yenilemeden önce sorar (kayitkoru.js). */
+  function sayfaYenile() { if (CM.kayitKoru && CM.kayitKoru.yenile) CM.kayitKoru.yenile(); else window.location.reload(); }
   function yedekIndir() {
     // Yalnız veli kayıtları: aynı tarayıcıyı kullanan öğrencinin notları ve kayıtları velinin dosyasına girmez.
-    if (!V.kalici && V.oncedenVar) { ui.bildir('Kayıtlarınız şu an açılamadı; alacağınız yedek eksik olurdu. Sayfayı yenileyip yeniden deneyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { window.location.reload(); } } }); return; }
+    /* Kayıtlar açılamadıysa bellekte yalnız bu sayfada yazılanlar vardır: yazılan varsa o indirilir (yenilenince giderdi), yoksa yedek alınmaz. */
+    var KK = CM.kayitKoru, eksik = !V.kalici && V.oncedenVar;
+    if (eksik && !(KK && KK.yalnizSayfada && KK.yalnizSayfada('veli'))) { ui.bildir('Kayıtlarınız şu an açılamadı; alacağınız yedek eksik olurdu. Sayfayı yenileyip yeniden deneyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: sayfaYenile } }); return; }
     var y = V.disaAktar(), veri = {};
     ['veli_ogrenciler', 'veli_ayar'].forEach(function (ad) { if (y.veri && y.veri[ad] !== undefined) veri[ad] = y.veri[ad]; });
     y.veri = veri; y.kapsam = 'veli';
+    if (eksik) {
+      ui.dosyaIndir('kahyon-veli-yalniz-bu-sayfa-' + T.bugun() + '.json', JSON.stringify(y), 'application/json');
+      KK.yedeklendi();
+      ui.bildir('Bu sayfada yazdıklarınız indirildi; eski kayıtlarınız bu dosyada yok. Sayfayı yenileyin; kayıtlarınız açılınca bu dosyayı “Yedekten geri yükle” ile ekleyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: sayfaYenile } });
+      return;
+    }
     ui.dosyaIndir('kahyon-veli-yedek-' + T.bugun() + '.json', JSON.stringify(y), 'application/json');
     V.ic('veliSonYedek', T.bugun());
+    if (KK && KK.yedeklendi) KK.yedeklendi();
     ui.bildir('Yedek dosyası indirildi. İçinde çocuk özetleri var; güvenli bir yerde saklayın.');
     if (rota() === 'ayarlar') ciz();
   }
@@ -1077,7 +1088,10 @@
   function kilitliMi() { return !!kilit && kilit.kilitliMi(); }
   CM.otoEngel = function () { return !!gelen || !!ornek || !!V.sonHata; };     // kaydedilmemiş özet ya da örnek gezisi varken sayfa kendiliğinden yenilenmez
   function basla() {
-    CM.olay.dinle('veri-hata', function (h) { ui.bildir((h.kota ? 'Cihazda yer kalmadı; son değişikliğiniz saklanamadı.' : 'Son değişikliğiniz saklanamadı.') + ' Sayfayı kapatmadan Ayarlar’dan yedek alın' + (h.kota ? ', sonra yer açın.' : '.'), { tur: 'uyari', sure: 0 }); });
+    CM.olay.dinle('veri-hata', function (h) {
+      if (CM.kayitKoru && CM.kayitKoru.kayitDegil && CM.kayitKoru.kayitDegil(h)) return;      // yalnız "son yedek" tarihi yazılamadı
+      ui.bildir((h.kota ? 'Cihazda yer kalmadı; son değişikliğiniz saklanamadı.' : 'Son değişikliğiniz saklanamadı.') + ' Sayfayı kapatmadan yedek alın' + (h.kota ? ', sonra yer açın.' : '.'), { tur: 'uyari', sure: 0, eylem: { ad: 'Yedek al', tikla: yedekIndir } });
+    });
     kap = document.getElementById('vlKap'); baslikEl = document.getElementById('vlBaslik');
     if (!kap || !baslikEl) return;
     if (CM.ekranKilit && V.kisi && V.kisi.veliKilit) {
@@ -1111,8 +1125,9 @@
         if (!ui.pencereAcik() && !yaziliyor() && !kilitliMi()) ciz();
       });
       if (window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', temaUygula); } catch (e) { /* eski tarayıcı */ } }
-      if (!V.kalici && V.oncedenVar) ui.bildir('Kayıtlarınız şu an açılamadı; silinmedi. Yenilemeden yazdıklarınız saklanmaz. Düzelmezse Masadayım’ın öbür sekmelerini kapatıp yeniden deneyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { window.location.reload(); } } });
+      if (!V.kalici && V.oncedenVar) ui.bildir('Kayıtlarınız şu an açılamadı; silinmedi. Yenilemeden yazdıklarınız saklanmaz. Düzelmezse Masadayım’ın öbür sekmelerini kapatıp yeniden deneyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: sayfaYenile } });
       else if (!V.kalici) ui.bildir('Bu tarayıcı kayıtları saklayamıyor (gizli sekme olabilir). Sayfayı kapatınca kaydettiğiniz özetler gider.', { tur: 'uyari', sure: 0 });
+      if (CM.kayitKoru && CM.kayitKoru.uyari) CM.kayitKoru.uyari({ rol: 'veli', siz: true, yedekAl: yedekIndir });
     });
   }
 

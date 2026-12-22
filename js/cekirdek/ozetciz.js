@@ -27,7 +27,7 @@
     { kod: 'odev', ad: 'Ek çalışma durumu', alan: 'od', aciklama: 'Ek çalışmaların tamamlandı mı, sürüyor mu.' },
     { kod: 'takildi', ad: '“Takıldım” notun', alan: 'ot', aciklama: 'Takıldığın ek çalışma ve yazdığın kısa not. Ek çalışma durumuyla birlikte gider.' },
     { kod: 'dis', ad: 'Dışarıdan ders', alan: 'dd', aciklama: 'Bu hafta dışarıdan aldığın ders süresi ve bekleyen ders ödevi sayısı. Hoca adı, ders içeriği ve ödev metni gitmez.' },
-    { kod: 'guclu', ad: 'Güçlü yanların', alan: 'gy', aciklama: 'Kayıtlarından çıkan olumlu cümleler ve kanıtları. Çalışma notların girmez; sıralama ya da karşılaştırma yoktur.' },
+    { kod: 'guclu', ad: 'Güçlü yanların', alan: 'gy', aciklama: 'Kayıtlarından çıkan olumlu cümleler ve kanıtları. Zor gün işaretinden çıkan cümle gitmez. Çalışma notların girmez; sıralama ya da karşılaştırma yoktur.' },
     { kod: 'ilgi', ad: 'İlgi alanların', alan: 'il', aciklama: '“Kendini tanı”da en çok ilgi duyduğun alanlar. Puan değildir, bir test sonucu da değildir.' },
     { kod: 'destek', ad: 'Bu hafta senden isteklerim', alan: 'bd', yalniz: 'v', aciklama: '“Bu hafta bana nasıl destek olabilirsin?” kartında seçtiklerin ve yazdığın kısa not. Seçmediysen bu satır çıkmaz.' },
     { kod: 'pazar', ad: 'Pazar 10 dakikası cevapların', alan: 'pz', yalniz: 'v', aciklama: 'Üç soruya yazdığın cevaplar. Cevap yazmadıysan bu satır çıkmaz; boş bıraktığın soru karşı tarafta boş görünür.' },

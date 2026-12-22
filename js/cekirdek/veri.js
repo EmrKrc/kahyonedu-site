@@ -234,6 +234,24 @@
   }
   /* Masada eşitlemenin kilidi içinde (süren tur biter, yenisi başlamaz); veli ve öğretmen sayfasında eşitleme yoktur. */
   function tasiSar(fn, geri) { var E = CM.esitle; return !SABIT_TEMEL && E && E.yuklemeIci ? E.yuklemeIci(fn, !geri) : Promise.resolve().then(fn); }
+  /* Öbür sekme, haberi henüz almadan eski belleğiyle yazmışsa gelen kayıt az önce ezilmiştir. Paket silinmeden önce depoya bir kez daha bakılır; eksik varsa yeniden birleştirilir (22.12). */
+  function tasiYerinde(p, b, kez) {
+    return new Promise(function (coz) { setTimeout(coz, 80); }).then(function () {
+      var once = {}, sonra = {}, adlar = [], f;
+      return okuYaz(function (h) {
+        tazele(h);
+        f = tasiFark(p, b); if (!f) return [];
+        adlar = Object.keys(f);
+        adlar.forEach(function (k) { once[k] = kopya(bellek[k]); bellek[k] = f[k]; sonra[k] = kopya(f[k]); });
+        return adlar.map(function (k) { return [k, bellek[k]]; });
+      }).then(function (t) {
+        if (!f || (adlar.length && !t)) throw new Error('yer');                  // paket durur; sonraki açılışta yeniden sorulur
+        if (!adlar.length) return;
+        tasiAlinan.push([once, sonra]); yayinla({ tur: 'yukle' });
+        return kez > 1 ? tasiYerinde(p, b, kez - 1) : undefined;
+      });
+    });
+  }
   function tasiYaz(p, b) {
     return tasiSar(function () {
       return hepsiniOku().then(function (h) { tazele(h); return tasiDepo(); }).then(function (L) {
@@ -254,7 +272,8 @@
           if (!t) { adlar.forEach(function (k) { if (once[k] === undefined) delete bellek[k]; else bellek[k] = once[k]; }); tasiDurum('yerYok'); return 'yazilmadi'; }
           if (!baskaProfil() && !b.rol) Object.keys(p.ls || {}).forEach(function (k) { if (k.indexOf('cm_') === 0) return; try { if (masaBos || window.localStorage.getItem(k) === null) window.localStorage.setItem(k, p.ls[k]); } catch (e) { /* yok say */ } });
           temaUygula(); yayinla({ tur: 'yukle' });
-          return tasiBitir(p, b).then(function () { tasiAlinan.push([once, sonra]); tasiDurum('tasindi', { bos: taze && (tasiAlinan.length < 2 || V.tasima.bos), geriAl: function () { return tasiGeri(tasiAlinan.slice()); } }); });
+          tasiAlinan.push([once, sonra]);
+          return tasiYerinde(p, b, 3).then(function () { return tasiBitir(p, b); }).then(function () { tasiDurum('tasindi', { bos: taze && (tasiAlinan.length < 2 || V.tasima.bos), geriAl: function () { return tasiGeri(tasiAlinan.slice()); } }); });
         });
       });
     }).catch(function () { tasiDurum('bekliyor'); });
@@ -815,8 +834,36 @@
       var tx = db.transaction(DEPO, 'readwrite'), depo = tx.objectStore(DEPO), q = depo.get(IC);
       q.onsuccess = function () { var o = nesneMi(q.result) ? q.result : {}; if (v === undefined) delete o[k]; else o[k] = v; depo.put(o, IC); };
       tx.oncomplete = function () { bitti(); yayinla({ tur: 'koy', ad: IC }); };
-      tx.onerror = tx.onabort = function () { bitti(); hata(tx.error); };
-    } catch (e) { bitti(); hata(e); }
+      tx.onerror = tx.onabort = function () { bitti(); hata(tx.error, k); };
+    } catch (e) { bitti(); hata(e, k); }
+  }
+  /* Eşitlemenin birleştirdiği bölümler: depodaki ve bellekteki hâl, birleştirmenin hesaplandığı hâlle hâlâ aynıysa yazılır (hepsi aynı işlemde).
+     Öbür sekme tam bu arada kayıt eklediyse hiçbir şey yazılmaz, bellek depodan tazelenir ve 'yaris' döner: tur baştan hesaplar (22.12). */
+  function esitleKarsilastirYaz(adlar, parcalar, ayniMi) {
+    return new Promise(function (coz) {
+      try {
+        var tx = db.transaction(DEPO, 'readwrite'), depo = tx.objectStore(DEPO), h = {}, kalan = adlar.length, sonuc = true;
+        adlar.forEach(function (k) {
+          var q = depo.get(k);
+          q.onsuccess = function () {
+            h[k] = q.result;
+            if (--kalan) return;
+            var farkli = adlar.filter(function (a) { return !ayniMi(a, h[a]); });
+            if (farkli.length || adlar.some(function (a) { return !ayniMi(a, bellek[a]); })) {
+              sonuc = 'yaris';
+              farkli.forEach(function (a) { if (ayniMi(a, bellek[a])) { if (h[a] === undefined) delete bellek[a]; else bellek[a] = h[a]; } });
+              return;
+            }
+            adlar.forEach(function (a) {
+              var v = parcalar[a];
+              if (v === undefined) { delete bellek[a]; depo.delete(a); } else if (v !== null && typeof v === 'object') { bellek[a] = kopya(v); depo.put(bellek[a], a); }
+            });
+          };
+        });
+        tx.oncomplete = function () { if (sonuc === true) yayinla({ tur: 'yukle' }); haber('*', { esitle: true }); coz(sonuc); };
+        tx.onerror = tx.onabort = function () { hata(tx.error); haber('*', { esitle: true }); coz(false); };
+      } catch (e) { hata(e); coz(false); }
+    });
   }
   /* Öğrenci kayıtlarını siler; iç kaydın veli ve öğretmene ait kısmı bellekten değil aynı işlemde depodan okunur, yerinde kalır. */
   function ogrenciSilYaz(adlar) {
@@ -831,10 +878,11 @@
       } catch (e) { hata(e); coz(false); }
     });
   }
-  function hata(e) {
+  /* ic: yazılamayan bir iç kayıtsa adı (ör. son yedek tarihi); uyarı "kaydın saklanamadı" demesin (kayitkoru.js). */
+  function hata(e, ic) {
     var kota = e && (e.name === 'QuotaExceededError' || /quota/i.test(String(e.message || '')));
     V.yazilamadi = true;                                                       // eşitleme bu oturumda "ortak hâl"i ilerletmez (esitle.js tabanVeDurum)
-    V.sonHata = { zaman: Date.now(), kota: !!kota, ileti: kota ? 'Cihazda yer kalmadı; kayıt saklanamadı.' : 'Kayıt saklanamadı.' };
+    V.sonHata = { zaman: Date.now(), kota: !!kota, ic: ic || null, ileti: kota ? 'Cihazda yer kalmadı; kayıt saklanamadı.' : 'Kayıt saklanamadı.' };
     CM.olay.yay('veri-hata', V.sonHata);
   }
 
@@ -1162,8 +1210,8 @@
     /* ---------- cihazlar arası eşitleme için küçük, güvenli kapı (js/cekirdek/esitle.js) ----------
        koleksiyonlar: kayıtlı koleksiyon adları (NESNE = ad→değer nesnesi, DIZI = kayıt listesi).
        esitleDbAd: bu profilin eşitleme durumu için IndexedDB adı (sır orada durur; yedek dosyasına ve ana kayda girmez).
-       esitleUygula({ad: değer|undefined}): birleştirilmiş koleksiyonları yazar. Değişiklik günlüğüne YAZMAZ (eşitleme kendi değişikliğini yeniden göndermesin),
-       başka sekmeleri depodan yeniden okutur, dinleyicilere haber('*', {esitle:true}) verir. veli_* / ogr_* ve geçersiz adlara dokunmaz. Promise<bool> */
+       esitleUygula({ad: değer|undefined}, ayniMi?): birleştirilmiş koleksiyonları yazar. Değişiklik günlüğüne YAZMAZ (eşitleme kendi değişikliğini yeniden göndermesin),
+       başka sekmeleri depodan yeniden okutur, dinleyicilere haber('*', {esitle:true}) verir. veli_* / ogr_* ve geçersiz adlara dokunmaz. ayniMi(ad, değer) verilirse yazmadan önce depodaki ve bellekteki hâl denetlenir (esitleKarsilastirYaz). Promise<bool | 'yaris'> */
     koleksiyonlar: { nesne: NESNE.slice(), dizi: DIZI.slice() },
     esitleDbAd: function () { return profilAdlari(aktifId).esitle; },
     /* Haftalık plan blokları TEK okuma yolu (20.12): bir günün bu hafta SAYILAN blokları. "Yalnız bu hafta" bloklarında (hafta alanı: Pazartesi ISO)
@@ -1199,10 +1247,10 @@
       });
     },
     dosyaDbAd: function () { return profilAdlari(aktifId).dosya; },   // "Kendi dosyaların": profil başına ayrı veritabanı (başka profil göremez)
-    esitleUygula: function (parcalar) {
-      var islemler = [];
-      Object.keys(parcalar || {}).forEach(function (k) {
-        if (!/^[a-zA-Z][A-Za-z0-9_]{0,40}$/.test(k) || V.baskasininMi(k)) return;
+    esitleUygula: function (parcalar, ayniMi) {
+      var islemler = [], adlar = Object.keys(parcalar || {}).filter(function (k) { return /^[a-zA-Z][A-Za-z0-9_]{0,40}$/.test(k) && !V.baskasininMi(k); });
+      if (ayniMi && db && adlar.length && !V.yazilamadi) return esitleKarsilastirYaz(adlar, parcalar, ayniMi);
+      adlar.forEach(function (k) {
         var v = parcalar[k];
         if (v === undefined) { if (k in bellek) { delete bellek[k]; islemler.push([k, undefined]); } }
         else if (v !== null && typeof v === 'object') { bellek[k] = kopya(v); islemler.push([k, bellek[k]]); }
@@ -1210,6 +1258,10 @@
       if (!islemler.length) return Promise.resolve(true);
       return yaz(islemler).then(function (t) { if (t) yayinla({ tur: 'yukle' }); haber('*', { esitle: true }); return t; });
     },
+
+    /* Şu ana kadar istenen bütün yazmalar bitti ve hiçbiri başarısız olmadı mı? (aynı depodaki okuma, önceki yazmalar bitmeden başlamaz) → Promise<bool>
+       Eşitleme "ortak hâl"i ancak bu cihazın diski ekrandakiyle aynıyken ilerletir (esitle.js · ortakHal). */
+    yazildiMi: function () { return birOku(IC).then(function () { return V.kalici !== false && !V.yazilamadi; }, function () { return false; }); },
 
     /* Yalnız öğrenci kayıtlarını siler; veli_* ve ogr_* koleksiyonları yerinde kalır. */
     ogrenciSil: function () {
@@ -1543,6 +1595,7 @@
         if (CM.zil && CM.zil.izSil) CM.zil.izSil(!kapat);      // silinen masanın öğrenim/puan özeti cihazda kalmaz
         var h = pinHatalari(); delete h[id]; pinHataYaz(h); acmaUnut(id);
         resimKaldir(id);
+        k = kayitOku();                                       // liste YENİDEN okunur: yukarıdaki bekleme sürerken açılan profil, değişen şifre ya da silinen profil ezilmesin (22.12)
         k.liste = k.liste.filter(function (x) { return x.id !== id; });
         if (k.son === id) k.son = null;
         if (k.liste.length) kayitYaz(k); else { try { window.localStorage.removeItem(P_KAYIT); } catch (e) { /* yok say */ } }

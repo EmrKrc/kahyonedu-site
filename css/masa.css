@@ -549,7 +549,7 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
   .ekran .etiket,.ekran td,.ekran th,.ekran li,#vlKap td,#vlKap th,#ogrKap td,#ogrKap th{background:transparent!important}
   .ekran .kt,.ekran .bilgi,.ekran .rozet,#vlKap .kt,#ogrKap .kt,.ekran .kart,#vlKap .kart,#ogrKap .kart{background:#fff!important;border:1px solid #cfcfcf!important}
   *,*::before,*::after{animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important}
-  .ust,.yan,.alt,.serit-kap,.atla,.sahne,.dugme,.dugmeler,.cip-secim,.ns-atla,button.ks-sk-tum{display:none!important}
+  .ust,.yan,.alt,.serit-kap,.surum-serit,.atla,.sahne,.dugme,.dugmeler,.cip-secim,.ns-atla,button.ks-sk-tum{display:none!important}
   .kabuk{opacity:1!important;transform:none!important;min-height:0!important}
   main,.icerik,.ekran{padding:0!important;margin:0!important;max-width:none!important}
   #ekranKap{min-height:0!important}

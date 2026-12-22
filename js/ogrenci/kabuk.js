@@ -475,7 +475,7 @@
     }).catch(function () { /* çevrimdışı desteği kurulamadı; uygulama yine çalışır */ });
     // Uygulama açıkken gelen yeni sürüm: çalışma yarıda kesilmez; şerit çıkar, kullanıcı hazır olunca yeniler.
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (!vardi || !serit || !serit.hidden || CM.otoGuncel) return;   // otoguncel.js güvenli anda sessizce yeniler; şerit gerekmez
+      if (!vardi || !serit || !serit.hidden || CM.otoGuncel) return;   // otoguncel.js güvenli anda sessizce yeniler; saklanamayan kayıt yüzünden yenileyemiyorsa şeridi kayitkoru.js gösterir
       // Sayfa zaten yayındaki sürümse (önce ağ ile geldi) şerit gereksiz: yalnız sayfa gerçekten eskiyse göster.
       fetch(CM.KOK + 'js/cekirdek/surum.js', { cache: 'no-cache' }).then(function (y) { return y.text(); }).then(function (t) {
         if (t.indexOf("'" + CM.SURUM + "'") < 0) seritGoster();
@@ -653,12 +653,16 @@
         if (!ui.pencereAcik() && !yaziliyor()) CM.ekran.yenile();
         else ui.bildir('Başka bir sekmede değişiklik yapıldı.', { eylem: { ad: 'Güncelle', tikla: function () { CM.ekran.yenile(); } }, sure: 0 });
       });
-      CM.olay.dinle('veri-hata', function (h) { ui.bildir(h.ileti + ' Ayarlar’dan yedek alıp yer açmayı dene.', { tur: 'uyari', sure: 0 }); });
+      CM.olay.dinle('veri-hata', function (h) {
+        if (CM.kayitKoru && CM.kayitKoru.kayitDegil && CM.kayitKoru.kayitDegil(h)) return;      // yalnız "son yedek" tarihi yazılamadı
+        ui.bildir((h.kota ? 'Cihazda yer kalmadı; son değişikliğin saklanamadı.' : 'Son değişikliğin saklanamadı.') + ' Sayfayı kapatmadan yedek al' + (h.kota ? ', sonra yer aç.' : '.'), { tur: 'uyari', sure: 0, eylem: { ad: 'Yedek al', tikla: function () { CM.yedekAl(); } } });
+      });
       /* Kayıt deposu açılamadı: bu masa daha önce kullanıldıysa kayıtlar silinmiş değildir (depo o an meşgul/yavaş); boş masayı görüp korkmasın, yeniden kurmasın. */
       if (!CM.veri.kalici && !CM.ornekKip) {
-        if (CM.veri.oncedenVar) ui.bildir('Kayıtların şu an açılamadı; silinmedi. Yenilemeden yazdıkların saklanmaz. Düzelmezse Masadayım’ın öbür sekmelerini kapatıp yeniden dene.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { window.location.reload(); } } });
+        if (CM.veri.oncedenVar) ui.bildir('Kayıtların şu an açılamadı; silinmedi. Yenilemeden yazdıkların saklanmaz. Düzelmezse Masadayım’ın öbür sekmelerini kapatıp yeniden dene.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { if (CM.kayitKoru && CM.kayitKoru.yenile) CM.kayitKoru.yenile(); else window.location.reload(); } } });
         else ui.bildir('Bu tarayıcı kayıtları saklayamıyor (gizli sekme olabilir). Sayfayı kapatınca kayıtların gider.', { tur: 'uyari', sure: 0 });
       }
+      if (CM.kayitKoru && CM.kayitKoru.uyari) CM.kayitKoru.uyari({ rol: 'ogrenci', yedekAl: function () { CM.yedekAl(); } });
       geceyiKur();
       document.addEventListener('visibilitychange', function () { if (!document.hidden) gunDenetle(); });
       window.addEventListener('focus', gunDenetle); window.addEventListener('pageshow', gunDenetle);

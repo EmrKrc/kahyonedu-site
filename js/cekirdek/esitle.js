@@ -601,12 +601,13 @@
     var pa = null; try { pa = CM.veri.kisi.aktif(); } catch (e) { pa = null; }
     var k = d && d.kaldi && hashGecerli(d.kaldi.hash) ? { z: d.kaldi.z, hash: d.kaldi.hash, ekran: String(d.kaldi.ekran || '').slice(0, 40), cihaz: d.kaldi.cihaz || cihazEtiketi(), cid: d.cid || '' } : null;
     if (k && d.kaldi.odak !== undefined) k.odak = d.kaldi.odak;
-    return { surum: PAKET_SURUM, mektupTam: 1, kol: koleksiyonlar().nesne, cag: (d && d.pcag) || undefined, profilAdi: pa ? pa.ad : undefined, zaman: new Date().toISOString(), veri: veri, mezar: mezar || {}, z: z || {}, kaldi: k || undefined };
+    return { surum: PAKET_SURUM, mektupTam: 1, kol: koleksiyonlar().nesne, cag: (d && d.pcag) || undefined, gid: (d && d.gid) || undefined, profilAdi: pa ? pa.ad : undefined, zaman: new Date().toISOString(), veri: veri, mezar: mezar || {}, z: z || {}, kaldi: k || undefined };
   }
 
   /* ------------------------------------------------------------------ motor ------------------------------------------------------------------ */
   var durumBilgi = { acik: false, kod: 'kapali', son: 0, sorun: null };      // arayüz için bellek içi özet
   var GERI_SURE = 10 * 60000;                                                    // yedek yükledikten sonra "Geri al" süresi
+  var doluIz = null;                                                             // cihaz doluyken son tamamlanan turun izi {s, v, c, ozet, k}: hiçbir şey değişmediyse kasa yeniden indirilmez
   var calisiyor = false, planZaman = null, aralikZaman = null, izinZaman = 0, hataSay = 0, baslatildi = false, sonOturum = {}, kurulu = false;
   var bellek = null;                                                            // {sir, v, tabanOzet, mezar, z, kaldi, cid} hızlı yazma için eşzamanlı kopya
 
@@ -673,7 +674,13 @@
       var yerelDegisti = yerelOzet !== tabanOzet;
       if (taban && d.v && !d.katil && (yok || uzakV < d.v || (uzakC && d.cag && uzakC !== d.cag))) geri = true;   // kasa geriye gitmiş ya da yeniden kurulmuş
       var kaldiGerek = !!(d.kaldi && hashGecerli(d.kaldi.hash) && d.kaldi.z > (d.kaldiYazilan || 0) + (sec.gizlenme ? 0 : KALDI_ARALIK));
-      if (!yok && !geri && !zorlaOku && uzakV === d.v && taban && !yerelDegisti && !kaldiGerek && !sec.zorla) {
+      /* Cihaza yazılamayan kayıt varken ortak hâl ilerletilmez (tabanVeDurum); o yüzden her yoklamada bütün kasa iniyordu (22.12).
+         Son turdan beri ne sunucu ne bu masa değiştiyse yapılacak iş yoktur. Bayrak sıfırlanmaz: "diskteki kayıt eksik" bilgisi sayfa kapanana kadar geçerlidir. */
+      if (!yok && !zorlaOku && !sec.zorla && CM.veri.yazilamadi && doluIz && doluIz.s === K.k && doluIz.v === uzakV && doluIz.c === (uzakC || null) && doluIz.ozet === yerelOzet && !(kaldiGerek && d.kaldi.z > doluIz.k)) {
+        durumBilgi.son = Date.now(); return { durum: 'tamam', degisti: false };
+      }
+      /* d.giden: son gönderimin yanıtı gelmedi; değişiklik görünmese de gönderim bir kez daha yapılır (silme kaydı ve "kaldığın yer" unutulmasın). */
+      if (!yok && !geri && !zorlaOku && uzakV === d.v && taban && !yerelDegisti && !kaldiGerek && !sec.zorla && !(d.giden && !CM.veri.yazilamadi)) {
         await dbGuncelle('durum', function (x) { return x ? Object.assign({}, x, { son: Date.now() }, uzakC ? { cag: uzakC } : {}) : undefined; });
         if (bellek && uzakC) bellek.cag = uzakC;
         durumBilgi.son = Date.now(); return { durum: 'tamam', degisti: false };
@@ -712,6 +719,9 @@
           else if (geri) pcag = pcagYeni || (pcagYeni = yeniIsaret());
           else if (isaret) pcag = isaret;
           else if (d.pcag && taban && !d.katil) { geri = true; kendiGeri = false; geriZ = d.pcag.split('|')[0]; }      // işareti tanımayan eski sürüm yazmış: kendi eski hâliyle ezmiş olabilir, birleştirip işareti geri koy
+          /* Sunucudaki paket bu cihazın SON gönderimi, yalnız yanıtı bize ulaşmamış: ortak hâl odur. Yoksa o arada silinen kendi kaydımız "uzakta yeni" sayılıp geri geliyordu (22.12).
+             giden yalnız kayıtlar diskteyken yazılır (ortakHal); ortak hâl o günden beri değiştiyse (t) kullanılmaz. */
+          if (!geri && taban && d.v && !d.katil && uzak.gid && d.giden && uzak.gid === d.giden.id && d.giden.t === tabanOzet) { taban = kopya(uzakVeri); tabanOzet = veriOzet(taban); }
         }
       }
       var yerelMezar = d.mezar || {}, zY = d.zamanlar || {};
@@ -735,7 +745,10 @@
         if (veriOzet(yerelTopla()) !== yerelOzet) continue;                // birleştirirken kullanıcı değişiklik yaptı: yeniden dene
         var parcalar = {};
         koleksiyonlar().hepsi.forEach(function (ad) { if (kanonVeri(sonuc.veri) && ozet(kanon(sonuc.veri[ad])) !== ozet(kanon(yerel[ad]))) parcalar[ad] = sonuc.veri[ad]; });
-        var tamamYaz = await CM.veri.esitleUygula(parcalar);
+        var tamamYaz = await CM.veri.esitleUygula(parcalar, function (ad, v) {      // koleksiyon hâlâ birleştirmeye giren hâl mi?
+          return ozet(kanon(kopya(koleksiyonlar().dizi.indexOf(ad) >= 0 ? dizi(v) : duz(v) ? v : undefined))) === ozet(kanon(yerel[ad]));
+        });
+        if (tamamYaz === 'yaris') continue;                                  // öbür sekme bu arada yazdı: yeni hâlle baştan birleştir
         if (tamamYaz === false) throw hataKodu('depo');
         sonOturum.yerelDegisti = true;
       }
@@ -744,9 +757,18 @@
       var yazGerek = !uzakVeri || bolumEksik || (geri && kendiGeri) || birOzet !== uzakOzet || (kaldiGerek && d.kaldi.z > uzakKaldiZ) || kanon(sonuc.mezar) !== kanon(mezarHepsi(uzakMezar, new Date().toISOString())) || uzak && kanon(sonuc.z) !== kanon(uzakZ);
       if (!yazGerek) {
         await tabanVeDurum(d, sonuc, uzakV, null, uzakC, pcag);
+        if (CM.veri.yazilamadi) doluIz = { s: K.k, v: uzakV, c: uzakC || null, ozet: birOzet, k: kaldiGerek ? d.kaldi.z : (doluIz && doluIz.s === K.k ? doluIz.k : 0) };
         return { durum: 'tamam', degisti: yerelDegisir, kaldi: uzakKaldi };
       }
-      var paket = paketYap(sonuc.veri, sonuc.mezar, sonuc.z, Object.assign({}, d, { pcag: pcag }));
+      /* Gönderimden ÖNCE: okunan ve bu cihaza işlenen sunucu hâli ortak hâl olarak saklanır. Eskiden yalnız /yaz yanıtı gelince saklanıyordu; bağlantı o an koparsa
+         gelen kayıt cihazda olup ortak hâlde olmuyor, silinince "uzakta yeni" sayılıp geri geliyordu (22.12). Yanıt gelince her zamanki gibi birleşik hâl yazılır.
+         Yalnız güvenli hâlde: ortak hâl zaten var, kasa geri gitmemiş, ilk bağlanma değil ve bu cihazın bütün yazmaları diske inmiş. Biri bile eksikse eski yol (fazlalık, kayıp değil). */
+      var gid = null;
+      if (taban && d.v && !d.katil && !geri && !yok && !CM.veri.yazilamadi && CM.veri.yazildiMi && await CM.veri.yazildiMi()) {
+        gid = hexYaz(g.crypto.getRandomValues(new Uint8Array(8)));
+        gid = await ortakHal(d.sir, uzakVeri, sonuc, uzakV, uzakC, gid, uzakVeri ? uzakOzet : tabanOzet).then(function (t) { return t ? gid : null; }, function () { return null; });
+      }
+      var paket = paketYap(sonuc.veri, sonuc.mezar, sonuc.z, Object.assign({}, d, { pcag: pcag, gid: gid }));
       var b64 = await sifrele(paket, K.anahtar);
       if (b64.length > MAX_B64) return { durum: 'buyuk' };
       var y = await istek('/v1/kasa/yaz', { k: K.k, t: K.t, v: uzakV, veri: b64, c: uzakC && !yok ? uzakC : undefined });
@@ -756,10 +778,32 @@
       if (y.d === 409 && y.j) { uzakV = +y.j.v || 0; uzakC = cagAl(y.j) || uzakC; yok = false; zorlaOku = true; continue; }
       if (y.d !== 200 || !y.j) throw hataKodu('sunucu', y.b);
       await tabanVeDurum(d, sonuc, +y.j.v || 0, d.kaldi ? d.kaldi.z : null, cagAl(y.j) || uzakC, pcag);
+      if (CM.veri.yazilamadi) doluIz = { s: K.k, v: +y.j.v || 0, c: cagAl(y.j) || uzakC || null, ozet: birOzet, k: d.kaldi ? d.kaldi.z : 0 };
       if (mektupIz) await dbGuncelle('durum', function (x) { return x ? Object.assign({}, x, { mektupIz: mektupIz }) : undefined; });
       return { durum: 'tamam', degisti: yerelDegisir, kaldi: uzakKaldi, yazildi: true };
     }
     return { durum: 'cakisma' };
+  }
+  /* Yanıt beklenmeden: ortak hâl = okunan sunucu hâli (uzakVeri; okunmadıysa var olan ortak hâl kalır) ve gönderimin kimliği. Tek işlemde yazılır; "son", "katil" ve "kaldığın yer" bilgisi
+     ancak gönderim başarılı olunca değişir. sir: eşitleme bu arada kapatıldıysa ya da kod yenilendiyse hiçbir şey yazılmaz. → Promise<bool> */
+  function ortakHal(sir, uzakVeri, sonuc, v, cag, gid, tabanOz) {
+    var yazildi = null, veri = uzakVeri ? kopya(uzakVeri) : null;
+    return idb('readwrite', function (o) {
+      var q = o.get('durum');
+      q.onsuccess = function () {
+        var x = q.result, z, k;
+        if (!duz(x) || x.sir !== sir || x.kopuk || x.duraklat || x.beklet) return;
+        yazildi = Object.assign({}, x, { giden: { id: gid, t: tabanOz } });
+        if (veri) {
+          z = Object.assign({}, sonuc.z);
+          for (k in x.zamanlar || {}) if (!z[k] || x.zamanlar[k] > z[k]) z[k] = x.zamanlar[k];      // bu arada yapılan değişikliğin zamanı geri alınmaz
+          yazildi.v = v; yazildi.mezar = sonuc.mezar; yazildi.zamanlar = z; if (cag) yazildi.cag = cag;
+          o.put(veri, 'taban');
+        }
+        o.put(yazildi, 'durum');
+      };
+      return q;
+    }).then(function () { if (yazildi && veri) bellekGuncelle(yazildi, veri); return !!yazildi; });
   }
   /* Başarılı tur: taban = birleşik hâl, v, zamanlar, mezar kaydedilir. */
   async function tabanVeDurum(d, sonuc, v, kaldiYazilan, cag, pcag) {
@@ -769,6 +813,7 @@
     var yeni = await dbGuncelle('durum', function (x) {
       if (!x) return undefined;
       var n = Object.assign({}, x, { v: v, son: Date.now(), katil: false, zamanlar: sonuc.z, mezar: sonuc.mezar });
+      delete n.giden;                                                          // yanıt geldi: ortak hâl artık birleşik hâlin kendisi
       if (kaldiYazilan) n.kaldiYazilan = kaldiYazilan;
       if (cag) n.cag = cag;
       if (pcag) n.pcag = pcag;

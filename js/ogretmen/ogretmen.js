@@ -33,7 +33,7 @@
   function yaz() { return ornekMi() ? Promise.resolve() : V.koy(KOL, liste()).then(function (x) { swKur(); return x; }); }
   /* İnternetsiz açılış yalnız bu cihazda sınıf kaydı varsa kurulur (ilk ziyarette paket indirilmez). */
   function swKur() { var L = V.al(KOL, []); if (CM.swKaydet && Array.isArray(L) && L.length) CM.swKaydet(); }
-  function ic(k, v) { if (arguments.length > 1) { if (ornekMi()) return undefined; return V.ic(k, v); } return V.ic(k); }
+  function ic(k, v) { if (arguments.length > 1) { if (ornekMi()) return undefined; var c = V.ic(k, v); if (k === 'ogrSablonlar' && !V.kalici && CM.kayitKoru && CM.kayitKoru.uyariCiz) CM.kayitKoru.uyariCiz(true); return c; } return V.ic(k); }
   function kopya(x) { return JSON.parse(JSON.stringify(x)); }
   /* "Geri al" düğmesi, bildirim dururken "Örnekle gez"e geçilmiş olsa da GERÇEK kayda uygulanır: önce örnekten çıkılır (liste() ve yaz() adrese bakar). */
   function geri(fn) { var gercek = !ornekMi(); return function () { if (gercek && ornekMi()) window.location.hash = '#/'; else if (!gercek && !ornekMi()) return; fn(); }; }   // örnekteki silmenin geri alınışı, örnekten çıkılmışsa gerçek kayda dokunmaz
@@ -460,7 +460,7 @@
     var orn = ornekMi(), L = liste(), r = rota(), anahtar = (orn ? 'ornek/' : '') + (L.length ? r.sinif + '/' + r.bolum + '/' + r.param : 'bos'), ayni = anahtar === sonRota, y = window.scrollY;
     sonRota = anahtar;
     ui.bosalt(kap); kap.removeAttribute('aria-busy');
-    if (!V.kalici && V.oncedenVar) kap.appendChild(el('div', ui.bilgi('Kayıtlarınız şu an açılamadı; silinmedi. Yenilemeden yazdıklarınız saklanmaz. Düzelmezse Masadayım’ın öbür sekmelerini kapatıp yeniden deneyin.', 'uyari'), ui.dugme('Sayfayı yenile', { tur: 'ikinci', tikla: function () { window.location.reload(); } })));
+    if (!V.kalici && V.oncedenVar) kap.appendChild(el('div', ui.bilgi('Kayıtlarınız şu an açılamadı; silinmedi. Yenilemeden yazdıklarınız saklanmaz. Düzelmezse Masadayım’ın öbür sekmelerini kapatıp yeniden deneyin.', 'uyari'), ui.dugme('Sayfayı yenile', { tur: 'ikinci', tikla: sayfaYenile })));
     else if (!V.kalici) kap.appendChild(ui.bilgi('Bu tarayıcı şu an kayıt saklayamıyor (gizli pencere olabilir). Sayfayı kapattığınızda sınıf bilgileri silinir.', 'uyari'));
     if (!S.hazir) kap.appendChild(ui.bilgi('Sınav bilgileri yüklenemedi; ders ve konu listeleri eksik görünebilir. Sayfayı yenilemeyi deneyin.', 'uyari'));
     if (orn) kap.appendChild(el('div', { class: 'ogr-ornek', role: 'status' },
@@ -1405,16 +1405,27 @@
     g.addEventListener('input', function () { b.disabled = g.value.trim().toLocaleUpperCase('tr') !== soz; });
     return p.bitti.then(function (v) { return v === true; });
   }
+  /* Yalnız bu sayfada duran kayıt varsa yenilemeden önce sorar (kayitkoru.js). */
+  function sayfaYenile() { if (CM.kayitKoru && CM.kayitKoru.yenile) CM.kayitKoru.yenile(); else window.location.reload(); }
   function yedekAl() {
-    if (!V.kalici && V.oncedenVar) { ui.bildir('Kayıtlarınız şu an açılamadı; alacağınız yedek eksik olurdu. Sayfayı yenileyip yeniden deneyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { window.location.reload(); } } }); return; }
+    /* Kayıtlar açılamadıysa bellekte yalnız bu sayfada yazılanlar vardır: yazılan varsa o indirilir (yenilenince giderdi), yoksa yedek alınmaz. */
+    var KK = CM.kayitKoru, eksik = !V.kalici && V.oncedenVar;
+    if (eksik && !(KK && KK.yalnizSayfada && KK.yalnizSayfada('ogretmen'))) { ui.bildir('Kayıtlarınız şu an açılamadı; alacağınız yedek eksik olurdu. Sayfayı yenileyip yeniden deneyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: sayfaYenile } }); return; }
     var y = V.disaAktar();
     y.veri = { ogr_siniflar: kopya(liste()) };     // yalnız öğretmen verisi; aynı cihazdaki öğrenci kayıtları yedeğe girmez
     var sb = sablonlarim(), ay = V.al('ogr_ayar', null);
     if (sb.length) y.veri.ogr_sablonlar = kopya(sb);
     if (ay && typeof ay === 'object' && !Array.isArray(ay)) y.veri.ogr_ayar = kopya(ay);
     y.kapsam = 'ogretmen';
+    if (eksik) {
+      ui.dosyaIndir('kahyon-ogretmen-yalniz-bu-sayfa-' + T.bugun() + '.json', JSON.stringify(y), 'application/json');
+      KK.yedeklendi();
+      ui.bildir('Bu sayfada yazdıklarınız indirildi; eski kayıtlarınız bu dosyada yok. Sayfayı yenileyin; kayıtlarınız açılınca bu dosyayı “Yedekten geri yükle” ile ekleyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: sayfaYenile } });
+      return;
+    }
     ui.dosyaIndir('kahyon-ogretmen-yedek-' + T.bugun() + '.json', JSON.stringify(y), 'application/json');
     ic('ogrSonYedek', T.bugun());
+    if (KK && KK.yedeklendi) KK.yedeklendi();
     ui.bildir('Yedek dosyası indirildi. İçinde öğrenci özetleri var; güvenli bir yerde saklayın.');
     if (liste().length) ciz();
   }
@@ -1647,7 +1658,10 @@
   function tumunuSil() { return Promise.all([V.koy(KOL, undefined), V.koy('ogr_ayar', undefined)]).then(function () { ic('ogrSonYedek', null); ic(SABLON_KOL, null); renkUygula(); }); }
   CM.otoEngel = function () { return !!bekleyen || !!V.sonHata || CM.ornekKip === true || /^#\/ornek/.test(window.location.hash || ''); };   // sınıf bekleyen özet ya da örnek gezisi varken yenilenmez
   function basla() {
-    CM.olay.dinle('veri-hata', function (h) { ui.bildir((h.kota ? 'Cihazda yer kalmadı; son değişikliğiniz saklanamadı.' : 'Son değişikliğiniz saklanamadı.') + ' Sayfayı kapatmadan Daha bölümünden yedek alın' + (h.kota ? ', sonra yer açın.' : '.'), { tur: 'uyari', sure: 0 }); });
+    CM.olay.dinle('veri-hata', function (h) {
+      if (CM.kayitKoru && CM.kayitKoru.kayitDegil && CM.kayitKoru.kayitDegil(h)) return;      // yalnız "son yedek" tarihi yazılamadı
+      ui.bildir((h.kota ? 'Cihazda yer kalmadı; son değişikliğiniz saklanamadı.' : 'Son değişikliğiniz saklanamadı.') + ' Sayfayı kapatmadan yedek alın' + (h.kota ? ', sonra yer açın.' : '.'), { tur: 'uyari', sure: 0, eylem: { ad: 'Yedek al', tikla: yedekAl } });
+    });
     kap = document.getElementById('ogrKap');
     var bEl = document.getElementById('ogrBaslik'), yEl = ui.yardim ? ui.yardim('ogretmen') : null;
     if (bEl && yEl && bEl.parentNode) { var sar = el('div', { class: 'ogr-baslik-kap' }); bEl.parentNode.insertBefore(sar, bEl); sar.appendChild(bEl); sar.appendChild(yEl); }
@@ -1660,6 +1674,7 @@
       swKur();
       if (CM.ogrKilit) CM.ogrKilit.baslat();
       ilkAc(function () { gelenOku(); ciz(); });
+      if (CM.kayitKoru && CM.kayitKoru.uyari) CM.kayitKoru.uyari({ rol: 'ogretmen', siz: true, yedekAl: yedekAl });
       if (CM.bekci) CM.bekci.tamam();
       if (CM.olay) CM.olay.yay('acilis-bitti');
       window.addEventListener('hashchange', function () {

@@ -171,11 +171,20 @@
 
   /* ---------- veri ---------- */
   function yedekAl() {
-    if (!V.kalici && V.oncedenVar) { ui.bildir('Kayıtların şu an açılamadı; alacağın yedek eksik olurdu. Sayfayı yenileyip yeniden dene.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { window.location.reload(); } } }); return; }
+    /* Kayıtlar açılamadıysa bellekte yalnız bu sayfada yazılanlar vardır: yazılan varsa o indirilir (yenilenince giderdi), yoksa yedek alınmaz. */
+    var KK = CM.kayitKoru, eksik = !V.kalici && V.oncedenVar, yenileEylem = { ad: 'Yenile', tikla: function () { if (KK && KK.yenile) KK.yenile(); else window.location.reload(); } };
+    if (eksik && !(KK && KK.yalnizSayfada && KK.yalnizSayfada('ogrenci'))) { ui.bildir('Kayıtların şu an açılamadı; alacağın yedek eksik olurdu. Sayfayı yenileyip yeniden dene.', { tur: 'uyari', sure: 0, eylem: yenileEylem }); return; }
     var n = V.disaAktar({ kapsam: 'ogrenci' });
+    if (eksik) {
+      ui.dosyaIndir('masadayim-yalniz-bu-sayfa-' + T.bugun() + '.json', JSON.stringify(n));
+      KK.yedeklendi();
+      ui.bildir('Bu sayfada yazdıkların indirildi; eski kayıtların bu dosyada yok. Sayfayı yenile; kayıtların açılınca bu dosyayı “Yedekten geri yükle” ile ekle.', { tur: 'uyari', sure: 0, eylem: yenileEylem });
+      return;
+    }
     ui.dosyaIndir('masadayim-yedek-' + T.bugun() + '.json', JSON.stringify(n));   // dosya adında kişi adı yok; hangi profilin yedeği olduğu dosyanın içinde yazar
     V.ic('sonYedek', new Date().toISOString());
-    if (CM.ilkgun) CM.ilkgun.isaretle('yedek');
+    if (CM.ilkgun && !(KK && KK.risk && KK.risk())) CM.ilkgun.isaretle('yedek');      // cihaz doluyken yeni bir yazma denenmez
+    if (KK && KK.yedeklendi) KK.yedeklendi();
     ui.bildir(V.mektupHaric() ? 'Yedek dosyası indirildi; mektupların dosyada yok. Dosyayı kaybetmeyeceğin bir yere koy.' : 'Yedek dosyası indirildi. Dosyayı kaybetmeyeceğin bir yere koy.');
     yenile('#yedekAlDugme');
   }

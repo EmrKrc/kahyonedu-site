@@ -173,6 +173,8 @@
     try { if (window.sessionStorage.getItem(ANAHTAR + '-surum') === surum && Date.now() - (+window.sessionStorage.getItem(ANAHTAR) || 0) < 6 * 3600000) return; } catch (e) { return; }
     bekleyenSurum = surum;
     bekle();
+    /* Saklanamayan kayıt varken sayfa kendini yenilemez; kişiye "önce yedek al, sonra yenile" şeridi çıkar (kayitkoru.js). */
+    try { if (CM.olay && CM.olay.yay) CM.olay.yay('surum-bekliyor', surum); } catch (e) { /* yok say */ }
   }
   function denetle() {
     if (!cevrimici() || document.hidden || yenileniyor) return Promise.resolve();
