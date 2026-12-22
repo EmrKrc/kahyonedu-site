@@ -181,6 +181,7 @@
      Kutulara yazılan, ekran yeniden çizilince (mola bitti, duraklat) silinmesin diye bellekte taslak olarak durur; iç kayda ve depoya yazılmaz.
      sec: {anahtar, ders, konu, dk, iso (sürenin yazıldığı gün), toplam (oturumun toplam dakikası), tamam(), atla()} → öğe */
   var kutuTaslak = {};
+  var sonOneri = null;      // {gun, metin}: kutunun kendi önerip öğrencinin değiştirmeden kaydettiği not (yalnız bellekte); aynı gün ikinci çalışmada yerini yeni öneri alır
   function sayiOku(v) { v = Math.round(+v); return isFinite(v) && v > 0 ? Math.min(999, v) : 0; }
   function sonrakiKonu(ders, konu) {
     var a = ders && konu ? S.konuAgaci(ders) : null, L = [], i;
@@ -198,10 +199,14 @@
     var ilkGun = konu && takip.tekrarGir && takip.hesap && takip.baglam && !(kayitli && +kayitli.d >= 1) ? takip.hesap.tarih(bugun, 1, takip.baglam()) : null;
     var yarinVar = !!(CM.baslangic && CM.baslangic.devamYaz) && !S.dinlenmeMi(yarin);
     if (yarinVar && t.yarin == null) {
+      /* Öneri yalnız konu seçildiyse yazılır ("Matematik, Köklü sayılar"). Konu yokken yalnız ders adı önerilmez: ertesi gün masanın kendi
+         ders önerisiyle çelişirdi ve öğrencinin yazmadığı bir not olurdu; o zaman satırda yalnız "Yarının ilk işini yaz" düğmesi durur.
+         Bugün için bir not varsa o gösterilir; ama o not bu oturumda kutunun kendi önerisiyse (öğrenci dokunmadı) yerini bu çalışmanın önerisi alır. */
       var eskiNot = CM.baslangic.devamOku(bugun), sk = sonrakiKonu(sec.ders, sec.konu), da = dersAd(sec.ders);
-      t.yarin = eskiNot || (da ? da + (sk ? ', ' + sk.ad : konu ? ', ' + konu.ad : '') : '');
+      var oneri = da && konu ? da + ', ' + (sk ? sk.ad : konu.ad) : '';
+      if (eskiNot && oneri && sonOneri && sonOneri.gun === bugun && sonOneri.metin === eskiNot) eskiNot = '';
+      t.yarin = eskiNot || oneri; t.oneri = eskiNot ? '' : oneri;
     }
-    if (yarinVar && !t.yarin && !t.duzen) yarinVar = false;      // ders seçilmediyse ve not yoksa satır çıkmaz
     var dG = ui.girdi({ tur: 'number', min: 0, max: 999, step: 1, inputmode: 'numeric', yer: '0', deger: t.d, 'data-bt': 'd' });
     var yG = ui.girdi({ tur: 'number', min: 0, max: 999, step: 1, inputmode: 'numeric', yer: '0', deger: t.y, 'data-bt': 'y' });
     dG.addEventListener('input', function () { t.d = dG.value; }); yG.addEventListener('input', function () { t.y = yG.value; });
@@ -214,6 +219,8 @@
         g.addEventListener('input', function () { t.yarin = g.value; });
         yarinKap.appendChild(ui.alan('Yarının ilk işi', g));
         if (odakla) { try { g.focus(); } catch (e) { /* yok say */ } }
+      } else if (!t.yarin) {
+        yarinKap.appendChild(ui.dugme('Yarının ilk işini yaz', { tur: 'sade', simge: 'kalem', tikla: function () { t.duzen = true; yarinCiz(true); } }));
       } else {
         yarinKap.appendChild(el('span', 'Yarının ilk işi: ', el('b', t.yarin), /[.!?…]$/.test(t.yarin) ? '' : '.'));
         yarinKap.appendChild(ui.dugme('Değiştir', { tur: 'sade', etiket: 'Yarının ilk işini değiştir', tikla: function () { t.duzen = true; yarinCiz(true); } }));
@@ -226,7 +233,7 @@
       if (kaydet) {
         if (dS + yS > 0 && takip.testEkle) is = is.then(function () { return takip.testEkle({ tarih: sec.iso, ders: sec.ders || null, konu: konu ? sec.konu : null, d: dS, y: yS, b: 0, dk: null }, {}); }).then(function (x) { kayit = x; });
         if (tekrarKutu && tekrarKutu.checked) is = is.then(function () { return takip.tekrarGir(sec.konu); });
-        if (yarinM && yarinM !== CM.baslangic.devamOku(bugun)) is = is.then(function () { return CM.baslangic.devamYaz(bugun, yarinM); });
+        if (yarinM && yarinM !== CM.baslangic.devamOku(bugun)) is = is.then(function () { return CM.baslangic.devamYaz(bugun, yarinM); }).then(function () { sonOneri = t.oneri && yarinM === t.oneri ? { gun: bugun, metin: yarinM } : null; });
       }
       is.then(function () {
         delete kutuTaslak[sec.anahtar];
@@ -235,7 +242,7 @@
       }, function () { mesgul = false; hata.textContent = 'Kaydedilemedi. Yeniden dene; yazdıkların duruyor.'; });
     }
     return el('div', { class: 'bt-kutu', role: 'group', 'aria-label': 'Çalışma bitti' },
-      el('p', { class: 'bt-baslik' }, el('b', 'Bitti. ' + sec.dk + ' dakika çalıştın.'), sec.toplam > sec.dk ? ' Bu oturumda toplam ' + T.dkYaz(sec.toplam) + '.' : ''),
+      el('p', { class: 'bt-baslik', tabindex: '-1' }, el('b', 'Bitti. ' + sec.dk + ' dakika çalıştın.'), sec.toplam > sec.dk ? ' Bu oturumda toplam ' + T.dkYaz(sec.toplam) + '.' : ''),
       el('div', { class: 'bt-soru', role: 'group', 'aria-label': 'Kaç soru çözdün?' },
         el('p', el('b', 'Kaç soru çözdün?'), ' Boş bırakabilirsin.'),
         el('div', { class: 'bt-sayilar' }, ui.alan('Doğru', dG), ui.alan('Yanlış', yG))),

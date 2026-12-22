@@ -216,7 +216,7 @@
     }).then(function () {
       if (geceMi()) V.ic('geceNot', geceAnahtar());
       sonBiten = { tarih: T.bugun(), ders: s.ders || null, dk: dk, iso: yazilanGun, z: Date.now() };
-      yenile('.b-ders [data-odak]');
+      yenile(tumGoster() ? '.b-ders [data-odak]' : '.b-ders .bt-baslik, .b-ders [data-odak]');      // sade: odak kutunun başlığına gider (ekran okuyucu "Bitti…" sözünü duyar); kutu yoksa eskisi gibi
     });
   }
   function sayacBitir() {
@@ -323,6 +323,8 @@
       var kapat = function () { b.soruldu = true; yenile('.b-ders [data-odak]'); };
       return CM.odak.bittiKutu({ anahtar: 'bugun:' + b.z, ders: b.ders, konu: null, dk: b.dk, iso: b.iso || b.tarih, tamam: kapat, atla: kapat });
     }
+    // Sade görünümde kutu yanıtlandıysa (Tamam ya da Atla) aynı soru ikinci kez sorulmaz: düğmesiz tek satır kalır.
+    if (!tumGoster() && b.soruldu) return ui.kutu('iyi', (dersAd(b.ders) ? dersAd(b.ders) + ' · ' : '') + T.dkYaz(b.dk) + ' kaydedildi');
     return ui.kutu('iyi', dersAd(b.ders) + ' · ' + T.dkYaz(b.dk) + ' kaydedildi', el('div', { class: 'yigin sik' },
       el('p', 'Kısa bir mola iyi gelir.'),
       CM.ekran.var('test') ? el('div', ui.dugme('Test kaydı gir', { tur: 'ikinci', simge: 'test', tikla: function () { CM.ekran.git('test', { ders: b.ders }); } })) : null));
@@ -857,7 +859,7 @@
       k('gecmisSen', 'sol', function () { return CM.gecmisSen ? CM.gecmisSen.bugunKart() : null; }, false, false),
       k('mektup', 'sol', function () { return CM.mektup ? CM.mektup.bugunKart() : null; }, false, true),                 // açılmaya hazır mektup
       k('canta', 'sol', function () { return CM.canta ? CM.canta.kart() : null; }, false, true),                         // öğrencinin dün hazırladığı çanta
-      k('baslangic', 'sol', function () { return CM.baslangic ? CM.baslangic.kart() : null; }, false, false),
+      k('baslangic', 'sol', function () { return CM.baslangic ? CM.baslangic.kart({ notsuz: !tumGoster() }) : null; }, false, false),   // sade: dünden kalan not dersin üstündedir, kartta yinelenmez
       k('veliOneri', 'sol', oneriKart, false, true),                                                                     // veli dinlenme önerisi (dışarıdan gelir)
       k('toparla', 'sol', function () { return CM.toparla ? CM.toparla.kart() : null; }, false, false),
       k('vakit', 'sol', function () { return CM.vakit ? CM.vakit.kart() : null; }, false, false),
@@ -944,8 +946,8 @@
       (Array.isArray(n) ? n : [n]).forEach(function (e) { if (e) hedef.appendChild(e); });
     });
     if (!tum) {
-      // Dün "Yarının ilk işi" diye yazılan not, dersin hemen üstünde karşılar (kart "Diğer kartlar"da kendi yerinde durur).
-      var dunku = CM.baslangic && CM.baslangic.devamKutu && !(digerAcik) ? CM.baslangic.devamKutu() : null;
+      // Dünden kalan "Yarının ilk işi" notu her zaman dersin hemen üstünde karşılar ("Diğer kartlar" açık da olsa; karttaki kopya sade görünümde çizilmez).
+      var dunku = CM.baslangic && CM.baslangic.devamKutu ? CM.baslangic.devamKutu() : null;
       if (dunku) { dunku.classList.add('b-devam'); sol.insertBefore(dunku, sol.firstChild); }
       kok.appendChild(digerBolum(diger));
     }

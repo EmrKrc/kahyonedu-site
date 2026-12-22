@@ -771,8 +771,8 @@ body.okuma-satir :where(h1,h2,h3){line-height:1.4}
 :root[data-tema="kontrast"]{--resmi-zemin:#0d0020;--resmi:#d9ccff}
 
 /* odak çerçevesi: programla odaklanan başlıklarda (tabindex=-1) yalnız klavyeyle gezerken görünür */
-h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"]:focus-visible{outline:none}
-:root[data-girdi="klavye"] h1[tabindex="-1"]:focus-visible,:root[data-girdi="klavye"] h2[tabindex="-1"]:focus-visible,:root[data-girdi="klavye"] h3[tabindex="-1"]:focus-visible{outline:3px solid var(--odak);outline-offset:4px}
+h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"]:focus-visible,.bt-baslik:focus-visible{outline:none}
+:root[data-girdi="klavye"] h1[tabindex="-1"]:focus-visible,:root[data-girdi="klavye"] h2[tabindex="-1"]:focus-visible,:root[data-girdi="klavye"] h3[tabindex="-1"]:focus-visible,:root[data-girdi="klavye"] .bt-baslik:focus-visible{outline:3px solid var(--odak);outline-offset:4px}
 
 /* kart başlığı + simge */
 .kb{display:flex;align-items:center;gap:10px}

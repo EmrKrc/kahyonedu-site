@@ -27,8 +27,8 @@
         'Sade görünümde Bugün ekranı yukarıdan aşağıya şöyle durur: kayıtlarının durumu, bugünün dersi, sırası gelen tekrar ve yanlışlar, sınava kalan gün, bugün ne yaptığın.',
         'Öbür kartların hepsi en alttaki “Diğer kartlar”ın altındadır; dokununca açılır. Hiçbir kart silinmez; yalnız yedek hatırlatmasının yerini en üstteki kayıt satırı tutar.',
         'Bütün kartları hep görmek istersen “Hepsini göster”e bas; Ayarlar › Görünüm’den de değiştirirsin. Bütün kartlar görünümünü kullanıyorsan ekranın olduğu gibi kalır.',
-        'Sade görünümde sayacı bitirince tek bir kutu çıkar: kaç soru çözdüğünü yazarsın (boş bırakabilirsin), yarının ilk işine bakarsın, “Tamam” dersin; istemezsen “Atla”. Süren o anda yazılmıştır; soru kaydı aynı süreyi ikinci kez eklemez.',
-        '“Yarının ilk işi” ertesi gün Bugün ekranında dersinin üstünde seni karşılar.'
+        'Sade görünümde sayacı bitirince tek bir kutu çıkar: kaç soru çözdüğünü yazarsın (boş bırakabilirsin), istersen yarının ilk işini yazarsın, “Tamam” dersin; istemezsen “Atla”. Kutu bir kez çıkar; kapanınca yalnız “kaydedildi” satırı kalır. Süren o anda yazılmıştır; soru kaydı aynı süreyi ikinci kez eklemez.',
+        '“Yarının ilk işi” ertesi gün Bugün ekranında dersinin üstünde “Dünden kalan notun” diye seni karşılar.'
       ] },
       { ad: 'Süre, test ve deneme kaydı', m: [
         'Süre: Bugün ekranında sayacı başlatırsın ya da çalıştığın süreyi sonradan elle eklersin.',
@@ -83,7 +83,7 @@
       ] },
       { ad: 'Odak modu', m: [
         'Daha › Odak modu: tam ekran bir sayaç ve mola. Çalışma süresini (25, 45, 60 ya da 90 dakika) ve molayı seçersin; istersen konuyu da seçersin. Tarayıcı destekliyorsa ekran açık kalır; desteklemiyorsa ekranda bunu yazar.',
-        'Çalışma bitince aynı ekranda bir kutu çıkar (mola seçtiysen mola ekranının içinde): kaç soru çözdüğünü yazarsın, konu seçtiysen “yarın tekrara gelsin” satırını görürsün, yarının ilk işine bakarsın. Mola bitse de yazdıkların kutuda durur; “Atla” ile hiçbirini yazmadan geçersin.',
+        'Çalışma bitince aynı ekranda bir kutu çıkar (mola seçtiysen mola ekranının içinde): kaç soru çözdüğünü yazarsın, konu seçtiysen “yarın tekrara gelsin” satırını ve yarının ilk işi için sıradaki konuyu görürsün (“Değiştir” ile kendin yazarsın); konu seçmediysen “Yarının ilk işini yaz”a basıp yazabilirsin. Mola bitse de yazdıkların kutuda durur; “Atla” ile hiçbirini yazmadan geçersin.',
         'Odak modu bildirim göndermez ve telefonunun “rahatsız etme” modunu açamaz; onu sen açarsın.',
         'Deneme kipinde mola ve duraklatma yoktur; sınavın gerçek süresi işler. Biten süre, sen istersen o günün çalışma süresine eklenir.'
       ] },
@@ -248,7 +248,7 @@
         'Öğretmenin için: “Bağlantıyı kopyala”ya bas. Okulunun ya da kursunun resmî kanalından ilet. Özel mesajla gönderme, herkesin gördüğü bir gruba yazma. Böyle bir kanal yoksa göndermen gerekmez.',
         'Bağlantıyı elinde bulunduran herkes özeti açabilir; yalnız göndermek istediğin kişiye gönder.',
         'Uygulama kimseye kendiliğinden bir şey göndermez; bağlantıyı her zaman sen iletirsin.',
-        'Son özetinin üstünden 7 gün geçince Bugün ekranında “Bu haftanın özeti” kartı çıkar. Göndermek istemezsen “Bu hafta göndermeyeceğim”e bas; kart o hafta çıkmaz.'
+        'Son özetinin üstünden 7 gün geçince Bugün ekranında “Bu haftanın özeti” kartı çıkar (sade görünümde “Diğer kartlar”ın altında). Göndermek istemezsen “Bu hafta göndermeyeceğim”e bas; kart o hafta çıkmaz.'
       ] },
       { ad: 'Karekod nedir, nasıl okutulur?', sirali: true, m: [
         'Karekod, bağlantının resim hâlidir. İçinde bağlantıdan başka bir şey yoktur.',
