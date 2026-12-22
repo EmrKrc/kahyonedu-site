@@ -1082,7 +1082,8 @@
         if (g) p.push(g + ' gün'); if (say(v.testler)) p.push(say(v.testler) + ' test'); if (say(v.denemeler)) p.push(say(v.denemeler) + ' deneme');
         if (say(v.notlar)) p.push(say(v.notlar) + ' not'); if (say(v.mektuplar)) p.push(say(v.mektuplar) + ' mektup');
         var haric = Array.isArray(n.haric) && n.haric.indexOf('mektuplar') >= 0;
-        var m = /^cm-(\d{4})\.(\d{2})\.(\d{2})-(\d+)$/.exec(String(n.surum || '')), simdi = /^cm-(\d{4})\.(\d{2})\.(\d{2})-(\d+)$/.exec(String(CM.SURUM || ''));
+        // Sürüm sonunda harf eki olabilir (cm-…-239b); sıralama yalnız sayıyla yapılır.
+        var m = /^cm-(\d{4})\.(\d{2})\.(\d{2})-(\d+)[a-z]?$/.exec(String(n.surum || '')), simdi = /^cm-(\d{4})\.(\d{2})\.(\d{2})-(\d+)[a-z]?$/.exec(String(CM.SURUM || ''));
         var sk = function (r) { return r ? +r[1] * 1e9 + +r[2] * 1e7 + +r[3] * 1e5 + +r[4] : 0; };
         if (m && simdi && sk(m) > sk(simdi)) return no('Bu yedek masanın daha yeni bir sürümünden; masayı güncelleyince yüklenir.');
         var eski = !m || (simdi && sk(simdi) - sk(m) > 3e7), yas = '';

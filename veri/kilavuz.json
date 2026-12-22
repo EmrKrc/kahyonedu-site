@@ -235,7 +235,10 @@
           "hedef": "Velime|Öğretmenime"
         },
         {
-          "metin": "Görünecek satırları seç; bağlantıyı kendi yolunla gönder."
+          "metin": "Görünecek satırları seç, bağlantıyı hazırla."
+        },
+        {
+          "metin": "Veline ailenin kullandığı yoldan, öğretmenine okul ya da kursunun resmî kanalından ilet."
         }
       ]
     },

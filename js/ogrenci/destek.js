@@ -319,7 +319,7 @@
           degistir(function (d) { if (d.zorNot) delete d.zorNot[iso]; }).then(function () { ui.bildir('Not silindi.', { geriAl: function () { degistir(function (d) { if (!d.zorNot) d.zorNot = {}; d.zorNot[iso] = yedek; }).then(yenile); } }); yenile(); });
         } }, ui.simge('cop', { boyut: 20 })));
     }))));
-    kart.appendChild(el('p', { class: 'ikincil' }, 'Bu notlar asla paylaşılmaz: veli ve öğretmenle paylaştığın özete girmez; senin cihazlarında kalır, bağlı cihazların varsa kilitli gider, yedeğe girer.'));
+    kart.appendChild(el('p', { class: 'ikincil' }, 'Hâl ve zor gün notların asla paylaşılmaz: veli ve öğretmenle paylaştığın özete girmez; senin cihazlarında kalır, bağlı cihazların varsa kilitli gider, yedeğe girer.'));
     return kart;
   }
 

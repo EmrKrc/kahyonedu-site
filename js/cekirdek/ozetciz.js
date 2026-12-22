@@ -9,7 +9,7 @@
    CM.ozetCiz.utGun(ozet)     özetin üretildiği yerel gün 'YYYY-AA-GG'
    CM.ozetCiz.haftaAd(hb)     '30 Kasım – 6 Aralık'
    CM.ozetCiz.toplamDk(ozet)  haftalık toplam dakika | null (süre paylaşılmadıysa)
-   CM.ozetCiz.paylasKutu({baglanti, baslik, metin, siz, eylemde})  → Paylaş / Kopyala / Karekod kutusu
+   CM.ozetCiz.paylasKutu({baglanti, baslik, metin, siz, alici, eylemde})  → Paylaş / Kopyala / Karekod kutusu
    Özetten gelen metinler güvenilmezdir: yalnız metin düğümü olarak yazılır. */
 (function () {
   'use strict';
@@ -24,15 +24,16 @@
     { kod: 'konu', ad: 'Konu ilerlemesi', alan: 'ko', aciklama: 'Ders ders, çalışılan konu sayısı.' },
     { kod: 'deneme', ad: 'Deneme gidişi', alan: 'de', aciklama: 'Son altı denemenin toplam neti (doğru/yanlış ayrıntısı gitmez).' },
     { kod: 'test', ad: 'Haftalık test toplamı', alan: 'ts', aciklama: 'Bu hafta çözülen soru, doğru, yanlış, boş toplamı.' },
-    { kod: 'odev', ad: 'Ek çalışma durumu', alan: 'od', aciklama: 'Ek çalışmaların tamamlandı mı, sürüyor mu. Öğretmenine gidecek özette, “Takıldım” dediğin ek çalışma ve yazdığın kısa not da burada gider; velinin özetine yalnız sen seçersen girer.' },
+    { kod: 'odev', ad: 'Ek çalışma durumu', alan: 'od', aciklama: 'Ek çalışmaların tamamlandı mı, sürüyor mu.' },
+    { kod: 'takildi', ad: '“Takıldım” notun', alan: 'ot', aciklama: 'Takıldığın ek çalışma ve yazdığın kısa not. Ek çalışma durumuyla birlikte gider.' },
     { kod: 'dis', ad: 'Dışarıdan ders', alan: 'dd', aciklama: 'Bu hafta dışarıdan aldığın ders süresi ve bekleyen ders ödevi sayısı. Hoca adı, ders içeriği ve ödev metni gitmez.' },
-    { kod: 'guclu', ad: 'Güçlü yanların', alan: 'gy', aciklama: 'Kayıtlarından çıkan olumlu cümleler ve kanıtları. Notların girmez; sıralama ya da karşılaştırma yoktur.' },
+    { kod: 'guclu', ad: 'Güçlü yanların', alan: 'gy', aciklama: 'Kayıtlarından çıkan olumlu cümleler ve kanıtları. Çalışma notların girmez; sıralama ya da karşılaştırma yoktur.' },
     { kod: 'ilgi', ad: 'İlgi alanların', alan: 'il', aciklama: '“Kendini tanı”da en çok ilgi duyduğun alanlar. Puan değildir, bir test sonucu da değildir.' },
     { kod: 'destek', ad: 'Bu hafta senden isteklerim', alan: 'bd', yalniz: 'v', aciklama: '“Bu hafta bana nasıl destek olabilirsin?” kartında seçtiklerin ve yazdığın kısa not. Seçmediysen bu satır çıkmaz.' },
     { kod: 'pazar', ad: 'Pazar 10 dakikası cevapların', alan: 'pz', yalniz: 'v', aciklama: 'Üç soruya yazdığın cevaplar. Cevap yazmadıysan bu satır çıkmaz; boş bıraktığın soru karşı tarafta boş görünür.' },
     { kod: 'zayif', ad: 'Zorlanılan konular', alan: 'zk', yalniz: 'o', aciklama: 'Son 30 günde en az 20 soru çözülüp doğru oranı yüzde 50’nin altında kalan konular.' }
   ];
-  var ASLA = ['Notlar', 'Hâl notları', 'Video adresleri', 'İlan profili', 'Tek tek test kayıtları', 'Saat saat çalışma dökümü'];
+  var ASLA = ['Çalışma notların', 'Hâl notların', 'Video adreslerin', 'İlan profilin', 'Tek tek test kayıtların', 'Saat saat çalışma dökümün'];
 
   function utGun(o) {
     var ut = String((o && o.ut) || '');
@@ -199,7 +200,7 @@
     k.appendChild(el('div', { class: 'sira', style: 'gap:12px 28px' }, olcu('Tamamlanan', String(biten.length)), olcu('Süren', String(suren))));
     var sonBiten = biten.map(function (x) { return x[2]; }).filter(Boolean).sort().pop();
     if (sonBiten) k.appendChild(el('p', { class: 'ikincil' }, 'Son tamamlanan ek çalışma: ' + T.trTarih(sonBiten) + '.'));
-    // "Takıldım" notu: öğrenci isterse öğretmen ve/veya veli özetinde. Veli ekranında ek çalışma adı yoktur (özet yalnız kimliği taşır).
+    // "Takıldım" notu: yalnız öğrenci bu satırı açtıysa özette vardır. Veli ekranında ek çalışma adı yoktur (özet yalnız kimliği taşır).
     if (Array.isArray(o.ot) && o.ot.length) {
       var veliGorur = kim === 'veli' || (kim === 'onizleme' && o.kime === 'v'), yerel = [];
       if (kim === 'onizleme' && !veliGorur) { try { yerel = CM.veri.al('odevler', []) || []; } catch (e) { yerel = []; } }
@@ -333,9 +334,10 @@
     return ui.svgEl('svg', { viewBox: '0 0 ' + t + ' ' + t, 'shape-rendering': 'crispEdges', role: 'img', 'aria-label': 'Paylaşım bağlantısının karekodu', style: 'width:100%;height:auto;display:block' },
       ui.svgEl('rect', { width: t, height: t, fill: '#fff' }), ui.svgEl('path', { fill: '#000', d: yol }));
   }
-  /* paylasKutu({baglanti, baslik, metin, siz:true (veli/öğretmen dili), ne:'öneriyi' (karekod uyarısındaki nesne; varsayılan 'özeti'), eylemde(tur)}) */
+  /* paylasKutu({baglanti, baslik, metin, siz:true (veli/öğretmen dili), ne:'öneriyi' (karekod uyarısındaki nesne; varsayılan 'özeti'), alici:'ogretmen', eylemde(tur)})
+     alici:'ogretmen' (öğrencinin öğretmen özeti): telefonun paylaşma penceresi (kişiler, mesajlaşma uygulamaları) HİÇ açılmaz; ana düğme "Bağlantıyı kopyala"dır. */
   function paylasKutu(s) {
-    var siz = !!s.siz, haberVer = function (tur) { if (s.eylemde) { try { s.eylemde(tur); } catch (e) { /* yok say */ } } };
+    var siz = !!s.siz, sistemPaylas = !!navigator.share && s.alici !== 'ogretmen', haberVer = function (tur) { if (s.eylemde) { try { s.eylemde(tur); } catch (e) { /* yok say */ } } };
     var girdi = el('input', { type: 'text', class: 'girdi', readOnly: true, value: s.baglanti, 'aria-label': 'Paylaşım bağlantısı', spellcheck: 'false',
       onfocus: function () { try { this.select(); } catch (e) { /* yok say */ } } });
     var durum = el('p', { class: 'ikincil', role: 'status', 'aria-live': 'polite' });
@@ -346,9 +348,9 @@
         var svg = karekod(s.baglanti);
         if (svg) {
           qrKap.appendChild(el('div', { style: 'width:100%;min-width:min(280px,100%);max-width:360px;padding:8px;background:#fff;border-radius:12px;border:1px solid var(--cizgi)' }, svg));
-          qrKap.appendChild(el('p', { class: 'ikincil', style: 'text-align:center' }, 'Karekod okunmazsa bağlantıyı ' + (siz ? 'gönderin.' : 'gönder.') + ' Ekrandaki karekodu gören herkes ' + (s.ne || 'özeti') + ' okuyabilir.'));
+          qrKap.appendChild(el('p', { class: 'ikincil', style: 'text-align:center' }, 'Karekod okunmazsa bağlantıyı ' + (siz ? 'gönderin.' : 'kopyalayıp yukarıda yazan yoldan ilet.') + ' Ekrandaki karekodu gören herkes ' + (s.ne || 'özeti') + ' okuyabilir.'));
         } else {
-          qrKap.appendChild(ui.bilgi('Bu bağlantı karekoda sığmıyor. Bağlantıyı ' + (siz ? 'kopyalayıp gönderebilirsiniz.' : 'kopyalayıp gönderebilirsin.'), 'uyari'));
+          qrKap.appendChild(ui.bilgi('Bu bağlantı karekoda sığmıyor. Bağlantıyı ' + (siz ? 'kopyalayıp gönderebilirsiniz.' : 'kopyalayıp yukarıda yazan yoldan ilet.'), 'uyari'));
         }
       }
       qrKap.hidden = false; qrDugme.lastChild.nodeValue = 'Karekodu gizle'; qrDugme.setAttribute('aria-expanded', 'true');
@@ -356,14 +358,14 @@
     } });
     qrDugme.setAttribute('aria-expanded', 'false');
     var dugmeler = el('div', { class: 'dugmeler' });
-    if (navigator.share) {
+    if (sistemPaylas) {
       dugmeler.appendChild(ui.dugme('Paylaş', { tur: 'ana', simge: 'paylas', tikla: function () {
         try {
           navigator.share({ title: s.baslik || 'Masadayım', text: s.metin || '', url: s.baglanti }).then(function () { haberVer('paylas'); }, function () { /* vazgeçildi */ });
         } catch (e) { durum.textContent = 'Paylaşım penceresi açılamadı; bağlantıyı ' + (siz ? 'kopyalayabilirsiniz.' : 'kopyalayabilirsin.'); }
       } }));
     }
-    dugmeler.appendChild(ui.dugme('Bağlantıyı kopyala', { tur: navigator.share ? 'ikinci' : 'ana', simge: 'baglanti', tikla: function () {
+    dugmeler.appendChild(ui.dugme('Bağlantıyı kopyala', { tur: sistemPaylas ? 'ikinci' : 'ana', simge: 'baglanti', tikla: function () {
       ui.kopyala(s.baglanti).then(function (tamam) {
         if (tamam) { durum.textContent = 'Bağlantı kopyalandı.'; haberVer('kopyala'); return; }
         try { girdi.focus(); girdi.select(); } catch (e) { /* yok say */ }

@@ -91,7 +91,7 @@
     ] },
     { kod: 'veli', ad: 'Veliyim', baslik: 'Veli için', ozet: 'Veli: çocuğunun paylaştığı haftalık özetten ne kadar çalıştığını ve dinlenip dinlenemediğini, paylaşmayı seçtiyse güçlü yanlarını görür.', m: [
       { t: 'Çocuğunuzun haftasını özet olarak görürsünüz: ne kadar çalıştı, hangi derse ne kadar zaman ayırdı, dinlenebildi mi.' },
-      { t: 'Özeti çocuğunuz seçip paylaşır. Kendi notları ona kalır. Güçlü yanları ve ilgi alanları, çocuğunuz açarsa özette görünür.' },
+      { t: 'Özeti çocuğunuz seçip paylaşır. Çalışma notları özete girmez; çocuğunuz isterse kısa bir notunu ya da Pazar cevaplarını özete ekleyebilir. Güçlü yanları ve ilgi alanları, çocuğunuz açarsa özette görünür.' },
       { t: 'Özette, sorgulamadan konuşmaya başlamanız için hazır sorular vardır. Dinlenme günü de önerebilirsiniz; kabul etmek çocuğun kararıdır.' },
       { t: 'Özet kendiliğinden güncellenmez; çocuğunuz yeni bağlantı gönderince güncellenir.' }
     ] },
@@ -102,7 +102,7 @@
     { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', ozet: 'Okul yöneticisi: öğretmen ekranı ücretsiz ve reklamsız; öğrenci bilgisi satılmaz. Öğretmen ekranı hesap istemez.', m: [
       { t: 'Öğretmen ekranı hesap istemez; öğretmenin kimliği doğrulanmaz. Öğrenci, özetini yalnız tanıdığı öğretmene gönderir.' },
       { t: 'Öğretmen ekranı ücretsiz ve reklamsızdır; okul için sözleşme ya da ödeme yoktur. Öğrenci masası da ücretsiz. Öğrenci bilgisi satılmaz; reklam ya da pazarlama için kimseyle paylaşılmaz.' },
-      { t: 'Öğrenciler birbirinin kayıtlarını görmez, sıralanmaz ve birbirine özel mesaj atamaz; puan tablosu yoktur. Soru Panosu açıldığında yalnız 18 yaş üstü içindir ve sorular isimsiz görünür. Öğrencinin paylaştığı özeti, bağlantıyı gönderdiği kişi görür; bu yüzden yalnız güvendiği kişiye gönderir.' },
+      { t: 'Öğrenciler birbirinin kayıtlarını görmez, sıralanmaz ve birbirine özel mesaj atamaz; puan tablosu yoktur. Soru Panosu açıldığında yalnız 18 yaş üstü içindir ve sorular isimsiz görünür. Öğrencinin paylaştığı özeti, bağlantıyı gönderdiği kişi görür; bu yüzden yalnız göndermek istediği kişiye gönderir.' },
       { t: 'Rehber öğretmenleriniz, öğrencinin paylaştığı güçlü yanlar ve ilgi alanlarıyla görüşmeye hazırlanabilir. Veli toplantısı için aşağıda yazdırılabilir tek sayfa var.' }
     ] }
   ];
@@ -117,8 +117,8 @@
       { q: 'Sınav kaygısı ve uyku için bir şey var mı?', a: 'Evet. “Sınav haftası ve uyku” sayfasında sade öneriler, isteğe bağlı bir kaygı notu (senin cihazlarında kalır, kimseyle paylaşılmaz, istediğinde silersin) ve sınav sabahı listesi var. Gece geç çalışırken seni bir kez, yargılamadan hatırlatır. Bugün ekranından ya da Daha menüsünden ulaşırsın.' },
       { q: 'Ücreti var mı?', a: 'Hayır, ücretsiz ve reklamsız. Hesap açman gerekmez.' },
       { q: 'Güçlü yanlarım ve “Kendini tanı” bir test mi?', a: 'Hayır. Kendini tanıma aracıdır; doğru ya da yanlış cevap yok, puan da yok. Güçlü yanların yalnız kendi kayıtlarından çıkar. Kesin yönlendirme için rehber öğretmenle konuş.' },
-      { q: 'Güçlü yanlarımı ve ilgi alanlarımı kim görür?', a: 'Sen. Özet bağlantısı hazırlarsan, bağlantıyı açan kişi de görür. 18 yaşından küçüksen ya da yaşını belirtmediysen bu bölümler kapalı başlar; yalnız sen açarsan gider. 18 yaşındaysan ya da büyüksen çıkarabilirsin. Notların hiçbir zaman gitmez.' },
-      { q: 'Öğretmenim ya da ailem neyi görür?', a: 'Yalnız senin paylaştığını. Paylaş ekranında hangi bilgilerin gideceğini sen işaretlersin ve göndermeden önce özeti görürsün. Notların özete girmez.' },
+      { q: 'Güçlü yanlarımı ve ilgi alanlarımı kim görür?', a: 'Sen. Özet bağlantısı hazırlarsan, bağlantıyı açan kişi de görür. 18 yaşından küçüksen ya da yaşını belirtmediysen bu bölümler kapalı başlar; yalnız sen açarsan gider. 18 yaşındaysan ya da büyüksen çıkarabilirsin. Çalışma notların özete girmez; “Takıldım” notu, destek notu ve Pazar cevapları yalnız sen açarsan gider.' },
+      { q: 'Öğretmenim ya da ailem neyi görür?', a: 'Yalnız senin paylaştığını. Paylaş ekranında hangi bilgilerin gideceğini sen işaretlersin ve göndermeden önce özeti görürsün. Çalışma notların özete girmez; “Takıldım” notu, destek notu ve Pazar cevapları yalnız sen açarsan gider.' },
       { q: 'Günde ne kadar çalışmalıyım?', a: 'Bunu sen belirlersin. İlk gün günlük hedefini yazarsın; Plan ekranı haftalık vaktini derslere dengeli dağıtır ve yaşına göre fazla yüklemez. Haftada bir dinlenme günü de önerilir.' },
       { q: 'Bir gün çalışamazsam ne olur?', a: 'Hiçbir şey kaybolmaz; puan düşmez, kimse uyarılmaz. Ertesi gün Bugün ekranı kaldığın yerden önerir, tekrar sırası gelen konular sıraya girer. İçinden gelmeyen bir günde “Yalnız 5 dakika” ile başlayabilirsin.' },
       { q: 'Sohbet uygulamalarından farkı ne?', a: 'Masa, sınav tarihine ve konu listene göre her gün ne çalışacağını düzenler; konu, test, deneme ve tekrar kayıtların tek yerde birikir. Hesap gerekmez, kayıtlar cihazında kalır; istersen veline ve öğretmenine gösterirsin. Tarihler ve kurallar resmî kaynaktan gelir; masa soru çözmez, tahmin yürütmez. Alıştırma soruları Kahyon’un hazırladığı, çıkmış soru olmayan örneklerdir. Sohbet uygulamalarını yasaklamıyoruz: masada düzen ve takip vardır.' },
@@ -135,8 +135,8 @@
     ],
     veli: [
       { q: 'Çocuğumun neyi paylaştığını nasıl görürüm?', a: 'Çocuğunuz “Paylaş › Velime” ile bir bağlantı ya da karekod hazırlar. Açtığınızda özette yalnız çocuğunuzun seçtiği bilgiler bulunur.' },
-      { q: 'Özeti nasıl alırım?', a: 'Çocuğunuz bağlantıyı size mesajla gönderir ya da karekodu telefonunuzla okutursunuz. Hesap açmanız gerekmez. Önerimiz, haftada bir Pazar günü birlikte bakmanızdır.' },
-      { q: 'Çocuğumun notlarını görebilir miyim?', a: 'Hayır. Notlar çocuğun kendi çalışma defteridir ve özete girmez; çocuk rahat yazsın diye böyle tasarlandı. Siz haftalık özeti görürsünüz.' },
+      { q: 'Özeti nasıl alırım?', a: 'Çocuğunuz bağlantıyı size iletir ya da karekodu telefonunuzla okutursunuz. Hesap açmanız gerekmez. Önerimiz, haftada bir Pazar günü birlikte bakmanızdır.' },
+      { q: 'Çocuğumun notlarını görebilir miyim?', a: 'Hayır. Çalışma notları özete girmez; çocuğunuz isterse kısa bir notunu ya da Pazar cevaplarını özete ekleyebilir. Çocuk rahat yazsın diye böyle tasarlandı.' },
       { q: 'Güçlü yanlar ve ilgi alanları nedir? Görür müyüm?', a: 'Çocuğunuzun kendi çalışma kayıtlarından çıkan olumlu cümleler ve isteğe bağlı bir ilgi envanteri; puan, sıralama ve karşılaştırma yoktur. Çocuğunuz bu bölümleri açıp özetini paylaşırsa görürsünüz; 18 yaşından küçükse ya da yaşını belirtmediyse kapalı başlar. Özet kendiliğinden güncellenmez; çocuğunuz yeni bağlantı gönderince güncellenir.' },
       { q: 'Ücret ya da reklam var mı?', a: 'Ücretsiz ve reklamsız. Hesap yok. Veli sayfası da ücretsiz ve reklamsızdır.' },
       { q: 'Bilgiler satılıyor mu?', a: 'Hayır. Çocuğunuzun bilgileri satılmaz; reklam ya da pazarlama için kimseyle paylaşılmaz. Kayıtlar cihazlarda durur; öğrenci eşitlemeyi açarsa bile kilitli gider, biz içini okuyamayız.' },
@@ -150,7 +150,7 @@
     ogretmen: [
       { q: 'Öğrencim tabloma nasıl eklenir?', a: 'Öğretmen ekranında sınıf oluşturursunuz. Öğrenci kendi masasında “Paylaş › Öğretmenime” ile bağlantı ya da karekod hazırlar; siz açınca öğrenci sınıfınıza eklenir. Bağlantı göndermeyen öğrenci eklenmez.' },
       { q: 'Ek çalışma nasıl öneririm? Bu bir ödev mi?', a: 'Öğretmen ekranında ek çalışma hazırlayınca bir karekod ve bağlantı oluşur; sınıfta karekodu gösterirsiniz, isteyen öğrenci okutur ve çalışma Bugün ekranında görünür. Bitirdiğinde sonraki özetinde size yansır. Bu, okulun resmî ödevi değildir. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.' },
-      { q: 'Öğrencilerin özel bilgilerini görür müyüm?', a: 'Hayır. Yalnız öğrencinin sizinle paylaşmayı seçtiği özeti görürsünüz: çalışma süreleri, konu, test ve deneme özetleri gibi. Okulu, telefonu ve notları özette yer almaz; öğrenciyi masasına yazdığı adla ya da sizin verdiğiniz adla görürsünüz.' },
+      { q: 'Öğrencilerin özel bilgilerini görür müyüm?', a: 'Hayır. Yalnız öğrencinin sizinle paylaşmayı seçtiği özeti görürsünüz: çalışma süreleri, konu, test ve deneme özetleri gibi. Okulu ve telefonu özette yer almaz. Çalışma notları özete girmez; öğrenci isterse “Takıldım” notunu ekleyebilir. Öğrenciyi masasına yazdığı adla ya da sizin verdiğiniz adla görürsünüz.' },
       { q: 'Güçlü yanları ve ilgi alanlarını nerede görürüm?', a: 'Öğrenci özetini size paylaşınca, sınıf tablosunda “İlgi alanları” sütununda ve öğrencinin sayfasında “Güçlü yanlar” ile “İlgi alanları” kartlarında. 18 yaşından küçük ya da yaşını belirtmemiş öğrencide bu bölümler kapalı başlar; son özetinde açmadıysa görünmez.' },
       { q: 'Ücret var mı?', a: 'Ücretsiz. Öğretmen ekranı hesap ve reklam içermez.' },
       { q: 'Sınıfım nerede durur, kaybolur mu?', a: 'Sınıfınız yalnız sizin cihazınızda, bu tarayıcıda durur. Tarayıcı verisini silerseniz silinir; öğretmen ekranından yedek alıp geri yükleyebilirsiniz.' },

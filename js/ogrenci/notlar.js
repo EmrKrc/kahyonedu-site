@@ -102,7 +102,7 @@
 
   function ciz(kap) {
     var L = (V.al('notlar', []) || []).filter(function (n) { return n && n.id; });
-    var gizlilik = el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Notların veli ve öğretmen paylaşımına girmez.'));
+    var gizlilik = el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Buraya yazdığın çalışma notların özete girmez.'));
     if (!L.length) {
       kap.appendChild(ui.kart(null, ui.bos({ simge: 'not', baslik: 'Henüz notun yok', metin: 'Formülü, karıştırdığın şeyi, soracağını yaz; aradığında bul.', eylem: { ad: 'İlk notunu yaz', tikla: function () { notPencere(null); } } })));
       kap.appendChild(gizlilik);

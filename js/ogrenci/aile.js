@@ -56,7 +56,7 @@
     var durum = el('p', { class: 'ikincil', role: 'status', 'aria-live': 'polite' });
     return el('section', { class: 'kart vurgu b-pazar', 'aria-label': 'Pazar 10 dakikası' },
       ui.baslik('kalem', 'Pazar 10 dakikası'),
-      el('p', 'Haftayı kapatırken üç sakin soru. Doğru ya da yanlış cevap yok; puan da yok. Yalnız sana kalır.'),
+      el('p', 'Haftayı kapatırken üç sakin soru. Doğru ya da yanlış cevap yok; puan da yok. Sen paylaşmadıkça yalnız sana kalır.'),
       el('div', { class: 'yigin' }, alanlar.map(function (x) { return ui.alan(x.s, x.a); })),
       el('div', { class: 'dugmeler' },
         ui.dugme('Cevaplarımı kaydet', { tur: 'ana', simge: 'tik', tikla: function () {

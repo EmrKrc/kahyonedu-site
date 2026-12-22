@@ -7,7 +7,8 @@
    GÜVENLİK (22.12): bağlantıyı kimin hazırladığı bilinemez; herkes "öğretmen" adıyla bağlantı üretebilir. Bu yüzden gönderenin serbest yazısı
    (başlık, listede olmayan ders/konu, sınıf adı) ekrana KONMAZ ve kaydedilmez; cümleyi CM.paylasim.odevCumle kurar. Kitap adı ve gönderenin adı
    öğrencinin cihazındaki süzgeçten (CM.adKural) geçer. Daha önce alınmış ek çalışmalar olduğu gibi durur.
-   "Takıldım": kayıtta isteğe bağlı takildi:{not (en çok 200 karakter), tarih}; özete yalnız öğrencinin seçimiyle (öğretmen ve/veya veli; varsayılan yalnız öğretmen) ve önizlemede görünür hâlde girer (paylasim.js `ot`). */
+   "Takıldım": kayıtta isteğe bağlı takildi:{not (en çok 200 karakter), tarih}; HİÇBİR özete kendiliğinden girmez (öğretmen dahil);
+   yalnız öğrenci Paylaş ekranında “Takıldım” satırını açarsa girer ve önizlemede görünür (paylasim.js `ot`). */
 (function () {
   'use strict';
   var CM = window.CM, ui = CM.ui, el = ui.el, V = CM.veri, T = ui.tarih;
@@ -218,15 +219,15 @@
     ui.pencere({
       baslik: 'Takıldım', genis: false,
       icerik: [
-        el('p', el('b', o.baslik || 'Ek çalışma'), ' ek çalışmasında takıldığını öğretmenine söyleyebilirsin.'),
+        el('p', el('b', o.baslik || 'Ek çalışma'), ' ek çalışmasında nerede takıldığını kendine not et.'),
         ui.alan('Kısa not (isteğe bağlı)', not), say, notHata,
-        ui.bilgi(ui.neden('Adını, telefonunu, adresini yazma. Not yalnız sen özet paylaşınca öğretmenine gider.', 'Veline gitmesi senin seçimindir.', { ad: 'Veli?' }), 'uyari')
+        ui.bilgi(ui.neden('Adını, telefonunu, adresini yazma. Bu not, sen açmadıkça hiçbir özete girmez.', 'Öğretmenin ya da velin görsün istersen özetini hazırlarken “Takıldım” satırını açarsın. Satır her seferinde kapalı başlar.', { ad: 'Kim görür?' }), 'uyari')
       ],
       eylemler: [{ ad: 'Vazgeç' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
         var b = CM.adKural.iletisimBul(not.value), tak = b ? (b.parca.length > 40 ? b.parca.slice(0, 39) + '…' : b.parca) : '';
         if (b && b.kesin) { notHata.textContent = 'Notundaki “' + tak + '” bir telefon numarasına, hesaba ya da bağlantıya benziyor. Onu silip yalnız soruyu yaz.'; not.focus(); return false; }
         if (b && soruldu !== b.parca) { soruldu = b.parca; notHata.textContent = '“' + tak + '” bir numara ya da hesap adıysa sil. Soruyla ilgiliyse yeniden Kaydet’e bas.'; not.focus(); return false; }
-        return takildiKaydet(o, { not: notTemizle(not.value), tarih: T.bugun() }).then(function () { yenile(); ui.bildir('Takıldığın kaydedildi. Öğretmenine, ona özet gönderdiğinde ulaşır.'); });
+        return takildiKaydet(o, { not: notTemizle(not.value), tarih: T.bugun() }).then(function () { yenile(); ui.bildir('Takıldığın kaydedildi. Öğretmenin görsün istersen özetini hazırlarken “Takıldım” satırını aç.'); });
       } }]
     });
   }
@@ -261,7 +262,7 @@
       var tn = notTemizle(tk.not);
       govde.appendChild(el('div', { class: 'yigin sik od-takildi' }, el('div', { class: 'sira' }, ui.rozet('Takıldım', 'sari')),
         tn ? el('p', 'Notun: ' + tn) : el('p', { class: 'ikincil' }, 'Not yazmadın.'),
-        el('p', { class: 'ikincil' }, 'Öğretmenine, ona özet gönderdiğinde ulaşır. Velinin özetine yalnız sen istersen eklenir.')));
+        el('p', { class: 'ikincil' }, 'Sen açmadıkça hiçbir özete girmez. Öğretmenin görsün istersen özetini hazırlarken “Takıldım” satırını aç.')));
     }
     if (biten) govde.appendChild(el('p', { class: 'ikincil' }, T.gecerli(String(o.bitti).slice(0, 10)) ? T.trTarih(String(o.bitti).slice(0, 10), { gun: true }) + ' günü bitirdin.' : 'Bitirdin.'));
     else { var k = kalan(o.sonTarih); if (k) govde.appendChild(el('p', { class: 'od-kalan' }, ui.simge('takvim', { boyut: 20 }), el('span', k))); }
@@ -292,7 +293,7 @@
   }
   function ogretmenKart(bitenVar) {
     var k = el('section', { class: 'kart sakin' }, ui.baslik('goz', 'Öğretmenin ne zaman görür?'),
-      ui.neden('Sen yeni özet gönderince görür.', '“Bitirdim” ve “Takıldım” (kısa notunla birlikte), bir sonraki özetinle öğretmenine gider; göndermeden önce önizlemede görürsün. Uygulama kendiliğinden bir şey göndermez. Velinin özetine yalnız sen istersen eklenir.', { ad: 'Nasıl ulaşır?' }));
+      ui.neden('Sen yeni özet gönderince görür.', '“Bitirdim” bilgisi bir sonraki özetinle gider. “Takıldım” notu yalnız sen açarsan gider; göndermeden önce önizlemede görürsün. Uygulama kendiliğinden bir şey göndermez.', { ad: 'Nasıl ulaşır?' }));
     if (CM.ekran.var('paylas')) k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Öğretmenime özet gönder', { tur: bitenVar ? 'ana' : 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'ogretmen'); } })));
     return k;
   }

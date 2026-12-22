@@ -1,6 +1,6 @@
 /* Kahyon Çalışma Masası · "Güçlü yanlarım" ekranı (css/ekran-guclu.css ile birlikte).
    1) Güçlü yanlar: öğrencinin KENDİ kayıtlarından, kanıtlı ve hep olumlu cümleler. Yeterli veri yoksa söylenmez.
-      Zayıf yan başlığı, sıralama, yüzdelik ve başkasıyla karşılaştırma yoktur. Notlar hiçbir zaman girmez.
+      Zayıf yan başlığı, sıralama, yüzdelik ve başkasıyla karşılaştırma yoktur. Çalışma notları girmez.
    2) Kendini tanı: isteğe bağlı ilgi envanteri (js/ogrenci/ilgi.js). Puan değil; en çok ilgi duyulan 2–3 alan.
    3) Paylaşım: 18 yaşından küçük ya da yaşı belirtilmemiş öğrencide bu bölümler kapalı başlar, yalnız öğrenci açarsa gider;
       18 ve üstünde varsayılan dahildir, Paylaş ekranında çıkarılabilir. Sunucu yok: paylaşım öğrencinin bağlantısıyla gider.
@@ -154,7 +154,7 @@
       return k;
     }
     k.appendChild(el('ul', { class: 'gy-liste' }, cumleler.map(function (x) { return el('li', el('b', x.c), el('span', { class: 'ikincil' }, 'Kanıt: ' + x.k)); })));
-    k.appendChild(el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Yalnız senin kayıtlarından çıkar; kıyas yok. Notların buraya ve paylaştığın özete girmez.')));
+    k.appendChild(el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Yalnız senin kayıtlarından çıkar; kıyas yok. Çalışma notların bu ekrana ve özete girmez.')));
     return k;
   }
 
@@ -215,7 +215,7 @@
     var k = el('section', { class: 'kart gu-kart' }, ui.baslik('goz', 'Kimler görür?'));
     k.appendChild(ui.neden('Sen göndermedikçe kimse görmez.', (kapali()
       ? 'Paylaş ekranında güçlü yanların ve ilgi alanların kapalı başlar; istersen açarsın. Okul rehber öğretmenine de “Öğretmenime” bağlantısıyla gönderebilirsin.'
-      : 'İstersen velinle, öğretmeninle ya da okul rehber öğretmeninle paylaşabilirsin. Paylaş ekranında bu bölümleri açık ya da kapalı bırakırsın; varsayılan olarak açıktır.') + ' Özet, senin hazırladığın bağlantıyla gider; sunucuya gitmez. Notların hiçbir zaman gitmez.', { ad: 'Ayrıntı' }));
+      : 'İstersen velinle, öğretmeninle ya da okul rehber öğretmeninle paylaşabilirsin. Paylaş ekranında bu bölümleri açık ya da kapalı bırakırsın; varsayılan olarak açıktır.') + ' Özet, senin hazırladığın bağlantıyla gider; sunucuya gitmez. Çalışma notların özete girmez; “Takıldım” notu, destek notu ve Pazar cevapları yalnız sen açarsan gider.', { ad: 'Ayrıntı' }));
     k.appendChild(el('div', { class: 'dugmeler' },
       ui.dugme('Velime paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'veli'); } }),
       ui.dugme('Öğretmenime paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'ogretmen'); } })));
