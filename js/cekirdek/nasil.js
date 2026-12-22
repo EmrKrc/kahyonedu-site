@@ -321,7 +321,7 @@
     { kod: 'ogretmen', ad: 'Öğretmen', alt: 'Sınıf özeti ve isteğe bağlı ek çalışma.', bolumler: [
       { ad: 'Öğrenciyi sınıfa ekleme', sirali: true, m: [
         'Öğretmen ekranında bir sınıf oluşturursunuz. Önce bakmak isterseniz “Örnekle gez” uydurma bir sınıfı gösterir; hiçbir şey kaydedilmez.',
-        '“Karekodu göster” ile Masadayım’ın karekodunu tahtaya yansıtırsınız; öğrenciler okutup kendi masalarını açar.',
+        'Okulda Masadayım’ın karekodunu yazdırıp verirsiniz; öğrenci evde okutur. Kursta ya da özel derste karekodu gösterebilirsiniz.',
         'Öğrenci kendi masasında “Paylaş › Öğretmenime” ile bağlantı ya da karekod hazırlar.',
         'Bağlantıyı açarsınız ya da karekodu telefonunuzun kamerasıyla okutursunuz; öğrenciyi sınıfınıza eklersiniz.',
         'Birçok bağlantıyı tek seferde de yapıştırabilirsiniz. Kopyalanmış karışık metin olur; bağlantılar içinden ayıklanır.',
@@ -331,7 +331,8 @@
         'Öğrencilerin paylaştığı haftalık özetleri sınıf olarak tek ekranda görürsünüz.',
         'Öğrenci her hafta yeni bağlantı gönderdikçe haftaları birikir (iki yıl saklanır).',
         'Öğrenciye kendi verdiğiniz adı ve notunuzu yazabilirsiniz. Bunlar yalnız sizin cihazınızda durur; öğrenciye ya da başka bir yere gönderilmez.',
-        'Sınıf tablosunu kopyalayıp hesap tablosuna yapıştırabilirsiniz.'
+        'Sınıf tablosunu kopyalayıp hesap tablosuna yapıştırabilirsiniz.',
+        'Ekranı sınıfa yansıtmadan önce öğrenci tablosundaki “Adları gizle”yi açın; adlar “Öğrenci 1, Öğrenci 2…” diye görünür.'
       ] },
       { ad: 'Desteğe ihtiyacı olanı fark etme', m: [
         'Ekran, öğrencinin kendi düzenine göre iki yumuşak işaret gösterir: “Göz atın” ve “Görüşmek iyi olabilir”.',
@@ -343,7 +344,7 @@
       { ad: 'Ek çalışma önerme ve takibi', sirali: true, m: [
         'Sınıfın içinde “Ek çalışma öner”e basar, listeden seçersiniz: ne yapılacak, ders, konu, soru sayısı, süre ve son tarih. “Öğrencinin ekranı” kutusu, öğrencinin ne göreceğini siz yazarken gösterir.',
         'Başlık ve kendi yazdığınız ders ya da konu öğrencide görünmez; kitap adı yalnız öğrencinin kitaplarında aynı ad varsa görünür. Bağlantıyı kimin hazırladığını bilemediğimiz için öğrencinin ekranına serbest yazı koymayız; açıklamanızı derste yaparsınız.',
-        'Ekran bir bağlantı ve karekod üretir. Karekodu sınıfta tahtaya yansıtırsınız; isteyen öğrenci okutur. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.',
+        'Ekran bir bağlantı ve karekod üretir. Okulda karekodu yazdırıp verirsiniz; isteyen öğrenci evde okutur. Kursta ya da özel derste karekodu gösterebilirsiniz. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.',
         'Öğrenci karekodu okutunca çalışma kendi masasındaki Ek çalışmalar ekranına eklenir.',
         'Çalışmanın durumu size öğrencinin bir sonraki özetindeki “ek çalışma durumu” satırıyla döner. Anlık bildirim gelmez.'
       ] },
@@ -357,7 +358,7 @@
       ] },
       { ad: 'Mesajlaşma neden yok?', m: [
         'Mesajlaşma ve kurum paneli bilinçli olarak yoktur.',
-        'Çocukların güvenliği için iletişim sizin kendi kanallarınızda (sınıf grubu, okul, veli) kalır.',
+        'Çocukların güvenliği için iletişim okulun ya da kursun kendi kanallarında kalır.',
         'Bu sayfa kimseye kendiliğinden bir şey göndermez; ek çalışma karekodunu siz gösterirsiniz.'
       ] }
     ] },

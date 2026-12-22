@@ -143,6 +143,8 @@
     kilitliMi: function () { return kilitli; },
     acilinca: function (f) { if (kilitli) kuyruk.push(f); else f(); },
     kilitle: kilitle,
+    /* Şimdiki şifreyi sorar; doğruysa sonra() çalışır. Kilit kurulu değilse sormadan çalışır. Yanlış şifrede pencere açık kalır, sonra() çalışmaz. */
+    sifreSor: function (baslik, sonra) { if (!K.var()) { sonra(); return; } mevcutIste(baslik, 'Devam', sonra); },
     _sure: function (ms) { SURE = ms; }   // yalnız deneme için
   };
   };

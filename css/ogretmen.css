@@ -178,7 +178,7 @@ dialog.ogr-tam::backdrop{background:#fff}
   body.ogr .ogr-ekran{padding:24px 32px 48px;max-width:1504px}
   .ogr-alt > *{max-width:1440px}
   .ogr-karsilama{grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr);gap:28px}
-  .ogr-uclu{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ogr-uclu{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ogr-uclu > :first-child:nth-last-child(3){grid-column:auto}
   .ogr-ikili{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 }
@@ -263,3 +263,26 @@ body.ogr .kart .dugmeler > .dugme.sade:last-child{margin-right:0}
 .ogr-ust .rol-degistir{min-height:44px;padding:8px 10px;margin-left:auto}
 body.ogr .rol-serit-ic{max-width:none}
 @media (max-width:640px){.ogr-ust .ogr-baslik-kap,.ogr-ust > h1{order:3;flex:1 1 100%}}
+
+/* açılış satırı (genel bakışın en üstü): bu hafta gelen özet sayısı ve ortak zorlanılan konu */
+.ogr-acilis{display:grid;gap:8px}
+.ogr-acilis .kart-baslik .ikincil{font-weight:400}
+.ogr-acilis-sayi{font-size:1.25rem;font-weight:650}
+.ogr-acilis p{margin:0;overflow-wrap:anywhere}
+/* "Adları gizle" anahtarı ve genel bakışın sonundaki kapalı kutu */
+.ogr-gizle{padding:8px 0}
+.ogr-gelmeyen > summary{min-height:48px}
+/* telefonda öğrenci listesi: her öğrenci tek satır (ad · son özet tarihi); süre ve öbür sütunlar öğrenci sayfasında durur */
+@media (max-width:639px){
+  .ogr-tablo tr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;padding:2px 12px}
+  .ogr-tablo th[scope="row"]{flex:1 1 12ch;min-width:0}
+  .ogr-tablo th[scope="row"] .ogr-ad{overflow-wrap:anywhere}
+  .ogr-tablo td:not(.ogr-tel){display:none}
+  .ogr-tablo td.ogr-tel{display:block;flex:none;padding:0;color:var(--yazi2);font-size:.9375rem}
+  .ogr-tablo td.ogr-tel[data-baslik]::before{content:none}
+  .ogr-tablo td.ogr-tel .ogr-blok,.ogr-tablo th[scope="row"] .ogr-blok{display:none}
+}
+/* takıldım notunun altındaki yönlendirme satırı; genel bakışta takılan öğrenci satırı */
+.ogr-takildi-yol{display:block;max-width:100%;overflow-wrap:anywhere}
+.ogr-odev-ogr .ogr-takildi-yol{flex:1 1 100%}
+.ogr-takilan{padding:8px 12px;border-radius:var(--r2);border:1px solid var(--cizgi);background:var(--yuzey2)}
