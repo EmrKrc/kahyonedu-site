@@ -53,7 +53,7 @@
     return null;
   }
   /* "Parmak izi / yüzle aç" (isteğe bağlı; js/cekirdek/bio.js + K.bioDene). Kayıt yalnız bu cihazda durur; şifre her zaman yedektir. */
-  var BIO_AD = 'Parmak izi / yüzle aç', BIO_UYARI = 'Bu cihaza parmak izi ya da yüzü kayıtlı herkes masanı açabilir. Şifren yedek olarak kalır.';
+  var BIO_AD = 'Parmak izi / yüzle aç', BIO_UYARI = 'Bu cihaza parmak izi ya da yüzü kayıtlı herkes masanı açabilir ve şifreni yenileyebilir. Şifren yedek olarak kalır.';
   function bioKullanilir(p) { return !!(p && p.kilitli && p.bio && CM.bio && CM.bio.var() && !K.bioKapali(p.id)); }
   /* Profil resmi (isteğe bağlı; js/cekirdek/profilresim.js + K.resim): ikon ya da fotoğraf; yoksa baş harf dairesi. Yalnız bu cihazda durur. */
   var RESIM_NOT = 'Fotoğrafın yalnız senin cihazlarında durur; cihazların bağlıysa kilitli taşınır, biz göremeyiz.';
@@ -178,6 +178,9 @@
         var acilan = K.aktif(); if (acilan) { sonYaz(acilan.id); if (CM.sifreAc) setTimeout(function () { CM.sifreAc.haber(acilan.id); }, 900); }
         coz();
       }
+      /* Bekleme satırı tek başına yenilenir: ekran yeniden kurulursa klavye odağı "Şifremi unuttum"dan düşer. */
+      var bekliyorSatir = null;
+      function bekliyorCiz() { var y = secili && CM.sifreAc ? CM.sifreAc.durum(secili.id) : ''; if (!bekliyorSatir) return; bekliyorSatir.textContent = y ? y + '. Şifreni yazarsan iptal olur.' : ''; bekliyorSatir.hidden = !y; }
       function ciz() {
         ui.bosalt(ic);
         var L = K.liste();
@@ -224,7 +227,7 @@
             pr.then(function (r) {
               sira = false;
               if (r.tamam && !r.sifresiz) { if (K.sec(secili.id, true)) girBasari(); return; }
-              sonucYaz(hata, r.tamam ? { hata: 'Önce şifre belirlenmeli.' } : r, secili.id, 'Şifre yanlış.');
+              sonucYaz(hata, r.tamam ? { hata: 'Önce şifre belirlenmeli.' } : r, secili.id, CM.sifreAc ? CM.sifreAc.yanlis(secili.id) : 'Şifre yanlış.');
               noktaCiz(0); sars();
               pin.focus();
             });
@@ -237,8 +240,7 @@
           kutu.appendChild(hata);
           var kalan = K.bekleme(secili.id);
           if (kalan) sonucYaz(hata, { bekle: kalan }, secili.id);
-          var yenileme = CM.sifreAc ? CM.sifreAc.durum(secili.id) : '';
-          if (yenileme) kutu.appendChild(el('p', { class: 'ikincil sa-bekliyor' }, yenileme + '. Şifreni yazarsan iptal olur.'));
+          bekliyorSatir = el('p', { class: 'ikincil sa-bekliyor' }); kutu.appendChild(bekliyorSatir); bekliyorCiz();
           kutu.appendChild(el('div', { class: 'dugmeler' }, acBtn, ui.dugme('Geri', { tur: 'ikinci', tikla: function () { secili = null; ciz(); } })));
           /* Parmak izi / yüzle aç: yalnız bu profilde kayıt varsa. Doğrulanırsa şifre girilmiş gibi açılır (K.sec); doğrulanmazsa hiçbir şey açılmaz, şifre alanı odakta kalır. */
           if (bioKullanilir(secili)) {
@@ -281,10 +283,11 @@
          Başka profilin şifresiyle sıfırlama YOK (13.12): kardeş, diğerinin şifresini yenileyip kayıtlarını görebilirdi. */
       function unuttum() {
         var p = secili;
+        if (!CM.sifreAc) { sil(); return; }      // betik gelmediyse eski yol (kendi SİL onayını ister)
         CM.sifreAc.unuttum({ id: p.id, ad: p.ad,
           bio: bioKullanilir(p) ? function () { return K.bioDene(p.id); } : null,
           getir: K.esitliMi && K.esitliMi(p.id) ? function () { yeniProfil(true); } : null,
-          degisti: ciz, silAd: 'Profili ve kayıtlarını sil', sil: sil,
+          degisti: bekliyorCiz, silAd: 'Profili ve kayıtlarını sil', sil: sil,
           silAlt: 'Silmek “' + p.ad + '” profilinin bütün kayıtlarını kaldırır; diğer profillere dokunulmaz. Yedek dosyan varsa sonra Ayarlar’dan geri yükleyebilirsin.',
           acildi: function () { if (K.sec(p.id, true)) bitir(); } });
         function sil() {
@@ -306,7 +309,7 @@
         var a = sifreGirdi('Yeni profilin şifresi, 4 rakam'), b = sifreGirdi('Şifreyi tekrar yaz');
         temizle(a, hata); temizle(b, hata);
         ui.pencere({
-          baslik: getir ? 'Başka cihazımdaki masamı getir' : 'Yeni profil', icerik: [getir ? el('p', 'Önce bu cihazda kayıtların için bir profil aç; sonra diğer cihazındaki kodu soracağız.') : null, ui.alan('Profilin adı', ad, { ipucu: 'Boş başlar; diğer profillerin kayıtları görünmez.' }), ui.alan('Şifre (4 rakam)', a), ui.alan('Şifreyi tekrar yaz', b), hata],
+          baslik: getir ? 'Başka cihazımdaki masamı getir' : 'Yeni profil', icerik: [getir ? el('p', 'Önce bu cihazda kayıtların için bir profil aç; sonra diğer cihazındaki bağlantı kodunu soracağız.') : null, ui.alan('Profilin adı', ad, { ipucu: 'Boş başlar; diğer profillerin kayıtları görünmez.' }), ui.alan('Şifre (4 rakam)', a), ui.alan('Şifreyi tekrar yaz', b), hata],
           eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: getir ? 'Devam' : 'Oluştur', tur: 'ana', tikla: function () {
             var h = yeniSifreHata(a.value, b.value);
             if (h) { hata.textContent = h; a.focus(); return false; }
@@ -371,7 +374,10 @@
   /* Yalnız "Şifreyi değiştir" (eski şifre sorulur); kilidi kaldırma yok. */
   function kilit(p) {
     sifreBelirle({ baslik: 'Şifreyi değiştir', mevcut: { id: p.id, ad: p.ad }, tamam: function (s) {
-      return kaydet(p.id, s).then(function (ok) { if (!ok) return false; ui.bildir('Şifre değişti.'); CM.ekran.yenile(); });
+      return kaydet(p.id, s).then(function (ok) { if (!ok) return false;
+        CM.ekran.yenile();
+        if (CM.sifreAc && V.acma.var(p.id)) ui.bildir('Şifre değişti. Eski açma kodun hâlâ çalışır; başkası görmüş olabilirse “Yeni kod al”a bas.', { sure: 0 }); else ui.bildir('Şifre değişti.');
+      });
     } });
   }
   function sil(p) {

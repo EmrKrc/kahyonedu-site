@@ -615,7 +615,7 @@
           "ekran": "ayarlar"
         },
         {
-          "metin": "Şifreni unutunca şifre ekranında “Şifremi unuttum”a bas ve kodu yaz.",
+          "metin": "Şifreni unutunca şifre ekranında “Şifremi unuttum”a, sonra “Şifre açma kodum var”a bas ve kodu yaz.",
           "ekran": "ayarlar"
         },
         {
@@ -734,7 +734,7 @@
       ],
       "adimlar": [
         {
-          "metin": "Ekran kilidi açıkken “Kod al”a basın; bir şifre açma kodu verilir.",
+          "metin": "Ayarlar’da “Ekran kilidi” kartındaki “Kod al”a basın. Kilit kurulu değilse önce “Kilit koy”a basın; kod kendiliğinden gösterilir.",
           "ekran": "veliayar",
           "hedef": "Kod al|Yeni kod al|Kilit koy"
         },
@@ -743,7 +743,7 @@
           "ekran": "veliayar"
         },
         {
-          "metin": "Unutunca kilit ekranında “Şifremi unuttum”a basıp kodu yazın.",
+          "metin": "Unutunca kilit ekranında “Şifremi unuttum”a, sonra “Şifre açma kodum var”a basıp kodu yazın.",
           "ekran": "veliayar"
         },
         {
@@ -883,7 +883,7 @@
       ],
       "adimlar": [
         {
-          "metin": "“Daha” sekmesinde ekran kilidi açıkken “Kod al”a basın.",
+          "metin": "“Daha” sekmesinde “Ekran kilidi” kartındaki “Kod al”a basın. Kilit kurulu değilse önce “Kilit koy”a basın; kod kendiliğinden gösterilir.",
           "ekran": "ogretmen",
           "param": "arac",
           "hedef": "Kod al|Yeni kod al|Kilit koy"
@@ -894,7 +894,7 @@
           "param": "arac"
         },
         {
-          "metin": "Unutunca kilit ekranında “Şifremi unuttum”a basıp kodu yazın.",
+          "metin": "Unutunca kilit ekranında “Şifremi unuttum”a, sonra “Şifre açma kodum var”a basıp kodu yazın.",
           "ekran": "ogretmen",
           "param": "arac"
         },

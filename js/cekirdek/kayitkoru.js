@@ -14,6 +14,8 @@
   function ortam() { try { return CM.ortam ? CM.ortam() : {}; } catch (e) { return {}; } }
   K.uygun = function () { var e = ortam(); return !!(e.ios && !e.kurulu && !e.ic); };
   function susuyor(rol) { var o = V.ic('iosUyari'), t = o && typeof o === 'object' ? o[rol] : null; return typeof t === 'string' && T.gecerli(t) && t > T.bugun(); }
+  /* Kart o rolde şu an gösterilebilir mi (susturulduysa hayır): şifre kodu kartı onun yerini o zaman alır. */
+  K.gorunur = function (rol) { return K.uygun() && !susuyor(rol); };
   function sustur(rol) { var o = V.ic('iosUyari'); o = o && typeof o === 'object' ? JSON.parse(JSON.stringify(o)) : {}; o[rol] = T.ekle(T.bugun(), SUS_GUN); V.ic('iosUyari', o); }
 
   /* "Nasıl eklenir?" penceresi; siz: veli/öğretmen dili */

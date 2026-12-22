@@ -797,7 +797,7 @@
       }, false, function () { return !!(CM.kayitKoru && CM.kayitKoru.uygun()); }),
       k('sifreAc', 'sol', function () {   // şifresini unutursa kayıt silinmesin: açma kodu hatırlatması (en çok üç kez, yedi gün arayla)
         var a = V.kisi.var() ? V.kisi.aktif() : null;
-        return CM.sifreAc && a && a.kilitli && !CM.ornekKip && !(CM.kayitKoru && CM.kayitKoru.uygun()) ? CM.sifreAc.kart({ id: a.id, dogrula: function (x) { return V.kisi.pinDene(a.id, x); }, degisti: function () { yenile(); }, gercek: function () {
+        return CM.sifreAc && a && a.kilitli && !CM.ornekKip && !(CM.kayitKoru && CM.kayitKoru.gorunur('ogrenci')) ? CM.sifreAc.kart({ id: a.id, dogrula: function (x) { return V.kisi.pinDene(a.id, x); }, degisti: function () { yenile(); }, gercek: function () {
           return Object.keys(V.al('gunler', {}) || {}).length > 1 || ['testler', 'notlar', 'yanlislar', 'denemeler', 'mektuplar'].some(function (x) { return (V.al(x, []) || []).length > 1; });
         } }) : null;
       }, false, true),

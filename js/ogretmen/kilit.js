@@ -52,12 +52,13 @@
       if (g.value.length !== 4) { hata.textContent = 'Şifre 4 rakamdır.'; g.focus(); return; }
       K.dene(g.value).then(function (r) {
         g.value = '';
-        if (r.tamam) { clearInterval(zaman); ac(); setTimeout(function () { CM.sifreAc.haber(KIM, true); }, 400); return; }
-        if (r.bekle) { bekle(); } else { hata.textContent = r.hata || 'Şifre yanlış.'; }
+        if (r.tamam) { clearInterval(zaman); ac(); if (CM.sifreAc) setTimeout(function () { CM.sifreAc.haber(KIM, true); }, 400); return; }
+        if (r.bekle) { bekle(); } else { hata.textContent = r.hata || (CM.sifreAc ? CM.sifreAc.yanlis(KIM, true) : 'Şifre yanlış.'); }
         g.focus();
       });
     }
     function unuttumAc() {
+      if (!CM.sifreAc) { silAc(); return; }      // betik gelmediyse eski yol (kendi SİL onayını ister)
       CM.sifreAc.unuttum({ id: KIM, siz: true, silAd: 'Kayıtları sil, kilidi kaldır', sil: silAc, degisti: bekliyorCiz,
         silAlt: 'Bu cihazdaki ' + sec.kayitlar + ' silinir ve kilit kalkar. Elinizde yedek dosyası varsa sonradan geri yükleyebilirsiniz.',
         acildi: function () { clearInterval(zaman); ac(); } });
@@ -72,7 +73,7 @@
     }
     g.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); dene(); } });
     var bekliyor = el('p', { class: 'ikincil sa-bekliyor' });
-    function bekliyorCiz() { var y = CM.sifreAc.durum(KIM); bekliyor.textContent = y ? y + '. Şifrenizi yazarsanız iptal olur.' : ''; bekliyor.hidden = !y; }
+    function bekliyorCiz() { var y = CM.sifreAc ? CM.sifreAc.durum(KIM) : ''; bekliyor.textContent = y ? y + '. Şifrenizi yazarsanız iptal olur.' : ''; bekliyor.hidden = !y; }
     bekliyorCiz();
     dlg = el('dialog', { class: 'ek-kilit', 'aria-labelledby': bid },
       el('div', { class: 'ek-kilit-kutu' },
@@ -103,8 +104,10 @@
       if (a.value !== b.value) { hata.textContent = 'İki şifre aynı değil.'; b.focus(); return false; }
       return K.koy(a.value).then(function (r) {
         if (r.hata) { hata.textContent = r.hata; return false; }
-        son = Date.now(); ui.bildir(mevcut ? 'Şifre değiştirildi.' : 'Ekran kilidi kuruldu. Sayfa 10 dakika işlemsiz kalınca kilitlenir.'); yenile();
-        if (!mevcut) setTimeout(function () { CM.sifreAc.kodAl({ id: KIM, siz: true, degisti: yenile }); }, 200);     // kilit yeni kuruldu: şifre az önce yazıldı, yeniden sorulmaz
+        son = Date.now(); yenile();
+        if (mevcut && CM.sifreAc && V.acma.var(KIM)) ui.bildir('Şifre değiştirildi. Eski açma kodunuz hâlâ çalışır; başkası görmüş olabilirse “Yeni kod al”a basın.', { sure: 0 });
+        else ui.bildir(mevcut ? 'Şifre değiştirildi.' : 'Ekran kilidi kuruldu. Sayfa 10 dakika işlemsiz kalınca kilitlenir.');
+        if (!mevcut && CM.sifreAc) setTimeout(function () { CM.sifreAc.kodAl({ id: KIM, siz: true, degisti: yenile }); }, 200);     // kilit yeni kuruldu: şifre az önce yazıldı, yeniden sorulmaz
         return true;
       });
     }, 'Kaydet');
@@ -126,7 +129,7 @@
       el('p', { class: 'ikincil' }, 'Bu kilit ekranı başkalarının gözünden saklar; kayıtları şifrelemez, yedek dosyasını da korumaz.'),
       el('p', { class: 'ikincil' }, 'Şifreyi unutursanız: kilit ekranındaki “Şifremi unuttum”dan açma kodunuzla hemen, kodunuz yoksa 7 gün bekleyerek yeni şifre koyarsınız; ' + sec.kayitKisa + ' silinmez.'),
       el('p', null, el('b', 'Durum: '), acik ? 'Açık' : 'Kapalı'),
-      acik ? CM.sifreAc.satir({ id: KIM, siz: true, dogrula: function (x) { return K.dene(x); }, degisti: yenile }) : null,
+      acik && CM.sifreAc ? CM.sifreAc.satir({ id: KIM, siz: true, dogrula: function (x) { return K.dene(x); }, degisti: yenile }) : null,
       el('div', { class: 'dugmeler' },
         acik ? ui.dugme('Şimdi kilitle', { tur: 'ana', simge: 'kilit', tikla: kilitle }) : ui.dugme('Kilit koy', { tur: 'ana', simge: 'kilit', tikla: function () { yeniKur(yenile, false); } }),
         acik ? ui.dugme('Şifreyi değiştir', { tikla: function () { mevcutIste('Şifreyi değiştir', 'Devam', function () { setTimeout(function () { yeniKur(yenile, true); }, 100); }); } }) : null,
