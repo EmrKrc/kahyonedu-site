@@ -64,7 +64,7 @@
      Diske yazılamamış kayıt yalnız bellekteyse (cihaz dolu) hiçbir sayfa kendiliğinden yenilenmez: yenilenirse o kayıt gider. */
   function sayfaMesgul() { try { return !!CM.ornekKip || !!(CM.veri && CM.veri.sonHata) || yalnizBellekte() || !!(CM.otoEngel && CM.otoEngel()); } catch (e) { return true; } }
   /* Cihazın deposu hiç açılamadıysa (gizli pencere, tarayıcı engeli) yazılan her şey yalnız bu sayfadadır; yenilenirse gider. Kişi kendisi yenileyebilir ya da yedek alabilir. */
-  function yalnizBellekte() { var V = CM.veri; return !!V && V.kalici === false && (V.adlar().length > 0 || !!V.ic('ogrSablonlar')); }
+  function yalnizBellekte() { var V = CM.veri; return !!V && V.kalici === false && (V.adlar().length > 0 || (V.ic('ogrSablonlar') || []).length > 0); }
   /* Veli/öğretmen ekran kilidi açık bir penceredir ama altında iş yoksa yenilemek güvenlidir: yenilenince kilit yine gelir. */
   function kilitEkrani(e) { return !!(e && e.classList && e.classList.contains('ek-kilit')); }
   function sayacCaliyor() {

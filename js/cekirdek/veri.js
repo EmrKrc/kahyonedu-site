@@ -516,7 +516,6 @@
       };
       if (dn.haftaGunleri.length || dn.tarihler.length) { bellek.dinlenme = dn; islemler.push(['dinlenme', dn]); }
     }
-    eskiSil();
     return islemler;
   }
   /* Soru panosunun bu cihazdaki üç kaydı (cihaz kimliği, 18 yaş onayı, şikâyet ettiklerim): "Tüm verimi sil"de gider. Yedeğe, eşitlemeye, taşımaya zaten girmez. */
@@ -626,8 +625,12 @@
         if (!V.oncedenVar) hizli.koy('depoYok', 1);
         db = null; V.kalici = false; bellek = {};
       }).then(tasiUygula).then(function () {
-        var goc = !aktifId || aktifId === TEMEL_ID ? eskiGoc() : [];
-        if (goc.length) yaz(goc);
+        /* Eski kopya ancak yeni depoya yazıldığı GÖRÜLÜNCE silinir (22.12): depo açılamadıysa ya da cihaz doluysa günler eski yerinde durur, sonraki açılışta yeniden alınır. */
+        if (!aktifId || aktifId === TEMEL_ID) {
+          var goc = eskiGoc();
+          if (goc.length) yaz(goc).then(function (tamam) { if (tamam) eskiSil(); });
+          else if (V.kalici) eskiSil();
+        }
         kanalKur();
         if (V.tasima && V.tasima.durum !== 'hata') setTimeout(function () {
           if (!CM.ui || !CM.ui.bildir) return;
