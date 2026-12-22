@@ -36,7 +36,8 @@
     yazilan = yazilan.filter(function (a) { return a.isConnected !== false; });
     return yazilan.some(function (a) { return !!(a.isContentEditable === true ? a.textContent : a.value); });
   }
-  function sayfaMesgul() { try { return !!(CM.otoEngel && CM.otoEngel()); } catch (e) { return true; } }
+  /* Diske yazılamamış kayıt yalnız bellekteyse (cihaz dolu) hiçbir sayfa kendiliğinden yenilenmez: yenilenirse o kayıt gider. */
+  function sayfaMesgul() { try { return !!(CM.veri && CM.veri.sonHata) || !!(CM.otoEngel && CM.otoEngel()); } catch (e) { return true; } }
   /* Veli/öğretmen ekran kilidi açık bir penceredir ama altında iş yoksa yenilemek güvenlidir: yenilenince kilit yine gelir. */
   function kilitEkrani(e) { return !!(e && e.classList && e.classList.contains('ek-kilit')); }
   function sayacCaliyor() {

@@ -281,7 +281,7 @@
     }
     if (Array.isArray(o.ih) && o.ih.length) S.push(o.ih[0][0] ? o.ih[0][0] + ' dersine bu hafta daha az süre yazılmış. Bu ders senin için nasıl gidiyor?' : 'Başlaması sana en zor gelen ders hangisi? Başlamayı kolaylaştırmak için ne yapabiliriz?');
     if (Array.isArray(o.gy) && o.gy.length && P.gyYaz) {
-      var gc = P.gyYaz(o.gy[0], false);
+      var gc = P.gyYaz(P.gyPaylas(o.gy)[0], false);
       if (gc) S.push('Kayıtlarında ‘' + gc.c.replace(/\.$/, '') + '’ gibi bir güçlü yan görünüyor. Sen bunu nasıl görüyorsun?');
     }
     if (Array.isArray(o.il) && o.il.length && P.ILGI) {
@@ -507,7 +507,7 @@
   /* Olumlu sohbet cümlesi: özetteki iyi bir şeyi adıyla söyler. Kıyas, eksik ya da uyarı içeren şablon yoktur. */
   function olumluCumle(o) {
     var sr = o && (o.sr != null ? o.sr : (Array.isArray(o.g) ? o.g.filter(function (x) { return x > 0; }).length : null));
-    if (o && Array.isArray(o.gy) && o.gy.length && P.gyYaz) { var g = P.gyYaz(o.gy[0], true); if (g) return g.c.replace(/\.$/, '') + '; bunu görmek beni mutlu etti.'; }
+    if (o && Array.isArray(o.gy) && o.gy.length && P.gyYaz) { var g = P.gyYaz(P.gyPaylas(o.gy)[0], true); if (g) return g.c.replace(/\.$/, '') + '; bunu görmek beni mutlu etti.'; }
     if (sr != null && sr >= 5) return 'Bu hafta ' + sr + ' gün masaya oturmuşsun; emeğini görüyorum.';
     if (sr != null && sr >= 3 && o && Array.isArray(o.dn) && o.dn.length) return 'Hem çalışmış hem dinlenmişsin; bu dengeyi kurman hoşuma gitti.';
     if (sr != null && sr >= 1) return 'Bu hafta masaya oturduğun günleri gördüm; eline sağlık.';

@@ -199,7 +199,7 @@
       ] },
       { ad: 'Erişilebilirlik', m: [
         'Ayarlar › Görünüm: tema olarak “Yüksek kontrast” (siyah zemin, beyaz yazı, sarı vurgu) ve “Yazı boyutu: Büyük” seçilebilir. Cihazının “hareketi azalt” ayarı açıksa masa animasyonları azalır.',
-        'Ayarlar › Erişilebilirlik › Sesli okuma: açarsan üst çubukta “Bu ekranı sesli oku” düğmesi çıkar. Okuma cihazının kendi Türkçe sesiyle yapılır; hiçbir şey dışarı gönderilmez. Ses cihazda (yerel) üretiliyorsa internet gerekmez; cihazındaki Türkçe ses internet kullanıyorsa internetsizken çalışmayabilir, masa bunu ekranda söyler. Cihazında Türkçe ses yoksa masa bunu açıkça söyler; başka dilde bir sesle Türkçe okutmaz.'
+        'Ayarlar › Erişilebilirlik › Sesli okuma: açarsan üst çubukta “Bu ekranı sesli oku” düğmesi çıkar. Okuma cihazının kendi Türkçe sesiyle yapılır; masa hiçbir şeyi dışarı göndermez. Cihazında Türkçe ses yoksa ya da olan ses internet kullanıyorsa masa okumaz ve bunu açıkça söyler; başka dilde bir sesle Türkçe okutmaz.'
       ] },
       { ad: 'Rengi nasıl değiştiririm?', m: [
         'Ayarlar › Görünüm › Renk: dört seçenek var (Lavanta, Gök ve şeftali, Adaçayı ve bal, Klasik). Dokununca hemen değişir; açık ve koyu temada geçerlidir.',
