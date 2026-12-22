@@ -220,7 +220,7 @@
       ] },
       { ad: 'Öğretmeninden gelen ek çalışma', sirali: true, m: [
         'Öğretmenin sınıfta isteğe bağlı bir ek çalışmanın karekodunu gösterir; istersen telefonunun kamerasıyla okutursun.',
-        'Ne çalışacağını görürsün: ders, konu, soru sayısı ve son gün. Bağlantıyı kimin hazırladığını biz bilemeyiz; karekodu derste öğretmenin gösterdiyse “Ek çalışmayı masama al”a bas. Tanımadığın biri gönderdiyse “Alma”ya bas ve velinle konuş.',
+        'Ne çalışacağını görürsün: ders, konu, soru sayısı ve son gün. Bağlantıyı kimin hazırladığını biz bilemeyiz; karekodu öğretmenin verdiyse ya da gösterdiyse “Ek çalışmayı masama al”a bas. Tanımadığın biri gönderdiyse “Alma”ya bas ve velinle konuş.',
         'Aldığın çalışma, menüde Daha › Ek çalışmalar ekranında durur. Gönderenin adı ve kendi yazdığı cümleler, güvenliğin için gösterilmez. Kitabın adını yalnız aynı kitap senin kitaplarında da varsa görürsün; sayfa ya da test numarası her zaman görünür.',
         'Bitirince “Bitirdim”e basarsın. Öğretmenin bunu ancak sen bir sonraki özetini paylaşınca görür.',
         'Takılırsan “Takıldım”a basar, istersen kısa bir not yazarsın. Bu not kendiliğinden gitmez; özetini hazırlarken “Takıldım” satırını açarsan gider.',
@@ -355,7 +355,7 @@
       { ad: 'Ek çalışma önerme ve takibi', sirali: true, m: [
         'Sınıfın içinde “Ek çalışma öner”e basar, listeden seçersiniz: ne yapılacak, ders, konu, soru sayısı, süre ve son tarih. “Öğrencinin ekranı” kutusu, öğrencinin ne göreceğini siz yazarken gösterir.',
         'Başlık ve kendi yazdığınız ders ya da konu öğrencide görünmez; kitap adı yalnız öğrencinin kitaplarında aynı ad varsa görünür. Bağlantıyı kimin hazırladığını bilemediğimiz için öğrencinin ekranına serbest yazı koymayız; açıklamanızı derste yaparsınız.',
-        'Ekran bir bağlantı ve karekod üretir. Okulda karekodu yazdırıp verirsiniz; isteyen öğrenci evde okutur. Kursta ya da özel derste karekodu gösterebilirsiniz. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.',
+        'Ekran bir bağlantı ve karekod üretir. Okulda fiş verin: “Fiş olarak yazdır” bir A4’e sekiz küçük fiş ya da tek büyük sayfa basar; fişte adınız ve sınıfın adı yazmaz. İsteyen öğrenci evde, masasının olduğu cihazla okutur. Kursta ya da özel derste karekodu gösterebilirsiniz. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.',
         'Öğrenci karekodu okutunca çalışma kendi masasındaki Ek çalışmalar ekranına eklenir.',
         'Çalışmanın durumu size öğrencinin bir sonraki özetindeki “ek çalışma durumu” satırıyla döner. Anlık bildirim gelmez.'
       ] },

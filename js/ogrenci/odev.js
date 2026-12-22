@@ -146,7 +146,7 @@
     satir('Kitap', kitapYaz(kG)); satir('Soru sayısı', k.soru); satir('Süre', k.dk != null ? T.dkYaz(k.dk) : null);
     satir('Son gün', k.sonTarih ? T.trTarih(k.sonTarih, { yil: true, gun: true }) : null);
     if (bilgiler.length) kart.appendChild(el('div', { class: 'od-bilgiler' }, bilgiler));
-    kart.appendChild(ui.kutu('ipucu', 'Bunu kim gönderdi?', 'Gönderenin kim olduğunu biz bilemeyiz. ' + 'Karekodu derste öğretmenin gösterdiyse alabilirsin. ' + (varMi && !degisen ? '' : 'Tanımadığın biri gönderdiyse ' + (degisen ? '“Eskisi kalsın”a' : '“Alma”ya') + ' bas ve velinle konuş.')));
+    kart.appendChild(ui.kutu('ipucu', 'Bunu kim gönderdi?', 'Gönderenin kim olduğunu biz bilemeyiz. ' + 'Karekodu öğretmenin verdiyse ya da gösterdiyse alabilirsin. ' + (varMi && !degisen ? '' : 'Tanımadığın biri gönderdiyse ' + (degisen ? '“Eskisi kalsın”a' : '“Alma”ya') + ' bas ve velinle konuş.')));
     var gz = [G.baslikGizli ? 'başlık' : '', G.gizli ? 'ders ya da konu' : '', G.kitapGizli ? 'kitap adı' : '', G.aralikGizli ? 'sayfa/test bilgisi' : ''].filter(Boolean);
     if (gz.length) kart.appendChild(el('p', { class: 'ikincil' }, 'Gönderenin yazdığı ' + gz.join(', ') + ' güvenliğin için gösterilmedi. Ne çalışacağını öğretmenine derste sor.'));
     var profil = V.al('profil', {}) || {};

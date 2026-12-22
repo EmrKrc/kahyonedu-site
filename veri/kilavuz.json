@@ -337,7 +337,7 @@
           "hedef": "Bağlantı yapıştır|Ek çalışma bağlantısı ya da kodu"
         },
         {
-          "metin": "Öğretmenin gösterdiyse “Ek çalışmayı masama al”a, tanımadığın biriyse “Alma”ya bas.",
+          "metin": "Öğretmenin verdiyse “Ek çalışmayı masama al”a, tanımadığın biriyse “Alma”ya bas.",
           "ekran": "odev",
           "hedef": "Ek çalışmayı masama al|Ek çalışma bağlantısı ekle"
         },
@@ -993,6 +993,11 @@
           "ekran": "ogretmen",
           "param": "bakis",
           "hedef": "Ek çalışma öner"
+        },
+        {
+          "metin": "Okulda fiş verin: çıkan pencerede “Fiş olarak yazdır”a basın. Fişte adınız yazmaz.",
+          "ekran": "ogretmen",
+          "param": "bakis"
         },
         {
           "metin": "Takip için “Ek çalışmalar” sekmesine bakın.",

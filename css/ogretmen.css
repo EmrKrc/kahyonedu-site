@@ -186,7 +186,7 @@ dialog.ogr-tam::backdrop{background:#fff}
 @media (min-width:1024px){body.ogr .serit-kap{left:50%;bottom:24px}}
 
 /* yazdırma: yalnız düz tablo */
-.ogr-baski{display:none}
+.ogr-baski,.ogr-fis-sayfa{display:none}
 @media print{
   body.ogr-baskida > *:not(.ogr-baski){display:none!important}
   body.ogr-baskida{display:block;background:#fff;color:#000}
@@ -196,6 +196,22 @@ dialog.ogr-tam::backdrop{background:#fff}
   .ogr-baski .tablo{font-size:10pt}
   .ogr-baski .tablo th,.ogr-baski .tablo td{border:1px solid #666;color:#000;background:#fff;padding:4px 6px}
   .ogr-baski p{font-size:10pt}
+  /* ek çalışma fişi (P21): kâğıda yalnız fişler çıkar. Küçük: A4'e 2 × 4 fiş, kesme çizgili. Büyük: tek sayfa. Yazı kâğıtta en az 10,5 pt (14 px). */
+  body.ogr-fis-baskida > *:not(.ogr-fis-sayfa){display:none!important}
+  body.ogr-fis-baskida{display:block;background:#fff;color:#000}
+  body.ogr-fis-baskida .ogr-fis-sayfa{display:grid;color:#000;background:#fff}
+  .ogr-fis-kucuk{grid-template-columns:1fr 1fr}
+  .ogr-fis{display:grid;gap:3mm;align-items:center;border:1px dashed #000;color:#000;background:#fff;break-inside:avoid;page-break-inside:avoid;overflow:hidden}
+  .ogr-fis p{margin:0;font-size:10.5pt;line-height:1.3;color:#000;overflow-wrap:anywhere}
+  .ogr-fis-yazi{display:grid;gap:1.5mm;min-width:0}
+  .ogr-fis .ogr-fis-baslik{font-size:12pt;font-weight:700}
+  .ogr-fis .ogr-qr{display:block;width:100%;height:auto;border-radius:0}
+  .ogr-fis-kucuk .ogr-fis{grid-template-columns:minmax(0,1fr) 36mm;height:62mm;padding:4mm}
+  .ogr-fis-buyuk .ogr-fis{grid-template-columns:1fr;justify-items:center;text-align:center;border:0;padding:0;gap:8mm}
+  .ogr-fis-buyuk .ogr-fis p{font-size:16pt}
+  .ogr-fis-buyuk .ogr-fis .ogr-fis-baslik{font-size:24pt}
+  .ogr-fis-buyuk .ogr-fis-yazi{gap:4mm}
+  .ogr-fis-buyuk .ogr-fis-qr{width:110mm}
   /* karekod penceresindeki "Yazdır": kâğıda yalnız pencerenin içi çıkar, düğmeler basılmaz */
   body.ogr-qr-baskida > *:not(dialog.ogr-tam){display:none!important}
   body.ogr-qr-baskida{display:block;background:#fff;color:#000}

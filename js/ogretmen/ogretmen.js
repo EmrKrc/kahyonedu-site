@@ -1310,6 +1310,53 @@
     tamEkranQr({ baglanti: CM.KOK, etiket: 'Masadayım karekodu', baslik: 'Masadayım’ı aç', ayrinti: KISA_YONERGE,
       okut: 'Masanın olduğu cihazla okut; masanı kur. Özetini istersen “Paylaş › Öğretmenime” ile hazırlarsın.' });
   }
+  /* Kâğıt fiş (P21): okulda sınıfta telefon kullanılmadığı için ek çalışma kâğıtla verilir; öğrenci evde, masasının olduğu cihazla okutur.
+     Fişin karekodu AYRI üretilir: öğretmen adı ve sınıf adı boştur. Eski sürümde kaydedilmiş adlı kod fişte kullanılmaz; adsız kopya yalnız bellekte
+     üretilir, kayıt değişmez (yeni saklanan veri yok). Fişte öğretmenin kendi başlığı da geçmez: yalnız öğrencinin ekranındaki cümle yazar. */
+  function fisKodu(od) {
+    return P.coz(od.kod).then(function (n) {
+      if (!n || n.tip !== 'odev') throw new Error('odev');
+      if (!n.og && !n.sn) return od.kod;
+      var a = kopya(n); a.og = ''; a.sn = '';
+      return P.kodla(a);
+    });
+  }
+  function fisSatirlari(s, od) {
+    var L = [ogrenciEk(od), od.sonTarih ? 'Son gün: ' + T.trTarih(od.sonTarih, { gun: true }) : ''].filter(Boolean);
+    return { baslik: ogrenciCumle(s, od).replace(/^(?!Ek çalışma)/, 'Ek çalışma: '), ara: L, okut: 'Evde, masanın olduğu cihazla okut. Masadayım’da açılır.', istek: 'Yapmak senin isteğine bağlıdır.' };
+  }
+  function fisOge(m, bag) {
+    return el('div', { class: 'ogr-fis' },
+      el('div', { class: 'ogr-fis-yazi' }, el('p', { class: 'ogr-fis-baslik' }, m.baslik), m.ara.map(function (x) { return el('p', x); }), el('p', m.okut), el('p', m.istek)),
+      el('div', { class: 'ogr-fis-qr' }, qrOge(bag, 'Ek çalışma karekodu')));
+  }
+  /* bicim: 'kucuk' (A4'e 8 fiş; kesilip dağıtılır) | 'buyuk' (tek sayfa; panoya asılır ya da elden verilir). Kâğıda yalnız fişler çıkar. Promise<bool> */
+  function fisYazdir(s, od, bicim) {
+    return fisKodu(od).then(function (kod) {
+      var bag = P.baglanti('odev', kod), m = fisSatirlari(s, od), i, b;
+      if (!qrOge(bag, '')) return false;
+      b = el('div', { class: 'ogr-fis-sayfa ' + (bicim === 'buyuk' ? 'ogr-fis-buyuk' : 'ogr-fis-kucuk') });
+      for (i = 0; i < (bicim === 'buyuk' ? 1 : 8); i++) b.appendChild(fisOge(m, bag));
+      document.body.appendChild(b); document.body.classList.add('ogr-fis-baskida');
+      function temizle() { document.body.classList.remove('ogr-fis-baskida'); if (b.parentNode) b.parentNode.removeChild(b); window.removeEventListener('afterprint', temizle); }
+      window.addEventListener('afterprint', temizle);
+      try { window.print(); } catch (e) { temizle(); return false; }
+      setTimeout(temizle, 60000);
+      return true;
+    }, function () { return false; });
+  }
+  function fisKutu(s, od) {
+    var bicim = 'kucuk', durum = el('p', { class: 'ikincil', role: 'status' });
+    var sec = ui.cipSecim({ etiket: 'Fiş boyu', secili: bicim, secenekler: [['kucuk', '8 küçük fiş'], ['buyuk', 'Tek büyük sayfa']], degisti: function (v) { bicim = v; } });
+    return el('div', { class: 'yigin sik ogr-fis-kutu' }, el('h3', 'Kâğıtla verin'),
+      el('p', 'Fişte çalışma, son gün ve karekod yazar; adınız ve sınıfın adı yazmaz. Öğrenci evde, masasının olduğu cihazla okutur.'),
+      sec,
+      el('div', { class: 'dugmeler' }, ui.dugme('Fiş olarak yazdır', { simge: 'indir', tikla: function () {
+        durum.textContent = '';
+        fisYazdir(s, od, bicim).then(function (tamam) { if (!tamam) durum.textContent = 'Fiş hazırlanamadı. Karekodu büyük gösterip “Yazdır”ı deneyin.'; });
+      } })),
+      durum);
+  }
   function odevPaylas(s, od, duzeltildi) {
     var bag = odevBaglanti(od), duyuru = odevDuyuru(s, od), qr = qrOge(bag, 'Ek çalışma bağlantısının karekodu');
     var bagG = ui.girdi({ deger: bag, readOnly: true, 'aria-label': 'Ek çalışma bağlantısı' });
@@ -1327,8 +1374,9 @@
         el('div', { class: 'ogr-odev-paylas' },
           el('div', { class: 'yigin' }, ui.alan('Bağlantı', bagG), dugmeler,
             el('div', { class: 'yigin sik' }, el('h3', 'Bu çalışmayı nasıl ulaştıracaksınız?'),
-              el('ul', { class: 'ogr-madde' }, el('li', 'Okulda: karekodu yazdırıp verin. Öğrenci evde, masasının olduğu cihazla okutur.'), el('li', 'Kursta ya da özel derste: karekod ya da bağlantı.')),
+              el('ul', { class: 'ogr-madde' }, el('li', 'Okulda: fiş olarak yazdırıp verin. Öğrenci evde, masasının olduğu cihazla okutur.'), el('li', 'Kursta ya da özel derste: karekod ya da bağlantı.')),
               el('p', 'Masadayım’daki ek çalışma okulun resmî ödevi değildir; yapmak öğrencinin isteğine bağlıdır.')),
+            qr ? fisKutu(s, od) : null,
             el('div', { class: 'yigin sik' }, el('h3', 'Duyuru metni'), el('pre', { class: 'ogr-metin', tabindex: '0' }, duyuru), el('div', { class: 'dugmeler' }, kopyaDugme('Duyuru metnini kopyala', duyuru)))),
           qr ? el('div', { class: 'ogr-qr-kutu' }, qr, ikincil('Karekod aynı bağlantıyı taşır.')) : null),
         ikincil('Öğrenci bağlantıyı açınca ek çalışma kendi masasına eklenir. Bitirdiğinde durum, size göndereceği bir sonraki özetle gelir; anında bildirim yoktur.')
