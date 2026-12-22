@@ -4,13 +4,18 @@
    Cihazlarım kartı "N cihaz bağlı" listesini buradan çizer. Yeni bir bağda (aç, katıl, kodu yenile) liste yalnız bu cihaza iner.
    BUGÜN KARTI (22.12): bu cihazın daha önce görmediği bir cihaz listeye girince "Masana yeni bir cihaz bağlandı" bir kez sorulur.
    Görülen cihaz kimlikleri 'gorulenCihaz' (cm2_hizli, dizi) içinde yalnız bu cihazda durur: eşitlenmez, yedeğe girmez, eski sürüm dokunmaz.
-   Bu kayıt hiç yoksa (kart gelmeden önce bağlanmış kullanıcı) ve listede başka cihaz varsa bir kez "Hepsi senin mi?" sorulur. */
+   Bu kayıt hiç yoksa (kart gelmeden önce bağlanmış kullanıcı) ve listede başka cihaz varsa bir kez "Hepsi senin mi?" sorulur.
+   KESİLEN CİHAZLAR (22.12): bağ yenilenirken listedeki satırlar 'kesilenCihaz' (cm2_hizli, {"kimlik:ilk": son}; yalnız bu cihazda) içine yazılır. 237 ve öncesi yeniden
+   bağlanırken kendi eski listesini de getirir; bağı kesilmiş cihaz "yeni bağlandı" görünür, kişi boşuna yeniden keserdi. Kesildiği günkü hâliyle ya da daha
+   eskisiyle geri gelen satır gösterilmez ve son:0 ile işaretlenir. son:0 = "bağlı değil": hiçbir cihazda görünmez. Gerçekten bağlı cihaz kendi satırında son:0 görünce
+   (237 de: 6 saat kuralı) onu hemen yeniden yazar ve listeye döner. Satır SİLİNMEZ: eski sürüm silineni "eksik" sayıp geri getirir, iki cihaz birbirini boşuna yazardı.
+   'ilk' ile 'son' hep o cihazın kendi saatindendir; iki cihazın saati farklıysa da sonuç değişmez. */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
   var V = CM.veri;
   if (!V || !V.al || !V.koy) return;
-  var ANAHTAR = 'cihazlar', KIMLIK = 'cm2_cihaz_kimlik', GORULEN = 'gorulenCihaz', TAZE = 6 * 3600 * 1000;
+  var ANAHTAR = 'cihazlar', KIMLIK = 'cm2_cihaz_kimlik', GORULEN = 'gorulenCihaz', KESILEN = 'kesilenCihaz', KESILEN_EN = 60, TAZE = 6 * 3600 * 1000;
 
   function kimlik() {
     var k = null;
@@ -63,12 +68,27 @@
   function kayit() { var m = V.al(ANAHTAR, {}); return m && typeof m === 'object' ? m : {}; }
   function bagli() { return !!(CM.esitle && CM.esitle.durum && CM.esitle.durum().acik); }
 
-  /* Bu cihazın satırını yazar (bağlıyken; adı değiştiyse ya da 6 saatte bir) */
+  function satirMi(s) { return !!s && typeof s === 'object'; }
+  function kesilen() { var k = V.hizli.al(KESILEN, null); return k && typeof k === 'object' && !Array.isArray(k) ? k : {}; }
+  function satirAd(id, s) { return id + ':' + (+s.ilk || 0); }
+  function bagsiz(s) { return satirMi(s) && s.son === 0; }
+  function hayalet(K, id, s) { var e = id !== kimlik() && satirMi(s) ? K[satirAd(id, s)] : undefined; return typeof e === 'number' && (+s.son || 0) <= e; }
+
+  /* Bu cihazın satırını yazar (bağlıyken; adı değiştiyse, işaretlendiyse ya da 6 saatte bir) ve geri gelmiş kesik satırları işaretler.
+     İşaretlenen satır "kesilenler"den çıkar: o cihaz gerçekten bağlıysa bir sonraki yazdığı hep geçerlidir (saati geri alınmış olsa da), iki cihaz çekişmez. */
   function kaydet(zorla) {
     if (!bagli() && !zorla) return;
-    var m = kayit(), id = kimlik(), b = m[id], simdi = Date.now(), a = ad();
-    if (!zorla && b && b.ad === a && b.tur === tur() && simdi - (b.son || 0) < TAZE) return;
-    var y = Object.assign({}, m); y[id] = { ad: a, tur: tur(), ilk: (b && b.ilk) || simdi, son: simdi };
+    var m = kayit(), id = kimlik(), b = m[id], simdi = Date.now(), a = ad(), K = kesilen();
+    var kesik = Object.keys(m).filter(function (k) { return hayalet(K, k, m[k]); });
+    var taze = !zorla && b && b.ad === a && b.tur === tur() && !bagsiz(b) && simdi - (b.son || 0) < TAZE;
+    if (taze && !kesik.length) return;
+    var y = Object.assign({}, m);
+    if (kesik.length) {
+      var K2 = Object.assign({}, K);
+      kesik.forEach(function (k) { delete K2[satirAd(k, m[k])]; y[k] = Object.assign({}, m[k], { son: 0 }); });
+      V.hizli.koy(KESILEN, K2);
+    }
+    if (!taze) y[id] = { ad: a, tur: tur(), ilk: (b && b.ilk) || simdi, son: simdi };
     V.koy(ANAHTAR, y);
   }
   /* Liste yalnız bu cihaz */
@@ -76,29 +96,38 @@
     var id = kimlik(), y = {}; y[id] = { ad: ad(), tur: tur(), ilk: Date.now(), son: Date.now() };
     V.koy(ANAHTAR, y);
   }
-  /* Yeni bir kasaya geçerken (esitle.js: aç, katıl, kodu yenile): eski bağın cihazları listeden ve "görülenler"den çıkar.
-     Dönen işlev ikisini de geri koyar (bağlantı kurulamadıysa hiçbir şey değişmemiş olur). */
+  /* Yeni bir kasaya geçerken (esitle.js: aç, katıl, kodu yenile): eski bağın cihazları listeden ve "görülenler"den çıkar, "kesilenler"e yazılır.
+     Dönen işlev hepsini geri koyar (bağlantı kurulamadıysa hiçbir şey değişmemiş olur). */
   function yeniBag() {
-    var liste0 = V.al(ANAHTAR, null), gorulen0 = V.hizli.al(GORULEN, undefined);
-    sifirla(); V.hizli.koy(GORULEN, []);
-    return function () { V.koy(ANAHTAR, liste0 === null ? undefined : liste0); V.hizli.koy(GORULEN, gorulen0); };
+    var liste0 = V.al(ANAHTAR, null), gorulen0 = V.hizli.al(GORULEN, undefined), kesilen0 = V.hizli.al(KESILEN, undefined);
+    var m = kayit(), K = Object.assign({}, kesilen()), y = {};
+    Object.keys(m).forEach(function (k) { if (k !== kimlik() && satirMi(m[k])) { var a = satirAd(k, m[k]), e = Math.max(K[a] || 0, +m[k].ilk || 0, +m[k].son || 0); delete K[a]; K[a] = e; } });
+    Object.keys(K).slice(-KESILEN_EN).forEach(function (a) { y[a] = K[a]; });
+    sifirla(); V.hizli.koy(GORULEN, []); V.hizli.koy(KESILEN, y);
+    return function () { V.koy(ANAHTAR, liste0 === null ? undefined : liste0); V.hizli.koy(GORULEN, gorulen0); V.hizli.koy(KESILEN, kesilen0); };
   }
-  function cikar(id) { if (id === kimlik()) return; var y = Object.assign({}, kayit()); delete y[id]; V.koy(ANAHTAR, y); }
+  /* Az önce katılınan masanın cihazları katılma ekranında yazıyordu: görülmüş ve bağlı sayılır (bu cihazın eski listesinde de duran satır "kesik" kalmasın). */
+  function katildi() {
+    var m = kayit(), K = Object.assign({}, kesilen());
+    Object.keys(m).forEach(function (k) { if (satirMi(m[k])) delete K[satirAd(k, m[k])]; });
+    V.hizli.koy(KESILEN, K); goruldu();
+  }
+  function cikar(id) { var m = kayit(); if (id === kimlik() || !satirMi(m[id])) return; var y = Object.assign({}, m); y[id] = Object.assign({}, m[id], { son: 0 }); V.koy(ANAHTAR, y); }
   /* [{id, ad, tur, ilk, son, bu}] — bu cihaz başta, sonra en son açılan */
   function liste() {
-    var m = kayit(), id = kimlik();
+    var m = kayit(), id = kimlik(), K = kesilen();
     if (bagli() && !m[id]) { m = Object.assign({}, m); m[id] = { ad: ad(), tur: tur(), son: Date.now() }; }
-    return Object.keys(m).filter(function (k) { return m[k] && typeof m[k] === 'object'; }).map(function (k) {
+    return Object.keys(m).filter(function (k) { return satirMi(m[k]) && (k === id || !bagsiz(m[k])) && !hayalet(K, k, m[k]); }).map(function (k) {
       return { id: k, ad: String(m[k].ad || 'Cihaz').slice(0, 60), tur: m[k].tur || 'bilgisayar', ilk: +m[k].ilk || 0, son: +m[k].son || 0, bu: k === id };
     }).sort(function (a, b) { return (b.bu - a.bu) || (b.son - a.son); });
   }
 
   /* ---------- Bugün kartı ---------- */
   function gorulen() { var g = V.hizli.al(GORULEN, null); return Array.isArray(g) ? g : null; }
-  /* Listedeki bütün cihazlar görülmüş sayılır (yeniler eklenir, eskiler düşmez). */
-  function goruldu() {
+  /* L (kartta yazan cihazlar; verilmezse listedekilerin hepsi) görülmüş sayılır: yeniler eklenir, eskiler düşmez. */
+  function goruldu(L) {
     var g = gorulen() || [], y = g.slice();
-    liste().forEach(function (c) { if (!c.bu && y.indexOf(c.id) < 0) y.push(c.id); });
+    (Array.isArray(L) ? L : liste()).forEach(function (c) { if (!c.bu && y.indexOf(c.id) < 0) y.push(c.id); });
     V.hizli.koy(GORULEN, y);
   }
   /* Eşitleme açık mı: ilk çizimde (durum daha okunmadan) da bilinsin diye esitle.js'in bıraktığı işarete bakılır. Bağı kopmuş cihazda işaret yoktur. */
@@ -133,10 +162,11 @@
     var b = bekleyen(); if (!b) return null;
     var ui = CM.ui, el = ui.el, yeni = b.tur === 'yeni', cok = b.liste.length > 1, kart = null;
     function tamam() {
-      goruldu();
+      goruldu(b.liste);                                           // yalnız kartta yazanlar: o sırada bağlanan bir cihaz sorulmadan onaylanmasın
       if (kart && kart.parentNode) kart.parentNode.removeChild(kart);
       var h = document.getElementById('ekranBaslik'); if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
       ui.bildir('Tamam. Bağlı cihazların Ayarlar › Cihazlarım’da görünür.');
+      if (bekleyen() && CM.ekran && CM.ekran.yenile) CM.ekran.yenile();
     }
     function yenile() { if (CM.esitle && CM.esitle.kodYenile) CM.esitle.kodYenile({ kart: true }); }
     var ic = yeni
@@ -173,6 +203,6 @@
     try { kartTazele(); } catch (e) { /* yok say */ }
   });
   if (V.hazirla) V.hazirla().then(function () { setTimeout(function () { kaydet(false); }, 3000); }, function () { });
-  CM.cihazlar = { liste: liste, kaydet: kaydet, sifirla: sifirla, yeniBag: yeniBag, cikar: cikar, kimlik: kimlik, ad: ad, tur: tur, turYaz: turYaz, goruldu: goruldu, bekleyen: bekleyen, bugunKart: bugunKart,
+  CM.cihazlar = { liste: liste, kaydet: kaydet, sifirla: sifirla, yeniBag: yeniBag, katildi: katildi, cikar: cikar, kimlik: kimlik, ad: ad, tur: tur, turYaz: turYaz, goruldu: goruldu, bekleyen: bekleyen, bugunKart: bugunKart,
     bagli: function () { return bagAcik() && liste().some(function (c) { return !c.bu; }); } };
 })();

@@ -1076,7 +1076,9 @@
       var a = profilAdlari(id);
       try { if ('BroadcastChannel' in window) { var bc = new window.BroadcastChannel(a.kanal); bc.postMessage({ tur: 'profilsil', kimden: '-' }); setTimeout(function () { bc.close(); }, 200); } } catch (e) { /* yok say */ }
       /* Eşitleme durumu (kod, son görülen kayıtlar, yedekler) da profille birlikte silinir; sunucudaki kilitli kasa dokunulmadan kalır (12 ay kullanılmazsa kendiliğinden silinir). */
-      var is = id === TEMEL_ID ? Promise.all([temelOgrenciSil(), dbSilBekle(a.foto), dbSilBekle(a.esitle), dbSilBekle(a.dosya)]) : Promise.all([dbSilBekle(a.db), dbSilBekle(a.foto), dbSilBekle(a.esitle), dbSilBekle(a.dosya)]);
+      var is = (CM.esitle && CM.esitle.eskiBirak ? CM.esitle.eskiBirak(a.esitle) : Promise.resolve()).then(function () {      // yenilenip kapatılamamış eski kod varsa sırrı silinmeden kapatılır
+        return Promise.all([id === TEMEL_ID ? temelOgrenciSil() : dbSilBekle(a.db), dbSilBekle(a.foto), dbSilBekle(a.esitle), dbSilBekle(a.dosya)]);
+      });
       return is.then(function (r) {
         if (id === TEMEL_ID && r[0] === false) return { hata: 'Profilin kayıtları silinemedi (başka bir sekmede açık olabilir). Diğer sekmeleri kapatıp yeniden dene.' };
         var bildirimli = function (pid) { try { var z = JSON.parse(window.localStorage.getItem(profilAdlari(pid).hizli) || '{}').zilAyar; return !!z && (z.mod === 'anlik' || z.mod === 'gunluk'); } catch (e) { return false; } };
