@@ -1,7 +1,7 @@
 /* Kahyon · bakım ekranı (yalnız elle açılır).
    Varsayılan KAPALI. Yönetim panelindeki Bakım ekranı anahtarı sunucuya yazar (GET /v1/bakim); sunucuya ulaşılamazsa sitenin kökündeki bakim.json ("acik": true / false) okunur.
    Sayfa açılınca bakim.json (önbelleği aşan sorgu parametresiyle, cache: no-store) okunur:
-   - acik true ise tam ekran bakım kutusu gösterilir ve 60 saniyede bir yeniden bakılır; acik false olunca sayfa bir kez yenilenir.
+   - acik true ise tam ekran bakım kutusu gösterilir ve 60 saniyede bir yeniden bakılır; acik false olunca sayfa bir kez yenilenir (masada yarım kalan iş varsa yenilenmez, kutu kalkar).
    - İstek başarısızsa, ağ yoksa, dosya yoksa (404) ya da JSON bozuksa HİÇBİR ŞEY yapılmaz; sayfa asla engellenmez.
    Sayfa önceden gizlenmez; kutu yalnız yanıt acik:true gelirse eklenir. Kişisel veri yok, depolama yok. */
 (function () {
@@ -98,7 +98,7 @@
     } catch (e) { return plan(); }
     oncelik.then(function (d) {
       if (d.acik === true) { if ((MASA || SIZ) && devamMi()) CMal().bakimda = true; else yaz(d.baslik, d.metin); plan(); }
-      else if (gosterildi) { location.reload(); }
+      else if (gosterildi) { var og = CMal().otoGuncel; if ((MASA || SIZ) && og && og._guvenli && !og._guvenli()) { devamEt(); bak(); } else location.reload(); }   // yarım kalan yazı, süren sayaç ya da açık pencere varken yenilenmez: kutu kalkar
       else if (devamMi()) { CMal().bakimda = false; try { window.sessionStorage.removeItem(DEVAM); } catch (e) { /* yok say */ } }   // çalışırken sayfa yenilenmez
     }).catch(function () { if (gosterildi || CMal().bakimda) plan(); });   // hata: hiçbir şey yapma (kutu zaten açıksa yalnız yeniden bak)
   }
