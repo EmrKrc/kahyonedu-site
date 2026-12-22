@@ -2,6 +2,7 @@
    Tek kaynak: veri/sinavlar.json. İki iş yapar:
    1) #geriSayim: "X gün kaldı" + başvuru satırı. Yalnız resmî ve gelecekteki tarihle çizilir; tarihi açıklanmayan ya da geçmiş sınavda sayaç çizilmez.
       Başvuru satırı sayaçtaki sınavın kendi başvurusudur. Sayaca girmeyen oturumların (YDS sayfasında e-YDS) başvurusu ayrı satırdır ve sayaca bağlı değildir.
+      Sayfada birden çok sınav varsa (KPSS) sayının başına hangisi olduğu yazılır; resmî tarihi olmayanlar tek satırda söylenir.
       Gün, yerel takvim günüyle sayılır (saat ve saat dilimi karışmaz); gece yarısı ve sayfaya dönüşte yeniden hesaplanır.
    2) #netHesap: doğru ve yanlıştan net. Kural veriden (yanlisGoturur: 3 → 3 yanlış 1 doğruyu siler · 4 → 4 yanlış · 0 → yanlış götürmez). Puan tahmini YOKTUR.
    Betik ya da internet yoksa iki kutu da gizli kalır; sayfadaki düz tarih yazısı aynen durur. Hiçbir şey saklanmaz, hiçbir yere gönderilmez. */
@@ -56,6 +57,8 @@
     var iki = ilk ? E.filter(function (e) { return e !== ilk && e.tur === 'suruyor'; })[0] : null;
     return { sayac: s, basvuru: s ? (kendi || B[0] || null) : null, ek: [ilk, iki].filter(function (x) { return !!x; }), acik: acik };
   }
+  /* 'A, B ve C' */
+  function liste(L) { return L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' ve ' + L[L.length - 1]; }
 
   /* ---------- net ---------- */
   function sayi(n) { return (Math.round(n * 100) / 100).toFixed(2).replace(/\.?0+$/, '').replace('.', ',').replace(/^-/, '−'); }
@@ -98,7 +101,7 @@
     return L;
   }
 
-  var API = { iso: iso, gunFark: gunFark, trTarih: trTarih, programlari: programlari, hesapla: hesapla, net: net, sayi: sayi, kuralYazi: kuralYazi, testleri: testleri, ekDat: ekDat };
+  var API = { iso: iso, gunFark: gunFark, trTarih: trTarih, programlari: programlari, hesapla: hesapla, liste: liste, net: net, sayi: sayi, kuralYazi: kuralYazi, testleri: testleri, ekDat: ekDat };
   g.MasadayimSinavSayfa = API;
   if (!d || !d.getElementById) return;
 
@@ -122,8 +125,10 @@
     bosalt(kap);
     if (!s && !h.ek.length) { kap.hidden = true; return; }
     if (s) {
-      kap.appendChild(s.gun === 0 ? el('p', { class: 'gs-gun' }, 'Sınav bugün') : el('p', { class: 'gs-gun' }, el('b', null, String(s.gun)), ' gün kaldı'));
+      var kimin = progs.length > 1 && s.prog ? s.prog + ': ' : '';   // sayfada birden çok sınav var: sayı hangisinin, başa yazılır
+      kap.appendChild(s.gun === 0 ? el('p', { class: 'gs-gun' }, kimin ? kimin + 'sınav bugün' : 'Sınav bugün') : el('p', { class: 'gs-gun' }, kimin || null, el('b', null, String(s.gun)), ' gün kaldı'));
       kap.appendChild(el('p', { class: 'gs-ad' }, s.ad + ' · ' + trTarih(s.tarih)));
+      if (kimin && h.acik.length) kap.appendChild(el('p', { class: 'gs-ad' }, liste(h.acik) + ' için tarih açıklanmadı.'));
       if (b) {
         var kime = b.adlar.indexOf(s.ad) < 0 ? ' (' + b.ad + ')' : '';
         kap.appendChild(el('p', { class: 'gs-bas' }, b.tur === 'suruyor'
