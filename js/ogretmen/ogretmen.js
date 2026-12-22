@@ -16,7 +16,7 @@
   var kap = null, sonRota = '', siralama = 'ad', bekleyen = null;
   var ornekL = null;   // örnek modundaki sınıf listesi (yalnız bellekte)
   /* Ortak ekran kilidi (kilit.js): öğretmen ekranının kendi anahtarıyla. */
-  CM.ogrKilit = CM.ekranKilit ? CM.ekranKilit({ K: V.kisi.ozelKilit, yer: 'Öğretmen ekranı',
+  CM.ogrKilit = CM.ekranKilit ? CM.ekranKilit({ kimlik: '_ogr', K: V.kisi.ozelKilit, yer: 'Öğretmen ekranı',
     kayitlar: 'bütün öğretmen kayıtlarınız (sınıflar, öğrenci özetleri, notlar, ek çalışma listeleri)', kayitKisa: 'öğretmen kayıtları',
     sil: function () { return tumunuSil(); }, yenile: function () { window.location.hash = '#/'; ciz(); },
     yollar: [['../?tanitim', 'Ana sayfa'], ['../veli/', 'Veli sayfası'], ['../', 'Öğrenci masası']] }) : null;

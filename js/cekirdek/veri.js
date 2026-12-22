@@ -461,7 +461,7 @@
         if (!V.kisi.pinGecerli(pin)) return Promise.resolve({ tamam: false, hata: 'Şifre 4 rakamdır.' });
         return pinOzet(k.tuz, String(pin), k.y).then(function (o) {
           if (!o) return { tamam: false, hata: 'Bu tarayıcı şifreyi doğrulayamıyor.' };
-          if (sabitEsit(o.ozet, k.ozet)) { delete h[OZEL_HATA]; pinHataYaz(h); return { tamam: true }; }
+          if (sabitEsit(o.ozet, k.ozet)) { delete h[OZEL_HATA]; pinHataYaz(h); acmaIptal(OZEL_HATA); return { tamam: true }; }
           t.n = (t.n || 0) + 1; var bekle = 0;
           if (t.n >= 5) { bekle = Math.min(3600, 30 * Math.pow(2, t.k || 0)); t.k = (t.k || 0) + 1; t.bit = Date.now() + bekle * 1000; t.n = 0; }
           h[OZEL_HATA] = t; pinHataYaz(h);
@@ -470,12 +470,116 @@
       },
       kaldir: function () {
         try { window.localStorage.removeItem(OZEL_KILIT); } catch (e) { /* yok say */ }
-        var h = pinHatalari(); delete h[OZEL_HATA]; pinHataYaz(h);
+        var h = pinHatalari(); delete h[OZEL_HATA]; pinHataYaz(h); acmaUnut(OZEL_HATA);
         return { tamam: true };
       }
     };
   }
   function pinHataYaz(o) { try { window.localStorage.setItem(P_HATA, JSON.stringify(o)); } catch (e) { /* yok say */ } }
+
+  /* ---------- şifresini unutan (22.12, GK-03): kayıt silinmeden yeni şifre ----------
+     İki yol: (1) ŞİFRE AÇMA KODU: 12 harf/rakam; kişi kâğıda yazar ya da kendi e-postasına gönderir. Bizde ve cihazda kodun kendisi durmaz, yalnız özeti.
+     (2) KODU OLMAYAN: 7 gün bekler. Süre telefonun saatinden değil yayın sunucusunun yanıtındaki tarihten sayılır (saat ileri alınarak düşmez).
+         Bu sürede doğru şifreyi (ya da parmak izini) giren olursa bekleme iptal olur; sahibi bunu ekranda görür.
+     Kimlik: profil kimliği · '_ogr' (öğretmen ekranı) · '_veli' (veli sayfası). Ayrı anahtarda durur (cm2_profiller'i yazan eski sürüm silmesin);
+     yedeğe, eşitlemeye ve taşımaya GİRMEZ: kod yalnız alındığı cihazda çalışır.
+     Kayıt: {kod:{tuz, ozet, y, gun}, bekle:{bas}, son:{z, yol}, iptal: ms, sor:{n, t}} */
+  var P_ACMA = 'cm2_sifre_acma', ACMA_ABC = 'ABCDEFGHJKMNPRSTUVYZ23456789', ACMA_BOY = 12, ACMA_SURE = 7 * 24 * 3600 * 1000;
+  function acmaOku() { try { var o = JSON.parse(window.localStorage.getItem(P_ACMA) || '{}'); return nesneMi(o) ? o : {}; } catch (e) { return {}; } }
+  function acmaKayit(id) { var o = acmaOku()[id]; return nesneMi(o) ? o : {}; }
+  /* fn(kayıt) kaydı değiştirir; boş kalan kayıt silinir. → yazıldı mı */
+  function acmaDegis(id, fn) {
+    var o = acmaOku(), k = nesneMi(o[id]) ? o[id] : {}; fn(k);
+    if (Object.keys(k).length) o[id] = k; else delete o[id];
+    try { if (Object.keys(o).length) window.localStorage.setItem(P_ACMA, JSON.stringify(o)); else window.localStorage.removeItem(P_ACMA); return true; } catch (e) { return false; }
+  }
+  function acmaUnut(id) { if (id in acmaOku()) acmaDegis(id, function (k) { Object.keys(k).forEach(function (a) { delete k[a]; }); }); }
+  /* Doğru şifre / parmak izi: süren bekleme biter, iz kalır (ekran bir kez söyler). */
+  function acmaIptal(id) { if (acmaKayit(id).bekle) acmaDegis(id, function (k) { delete k.bekle; k.iptal = Date.now(); }); }
+  function acmaKodGecerli(k) { return nesneMi(k) && typeof k.tuz === 'string' && typeof k.ozet === 'string' && typeof k.y === 'string'; }
+  function acmaBas(id) { var b = acmaKayit(id).bekle; return nesneMi(b) && typeof b.bas === 'number' && isFinite(b.bas) && b.bas > 0 ? b.bas : 0; }
+  /* Yazılandan kodu çıkarır: küçük harf, boşluk, uzun çizgi ve bütün e-postanın yapıştırılması kabul edilir. Bulunamazsa ''. */
+  function acmaAyikla(yazi) {
+    var t = String(yazi == null ? '' : yazi).slice(0, 4000).replace(/[‐-―−]/g, '-').replace(/[ıi]/g, 'I').toUpperCase(), h = '[' + ACMA_ABC + ']{4}', m = new RegExp('(?:^|[^A-Z0-9-])(' + h + ')\\s?-\\s?(' + h + ')\\s?-\\s?(' + h + ')(?![A-Z0-9]|\\s?-)').exec(t);
+    if (m) return m[1] + m[2] + m[3];
+    t = t.replace(/[\s.\-_]/g, '');
+    return new RegExp('^[' + ACMA_ABC + ']{' + ACMA_BOY + '}$').test(t) ? t : '';
+  }
+  /* Yayın sunucusunun saati (ms) ya da null. Sürüm dosyası önbelleksiz istenir; yanıtın "Date" başlığı okunur. Hiçbir kişisel bilgi gitmez. */
+  function sunucuSaati() {
+    try {
+      return window.fetch((CM.KOK || './') + 'js/cekirdek/surum.js', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
+        var d = Date.parse(r.headers.get('date') || ''); return r.ok && isFinite(d) ? d : null;
+      }, function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  var ACMA_AG = 'Bunun için internet gerekir. Bağlanıp yeniden dene.';
+  var ACMA = {
+    ayikla: acmaAyikla,
+    bicim: function (kod) { return String(kod).replace(/(.{4})(?=.)/g, '$1-'); },
+    var: function (id) { return acmaKodGecerli(acmaKayit(id).kod); },
+    gun: function (id) { var k = acmaKayit(id).kod; return acmaKodGecerli(k) && typeof k.gun === 'string' ? k.gun : null; },
+    /* Yeni kod üretir ama YAZMAZ: kişi saklamadan pencereyi kapatırsa eski kodu geçerli kalır. Promise<{kod, kayit}|{hata}> */
+    uret: function () {
+      var s = '', a = new Uint8Array(1), n = ACMA_ABC.length, tavan = 256 - (256 % n), tuz = rastgeleTuz();
+      while (s.length < ACMA_BOY) { (window.crypto || window.msCrypto).getRandomValues(a); if (a[0] < tavan) s += ACMA_ABC.charAt(a[0] % n); }
+      return pinOzet(tuz, s, 'yeni').then(function (o) { return o ? { kod: s, kayit: { tuz: tuz, ozet: o.ozet, y: o.y, gun: gunYaz(new Date()) } } : { hata: 'Bu tarayıcı kod üretemiyor.' }; });
+    },
+    sakla: function (id, kayit) { if (!acmaKodGecerli(kayit)) return false; return acmaDegis(id, function (k) { k.kod = { tuz: kayit.tuz, ozet: kayit.ozet, y: kayit.y, gun: kayit.gun }; delete k.sor; }); },
+    /* Promise<{tamam:true}|{tamam:false, hata}> */
+    dene: function (id, yazi) {
+      var k = acmaKayit(id).kod, t = acmaAyikla(yazi);
+      if (!acmaKodGecerli(k)) return Promise.resolve({ tamam: false, hata: 'Bu cihazda alınmış bir açma kodu yok.' });
+      if (!t) return Promise.resolve({ tamam: false, hata: 'Kod 12 harf ve rakamdır; üç dörtlü hâlinde yazılır.' });
+      return pinOzet(k.tuz, t, k.y).then(function (o) { return !o ? { tamam: false, hata: 'Bu tarayıcı kodu doğrulayamıyor.' } : sabitEsit(o.ozet, k.ozet) ? { tamam: true } : { tamam: false, hata: 'Kod tutmadı. Kodun başka bir cihazda alınmış ya da yenilenmiş olabilir.' }; });
+    },
+    /* Süren bekleme: null | {bas, biter} (sunucu saatiyle ms) */
+    bekleme: function (id) { var b = acmaBas(id); return b ? { bas: b, biter: b + ACMA_SURE } : null; },
+    /* Beklemeyi başlatır (sürüyorsa baştan BAŞLATMAZ). Promise<{biter}|{hata}> */
+    beklet: function (id) {
+      if (acmaBas(id)) return Promise.resolve({ biter: acmaBas(id) + ACMA_SURE });
+      return sunucuSaati().then(function (z) {
+        if (!z) return { hata: ACMA_AG };
+        if (!acmaBas(id) && !acmaDegis(id, function (k) { k.bekle = { bas: z }; delete k.iptal; })) return { hata: 'Kaydedilemedi.' };
+        return { biter: acmaBas(id) + ACMA_SURE };
+      });
+    },
+    /* Süre doldu mu (yalnız sunucu saatiyle)? Promise<{hazir:true}|{hazir:false, biter, simdi}|{hata}> */
+    bekletBak: function (id) {
+      if (!acmaBas(id)) return Promise.resolve({ hata: 'Süren bir bekleme yok.' });
+      return sunucuSaati().then(function (z) {
+        var b = acmaBas(id);
+        if (!z) return { hata: ACMA_AG };
+        if (!b) return { hata: 'Süren bir bekleme yok.' };
+        return z - b >= ACMA_SURE ? { hazir: true } : { hazir: false, biter: b + ACMA_SURE, simdi: z };
+      });
+    },
+    iptal: acmaIptal,
+    /* "Bekleme iptal edildi" izi: bir kez okunur. */
+    iptalAl: function (id) { var z = acmaKayit(id).iptal; if (!z) return 0; acmaDegis(id, function (k) { delete k.iptal; }); return z; },
+    son: function (id) { var s = acmaKayit(id).son; return nesneMi(s) && typeof s.z === 'number' && /^(kod|bekleme|bio)$/.test(s.yol) ? { z: s.z, yol: s.yol } : null; },
+    /* Kanıt YENİDEN denetlenir, sonra yeni şifre konur; kayıtlara dokunulmaz. kanit: {kod:'…'} | {bekledi:true} | {bio:true} (çağıran bioDene'den tamam aldı).
+       Promise<{tamam:true}|{hata}> */
+    yenile: function (id, kanit, pin) {
+      var ozel = id === '_ogr' ? V.kisi.ozelKilit : id === '_veli' ? V.kisi.veliKilit : null, yol = kanit && kanit.kod ? 'kod' : kanit && kanit.bekledi ? 'bekleme' : kanit && kanit.bio && acmaBio[id] && Date.now() - acmaBio[id] < 300000 ? 'bio' : '';
+      if (!yol) return Promise.resolve({ hata: 'Önce kodunu yaz.' });
+      return (yol === 'kod' ? V.acma.dene(id, kanit.kod) : yol === 'bekleme' ? V.acma.bekletBak(id) : Promise.resolve({ tamam: true })).then(function (r) {
+        if (!r.tamam && !r.hazir) return { hata: r.hata || 'Süre henüz dolmadı.' };
+        return (ozel ? ozel.koy(pin) : V.kisi.kilitKoy(id, pin)).then(function (s) {
+          if (s.hata) return s;
+          delete acmaBio[id];
+          acmaDegis(id, function (k) { delete k.bekle; delete k.iptal; k.son = { z: Date.now(), yol: yol }; });
+          return { tamam: true };
+        });
+      });
+    },
+    /* "Açma kodunu sakla" kartı: kod yoksa ve ertelenmediyse çıkar; "Sonra" 7 gün susturur, üçüncüden sonra bir daha çıkmaz (Ayarlar'da hep durur). */
+    sorulsun: function (id) { var k = acmaKayit(id), s = nesneMi(k.sor) ? k.sor : {}; return !acmaKodGecerli(k.kod) && (+s.n || 0) < 3 && !(typeof s.t === 'string' && s.t > gunYaz(new Date())); },
+    sustur: function (id) { acmaDegis(id, function (k) { var d = new Date(); d.setDate(d.getDate() + 7); k.sor = { n: (nesneMi(k.sor) && +k.sor.n || 0) + 1, t: gunYaz(d) }; }); },
+    unut: acmaUnut
+  };
+  var acmaBio = {};      // bu sayfada parmak izi / yüz doğrulandı (id → an); 5 dakika içinde yeni şifre konabilir
+  function gunYaz(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function dbSilBekle(ad) {
     return new Promise(function (c) {
       var bitti = false; function son() { if (!bitti) { bitti = true; c(); } }
@@ -1176,6 +1280,7 @@
     return simdi;
   };
 
+  V.acma = ACMA;      // şifresini unutan: açma kodu + 7 gün bekleme
   V.kisi = {
     TEMEL_ID: TEMEL_ID,
     /* Profil kaydı var mı (birden çok kişi düzeni)? false → eski tek kullanıcı düzeni, hiçbir şey değişmemiş. */
@@ -1201,7 +1306,7 @@
         var g1 = adGecerli(ilkAd);
         if (g1.hata) return { hata: 'İlk profilin adı: ' + g1.hata };
         if (g1.ad.toLocaleLowerCase('tr') === g.ad.toLocaleLowerCase('tr')) return { hata: 'İki profilin adı farklı olmalı.' };
-        k.liste.push({ id: TEMEL_ID, ad: g1.ad, kilit: null, olusma: bugun });
+        k.liste.push({ id: TEMEL_ID, ad: g1.ad, kilit: null, olusma: bugun }); acmaUnut(TEMEL_ID);
         if (!aktifId) { aktifId = TEMEL_ID; }
         k.son = TEMEL_ID;
       }
@@ -1239,7 +1344,7 @@
       return pinOzet(p.kilit.tuz, String(pin), p.kilit.y).then(function (o) {
         if (!o) return { tamam: false, hata: 'Bu tarayıcı şifreyi doğrulayamıyor.' };
         if (sabitEsit(o.ozet, p.kilit.ozet)) {
-          delete h[id]; pinHataYaz(h);
+          delete h[id]; pinHataYaz(h); acmaIptal(id);
           bioHataYaz(id, 0); delete bioBellekHata[id];       // doğru şifre: parmak izi / yüz yeniden denenebilir
           if (p.kilit.y !== 'p600' && String(pin).length === 4) {     // eski özet: doğru şifre girildi → sessizce PBKDF2'ye yükselt
             var tz = rastgeleTuz(), pn = String(pin);
@@ -1286,7 +1391,7 @@
       if (!k.liste.length) {
         g = adGecerli(ad); if (g.hata) return Promise.resolve({ hata: g.hata });
         k.liste.push({ id: TEMEL_ID, ad: g.ad, kilit: null, olusma: new Date().toISOString().slice(0, 10) });
-        k.son = TEMEL_ID; id = TEMEL_ID;
+        k.son = TEMEL_ID; id = TEMEL_ID; acmaUnut(TEMEL_ID);
       } else {
         a = V.kisi.aktif();
         if (!a) return Promise.resolve({ hata: 'Önce bir profil aç.' });
@@ -1345,7 +1450,7 @@
         bioSurer = false;
         /* Kayıt bu arada silindiyse ya da değiştiyse yanıt geçersizdir. */
         var p2 = kayitOku().liste.filter(function (x) { return x.id === id; })[0];
-        if (r && r.tamam === true && p2 && p2.kilit && p2.bio && p2.bio.id === p.bio.id && p2.bio.pk === p.bio.pk) { bioHataYaz(id, 0); delete bioBellekHata[id]; return { tamam: true }; }
+        if (r && r.tamam === true && p2 && p2.kilit && p2.bio && p2.bio.id === p.bio.id && p2.bio.pk === p.bio.pk) { bioHataYaz(id, 0); delete bioBellekHata[id]; acmaIptal(id); acmaBio[id] = Date.now(); return { tamam: true }; }
         var n = Math.max(+bioHatalari()[id] || 0, bioBellekHata[id] || 0) + 1;
         bioBellekHata[id] = n; bioHataYaz(id, n);
         return { tamam: false, kapali: n >= BIO_SINIR };
@@ -1386,7 +1491,7 @@
         var kapat = bildirimli(id) && !V.kisi.baskaBildirimli(id);      // telefon bildirimi cihaz başınadır: başka profil kullanıyorsa açık kalır
         hizliOgrenciSil(a.hizli);
         if (CM.zil && CM.zil.izSil) CM.zil.izSil(!kapat);      // silinen masanın öğrenim/puan özeti cihazda kalmaz
-        var h = pinHatalari(); delete h[id]; pinHataYaz(h);
+        var h = pinHatalari(); delete h[id]; pinHataYaz(h); acmaUnut(id);
         resimKaldir(id);
         k.liste = k.liste.filter(function (x) { return x.id !== id; });
         if (k.son === id) k.son = null;

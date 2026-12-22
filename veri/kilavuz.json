@@ -588,6 +588,43 @@
       ]
     },
     {
+      "kod": "sifre-unuttum",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": false,
+      "baslik": "Şifremi unutursam ne olur?",
+      "esAnlam": [
+        "şifre",
+        "unuttum",
+        "kod",
+        "açma kodu",
+        "e-posta",
+        "giremiyorum",
+        "kilit",
+        "kayıtlarım silinmesin"
+      ],
+      "adimlar": [
+        {
+          "metin": "Şimdiden bir açma kodu al: Ayarlar’da adının altındaki “Kod al”a bas.",
+          "ekran": "ayarlar",
+          "hedef": "Kod al|Yeni kod al"
+        },
+        {
+          "metin": "Kodu kâğıda yaz ya da kendi e-postana gönder; kimseye verme.",
+          "ekran": "ayarlar"
+        },
+        {
+          "metin": "Şifreni unutunca şifre ekranında “Şifremi unuttum”a bas ve kodu yaz.",
+          "ekran": "ayarlar"
+        },
+        {
+          "metin": "Kodun yoksa 7 gün bekleyip yeni şifre koyarsın. Kayıtların silinmez.",
+          "ekran": "ayarlar"
+        }
+      ]
+    },
+    {
       "kod": "veli-ozet",
       "kime": [
         "veli"
@@ -675,6 +712,43 @@
           "metin": "Kartın başlığına dokununca açılır, yeniden dokununca kapanır.",
           "ekran": "veliayar",
           "hedef": "Hepsini kapat"
+        }
+      ]
+    },
+    {
+      "kod": "veli-sifre",
+      "kime": [
+        "veli"
+      ],
+      "ana": false,
+      "baslik": "Şifremi unutursam ne olur?",
+      "esAnlam": [
+        "şifre",
+        "unuttum",
+        "kod",
+        "açma kodu",
+        "e-posta",
+        "giremiyorum",
+        "kilit",
+        "kayıtlarım silinmesin"
+      ],
+      "adimlar": [
+        {
+          "metin": "Ekran kilidi açıkken “Kod al”a basın; bir şifre açma kodu verilir.",
+          "ekran": "veliayar",
+          "hedef": "Kod al|Yeni kod al|Kilit koy"
+        },
+        {
+          "metin": "Kodu kâğıda yazın ya da kendi e-postanıza gönderin; kimseye vermeyin.",
+          "ekran": "veliayar"
+        },
+        {
+          "metin": "Unutunca kilit ekranında “Şifremi unuttum”a basıp kodu yazın.",
+          "ekran": "veliayar"
+        },
+        {
+          "metin": "Kodunuz yoksa 7 gün bekleyip yeni şifre koyarsınız. Kayıtlar silinmez.",
+          "ekran": "veliayar"
         }
       ]
     },
@@ -787,6 +861,47 @@
         },
         {
           "metin": "“Kimden haber yok?” kartı iki haftadır özet göndermeyenleri sayar."
+        }
+      ]
+    },
+    {
+      "kod": "ogr-sifre",
+      "kime": [
+        "ogretmen"
+      ],
+      "ana": false,
+      "baslik": "Şifremi unutursam ne olur?",
+      "esAnlam": [
+        "şifre",
+        "unuttum",
+        "kod",
+        "açma kodu",
+        "e-posta",
+        "giremiyorum",
+        "kilit",
+        "kayıtlarım silinmesin"
+      ],
+      "adimlar": [
+        {
+          "metin": "“Daha” sekmesinde ekran kilidi açıkken “Kod al”a basın.",
+          "ekran": "ogretmen",
+          "param": "arac",
+          "hedef": "Kod al|Yeni kod al|Kilit koy"
+        },
+        {
+          "metin": "Kodu kâğıda yazın ya da kendi e-postanıza gönderin; kimseye vermeyin.",
+          "ekran": "ogretmen",
+          "param": "arac"
+        },
+        {
+          "metin": "Unutunca kilit ekranında “Şifremi unuttum”a basıp kodu yazın.",
+          "ekran": "ogretmen",
+          "param": "arac"
+        },
+        {
+          "metin": "Kodunuz yoksa 7 gün bekleyip yeni şifre koyarsınız. Kayıtlar silinmez.",
+          "ekran": "ogretmen",
+          "param": "arac"
         }
       ]
     },

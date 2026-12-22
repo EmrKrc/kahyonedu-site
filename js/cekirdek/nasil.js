@@ -192,7 +192,7 @@
         'İstersen Ayarlar’dan “Parmak izi / yüzle aç”ı açabilirsin (cihazın destekliyorsa görünür). Parmak izin ya da yüzün bize gelmez; tanımayı cihazın kendisi yapar. Şifren yedek olarak kalır.',
         'Profiline bir resim de koyabilirsin: Ayarlar’da “Resmini seç” ile hazır ikonlardan birini seç ya da kendi fotoğrafını ekle. Fotoğrafın kimseye gönderilmez ve paylaştığın özete girmez. Cihazında küçültülür; yedek dosyana girer, cihazların bağlıysa kilitli olarak diğer cihazına da gelir.',
         'Masaya bir süre dokunmazsan profil yeniden şifre ister (Ayarlar’da 5 dakika, 10 dakika, 30 dakika ya da 1 saat seçebilirsin). Odak sayacı çalışırken ve video oynarken kilitlenmez.',
-        'Şifreni unutursan geri getirilemez; kayıtların gizli kalsın diye başka bir profil de yenileyemez. Tek yol profili silip yedekten geri yüklemektir; bu yüzden düzenli yedek al. Profil silmek her zaman senden açık onay ister.'
+        'Şifreni unutursan: şifre ekranında “Şifremi unuttum”a bas. Şifre açma kodun varsa hemen, yoksa 7 gün bekleyerek yeni şifre koyarsın; kayıtların olduğu gibi kalır. Kodu Ayarlar › Bu cihazdaki profiller’den alırsın; kâğıda yazabilir ya da kendi e-postana gönderebilirsin. Kayıtların gizli kalsın diye başka bir profil şifreni yenileyemez. Profil silmek her zaman senden açık onay ister.'
       ] },
       { ad: 'Erişilebilirlik', m: [
         'Ayarlar › Görünüm: tema olarak “Yüksek kontrast” (siyah zemin, beyaz yazı, sarı vurgu) ve “Yazı boyutu: Büyük” seçilebilir. Cihazının “hareketi azalt” ayarı açıksa masa animasyonları azalır.',
@@ -298,7 +298,7 @@
         'Özet, bağlantının # işaretinden sonraki parçasında taşınır ve sunucumuza gitmez.',
         'Kaydettiğiniz özetler yalnız sizin cihazınızda durur.',
         'Kayıtlı özetleri veli sayfasının Ayarlar bölümünden silebilirsiniz.',
-        'İsterseniz Ayarlar’dan veli sayfasına 4 haneli ekran kilidi koyabilirsiniz. Kilit ekranı örter; kayıtları şifrelemez.',
+        'İsterseniz Ayarlar’dan veli sayfasına 4 haneli ekran kilidi koyabilirsiniz. Kilit ekranı örter; kayıtları şifrelemez. Şifreyi unutursanız açma kodunuzla hemen, kodunuz yoksa 7 gün bekleyerek yenisini koyarsınız; kayıtlarınız silinmez.',
         'Mesajlaşma bilinçli olarak yoktur; çocuğunuzla iletişim sizin kendi kanallarınızda kalır.'
       ] },
       { ad: 'Birden fazla çocuk', m: [
@@ -374,7 +374,7 @@
       ] },
       { ad: 'Hesap açmak gerekir mi?', m: [
         'Hayır. Hesap, e-posta ya da telefon numarası istenmez. Profiller ve eşitleme 4 haneli bir şifreyle korunur; şifre yalnız bu cihazda durur.',
-        'Şifreni unutursan biz de yenileyemeyiz; kayıtlarının güvencesi yedek dosyası ve (eşitleme açıksa) kurtarma kodudur.'
+        'Şifreni unutursan kayıtların silinmez: önceden aldığın şifre açma koduyla hemen, kodun yoksa 7 gün bekleyerek yeni şifre koyarsın. Şifreni biz bilmeyiz ve yenileyemeyiz. Cihazın bozulursa kayıtlarının güvencesi yedek dosyası ve (eşitleme açıksa) kurtarma kodudur.'
       ] },
       { ad: 'Veriler kimde durur?', m: [
         'Öğrencinin kayıtları öğrencinin cihazında durur.',

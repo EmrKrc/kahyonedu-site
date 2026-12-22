@@ -1078,7 +1078,7 @@
     kap = document.getElementById('vlKap'); baslikEl = document.getElementById('vlBaslik');
     if (!kap || !baslikEl) return;
     if (CM.ekranKilit && V.kisi && V.kisi.veliKilit) {
-      kilit = CM.ekranKilit({ K: V.kisi.veliKilit, yer: 'Veli sayfası', kayitlar: 'bütün veli kayıtlarınız (çocuk kartları, kayıtlı özetler, hazırladığınız öneriler)', kayitKisa: 'veli kayıtları',
+      kilit = CM.ekranKilit({ kimlik: '_veli', K: V.kisi.veliKilit, yer: 'Veli sayfası', kayitlar: 'bütün veli kayıtlarınız (çocuk kartları, kayıtlı özetler, hazırladığınız öneriler)', kayitKisa: 'veli kayıtları',
         sil: tumunuSil, yenile: function () { gelen = null; gelenHata = null; adresTemizle('#/'); ciz(); }, yollar: [['../?tanitim', 'Ana sayfa'], ['../ogretmen/', 'Öğretmen ekranı'], ['../', 'Öğrenci masası']] });
     }
     function acilinca(f) { if (kilit) kilit.acilinca(f); else f(); }

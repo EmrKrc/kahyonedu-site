@@ -8,7 +8,7 @@
   var CM = window.CM = window.CM || {};
   var ui = CM.ui, el = ui.el, V = CM.veri, K = V.kisi;
 
-  var KILIT_NOT = 'Şifre yalnız masayı açarken sorulur. Unutursan geri getirilemez; yedek al.';
+  var KILIT_NOT = 'Şifre yalnız masayı açarken sorulur. Unutursan açma kodunla hemen, kodun yoksa 7 gün bekleyerek yenilersin.';
   var KILIT_AYRINTI = 'Şifre dosyaları şifrelemez; kayıtların bu cihazın tarayıcısında durur. Şifre, kardeşinin ya da bir başkasının yanlışlıkla bakmasını engeller. Gerçek gizlilik için cihazının ekran kilidini de kullan.';
   var BASIT = 'Bu şifre kolay tahmin edilir; başka bir şifre seç.';
 
@@ -30,6 +30,7 @@
     var t = son[p.id], L = [];
     if (typeof t === 'string' && ui.tarih.gecerli(t) && t <= ui.tarih.bugun()) L.push('Son: ' + ui.tarih.goreli(t));
     if (!p.kilitli) L.push('Önce şifre belirlenir');
+    if (CM.sifreAc && V.acma.bekleme(p.id)) L.push('Şifre yenileme bekliyor');
     return L.join(' · ') || 'Şifre ile açılır';
   }
   function atlaAcik() { try { return window.localStorage.getItem(ATLA_ANAHTAR) === '1'; } catch (e) { return false; } }
@@ -148,7 +149,7 @@
     return sifreBelirle({ zorunlu: true, kisa: true, ad: (a && a.ad) || '',
       geri: ilkKurulum ? function () { try { window.location.assign(window.location.pathname + '?tanitim'); } catch (e) { /* yok say */ } } : null,
       baslik: bagla ? 'Önce bu cihazda masanı kur' : 'Masanı kur',
-      not: bagla ? 'Adını ve 4 haneli bir şifre yaz; sonra diğer cihazındaki masan buraya gelir.' : ['Adını ve 4 haneli bir şifre yaz; masan yalnız senin için açılır.', 'Şifreni unutursan kayıtlarını yalnız yedekten ya da eşitlediğin diğer cihazından geri alabilirsin.', 'Şifremi unutursam'],
+      not: bagla ? 'Adını ve 4 haneli bir şifre yaz; sonra diğer cihazındaki masan buraya gelir.' : ['Adını ve 4 haneli bir şifre yaz; masan yalnız senin için açılır.', 'Kayıtların silinmez. Masan kurulunca Ayarlar’dan bir şifre açma kodu al: şifreni unutursan o kodla hemen yenisini koyarsın. Kodun yoksa 7 gün beklersin.', 'Şifremi unutursam'],
       tamam: function (s, ad) {
         return K.temelKoru(ad, s).then(function (r) {
           if (r.hata) return r;
@@ -174,7 +175,7 @@
         if (sahneKaldir) sahneKaldir();
         if (kok.parentNode) kok.parentNode.removeChild(kok);
         inertler.forEach(function (e) { e.removeAttribute('inert'); });
-        var acilan = K.aktif(); if (acilan) sonYaz(acilan.id);
+        var acilan = K.aktif(); if (acilan) { sonYaz(acilan.id); if (CM.sifreAc) setTimeout(function () { CM.sifreAc.haber(acilan.id); }, 900); }
         coz();
       }
       function ciz() {
@@ -236,6 +237,8 @@
           kutu.appendChild(hata);
           var kalan = K.bekleme(secili.id);
           if (kalan) sonucYaz(hata, { bekle: kalan }, secili.id);
+          var yenileme = CM.sifreAc ? CM.sifreAc.durum(secili.id) : '';
+          if (yenileme) kutu.appendChild(el('p', { class: 'ikincil sa-bekliyor' }, yenileme + '. Şifreni yazarsan iptal olur.'));
           kutu.appendChild(el('div', { class: 'dugmeler' }, acBtn, ui.dugme('Geri', { tur: 'ikinci', tikla: function () { secili = null; ciz(); } })));
           /* Parmak izi / yüzle aç: yalnız bu profilde kayıt varsa. Doğrulanırsa şifre girilmiş gibi açılır (K.sec); doğrulanmazsa hiçbir şey açılmaz, şifre alanı odakta kalır. */
           if (bioKullanilir(secili)) {
@@ -274,29 +277,16 @@
         }
         secili = p; bioOto = true; ciz();
       }
+      /* Şifresini unutan (22.12): kayıt silinmeden yenileme yolları sifreac.js'tedir; silmek en son çaredir.
+         Başka profilin şifresiyle sıfırlama YOK (13.12): kardeş, diğerinin şifresini yenileyip kayıtlarını görebilirdi. */
       function unuttum() {
-        var p = secili, digerleri = K.liste().filter(function (x) { return x.id !== p.id && x.kilitli; });
-        var eylemler = [{ ad: 'Vazgeç', tur: 'sade' }];
-        eylemler.push({ ad: 'Profili ve kayıtlarını sil', tur: 'tehlike', tikla: function () { setTimeout(sil, 80); } });
-        /* Başka profilin şifresiyle sıfırlama YOK (13.12): kardeş, diğerinin şifresini yenileyip kayıtlarını görebilirdi; "profiller birbirini görmez" sözü bozulurdu. */
-        ui.pencere({ baslik: 'Şifreni unuttun mu?', icerik: [el('p', 'Şifre geri getirilemez; kayıtlarının gizli kalması için başka kimse de yenileyemez.'),el('p', 'Yedek dosyan varsa profili silip yeniden başlattıktan sonra Ayarlar’dan yedekten geri yükleyebilirsin.'),el('p', { class: 'ikincil' }, 'Silmek “' + p.ad + '” profilinin bütün kayıtlarını kaldırır; diğer profillere dokunulmaz.')], eylemler: eylemler });
-        function baskaProfil() {
-          var hata = el('p', { class: 'kk-hata', role: 'alert' }), secim = digerleri[0].id;
-          var sel = el('select', { class: 'girdi', 'aria-label': 'Şifresini bilen profil' }, digerleri.map(function (x) { return el('option', { value: x.id }, x.ad); }));
-          sel.addEventListener('change', function () { secim = sel.value; hata.textContent = ''; });
-          var s = sifreGirdi('O profilin şifresi', false); temizle(s, hata);
-          ui.pencere({ baslik: 'Başka profilin şifresi', icerik: [el('p', 'Şifresini bilen profili seç ve onun şifresini yaz.'), ui.alan('Profil', sel), ui.alan('O profilin şifresi', s), hata],
-            eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Devam', tur: 'ana', tikla: function () {
-              if (!K.pinGecerli(s.value)) { hata.textContent = 'Şifre 4 rakamdır.'; return false; }
-              return K.pinDene(secim, s.value).then(function (r) {
-                if (!r.tamam || r.sifresiz) { sonucYaz(hata, r.tamam ? { hata: 'Bu profilin şifresi yok.' } : r, secim, 'Şifre yanlış.'); return false; }
-                setTimeout(function () {
-                  sifreBelirle({ baslik: 'Yeni şifre', not: '“' + p.ad + '” için yeni 4 haneli şifre belirle.',
-                    tamam: function (yeni) { return kaydet(p.id, yeni).then(function (ok) { if (!ok) return false; not = 'Şifre yenilendi. Yeni şifrenle aç.'; ciz(); }); } });
-                }, 80);
-              });
-            } }] });
-        }
+        var p = secili;
+        CM.sifreAc.unuttum({ id: p.id, ad: p.ad,
+          bio: bioKullanilir(p) ? function () { return K.bioDene(p.id); } : null,
+          getir: K.esitliMi && K.esitliMi(p.id) ? function () { yeniProfil(true); } : null,
+          degisti: ciz, silAd: 'Profili ve kayıtlarını sil', sil: sil,
+          silAlt: 'Silmek “' + p.ad + '” profilinin bütün kayıtlarını kaldırır; diğer profillere dokunulmaz. Yedek dosyan varsa sonra Ayarlar’dan geri yükleyebilirsin.',
+          acildi: function () { if (K.sec(p.id, true)) bitir(); } });
         function sil() {
           ui.onayla({ baslik: 'Profil silinsin mi?', metin: el('div', { class: 'yigin sik' }, ui.neden('“' + p.ad + '” profili ve kayıtları bu cihazdan kalıcı silinir. Yedeğin yoksa geri gelmez.', 'Yedek dosyan varsa sonra yedekten geri yükleyebilirsin. Kendi ses ve video dosyaların yedeğe girmez, onlar geri gelmez. Diğer profillere dokunulmaz.'), CM.kayitKoru ? CM.kayitKoru.dosyaUyari(p.id) : null, K.esitliMi && K.esitliMi(p.id) ? el('p', 'Sunucudaki kilitli kopya yerinde kalır; 12 ay kullanılmazsa kendiliğinden silinir. Bağlı başka cihazın varsa kayıtların orada durur.') : null), evet: 'Profili ve kayıtlarını sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (e) {
             if (!e) return;
@@ -511,6 +501,7 @@
             ui.dugme('Şifreyi değiştir', { tur: 'sade', sinif: 'kucuk', simge: 'kilit', etiket: p.ad + ' şifresini değiştir', tikla: function () { kilit(p); } }),
             CM.profilResim ? ui.dugme('Resmini seç', { tur: 'sade', sinif: 'kucuk', etiket: p.ad + ' için resim seç', tikla: function () { resimSec(p); } }) : null]
           : [ui.dugme('Sil', { tur: 'tehlike', sinif: 'kucuk', etiket: p.ad + ' profilini sil', tikla: function () { sil(p); } })])));
+      if (p.aktif && p.kilitli && CM.sifreAc) li.appendChild(CM.sifreAc.satir({ id: p.id, dogrula: function (x) { return K.pinDene(p.id, x); }, degisti: function () { CM.ekran.yenile(); } }));
       if (p.aktif) bioSatir(p, li);
     });
     k.appendChild(ul);

@@ -4,13 +4,13 @@
      yollar: [[adres, ad]…] kilit ekranından çıkış bağlantıları (kimse şifre kapısında tıkanmasın).
    Varsayılan KAPALI. Açıksa: sayfa her açıldığında ve 10 dakika işlem yapılmayınca ekran kilitlenir.
    Şifre özeti ve deneme sınırı profil şifresiyle aynıdır (CM.veri.kisi.ozelKilit: PBKDF2-SHA256, 5 yanlışta bekleme).
-   Bu bir ekran kilididir: kayıtları şifrelemez, yedek dosyasını korumaz. Unutulursa tek yol, cihazdaki o sayfanın kayıtlarını silmektir. */
+   Bu bir ekran kilididir: kayıtları şifrelemez, yedek dosyasını korumaz. Unutulursa: şifre açma kodu ya da 7 gün bekleme (sifreac.js); en son çare o sayfanın kayıtlarını silmektir. */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
   var ui = CM.ui, el = ui.el, V = CM.veri;
   CM.ekranKilit = function (sec) {
-  var K = sec.K, YER = sec.yer, yerKucuk = YER.toLocaleLowerCase('tr');
+  var KIM = sec.kimlik, K = sec.K, YER = sec.yer, yerKucuk = YER.toLocaleLowerCase('tr');
   var SURE = 10 * 60 * 1000, son = Date.now(), kilitli = false, dlg = null, kuyruk = [], izleniyor = false, onceki = null;
 
   function hareket() { if (!kilitli) son = Date.now(); }
@@ -52,25 +52,33 @@
       if (g.value.length !== 4) { hata.textContent = 'Şifre 4 rakamdır.'; g.focus(); return; }
       K.dene(g.value).then(function (r) {
         g.value = '';
-        if (r.tamam) { clearInterval(zaman); ac(); return; }
+        if (r.tamam) { clearInterval(zaman); ac(); setTimeout(function () { CM.sifreAc.haber(KIM, true); }, 400); return; }
         if (r.bekle) { bekle(); } else { hata.textContent = r.hata || 'Şifre yanlış.'; }
         g.focus();
       });
     }
     function unuttumAc() {
+      CM.sifreAc.unuttum({ id: KIM, siz: true, silAd: 'Kayıtları sil, kilidi kaldır', sil: silAc, degisti: bekliyorCiz,
+        silAlt: 'Bu cihazdaki ' + sec.kayitlar + ' silinir ve kilit kalkar. Elinizde yedek dosyası varsa sonradan geri yükleyebilirsiniz.',
+        acildi: function () { clearInterval(zaman); ac(); } });
+    }
+    function silAc() {
       ui.onayla({ siz: true, baslik: 'Kilidi kaldırmak için kayıtlar silinsin mi?',
-        metin: 'Şifreyi geri getirmenin yolu yoktur. Kilidi kaldırmak için bu cihazdaki ' + sec.kayitlar + ' silinir. Elinizde yedek dosyası varsa sonradan geri yükleyebilirsiniz.',
+        metin: 'Şifre açma kodunuz varsa ya da 7 gün bekleyebiliyorsanız silmeniz gerekmez. Silerseniz bu cihazdaki ' + sec.kayitlar + ' kalıcı silinir. Elinizde yedek dosyası varsa sonradan geri yükleyebilirsiniz.',
         yazarak: 'SİL', evet: 'Kayıtları sil, kilidi kaldır', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
         if (!evet) return;
         Promise.resolve(sec.sil ? sec.sil() : null).then(function () { K.kaldir(); clearInterval(zaman); ac(); if (sec.yenile) sec.yenile(); ui.bildir('Kilit kaldırıldı, ' + sec.kayitKisa + ' silindi.'); });
       });
     }
     g.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); dene(); } });
+    var bekliyor = el('p', { class: 'ikincil sa-bekliyor' });
+    function bekliyorCiz() { var y = CM.sifreAc.durum(KIM); bekliyor.textContent = y ? y + '. Şifrenizi yazarsanız iptal olur.' : ''; bekliyor.hidden = !y; }
+    bekliyorCiz();
     dlg = el('dialog', { class: 'ek-kilit', 'aria-labelledby': bid },
       el('div', { class: 'ek-kilit-kutu' },
         el('h2', { id: bid, tabindex: '-1' }, YER + ' kilitli'),
         el('p', 'Devam etmek için 4 haneli şifrenizi yazın.'),
-        ui.alan('Şifre', g), hata,
+        ui.alan('Şifre', g), hata, bekliyor,
         el('div', { class: 'dugmeler' }, ok, unuttum),
         sec.yollar && sec.yollar.length ? el('nav', { class: 'ek-kilit-yol', 'aria-label': 'Başka sayfalar' }, sec.yollar.map(function (y) { return el('a', { href: y[0] }, y[1]); })) : null));
     dlg.addEventListener('cancel', function (e) { e.preventDefault(); });
@@ -95,7 +103,9 @@
       if (a.value !== b.value) { hata.textContent = 'İki şifre aynı değil.'; b.focus(); return false; }
       return K.koy(a.value).then(function (r) {
         if (r.hata) { hata.textContent = r.hata; return false; }
-        son = Date.now(); ui.bildir(mevcut ? 'Şifre değiştirildi.' : 'Ekran kilidi kuruldu. Sayfa 10 dakika işlemsiz kalınca kilitlenir.'); yenile(); return true;
+        son = Date.now(); ui.bildir(mevcut ? 'Şifre değiştirildi.' : 'Ekran kilidi kuruldu. Sayfa 10 dakika işlemsiz kalınca kilitlenir.'); yenile();
+        if (!mevcut) setTimeout(function () { CM.sifreAc.kodAl({ id: KIM, siz: true, degisti: yenile }); }, 200);     // kilit yeni kuruldu: şifre az önce yazıldı, yeniden sorulmaz
+        return true;
       });
     }, 'Kaydet');
   }
@@ -114,8 +124,9 @@
     return ui.kart(ui.baslik('kilit', 'Ekran kilidi'),
       el('p', 'İsterseniz ' + yerKucuk + ' 4 haneli bir şifreyle kilitlenir. Varsayılan olarak kapalıdır. Açıkken sayfa her açıldığında ve 10 dakika işlem yapılmadığında kilitlenir.'),
       el('p', { class: 'ikincil' }, 'Bu kilit ekranı başkalarının gözünden saklar; kayıtları şifrelemez, yedek dosyasını da korumaz.'),
-      el('p', { class: 'ikincil' }, 'Şifreyi unutursanız: kilit ekranındaki “Şifremi unuttum” ile kilidi kaldırabilirsiniz; bunun için bu cihazdaki ' + sec.kayitKisa + ' silinir. Önce yedek alın.'),
+      el('p', { class: 'ikincil' }, 'Şifreyi unutursanız: kilit ekranındaki “Şifremi unuttum”dan açma kodunuzla hemen, kodunuz yoksa 7 gün bekleyerek yeni şifre koyarsınız; ' + sec.kayitKisa + ' silinmez.'),
       el('p', null, el('b', 'Durum: '), acik ? 'Açık' : 'Kapalı'),
+      acik ? CM.sifreAc.satir({ id: KIM, siz: true, dogrula: function (x) { return K.dene(x); }, degisti: yenile }) : null,
       el('div', { class: 'dugmeler' },
         acik ? ui.dugme('Şimdi kilitle', { tur: 'ana', simge: 'kilit', tikla: kilitle }) : ui.dugme('Kilit koy', { tur: 'ana', simge: 'kilit', tikla: function () { yeniKur(yenile, false); } }),
         acik ? ui.dugme('Şifreyi değiştir', { tikla: function () { mevcutIste('Şifreyi değiştir', 'Devam', function () { setTimeout(function () { yeniKur(yenile, true); }, 100); }); } }) : null,
