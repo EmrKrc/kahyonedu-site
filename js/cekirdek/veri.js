@@ -87,7 +87,7 @@
      yedeğe ve eşitlemeye girmez (cm2_profiller ikisinde de yoktur). Doğrulama js/cekirdek/bio.js'te yereldir. */
   var P_KAYIT = 'cm2_profiller', P_SEC = 'cm2_aktif_profil', P_ACIK = 'cm2_acik_profil', P_HATA = 'cm2_pin_hata', P_BIO_HATA = 'cm2_bio_hata', BIO_SINIR = 5, TEMEL_ID = 'p1';
   var aktifId = null, secimCoz = null, secimSozu = Promise.resolve();
-  var SABIT_TEMEL = /\/(veli|ogretmen)\//.test(window.location.pathname || '');
+  var SABIT_TEMEL = /\/(veli|ogretmen)(\/|$)/.test(window.location.pathname || '');
   function profilAdlari(id) {
     if (!id || id === TEMEL_ID) return { db: 'kahyon-cm', foto: 'kahyon-cm-foto', hizli: 'cm2_hizli', kanal: 'kahyon-cm', esitle: 'kahyon-cm-esitle', dosya: 'cm2_dosyalar' };
     return { db: 'kahyon-cm-' + id, foto: 'kahyon-cm-foto-' + id, hizli: 'cm2_hizli_' + id, kanal: 'kahyon-cm-' + id, esitle: 'kahyon-cm-esitle-' + id, dosya: 'cm2_dosyalar_' + id };
@@ -253,6 +253,15 @@
     try { if (V.dosyaBirak) V.dosyaBirak(); } catch (e) { /* yok say */ }
     return dbSilBekle(ad);
   }
+  /* İç kayıtta (_ic) veli ve öğretmene ait olanlar: adı veli/ogr ile başlayanlar (şablonlar, son yedek tarihi…) ve iPhone uyarısının onlara ait satırları.
+     Öğrencinin silmesi bunlara dokunmaz (22.12: aynı cihazdaki öğretmenin şablonları da gidiyordu). Öğrenciye ait yeni bir iç ad veli/ogr ile BAŞLAMAZ. */
+  function icBaskasinin(o) {
+    var s = {}, u;
+    if (!nesneMi(o)) return null;
+    Object.keys(o).forEach(function (k) { if (/^(veli|ogr)(?!enci)/.test(k)) s[k] = o[k]; });
+    if (nesneMi(o.iosUyari)) { u = {}; ['veli', 'ogretmen'].forEach(function (k) { if (k in o.iosUyari) u[k] = o.iosUyari[k]; }); if (Object.keys(u).length) s.iosUyari = u; }
+    return Object.keys(s).length ? s : null;
+  }
   /* İlk profil: veli_* ve ogr_* kayıtları AYNI DB'de durduğu için DB silinmez; yalnız öğrenci kayıtları silinir. */
   function temelOgrenciSil() {
     return new Promise(function (c) {
@@ -265,7 +274,7 @@
           var d = ist.result;
           try {
             var tx = d.transaction(DEPO, 'readwrite'), o = tx.objectStore(DEPO), q = o.openCursor();
-            q.onsuccess = function () { var cur = q.result; if (cur) { if (!/^(veli_|ogr_)/.test(String(cur.key))) cur.delete(); cur.continue(); } };
+            q.onsuccess = function () { var cur = q.result; if (cur) { var ad = String(cur.key), kal = ad === IC ? icBaskasinin(cur.value) : null; if (kal) cur.update(kal); else if (!/^(veli_|ogr_)/.test(ad)) cur.delete(); cur.continue(); } };
             tx.oncomplete = function () { d.close(); son(true); };
             tx.onerror = tx.onabort = function () { d.close(); son(false); };
           } catch (e) { d.close(); son(false); }
@@ -415,6 +424,33 @@
       } catch (e) { hata(e); coz(false); }
     });
   }
+  /* İç kayıt (_ic) tek nesnedir ama üç sayfa (masa, veli, öğretmen) birlikte kullanır. Yazan sekme yalnız KENDİ değiştirdiği adı,
+     aynı işlemde depodan okuyup değiştirir: bellekteki eski kopya bütünüyle yazılınca öbür sekmenin yeni şablonu siliniyordu (22.12). */
+  var icBekleyen = {};
+  function icYaz(k, v) {
+    if (!db) return;
+    icBekleyen[k] = (icBekleyen[k] || 0) + 1;
+    function bitti() { if (--icBekleyen[k] <= 0) delete icBekleyen[k]; }
+    try {
+      var tx = db.transaction(DEPO, 'readwrite'), depo = tx.objectStore(DEPO), q = depo.get(IC);
+      q.onsuccess = function () { var o = nesneMi(q.result) ? q.result : {}; if (v === undefined) delete o[k]; else o[k] = v; depo.put(o, IC); };
+      tx.oncomplete = function () { bitti(); yayinla({ tur: 'koy', ad: IC }); };
+      tx.onerror = tx.onabort = function () { bitti(); hata(tx.error); };
+    } catch (e) { bitti(); hata(e); }
+  }
+  /* Öğrenci kayıtlarını siler; iç kaydın veli ve öğretmene ait kısmı bellekten değil aynı işlemde depodan okunur, yerinde kalır. */
+  function ogrenciSilYaz(adlar) {
+    if (!db) { var y = icBaskasinin(bellek[IC]); if (y) bellek[IC] = y; else delete bellek[IC]; return Promise.resolve(false); }
+    return new Promise(function (coz) {
+      try {
+        var tx = db.transaction(DEPO, 'readwrite'), depo = tx.objectStore(DEPO), q = depo.get(IC);
+        adlar.forEach(function (ad) { if (ad !== IC) depo.delete(ad); });
+        q.onsuccess = function () { var kal = icBaskasinin(q.result); if (kal) { bellek[IC] = kal; depo.put(kal, IC); } else { delete bellek[IC]; depo.delete(IC); } };
+        tx.oncomplete = function () { coz(true); };
+        tx.onerror = tx.onabort = function () { hata(tx.error); coz(false); };
+      } catch (e) { hata(e); coz(false); }
+    });
+  }
   function hata(e) {
     var kota = e && (e.name === 'QuotaExceededError' || /quota/i.test(String(e.message || '')));
     V.yazilamadi = true;                                                       // eşitleme bu oturumda "ortak hâl"i ilerletmez (esitle.js tabanVeDurum)
@@ -517,6 +553,11 @@
         }
         if (m.tur === 'koy' && typeof m.ad === 'string') {
           birOku(m.ad).then(function (v) {
+            if (m.ad === IC) {   // iç kayıt: yalnız bellek tazelenir (ekran çizilmez); bu sekmenin henüz yazılmakta olan adları korunur
+              var yeni = nesneMi(v) ? v : {}, eski = nesneMi(bellek[IC]) ? bellek[IC] : {};
+              Object.keys(icBekleyen).forEach(function (k) { if (k in eski) yeni[k] = eski[k]; else delete yeni[k]; });
+              bellek[IC] = yeni; return;
+            }
             if (v === undefined) delete bellek[m.ad]; else bellek[m.ad] = v;
             if (m.ad === 'ayarlar') ayarYansit();
             haber(m.ad, { dis: true });
@@ -770,8 +811,8 @@
 
     /* Yalnız öğrenci kayıtlarını siler; veli_* ve ogr_* koleksiyonları yerinde kalır. */
     ogrenciSil: function () {
-      var islemler = [];
-      Object.keys(bellek).forEach(function (k) { if (V.baskasininMi(k)) return; delete bellek[k]; islemler.push([k, undefined]); });
+      var silinen = [];
+      Object.keys(bellek).forEach(function (k) { if (V.baskasininMi(k) || k === IC) return; delete bellek[k]; silinen.push(k); });
       V.degisiklikGunlugu = [];
       eskiSil();
       try { window.localStorage.removeItem(HIZLI); } catch (e) { /* yok say */ }
@@ -781,7 +822,7 @@
       temaUygula();
       if (V.foto) V.foto.hepsiniSil();
       var dsil = dosyaDbSil(profilAdlari(aktifId).dosya);
-      return Promise.all([yaz(islemler), dsil]).then(function (r) { var t = r[0]; yayinla({ tur: 'yukle' }); haber('*', {}); return t; });
+      return Promise.all([ogrenciSilYaz(silinen), dsil]).then(function (r) { var t = r[0]; yayinla({ tur: 'yukle' }); haber('*', {}); return t; });
     },
 
     hepsiniSil: function () {
@@ -814,7 +855,8 @@
     ic: function (k, v) {
       var o = nesneMi(bellek[IC]) ? bellek[IC] : {};
       if (arguments.length < 2) return o[k];
-      o[k] = v; bellek[IC] = o; yaz([[IC, o]]);
+      if (v === undefined) delete o[k]; else o[k] = v;
+      bellek[IC] = o; icYaz(k, v);
       return v;
     },
 
@@ -1045,7 +1087,10 @@
       var is = id === TEMEL_ID ? Promise.all([temelOgrenciSil(), dbSilBekle(a.foto), dbSilBekle(a.esitle), dbSilBekle(a.dosya)]) : Promise.all([dbSilBekle(a.db), dbSilBekle(a.foto), dbSilBekle(a.esitle), dbSilBekle(a.dosya)]);
       return is.then(function (r) {
         if (id === TEMEL_ID && r[0] === false) return { hata: 'Profilin kayıtları silinemedi (başka bir sekmede açık olabilir). Diğer sekmeleri kapatıp yeniden dene.' };
+        var bildirimli = function (pid) { try { var z = JSON.parse(window.localStorage.getItem(profilAdlari(pid).hizli) || '{}').zilAyar; return !!z && (z.mod === 'anlik' || z.mod === 'gunluk'); } catch (e) { return false; } };
+        var kapat = bildirimli(id) && !k.liste.some(function (x) { return x.id !== id && bildirimli(x.id); });      // telefon bildirimi cihaz başınadır: başka profil kullanıyorsa açık kalır
         try { window.localStorage.removeItem(a.hizli); } catch (e) { /* yok say */ }
+        if (CM.zil && CM.zil.izSil) CM.zil.izSil(!kapat);      // silinen masanın öğrenim/puan özeti cihazda kalmaz
         var h = pinHatalari(); delete h[id]; pinHataYaz(h);
         resimKaldir(id);
         k.liste = k.liste.filter(function (x) { return x.id !== id; });

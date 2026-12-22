@@ -252,7 +252,8 @@ function onceAg(olay, istek, anahtar) {
       function ver(y) { if (!bitti && y) { bitti = true; coz(y); } }
       var z = setTimeout(function () { yedek().then(function (y) { ver(y); }); }, BEKLE);
       agdan.then(function (y) {
-        if (y && (y.ok || y.status === 404)) { clearTimeout(z); ver(y); return; }
+        /* Yönlendirme (ör. /gizlilik → /gizlilik/) hata değildir: tarayıcı izler. */
+        if (y && (y.ok || y.status === 404 || y.type === 'opaqueredirect')) { clearTimeout(z); ver(y); return; }
         return yedek().then(function (k) { clearTimeout(z); ver(k || y); });
       }).catch(function () {
         clearTimeout(z);
@@ -283,6 +284,11 @@ self.addEventListener('fetch', function (olay) {
   var veri = /\/veri\/[^/]+\.json$/.test(adres.pathname);
   olay.respondWith(caches.open(ONBELLEK).then(function (kasa) {
     return kasa.match(anahtar, { ignoreSearch: true }).then(function (kayitli) {
+      if (!kayitli && istek.mode === 'navigate' && /\/[^\/.]+$/.test(adres.pathname)) {
+        /* Sonunda bölü çizgisi olmayan sayfa adresi (/veli, /ogretmen, /gizlilik…): eskiden yedek olarak masa sayfası veriliyordu; veli sayfası masa deposuyla açılabiliyordu.
+           Sayfa önbellekteyse doğru adrese yönlendirilir; #p=… parçasını tarayıcı korur. */
+        return kasa.match(anahtar + '/', { ignoreSearch: true }).then(function (sayfa) { return sayfa ? Response.redirect(anahtar + '/' + adres.search, 302) : onceAg(olay, istek, anahtar); });
+      }
       if (!kayitli) return onceAg(olay, istek, anahtar);
       if (veri) olay.waitUntil(arkadaYenile(istek, anahtar, kasa));
       return kayitli;
@@ -370,7 +376,7 @@ self.addEventListener('notificationclick', function (olay) {
   if (!/^(kadro|ilan|bugun)$/.test(hedef || '')) hedef = 'bugun';
   var kok = self.registration.scope;
   olay.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (L) {
-    var acik = L.filter(function (c) { return c.url.indexOf(kok) === 0; })[0];
+    var acik = L.filter(function (c) { try { var u = new URL(c.url); return u.origin + u.pathname.replace(/index\.html$/, '') === kok; } catch (e) { return false; } })[0];   // yalnız masa penceresi; veli/öğretmen sayfası bildirimle değişmez
     if (acik && acik.focus) {
       return acik.focus().then(function () { acik.postMessage({ tur: 'git', ekran: hedef }); }, function () { return self.clients.openWindow(new URL('./#/' + hedef, kok).href); });
     }

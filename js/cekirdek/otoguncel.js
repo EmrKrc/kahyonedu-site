@@ -4,7 +4,9 @@
    ayrıca js/cekirdek/surum.js önbelleksiz (no-store) okunup CM.SURUM ile karşılaştırılır. Fark varsa GÜVENLİ ANDA sayfa yenilenir:
    çalışan sayaç/odak oturumu yok, açık pencere ya da diyalog yok, odak bir yazı alanında değil, internet var. Uygun an gelene kadar 20 sn'de bir bakılır.
    Döngü olmaz: yenileme anı sessionStorage'a yazılır, 60 sn içinde ikinci kez yenilenmez (yazılamıyorsa hiç yenilenmez). Adres (#…) korunur.
-   Kayıtlar IndexedDB'dedir; yalnız sayfa yenilenir. Yenilemeden sonra 3 sn'lik küçük bildirim: "Masa güncellendi." */
+   Kayıtlar IndexedDB'dedir; yalnız sayfa yenilenir. Yenilemeden sonra 3 sn'lik küçük bildirim: "Masa güncellendi."
+   22.12: veli ve öğretmen sayfası da aynı dosyayı kullanır (yoksa açık kalan eski sekme yeni kayıt düzeltmelerini hiç almıyordu).
+   Orada ayrıca kaydedilmemiş iş varsa (açılmış ama kaydedilmemiş özet, sınıf bekleyen özet, örnek gezisi) CM.otoEngel() true döner ve yenilenmez. */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
@@ -18,9 +20,25 @@
   function yazanAlan() {
     var a = document.activeElement;
     if (!a || a === document.body) return false;
+    if (a.closest && a.closest('.ek-kilit')) return !!a.value;      // kilit ekranındaki boş şifre alanı engel değil; yazmaya başladıysa beklenir
     var t = (a.tagName || '').toLowerCase();
     return t === 'input' || t === 'textarea' || t === 'select' || a.isContentEditable === true;
   }
+  /* Yazılmış ama henüz kaydedilmemiş metin (odak başka yere geçmiş olsa da) varken yenilenmez. Kaydedince ekran yeniden çizilir ya da alan boşalır. */
+  var yazilan = [];
+  document.addEventListener('input', function (o) {
+    var a = o.target, t = a && (a.tagName || '').toLowerCase();
+    if (!a || !(t === 'textarea' || a.isContentEditable === true || (t === 'input' && !/^(checkbox|radio|range|color|file|button|submit|search)$/.test(a.type)))) return;
+    if (a.closest && a.closest('.ek-kilit')) return;
+    if (yazilan.indexOf(a) < 0) yazilan.push(a);
+  }, true);
+  function kaydedilmemisYazi() {
+    yazilan = yazilan.filter(function (a) { return a.isConnected !== false; });
+    return yazilan.some(function (a) { return !!(a.isContentEditable === true ? a.textContent : a.value); });
+  }
+  function sayfaMesgul() { try { return !!(CM.otoEngel && CM.otoEngel()); } catch (e) { return true; } }
+  /* Veli/öğretmen ekran kilidi açık bir penceredir ama altında iş yoksa yenilemek güvenlidir: yenilenince kilit yine gelir. */
+  function kilitEkrani(e) { return !!(e && e.classList && e.classList.contains('ek-kilit')); }
   function sayacCaliyor() {
     try { var s = CM.veri && CM.veri.al ? CM.veri.al('sayac', null) : null; if (s && s.t0) return true; } catch (e) { /* yok say */ }
     try { if (document.body.classList.contains('odak-acik') || document.querySelector('.odak-kap')) return true; } catch (e) { /* yok say */ }
@@ -31,6 +49,7 @@
     /* Karşılama (ana sayfa) katmanı da role=dialog'dur ama içinde yazılmış bir şey yoksa yenilemek güvenlidir: yalnız ana sayfada bekleyen telefon eski sürümde takılı kalmasın. */
     var L = document.querySelectorAll('dialog[open], [role="dialog"], [aria-modal="true"]');
     for (var i = 0; i < L.length; i++) {
+      if (kilitEkrani(L[i])) continue;
       if (L[i].id === 'karsilama') { var dolu = false, G = L[i].querySelectorAll('input,textarea'); for (var j = 0; j < G.length; j++) if (G[j].value) dolu = true; if (!dolu) continue; }
       return true;
     }
@@ -38,7 +57,7 @@
   }
   /* Cihazlar arası eşitleme bir gönderim ya da birleştirme yaparken sayfa yenilenmez (CM.esitle.mesgul). */
   function esitleSuruyor() { try { return !!(CM.esitle && CM.esitle.mesgul && CM.esitle.mesgul()); } catch (e) { return false; } }
-  function guvenli() { return cevrimici() && !yenileniyor && !sayacCaliyor() && !pencereAcik() && !yazanAlan() && !esitleSuruyor(); }
+  function guvenli() { return cevrimici() && !yenileniyor && !sayacCaliyor() && !pencereAcik() && !yazanAlan() && !kaydedilmemisYazi() && !sayfaMesgul() && !esitleSuruyor(); }
 
   function yenile() {
     var once = 0;
@@ -93,9 +112,9 @@
   /* Yenilemeden hemen sonra tek küçük bildirim. */
   var haber = null; try { haber = window.sessionStorage.getItem(BILDIR); window.sessionStorage.removeItem(BILDIR); } catch (e) { /* yok say */ }
   if (haber) {
-    var goster = function () { if (CM.ui && CM.ui.bildir) CM.ui.bildir('Masa güncellendi.', { sure: 3000 }); };
+    var goster = function () { if (CM.ui && CM.ui.bildir) CM.ui.bildir(/\/(veli|ogretmen)(\/|$)/.test(window.location.pathname) ? 'Sayfa güncellendi.' : 'Masa güncellendi.', { sure: 3000 }); };
     if (CM.olay && CM.olay.dinle) { var kaldir = CM.olay.dinle('acilis-bitti', function () { if (kaldir) kaldir(); setTimeout(goster, 300); }); }
     else setTimeout(goster, 4000);
   }
-  CM.otoGuncel = { denetle: denetle };
+  CM.otoGuncel = { denetle: denetle, _guvenli: guvenli };
 })();
