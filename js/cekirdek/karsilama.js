@@ -109,7 +109,7 @@
     { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', ozet: 'Okul yöneticisi: öğretmen ekranı ücretsiz ve reklamsız; öğrenci bilgisi satılmaz. Öğretmen ekranı hesap istemez.', m: [
       { t: 'Öğretmen ekranı hesap istemez; öğretmenin kimliği doğrulanmaz. Öğrenci, özetini yalnız tanıdığı öğretmene gönderir.' },
       { t: 'Öğretmen ekranı ücretsiz ve reklamsızdır; okul için sözleşme ya da ödeme yoktur. Öğrenci masası da ücretsiz. Öğrenci bilgisi satılmaz; reklam ya da pazarlama için kimseyle paylaşılmaz.' },
-      { t: 'Öğrenciler birbirinin kayıtlarını görmez, sıralanmaz ve birbirine özel mesaj atamaz; puan tablosu yoktur. Soru Panosu açıldığında yalnız 18 yaş üstü içindir ve sorular isimsiz görünür. Öğrencinin paylaştığı özeti, bağlantıyı gönderdiği kişi görür; bu yüzden yalnız göndermek istediği kişiye gönderir.' },
+      { t: 'Öğrenciler birbirinin kayıtlarını görmez, sıralanmaz ve birbirine özel mesaj atamaz; puan tablosu yoktur. Soru Panosu yalnız 18 yaş üstü içindir; sorular isimsiz görünür. Öğrencinin paylaştığı özeti, bağlantıyı gönderdiği kişi görür; bu yüzden yalnız göndermek istediği kişiye gönderir.' },
       { t: 'Rehber öğretmenleriniz, öğrencinin paylaştığı güçlü yanlar ve ilgi alanlarıyla görüşmeye hazırlanabilir. Veli toplantısı için aşağıda yazdırılabilir tek sayfa var.' }
     ] }
   ];
@@ -182,7 +182,7 @@
       { q: 'Öğrenci bilgisi nerede durur?', a: 'Öğrencinin kendi cihazında. Okula kendiliğinden ulaşmaz; öğrenci eşitlemeyi açarsa bile kilitli gider, biz içini okuyamayız. Öğretmen yalnız öğrencinin paylaştığını görür.' },
       { q: 'Kurumsal anlaşma ya da ödeme gerekir mi?', a: 'Öğretmen ekranı ücretsizdir; okul için sözleşme, kayıt ya da ödeme yoktur. Öğrenci masası da ücretsiz.' },
       { q: 'Rehber öğretmenlerimiz güçlü yanları ve ilgi alanlarını nasıl kullanır?', a: 'Öğrenci özetini rehber öğretmene de paylaşabilir. Bu bölümler görüşmeye başlamak için bir zemin sağlar; bir test ya da tanı değildir.' },
-      { q: 'Öğrenciler birbirinin bilgisini görür mü?', a: 'Hayır. Öğrenciler birbirinin kayıtlarını görmez ve sıralanmaz; puan tablosu ve özel mesaj yoktur. Soru Panosu açıldığında yalnız 18 yaş üstü içindir ve sorular isimsiz görünür.' },
+      { q: 'Öğrenciler birbirinin bilgisini görür mü?', a: 'Hayır. Öğrenciler birbirinin kayıtlarını görmez ve sıralanmaz; puan tablosu ve özel mesaj yoktur. Soru Panosu yalnız 18 yaş üstü içindir; sorular isimsiz görünür.' },
       { q: 'MEB genelgesiyle nasıl bir arada kullanılır?', a: 'Masadayım öğrencinin kendi çalışma aracıdır; okulun resmî ödev ve duyuru kanalının yerine geçmez. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.' },
       { q: 'Öğretmen hesapları doğrulanıyor mu?', a: 'Hayır. Öğretmen ekranı hesap gerektirmez, bu yüzden doğrulama da yoktur. Öğrenci özetini kime göndereceğini kendisi seçer; yalnız tanıdığı öğretmene göndermelidir.' },
       { q: 'Hangi sınavları kapsıyor?', a: 'Sekiz sınav: KPSS, YKS, LGS, ALES, DGS, YDS, AGS ve MSÜ. Ortaokul (LGS) ve lise (YKS, MSÜ) öğrencileri ile mezun ve yetişkin adaylar kullanır.' },
