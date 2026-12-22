@@ -175,6 +175,8 @@
     soru: { t: 'n', f: function (p, sen) { return { c: sen ? 'Soru çözmeyi alışkanlık edindin.' : 'Soru çözmeyi alışkanlık edinmiş.', k: 'Son 30 günde ' + p[0] + ' soru çözdü' + (sen ? 'n.' : '.') }; } },
     hdf: { t: 'n', f: function (p, sen) { return { c: sen ? 'Günlük hedefine sık ulaşıyorsun.' : 'Günlük hedefine sık ulaşıyor.', k: 'Son 14 günün ' + p[0] + ' gününde hedefine ulaştı' + (sen ? 'n.' : '.') }; } }
   };
+  /* Hâl işaretinden doğan güçlü yan (“zor”) yalnız öğrencinin kendi ekranında görünür: özete konmaz, eskiden gelmiş özetlerde de gösterilmez (“hâl notların asla paylaşılmaz”). */
+  function gyPaylas(L) { return (Array.isArray(L) ? L : []).filter(function (x) { return !(Array.isArray(x) && x[0] === 'zor'); }); }
   /* gyYaz([kod, …], sen) → {c: cümle, k: kanıt} | null (tanınmayan ya da eksik parametre) */
   function gyYaz(x, sen) {
     var sb = Array.isArray(x) && GY_SABLON[x[0]];
@@ -657,7 +659,7 @@
 
     // Güçlü yanlar (kanıtlı, olumlu) ve ilgi alanları (envanter yapıldıysa): yalnız öğrencinin kayıtlarından; notlar hiçbir zaman girmez.
     if (st.guclu && CM.guclu && typeof CM.guclu.hesapla === 'function') {
-      try { var gy = CM.guclu.hesapla(simdi); if (gy.length) ozet.gy = gy; } catch (e) { /* güçlü yanlar hesaplanamadıysa özet yine gider */ }
+      try { var gy = gyPaylas(CM.guclu.hesapla(simdi)); if (gy.length) ozet.gy = gy; } catch (e) { /* güçlü yanlar hesaplanamadıysa özet yine gider */ }
     }
     if (st.ilgi && CM.ilgi && typeof CM.ilgi.sonuc === 'function') {
       try {
@@ -764,7 +766,7 @@
     oneriUret: oneriUret,
     baglanti: baglanti,
     adrestenOku: adrestenOku,
-    gyYaz: gyYaz,
+    gyYaz: gyYaz, gyPaylas: gyPaylas,
     ILGI: ILGI,
     DESTEK: DESTEK,
     PAZAR_SORU: PAZAR_SORU,

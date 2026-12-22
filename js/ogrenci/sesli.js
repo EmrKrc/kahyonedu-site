@@ -14,14 +14,14 @@
   if (ui.SIMGE && !ui.SIMGE.ses) ui.SIMGE.ses = 'M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11';
 
   function sesler() { try { return SS ? (SS.getVoices() || []) : []; } catch (e) { return []; } }
-  /* Türkçe ses: yerel olanı öne al (internetsiz çalışır). Dönen: {ses, yerel} ya da null. */
+  /* Türkçe ses: yalnız cihazda üretilen (yerel) ses kullanılır; internet kullanan ses ekrandaki yazıyı dışarı verebilir. Dönen: {ses, yerel} ya da null. */
   function trSes() {
     var L = sesler().filter(function (s) { return /^tr([-_]|$)/i.test(String(s.lang || '')); });
     if (!L.length) return null;
     var yerel = L.filter(function (s) { return s.localService; })[0];
     return { ses: yerel || L[0], yerel: !!yerel };
   }
-  /* durum: 'yok' (tarayıcı desteklemiyor) | 'sessiz' (Türkçe ses yok) | 'yerel' | 'cevrimici' (ses var ama internet kullanabilir) | 'bekle' (sesler henüz yüklenmedi) */
+  /* durum: 'yok' (tarayıcı desteklemiyor) | 'sessiz' (Türkçe ses yok) | 'yerel' | 'cevrimici' (yalnız internet kullanan ses var; okunmaz) | 'bekle' (sesler henüz yüklenmedi) */
   function durum() {
     if (!SS || typeof window.SpeechSynthesisUtterance !== 'function') return 'yok';
     var t = trSes();
@@ -32,7 +32,7 @@
     yok: 'Bu tarayıcı sesli okumayı desteklemiyor.',
     sessiz: 'Bu cihazda Türkçe ses yok; sesli okuma çalışmaz. Cihaz ayarlarından Türkçe ses yükle.',
     yerel: 'Cihazının Türkçe sesi bulundu. Ses cihazında üretilir; internet gerekmez.',
-    cevrimici: 'Türkçe ses bulundu ama bu ses internet kullanıyor olabilir. İnternetsizken çalışmayabilir.',
+    cevrimici: 'Bu cihazdaki Türkçe ses internet kullanıyor. Ekrandaki yazı dışarı gitmesin diye masa onu kullanmaz. Cihaz ayarlarından Türkçe ses yüklersen sesli okuma çalışır.',
     bekle: 'Cihazın sesleri henüz yüklenmedi ya da hiç ses yok. Birkaç saniye sonra yeniden dene.'
   };
 
@@ -76,9 +76,8 @@
   }
   function oku(metin) {
     var d = durum();
-    if (d === 'yok' || d === 'sessiz' || d === 'bekle') { ui.bildir(DURUM_METIN[d], { tur: 'uyari', sure: 9000 }); return false; }
+    if (d !== 'yerel') { ui.bildir(DURUM_METIN[d], { tur: 'uyari', sure: 9000 }); return false; }
     var t = trSes();
-    if (!t.yerel && navigator.onLine === false) { ui.bildir('Bu ses internet kullanıyor ve internet yok. Cihaz ayarlarından yerel Türkçe ses yüklersen çalışır.', { tur: 'uyari', sure: 9000 }); return false; }
     var P = parcalar(metin == null ? ekranMetni() : metin);
     if (!P.length) { ui.bildir('Okunacak yazı yok.'); return false; }
     try { SS.cancel(); } catch (e) { /* yok say */ }

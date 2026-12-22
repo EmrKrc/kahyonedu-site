@@ -218,7 +218,7 @@
   /* ---------- güçlü yanlar ve ilgi alanları ---------- */
   function gucluKart(o, sen) {
     if (!o || !Array.isArray(o.gy) || !o.gy.length || !CM.paylasim || !CM.paylasim.gyYaz) return null;
-    var L = o.gy.map(function (x) { return CM.paylasim.gyYaz(x, !!sen); }).filter(Boolean);
+    var L = CM.paylasim.gyPaylas(o.gy).map(function (x) { return CM.paylasim.gyYaz(x, !!sen); }).filter(Boolean);
     if (!L.length) return null;
     return kart('Güçlü yanlar',
       el('p', { class: 'ikincil' }, (o.kime === 'v' ? 'Çocuğunuzun' : 'Öğrencinin') + ' kendi çalışma kayıtlarından' + ' çıkan olumlu noktalar. Her cümlenin kanıtı altında yazar; sıralama ya da karşılaştırma yoktur.'),
