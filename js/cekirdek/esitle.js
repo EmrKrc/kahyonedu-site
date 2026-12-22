@@ -1070,6 +1070,16 @@
     if (bellek) bellek.tabanOzet = null;
     planla(1500);
   };
+  /* Dosyadan yedek yükleme: bu cihazdaki kayıtlar + yedek = BİRLEŞİM (eşitlemenin kuralı, taban yok → hiçbir kayıt silinmiş sayılmaz).
+     Aynı kimlikli kayıt iki yanda farklıysa ikisi de kalır; tek değerli alanlarda (sınav, ayar, aynı konunun işareti) bu cihazdaki kalır. Bir şey yazmaz → {veri, kayip[]} */
+  E.yedekleBirlestir = function (yerel, yedek) {
+    var r = birlestir({ taban: null, yerel: yerel, uzak: yedek, geri: true }), veri = {}, k;
+    for (k in r.veri) if (k in yerel || k in yedek) veri[k] = r.veri[k];
+    for (k in yerel) if (!(k in veri)) veri[k] = kopya(yerel[k]);
+    for (k in yedek) if (!(k in veri) && k !== 'sayac') veri[k] = kopya(yedek[k]);
+    if (duz(yerel.ayarlar) && duz(yedek.ayarlar)) veri.ayarlar = Object.assign({}, kopya(yedek.ayarlar), kopya(yerel.ayarlar));
+    return { veri: veri, kayip: r.kayip };
+  };
   /* Eşitlemeden önceki hâl (en çok 3 yedek). */
   E.yedekler = function () { return dbOku('yedekler').then(function (L) { return Array.isArray(L) ? L.map(function (x, i) { return { i: i, z: x.z, neden: x.neden }; }) : []; }, function () { return []; }); };
   E.yedekIndirVeri = function (i) { return dbOku('yedekler').then(function (L) { var x = Array.isArray(L) ? L[i] : null; return x ? { uygulama: 'kahyon-cm', surum: CM.SURUM, tarih: new Date(x.z).toISOString(), veri: x.veri } : null; }); };

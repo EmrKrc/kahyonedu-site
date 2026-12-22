@@ -785,6 +785,7 @@
     odevUret: odevUret,
     ODEV_TUR: ODEV_TUR,
     odevCumle: odevCumle,
+    odevEskiTur: function (b) { return typeof b === 'string' && Object.prototype.hasOwnProperty.call(ESKI_BASLIK, b) ? ESKI_BASLIK[b] : null; },
     odevKaydi: odevKaydi,
     oneriUret: oneriUret,
     baglanti: baglanti,

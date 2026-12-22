@@ -182,7 +182,7 @@
         'Ayarlar › Verin › “Yedek al”a basınca bütün kayıtların tek bir dosya olarak iner.',
         'Dosyayı kaybetmeyeceğin bir yere koy: kendine gönder ya da bulut klasörüne at.',
         'Geri yüklemek için Ayarlar › Verin › “Yedekten geri yükle”ye basıp dosyayı seçersin.',
-        'Geri yükleme, cihazdaki öğrenci kayıtlarının yerine yedektekileri yazar ve geri alınamaz. Emin değilsen önce buradaki kayıtların yedeğini al.',
+        'Cihazında kayıt varsa “Birleştir”i seç: buradaki kayıtların kalır, yedekte olup burada olmayanlar eklenir. Yanlışlıkla yüklersen hemen “Geri al”a bas.',
         'Birden fazla profil varsa yedek yalnız o anda açık olan profilin kayıtlarını kapsar; her profil kendi yedeğini almalıdır.',
         'Yanlış defterindeki soru fotoğraflarının ve ders programının küçültülmüş kopyası yedeğe de girer; yedekten dönersen fotoğraflar da gelir (yer sınırına sığanlar). Tam boyutlu hâli yalnız çekildiği cihazda kalır.'
       ] },

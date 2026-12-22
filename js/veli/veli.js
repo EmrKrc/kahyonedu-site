@@ -819,6 +819,19 @@
     }
     return kutu.firstChild ? kutu : null;
   }
+  /* Yedekteki veli ayarları: cihazda boş olan tamamlanır, gönderilmiş öneriler birleştirilir; cihazdaki seçim değişmez. */
+  function ayarBirlestir(a, ga, hitap) {
+    if (hitap && !a.hitap) a.hitap = hitap;
+    if (typeof ga.hatirlatmaSaat === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(ga.hatirlatmaSaat) && !a.hatirlatmaSaat) a.hatirlatmaSaat = ga.hatirlatmaSaat;
+    if ((ga.tema === 'acik' || ga.tema === 'koyu') && !a.tema) a.tema = ga.tema;
+    if (CM.renk && CM.renk.gecerli(ga.renk) && !a.renk) a.renk = ga.renk;
+    var yeni = (Array.isArray(ga.oneriler) ? ga.oneriler : []).slice(-30).filter(function (x) { return x && typeof x.kimlik === 'string' && D_KIMLIK.test(x.kimlik) && T.gecerli(x.tarih) && typeof x.zaman === 'string' && !isNaN(Date.parse(x.zaman)); });
+    if (!yeni.length) return;
+    var L = Array.isArray(a.oneriler) ? a.oneriler : [];
+    yeni.forEach(function (x) { if (!L.some(function (y) { return y && y.kimlik === x.kimlik && y.tarih === x.tarih && y.zaman === x.zaman; })) L.push({ kimlik: x.kimlik, tarih: x.tarih, zaman: x.zaman.slice(0, 30) }); });
+    L.sort(function (x, y) { return String(x.zaman) < String(y.zaman) ? -1 : 1; });
+    a.oneriler = L.slice(-30);
+  }
   function yedekYukle() {
     ui.dosyaSec({ kabul: '.json,application/json' }).then(function (d) {
       if (!d) return;
@@ -832,7 +845,8 @@
       try { if (!n) throw new Error('x'); V.dogrula(n); } catch (e) { ui.bildir((e && e.message && /yedek/i.test(e.message)) ? e.message : 'Bu dosya okunamadı; Masadayım yedeği olmayabilir.', { tur: 'uyari', sure: 0 }); return; }
       if (!n.veri || typeof n.veri !== 'object') { ui.bildir('Bu dosyada yedek verisi yok.', { tur: 'uyari', sure: 0 }); return; }
       gelenler = Array.isArray(n.veri.veli_ogrenciler) ? n.veri.veli_ogrenciler.slice(0, 50) : [];
-      if (n.veri.veli_ayar && typeof n.veri.veli_ayar.hitap === 'string') hitap = kirp(n.veri.veli_ayar.hitap, 30);
+      var ga = n.veri.veli_ayar && typeof n.veri.veli_ayar === 'object' && !Array.isArray(n.veri.veli_ayar) ? n.veri.veli_ayar : {};
+      if (typeof ga.hitap === 'string') hitap = kirp(ga.hitap, 30);
       var gecerliKart = gelenler.filter(function (c) { return c && typeof c.kimlik === 'string' && D_KIMLIK.test(c.kimlik) && (Array.isArray(c.ozetler) || c.bekliyor === true); }).length;
       if (!gecerliKart) {
         ui.bildir(Array.isArray(n.veri.ogr_siniflar) ? 'Bu bir öğretmen yedeği. Öğretmen ekranından yüklenir; veli sayfasına yüklenmez.'
@@ -864,16 +878,21 @@
           });
           /* Yalnız bu çağrıda geçici açılmış boş kart atılır; bu cihazda zaten var olan kart (notlu, adı değişmiş, bekleyen, özetsiz bile) ASLA silinmez. */
           if (!yerelVardi) for (var bi = L.length - 1; bi >= 0; bi--) if (L[bi] && L[bi].kimlik === c.kimlik && L[bi].bekliyor !== true && !(L[bi].ozetler || []).length) L.splice(bi, 1);
-          // Özet bekleyen (boş) kart: yalnız adı ve sınavı alınır.
-          if (c.bekliyor === true && !c.ozetler.length && kirp(c.etiket, 30) && !kartBul(L, c.kimlik)) {
+          // Özet bekleyen kart ya da özetleri okunamayan adlı kart: kart kaybolmaz, adı ve sınavıyla özet bekler hâlde gelir.
+          if (kirp(c.etiket, 30) && !kartBul(L, c.kimlik)) {
             L.push({ kimlik: c.kimlik, takmaAd: '', program: typeof c.program === 'string' && D_KIMLIK.test(c.program) ? c.program : null, etiket: kirp(c.etiket, 30), ozetler: [], not: '', bekliyor: true });
             kart++;
           }
-          if (typeof c.etiket === 'string' && c.etiket) L.forEach(function (x) { if (x.kimlik === c.kimlik && !x.etiket) x.etiket = kirp(c.etiket, 30); });
+          L.forEach(function (x) {   // cihazdaki kartta boş olan alan yedekten tamamlanır; dolu alana dokunulmaz
+            if (!x || x.kimlik !== c.kimlik) return;
+            if (typeof c.etiket === 'string' && c.etiket && !x.etiket) x.etiket = kirp(c.etiket, 30);
+            if (typeof c.program === 'string' && D_KIMLIK.test(c.program) && !x.program) x.program = c.program;
+            if (typeof c.not === 'string' && c.not && !x.not) x.not = c.not.slice(0, 4000);
+          });
         });
       }, []).then(function () {
         swKur();
-        return hitap && !gercekAyar().hitap ? V.degistir('veli_ayar', function (a) { a.hitap = hitap; }, {}) : null;
+        return V.degistir('veli_ayar', function (a) { ayarBirlestir(a, ga, hitap); }, {}).then(temaUygula);
       }).then(function () {
         ciz();
         ui.bildir(eklenen || kart ? 'Yedekten ' + [eklenen ? eklenen + ' haftalık özet' : '', kart ? kart + ' çocuk kartı' : ''].filter(Boolean).join(' ve ') + ' eklendi.' : 'Yedekte bu cihazda olmayan veli kaydı bulunamadı.');
@@ -887,7 +906,7 @@
       if (!evet) return;
       gelen = null; gelenHata = null; gosterilen = null; oneriSonuc = null;
       tumunuSil().then(function () {
-        V.temaUygula(); adresTemizle('#/'); ciz(); window.scrollTo(0, 0); ui.bildir('Veli kayıtları silindi.');
+        temaUygula(); adresTemizle('#/'); ciz(); window.scrollTo(0, 0); ui.bildir('Veli kayıtları silindi.');
       });
     });
   }

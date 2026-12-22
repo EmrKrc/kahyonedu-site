@@ -1326,6 +1326,7 @@
   function sayfaBaslat() {
     var b = document.body && document.body.getAttribute('data-ks');
     if (!b) return;
+    try { if (CM.ortam && CM.ortam().kurulu) CM.swKaydet(); } catch (e) { /* yok say */ }   // ana ekrana eklenmişse, daha kayıt yokken de internetsiz açılır
     var anahtar = b === 'veli' ? 'karsilamaVeli' : 'karsilamaOgretmen';
     if (CM.veri && CM.veri.hizli && CM.veri.hizli.al(anahtar, null)) return;
     try {
