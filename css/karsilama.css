@@ -234,7 +234,7 @@ body.ks-acik > #cmSerit{left:50%;bottom:calc(16px + var(--altg,0px))}
 
 .ks-ileri-ust{font-size:.9375rem;color:var(--yazi2)}
 .ks-ileri-ad{font-size:1.1875rem;font-weight:700;color:var(--vurgu-yazi)}
-button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min-height:44px;cursor:pointer;text-align:left}
+button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min-height:44px;min-width:44px;cursor:pointer;text-align:left}
 .ks-nav-dugme[aria-current="page"]{background:var(--ana);color:var(--ana-ustu)}
 @media (max-width:480px){
   .ks-sayfa{gap:36px}
@@ -438,7 +438,7 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 @keyframes ksTurIlerle{to{transform:scaleX(1)}}
 @media (max-width:760px){
   .ks-tur-izgara{grid-template-columns:1fr;gap:16px;justify-items:center}
-  .ks-tur-cerceve{width:min(248px,68vw)}
+  .ks-tur-cerceve{width:min(248px,80vw)}
   .ks-tur-sekmeler{padding:6px 6px 10px}
   .ks-tur-sekme{padding:5px 0 4px}
   .ks-tur-sekme-ad{letter-spacing:-.01em}
