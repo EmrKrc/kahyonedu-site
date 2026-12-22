@@ -343,6 +343,7 @@
         'Öğrenci her hafta yeni bağlantı gönderdikçe haftaları birikir (iki yıl saklanır).',
         'Öğrenciye kendi verdiğiniz adı ve notunuzu yazabilirsiniz. Bunlar yalnız sizin cihazınızda durur; öğrenciye ya da başka bir yere gönderilmez.',
         'Sınıf tablosunu kopyalayıp hesap tablosuna yapıştırabilirsiniz.',
+        'Genel bakıştaki “Derste denediğim” kartında iki hafta deneyeceğiniz tek küçük şeyi seçersiniz; haftada bir “Denedim” ya da “Fırsat olmadı” dersiniz. Yalnız sizin cihazınızda durur; okula ya da öğrenciye gönderilmez, tabloya ve yazdırılan sayfaya girmez.',
         'Ekranı sınıfa yansıtmadan önce öğrenci tablosundaki “Adları gizle”yi açın; adlar “Öğrenci 1, Öğrenci 2…” diye görünür.'
       ] },
       { ad: 'Desteğe ihtiyacı olanı fark etme', m: [

@@ -8,7 +8,8 @@
    19.12: "Örnekle gez" (#/ornek…) uydurma bir sınıfı aynı ekranlarla çizer; yazmalar bellekte kalır, cihaza hiçbir şey kaydedilmez.
    Hazır şablonlar koddadır; öğretmenin kendi şablonları yalnız bu cihazın iç kaydında (V.ic 'ogrSablonlar') durur.
    22.12: yeni öğretmen alanları `ogr_ayar`a ve `ogr_siniflar`a KONMAZ (eski sürümün açık sekmesi onları bütün olarak yazar, yeni alanı siler);
-   ayrı koleksiyonda durur: `ogr_ek` = { _iz: 1, '.ayar': { adGizle: true, ortakSoruldu: 'YYYY-AA-GG' } }. '.ayar' öğrenci kimliği olamaz (kimlikte nokta yoktur).
+   ayrı koleksiyonda durur: `ogr_ek` = { _iz: 1, '.ayar': { adGizle: true, ortakSoruldu: 'YYYY-AA-GG',
+     denemeler: [{bas: 'YYYY-AA-GG', kod | metin, konu?, haftalar: [{hb, d: 1|0}], karar: '' | 'surdur' | 'degistir' | 'birak', not}] } }. '.ayar' öğrenci kimliği olamaz (kimlikte nokta yoktur).
    Yedeğe girer, "hepsini sil" ile silinir. Yazım ortak işlevden geçer (ortakrol.js `ek`; iz koleksiyonu `ogr_siniflar`): eski sürümlü sekme bütün öğretmen
    kayıtlarını silerse (yalnız `ogr_siniflar`ı siler) geride kalan ek kayıt açılışta silinir; silinen geri gelmez.
    Bağlantıdan gelen veri güvenilmezdir: yalnız CM.paylasim.coz() çıktısı kullanılır, ekrana yalnız metin olarak yazılır. */
@@ -791,9 +792,12 @@
     var acilis = el('section', { class: 'kart vurgu ogr-acilis' }, acBas);
     kap.appendChild(acilis);
     if (odak === 'acilis') { acBas.setAttribute('tabindex', '-1'); odakVer(acBas); }
+    var dnmYer = el('div', { class: 'ogr-dnm-yer' });
+    kap.appendChild(dnmYer);
     if (yh) kap.appendChild(yh);
     kap.appendChild(uclu);
     parca(function () { M = modeller(s); acilisDoldur(acilis, s, M, uclu); });
+    parca(function () { var dk = denemeKart(s); if (!dk) return; dnmYer.appendChild(dk); if (odak === 'deneme') odakVer(dk.querySelector('[data-dnm-odak]') || dk.querySelector('summary')); });
     parca(function () { uclu.appendChild(konuKart(s)); uclu.appendChild(odevKart(s)); });
     parca(function () { kap.appendChild(uyariKart(s, M)); });
     parca(function () { kap.appendChild(CM.acilir.kart(tabloKart(s, M, odak === 'gizle'), { ekran: 'ogrbakis', kod: 'ogrenciler', ilk: true, ozet: 'Son özet tarihleri' })); });
@@ -829,6 +833,152 @@
         var h = hedef.querySelector ? hedef.querySelector('h2') : null;
         if (h) { try { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
       } })));
+  }
+
+  /* ---------- derste denediğim (P22) ----------
+     "Sınıf hangi konuda zorlanıyor?" bilgisi yalnız öğrenciye iş çıkarmasın: öğretmen kendi dersinde deneyeceği TEK küçük şeyi seçer, iki hafta dener.
+     Kayıt: ogr_ek['.ayar'].denemeler = [{bas, kod | metin, konu?, haftalar: [{hb, d}], karar, not}]
+       bas: seçildiği gün (yedekle birleşirken anahtar) · kod: 'konu' (konu adıyla) | hazır denemenin kodu · metin: öğretmenin kendi cümlesi (en çok 120 harf)
+       · haftalar: haftada bir "Denedim" (d: 1) / "Fırsat olmadı" (d: 0) · karar: iki hafta sonra '' | 'surdur' | 'degistir' | 'birak' · not: isteğe bağlı bir cümle.
+     Öğrenci adı, sınıf adı ve SAYI saklanmaz ("9 öğrencinin paylaştığına göre" yalnız seçim anında ekranda yazar). Aynı anda yalnız bir deneme açıktır.
+     Yalnız bu cihazda durur: okula, öğrenciye, özete, tabloya, kopyalanan metne ve yazdırılan sayfaya girmez; yedeğe girer ve tarih anahtarıyla birleşir.
+     Ekranda "kanıtlanmış", "artırır" gibi söz yok; "önce 9, şimdi 5 öğrenci" türü karşılaştırma yapılmaz. Yazdırma ve dışa aktarma yoktur (performans belgesi olmasın). */
+  var DENEME = [
+    ['iki', 'Derse, geçen haftadan iki kısa soruyla başlayacağım.'],
+    ['bekle', 'Soruyu sorduktan sonra birkaç saniye bekleyeceğim.'],
+    ['cikis', 'Dersin sonunda tek kısa soru soracağım; sonraki derse yanıtlara göre başlayacağım.']
+  ];
+  var DNM_EN = 120, DNM_NOT_EN = 200, DNM_GUN = 14, DNM_KARAR = { surdur: 'Sürdürdünüz', degistir: 'Değiştirdiniz', birak: 'Bıraktınız' };
+  var dnmHal = { acik: false, yaz: false, taslak: '', not: '' }, dnmOrnek = [];   // kartın geçici hâli (kayıt değil); örnek modunda denemeler yalnız bellekte
+  function dnmTemiz(x) {
+    if (!x || typeof x !== 'object' || typeof x.bas !== 'string' || !T.gecerli(x.bas)) return null;
+    var y = { bas: x.bas }, kod = typeof x.kod === 'string' ? x.kod : '', gor = {};
+    if (kod === 'konu' && typeof x.konu === 'string' && kirp(x.konu, 80)) { y.kod = 'konu'; y.konu = kirp(x.konu, 80); }
+    else if (DENEME.some(function (a) { return a[0] === kod; })) y.kod = kod;
+    else if (typeof x.metin === 'string' && kirp(x.metin, DNM_EN)) y.metin = kirp(x.metin, DNM_EN);
+    else return null;
+    y.haftalar = (Array.isArray(x.haftalar) ? x.haftalar : []).filter(function (h) { if (!h || typeof h.hb !== 'string' || !T.gecerli(h.hb) || gor[h.hb]) return false; gor[h.hb] = 1; return true; })
+      .slice(-60).map(function (h) { return { hb: h.hb, d: h.d === 1 ? 1 : 0 }; });
+    y.karar = Object.prototype.hasOwnProperty.call(DNM_KARAR, x.karar) ? x.karar : '';
+    y.not = typeof x.not === 'string' ? kirp(x.not, DNM_NOT_EN) : '';
+    return y;
+  }
+  function dnmSira(a, b) { return String(a && a.bas) < String(b && b.bas) ? -1 : String(a && a.bas) > String(b && b.bas) ? 1 : 0; }
+  function dnmTemizListe(L) { return (Array.isArray(L) ? L : []).map(dnmTemiz).filter(Boolean).sort(dnmSira); }
+  function dnmListe() { return dnmTemizListe(ornekMi() ? dnmOrnek : ekAyar('denemeler')); }
+  /* Açık deneme: en son başlayan ve kararı verilmemiş olan. (Yedekle birleşince eski tarihli kararsız bir kayıt gelirse o, geçmişte "karar yazılmadı" diye durur.) */
+  function dnmAcik(L) { var son = L[L.length - 1]; return son && !son.karar ? son : null; }
+  /* Türkçe yönelme eki: “Üslü sayılar”a, “Denklemler”e, “Olasılık”a, “Hücre”ye */
+  function yonelme(ad) {
+    var m = String(ad).toLocaleLowerCase('tr').match(/[aeıioöuü](?=[^aeıioöuü]*$)/), unlu = m ? m[0] : 'e', ek = 'aıou'.indexOf(unlu) >= 0 ? 'a' : 'e';
+    return (/[aeıioöuü]$/.test(String(ad).toLocaleLowerCase('tr')) ? 'y' : '') + ek;
+  }
+  function dnmMetni(d) {
+    if (d.metin) return d.metin;
+    if (d.kod === 'konu') return 'Dersin ilk beş dakikasında “' + d.konu + '”' + yonelme(d.konu) + ' döneceğim.';
+    var h = DENEME.filter(function (a) { return a[0] === d.kod; })[0];
+    return h ? h[1] : '';
+  }
+  /* fn(L): kayıtlı diziyi yerinde değiştirir. Promise<bool> (false: saklanamadı) */
+  function dnmYaz(fn) {
+    if (ornekMi()) { fn(dnmOrnek); return Promise.resolve(true); }
+    if (!EKK) return Promise.resolve(false);
+    return EKK.degistir(EK_AYAR, function (a) { if (!Array.isArray(a.denemeler)) a.denemeler = []; fn(a.denemeler); a.denemeler.sort(dnmSira); });
+  }
+  function dnmYeni(L, alan) {   // aynı gün ikinci kayıt başlarsa tarih bir gün ileri alınır: tarih, yedekle birleşirken anahtardır
+    var b = T.bugun();
+    while (L.some(function (x) { return x && x.bas === b; })) b = T.ekle(b, 1);
+    var y = { bas: b, haftalar: [], karar: '', not: '' };
+    if (alan.metin) y.metin = alan.metin; else { y.kod = alan.kod; if (alan.kod === 'konu') y.konu = alan.konu; }
+    L.push(y);
+  }
+  /* İkinci deneme, birincisi kapanmadan açılmaz: depodaki hâle bakılır (öbür sekmede az önce seçilmiş olabilir). */
+  function dnmBaslat(alan) { return dnmYaz(function (L) { if (dnmAcik(dnmTemizListe(L))) return; dnmYeni(L, alan); }); }
+  function dnmBul(L, bas) { var i; for (i = 0; i < L.length; i++) if (L[i] && L[i].bas === bas && !L[i].karar) return L[i]; return null; }
+  function dnmHafta(bas, hb, d) {
+    return dnmYaz(function (L) {
+      var x = dnmBul(L, bas), h = null; if (!x) return;
+      if (!Array.isArray(x.haftalar)) x.haftalar = [];
+      x.haftalar.forEach(function (y) { if (y && y.hb === hb) h = y; });
+      if (h) h.d = d; else x.haftalar.push({ hb: hb, d: d });
+    });
+  }
+  function dnmKarar(bas, karar, not) {
+    return dnmYaz(function (L) {
+      var x = dnmBul(L, bas); if (!x) return;
+      x.karar = karar; x.not = kirp(not, DNM_NOT_EN);
+      if (karar === 'surdur') dnmYeni(L, x.metin ? { metin: x.metin } : { kod: x.kod, konu: x.konu });   // aynı deneme iki hafta daha
+    });
+  }
+  /* Yanlış seçim geri alınır: yalnız hiçbir hafta işaretlenmemişken (işaretlenen deneme geçmiştir, silinmez). */
+  function dnmGeriAl(bas) { return dnmYaz(function (L) { var x = dnmBul(L, bas); if (x && !(Array.isArray(x.haftalar) && x.haftalar.length)) L.splice(L.indexOf(x), 1); }); }
+  /* Yedekteki denemeler başlangıç tarihiyle birleşir: cihazda kaydı olan tarih EZİLMEZ, yalnız olmayan eklenir. Eklenen sayısı döner; -1: yazılamadı. */
+  function dnmBirlestir(G) {
+    var OR = CM.ortakRol, var_ = {}, yeni;
+    if (!EKK || !OR || !OR.anahtarlaBirlestir || !G.length) return Promise.resolve(0);
+    function anahtar(x) { return x && typeof x.bas === 'string' ? x.bas : null; }
+    (Array.isArray(ekAyar('denemeler')) ? ekAyar('denemeler') : []).forEach(function (x) { var a = anahtar(x); if (a) var_[a] = 1; });
+    yeni = G.filter(function (x) { return var_[x.bas] !== 1; });
+    if (!yeni.length) return Promise.resolve(0);
+    return EKK.degistir(EK_AYAR, function (a) { a.denemeler = OR.anahtarlaBirlestir(a.denemeler, G, anahtar).sort(dnmSira); }).then(function (t) { return t === false && V.kalici ? -1 : yeni.length; });
+  }
+  function denemeKart(s) {
+    if (!EKK && !ornekMi()) return null;   // ek kayıt katmanı yüklenmediyse (eski sayfa dosyası önbellekte) kart çizilmez: saklanamayacak seçim yaptırılmaz
+    var L = dnmListe(), acik = dnmAcik(L), gecmis = L.filter(function (d) { return d !== acik; }), bugun = T.bugun(), bu = T.haftaBasi(), k = el('div', { class: 'yigin ogr-dnm-ic' });
+    function yenile() { dnmHal.acik = true; odakIste = 'deneme'; ciz(); }
+    function yazdi(soz) { return soz.then(function (t) { if (t === false) ui.bildir('Seçiminiz kaydedilemedi. Sayfayı yenileyip yeniden deneyin.', { tur: 'uyari', sure: 0 }); yenile(); }); }
+    function sec(alan) { return function () { dnmHal.yaz = false; dnmHal.taslak = ''; yazdi(dnmBaslat(alan)); }; }
+    if (!acik) {
+      var z = zayifSiklik(s), ilk = z.liste[0], liste = el('div', { class: 'ogr-dnm-liste', role: 'group', 'aria-label': 'Hazır denemeler' });
+      k.appendChild(el('p', { 'data-dnm-odak': '', tabindex: '-1' }, 'Önümüzdeki iki hafta derste tek küçük şey deneyin. Bu cihazda kalır; okula ya da öğrenciye gönderilmez.'));
+      /* Konu satırı: konuyu en az 5 öğrenci paylaştıysa ve aynı konu en az 3 öğrencide görünüyorsa. Sayı yalnız burada yazar, saklanmaz. */
+      if (ilk && z.paylasan >= 5 && ilk.n >= 3) liste.appendChild(ui.dugme(dnmMetni({ kod: 'konu', konu: kirp(ilk.ad, 80) }) + ' (' + z.paylasan + ' öğrencinin paylaştığına göre)', { sinif: 'ogr-dnm-sec', tikla: sec({ kod: 'konu', konu: kirp(ilk.ad, 80) }) }));
+      DENEME.forEach(function (a) { liste.appendChild(ui.dugme(a[1], { sinif: 'ogr-dnm-sec', tikla: sec({ kod: a[0] }) })); });
+      k.appendChild(liste);
+      if (!dnmHal.yaz) k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Kendim yazayım', { tur: 'sade', simge: 'kalem', tikla: function () { dnmHal.yaz = true; yenile(); } })));
+      else {
+        var hata = el('p', { class: 'uyari-satir', role: 'alert', hidden: true }), girdi = ui.girdi({ en: DNM_EN, yer: 'ör. Her derste bir öğrenciye tahtada çözdüreceğim.', autocomplete: 'off' });
+        girdi.setAttribute('data-dnm-odak', '');
+        if (dnmHal.taslak) girdi.value = dnmHal.taslak;
+        girdi.addEventListener('input', function () { dnmHal.taslak = girdi.value; });
+        k.appendChild(ui.alan('Kendi denemeniz', girdi, { ipucu: 'Derste kendi yapacağınız şeyi yazın. Öğrenci adı yazmayın.' }));
+        k.appendChild(hata);
+        k.appendChild(el('div', { class: 'dugmeler' },
+          ui.dugme('Kaydet', { tur: 'ikinci', tikla: function () { var v = kirp(girdi.value, DNM_EN); if (!v) { hata.textContent = 'Önce denemenizi yazın.'; hata.hidden = false; girdi.focus(); return; } sec({ metin: v })(); } }),
+          ui.dugme('Vazgeç', { tur: 'sade', tikla: function () { dnmHal.yaz = false; dnmHal.taslak = ''; yenile(); } })));
+      }
+    } else {
+      var isaret = acik.haftalar.filter(function (h) { return h.hb === bu; })[0] || null;
+      k.appendChild(el('p', { class: 'ogr-dnm-secili', 'data-dnm-odak': '', tabindex: '-1' }, '“' + dnmMetni(acik) + '”'));
+      k.appendChild(ikincil(T.trTarih(acik.bas) + ' günü seçtiniz. Bu cihazda kalır; okula ya da öğrenciye gönderilmez.'));
+      if (T.gunFark(bugun, acik.bas) >= DNM_GUN) {
+        var notG = ui.girdi({ en: DNM_NOT_EN, autocomplete: 'off' });
+        if (dnmHal.not) notG.value = dnmHal.not;
+        notG.addEventListener('input', function () { dnmHal.not = notG.value; });
+        var karar = function (kod) { return function () { var n = notG.value; dnmHal.not = ''; yazdi(dnmKarar(acik.bas, kod, n)); }; };
+        k.appendChild(el('h3', 'İki hafta oldu. Ne yapacaksınız?'));
+        k.appendChild(ui.alan('İsterseniz bir cümle yazın', notG, { ipucu: 'Yalnız siz görürsünüz. Öğrenci adı yazmayın.' }));
+        k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Sürdürüyorum', { tur: 'ikinci', tikla: karar('surdur') }), ui.dugme('Değiştiriyorum', { tur: 'ikinci', tikla: karar('degistir') }), ui.dugme('Bırakıyorum', { tur: 'ikinci', tikla: karar('birak') })));
+      } else {
+        var hafta = function (ad, d) {
+          var b = ui.dugme(ad, { tur: 'ikinci', tikla: function () { yazdi(dnmHafta(acik.bas, bu, d)); } });
+          b.setAttribute('aria-pressed', isaret && isaret.d === d ? 'true' : 'false');
+          return b;
+        };
+        k.appendChild(el('h3', 'Bu hafta denediniz mi?'));
+        k.appendChild(el('div', { class: 'dugmeler ogr-dnm-hafta' }, hafta('Denedim', 1), hafta('Fırsat olmadı', 0)));
+        if (!acik.haftalar.length) k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Seçimi geri al', { tur: 'sade', tikla: function () { yazdi(dnmGeriAl(acik.bas)); } })));
+      }
+    }
+    if (gecmis.length) {
+      k.appendChild(ui.akordeon('Denediklerim', el('ul', { class: 'ogr-dnm-gecmis' }, gecmis.slice().reverse().map(function (d) {
+        return el('li', el('span', '“' + dnmMetni(d) + '”'), ikincil(T.trTarih(d.bas, { yil: true }) + ' · ' + (DNM_KARAR[d.karar] || 'Karar yazılmadı') + (d.not ? ' · Notunuz: ' + d.not : '')));
+      }))));
+    }
+    var kart = ui.akordeon('Derste denediğim', k, { acik: dnmHal.acik });
+    kart.classList.add('ogr-deneme');
+    kart.addEventListener('toggle', function () { dnmHal.acik = !!kart.open; });
+    return kart;
   }
 
   /* "Özeti gelmeyenler": genel bakışın EN SONUNDA, her cihazda ve her açılışta kapalı; başlıkta ad, sayı ve rozet yok. Açık/kapalı seçimi hatırlanmaz. */
@@ -1769,14 +1919,17 @@
       try { V.dogrula(n); } catch (e) { ui.bildir(trIleti(e, 'Bu dosya bir Masadayım yedeği olmayabilir.'), { tur: 'uyari', sure: 0 }); return; }
       temiz = temizSiniflar(n.veri.ogr_siniflar);
       var sbl = temizSablonlar(n.veri.ogr_sablonlar);
-      if (!temiz.length && !sbl.length) { ui.bildir('Bu yedekte sınıf bilgisi yok. Öğrenci masasının ya da velinin yedeği olabilir; o dosya kendi ekranından yüklenir.', { tur: 'uyari', sure: 0 }); return; }
+      var gEk = n.veri.ogr_ek && typeof n.veri.ogr_ek === 'object' && !Array.isArray(n.veri.ogr_ek) ? n.veri.ogr_ek[EK_AYAR] : null;
+      var gelenDnm = dnmTemizListe(gEk && typeof gEk === 'object' && Array.isArray(gEk.denemeler) ? gEk.denemeler.slice(-200) : []);
+      if (!temiz.length && !sbl.length && !gelenDnm.length) { ui.bildir('Bu yedekte sınıf bilgisi yok. Öğrenci masasının ya da velinin yedeği olabilir; o dosya kendi ekranından yüklenir.', { tur: 'uyari', sure: 0 }); return; }
       var ogr = topla(temiz.map(function (s) { return s.ogrenciler.length; })), var_ = liste().length;
       var gun = typeof n.tarih === 'string' && T.gecerli(n.tarih.slice(0, 10)) ? T.trTarih(n.tarih.slice(0, 10), { yil: true }) : '';
       ui.onayla({ siz: true, baslik: 'Yedek geri yüklensin mi?', evet: 'Geri yükle', hayir: 'Vazgeç',
-        metin: 'Yedekte ' + temiz.length + ' sınıf ve ' + ogr + ' öğrenci var' + (gun ? ' (' + gun + ' tarihli)' : '') + '.' +
+        metin: 'Yedekte ' + temiz.length + ' sınıf ve ' + ogr + ' öğrenci' + (gelenDnm.length ? ', ' + gelenDnm.length + ' ders denemesi' : '') + ' var' + (gun ? ' (' + gun + ' tarihli)' : '') + '.' +
           (var_ ? ' Bu cihazdaki sınıflarla birleştirilir; hiçbir kaydınız silinmez.' : '') }).then(function (evet) {
         if (!evet) return;
-        var onceki = kopya(liste()), oncekiSablon = kopya(sablonlarim()), r = null;
+        var onceki = kopya(liste()), oncekiSablon = kopya(sablonlarim()), r = null, oncekiEk = V.al(EK, undefined), dnmEk = 0;
+        if (oncekiEk !== undefined) oncekiEk = kopya(oncekiEk);
         V.degistir(KOL, function (L) { if (!Array.isArray(L)) L = []; r = yedekBirlestir(L, temiz, gun); return r.siniflar; }, []).then(function (yazildi) {
           if (yazildi === false && V.kalici) { V.koy(KOL, onceki.length ? onceki : undefined).then(function () { sonra(function () { ciz(); ui.bildir('Yedek kaydedilemedi: cihazda yer kalmadı. Kayıtlarınız değişmedi; yedek dosyanızı silmeyin.', { tur: 'uyari', sure: 0 }); }); }); return; }
           var eskiAd = {}, S2 = sablonlarim(); S2.forEach(function (x) { eskiAd['_' + x.baslik] = 1; });
@@ -1787,15 +1940,24 @@
           swKur();
           var ge = n.veri.ogr_ek, gAyar = ge && typeof ge === 'object' && !Array.isArray(ge) ? ge[EK_AYAR] : null;
           if (gAyar && typeof gAyar === 'object' && gAyar.adGizle === true && ekAyar('adGizle') === undefined) ekAyarYaz('adGizle', true);   // cihazdaki seçim ezilmez; yalnız boşsa ve gizleme yönünde alınır
-          var p = [], sonraki = kopya(liste()), sonrakiSablon = kopya(sablonlarim());
+          /* Öğretmenin kendi denemeleri: tarih anahtarıyla birleşir, cihazdaki ezilmez. Ortak cihaz sorusu cihaza özgüdür; yedekten geri konmaz. */
+          return dnmBirlestir(gelenDnm).then(function (dn) {
+          dnmEk = dn > 0 ? dn : 0;
+          var p = [], sonraki = kopya(liste()), sonrakiSablon = kopya(sablonlarim()), sonrakiEk = V.al(EK, undefined);
+          if (sonrakiEk !== undefined) sonrakiEk = kopya(sonrakiEk);
           if (r.sinif) p.push(r.sinif + ' sınıf'); if (r.ogrenci) p.push(r.ogrenci + ' öğrenci'); if (r.ozet) p.push(r.ozet + ' haftalık özet');
           if (r.odev) p.push(r.odev + ' ek çalışma'); if (r.not) p.push(r.not + ' öğrenci notu'); if (eklenenSablon.length) p.push(eklenenSablon.length + ' şablon');
+          if (dnmEk) p.push(dnmEk + ' ders denemesi');
           sonra(function () {
             window.location.hash = '#/'; ciz();
-            if (!p.length) { ui.bildir('Yedekteki her şey bu cihazda zaten var; bir değişiklik olmadı.'); return; }
-            ui.bildir('Yedekten ' + p.join(', ') + ' eklendi.', { sure: 0, geriAl: geri(function () {
-              V.degistir(KOL, function (L) { return V.farkiCikar(L, sonraki, onceki); }, []).then(function () { ic(SABLON_KOL, V.farkiCikar(sablonlarim(), sonrakiSablon, oncekiSablon)); window.location.hash = '#/'; ciz(); ui.bildir('Yedekten gelenler çıkarıldı; sonradan yaptıklarınız duruyor.'); });
+            if (!p.length) { ui.bildir(dn < 0 ? 'Yedekteki ders denemeleri kaydedilemedi; yedek dosyanızı silmeyin.' : 'Yedekteki her şey bu cihazda zaten var; bir değişiklik olmadı.', dn < 0 ? { tur: 'uyari', sure: 0 } : undefined); return; }
+            ui.bildir('Yedekten ' + p.join(', ') + ' eklendi.' + (dn < 0 ? ' Ders denemeleri kaydedilemedi; yedek dosyanızı silmeyin.' : ''), { sure: 0, tur: dn < 0 ? 'uyari' : undefined, geriAl: geri(function () {
+              V.degistir(KOL, function (L) { return V.farkiCikar(L, sonraki, onceki); }, []).then(function () {
+                var simdiEk = V.al(EK, undefined);   // yedeğin eklediği denemeler çıkar; sonradan seçilen ya da işaretlenen durur
+                return dnmEk && simdiEk !== undefined ? V.koy(EK, V.farkiCikar(simdiEk, sonrakiEk, oncekiEk)) : null;
+              }).then(function () { ic(SABLON_KOL, V.farkiCikar(sablonlarim(), sonrakiSablon, oncekiSablon)); window.location.hash = '#/'; ciz(); ui.bildir('Yedekten gelenler çıkarıldı; sonradan yaptıklarınız duruyor.'); });
             }) });
+          });
           });
         }, function () { ui.bildir('Yedek geri yüklenemedi; bu cihazdaki kayıtlarınız olduğu gibi duruyor.', { tur: 'uyari', sure: 0 }); });
       });
@@ -1915,7 +2077,7 @@
       tumunuSil().then(function () { sonra(function () { window.location.hash = '#/'; ciz(); ui.bildir('Tüm öğretmen verisi silindi.'); }); });
     });
   }
-  function tumunuSil() { return Promise.all([V.koy(KOL, undefined), V.koy('ogr_ayar', undefined), V.koy(EK, undefined)]).then(function () { gizliOrnek = false; ic('ogrSonYedek', null); ic('ogrIlkKayit', null); ic('ogrYedekErtele', null); ic(SABLON_KOL, null); renkUygula(); }); }
+  function tumunuSil() { return Promise.all([V.koy(KOL, undefined), V.koy('ogr_ayar', undefined), V.koy(EK, undefined)]).then(function () { gizliOrnek = false; dnmHal.acik = false; dnmHal.yaz = false; dnmHal.taslak = ''; dnmHal.not = ''; ic('ogrSonYedek', null); ic('ogrIlkKayit', null); ic('ogrYedekErtele', null); ic(SABLON_KOL, null); renkUygula(); }); }
   CM.otoEngel = function () { return !!bekleyen || !!V.sonHata || CM.ornekKip === true || /^#\/ornek/.test(window.location.hash || ''); };   // sınıf bekleyen özet ya da örnek gezisi varken yenilenmez
   function basla() {
     CM.olay.dinle('veri-hata', function (h) { ui.bildir((h.kota ? 'Cihazda yer kalmadı; son değişikliğiniz saklanamadı.' : 'Son değişikliğiniz saklanamadı.') + ' Sayfayı kapatmadan Daha bölümünden yedek alın' + (h.kota ? ', sonra yer açın.' : '.'), { tur: 'uyari', sure: 0 }); });
@@ -1964,5 +2126,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla); else basla();
 
   // Deneme sayfaları için saf yardımcılar (ekrana bir şey çizmez).
-  CM.ogretmen = { _ciz: function () { ciz(); }, tumunuSil: tumunuSil, yenile: function () { window.location.hash = '#/'; ciz(); }, _kodlariAyikla: kodlariAyikla, _ozetIsle: ozetIsle, _sinyal: sinyal, _odevDurum: odevDurum, _temizSiniflar: temizSiniflar, _yedekBirlestir: yedekBirlestir, _geriYukle: geriYukle, _yedekAl: yedekAl, _odevDuyuru: odevDuyuru, _cogunluk: cogunluk, _sayiEki: sayiEki, _yonerge: yonergeMetni, _hatirlatma: HATIRLATMA };
+  CM.ogretmen = { _ciz: function () { ciz(); }, tumunuSil: tumunuSil, yenile: function () { window.location.hash = '#/'; ciz(); }, _kodlariAyikla: kodlariAyikla, _ozetIsle: ozetIsle, _sinyal: sinyal, _odevDurum: odevDurum, _temizSiniflar: temizSiniflar, _yedekBirlestir: yedekBirlestir, _geriYukle: geriYukle, _yedekAl: yedekAl, _odevDuyuru: odevDuyuru, _cogunluk: cogunluk, _dnmTemiz: dnmTemiz, _dnmMetni: dnmMetni, _yonelme: yonelme, _sayiEki: sayiEki, _yonerge: yonergeMetni, _hatirlatma: HATIRLATMA };
 })();

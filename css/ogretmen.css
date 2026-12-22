@@ -185,6 +185,18 @@ dialog.ogr-tam::backdrop{background:#fff}
 }
 @media (min-width:1024px){body.ogr .serit-kap{left:50%;bottom:24px}}
 
+/* derste denediğim (P22) */
+.ogr-dnm-liste{display:grid;gap:8px}
+.ogr-dnm-liste > .ogr-dnm-sec{justify-content:flex-start;text-align:left;width:100%;white-space:normal;font-weight:500;overflow-wrap:anywhere}
+.ogr-dnm-secili{font-size:1.0625rem;line-height:1.45;overflow-wrap:anywhere;margin:0}
+.ogr-dnm-ic p,.ogr-dnm-ic h3{margin:0}
+.ogr-dnm-hafta .dugme[aria-pressed="true"]{border-color:var(--vurgu);box-shadow:inset 0 0 0 2px var(--vurgu);font-weight:700}
+.ogr-dnm-gecmis{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.ogr-dnm-gecmis li{display:grid;gap:2px;padding-bottom:10px;border-bottom:1px solid var(--cizgi);overflow-wrap:anywhere}
+.ogr-dnm-gecmis li:last-child{border-bottom:0;padding-bottom:0}
+.ogr-dnm-yer:empty{display:none}
+@media print{.ogr-deneme{display:none!important}}
+
 /* yazdırma: yalnız düz tablo */
 .ogr-baski,.ogr-fis-sayfa{display:none}
 @media print{

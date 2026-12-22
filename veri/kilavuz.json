@@ -1059,6 +1059,32 @@
       ]
     },
     {
+      "kod": "ogr-deneme",
+      "kime": [
+        "ogretmen"
+      ],
+      "ana": false,
+      "baslik": "Derste küçük bir şey deneyeyim",
+      "esAnlam": [
+        "derste denediğim",
+        "deneme",
+        "kendi dersim",
+        "zorlanılan konu",
+        "iki hafta"
+      ],
+      "adimlar": [
+        {
+          "metin": "Genel bakışta “Derste denediğim” kartını açın; iki hafta deneyeceğiniz tek şeyi seçin.",
+          "ekran": "ogretmen",
+          "param": "bakis",
+          "hedef": "Derste denediğim"
+        },
+        {
+          "metin": "Haftada bir “Denedim” ya da “Fırsat olmadı” deyin. Kayıt yalnız bu cihazda kalır."
+        }
+      ]
+    },
+    {
       "kod": "ogr-ortak",
       "kime": [
         "ogretmen"
