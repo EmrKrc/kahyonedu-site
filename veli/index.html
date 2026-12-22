@@ -9,7 +9,10 @@
 <link rel="icon" href="/masadayim-m1.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/masadayim-m1.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/masadayim-m1-apple-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#181824">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Masadayım">
 <meta name="description" content="Masadayım veli sayfası: çocuğunuzun kendi seçip paylaştığı haftalık çalışma özeti. Ücretsiz ve reklamsız. Hesap yok; kayıtlar sizin cihazınızda kalır.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Masadayım · Kahyon">
@@ -43,7 +46,8 @@
       <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><defs><linearGradient id="mzLogo" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#6F63C6"/><stop offset="1" stop-color="#43378C"/></linearGradient></defs><rect width="512" height="512" rx="128" fill="url(#mzLogo)"/><circle class="lg-bas" cx="256" cy="167" r="46" fill="#FFC9A6"/><path d="M130 365V203l126 100 126-100v162" fill="none" stroke="#FFFAF4" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="marka-ad">Masadayım<small>Kahyon · veli sayfası</small></span>
     </a>
-    <a class="dugme sade" id="vlAyarDugme" href="#/ayarlar"><svg class="ik" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 7h8.5M17.5 7H20M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM4 17h2.5M11.5 17H20M9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg><span>Ayarlar</span></a>
+    <span class="rol-ust-sag"><button type="button" class="dugme sade rol-degistir" id="rolDegistir">Rol değiştir</button>
+    <a class="dugme sade" id="vlAyarDugme" href="#/ayarlar"><svg class="ik" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 7h8.5M17.5 7H20M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM4 17h2.5M11.5 17H20M9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg><span>Ayarlar</span></a></span>
   </div>
 </header>
 
@@ -63,6 +67,7 @@
 <script defer src="../js/cekirdek/sinav.js"></script>
 <script defer src="../js/cekirdek/acilir.js"></script>
 <script defer src="../js/cekirdek/arayuz.js"></script>
+<script defer src="../js/cekirdek/rol.js"></script>
 <script defer src="../js/cekirdek/dengele.js"></script>
 <script defer src="../js/cekirdek/rehber.js"></script>
 <script defer src="../js/cekirdek/kilavuz.js"></script>
@@ -74,6 +79,7 @@
 <script defer src="../js/cekirdek/karsilama.js"></script>
 <script defer src="../js/cekirdek/sorun.js"></script>
 <script defer src="../js/cekirdek/otoguncel.js"></script>
+<script defer src="../js/cekirdek/kur.js"></script>
 <script defer src="../js/cekirdek/ornekveri.js"></script>
 <script defer src="../js/ogretmen/kilit.js"></script>
 <script defer src="../js/veli/kilavuz.js"></script>

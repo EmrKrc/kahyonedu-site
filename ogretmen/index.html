@@ -9,7 +9,10 @@
 <link rel="icon" href="/masadayim-m1.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/masadayim-m1.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/masadayim-m1-apple-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#181824">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Masadayım">
 <meta name="description" content="Masadayım öğretmen ekranı: öğrencilerinizin paylaştığı haftalık özetleri sınıf olarak görün, isteğe bağlı ek çalışma önerin. Veriler cihazınızda kalır.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Masadayım · Kahyon">
@@ -43,6 +46,7 @@
     <span class="marka-ad">Masadayım<small>Kahyon</small></span>
   </a>
   <h1 id="ogrBaslik" tabindex="-1">Öğretmen ekranı</h1>
+  <button type="button" class="dugme sade rol-degistir" id="rolDegistir">Rol değiştir</button>
 </header>
 
 <main id="icerik" tabindex="-1">
@@ -57,7 +61,7 @@
   <p class="ogr-alt-sira">
     <a href="../?tanitim">Ana sayfa</a>
     <a href="../nasil/#ogretmen">Nasıl kullanılır?</a>
-    <a href="../">Öğrenci misin? Masadayım</a>
+    <a href="../?masa">Öğrenci misin? Masadayım</a>
     <a href="../veli/">Veli misiniz?</a>
     <a href="../yenilikler/">Yenilikler</a>
     <a href="../gizlilik/">Gizlilik ve KVKK</a>
@@ -77,6 +81,7 @@
 <script defer src="../js/cekirdek/sinav.js"></script>
 <script defer src="../js/cekirdek/acilir.js"></script>
 <script defer src="../js/cekirdek/arayuz.js"></script>
+<script defer src="../js/cekirdek/rol.js"></script>
 <script defer src="../js/cekirdek/dengele.js"></script>
 <script defer src="../js/cekirdek/rehber.js"></script>
 <script defer src="../js/cekirdek/kilavuz.js"></script>
@@ -88,6 +93,7 @@
 <script defer src="../js/cekirdek/karsilama.js"></script>
 <script defer src="../js/cekirdek/sorun.js"></script>
 <script defer src="../js/cekirdek/otoguncel.js"></script>
+<script defer src="../js/cekirdek/kur.js"></script>
 <script defer src="../js/cekirdek/ornekveri.js"></script>
 <script defer src="../js/ogretmen/kilit.js"></script>
 <script defer src="../js/ogretmen/kilavuz.js"></script>

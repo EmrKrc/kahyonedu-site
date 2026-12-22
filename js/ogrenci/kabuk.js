@@ -234,6 +234,7 @@
     }
     k.appendChild(el('div', { class: 'daha-bolum' },
       CM.sorun ? ui.dugme('Bize yaz', { tur: 'sade', simge: 'konus', tikla: function () { var e = aktifKod; CM.sorun.ac({ ekran: e || '' }); } }) : (CM.oneriAc ? ui.dugme('Bize yaz', { tur: 'sade', simge: 'bilgi', tikla: CM.oneriAc }) : null)));
+    if (CM.rol && !CM.ornekKip) k.appendChild(el('div', { class: 'daha-bolum' }, CM.rol.satir()));   // Daha'nın en altı: rol değiştir, her zaman görünür ve açık adlı (22.12)
   }
 
   var boyZaman = null;
@@ -498,6 +499,7 @@
     kap = document.getElementById('ekranKap'); baslikEl = document.getElementById('ekranBaslik');
     yanEl = document.getElementById('yanMenu'); altEl = document.getElementById('altCubuk'); geriEl = document.getElementById('geriDugme');
     if (!kap || !baslikEl) return;
+    if (CM.rol && CM.rol.yonleniyor) return;   // ana ekrandaki uygulama veli sayfasına ya da öğretmen ekranına yönleniyor (js/cekirdek/rol.js): masa hiç çizilmez
     geriEl.addEventListener('click', function () { if (!CM.ekran.git('daha')) CM.ekran.git('bugun'); });
 
     /* Karşılama sayfası, açılış sahnesinden ÖNCE, her cihazda bir kez (başkan 06.12: mevcut kullanıcılar da bir kez görsün). */
@@ -553,8 +555,52 @@
       var ilk = sm && /^(ana|sinav|ogrenci|yetiskin|veli|ogretmen|yonetici|soz)$/.test(sm[1]) ? sm[1] : undefined;
       if (!ilk && yarim) { try { var ks = window.sessionStorage.getItem('cm-tanitim-sayfa'); if (/^(ana|sinav|ogrenci|yetiskin|veli|ogretmen|yonetici|soz)$/.test(ks || '')) ilk = ks; } catch (e) { /* yok say */ } }
       try { window.localStorage.setItem('cm2_karsilama_cihaz', '1'); } catch (e) { /* özel gezinme */ }   // bu cihaz tanıtımı gördü: ana ekrandaki uygulamada yeniden çıkmaz
-      onceki = CM.karsilama.ac({ rol: 'ogrenci', sayfa: ilk }).then(function (r) { try { window.sessionStorage.setItem('cm-tanitim-oturum', '1'); window.sessionStorage.removeItem('cm-tanitim-sayfa'); } catch (e) { /* yok say */ } return r; });
+      function bitti(r) { try { window.sessionStorage.setItem('cm-tanitim-oturum', '1'); window.sessionStorage.removeItem('cm-tanitim-sayfa'); } catch (e) { /* yok say */ } return r; }
+      /* Ana ekrandaki uygulamada (?tanitim ile ya da tanıtım açıkken yenilenince) cihazda masa yoksa ve rol "masa" seçilmemişse tanıtım rol sorusu kipinde açılır:
+         kapatınca "Masanı kur" şifre penceresine düşülmez (22.12). Profil listesi boş olduğu için kayıtlar beklemeden okunur. */
+      var R = CM.rol;
+      if (uygulama && R && !CM.ornekKip && !R.profilVar() && R.al() !== 'masa') {
+        onceki = CM.veri.hazirla().then(function () {
+          var zor = CM.veri.kalici !== false && !CM.veri.masaVar();
+          return CM.karsilama.ac({ rol: 'ogrenci', sayfa: ilk, rolSoru: zor ? { zorunlu: true } : null });
+        }).then(bitti);
+        return;
+      }
+      onceki = CM.karsilama.ac({ rol: 'ogrenci', sayfa: ilk }).then(bitti);
     })();
+    /* Rol kararı (22.12, P7): ana ekrandaki uygulama kapıdan ÖNCE kime açılacağına karar verir (js/cekirdek/rol.js: CM.rol.karar).
+       Profil listesi doluysa kayıt okunmaz (kapı zaten çizilir); yalnız liste boşken temel depo okunur (seçim beklenmediği için hemen açılır).
+       Rol sorusu gerekirse tanıtım ilk ekranıyla açılır; kabuğun "tanıtım gösterildi" işaretleri de yazılır ki kapıdan sonra ikinci bir tanıtım çıkmasın. */
+    function rolKarari() {
+      var R = CM.rol;
+      if (!R || !CM.karsilama) return null;
+      var s = R.durum({ bagla: baglaGeldi }), tur = 0;
+      function bekle() { return new Promise(function () { /* sayfa değişiyor: kapı çizilmez */ }); }
+      function soruAc(ikisi) {
+        onTanitim = true; CM.kur.tanitim = true;
+        try { window.localStorage.setItem('cm2_karsilama_cihaz', '1'); } catch (e) { /* özel gezinme */ }
+        return CM.karsilama.ac({ rol: 'ogrenci', sayfa: 'ana', rolSoru: { zorunlu: true, kayitli: !!ikisi } });
+      }
+      function geriDon() {
+        var r = R.al();
+        if (r === 'veli' || r === 'ogretmen') { try { window.location.replace(r + '/'); return bekle(); } catch (e) { /* aşağıdaki soru açılır */ } }
+        return soruAc(false);
+      }
+      function uygula(k) {
+        if (++tur > 4 || k === 'yok') return null;
+        if (k === 'oku') return CM.veri.hazirla().then(function () {
+          s.kalici = CM.veri.kalici; s.masa = CM.veri.masaVar(); s.veli = R.kayitVar('veli'); s.ogretmen = R.kayitVar('ogretmen');
+          return uygula(R.karar(s));
+        });
+        if (k.indexOf('yaz:') === 0) { R.yaz(k.slice(4)); s.rol = R.al(); return s.rol ? uygula(R.karar(s)) : soruAc(false); }   // eski kullanıcı göçü: yalnız bu rolün kaydı var
+        if (k.indexOf('yon:') === 0) { if (R.yonlen(k.slice(4))) return bekle(); s.oturumYazilir = false; return uygula(R.karar(s)); }
+        if (k === 'kendi') return R.kendiMasaSor(true).then(function (evet) { if (!evet) return geriDon(); R.yaz('masa'); return null; });
+        if (k === 'adsiz') return R.adsizSor().then(function (benim) { return benim ? null : geriDon(); });
+        return soruAc(k === 'soru:ikisi');
+      }
+      return uygula(R.karar(s));
+    }
+    if (!onTanitim) onceki = Promise.resolve().then(rolKarari);
     if (!onTanitim && CM.renk && CM.renk.site) CM.renk.site(false);   // tanıtım açılmıyor: masa kendi renginde
     var kapi = onceki.then(function () { return CM.kisi && CM.kisi.kapi && !CM.ornekKip ? CM.kisi.kapi() : null; });   // örnek masada profil ve şifre yoktur
     var acilisBitti = kapi.then(surumDenetle).then(karsilama).then(function () { return CM.acilis ? CM.acilis.baslat() : null; });

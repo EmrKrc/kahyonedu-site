@@ -52,6 +52,8 @@ var DOSYALAR = [
   'js/cekirdek/bio.js',
   'js/cekirdek/icerik.js',
   'js/cekirdek/kayitkoru.js',
+  'js/cekirdek/rol.js',
+  'js/cekirdek/kur.js',
   'js/cekirdek/karsilama.js',
   'js/cekirdek/karsilamaciz.js',
   'js/cekirdek/kilavuz.js',
@@ -378,9 +380,10 @@ self.addEventListener('notificationclick', function (olay) {
   olay.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (L) {
     var acik = L.filter(function (c) { try { var u = new URL(c.url); return u.origin + u.pathname.replace(/index\.html$/, '') === kok; } catch (e) { return false; } })[0];   // yalnız masa penceresi; veli/öğretmen sayfası bildirimle değişmez
     if (acik && acik.focus) {
-      return acik.focus().then(function () { acik.postMessage({ tur: 'git', ekran: hedef }); }, function () { return self.clients.openWindow(new URL('./#/' + hedef, kok).href); });
+      return acik.focus().then(function () { acik.postMessage({ tur: 'git', ekran: hedef }); }, function () { return self.clients.openWindow(new URL('./?masa#/' + hedef, kok).href); });
     }
-    return self.clients.openWindow(new URL('./#/' + hedef, kok).href);
+    /* '?masa' (22.12): rolü veli ya da öğretmen olan cihazda bildirim, öğrencinin ekranını veli sayfasına düşürmez (js/cekirdek/rol.js). */
+    return self.clients.openWindow(new URL('./?masa#/' + hedef, kok).href);
   }));
 });
 

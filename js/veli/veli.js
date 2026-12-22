@@ -984,7 +984,7 @@
         el('a', { href: '../?tanitim' }, 'Ana sayfa'),
         el('a', { href: '../nasil/#veli' }, 'Nasıl kullanılır?'),
         CM.kilavuz ? ui.dugme('Kılavuz', { tur: 'sade', tikla: function () { CM.kilavuz.pencereAc({ ekran: rota() === 'ayarlar' ? 'veliayar' : 'veli' }); } }) : null,
-        el('a', { href: '../' }, 'Öğrenci misin? Masadayım'),
+        el('a', { href: '../?masa' }, 'Öğrenci misin? Masadayım'),
         el('a', { href: '../ogretmen/' }, 'Öğretmen misiniz?'),
         el('a', { href: '../yenilikler/' }, 'Yenilikler'),
         el('a', { href: '../gizlilik/' }, 'Gizlilik ve KVKK'),
@@ -1067,7 +1067,7 @@
     if (!kap || !baslikEl) return;
     if (CM.ekranKilit && V.kisi && V.kisi.veliKilit) {
       kilit = CM.ekranKilit({ K: V.kisi.veliKilit, yer: 'Veli sayfası', kayitlar: 'bütün veli kayıtlarınız (çocuk kartları, kayıtlı özetler, hazırladığınız öneriler)', kayitKisa: 'veli kayıtları',
-        sil: tumunuSil, yenile: function () { gelen = null; gelenHata = null; adresTemizle('#/'); ciz(); }, yollar: [['../?tanitim', 'Ana sayfa'], ['../ogretmen/', 'Öğretmen ekranı'], ['../', 'Öğrenci masası']] });
+        sil: tumunuSil, yenile: function () { gelen = null; gelenHata = null; adresTemizle('#/'); ciz(); }, yollar: [['../?masa', 'Çalışma masasına geç'], ['../ogretmen/', 'Öğretmen ekranı'], ['../?tanitim', 'Ana sayfa']] });
     }
     function acilinca(f) { if (kilit) kilit.acilinca(f); else f(); }
     function gelenIsle() {
