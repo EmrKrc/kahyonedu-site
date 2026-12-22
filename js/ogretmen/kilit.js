@@ -13,6 +13,7 @@
   var KIM = sec.kimlik, K = sec.K, YER = sec.yer, yerKucuk = YER.toLocaleLowerCase('tr');
   var SURE = 10 * 60 * 1000, son = Date.now(), kilitli = false, dlg = null, kuyruk = [], izleniyor = false, onceki = null;
 
+  CM.ekranKilitAcik = function () { return K.var() && !kilitli; };      // kilit kurulu ve ekran açık: kendiliğinden yenileme şifreyi erken sordurmasın (otoguncel.js)
   function hareket() { if (!kilitli) son = Date.now(); }
   function kontrol() { if (!kilitli && K.var() && Date.now() - son >= SURE) kilitle(); }
   function izle() {

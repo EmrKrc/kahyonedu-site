@@ -3,6 +3,10 @@
    Denetim: sekme görünürken 30 dk'da bir ve en az 10 dk gizli kaldıktan sonra görünür olunca service worker güncellenir;
    ayrıca js/cekirdek/surum.js önbelleksiz (no-store) okunup CM.SURUM ile karşılaştırılır. Fark varsa GÜVENLİ ANDA sayfa yenilenir:
    çalışan sayaç/odak oturumu yok, açık pencere ya da diyalog yok, odak bir yazı alanında değil, internet var. Uygun an gelene kadar 20 sn'de bir bakılır.
+   22.12 (başkan: "aşağı inerken sayfa kendiliğinden yenileniyor"): güvenli olması YETMEZ, kişi o an sayfayı kullanmıyor olmalı. Yalnız üç anda yenilenir:
+   (1) başka uygulamadan/sekmeden en az 5 dk sonra dönüldüğü an, daha hiç dokunulmamışken (şifreli masa da bu sürede kilitlenir); (2) sayfaya 10 dk hiç dokunulmamışsa;
+   (3) kodu sonradan inen bir ekran ilk kez açılırken (kabuk.js, CM.otoGuncel.simdi). Kaydırma yeri korunur. Yeni sürüm tam inmeden yenilenmez.
+   Şifreyle açılan masada ve kilidi açık veli/öğretmen ekranında (2) çalışmaz: kilit süresi baştan başlamasın; kilit gelince sayfa zaten yeni sürümle açılır.
    Döngü olmaz: yenileme anı sessionStorage'a yazılır, 60 sn içinde ikinci kez yenilenmez (yazılamıyorsa hiç yenilenmez). Adres (#…) korunur.
    Kayıtlar IndexedDB'dedir; yalnız sayfa yenilenir. Yenilemeden sonra 3 sn'lik küçük bildirim: "Masa güncellendi."
    22.12: veli ve öğretmen sayfası da aynı dosyayı kullanır (yoksa açık kalan eski sekme yeni kayıt düzeltmelerini hiç almıyordu).
@@ -13,6 +17,7 @@
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(window.location.protocol)) return;
   var ANAHTAR = 'cm-oto-yenileme', BILDIR = 'cm-oto-bildir';
   var ARALIK = 30 * 60000, GIZLI_EN_AZ = 10 * 60000, BEKLE = 20000;
+  var YER = 'cm-oto-yer', DONUS_EN_AZ = 5 * 60000, DONUS_AN = 1500, DURGUN = 10 * 60000;
   var vardi = !!navigator.serviceWorker.controller;
   var bekleyen = null, gizlendi = null, sonDenetim = Date.now(), yenileniyor = false;
 
@@ -36,14 +41,30 @@
     yazilan = yazilan.filter(function (a) { return a.isConnected !== false; });
     return yazilan.some(function (a) { return !!(a.isContentEditable === true ? a.textContent : a.value); });
   }
-  /* Diske yazılamamış kayıt yalnız bellekteyse (cihaz dolu) hiçbir sayfa kendiliğinden yenilenmez: yenilenirse o kayıt gider. */
-  function sayfaMesgul() { try { return !!(CM.veri && CM.veri.sonHata) || yalnizBellekte() || !!(CM.otoEngel && CM.otoEngel()); } catch (e) { return true; } }
-  /* Kayıt deposu hiç açılamadıysa (gizli pencere, o an meşgul depo) yazma hatası oluşmaz ama yazılan her şey yalnız bellektedir: kayıt varken sayfa kendiliğinden
-     yenilenmez; kişi yedek alabilir, isterse kendisi yeniler. Bellek boşsa yenilenir (depo belki açılır). Örnek masadaki uydurma kayıtlar sayılmaz. */
-  function yalnizBellekte() {
-    var V = CM.veri; if (!V || V.kalici !== false || CM.ornekKip) return false;
-    return V.adlar().length > 0 || (V.ic('ogrSablonlar') || []).length > 0;              // öğretmenin kendi şablonları iç kayıttadır, adlar() vermez
+  /* Ekranda duran, belki henüz kaydedilmemiş seçim (çip, onay kutusu, açılır liste): öğe ekrandan kalkana kadar yenilenmez. Kaydedince ya da
+     başka ekrana geçince öğe kalkar. En çok 12 saat beklenir; yoksa hiç kapatılmayan sayfa eski sürümde kalırdı. */
+  var secilen = [];
+  function secimGor(e) {
+    /* Yalnız ekranın ve pencerelerin içindekiler: üst çubuktaki sesli okuma düğmesi ya da tanıtım çipleri güncellemeyi bekletmez. */
+    if (!e || e.closest('#karsilama') || !e.closest('#ekranKap,#vlKap,#ogrKap,dialog,[role="dialog"]')) return;
+    secilen = secilen.filter(function (x) { return x.e !== e && x.e.isConnected !== false; }); secilen.push({ e: e, t: Date.now() });
   }
+  document.addEventListener('click', function (o) { var a = o.target; secimGor(a && a.closest ? a.closest('[aria-pressed],[aria-checked],input[type="checkbox"],input[type="radio"]') : null); }, true);
+  document.addEventListener('change', function (o) { var a = o.target; if (a && (a.tagName || '').toLowerCase() === 'select') secimGor(a); }, true);
+  function secimVar() {
+    secilen = secilen.filter(function (x) { return x.e.isConnected !== false && Date.now() - x.t < 12 * 3600000; });
+    return secilen.length > 0;
+  }
+  /* Telefonun dosya/fotoğraf seçicisi sayfayı gizler: seçim dönüp kaydedilene kadar yenilenmez (vazgeçildiği bildirilmezse 10 dk). */
+  var seciciSonu = 0;
+  function seciciMi(o) { var a = o.target; return !!a && (a.tagName || '').toLowerCase() === 'input' && a.type === 'file'; }
+  document.addEventListener('click', function (o) { if (seciciMi(o)) seciciSonu = Date.now() + 10 * 60000; }, true);
+  ['change', 'cancel'].forEach(function (t) { document.addEventListener(t, function (o) { if (seciciMi(o)) seciciSonu = Date.now() + 60000; }, true); });
+  /* Örnek masa gezilirken yenilenmez (veli ve öğretmen örneğindeki kural): denenenler sıfırlanmasın.
+     Diske yazılamamış kayıt yalnız bellekteyse (cihaz dolu) hiçbir sayfa kendiliğinden yenilenmez: yenilenirse o kayıt gider. */
+  function sayfaMesgul() { try { return !!CM.ornekKip || !!(CM.veri && CM.veri.sonHata) || yalnizBellekte() || !!(CM.otoEngel && CM.otoEngel()); } catch (e) { return true; } }
+  /* Cihazın deposu hiç açılamadıysa (gizli pencere, tarayıcı engeli) yazılan her şey yalnız bu sayfadadır; yenilenirse gider. Kişi kendisi yenileyebilir ya da yedek alabilir. */
+  function yalnizBellekte() { var V = CM.veri; return !!V && V.kalici === false && (V.adlar().length > 0 || (V.ic('ogrSablonlar') || []).length > 0); }
   /* Veli/öğretmen ekran kilidi açık bir penceredir ama altında iş yoksa yenilemek güvenlidir: yenilenince kilit yine gelir. */
   function kilitEkrani(e) { return !!(e && e.classList && e.classList.contains('ek-kilit')); }
   function sayacCaliyor() {
@@ -64,14 +85,52 @@
   }
   /* Cihazlar arası eşitleme bir gönderim ya da birleştirme yaparken sayfa yenilenmez (CM.esitle.mesgul). */
   function esitleSuruyor() { try { return !!(CM.esitle && CM.esitle.mesgul && CM.esitle.mesgul()); } catch (e) { return false; } }
-  function guvenli() { return cevrimici() && !yenileniyor && !sayacCaliyor() && !pencereAcik() && !yazanAlan() && !kaydedilmemisYazi() && !sayfaMesgul() && !esitleSuruyor(); }
+  /* Video, ses dosyası ya da sesli okuma çalıyor; tam ekran açık: kişi dokunmasa da sayfayı kullanıyordur. (Çantanın ses kaydı: canta.js › CM.otoEngel.) */
+  function izliyor() {
+    var a = document.activeElement;
+    if (a && (a.tagName || '').toLowerCase() === 'iframe') return true;
+    if (document.fullscreenElement || Date.now() - (+CM.videoOynuyorZaman || 0) < 60000) return true;
+    try { if (window.speechSynthesis && window.speechSynthesis.speaking) return true; } catch (e) { /* yok say */ }
+    return [].some.call(document.querySelectorAll('video,audio'), function (m) { return !m.paused && !m.ended; });
+  }
+  /* Kişinin sayfaya son dokunduğu an. Kaydırma, fare, parmak ve tuş sayılır. */
+  var sonDokunus = Date.now(), donus = 0, donusOncesi = 0;
+  ['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'wheel', 'keydown', 'scroll'].forEach(function (t) {
+    window.addEventListener(t, function () { sonDokunus = Date.now(); }, { capture: true, passive: true });
+  });
+  function kilitSuresiIsler() {
+    try { if (CM.kisi && CM.veri.kisi.var() && CM.veri.kisi.aktif()) return true; } catch (e) { /* yok say */ }
+    return false;
+  }
+  function kilitAcik() { try { return !!(CM.ekranKilitAcik && CM.ekranKilitAcik()); } catch (e) { return true; } }
+  /* Kişi şu an sayfayı kullanmıyor mu? */
+  function uygunAn() {
+    if (document.hidden || izliyor() || kilitAcik()) return false;
+    var su = Date.now();
+    if (donus && su - donus <= DONUS_AN && donusOncesi >= DONUS_EN_AZ && sonDokunus < donus) return true;
+    return !kilitSuresiIsler() && su - sonDokunus >= DURGUN;
+  }
+  function guvenli() { return cevrimici() && !yenileniyor && !sayacCaliyor() && !pencereAcik() && !yazanAlan() && !kaydedilmemisYazi() && !secimVar() && Date.now() >= seciciSonu && !sayfaMesgul() && !esitleSuruyor(); }
 
-  function yenile() {
+  var bekleyenSurum = '';
+  /* Okunan yerin adı: adres + tanıtım açık mı (tanıtım ile masa aynı adrestedir). */
+  function yerAdi() { return window.location.pathname + window.location.hash + (document.getElementById && document.getElementById('karsilama') ? '|tanitim' : ''); }
+  /* Yeniler; yenileme başladıysa true. zorunluAn: çağıran yer uygun anı kendi seçti (yeni ekran açılırken). */
+  function yenile(zorunluAn) {
     var once = 0;
-    try { once = +window.sessionStorage.getItem(ANAHTAR) || 0; } catch (e) { return; }      // yazılamıyorsa döngü riski: yenileme yok
-    if (Date.now() - once < 60000) return;
-    try { window.sessionStorage.setItem(ANAHTAR, String(Date.now())); window.sessionStorage.setItem(BILDIR, '1'); window.sessionStorage.setItem('cm-oto-sessiz', '1'); } catch (e) { return; }
+    try { once = +window.sessionStorage.getItem(ANAHTAR) || 0; } catch (e) { return false; }      // yazılamıyorsa döngü riski: yenileme yok
+    if (Date.now() - once < 60000) return false;
+    function git() {
+      try {
+        window.sessionStorage.setItem(ANAHTAR, String(Date.now())); window.sessionStorage.setItem(BILDIR, '1'); window.sessionStorage.setItem('cm-oto-sessiz', '1');
+        window.sessionStorage.setItem(ANAHTAR + '-surum', bekleyenSurum || '');
+        window.sessionStorage.setItem(YER, JSON.stringify({ a: yerAdi(), y: zorunluAn ? 0 : Math.round(window.scrollY || 0) }));
+      } catch (e) { yenileniyor = false; return false; }
+      window.location.reload();               // adres (hash) aynen korunur
+      return true;
+    }
     yenileniyor = true;
+    if (navigator.serviceWorker.controller) return git();      // yeni sürüm cihaza indi (hazirMi): beklemeden açılır
     /* Tarayıcının HTTP önbelleği (service worker yoksa ya da henüz kurulmadıysa) eski dosyaları vermesin diye
        sayfanın kendi dosyaları önce ağdan tazelenir, sonra yenilenir (13.12: tazelemeden yenilenen sayfa eski sürümü açıyordu). */
     var adresler = [window.location.pathname || CM.KOK || '/'];
@@ -79,16 +138,26 @@
       var u = e.getAttribute('src') || e.getAttribute('href');
       try { var t = new URL(u, window.location.href); if (t.origin === window.location.origin) adresler.push(t.pathname + t.search); } catch (x) { /* yok say */ }
     });
-    var bitti = false;
-    function git() { if (bitti) return; bitti = true; window.location.reload(); }               // adres (hash) aynen korunur
-    setTimeout(git, 8000);
-    Promise.all(adresler.map(function (u) { return fetch(u, { cache: 'reload', credentials: 'same-origin' }).catch(function () { }); })).then(git, git);
+    var bitti = false, basladi = Date.now();
+    /* Dosyalar tazelenirken kişi sayfaya dokunduysa vazgeçilir; sıradaki uygun an beklenir. */
+    function son() { if (bitti) return; bitti = true; yenileniyor = false; if (sonDokunus < basladi && !document.hidden && guvenli()) { yenileniyor = true; git(); } }
+    setTimeout(son, 8000);
+    Promise.all(adresler.map(function (u) { return fetch(u, { cache: 'reload', credentials: 'same-origin' }).catch(function () { }); })).then(son, son);
+    return true;
   }
+  function dene() { if (bekleyen && uygunAn() && guvenli()) yenile(); }
   function bekle() {
-    if (bekleyen) return;
-    function dene() { if (guvenli()) { clearInterval(bekleyen); yenile(); } }
-    bekleyen = setInterval(dene, BEKLE);
+    if (!bekleyen) bekleyen = setInterval(dene, BEKLE);
     dene();
+  }
+  /* Yeni sürüm cihaza tam indi mi? İnmeden yenilenirse eski sürüm yeniden açılır, kişi boşuna beklemiş olur.
+     Önbelleğin ADINA bakılmaz: yarım kalan kurulum da o adı bırakır. Etkin service worker'a sorulur: surum.js'i kendi önbelleğinden verir (sw.js, 'no-store' dışında). */
+  function hazirMi(surum) {
+    if (!navigator.serviceWorker.controller) return Promise.resolve(true);
+    return fetch(CM.KOK + 'js/cekirdek/surum.js').then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      if (t.indexOf("CM.SURUM = '" + surum + "'") < 0) return false;
+      return window.caches ? window.caches.has(surum) : true;      // değilse iniyordur: etkinleşince 'controllerchange' yeniden sorar
+    }).catch(function () { return false; });
   }
   /* Yayındaki surum.js'i ağdan, önbelleksiz oku; sayfanın sürümünden farklıysa yenilemeyi sıraya al. */
   function surumBak() {
@@ -96,11 +165,14 @@
     return fetch(CM.KOK + 'js/cekirdek/surum.js', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
       var m = /CM\.SURUM\s*=\s*'([^']+)'/.exec(t || '');
       if (!m || m[1] === CM.SURUM) return;
-      var denendi = ''; try { denendi = window.sessionStorage.getItem(ANAHTAR + '-surum') || ''; } catch (e) { return; }
-      if (denendi === m[1]) return;                                                       // bu sürüm için bu oturumda zaten denendi: döngü yok
-      try { window.sessionStorage.setItem(ANAHTAR + '-surum', m[1]); } catch (e) { return; }
-      bekle();
+      return hazirMi(m[1]).then(function (hazir) { if (hazir) sirayaAl(m[1]); });
     }).catch(function () { /* ağ yok: sessiz */ });
+  }
+  function sirayaAl(surum) {
+    /* Bu sürüm için az önce yenilendi ama sayfa hâlâ eskiyse hemen yeniden denenmez: döngü yok. 6 saat sonra bir kez daha denenir. */
+    try { if (window.sessionStorage.getItem(ANAHTAR + '-surum') === surum && Date.now() - (+window.sessionStorage.getItem(ANAHTAR) || 0) < 6 * 3600000) return; } catch (e) { return; }
+    bekleyenSurum = surum;
+    bekle();
   }
   function denetle() {
     if (!cevrimici() || document.hidden || yenileniyor) return Promise.resolve();
@@ -111,10 +183,12 @@
   setInterval(function () { if (!document.hidden && Date.now() - sonDenetim >= ARALIK) denetle(); }, 60000);
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { gizlendi = Date.now(); return; }
-    if (gizlendi && Date.now() - gizlendi >= GIZLI_EN_AZ) denetle();
+    donus = Date.now(); donusOncesi = gizlendi ? donus - gizlendi : 0;
+    if (bekleyen) { setTimeout(dene, 0); setTimeout(dene, 900); }   // önce sayfanın kendi kilidi karar versin; ikinci deneme o an meşgul olan sayfa için
+    if (gizlendi && donusOncesi >= GIZLI_EN_AZ) denetle();
     gizlendi = null;
   });
-  navigator.serviceWorker.addEventListener('controllerchange', function () { if (vardi) surumBak(); });
+  navigator.serviceWorker.addEventListener('controllerchange', function () { if (vardi) surumBak(); vardi = true; });
 
   /* Yenilemeden hemen sonra tek küçük bildirim. */
   var haber = null; try { haber = window.sessionStorage.getItem(BILDIR); window.sessionStorage.removeItem(BILDIR); } catch (e) { /* yok say */ }
@@ -123,5 +197,31 @@
     if (CM.olay && CM.olay.dinle) { var kaldir = CM.olay.dinle('acilis-bitti', function () { if (kaldir) kaldir(); setTimeout(goster, 300); }); }
     else setTimeout(goster, 4000);
   }
-  CM.otoGuncel = { denetle: denetle, _guvenli: guvenli };
+  /* Yenilemeden önce okunan yere dönülür; kişi bu sırada dokunursa ona karışılmaz. */
+  var yer = null; try { yer = JSON.parse(window.sessionStorage.getItem(YER) || 'null'); window.sessionStorage.removeItem(YER); } catch (e) { yer = null; }
+  if (yer && yer.y > 0) (function () {
+    var tamam = false;
+    function koy() {
+      var t0 = Date.now(), oturdu = 0, karisti = false;
+      function dur() { karisti = true; }
+      ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (t) { window.addEventListener(t, dur, { capture: true, passive: true, once: true }); });
+      (function adim() {
+        var su = Date.now();
+        if (tamam || karisti) return;
+        if (su - t0 > 8000) { if (!oturdu && yer.a === yerAdi()) window.scrollTo(0, Math.min(yer.y, Math.max(0, document.documentElement.scrollHeight - window.innerHeight))); return; }      // açılmış bölümler kapandıysa sayfa kısadır: en yakın yere inilir
+        if (oturdu && su - oturdu > 1500) { tamam = true; return; }
+        if (yer.a === yerAdi() && document.documentElement.scrollHeight - window.innerHeight >= yer.y - 2) {
+          if (Math.abs(window.scrollY - yer.y) > 2) window.scrollTo(0, yer.y);
+          if (!oturdu) oturdu = su;
+        }
+        setTimeout(adim, 60);
+      })();
+    }
+    koy();
+    /* Şifre ya da açılış yüzünden içerik geç çizildiyse bir kez daha (yalnız ilk 2 dakikada). */
+    var bas = Date.now(), birak = CM.olay && CM.olay.dinle ? CM.olay.dinle('acilis-bitti', function () { if (birak) birak(); if (!tamam && Date.now() - bas < 120000) koy(); }) : null;
+  })();
+  /* Yeni sürüm bekliyorsa ve güvenliyse hemen yeniler (true). Kabuk, kodu sonradan inen ekranı açarken çağırır: eski sayfaya yeni dosya karışmaz. */
+  function simdi() { return !!bekleyen && !!navigator.serviceWorker.controller && !izliyor() && !kilitAcik() && guvenli() && yenile(true); }
+  CM.otoGuncel = { denetle: denetle, simdi: simdi, bekliyor: function () { return !!bekleyen; }, _guvenli: guvenli, _uygunAn: uygunAn };
 })();

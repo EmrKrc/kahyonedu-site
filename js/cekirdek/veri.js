@@ -855,7 +855,6 @@
     } catch (e) { return []; }
     if (!varMi) return [];
     islemler = eskiCevir(eskiOku, bellek);
-    eskiSil();
     return islemler;
   }
   /* oku(ad): cm_<ad> değeri. Hedefte olmayan profil, günler ve dinlenme eklenir → yazılacak işlemler */
@@ -1005,8 +1004,12 @@
         if (!V.oncedenVar) hizli.koy('depoYok', 1);
         db = null; V.kalici = false; bellek = {};
       }).then(function () { kanalKur(); return tasiUygula(); }).then(function () {        // kanal önce: soru ekrandayken başka sekmede yazılan görülsün
-        var goc = !aktifId || aktifId === TEMEL_ID ? eskiGoc() : [];
-        if (goc.length) yaz(goc);
+        /* Eski kopya ancak yeni depoya yazıldığı GÖRÜLÜNCE silinir (22.12): depo açılamadıysa ya da cihaz doluysa günler eski yerinde durur, sonraki açılışta yeniden alınır. */
+        if (!aktifId || aktifId === TEMEL_ID) {
+          var goc = eskiGoc();
+          if (goc.length) yaz(goc).then(function (tamam) { if (tamam) eskiSil(); });
+          else if (V.kalici) eskiSil();
+        }
         if (V.tasima) setTimeout(tasiBildir, 1800);
         try {
           if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(function (v) { V.kaliciIzin = !!v; }, function () { });
