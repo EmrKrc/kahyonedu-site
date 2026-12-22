@@ -13,6 +13,9 @@
   var NEDEN = [['bilgi', 'Bilgi eksiği'], ['kavram', 'Kavram karıştı'], ['islem', 'İşlem hatası'], ['dikkat', 'Dikkat / okuma'], ['sure', 'Süre yetmedi'], ['tahmin', 'Tahmin']];
   var NEDEN_ACIKLAMA = { bilgi: 'Konuyu bilmiyordum ya da eksik biliyordum', dikkat: 'Biliyordum; soruyu yanlış okudum ya da yanlış işaretledim', sure: 'Yetişmedi ya da aceleye geldi', islem: 'Yol doğruydu, işlemde hata yaptım', kavram: 'İki kavramı ya da kuralı birbirine karıştırdım', tahmin: 'Bilmeden işaretledim; doğru çıksa bile öğrenmiş sayılmam' };
   var IC_KAYNAK = ['Tekrar testi', 'Kahyon alıştırma soruları'];
+  /* Nedene göre sonraki adım: yazilar/yanlisin-sana-ne-soyluyor sayfasındaki cümlelerle aynıdır; biri değişirse öbürü de değişir. */
+  var NEDEN_ADIM = { bilgi: 'Konuya dön; konuyu yeniden çalış.', kavram: 'İki kavramı yan yana yaz, farkını kendi cümlenle anlat.', islem: 'Soruyu yeniden, yavaş ve adım adım çöz.', dikkat: 'Soru kökünü altını çizerek yeniden oku; “değildir” gibi sözcüklere bak.', sure: 'Süre tutarak benzer soruları çözmeyi dene.', tahmin: 'Doğru çıksa da öğrenilmiş sayma; tekrar listesine ekle.' };
+  takip.nedenAdim = function (k) { return NEDEN_ADIM[k] || ''; };
   takip.NEDEN = NEDEN;
   function nedenAd(k) { for (var i = 0; i < NEDEN.length; i++) if (NEDEN[i][0] === k) return NEDEN[i][1]; return null; }
   takip.nedenAd = nedenAd;
@@ -185,7 +188,7 @@
         el('p', { class: 'ikincil' }, 'Çoğu için hangisi geçerliyse ona dokun; yanlış defterine düşer, sonra not ekleyebilirsin.'),
         el('div', { class: 'secenekler iki', role: 'group', 'aria-label': 'Yanlış nedeni' }, NEDEN.map(function (n, i) {
           return el('button', { type: 'button', class: 'secenek', 'data-ilk-odak': i === 0 ? '' : null, onclick: function () {
-            nedenYaz(t, n[0]).then(function () { p.kapat(); ui.bildir('Yanlış defterine eklendi: ' + n[1].toLocaleLowerCase('tr') + '.'); yenile(); if (takip.kuralTeklifi) takip.sonra(takip.kuralTeklifi); });
+            nedenYaz(t, n[0]).then(function () { p.kapat(); ui.bildir('Yanlış defterine eklendi. ' + NEDEN_ADIM[n[0]]); yenile(); if (takip.kuralTeklifi) takip.sonra(takip.kuralTeklifi); });
           } }, el('span', { class: 'secenek-govde' }, el('b', n[1]), el('small', NEDEN_ACIKLAMA[n[0]])));
         }))],
       eylemler: [{ ad: 'Şimdi değil', tur: 'ikinci' }]

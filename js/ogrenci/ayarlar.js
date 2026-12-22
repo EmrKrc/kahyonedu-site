@@ -66,7 +66,7 @@
         el('span', { class: 'alan-ipucu' }, a.tema === 'kontrast' ? 'Yüksek kontrast açıkken renk görünmez; başka bir temaya geçince uygulanır.' : 'Açık ve koyu temada geçerlidir. Bağlı cihazlarında da aynı olur.')) : null,
       ui.alan('Yazı boyutu', ui.cipSecim({ etiket: 'Yazı boyutu', secili: a.yazi || 'normal', secenekler: [{ deger: 'normal', ad: 'Normal' }, { deger: 'buyuk', ad: 'Büyük' }], degisti: function (v) { if (v) ayarKoy('yazi', v); } })),
       el('div', { class: 'ayar-satir' },
-        el('div', el('span', 'Açılışı kısa göster'), el('small', 'Masanın kuruluşu her açılışta kısa geçer. Kapalıyken günün ilk açılışında tam oynar.')),
+        el('div', el('span', 'Açılışı kısa göster'), el('small', 'Açıkken masanın kuruluşu kısa geçer. Kapalıyken her açılışta tam oynar.')),
         ui.anahtar({ acik: !!a.acilisKisa, etiket: 'Açılışı kısa göster', degisti: function (v) { ayarKoy('acilisKisa', v); } })),
       el('div', { class: 'ayar-satir' },
         el('div', el('span', 'Bütün ekranları her zaman göster'), el('small', 'Kapalıyken menüde temel ekranlar durur; gerisi “Tüm ekranlar”da.')),

@@ -5,9 +5,10 @@
   'use strict';
   var CM = window.CM, V = CM.veri, S = CM.sinav, ui = CM.ui, el = ui.el, T = ui.tarih;
   function doldur() {
-    var b = T.bugun(), yks = CM.ornekKip === 'yks', GUN = 45, i;
+    var b = T.bugun(), yks = CM.ornekKip === 'yks', lgs = CM.ornekKip === 'lgs', GUN = 45, i;
     function g(n) { return T.ekle(b, -n); }
-    var profil = { takmaAd: 'Örnek öğrenci', program: yks ? 'yks' : 'kpss-lisans', alan: yks ? 'say' : null, brans: null, alanTestleri: [], gunlukHedefDk: 120, haftaHedefGun: 5, on8Alti: false, kurulum: g(GUN), hedefNet: {} };
+    var profil = { takmaAd: 'Örnek öğrenci', program: lgs ? 'lgs' : yks ? 'yks' : 'kpss-lisans', alan: yks ? 'say' : null, brans: null, alanTestleri: [], gunlukHedefDk: lgs ? 90 : 120, haftaHedefGun: 5, on8Alti: lgs,   // LGS örneği 18 yaş altıdır: yetişkinlere açık ekranlar örnekte de kapalı
+      kurulum: g(GUN), hedefNet: {} };
     return V.koy('profil', profil).then(function () {
       var a = S.aktif(), D = a.dersler, gunler = {}, testler = [], konular = {}, yanlislar = [], denemeler = [], plan = {}, K = {};
       a.testler.forEach(function (t, j) { if (t.soru) profil.hedefNet[t.kod] = Math.round(t.soru * (j % 2 ? .7 : .75)); });
@@ -15,7 +16,7 @@
       for (i = GUN - 1; i >= 0; i--) {
         var iso = g(i), hg = T.cozumle(iso).getDay();
         if (hg === 0 || i % 11 === 5) continue;                                   // Pazar dinlenme, arada boş gün
-        var d1 = D[i % D.length], d2 = D[(i + 3) % D.length], dk1 = 40 + (i * 7) % 35, dk2 = 25 + (i * 13) % 40;
+        var d1 = D[i % D.length], d2 = D[(i + 3) % D.length], dk1 = lgs ? 25 + (i * 7) % 20 : 40 + (i * 7) % 35, dk2 = lgs ? 15 + (i * 13) % 20 : 25 + (i * 13) % 40;
         if (i === 0) { dk1 = 25; dk2 = 0; }
         gunler[iso] = { dk: dk1 + dk2, oturumlar: [{ ders: d1.kod, dk: dk1, saat: '19:30', kaynak: 'sayac' }].concat(dk2 ? [{ ders: d2.kod, dk: dk2, saat: '20:45', kaynak: 'elle' }] : []) };
         if (i % 2 === 0 && i) {
@@ -29,7 +30,7 @@
         var sonuc = {}; a.testler.forEach(function (t, q) { if (!t.soru) return; var dg = Math.round(t.soru * (.48 + .06 * j + (q % 2 ? .03 : 0))), yn = Math.round((t.soru - dg) * .6); sonuc[t.kod] = { d: dg, y: yn, b: t.soru - dg - yn }; });
         denemeler.push({ id: 'od' + n, tarih: g(n), ad: (j + 1) + '. deneme', oturum: a.oturumlar.length > 1 ? 'tum' : a.oturumlar[0].kod, sonuc: sonuc, not: '', program: profil.program, kural: a.kural });
       });
-      for (i = 1; i <= 6; i++) plan[i] = [{ ders: D[i % D.length].kod, dk: 45, bas: g(GUN) }, { ders: D[(i + 2) % D.length].kod, dk: 30, bas: g(GUN) }];
+      for (i = 1; i <= 6; i++) plan[i] = [{ ders: D[i % D.length].kod, dk: lgs ? 30 : 45, bas: g(GUN) }, { ders: D[(i + 2) % D.length].kod, dk: lgs ? 20 : 30, bas: g(GUN) }];
       plan[0] = [];
       var yaz = { profil: profil, gunler: gunler, testler: testler, konular: konular, yanlislar: yanlislar, denemeler: denemeler, plan: plan,
         dinlenme: { haftaGunleri: [0], tarihler: [] },
@@ -41,11 +42,11 @@
   }
   function serit() {
     if (document.getElementById('ornekSerit')) return;
-    var yks = CM.ornekKip === 'yks';
+    var obur = [['kpss', 'KPSS'], ['yks', 'YKS'], ['lgs', 'LGS']].filter(function (x) { return x[0] !== CM.ornekKip; });
     var s = el('div', { id: 'ornekSerit', class: 'ornek-serit', role: 'region', 'aria-label': 'Örnek masa' },
       el('p', el('b', 'Örnek masa'), el('span', ' Uydurma kayıtlar; yazdıkların kaydedilmez.')),
       el('div', { class: 'ornek-dugmeler' },
-        el('a', { class: 'dugme sade kucuk', href: '?ornek=' + (yks ? 'kpss' : 'yks') }, (yks ? 'KPSS' : 'YKS') + ' örneği'),
+        obur.map(function (x) { return el('a', { class: 'dugme sade kucuk', href: '?ornek=' + x[0], 'aria-label': x[1] + ' örneği' }, x[1], el('span', { class: 'ornek-soz' }, ' örneği')); }),
         ui.dugme('Kendi masamı kur', { tur: 'ana', sinif: 'kucuk', tikla: function () { CM.ornekCik(); } })));
     document.body.insertBefore(s, document.body.firstChild);
     var boy = function () { document.documentElement.style.setProperty('--ornek-boy', s.offsetHeight + 'px'); };

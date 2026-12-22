@@ -284,7 +284,10 @@
     var ders = takip.dersSecim({ secili: k.ders || '', bosAd: 'Ders seç', degisti: function (v) { konu.dersDegisti(v); } });
     /* Teste bağlı kayıtta (yanlış sayısı / tahmin) tür değişmez; öbürlerinde "doğru ama emin değildim" de seçilebilir. */
     var emOlur = !k.test && !k.tahminTest;
-    var neden = ui.cipSecim({ etiket: 'Neden', secenekler: emOlur ? takip.NEDEN.concat([['emin', 'Doğru ama emin değildim']]) : takip.NEDEN, secili: nedenAd(k.neden) || (emOlur && eminMi(k)) ? k.neden : 'bilgi' });
+    var adim = el('p', { class: 'ikincil', 'aria-live': 'polite' });   // seçilen nedenin sonraki adımı
+    function adimYaz(v) { var c = takip.nedenAdim ? takip.nedenAdim(v) : ''; adim.textContent = c; adim.hidden = !c; }
+    var neden = ui.cipSecim({ etiket: 'Neden', secenekler: emOlur ? takip.NEDEN.concat([['emin', 'Doğru ama emin değildim']]) : takip.NEDEN, secili: nedenAd(k.neden) || (emOlur && eminMi(k)) ? k.neden : 'bilgi', degisti: function (v) { adimYaz(v); } });
+    adimYaz(neden.al());
     var not = ui.metinAlani({ deger: k.not || '', satir: 3, en: 300, yer: 'Kısa not: nerede takıldın, doğrusu neydi?' });
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
     var foto = fotoAlani(k, hata);
@@ -315,7 +318,7 @@
     } });
     ui.pencere({
       baslik: yeni ? 'Yanlış ekle' : 'Yanlış kaydını düzelt',
-      icerik: [ui.alan('Ders', ders), ui.alan('Konu (isteğe bağlı)', konu), ui.alan('Neden', neden, emOlur ? { ipucu: 'Doğru yaptın ama emin değildiysen sondakini seç: yanlış sayılmaz, netin değişmez; yalnız yeniden önüne gelir.' } : null), ui.alan('Not (isteğe bağlı)', not), foto.oge, hata],
+      icerik: [ui.alan('Ders', ders), ui.alan('Konu (isteğe bağlı)', konu), ui.alan('Neden', neden, emOlur ? { ipucu: 'Doğru yaptın ama emin değildiysen sondakini seç: yanlış sayılmaz, netin değişmez; yalnız yeniden önüne gelir.' } : null), adim, ui.alan('Not (isteğe bağlı)', not), foto.oge, hata],
       eylemler: eylemler
     });
   };

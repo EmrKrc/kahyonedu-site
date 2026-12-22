@@ -87,7 +87,7 @@
       },
       tekrar: {
         ne: 'Çalıştığın konuları unutmadan önce yeniden önüne getirir.',
-        neden: 'Araya zaman koyarak tekrar etmek bilgiyi kalıcı yapar.',
+        neden: 'Araya zaman koyarak tekrar etmek bilginin kalıcı olmasına yardım eder.',
         nasil: 'Konular ekranında bir konuyu çalıştım diye işaretle; sırası gelince burada çıkar.',
         baglanti: 'Düğmeler yalnız masanın içindeki ekranlara götürür.'
       },

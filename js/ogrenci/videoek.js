@@ -171,7 +171,7 @@
     ui.pencere({
       baslik: 'Kendi sözcüğünle 3 satır',
       icerik: el('div', { class: 'yigin' }, el('p', { class: 'ikincil' }, v.baslik),
-        ui.alan('Aklında ne kaldı?', metin, { ipucu: 'İsteğe bağlı. Videoya bakmadan yazmak, anlatılanı daha kalıcı yapar. Yalnız sen görürsün.' })),
+        ui.alan('Aklında ne kaldı?', metin, { ipucu: 'İsteğe bağlı. Videoya bakmadan yazmak, anlatılanın kalıcı olmasına yardım eder. Yalnız sen görürsün.' })),
       eylemler: [{ ad: 'Vazgeç' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
         var m = temizMetin(metin.value, OZET_EN);
         return degistir(id, function (x) { if (m) x.ozet = m; else delete x.ozet; }).then(function () {

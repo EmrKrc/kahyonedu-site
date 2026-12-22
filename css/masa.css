@@ -687,7 +687,7 @@ body.odak-acik{overflow:hidden}
 .kk-ayar-satir .dugme{min-width:48px;min-height:48px}
 
 /* ---------- Okuma kolaylığı (Ayarlar): body.okuma-harf / body.okuma-satir ---------- */
-body.okuma-harf{letter-spacing:.05em;word-spacing:.12em}
+body.okuma-harf{letter-spacing:.12em;word-spacing:.24em}
 body.okuma-harf :where(button,input,select,textarea,.dugme){letter-spacing:inherit;word-spacing:inherit}
 body.okuma-satir{line-height:1.9}
 body.okuma-satir :where(p,li,small,td,th,label,.ikincil,.satir-alt,.alan-ipucu,.satir-baslik){line-height:1.9}
@@ -1399,6 +1399,7 @@ dialog.ek-kilit::backdrop{background:var(--zemin)}
 @media (max-width:599.98px){.ornek-serit{gap:4px 8px;padding-top:6px;padding-bottom:6px}.ornek-serit p{font-size:.875rem;flex-basis:100%}.ornek-serit .dugme{padding-top:6px;padding-bottom:6px;min-height:44px}}
 html[data-ornek] .ust{top:var(--ornek-boy,0px)}
 @media (min-width:1024px){html[data-ornek] .ust{top:0}html[data-ornek] .yan{top:var(--ornek-boy,0px);height:calc(100vh - var(--ornek-boy,0px));height:calc(100dvh - var(--ornek-boy,0px))}}
+@media (max-width:599.98px){.ornek-soz{display:none}}
 @media print{.ornek-serit{display:none!important}}
 
 /* ───────── açılır kart (20.12, js/cekirdek/acilir.js · CM.acilir.kart) ─────────

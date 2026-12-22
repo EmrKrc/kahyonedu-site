@@ -78,6 +78,21 @@
   function testeGit(k) { return function () { CM.ekran.git('test', { ders: k.ders, konu: k.id || null, kaynak: 'analiz' }); }; }
 
   /* ---------- bu hafta neye bakmalı? (en çok 3, kural tabanlı) ---------- */
+  /* Aynı dersin konularından karışık test: yalnız işlem dersleri; son 14 günde en az üç konusu çalışılmış, son 7 günde deneme yok (deneme zaten karışıktır). */
+  var ISLEM_DERSI = /matematik|geometri|fizik|kimya|biyoloji|fen bil/;
+  function karisik() {
+    var bugun = T.bugun(), esik = T.ekle(bugun, -13), hafta = T.ekle(bugun, -6), G = takip.gecerliKonular(), K = V.al('konular', {}) || {}, son = {}, ders = {}, secilen = null;
+    if ((V.al('denemeler', []) || []).some(function (d) { var g = gunu(d); return g >= hafta && g <= bugun; })) return null;
+    function gor(id, g) { if (G[id] && g >= esik && g <= bugun && (!son[id] || g > son[id])) son[id] = g; }
+    testler().forEach(function (t) { if (t.konu) gor(t.konu, gunu(t)); });
+    Object.keys(K).forEach(function (id) { if (K[id] && K[id].d > 0 && K[id].son) gor(id, String(K[id].son).slice(0, 10)); });
+    Object.keys(son).forEach(function (id) { var k = G[id]; if (ISLEM_DERSI.test(String(k.dersAd || '').toLocaleLowerCase('tr'))) (ders[k.ders] = ders[k.ders] || []).push(id); });
+    Object.keys(ders).forEach(function (kod) { if (ders[kod].length >= 3 && (!secilen || ders[kod].length > ders[secilen].length)) secilen = kod; });
+    if (!secilen) return null;
+    var uc = ders[secilen].sort(function (a, b) { return son[a] < son[b] ? 1 : son[a] > son[b] ? -1 : 0; }).slice(0, 3).map(function (id) { return G[id]; });
+    return { baslik: 'Üç konudan karışık bir test çöz', neden: uc[0].dersAd + ' · ' + uc.map(function (k) { return k.ad; }).join(', ') + '. Sınavda sorular konu adıyla gelmez.',
+      eylemler: [['Test kaydı gir', 'test', function () { CM.ekran.git('test', { ders: secilen, kaynak: 'analiz' }); }]] };
+  }
   function oneriler(konular) {
     var O = [], bugun = T.bugun();
     var onc = konular.filter(function (k) { return k.durum === 'oncelikli'; });
@@ -88,7 +103,7 @@
     }
     var tb = takip.tekrarBugun ? takip.tekrarBugun() : null;
     if (tb && tb.toplam && !tb.dinlenme) {
-      O.push({ baslik: tb.toplam + ' konunun tekrar zamanı geldi', neden: 'Çalıştığın konular unutulmaya başlamadan kısa bir bakış onları kalıcı yapar. Bugün öne çıkan: ' + tb.liste.slice(0, 2).map(function (x) { return x.ad; }).join(', ') + '.',
+      O.push({ baslik: tb.toplam + ' konunun tekrar zamanı geldi', neden: 'Çalıştığın konular unutulmaya başlamadan kısa bir bakış onların kalıcı olmasına yardım eder. Bugün öne çıkan: ' + tb.liste.slice(0, 2).map(function (x) { return x.ad; }).join(', ') + '.',
         eylemler: [['Tekrara git', 'tekrar', function () { CM.ekran.git('tekrar'); }]] });
     }
     var nd = { dikkat: 0, hepsi: 0 }, esik = T.ekle(bugun, -(PENCERE - 1));
@@ -114,6 +129,7 @@
       if (az) O.push({ baslik: az.ad + ' için ' + az.eksik + ' soru daha', neden: az.dersAd + ' · son 30 günde ' + az.soru + ' soru kaydın var. ' + ESIK + ' soruya ulaşınca bu konuyu değerlendirebiliriz.',
         eylemler: [['Test kaydı gir', 'test', testeGit(az)]] });
     }
+    if (O.length < 3) { var ks = karisik(); if (ks) O.push(ks); }
     return O.slice(0, 3);
   }
   function oneriKart(O) {

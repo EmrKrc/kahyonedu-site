@@ -475,19 +475,6 @@
     }
     return n >= hedefGun;
   }
-  function duzenHesapla() {
-    var gunler = V.al('gunler', {}) || {}, anahtarlar = Object.keys(gunler).filter(function (k) { return gunler[k] && gunler[k].dk > 0; }).sort();
-    var hb = T.haftaBasi(T.bugun()), hedefGun = haftaHedefGun(), o = { suren: 0, enUzun: 0, buHaftaTamam: haftaTamam(hb, hedefGun) };
-    if (!anahtarlar.length) return o;
-    var ilk = T.haftaBasi(anahtarlar[0]), h = ilk, seri = 0, sinir = 0;
-    while (h < hb && sinir++ < 520) {
-      if (haftaTamam(h, hedefGun)) { seri++; if (seri > o.enUzun) o.enUzun = seri; } else seri = 0;
-      h = T.ekle(h, 7);
-    }
-    o.suren = seri + (o.buHaftaTamam ? 1 : 0);
-    if (o.suren > o.enUzun) o.enUzun = o.suren;
-    return o;
-  }
   function haftaKart() {
     var bugun = T.bugun(), hedef = hedefDk(), gunler = [], enCok = hedef, i;
     // Günün türü (GİDİŞAT): o günün kendi hedefi tutturulduysa gün "hedef tamam" çizilir (Bugün kartıyla aynı ölçü).
@@ -504,22 +491,19 @@
         el('span', { class: 'gun7-cubuk' }, el('i', { style: { height: (dinBos ? 0 : Math.max(g.dk ? 6 : 0, Math.round(g.dk / enCok * 100))) + '%' } })),
         el('span', g.iso === bugun ? 'Bugün' : T.gunAd(g.iso, true)));
     }));
-    var hb = T.haftaBasi(bugun), hafta = S.haftaDk(hb), hedefGun = haftaHedefGun(), d = duzenHesapla();
+    var hb = T.haftaBasi(bugun), hafta = S.haftaDk(hb), hedefGun = haftaHedefGun();
     var noktalar = el('div', { class: 'duzen-noktalar', 'aria-hidden': 'true' });
     for (i = 0; i < 7; i++) { var gi = T.ekle(hb, i); noktalar.appendChild(el('i', { class: hafta.gunler[i] > 0 ? 'dolu' : (S.dinlenmeMi(gi) ? 'din' : null) })); }
     var cumle;
     if (!hafta.calisilanGun) cumle = 'Bu hafta henüz kayıt yok. Hafta Pazartesi başlar; hedefin haftada ' + hedefGun + ' gün.';
-    else cumle = 'Bu hafta ' + hafta.calisilanGun + ' gün çalıştın, toplam ' + T.dkYaz(hafta.toplam) + '.' + (d.buHaftaTamam ? ' Haftalık hedefin (' + hedefGun + ' gün) tamam.' : ' Hedefin haftada ' + hedefGun + ' gün.');
-    var ek = [];
-    if (d.suren >= 2) ek.push(d.suren + ' haftadır düzenin sürüyor.');
-    if (d.enUzun >= 2 && d.enUzun > d.suren) ek.push('En uzun düzenin ' + d.enUzun + ' hafta.');
+    else cumle = 'Bu hafta ' + hafta.calisilanGun + ' gün çalıştın, toplam ' + T.dkYaz(hafta.toplam) + '.' + (haftaTamam(hb, hedefGun) ? ' Haftalık hedefin (' + hedefGun + ' gün) tamam.' : ' Hedefin haftada ' + hedefGun + ' gün.');
     var disSatir = CM.disders ? CM.disders.haftaSatiri(hb) : null;
     return el('section', { class: 'kart b-hafta', 'aria-label': 'Son 7 gün ve haftalık düzen' },
       ui.baslik('grafik', 'Son 7 gün'),
       cubuklar,
       el('p', { class: 'ikincil' }, 'Bir güne dokun: kayıtlarını gör, düzelt. Kesik çizgili gün dinlenme günüdür.'),
       el('div', { class: 'sira' }, noktalar, el('span', { class: 'ikincil' }, 'Pzt – Paz')),
-      el('p', cumle + (ek.length ? ' ' + ek.join(' ') : '')),
+      el('p', cumle),
       disSatir ? el('p', { class: 'ikincil' }, disSatir) : null);
   }
 

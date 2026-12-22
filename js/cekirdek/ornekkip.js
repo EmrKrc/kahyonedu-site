@@ -1,5 +1,5 @@
 /* Masadayım · örnek masa kipi (madde 13, 20.12). index.html'in İLK betiğidir ve `defer` almaz: başka hiçbir kod çalışmadan önce
-   ?ornek=kpss ya da ?ornek=yks adresinde tarayıcının bütün saklama ve gönderme kapılarını bu sekme için geçici bellekle değiştirir:
+   ?ornek=kpss, ?ornek=yks ya da ?ornek=lgs adresinde tarayıcının bütün saklama ve gönderme kapılarını bu sekme için geçici bellekle değiştirir:
      localStorage · sessionStorage · indexedDB · sekmeler arası kanal · bildirim · masa sunucusuna istek · sendBeacon · kalıcı depolama isteği · önbelleğe kayıt.
    Böylece hangi dosya ne yazarsa yazsın cihazdaki gerçek kayda, sunucuya ya da başka sekmeye ulaşamaz; sayfa kapanınca her şey gider.
    Kapılardan biri değiştirilemezse örnek masa AÇILMAZ, sayfa normal adrese döner. Örnek kayıtlar: js/ogrenci/ornekmasa.js (yalnız bu kipte iner). */
@@ -40,7 +40,7 @@
         open: function (ad) { return kasa.has(ad).then(function (v) { return v ? kasa.open(ad).then(salt) : { match: function () { return Promise.resolve(undefined); }, keys: function () { return Promise.resolve([]); }, put: function () { return Promise.resolve(); }, add: function () { return Promise.resolve(); }, delete: function () { return Promise.resolve(false); } }; }); } });
     }
   } catch (hata) { window.location.replace(window.location.pathname); return; }
-  CM.ornekKip = m[1] === 'yks' ? 'yks' : 'kpss';
+  CM.ornekKip = m[1] === 'yks' || m[1] === 'lgs' ? m[1] : 'kpss';
   /* "Kendi masamı kur": gerçek oturuma yalnız "tanıtımı geçti" işareti konur (tanıtımdaki "Masama geç" ile aynı), sonra normal adres açılır. */
   CM.ornekCik = function () { try { if (gercekOturum) gercekOturum.setItem('cm-tanitim-oturum', '1'); } catch (e) { /* yok say */ } window.location.href = window.location.pathname; };
   document.documentElement.setAttribute('data-ornek', CM.ornekKip);
