@@ -365,7 +365,9 @@
         'Veli için hazırlanan özet yalnız veli sayfasında, öğretmen için hazırlanan özet yalnız öğretmen ekranında açılır. Bağlantıyı elinde bulunduran herkes özeti açabilir; öğrencinizin bağlantısını kimseyle paylaşmayın.',
         'Öğrencinin okulu ve telefonu özetle gelmez; yalnız masasına yazdığı ad gelir.',
         'Özet göndermeyen öğrencinin hiçbir verisi sizde olmaz.',
-        'Veriler yalnız sizin cihazınızda durur. Cihaz değiştirecekseniz öğretmen ekranının “Daha” bölümünden yedek alın; ekran kilidi de oradadır. Kilidin şifresini unutursanız açma kodunuzla hemen, kodunuz yoksa 7 gün bekleyerek yenisini koyarsınız; kayıtlarınız silinmez.'
+        'Veriler yalnız sizin cihazınızda durur. Cihaz değiştirecekseniz öğretmen ekranının “Daha” bölümünden yedek alın; ekran kilidi de oradadır. Kilidin şifresini unutursanız açma kodunuzla hemen, kodunuz yoksa 7 gün bekleyerek yenisini koyarsınız; kayıtlarınız silinmez.',
+        'Cihazı paylaşıyorsanız ekran kilidini kurun; önce yedek alın ve dosyayı kendinize alın, ortak cihazda bırakmayın. Yedek dosyası şifreli değildir. Okulun ortak bilgisayarında kilit yerine işiniz bitince yedeği alıp kayıtları silin.',
+        'Aynı öğrenciden farklı bir adla özet gelirse eklemeden önce “Aynı öğrenci mi?” diye sorulur. “Hayır, başka biri” derseniz özet eklenmez; aynı masayı iki kişi kullanıyorsa her biri kendi profilini açmalıdır.'
       ] },
       { ad: 'Mesajlaşma neden yok?', m: [
         'Mesajlaşma ve kurum paneli bilinçli olarak yoktur.',

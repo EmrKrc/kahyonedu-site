@@ -1054,6 +1054,36 @@
       ]
     },
     {
+      "kod": "ogr-ortak",
+      "kime": [
+        "ogretmen"
+      ],
+      "ana": false,
+      "baslik": "Cihazı paylaşıyorum",
+      "esAnlam": [
+        "ortak cihaz",
+        "okul bilgisayarı",
+        "başkası kullanıyor",
+        "kilit",
+        "yedek",
+        "paylaşmak"
+      ],
+      "adimlar": [
+        {
+          "metin": "Kendi cihazınızsa: önce yedek alın, dosyayı kendinize alın; sonra ekran kilidini kurun.",
+          "ekran": "ogretmen",
+          "param": "arac",
+          "hedef": "Yedek dosyası indir"
+        },
+        {
+          "metin": "Okulun ortak bilgisayarında kilit yerine: işiniz bitince yedeği alın, kayıtları silin.",
+          "ekran": "ogretmen",
+          "param": "arac",
+          "hedef": "Tüm öğretmen verisini sil"
+        }
+      ]
+    },
+    {
       "kod": "ogr-sifre",
       "kime": [
         "ogretmen"

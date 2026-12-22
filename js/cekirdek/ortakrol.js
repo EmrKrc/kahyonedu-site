@@ -4,7 +4,7 @@
      iosSor({rol, baglanti, burada}) → bool    "Bu özeti sakla" / "Sınıfa ekle"den önce: özet uygulamaya nasıl geçer? true: pencere açıldı (çağıran beklemeli);
                                                false: soru gerekmedi (çağıran bugünkü gibi kaydeder). rol: 'veli' | 'ogretmen' · baglanti: özetin tam bağlantısı (metin ya da işlev)
                                                · burada(): "Şimdilik burada sakla" seçilince çağrılır.
-     ek(kol, iz) → {al, koy, degistir, kisiSil, sil, artik, temizle}
+     ek(kol, iz, izBos) → {al, koy, degistir, kisiSil, sil, artik, temizle}
                                                Yeni alanların ayrı koleksiyonu (22.12 kararı): kol 'veli_ek' | 'ogr_ek'; iz 'veli_ayar' | 'ogr_ayar'. Aşağıda.
      dosyaVer(ad, metin, tur) → Promise<'paylasildi'|'indirildi'|'vazgecildi'>
                                                Dosyayı paylaşma penceresiyle verir (kişi kendi e-postasını, bulut klasörünü, belleğini seçer); desteklenmiyorsa indirir.
@@ -15,7 +15,7 @@
                                                onay: az önceki kaydın onay cümlesi (ör. "Özet bu cihaza kaydedildi."); pencerenin ilk satırında yazılır, çünkü
                                                pencere açılınca arkadaki bildirim şeridi okunamaz. "Geri al" şeridi dururken bu soru AÇILMAZ (çağıran açmaz).
      adFarkli(onceki, yeni) → bool             İki ad da dolu ve gerçekten farklı mı (harf büyüklüğü ve boşluk farkı sayılmaz)?
-     adSor({rol, onceki, yeni}) → Promise<true|false|null>
+     adSor({rol, onceki, yeni, cumle?}) → Promise<true|false|null>   (cumle: adlar yerine yazılacak cümle; öğretmende "Adları gizle" açıkken)
                                                "Aynı çocuğunuz mu?" true: aynı kişi (kaydet) · false: başka biri (kaydetme; açıklama gösterildi) · null: yanıtsız kapatıldı.
    iPhone'da ana ekrandaki uygulamanın kaydı Safari'dekinden AYRIDIR (kayitkoru.js). Bu yüzden özet Safari'de saklanmadan önce uygulamaya geçirme yolu gösterilir.
    Yanıt cihaz geneli küçük bir işarette durur: localStorage 'cm2_ios_kurulu' = '1'. Kayıt değildir; yedeğe, eşitlemeye ve taşımaya girmez.
@@ -123,7 +123,8 @@
      yazabilir ve yeni alanı siler. Eski sürümün hiç yazmadığı ayrı koleksiyona konur. Biçim: kişi kimliğiyle anahtarlı nesne
         { _iz: 1, <kisi>: { alan: değer, … } }      kisi: '_veli' (velinin kendisi) · '_ogr' (öğretmenin kendisi) · öğrencinin kimliği
      Önek veli_ / ogr_ olduğu için öğrencinin "Tüm verimi sil"i, ilk profil silme ve eşitleme dokunmaz; yedeğe ve "hepsini sil"e sayfa kodu ekler.
-     iz: eski sürümün "hepsini sil"de sildiği koleksiyon. Ek kayıt yazılırken iz koleksiyonu yoksa boş nesneyle açılır. Sonradan ek kayıt durduğu hâlde
+     iz: eski sürümün "hepsini sil"de sildiği koleksiyon. Ek kayıt yazılırken iz koleksiyonu yoksa boş değerle açılır (izBos; verilmezse boş nesne.
+     Öğretmende iz `ogr_siniflar`dır, boş değeri boş dizidir: eski öğretmen kodu "hepsini sil"de yalnız onu siler). Sonradan ek kayıt durduğu hâlde
      iz koleksiyonu yoksa eski sürümlü bir sekme bütün kayıtları silmiştir: artik() true döner, temizle() ek kaydı da siler (silinen geri gelmez).
      Yazım, bellekteki kopyaya değil DEPODAKİ hâle bakar ve ek kayıt ile iz koleksiyonunu TEK işlemde yazar (V.depodaDegistir): iletisi ulaşmamış
      (bayat) sekme, öbür sekmenin yazdığı ayarı boş nesneyle ezmez, öbür sekmenin ek kaydını da silmez; iz yazılamazsa ek kayıt da yazılmaz.
@@ -131,7 +132,8 @@
      açılır; artik() bunu ayırt edemez ve ek kayıt (velinin kendi adımları, sorunun sorulduğu gün) yerinde kalır. Kesin ayırmanın yolu iz koleksiyonuna
      işaret koymaktır; o da bayat eski sekmenin işareti düşürüp sağlam ek kaydı sildirmesi demektir (kayıp daha ağır). Bu yüzden işaret konmadı. */
   function nesneMi(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
-  O.ek = function (kol, iz) {
+  O.ek = function (kol, iz, izBos) {
+    function bos() { return izBos === undefined ? {} : JSON.parse(JSON.stringify(izBos)); }
     function hepsi() { var e = V.al(kol, null); return nesneMi(e) ? e : null; }
     function kisi(k) { var e = hepsi(), x = e ? e[k] : null; return nesneMi(x) ? x : null; }
     var depoda = typeof V.depodaDegistir === 'function';   // yoksa (önbellekte eski veri.js) bellekteki kopyayla yazılır
@@ -149,10 +151,10 @@
         }
         if (depoda) return V.depodaDegistir(iz ? [kol, iz] : [kol], function (D) {
           var L = [[kol, uygula(D[kol])]];
-          if (iz && D[iz] === undefined) L.push([iz, {}]);
+          if (iz && D[iz] === undefined) L.push([iz, bos()]);
           return L;
         });
-        var izSoz = iz && V.al(iz, undefined) === undefined ? V.koy(iz, {}) : Promise.resolve(true);
+        var izSoz = iz && V.al(iz, undefined) === undefined ? V.koy(iz, bos()) : Promise.resolve(true);
         return izSoz.then(function (izTamam) {
           if (izTamam === false && V.kalici) return false;   // iz yazılamadı: ek kayıt da yazılmaz (yoksa sonraki açılışta artık sayılıp silinirdi)
           return V.degistir(kol, uygula, {});
@@ -245,19 +247,25 @@
           el('p', el('b', 'Yedek dosyası şifreli değildir; bu cihazı kullanan herkes açabilir.'), ' Dosyayı kendi belleğinize ya da kendinize alın, sonra buradan silin.')],
         eylemler: [{ ad: 'Şimdi değil', tur: 'sade', tikla: function () { A.kapat(); } }, { ad: 'Yedeksiz kilit kur', tikla: yedeksiz }, { ad: 'Yedek al ve kilit kur', tur: 'ana', tikla: function () { ver(aldinizMi); } }] });
     }
-    function okul() {
+    /* Okulun ortak bilgisayarı: kilit önerilmez. "Yedeği al"ın sonucu pencerenin içinde yazar (arkadaki bildirim şeridi okunamaz). */
+    var OKUL_SONUC = { paylasildi: 'Yedek dosyası verildi. Kendi belleğinizde ya da kendinizde olduğunu görün; sonra buradaki kayıtları silin.',
+      indirildi: 'Yedek dosyası bu bilgisayarın İndirilenler klasörüne indi. Kendi belleğinize alın, sonra oradan da silin.',
+      vazgecildi: 'Paylaşma penceresi kapandı; yedek dosyası alınmadı.',
+      alinamadi: 'Kayıtlarınız şu an açılamadı; alınacak yedek eksik olurdu. Sayfayı yenileyip yeniden deneyin.' };
+    function okul(sonuc) {
       A.goster({ baslik: 'Okulun bilgisayarında kayıt bırakmayın',
-        icerik: [el('p', 'İşiniz bitince yedeği kendi belleğinize alın ve “Tüm öğretmen verisini sil” ile buradaki kayıtları silin. Kendi cihazınızda yedekten geri yüklersiniz.')],
+        icerik: [el('p', 'İşiniz bitince yedeği kendi belleğinize alın ve “Tüm öğretmen verisini sil” ile buradaki kayıtları silin. Kendi cihazınızda yedekten geri yüklersiniz.'),
+          typeof sonuc === 'string' && OKUL_SONUC[sonuc] ? el('p', { role: 'status' }, el('b', OKUL_SONUC[sonuc])) : null],
         eylemler: [{ ad: 'Şimdi değil', tur: 'sade', tikla: function () { A.kapat(); } },
           { ad: 'Tüm öğretmen verisini sil', tikla: function () { A.kapat(); if (s.okul && s.okul.sil) setTimeout(s.okul.sil, 120); } },
-          { ad: 'Yedeği al', tur: 'ana', tikla: function () { if (s.okul && s.okul.yedek) s.okul.yedek(); } }] });
+          { ad: 'Yedeği al', tur: 'ana', tikla: function () { Promise.resolve(s.okul && s.okul.yedek ? s.okul.yedek() : null).then(okul, function () { okul('alinamadi'); }); } }] });
     }
     A.goster({ baslik: 'Bu cihazı başkası da kullanıyor mu?',
       icerik: [typeof s.onay === 'string' && s.onay ? el('p', { role: 'status' }, s.onay) : null, el('p', { class: 'ikincil' }, ogr ? 'Kullanıyorsa öğrencilerinizin özetlerini başkasının görmemesi için ne yapabileceğinizi gösteririz.' : 'Kullanıyorsa sayfayı 4 haneli şifreyle kapatabilirsiniz.')],
       eylemler: ogr
         ? [{ ad: 'Hayır, yalnız ben', tikla: function () { yanit = 'hayir'; A.kapat(); } },
           { ad: 'Evet, kendi cihazım; başkası da kullanıyor', tikla: function () { yanit = 'evet'; onceYedek(); } },
-          { ad: 'Evet, okulun ortak bilgisayarı', tikla: function () { yanit = 'okul'; okul(); } }]
+          { ad: 'Evet, okulun ortak bilgisayarı', tikla: function () { yanit = 'okul'; okul(null); } }]
         : [{ ad: 'Hayır, yalnız ben', tikla: function () { yanit = 'hayir'; A.kapat(); } }, { ad: 'Evet', tikla: function () { yanit = 'evet'; onceYedek(); } }] });
     return A.bitti.then(function () { return yanit; });
   };
@@ -270,12 +278,12 @@
     s = s || {};
     var ogr = s.rol === 'ogretmen', A = akis(), yanit = null;
     A.goster({ baslik: ogr ? 'Aynı öğrenci mi?' : 'Aynı çocuğunuz mu?',
-      icerik: [el('p', 'Bu özette ad “' + String(s.yeni) + '” yazıyor; önceki özetlerde “' + String(s.onceki) + '” idi.')],
+      icerik: [el('p', typeof s.cumle === 'string' && s.cumle ? s.cumle : 'Bu özette ad “' + String(s.yeni) + '” yazıyor; önceki özetlerde “' + String(s.onceki) + '” idi.')],
       eylemler: [{ ad: 'Hayır, başka biri', tikla: function () {
         yanit = false;
-        A.goster({ baslik: 'Bu özet kaydedilmedi',
+        A.goster({ baslik: ogr ? 'Bu özet eklenmedi' : 'Bu özet kaydedilmedi',
           icerik: [el('p', 'Bu masayı iki kişi kullanıyor olabilir. Her biri Masadayım’da kendi profilini açsın; o zaman özeti ayrı bir ' + (ogr ? 'öğrenci' : 'kart') + ' olarak gelir.'),
-            el('p', 'Bu özet kaydedilmedi; kapatana kadar okuyabilirsiniz.')],
+            el('p', ogr ? 'Bu özet sınıfa eklenmedi; öğrencinin önceki özetleri ve adı olduğu gibi duruyor.' : 'Bu özet kaydedilmedi; kapatana kadar okuyabilirsiniz.')],
           eylemler: [{ ad: 'Tamam', tur: 'ana', tikla: function () { A.kapat(); } }] });
       } }, { ad: 'Evet, aynı', tur: 'ana', tikla: function () { yanit = true; A.kapat(); } }] });
     return A.bitti.then(function () { return yanit; });

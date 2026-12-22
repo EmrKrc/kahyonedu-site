@@ -8,7 +8,9 @@
    19.12: "Örnekle gez" (#/ornek…) uydurma bir sınıfı aynı ekranlarla çizer; yazmalar bellekte kalır, cihaza hiçbir şey kaydedilmez.
    Hazır şablonlar koddadır; öğretmenin kendi şablonları yalnız bu cihazın iç kaydında (V.ic 'ogrSablonlar') durur.
    22.12: yeni öğretmen alanları `ogr_ayar`a ve `ogr_siniflar`a KONMAZ (eski sürümün açık sekmesi onları bütün olarak yazar, yeni alanı siler);
-   ayrı koleksiyonda durur: `ogr_ek` = { '.ayar': { adGizle: true } }. '.ayar' öğrenci kimliği olamaz (kimlikte nokta yoktur). Yedeğe girer, "hepsini sil" ile silinir.
+   ayrı koleksiyonda durur: `ogr_ek` = { _iz: 1, '.ayar': { adGizle: true, ortakSoruldu: 'YYYY-AA-GG' } }. '.ayar' öğrenci kimliği olamaz (kimlikte nokta yoktur).
+   Yedeğe girer, "hepsini sil" ile silinir. Yazım ortak işlevden geçer (ortakrol.js `ek`; iz koleksiyonu `ogr_siniflar`): eski sürümlü sekme bütün öğretmen
+   kayıtlarını silerse (yalnız `ogr_siniflar`ı siler) geride kalan ek kayıt açılışta silinir; silinen geri gelmez.
    Bağlantıdan gelen veri güvenilmezdir: yalnız CM.paylasim.coz() çıktısı kullanılır, ekrana yalnız metin olarak yazılır. */
 (function () {
   'use strict';
@@ -18,6 +20,7 @@
   var kap = null, sonRota = '', siralama = 'ad', bekleyen = null;
   var ornekL = null;   // örnek modundaki sınıf listesi (yalnız bellekte)
   var EK = 'ogr_ek', EK_AYAR = '.ayar', gizliOrnek = false;
+  var EKK = CM.ortakRol && CM.ortakRol.ek ? CM.ortakRol.ek(EK, KOL, []) : null;   // yoksa (önbellekte eski dosyalar) yalnız "Adları gizle" eski yoldan yazılır; yeni alanlar yazılmaz
   /* Ortak ekran kilidi (kilit.js): öğretmen ekranının kendi anahtarıyla. */
   CM.ogrKilit = CM.ekranKilit ? CM.ekranKilit({ kimlik: '_ogr', K: V.kisi.ozelKilit, yer: 'Öğretmen ekranı',
     kayitlar: 'bütün öğretmen kayıtlarınız (sınıflar, öğrenci özetleri, notlar, ek çalışma listeleri)', kayitKisa: 'öğretmen kayıtları',
@@ -45,6 +48,7 @@
   /* "Adları gizle": açıkken ekranda, kopyada ve yazdırmada ad yerine sınıftaki sırası yazar ("Öğrenci 3"). Kayıt değişmez; yedek dosyası adları taşımayı sürdürür. */
   function ekAyar(k) { var e = V.al(EK, null), a = e && typeof e === 'object' && !Array.isArray(e) ? e[EK_AYAR] : null; return a && typeof a === 'object' ? a[k] : undefined; }
   function ekAyarYaz(k, v) {
+    if (EKK) return EKK.koy(EK_AYAR, k, v);
     return V.degistir(EK, function (e) {
       if (!e || typeof e !== 'object' || Array.isArray(e)) e = {};
       if (!e[EK_AYAR] || typeof e[EK_AYAR] !== 'object') e[EK_AYAR] = {};
@@ -179,7 +183,10 @@
         x.durum = ozetIsle(deneme, x.ozet);
         if (x.sec === undefined) x.sec = true;
         var g = gm[x.ozet.k];
-        if (!g) { g = gm[x.ozet.k] = { ogeler: [], yeni: false, ekle: 0, farkli: false }; gruplar.push(g); }
+        if (!g) { g = gm[x.ozet.k] = { ogeler: [], yeni: false, ekle: 0, farkli: false, ad: null }; gruplar.push(g); }
+        /* Ad değişti (P13): aynı kimlikle gelen özette ad, öğrencinin kayıtlı son adından farklıysa işaretlenir; "Ekle"de her öğrenci için bir kez sorulur. */
+        var eskiO = ogrBul(s, x.ozet.k);
+        if (OR && OR.adFarkli && OR.adSor && eskiO && x.durum !== 'var' && x.durum !== 'sigmadi' && OR.adFarkli(eskiO.takmaAd, x.ozet.a)) g.ad = { o: eskiO, onceki: eskiO.takmaAd, yeni: x.ozet.a };
         g.ogeler.push(x);
         if (x.durum === 'yeni') g.yeni = true;
         if (x.durum === 'var') varSay++; else if (x.durum !== 'sigmadi') g.ekle++;
@@ -204,6 +211,7 @@
               el('span', { class: 'satir-baslik' }, gelenAd(s, son)),
               el('span', { class: 'satir-alt' }, n === 1 ? haftaAd(son.hb) + ' · gönderim ' + T.trTarih(utGun(son)) : n + ' özet: ' + haftaAd(ilk.hb) + ' ile ' + haftaAd(son.hb) + ' arası'),
               el('span', { class: 'sira' }, ui.rozet(durum[0], durum[1]),
+                g.ad ? ui.rozet('ad değişmiş', 'sari') : null,
                 n > EN_COK_OZET ? ui.rozet('son iki yıl saklanır') : null,
                 g.farkli ? ui.rozet('farklı sınav: ' + programAd(g.farkli), 'sari') : null))));
         })));
@@ -225,10 +233,40 @@
           })),
           ikincil('Öğrenciden bağlantıyı baştan kopyalayıp yeniden göndermesini isteyebilirsiniz.')));
       }
+      if (gruplar.some(function (g) { return g.ad; })) govde.appendChild(ui.bilgi('“Ad değişmiş” yazan özetlerde ad, öğrencinin önceki özetlerindekinden farklı. Eklemeden önce her biri için “Aynı öğrenci mi?” diye sorulur; yanıtlamadığınız özet eklenmez.'));
       govde.appendChild(ikincil('Yalnız size kendi isteğiyle bağlantı gönderen öğrencileri ekleyin; onay vermeyen öğrenci eklenmez.'));
+      sonGruplar = gruplar;
       dugmeYaz();
     }
-    function secilenler() { return gecerli.filter(function (x) { return x.sec && x.durum !== 'var' && x.durum !== 'sigmadi'; }); }
+    function secilenler() { return gecerli.filter(function (x) { return x.sec && !x.adRed && x.durum !== 'var' && x.durum !== 'sigmadi'; }); }
+    /* Adı değişen ve eklenmek üzere seçili öğrenciler: sırayla sorulur. "Evet, aynı" → eklenir, ad güncellenir. "Hayır, başka biri" ya da yanıtsız → o öğrencinin özetleri eklenmez. */
+    function adSorulacak() { return sonGruplar.filter(function (g) { return g.ad && g.ogeler.some(function (x) { return x.sec && x.durum !== 'var' && x.durum !== 'sigmadi'; }); }); }
+    function adSirayla(G, i, bitti) {
+      if (i >= G.length) { bitti(); return; }
+      var a = G[i].ad;
+      OR.adSor({ rol: 'ogretmen', onceki: a.onceki, yeni: a.yeni, cumle: adGizli() ? '“' + gorunenAd(a.o) + '” için gelen özette ad, önceki özetlerindekinden farklı yazılmış.' : '' }).then(function (ayni) {
+        if (ayni !== true) { G[i].ogeler.forEach(function (x) { x.adRed = true; }); adRed++; }
+        setTimeout(function () { adSirayla(G, i + 1, bitti); }, 120);
+      });
+    }
+    function ekleBitir() {
+      var s = sinifBul(secili), say = { yeni: 0, hafta: 0, guncel: 0, 'var': 0, sigmadi: 0 }, cikan = 0;
+      if (!s) return Promise.resolve();
+      secilenler().forEach(function (x) { ozetIsle.dusen = null; var d = ozetIsle(s, x.ozet); say[d]++; if (ozetIsle.dusen && d !== 'sigmadi') cikan++; });
+      var n = say.yeni + say.hafta + say.guncel, redSoz = adRed ? ' Adı değişen ' + adRed + ' öğrencinin özeti eklenmedi.' : '';
+      if (!n) { if (adRed) sonra(function () { ui.bildir('Özet eklenmedi.' + redSoz); }); return Promise.resolve(); }
+      return yaz().then(function () {
+        var parca = [];
+        if (say.yeni) parca.push(say.yeni + ' yeni öğrenci');
+        if (say.hafta) parca.push(say.hafta + ' yeni hafta');
+        if (say.guncel) parca.push(say.guncel + ' güncelleme');
+        sonra(function () {
+          var soz = n + ' özet eklendi' + (parca.length ? ': ' + parca.join(', ') : '') + '.' + redSoz + (cikan ? ' İki yıldan eski ' + cikan + ' hafta listeden çıktı; önceden aldığınız yedekte durur.' : '') + (hatali.length ? ' ' + hatali.length + ' bağlantı okunamadı.' : '');
+          git(s.id);
+          if (!ortakSor(soz)) ui.bildir(soz);
+        });
+      });
+    }
     /* Eklenecek özet kalmadıysa çıkmaz olmaz: zaten ekli özetin öğrencisi (birden çoksa sınıf) açılır. */
     function acilacak() {
       var s = sinifBul(secili), gorulen = {}, L = [];
@@ -243,25 +281,15 @@
         tekSinif.appendChild(el('b', L[0].ad)); tekSinif.appendChild(document.createTextNode(n ? ' sınıfına eklenecek.' : ' sınıfında zaten var.'));
       }
     }
-    var tekSinif = gecerli.length && !secim ? el('p') : null;
+    var tekSinif = gecerli.length && !secim ? el('p') : null, OR = CM.ortakRol, sonGruplar = [], adRed = 0;
     var p = ui.pencere({
       baslik: ogeler.length === 1 ? 'Gelen özet' : 'Gelen özetler', genis: true,
       icerik: [!gecerli.length ? null : secim ? ui.alan('Hangi sınıfa eklensin?', secim) : tekSinif, govde],
       eylemler: [{ ad: 'Vazgeç' }, { ad: 'Ekle', tur: 'ana', tikla: function () {
-        var s = sinifBul(secili), say = { yeni: 0, hafta: 0, guncel: 0, 'var': 0, sigmadi: 0 }, cikan = 0, acL = secilenler().length ? [] : acilacak();
+        var s = sinifBul(secili), acL = secilenler().length ? [] : acilacak(), G = adSorulacak();
         if (acL.length) { sonra(function () { if (acL.length === 1) git(s.id, 'o', acL[0]); else git(s.id); }); return; }
-        secilenler().forEach(function (x) { ozetIsle.dusen = null; var d = ozetIsle(s, x.ozet); say[d]++; if (ozetIsle.dusen && d !== 'sigmadi') cikan++; });
-        var n = say.yeni + say.hafta + say.guncel;
-        return yaz().then(function () {
-          var parca = [];
-          if (say.yeni) parca.push(say.yeni + ' yeni öğrenci');
-          if (say.hafta) parca.push(say.hafta + ' yeni hafta');
-          if (say.guncel) parca.push(say.guncel + ' güncelleme');
-          sonra(function () {
-            git(s.id);
-            ui.bildir(n + ' özet eklendi' + (parca.length ? ': ' + parca.join(', ') : '') + '.' + (cikan ? ' İki yıldan eski ' + cikan + ' hafta listeden çıktı; önceden aldığınız yedekte durur.' : '') + (hatali.length ? ' ' + hatali.length + ' bağlantı okunamadı.' : ''));
-          });
-        });
+        if (G.length) { setTimeout(function () { adSirayla(G, 0, ekleBitir); }, 120); return; }   // bu pencere kapanır; sorular sırayla gelir, sonra eklenir (yanıtsız kalan eklenmez)
+        return ekleBitir();
       } }]
     });
     doldur();
@@ -562,9 +590,9 @@
         git(s.id);
         /* Yazma tutmadıysa "eklendi, birikir" denmez. Depo hiç açılmadıysa (gizli pencere) nedeni ve çıkış yolu yazar; yer dolduysa bildirimi ortak katman verir. */
         if (tuttu === false) { if (!V.kalici) ui.bildir(oz ? 'Özet bu pencerede açık duruyor ama saklanamadı; sayfa kapanınca gider. Saklamak için bağlantıyı gizli olmayan bir pencerede açın.' : 'Sınıf bu pencerede açık duruyor ama saklanamadı; sayfa kapanınca gider. Gizli olmayan bir pencerede yeniden oluşturun.', { tur: 'uyari', sure: 0 }); }
-        else if (oz) ui.bildir('Özet “' + s.ad + '” sınıfına eklendi. Sonraki haftalar aynı öğrencinin altında birikir.');
+        else if (oz) { var soz = 'Özet “' + s.ad + '” sınıfına eklendi. Sonraki haftalar aynı öğrencinin altında birikir.'; if (!ortakSor(soz)) ui.bildir(soz); }
         else if (b) onizleme(b, s.id);
-        else duyuruPenceresi(s, true);
+        else duyuruPenceresi(s, true).bitti.then(function () { ortakSor(''); });
       });
       return s;
     });
@@ -572,6 +600,22 @@
   /* iPhone/iPad TARAYICISINDA açılan sınıf, ana ekrandaki uygulamanın sınıfından kopuk olur (kayıtları ayrıdır). Bu tarafta sınıf yokken "Sınıfa ekle"den önce
      özetin uygulamaya nasıl geçeceği gösterilir (ortakrol.js iosSor: "Masadayım ana ekranınızda var mı?"); "Şimdilik burada sakla" bugünkü yolu açar.
      Özet her durumda önce okunur; soru yalnız "Sınıfa ekle"ye basınca gelir. x: {kod, ozet} */
+  /* Ortak cihaz sorusu (P13): ilk gerçek kayıttan sonra, bir kez (var olan kullanıcıya: bir sonraki gerçek kayıtta; ilk açılışta değil). Sorulduğu gün `ogr_ek`te durur.
+     Öğretmende yanıt üçtür; "okulun ortak bilgisayarı" yanıtında kilit ÖNERİLMEZ (kilit kayıtları şifrelemez, yedeği de korumaz): yedeği al, kayıtları sil yolu gösterilir.
+     Kilit zaten kuruluysa sorulmaz. Soru yalnız ekranda başka pencere yokken açılır; açılamadıysa bir sonraki kayıtta yeniden denenir.
+     onay: az önceki kaydın onay cümlesi; soru açılırsa pencerenin ilk satırında, açılamazsa şeritte gösterilir. true dönerse onay cümlesini bu işlev üstlenmiştir. */
+  function ortakSor(onay) {
+    var OR = CM.ortakRol, K = CM.ogrKilit;
+    if (ornekMi() || !EKK || !V.kalici || !K || !K.kur || !OR || !OR.ortakCihazSor || ekAyar('ortakSoruldu') || (V.kisi && V.kisi.ozelKilit && V.kisi.ozelKilit.var())) return false;
+    setTimeout(function () {
+      if (ornekMi() || !liste().length || ui.pencereAcik() || K.kilitliMi() || ekAyar('ortakSoruldu')) { if (onay) ui.bildir(onay); return; }   // sınıf kalmadıysa (bu arada silindi) ek kayıt yazılmaz
+      ekAyarYaz('ortakSoruldu', T.bugun()).then(function (tamam) {
+        if (tamam === false) { if (onay) ui.bildir(onay); return; }
+        OR.ortakCihazSor({ rol: 'ogretmen', onay: onay, yedekVer: yedekVer, kilitKur: function () { K.kur(function () { ciz(); }); }, okul: { yedek: yedekVer, sil: tumunuSilSor } });
+      });
+    }, 200);
+    return true;
+  }
   function ilkEkleSor(x) {
     var OR = CM.ortakRol;
     if (OR && OR.iosSor && x.kod && OR.iosSor({ rol: 'ogretmen', baglanti: function () { return P.baglanti('ogretmen', x.kod); }, burada: function () { ilkEkle(x.ozet); } })) return;
@@ -671,7 +715,7 @@
   }
   function duyuruPenceresi(s, ilk) {
     var uzun = yonergeMetni(s);
-    ui.pencere({
+    return ui.pencere({
       baslik: ilk ? 'Sınıf hazır: öğrencilere nasıl ulaştıracaksınız?' : 'Karekod ve duyuru', genis: true,
       icerik: [
         el('p', 'Metni okulunuzun ya da kursunuzun kullandığı kanaldan iletin ya da kısa hâlini tahtaya yazın.'),
@@ -1564,8 +1608,9 @@
     g.addEventListener('input', function () { b.disabled = g.value.trim().toLocaleUpperCase('tr') !== soz; });
     return p.bitti.then(function (v) { return v === true; });
   }
-  function yedekAl() {
-    if (!V.kalici && V.oncedenVar) { ui.bildir('Kayıtlarınız şu an açılamadı; alacağınız yedek eksik olurdu. Sayfayı yenileyip yeniden deneyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { window.location.reload(); } } }); return; }
+  /* Yedek dosyasının adı ve metni. sessiz: kayıtlar açılamadıysa bildirim göstermeden null döner (soran pencere nedeni kendi içinde yazar). */
+  function yedekMetni(sessiz) {
+    if (!V.kalici && V.oncedenVar) { if (!sessiz) ui.bildir('Kayıtlarınız şu an açılamadı; alacağınız yedek eksik olurdu. Sayfayı yenileyip yeniden deneyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { window.location.reload(); } } }); return null; }
     var y = V.disaAktar();
     y.veri = { ogr_siniflar: kopya(liste()) };     // yalnız öğretmen verisi; aynı cihazdaki öğrenci kayıtları yedeğe girmez
     var sb = sablonlarim(), ay = V.al('ogr_ayar', null);
@@ -1574,7 +1619,21 @@
     var ek = V.al(EK, null);
     if (ek && typeof ek === 'object' && !Array.isArray(ek) && Object.keys(ek).length) y.veri.ogr_ek = kopya(ek);   // ad `ogr_` ile başlar: öğrenci masası bu dosyayı kendi yedeği saymaz
     y.kapsam = 'ogretmen';
-    ui.dosyaIndir('kahyon-ogretmen-yedek-' + T.bugun() + '.json', JSON.stringify(y), 'application/json');
+    return { ad: 'kahyon-ogretmen-yedek-' + T.bugun() + '.json', metin: JSON.stringify(y) };
+  }
+  /* Ortak cihazda yedek (P13): cihaz destekliyorsa dosya paylaşma penceresiyle verilir (kişi kendi e-postasını, bulut klasörünü ya da belleğini seçer; ortak cihazın
+     İndirilenler klasörüne düşmez), desteklemiyorsa iner. Promise<'paylasildi'|'indirildi'|'vazgecildi'|'alinamadi'>; sonucu soran pencere yazar. */
+  function yedekVer() {
+    var d = yedekMetni(true), OR = CM.ortakRol, soz;
+    if (!d) return Promise.resolve('alinamadi');
+    if (OR && OR.dosyaVer) soz = OR.dosyaVer(d.ad, d.metin, 'application/json');
+    else { ui.dosyaIndir(d.ad, d.metin, 'application/json'); soz = Promise.resolve('indirildi'); }
+    return soz.then(function (x) { if (x !== 'vazgecildi') ic('ogrSonYedek', T.bugun()); return x; });
+  }
+  function yedekAl() {
+    var d = yedekMetni();
+    if (!d) return;
+    ui.dosyaIndir(d.ad, d.metin, 'application/json');
     ic('ogrSonYedek', T.bugun());
     ui.bildir('Yedek dosyası indirildi. İçinde öğrenci özetleri var; güvenli bir yerde saklayın.');
     if (liste().length) ciz();
@@ -1655,7 +1714,7 @@
     return r;
   }
   function geriYukle() {
-    ui.dosyaSec({ kabul: '.json,application/json', enCokBayt: 100 * 1024 * 1024 }).then(function (d) {      // 150 öğrencinin iki yılı 14 MB tutar
+    ui.dosyaSec({ kabul: '.json,.txt,application/json,text/plain', enCokBayt: 100 * 1024 * 1024 }).then(function (d) {      // 150 öğrencinin iki yılı 14 MB tutar; .txt: paylaşarak verilen yedek bazı tarayıcılarda bu adla çıkar (ortakrol.js dosyaVer)
       if (!d) return;
       var n, temiz;
       try { n = JSON.parse(d.metin); } catch (e) { ui.bildir('Bu dosya okunamadı; yedek dosyası olduğundan emin olun.', { tur: 'uyari', sure: 0 }); return; }
@@ -1787,12 +1846,7 @@
         ui.kart(ui.baslik('cop', 'Tüm öğretmen verisini sil'),
           el('p', 'Bütün sınıflarınız, öğrenci özetleri, notlarınız ve ek çalışma listeleri bu cihazdan silinir. Geri alınamaz; gerekiyorsa önce yedek alın.'),
           ikincil('Bu cihazda öğrenci olarak tutulan çalışma kayıtları varsa onlara dokunulmaz.'),
-          el('div', { class: 'dugmeler' }, ui.dugme('Tüm öğretmen verisini sil', { tur: 'tehlike', simge: 'cop', tikla: function () {
-            yazarakOnay('Tüm öğretmen verisi silinsin mi?', L.length + ' sınıf ve içindeki bütün öğrenci özetleri bu cihazdan kalıcı olarak silinir.', 'SİL', 'Hepsini sil').then(function (evet) {
-              if (!evet) return;
-              tumunuSil().then(function () { sonra(function () { window.location.hash = '#/'; ciz(); ui.bildir('Tüm öğretmen verisi silindi.'); }); });
-            });
-          } })))].filter(Boolean)));
+          el('div', { class: 'dugmeler' }, ui.dugme('Tüm öğretmen verisini sil', { tur: 'tehlike', simge: 'cop', tikla: tumunuSilSor })))].filter(Boolean)));
     /* Bu sekmenin her kartı açılır kapanır (js/cekirdek/acilir.js); kapalıyken başlığın altında tek satır özet durur. */
     var yedekVar = !!(sonYedek && T.gecerli(sonYedek)), O = {
       'Bu sınıf': ['sinif', s.ad + ' · ' + programAd(s.program)], 'Sınıflarınız': ['siniflar', L.length + ' sınıf'],
@@ -1807,6 +1861,12 @@
 
   /* ================= başlangıç ================= */
   function ilkAc(f) { if (CM.ogrKilit) CM.ogrKilit.acilinca(f); else f(); }
+  function tumunuSilSor() {
+    yazarakOnay('Tüm öğretmen verisi silinsin mi?', liste().length + ' sınıf ve içindeki bütün öğrenci özetleri bu cihazdan kalıcı olarak silinir.', 'SİL', 'Hepsini sil').then(function (evet) {
+      if (!evet) return;
+      tumunuSil().then(function () { sonra(function () { window.location.hash = '#/'; ciz(); ui.bildir('Tüm öğretmen verisi silindi.'); }); });
+    });
+  }
   function tumunuSil() { return Promise.all([V.koy(KOL, undefined), V.koy('ogr_ayar', undefined), V.koy(EK, undefined)]).then(function () { gizliOrnek = false; ic('ogrSonYedek', null); ic('ogrIlkKayit', null); ic('ogrYedekErtele', null); ic(SABLON_KOL, null); renkUygula(); }); }
   CM.otoEngel = function () { return !!bekleyen || !!V.sonHata || CM.ornekKip === true || /^#\/ornek/.test(window.location.hash || ''); };   // sınıf bekleyen özet ya da örnek gezisi varken yenilenmez
   function basla() {
@@ -1830,7 +1890,8 @@
       renkUygula();
       swKur();
       /* Eski sürümün "Tüm öğretmen verisini sil"i `ogr_ek`i bilmez: sınıf kalmadıysa geride kalan "Adları gizle" seçimi burada temizlenir (kayıt açılamadıysa dokunulmaz). */
-      if (V.kalici && !ornekMi() && !liste().length && ekAyar('adGizle') !== undefined) ekAyarYaz('adGizle', undefined);
+      if (V.kalici && !ornekMi() && !liste().length && ekAyar('adGizle') !== undefined) { if (EKK && V.al(KOL, undefined) === undefined) EKK.sil(); else ekAyarYaz('adGizle', undefined); }
+      else if (EKK && V.kalici) EKK.temizle();   // `ogr_siniflar` depoda hiç yoksa (eski sürümlü sekme hepsini sildi) ek kaydın tamamı silinir; depoya bakılır, bayat bellekle silinmez
       if (CM.ogrKilit) CM.ogrKilit.baslat();
       ilkAc(function () { gelenOku(); ciz(); });
       if (CM.bekci) CM.bekci.tamam();
@@ -1846,7 +1907,10 @@
         var b = kap.querySelector('h2.ogr-buyuk') || document.getElementById('ogrBaslik');
         if (b && !ui.pencereAcik()) { try { b.setAttribute('tabindex', '-1'); b.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
       });
-      V.dinle(function (ad, bilgi) { if ((ad === KOL && bilgi && bilgi.dis) || ad === '*') { if (!ui.pencereAcik()) ciz(); } });
+      V.dinle(function (ad, bilgi) {
+        if (EKK && V.kalici && bilgi && bilgi.dis && (ad === KOL || ad === '*')) EKK.temizle();   // öbür sekme bütün öğretmen kayıtlarını sildiyse ek kayıt da gider
+        if ((ad === KOL && bilgi && bilgi.dis) || ad === '*') { if (!ui.pencereAcik()) ciz(); }
+      });
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla); else basla();
