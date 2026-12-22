@@ -388,7 +388,7 @@
         'Cihazların bağlıysa yedeğe gerek kalmaz: yeni cihazda “Sınava hazırlanıyorum”a, sonra “Başka cihazımdaki masamı getir”e basar, çıkan karekodu eski cihazınla okutursun. Soru fotoğraflarının küçültülmüş kopyası da gelir (yer sınırına sığanlar).'
       ] },
       { ad: 'İnternet yoksa çalışır mı?', m: [
-        'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. Masanın dosyaları sıkıştırılmış hâliyle toplam yaklaşık 1,5 MB tutar; tarayıcı bunları ilk açılışta, internetsiz açılış için cihaza kaydeder. Yeni bir sürüm yayımlanınca değişen dosyalar arka planda bir kez yeniden iner.',
+        'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. Masanın dosyaları sıkıştırılmış hâliyle toplam yaklaşık 1,7 MB tutar; tarayıcı bunları ilk açılışta, internetsiz açılış için cihaza kaydeder. Yeni bir sürüm yayımlanınca değişen dosyalar arka planda bir kez yeniden iner.',
         'Veri tasarrufu: video oynatıcısı ve kamu ilanlarının güncellenmesi varsayılan olarak yalnız Wi-Fi’da yapılır (Ayarlar › Veri tasarrufu). Tarayıcın bağlantı türünü söylemiyorsa: bilgisayarda sormayız, telefonda ve tablette bir kez sorarız ve “bir daha sorma” dersen hatırlarız (Ayarlar’dan değiştirirsin). Mobil veri görünüyorsa önce sana sorarız; kararı sen verirsin. Sınav, söz ve konu listeleri gibi küçük veri dosyaları ise mobil veride de arka planda güncellenebilir (birkaç yüz KB).',
         'İnternet gerektirenler: videolar, resmî sayfa bağlantıları, kamu ilanlarının güncellenmesi ve bağlantının karşı tarafa gönderilmesi.',
         'Karekod yan yana iki cihaz arasında okutulabilir; karşı cihazın sayfayı açabilmesi için internet gerekebilir.'
