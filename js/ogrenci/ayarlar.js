@@ -259,6 +259,8 @@
             if (doluSimdi) metin = (fark.length ? 'Birleştirildi; yedekten ' + fark.join(', ') + ' eklendi.' : 'Birleştirildi; yedekteki kayıtlar bu cihazda zaten vardı.') + (cift ? ' ' + cift + ' kaydın yedekteki hâli farklıydı; ikisi de duruyor.' : '');
             if ('sayac' in once.veri) veri.sayac = once.veri.sayac; else delete veri.sayac;      // çalışan sayaç bu cihazındır, yedekten başlamaz
           }
+          /* Bağlı cihazlar listesi şu anki bağa aittir: eski dosyadaki liste kopmuş bir cihazı "yeni bağlandı" gösterirdi. */
+          if (bagli) { veri = Object.assign({}, veri); if ('cihazlar' in once.veri) veri.cihazlar = once.veri.cihazlar; else delete veri.cihazlar; }
           return V.iceAktar(dosya(veri), { ustune: true, kapsam: 'ogrenci' });
         }, true).then(function () {
           return V.mektupHaric() !== haricOnce ? ayarKoy('mektupHaric', haricOnce) : null;
@@ -290,6 +292,14 @@
     p.bitti.then(function (v) {
       if (v !== 'devam') return;
       ui.onayla({ baslik: 'Son onay', metin: 'Öğrenci kayıtlarının hepsi kalıcı olarak silinecek; kendi ses ve video dosyaların da. Dosyalar yedeğe girmediği için geri gelmez.', evet: 'Hepsini sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (evet) {
+        /* Yenilenen kodun eski kasası henüz kapanmadıysa önce o kapatılır: eski sır silinirse bir daha kapatılamaz. */
+        if (!evet || !CM.esitle || !CM.esitle.eskiKapat) return evet;
+        var soyle = setTimeout(function () { ui.bildir('Eski kodun kapatılıyor…', { sure: 12000 }); }, 600);
+        return CM.esitle.eskiKapat().then(function (e) {
+          clearTimeout(soyle);
+          return e === 'kapandi' || ui.onayla({ baslik: 'Eski kodun henüz kapanmadı', metin: el('div', { class: 'yigin sik' }, el('p', 'Kodunu yenilemiştin ama eski kod daha kapatılamadı. Şimdi silersen bir daha kapatılamaz: eski kodu bilen bir cihaz, öbür cihazlarındaki kayıtlarını görmeyi sürdürebilir.'), el('p', 'İnternetin açıkken biraz sonra yeniden dene.')), evet: 'Yine de sil', hayir: 'Vazgeç', tehlike: true });
+        });
+      }).then(function (evet) {
         if (!evet) return;
         (CM.esitle && CM.esitle.cihazdanKaldir ? CM.esitle.cihazdanKaldir() : Promise.resolve()).then(function () { return V.ogrenciSil(); }).then(function (t) { return CM.zil && CM.zil.izSil ? CM.zil.izSil(V.kisi.baskaBildirimli()).then(function () { return t; }) : t; }).then(function () {
           try { window.history.replaceState(null, '', window.location.pathname + window.location.search + '#/bugun'); } catch (e) { /* yok say */ }

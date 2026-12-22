@@ -701,7 +701,7 @@
     var gerek = sonGun ? T.gunFark(bugun, sonGun) >= 14 : (T.gecerli(kurGun) && T.gunFark(bugun, kurGun) >= 14);
     if (!gerek) return null;
     return el('section', { class: 'kart sakin b-yedek', 'aria-label': 'Yedek hatırlatması' },
-      ui.baslik('indir', 'Kayıtların yalnız bu cihazda. Yedek al.'),
+      ui.baslik('indir', CM.cihazlar && CM.cihazlar.bagli && CM.cihazlar.bagli() ? 'Yedek alma zamanı' : 'Kayıtların yalnız bu cihazda. Yedek al.'),   // başka cihaz bağlıysa "yalnız bu cihazda" denmez
       el('p', sonGun ? 'Son yedeğin ' + T.trTarih(sonGun, { yil: true }) + ' tarihli. İki haftada bir yedek almak kayıtlarını korur.' : 'Henüz yedek almadın. Bir yedek dosyası indirirsen cihazın değişse de kayıtların kaybolmaz.'),
       el('div', { class: 'dugmeler' },
         ui.dugme('Yedek al', { tur: 'ana', simge: 'indir', tikla: function () { if (CM.yedekAl) CM.yedekAl(); else CM.ekran.git('ayarlar', 'veri'); } }),
@@ -790,6 +790,8 @@
     function k(kod, kol, ciz, ilkHafta, hep) { return { kod: kod, kol: kol, ciz: ciz, ilkHafta: !!ilkHafta, hep: hep || false }; }
     var sinavYakin = function () { var g = null; try { g = CM.sinavHaftasi ? CM.sinavHaftasi.kalan() : null; } catch (e) { g = null; } return g !== null && g !== undefined && (g <= 7 || (CM.sinavHaftasi.son30Var && CM.sinavHaftasi.son30Var())); };
     var T0 = [
+      k('cihaz', 'sol', function () { return CM.cihazlar && CM.cihazlar.bugunKart ? CM.cihazlar.bugunKart() : null; }, false,       // "Masana yeni bir cihaz bağlandı" (cihazlar.js); yalnız sorulacak cihaz varken
+        function () { return !!(CM.cihazlar && CM.cihazlar.bekleyen && CM.cihazlar.bekleyen()); }),
       k('kayitKoru', 'sol', function () {   // iPhone: ana ekrana eklenmemişse kayıtlar silinebilir (kayitkoru.js); yalnız iOS ve ilk gerçek kayıttan sonra
         return CM.kayitKoru ? CM.kayitKoru.kart({ rol: 'ogrenci', yedekAl: CM.yedekAl, gercek: function () {
           return Object.keys(V.al('gunler', {}) || {}).length > 0 || ['testler', 'notlar', 'yanlislar', 'denemeler', 'mektuplar', 'kitaplar'].some(function (a) { return (V.al(a, []) || []).length > 0; }) || Object.keys(V.al('konular', {}) || {}).length > 0;

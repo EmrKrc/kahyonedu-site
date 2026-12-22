@@ -89,7 +89,8 @@
     if (adG) adG.addEventListener('input', function () { hata.textContent = ''; });
     var pen = ui.pencere({
       baslik: o.baslik, kapatilabilir: !o.zorunlu,
-      icerik: [o.not ? (typeof o.not === 'string' ? el('p', o.not) : ui.neden(o.not[0], o.not[1], { ad: o.not[2] })) : null, adG ? ui.alan('Adın', adG, o.zorunlu ? { ipucu: 'Bu cihazda masanın adı olur; paylaştığın özette de görünür.' } : undefined) : null, mev ? ui.alan('Şimdiki şifre', mev) : null, ui.alan(o.mevcut ? 'Yeni şifre (4 rakam)' : 'Şifre (4 rakam)', a), ui.alan('Şifreyi tekrar yaz', b), hata, o.kisa ? null : ui.bilgi(ui.neden(KILIT_NOT, KILIT_AYRINTI), 'uyari')],
+      icerik: [o.not ? (typeof o.not === 'string' ? el('p', o.not) : ui.neden(o.not[0], o.not[1], { ad: o.not[2] })) : null, adG ? ui.alan('Adın', adG, o.zorunlu ? { ipucu: 'Bu cihazda masanın adı olur; paylaştığın özette de görünür.' } : undefined) : null, mev ? ui.alan('Şimdiki şifre', mev) : null, ui.alan(o.mevcut ? 'Yeni şifre (4 rakam)' : 'Şifre (4 rakam)', a), ui.alan('Şifreyi tekrar yaz', b), hata, o.kisa ? null : ui.bilgi(ui.neden(KILIT_NOT, KILIT_AYRINTI), 'uyari'),
+        o.ek ? el('div', { class: 'es-ayri' }, el('p', o.ek.metin), el('div', { class: 'dugmeler' }, ui.dugme(o.ek.ad, { tur: 'ikinci', tikla: function () { pen.kapat(o.ek.deger); } }))) : null],
       eylemler: [o.zorunlu ? null : { ad: 'Vazgeç', tur: 'ikinci', deger: false }, o.geri ? { ad: 'Geri', tur: 'ikinci', tikla: function () { o.geri(); return false; } } : null, { ad: o.zorunlu ? 'Masamı aç' : 'Tamam', tur: 'ana', tikla: function () {
         function git() {
           var h = yeniSifreHata(a.value, b.value);
@@ -142,22 +143,31 @@
     var a = K.aktif();
     return !K.var() || !!(a && !a.kilitli);
   }
-  function zorunluKur() {
+  function tanitimaDon() { try { window.location.assign(window.location.pathname + '?tanitim'); } catch (e) { /* yok say */ } }
+  /* getir: yeni cihazda "Başka cihazımdaki masamı getir" (22.12). Aynı pencere, aynı iki bilgi (ad + şifre); sonra karekod penceresi gelir (esitle.js). */
+  function zorunluKur(getir) {
     var a = K.aktif(), bagla = !!(CM.esitle && CM.esitle.bekleyenVar && CM.esitle.bekleyenVar());
+    /* Yeni cihazın karekodu, masası olmayan bir tarayıcıda açıldı (iPhone'da Kamera uygulaması Safari'yi açar; masa ana ekrandaki uygulamadadır).
+       Burada boş bir masa kurdurulmaz; ne yapacağı söylenir. */
+    if (bagla && !K.var() && CM.esitle.verBekliyor && CM.esitle.verBekliyor()) {
+      return ui.pencere({ baslik: 'Bu cihaz henüz bağlı değil', kapatilabilir: false, icerik: [CM.esitle.baskaYerde()], eylemler: [{ ad: 'Tamam', tur: 'ana', tikla: function () { tanitimaDon(); return false; } }] }).bitti;
+    }
     /* İlk kurulumda (henüz hiç profil yokken) Geri: tanıtım sayfasına döner; hiçbir şey kaydedilmemiştir. */
     var ilkKurulum = !K.var() && !bagla;
     return sifreBelirle({ zorunlu: true, kisa: true, ad: (a && a.ad) || '',
-      geri: ilkKurulum ? function () { try { window.location.assign(window.location.pathname + '?tanitim'); } catch (e) { /* yok say */ } } : null,
-      baslik: bagla ? 'Önce bu cihazda masanı kur' : 'Masanı kur',
-      not: bagla ? 'Adını ve 4 haneli bir şifre yaz; sonra diğer cihazındaki masan buraya gelir.' : ['Adını ve 4 haneli bir şifre yaz; masan yalnız senin için açılır.', 'Kayıtların silinmez. Masan kurulunca Ayarlar’dan bir şifre açma kodu al: şifreni unutursan o kodla hemen yenisini koyarsın. Kodun yoksa 7 gün beklersin.', 'Şifremi unutursam'],
+      geri: ilkKurulum && !getir ? tanitimaDon : null,
+      ek: !ilkKurulum || !(CM.esitle && CM.esitle.destek) ? null : getir ? { metin: 'Masan başka bir cihazında değilse:', ad: 'Yeni masa kur', deger: 'yeni' } : { metin: 'Masan başka bir cihazında mı?', ad: 'Başka cihazımdaki masamı getir', deger: 'getir' },
+      baslik: getir ? 'Başka cihazımdaki masamı getir' : bagla ? 'Önce bu cihazda masanı kur' : 'Masanı kur',
+      not: getir ? 'Önce bu cihaz için adını ve 4 haneli bir şifre yaz. Sonra bir karekod çıkar; onu öbür cihazınla okutursun.' : bagla ? 'Adını ve 4 haneli bir şifre yaz; sonra öbür cihazındaki masan buraya gelir.' : ['Adını ve 4 haneli bir şifre yaz; masan yalnız senin için açılır.', 'Kayıtların silinmez. Masan kurulunca Ayarlar’dan bir şifre açma kodu al: şifreni unutursan o kodla hemen yenisini koyarsın. Kodun yoksa 7 gün beklersin.', 'Şifremi unutursam'],
       tamam: function (s, ad) {
         return K.temelKoru(ad, s).then(function (r) {
           if (r.hata) return r;
           kuruldu = Date.now();
+          if (getir) { try { window.sessionStorage.setItem('cm-bagla-iste', '1'); } catch (e) { /* yok say */ } }
           return true;
         });
-      } }).bitti.then(function () {
-        if (zorunluGerek()) return zorunluKur();      // kurulmadan geçilemez
+      } }).bitti.then(function (v) {
+        if (zorunluGerek()) return zorunluKur(v === 'getir');      // kurulmadan geçilemez
         kisiDugmeKur(true); otoKilitKur();
       });
   }
@@ -309,7 +319,7 @@
         var a = sifreGirdi('Yeni profilin şifresi, 4 rakam'), b = sifreGirdi('Şifreyi tekrar yaz');
         temizle(a, hata); temizle(b, hata);
         ui.pencere({
-          baslik: getir ? 'Başka cihazımdaki masamı getir' : 'Yeni profil', icerik: [getir ? el('p', 'Önce bu cihazda kayıtların için bir profil aç; sonra diğer cihazındaki bağlantı kodunu soracağız.') : null, ui.alan('Profilin adı', ad, { ipucu: 'Boş başlar; diğer profillerin kayıtları görünmez.' }), ui.alan('Şifre (4 rakam)', a), ui.alan('Şifreyi tekrar yaz', b), hata],
+          baslik: getir ? 'Başka cihazımdaki masamı getir' : 'Yeni profil', icerik: [getir ? el('p', 'Önce bu cihazda kayıtların için bir profil aç; sonra bir karekod çıkar, onu öbür cihazınla okutursun.') : null, ui.alan('Profilin adı', ad, { ipucu: 'Boş başlar; diğer profillerin kayıtları görünmez.' }), ui.alan('Şifre (4 rakam)', a), ui.alan('Şifreyi tekrar yaz', b), hata],
           eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: getir ? 'Devam' : 'Oluştur', tur: 'ana', tikla: function () {
             var h = yeniSifreHata(a.value, b.value);
             if (h) { hata.textContent = h; a.focus(); return false; }

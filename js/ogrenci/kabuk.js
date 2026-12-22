@@ -612,8 +612,9 @@
       setInterval(gunDenetle, 60000);
     });
     Promise.all([acilisBitti, menuHazir]).then(function () {
+      var getirGeldi = !!(CM.esitle && CM.esitle.getirVar && CM.esitle.getirVar());   // "Başka cihazımdaki masamı getir": sınav sorusu, masa gelmezse sorulur (esitle.js)
       CM.olay.yay('acilis-bitti');
-      if (rehberGerek && CM.ilkgun && !baglaGeldi) CM.ilkgun.ac();
+      if (rehberGerek && CM.ilkgun && !baglaGeldi && !getirGeldi) CM.ilkgun.ac();
     });
   }
 
