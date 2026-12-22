@@ -30,7 +30,7 @@
 
   /* Kısa, korkutmayan uyarı; teknik ayrıntı katlanır satırda (12.12 görsel dil). */
   function gizlilikKutu() {
-    return ui.kutu('ipucu', 'Mektupların yalnız bu cihazda', 'Kimseye gitmez; zarf açılış gününe kadar kapalı durur.',
+    return ui.kutu('ipucu', 'Mektupların yalnız senin cihazlarında', 'Kimseye gitmez; bağlı cihazların varsa kilitli olarak onlara da gelir. Zarf açılış gününe kadar kapalı durur.',
       { nedenAd: 'Ayrıntı', neden: 'Veli ve öğretmen özetine ya da paylaşım bağlantısına girmez. Kilit, mektubu ekranda göstermemektir; dosya şifrelemesi değildir. Yedek dosyanda mektuplar okunabilir durur; o dosyayı kimseyle paylaşma. İstersen Ayarlar › Verin’den mektuplarını yedeğe koymayabilirsin.' });
   }
 

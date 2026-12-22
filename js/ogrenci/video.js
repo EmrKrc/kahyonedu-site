@@ -190,7 +190,7 @@
     function ciz2() {
       while (govde.firstChild) govde.removeChild(govde.firstChild);
       if (mod === 'tek') {
-        govde.appendChild(ui.alan('Bağlantı', adres, { ipucu: 'YouTube ya da https ile başlayan herhangi bir adres. Adres yalnız bu cihazda durur.' }));
+        govde.appendChild(ui.alan('Bağlantı', adres, { ipucu: 'YouTube ya da https ile başlayan herhangi bir adres. Adres yalnız senin cihazlarında durur.' }));
         govde.appendChild(adresNot);
         govde.appendChild(ui.alan('Başlık', baslik));
         govde.appendChild(ortak());
@@ -602,7 +602,7 @@
       kap.appendChild(el('div', { class: 'dugmeler' },
         ui.dugme('Oynatma listesi ekle', { tur: 'ikinci', simge: 'video', tikla: function () { videoPencere(null, 'liste'); } }),
         ui.dugme('Çok bağlantı ekle', { tur: 'ikinci', simge: 'arti', tikla: function () { videoPencere(null, 'toplu'); } })));
-      kap.appendChild(ui.neden('Video adreslerin yalnız bu cihazda durur; paylaşıma girmez.', 'Videolar, sen açana kadar hiçbir dış adrese bağlanmaz.', { ad: 'Ayrıntı' }));
+      kap.appendChild(ui.neden('Video adreslerin yalnız senin cihazlarında durur; paylaşıma girmez.', 'Videolar, sen açana kadar hiçbir dış adrese bağlanmaz. Cihazların bağlıysa liste kilitli olarak onlara da gelir.', { ad: 'Ayrıntı' }));
       return;
     }
     /* özet + süzgeç (ders · kaynak) */
@@ -666,7 +666,7 @@
           k && hepsi.length > 1 ? ui.dugme('Listeyi sil', { tur: 'sade', sinif: 'kucuk', simge: 'cop', tikla: function () { grubuSil(k); } }) : null) : null));
     });
     if (!gosterilen && !G.length) kap.appendChild(ui.kart(null, el('p', 'Bu süzgeçte video yok.')));
-    kap.appendChild(ui.neden('Video adreslerin yalnız bu cihazda durur; paylaşıma girmez.', '“Aç” düğmeleri dış bağlantıdır, yeni sekmede açılır.' + (gomIzinli() ? ' “Burada oynat” yalnız sen onaylayınca YouTube’a bağlanır; orada izlerken kaldığın yer kendiliğinden yazılır.' : ''), { ad: 'Ayrıntı' }));
+    kap.appendChild(ui.neden('Video adreslerin yalnız senin cihazlarında durur; paylaşıma girmez.', '“Aç” düğmeleri dış bağlantıdır, yeni sekmede açılır. Cihazların bağlıysa liste kilitli olarak onlara da gelir.' + (gomIzinli() ? ' “Burada oynat” yalnız sen onaylayınca YouTube’a bağlanır; orada izlerken kaldığın yer kendiliğinden yazılır.' : ''), { ad: 'Ayrıntı' }));
   }
 
   /* Konu süzgeci yalnız o gezinti için geçerlidir: başka ekrana geçilince temizlenir. */

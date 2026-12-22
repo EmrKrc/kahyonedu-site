@@ -160,16 +160,17 @@
 
   function kendiMasaSor(kokte) {
     var ui = CM.ui, el = ui.el;
-    return ui.pencere({ baslik: 'Kendi masanız', kapatilabilir: false,
+    return ui.pencere({ baslik: kokte ? 'Yeni masa açılsın mı?' : 'Kendi masanız', kapatilabilir: false,
       icerik: [el('p', kokte
-        ? 'Bu cihazda henüz çalışma masası yok. Kendi masanızı açarsanız çalışmanızı aynı düzende tutarsınız. Masanızın kendi şifresi olur. Veli ve öğretmen kayıtlarınız olduğu gibi kalır.'
+        ? 'Bu cihazda henüz çalışma masası yok. Yeni masanın kendi adı ve şifresi olur; bu cihazdaki veli ve öğretmen kayıtlarına dokunulmaz.'   // okuyan, kayıtların sahibi olmayabilir (velinin telefonunda çocuk)
         : 'Çalışmanızı aynı düzende tutarsınız. Masanızın kendi şifresi olur. Bu sayfadaki kayıtlarınız olduğu gibi kalır.')],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: 'Masamı aç', tur: 'ana', deger: true }] }).bitti.then(function (v) { return v === true; });
   }
   var ADSIZ = 'Bu cihazda henüz adı konmamış bir masa var. Önce sahibi açıp adını ve şifresini belirlesin; sonra “Yeni profil” ile kendi masanızı açarsınız.';
+  /* → Promise<true | 'benim' | undefined>. 'benim': masanın sahibi; kök sayfa adsizSor ile bir kez daha sorar. */
   function adsizUyari() {
     var ui = CM.ui;
-    return ui.pencere({ baslik: 'Adı konmamış bir masa var', icerik: [ui.el('p', ADSIZ)], eylemler: [{ ad: 'Anladım', tur: 'ana', deger: true }] }).bitti;
+    return ui.pencere({ baslik: 'Adı konmamış bir masa var', icerik: [ui.el('p', ADSIZ)], eylemler: [{ ad: 'Bu masa benim', tur: 'ikinci', deger: 'benim' }, { ad: 'Anladım', tur: 'ana', deger: true }] }).bitti;
   }
   /* Kökte, ?masa ile gelindi: masanın sahibi geçer, başkası geri döner. → Promise<bool> (true: masa benim) */
   function adsizSor() {
@@ -185,7 +186,10 @@
     return Promise.resolve(V && V.hazirla ? V.hazirla() : null).then(function () {
       if (profilVar()) { if (!o.yazma) yaz('masa'); tanitimGecildi(); git(kok() + '?masa'); return 'gidiyor'; }
       if (!V || V.kalici === false) { git(kok() + '?masa'); return 'gidiyor'; }   // kayıtlar okunamıyor: işaret yazılmaz, kararı kök sayfa verir
-      if (V.masaVar()) return adsizUyari().then(function () { return false; });
+      if (V.masaVar()) return adsizUyari().then(function (v) {
+        if (v !== 'benim') return false;
+        onayYaz(); tanitimGecildi(); git(kok() + '?masa'); return 'gidiyor';   // 'masa' işareti ad ve şifre konunca yazılır (kisi.js)
+      });
       return kendiMasaSor(false).then(function (evet) {
         if (!evet) return false;
         onayYaz(); tanitimGecildi(); git(kok() + '?masa'); return 'gidiyor';   // 'masa' işareti masa kurulunca yazılır

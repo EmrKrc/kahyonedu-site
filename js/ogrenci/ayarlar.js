@@ -87,7 +87,7 @@
     }
     return el('section', { class: 'kart', id: 'bolum-okuma', 'aria-label': 'Okuma kolaylığı' },
       ui.baslik('kitap', 'Okuma kolaylığı', { tabindex: '-1' }),
-      el('p', { class: 'ikincil' }, 'Yazıyı okumayı kolaylaştıran seçenekler. Seçimlerin yalnız bu cihazda durur, istediğin an kapatırsın.'),
+      el('p', { class: 'ikincil' }, 'Yazıyı okumayı kolaylaştıran seçenekler. İstediğin an kapatırsın; bağlı cihazların varsa onlarda da aynı olur.'),
       satir('Daha geniş harf aralığı', 'Harfler ve sözcükler arasındaki boşluk artar.', a.harfGenis === true, function (v) { ayarKoy('harfGenis', v); }),
       satir('Daha geniş satır aralığı', 'Satırlar arası boşluk artar.', a.satirGenis === true, function (v) { ayarKoy('satirGenis', v); }),
       satir('Yüksek karşıtlık', 'Yazı ve zemin arasındaki fark artar (Görünüm › Tema › “Yüksek kontrast” ile aynıdır).', a.tema === 'kontrast', function (v) { ayarKoy('tema', v ? 'kontrast' : 'oto').then(function () { yenile(); }); }),
@@ -171,12 +171,25 @@
 
   /* ---------- veri ---------- */
   function yedekAl() {
-    if (!V.kalici && V.oncedenVar) { ui.bildir('Kayıtların şu an açılamadı; alacağın yedek eksik olurdu. Sayfayı yenileyip yeniden dene.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { window.location.reload(); } } }); return; }
-    var n = V.disaAktar({ kapsam: 'ogrenci' });
+    /* Kayıtlar açılamadıysa bellekte yalnız bu sayfada yazılanlar vardır: yazılan varsa o indirilir (yenilenince giderdi), yoksa yedek alınmaz. */
+    var KK = CM.kayitKoru, eksik = !V.kalici && V.oncedenVar, yenileEylem = { ad: 'Yenile', tikla: function () { if (KK && KK.yenile) KK.yenile(); else window.location.reload(); } };
+    if (eksik && !(KK && KK.yalnizSayfada && KK.yalnizSayfada('ogrenci'))) { ui.bildir('Kayıtların şu an açılamadı; alacağın yedek eksik olurdu. Sayfayı yenileyip yeniden dene.', { tur: 'uyari', sure: 0, eylem: yenileEylem }); return; }
+    /* "Mektuplarımı yedeğe koyma" açık olsa bile, cihaza saklanamayan kayıt varken dosya eksiksizdir: mektup da yalnız bu sayfada olabilir; dosyaya girmezse yenilenince giderdi. */
+    var haric = V.mektupHaric(), tam = haric && !!(KK && KK.saklanamayan && KK.saklanamayan());
+    var n = V.disaAktar(tam ? { kapsam: 'ogrenci', haric: [] } : { kapsam: 'ogrenci' });
+    var mektuplu = tam && V.MEKTUP_HARIC.some(function (k) { return (n.veri[k] || []).length > 0; });
+    if (eksik) {
+      ui.dosyaIndir('masadayim-yalniz-bu-sayfa-' + T.bugun() + '.json', JSON.stringify(n));
+      KK.yedeklendi();
+      ui.bildir('Bu sayfada yazdıkların indirildi; eski kayıtların bu dosyada yok.' + (mektuplu ? ' Bu kez mektupların da içinde.' : '') + ' Sayfayı yenile; kayıtların açılınca bu dosyayı “Yedekten geri yükle” ile ekle.', { tur: 'uyari', sure: 0, eylem: yenileEylem });
+      return;
+    }
     ui.dosyaIndir('masadayim-yedek-' + T.bugun() + '.json', JSON.stringify(n));   // dosya adında kişi adı yok; hangi profilin yedeği olduğu dosyanın içinde yazar
     V.ic('sonYedek', new Date().toISOString());
-    if (CM.ilkgun) CM.ilkgun.isaretle('yedek');
-    ui.bildir(V.mektupHaric() ? 'Yedek dosyası indirildi; mektupların dosyada yok. Dosyayı kaybetmeyeceğin bir yere koy.' : 'Yedek dosyası indirildi. Dosyayı kaybetmeyeceğin bir yere koy.');
+    if (CM.ilkgun && !(KK && KK.risk && KK.risk())) CM.ilkgun.isaretle('yedek');      // cihaz doluyken yeni bir yazma denenmez
+    if (KK && KK.yedeklendi) KK.yedeklendi();
+    ui.bildir(mektuplu ? 'Yedek dosyası indirildi. Cihaza saklanamayan kaydın kaybolmasın diye bu kez mektupların da dosyada. Dosyayı kimseyle paylaşma; kaybetmeyeceğin bir yere koy.' :
+      haric && !tam ? 'Yedek dosyası indirildi; mektupların dosyada yok. Dosyayı kaybetmeyeceğin bir yere koy.' : 'Yedek dosyası indirildi. Dosyayı kaybetmeyeceğin bir yere koy.');
     yenile('#yedekAlDugme');
   }
   CM.yedekAl = yedekAl;
@@ -226,7 +239,7 @@
           profilNot,
           el('p', el('b', 'Yedek tarihi: '), tarih),
           satirlar.length ? el('ul', { class: 'madde-liste' }, satirlar.map(function (m) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', m)); })) : null,
-          dolu ? ui.bilgi(ui.neden('Birleştirirsen bu cihazdaki kayıtların kalır; yedekte olup burada olmayanlar eklenir.', el('div', el('p', 'Sonradan değiştirdiğin bir not ya da test yedekte eski hâliyle duruyorsa ikisi de kalır; istemediğini silebilirsin. Biten iş bitmiş kalır. Sınav seçimin, ayarların ve aynı konunun işareti bu cihazdaki gibi kalır.'), el('p', 'Soru fotoğraflarının küçük kopyası yedekle gelir; yer sınırına sığmayan fotoğraf yalnız çekildiği cihazda kalır.'), bagli ? el('p', 'Cihazların bağlı olduğu için yedek yalnız birleştirilir. Yalnız yedektekiler kalsın istersen önce Eşitlemeyi kapat.') : null, el('p', 'Aynı tarayıcıda veli ya da öğretmen kaydı varsa onlara dokunulmaz.'))))
+          dolu ? ui.bilgi(ui.neden('Birleştirirsen bu cihazdaki kayıtların kalır; yedekte olup burada olmayanlar eklenir.', el('div', el('p', 'Sonradan değiştirdiğin bir not ya da test yedekte eski hâliyle duruyorsa ikisi de kalır; istemediğini silebilirsin. Biten iş bitmiş kalır. Sınav seçimin, ayarların ve aynı konunun işareti bu cihazdaki gibi kalır.'), el('p', 'Soru fotoğraflarının küçük kopyası yedekle gelir; yer sınırına sığmayan fotoğraf yalnız çekildiği cihazda kalır.'), bagli ? el('p', 'Cihazların bağlı olduğu için yedek yalnız birleştirilir. Yalnız yedektekiler kalsın istersen önce Ayarlar › Cihazlarım › Daha fazlası › “Bağlantıyı kapat”.') : null, el('p', 'Aynı tarayıcıda veli ya da öğretmen kaydı varsa onlara dokunulmaz.'))))
             : ui.bilgi(ui.neden('Bu cihazda henüz çalışma kaydı yok; yedekteki masan olduğu gibi gelir.', 'Soru fotoğraflarının küçük kopyası yedekle gelir; yer sınırına sığmayan fotoğraf yalnız çekildiği cihazda kalır. Aynı tarayıcıda veli ya da öğretmen kaydı varsa onlara dokunulmaz.'))],
         eylemler: dolu ? [{ ad: 'Vazgeç', tur: 'ikinci' }].concat(bagli ? [] : [{ ad: 'Yalnız yedek kalsın', tur: 'ikinci', tikla: function () {
           ui.onayla({ baslik: 'Buradaki kayıtlar çıkarılsın mı?', metin: el('div', { class: 'yigin sik' }, el('p', 'Bu cihazda ' + burada.join(', ') + ' var. Yedekte olmayanlar bu cihazdan çıkar.'), el('p', 'Emin değilsen Vazgeç’e bas ve “Birleştir”i seç.')), evet: 'Yalnız yedek kalsın', hayir: 'Vazgeç', tehlike: true }).then(function (evet) { if (evet) yukle(false); });
@@ -253,7 +266,7 @@
           var veri = nesne.veri, r, doluSimdi = kayitSay(once.veri).length > 0;
           if (birles) {
             r = doluSimdi ? CM.esitle.yedekleBirlestir(once.veri, nesne.veri) : CM.esitle.yedekleBirlestir(nesne.veri, once.veri);
-            if (r.kayip.length) throw new Error('Birleştirilemedi; hiçbir kaydın değişmedi. Yedek dosyanı saklayıp “Sorun bildir”den bize yazabilirsin.');
+            if (r.kayip.length) throw new Error('Birleştirilemedi; hiçbir kaydın değişmedi. Yedek dosyanı sakla, Ayarlar’daki “Bize yaz”a basıp anlat.');
             veri = r.veri;
             var fark = kayitFarki(once.veri, veri), cift = ikiHal(once.veri, veri);
             if (doluSimdi) metin = (fark.length ? 'Birleştirildi; yedekten ' + fark.join(', ') + ' eklendi.' : 'Birleştirildi; yedekteki kayıtlar bu cihazda zaten vardı.') + (cift ? ' ' + cift + ' kaydın yedekteki hâli farklıydı; ikisi de duruyor.' : '');
@@ -284,9 +297,11 @@
     }, function (e) { ui.bildir(trIleti(e, 'Dosya okunamadı.'), { tur: 'uyari' }); });
   }
   function hepsiniSil() {
+    /* Eşitleme açıksa sunucudaki kilitli kopya kalır ve bu cihazın anahtarı da silinir: bu bilgi "Ayrıntı"nın içinde değil, açıkta durur (profil silmedeki gibi). */
+    var ben = V.kisi && V.kisi.aktif ? V.kisi.aktif() : null, esitli = !!(V.kisi && V.kisi.esitliMi && V.kisi.esitliMi(ben ? ben.id : null));
     var p = ui.pencere({
       baslik: 'Tüm verimi sil',
-      icerik: [el('p', 'Bütün kayıtların bu cihazdan silinir. Yedek almadıysan geri getirilemez.'), CM.kayitKoru ? CM.kayitKoru.dosyaUyari() : null, ui.neden(null, el('div', el('p', 'Çalışma süreleri, testler, denemeler, konu işaretleri, notlar ve ayarlar silinir; başka yerde kopyası yoktur.'), el('p', 'Cihazlar arası eşitleme açıksa bu cihazda kapanır; sunucudaki kilitli kopya ve diğer cihazlar yerinde kalır (kopyayı da silmek için önce Eşitlemeyi kapat).'), el('p', 'Silinmeyenler: profil adın, şifren ve aldıysan şifre açma kodun kalır; onları silmek için Profiller kartından profili sil. Soru Panosu’na yazdıkların sunucuda kalır; önce oradan sil. Bu tarayıcıda veli ya da öğretmen ekranı kullanıldıysa oradaki kayıtlar da yerinde kalır; onlar kendi ekranlarından silinir.')), { ad: 'Ayrıntı' })],
+      icerik: [el('p', 'Bütün kayıtların bu cihazdan silinir; yedeğin ya da bağlı cihazın yoksa geri gelmez.'), CM.kayitKoru ? CM.kayitKoru.dosyaUyari() : null, esitli ? el('p', 'Sunucudaki kilitli kopya yerinde kalır. Onu da silmek istersen Vazgeç’e bas ve önce Ayarlar › Cihazlarım › Daha fazlası › “Bağlantıyı kapat”.') : null, ui.neden(null, el('div', el('p', 'Çalışma süreleri, testler, denemeler, konu işaretleri, notlar ve ayarlar silinir.'), esitli ? el('p', 'Eşitleme bu cihazda kapanır; bağlı diğer cihazlarındaki kayıtların yerinde kalır. Kilitli kopya 12 ay kullanılmazsa kendiliğinden silinir.') : null, el('p', 'Silinmeyenler: profil adın, şifren ve aldıysan şifre açma kodun kalır; onları silmek için Profiller kartından profili sil. Soru Panosu’na yazdıkların sunucuda kalır; kaldırılmasını istersen önce panodaki “Hak ihlali bildir”le ya da merhaba@kahyonmasa.com.tr adresinden yaz. Bu tarayıcıda veli ya da öğretmen ekranı kullanıldıysa oradaki kayıtlar da yerinde kalır; onlar kendi ekranlarından silinir.')), { ad: 'Ayrıntı' })],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Önce yedek al', tur: 'ikinci', tikla: function () { yedekAl(); return false; } }, { ad: 'Silmeye devam et', tur: 'tehlike', deger: 'devam' }]
     });
     p.bitti.then(function (v) {
@@ -369,7 +384,7 @@
             ui.bildir(v ? 'Mektupların yedek dosyasına girmeyecek; masanda duruyor.' : 'Mektupların yeniden yedeğe giriyor.');
           }, function () { ui.bildir('Ayar kaydedilemedi.', { tur: 'uyari' }); });
         } })),
-      nedenSatir('Yedek dosyası mektupları okunabilir metin olarak içerir. Anahtar açıkken mektupların dosyaya girmez; masandan silinmez. Cihazlarını bağladıysan mektupların onların arasında yine kilitli olarak taşınır.'),
+      nedenSatir('Yedek dosyası mektupları okunabilir metin olarak içerir. Anahtar açıkken mektupların dosyaya girmez; masandan silinmez. Tek istisna: cihaza saklanamayan bir kaydın varken aldığın yedeğe, kaybolmasın diye mektupların da girer; masa bunu söyler. Cihazlarını bağladıysan mektupların onların arasında yine kilitli olarak taşınır.'),
       ui.akordeon('Cihaz değiştiriyorum', el('ol', { class: 'adimlar' },
         el('li', el('span', 'Eski cihazında “Yedek al”a bas; inen dosyayı (adı masadayim-yedek- ile başlar) kendine gönder ya da bulut klasörüne koy.')),
         el('li', el('span', 'Yeni cihazında Masadayım’ı aç, ilk kurulumu “Şimdilik geç” ile atla.')),
@@ -412,7 +427,7 @@
       el('ul', { class: 'madde-liste' },
         m('Ücretsiz ve reklamsız. Hesap yok.'),
         m('Reklam ve üçüncü taraf izleme yok; öğrenciler birbirine mesaj atamaz.'),
-        m('Kayıtların bu cihazda durur. Hesap, okul, telefon, doğum tarihi gerekmez.', 'E-posta adresini yalnız bize yazarken, istersen, cevap için yazarsın.'),
+        m('Kayıtların bu cihazda durur. Hesap, okul, telefon, doğum tarihi gerekmez.', 'E-posta yalnız 18 yaşından büyüksen, bize yazarken cevap için sorulur; boş bırakabilirsin.'),
         m('Kayıtların, cihazlarını bağlamadıkça hiçbir yere gitmez. Kendiliğinden yalnız isimsiz bir sayım gider; kapatabilirsin. Pano, bildirim, Bize yaz ve eşitleme yalnız sen kullanırsan çalışır.', el('div', el('p', 'Masa yalnız kendi sitemizden ve sunucumuzdan bilgi okur: sınav, soru, duyuru, ilan, tanıtım sayıları.'), el('p', 'İsimsiz bir sayım gider: günde bir “bugün açıldı”, odak sırasında sessiz kütüphane sayacı. Ayarlar’dan kapatırsın.'), el('p', 'Cihazlarını bağlarsan kayıtların yalnız kilitli olarak gider. Bunun dışında yalnız tıkladığın dış bağlantılar ve onayladığın video oynatıcı vardır.'))),
         m('Bir kez açtıktan sonra çoğu bölüm internetsiz çalışır.'),
         m('Net hesabı sınavın kuralına göre yapılır; puan hesabı yapılmaz.', 'Puanı ÖSYM ve MEB, o sınava girenlerin sonuçlarına göre hesaplar.')),

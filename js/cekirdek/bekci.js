@@ -23,14 +23,14 @@
   function yavasYaz() {
     kaldir(); hal = 'yavas';
     kutu = el('div', { role: 'status', style: 'position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;max-width:calc(100% - 32px);box-sizing:border-box;padding:12px 18px;border-radius:14px;background:var(--yuzey,#FFFFFF);color:var(--yazi,#1D2733);border:1px solid var(--cizgi,#CBD2DA);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;text-align:center' },
-      'Masa açılıyor. İnternet yavaş olabilir.');
+      SIZ ? 'Sayfa açılıyor. İnternet yavaş olabilir.' : 'Masa açılıyor. İnternet yavaş olabilir.');
     document.body.appendChild(kutu);
   }
   function olmadiYaz() {
     kaldir(); hal = 'olmadi';
     kutu = el('div', { role: 'alert', style: 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;overflow:auto;padding:24px;box-sizing:border-box;background:var(--zemin,#F7F5F0);color:var(--yazi,#1D2733);font:17px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;display:flex;align-items:center;justify-content:center' });
     var ic = el('div', { style: 'max-width:28em;width:100%' });
-    ic.appendChild(el('p', { style: 'margin:0 0 10px;font-size:22px;font-weight:600' }, 'Masa açılamadı'));
+    ic.appendChild(el('p', { style: 'margin:0 0 10px;font-size:22px;font-weight:600' }, SIZ ? 'Sayfa açılamadı' : 'Masa açılamadı'));
     ic.appendChild(el('p', { style: 'margin:0 0 10px' }, SIZ ? 'Kayıtlarınız bu cihazda duruyor, silinmedi.' : 'Kayıtların bu cihazda duruyor, silinmedi.'));
     ic.appendChild(el('p', { style: 'margin:0 0 18px' }, SIZ ? 'İnternetinizi kontrol edip sayfayı yenileyin. Tarayıcı verilerini temizlemeyin; kayıtlarınız orada duruyor.' : 'İnternetini kontrol edip sayfayı yenile. Tarayıcı verilerini temizleme; kayıtların orada duruyor.'));
     var D = 'display:inline-block;box-sizing:border-box;min-height:44px;margin:0 10px 10px 0;padding:10px 20px;border-radius:12px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;';

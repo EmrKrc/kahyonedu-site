@@ -34,7 +34,7 @@
       ui.baslik('kalp', 'Bu hafta bana nasıl destek olabilirsin?'),
       el('p', 'Evdekilerden bu hafta ne istediğini seç. Bu yalnız bir rica; velin istersen görür, istemezsen görmez.'),
       ui.alan('Seçenekler', secim),
-      ui.alan('Kısa not (isteğe bağlı)', not, { ipucu: 'Bu cihazda durur; yalnız sen paylaşırsan velinin sayfasında görünür. Her hafta yeniden seçersin.' }),
+      ui.alan('Kısa not (isteğe bağlı)', not, { ipucu: 'Senin cihazlarında durur; yalnız sen paylaşırsan velinin sayfasında görünür. Her hafta yeniden seçersin.' }),
       el('div', { class: 'dugmeler' },
         ui.dugme('Kaydet', { tur: 'ana', simge: 'tik', tikla: kaydet }),
         ui.dugme('Temizle', { tur: 'sade', simge: 'cop', tikla: function () {

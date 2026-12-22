@@ -65,9 +65,9 @@
     tek: 'Tek uygulama, herkes için: öğrenci, veli ve öğretmen aynı Masadayım’ı ekler. İlk açılışta kimin kullanacağını sorar.',
     /* Kaldırma uyarısı cihaza göre: bu cihazdaki öğrenci, veli ve öğretmen kayıtları aynı yerde durur. */
     kaldir: {
-      android: 'İstemezsen simgeye basılı tutup kaldırırsın. Kaldırırken “site verilerini de sil” gibi bir seçenek çıkarsa işaretleme: bu cihazdaki öğrenci, veli ve öğretmen kayıtları aynı yerde durur, hepsi birlikte silinir. Önce Ayarlar’dan “Yedek al”.',
-      pc: 'İstemezsen kaldırırsın. Kaldırırken “verileri de sil” gibi bir seçenek çıkarsa işaretleme: bu cihazdaki öğrenci, veli ve öğretmen kayıtları aynı yerde durur, hepsi birlikte silinir. Önce Ayarlar’dan “Yedek al”.',
-      ios: 'Uygulamayı silmek kayıtlarını da silebilir. Silmeden önce Ayarlar’dan “Yedek al”.'
+      android: 'İstemezsen simgeye basılı tutup kaldırırsın. Kaldırırken “site verilerini de sil” gibi bir seçenek çıkarsa işaretleme: bu cihazdaki öğrenci, veli ve öğretmen kayıtları aynı yerde durur, hepsi birlikte silinir. Önce herkes kendi yedeğini alsın: masada ve veli sayfasında Ayarlar’dan, öğretmen ekranında “Daha” sekmesinden.',
+      pc: 'İstemezsen kaldırırsın. Kaldırırken “verileri de sil” gibi bir seçenek çıkarsa işaretleme: bu cihazdaki öğrenci, veli ve öğretmen kayıtları aynı yerde durur, hepsi birlikte silinir. Önce herkes kendi yedeğini alsın: masada ve veli sayfasında Ayarlar’dan, öğretmen ekranında “Daha” sekmesinden.',
+      ios: 'Uygulamayı silmek bu cihazdaki öğrenci, veli ve öğretmen kayıtlarını da silebilir. Önce herkes kendi yedeğini alsın: masada ve veli sayfasında Ayarlar’dan, öğretmen ekranında “Daha” sekmesinden.'
     },
     simge: 'Telefonun “uygulama simgesi güncellensin mi?” diye sorarsa onaylayabilirsin; iPhone ve iPad’de eski simge kalabilir. Uygulamayı silme; kayıtların gidebilir.',
     adres: 'Tek adres kahyonmasa.com.tr. Biri sana dosya gönderirse yükleme.'

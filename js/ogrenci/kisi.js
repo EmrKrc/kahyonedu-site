@@ -424,7 +424,7 @@
   }
   function sil(p) {
     function onay() {
-      ui.onayla({ baslik: '“' + p.ad + '” profili silinsin mi?', metin: el('div', { class: 'yigin sik' }, ui.neden('Bu profilin bütün kayıtları bu cihazdan kalıcı silinir. Başka yerde kopyası yoksa geri gelmez.', 'Çalışma süreleri, testler, yanlış defteri ve fotoğrafları, notlar, mektuplar ve ayarlar silinir. Kendi ses ve video dosyaların da silinir; yedeğe girmedikleri için geri gelmezler. Diğer profillere dokunulmaz.', { ad: 'Neler silinir?' }), CM.kayitKoru ? CM.kayitKoru.dosyaUyari(p.id) : null, K.esitliMi && K.esitliMi(p.id) ? el('p', 'Sunucudaki kilitli kopya yerinde kalır. Onu da silmek istersen Vazgeç’e bas, profili aç ve önce Eşitlemeyi kapat.') : null), evet: 'Profili ve kayıtlarını sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (e) {
+      ui.onayla({ baslik: '“' + p.ad + '” profili silinsin mi?', metin: el('div', { class: 'yigin sik' }, ui.neden('Bu profilin bütün kayıtları bu cihazdan kalıcı silinir. Başka yerde kopyası yoksa geri gelmez.', 'Çalışma süreleri, testler, yanlış defteri ve fotoğrafları, notlar, mektuplar ve ayarlar silinir. Kendi ses ve video dosyaların da silinir; yedeğe girmedikleri için geri gelmezler. Diğer profillere dokunulmaz.', { ad: 'Neler silinir?' }), CM.kayitKoru ? CM.kayitKoru.dosyaUyari(p.id) : null, K.esitliMi && K.esitliMi(p.id) ? el('p', 'Sunucudaki kilitli kopya yerinde kalır. Onu da silmek istersen Vazgeç’e bas, profili aç ve önce Ayarlar › Cihazlarım › Daha fazlası › “Bağlantıyı kapat”.') : null), evet: 'Profili ve kayıtlarını sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (e) {
         if (!e) return;
         K.sil(p.id).then(function (r) { if (r.hata) ui.bildir(r.hata, { tur: 'uyari' }); else { ui.bildir('Profil silindi.'); CM.ekran.yenile(); } });
       });
@@ -554,7 +554,7 @@
       if (p.aktif) bioSatir(p, li);
     });
     k.appendChild(ul);
-    k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Profil ekle', { tur: 'ikinci', simge: 'arti', tikla: ekle }), ui.dugme('Profil değiştir', { tur: 'ana', simge: 'kisi', tikla: function () { try { window.sessionStorage.setItem(LISTE_ISTE, '1'); } catch (e) { /* yok say */ } K.degistir(); } })));
+    k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Profil ekle', { tur: 'ikinci', simge: 'arti', tikla: ekle }), ui.dugme('Profil değiştir', { tur: 'ana', simge: 'kisi', tikla: function () { kilitleSor(function () { try { window.sessionStorage.setItem(LISTE_ISTE, '1'); } catch (e) { /* yok say */ } kilitle(); }); } })));
     k.appendChild(ui.neden('Yedek ve silme yalnız açık profili kapsar.', 'Her profil kendi yedeğini almalı. Açık profili silmek için önce başka profile geç.', { ad: 'Ayrıntı' }));
     k.appendChild(otoKart());
     k.appendChild(ui.bilgi(ui.neden(KILIT_NOT, KILIT_AYRINTI), 'uyari'));
@@ -586,8 +586,11 @@
     return bosMs >= otoDk() * 60000 || arkaMs >= ARKA_DK * 60000;
   }
   function kilitle() { K.degistir(); }
+  /* Kilit sayfayı yeniler. Cihaza saklanamamış kayıt yalnız bu sayfadaysa: kendiliğinden kilit yedek alınana kadar bekler, elle çıkışta önce sorulur (22.12). */
+  function kayitRiski() { try { return !!(CM.kayitKoru && CM.kayitKoru.risk && CM.kayitKoru.risk()); } catch (e) { return false; } }
+  function kilitleSor(fn) { fn = fn || kilitle; if (CM.kayitKoru && CM.kayitKoru.cikisSor) CM.kayitKoru.cikisSor(fn, 'Yedeksiz çık'); else fn(); }
   function otoKontrol() {
-    if (!K.var() || !K.aktif() || K.bekliyor()) return;
+    if (!K.var() || !K.aktif() || K.bekliyor() || kayitRiski()) return;
     var su = Date.now();
     if (odakSuruyor()) { sonEtki = su; if (arkaBas) arkaBas = su; return; }
     var s = otoSure(su, sonEtki, arkaBas, videoZaman());
@@ -603,7 +606,7 @@
       var gec = arkaBas; arkaBas = 0;
       if (!K.var() || !K.aktif()) return;
       var s = otoSure(Date.now(), Date.now(), gec, videoZaman());
-      if (!odakSuruyor() && gec && otoKilitGerekli(0, s.arka, s.video)) { kilitle(); return; }
+      if (!odakSuruyor() && gec && !kayitRiski() && otoKilitGerekli(0, s.arka, s.video)) { kilitle(); return; }
       sonEtki = Date.now();
     });
     window.addEventListener('pageshow', function (o) { if (o.persisted) otoKontrol(); });
@@ -612,7 +615,7 @@
   function otoKart() {
     var sel = el('select', { class: 'girdi', id: 'otoKilitSec', 'aria-label': 'Otomatik kilit süresi' }, OTO_SECENEK.map(function (n) { return el('option', { value: String(n), selected: n === otoDk() }, otoAd(n)); }));
     sel.addEventListener('change', function () { otoYaz(+sel.value); sonEtki = Date.now(); ui.bildir('Otomatik kilit ' + (+sel.value === 60 ? '1 saat.' : sel.value + ' dakika.')); });
-    return el('div', { class: 'kk-oto' }, ui.alan('Otomatik kilit', sel, { ipucu: 'Süre dolunca ya da 5 dakika başka uygulamada kalınca şifre sorulur; odak ve video sırasında sorulmaz.' }));
+    return el('div', { class: 'kk-oto' }, ui.alan('Otomatik kilit', sel, { ipucu: 'Süre dolunca ya da 5 dakika başka uygulamada kalınca şifre sorulur. Odak ve video sırasında, bir de cihaza saklanamayan kaydın varken sorulmaz.' }));
   }
 
   /* ---------- üst çubukta kim açık ---------- */
@@ -627,7 +630,7 @@
     /* Çıkış: masayı kilitler, şifre ekranına döner (kayıtlar yerinde kalır). */
     var kd = document.getElementById('kilitDugme'); if (kd) kd.parentNode.removeChild(kd);
     if (a.kilitli) ust.appendChild(el('button', { type: 'button', id: 'kilitDugme', class: 'dugme sade', 'aria-label': 'Çıkış: masayı kilitle', title: 'Çıkış (şifre ekranına dön)',
-      onclick: function () { kilitle(); } }, ui.simge('kilit', { boyut: 20 }), el('span', { class: 'kisi-ad' }, 'Çıkış')));
+      onclick: function () { kilitleSor(); } }, ui.simge('kilit', { boyut: 20 }), el('span', { class: 'kisi-ad' }, 'Çıkış')));
   }
 
   CM.kisi = { yeniKuruldu: function () { return kuruldu && Date.now() - kuruldu < 120000; }, kapi: kapiGerekirse, kart: kart, koru: koru, KILIT_NOT: KILIT_NOT, otoKilitGerekli: otoKilitGerekli, otoSure: otoSure, kilitle: kilitle };

@@ -11,7 +11,7 @@
       { ad: 'İlk gün: masanı kur', m: [
         'İlk açılışta iki adımda kurulursun: sınavını seçersin, masan hazır olur; sınav tarihini ve günlük hedefini istersen sonra yazarsın. Altı adımlık kısa tur Daha › Masayı tanı’dadır.',
         'Her adımı atlayabilirsin. Hepsini sonradan Ayarlar’dan değiştirirsin.',
-        'Masana bir ad yazarsın; gerçek adın olması gerekmez, takma ad olur. Okulun, telefonun ve doğum tarihin sorulmaz; e-posta yalnız bize yazarken, istersen yazılır. Hesap açman gerekmez.',
+        'Masana bir ad yazarsın; gerçek adın olması gerekmez, takma ad olur. Okulun, telefonun ve doğum tarihin sorulmaz; e-postanı yalnız 18 yaşından büyüksen, bize yazarken istersen yazarsın. Hesap açman gerekmez.',
         'Telefonda alttaki çubuktan, bilgisayarda soldaki menüden ekranlar arasında gezersin. Telefonda diğer ekranlar “Daha” altındadır.',
         'Sade menüde “Daha”nın üstünde bir arama kutusu ve “Sık kullandıkların” durur: paylaşım, temel ekranlar, sabitlediklerin ve en çok açtıkların. Çok açtığın ekran üste kısa yol olarak gelir; “Tüm ekranlar”daki yeri değişmez. Arama alt çubuktaki ekranları da bulur; “veli”, “öğretmen” ya da “özet” yazınca paylaşım kutusu çıkar. KPSS dışında bir sınava hazırlanıyorsan Kamu ilanları, Merkezi atama ve KPSS sık sorulan sorular “Tüm ekranlar”ın en altındaki kapalı kutuda durur; hiçbiri silinmez. Hangi ekranı kaç kez açtığın yalnız bu cihazda durur.',
         'Daha › Masayı tanı: sınavına göre en çok işine yarayan ekranlar, her ekranın ne işe yaradığı ve masanın bağlandığı adresler. Tanıtımı oradan yeniden açarsın.',
@@ -70,7 +70,7 @@
         'Daha › Dışarıdan dersler: özel ders, kurs ya da dershane, etüt, okulun destek kursu ve online canlı dersini yazarsın (haftalık ya da tek seferlik; gün, saat, süre). Ücret, ödeme ve hoca telefonu yazılmaz.',
         'Ders saatleri planına sabit blok olarak girer; o saatler “müsait değilim” sayılır. Ders iptalini ya da ertelemeni tek dokunuşla yaparsın, plan kendini düzeltir.',
         '“Hocaya soracaklarım”: yanlış defterinden, testten ya da konudan tek dokunuşla soru işaretlersin; ders gününde Bugün ekranında hazır sorularını görürsün. Ders sonunda üç satır yazarsın: ne işlendi, verilen ödev ve teslim günü, bir sonraki derse kadar.',
-        'Velin ya da öğretmenin özetinde yalnız “haftada şu kadar dışarıdan ders, bir ödev bekliyor” gibi bir satır olur (istersen kapatırsın); hoca adı hiçbir yere gitmez.'
+        'Velin ya da öğretmenin özetinde yalnız “haftada şu kadar dışarıdan ders, bir ödev bekliyor” gibi bir satır olur (istersen kapatırsın); hoca adı özete girmez.'
       ] },
       { ad: 'Kaynak kitaplarım ve ücretsiz resmî kaynaklar', m: [
         'Daha › Kaynak kitaplarım: soru bankanı ya da kitabını (ad, ders, toplam test ya da sayfa) yazarsın. Test kaydında kaynağı seçince ilerleme dolar; bitince sakin bir kutlama görürsün. Sıralama ya da puan yoktur.',
@@ -92,7 +92,7 @@
       ] },
       { ad: 'Mektuplar', m: [
         'Daha › Mektuplarım: geleceğine ya da ailene mektup yazarsın; ailenden biri de sana yazabilir (telefonu ona uzatırsın). Mektup, senin seçtiğin anda açılır: seçtiğin gün, sınavdan 7 gün önce, sınav sabahı ya da sen istediğinde.',
-        'Mektuplar yalnız cihazında durur ve hiçbir özete ya da paylaşım bağlantısına girmez. Kapalı zarf şifreleme değildir: yedek dosyası mektupları açık metin olarak içerir, dosyayı kimseye vermeden önce bunu bil.'
+        'Mektuplar yalnız senin cihazlarında durur; bağlı cihazların varsa kilitli olarak onlara da gelir. Hiçbir özete ya da paylaşım bağlantısına girmez. Kapalı zarf şifreleme değildir: yedek dosyası mektupları açık metin olarak içerir, dosyayı kimseye vermeden önce bunu bil.'
       ] },
       { ad: 'Kâğıt masa', m: [
         'Daha › Kâğıt masa: haftalık planını tek sayfa A4, siyah-beyaz olarak yazdırırsın; dışarıdan derslerin de kâğıtta görünür. Sayfadaki karekodu okutunca telefonda o haftanın ekranı açılır ve işaretlediğin blok günlük kaydına yazılır.',
@@ -109,11 +109,11 @@
         'Kamu ilanları ekranında öğrenim durumunu, puanını ve tercih ettiğin illeri girersin.',
         'İstersen “Özgeçmişimden doldur” ile özgeçmiş dosyanı (PDF, Word, metin) seçer ya da metnini yapıştırırsın; önerileri tek tek onaylarsın. Dosya ve metin yalnız o pencerede, cihazında okunur; saklanmaz, hiçbir yere gönderilmez.',
         'İlanlar bu profile göre süzülür. Hiçbir ilan için “uygunsun” denmez; son karar için her zaman resmî ilanı okursun.',
-        'Profilin yalnız bu cihazda durur. Veliye ya da öğretmene giden özete hiçbir zaman girmez.'
+        'Profilin yalnız senin cihazlarında durur. Veliye ya da öğretmene giden özete hiçbir zaman girmez.'
       ] },
       { ad: 'Bu hafta bana nasıl destek olabilirsin?', m: [
         'Daha › Paylaş ekranında, evdekilerden bu hafta ne istediğini hazır seçeneklerden seçersin (ör. akşamları sessiz bir ortam, deneme kitabı, Cumartesi dinlenme); istersen kısa bir not yazarsın.',
-        'Seçimin yalnız bu cihazda durur. Velinle paylaştığın özette “Bu hafta senden isteklerim” satırını açarsan velin sayfasında “Çocuğunuz bu hafta şunu istiyor” kartı çıkar; açmazsan velin görmez. Her hafta yeniden seçersin.'
+        'Seçimin yalnız senin cihazlarında durur. Velinle paylaştığın özette “Bu hafta senden isteklerim” satırını açarsan velin sayfasında “Çocuğunuz bu hafta şunu istiyor” kartı çıkar; açmazsan velin görmez. Her hafta yeniden seçersin.'
       ] },
       { ad: 'Pazar 10 dakikası', m: [
         'Pazar günü Bugün ekranında üç soru çıkar: “Bu hafta neyi başardın?”, “Neyi zor buldun?”, “Gelecek hafta benden ne istersin?”. Puan ve kıyas yoktur; boş bırakabilirsin.',
@@ -126,8 +126,8 @@
         'Ayarlar’daki her kartın başlığına dokununca kart açılır, yeniden dokununca kapanır; kapalıyken kısa bir özeti görünür. “Hepsini aç” ve “Hepsini kapat” en üsttedir. Test kayıtların gibi uzun kartlar da böyle kapanır. Seçimin yalnız bu cihazda hatırlanır.'
       ] },
       { ad: 'Okuma kolaylığı ve ağ durumu', m: [
-        'Ayarlar › Okuma kolaylığı: daha geniş harf aralığı, daha geniş satır aralığı, yüksek karşıtlık ve büyük yazı. Seçimlerin yalnız bu cihazda durur.',
-        'Ayarlar › “Masa neye bağlanıyor?” (ve Gizlilik sayfası): masanın yaptığı ağ okumalarının listesi ve bu oturumda tarayıcının kaydettiği isteklerin hangi adrese gittiği.'
+        'Ayarlar › Okuma kolaylığı: daha geniş harf aralığı, daha geniş satır aralığı, yüksek karşıtlık ve büyük yazı. Bağlı cihazların varsa seçimlerin onlarda da aynı olur.',
+        'Ayarlar › “Masa neye bağlanıyor?” (ve Gizlilik sayfası): masanın yaptığı ağ okumalarının listesi ve o sayfa açıldığından beri tarayıcının kaydettiği isteklerin hangi adrese gittiği.'
       ] },
       { ad: 'Güçlü yanlarım ve Kendini tanı', m: [
         'Güçlü yanlarım ekranı (Daha › Ben), kendi kayıtlarından çıkan olumlu cümleleri kanıtlarıyla gösterir. Yeterli kayıt yoksa bir şey söylemez.',
@@ -143,7 +143,7 @@
       { ad: 'Denemede yanlışların nedeni', m: [
         'Deneme ayrıntısında, yanlışı olan her ders için nedeni işaretlersin: bilmiyordum, dikkatsizlik ya da süre yetmedi.',
         'Dikkatsizlikte, bir dahaki sefere yapacağın tek şeyi yazarsın.',
-        '“Bilmiyordum” için konu seçersen o konu yarın Tekrar listene girer. Bu bilgiler yalnız cihazında durur.'
+        '“Bilmiyordum” için konu seçersen o konu yarın Tekrar listene girer. Bu bilgiler yalnız senin cihazlarında durur.'
       ] },
       { ad: 'Bugün nasıl bir gün? (vaktin ve günün türü)', m: [
         'Aynı kartta günün türünü seçersin: Rahat (hedef yarıya iner), Normal, Yoğun ya da Dinlenme. Yalnız bugünü etkiler.',
@@ -170,7 +170,7 @@
       ] },
       { ad: 'Cihazlarım (telefon, tablet, bilgisayar)', m: [
         'İsteğe bağlıdır. Kayıtlarının olduğu cihazda Ayarlar › Cihazlarım › “Cihaz bağla”ya bas, “Bu cihazda”yı seç. Kurtarma kodun çıkar; kâğıda yaz.',
-        'Yeni cihazında Masadayım’ı aç, “Başka cihazımdaki masamı getir”i seç; ekranda bir karekod çıkar.',
+        'Yeni cihazında Masadayım’ı aç, “Sınava hazırlanıyorum”a, sonra “Başka cihazımdaki masamı getir”e bas. Adını ve 4 haneli bir şifre yazınca ekranda bir karekod çıkar.',
         'Kayıtlarının olduğu cihazda “Yeni cihazını bağla” penceresindeki “Kamerayla okut” ile bu karekodu okut. Telefonun kendi Kamera uygulamasını kullanma. Kameran yoksa “Kodu elle yaz”a bas. Kod 5 dakika geçerlidir.',
         'Kayıtlar birleşir, hiçbiri silinmez. Bütün cihazlarını aynı yolla bağlarsın; sonra kendiliğinden aynı kalırlar, düğmeye basmazsın.',
         'Kayıtların cihazında kilitlenip öyle gönderilir. Kilidin anahtarı kurtarma kodundadır ve yalnız sende durur; biz içini okuyamayız. Kodu kaybedersen biz de açamayız: yalnız kâğıda yazıp sakla, fotoğrafını çekme, kimseye gösterme.',
@@ -219,7 +219,7 @@
       ] },
       { ad: 'Kayıtların nerede durur?', m: [
         'Bütün kayıtların bu cihazda, bu tarayıcının içinde durur. Aynı telefonu paylaşan kardeşler için her profil ayrı bir kayıt alanıdır.',
-        'Eşitlemeyi açmadıysan kayıtların sunucumuza gitmez; başka telefonda ya da başka tarayıcıda da görünmez. Açtıysan kilitli bir kopya gider ve yalnız senin cihazlarında açılır; “bu cihazda durur” yazan her şey o zaman senin diğer cihazlarını da kapsar.',
+        'Eşitlemeyi açmadıysan kayıtların sunucumuza gitmez; başka telefonda ya da başka tarayıcıda da görünmez. Açtıysan kilitli bir kopya gider ve yalnız senin cihazlarında açılır. “Yalnız bu cihazda durur” yazanlar (örneğin çantaya kaydettiğin ses ve eklediğin dosyalar) eşitlemeye girmez.',
         'Tarayıcı verilerini (site verisi, geçmiş) silersen kayıtların da silinir. Yedek dosyası tek kopyandır.',
         'iPhone ve iPad’de Safari, yedi gün açılmayan sitelerin kayıtlarını silebilir. Uygulamayı ana ekrana ekle ve ara sıra yedek al.'
       ] },
@@ -262,7 +262,7 @@
         '“Zorlanılan konular” satırı yalnız öğretmene gönderilebilir.',
         'Öğrencinin kendi yazdıkları (“Takıldım” notu, destek notu ve Pazar cevapları) kapalı başlar; yalnız öğrenci açarsa gider.',
         'Hiç gitmeyenler: çalışma notları ve hâl notları, video adresleri, ilan profili, tek tek test kayıtları ve saat saat çalışma dökümü.',
-        'Okul ve telefon gibi kimlik bilgileri hiç sorulmaz; e-posta yalnız bize yazarken, istenirse yazılır. Özet rastgele bir kimlik ve öğrencinin masaya yazdığı adı (takma ad olabilir) taşır; adı özette görmek istemiyorsan masana takma ad ver.',
+        'Okul ve telefon gibi kimlik bilgileri hiç sorulmaz; e-posta yalnız 18 yaşından büyüklere, bize yazarken isteğe bağlı sorulur. Özet rastgele bir kimlik ve öğrencinin masaya yazdığı adı (takma ad olabilir) taşır; adı özette görmek istemiyorsan masana takma ad ver.',
         'Özet bir anlık görüntüdür: hazırlandığı andaki durumu taşır. Kimse öğrenciyi canlı izleyemez.'
       ] },
       { ad: 'Özet ne zaman güncellenir?', m: [
@@ -385,7 +385,7 @@
         'Kayıtlar eski cihazda kalır; yeni cihaza kendiliğinden geçmez.',
         'Eski cihazda Ayarlar › Verin › “Yedek al” ile dosyayı indirip kendine gönder.',
         'Yeni cihazda Masadayım’ı açıp “Yedekten geri yükle” ile dosyayı seç.',
-        'Cihazların bağlıysa yedeğe gerek kalmaz: yeni cihazda “Başka cihazımdaki masamı getir”i seçer, çıkan karekodu eski cihazınla okutursun. Soru fotoğraflarının küçültülmüş kopyası da gelir (yer sınırına sığanlar).'
+        'Cihazların bağlıysa yedeğe gerek kalmaz: yeni cihazda “Sınava hazırlanıyorum”a, sonra “Başka cihazımdaki masamı getir”e basar, çıkan karekodu eski cihazınla okutursun. Soru fotoğraflarının küçültülmüş kopyası da gelir (yer sınırına sığanlar).'
       ] },
       { ad: 'İnternet yoksa çalışır mı?', m: [
         'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. Masanın dosyaları sıkıştırılmış hâliyle toplam yaklaşık 1,5 MB tutar; tarayıcı bunları ilk açılışta, internetsiz açılış için cihaza kaydeder. Yeni bir sürüm yayımlanınca değişen dosyalar arka planda bir kez yeniden iner.',
@@ -512,7 +512,7 @@
     });
     var ilet = el('section', { class: 'kart ns-iletisim', 'aria-label': 'Bize ulaş' },
       el('h2', { class: 'kart-baslik' }, 'Bize yaz'),
-      el('p', null, 'Soru, öneri ya da bir sorun: kısaca yaz. Sorun bildirirken mesaja hangi cihaz bilgisinin ekleneceğini önce sen görür ve seçersin. Kayıtların, notların ve sınav sonuçların hiçbir zaman eklenmez.'),
+      el('p', null, 'Soru, öneri ya da bir sorun: kısaca yaz. Sorun bildirirken mesaja eklenecek cihaz bilgisini önce görürsün; istemezsen kutuyu kaldırırsın. Kayıtların, notların ve sınav sonuçların hiçbir zaman eklenmez.'),
       el('p', { class: 'ns-soz' }, 'Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.'),
       el('div', { class: 'dugmeler' },
         CM.sorun ? CM.sorun.dugme({ sinif: 'dugme ana' }) : null,

@@ -233,7 +233,7 @@
     }
     var a = ayarAl();
     if (ios && a.mod === 'anlik') a.mod = 'gunluk';
-    kok.appendChild(el('p', { class: 'ikincil' }, 'Varsayılan kapalıdır. Açarsan telefona yalnız “yeni bir şey var” haberi gelir; bilgilerin cihazından çıkmaz.'));
+    kok.appendChild(el('p', { class: 'ikincil' }, 'Varsayılan kapalıdır. Açarsan telefona yalnız “yeni bir şey var” haberi gelir. Adın, puanın ve kayıtların gitmez; yalnız bildirim adresin, cihaz türün, seçimin ve sessiz saatlerin gider.'));
     var secenekler = [{ deger: 'kapali', ad: 'Kapalı' }]; if (!ios) secenekler.push({ deger: 'anlik', ad: 'Anlık' }); secenekler.push({ deger: 'gunluk', ad: 'Günlük özet' });
     var bas = ui.girdi({ tur: 'time', deger: a.bas, 'aria-label': 'Sessiz saatler başlangıcı' }), bit = ui.girdi({ tur: 'time', deger: a.bit, 'aria-label': 'Sessiz saatler bitişi' });
     var mesgul = false;
