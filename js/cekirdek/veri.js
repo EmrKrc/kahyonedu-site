@@ -262,6 +262,14 @@
     if (nesneMi(o.iosUyari)) { u = {}; ['veli', 'ogretmen'].forEach(function (k) { if (k in o.iosUyari) u[k] = o.iosUyari[k]; }); if (Object.keys(u).length) s.iosUyari = u; }
     return Object.keys(s).length ? s : null;
   }
+  /* Hızlı ayardan öğrenciye ait olanları siler; veli ve öğretmenin satırları (tanıtımı gördü, kurulum kartı…) kalır. */
+  function hizliOgrenciSil(ad) {
+    try {
+      var o = JSON.parse(window.localStorage.getItem(ad) || 'null'), s = {};
+      if (nesneMi(o)) Object.keys(o).forEach(function (k) { if (/(Veli|Ogretmen)$/.test(k) || /^(veli|ogr)(?!enci)/.test(k)) s[k] = o[k]; });
+      if (Object.keys(s).length) window.localStorage.setItem(ad, JSON.stringify(s)); else window.localStorage.removeItem(ad);
+    } catch (e) { try { window.localStorage.removeItem(ad); } catch (x) { /* yok say */ } }
+  }
   /* İlk profil: veli_* ve ogr_* kayıtları AYNI DB'de durduğu için DB silinmez; yalnız öğrenci kayıtları silinir. */
   function temelOgrenciSil() {
     return new Promise(function (c) {
@@ -815,7 +823,7 @@
       Object.keys(bellek).forEach(function (k) { if (V.baskasininMi(k) || k === IC) return; delete bellek[k]; silinen.push(k); });
       V.degisiklikGunlugu = [];
       eskiSil();
-      try { window.localStorage.removeItem(HIZLI); } catch (e) { /* yok say */ }
+      hizliOgrenciSil(HIZLI);
       panoYerelSil();
       if (aktifId) V.kisi.bioSil(aktifId);                  // "Tüm verimi sil": parmak izi / yüz kaydı da silinir (şifre ve profil adı kalır)
       if (aktifId) resimKaldir(aktifId);                    // profil resmi de silinir
@@ -1089,7 +1097,7 @@
         if (id === TEMEL_ID && r[0] === false) return { hata: 'Profilin kayıtları silinemedi (başka bir sekmede açık olabilir). Diğer sekmeleri kapatıp yeniden dene.' };
         var bildirimli = function (pid) { try { var z = JSON.parse(window.localStorage.getItem(profilAdlari(pid).hizli) || '{}').zilAyar; return !!z && (z.mod === 'anlik' || z.mod === 'gunluk'); } catch (e) { return false; } };
         var kapat = bildirimli(id) && !k.liste.some(function (x) { return x.id !== id && bildirimli(x.id); });      // telefon bildirimi cihaz başınadır: başka profil kullanıyorsa açık kalır
-        try { window.localStorage.removeItem(a.hizli); } catch (e) { /* yok say */ }
+        hizliOgrenciSil(a.hizli);
         if (CM.zil && CM.zil.izSil) CM.zil.izSil(!kapat);      // silinen masanın öğrenim/puan özeti cihazda kalmaz
         var h = pinHatalari(); delete h[id]; pinHataYaz(h);
         resimKaldir(id);
