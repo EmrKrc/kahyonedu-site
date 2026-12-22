@@ -542,7 +542,7 @@
   }
 
   /* ================= duyuru (öğrencilere yönerge) ================= */
-  var KISA_YONERGE = 'Masadayım’ı aç → Daha › Paylaş › Öğretmenime → bağlantıyı yalnız bana gönder';
+  var KISA_YONERGE = 'Masadayım’ı aç → Daha › Paylaş › Öğretmenime → derste karekodunu göster';
   function yonergeMetni(s) {
     return ['Merhaba,',
       'Çalışmalarını birlikte izleyebilmemiz için haftada bir kez Masadayım’daki haftalık özetini benimle paylaşmanı rica ediyorum. En uygun zaman hafta sonu, tercihen Pazar akşamı: özet Pazartesi–Pazar haftasını taşır.',
@@ -551,14 +551,14 @@
       '1. Masadayım’ı aç: ' + CM.KOK,
       '2. Daha › Paylaş › Öğretmenime',
       '3. Hangi satırların gideceğini seç, “Bağlantıyı hazırla”ya dokun.',
-      '4. Bağlantıyı bu gruba DEĞİL, yalnız bana özel mesajla gönder.',
+      '4. Derste “Karekod göster”e bas, ben okutayım. Bu olmazsa bağlantıyı okulunun ya da kursunun kullandığı resmî kanaldan ilet.',
       '(Masadayım’ı ilk kez açıyorsan önce kısa kurulumu yap ve birkaç gün çalışmanı kaydet; özet o kayıtlardan oluşur.)',
       '',
       'Bilmen gerekenler:',
       '- Paylaşmak senin kararın; istemediğin satırı kapatabilirsin.',
-      '- 18 yaşından küçüksen velinle birlikte karar ver.',
+      '- 18 yaşından küçüksen velinle birlikte karar ver; bağlantıyı velin de iletebilir.',
       '- Özet yalnız haftalık toplamları taşır; notların ve tek tek yanlışların gönderilmez.',
-      '- Bağlantıyı açan herkes özeti görebilir; bu yüzden gruba değil, yalnız bana gönder.',
+      '- Bağlantıyı açan herkes özeti görebilir; bu yüzden herkesin gördüğü bir gruba yazma.',
       '- Uygulama reklamsızdır; ad, okul, telefon sormaz.'].concat(s.ogretmen ? ['', s.ogretmen] : []).join('\n');
   }
   function kopyaDugme(ad, metinAl) {
@@ -645,7 +645,7 @@
   }
 
   // Bu haftanın özeti henüz gelmeyenler (geçen haftanınki gelmiş olsa da) + adsız, gruba yazılabilir hatırlatma metni.
-  var HATIRLATMA = 'Hatırlatma: bu haftanın çalışma özetini henüz göndermeyenler hafta sonu gönderebilir. ' + KISA_YONERGE + ' (gruba değil, özel mesajla). Paylaşmak senin kararın.';
+  var HATIRLATMA = 'Hatırlatma: bu haftanın çalışma özetini henüz göndermeyenler hafta sonu gönderebilir. ' + KISA_YONERGE + '. Bağlantı göndereceksen okulunun ya da kursunun resmî kanalını kullan; herkesin gördüğü bir gruba yazma. Paylaşmak senin kararın.';
   function buHaftaBekleyen(M) { var hb = T.haftaBasi(); return M.filter(function (m) { return m.guncel && m.oz.hb < hb; }).length; }
   function buHaftaEksik(s, M, k) {
     var hb = T.haftaBasi(), eksik = M.filter(function (m) { return m.guncel && m.oz.hb < hb; }), gelen = M.filter(function (m) { return m.oz && m.oz.hb >= hb; }).length;
