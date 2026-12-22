@@ -470,7 +470,7 @@
     var s = sinifBul(r.sinif) || L[0];
     if (!Array.isArray(s.ogrenciler)) s.ogrenciler = [];
     if (!Array.isArray(s.odevler)) s.odevler = [];
-    document.title = (orn ? 'Örnek · ' : s.ad + ' · ') + 'Öğretmen ekranı · Masadayım (Kahyon)';
+    document.title = (orn ? 'Örnek · ' : s.ad + ' · ') + 'Öğretmen ekranı · Masadayım';
     var kkart = !orn && CM.kayitKoru ? CM.kayitKoru.kart({ rol: 'ogretmen', siz: true, yedekAl: yedekAl, gercek: function () { return liste().length > 0; } }) : null;   // iPhone: ana ekrana eklenmemişse kayıtlar silinebilir
     if (kkart) kap.appendChild(kkart);
     if (r.bolum === 'o') {
@@ -531,7 +531,7 @@
       adim(3, 'Öğrenciler eklenir.', 'Gelen bağlantıları açarsınız ya da hepsini bir kerede yapıştırırsınız.'));
   }
   function karsilama() {
-    document.title = 'Öğretmen ekranı · Masadayım (Kahyon)';
+    document.title = 'Öğretmen ekranı · Masadayım';
     var f = sinifFormu();
     var form = el('section', { class: 'kart vurgu' },
       ui.baslik('arti', 'İlk sınıfınızı oluşturun'),

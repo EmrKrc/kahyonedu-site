@@ -897,7 +897,7 @@
           grup('Sınavlar', SINAV_SAYFA.map(function (x) { return [sinavSayfaYol(x[1]), x[0] + ' çalışma programı']; }), 'ks-alt-sinav'),
           grup('Masa', [[(CM.KOK || '') + 'nasil/#' + (kod === 'veli' ? 'veli' : kod === 'ogretmen' || kod === 'yonetici' ? 'ogretmen' : 'ogrenci'), 'Nasıl kullanılır?'], [(CM.KOK || '') + 'yazilar/', 'Masa Bülteni'], [(CM.KOK || '') + 'yenilikler/', 'Yenilikler']]),
           grup('Veli ve öğretmen', [[(CM.KOK || '') + 'veli/', 'Veli sayfası'], [(CM.KOK || '') + 'ogretmen/', 'Öğretmen ekranı']]),
-          grup('Güven', [[(CM.KOK || '') + 'gizlilik/', 'Gizlilik ve KVKK'], [(CM.KOK || '') + 'kullanim/', 'Kullanım koşulları']])));
+          grup('Güven', [[(CM.KOK || '') + 'gizlilik/', 'Gizlilik ve KVKK'], [(CM.KOK || '') + 'kullanim/', 'Kullanım koşulları'], ['https://kahyon.com.tr/', 'Kahyon’u tanı', 1]])));
         /* Sosyal: yalnız iki logo düğmesi (yazısız; adı aria-label ve title'da) */
         function sosyal(ad, href, etiket, svg) { var a = el('a', { class: 'ks-sosyal-dugme', href: href, target: '_blank', rel: 'noopener', 'aria-label': etiket + ', yeni sekmede açılır', title: etiket }); a.innerHTML = svg; return a; }
         son.appendChild(el('div', { class: 'ks-sosyal' }, el('span', { class: 'ks-sosyal-yazi' }, 'Bizi takip et'),

@@ -1004,7 +1004,7 @@
         el('a', { href: '../gizlilik/' }, 'Gizlilik ve KVKK'),
         ui.dugme('Hakkında', { tur: 'sade', tikla: function () { if (CM.karsilama) CM.karsilama.ac({ rol: 'veli', son: 'Kapat' }); } }),
         ui.dugme('Bize yaz', { tur: 'sade', tikla: function () { if (CM.sorun) CM.sorun.ac({ ekran: 'veli', kucuk: false }); else ui.oneriAc({ rol: 'Veli', ekran: rota() === 'ayarlar' ? 'Ayarlar' : 'Özet', siz: true }); } })),
-      el('p', { class: 'ikincil' }, 'Masadayım · Bir Kahyon projesi · reklamsız · sürüm ' + (CM.SURUM_AD || ''))));
+      el('p', { class: 'ikincil' }, 'Masadayım · Bir ', el('a', { href: 'https://kahyon.com.tr/', target: '_blank', rel: 'noopener' }, 'Kahyon'), ' projesi · reklamsız · sürüm ' + (CM.SURUM_AD || ''))));
   }
   /* Parçalı çizim: üst bölüm hemen, parca(fn) ile verilen bölümler ardışık kısa işlerde. Yeni çizim eskisinin kalan parçalarını atar;
      bu sırada sayfa boyu korunur (alt bilgi zıplamaz), kaydırma yeri ve istenen odak en sonda yerine konur. */
@@ -1042,7 +1042,7 @@
     var eskiYardim = document.getElementById('vlYardim'), yeniYardim = ui.yardim ? ui.yardim(r === 'ayarlar' ? 'veliayar' : 'veli') : null;
     if (eskiYardim && eskiYardim.parentNode) eskiYardim.parentNode.removeChild(eskiYardim);
     if (yeniYardim && baslikEl.parentNode) { yeniYardim.id = 'vlYardim'; baslikEl.parentNode.appendChild(yeniYardim); }
-    document.title = (r === 'ayarlar' ? 'Ayarlar · ' : r === 'ornek' ? 'Örnek · ' : '') + 'Veli sayfası · Masadayım (Kahyon)';
+    document.title = (r === 'ayarlar' ? 'Ayarlar · ' : r === 'ornek' ? 'Örnek · ' : '') + 'Veli sayfası · Masadayım';
     if (r === 'ayarlar') kap.appendChild(ayarlarGorunumu());
     else if (r === 'ornek') {
       kap.appendChild(ornekSerit());
