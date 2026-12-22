@@ -410,7 +410,8 @@
     return kap;
   }
   CM.karsilama.yukleCiz = yukleCiz; CM.karsilama.icSerit = icSerit;
-  /* Tanıtım sayfasının kendi adresi (w065): "Bağlantıyı kopyala", karekod ve yazılı adres o sayfayı gösterir. kok: sitenin kök adresi. */
+  /* Tanıtım sayfasının kendi adresi (w065): paylaşım kartındaki "Bağlantıyı kopyala", karekod ve yazılı adres üçü de o sayfayı gösterir (veli → veli/, öğretmen → ogretmen/, okul → okul/;
+     öbür sayfalarda sitenin kökü). Yazdırılan tek sayfalık özet bütün roller içindir: orada adres ve karekod sitenin köküdür. kok: sitenin kök adresi. */
   var SAYFA_YOLU = { veli: 'veli/', ogretmen: 'ogretmen/', yonetici: 'okul/' };
   function sayfaAdresi(kok, kod) { return String(kok || '').replace(/[^\/]*$/, '') + (SAYFA_YOLU.hasOwnProperty(kod) ? SAYFA_YOLU[kod] : ''); }
   CM.karsilama.sayfaAdresi = sayfaAdresi;
@@ -871,7 +872,7 @@
           el('p', { class: 'ks-yaz-soz' }, 'Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.'));
       }
       function payYap(h, kod) {
-        var kopya = sayfaAdresi(url, kod);   // "Bağlantıyı kopyala" bulunulan tanıtım sayfasının adresini verir: veli → /veli/, öğretmen → /ogretmen/, okul → /okul/; karekod ve yazılı adres sitenin köküdür
+        var kopya = sayfaAdresi(url, kod);   // kartın tek adresi: kopyalanan bağlantı, karekod ve yazılı adres aynıdır (veli → /veli/, öğretmen → /ogretmen/, okul → /okul/)
         var pay = bolum(h || 'Öğretmenine ve velilere göster', 'ks-pay');
         pay.appendChild(el('p', null, 'Bağlantıyı gönderin ya da karekodu telefonla okutun. Veli toplantısı için tek sayfalık özeti yazdırabilirsiniz.'));
         var durum = el('p', { class: 'ks-durum', role: 'status' });
@@ -886,7 +887,7 @@
           try { window.print(); } catch (e) { geri(); durum.textContent = 'Bu tarayıcı yazdırmayı açamadı.'; }
           setTimeout(geri, 60000);
         });
-        pay.appendChild(el('div', { class: 'ks-pay-ic' }, qrYap(url, 160), el('div', { class: 'ks-pay-yan' }, el('p', { class: 'ks-url' }, url), el('div', { class: 'dugmeler' }, dk, yd), durum)));
+        pay.appendChild(el('div', { class: 'ks-pay-ic' }, qrYap(kopya, 160), el('div', { class: 'ks-pay-yan' }, el('p', { class: 'ks-url' }, kopya), el('div', { class: 'dugmeler' }, dk, yd), durum)));
         return pay;
       }
       function gecis(hedef, metin) {
