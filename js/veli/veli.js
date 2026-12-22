@@ -589,10 +589,39 @@
         madde('Bir haftalık düşüş alarm değildir. Sınav haftası, hastalık ya da yorgunluk olabilir; birkaç haftanın yönüne bakın.'),
         madde('Karşılaştırma yapmayın: kardeş, arkadaş ya da sınıf ortalaması çocuğunuzun kendi yolunu göstermez.'),
         madde('Paylaşılmayan satırı sorgulamak yerine paylaşılan için teşekkür etmek, bir sonraki özetin gelmesini kolaylaştırır.'))),
-      ui.akordeon('Ne zaman destek istemeli?', [
-        el('p', 'Birkaç haftadır süren isteksizlik, uyku ya da iştah düzeninde belirgin değişiklik, sürekli gerginlik ya da içe kapanma fark ederseniz okulun rehber öğretmeniyle (rehberlik servisi) görüşmek iyi bir ilk adımdır.'),
-        el('p', 'Konuşmak isterseniz ALO 183 Sosyal Destek Hattı ücretsizdir ve 7 gün 24 saat açıktır; acil durumda 112’yi arayın.'),
-        el('p', { class: 'ikincil' }, 'Bu sayfa yalnız çalışma kayıtlarını gösterir; sağlıkla ilgili bir değerlendirme yapmaz.')]));
+      el('p', { class: 'ikincil' }, 'Ne zaman destek istemeli? Sayfanın altındaki “Çocuğunuz zor bir dönemden geçiyorsa” bölümüne bakın.'));
+  }
+  /* Kalıcı rehber (23.12): herkese aynı, durağan metin. Olaya bağlı değildir; çocuğun yazdığı hiçbir şeyden haber taşımaz, açıldığı da tutulmaz.
+     Çocuk kartı varken, yokken, örnek kipte ve ayarlarda aynı yerde durur (sayfanın altı, tek kapalı bölüm). Eski "Ne zaman destek istemeli?" bununla birleşti. */
+  function zorDonemRehberi() {
+    function m(kalin, metin) { return el('li', el('b', kalin), ' ' + metin); }
+    var d = ui.akordeon('Çocuğunuz zor bir dönemden geçiyorsa', [
+      el('p', 'Birkaç haftadır süren isteksizlik, uyku ya da iştah düzeninde belirgin değişiklik, sürekli gerginlik ya da içe kapanma fark ederseniz beklemeyin.'),
+      el('ol',
+        m('Tehlike varsa beklemeyin.', 'Çocuğunuz şu an tehlikedeyse yanından ayrılmayın ve 112’yi arayın.'),
+        m('Önce dinleyin.', '“Bunu bana söylemen çok iyi oldu” demeniz yeter. Hemen çözüm ya da öğüt gerekmez.'),
+        m('Küçültmeyin, suçlamayın.', '“Abartma”, “bizim zamanımızda…”, “sınav yüzünden mi?” gibi sözler konuşmayı kapatır.'),
+        m('Açıkça sorabilirsiniz.', 'Kendine zarar vermeyi düşünüp düşünmediğini sormak bu düşünceyi artırmaz; konuşmanın yolunu açar.'),
+        m('“Evet” derse:', 'sakin kalın, yanından ayrılmayın, aynı gün bir ruh sağlığı uzmanına ya da en yakın sağlık kuruluşuna başvurun. Evde ona zarar verebilecek şeyleri ulaşamayacağı yere kaldırın.'),
+        m('Destek almayı birlikte kararlaştırın.', 'Okulun rehber öğretmeni, aile hekiminiz ya da bir ruh sağlığı uzmanı ilk adımdır.')),
+      el('p', 'Bir çocuğun zarar gördüğünü düşünüyorsanız ALO 183’ü arayabilirsiniz; ücretsizdir, gece gündüz açıktır. Acil durumda 112’yi arayın.'),
+      el('div', { class: 'dugmeler' }, el('a', { class: 'dugme ana', href: 'tel:112' }, '112’yi ara'), el('a', { class: 'dugme ikinci', href: 'tel:183' }, '183’ü ara')),
+      el('p', 'Masadayım bir sağlık hizmeti değildir; tanı koymaz. Çocuğunuz kendisi eklemedikçe notlarını size göstermez. Hâl kayıtlarını ve bize yazdıklarını hiçbir biçimde göstermez, bunlar hakkında size haber göndermez. Buradan haber gelmemesi, her şeyin yolunda olduğu anlamına gelmez; en iyi yol ona sormaktır.'),
+      el('p', { class: 'ikincil' }, 'Kaynak: UNICEF veli rehberi, ABD Ulusal Ruh Sağlığı Enstitüsü.'),
+      el('hr'),
+      el('h3', 'Zor bir günde size yazabilsin'),
+      el('p', 'Çocuğunuz zor bir anda güvendiği bir yetişkine tek dokunuşla yazabilir. Kimi seçeceği onun kararıdır.'),
+      el('p', 'Bunu sakin bir günde konuşun: “Kötü bir gün olursa bana yaz, kızmam; önce dinlerim.”'),
+      el('p', 'Sizi seçip seçmediğini sormayın; başka bir yetişkini seçmesi size güvenmediği anlamına gelmez.'),
+      el('p', 'Size “Çok zor bir gündeyim” diye bir mesaj gelirse: hemen arayın ya da yanına gidin, önce dinleyin.')]);
+    d.id = 'vlZorDonem'; d.classList.add('dk-rehber');
+    return d;
+  }
+  function zorDonemAc() {
+    var d = document.getElementById('vlZorDonem'), s;
+    if (!d) return;
+    d.open = true; s = d.querySelector('summary');
+    try { d.scrollIntoView({ block: 'start' }); if (s) s.focus({ preventScroll: true }); } catch (e) { /* yok say */ }
   }
   function oneriKart(c) {
     var bugun = T.bugun();
@@ -1002,6 +1031,7 @@
   function altBilgi() {
     var alt = document.getElementById('vlAlt');
     if (!alt || alt.firstChild) return;
+    if (alt.parentNode && !document.getElementById('vlZorDonem')) alt.parentNode.insertBefore(el('section', { class: 'vl-zor', 'aria-label': 'Çocuğunuz zor bir dönemden geçiyorsa' }, zorDonemRehberi()), alt);
     alt.appendChild(el('div', { class: 'vl-alt-ic' },
       el('p', 'Özet kendiliğinden güncellenmez; çocuğunuz yeni bağlantı gönderince güncellenir.'),
       el('p', 'Mesajlaşma ve kurum paneli bilinçli olarak yok: çocukların güvenliği için iletişim sizin kendi kanallarınızda kalır.'),
@@ -1014,7 +1044,7 @@
         el('a', { href: '../yenilikler/' }, 'Yenilikler'),
         el('a', { href: '../gizlilik/' }, 'Gizlilik ve KVKK'),
         ui.dugme('Hakkında', { tur: 'sade', tikla: function () { if (CM.karsilama) CM.karsilama.ac({ rol: 'veli', son: 'Kapat' }); } }),
-        ui.dugme('Bize yaz', { tur: 'sade', tikla: function () { if (CM.sorun) CM.sorun.ac({ ekran: 'veli', kucuk: false }); else ui.oneriAc({ rol: 'Veli', ekran: rota() === 'ayarlar' ? 'Ayarlar' : 'Özet', siz: true }); } })),
+        ui.dugme('Bize yaz', { tur: 'sade', tikla: function () { if (CM.sorun) CM.sorun.ac({ ekran: 'veli', kucuk: false, rehber: zorDonemAc }); else ui.oneriAc({ rol: 'Veli', ekran: rota() === 'ayarlar' ? 'Ayarlar' : 'Özet', siz: true }); } })),
       el('p', { class: 'ikincil' }, 'Masadayım · Bir ', el('a', { href: 'https://kahyon.com.tr/', target: '_blank', rel: 'noopener' }, 'Kahyon'), ' projesi · reklamsız · sürüm ' + (CM.SURUM_AD || ''))));
   }
   /* Parçalı çizim: üst bölüm hemen, parca(fn) ile verilen bölümler ardışık kısa işlerde. Yeni çizim eskisinin kalan parçalarını atar;
