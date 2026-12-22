@@ -631,17 +631,21 @@
       return uygula(R.karar(s));
     }
     /* Yeni masa kurulmadan ÖNCE (w063): uygulama içi pencerede (Instagram vb.) tarayıcıya yönlendirme, tanıtımdaki şeridin aynısıyla; orada kurulan masa tarayıcıya geçmez.
-       iPhone ve iPad tarayıcısında ana ekrana ekleme, davet kartının aynı anlatımıyla (kurdavet.js): ana ekrandaki uygulamanın kayıt alanı ayrı olabilir. */
+       iPhone ve iPad tarayıcısında ana ekrana ekleme, davet kartının aynı anlatımıyla (kurdavet.js): ana ekrandaki uygulamanın kayıt alanı ayrı olabilir.
+       Ekleyen kişi masasını ana ekrandaki simgeden kurar (tek cümle); “Burada devam et” davet kartı için bir “Sonra”dır: kart kurulum biter bitmez aynı anlatımla yeniden çıkmaz. */
     function sinavOnce() {
-      var o = {}, icerik = null, baslik = '';
+      var o = {}, icerik = null, baslik = '', anlatim = false;
       try { o = CM.ortam ? CM.ortam() : {}; } catch (e) { o = {}; }
       if (o.kurulu) return null;
       if (o.ic) {
         var serit = CM.karsilama && CM.karsilama.icSerit ? CM.karsilama.icSerit(o, window.location.origin + window.location.pathname + '?sinav=' + CM.rol.sinavIstendi, true) : null;
         if (serit) { baslik = 'Önce tarayıcıda aç'; icerik = [serit, el('p', 'Bu pencerede kurduğun masa tarayıcına geçmez.')]; }
-      } else if (o.ios && CM.kurDavet && CM.kurDavet.icerik) { baslik = 'Masanı ana ekrana ekle'; icerik = CM.kurDavet.icerik('ios', false); }
+      } else if (o.ios && CM.kurDavet && CM.kurDavet.icerik) { baslik = 'Masanı ana ekrana ekle'; anlatim = true; icerik = CM.kurDavet.icerik('ios', false).concat([el('p', 'Eklediysen Masadayım’ı ana ekrandaki simgeden aç; masanı orada kur.')]); }
       if (!icerik) return null;
-      return ui.pencere({ baslik: baslik, kapatilabilir: false, icerik: icerik, eylemler: [{ ad: 'Burada devam et', tur: 'ikinci', deger: true }] }).bitti;
+      return ui.pencere({ baslik: baslik, kapatilabilir: false, icerik: icerik, eylemler: [{ ad: 'Burada devam et', tur: 'ikinci', deger: true }] }).bitti.then(function (v) {
+        if (anlatim && CM.kurDavet.anlatildi) CM.kurDavet.anlatildi();
+        return v;
+      });
     }
     /* Uygulama içi pencerede '?sinav' adreste kalır (23.12): pencerenin önerdiği ilk yol “Tarayıcıda aç” sayfanın o anki adresini açar; sınav seçimi tarayıcıya adresle geçer.
        Ad, kişi “Burada devam et” deyince silinir. */

@@ -139,6 +139,18 @@
     kapat();
   }
   function birDahaGosterme() { yaz(function (d) { d.kapali = true; }); kapat(); }
+  /* Aynı anlatım kurulumdan ÖNCE pencerede gösterildi ve kişi “Burada devam et” dedi (kabuk.js sinavOnce, iPhone ve iPad). Bu bir “Sonra”dır:
+     kart en erken 7 gün sonra bir kez daha gelir. O an profil henüz açılmadığı için kayıt masa açılınca yazılır; arada yalnız oturum işareti durur. */
+  var ANLATIM = 'cm-kur-anlatildi', anlatimBellek = false;
+  function anlatildi() { anlatimBellek = true; try { window.sessionStorage.setItem(ANLATIM, '1'); } catch (e) { /* yalnız bellekte kalır */ } }
+  function anlatimIsle() {
+    var v = anlatimBellek; anlatimBellek = false;
+    try { if (window.sessionStorage.getItem(ANLATIM) === '1') v = true; window.sessionStorage.removeItem(ANLATIM); } catch (e) { /* yok say */ }
+    if (!v) return;
+    var d = oku();
+    if (d.kapali || (d.sonraSayi || 0) >= 1) return;   // kişinin önceki kararı değişmez
+    yaz(function (x) { x.gosterildi = true; x.sonraSayi = 1; x.sonraTarih = bugun(); });
+  }
   function kuruldu() {
     yaz(function (d) { d.kapali = true; });
     if (CM.ilkgun) CM.ilkgun.isaretle('anaEkran');
@@ -205,6 +217,7 @@
      19.12'ye kadar burada karsilama.ac sarılıp 'karsilamaOgrenci2' anahtarına bakılıyordu; oturum tanıtımı anahtarsız açıldığı için işaret hiç doğru olmuyordu. */
 
   CM.olay.dinle('acilis-bitti', function () {
+    anlatimIsle();
     gunKaydet();
     ilkBekle = !kurulumVar() && !oku().gosterildi;   // masayı ilk kez kuran kişi (kayıtlı kullanıcıda hiç doğru olmaz)
     acildi = true;
@@ -226,6 +239,7 @@
     goster: function (t) { var k = goster(t || tur()); k.setAttribute('data-zorla', '1'); return k; },
     kapat: function () { kapat(false); },
     durum: oku, tetikle: tetikle,
-    icerik: icerik   // aynı anlatım, kurulumdan önce de gösterilir (kabuk.js sinavOnce, w063)
+    icerik: icerik,   // aynı anlatım, kurulumdan önce de gösterilir (kabuk.js sinavOnce, w063)
+    anlatildi: anlatildi
   };
 })();
