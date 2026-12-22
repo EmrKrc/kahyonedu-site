@@ -9,7 +9,7 @@ var ONBELLEK = self.CM.SURUM;
 var ON_EK = 'cm-';
 
 /* calisma/ altındaki bütün dosyalar (göreli yol). Yeni dosya eklenince bu listeye de eklenir.
-   Eksik dosya kurulumu bozmaz: tek tek eklenir, hata yutulur. */
+   Listedeki bir dosya bile gelmezse kurulum durur, eski sürüm çalışmaya devam eder (13.12). */
 var DOSYALAR = [
   './',
   'veli/',
@@ -225,7 +225,7 @@ self.addEventListener('message', function (olay) {
 });
 
 /* Ağdan alırken tarayıcının HTTP önbelleği atlanır ("no-cache": sunucuya sorulur, değişmediyse 304 ile hızlı döner).
-   GitHub Pages dosyaları 10 dk önbelleğe aldırır; bu olmadan yeni yayın ilk yenilemede gelmezdi. */
+   Bazı sunucular dosyaları dakikalarca önbelleğe aldırır; bu olmadan yeni yayın ilk yenilemede gelmezdi. */
 function agdanAlSakla(istek, kasaAnahtari) {
   return fetch(istek, { cache: 'no-cache' }).then(function (yanit) {
     if (saklanir(yanit)) {

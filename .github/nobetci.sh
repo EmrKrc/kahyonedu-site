@@ -5,15 +5,22 @@ set -u
 ALAN="${ALAN:?ALAN tanımlı değil}"
 R=rapor.txt; : > "$R"; hata=0
 bad(){ echo "- $1" | tee -a "$R"; hata=1; }
-GH="185.199.108.153 185.199.109.153 185.199.110.153 185.199.111.153"
+# 22.12.2026: site Türk Ticaret'in sunucusunda. Sunucu adresi iş akışı dosyasındaki SUNUCU satırındadır.
+SUNUCU="${SUNUCU:?SUNUCU tanımlı değil}"
 
 # 1) Alan adı kayıtları (biri alan adını ele geçirip başka yere yönlendirirse yakalanır)
 for dns in 1.1.1.1 8.8.8.8; do
   a=$(dig +short A "$ALAN" @"$dns" | sort | tr '\n' ' ' | sed 's/ $//')
-  [ "$a" = "$GH" ] || bad "DNS A kaydı beklenenden farklı ($dns): '$a'"
+  [ "$a" = "$SUNUCU" ] || bad "DNS A kaydı beklenenden farklı ($dns): '$a'"
 done
-w=$(dig +short CNAME "www.$ALAN" @1.1.1.1)
-[ "$w" = "emrkrc.github.io." ] || bad "www kaydı beklenenden farklı: '$w'"
+w=$(dig +short A "www.$ALAN" @1.1.1.1 | grep -E '^[0-9.]+$' | sort | tr '\n' ' ' | sed 's/ $//')
+[ "$w" = "$SUNUCU" ] || bad "www kaydı beklenenden farklı: '$w'"
+wy=$(curl -s -o /dev/null -m 25 -w '%{http_code} %{redirect_url}' "https://www.$ALAN/")
+[ "$wy" = "301 https://$ALAN/" ] || bad "www adresi ana adrese gitmiyor: '$wy'"
+m=$(dig +short MX "$ALAN" @1.1.1.1)
+[ -z "$m" ] || [ "$m" = "10 mx.turkticaret.net." ] || bad "E-posta (MX) kaydı beklenenden farklı: '$m'"
+ap=$(curl -s -o /dev/null -m 25 -w '%{http_code}' "https://api.$ALAN/")
+[ "$ap" != 000 ] || bad "Eşitleme sunucusuna (api) güvenli bağlantıyla ulaşılamıyor"
 ns=$(dig +short NS "$ALAN" @1.1.1.1 | sort | tr '\n' ' ')
 [ "$(echo "$ns" | grep -o 'turkticaret.net' | wc -l)" -ge 2 ] || bad "Ad sunucuları değişmiş: '$ns'"
 

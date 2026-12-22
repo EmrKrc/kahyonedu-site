@@ -96,7 +96,7 @@
     ayrinti.appendChild(metin('p', 'Masanın kendi kodunun yaptığı bağlantılar (sayfa dosyalarının kendisi hariç). Sitenin dosyaları ' + benimHost() + ' adresinden okunur; karşısında ' + SAYAC + ' yazanlar masanın kendi sunucusuna gider. Kodda bulunanların tamamı:'));
     ayrinti.appendChild(liste);
     ayrinti.appendChild(metin('p', DIS));
-    ayrinti.appendChild(metin('p', 'Bu bağlantılarda kayıtların, notların ya da adın açık hâlde gönderilmez; eşitlemeyi açtıysan kayıtların yalnız kilitli olarak gider. Sitenin barındırıcısı (GitHub Pages) her istekte teknik erişim kaydı (ör. IP adresi, saat) tutabilir; bunu masa değiştiremez. Yukarıdaki sayı tarayıcının kendi kaydından gelir.', 'ikincil'));
+    ayrinti.appendChild(metin('p', 'Bu bağlantılarda kayıtların, notların ya da adın açık hâlde gönderilmez; eşitlemeyi açtıysan kayıtların yalnız kilitli olarak gider. Sitenin durduğu sunucu (Türkiye’de, Türk Ticaret Net) her istekte teknik erişim kaydı (ör. IP adresi, saat) tutar; bunu masa değiştiremez. Yukarıdaki sayı tarayıcının kendi kaydından gelir.', 'ikincil'));
     kap.appendChild(baslik);
     kap.appendChild(canli);
     kap.appendChild(ayrinti);
