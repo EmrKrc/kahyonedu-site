@@ -116,6 +116,14 @@
 
   /* Sık sorulanlar: uygulamanın bugünkü gerçeğine göre. */
   var SSS = {
+    /* Beş zor soru (w066, onaylı metin): ana sayfada soruların en üstünde durur. "Ücreti var mı?" sorusu ana sayfada "Neden ücretsiz?" ile birleşti. */
+    zor: [
+      { q: 'Neden ücretsiz?', a: 'Reklam almayız, bilgi satmayız. Masrafını Kahyon karşılıyor. Biz de adımızı iyi bir işle duyurmak istiyoruz. Dershaneye imkânı olmayan öğrenci de düzenli çalışabilsin.' },
+      { q: 'Siz kimsiniz?', a: 'Masadayım, Kahyon’un öğrenciler için yaptığı bir projedir.' },
+      { q: 'Telefonum bozulursa?', a: 'Yedek almadıysan ve cihazlarını bağlamadıysan gider. İkisi de Ayarlar’da, birkaç dokunuş.' },
+      { q: 'Siz kapanırsanız?', a: 'Kayıtların kendi cihazında durur. Eşitlemeyi açtıysan bizde yalnız kilitli bir kopyası bulunur, içini okuyamayız. Böyle bir gün gelirse önceden haber verir, yedeğini almanı isteriz.' },
+      { q: 'Çocuğum için güvenli mi?', a: 'Reklam, sıralama ve özel mesaj yok. Neyi paylaşacağına çocuğunuz karar verir, siz yalnız onu görürsünüz.' }
+    ],
     ogrenci: [
       { q: 'Hesap açmam gerekir mi?', a: 'Hayır. Hesap ya da e-posta gerekmez; adresi açar, kullanmaya başlarsın. İstersen kayıtlarını başka cihazınla kilitli olarak eşitlersin; 18 yaşından küçüksen bunu velinle birlikte açarsın.' },
       { q: 'Kayıtlarım nerede durur? Telefonumu değiştirirsem ne olur?', a: 'Kayıtların bu cihazda, tarayıcının içinde durur. Telefon değiştireceksen eski telefonda Ayarlar › Verin › “Yedek al” ile bir dosya indir, yenisinde “Yedekten geri yükle” de. Ya da Ayarlar › Cihazlarım ile cihazlarını bağla: kayıtların kilitli gider, biz içini okuyamayız.' },
@@ -1130,7 +1138,7 @@
         k.appendChild(kk); s.appendChild(k);
 
         sayilarIzle(s, k);
-        s.appendChild(sss([SSS.ogrenci[0], SSS.ogrenci[1], SSS.ogrenci[2], SSS.ogrenci[3], SSS.ogrenci[5], SSS.ogrenci[8], SSS.ogrenci[11], SSS.ogrenci[12]], 'Önce bunları merak edebilirsiniz'));
+        s.appendChild(sss(SSS.zor.concat([SSS.ogrenci[0], SSS.ogrenci[1], SSS.ogrenci[2], SSS.ogrenci[3], SSS.ogrenci[8], SSS.ogrenci[11], SSS.ogrenci[12]]), 'Önce bunları merak edebilirsiniz'));
       };
 
       CIZ.sinav = function (s) {
