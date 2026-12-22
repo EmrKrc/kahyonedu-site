@@ -963,10 +963,10 @@
       ],
       "adimlar": [
         {
-          "metin": "Sınıfı açın, “Özet ekle”ye basın.",
+          "metin": "“Gelen özetleri ekle”ye basın. Sınıfınız yoksa özetler sınıfı oluşturunca eklenir.",
           "ekran": "ogretmen",
           "param": "bakis",
-          "hedef": "Özet ekle"
+          "hedef": "Gelen özetleri ekle"
         },
         {
           "metin": "Öğrencilerin bağlantılarını yapıştırın; “Ayıkla ve göster”e basın."

@@ -267,12 +267,26 @@
     doldur();
   }
 
-  function topluEkle(s) {
+  /* Sınıf yokken gelen özetler (bağlantı ya da boş ekrandaki "Gelen özetleri ekle"): veli için hazırlanan ayıklanır, kalanı sınıf oluşturulana kadar
+     yalnız bellekte bekler (`bekleyen`); tek özetse hemen gösterilir (karsilama). */
+  function bosaGelen(ogeler) {
+    var veliN = ogeler.filter(veliIcinMi).length, iyi = ogeler.filter(function (x) { return x.ozet && !veliIcinMi(x); }), bozuk = ogeler.length - veliN - iyi.length, ek = [];
+    if (!iyi.length) {
+      if (veliN && !bozuk) veliIletisi(veliN);
+      else ui.bildir(ogeler.length === 1 ? ogeler[0].hata : 'Bu bağlantılar okunamadı. Öğrenciden bağlantıyı baştan kopyalayıp yeniden göndermesini isteyebilirsiniz.', { tur: 'uyari', sure: 0 });
+      ciz(); return;
+    }
+    bekleyen = iyi; ciz(); window.scrollTo(0, 0);
+    if (veliN) ek.push(veliN + ' özet veli için hazırlanmış; sınıfa eklenmez.');
+    if (bozuk) ek.push(bozuk + ' bağlantı okunamadı.');
+    if (ek.length) ui.bildir(ek.join(' '), { tur: 'uyari', sure: 0 });
+  }
+  function topluEkle(s) {   // s yoksa (boş ekran) özetler sınıf oluşturulana kadar bekler
     var alan = ui.metinAlani({ satir: 8, en: 400000, yer: 'Bağlantıları buraya yapıştırın' });
     alan.setAttribute('spellcheck', 'false');
     var uyari = el('p', { class: 'uyari-satir', role: 'alert' });
     ui.pencere({
-      baslik: 'Özet ekle', genis: true,
+      baslik: 'Gelen özetleri ekle', genis: true,
       icerik: [
         el('p', 'Öğrencilerinizin gönderdiği bağlantıları alt alta yapıştırın. Kopyaladığınız karışık metin de olur; bağlantılar içinden ayıklanır.'),
         ui.alan('Bağlantılar', alan, { ipucu: 'Tek bir bağlantıyı tarayıcıda açmanız da yeter; bu alan otuz bağlantıyı bir kerede eklemek içindir.' }),
@@ -284,7 +298,7 @@
           uyari.textContent = alan.value.trim() ? 'Bu metinde özet bağlantısı bulunamadı. Bağlantı eksik kopyalanmış olabilir.' : 'Önce bağlantıları yapıştırın.';
           alan.focus(); return false;
         }
-        return kodlariCoz(kodlar).then(function (ogeler) { sonra(function () { onizleme(ogeler, s.id); }); });
+        return kodlariCoz(kodlar).then(function (ogeler) { sonra(function () { if (s) onizleme(ogeler, s.id); else bosaGelen(ogeler); }); });
       } }]
     });
   }
@@ -299,11 +313,7 @@
       return false;
     }
     kodlariCoz([g.kod]).then(function (ogeler) {
-      if (!liste().length) {   // sınıf yok: özet hemen gösterilir, altında "Sınıfa ekle" (karsilama)
-        if (veliIcinMi(ogeler[0])) veliIletisi(1);   // veli özeti sınıf beklemez: sınıf açılınca da eklenmez
-        else if (ogeler[0].ozet) bekleyen = ogeler; else ui.bildir(ogeler[0].hata, { tur: 'uyari', sure: 0 });
-        ciz(); return;
-      }
+      if (!liste().length) { bosaGelen(ogeler); return; }   // sınıf yok: özet hemen gösterilir, altında "Sınıfa ekle" (karsilama); veli özeti sınıf beklemez
       onizleme(ogeler, rota().sinif);
     });
     return true;
@@ -559,8 +569,14 @@
       return s;
     });
   }
-  /* iPhone/iPad tarayıcısında (ana ekrandan açılmamışken) eski yol sürer: orada açılan sınıf, ana ekrandaki uygulamanın sınıfından kopuk olur; "ana ekranınızda var mı?" sorusu gelene kadar yeni kısa yol açılmaz. */
-  function iosTarayici() { var o = CM.ortam ? CM.ortam() : null; return !!o && o.cihaz === 'ios' && !o.kurulu; }
+  /* iPhone/iPad TARAYICISINDA açılan sınıf, ana ekrandaki uygulamanın sınıfından kopuk olur (kayıtları ayrıdır). Bu tarafta sınıf yokken "Sınıfa ekle"den önce
+     özetin uygulamaya nasıl geçeceği gösterilir (ortakrol.js iosSor: "Masadayım ana ekranınızda var mı?"); "Şimdilik burada sakla" bugünkü yolu açar.
+     Özet her durumda önce okunur; soru yalnız "Sınıfa ekle"ye basınca gelir. x: {kod, ozet} */
+  function ilkEkleSor(x) {
+    var OR = CM.ortakRol;
+    if (OR && OR.iosSor && x.kod && OR.iosSor({ rol: 'ogretmen', baglanti: function () { return P.baglanti('ogretmen', x.kod); }, burada: function () { ilkEkle(x.ozet); } })) return;
+    ilkEkle(x.ozet);
+  }
   function ilkEkle(oz) {
     var f = sinifFormu({ program: oz.pr && S.program(oz.pr) ? oz.pr : '' }, 'Öğrencilerim');
     ui.pencere({ baslik: 'Sınıfa ekle', icerik: [f.oge, ikincil(SORUMLULUK)],
@@ -581,7 +597,7 @@
     var f = sinifFormu();
     var form = el('section', { class: 'kart vurgu' },
       ui.baslik('arti', 'İlk sınıfınızı oluşturun'),
-      bekleyen ? ui.bilgi('Açtığınız bağlantıdaki özet, sınıfı oluşturur oluşturmaz eklenmek üzere karşınıza gelecek.', 'iyi') : null,
+      bekleyen ? ui.bilgi(bekleyen.length > 1 ? bekleyen.length + ' özet bekliyor; sınıfı oluşturur oluşturmaz eklenmek üzere karşınıza gelecek.' : 'Açtığınız bağlantıdaki özet, sınıfı oluşturur oluşturmaz eklenmek üzere karşınıza gelecek.', 'iyi') : null,
       f.oge, ikincil(SORUMLULUK),
       el('div', { class: 'dugmeler' }, ui.dugme('Sınıfı oluştur', { tur: 'ana', tikla: function () { var d = f.al(); if (d) sinifOlustur(d); } }),
         ui.dugme('Yedekten geri yükle', { tur: 'sade', simge: 'yukle', tikla: geriYukle })),
@@ -591,7 +607,8 @@
         el('h2', { class: 'ogr-buyuk' }, 'Sınıfınızın haftalık çalışmasını tek ekranda görün'),
         el('p', 'Öğrencileriniz özetlerini kendi istekleriyle paylaşır; bu sayfa onları bir sınıf (ya da tek öğrenci) olarak toplar. Üç adımda başlarsınız:'),
         ucAdim(0),
-        el('div', { class: 'dugmeler' }, el('a', { class: 'dugme ikinci', href: '#/ornek' }, ui.simge('goz', { boyut: 20 }), 'Örnekle gez'))),
+        el('div', { class: 'dugmeler' }, ui.dugme('Gelen özetleri ekle', { simge: 'arti', tikla: function () { topluEkle(null); } }),
+          el('a', { class: 'dugme ikinci', href: '#/ornek' }, ui.simge('goz', { boyut: 20 }), 'Örnekle gez'))),
       null);
     var dahaEl = ui.akordeon('Daha: ne yapar, ne yapmaz?', [
         ui.kart(ui.baslik('tik', 'Ne yapar?'), el('ul', { class: 'madde-liste' },
@@ -605,14 +622,14 @@
           madde('carpi', 'Öğrencileri birbiriyle sıralamaz; mesajlaşma içermez.')),
           nedenKutu('Öğrenci onayı', 'Öğrenci onayı esastır: bağlantı göndermeyen öğrenci eklenmez. Sınıfı oluşturunca karekod ve tahtaya yazılacak hazır yönerge karşınıza gelir.')),
         gizlilikKutusu()]);
-    var gelen = bekleyen && bekleyen[0] && bekleyen[0].ozet && CM.ozetCiz && !iosTarayici() ? bekleyen[0].ozet : null;
+    var ilkX = bekleyen && bekleyen.length === 1 && bekleyen[0] && bekleyen[0].ozet && CM.ozetCiz ? bekleyen[0] : null, gelen = ilkX ? ilkX.ozet : null;
     if (gelen) {   // bağlantıyla ilk kez gelen öğretmen: önce özet, altında "Sınıfa ekle"; form doldurmadan görür
       var gk = el('div', { class: 'yigin genis ogr-gelen-ilk' });
       CM.ozetCiz(gk, gelen, { kim: 'ogretmen' });
       gk.appendChild(el('section', { class: 'kart vurgu' }, ui.baslik('arti', 'Bu özeti sınıfınıza ekleyin'),
         el('p', V.kalici ? 'Eklediğinizde özet bu cihazda saklanır; sonraki haftalar aynı öğrencinin altında birikir. Eklemezseniz sayfa kapanınca özet gider.'
           : 'Bu pencere kayıt saklayamıyor: eklediğiniz özet de sayfa kapanınca gider. Saklamak için bağlantıyı gizli olmayan bir pencerede açın.'),
-        el('div', { class: 'dugmeler' }, ui.dugme('Sınıfa ekle', { tur: 'ana', simge: 'arti', tikla: function () { ilkEkle(gelen); } }),
+        el('div', { class: 'dugmeler' }, ui.dugme('Sınıfa ekle', { tur: 'ana', simge: 'arti', tikla: function () { ilkEkleSor(ilkX); } }),
           ui.dugme('Yedekten geri yükle', { tur: 'sade', simge: 'yukle', tikla: geriYukle })),
         ikincil('Ücretsiz ve reklamsız. Hesap yok; sınıf bilgileri yalnız bu cihazda durur.')));
       kap.appendChild(gk);
@@ -678,7 +695,7 @@
         sec || el('h2', { class: 'ogr-buyuk' }, s.ad),
         el('div', { class: 'sira' }, ui.rozet(programAd(s.program), 'mavi'))),   // sınıf mevcudu burada yazmaz: "N özet geldi" ile yan yana durunca göndermeyenler hesaplanır
       el('div', { class: 'dugmeler' },
-        ui.dugme('Özet ekle', { tur: 'ana', simge: 'arti', tikla: function () { topluEkle(s); } }),
+        ui.dugme('Gelen özetleri ekle', { tur: 'ana', simge: 'arti', tikla: function () { topluEkle(s); } }),
         ui.dugme('Ek çalışma öner', { simge: 'odev', tikla: function () { odevFormu(s); } }),
         ui.dugme('Karekod ve duyuru', { tur: 'sade', simge: 'paylas', tikla: function () { duyuruPenceresi(s); } }))));
     kap.appendChild(ui.sekmeler({
@@ -717,7 +734,7 @@
         ucAdim(1),
         el('div', { class: 'dugmeler' },
           ui.dugme('Duyuru metni', { tur: 'ana', simge: 'paylas', tikla: function () { duyuruPenceresi(s); } }),
-          ui.dugme('Gelen bağlantıları ekle', { simge: 'arti', tikla: function () { topluEkle(s); } }),
+          ui.dugme('Gelen özetleri ekle', { simge: 'arti', tikla: function () { topluEkle(s); } }),
           ui.dugme('Masadayım’ın karekodu', { tur: 'sade', simge: 'telefon', tikla: function () { masaKarekod(); } })),
         ikincil('Karekod: okulda yazdırıp verin; kursta ya da özel derste gösterebilirsiniz.'),
         el('div', { class: 'yigin sik' }, ikincil('Tahtaya yazılacak kısa yönerge:'), el('p', { class: 'ogr-tahta' }, KISA_YONERGE)),
@@ -964,7 +981,7 @@
   function farkliSay(s) { return s.ogrenciler.filter(function (o) { var oz = sonOzet(o); return oz && oz.pr && s.program && oz.pr !== s.program; }).length; }
   function farkliNot(s) { var n = farkliSay(s); return n ? ' Farklı bir sınava hazırlanan ' + n + ' öğrencinin özeti bu hesaba katılmadı (sınıfın sınavı: ' + programAd(s.program) + ').' : ''; }
   function genelEkrani(s) {
-    if (!s.ogrenciler.length) { kap.appendChild(ui.kart(null, ui.davet({ simge: 'grafik', metin: 'Henüz özet yok; eklendikçe sınıfın haftalık gidişi burada görünür.', eylem: { ad: 'Özet ekle', simge: 'arti', tur: 'ana', tikla: function () { topluEkle(s); } } }))); return; }
+    if (!s.ogrenciler.length) { kap.appendChild(ui.kart(null, ui.davet({ simge: 'grafik', metin: 'Henüz özet yok; eklendikçe sınıfın haftalık gidişi burada görünür.', eylem: { ad: 'Gelen özetleri ekle', simge: 'arti', tur: 'ana', tikla: function () { topluEkle(s); } } }))); return; }
     var H = haftaSerisi(s), sol = el('div', { class: 'yigin genis' }), sag = el('div', { class: 'yigin genis' });
     // süre
     var kSure = ui.kart(ui.baslik('saat', 'Haftalık çalışma süresi'));

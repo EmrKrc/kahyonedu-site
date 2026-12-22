@@ -334,7 +334,8 @@
         'Okulda Masadayım’ın karekodunu yazdırıp verirsiniz; öğrenci evde okutur. Kursta ya da özel derste karekodu gösterebilirsiniz.',
         'Öğrenci kendi masasında “Paylaş › Öğretmenime” ile bağlantı ya da karekod hazırlar.',
         'Bağlantıyı açarsınız ya da karekodu telefonunuzun kamerasıyla okutursunuz; öğrenciyi sınıfınıza eklersiniz.',
-        'Birçok bağlantıyı tek seferde de yapıştırabilirsiniz. Kopyalanmış karışık metin olur; bağlantılar içinden ayıklanır.',
+        'Birçok bağlantıyı tek seferde de yapıştırabilirsiniz: “Gelen özetleri ekle”ye basın. Kopyalanmış karışık metin olur; bağlantılar içinden ayıklanır. Sınıfınız yoksa özetler, sınıfı oluşturunca eklenir.',
+        'iPhone ve iPad’de sınıfınız ana ekrandaki Masadayım uygulamasında durur. Tarayıcıda açılan özette “Sınıfa ekle”ye basınca adımlar gösterilir: önce ana ekrana ekleyin (bir kez), sonra bağlantıyı kopyalayıp uygulamada “Gelen özetleri ekle”ye yapıştırın. Sonraki haftalarda yalnız kopyalayıp yapıştırırsınız.',
         'Öğrenci onayı esastır: bağlantı göndermeyen öğrenci eklenmez.'
       ] },
       { ad: 'Sınıf özeti', m: [
