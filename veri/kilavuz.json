@@ -637,6 +637,37 @@
       ]
     },
     {
+      "kod": "profil-kardes",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": false,
+      "baslik": "Bu cihazı kardeşimle paylaşıyorum",
+      "esAnlam": [
+        "kardeş",
+        "profil",
+        "ortak cihaz",
+        "iki kişi",
+        "paylaşmak",
+        "profil ekle"
+      ],
+      "adimlar": [
+        {
+          "metin": "Her biriniz kendi profilini açın: Ayarlar’da “Bu cihazdaki profiller” kartına git.",
+          "ekran": "ayarlar",
+          "hedef": "Bu cihazdaki profiller"
+        },
+        {
+          "metin": "“Profil ekle”ye bas, kardeşinin adını yaz. Senin kayıtların olduğu gibi kalır.",
+          "ekran": "ayarlar",
+          "hedef": "Profil ekle"
+        },
+        {
+          "metin": "Aynı profilden gönderilen özetler tek kişinin sayılır; ayrı profil bunu önler."
+        }
+      ]
+    },
+    {
       "kod": "rol-veli",
       "kime": [
         "veli"
@@ -683,13 +714,13 @@
           "metin": "Çocuğunuz kendi masasından size bir bağlantı gönderir."
         },
         {
-          "metin": "Bağlantıya dokunun; özet bu sayfada açılır.",
+          "metin": "Bağlantıya dokunun; özet bu sayfada açılır. Önce “Son özet” kartına bakın.",
           "ekran": "veli"
         },
         {
-          "metin": "Bağlantıyı elle yapıştıracaksanız “Özeti aç”a basın.",
+          "metin": "Bağlantıyı kopyaladıysanız “Çocuğumun gönderdiği özeti aç”a basın.",
           "ekran": "veli",
-          "hedef": "Özeti aç"
+          "hedef": "Çocuğumun gönderdiği özeti aç"
         }
       ]
     },
@@ -709,9 +740,9 @@
       ],
       "adimlar": [
         {
-          "metin": "Ana sayfada “Örnekle gez”e basın.",
+          "metin": "Çocuk kartınız yokken açılan sayfada “Örneğe bak”a basın.",
           "ekran": "veli",
-          "hedef": "Örnekle gez"
+          "hedef": "Örneğe bak"
         },
         {
           "metin": "Örnek hiçbir kayıt bırakmaz; çıkmak için “Örnekten çık”.",
@@ -788,6 +819,73 @@
         {
           "metin": "Kodunuz yoksa 7 gün bekleyip yeni şifre koyarsınız. Kayıtlar silinmez.",
           "ekran": "veliayar"
+        }
+      ]
+    },
+    {
+      "kod": "veli-adim",
+      "kime": [
+        "veli"
+      ],
+      "ana": false,
+      "baslik": "Bu haftaki adımımı seçeyim",
+      "esAnlam": [
+        "adım",
+        "hafta",
+        "kendim için",
+        "ne yapabilirim",
+        "nasıl gitti",
+        "destek"
+      ],
+      "adimlar": [
+        {
+          "metin": "“Bu haftaki adımım” kartında kendiniz için küçük bir adım seçin.",
+          "ekran": "veli",
+          "hedef": "Bu haftaki adımım"
+        },
+        {
+          "metin": "Hazır adımlardan birine dokunun ya da “Kendim yazayım” ile kendi cümlenizi yazın.",
+          "ekran": "veli"
+        },
+        {
+          "metin": "Pazar günü ya da sonraki açılışta “Nasıl gitti?” sorulur; yanıtlamadan da geçebilirsiniz.",
+          "ekran": "veli"
+        },
+        {
+          "metin": "Adımınız bu cihazda kalır; çocuğunuza gönderilmez."
+        }
+      ]
+    },
+    {
+      "kod": "veli-ortak",
+      "kime": [
+        "veli"
+      ],
+      "ana": false,
+      "baslik": "Cihazı paylaşıyorum",
+      "esAnlam": [
+        "ortak cihaz",
+        "başkası kullanıyor",
+        "aile bilgisayarı",
+        "kilit",
+        "yedek",
+        "paylaşmak"
+      ],
+      "adimlar": [
+        {
+          "metin": "Veli ayarları ekranını açın.",
+          "ekran": "veliayar",
+          "hedef": "@baslik"
+        },
+        {
+          "metin": "Önce yedek alın; dosyayı kendinize alın, ortak cihazda bırakmayın.",
+          "ekran": "veliayar",
+          "hedef": "Yedek dosyası indir"
+        },
+        {
+          "metin": "Sonra ekran kilidini kurun; sayfa 4 haneli şifreyle kapanır.",
+          "ekran": "veliayar",
+          "hedef": "Ekran kilidi"
         }
       ]
     },

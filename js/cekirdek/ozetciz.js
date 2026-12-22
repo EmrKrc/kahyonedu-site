@@ -8,7 +8,8 @@
    CM.ozetCiz.ASLA            asla paylaşılmayanlar listesi (metin dizisi)
    CM.ozetCiz.utGun(ozet)     özetin üretildiği yerel gün 'YYYY-AA-GG'
    CM.ozetCiz.haftaAd(hb)     '30 Kasım – 6 Aralık'
-   CM.ozetCiz.toplamDk(ozet)  haftalık toplam dakika | null (süre paylaşılmadıysa)
+   CM.ozetCiz.toplamDk(ozet)  haftalık toplam dakika | null (özette süre yoksa)
+   CM.ozetCiz.durum(ozet)     {top, gun, dersTop, bitti, idx, hazirGun}: üst kart ile veli sayfasındaki “Son özet” kartının ortak hesabı
    CM.ozetCiz.paylasKutu({baglanti, baslik, metin, siz, alici, eylemde})  → Paylaş / Kopyala / Karekod kutusu
    Özetten gelen metinler güvenilmezdir: yalnız metin düğümü olarak yazılır. */
 (function () {
@@ -54,6 +55,16 @@
     return Math.max(0, Math.min(6, f));
   }
 
+  /* Özetin çalışma durumu. Üst kart ve veli sayfasındaki “Son özet” kartı bu tek hesabı okur; sayı ikinci bir yerde hesaplanmaz.
+     top: haftalık dakika | null (özette süre yok) · gun: çalışılan gün | null · dersTop: ders sürelerinin toplamı | null
+     bitti: özet hafta bittikten sonra mı hazırlandı · idx: hazırlandığı gün (0 Pzt … 6 Paz) · hazirGun: o günün adı */
+  function durum(o) {
+    var top = toplamDk(o), gun = utGun(o), idx = gunIdx(o);
+    return { top: top, gun: top === null ? null : (o.sr != null ? o.sr : o.g.filter(function (x) { return x > 0; }).length),
+      dersTop: o && Array.isArray(o.ds) ? o.ds.reduce(function (t, x) { return t + (x && +x[1] || 0); }, 0) : null,
+      bitti: T.gecerli(gun) && T.gunFark(gun, o.hb) >= 6, idx: idx, hazirGun: T.GUN[(idx + 1) % 7] };
+  }
+
   function kart(baslik) {
     var k = el('section', { class: 'kart' }, el('h2', { class: 'kart-baslik' }, baslik));
     for (var i = 1; i < arguments.length; i++) if (arguments[i]) k.appendChild(arguments[i]);
@@ -79,12 +90,13 @@
       ui.rozet(T.gecerli(gun) ? T.trTarih(gun, { yil: true }) + ' tarihli' : 'tarihsiz', 'mavi')));
     k.appendChild(el('p', { class: 'ikincil' }, haftaAd(o.hb) + ' haftası (Pazartesi–Pazar)'));
 
-    var top = toplamDk(o);
+    var D = durum(o), top = D.top;
     if (top === null) {
-      k.appendChild(el('p', 'Çalışma süresi bu özette paylaşılmadı.'));
+      // Günlük süre kapalı, ders süreleri açık olabilir (iki ayrı anahtar): veli kartındaki toplamla aynı sayı burada da yazar.
+      k.appendChild(el('p', D.dersTop > 0 ? 'Bu özette günlere göre süre yok. Ders süreleri toplamı ' + T.dkYaz(D.dersTop) + '; dersler aşağıda.' : 'Bu özette çalışma süresi yok.'));
     } else {
-      var buHafta = T.haftaBasi() === o.hb, idx = gunIdx(o), bitti = T.gecerli(gun) && T.gunFark(gun, o.hb) >= 6;
-      var calisilan = o.sr != null ? o.sr : o.g.filter(function (x) { return x > 0; }).length;
+      var buHafta = T.haftaBasi() === o.hb, idx = D.idx, bitti = D.bitti;
+      var calisilan = D.gun;
       var dn = Array.isArray(o.dn) ? o.dn : [];
       k.appendChild(el('p', top > 0
         ? ad + (buHafta ? ' bu hafta ' : ' o hafta ') + calisilan + ' gün, toplam ' + T.dkYaz(top) + ' çalıştı.'
@@ -280,21 +292,22 @@
     if (dk) kok.appendChild(dk);
     if (pk) kok.appendChild(pk);
 
-    var kartlar = [], eksik = [], ince = [], genis = [], duzen = kim === 'veli' || kim === 'ogretmen';
-    function bolum(alan, ad, fn, not, yer) {
+    /* Özette olmayan satırların listesi çizilmez (22.12): eksik satır varsa tek cümle yazılır. Öğrencinin ön izlemesi de alıcının göreceğiyle aynıdır. */
+    var kartlar = [], eksik = 0, ince = [], genis = [], duzen = kim === 'veli' || kim === 'ogretmen';
+    function bolum(alan, fn, yer) {
       if (o[alan] !== undefined && o[alan] !== null) (duzen && yer ? yer : kartlar).push(fn(o));
-      else eksik.push({ ad: ad, not: not });
+      else eksik++;
     }
-    bolum('ds', 'Ders süreleri', dersSureKart);
-    bolum('ih', 'Bir süredir bakılmayan dersler', ihmalKart);
-    bolum('ko', 'Konu ilerlemesi', konuKart, 'paylaşılmadı ya da henüz kayıt yok');
-    bolum('de', 'Deneme gidişi', denemeKart, 'paylaşılmadı ya da henüz kayıt yok', genis);
-    bolum('ts', 'Haftalık test toplamı', testKart, undefined, ince);
-    bolum('od', 'Ek çalışma durumu', function (x) { return odevKart(x, kim); });
+    bolum('ds', dersSureKart);
+    bolum('ih', ihmalKart);
+    bolum('ko', konuKart);
+    bolum('de', denemeKart, genis);
+    bolum('ts', testKart, ince);
+    bolum('od', function (x) { return odevKart(x, kim); });
     if (o.dd) kartlar.push(disKart(o));
-    if (o.kime === 'o' && kim !== 'veli') bolum('zk', 'Zorlanılan konular', zayifKart);
-    if (o.g === undefined) eksik.unshift({ ad: 'Haftalık süre grafiği' });
-    if (o.dn === undefined) eksik.push({ ad: 'Dinlenme günleri' });
+    if (o.kime === 'o' && kim !== 'veli') bolum('zk', zayifKart);
+    if (o.g === undefined) eksik++;
+    if (o.dn === undefined) eksik++;
 
     /* İkili ızgarada boyu çok farklı iki kart yan yana gelince kısa olan yarı boş kalır (öğrencinin ön izlemesi eski düzende kalır):
        kısa "testler" kartı tek kalan kartın yanına geçer ya da ince satır olur; grafik kartı ve tek kalan kart tam genişlikte durur. */
@@ -305,14 +318,7 @@
       kartlar = kartlar.concat(ince, genis);
     }
     if (kartlar.length) kok.appendChild(el('div', { class: 'izgara iki' }, kartlar));
-    if (eksik.length) {
-      kok.appendChild(el('section', { class: 'kart sakin' },
-        el('h2', { class: 'kart-baslik' }, 'Bu özette yer almayanlar'),
-        el('div', { class: 'liste' }, eksik.map(function (x) {
-          return el('div', { class: 'satir', style: 'flex-wrap:wrap' }, el('span', { class: 'satir-govde', style: 'flex:1 1 150px' }, el('span', { class: 'satir-baslik' }, x.ad)), el('span', { class: 'rozet', style: 'white-space:normal' }, x.not || 'paylaşılmadı'));
-        })),
-        el('p', { class: 'ikincil' }, 'Paylaşılmayan bir satır, o konuda bir şey olmadığı anlamına gelmez; hangi satırların gideceğini ' + (o.kime === 'v' ? 'çocuğunuz' : 'öğrenci') + ' seçer.')));
-    }
+    if (eksik) kok.appendChild(el('p', { class: 'ikincil oz-eksik' }, 'Hangi satırın gideceğine ' + (o.kime === 'v' ? 'çocuğunuz' : 'öğrenci') + ' karar verir. Eksik satır, o konuda bir şey olmadığı anlamına gelmez.'));
     kok.appendChild(el('p', { class: 'ikincil' },
       'Bu özet ' + (o.kime === 'v' ? 'çocuğunuzun' : 'öğrencinin') + ' kendi paylaştığı bilgidir. ' + (T.gecerli(utGun(o)) ? T.trTarih(utGun(o), { yil: true }) + ' tarihli a' : 'A') + 'nlık görüntüdür; kendiliğinden güncellenmez.'));
     kap.appendChild(kok);
@@ -381,6 +387,7 @@
   ozetCiz.utGun = utGun;
   ozetCiz.haftaAd = haftaAd;
   ozetCiz.toplamDk = toplamDk;
+  ozetCiz.durum = durum;
   ozetCiz.paylasKutu = paylasKutu;
   ozetCiz.gucluKart = gucluKart;
   ozetCiz.ilgiKart = ilgiKart;
