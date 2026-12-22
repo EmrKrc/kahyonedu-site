@@ -960,7 +960,7 @@
     if (!kayitlarOkundu()) return;                                             // saklanmayan değişiklik "en son yazan" sayılıp öbür cihazdakini ezmesin
     dbGuncelle('durum', function (x) { if (!x) return undefined; var z = Object.assign({}, x.zamanlar || {}); z[ad] = simdi; return Object.assign({}, x, { zamanlar: z }); }).catch(function () { /* yok say */ });
     if (bellek) { bellek.z = Object.assign({}, bellek.z); bellek.z[ad] = simdi; }
-    yay(durumBilgi.kod === 'kapali' ? 'kapali' : 'bekliyor');
+    if (!(bellek && (bellek.kopuk || bellek.duraklat))) yay(durumBilgi.kod === 'kapali' ? 'kapali' : 'bekliyor');   // duraklatılmış ya da bağı kopmuş cihaz "sırada bekliyor" demez (Bugün'deki kayıt satırı)
     if (g.document) planla(1500);                   // değişiklik 1,5 sn'de gider (13.12: "eşitleye basmayalım"; art arda yazımlar tek gönderimde toplanır)
   }
   /* Sayfa gizlenirken/kapanırken: bekleyen değişiklik varsa sürüm kontrollü hızlı yazma (keepalive). Sığmazsa bir sonraki açılışa kalır. */

@@ -393,6 +393,7 @@
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
     var satirKap = el('div', { class: 'gd-db' });
     var toplam = el('div', { class: 'gd-db-toplam', role: 'status', 'aria-live': 'polite' });
+    var ozet = el('p', { class: 'ikincil gd-db-ozet', 'aria-hidden': 'true' });      // doğru/yanlış/boş dökümü: yapışık kutunun dışında, satırların altında (ekran okuyucu toplamla birlikte duyar)
     var kural = eski && eski.kural !== undefined ? eski.kural : Y.kural;
     var girisler = {};        // kod → {d, y, b: input, birim, net: çıktı, uyari}
     var deger = {};           // oturum değişse de yazılanlar kalsın
@@ -422,7 +423,10 @@
         else x.net.textContent = '—';
       });
       ui.bosalt(toplam);
-      toplam.appendChild(el('span', el('b', { class: 'rakam' }, 'Toplam net ' + netYaz(top)), n ? el('span', { class: 'ikincil' }, ' · ' + d + ' doğru, ' + y + ' yanlış, ' + b + ' boş') : el('span', { class: 'ikincil' }, ' · henüz giriş yok')));
+      var dokum = n ? d + ' doğru, ' + y + ' yanlış, ' + b + ' boş' : 'henüz giriş yok';
+      toplam.appendChild(el('b', { class: 'rakam' }, el('span', 'Toplam net'), el('span', netYaz(top))));
+      toplam.appendChild(el('span', { class: 'gizli' }, ' · ' + dokum));
+      ozet.textContent = n ? 'Toplam: ' + dokum + '.' : 'Henüz giriş yok.';
       return { n: n, hata: hataVar };
     }
     function satirlariCiz() {
@@ -486,10 +490,10 @@
       oturumSec ? ui.alan('Oturum', oturumSec) : null,
       ui.alan('Kaynak (isteğe bağlı)', kaynakSec, { ipucu: 'Denemeyi nereden aldın? Senin cihazlarında kalır; velinle ya da öğretmeninle paylaştığın özete girmez.' }),
       el('p', { class: 'ikincil' }, 'Yalnız doğru ve yanlışı yaz; boş kendiliğinden hesaplanır. Çözmediğin dersi boş bırak, kayda girmez.'),
-      satirKap, hata,
-      el('div', { class: 'gd-db-alt' }, toplam, el('div', { class: 'dugmeler' },
-        ui.dugme('Vazgeç', { tur: 'ikinci', tikla: function () { CM.ekran.git('deneme', eski ? eski.id : undefined); } }),
-        ui.dugme(eski ? 'Kaydet' : 'Denemeyi kaydet', { tur: 'ana', simge: 'tik', tikla: kaydet })))));
+      satirKap, ozet, hata,
+      /* Yapışık kutu: tek sıra, "Toplam net" + "Kaydet". Vazgeç kutunun altında, formun sonunda durur (üstteki "Denemelere dön" de aynı işi yapar). */
+      el('div', { class: 'gd-db-alt' }, toplam, ui.dugme('Kaydet', { tur: 'ana', simge: 'tik', tikla: kaydet })),
+      el('div', { class: 'dugmeler' }, ui.dugme('Vazgeç', { tur: 'ikinci', tikla: function () { CM.ekran.git('deneme', eski ? eski.id : undefined); } }))));
     satirlariCiz();
   }
 

@@ -160,7 +160,7 @@
     // 2) sınavdaki pay × (son çalışmadan bu yana gün + 1) + erteleme ağırlığı
     var adaylar = dersler.filter(function (d) { return bugunErt.indexOf(d.kod) < 0; });
     if (!adaylar.length) return { hepsiErtelendi: true };
-    var kur = profil().kurulum ? String(profil().kurulum).slice(0, 10) : bugun;
+    var kur = profil().kurulum ? T.yerelGun(profil().kurulum) : bugun;
     var hicGun = Math.max(3, Math.min(14, T.gunFark(bugun, T.gecerli(kur) ? kur : bugun) + 3));
     var en = null;
     adaylar.forEach(function (d) {
@@ -695,7 +695,9 @@
   var sonEsitKod = null;
   function esitKod(d) {
     if (!d || !d.acik) { sonEsitKod = null; return d ? d.kod : null; }
-    if (d.kod !== 'esitleniyor') sonEsitKod = d.kod;
+    /* "bekliyor" da kesin bir kod değildir: her kayıt değişikliğinde yayılır, deneme 1,5 sn sonra yapılır. Eşitleme durmuşken (ESIT_DURDU)
+       satır o arada "İnternete bağlanınca yenilenir" demez; denemenin sonucu gelince (yeniden "durdu" ya da "eşitlendi") satır ona göre değişir. */
+    if (d.kod !== 'esitleniyor' && !(d.kod === 'bekliyor' && ESIT_DURDU.indexOf(sonEsitKod) >= 0)) sonEsitKod = d.kod;
     return sonEsitKod || d.kod;
   }
   function kayitHal() {
@@ -711,7 +713,7 @@
       }
     }
     if (!profil().kurulum || !kayitVarMi()) return null;
-    var son = V.ic('sonYedek'), sonGun = typeof son === 'string' && T.gecerli(son.slice(0, 10)) ? son.slice(0, 10) : null;
+    var son = V.ic('sonYedek'), sonGun = typeof son === 'string' && T.gecerli(T.yerelGun(son)) ? T.yerelGun(son) : null;      // yedeğin alındığı YEREL gün (gece alınan yedek "dün" görünmesin)
     if (sonGun) {
       var g = Math.max(0, T.gunFark(T.bugun(), sonGun));
       // 14 gün ve daha eski yedek (Bütün kartlar'daki yedek kartının ve Ayarlar'daki özetin sınırı): yenisi istenir, düğme satırdadır.
@@ -732,8 +734,8 @@
     var bugun = T.bugun(), kayitVar = kayitVarMi();
     if (!kayitVar) return null;
     var ertele = V.ic('yedekErtele'); if (typeof ertele === 'string' && ertele > bugun) return null;
-    var son = V.ic('sonYedek'), sonGun = typeof son === 'string' ? son.slice(0, 10) : null;
-    var kurGun = String(p.kurulum).slice(0, 10);
+    var son = V.ic('sonYedek'), sonGun = typeof son === 'string' && T.gecerli(T.yerelGun(son)) ? T.yerelGun(son) : null;
+    var kurGun = T.yerelGun(p.kurulum);
     var gerek = sonGun ? T.gunFark(bugun, sonGun) >= 14 : (T.gecerli(kurGun) && T.gunFark(bugun, kurGun) >= 14);
     if (!gerek) return null;
     return el('section', { class: 'kart sakin b-yedek', 'aria-label': 'Yedek hatırlatması' },

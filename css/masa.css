@@ -403,6 +403,8 @@ dialog .serit-kap{bottom:12px;left:50%}
 .serit{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 16px;border-radius:14px;background:var(--yazi);color:var(--zemin);font-weight:500}
 .serit-metin{flex:1;min-width:0;padding:6px 0}
 .serit .dugme{color:var(--zemin);min-height:44px;padding:8px 16px}
+/* Dar ekranda uzun söz + adlı düğme (.iki, bildir koyar): söz üstte tam genişlikte, düğmeler altta sağda durur (söze 80 px kalıp sekiz satıra bölünmez). Kısa söz eskisi gibi tek sıradır. */
+@media (max-width:479.98px){.serit.iki{flex-wrap:wrap;justify-content:flex-end}.serit.iki .serit-metin{flex:1 1 100%}}
 .serit .dugme.sade:hover{background:transparent;text-decoration:underline}
 .serit.uyari{background:var(--sari-zemin);color:var(--yazi);border:1px solid var(--sari-dolgu)}
 .serit.uyari .dugme{color:var(--yazi)}
@@ -466,9 +468,9 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 /* S1 · sade görünüm satırı: selamın hemen altında, tek satır; dar ekranda düğme alta iner */
 .bugun .b-gorunum{order:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:2px 0}
 .b-gorunum p{margin:0}
-/* Kayıt satırı (sade görünüm): selamın altında tek satır; düğmesi varsa sağda durur, dar ekranda alta iner */
+/* Kayıt satırı (sade görünüm): selamın altında tek satır; düğmesi varsa sağda durur. Metnin en küçük eni 160 px: 320 px ekranda "Yedek al" düğmesiyle aynı sırada kalır (ders kartı yukarı gelir). */
 .bugun .b-kayit{order:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-height:44px}
-.b-kayit p{margin:0;flex:1 1 200px;min-width:0}
+.b-kayit p{margin:0;flex:1 1 160px;min-width:0}
 .b-paylas-dugme .dugme{flex:1 1 160px}
 /* Sade görünümün sırası: kayıt satırı · ders · tekrar · sınava kalan gün · bugün ne yaptım · Diğer kartlar (kapalı). Dışarıdan gelen kartlar kendi sırasında kalır. */
 .bugun.sade .b-devam{order:2}.bugun.sade .b-tekrar{order:3}.bugun.sade .b-sayac,.bugun.sade .b-sayac-yok{order:5}.bugun.sade .b-hedef{order:6}
@@ -512,6 +514,8 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .b-hedef-sag{flex:1 1 180px;display:grid;gap:10px;min-width:0}
 .b-hedef-ayar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .gun7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin:0 -8px}
+/* Dar ekran: sütunlar arasında boşluk yok; kartın yan boşluğu da dokunma alanına katılır (sütun, kartın kenarından kenarına yedide bir). */
+@media (max-width:359.98px){.gun7{margin:0 -16px}}
 .gun7-gun{display:grid;grid-template-rows:22px 84px 22px;gap:4px;justify-items:center;min-width:0;min-height:44px;padding:4px 0;border:0;background:none;color:var(--yazi2);font-size:.875rem;border-radius:10px;font-variant-numeric:tabular-nums}
 .gun7-gun:hover{background:var(--yuzey2)}
 .gun7-gun span{white-space:nowrap;line-height:22px}
@@ -1340,6 +1344,13 @@ button.yan-tum:hover{background:var(--yuzey2)}
 .daha-hucre{display:grid;gap:4px;justify-items:stretch}
 .daha-hucre .daha-sabit{width:100%;border-color:var(--cizgi);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:.875rem;font-weight:600}
 .daha-tum{justify-self:start}
+/* 360 px altı (tek sütun): kutu tek satır olur; solda simge ve ad, sağda 44x44 sabitle düğmesi (adı aria-label'da). "Tüm ekranlar" listesi üçte birine iner. */
+@media (max-width:359.98px){
+  .daha-oge{grid-template-columns:44px minmax(0,1fr);align-items:center;min-height:64px;padding:10px 12px;gap:12px}
+  .daha-hucre{grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:6px}
+  .daha-hucre .daha-sabit{width:44px;height:44px}
+  .daha-hucre .daha-sabit span{display:none}
+}
 .tk-vurgulu{background:var(--vurgu-zemin);border-radius:12px;box-shadow:inset 0 0 0 2px var(--vurgu)}
 .tk-satir-yan{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .tk-satir-yan>.satir{flex:1 1 260px;min-width:0}
@@ -1436,6 +1447,8 @@ dialog.ek-kilit::backdrop{background:var(--zemin)}
 html[data-ornek] .ust{top:var(--ornek-boy,0px)}
 @media (min-width:1024px){html[data-ornek] .ust{top:0}html[data-ornek] .yan{top:var(--ornek-boy,0px);height:calc(100vh - var(--ornek-boy,0px));height:calc(100dvh - var(--ornek-boy,0px))}}
 @media (max-width:599.98px){.ornek-soz{display:none}}
+/* Yatay telefon: üst başlık bu boyda sayfayla kayar (yapışık değil); şeridin boyu kadar aşağı itilirse içeriğin üstüne biner. Şerit de yapışmaz: 390 px yükseklikte içeriğe yer kalsın. */
+@media (max-width:1023.98px) and (max-height:520px) and (orientation:landscape){html[data-ornek] .ust{top:0}.ornek-serit{position:static}}
 @media print{.ornek-serit{display:none!important}}
 
 /* ───────── açılır kart (20.12, js/cekirdek/acilir.js · CM.acilir.kart) ─────────

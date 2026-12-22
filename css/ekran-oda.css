@@ -89,7 +89,7 @@
   .od-liste li+li{border-top:1px solid var(--cizgi)}
   .od-oge-simge{grid-row:1;width:36px;height:36px;border-radius:10px}
   .od-oge-govde{gap:0}
-  .od-oge-metin{line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .od-oge-metin{line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}      /* üç satır: uzun sınav adında tarihin yılı kesilmesin */
   .od-oge-eylem{grid-column:3;font-size:0}
 }
 /* oda arkadaşının satırı: sahnenin altında tek kart */

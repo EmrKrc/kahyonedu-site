@@ -35,14 +35,23 @@ blockquote.gd-neden{margin:0;padding:10px 14px;border-left:4px solid var(--vurgu
 .gd-db-net{display:grid;place-items:center;min-height:46px;font-weight:700;font-size:1.125rem}
 .gd-db-uyari{grid-column:1/-1}
 .gd-db-uyari:empty{display:none}
-.gd-db-alt{position:sticky;bottom:calc(var(--alt-boy) + var(--altg) + 8px);z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:10px 12px;border:1px solid var(--kenar);border-radius:var(--r2);background:var(--yuzey)}
-.gd-db-toplam{min-width:0}
+.gd-db-ozet{margin:0}
+/* Yapışık kutu tek sıra: "Toplam net" + "Kaydet" (Vazgeç ve doğru/yanlış/boş dökümü kutunun dışında). Dar ekranda toplam iki katlı yazılır; kutu her boyda 70 px. */
+.gd-db-alt{--gd-alt:72px;position:sticky;bottom:calc(var(--alt-boy) + var(--altg) + 8px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--kenar);border-radius:var(--r2);background:var(--yuzey)}
+.gd-db-toplam{flex:1 1 auto;min-width:0}
+.gd-db-toplam b{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;line-height:1.5}
+.gd-db-alt .dugme{flex:none}
+@media (max-width:359.98px){.gd-db-alt .dugme .ik{display:none}}
+/* Form açıkken: Tab ile gelinen kutu yapışık kutunun ve alt çubuğun altında kalmasın. "Başa çık" düğmesi bu formda çizilmez: kutu yapışıkken de,
+   sayfa sonunda yerine oturduğunda da Kaydet'in üstüne biniyordu (formun başında "Denemelere dön" var). */
+html:has(.gd-db-alt){scroll-padding-bottom:calc(var(--alt-boy) + var(--altg) + 92px)}
+body:has(.gd-db-alt) .basa-don{display:none}
 @media (min-width:720px){
   .gd-db-satir{grid-template-columns:minmax(0,1fr) 84px 84px 84px 76px;align-items:center;padding:8px 12px}
   .gd-db-ad{grid-column:auto;display:grid;gap:0}
   .gd-db{grid-template-columns:1fr}
 }
-@media (min-width:1024px){.gd-db-alt{bottom:16px}}
+@media (min-width:1024px){.gd-db-alt{bottom:16px}html:has(.gd-db-alt){scroll-padding-bottom:100px}}
 @media (min-width:1600px){.gd-db{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}.gd-db-baslik,.gd-db-test{grid-column:1/-1}}
 
 /* ───────── hedef ───────── */
