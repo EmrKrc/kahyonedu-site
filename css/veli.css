@@ -93,6 +93,16 @@ body.veli .serit-kap{bottom:calc(16px + var(--altg));left:50%}
 /* 23.12 · “Bu özeti sakla” çubuğu: ekranın altında durur; sayfanın sonuna gelinince kendi yerine oturur (özetin son satırını örtmez) */
 .vl-cubuk{position:sticky;bottom:calc(8px + var(--altg));z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid var(--kenar);border-radius:var(--r2);background:var(--yuzey);box-shadow:0 2px 10px var(--golge)}
 .vl-cubuk > .dugme{flex:1 1 auto;min-width:0}
+/* 23.12 · “Bu haftaki adımım”: seçenekler tam genişlikte ve sola yaslı; geçmişte sayı, renk, grafik yok */
+.vl-adim-liste{display:grid;gap:8px}
+.vl-adim-liste > .vl-adim-sec{justify-content:flex-start;text-align:left;width:100%;white-space:normal;font-weight:500;overflow-wrap:anywhere}
+.vl-adim-secili{font-size:1.0625rem;line-height:1.45;overflow-wrap:anywhere}
+.vl-adim-gecmis{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.vl-adim-gecmis li{display:grid;gap:2px;padding-bottom:10px;border-bottom:1px solid var(--cizgi);overflow-wrap:anywhere}
+.vl-adim-gecmis li:last-child{border-bottom:0;padding-bottom:0}
+.vl-adim-hafta,.vl-adim-isaret{color:var(--yazi2);font-size:.9375rem}
+.vl-adim .kart-baslik:focus-visible{outline-offset:4px}
+.vl-karsilama > .vl-adim,.vl-karsilama > .yigin{max-width:760px}
 .vl-baska{gap:4px 8px}
 .vl-karsilama > .vl-basla{max-width:760px}
 /* Girdi + düğme satırı: düğme kendi genişliğinde ve tek satır; sığmazsa girdinin altına iner (boyu girdiyle aynı kalır) */

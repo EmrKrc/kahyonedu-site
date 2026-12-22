@@ -301,6 +301,11 @@
         'Karar çocuğunuzundur. Kabul ederse o gün planına dinlenme günü olarak girer.',
         'Yanıt bu sayfaya kendiliğinden gelmez; kabul ettiyse o haftanın özetinde dinlenme günü olarak görünür.'
       ] },
+      { ad: 'Bu haftaki adımım', m: [
+        'Haftada bir, kendiniz için küçük bir adım seçebilirsiniz: hazır önerilerden biri, çocuğunuzun paylaştığı istek ya da kendi cümleniz. Çocuğunuz özet göndermese de seçebilirsiniz.',
+        'Pazar günü ya da sonraki hafta “Yaptım”, “Biraz” ya da “Olmadı” diye işaretlersiniz. İşaretlemediğiniz hafta için hatırlatma ya da uyarı çıkmaz.',
+        'Adımlarınız yalnız bu cihazda durur; çocuğunuza, öğretmene ya da bize gönderilmez. Yedek dosyanıza girer.'
+      ] },
       { ad: 'Pazar özeti', m: [
         'Önerdiğimiz düzen: çocuğunuz haftanın özetini Pazar günü paylaşır, birlikte bakarsınız.',
         'Kaydettiğiniz özetler hafta hafta, iki yıl saklanır. Her hafta, çocuğunuzun kendi önceki haftasıyla yan yana görünür; başka çocukla kıyas yoktur.',
