@@ -160,7 +160,7 @@
       ] },
       { ad: 'Cihazlarım (telefon, tablet, bilgisayar)', m: [
         'İsteğe bağlıdır. Kayıtlarının olduğu cihazda Ayarlar › Cihazlarım › “Cihaz bağla”ya bas, “Bu cihazda”yı seç. Kurtarma kodun çıkar; kâğıda yaz.',
-        'Yeni cihazında Masadayım’ı aç, “Başka cihazımdaki masamı getir”i seç; ekranda bir karekod çıkar.',
+        'Yeni cihazında Masadayım’ı aç, “Sınava hazırlanıyorum”a, sonra “Başka cihazımdaki masamı getir”e bas. Adını ve 4 haneli bir şifre yazınca ekranda bir karekod çıkar.',
         'Kayıtlarının olduğu cihazda “Yeni cihazını bağla” penceresindeki “Kamerayla okut” ile bu karekodu okut. Telefonun kendi Kamera uygulamasını kullanma. Kameran yoksa “Kodu elle yaz”a bas. Kod 5 dakika geçerlidir.',
         'Kayıtlar birleşir, hiçbiri silinmez. Bütün cihazlarını aynı yolla bağlarsın; sonra kendiliğinden aynı kalırlar, düğmeye basmazsın.',
         'Kayıtların cihazında kilitlenip öyle gönderilir. Kilidin anahtarı kurtarma kodundadır ve yalnız sende durur; biz içini okuyamayız. Kodu kaybedersen biz de açamayız: yalnız kâğıda yazıp sakla, fotoğrafını çekme, kimseye gösterme.',
@@ -373,7 +373,7 @@
         'Kayıtlar eski cihazda kalır; yeni cihaza kendiliğinden geçmez.',
         'Eski cihazda Ayarlar › Verin › “Yedek al” ile dosyayı indirip kendine gönder.',
         'Yeni cihazda Masadayım’ı açıp “Yedekten geri yükle” ile dosyayı seç.',
-        'Cihazların bağlıysa yedeğe gerek kalmaz: yeni cihazda “Başka cihazımdaki masamı getir”i seçer, çıkan karekodu eski cihazınla okutursun. Soru fotoğraflarının küçültülmüş kopyası da gelir (yer sınırına sığanlar).'
+        'Cihazların bağlıysa yedeğe gerek kalmaz: yeni cihazda “Sınava hazırlanıyorum”a, sonra “Başka cihazımdaki masamı getir”e basar, çıkan karekodu eski cihazınla okutursun. Soru fotoğraflarının küçültülmüş kopyası da gelir (yer sınırına sığanlar).'
       ] },
       { ad: 'İnternet yoksa çalışır mı?', m: [
         'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. Masanın dosyaları sıkıştırılmış hâliyle toplam yaklaşık 1,5 MB tutar; tarayıcı bunları ilk açılışta, internetsiz açılış için cihaza kaydeder. Yeni bir sürüm yayımlanınca değişen dosyalar arka planda bir kez yeniden iner.',

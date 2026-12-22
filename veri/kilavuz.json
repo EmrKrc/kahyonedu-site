@@ -200,15 +200,17 @@
           "ekran": "ayarlar"
         },
         {
-          "metin": "Yeni cihazında Masadayım’ı aç ve “Başka cihazımdaki masamı getir”e dokun."
-        },
-        {
-          "metin": "Bu cihazda “Cihazlarım”dan “Yeni cihazını bağla”ya bas (ilk kezse “Cihaz bağla”).",
+          "metin": "İlk kezse “Cihazlarım”da “Cihaz bağla”ya, sonra “Bu cihazda”ya bas; kodu kâğıda yaz.",
           "ekran": "ayarlar",
           "hedef": "Cihazlarım"
         },
         {
-          "metin": "Yeni cihazdaki karekodu “Kamerayla okut” ile okut ya da kodunu elle yaz; 5 dakika geçerli."
+          "metin": "Yeni cihazında “Sınava hazırlanıyorum”a, sonra “Başka cihazımdaki masamı getir”e dokun."
+        },
+        {
+          "metin": "Bu cihazda “Yeni cihazını bağla”ya bas; karekodu “Kamerayla okut” ile okut ya da kodu yaz.",
+          "ekran": "ayarlar",
+          "hedef": "Cihazlarım"
         },
         {
           "metin": "Telefonun kendi Kamera uygulamasını kullanma; buradaki “Kamerayla okut”a bas."
@@ -244,7 +246,7 @@
           "hedef": "Velime|Öğretmenime"
         },
         {
-          "metin": "Görünecek satırları seç, bağlantıyı hazırla."
+          "metin": "Görünecek satırları seç; “Önizlemeye geç”e, sonra “Bağlantıyı hazırla”ya bas."
         },
         {
           "metin": "Veline ailenin kullandığı yoldan, öğretmenine okul ya da kursunun resmî kanalından ilet."
@@ -347,7 +349,7 @@
           "hedef": "Bitirdim|Bekleyen ek çalışmalar|Henüz ek çalışman yok"
         },
         {
-          "metin": "Öğretmenin, sen yeni özet gönderince görür.",
+          "metin": "Öğretmenin “Bitirdim”i yeni özetinle görür. “Takıldım” için özette o satırı da aç.",
           "ekran": "odev",
           "hedef": "Öğretmenime özet gönder"
         }
@@ -593,7 +595,12 @@
           "hedef": "@baslik"
         },
         {
-          "metin": "Yedek bölümünden yedeği indir; yeni cihazda “Yedekten geri yükle”.",
+          "metin": "“Verin” kartında “Yedek al”a bas; inen dosyayı kaybetmeyeceğin bir yere koy.",
+          "ekran": "ayarlar",
+          "hedef": "Yedek al"
+        },
+        {
+          "metin": "Yeni cihazda aynı karttan “Yedekten geri yükle”ye bas ve o dosyayı seç.",
           "ekran": "ayarlar",
           "hedef": "Yedekten geri yükle"
         }
@@ -687,6 +694,9 @@
           "ekran": "veli"
         },
         {
+          "metin": "Saklamak için “Bu özeti kaydet”e basın; basmazsanız sayfa kapanınca özet kalmaz."
+        },
+        {
           "metin": "Bağlantıyı elle yapıştıracaksanız “Özeti aç”a basın.",
           "ekran": "veli",
           "hedef": "Özeti aç"
@@ -738,14 +748,19 @@
       ],
       "adimlar": [
         {
-          "metin": "Veli ayarları ekranını açın.",
+          "metin": "Üstteki “Ayarlar”a basın.",
           "ekran": "veliayar",
           "hedef": "@baslik"
         },
         {
-          "metin": "Ekran kilidini buradan kurarsınız; kayıtlar yalnız bu cihazda durur.",
+          "metin": "“Ekran kilidi” kartında “Kilit koy”a basın; 4 rakamlı bir şifre belirleyin.",
           "ekran": "veliayar",
           "hedef": "Ekran kilidi"
+        },
+        {
+          "metin": "“Yedek” kartında “Yedek dosyası indir”e basın; inen dosyayı güvenli bir yerde saklayın.",
+          "ekran": "veliayar",
+          "hedef": "Yedek dosyası indir"
         },
         {
           "metin": "Kartın başlığına dokununca açılır, yeniden dokununca kapanır.",
@@ -841,10 +856,13 @@
           "hedef": "Sınıfı oluştur|Yeni sınıf"
         },
         {
-          "metin": "Karekodu tahtada gösterin; öğrenci okutup bağlantı gönderir.",
+          "metin": "Karekodu tahtada gösterin; öğrenciler okutup kendi masalarını açar.",
           "ekran": "ogretmen",
           "param": "bakis",
           "hedef": "Karekodu göster|Karekod ve duyuru"
+        },
+        {
+          "metin": "Öğrenci “Paylaş › Öğretmenime” der; karekodunu okutun ya da bağlantısını açın."
         }
       ]
     },
@@ -872,6 +890,9 @@
         },
         {
           "metin": "Öğrencilerin bağlantılarını yapıştırın; “Ayıkla ve göster”e basın."
+        },
+        {
+          "metin": "Çıkan listeyi kontrol edin; en alttaki “… özeti ekle” düğmesine basın."
         }
       ]
     },
@@ -891,10 +912,13 @@
       ],
       "adimlar": [
         {
-          "metin": "Sınıf sayfasında “Ek çalışma öner”e basın; ne yapılacağını, dersi ve soru sayısını listeden seçin.",
+          "metin": "Sınıf sayfasında “Ek çalışma öner”e basın; işi ve dersi seçin, soru sayısını yazın.",
           "ekran": "ogretmen",
           "param": "bakis",
           "hedef": "Ek çalışma öner"
+        },
+        {
+          "metin": "Başlık yazıp “Bağlantıyı üret”e basın; karekodu gösterin ya da bağlantıyı gönderin."
         },
         {
           "metin": "Takip için “Ek çalışmalar” sekmesine bakın.",
@@ -1001,6 +1025,39 @@
       ]
     },
     {
+      "kod": "ogr-yedek",
+      "kime": [
+        "ogretmen"
+      ],
+      "ana": true,
+      "baslik": "Yedek alayım",
+      "esAnlam": [
+        "yedek",
+        "indir",
+        "geri yükle",
+        "kaybolmasın",
+        "telefon değişti",
+        "sınıflarım"
+      ],
+      "adimlar": [
+        {
+          "metin": "Sınıfın “Daha” sekmesindeki “Yedek” kartında “Yedek dosyası indir”e basın.",
+          "ekran": "ogretmen",
+          "param": "arac",
+          "hedef": "Yedek dosyası indir"
+        },
+        {
+          "metin": "İnen dosyayı güvenli bir yerde saklayın; içinde öğrenci özetleri var, paylaşmayın."
+        },
+        {
+          "metin": "Geri almak için “Yedekten geri yükle”ye basıp dosyayı seçin; yeni cihazda ilk ekrandadır.",
+          "ekran": "ogretmen",
+          "param": "arac",
+          "hedef": "Yedekten geri yükle"
+        }
+      ]
+    },
+    {
       "kod": "ogr-kart",
       "kime": [
         "ogretmen"
@@ -1048,9 +1105,12 @@
           "hedef": "@baslik"
         },
         {
-          "metin": "“Bu cihazdaki profiller” kartının en üstünde “Rol değiştir” durur.",
+          "metin": "“Bu cihazdaki profiller” kartının en üstünde “Veliyim” ya da “Öğretmenim”e bas.",
           "ekran": "ayarlar",
           "hedef": "Bu cihazdaki profiller"
+        },
+        {
+          "metin": "O sayfadan masana dönmek için “Rol değiştir”e, sonra “Sınava hazırlanıyorum”a bas."
         }
       ]
     }

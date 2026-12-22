@@ -1447,7 +1447,7 @@
     kopuk: 'Bağ kaldırıldı', okunamadi: 'Okunamadı', okunmadi: 'Kayıtlar açılamadı', 'yeni-surum': 'Masayı güncelle', guvenlik: 'Durduruldu', buyuk: 'Çok büyük', duraklat: 'Duraklatıldı', cakisma: 'Gönderim bekliyor'
   };
   var SORUN_METIN = {
-    kopuk: 'Bu cihazın eşitleme bağı kaldırıldı. Kayıtların bu cihazda duruyor.',
+    kopuk: 'Bu cihazın eşitleme bağı kaldırıldı. Kayıtların bu cihazda duruyor. Yeniden bağlamak için önce aşağıdaki düğmeye, sonra “Cihaz bağla”ya bas.',
     okunmadi: 'Kayıtların bu tarayıcıda şu an açılamadı; silinmedi. Eşitleme bekliyor, öbür cihazlarındaki kayıtlara dokunulmadı. Sayfayı yenile.',
     okunamadi: 'Sunucudaki kayıt okunamadı. Hiçbir şey değiştirilmedi; kayıtların bu cihazda aynen duruyor.',
     'yeni-surum': 'Sunucudaki kayıt masanın daha yeni bir sürümüyle yazılmış. Masayı güncelleyince devam eder; şimdilik hiçbir şey değiştirilmedi.',
@@ -1494,7 +1494,8 @@
      Yeni cihaz  : eslesPencere (geçici kod + karekod gösterir) · kodGir (kâğıttaki kurtarma kodu) → katilAkisi
      Bağlı cihaz : yeniCihazPencere ("Kamerayla okut" ya da "Kodu elle yaz") → verAkisi · kodGoster (kurtarma kodu, yalnız yazı) */
   var YAS_SATIR = '18 yaşından küçüksen velinin bildiğinden emin ol.';            // yaşı da sınavı da yazılmamış profil: kutu yerine tek satır
-  var KOD_HATA = { toplam: 'Kod hatalı görünüyor. Harfleri tek tek denetle.', bicim: 'Kod eksik ya da yanlış. 28 karakter olmalı.' };
+  var KOD_HATA = { toplam: 'Kod hatalı görünüyor. Harfleri tek tek denetle.', bicim: 'Kod eksik ya da yanlış. 28 karakter olmalı.',
+    acma: '12 haneli kod şifre açma kodudur; burada 28 karakterli kurtarma kodu gerekir.' };      // yalnız tam 12 hane yazılınca (iki kâğıt karışmış)
   /* Kod, okuması ve kâğıda yazması kolay olsun diye dörtlü gruplar bölünmeden sarılır. */
   function kodYazi(kod, etiket) {
     var el = CM.ui.el, p = el('p', { class: 'es-kod', role: 'group', 'aria-label': etiket }), L = String(kod || '').split('-');
@@ -1613,7 +1614,7 @@
         el('p', { class: 'ikincil' }, 'Öbür cihazının ekranında bir karekod görüyorsan:'), esDugmeler(kam.dugme), kam.video],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: null }, { ad: 'Devam', tur: 'ana', tikla: function () {
         var c = kodCoz(girdi.value);
-        if (c.hata) { hata.textContent = KOD_HATA[c.hata]; girdi.focus(); return false; }
+        if (c.hata) { hata.textContent = KOD_HATA[girdi.value.replace(/-/g, '').length === 12 ? 'acma' : c.hata]; girdi.focus(); return false; }
         return { kod: girdi.value };
       } }]
     });
@@ -1722,7 +1723,7 @@
       var kurtarma = el('div', { class: 'es-ayri' }, el('p', 'Öbür cihazın yanında değilse:'), esDugmeler(ui.dugme('Kurtarma kodum var', { tur: 'ikinci', tikla: function () { p.kapat({ kurtarma: true }); } })));
       var p = ui.pencere({ baslik: 'Öbür cihazımdan bağla', icerik: el('div', { class: 'yigin' },
         el('ol', { class: 'es-adim' },
-          el('li', 'Öbür cihazında Masadayım’ı aç: Ayarlar › Cihazlarım › “Yeni cihazını bağla”. İlk kez bağlıyorsan “Cihaz bağla”.'),
+          el('li', 'Öbür cihazında Masadayım’ı aç: Ayarlar › Cihazlarım › “Yeni cihazını bağla”. İlk kez bağlıyorsan “Cihaz bağla”, sonra “Bu cihazda”.'),
           el('li', 'Oradaki “Kamerayla okut” ile bu karekodu okut ya da kodu elle yaz.')),
         qr, kodEl, durumEl, sayacEl,
         ui.bilgi('Yalnız kendi cihazınla okut. Başkası okutursa bütün kayıtlarını görür. Kod 5 dakika geçerlidir ve bir kez kullanılır.', 'uyari'),
@@ -1777,7 +1778,7 @@
     kam.dugme.setAttribute('data-ilk-odak', '');
     p = ui.pencere({ baslik: 'Yeni cihazını bağla', icerik: el('div', { class: 'yigin' },
       el('ol', { class: 'es-adim' },
-        el('li', 'Yeni cihazında Masadayım’ı aç: “Başka cihazımdaki masamı getir”.', el('small', 'Orada masan zaten kuruluysa: Ayarlar › Cihazlarım › “Cihaz bağla”.')),
+        el('li', 'Yeni cihazında Masadayım’ı aç: “Sınava hazırlanıyorum”, sonra “Başka cihazımdaki masamı getir”.', el('small', 'Orada masan zaten kuruluysa: Ayarlar › Cihazlarım › “Cihaz bağla”. “Eski bağı kaldır” yazıyorsa önce ona bas.')),
         el('li', 'Ekrana gelen karekodu ', el('b', 'bu penceredeki “Kamerayla okut” ile'), ' okut. Telefonun kendi Kamera uygulamasını kullanma. Kod 5 dakika geçerlidir.')),
       esDugmeler(kam.dugme), kam.video, hata, elleSor, elle,
       el('div', { class: 'es-ayri' }, el('p', 'Kurtarma kodun ayrı durur:'), esDugmeler(ui.dugme('Kurtarma kodunu göster', { tur: 'ikinci', simge: 'kilit', tikla: function () { p.kapat({ kurtarma: true }); } })),
@@ -1828,13 +1829,13 @@
       kod: 'Kod okunamadı. Harfleri tek tek denetle.',
       okunamadi: 'Kayıt okunamadı; hiçbir şey değiştirilmedi.', okunmadi: 'Kayıtların bu tarayıcıda şu an açılamadı. Sayfayı yenileyip yeniden dene.',
       'yeni-surum': 'Bu kayıt masanın daha yeni bir sürümüyle yazılmış. Masayı güncelleyip yeniden dene.',
-      zaten: 'Bu cihaz zaten bağlı. Başka bir masaya bağlamak için önce Ayarlar › Cihazlarım › “Bağlantıyı kapat”.',
+      zaten: 'Bu cihaz zaten bağlı. Başka bir masaya bağlamak için önce Ayarlar › Cihazlarım › Daha fazlası › “Bağlantıyı kapat”.',
       guvenlik: 'Birleştirme güvenlik için durduruldu; kayıtların bu cihazda aynen duruyor.',
       buyuk: 'Kayıtlar eşitlemek için çok büyük.', destek: 'Bu tarayıcı eşitlemeyi desteklemiyor.',
       kullanilmis: 'Bu kod kullanılmış ya da geçerli değil. Yeni cihazında “Başka cihazımdaki masamı getir”i yeniden aç; yeni kod çıkar.',
       kapali: 'Bu cihaz bağlı değil. Masan hangi cihazdaysa onunla ver.', sure: 'Kodun süresi doldu.', duraklat: 'Eşitleme duraklatıldı. Önce Ayarlar › Cihazlarım › “Sürdür”.',
       'eski-kod': 'Yenilediğin eski kod henüz kapatılamadı. İnternetin açıkken biraz sonra yeniden dene.',
-      kopuk: 'Bu cihazın bağı kaldırılmış.', sunucu: 'Sunucu şu an yanıt vermiyor. Biraz sonra yeniden dene.', bekliyor: 'Sunucuya şu an ulaşılamadı. Biraz sonra yeniden dene.',
+      kopuk: 'Bu cihazın bağı kaldırılmış. Yeniden bağlamak için Ayarlar › Cihazlarım’a bak.', sunucu: 'Sunucu şu an yanıt vermiyor. Biraz sonra yeniden dene.', bekliyor: 'Sunucuya şu an ulaşılamadı. Biraz sonra yeniden dene.',
       cakisma: 'Şu an başka bir cihaz yazıyor. Biraz sonra yeniden dene.', mesgul: 'Eşitleme şu an sürüyor. Biraz sonra yeniden dene.'
     })[d] || 'Bu işlem şu an yapılamadı. Biraz sonra yeniden dene.';
   }
@@ -1987,11 +1988,11 @@
       if (d.kopuk) metin = DURUM_METIN.kopuk; else if (d.duraklat) metin = DURUM_METIN.duraklat;
       var sonMs = Math.max(d.son || 0, bilgi.son || 0);
       zamanEl = el('span', null, goreli(sonMs));
-      govde.appendChild(el('p', { 'aria-live': 'polite' }, el('b', d.duraklat ? metin : 'Bağlı'), ' · son güncelleme: ', zamanEl));
+      govde.appendChild(el('p', { 'aria-live': 'polite' }, el('b', (d.duraklat || d.kopuk) ? metin : 'Bağlı'), ' · son güncelleme: ', zamanEl));
       var sorun = d.kopuk ? SORUN_METIN.kopuk : (d.duraklat ? SORUN_METIN.duraklat : SORUN_METIN[kod]);
       if (sorun) govde.appendChild(ui.bilgi(sorun, 'uyari'));
       if (d.kopuk) {
-        govde.appendChild(dugmeler(ui.dugme('Tamam, bu cihazda bağlantıyı kapat', { tur: 'ana', tikla: function () { kapatYap().then(yukle); } })));
+        govde.appendChild(dugmeler(ui.dugme('Eski bağı kaldır', { tur: 'ana', tikla: function () { kapatYap().then(yukle); } })));
         return;
       }
       if (CM.cihazlar) govde.appendChild(cihazListesi());
@@ -2021,8 +2022,8 @@
     function yukle() { return Promise.all([E.durumOku(), E.yedekListe()]).then(function (r) { ciz(r[0], r[1]); }); }
     function yenileAkis() { kodYenile().then(yukle); }
     function kapatAkis() {
-      ui.onayla({ baslik: 'Eşitleme kapatılsın mı?', metin: 'Sunucudaki kilitli kopya silinir. Bu cihazdaki kayıtların yerinde kalır; diğer cihazlardakiler de kendi cihazlarında kalır ama artık eşitlenmez.', evet: 'Eşitlemeyi kapat', hayir: 'Vazgeç', tehlike: true }).then(function (e) {
-        if (!e) return; return sifreSor('Eşitlemeyi kapatmak için', 'Devam etmek için profil şifreni yaz.').then(function (ok) { if (ok) return kapatYap().then(yukle); });
+      ui.onayla({ baslik: 'Eşitleme kapatılsın mı?', metin: 'Sunucudaki kilitli kopya silinir. Bu cihazdaki kayıtların yerinde kalır; diğer cihazlardakiler de kendi cihazlarında kalır ama artık eşitlenmez.', evet: 'Bağlantıyı kapat', hayir: 'Vazgeç', tehlike: true }).then(function (e) {
+        if (!e) return; return sifreSor('Bağlantıyı kapatmak için', 'Devam etmek için profil şifreni yaz.').then(function (ok) { if (ok) return kapatYap().then(yukle); });
       });
     }
     function geriDonAkis() {

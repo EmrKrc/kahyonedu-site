@@ -31,8 +31,9 @@
   function soz(s, r) {
     var d = dil(s.siz);
     if (r.tur === 'ag') return 'Bunun için internet gerekir. Bağlanıp yeniden ' + d('deneyin.', 'dene.');
+    if (r.tur === 'uzun') return '28 karakterli kod kurtarma kodudur; o, cihaz bağlamak içindir. Burada 12 haneli şifre açma kodu gerekir.';
     if (r.tur === 'bicim') return 'Kod 12 hanedir; dörderli üç öbek hâlinde yazılır (ABCD-EFGH-JKMN gibi). Kodda O, 0, I, L, Q, W ve X yoktur.';
-    if (r.tur === 'tutmadi') return 'Kod tutmadı. ' + d('Harfleri bir daha kontrol edin. Kod yalnız alındığı cihazda çalışır; sonradan yeni kod aldıysanız eskisi çalışmaz. Olmazsa “Vazgeç”e basıp 7 gün beklemeyi seçin.', 'Harfleri bir daha kontrol et. Kod yalnız alındığı cihazda çalışır; sonradan yeni kod aldıysan eskisi çalışmaz. Olmazsa “Vazgeç”e basıp 7 gün beklemeyi seç.');
+    if (r.tur === 'tutmadi') return 'Kod tutmadı. ' + d('Harfleri bir daha kontrol edin. Kod yalnız alındığı cihazda çalışır; sonradan yeni kod aldıysanız eskisi çalışmaz. Olmazsa “Vazgeç”e, sonra “Şifremi unuttum”a basıp 7 gün beklemeyi seçin.', 'Harfleri bir daha kontrol et. Kod yalnız alındığı cihazda çalışır; sonradan yeni kod aldıysan eskisi çalışmaz. Olmazsa “Vazgeç”e, sonra “Şifremi unuttum”a basıp 7 gün beklemeyi seç.');
     if (r.tur === 'sure') return 'Doğrulamanın süresi geçti. “Vazgeç”e, sonra “Şifremi unuttum”a yeniden ' + d('basın.', 'bas.');
     return r.hata || '';
   }
@@ -73,7 +74,7 @@
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Devam', tur: 'ana', tikla: function () {
         var y = g.value;      // kod dokunulduğu anda alınır: çift dokunuşta alan boşalmış olabilir
         return A.dene(s.id, y).then(function (r) {
-          if (!r.tamam) { hata.textContent = soz(s, r); g.focus(); return false; }
+          if (!r.tamam) { hata.textContent = soz(s, r.tur === 'bicim' && /^[a-z0-9]{28}$/i.test(y.replace(/[\s\-‐-―]/g, '')) ? { tur: 'uzun' } : r); g.focus(); return false; }      // iki kâğıt kod karışmış
           kod = y; g.value = ''; return true;
         });
       } }] }).bitti.then(function (v) { if (v === true) sonra(function () { yeniSifre(s, { kod: kod }); }); });
@@ -122,7 +123,7 @@
       s.bio().then(function (r) { if (r.tamam) { yeniSifre(s, { bio: true }); return; } if (r.kapali) s.bio = null; S.unuttum(s); ui.bildir('Doğrulanamadı. ' + d('Başka bir yol seçin.', 'Başka bir yol seç.'), { tur: 'uyari' }); });
     }) }));
     if (A.var(s.id)) L.push(ui.satir({ simge: 'kilit', baslik: 'Şifre açma kodum var', alt: d('Kodu yazar, hemen yeni şifre koyarsınız.', 'Kodu yazar, hemen yeni şifre koyarsın.'), tikla: git(kodSor) }));
-    if (s.getir) L.push(ui.satir({ simge: 'telefon', baslik: 'Kayıtlarımı öbür cihazımdan getir', alt: 'Öbür cihazında masan açılıyorsa: burada yeni bir profil açarsın, bağlantı kodunu öbür cihazdan alırsın. Bu profil yerinde kalır.', tikla: git(function () { s.getir(); }) }));
+    if (s.getir) L.push(ui.satir({ simge: 'telefon', baslik: 'Kayıtlarımı öbür cihazımdan getir', alt: 'Öbür cihazında masan açılıyorsa: burada yeni bir profil açarsın, çıkan karekodu öbür cihazınla okutursun. Bu profil yerinde kalır.', tikla: git(function () { s.getir(); }) }));
     if (!bekle) L.push(ui.satir({ simge: 'saat', baslik: A.var(s.id) ? 'Kodum yanımda değil, 7 gün beklerim' : 'Kodum yok, 7 gün beklerim', alt: d('Süre dolunca yeni şifre koyarsınız.', 'Süre dolunca yeni şifre koyarsın.'), tikla: git(bekleyis) }));
     p = ui.pencere({ baslik: d('Şifrenizi mi unuttunuz?', 'Şifreni mi unuttun?'), icerik: [
       el('p', d('Kayıtlarınız duruyor. Yeni şifre koymak için bir yol seçin:', 'Kayıtların duruyor. Yeni şifre koymak için bir yol seç:')),
