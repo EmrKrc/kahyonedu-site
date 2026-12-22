@@ -37,7 +37,13 @@
     return yazilan.some(function (a) { return !!(a.isContentEditable === true ? a.textContent : a.value); });
   }
   /* Diske yazılamamış kayıt yalnız bellekteyse (cihaz dolu) hiçbir sayfa kendiliğinden yenilenmez: yenilenirse o kayıt gider. */
-  function sayfaMesgul() { try { return !!(CM.veri && CM.veri.sonHata) || !!(CM.otoEngel && CM.otoEngel()); } catch (e) { return true; } }
+  function sayfaMesgul() { try { return !!(CM.veri && CM.veri.sonHata) || yalnizBellekte() || !!(CM.otoEngel && CM.otoEngel()); } catch (e) { return true; } }
+  /* Kayıt deposu hiç açılamadıysa (gizli pencere, o an meşgul depo) yazma hatası oluşmaz ama yazılan her şey yalnız bellektedir: kayıt varken sayfa kendiliğinden
+     yenilenmez; kişi yedek alabilir, isterse kendisi yeniler. Bellek boşsa yenilenir (depo belki açılır). Örnek masadaki uydurma kayıtlar sayılmaz. */
+  function yalnizBellekte() {
+    var V = CM.veri; if (!V || V.kalici !== false || CM.ornekKip) return false;
+    return V.adlar().length > 0 || (V.ic('ogrSablonlar') || []).length > 0;              // öğretmenin kendi şablonları iç kayıttadır, adlar() vermez
+  }
   /* Veli/öğretmen ekran kilidi açık bir penceredir ama altında iş yoksa yenilemek güvenlidir: yenilenince kilit yine gelir. */
   function kilitEkrani(e) { return !!(e && e.classList && e.classList.contains('ek-kilit')); }
   function sayacCaliyor() {

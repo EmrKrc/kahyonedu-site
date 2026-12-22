@@ -238,13 +238,19 @@
     return tasiSar(function () {
       return hepsiniOku().then(function (h) { tazele(h); return tasiDepo(); }).then(function (L) {
         if (!L || !L.some(function (x) { return x.z === p.z; })) return 'yazilmadi';               // başka sekmede cevaplanmış; bellek tazelendi
-        var f = tasiFark(p, b); if (!f) { tasiDurum('bekliyor'); return 'yazilmadi'; }
-        var adlar = Object.keys(f), once = {}, sonra = {}, taze;
-        /* Cihaz ayarları (renk, yazı boyu, bildirim seçimi) öğrencinindir: veli ve öğretmen sayfasından yazılmaz; masada yalnız el değmemişse yazılır. */
-        var masaBos = !b.rol && !Object.keys(bellek).some(function (k) { return !icMi(k) && !V.baskasininMi(k) && bellek[k] && typeof bellek[k] === 'object' && Object.keys(bellek[k]).length; });
-        adlar.forEach(function (k) { once[k] = kopya(bellek[k]); bellek[k] = f[k]; sonra[k] = kopya(f[k]); });
-        taze = adlar.every(function (k) { return icMi(k) || once[k] === undefined; });
-        return yaz(adlar.map(function (k) { return [k, bellek[k]]; })).then(function (t) {
+        var f, adlar = [], once = {}, sonra = {}, taze, masaBos;
+        /* Okuma, birleştirme ve yazma TEK işlemdedir: öbür sekmenin tam bu anda kaydettiği şablon, sınıf ya da not ezilmez (22.12). */
+        return okuYaz(function (h) {
+          tazele(h);
+          f = tasiFark(p, b); if (!f) return [];
+          adlar = Object.keys(f);
+          /* Cihaz ayarları (renk, yazı boyu, bildirim seçimi) öğrencinindir: veli ve öğretmen sayfasından yazılmaz; masada yalnız el değmemişse yazılır. */
+          masaBos = !b.rol && !Object.keys(bellek).some(function (k) { return !icMi(k) && !V.baskasininMi(k) && bellek[k] && typeof bellek[k] === 'object' && Object.keys(bellek[k]).length; });
+          adlar.forEach(function (k) { once[k] = kopya(bellek[k]); bellek[k] = f[k]; sonra[k] = kopya(f[k]); });
+          taze = adlar.every(function (k) { return icMi(k) || once[k] === undefined; });
+          return adlar.map(function (k) { return [k, bellek[k]]; });
+        }).then(function (t) {
+          if (f === null) { tasiDurum('bekliyor'); return 'yazilmadi'; }
           if (!t) { adlar.forEach(function (k) { if (once[k] === undefined) delete bellek[k]; else bellek[k] = once[k]; }); tasiDurum('yerYok'); return 'yazilmadi'; }
           if (!baskaProfil() && !b.rol) Object.keys(p.ls || {}).forEach(function (k) { if (k.indexOf('cm_') === 0) return; try { if (masaBos || window.localStorage.getItem(k) === null) window.localStorage.setItem(k, p.ls[k]); } catch (e) { /* yok say */ } });
           temaUygula(); yayinla({ tur: 'yukle' });
@@ -256,7 +262,7 @@
   /* "Geri al": yalnız paketin getirdiği çıkar, sonradan yapılan kalır. */
   function tasiGeri(L) {
     return tasiSar(function () {
-      return hepsiniOku().then(function (h) {
+      return okuYaz(function (h) {
         tazele(h);
         var degisen = {}, E = CM.esitle;
         L.reverse().forEach(function (a) {                                                          // son eklenen önce çıkar
@@ -268,7 +274,7 @@
             if (v === undefined) delete bellek[k]; else bellek[k] = v; degisen[k] = 1;
           });
         });
-        return yaz(Object.keys(degisen).map(function (k) { return [k, bellek[k]]; }));
+        return Object.keys(degisen).map(function (k) { return [k, bellek[k]]; });
       }).then(function (t) {
         if (!t) return hepsiniOku().then(tazele).then(function () { throw new Error('Geri alınamadı.'); });      // yer yok: ekrandaki de depodaki gibi kalır
         ayarYansit(); yayinla({ tur: 'yukle' }); haber('*', {}); });
@@ -779,6 +785,23 @@
         tx.oncomplete = function () { coz(true); };
         tx.onerror = tx.onabort = function () { hata(tx.error); coz(false); };
       } catch (e) { hata(e); coz(false); }
+    });
+  }
+  /* Bütün depoyu okur ve AYNI işlemde yazar; araya başka sekmenin yazması giremez. fn(kayıtlar) → [[ad, deger]] (eşzamanlı çalışır). Depo açılamazsa ya da fn hata verirse reddeder, hiçbir şey yazılmaz. */
+  function okuYaz(fn) {
+    return new Promise(function (coz, ret) {
+      var kayit = {}, neden = null;
+      try {
+        var tx = db.transaction(DEPO, 'readwrite'), depo = tx.objectStore(DEPO), ist = depo.openCursor();
+        ist.onsuccess = function () {
+          var c = ist.result, L;
+          if (c) { kayit[c.key] = c.value; c.continue(); return; }
+          try { L = fn(kayit); } catch (e) { neden = e || new Error('okuYaz'); tx.abort(); return; }
+          L.forEach(function (i) { if (i[1] === undefined) depo.delete(i[0]); else depo.put(i[1], i[0]); });
+        };
+        tx.oncomplete = function () { coz(true); };
+        tx.onerror = tx.onabort = function () { if (neden) { ret(neden); return; } hata(tx.error); coz(false); };
+      } catch (e) { ret(e); }
     });
   }
   /* İç kayıt (_ic) tek nesnedir ama üç sayfa (masa, veli, öğretmen) birlikte kullanır. Yazan sekme yalnız KENDİ değiştirdiği adı,
