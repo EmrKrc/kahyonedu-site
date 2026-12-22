@@ -699,6 +699,7 @@
     }).then(function () { swKur(); return yeni.length; });
   }
   function adimKart() {
+    if (!EK && !ornek) return null;   // ek kayıt katmanı yüklenmediyse (eski sayfa dosyası önbellekte) kart çizilmez: saklanamayacak adım seçtirilmez
     var bu = T.haftaBasi(), L = adimlar(), pazar = T.cozumle(T.bugun()).getDay() === 0;
     function bul(hb) { return L.filter(function (a) { return a.hb === hb; })[0] || null; }
     var buA = bul(bu), gecen = bul(T.ekle(bu, -7)), gelecek = bul(T.ekle(bu, 7));
@@ -1059,7 +1060,7 @@
         return [el('div', { class: 'izgara iki vl-ana' }, sol, sag)];
       };
     }
-    kok.appendChild(adimKart());   // “Son özet”in hemen altında tek kart (P20)
+    var ak = adimKart(); if (ak) kok.appendChild(ak);   // “Son özet”in hemen altında tek kart (P20)
     // Yedek ve iPhone uyarı kartları “Son özet”in altında durur (ilk bakışı kart karşılar).
     var kk = veliKayitKartlari(); if (kk) kok.appendChild(kk);
     if (!ornek) kok.appendChild(ozetEkleKart());
