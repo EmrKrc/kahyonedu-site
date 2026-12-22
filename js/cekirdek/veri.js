@@ -427,10 +427,17 @@
       try {
         var tx = db.transaction(DEPO, 'readwrite'), depo = tx.objectStore(DEPO);
         islemler.forEach(function (i) { if (i[1] === undefined) depo.delete(i[0]); else depo.put(i[1], i[0]); });
-        tx.oncomplete = function () { coz(true); };
+        tx.oncomplete = function () { coz(true); if (eskiBekler) eskiYaz(); };
         tx.onerror = tx.onabort = function () { hata(tx.error); coz(false); };
       } catch (e) { hata(e); coz(false); }
     });
+  }
+  /* İlk demodan alınan kayıtlar (ad listesi) yeni depoya yazılamadıysa burada bekler; sonraki ilk başarılı yazmada son hâlleriyle yazılır, eski kopya ancak o zaman silinir. */
+  var eskiBekler = null;
+  function eskiYaz() {
+    var L = eskiBekler; eskiBekler = null;
+    if (!L) return;
+    yaz(L.map(function (ad) { return [ad, bellek[ad]]; })).then(function (tamam) { if (tamam) eskiSil(); else eskiBekler = L; });
   }
   /* İç kayıt (_ic) tek nesnedir ama üç sayfa (masa, veli, öğretmen) birlikte kullanır. Yazan sekme yalnız KENDİ değiştirdiği adı,
      aynı işlemde depodan okuyup değiştirir: bellekteki eski kopya bütünüyle yazılınca öbür sekmenin yeni şablonu siliniyordu (22.12). */
@@ -491,7 +498,7 @@
       if (typeof hedef === 'number' && hedef >= 15 && hedef <= 600) pr.gunlukHedefDk = Math.round(hedef);
       if (pr.program || pr.gunlukHedefDk) { bellek.profil = pr; islemler.push(['profil', pr]); }
     }
-    if (!bellek.gunler && nesneMi(gunluk)) {
+    if (nesneMi(gunluk)) {
       var g = {};
       Object.keys(gunluk).forEach(function (k) { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof gunluk[k] === 'number' && gunluk[k] > 0) g[k] = Math.min(1440, Math.round(gunluk[k])); });
       // Eski demo ilk açılışta son altı güne 60, 95, 0, 120, 45, 80 dakikalık gösterim verisi yazıyordu.
@@ -506,7 +513,12 @@
       }
       var yeni = {};
       Object.keys(g).forEach(function (k) { yeni[k] = { dk: g[k], oturumlar: [{ ders: null, dk: g[k], saat: null, kaynak: 'elle' }] }; });
-      if (Object.keys(yeni).length) { bellek.gunler = yeni; islemler.push(['gunler', yeni]); }
+      /* Depoda günler varsa yalnız orada OLMAYAN tarihler eklenir: var olan güne dokunulmaz, hiçbir gün iki kez sayılmaz, hiçbiri atılmaz. */
+      var olan = nesneMi(bellek.gunler) ? bellek.gunler : {}, eksik = Object.keys(yeni).filter(function (k) { return !olan[k]; });
+      if (eksik.length) {
+        var hepsi = kopya(olan); eksik.forEach(function (k) { hepsi[k] = yeni[k]; });
+        bellek.gunler = hepsi; islemler.push(['gunler', hepsi]);
+      }
     }
     if (!bellek.dinlenme && nesneMi(dinlen) && nesneMi(dinlen.ben)) {
       var dn = {
@@ -523,6 +535,7 @@
     ['cm2_pano_cihaz', 'cm2_pano_yas', 'cm2_pano_sik'].forEach(function (k) { try { window.localStorage.removeItem(k); } catch (e) { /* yok say */ } });
   }
   function eskiSil() {
+    eskiBekler = null;
     try {
       var sil = [], i;
       for (i = 0; i < window.localStorage.length; i++) { var k = String(window.localStorage.key(i)); if (k.indexOf('cm_') === 0) sil.push(k); }
@@ -628,7 +641,7 @@
         /* Eski kopya ancak yeni depoya yazıldığı GÖRÜLÜNCE silinir (22.12): depo açılamadıysa ya da cihaz doluysa günler eski yerinde durur, sonraki açılışta yeniden alınır. */
         if (!aktifId || aktifId === TEMEL_ID) {
           var goc = eskiGoc();
-          if (goc.length) yaz(goc).then(function (tamam) { if (tamam) eskiSil(); });
+          if (goc.length) yaz(goc).then(function (tamam) { if (tamam) eskiSil(); else eskiBekler = goc.map(function (i) { return i[0]; }); });
           else if (V.kalici) eskiSil();
         }
         kanalKur();
@@ -825,7 +838,7 @@
       var silinen = [];
       Object.keys(bellek).forEach(function (k) { if (V.baskasininMi(k) || k === IC) return; delete bellek[k]; silinen.push(k); });
       V.degisiklikGunlugu = [];
-      eskiSil();
+      if (!aktifId || aktifId === TEMEL_ID) eskiSil();      // ilk demonun günleri ilk profilindir; başka profilde silmek onlara dokunmaz
       hizliOgrenciSil(HIZLI);
       panoYerelSil();
       if (aktifId) V.kisi.bioSil(aktifId);                  // "Tüm verimi sil": parmak izi / yüz kaydı da silinir (şifre ve profil adı kalır)
@@ -838,7 +851,7 @@
 
     hepsiniSil: function () {
       bellek = {}; V.degisiklikGunlugu = [];
-      eskiSil();
+      if (!aktifId || aktifId === TEMEL_ID) eskiSil();
       try { window.localStorage.removeItem(HIZLI); } catch (e) { /* yok say */ }
       panoYerelSil();
       temaUygula();

@@ -197,8 +197,9 @@
       if (!ok) { id = null; ui.bildir('Ses saklanamadı (cihazda yer kalmamış olabilir); çanta sessiz kaydedildi.', { tur: 'uyari' }); }
       var bitti = eski && eski.gun === s.gun && Array.isArray(eski.bitti) ? eski.bitti.filter(function (a) { return s.ogeler.some(function (o) { return anahtar(o) === a; }); }) : [];
       return yaz({ gun: s.gun, ogeler: s.ogeler, bitti: bitti, ses: id || null });
-    }).then(function () {
-      if (eski && eski.ses && eski.ses !== id) V.foto.sil(eski.ses);
+    }).then(function (tamam) {
+      /* Çanta cihaza yazılamadıysa eski ses silinmez: diskteki çanta hâlâ onu gösterir. */
+      if (tamam !== false && eski && eski.ses && eski.ses !== id) V.foto.sil(eski.ses);
       secim = null; CM.ekran.yenile(); window.scrollTo(0, 0);
     });
   }
