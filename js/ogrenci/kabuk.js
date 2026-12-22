@@ -620,6 +620,8 @@
          Kişi "Masanı kur" penceresinden tarayıcının geri tuşuyla dönünce tarayıcı sayfayı bellekten getirmeyip yeniden yüklerse tanıtım açılmaz, aynı pencere yeniden gelirdi
          (geri tuşu çalışmamış gibi). TEK KOŞUL: sayfa geri/ileri gezinmesiyle yüklendi, bu geçmiş girdisi "Masanı kur" girdisi DEĞİL (kurIsaretle, aşağıda), profil listesi boş,
          rol işareti yok, oturumda sınav isteği var VE kayıtlar okununca cihazda masa, veli kaydı ya da öğretmen kaydı YOK. O zaman tanıtım yeniden açılır ve sınav isteği silinir.
+         Pencere girdisi de "Masanı kur" girdisidir (üçüncü tur): "Masanı kur" bir pencere olarak açılır ve her pencere geçmişe kendi girdisini ekler (arayuz.js, { cmPencere });
+         kişi pencere açıkken O girdide durur. Ana sayfanın kendi girdisinde bu iki ad bulunmaz; geri tuşu davranışı değişmez.
          "Masanı kur" girdisinin kendisi (ileri tuşu, tarayıcının bellekten atıp geri yüklediği ya da çoğaltılan sekme; sınav sayfasından gelen kişi) bu koşula girmez: sınavı korunur.
          Ana ekrandaki uygulamada da çalışır (Android geri tuşu); orada tanıtım bugünkü kuralla, rol sorusu kipinde açılır (rol seçmeden kapanmaz).
          Koşulun herhangi bir parçası tutmazsa aşağıdaki akış AYNEN çalışır: masası, veli ya da öğretmen kaydı olan cihazda hiçbir şey değişmez. Hiçbir kayıt yazılmaz. */
@@ -627,7 +629,7 @@
       try {
         var gR = CM.rol, gN = window.performance && window.performance.getEntriesByType ? window.performance.getEntriesByType('navigation')[0] : null;
         geriGeldi = gordu && !!CM.karsilama && !baglaGeldi && !CM.ornekKip && !/[?&]tanitim\b/.test(q) && !!gN && gN.type === 'back_forward' &&
-          !(window.history.state && window.history.state.masaKur) && !!gR && !gR.profilVar() && !gR.al() && !!gR.sinavIstek.al();
+          !(window.history.state && (window.history.state.masaKur || window.history.state.cmPencere)) && !!gR && !gR.profilVar() && !gR.al() && !!gR.sinavIstek.al();
       } catch (e) { geriGeldi = false; }
       if (geriGeldi) {
         geriBekle = Promise.resolve().then(function () { return CM.veri.hazirla(); }).then(function () {
