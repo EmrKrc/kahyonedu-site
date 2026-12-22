@@ -40,7 +40,7 @@
     b.onclick = function () { kaldir(); hataVar = ''; bas = Date.now(); };
     ic.appendChild(y); ic.appendChild(b);
     var p = el('p', { style: 'margin:8px 0 0' }, SIZ ? 'Yine açılmazsa bize yazın: ' : 'Yine açılmazsa bize yaz: ');
-    p.appendChild(el('a', { style: 'color:inherit', href: 'mailto:calisma@kahyon.com.tr?subject=' + encodeURIComponent('Masadayım açılmadı') + '&body=' + encodeURIComponent('\n\nSorunu bulmamıza yardım eden satır: ' + (hataVar || 'uzun sürdü') + ' · ' + String(CM.SURUM || 'sürüm okunamadı')) }, 'calisma@kahyon.com.tr'));
+    p.appendChild(el('a', { style: 'color:inherit', href: 'mailto:merhaba@kahyonmasa.com.tr?subject=' + encodeURIComponent('Masadayım açılmadı') + '&body=' + encodeURIComponent('\n\nSorunu bulmamıza yardım eden satır: ' + (hataVar || 'uzun sürdü') + ' · ' + String(CM.SURUM || 'sürüm okunamadı')) }, 'merhaba@kahyonmasa.com.tr'));
     ic.appendChild(p); kutu.appendChild(ic); document.body.appendChild(kutu);
     try { y.focus(); } catch (e) { /* yok say */ }
   }

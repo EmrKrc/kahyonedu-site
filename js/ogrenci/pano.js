@@ -11,7 +11,7 @@
   var CM = window.CM, ui = CM.ui, el = ui.el, V = CM.veri;
   var API = 'https://api.kahyonmasa.com.tr/v1/pano';
   var KONULAR = [['kpss', 'KPSS'], ['yks', 'YKS'], ['ales', 'ALES'], ['dgs', 'DGS'], ['yds', 'YDS'], ['ags', 'AGS'], ['msu', 'MSÜ'], ['genel', 'Genel']];   // sunucu PANO_KONULAR ile aynı; LGS yok (eski lgs gönderileri sunucuda "genel"de görünür)
-  var HAK_ADRES = 'calisma@kahyon.com.tr', MSG_KAPALI = 'Soru panosu şu an kapalı.', MSG_YAS = 'Soru panosu 18 yaş üstü içindir.';   // kapalılık nedeni yasMsg() ile yazılır; bu yalnız yaş onayı eksikse
+  var HAK_ADRES = 'merhaba@kahyonmasa.com.tr', MSG_KAPALI = 'Soru panosu şu an kapalı.', MSG_YAS = 'Soru panosu 18 yaş üstü içindir.';   // kapalılık nedeni yasMsg() ile yazılır; bu yalnız yaş onayı eksikse
   var KIMLIK_AD = 'cm2_pano_cihaz', YAS_AD = 'cm2_pano_yas', SIK_AD = 'cm2_pano_sik';
   var TAZE_MS = 60000, SIK_EN_COK = 300;
   var YAZMA = { baslik: [5, 80], metin: [3, 1000], yanit: [2, 600] };

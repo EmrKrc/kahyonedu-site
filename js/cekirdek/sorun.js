@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
-  var ADR = 'calisma@kahyon.com.tr';
+  var ADR = 'merhaba@kahyonmasa.com.tr';
   var SOZ = 'Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.';
   var TURLER = [
     ['soru', 'Bir sorum var'],

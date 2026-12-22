@@ -180,7 +180,7 @@
       { q: 'Hangi sınavları kapsıyor?', a: 'Sekiz sınav: KPSS, YKS, LGS, ALES, DGS, YDS, AGS ve MSÜ. Ortaokul (LGS) ve lise (YKS, MSÜ) öğrencileri ile mezun ve yetişkin adaylar kullanır.' },
       { q: 'Okuldaki telefon kuralıyla çelişir mi?', a: 'Hayır. Masadayım evde, öğrencinin kendi zamanında kullanılır; okulda telefon kuralınız aynen sürer.' },
       { q: 'Farklı ihtiyacı olan öğrenciler kullanabilir mi?', a: 'Evet. Ayarlar’dan yazı büyütülür ve tema seçilir; cihazda hareketi azaltma tercihi açıksa canlandırmalar durur. Ekran okuyucular için başlıklar ve etiketler eklenmiştir.' },
-      { q: 'Bir sorun ya da öneriyi nereye iletiriz?', a: 'Her sayfanın sık sorulanlar bölümündeki “Bize yaz” ile calisma@kahyon.com.tr adresine yazabilirsiniz. Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.' }
+      { q: 'Bir sorun ya da öneriyi nereye iletiriz?', a: 'Her sayfanın sık sorulanlar bölümündeki “Bize yaz” ile merhaba@kahyonmasa.com.tr adresine yazabilirsiniz. Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.' }
     ]
   };
 
@@ -847,7 +847,7 @@
       /* Tek kanal "Bize yaz" (13.12): soru, öneri ve sorun aynı pencerede (sorun.js). E-posta kişinin kendi uygulamasında açılır;
          açılmazsa pencerede metni kopyalama yolu var. sorun.js yüklenmediyse düz e-posta bağlantısı. */
       function bizeYaz() {
-        var ADR = 'calisma@kahyon.com.tr';
+        var ADR = 'merhaba@kahyonmasa.com.tr';
         var d = CM.sorun ? CM.sorun.dugme({ sinif: 'dugme ana', ad: 'Bize yaz', ekran: 'tanitim' })
           : el('a', { class: 'dugme ana', href: 'mailto:' + ADR + '?subject=' + encodeURIComponent('Masadayım') }, 'Bize yaz');
         return el('div', { class: 'ks-yaz' },
