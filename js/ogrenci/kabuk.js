@@ -601,7 +601,7 @@
     /* İnternetsiz çalışma parçası (service worker) tanıtım ya da profil seçimi beklenmeden hemen kurulur (13.12: tanıtım kapanmadan kurulmuyordu). */
     swKur();
     if (CM.bekci) CM.bekci.tamam();   // betikler indi: tanıtım ya da şifre ekranı geliyor
-    var onTanitim = false;
+    var onTanitim = false, geriBekle = null;   // geriBekle: yalnız geri tuşu koşulunda dolar (aşağıda, kapı 276)
     var baglaGeldi = !!(CM.esitle && CM.esitle.bekleyenVar && CM.esitle.bekleyenVar());   // karekod bağlantısıyla geldi
     var onceki = Promise.resolve();
     /* '?sinav=<kod>' (23.12, w063): sınav sayfasındaki "… masamı kur". Tanıtım ve rol sorusu araya girmez. Masası olan kişide hiçbir şey değişmez, kendi masası açılır;
@@ -616,6 +616,32 @@
       /* 'acik': tanıtım açıkken yenilendi → aynı tanıtım sayfası geri gelir (13.12 hata: yenileyince şifre ekranına atıyordu). '1': masaya geçti → masada kalır. */
       var durum = null; try { durum = window.sessionStorage.getItem('cm-tanitim-oturum'); } catch (e) { durum = '1'; }
       var gordu = durum === '1', yarim = durum === 'acik';
+      /* Geri tuşu (kapı 276, KESIN.md 4.2). Tanıtım ana sayfasındaki "Bu masayı kur" bu sayfayı '?sinav=' ile yeniden yükler; yukarıdaki satır oturumu '1' yapar.
+         Kişi "Masanı kur" penceresinden tarayıcının geri tuşuyla dönünce tarayıcı sayfayı bellekten getirmeyip yeniden yüklerse tanıtım açılmaz, aynı pencere yeniden gelirdi
+         (geri tuşu çalışmamış gibi). TEK KOŞUL: sayfa geri/ileri gezinmesiyle yüklendi, tarayıcıda (ana ekrandaki uygulama değil), profil listesi boş, rol işareti yok,
+         oturumda sınav isteği var VE kayıtlar okununca cihazda masa, veli kaydı ya da öğretmen kaydı YOK. O zaman tanıtım yeniden açılır ve sınav isteği silinir.
+         Koşulun herhangi bir parçası tutmazsa aşağıdaki akış AYNEN çalışır: masası, veli ya da öğretmen kaydı olan cihazda hiçbir şey değişmez. Hiçbir kayıt yazılmaz. */
+      var geriGeldi = false;
+      try {
+        var gR = CM.rol, gN = window.performance && window.performance.getEntriesByType ? window.performance.getEntriesByType('navigation')[0] : null;
+        geriGeldi = gordu && !uygulama && !!CM.karsilama && !baglaGeldi && !CM.ornekKip && !/[?&]tanitim\b/.test(q) && !!gN && gN.type === 'back_forward' &&
+          !!gR && !gR.profilVar() && !gR.al() && !!gR.sinavIstek.al();
+      } catch (e) { geriGeldi = false; }
+      if (geriGeldi) {
+        geriBekle = Promise.resolve().then(function () { return CM.veri.hazirla(); }).then(function () {
+          var gV = CM.veri, gR2 = CM.rol;
+          if (gV.kalici === false || gV.masaVar() || gR2.kayitVar('veli') || gR2.kayitVar('ogretmen')) return false;   // kaydı olan cihaz: bugünkü akış
+          gR2.sinavIstek.sil();
+          try { window.sessionStorage.setItem('cm-tanitim-oturum', 'acik'); } catch (e) { /* yok say */ }
+          gR2.oturum.yaz();
+          onTanitim = true; CM.kur.tanitim = true;
+          return CM.karsilama.ac({ rol: 'ogrenci' }).then(function () {
+            try { window.sessionStorage.setItem('cm-tanitim-oturum', '1'); window.sessionStorage.removeItem('cm-tanitim-sayfa'); } catch (e) { /* yok say */ }
+            return true;
+          });
+        }, function () { return false; });
+        return;
+      }
       /* 'cm-oto-sessiz' burada BAKILMAZ (19.12): yeni sürüme kendiliğinden geçince işaret kalıyor, şirket sitesinden ya da veli/öğretmen düğmesinden
          gelen herkes tanıtım yerine şifre ekranına düşüyordu. Masadayken yenilenen sayfada zaten durum '1' olur, tanıtım çıkmaz. */
       if (!CM.karsilama || baglaGeldi || !(/[?&]tanitim\b/.test(q) || yarim || (!uygulama && !gordu))) return;
@@ -700,8 +726,13 @@
         return Promise.resolve(sinavOnce()).then(function () { CM.rol.sinavAdresSil(); });
       });
     }
-    if (!onTanitim) onceki = Promise.resolve().then(sinavKarari).then(rolKarari);
-    if (!onTanitim && CM.renk && CM.renk.site) CM.renk.site(false);   // tanıtım açılmıyor: masa kendi renginde
+    if (geriBekle) onceki = geriBekle.then(function (acildi) {   // geri tuşu koşulu (kapı 276): tanıtım açıldıysa bitti; açılmadıysa bugünkü akış aynen
+      if (acildi) return null;
+      if (CM.renk && CM.renk.site) CM.renk.site(false);
+      return Promise.resolve().then(sinavKarari).then(rolKarari);
+    });
+    else if (!onTanitim) onceki = Promise.resolve().then(sinavKarari).then(rolKarari);
+    if (!geriBekle && !onTanitim && CM.renk && CM.renk.site) CM.renk.site(false);   // tanıtım açılmıyor: masa kendi renginde
     /* Oturum işareti KARARDAN SONRA, kapı çizilmeden hemen önce yazılır (22.12): kök sayfa bu oturumda yönlenmeden masaya geçiyor (#odev=, #oneri=, #bagla=, ?tanitim, kapı).
        Rolü veli ya da öğretmen olan cihazda masadaki kişi "Çıkış"ta, yenilemede, otomatik kilitte veli sayfasına atılmaz. Karardan önce yazılsaydı eski kullanıcı göçünün yönlenmesi bozulurdu. */
     var kapi = onceki.then(function () { if (CM.rol && !CM.rol.yonleniyor && !CM.ornekKip) CM.rol.oturum.yaz(); return CM.kisi && CM.kisi.kapi && !CM.ornekKip ? CM.kisi.kapi() : null; });   // örnek masada profil ve şifre yoktur
