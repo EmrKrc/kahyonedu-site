@@ -44,7 +44,11 @@
   /* Ekranda duran, belki henüz kaydedilmemiş seçim (çip, onay kutusu, açılır liste): öğe ekrandan kalkana kadar yenilenmez. Kaydedince ya da
      başka ekrana geçince öğe kalkar. En çok 12 saat beklenir; yoksa hiç kapatılmayan sayfa eski sürümde kalırdı. */
   var secilen = [];
-  function secimGor(e) { if (e) { secilen = secilen.filter(function (x) { return x.e !== e && x.e.isConnected !== false; }); secilen.push({ e: e, t: Date.now() }); } }
+  function secimGor(e) {
+    /* Yalnız ekranın ve pencerelerin içindekiler: üst çubuktaki sesli okuma düğmesi ya da tanıtım çipleri güncellemeyi bekletmez. */
+    if (!e || e.closest('#karsilama') || !e.closest('#ekranKap,#vlKap,#ogrKap,dialog,[role="dialog"]')) return;
+    secilen = secilen.filter(function (x) { return x.e !== e && x.e.isConnected !== false; }); secilen.push({ e: e, t: Date.now() });
+  }
   document.addEventListener('click', function (o) { var a = o.target; secimGor(a && a.closest ? a.closest('[aria-pressed],[aria-checked],input[type="checkbox"],input[type="radio"]') : null); }, true);
   document.addEventListener('change', function (o) { var a = o.target; if (a && (a.tagName || '').toLowerCase() === 'select') secimGor(a); }, true);
   function secimVar() {
@@ -56,8 +60,11 @@
   function seciciMi(o) { var a = o.target; return !!a && (a.tagName || '').toLowerCase() === 'input' && a.type === 'file'; }
   document.addEventListener('click', function (o) { if (seciciMi(o)) seciciSonu = Date.now() + 10 * 60000; }, true);
   ['change', 'cancel'].forEach(function (t) { document.addEventListener(t, function (o) { if (seciciMi(o)) seciciSonu = Date.now() + 60000; }, true); });
-  /* Diske yazılamamış kayıt yalnız bellekteyse (cihaz dolu) hiçbir sayfa kendiliğinden yenilenmez: yenilenirse o kayıt gider. */
-  function sayfaMesgul() { try { return !!(CM.veri && CM.veri.sonHata) || !!(CM.otoEngel && CM.otoEngel()); } catch (e) { return true; } }
+  /* Örnek masa gezilirken yenilenmez (veli ve öğretmen örneğindeki kural): denenenler sıfırlanmasın.
+     Diske yazılamamış kayıt yalnız bellekteyse (cihaz dolu) hiçbir sayfa kendiliğinden yenilenmez: yenilenirse o kayıt gider. */
+  function sayfaMesgul() { try { return !!CM.ornekKip || !!(CM.veri && CM.veri.sonHata) || yalnizBellekte() || !!(CM.otoEngel && CM.otoEngel()); } catch (e) { return true; } }
+  /* Cihazın deposu hiç açılamadıysa (gizli pencere, tarayıcı engeli) yazılan her şey yalnız bu sayfadadır; yenilenirse gider. Kişi kendisi yenileyebilir ya da yedek alabilir. */
+  function yalnizBellekte() { var V = CM.veri; return !!V && V.kalici === false && (V.adlar().length > 0 || !!V.ic('ogrSablonlar')); }
   /* Veli/öğretmen ekran kilidi açık bir penceredir ama altında iş yoksa yenilemek güvenlidir: yenilenince kilit yine gelir. */
   function kilitEkrani(e) { return !!(e && e.classList && e.classList.contains('ek-kilit')); }
   function sayacCaliyor() {
@@ -148,7 +155,8 @@
   function hazirMi(surum) {
     if (!navigator.serviceWorker.controller) return Promise.resolve(true);
     return fetch(CM.KOK + 'js/cekirdek/surum.js').then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
-      return t.indexOf("CM.SURUM = '" + surum + "'") >= 0;      // değilse iniyordur: etkinleşince 'controllerchange' yeniden sorar
+      if (t.indexOf("CM.SURUM = '" + surum + "'") < 0) return false;
+      return window.caches ? window.caches.has(surum) : true;      // değilse iniyordur: etkinleşince 'controllerchange' yeniden sorar
     }).catch(function () { return false; });
   }
   /* Yayındaki surum.js'i ağdan, önbelleksiz oku; sayfanın sürümünden farklıysa yenilemeyi sıraya al. */
@@ -199,7 +207,8 @@
       ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (t) { window.addEventListener(t, dur, { capture: true, passive: true, once: true }); });
       (function adim() {
         var su = Date.now();
-        if (tamam || karisti || su - t0 > 8000) return;
+        if (tamam || karisti) return;
+        if (su - t0 > 8000) { if (!oturdu && yer.a === yerAdi()) window.scrollTo(0, Math.min(yer.y, Math.max(0, document.documentElement.scrollHeight - window.innerHeight))); return; }      // açılmış bölümler kapandıysa sayfa kısadır: en yakın yere inilir
         if (oturdu && su - oturdu > 1500) { tamam = true; return; }
         if (yer.a === yerAdi() && document.documentElement.scrollHeight - window.innerHeight >= yer.y - 2) {
           if (Math.abs(window.scrollY - yer.y) > 2) window.scrollTo(0, yer.y);

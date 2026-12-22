@@ -177,15 +177,15 @@
   function kaydedilmemis() {
     if (!secim) return false;
     if (secim.ses) return true;
-    var t = taslak(), ad = function (L) { return L.map(anahtar).sort().join('|'); };
+    var t = taslak(secim.gun), ad = function (L) { return L.map(anahtar).sort().join('|'); };
     return ad(t.ogeler) !== ad(secim.ogeler) || t.sesEski !== secim.sesEski;
   }
   var oncekiEngel = CM.otoEngel;
   CM.otoEngel = function () { return !!kayitci || !!calan || kaydedilmemis() || !!(oncekiEngel && oncekiEngel()); };
 
   /* ---------- hazırlama ekranı ---------- */
-  function taslak() {
-    var gun = hedefGun(), c = canta();
+  function taslak(g) {
+    var gun = g || hedefGun(), c = canta();
     return c && c.gun === gun ? { gun: gun, ogeler: c.ogeler.slice(), ses: null, sesEski: c.ses || null } : { gun: gun, ogeler: [], ses: null, sesEski: null };
   }
   function kaydet() {
