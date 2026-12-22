@@ -408,6 +408,10 @@
     return kap;
   }
   CM.karsilama.yukleCiz = yukleCiz; CM.karsilama.icSerit = icSerit;
+  /* Tanıtım sayfasının kendi adresi (w065): "Bağlantıyı kopyala", karekod ve yazılı adres o sayfayı gösterir. kok: sitenin kök adresi. */
+  var SAYFA_YOLU = { veli: 'veli/', ogretmen: 'ogretmen/', yonetici: 'okul/' };
+  function sayfaAdresi(kok, kod) { return String(kok || '').replace(/[^\/]*$/, '') + (SAYFA_YOLU.hasOwnProperty(kod) ? SAYFA_YOLU[kod] : ''); }
+  CM.karsilama.sayfaAdresi = sayfaAdresi;
 
 
   /* Pencere saate duyarlıdır (cihazın yerel saati): sabah 06–11, gündüz 11–17, akşam 17–20, gece 20–06. */
@@ -864,12 +868,13 @@
           el('div', { class: 'dugmeler' }, d),
           el('p', { class: 'ks-yaz-soz' }, 'Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.'));
       }
-      function payYap(h) {
+      function payYap(h, kod) {
+        var kopya = sayfaAdresi(url, kod);   // "Bağlantıyı kopyala" bulunulan tanıtım sayfasının adresini verir: veli → /veli/, öğretmen → /ogretmen/, okul → /okul/; karekod ve yazılı adres sitenin köküdür
         var pay = bolum(h || 'Öğretmenine ve velilere göster', 'ks-pay');
         pay.appendChild(el('p', null, 'Bağlantıyı gönderin ya da karekodu telefonla okutun. Veli toplantısı için tek sayfalık özeti yazdırabilirsiniz.'));
         var durum = el('p', { class: 'ks-durum', role: 'status' });
         var dk = el('button', { type: 'button', class: 'dugme ikinci' }, 'Bağlantıyı kopyala');
-        dk.addEventListener('click', function () { kopyala(url).then(function (t) { durum.textContent = t ? 'Bağlantı kopyalandı.' : 'Kopyalanamadı. Adres: ' + url; }); });
+        dk.addEventListener('click', function () { kopyala(kopya).then(function (t) { durum.textContent = t ? (kopya === url ? 'Bağlantı kopyalandı.' : 'Bağlantı kopyalandı: ' + kopya.replace(/^https?:\/\//, '')) : 'Kopyalanamadı. Adres: ' + kopya; }); });
         var yd = el('button', { type: 'button', class: 'dugme ikinci' }, 'Yazdır (toplantı için tek sayfa)');
         yd.addEventListener('click', function () {
           /* yalnız tek sayfalık özet basılsın (CSS: body.ks-tek); yazdırma bitince sayfanın kendi baskısına dönülür */
@@ -1238,7 +1243,7 @@
           if (kod === 'ogretmen') s.appendChild(el('p', null, el('a', { class: 'ks-dis', href: (CM.KOK || '') + 'ogretmen/' }, 'Öğretmen ekranını aç')));
           if (kod === 'veli') s.appendChild(el('p', null, el('a', { class: 'ks-dis', href: (CM.KOK || '') + 'veli/' }, 'Veli sayfasını aç')));
           s.appendChild(sss(SSS[kod] || []));
-          if (kod === 'yonetici' || kod === 'ogretmen' || kod === 'veli') s.appendChild(payYap(kod === 'yonetici' ? 'Okulunuzda tanıtın' : null));
+          if (kod === 'yonetici' || kod === 'ogretmen' || kod === 'veli') s.appendChild(payYap(kod === 'yonetici' ? 'Okulunuzda tanıtın' : null, kod));
         };
       }
       ROLLER.forEach(function (r) { CIZ[r.kod] = rolSayfa(r.kod); });
