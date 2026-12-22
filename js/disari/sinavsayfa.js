@@ -1,6 +1,7 @@
 /* Masadayım · sınav sayfalarının küçük ortak betiği (23.12, w067). Yalnız sekiz "…-calisma-programi" sayfasında yüklenir; masanın parçası değildir.
    Tek kaynak: veri/sinavlar.json. İki iş yapar:
-   1) #geriSayim: "X gün kaldı" + başvuru satırı. Yalnız resmî ve gelecekteki tarihle çizilir; tarihi açıklanmayan ya da geçmiş sınavda hiçbir şey çizilmez.
+   1) #geriSayim: "X gün kaldı" + başvuru satırı. Yalnız resmî ve gelecekteki tarihle çizilir; tarihi açıklanmayan ya da geçmiş sınavda sayaç çizilmez.
+      Başvuru satırı sayaçtaki sınavın kendi başvurusudur. Sayaca girmeyen oturumların (YDS sayfasında e-YDS) başvurusu ayrı satırdır ve sayaca bağlı değildir.
       Gün, yerel takvim günüyle sayılır (saat ve saat dilimi karışmaz); gece yarısı ve sayfaya dönüşte yeniden hesaplanır.
    2) #netHesap: doğru ve yanlıştan net. Kural veriden (yanlisGoturur: 3 → 3 yanlış 1 doğruyu siler · 4 → 4 yanlış · 0 → yanlış götürmez). Puan tahmini YOKTUR.
    Betik ya da internet yoksa iki kutu da gizli kalır; sayfadaki düz tarih yazısı aynen durur. Hiçbir şey saklanmaz, hiçbir yere gönderilmez. */
@@ -25,23 +26,35 @@
     return L.filter(function (p) { return p && typeof p.kod === 'string' && (p.kod === kod || p.kod.indexOf(kod + '-') === 0); });
   }
   function aralik(x) { return Array.isArray(x) && x.length === 2 && gecerli(x[0]) && gecerli(x[1]) && x[0] <= x[1] ? x : null; }
-  /* → { sayac: {gun, ad, tarih} | null, basvuru: {tur: 'yakin' | 'suruyor', gun, ad, bas, son} | null }
-     sayac: bugün ya da sonraki ilk resmî sınav günü. haric: adı bununla başlayan oturumlar gün sayacına girmez (YDS sayfasında e-YDS), başvuru satırına girer.
-     basvuru: sınavı henüz yapılmamış, başvurusu bitmemiş resmî kayıtlardan önce süren (son günü en yakın), yoksa en yakın başlayacak olan. */
-  function hesapla(progs, bugun, haric) {
-    var S = [], B = [], gordu = {};
+  /* → { sayac: {gun, ad, tarih, prog} | null, basvuru: {tur: 'yakin' | 'suruyor', gun, ad, adlar, bas, son} | null, ek: [basvuru…], acik: [program adı…] }
+     sayac: bugün ya da sonraki ilk resmî sınav günü. haric: adı bununla başlayan oturumlar gün sayacına ve ana başvuru satırına girmez (YDS sayfasında e-YDS).
+     basvuru: önce sayaçtaki sınavın kendi başvurusu (sürüyorsa ya da yaklaşıyorsa); o bittiyse sayfanın öbür sınavlarından önce süren (son günü en yakın), yoksa en yakın başlayacak olan.
+     ek: haric oturumların başvurusu, sayaca BAĞLI DEĞİL, en çok iki satır. İlki adında 'once' geçen (YDS sayfasında İngilizce) süren ya da en yakın başvuru, o yoksa sıradaki;
+         ikincisi yalnız o an süren başka bir başvuru varsa.
+     acik: resmî ve gelecekte tarihi olmayan programlar (KPSS sayfasında lisans, ön lisans, ortaöğretim). */
+  function hesapla(progs, bugun, haric, once) {
+    var S = [], B = [], E = [], gordu = {}, acik = [];
+    function sira(a, b) { return (a.tur === b.tur ? 0 : a.tur === 'suruyor' ? -1 : 1) || (a.gun - b.gun); }
     (progs || []).forEach(function (p) {
+      var resmi = false, pad = String(p.kisaAd || p.ad || '');
       (Array.isArray(p.tarihler) ? p.tarihler : []).forEach(function (t) {
         if (!t || t.durum !== 'resmi' || !gecerli(t.tarih) || t.tarih < bugun) return;
-        var ad = String(t.ad || p.kisaAd || p.ad || '');
-        if (!(haric && ad.indexOf(haric) === 0)) S.push({ gun: gunFark(t.tarih, bugun), ad: ad, tarih: t.tarih });
-        var b = aralik(t.basvuru);
-        if (b && b[1] >= bugun && b[1] <= t.tarih && !gordu[b[0] + b[1]]) { gordu[b[0] + b[1]] = 1; B.push({ tur: b[0] <= bugun ? 'suruyor' : 'yakin', gun: b[0] <= bugun ? gunFark(b[1], bugun) : gunFark(b[0], bugun), ad: ad, bas: b[0], son: b[1] }); }
+        var ad = String(t.ad || pad), dis = !!(haric && ad.indexOf(haric) === 0), b = aralik(t.basvuru), k, a;
+        if (!dis) { resmi = true; S.push({ gun: gunFark(t.tarih, bugun), ad: ad, tarih: t.tarih, prog: pad }); }
+        if (!b || b[1] < bugun || b[1] > t.tarih) return;
+        a = b[0] + b[1];
+        if (!dis && gordu[a]) { gordu[a].adlar.push(ad); return; }   // aynı başvuru birden çok oturumun (TYT, AYT, YDT) ise bir kez
+        k = { tur: b[0] <= bugun ? 'suruyor' : 'yakin', gun: b[0] <= bugun ? gunFark(b[1], bugun) : gunFark(b[0], bugun), ad: ad, adlar: [ad], bas: b[0], son: b[1] };
+        if (dis) E.push(k); else { gordu[a] = k; B.push(k); }
       });
+      if (!resmi && pad) acik.push(pad);
     });
     S.sort(function (a, b) { return a.gun - b.gun; });
-    B.sort(function (a, b) { return (a.tur === b.tur ? 0 : a.tur === 'suruyor' ? -1 : 1) || (a.gun - b.gun); });
-    return { sayac: S[0] || null, basvuru: S[0] && B[0] ? B[0] : null };
+    B.sort(sira); E.sort(sira);
+    var s = S[0] || null, kendi = s ? B.filter(function (b) { return b.adlar.indexOf(s.ad) >= 0; })[0] : null;
+    var ilk = (once ? E.filter(function (e) { return e.ad.indexOf(once) >= 0; })[0] : null) || E[0] || null;
+    var iki = ilk ? E.filter(function (e) { return e !== ilk && e.tur === 'suruyor'; })[0] : null;
+    return { sayac: s, basvuru: s ? (kendi || B[0] || null) : null, ek: [ilk, iki].filter(function (x) { return !!x; }), acik: acik };
   }
 
   /* ---------- net ---------- */
@@ -101,18 +114,28 @@
   }
   function bosalt(e) { while (e.firstChild) e.removeChild(e.firstChild); }
 
+  /* Sayfadaki ek bilgiler kutunun kendi özniteliklerinden: data-sayac-haric (sayaca girmeyen oturum adının başı), data-haric-not (o oturumların kısa açıklaması),
+     data-haric-ilk (o oturumlardan öne alınacak olanın adında geçen söz). */
   function sayacCiz(kap, progs) {
-    var h = hesapla(progs, iso(new Date()), kap.getAttribute('data-sayac-haric') || ''), s = h.sayac, b = h.basvuru;
+    var not = kap.getAttribute('data-haric-not') || '';
+    var h = hesapla(progs, iso(new Date()), kap.getAttribute('data-sayac-haric') || '', kap.getAttribute('data-haric-ilk') || ''), s = h.sayac, b = h.basvuru;
     bosalt(kap);
-    if (!s) { kap.hidden = true; return; }
-    kap.appendChild(s.gun === 0 ? el('p', { class: 'gs-gun' }, 'Sınav bugün') : el('p', { class: 'gs-gun' }, el('b', null, String(s.gun)), ' gün kaldı'));
-    kap.appendChild(el('p', { class: 'gs-ad' }, s.ad + ' · ' + trTarih(s.tarih)));
-    if (b) {
-      var kime = b.ad !== s.ad ? ' (' + b.ad + ')' : '';
-      kap.appendChild(el('p', { class: 'gs-bas' }, b.tur === 'suruyor'
-        ? 'Başvuru sürüyor' + kime + ': son gün ' + trTarih(b.son) + (b.gun === 0 ? ' (bugün)' : '')
-        : 'Başvuruya ' + b.gun + ' gün' + kime + ': ' + trTarih(b.bas) + ' – ' + trTarih(b.son)));
+    if (!s && !h.ek.length) { kap.hidden = true; return; }
+    if (s) {
+      kap.appendChild(s.gun === 0 ? el('p', { class: 'gs-gun' }, 'Sınav bugün') : el('p', { class: 'gs-gun' }, el('b', null, String(s.gun)), ' gün kaldı'));
+      kap.appendChild(el('p', { class: 'gs-ad' }, s.ad + ' · ' + trTarih(s.tarih)));
+      if (b) {
+        var kime = b.adlar.indexOf(s.ad) < 0 ? ' (' + b.ad + ')' : '';
+        kap.appendChild(el('p', { class: 'gs-bas' }, b.tur === 'suruyor'
+          ? 'Başvuru sürüyor' + kime + ': son gün ' + trTarih(b.son) + (b.gun === 0 ? ' (bugün)' : '')
+          : 'Başvuruya ' + b.gun + ' gün' + kime + ': ' + trTarih(b.bas) + ' – ' + trTarih(b.son)));
+      }
     }
+    h.ek.forEach(function (e) {
+      kap.appendChild(el('p', { class: 'gs-bas' }, e.ad + (not ? ' (' + not + ')' : '') + ' · ' + (e.tur === 'suruyor'
+        ? 'başvuru sürüyor: son gün ' + trTarih(e.son) + (e.gun === 0 ? ' (bugün)' : '')
+        : 'başvuruya ' + e.gun + ' gün: ' + trTarih(e.bas) + ' – ' + trTarih(e.son))));
+    });
     kap.hidden = false;
   }
 
