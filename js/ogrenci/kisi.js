@@ -153,7 +153,8 @@
         return K.temelKoru(ad, s).then(function (r) {
           if (r.hata) return r;
           kuruldu = Date.now();
-          if (CM.rol && !CM.rol.al()) CM.rol.yaz('masa');   // işaret yokken masa kuruldu: bu cihaz masayla açılır (seçilmiş bir rolü değiştirmez)
+          /* Masa GERÇEKTEN kuruldu: işaret yokken ya da kişi bu oturumda masayı bilerek seçtiyse ('cm-masa-onay') bu cihaz masayla açılır. Başka yolla seçilmiş bir rolü değiştirmez. */
+          if (CM.rol && (!CM.rol.al() || CM.rol.masaOnay.var())) CM.rol.yaz('masa');
           return true;
         });
       } }).bitti.then(function () {
@@ -161,9 +162,33 @@
         kisiDugmeKur(true); otoKilitKur();
       });
   }
+  /* Son koruma (22.12): "Masanı kur" açılmadan önce, HER yoldan (tarayıcı dahil). Cihazda profil yokken veli ya da öğretmen kaydı (ya da rolü) varsa:
+     adı konmamış eski masa varsa "Bu masa benim" denmeden, masa yoksa "Masamı aç" denmeden pencere açılmaz. Velinin adı ve şifresi çocuğun kayıtlarına konmaz.
+     Aynı soru bu sayfada (ya da "Kendi masanız" için bu oturumda) zaten yanıtlandıysa yeniden sorulmaz. Hiçbir kayıt yazılmaz, yalnız okunur. → Promise<bool> */
+  function masaKorumasi() {
+    var R = CM.rol, V = CM.veri;
+    if (!R || CM.ornekKip || K.var() || !V || !V.hazirla) return Promise.resolve(true);
+    var bagla = !!(CM.esitle && CM.esitle.bekleyenVar && CM.esitle.bekleyenVar());
+    return V.hazirla().then(function () {
+      if (V.kalici === false) return true;
+      var r = R.al(), veli = R.kayitVar('veli'), ogretmen = R.kayitVar('ogretmen');
+      if (!(r === 'veli' || r === 'ogretmen' || veli || ogretmen)) return true;
+      function don() {
+        var nere = r === 'veli' || r === 'ogretmen' ? r : (veli && !ogretmen ? 'veli' : ogretmen && !veli ? 'ogretmen' : null);
+        try { if (nere) window.location.replace((CM.KOK || './') + nere + '/'); else window.location.assign(window.location.pathname + '?tanitim'); } catch (e) { /* yok say */ }
+        return new Promise(function () { /* sayfa değişiyor: pencere açılmaz */ });
+      }
+      if (V.masaVar()) {
+        if (R.adsizOnay) return true;
+        return R.adsizSor().then(function (benim) { if (!benim) return don(); R.adsizOnay = true; return true; });
+      }
+      if (bagla || R.masaOnay.var()) return true;
+      return R.kendiMasaSor(true).then(function (evet) { if (!evet) return don(); R.masaOnay.yaz(); return true; });
+    }, function () { return true; });
+  }
   /* ---------- açılış kapısı ---------- */
   function kapiGerekirse() {
-    if (!K.bekliyor()) return zorunluGerek() ? zorunluKur() : Promise.resolve();
+    if (!K.bekliyor()) return zorunluGerek() ? masaKorumasi().then(function () { return zorunluKur(); }) : Promise.resolve();
     return new Promise(function (coz) {
       var inertler = [document.getElementById('acilis'), document.getElementById('uygulama')].filter(Boolean);
       var kok = el('div', { id: 'kisiKapi', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'kkBaslik' });
@@ -187,8 +212,8 @@
           CM.rol ? el('div', { class: 'kk-rol', role: 'group', 'aria-labelledby': 'kkRolBaslik' },
             el('h2', { id: 'kkRolBaslik', class: 'kk-rol-baslik' }, 'Rol değiştir'),
             el('div', { class: 'kk-rol-sira' },
-              el('button', { type: 'button', class: 'dugme ikinci kk-rol-d', onclick: function () { CM.rol.sec('veli'); } }, 'Veli sayfası'),
-              el('button', { type: 'button', class: 'dugme ikinci kk-rol-d', onclick: function () { CM.rol.sec('ogretmen'); } }, 'Öğretmen ekranı'))) : null,
+              el('button', { type: 'button', class: 'dugme ikinci kk-rol-d', onclick: function () { CM.rol.sec('veli', { kapidan: true }); } }, 'Veli sayfası'),
+              el('button', { type: 'button', class: 'dugme ikinci kk-rol-d', onclick: function () { CM.rol.sec('ogretmen', { kapidan: true }); } }, 'Öğretmen ekranı'))) : null,
           secili ? null : el('p', { class: 'kk-aciklama' }, 'Bu cihazı başka biriyle paylaşıyorsan her biriniz kendi masasını açar.'));
         if (!secili) {
           var ul = el('ul', { class: 'kk-liste' }), son = sonOku();

@@ -4,13 +4,17 @@
    kendiliğinden yalnız işaret hiç yokken ve cihazda öğrenci masası yokken yazılır (ilk çocuk kartı → veli, ilk sınıf → ogretmen, masa kurulunca → masa).
    Oturum işareti: sessionStorage 'cm-rol-oturum' = '1'. Ana ekrandaki uygulama, rolü veli ya da öğretmen olan cihazda OTURUMDA BİR KEZ o sayfaya
    yönlenir; işaret varken yönlenmez (masaya geçen kişi yenilemede, güncellemede, otomatik kilitte geri atılmaz). Uygulama kapanınca işaret düşer.
+   Kök sayfa bu oturumda yönlenmeden masaya geçiyorsa (iş taşıyan adres, tanıtım, kapı) işareti kabuk da yazar: masadaki kişi "Çıkış"ta, otomatik kilitte geri atılmaz.
    '?masa': iş taşıyan adres. Rol yönlendirmesi çalışmaz, masa açılır; işaret yazılır, ad adresten silinir. cm2_rol değişmez.
+   Masa onayı: sessionStorage 'cm-masa-onay' = '1'. Kişi bu oturumda bilerek masayı seçti ("Sınava hazırlanıyorum", "Masamı aç") ama masa henüz kurulmadı.
+   'masa' işareti masa GERÇEKTEN kurulunca yazılır (kisi.js): "Masanı kur"u yarıda bırakan, sonraki açılışta yine rol sorusunu (ya da kendi sayfasını) görür.
+   Adı konmamış eski masa (profil yok, öğrenci kaydı var) ve cihazda veli ya da öğretmen kaydı/rolü varsa "Masanı kur" HİÇBİR yoldan sorusuz açılmaz (kisi.js kapısı).
    Bu dosya index.html'de <head> içinde, defer'siz yüklenir: yönlenme, masanın bütün dosyaları inmeden yapılır. veli/ ve ogretmen/ sayfalarında defer ile.
    Hiçbir yolda kayıt taşınmaz, silinmez. */
 (function () {
   'use strict';
   var w = window, d = document, CM = w.CM = w.CM || {};
-  var ANAHTAR = 'cm2_rol', OTURUM = 'cm-rol-oturum', ROLLER = ['masa', 'veli', 'ogretmen'];
+  var ANAHTAR = 'cm2_rol', OTURUM = 'cm-rol-oturum', ONAY = 'cm-masa-onay', HABER = 'cm-rol-haber', ROLLER = ['masa', 'veli', 'ogretmen'];
   var alt = /\/(veli|ogretmen)(\/|$)/.exec(String(w.location.pathname || ''));
   var BURASI = alt ? alt[1] : 'masa';
   var AD = { masa: 'Sınava hazırlanıyorum', veli: 'Veliyim', ogretmen: 'Öğretmenim' };
@@ -25,6 +29,8 @@
   function oturumVar() { try { return w.sessionStorage.getItem(OTURUM) === '1'; } catch (e) { return false; } }
   /* Yazılamıyorsa (özel gezinme) false: o durumda yönlenme YAPILMAZ; döngü riski yerine kapı ya da rol sorusu açılır. */
   function oturumYaz() { try { w.sessionStorage.setItem(OTURUM, '1'); return w.sessionStorage.getItem(OTURUM) === '1'; } catch (e) { return false; } }
+  function onayVar() { try { return w.sessionStorage.getItem(ONAY) === '1'; } catch (e) { return false; } }
+  function onayYaz() { oturumYaz(); try { w.sessionStorage.setItem(ONAY, '1'); return true; } catch (e) { return false; } }
   function oturumYazilir() {
     if (oturumVar()) return true;
     try { w.sessionStorage.setItem(OTURUM + '-dene', '1'); var t = w.sessionStorage.getItem(OTURUM + '-dene') === '1'; w.sessionStorage.removeItem(OTURUM + '-dene'); return t; } catch (e) { return false; }
@@ -42,7 +48,8 @@
   function kok() { return CM.KOK || (alt ? '../' : './'); }
 
   /* ---------- saf karar (ana ekrandaki uygulamanın kök sayfası) ----------
-     d = {ornek, bagla, is, masaIstendi, kurulu, rol, oturum, oturumYazilir, profil, kalici, masa, veli, ogretmen}
+     d = {ornek, bagla, is, masaIstendi, kurulu, rol, onay, oturum, oturumYazilir, profil, kalici, masa, veli, ogretmen}
+       onay: bu oturumda masa bilerek seçildi (masa henüz kurulmadı): rol sorusu ve "Kendi masanız" yeniden sorulmaz, yönlenme yapılmaz
        is: adres iş taşıyor (#p= #odev= #oneri= #bagla= #ver= #tasi= ?tanitim ?karsilama ?sinav ?ornek) · masaIstendi: adreste ?masa vardı
        masa / veli / ogretmen: temel depodaki kayıtlardan (masa === undefined → henüz okunmadı)
      →  'yok'            hiçbir şey yapma (bugünkü yol: kapı ya da şifre ekranı)
@@ -51,19 +58,19 @@
         'yaz:veli|ogretmen'   eski kullanıcı göçü: işareti yaz, kararı yeniden sor
         'soru' | 'soru:ikisi' rol sorusu (ikisi: veli ve öğretmen düğmesi "Bu cihazda kaydınız var" diye işaretli)
         'kendi'          ?masa geldi, cihazda masa yok: "Kendi masanız" penceresi
-        'adsiz'          ?masa geldi, adı konmamış eski masa var, rol veli/öğretmen: uyarı */
+        'adsiz'          ?masa geldi, adı konmamış eski masa var, cihazda veli ya da öğretmen rolü ya da kaydı var: uyarı */
   function karar(s) {
     if (s.ornek || s.bagla || s.is || !s.kurulu) return 'yok';
-    var vo = s.rol === 'veli' || s.rol === 'ogretmen';
-    if (!s.masaIstendi && vo && !s.oturum && s.oturumYazilir) return 'yon:' + s.rol;
+    var vo = s.rol === 'veli' || s.rol === 'ogretmen', masaRol = s.rol === 'masa' || !!s.onay;
+    if (!s.masaIstendi && vo && !s.onay && !s.oturum && s.oturumYazilir) return 'yon:' + s.rol;
     if (s.profil) return 'yok';
     if (s.masa === undefined) return 'oku';
     if (s.kalici === false) return 'yok';                       // kayıtlar okunamadı: "masa yok" denmez, işaret yazılmaz
     if (s.masaIstendi) {
-      if (s.masa) return vo ? 'adsiz' : 'yok';
-      return s.rol === 'masa' ? 'yok' : 'kendi';
+      if (s.masa) return (vo || s.veli || s.ogretmen) ? 'adsiz' : 'yok';   // rol seçilmemiş olsa da: velinin adı çocuğun kayıtlarına konmasın
+      return masaRol ? 'yok' : 'kendi';
     }
-    if (s.masa || s.rol === 'masa') return 'yok';
+    if (s.masa || masaRol) return 'yok';                         // adı konmamış masada son koruma kapıdadır (kisi.js)
     if (!s.rol) {
       if (s.veli && !s.ogretmen) return 'yaz:veli';
       if (s.ogretmen && !s.veli) return 'yaz:ogretmen';
@@ -77,7 +84,7 @@
   var isGeldi = /^#(p|odev|oneri|bagla|ver|tasi)=/.test(h0) || /[?&](tanitim|karsilama|sinav|ornek)(?:[=&]|$)/.test(q0);
   var masaIstendi = false, yonleniyor = false;
   function durum(ek) {
-    var s = { ornek: !!CM.ornekKip, bagla: false, is: isGeldi, masaIstendi: masaIstendi, kurulu: kurulu(), rol: al(), oturum: oturumVar(), oturumYazilir: oturumYazilir(), profil: profilVar() };
+    var s = { ornek: !!CM.ornekKip, bagla: false, is: isGeldi, masaIstendi: masaIstendi, kurulu: kurulu(), rol: al(), onay: onayVar(), oturum: oturumVar(), oturumYazilir: oturumYazilir(), profil: profilVar() };
     if (ek) Object.keys(ek).forEach(function (k) { s[k] = ek[k]; });
     return s;
   }
@@ -91,7 +98,7 @@
   var R = CM.rol = {
     ANAHTAR: ANAHTAR, burasi: BURASI, AD: AD,
     al: al, yaz: yaz, kurulu: kurulu, profilVar: profilVar, karar: karar, durum: durum, yonlen: yonlen,
-    oturum: { var: oturumVar, yaz: oturumYaz },
+    oturum: { var: oturumVar, yaz: oturumYaz }, masaOnay: { var: onayVar, yaz: onayYaz }, adsizOnay: false,
     isGeldi: isGeldi, masaIstendi: false, yonleniyor: false
   };
 
@@ -135,23 +142,30 @@
   R.kendiMasaSor = kendiMasaSor; R.adsizSor = adsizSor;
 
   /* Veli ya da öğretmen sayfasından "Sınava hazırlanıyorum": masa varsa oraya; yoksa önce sorulur; adı konmamış eski masa varsa açılmaz. */
-  function masayaSec() {
-    var V = CM.veri;
+  function masayaSec(o) {
+    var V = CM.veri; o = o || {};
     return Promise.resolve(V && V.hazirla ? V.hazirla() : null).then(function () {
-      if (profilVar()) { yaz('masa'); tanitimGecildi(); git(kok() + '?masa'); return 'gidiyor'; }
+      if (profilVar()) { if (!o.yazma) yaz('masa'); tanitimGecildi(); git(kok() + '?masa'); return 'gidiyor'; }
       if (!V || V.kalici === false) { git(kok() + '?masa'); return 'gidiyor'; }   // kayıtlar okunamıyor: işaret yazılmaz, kararı kök sayfa verir
       if (V.masaVar()) return adsizUyari().then(function () { return false; });
       return kendiMasaSor(false).then(function (evet) {
         if (!evet) return false;
-        yaz('masa'); tanitimGecildi(); git(kok() + '?masa'); return 'gidiyor';
+        onayYaz(); tanitimGecildi(); git(kok() + '?masa'); return 'gidiyor';   // 'masa' işareti masa kurulunca yazılır
       });
     });
   }
-  /* Bilinçli rol seçimi (rol sorusu, "Rol değiştir"). → Promise<'burada' | 'gidiyor' | false> */
+  /* Bilinçli rol seçimi (rol sorusu, "Rol değiştir"). → Promise<'burada' | 'gidiyor' | false>
+     o.kapidan: şifre ekranındaki "Veli sayfası" / "Öğretmen ekranı". Rol hiç seçilmemişse işaret YAZILMAZ, yalnız sayfa açılır (eski "Veli" bağlantısı gibi);
+       açılışın değişmesini gidilen sayfadaki şerit bir kez sorar. o.yazma: masaya geçilir, seçilmiş rol değişmez. o.sessiz: gidilen sayfada bildirim çıkmaz (rol sorusunun yanıtı).
+     Açılışı değiştiren her seçim gidilen sayfada tek satırla bildirilir. */
   function sec(rol, o) {
     o = o || {};
     if (rol === 'veli' || rol === 'ogretmen') {
-      yaz(rol);
+      var once = al();
+      if (!(o.kapidan && !once)) {
+        yaz(rol);
+        if (once !== rol && BURASI !== rol && !o.sessiz) { try { w.sessionStorage.setItem(HABER, rol); } catch (e) { /* yok say */ } }
+      }
       if (BURASI === rol) return Promise.resolve('burada');
       try { w.sessionStorage.setItem('cm-tanitim-goruldu', rol); } catch (e) { /* yok say */ }   // seçim yapıldı: gidilen sayfada ikinci bir tanıtım açılmaz
       oturumYaz();                                                                                // bu oturumda köke dönen geri atılmaz
@@ -160,7 +174,7 @@
     }
     if (rol !== 'masa') return Promise.resolve(false);
     if (BURASI === 'masa') { yaz('masa'); return Promise.resolve('burada'); }
-    return masayaSec();
+    return masayaSec(o);
   }
   R.sec = sec;
 
@@ -177,7 +191,7 @@
     var ui = CM.ui, el = ui.el, p, kayitli = al();
     function satir(rol) {
       var burada = rol === BURASI, alt2 = burada ? 'Şu an buradasınız' : ACIKLAMA[rol];
-      if (kayitli === rol && !burada) alt2 += ' · açılışta bu geliyor';
+      if (kayitli === rol && !burada && kurulu()) alt2 += ' · açılışta bu geliyor';   // tarayıcıda yönlenme yoktur: söz yalnız ana ekrandaki uygulamada doğrudur
       var b = el('button', { type: 'button', class: 'rol-sec' + (burada ? ' rol-burada' : '') }, el('b', AD[rol]), el('small', alt2));
       if (burada) b.setAttribute('aria-current', 'true');
       b.addEventListener('click', function () {
@@ -189,7 +203,7 @@
       return el('li', b);
     }
     p = ui.pencere({ baslik: 'Rol değiştir',
-      icerik: [el('p', { class: 'ikincil' }, 'Masadayım tek uygulamadır; açılınca seçtiğiniz rol gelir. Kayıtlarınız olduğu gibi kalır.'), el('ul', { class: 'rol-liste' }, ROLLER.map(satir))],
+      icerik: [el('p', { class: 'ikincil' }, 'Ana ekranınıza eklediyseniz Masadayım seçtiğiniz rolle açılır. Kayıtlarınız olduğu gibi kalır.'), el('ul', { class: 'rol-liste' }, ROLLER.map(satir))],
       eylemler: [{ ad: 'Kapat', tur: 'ikinci' }] });
     return p;
   };
@@ -231,6 +245,9 @@
     var b = d.getElementById('rolDegistir');
     if (b && !b.getAttribute('data-bagli')) { b.setAttribute('data-bagli', '1'); b.addEventListener('click', function () { R.pencere(); }); }
     kayitIsareti(); seritKur();
+    /* Az önce başka bir sayfadan rol değiştirilip buraya gelindi: açılışın değiştiği tek satırla söylenir (ana ekranda değilse yalnız seçim). */
+    var haber = null; try { haber = w.sessionStorage.getItem(HABER); w.sessionStorage.removeItem(HABER); } catch (e) { haber = null; }
+    if (haber === BURASI && al() === BURASI && CM.ui && !ornekte()) CM.ui.bildir(kurulu() ? 'Masadayım artık ' + SAYFA[BURASI] + ' açılır.' : 'Seçiminiz kaydedildi: ' + AD[BURASI] + '.', { sure: 6000 });
   }
   if (alt) {
     /* Masa bağlantıları (alt satır, kilit ekranı, üst şerit) '?masa' adresine gider. Cihazda profil varsa kök sayfa tarayıcıda tanıtımı yeniden göstermez: tek dokunuşta masa. */

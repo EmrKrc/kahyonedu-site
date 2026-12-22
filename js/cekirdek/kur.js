@@ -5,6 +5,8 @@
    SIKLIK (masadaki ölçü): "Sonra" → en çok 7 gün sonra bir kez daha; ikinci "Sonra" → bir daha hiç. "Anladım" → bir daha hiç.
    DURUM: cihaza özgü hızlı ayar (CM.veri.hizli) 'kurDavetVeli' / 'kurDavetOgretmen' = {sonraSayi, sonraTarih, kapali}. Kurulum cihaza özgüdür:
           veli_ayar / ogr_ayar'a yazılmaz, yedeğe ve eşitlemeye girmez. Öğrencinin ilkGun kaydına da yazılmaz.
+   YANIT BEKLENİRKEN (tarayıcının kurulum penceresi açık): karta dokunulmaz; kart arkada kapanmaz, "kurulu olabilir"e dönmez. Pencerede vazgeçmek "Sonra" sayılır.
+          "Kurulu olabilir" kartı yalnız bu sayfada kurulum penceresi HİÇ gelmediyse çıkar.
    iPhone ve iPad'de bu kart çıkmaz: orada ana ekrandaki uygulamanın kayıt alanı ayrıdır; yol js/cekirdek/kayitkoru.js kartındadır (önce yedek). */
 (function () {
   'use strict';
@@ -14,8 +16,8 @@
   if (!ui || !V || (BU !== 'veli' && BU !== 'ogretmen')) return;
   var el = ui.el, T = ui.tarih;
   var ANAHTAR = BU === 'veli' ? 'kurDavetVeli' : 'kurDavetOgretmen', BEKLE_GUN = 7, ISTEM_BEKLE = 15000;
-  var ROL_AD = BU === 'veli' ? 'Veliyim' : 'Öğretmenim', SAYFA = BU === 'veli' ? 'veli sayfanız' : 'öğretmen ekranınız', SAYFAYA = BU === 'veli' ? 'veli sayfanıza' : 'öğretmen ekranınıza';
-  var istem = null, kart = null, oncekiOdak = null, acildi = false, zaman = null, t0 = Date.now(), kuruldu = false;
+  var ROL_AD = BU === 'veli' ? 'Veliyim' : 'Öğretmenim', KAPI_AD = BU === 'veli' ? 'Veli sayfası' : 'Öğretmen ekranı', SAYFA = BU === 'veli' ? 'veli sayfanız' : 'öğretmen ekranınız', SAYFAYA = BU === 'veli' ? 'veli sayfanıza' : 'öğretmen ekranınıza';
+  var istem = null, kart = null, oncekiOdak = null, acildi = false, zaman = null, t0 = Date.now(), kuruldu = false, bekliyor = false, bekSonra = false, istemGeldi = false;
 
   function ortam() { try { return CM.ortam ? CM.ortam() : {}; } catch (e) { return {}; } }
   function oku() { var x = V.hizli.al(ANAHTAR, null); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
@@ -30,7 +32,7 @@
     if (o.kurulu || o.ios) return null;
     if (o.ic) return 'ic';
     if (istem) return 'istem';
-    if (o.android && Date.now() - t0 >= ISTEM_BEKLE) return 'olabilir';   // pencere gelmedi: uygulama zaten kurulu olabilir ya da tarayıcı desteklemiyor
+    if (o.android && !istemGeldi && Date.now() - t0 >= ISTEM_BEKLE) return 'olabilir';   // pencere gelmedi: uygulama zaten kurulu olabilir ya da tarayıcı desteklemiyor
     return null;                                                           // bilgisayarda pencere yoksa: kurulu ya da tarayıcıda bu özellik yok; kart çıkmaz
   }
   function uygun() {
@@ -56,7 +58,7 @@
     if (geriOdak !== false && oncekiOdak && d.contains(oncekiOdak) && oncekiOdak.focus) { try { oncekiOdak.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
     oncekiOdak = null;
   }
-  function sonra() { yaz(function (s) { s.sonraSayi = (s.sonraSayi || 0) + 1; s.sonraTarih = T.bugun(); if (s.sonraSayi >= 2) s.kapali = true; }); kapat(); }
+  function sonra() { if (bekliyor) bekSonra = true; yaz(function (s) { s.sonraSayi = (s.sonraSayi || 0) + 1; s.sonraTarih = T.bugun(); if (s.sonraSayi >= 2) s.kapali = true; }); kapat(); }
   function bitti() { yaz(function (s) { s.kapali = true; }); kapat(); }
 
   /* "Açınca doğrudan … gelir" yalnız doğruysa yazılır: rol zaten bu ya da (rol seçilmemiş ve cihazda öğrenci masası yok; o durumda yüklemeyi kabul etmek rol seçimidir). */
@@ -68,23 +70,37 @@
     });
   }
   function yukle() {
-    var i = istem; if (!i) return;
-    istem = null;
+    var i = istem; if (!i || bekliyor) return;
+    istem = null; bekliyor = true; bekSonra = false;           // yanıt gelene kadar dene() karta dokunmaz
     var dgr = dogrudan();
+    function acilamadi() { bekliyor = false; dene(); }         // pencere açılamadı: bekleme kalkar, kart kurala göre çizilir
     try {
-      i.prompt();
+      var soz = i.prompt();
+      if (soz && soz.then) soz.then(null, function () { if (bekliyor) acilamadi(); });
       i.userChoice.then(function (c) {
-        if (!c || c.outcome !== 'accepted') { if (kart) sonra(); return; }
+        var elle = bekSonra; bekliyor = false; bekSonra = false;
+        if (!c || c.outcome !== 'accepted') { if (!elle) sonra(); dene(); return; }   // vazgeçmek "Sonra"dır: kart ekranda olsun olmasın sayılır (bir kez)
         if (CM.swKaydet) CM.swKaydet(true);                                  // kurulan uygulama internetsiz ilk açılışta da gelsin: beklemeden
         if (dgr && R && !R.al()) R.yaz(BU);                                  // karttaki söz: açınca doğrudan bu sayfa
         eklendi();
-      }, function () { /* pencere açılamadı: kart durur */ });
-    } catch (e) { /* yok say */ }
+      }, acilamadi);
+    } catch (e) { acilamadi(); }
   }
   function eklendi() {
     if (kuruldu) return;
-    kuruldu = true; yaz(function (s) { s.kapali = true; }); kapat(false);
-    ui.bildir('Eklendi. Ana ekranınızdaki Masadayım simgesinden açabilirsiniz.', { sure: 6000 });
+    kuruldu = true; bekliyor = false; yaz(function (s) { s.kapali = true; }); kapat(false);
+    ui.bildir(pcMi() ? 'Eklendi. Masadayım’ı bilgisayarınızdaki uygulamalar arasından açabilirsiniz.' : 'Eklendi. Ana ekranınızdaki Masadayım simgesinden açabilirsiniz.', { sure: 6000 });
+  }
+  /* Kart üst çubuğu ve "Masaya geç" şeridini örtmez (320 px): gerekirse boyu sınırlanır, içerik kartın içinde kayar. */
+  function sigdir() {
+    if (!kart) return;
+    kart.style.maxHeight = ''; kart.style.overflowY = '';
+    var ust = 0, s = d.getElementById('rolSerit'), h = d.querySelector('.vl-ust, .ogr-ust'), r, k = kart.getBoundingClientRect();
+    [h, s].forEach(function (e) { if (e) { r = e.getBoundingClientRect(); if (r.height && r.bottom > ust && r.top < k.bottom && r.right > k.left && r.left < k.right) ust = r.bottom; } });
+    if (k.top >= ust + 8) return;
+    var en = Math.floor(k.bottom - ust - 8);
+    if (en < 160) return;                                                   // çok kısa ekran: sınır konmaz, yatay telefon kuralı (css) geçerli
+    kart.style.maxHeight = en + 'px'; kart.style.overflowY = 'auto';
   }
 
   function goster(t) {
@@ -106,7 +122,9 @@
       dugmeler.appendChild(ui.dugme('Sonra', { tur: 'ikinci', tikla: sonra }));
     } else {
       baslik = 'Masadayım bu telefonda kurulu olabilir';
-      govde.push(el('p', 'Ana ekranınızdaki Masadayım simgesinden açın. Kim olduğunuz sorulursa “' + ROL_AD + '”i seçin; bir çalışma masası açılırsa üstteki ada dokunun, en üstteki “Rol değiştir”den “' + ROL_AD + '”i seçin. Kurulu değilse tarayıcı menüsünden “Ana ekrana ekle”yi seçin.'));
+      /* Açılınca ne görülür? Rol sorusu ya da (cihazda çalışma masası varsa) şifre ekranı; ikisinde de bu sayfanın düğmesi kaydırmadan görünür. */
+      govde.push(el('p', 'Ana ekranınızdaki Masadayım simgesinden açın. Kim olduğunuz sorulursa “' + ROL_AD + '”i, şifre ekranı gelirse “' + KAPI_AD + '”nı seçin.'));
+      govde.push(el('p', 'Kurulu değilse tarayıcı menüsünden “Ana ekrana ekle”yi seçin.'));
       govde.push(el('p', { class: 'kd-not' }, BU === 'veli' ? 'Çocuğunuzun masası ayrıdır; siz yalnız onun gönderdiği özeti görürsünüz.' : 'Öğrencilerinizin masası ayrıdır; siz yalnız onların gönderdiği özetleri görürsünüz.'));
       dugmeler.appendChild(ui.dugme('Anladım', { tur: 'ana', tikla: bitti }));
     }
@@ -118,24 +136,28 @@
     kart.addEventListener('keydown', function (o) { if (o.key === 'Escape') { o.stopPropagation(); if (t === 'olabilir') bitti(); else sonra(); } });
     d.body.appendChild(kart);
     oncekiOdak = d.activeElement;
+    sigdir();
     return kart;
   }
 
   function dene() {
     if (zaman) { clearTimeout(zaman); zaman = null; }
     if (!acildi) return;
+    if (bekliyor) { zaman = setTimeout(dene, 3000); return; }   // tarayıcının kurulum penceresi açık: karta dokunulmaz
     var t = tur(), ok = !!t && uygun();
     if (kart && !kart.getAttribute('data-zorla')) {
       if (!ok || engel()) kapat(false);                       // araya girmişse geri çekilir (kayıt tutulmaz); sonra yeniden gelir
       else if (t !== kart.getAttribute('data-tur')) goster(t);
     } else if (!kart && ok && !engel() && !yaziliyor()) goster(t);
+    sigdir();
     var s = oku();
     if (kuruldu || s.kapali || ortam().kurulu || ortam().ios) return;
     zaman = setTimeout(dene, 3000);
   }
 
-  w.addEventListener('beforeinstallprompt', function (o) { o.preventDefault(); istem = o; dene(); });
+  w.addEventListener('beforeinstallprompt', function (o) { o.preventDefault(); istem = o; istemGeldi = true; dene(); });
   w.addEventListener('appinstalled', function () { istem = null; eklendi(); });
+  w.addEventListener('resize', sigdir);
   d.addEventListener('visibilitychange', function () { if (!d.hidden) dene(); });
   if (CM.olay && CM.olay.dinle) CM.olay.dinle('acilis-bitti', function () { acildi = true; zaman = setTimeout(dene, 1500); });
   if (V.dinle) V.dinle(function (ad) { if (acildi && (ad === '*' || ad === 'veli_ogrenciler' || ad === 'ogr_siniflar')) dene(); });
@@ -143,6 +165,6 @@
   CM.kurKart = {
     /* Deneme için: kartı koşulsuz gösterir, kayıt tutmaz. tur: 'istem' | 'ic' | 'olabilir' */
     goster: function (t) { var k = goster(t || 'olabilir'); k.setAttribute('data-zorla', '1'); return k; },
-    kapat: function () { kapat(false); }, durum: oku, _dene: dene, _tur: tur, _istemKoy: function (o) { istem = o; }, _bekle: function (ms) { ISTEM_BEKLE = ms; }
+    kapat: function () { kapat(false); }, durum: oku, _dene: dene, _tur: tur, _istemKoy: function (o) { istem = o; if (o) istemGeldi = true; }, _bekle: function (ms) { ISTEM_BEKLE = ms; }
   };
 })();

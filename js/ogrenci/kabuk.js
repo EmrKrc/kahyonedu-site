@@ -550,6 +550,7 @@
          gelen herkes tanıtım yerine şifre ekranına düşüyordu. Masadayken yenilenen sayfada zaten durum '1' olur, tanıtım çıkmaz. */
       if (!CM.karsilama || baglaGeldi || !(/[?&]tanitim\b/.test(q) || yarim || (!uygulama && !gordu))) return;
       try { window.sessionStorage.setItem('cm-tanitim-oturum', 'acik'); } catch (e) { /* yok say */ }
+      if (CM.rol) CM.rol.oturum.yaz();   // kök sayfa bu oturumda yönlenmeden açıldı (tanıtım): buradan masaya geçen kişi geri atılmaz
       onTanitim = true; CM.kur.tanitim = true;
       try { window.history.replaceState(null, '', window.location.pathname + q.replace(/([?&])tanitim(=[^&]*)?(&|$)/, '$1').replace(/[?&]$/, '') + window.location.hash); } catch (e) { /* yok say */ }
       var ilk = sm && /^(ana|sinav|ogrenci|yetiskin|veli|ogretmen|yonetici|soz)$/.test(sm[1]) ? sm[1] : undefined;
@@ -583,6 +584,8 @@
       }
       function geriDon() {
         var r = R.al();
+        /* Rol seçilmemişse kaydı olan sayfaya dönülür (yalnız veli kaydı → veli sayfası, yalnız sınıf → öğretmen ekranı); işaret yazılmaz. */
+        if (r !== 'veli' && r !== 'ogretmen') r = s.veli && !s.ogretmen ? 'veli' : s.ogretmen && !s.veli ? 'ogretmen' : null;
         if (r === 'veli' || r === 'ogretmen') { try { window.location.replace(r + '/'); return bekle(); } catch (e) { /* aşağıdaki soru açılır */ } }
         return soruAc(false);
       }
@@ -594,15 +597,17 @@
         });
         if (k.indexOf('yaz:') === 0) { R.yaz(k.slice(4)); s.rol = R.al(); return s.rol ? uygula(R.karar(s)) : soruAc(false); }   // eski kullanıcı göçü: yalnız bu rolün kaydı var
         if (k.indexOf('yon:') === 0) { if (R.yonlen(k.slice(4))) return bekle(); s.oturumYazilir = false; return uygula(R.karar(s)); }
-        if (k === 'kendi') return R.kendiMasaSor(true).then(function (evet) { if (!evet) return geriDon(); R.yaz('masa'); return null; });
-        if (k === 'adsiz') return R.adsizSor().then(function (benim) { return benim ? null : geriDon(); });
+        if (k === 'kendi') return R.kendiMasaSor(true).then(function (evet) { if (!evet) return geriDon(); R.masaOnay.yaz(); return null; });   // 'masa' işareti masa kurulunca yazılır (kisi.js)
+        if (k === 'adsiz') return R.adsizSor().then(function (benim) { if (!benim) return geriDon(); R.adsizOnay = true; return null; });
         return soruAc(k === 'soru:ikisi');
       }
       return uygula(R.karar(s));
     }
     if (!onTanitim) onceki = Promise.resolve().then(rolKarari);
     if (!onTanitim && CM.renk && CM.renk.site) CM.renk.site(false);   // tanıtım açılmıyor: masa kendi renginde
-    var kapi = onceki.then(function () { return CM.kisi && CM.kisi.kapi && !CM.ornekKip ? CM.kisi.kapi() : null; });   // örnek masada profil ve şifre yoktur
+    /* Oturum işareti KARARDAN SONRA, kapı çizilmeden hemen önce yazılır (22.12): kök sayfa bu oturumda yönlenmeden masaya geçiyor (#odev=, #oneri=, #bagla=, ?tanitim, kapı).
+       Rolü veli ya da öğretmen olan cihazda masadaki kişi "Çıkış"ta, yenilemede, otomatik kilitte veli sayfasına atılmaz. Karardan önce yazılsaydı eski kullanıcı göçünün yönlenmesi bozulurdu. */
+    var kapi = onceki.then(function () { if (CM.rol && !CM.rol.yonleniyor && !CM.ornekKip) CM.rol.oturum.yaz(); return CM.kisi && CM.kisi.kapi && !CM.ornekKip ? CM.kisi.kapi() : null; });   // örnek masada profil ve şifre yoktur
     var acilisBitti = kapi.then(surumDenetle).then(karsilama).then(function () { return CM.acilis ? CM.acilis.baslat() : null; });
     var hazir = kapi.then(function () { return Promise.all([CM.veri.hazirla(), CM.sinav.yukle(), CM.soz ? CM.soz.yukle() : null]); });
     if (CM.ornekKip) hazir = hazir.then(ornekYukle);   // örnek masa: uydurma kayıtlar yalnız belleğe (js/cekirdek/ornekkip.js)

@@ -723,30 +723,44 @@
         if (rol === 'masa' && EV === 'masa') { masaSecKok(true); return; }
         if (rol === EV) { R.yaz(rol); kapat(); return; }
         gorulduYaz();
-        R.sec(rol, { degistir: ZOR });
+        R.sec(rol, { degistir: ZOR, sessiz: true });
       }
       /* Kök sayfada masa seçildi ("Sınava hazırlanıyorum" ya da "Masama geç"). Bu cihazda veli ya da öğretmen kaydı (ya da rolü) varsa ve profil yoksa önce sorulur:
          masa yoksa "Kendi masanız"; adı konmamış eski bir masa varsa uyarı (velinin adı çocuğun kayıtlarına konmasın). Kayıt yalnız okunur.
          bilincli: rol sorusunun yanıtı (işaret yazılır); değilse işaret yalnız hiç yokken yazılır (seçilmiş bir rolü "Masama geç" değiştirmez). */
       function masaSecKok(bilincli) {
-        function gec() { if (R && (bilincli || !R.al())) R.yaz('masa'); kapat(); }
+        /* Masa zaten varsa (profil) işaret şimdi yazılır. Yoksa yalnız oturum onayı konur; 'masa' işareti masa gerçekten kurulunca yazılır (kisi.js):
+           "Masanı kur"u yarıda bırakan kişi sonraki açılışta yine rol sorusunu görür. */
+        function gec() { if (R) { if (R.profilVar()) { if (bilincli || !R.al()) R.yaz('masa'); } else R.masaOnay.yaz(); } kapat(); }
         var V = CM.veri;
         if (!R || CM.ornekKip || R.profilVar() || !V || !V.hazirla) { gec(); return; }
         V.hazirla().then(function () {
           var once = R.al(), baskasi = once === 'veli' || once === 'ogretmen' || R.kayitVar('veli') || R.kayitVar('ogretmen');
           if (V.kalici === false || !baskasi) { gec(); return; }
-          (V.masaVar() ? R.adsizSor() : R.kendiMasaSor(true)).then(function (evet) { if (evet) { bilincli = true; gec(); } });
+          var adsiz = V.masaVar();
+          (adsiz ? R.adsizSor() : R.kendiMasaSor(true)).then(function (evet) { if (evet) { if (adsiz) R.adsizOnay = true; bilincli = true; gec(); } });
         }, gec);
       }
       var ETIKET = { masa: 'Masama geç →', veli: 'Veli sayfası →', ogretmen: 'Öğretmen ekranı →' };
       function hedefi(kod) { return kod === 'veli' ? 'veli' : kod === 'ogretmen' ? 'ogretmen' : (kod === 'yonetici' || kod === 'soz') ? EV : 'masa'; }
+      /* Zorunlu rol sorusunda ilk ekrana (rol sorusuna) dönüş: Esc ve rol seçimi sayılmayan sayfaların sonundaki düğme. */
+      function ilkEkranaDon() {
+        if (etkin !== 'ana') { sayfaAc('ana', true); return; }
+        if (CM.kay) CM.kay(0, false); else window.scrollTo(0, 0);
+        var rh = kok.querySelector('.ks-h1'); if (rh) { try { rh.focus({ preventScroll: true }); } catch (e2) { /* yok say */ } }
+      }
       function gecis2(kod) {
         var h = hedefi(kod);
+        /* Zorunlu kipte yalnız öğrenci, yetişkin, veli ve öğretmen sayfasının düğmesi rol yanıtıdır. Ana sayfa, sınavlar, okullar ve sözümüz sayfasının
+           sonundaki düğme rol SEÇMEZ: rol sorusuna döndürür (okul yöneticisi rol seçmeden "Masanı kur"a düşmesin). */
+        if (ZOR && !/^(ogrenci|yetiskin|veli|ogretmen)$/.test(kod)) return { ad: 'Rol seçimine dön', f: ilkEkranaDon };
         /* "Masama geç": henüz rol seçilmemişse (ya da tanıtım rol sorusu için açıldıysa) bu da bir rol yanıtıdır. Seçilmiş bir rolü değiştirmez. */
         if (h === EV) return { ad: o.son || ETIKET[h], f: function () { if (EV === 'masa' && !o.son) masaSecKok(ZOR); else kapat(); } };
         return { ad: ETIKET[h], f: function () {
           gorulduYaz();
-          if (ZOR && R) { R.sec(h, { degistir: true }); return; }
+          if (ZOR && R) { R.sec(h, { degistir: true, sessiz: true }); return; }
+          /* Veli sayfasından ya da öğretmen ekranından masaya: "Rol değiştir"deki aynı soru (masa yoksa "Kendi masanız", adı konmamış eski masa varsa uyarı). Seçilmiş rol değişmez. */
+          if (h === 'masa' && R && EV !== 'masa') { R.sec('masa', { yazma: true }); return; }
           if (h !== 'masa') { try { window.sessionStorage.setItem('cm-tanitim-goruldu', h); } catch (e) { /* yok say */ } }   // aynı tanıtım öbür sayfada ikinci kez açılmasın
           /* Masaya '?masa' ile gidilir: rolü veli ya da öğretmen olan cihazda kök sayfa geri atmaz. Tanıtım az önce görüldü: kök sayfa yeniden göstermez. */
           if (h === 'masa') { try { window.sessionStorage.setItem('cm-tanitim-oturum', '1'); } catch (e) { /* yok say */ } }
@@ -1300,8 +1314,7 @@
           e.preventDefault();
           if (!ZOR) { kapat(); return; }
           /* Rol seçilmeden kapanmaz: ilk ekrana (rol sorusuna) döner. */
-          if (etkin !== 'ana') sayfaAc('ana', true);
-          else { if (CM.kay) CM.kay(0, false); else window.scrollTo(0, 0); var rh = kok.querySelector('.ks-h1'); if (rh) { try { rh.focus({ preventScroll: true }); } catch (e2) { /* yok say */ } } }
+          ilkEkranaDon();
           return;
         }
         if (e.key !== 'Tab') return;

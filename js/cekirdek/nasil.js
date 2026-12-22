@@ -429,8 +429,8 @@
         : 'Masadayım’ın nasıl çalıştığı burada kısa maddelerle anlatılır. Öğrenci, veli ve öğretmen bölümleri aynı sayfadadır.'),
       /* Tek uygulama, üç rol (22.12) */
       el('p', null, rol === 'ogrenci'
-        ? 'Masadayım tek uygulamadır. İlk açılışta kimin kullanacağını sorar; ana ekranına eklediysen sonra doğrudan oraya açılır. Rolü çalışma masasında üstteki adına dokunup en üstteki “Rol değiştir”den değiştirirsin; veli sayfasında ve öğretmen ekranında “Rol değiştir” üsttedir.'
-        : 'Masadayım tek uygulamadır. İlk açılışta kimin kullanacağını sorar; ana ekranınıza eklediyseniz sonra doğrudan oraya açılır. Rolü her sayfanın üstündeki “Rol değiştir”den değiştirirsiniz; çalışma masasında üstteki adınıza dokunun, “Rol değiştir” en üsttedir.'),
+        ? 'Masadayım tek uygulamadır. İlk açılışta kimin kullanacağını sorar; ana ekranına eklediysen sonra doğrudan oraya açılır. Rolü çalışma masasında Bugün ekranından değiştirirsin: üstteki profil simgesine dokun, “Rol değiştir” en üsttedir. Veli sayfasında ve öğretmen ekranında “Rol değiştir” üsttedir.'
+        : 'Masadayım tek uygulamadır. İlk açılışta kimin kullanacağını sorar; ana ekranınıza eklediyseniz sonra doğrudan oraya açılır. Veli sayfasında ve öğretmen ekranında “Rol değiştir” üsttedir. Çalışma masasında Bugün ekranında üstteki profil simgesine dokunun; “Rol değiştir” en üsttedir.'),
       el('nav', { class: 'ns-atla', 'aria-label': 'Bölümlere git' }));
     kap.appendChild(kisaOzet(rol));
     kap.appendChild(giris);
