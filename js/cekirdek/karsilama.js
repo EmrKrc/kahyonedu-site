@@ -188,7 +188,7 @@
       { q: 'Hangi sınavları kapsıyor?', a: 'Sekiz sınav: KPSS, YKS, LGS, ALES, DGS, YDS, AGS ve MSÜ. Ortaokul (LGS) ve lise (YKS, MSÜ) öğrencileri ile mezun ve yetişkin adaylar kullanır.' },
       { q: 'Okuldaki telefon kuralıyla çelişir mi?', a: 'Hayır. Masadayım evde, öğrencinin kendi zamanında kullanılır; okulda telefon kuralınız aynen sürer.' },
       { q: 'Farklı ihtiyacı olan öğrenciler kullanabilir mi?', a: 'Evet. Ayarlar’dan yazı büyütülür ve tema seçilir; cihazda hareketi azaltma tercihi açıksa canlandırmalar durur. Ekran okuyucular için başlıklar ve etiketler eklenmiştir.' },
-      { q: 'Bir sorun ya da öneriyi nereye iletiriz?', a: 'Her sayfanın sık sorulanlar bölümündeki “Bize yaz” ile merhaba@kahyonmasa.com.tr adresine yazabilirsiniz. Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.' }
+      { q: 'Bir sorun ya da öneriyi nereye iletiriz?', a: 'Her sayfanın sık sorulanlar bölümündeki “Bize yaz” ile merhaba@kahyonmasa.com.tr adresine yazabilirsiniz. Ekibimiz okur; e-posta adresi bırakana döneriz.' }
     ]
   };
 
@@ -869,7 +869,7 @@
           el('div', null, el('h3', null, 'Sorunun cevabı burada yok mu?'),
             el('p', null, 'Soru, öneri ya da bir sorun: hepsini tek yerden yaz. Sık gelen soruları bu listeye ekleriz.')),
           el('div', { class: 'dugmeler' }, d),
-          el('p', { class: 'ks-yaz-soz' }, 'Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.'));
+          el('p', { class: 'ks-yaz-soz' }, 'Ekibimiz okur; e-posta adresi bırakana döneriz.'));
       }
       function payYap(h, kod) {
         var kopya = sayfaAdresi(url, kod);   // kartın tek adresi: kopyalanan bağlantı, karekod ve yazılı adres aynıdır (veli → /veli/, öğretmen → /ogretmen/, okul → /okul/)

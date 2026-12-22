@@ -223,6 +223,17 @@
         'Tarayıcı verilerini (site verisi, geçmiş) silersen kayıtların da silinir. Yedek dosyası tek kopyandır.',
         'iPhone ve iPad’de Safari, yedi gün açılmayan sitelerin kayıtlarını silebilir. Uygulamayı ana ekrana ekle ve ara sıra yedek al.'
       ] },
+      { ad: 'Zor bir anda yazarsan', m: [
+        'Bize ya da panoya gönderdiğin yazı, kendine zarar ya da zarar görme ifadesi için cihazında denetlenir; amaç sana yardım yollarını hemen göstermektir.',
+        'Denetim yalnız gönderme düğmesine bastığın metne bakar: notların, hâl kayıtların, günlüğün ve planın denetlenmez; yazarken de denetlenmez.',
+        'Denetimin sonucu cihazında saklanmaz ve bize ayrıca gönderilmez; gönderdiğin yazıyı ekibimiz okur.',
+        'Ailene ya da okuluna haber gitmez. Yazında kim ve nerede olduğun açıkça yazıyorsa ve hayatın tehlikedeyse 112’ye, biri sana zarar veriyorsa 183’e haber verebiliriz.',
+        '18 yaşından küçüksen ya da yaşını belirtmediysen, böyle bir yazıdaki telefon numarası ve e-posta adresi cihazında çıkarılır; bize gelmez.',
+        '“Güvendiğim kişiler”e yazdığın ad ve telefon yalnız bu cihazda durur; bize gelmez, yedeğe, eşitlemeye ve özetlere girmez. Bu cihazı kullanan herkes bu listeyi görebilir.',
+        'Karttaki düğmeler hiçbir şeyi kendiliğinden aramaz ya da göndermez; yalnız telefonunun arama, mesaj ya da paylaşım ekranını açar.',
+        'Burası acil yardım yeri değildir; sağlık hizmeti vermez. Acil durumda 112.',
+        '“Zor günler için” ekranındaki “Biriyle konuşmak” bölümünde 112, 183 ve “Güvendiğim kişiler” her zaman durur; pano ve “Bize yaz” ekranlarının altındaki “Zor bir gün mü?” satırı oraya götürür.'
+      ] },
       { ad: 'Rozetler', m: [
         'Rozetler az ve sadedir; her biri bir kez kazanılır. Yönteme ve düzene verilir: ilk kayıt, haftayı kurmak, bir konunun pekişmesi, ilk yedek gibi.',
         'Süre yarışına, günlük seriye, puana ya da sıralamaya rozet yoktur. Bir gün çalışamazsan hiçbir rozetin gitmez.',
@@ -323,6 +334,13 @@
         'İsterseniz Ayarlar’dan veli sayfasına 4 haneli ekran kilidi koyabilirsiniz. Kilit ekranı örter; kayıtları şifrelemez. Şifreyi unutursanız açma kodunuzla hemen, kodunuz yoksa 7 gün bekleyerek yenisini koyarsınız; kayıtlarınız silinmez.',
         'Mesajlaşma bilinçli olarak yoktur; çocuğunuzla iletişim sizin kendi kanallarınızda kalır.'
       ] },
+      { ad: 'Çocuğunuz zor bir dönemden geçiyorsa', m: [
+        'Veli sayfasının altında aynı adla kalıcı bir rehber durur: tehlike varsa ne yapılır, nasıl dinlenir, kimden destek alınır.',
+        'Çocuğunuzun bize ya da panoya yazdığı hiçbir şey size gösterilmez, bunlar hakkında size haber gönderilmez. Buradan haber gelmemesi, her şeyin yolunda olduğu anlamına gelmez; en iyi yol ona sormaktır.',
+        'Çocuğunuz zor bir anda güvendiği bir yetişkine tek dokunuşla yazabilir. Kimi seçeceği onun kararıdır; sizi seçip seçmediğini sormayın.',
+        'Bir çocuğun zarar gördüğünü düşünüyorsanız ALO 183’ü arayabilirsiniz; ücretsizdir, gece gündüz açıktır. Acil durumda 112’yi arayın.',
+        'Burası acil yardım yeri değildir; sağlık hizmeti vermez. Acil durumda 112.'
+      ] },
       { ad: 'Birden fazla çocuk', m: [
         'Her çocuğunuz için ayrı kart açarsınız (“Çocuk ekle”); her birinin özetleri kendi kartında birikir.',
         'Sayfanın üstündeki “Hangi çocuğunuz?” seçimiyle aralarında geçersiniz.',
@@ -410,7 +428,7 @@
         'Öğrenci: Ayarlar ekranındaki “Bize yaz” düğmesi (soru, öneri, sorun tek yerde).',
         'Veli ve öğretmen: sayfanın en altındaki “Bize yaz” düğmesi.',
         '“Gönder”e basınca mesajınız doğrudan bize (Türkiye’deki sunucumuza) gelir; isterseniz aynı pencereden e-postayla da yazabilirsiniz. Siz göndermedikçe bize bir şey ulaşmaz.',
-        'Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.'
+        'Ekibimiz okur; e-posta adresi bırakana döneriz.'
       ] }
     ] }
   ];
@@ -513,7 +531,7 @@
     var ilet = el('section', { class: 'kart ns-iletisim', 'aria-label': 'Bize ulaş' },
       el('h2', { class: 'kart-baslik' }, 'Bize yaz'),
       el('p', null, 'Soru, öneri ya da bir sorun: kısaca yaz. Sorun bildirirken mesaja eklenecek cihaz bilgisini önce görürsün; istemezsen kutuyu kaldırırsın. Kayıtların, notların ve sınav sonuçların hiçbir zaman eklenmez.'),
-      el('p', { class: 'ns-soz' }, 'Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.'),
+      el('p', { class: 'ns-soz' }, 'Ekibimiz okur; e-posta adresi bırakana döneriz.'),
       el('div', { class: 'dugmeler' },
         CM.sorun ? CM.sorun.dugme({ sinif: 'dugme ana' }) : null,
         el('a', { class: 'dugme ikinci', href: (CM.KOK || '../') + 'yenilikler/' }, 'Yenilikler ve bilinen sorunlar')));
