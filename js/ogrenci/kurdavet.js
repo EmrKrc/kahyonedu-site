@@ -71,6 +71,7 @@
     if (document.getElementById('acilis') || document.getElementById('kisiKapi') || document.querySelector('.rehber')) return true;
     if (CM.odak && CM.odak.devamVar && CM.odak.devamVar()) return true;
     if (document.querySelector('#cmSerit .serit')) return true;
+    if (document.querySelector('.od-gelen, .b-oneri')) return true;   // karar bekleyen kart (gelen ek çalışma, veli önerisi) varken güvenlik uyarısının üstüne binmez
     var e = CM.ekran && CM.ekran.aktif && CM.ekran.aktif();
     if (e === 'kilavuz' || document.querySelector('.kl-serit')) return true;   // kılavuz açıkken araya girmez
     if (e === 'sinavhaftasi') return true;

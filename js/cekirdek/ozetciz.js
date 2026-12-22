@@ -196,7 +196,7 @@
       if (kim === 'onizleme' && !veliGorur) { try { yerel = CM.veri.al('odevler', []) || []; } catch (e) { yerel = []; } }
       k.appendChild(el('div', { class: 'yigin sik od-takildi-kutu' }, el('p', el('b', 'Takıldığı çalışma')),
         el('ul', { class: 'madde-liste' }, o.ot.map(function (x, i) {
-          var ad = null; yerel.forEach(function (y) { if (y && y.id === x[0]) ad = y.baslik; });
+          var ad = null; yerel.forEach(function (y) { if (y && y.id === x[0]) ad = CM.odevGoster(y).baslik; });
           return el('li', el('b', ad || (veliGorur && o.ot.length > 1 ? 'Ek çalışma ' + (i + 1) : 'Bir ek çalışma')), x[1] ? ': “' + x[1] + '”' : ' (not yazılmadı)');
         })),
         el('p', { class: 'ikincil' }, (o.kime === 'v' ? 'Çocuğunuzun' : 'Öğrencinin') + ' kendi isteğiyle gösterilir; yazdığı kısa nottur.')));

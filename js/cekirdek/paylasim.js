@@ -310,6 +310,22 @@
     return t.length > 80 ? t.slice(0, 79) + '…' : t;
   }
 
+  /* Eski sürümde alınmış kayıtta gönderenin kendi cümlesi durur. Kayda dokunulmaz; yalnız ekranda, içinde numara/hesap/bağlantı,
+     çocuğu çağıran ya da kötü söz olan yazı hiç gösterilmez (kalan yarım cümle de yabancının cümlesi olurdu). Bugün ekranı ve özet de bunu kullanır: bu dosya açılışta gelir. */
+  function kodAd(tur, k) { try { var S = CM.sinav, x = !k || k in {} ? null : tur === 'ders' ? S.dersAd(k) : S.konu(k); return x ? x.ad || (typeof x === 'string' ? x : '') : ''; } catch (e) { return ''; } }
+  CM.odevGoster = function (o) {
+    if (!o || o.beyan) return o;
+    var y = null;
+    ['baslik', 'ders', 'konu', 'ogretmen', 'sinif', 'kitapAd', 'aralik'].forEach(function (a) {
+      if (typeof o[a] !== 'string' || !o[a] || ((a === 'ders' || a === 'konu') && kodAd(a, o[a]))) return;
+      var t = CM.adKural.eskiGizle(o[a], a === 'baslik') || (a === 'aralik' && CM.adKural.bolukNumara(o.soru, o[a])) ? '' : o[a]; if (t) return;
+      if (!y) { y = Object.assign({}, o); y.suzuldu = true; }
+      y[a] = a === 'baslik' ? '' : null;
+    });
+    if (y && !y.baslik) y.baslik = odevCumle(y, { ders: kodAd('ders', y.ders), konu: kodAd('konu', y.konu) });
+    return y || o;
+  };
+
   function odevDenetle(n) {
     var c = { v: 1, tip: 'odev' };
     c.id = desenli(n.id, D_KIMLIK, 'id');
@@ -323,6 +339,8 @@
     if (var_(n, 'dk')) c.dk = tam(n.dk, 0, 1440, 'dk');
     if (var_(n, 'son')) c.son = tarih(n.son, 'son');
     if (typeof n.tr === 'string' && Object.prototype.hasOwnProperty.call(ODEV_TUR, n.tr)) c.tr = n.tr;   // bilinmeyen tür atılır (ileride eklenirse eski masa yine açar)
+    if (n.ty === 1 && !c.tr) c.ty = 1;
+    if (n.el === 1) c.el = 1;
     // Kitap ödevi (20.12, isteğe bağlı): kt kitap adı · ar aralık ("34–41") · br 'test'|'sayfa'. Eski masa bu alanları atar, ek çalışma yine açılır.
     if (var_(n, 'kt')) {
       c.kt = metin(n.kt, 60, 'kt');
@@ -747,7 +765,8 @@
     if (o.dk != null && o.dk !== '') n.dk = Number(o.dk);
     var son = sec('son', 'sonTarih');
     if (son != null && son !== '') n.son = String(son).slice(0, 10);
-    if (o.tur) n.tr = String(o.tur);
+    if (o.tur) n.tr = String(o.tur); else if (o.turYok) n.ty = 1;                 // öğretmen türü bilerek kaldırdı
+    if (o.elle) n.el = 1;                                                          // ders ya da konu elle yazıldı: öğrencide görünmez, eldekini de silmez
     var kt = sec('kt', 'kitapAd'), ar = sec('ar', 'aralik');
     if (kt != null && kt !== '') { n.kt = String(kt); if (ar != null && ar !== '') n.ar = String(ar); n.br = sec('br', 'birim') === 'sayfa' ? 'sayfa' : 'test'; }
     try { return dogrula(n); }
@@ -763,7 +782,7 @@
       alindi: new Date().toISOString(), bitti: null
     };
     var tur = n.tr || (Object.prototype.hasOwnProperty.call(ESKI_BASLIK, n.bs) ? ESKI_BASLIK[n.bs] : null);
-    if (tur) k.tur = tur;
+    if (tur) k.tur = tur; else if (n.ty) k.turYok = true;
     if (n.kt) { k.kitapAd = n.kt; k.aralik = n.ar || ''; k.birim = n.br || 'test'; }
     return k;
   }

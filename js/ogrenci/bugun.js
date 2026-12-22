@@ -640,7 +640,7 @@
     }
     L.forEach(function (o) {
       kart.appendChild(el('div', { class: 'yigin' },
-        el('p', 'Velin ', el('b', T.trTarih(o.tarih, { yil: true, gun: true })), ' için dinlenme günü öneriyor. Karar senin.'),
+        el('p', 'Velinden geldiği yazan bir öneri: ', el('b', T.trTarih(o.tarih, { yil: true, gun: true })), ' dinlenme günü olsun mu? Karar senin; emin değilsen velinle konuş.'),
         el('div', { class: 'dugmeler' },
           ui.dugme('Kabul et', { tur: 'ana', tikla: function () { karar(o.tarih, true); } }),
           ui.dugme('Şimdi değil', { tur: 'ikinci', tikla: function () { karar(o.tarih, false); } }))));
@@ -658,6 +658,7 @@
     L.sort(function (a, b) { return String(a.sonTarih || '9') < String(b.sonTarih || '9') ? -1 : 1; });
     var git = CM.ekran.var('odev') ? function () { CM.ekran.git('odev'); } : null;
     if (L.length) kart.appendChild(el('div', { class: 'liste' }, L.slice(0, 3).map(function (o) {
+      o = CM.odevGoster(o);
       var alt = [o.ders ? S.dersAd(o.ders) || null : null, T.gecerli(o.sonTarih) ? 'son gün ' + T.trTarih(o.sonTarih) : null].filter(Boolean).join(' · ');
       return ui.satir({ simge: 'odev', baslik: o.baslik || 'Ek çalışma', alt: alt, tikla: git });
     })));

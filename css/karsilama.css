@@ -2,7 +2,9 @@
 /* Belgenin kendi kaydırması: karşılama normal akışta, uygulamanın geri kalanı açıkken gizli. */
 .ks{position:relative;min-height:100vh;background:var(--zemin);color:var(--yazi)}
 body.ks-acik{overflow:visible!important;background:var(--zemin)}
-body.ks-acik > *:not(#karsilama):not(dialog):not(.basa-don){display:none!important}
+/* #cmSerit açık kalır (22.12): eski adresten taşıma gibi açılışta çıkan bildirim ve "Geri al" düğmesi tanıtımın altında kaybolmasın. */
+body.ks-acik > *:not(#karsilama):not(dialog):not(.basa-don):not(#cmSerit){display:none!important}
+body.ks-acik > #cmSerit{left:50%;bottom:calc(16px + var(--altg,0px))}
 .ks-ic{max-width:1200px;margin:0 auto;padding:calc(32px + var(--ustg)) 20px calc(48px + var(--altg))}
 .ks-ekran{display:grid;gap:36px}
 .ks-yazdir{display:none}

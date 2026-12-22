@@ -127,8 +127,8 @@
       for (var i = 0; i < x.length; i++) if (x[i] !== bayt[i]) return false; return true;
     } catch (e) { return true; }
   }
-  function postJson(yol, govde) {
-    return fetch(API + yol, { method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde) });
+  function postJson(yol, govde, kalsin) {
+    return fetch(API + yol, { method: 'POST', keepalive: !!kalsin, mode: 'cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde) });
   }
   function izinIste() {
     if (Notification.permission !== 'default') return Promise.resolve(Notification.permission);
@@ -181,7 +181,7 @@
       return reg.pushManager.getSubscription().then(function (s) {
         if (!s) return;
         var ep = s.endpoint;
-        return s.unsubscribe().then(function () { return postJson('/iptal', { endpoint: ep }).catch(function () { }); });
+        return s.unsubscribe().then(function () { return postJson('/iptal', { endpoint: ep }, true).catch(function () { }); });
       });
     }).catch(function () { });
   }

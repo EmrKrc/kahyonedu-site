@@ -81,7 +81,9 @@
   /* Masanın adresinde birazdan tanıtım açılacaksa ilk boyama da sitenin renginde olur (kabuk.js ile aynı kural; açılmazsa kabuk.js geri alır). */
   function tanitimGelir() {
     try {
-      if (siteSayfa || /\/(veli|ogretmen)\//.test(window.location.pathname || '') || /^#bagla/.test(window.location.hash || '')) return false;
+      if (siteSayfa || /^#bagla/.test(window.location.hash || '')) return false;
+      var rs = /\/(veli|ogretmen)\//.exec(window.location.pathname || '');
+      if (rs) return !hizli()[rs[1] === 'veli' ? 'karsilamaVeli' : 'karsilamaOgretmen'] && !/^#(p=|\/ornek)/.test(window.location.hash || '') && window.sessionStorage.getItem('cm-tanitim-goruldu') !== rs[1];   // karsilama.js sayfaBaslat ile aynı koşul
       if (/[?&](tanitim|karsilama)\b/.test(window.location.search || '')) return true;
       if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true) return false;
       return window.sessionStorage.getItem('cm-tanitim-oturum') !== '1';

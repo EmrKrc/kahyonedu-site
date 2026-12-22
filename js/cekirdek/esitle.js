@@ -218,7 +218,13 @@
     var kl = kanon(l), kr = kanon(r);
     if (kl === kr) return l;
     var kb = kanon(b);
-    if (b !== undefined && kl === kb && !ctx.geri) { if (r === undefined) ctx.izinli[yol.join('/')] = 1; return r; }
+    if (b !== undefined && kl === kb && !ctx.geri) {
+      if (r === undefined) ctx.izinli[yol.join('/')] = 1;
+      /* Bütün hâliyle uzaktaki alınırken onda olmayan alt kayıtlar orada silinmiştir. Bu yazılmayınca kayıp sanılıyor, silinen gün/plan/hal notu ve
+         aynı turda silinen her şey geri geliyordu (22.12). */
+      else if (duz(l) && duz(r)) Object.keys(l).forEach(function (k) { if (!(k in r)) ctx.izinli[yol.concat(k).join('/')] = 1; });
+      return r;
+    }
     if (b !== undefined && kr === kb) return l;                 // (geri gitmiş kasada da: uzak eski hâl, yerel değişmiş ya da bu cihazda silinmiş)
     var o = ctx.ozel ? ctx.ozel(yol, b, l, r, ctx) : undefined;
     if (o) return o.v;
@@ -237,8 +243,19 @@
     return ctx.coz(l, r, yol);
   }
 
+  var ILERLEME = ['bitti', 'cozuldu', 'durak', 'elle', 'takildi', 'guncellendi'];      // yalnız bunlarda fark varsa aynı kaydın eski ve ileri hâlidir
+  function ilerlemeFarki(l, r) {
+    function yalin(o) { var c = {}; Object.keys(o).forEach(function (k) { if (ILERLEME.indexOf(k) < 0) c[k] = o[k]; }); return kanon(c); }
+    if (yalin(l) !== yalin(r)) return null;
+    if (l.takildi && r.takildi && kanon(l.takildi) !== kanon(r.takildi)) return null;      // iki ayrı "Takıldım" notu: ikisi de kalsın
+    function puan(o) { return (o.bitti || o.cozuldu ? 1e6 : 0) + (o.durak ? (+o.durak.i || 0) * 1e4 + (o.durak.f && o.durak.f.n > 0 ? o.durak.f.n * 10 : 0) : 0) + (+o.elle || 0); }
+    var ileri = puan(r) > puan(l) ? r : l, geri = ileri === l ? r : l;
+    if (geri.takildi && !ileri.takildi) { ileri = kopya(ileri); ileri.takildi = kopya(geri.takildi); }
+    return ileri;
+  }
   /* Aynı kaydın iki yanda da (tabana göre) farklı değiştirilmesi. → {v, kopya} */
   function ogeCakisma(b, l, r, sec) {
+    if (sec.ilerle && duz(l) && duz(r)) { var il = ilerlemeFarki(l, r); if (il) return { v: il, kopya: null }; }
     var alt = { celiski: [], izinli: {}, ozel: null, coz: function (a) { alt.celiski.push(1); return a; } };
     var m = (duz(l) && duz(r)) ? m3(b, l, r, 3, alt, ['oge']) : l;
     if (duz(l) && duz(r) && !alt.celiski.length) return { v: m, kopya: null };
@@ -333,6 +350,19 @@
     }
     return { v: o };
   }
+  /* Nesne içindeki listeler: iki yanda ayrı ayrı eklenenlerin hepsi kalır, tabana göre silinen gider (22.12: bir yanın listesi bütün kazanıyor, öbürünün eklediği düşüyordu). */
+  var IC_DIZI = { takvimIsaret: ['ozel', 'gizli', 'izlenen'], dinlenme: ['tarihler'], destek: ['hafifGunler', 'yogunGunler', 'normalGunler'] };
+  /* Doğal anahtarlı listeler: [anahtar alanı, karar alanı, "karar yok" değeri]; aynı anahtarda karar verilmiş olan kalır. */
+  var ANAHTARLI = { dinlenme: { veliOnerileri: ['tarih', 'durum', 'bekliyor'] }, destek: { besDk: ['ilk', 'sonuc', null] } };
+  function anahtarliBirlestir(yol, b, l, r, ctx, k) {
+    function ek(L) { return dizi(L).filter(duz).map(function (x) { var y = kopya(x); y.id = '~' + x[k[0]]; return y; }); }
+    var B = ek(b), L = ek(l), R = ek(r), hepsi = L.concat(R);
+    return diziBirlestir(yol, B, L, R, null, ctx, { kopya: false }).map(function (x) {
+      var bos = x[k[1]] === undefined || x[k[1]] === null || x[k[1]] === k[2], y = kopya(x);
+      if (bos) hepsi.forEach(function (h) { if (h.id === x.id && h[k[1]] !== undefined && h[k[1]] !== null && h[k[1]] !== k[2]) y[k[1]] = h[k[1]]; });
+      delete y.id; return y;
+    });
+  }
   function ozelKural(ad) {
     return function (yol, b, l, r, ctx) {
       if (ad === 'destek' && yol.length === 3 && yol[1] === 'hediye') return hediyeKural(yol[2], l, r);
@@ -348,6 +378,13 @@
       /* Kimliksiz öğe dizileri (haftalık plan: gün → blok dizisi; erteleme kayıtları): aynı dizi iki yanda da değiştiyse son yazan tümünü ezmesin (20.12).
          Taban ile üç yönlü KÜME birleştirme: iki yanın silmediği öğeler kalır, bir yanın sildiği (öbür yan dokunmadıysa) gider, iki yanın eklediği ya da değiştirdiği öğelerin
          hepsi kalır (düzenlenen blokta iki değer de görünür), aynı içerik tek kez. Taban yoksa hiçbir öğe atılmaz. Yalnız çakışma anında çalışır; kayıt biçimi aynı. */
+      if (yol.length === 2 && Array.isArray(l) && Array.isArray(r)) {
+        if (IC_DIZI[ad] && IC_DIZI[ad].indexOf(yol[1]) >= 0) return { v: diziBirlestir(ad + '/' + yol[1], dizi(b), l, r, null, ctx, { kopya: false }) };
+        if (ANAHTARLI[ad] && ANAHTARLI[ad][yol[1]]) return { v: anahtarliBirlestir(ad + '/' + yol[1], b, l, r, ctx, ANAHTARLI[ad][yol[1]]) };
+      }
+      /* Tercih taslağı sıralıdır: bu yanın sırası korunur, öbür yanın eklediği kodlar sona gelir. */
+      if (ad === 'ilanProfil' && yol.length === 3 && yol[1] === 'kadro' && yol[2] === 'taslak' && Array.isArray(l) && Array.isArray(r))
+        return { v: diziBirlestir('ilanProfil/taslak', dizi(b), l, r, null, ctx, { kopya: false }) };
       if (((ad === 'plan' && yol.length === 2) || (ad === 'erteleme' && yol.length === 2 && yol[1] === 'kayit')) && Array.isArray(l) && Array.isArray(r))
         return { v: diziBirlestir(ad + '/' + yol[1], dizi(b), l, r, null, ctx, { kopya: false }) };
       return undefined;
@@ -426,7 +463,7 @@
         var mz = mezarBirlestir(gi.uzakMezar ? gi.uzakMezar[ad] : null, gi.yerelMezar ? gi.yerelMezar[ad] : null, simdi);
         if (!ctx.geri) dirilt(mz, ctx.yMezar, dizi(Lv));
         if (Rv === undefined) veri[ad] = kopya(dizi(Lv));       // uzakta bu koleksiyon hiç yok: bilgi yok, yerel aynen kalır
-        else veri[ad] = kopya(diziBirlestir(ad, dizi(Bv), dizi(Lv), dizi(Rv), mz, ctx, { kopya: true }));
+        else veri[ad] = kopya(diziBirlestir(ad, dizi(Bv), dizi(Lv), dizi(Rv), mz, ctx, { kopya: true, ilerle: !!gi.dosya }));
         mezar[ad] = mz;
       } else {
         ctx.ozel = ozelKural(ad); ctx.yMezar = null;
@@ -555,11 +592,12 @@
     var pa = null; try { pa = CM.veri.kisi.aktif(); } catch (e) { pa = null; }
     var k = d && d.kaldi && hashGecerli(d.kaldi.hash) ? { z: d.kaldi.z, hash: d.kaldi.hash, ekran: String(d.kaldi.ekran || '').slice(0, 40), cihaz: d.kaldi.cihaz || cihazEtiketi(), cid: d.cid || '' } : null;
     if (k && d.kaldi.odak !== undefined) k.odak = d.kaldi.odak;
-    return { surum: PAKET_SURUM, cag: (d && d.pcag) || undefined, profilAdi: pa ? pa.ad : undefined, zaman: new Date().toISOString(), veri: veri, mezar: mezar || {}, z: z || {}, kaldi: k || undefined };
+    return { surum: PAKET_SURUM, mektupTam: 1, kol: koleksiyonlar().nesne, cag: (d && d.pcag) || undefined, profilAdi: pa ? pa.ad : undefined, zaman: new Date().toISOString(), veri: veri, mezar: mezar || {}, z: z || {}, kaldi: k || undefined };
   }
 
   /* ------------------------------------------------------------------ motor ------------------------------------------------------------------ */
   var durumBilgi = { acik: false, kod: 'kapali', son: 0, sorun: null };      // arayüz için bellek içi özet
+  var GERI_SURE = 10 * 60000;                                                    // yedek yükledikten sonra "Geri al" süresi
   var calisiyor = false, planZaman = null, aralikZaman = null, izinZaman = 0, hataSay = 0, baslatildi = false, sonOturum = {}, kurulu = false;
   var bellek = null;                                                            // {sir, v, tabanOzet, mezar, z, kaldi, cid} hızlı yazma için eşzamanlı kopya
 
@@ -600,13 +638,19 @@
     durumBilgi.acik = true;
     if (d.duraklat) return { durum: 'duraklat' };
     if (d.kopuk) return { durum: 'kopuk' };
+    /* Yedek yeni yüklendi: "Geri al" süresi dolmadan hiçbir şey gönderilmez (öbür cihazın KENDİ kaydı geri alırken silinmesin, 22.12). Kullanıcı "Şimdi güncelle" derse süre biter. */
+    if (d.beklet) {
+      var kalan = d.beklet - Date.now();
+      if (!sec.elle && kalan > 0 && kalan <= GERI_SURE) { planla(kalan + 500); return { durum: 'bekliyor' }; }
+      await bekletBitir(false); d = (await durumOku()) || d;
+    }
     var K = await turet(d.sir), uzakV, yok, r, deneme, uzakKaldi = null;
     r = await istek('/v1/kasa/surum', { k: K.k, t: K.t });
     if (r.d === 403) return kopar(d);
     if (r.d === 429) throw hataKodu('hiz', r.b);
     if (r.d !== 200 || !r.j) throw hataKodu('sunucu', r.b);
     yok = !!r.j.yok; uzakV = yok ? 0 : (+r.j.v || 0);
-    var pcagYeni = null, zorlaOku = false, uzakC = cagAl(r.j), geri = false, geriZ = null, pcag = d.pcag || null;
+    var mektupIz = null, pcagYeni = null, zorlaOku = false, uzakC = cagAl(r.j), geri = false, geriZ = null, pcag = d.pcag || null;
     for (deneme = 0; deneme < 3; deneme++) {
       var yerel = yerelTopla(), taban = await tabanOku(), yerelOzet = veriOzet(yerel), tabanOzet = taban ? veriOzet(taban) : null;
       d = (await durumOku()) || d;
@@ -618,7 +662,7 @@
         if (bellek && uzakC) bellek.cag = uzakC;
         durumBilgi.son = Date.now(); return { durum: 'tamam', degisti: false };
       }
-      var kendiGeri = true, uzak = null, uzakVeri = null, uzakMezar = {}, uzakZ = {};
+      var bolumEksik = false, kendiGeri = true, uzak = null, uzakVeri = null, uzakMezar = {}, uzakZ = {};
       if (!yok && (geri || zorlaOku || uzakV !== d.v || !taban || sec.zorla)) {
         var o = await istek('/v1/kasa/oku', { k: K.k, t: K.t });
         if (o.d === 403) return kopar(d);
@@ -631,7 +675,20 @@
           try { uzak = await coz(String(o.j.veri || ''), K.anahtar); }
           catch (e) { return { durum: e && e.kod === 'surum' ? 'yeni-surum' : 'okunamadi' }; }       // HİÇBİR ŞEY yazılmaz
           if (uzak.iptal === true) return kopar(d);                            // kod yenilenmiş ya da eşitleme başka cihazdan kapatılmış
-          uzakVeri = uzak.veri; uzakMezar = uzak.mezar || {}; uzakZ = uzak.z || {}; uzakKaldi = uzak.kaldi || null;
+          uzakVeri = uzak.veri; uzakMezar = uzak.mezar || {};
+          /* Eski sürümlü cihaz tanımadığı kayıt bölümünü pakete koymaz: yokluğu silme değildir. Paket hangi bölümleri bildiğini söylemiyorsa yerel kalır ve geri gönderilir. */
+          if (taban) koleksiyonlar().nesne.forEach(function (ad) {
+            if (uzakVeri[ad] === undefined && taban[ad] !== undefined && !(Array.isArray(uzak.kol) && uzak.kol.indexOf(ad) >= 0)) { uzakVeri[ad] = taban[ad]; bolumEksik = true; }
+          });
+          var geriKonan = [];
+          if (uzak.mektupTam !== 1) (CM.veri.MEKTUP_HARIC || []).forEach(function (ad) {   // eski sürüm: mektupların yokluğu silme sayılmaz
+            var R = dizi(uzakVeri[ad]).slice(), rk = anahtarla(R).map, tk = anahtarla(dizi(taban && taban[ad])).map, m = Object.assign({}, uzakMezar[ad]);
+            anahtarla(dizi(yerel[ad])).sira.forEach(function (k, i) { delete m[k]; if (k in tk && !(k in rk)) { R.push(dizi(yerel[ad])[i]); geriKonan.push(ad + '/' + k); } });
+            uzakVeri[ad] = R; if (uzakMezar[ad]) uzakMezar[ad] = m;
+          });
+          /* Eski sürümlü cihazın düşürdüğü mektup sunucuya geri konur ki yeni bağlanan cihaza da gelsin; iki cihaz karşılıklı yazıp durmasın diye aynı eksik için günde bir kez. */
+          if (geriKonan.length) { mektupIz = ozet(geriKonan.sort().join('|')) + '@' + new Date().toISOString().slice(0, 10); if (d.mektupIz !== mektupIz) bolumEksik = true; }
+          uzakZ = uzak.z || {}; uzakKaldi = uzak.kaldi || null;
           /* Başka bir cihaz kasanın geri gittiğini görüp birleştirmişse pakete işaret koyar: sürüm bizimkini geçmiş olsa da tabansız birleştirilir. */
           var isaret = typeof uzak.cag === 'string' && uzak.cag ? uzak.cag.slice(0, 40) : null, yeniIs = isaret && isaret !== (d.pcag || null);
           geriZ = null;
@@ -664,7 +721,7 @@
       }
       var uzakOzet = uzakVeri ? veriOzet(uzakVeri) : null;
       var uzakKaldiZ = uzakKaldi && uzakKaldi.z ? uzakKaldi.z : 0;
-      var yazGerek = !uzakVeri || (geri && kendiGeri) || birOzet !== uzakOzet || (kaldiGerek && d.kaldi.z > uzakKaldiZ) || kanon(sonuc.mezar) !== kanon(mezarHepsi(uzakMezar, new Date().toISOString())) || uzak && kanon(sonuc.z) !== kanon(uzakZ);
+      var yazGerek = !uzakVeri || bolumEksik || (geri && kendiGeri) || birOzet !== uzakOzet || (kaldiGerek && d.kaldi.z > uzakKaldiZ) || kanon(sonuc.mezar) !== kanon(mezarHepsi(uzakMezar, new Date().toISOString())) || uzak && kanon(sonuc.z) !== kanon(uzakZ);
       if (!yazGerek) {
         await tabanVeDurum(d, sonuc, uzakV, null, uzakC, pcag);
         return { durum: 'tamam', degisti: yerelDegisir, kaldi: uzakKaldi };
@@ -679,6 +736,7 @@
       if (y.d === 409 && y.j) { uzakV = +y.j.v || 0; uzakC = cagAl(y.j) || uzakC; yok = false; zorlaOku = true; continue; }
       if (y.d !== 200 || !y.j) throw hataKodu('sunucu', y.b);
       await tabanVeDurum(d, sonuc, +y.j.v || 0, d.kaldi ? d.kaldi.z : null, cagAl(y.j) || uzakC, pcag);
+      if (mektupIz) await dbGuncelle('durum', function (x) { return x ? Object.assign({}, x, { mektupIz: mektupIz }) : undefined; });
       return { durum: 'tamam', degisti: yerelDegisir, kaldi: uzakKaldi, yazildi: true };
     }
     return { durum: 'cakisma' };
@@ -823,6 +881,7 @@
   }
   function degisiklikGeldi(ad, b) {
     if (!durumBilgi.acik || !ad) return;
+    if (ad === '*' && b && b.dis && bellek) bellek.tabanOzet = null;
     if (b && (b.dis || b.esitle)) return;
     if (ad === 'sayac') { kaldiKaydet(); return; }
     if (ad === '*' || DISLA.indexOf(ad) >= 0) return;
@@ -834,6 +893,7 @@
   }
   /* Sayfa gizlenirken/kapanırken: bekleyen değişiklik varsa sürüm kontrollü hızlı yazma (keepalive). Sığmazsa bir sonraki açılışa kalır. */
   function hizliYaz() {
+    try { if (g.localStorage.getItem('cm2_esitle_acik_' + CM.veri.esitleDbAd()) !== '1') return; } catch (e) { return; }
     if (!bellek || bellek.kopuk || bellek.duraklat || calisiyor || !durumBilgi.acik || !bellek.tabanOzet) return;
     try {
       var yerel = yerelTopla();
@@ -1063,23 +1123,80 @@
     durumBilgi.acik = false; bellek = null; turetOnbellek = { hex: null, soz: null }; bayrak(false); yay('kapali');
     return { durum: 'tamam' };
   };
+  /* Geri alma süresi bitti. geri: yükleme geri alındı → yüklemeden önceki taban yerine konur. */
+  async function bekletBitir(geri) {
+    var t = geri ? await dbOku('tabanOnce') : null;
+    if (t) await dbYaz('taban', t);
+    await idb('readwrite', function (o) { o.delete('tabanOnce'); });
+    await dbGuncelle('durum', function (x) { if (!x) return undefined; var n = Object.assign({}, x); delete n.beklet; return n; });
+  }
+  /* Yedek yükleme/geri alma: süren tur biter, yenisi başlamaz. tabanSil (yükleme): taban kayıt yazılmadan ÖNCE sıfırlanır, gönderme GERI_SURE kadar bekler.
+     Değilse (geri alma): yalnız henüz hiçbir şey gönderilmemişken yapılır; gönderildiyse {gec:true} hatası verir ve hiçbir kayıt değişmez. */
+  E.yuklemeIci = function (fn, tabanSil) {
+    return kilitli(async function () {
+      var d = await durumOku(), v, onceki = null;
+      if (d && !d.kopuk && !tabanSil && !(d.beklet > Date.now())) {
+        var yol = (await E.yedekler()).some(function (x) { return x.neden === 'yukleme'; }) ? 'Yüklemeden önceki hâline Ayarlar › Cihazlarım › “Önceki hâle dön” ile dönebilirsin.' : 'İstemediğin kaydı tek tek silebilirsin.';
+        var g2 = new Error('Bu kayıtlar öbür cihazlarına da gitti; buradan geri alınamaz. ' + yol); g2.gec = true; throw g2;
+      }
+      if (d) {
+        if (tabanSil) {   // değişiklik zamanları (zamanlar) DURUR: henüz gönderilmemiş yeni değişiklik öbür cihazdaki eski hâle yenilmesin
+          var t = await tabanOku(), surer = d.beklet > Date.now();
+          onceki = { t: t, to: await dbOku('tabanOnce'), y: await dbOku('yedekler'), b: d.beklet, oz: bellek && bellek.tabanOzet };
+          try { await yedekEkle(kopya(yerelTopla()), 'yukleme'); } catch (e) { /* yer yoksa yedeksiz sürer; "Geri al" yine çalışır */ }
+          /* Süre dolmadan ikinci yükleme: sunucunun bildiği son hâl hâlâ ilk yüklemeden önceki tabandır, korunur. */
+          await idb('readwrite', function (o) { if (t) o.put(t, 'tabanOnce'); else if (!surer) o.delete('tabanOnce'); o.delete('taban'); });
+          await dbGuncelle('durum', function (x) { return x ? Object.assign({}, x, { beklet: Date.now() + GERI_SURE }) : undefined; });
+        }
+        if (bellek) bellek.tabanOzet = null;
+      }
+      /* Hiçbir şey yazılmadıysa (yer yok, başka sekmede cevaplanmış) eşitleme de yükleme hiç olmamış gibi sürer: gönderilmemiş silmeler geri gelmesin. */
+      var eskiHal = async function () {
+        if (!onceki) return;
+        await idb('readwrite', function (o) { [['taban', onceki.t], ['tabanOnce', onceki.to], ['yedekler', onceki.y]].forEach(function (a) { if (a[1]) o.put(a[1], a[0]); else o.delete(a[0]); }); });
+        await dbGuncelle('durum', function (x) { if (!x) return undefined; var n = Object.assign({}, x); if (onceki.b) n.beklet = onceki.b; else delete n.beklet; return n; });
+        if (bellek) bellek.tabanOzet = onceki.oz;
+      };
+      try { v = await fn(); } catch (e) { try { await eskiHal(); } catch (x) { /* yer yok: asıl ileti görünsün */ } throw e; }
+      if (v === 'yazilmadi') await eskiHal();
+      if (d && !tabanSil) await bekletBitir(true);
+      return { deger: v };
+    }, { elle: true, bekle: true }).then(function (r) { planla(1500); if (r && r.durum === 'mesgul') throw new Error('Eşitleme sürüyor; biraz sonra yeniden dene.'); return r.deger; });
+  };
+  /* "Geri al": yalnız yüklemenin getirdiği çıkar. taban = yükleme sonrası hâl, bir yan = şimdiki hâl, öbür yan = yükleme öncesi hâl. */
+  E.yuklemeyiGeriAl = function (onceki, sonra, simdi) {
+    var K = koleksiyonlar(), u = Object.assign({}, onceki), veri = {};
+    K.dizi.forEach(function (a) { if (!Array.isArray(u[a])) u[a] = []; });
+    var r = birlestir({ taban: sonra, yerel: simdi, uzak: u });
+    Object.keys(Object.assign({}, onceki, simdi)).forEach(function (k) {
+      var v = K.hepsi.indexOf(k) >= 0 ? r.veri[k] : (kanon(simdi[k]) === kanon(sonra[k]) ? onceki[k] : simdi[k]);
+      if (v !== undefined) veri[k] = kopya(v);
+    });
+    return veri;
+  };
   /* Yedekten geri yükleme sonrası: taban sıfırlanır; sonraki tur birleşim olarak çalışır (hiçbir kayıt sunucudan silinmez). */
   E.tabaniSifirla = async function () {
     if (!(await durumOku())) return;
     await idb('readwrite', function (o) { o.delete('taban'); });
-    await dbGuncelle('durum', function (x) { return x ? Object.assign({}, x, { zamanlar: {} }) : undefined; });
     if (bellek) bellek.tabanOzet = null;
     planla(1500);
   };
   /* Dosyadan yedek yükleme: bu cihazdaki kayıtlar + yedek = BİRLEŞİM (eşitlemenin kuralı, taban yok → hiçbir kayıt silinmiş sayılmaz).
      Aynı kimlikli kayıt iki yanda farklıysa ikisi de kalır; tek değerli alanlarda (sınav, ayar, aynı konunun işareti) bu cihazdaki kalır. Bir şey yazmaz → {veri, kayip[]} */
   E.yedekleBirlestir = function (yerel, yedek) {
-    var r = birlestir({ taban: null, yerel: yerel, uzak: yedek, geri: true }), veri = {}, k;
+    var r = birlestir({ taban: null, yerel: yerel, uzak: yedek, geri: true, dosya: true }), veri = {}, k;
     for (k in r.veri) if (k in yerel || k in yedek) veri[k] = r.veri[k];
     for (k in yerel) if (!(k in veri)) veri[k] = kopya(yerel[k]);
     for (k in yedek) if (!(k in veri) && k !== 'sayac') veri[k] = kopya(yedek[k]);
     if (duz(yerel.ayarlar) && duz(yedek.ayarlar)) veri.ayarlar = Object.assign({}, kopya(yedek.ayarlar), kopya(yerel.ayarlar));
-    return { veri: veri, kayip: r.kayip };
+    var kayip = r.kayip.slice();
+    Object.keys(IC_DIZI).forEach(function (ad) {
+      IC_DIZI[ad].forEach(function (alt) {
+        var var_ = anahtarla(dizi(veri[ad] && veri[ad][alt])).map;
+        [yerel, yedek].forEach(function (y) { anahtarla(dizi(y[ad] && y[ad][alt])).sira.forEach(function (a) { if (!(a in var_)) kayip.push(ad + '/' + alt + '/' + a); }); });
+      });
+    });
+    return { veri: veri, kayip: kayip };
   };
   /* Eşitlemeden önceki hâl (en çok 3 yedek). */
   E.yedekler = function () { return dbOku('yedekler').then(function (L) { return Array.isArray(L) ? L.map(function (x, i) { return { i: i, z: x.z, neden: x.neden }; }) : []; }, function () { return []; }); };
@@ -1569,7 +1686,7 @@
           var tarih = new Date(x.z), ad = tarih.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) + ' ' + tarih.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
           var r = el('input', { type: 'radio', name: 'esYedek', value: String(x.i), checked: n === 0, style: 'width:22px;height:22px;flex:none' });
           r.addEventListener('change', function () { secili = r.value; });
-          ul.appendChild(el('label', { style: 'display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer' }, r, el('span', ad + ' · ' + x.ozet + (x.neden === 'donus' ? ' (dönmeden önceki hâlin)' : ''))));
+          ul.appendChild(el('label', { style: 'display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer' }, r, el('span', ad + ' · ' + x.ozet + (x.neden === 'donus' ? ' (dönmeden önceki hâlin)' : x.neden === 'yukleme' ? ' (yedek yüklemeden önceki hâlin)' : ''))));
         });
         var p = ui.pencere({ baslik: 'Eşitlemeden önceki hâle dön', icerik: [ul,
           ui.bilgi('Bu cihazdaki kayıtlar bu hâline döner. Sonraki eşitlemede diğer cihazların da bu hâle gelir. Şu anki hâlin de yedeklenir; istersen geri alırsın.', 'uyari')],

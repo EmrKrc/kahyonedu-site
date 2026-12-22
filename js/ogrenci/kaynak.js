@@ -387,6 +387,8 @@
   }
   K.ekle = function (on) { pencere(null, on && typeof on === 'object' && typeof on.ad === 'string' ? on : null); };
   /* Adı birebir uyan kitabın ilerlemesi (ek çalışma kartı): 'Ad · 34/120 test' ya da null */
+  /* Öğrencinin kendi kitabının adı (kendi yazdığı biçimle) ya da null: dışarıdan gelen kitap adı yalnız böyle eşleşirse ekrana çıkar. */
+  K.adBul = function (ad) { var a = norm(ad), k = a ? liste().filter(function (x) { return norm(x.ad) === a; })[0] : null; return k ? k.ad : null; };
   K.adIlerleme = function (ad) { var a = norm(ad), k = a ? liste().filter(function (x) { return norm(x.ad) === a; })[0] : null; return k ? k.ad + ' · ' + ilerlemeYaz(k) : null; };
 
   /* ════════ ekran ════════ */

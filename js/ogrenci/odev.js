@@ -40,28 +40,39 @@
     return ad || kod;
   }
   /* Ek çalışmadaki ders, ders kodu olabilir ya da öğretmenin serbest yazdığı bir metin. */
-  function dersKodMu(kod) { try { return !!(kod && CM.sinav && CM.sinav.dersAd && CM.sinav.dersAd(kod)); } catch (e) { return false; } }
+  function dersKodMu(kod) { try { return !!(kod && !(kod in {}) && CM.sinav && CM.sinav.dersAd && CM.sinav.dersAd(kod)); } catch (e) { return false; } }
   function konuAd(k) {
     if (!k) return null;
     var x = null;
     try { x = CM.sinav && CM.sinav.konu ? CM.sinav.konu(k) : null; } catch (e) { x = null; }
     return x && x.ad ? x.ad : k;
   }
-  function konuKodMu(k) { try { return !!(k && CM.sinav && CM.sinav.konu && CM.sinav.konu(k)); } catch (e) { return false; } }
+  function konuKodMu(k) { try { return !!(k && !(k in {}) && CM.sinav && CM.sinav.konu && CM.sinav.konu(k)); } catch (e) { return false; } }
+  /* Dersin, öğretmenin seçtiği sınavdaki adı (öğrencinin sınavında başka yazılabilir). */
+  function ogretmenDersAd(pr, kod) {
+    try { var a = pr && kod ? CM.sinav.aktif({ program: pr }) : null, d = a ? a.dersler.filter(function (x) { return x.kod === kod; })[0] : null; return d ? d.ad : ''; } catch (e) { return ''; }
+  }
+  /* Dersin, öğretmenin seçtiği sınavdaki adı (öğrencinin sınavında başka yazılabilir). */
+  function ogretmenDersAd(pr, kod) {
+    try { var a = pr && kod ? CM.sinav.aktif({ program: pr }) : null, d = a ? a.dersler.filter(function (x) { return x.kod === kod; })[0] : null; return d ? d.ad : ''; } catch (e) { return ''; }
+  }
   /* Bağlantıdan gelen ek çalışma → {k: güvenli kayıt, gizli: gösterilmeyen serbest yazı var mı, kitapGizli} */
   function guvenliKayit(n) {
-    var A = CM.adKural, k = CM.paylasim.odevKaydi(n), gizli = false, kitapGizli = false, ad;
+    var A = CM.adKural, k = CM.paylasim.odevKaydi(n), gizli = false, kitapGizli = false, aralikGizli = false, baslikGizli, ar;
     if (k.ders && !dersKodMu(k.ders)) { k.ders = null; gizli = true; }
     if (k.konu && !konuKodMu(k.konu)) { k.konu = null; gizli = true; }
+    if (n.el === 1) gizli = true;                                              // öğretmen dersi/konuyu elle yazmış: gösterilmez, eldeki ders ve konu silinmez
     if (k.kitapAd) {
-      ad = A.kitapAd(k.kitapAd);
-      if (ad) { k.kitapAd = ad; k.aralik = A.aralikAd(k.aralik); }
-      else { delete k.kitapAd; delete k.aralik; delete k.birim; kitapGizli = true; }
+      ar = A.aralikAd(k.aralik); if (A.bolukNumara(k.soru || k.dk, ar)) ar = ''; aralikGizli = !!k.aralik && !ar; k.aralik = ar;          // yalnız sayı: her durumda görünür
+      var kendi = CM.kaynak && CM.kaynak.adBul ? CM.kaynak.adBul(k.kitapAd) : null;
+      if (kendi) k.kitapAd = kendi; else { delete k.kitapAd; kitapGizli = true; }   // ad yalnız öğrencinin KENDİ kitaplarından biriyse görünür
     }
-    k.ogretmen = A.gonderenAd(k.ogretmen); k.sinif = '';
-    k.baslik = CM.paylasim.odevCumle(k, { ders: k.ders ? dersAd(k.ders) : '', konu: k.konu ? konuAd(k.konu) : '' });
-    k.beyan = true;                                                          // gönderen doğrulanmadı: adı "kendi yazdığı ad" olarak gösterilir
-    return { k: k, gizli: gizli, kitapGizli: kitapGizli };
+    k.ogretmen = ''; k.sinif = '';
+    k.baslik = CM.paylasim.odevCumle(Object.assign({}, k, { kitapAd: k.kitapAd || kitapGizli }), { ders: k.ders ? dersAd(k.ders) : '', konu: k.konu ? konuAd(k.konu) : '' });
+    baslikGizli = !n.tr && !CM.paylasim.odevEskiTur(n.bs) && n.bs !== k.baslik &&
+      n.bs !== CM.paylasim.odevCumle(Object.assign({}, k, { kitapAd: n.kt }), { ders: ogretmenDersAd(n.pr, k.ders), konu: k.konu ? konuAd(k.konu) : '' });   // öğretmenin sınavında ders adı farklı yazılabilir ("TYT Felsefe")
+    k.beyan = true;                                                          // gönderen doğrulanmadı: adı ve kendi cümlesi hiç gösterilmez
+    return { k: k, gizli: gizli, kitapGizli: kitapGizli, aralikGizli: aralikGizli, baslikGizli: baslikGizli };
   }
   function kalan(sonTarih) {
     if (!sonTarih || !T.gecerli(sonTarih)) return null;
@@ -72,18 +83,20 @@
     return 'Son gün ' + gun + ' idi; bitirdiğinde yine işaretleyebilirsin';
   }
   /* Kitap ödevi: 'Kitap adı · sayfa 34–41' ya da null */
-  function kitapYaz(o) { return o.kitapAd ? o.kitapAd + (o.aralik ? ' · ' + (o.birim === 'sayfa' ? 'sayfa ' : 'test ') + o.aralik : '') : null; }
+  function kitapYaz(o) { return [o.kitapAd, o.aralik ? (o.birim === 'sayfa' ? 'sayfa ' : 'test ') + o.aralik : ''].filter(Boolean).join(' · ') || null; }
   function ayrinti(o) {       // o: odevler kaydı
     var r = [];
     if (o.ders) r.push(ui.rozet(dersAd(o.ders), 'mavi'));
     if (o.konu) r.push(ui.rozet(konuAd(o.konu)));
+    var turAd = o.tur && CM.paylasim.ODEV_TUR[o.tur]; if (turAd && String(o.baslik || '').indexOf(turAd) < 0) r.push(ui.rozet(turAd));      // öğretmenin eski başlığı duruyorsa yeni iş türü burada görünür
     if (o.soru != null) r.push(ui.rozet(o.soru + ' soru'));
     if (o.dk != null) r.push(ui.rozet(T.dkYaz(o.dk)));
     return r.length ? el('div', { class: 'sira od-rozetler' }, r) : null;
   }
+  var gosterim = CM.odevGoster;                                               // paylasim.js: Bugün ekranı ve özetle aynı süzgeç
   function kimden(o) {
     var p = [];
-    if (o.beyan) return o.ogretmen ? 'Gönderen, adını “' + o.ogretmen + '” yazmış' : '';
+    if (o.beyan) return '';                                                  // gönderenin yazdığı ad da serbest yazıdır; hiç gösterilmez
     if (o.ogretmen) p.push(o.ogretmen);
     if (o.sinif) p.push(o.sinif);
     return p.join(' · ');
@@ -101,26 +114,40 @@
     }
     var G = guvenliKayit(bekleyen), k = G.k, eski = odevler().filter(function (o) { return o && o.id === k.id; })[0] || null, varMi = !!eski;
     // Öğretmen ek çalışmayı düzeltip aynı kimlikle yeniden gönderdiyse: ikinci kayıt açılmaz, eldeki kayıt güncellenir (bitti durumu korunur).
-    // Yalnız denetlenebilen alanlar güncellenir; gizlenen alan eldekini silmez. Başlık, masanın kurduğu cümleyse yeniden kurulur; eski başlık korunur.
+    // Yalnız denetlenebilen alanlar güncellenir. Gizlenen ders/konu/kitap eldekiyle AYNIYSA dokunulmaz; öğretmen değiştirdiyse eskisi yeni bilginin yanında
+    // durmaz (yanlış kitaptan çalışılmasın), kayıtta "onceki" olarak saklanır. Başlık öbür alanlardan kurulur: tek başına "değişti" sayılmaz.
+    function yaln(x) { return String(x == null ? '' : x).toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim(); }
+    var degisti = {};                                                        // öğretmenin elle yazdığı, öğrenciye gösterilmeyen yeni değerler
+    if (varMi) {
+      if (G.kitapGizli && eski.kitapAd) { if (yaln(bekleyen.kt) === yaln(eski.kitapAd)) k.kitapAd = eski.kitapAd; else degisti.kitapAd = true; }
+      ['ders', 'konu'].forEach(function (a) {
+        if (k[a] != null || !eski[a] || !G.gizli) return;
+        if (bekleyen[a] ? yaln(bekleyen[a]) === yaln(eski[a]) : !(a === 'ders' ? dersKodMu : konuKodMu)(eski[a])) k[a] = eski[a]; else degisti[a] = true;
+      });
+    }
     var ALANLAR = ['ders', 'konu', 'soru', 'dk', 'sonTarih', 'kitapAd', 'aralik', 'birim', 'tur'].filter(function (a) {
-      return !(G.gizli && (a === 'ders' || a === 'konu') && k[a] == null) && !(G.kitapGizli && (a === 'kitapAd' || a === 'aralik' || a === 'birim')) && !(a === 'tur' && !k.tur);
+      return !(G.gizli && (a === 'ders' || a === 'konu') && k[a] == null && !degisti[a]) && !(G.kitapGizli && a === 'kitapAd' && !k.kitapAd && !degisti.kitapAd) && !(G.aralikGizli && a === 'aralik') && !(a === 'tur' && !k.tur && !k.turYok);
     });
-    if (varMi && eski.beyan) {
+    function deger(o, a) { var v = o[a]; if (a === 'tur' && !v && !o.turYok) v = CM.paylasim.odevEskiTur(o.baslik); if (a === 'aralik' && v) v = CM.adKural.aralikAd(v) || v; if (a === 'birim' && !CM.adKural.aralikAd(o.aralik)) v = null; return a === 'kitapAd' ? yaln(v) : v == null ? '' : String(v); }
+    var farklar = varMi ? ALANLAR.filter(function (a) { return degisti[a] || deger(eski, a) !== deger(k, a); }) : [], degisen = farklar.length > 0;
+    if (varMi) {
       // Gelen hâlde olmayan bilgi (ör. ne yapılacağı) elde kalır; cümle de kalan bilgiyle birlikte kurulur ki başlık ile kayıt birbirini tutsun.
       var yeniHal = Object.assign({}, eski); ALANLAR.forEach(function (a) { yeniHal[a] = k[a]; });
-      k.baslik = CM.paylasim.odevCumle(yeniHal, { ders: yeniHal.ders ? dersAd(yeniHal.ders) : '', konu: yeniHal.konu ? konuAd(yeniHal.konu) : '' });
-      ALANLAR.push('baslik');
+      if (!yeniHal.tur && !k.turYok) yeniHal.tur = CM.paylasim.odevEskiTur(eski.baslik);
+      yeniHal = CM.odevGoster(yeniHal);
+      k.baslik = eski.beyan || CM.paylasim.odevEskiTur(eski.baslik) ? CM.paylasim.odevCumle(Object.assign({}, yeniHal, { kitapAd: yeniHal.kitapAd || G.kitapGizli }), { ders: dersKodMu(yeniHal.ders) ? dersAd(yeniHal.ders) : '', konu: konuKodMu(yeniHal.konu) ? konuAd(yeniHal.konu) : '' }) : CM.odevGoster(eski).baslik;
     }
-    var degisen = varMi && ALANLAR.some(function (a) { return (eski[a] == null ? '' : String(eski[a])) !== (k[a] == null ? '' : String(k[a])); });
     kart.appendChild(el('div', { class: 'yigin sik' }, ui.etiket(degisen ? 'Bu ek çalışmanın yeni hâli geldi' : 'Ek çalışma geldi'), el('h2', { class: 'kart-baslik', tabindex: '-1', 'data-od-odak': '' }, k.baslik)));
     var bilgiler = [];
     function satir(ad, deger) { if (deger != null && deger !== '') bilgiler.push(el('div', { class: 'od-bilgi' }, el('span', { class: 'ikincil' }, ad), el('span', String(deger)))); }
-    satir('Ders', dersAd(k.ders)); satir('Konu', konuAd(k.konu));
-    satir('Kitap', kitapYaz(k)); satir('Soru sayısı', k.soru); satir('Süre', k.dk != null ? T.dkYaz(k.dk) : null);
+    var kG = CM.odevGoster(Object.assign({}, k, { beyan: false }));            // eldeki eski kayıttan gelen yazı da listedeki süzgeçten geçer
+    satir('Ders', dersAd(kG.ders)); satir('Konu', konuAd(kG.konu));
+    satir('Kitap', kitapYaz(kG)); satir('Soru sayısı', k.soru); satir('Süre', k.dk != null ? T.dkYaz(k.dk) : null);
     satir('Son gün', k.sonTarih ? T.trTarih(k.sonTarih, { yil: true, gun: true }) : null);
     if (bilgiler.length) kart.appendChild(el('div', { class: 'od-bilgiler' }, bilgiler));
-    kart.appendChild(ui.kutu('ipucu', 'Bunu kim gönderdi?', (k.ogretmen ? 'Gönderen, adını “' + k.ogretmen + '” yazmış. Gerçekten o mu, biz bilemeyiz. ' : 'Gönderenin kim olduğunu biz bilemeyiz. ') + 'Karekodu derste öğretmenin gösterdiyse alabilirsin. Tanımadığın biri gönderdiyse “Alma”ya bas ve velinle konuş.'));
-    if (G.gizli || G.kitapGizli) kart.appendChild(el('p', { class: 'ikincil' }, G.kitapGizli ? 'Kitap adı güvenliğin için gösterilmedi. Hangi kitap olduğunu öğretmenine derste sor.' : 'Gönderenin kendi yazdığı ders ya da konu, güvenliğin için gösterilmez. Ne çalışacağını öğretmenine derste sorabilirsin.'));
+    kart.appendChild(ui.kutu('ipucu', 'Bunu kim gönderdi?', 'Gönderenin kim olduğunu biz bilemeyiz. ' + 'Karekodu derste öğretmenin gösterdiyse alabilirsin. ' + (varMi && !degisen ? '' : 'Tanımadığın biri gönderdiyse ' + (degisen ? '“Eskisi kalsın”a' : '“Alma”ya') + ' bas ve velinle konuş.')));
+    var gz = [G.baslikGizli ? 'başlık' : '', G.gizli ? 'ders ya da konu' : '', G.kitapGizli ? 'kitap adı' : '', G.aralikGizli ? 'sayfa/test bilgisi' : ''].filter(Boolean);
+    if (gz.length) kart.appendChild(el('p', { class: 'ikincil' }, 'Gönderenin yazdığı ' + gz.join(', ') + ' güvenliğin için gösterilmedi. Ne çalışacağını öğretmenine derste sor.'));
     var profil = V.al('profil', {}) || {};
     if (bekleyen.pr && profil.program && bekleyen.pr !== profil.program) {
       var pr = null;
@@ -137,14 +164,14 @@
         if (a === 'dk') return T.dkYaz(v); if (a === 'sonTarih') return T.gecerli(v) ? T.trTarih(v, { gun: true }) : String(v);
         return String(v);
       };
-      var farklar = ALANLAR.filter(function (a) { return (eski[a] == null ? '' : String(eski[a])) !== (k[a] == null ? '' : String(k[a])); });
+      var eskiG = CM.odevGoster(eski), ELLE = { kitapAd: 'değişti; adını öğretmenine derste sor', konu: 'değişti; öğretmenine derste sor', ders: 'değişti; öğretmenine derste sor' };
       kart.appendChild(el('div', { class: 'yigin sik' }, el('p', el('b', 'Değişenler')),
-        el('ul', { class: 'madde-liste' }, farklar.map(function (a) { return el('li', el('span', AD[a] + ': ' + yazim(a, eski[a]) + ' → ' + yazim(a, k[a]))); }))));
+        el('ul', { class: 'madde-liste' }, farklar.map(function (a) { return el('li', el('span', AD[a] + ': ' + (eski[a] && !eskiG[a] ? 'gösterilmeyen yazı' : a === 'tur' ? yazim(a, deger(eski, a)) : yazim(a, eskiG[a])) + ' → ' + (degisti[a] ? ELLE[a] : yazim(a, k[a])))); }))));
       kart.appendChild(el('p', { class: 'ikincil' }, 'Bu ek çalışma masanda var; bazı bilgileri değişmiş. Güncellersen yukarıdakiler geçerli olur' + (eski.bitti ? '; “bitti” işaretin yerinde kalır.' : '.')));
       kart.appendChild(el('div', { class: 'dugmeler' },
         ui.dugme('Ek çalışmayı güncelle', { tur: 'ana', simge: 'tik', tikla: function () {
           V.degistir('odevler', function (L) {
-            L.forEach(function (o) { if (o && o.id === k.id) { ALANLAR.forEach(function (a) { if (k[a] === undefined) delete o[a]; else o[a] = k[a]; }); o.guncellendi = T.bugun(); } });
+            L.forEach(function (o) { if (o && o.id === k.id) { ALANLAR.forEach(function (a) { if (degisti[a]) { o.onceki = o.onceki || {}; o.onceki[a] = o[a]; } if (k[a] == null && (degisti[a] || k[a] === undefined)) delete o[a]; else o[a] = k[a]; }); if (k.turYok) o.turYok = true; else if (k.tur) delete o.turYok; if (eski.beyan || CM.paylasim.odevEskiTur(o.baslik)) { if (!eski.beyan) { o.onceki = o.onceki || {}; o.onceki.baslik = o.baslik; } o.baslik = k.baslik; } o.guncellendi = T.bugun(); } });
           }, []).then(function () { bekleyen = null; ui.bildir('Ek çalışma güncellendi.'); yenile(); });
         } }),
         ui.dugme('Eskisi kalsın', { tur: 'sade', tikla: function () { bekleyen = null; yenile(); } })));
@@ -186,7 +213,7 @@
   function takildim(o) {
     var mevcut = o.takildi && typeof o.takildi === 'object' ? notTemizle(o.takildi.not) : '';
     var not = ui.metinAlani({ satir: 3, en: NOT_EN, deger: mevcut, yer: 'ör. 4. soruda hangi formülü kullanacağımı bilemedim' });
-    var say = el('p', { class: 'ikincil', 'aria-live': 'polite' }, mevcut.length + ' / ' + NOT_EN), notHata = el('p', { class: 'kk-hata', role: 'alert' });
+    var say = el('p', { class: 'ikincil', 'aria-live': 'polite' }, mevcut.length + ' / ' + NOT_EN), notHata = el('p', { class: 'kk-hata', role: 'alert' }), soruldu = '';
     not.addEventListener('input', function () { say.textContent = not.value.length + ' / ' + NOT_EN; });
     ui.pencere({
       baslik: 'Takıldım', genis: false,
@@ -196,7 +223,9 @@
         ui.bilgi(ui.neden('Adını, telefonunu, adresini yazma. Not yalnız sen özet paylaşınca öğretmenine gider.', 'Veline gitmesi senin seçimindir.', { ad: 'Veli?' }), 'uyari')
       ],
       eylemler: [{ ad: 'Vazgeç' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
-        if (CM.adKural.iletisimVar(not.value)) { notHata.textContent = 'Notta telefon numarasına, hesaba ya da bağlantıya benzer bir şey var. Onu silip yalnız soruyu yaz.'; not.focus(); return false; }
+        var b = CM.adKural.iletisimBul(not.value), tak = b ? (b.parca.length > 40 ? b.parca.slice(0, 39) + '…' : b.parca) : '';
+        if (b && b.kesin) { notHata.textContent = 'Notundaki “' + tak + '” bir telefon numarasına, hesaba ya da bağlantıya benziyor. Onu silip yalnız soruyu yaz.'; not.focus(); return false; }
+        if (b && soruldu !== b.parca) { soruldu = b.parca; notHata.textContent = '“' + tak + '” bir numara ya da hesap adıysa sil. Soruyla ilgiliyse yeniden Kaydet’e bas.'; not.focus(); return false; }
         return takildiKaydet(o, { not: notTemizle(not.value), tarih: T.bugun() }).then(function () { yenile(); ui.bildir('Takıldığın kaydedildi. Öğretmenine, ona özet gönderdiğinde ulaşır.'); });
       } }]
     });
@@ -217,12 +246,13 @@
       } });
     });
   }
-  function oge(o) {
-    var biten = !!o.bitti, alt = kimden(o);
+  function oge(ham) {
+    var o = gosterim(ham), biten = !!o.bitti, alt = kimden(o);
     var govde = el('div', { class: 'yigin sik od-govde' },
       el('h3', { class: 'od-baslik' }, o.baslik || 'Ek çalışma'),
       alt ? el('p', { class: 'ikincil' }, alt) : null,
-      o.kitapAd ? el('p', { class: 'od-kitap' }, ui.simge('kitap', { boyut: 20 }), el('span', 'Kitap: ' + kitapYaz(o))) : null,
+      kitapYaz(o) ? el('p', { class: 'od-kitap' }, ui.simge('kitap', { boyut: 20 }), el('span', (o.kitapAd ? 'Kitap: ' : 'Kitapta: ') + kitapYaz(o))) : null,
+      o.suzuldu ? el('p', { class: 'ikincil' }, 'Bir bölümü güvenliğin için gösterilmiyor. Ne çalışacağını öğretmenine derste sorabilirsin.') : null,
       ayrinti(o));
     var kitabim = o.kitapAd && CM.kaynak && CM.kaynak.adIlerleme ? CM.kaynak.adIlerleme(o.kitapAd) : null;
     if (kitabim) govde.appendChild(el('p', { class: 'ikincil' }, 'Kitaplarında: ' + kitabim));
@@ -242,7 +272,7 @@
     if (o.ders && dersKodMu(o.ders) && CM.ekran.var('test')) dugmeler.appendChild(ui.dugme('Test sonucunu gir', { tur: 'ikinci', tikla: function () { CM.ekran.git('test', { ders: o.ders, konu: o.konu && CM.sinav.konu(o.konu) ? o.konu : null }); } }));
     if (!biten && o.kitapAd && !kitabim && CM.kaynak && CM.kaynak.ekle) dugmeler.appendChild(ui.dugme('Kitaplarıma ekle', { tur: 'sade', tikla: function () { CM.kaynak.ekle({ ad: o.kitapAd, ders: dersKodMu(o.ders) ? o.ders : '', birim: o.birim }); } }));
     if (biten) dugmeler.appendChild(ui.dugme('Bitmedi yap', { tur: 'sade', tikla: function () { isaretle(o, false); } }));
-    dugmeler.appendChild(ui.dugme('', { tur: 'sade', simge: 'cop', sinif: 'simgeli', etiket: (o.baslik || 'Ek çalışma') + ' ek çalışmasını sil', tikla: function () { sil(o); } }));
+    dugmeler.appendChild(ui.dugme('', { tur: 'sade', simge: 'cop', sinif: 'simgeli', etiket: (o.baslik || 'Ek çalışma') + ' ek çalışmasını sil', tikla: function () { sil(ham); } }));
     return el('article', { class: 'od-oge' + (biten ? ' biten' : '') }, govde, dugmeler);
   }
 

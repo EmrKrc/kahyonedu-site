@@ -78,7 +78,7 @@
     altKonu: function (id) {
       if (!altVeri) return null;
       if (!onbellek.alt) {
-        var m = {};
+        var m = Object.create(null);
         Object.keys(altVeri.dersler).forEach(function (dk) {
           var d = altVeri.dersler[dk], an = d && d.ana || {}, dad = (konuVeri && konuVeri.dersler[dk] && konuVeri.dersler[dk].ad) || dk;
           Object.keys(an).forEach(function (a) { (an[a] || []).forEach(function (g) { (g.konular || []).forEach(function (x) { m[x[0]] = { id: x[0], ad: x[1], ders: dk, dersAd: dad, unite: 'Çalışma alt konuları', ana: a, alt: true }; }); }); });
@@ -276,7 +276,7 @@
     /* Konu kimliğinden konu: {id, ad, ders, dersAd, unite} ya da null (bütün derslerde aranır). */
     konu: function (id) {
       if (!onbellek.konu) {
-        var m = {};
+        var m = Object.create(null);                      // düz nesne "constructor" gibi adlara da değer döndürür
         if (konuVeri) Object.keys(konuVeri.dersler).forEach(function (dk) {
           var d = konuVeri.dersler[dk];
           (d.uniteler || []).forEach(function (u) { (u.konular || []).forEach(function (k) { m[k.id] = { id: k.id, ad: k.ad, ders: dk, dersAd: d.ad, unite: u.ad }; }); });

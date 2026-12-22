@@ -277,6 +277,8 @@
   /* bildir('Kaydedildi') · bildir('Silindi', {geriAl: fn}) · {sure: ms, eylem:{ad, tikla}} */
   function bildir(metin, s) {
     s = s || {};
+    // Cihazda yer yokken kayıt yazılamaz; ardından gelen "kaydedildi" bildirimi uyarının yerine geçemez (22.12).
+    var h = CM.veri && CM.veri.sonHata; if (h && s.tur !== 'uyari' && Date.now() - h.zaman < 400) return { kapat: function () {} };      // başarısız yazımın bildirimi en çok 90 ms sonra gelir; sonraki işler etkilenmez
     var kap = document.getElementById('cmSerit');
     if (!kap) { kap = el('div', { id: 'cmSerit', class: 'serit-kap', role: 'status', 'aria-live': 'polite' }); document.body.appendChild(kap); }
     // Açık bir pencere varsa şerit onun içinde görünür (dialog üst katmandadır).

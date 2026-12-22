@@ -2,7 +2,7 @@
    Sunucu yok: çocuk kendi uygulamasında "Paylaş → Velime" ile bağlantı üretir; veli bu sayfada açar (#p=<kod>).
    Özet çözülür, şema denetiminden geçer (CM.paylasim.coz), veli isterse cihazına kaydeder; # parçası hemen silinir.
    Koleksiyonlar (yalnız bunlar okunur/yazılır; öğrenci koleksiyonları bu sayfada GÖSTERİLMEZ):
-     veli_ogrenciler [{kimlik, takmaAd, program, etiket, ozetler:[özet v1 … son 12 hafta], not, bekliyor?}]
+     veli_ogrenciler [{kimlik, takmaAd, program, etiket, ozetler:[özet v1 … son iki yıl], not, bekliyor?}]
                      bekliyor:true → velinin kendi açtığı, henüz özet bağlanmamış kart (kimlik yerel 'y…'); ilk özet bağlanınca kimlik özetin k değeri olur.
                      eski:[k…] → çocuk masasında "Kimliği yenile" dediyse velinin aynı karta bağladığı önceki kimlikler.
      veli_ayar       {secili, tema, renk, hitap, hatirlatmaSaat, oneriler:[{kimlik, tarih, zaman}]}
@@ -14,7 +14,7 @@
   var CM = window.CM, ui = CM.ui, el = ui.el, V = CM.veri, T = ui.tarih, P = CM.paylasim, OC = CM.ozetCiz;
 
   var DURUST = 'Bu sayfa, çocuğunuzun gönderdiği paylaşım bağlantısıyla özeti gösterir; yeni haftayı görmek için yeni bir bağlantı gerekir.';
-  var EN_COK_OZET = 12;
+  var EN_COK_OZET = 104;                                                       // iki yıl: 12 haftadan sonra eski hafta sessizce siliniyordu (22.12)
   var kap, baslikEl;
   var gelen = null;         // {ozet, ogretmenIcin} — açılan ama henüz kaydedilmemiş özet
   var gelenHata = null;
@@ -65,7 +65,7 @@
   }
   /* hedef: velinin eşleştirme sorusunda seçtiği kartın kimliği. Özet bekleyen kart doğrudan bağlanır; dolu kart seçildiyse
      (çocuk masasının kimliğini yenilemiş) kartın kimliği yenisiyle değişir, eskisi `eski` listesinde kalır. Seçim yoksa yeni kart açılır. */
-  function ozetIsle(L, ozet, hedef) {
+  function ozetIsle(L, ozet, hedef, yedekten) {
     var c = kartBul(L, ozet.k), i, sonuc = 'yeni';
     if (!c && hedef) {
       for (i = 0; i < L.length; i++) if (L[i] && L[i].kimlik === hedef) c = L[i];
@@ -83,7 +83,8 @@
     if (ayniHafta.length) { sonuc = 'guncel'; c.ozetler = c.ozetler.filter(function (o) { return !o || o.hb !== ozet.hb; }); }
     c.ozetler.push(ozet);
     c.ozetler.sort(function (a, b) { return utMs(a) - utMs(b); });
-    if (c.ozetler.length > EN_COK_OZET) c.ozetler.splice(0, c.ozetler.length - EN_COK_OZET);
+    ozetIsle.dusen = null;
+    if (!yedekten && sonuc === 'yeni' && c.ozetler.length > EN_COK_OZET) { ozetIsle.dusen = c.ozetler.shift(); if (ozetIsle.dusen === ozet) { ozetIsle.dusen = null; return 'sigmadi'; } }   // yalnız YENİ hafta eklenince; yedekte sınır işlemez
     var son = c.ozetler[c.ozetler.length - 1];
     if (son.a) c.takmaAd = son.a;
     if (son.pr) c.program = son.pr;
@@ -136,10 +137,10 @@
   }
   function gelenKaydet() {
     var ozet = gelen.ozet, sonuc = 'yeni', hedef = gelenHedef && gelenHedef !== '+yeni' ? gelenHedef : null;
-    var kimlik = ozet.k, onceki = null;   // onceki: dolu karta bağlandıysa kartın bağlamadan önceki hâli (geri al için)
+    var kimlik = ozet.k, onceki = null, cikan = null;   // onceki: dolu karta bağlandıysa kartın bağlamadan önceki hâli (geri al için)
     return degistir('veli_ogrenciler', function (L) {
       if (hedef && !kartBul(L, ozet.k)) L.forEach(function (x) { if (x && x.kimlik === hedef && Array.isArray(x.ozetler) && x.ozetler.length) onceki = JSON.parse(JSON.stringify(x)); });
-      sonuc = ozetIsle(L, ozet, hedef); var c = kartBul(L, ozet.k); if (c) kimlik = c.kimlik;
+      ozetIsle.dusen = null; sonuc = ozetIsle(L, ozet, hedef); cikan = ozetIsle.dusen; var c = kartBul(L, ozet.k); if (c) kimlik = c.kimlik;
     }).then(function () {
       return ayarKoy('secili', kimlik);
     }).then(function () {
@@ -152,8 +153,8 @@
             .then(function () { gelen = { ozet: ozet, ogretmenIcin: ozet.kime !== 'v' }; gelenHata = null; gelenHedef = null; odakIste = '[data-vl-odak]'; ciz(); window.scrollTo(0, 0); });
         }) });
       } else {
-        ui.bildir(sonuc === 'ayni' ? 'Bu özet zaten kayıtlıydı.' : sonuc === 'eski' ? 'Bu haftanın daha yeni bir özeti zaten kayıtlı; o gösteriliyor.'
-          : sonuc === 'guncel' ? 'Bu haftanın özeti yenisiyle değiştirildi.' : 'Özet bu cihaza kaydedildi.');
+        ui.bildir(sonuc === 'sigmadi' ? 'Bu özet, kayıtlı iki yıldan daha eski; eklenmedi.' : sonuc === 'ayni' ? 'Bu özet zaten kayıtlıydı.' : sonuc === 'eski' ? 'Bu haftanın daha yeni bir özeti zaten kayıtlı; o gösteriliyor.'
+          : sonuc === 'guncel' ? 'Bu haftanın özeti yenisiyle değiştirildi.' : 'Özet bu cihaza kaydedildi.' + (cikan ? ' İki yıldan eski bir hafta (' + T.trTarih(cikan.hb, { yil: true }) + ') listeden çıktı.' : ''));
       }
       ciz(); window.scrollTo(0, 0);
     });
@@ -565,13 +566,13 @@
     // Dar kartta (PC yan sütunu, telefon) yana taşmasın: kısa hafta adı (14–20 Ara), kısa başlıklar, bölünmeyen süre.
     function kisaHafta(hb) { var son = T.ekle(hb, 6), a = T.cozumle(hb), b = T.cozumle(son); return a.getMonth() === b.getMonth() ? a.getDate() + '–' + T.trTarih(son, { kisa: true }) : T.trTarih(hb, { kisa: true }) + ' – ' + T.trTarih(son, { kisa: true }); }
     var t = ui.tablo({ baslik: 'Kayıtlı haftalar: çalışılan gün ve toplam süre', basliklar: ['Hafta', { ad: 'Gün', sayi: true }, { ad: 'Süre', sayi: true }],
-      satirlar: L.slice().reverse().map(function (o) {
+      satirlar: L.slice(-12).reverse().map(function (o) {
         var top = OC.toplamDk(o);
         return [[el('span', { class: 'vl-tek' }, kisaHafta(o.hb)), top !== null && yarim(o) ? [' ', el('span', { class: 'vl-tek ikincil' }, '(hafta bitmeden)')] : null], top === null ? 'paylaşılmadı' : String(o.sr != null ? o.sr : o.g.filter(function (x) { return x > 0; }).length), top === null ? 'paylaşılmadı' : el('span', { class: 'vl-tek' }, T.dkYaz(top))];
       }) });
     t.firstChild.classList.add('yigilir');
     kart.appendChild(t);
-    kart.appendChild(el('p', { class: 'ikincil' }, 'Bir haftalık iniş çıkış olağandır; birkaç haftanın yönü daha çok şey söyler. Bu cihazda en çok ' + EN_COK_OZET + ' hafta saklanır.'));
+    kart.appendChild(el('p', { class: 'ikincil' }, 'Bir haftalık iniş çıkış olağandır; birkaç haftanın yönü daha çok şey söyler.' + (L.length > 12 ? ' Tabloda son 12 hafta var; kayıtlı ' + L.length + ' haftanın hepsi bu cihazda ve yedeğinizde durur.' : ' Haftalar bu cihazda iki yıl saklanır.')));
     return kart;
   }
   function rehberKart() {
@@ -835,8 +836,8 @@
   function yedekYukle() {
     ui.dosyaSec({ kabul: '.json,application/json' }).then(function (d) {
       if (!d) return;
-      var n, gelenler, eklenen = 0, kart = 0, hitap = '';
-      if (typeof d.metin !== 'string' || d.metin.length > 5000000) { ui.bildir('Bu dosya çok büyük; bir veli yedeği olmayabilir.', { tur: 'uyari', sure: 0 }); return; }
+      var n, gelenler, eklenen = 0, kart = 0, hitap = '', yerYok = false;
+      if (typeof d.metin !== 'string' || d.metin.length > 20000000) { ui.bildir('Bu dosya çok büyük; bir veli yedeği olmayabilir.', { tur: 'uyari', sure: 0 }); return; }
       try { n = JSON.parse(d.metin); } catch (e) { n = null; }
       if (n && n.veri && typeof n.veri === 'object' && !n.veri.veli_ogrenciler) {   // başka rolün yedeği: anlaşılır söylenir, hiçbir şey alınmaz
         if (Array.isArray(n.veri.ogr_siniflar)) { ui.bildir('Bu bir öğretmen yedeği. Öğretmen ekranından yüklenir; veli sayfasına yüklenmez.', { tur: 'uyari', sure: 0 }); return; }
@@ -858,6 +859,7 @@
       return ui.onayla({ siz: true, baslik: 'Yedek geri yüklensin mi?', evet: 'Geri yükle', hayir: 'Vazgeç',
         metin: 'Yedekte ' + gecerliKart + ' çocuk kartı var' + tarihYazi + '. Bu cihazdaki kayıtlarla birleştirilir; hiçbiri silinmez.' }).then(function (evet) {
       if (!evet) return null;
+      var oncekiKart = JSON.parse(JSON.stringify(V.al('veli_ogrenciler', []) || [])), oncekiAyar = JSON.parse(JSON.stringify(V.al('veli_ayar', {}) || {}));
       return V.degistir('veli_ogrenciler', function (L) {
         gelenler.forEach(function (c) {
           if (!c || !Array.isArray(c.ozetler) || typeof c.kimlik !== 'string' || !D_KIMLIK.test(c.kimlik)) return;
@@ -873,7 +875,7 @@
             var o;
             try { o = P.dogrula(ham); } catch (e) { return; }
             if (o.tip !== 'ozet' || (o.k !== c.kimlik && eski.indexOf(o.k) < 0)) return;
-            var r = ozetIsle(L, o);
+            var r = ozetIsle(L, o, undefined, true);
             if (r === 'yeni' || r === 'guncel') eklenen++;
           });
           /* Yalnız bu çağrıda geçici açılmış boş kart atılır; bu cihazda zaten var olan kart (notlu, adı değişmiş, bekleyen, özetsiz bile) ASLA silinmez. */
@@ -890,17 +892,24 @@
             if (typeof c.not === 'string' && c.not && !x.not) x.not = c.not.slice(0, 4000);
           });
         });
-      }, []).then(function () {
+      }, []).then(function (yazildi) {
+        if (yazildi === false && V.kalici) return V.koy('veli_ogrenciler', oncekiKart.length ? oncekiKart : undefined).then(function () { yerYok = true; });
         swKur();
         return V.degistir('veli_ayar', function (a) { ayarBirlestir(a, ga, hitap); }, {}).then(temaUygula);
       }).then(function () {
         ciz();
-        ui.bildir(eklenen || kart ? 'Yedekten ' + [eklenen ? eklenen + ' haftalık özet' : '', kart ? kart + ' çocuk kartı' : ''].filter(Boolean).join(' ve ') + ' eklendi.' : 'Yedekte bu cihazda olmayan veli kaydı bulunamadı.');
+        if (yerYok) { ui.bildir('Yedek kaydedilemedi: cihazda yer kalmadı. Kayıtlarınız değişmedi; yedek dosyanızı silmeyin.', { tur: 'uyari', sure: 0 }); return; }
+        if (!eklenen && !kart) { ui.bildir('Yedekte bu cihazda olmayan veli kaydı bulunamadı.'); return; }
+        var sonraKart = JSON.parse(JSON.stringify(V.al('veli_ogrenciler', []) || [])), sonraAyar = JSON.parse(JSON.stringify(V.al('veli_ayar', {}) || {}));
+        ui.bildir('Yedekten ' + [eklenen ? eklenen + ' haftalık özet' : '', kart ? kart + ' çocuk kartı' : ''].filter(Boolean).join(' ve ') + ' eklendi.', { sure: 0, geriAl: geri(function () {
+          V.degistir('veli_ogrenciler', function (L) { return V.farkiCikar(L, sonraKart, oncekiKart); }, []).then(function () { return V.degistir('veli_ayar', function (a) { return V.farkiCikar(a, sonraAyar, oncekiAyar); }, {}); }).then(function () { temaUygula(); ciz(); ui.bildir('Yedekten gelenler çıkarıldı; sonradan yaptıklarınız duruyor.'); });
+        }) });
       });
       });
     }, function (e) { ui.bildir(e && /büyük/i.test(e.message || '') ? 'Bu dosya çok büyük (en çok 20 MB); bir veli yedeği olamaz.' : 'Dosya okunamadı.', { tur: 'uyari' }); });
   }
-  function tumunuSil() { return Promise.all([V.koy('veli_ogrenciler', undefined), V.koy('veli_ayar', undefined)]); }
+  function tumunuSil() { ['veliSonYedek', 'veliIlkOzet', 'veliYedekErtele'].forEach(function (k) { V.ic(k, null); });   // eski yedek tarihi yeni kayıtları yedekli göstermesin
+    return Promise.all([V.koy('veli_ogrenciler', undefined), V.koy('veli_ayar', undefined)]); }
   function hepsiniSil() {
     ui.onayla({ siz: true, baslik: 'Bütün veli kayıtları silinsin mi?', metin: 'Bu cihazdaki bütün çocuk kartları, kayıtlı özetler, hazırladığınız öneriler ve veli ayarları silinir. Bu işlem geri alınamaz; önce yedek indirebilirsiniz.', evet: 'Hepsini sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (evet) {
       if (!evet) return;
@@ -1061,8 +1070,9 @@
   function yaziliyor() { var a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
 
   function kilitliMi() { return !!kilit && kilit.kilitliMi(); }
-  CM.otoEngel = function () { return !!gelen || !!ornek; };     // kaydedilmemiş özet ya da örnek gezisi varken sayfa kendiliğinden yenilenmez
+  CM.otoEngel = function () { return !!gelen || !!ornek || !!V.sonHata; };     // kaydedilmemiş özet ya da örnek gezisi varken sayfa kendiliğinden yenilenmez
   function basla() {
+    CM.olay.dinle('veri-hata', function (h) { ui.bildir((h.kota ? 'Cihazda yer kalmadı; son değişikliğiniz saklanamadı.' : 'Son değişikliğiniz saklanamadı.') + ' Sayfayı kapatmadan Ayarlar’dan yedek alın' + (h.kota ? ', sonra yer açın.' : '.'), { tur: 'uyari', sure: 0 }); });
     kap = document.getElementById('vlKap'); baslikEl = document.getElementById('vlBaslik');
     if (!kap || !baslikEl) return;
     if (CM.ekranKilit && V.kisi && V.kisi.veliKilit) {

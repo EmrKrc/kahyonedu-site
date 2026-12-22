@@ -191,12 +191,20 @@
     ['odevler', 'ek çalışma'], ['ozelKonular', 'kendi konun'], ['disDersler', 'ders'], ['disDersNot', 'ders notu'], ['hocayaSor', 'soru'], ['kurallar', 'kural'], ['mektuplar', 'mektup'], ['kapsul', 'kapsül'], ['plan', 'günün planı'], ['paylasimlar', 'paylaşım kaydı']];
   function kayitAdet(v) { return Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).filter(function (k) { var x = v[k]; return Array.isArray(x) ? x.length : x !== null && x !== undefined; }).length : 0; }
   function kayitSay(veri) { return KAYIT_ADI.map(function (a) { var n = kayitAdet(veri[a[0]]); return n ? n + ' ' + a[1] : null; }).filter(Boolean); }
-  function kayitFarki(once, sonra) { return KAYIT_ADI.map(function (a) { var n = kayitAdet(sonra[a[0]]) - kayitAdet(once[a[0]]); return n > 0 ? n + ' ' + a[1] : null; }).filter(Boolean); }
+  /* Birleşmede iki hâli de saklanan kaydın kopyası "~cXXXXXX" kimliği taşır; "eklendi" sayısına girmez, ayrı söylenir. */
+  function kopyaSay(once, sonra) {
+    if (!Array.isArray(sonra)) return 0;
+    var eski = {}; (Array.isArray(once) ? once : []).forEach(function (x) { if (x) eski[x.id] = 1; });
+    return sonra.filter(function (x) { return x && /~c[a-z0-9]{6}$/.test(String(x.id)) && !eski[x.id]; }).length;
+  }
+  function ikiHal(once, sonra) { return KAYIT_ADI.reduce(function (t, a) { return t + kopyaSay(once[a[0]], sonra[a[0]]); }, 0); }
+  function kayitFarki(once, sonra) { return KAYIT_ADI.map(function (a) { var n = kayitAdet(sonra[a[0]]) - kayitAdet(once[a[0]]) - kopyaSay(once[a[0]], sonra[a[0]]); return n > 0 ? n + ' ' + a[1] : null; }).filter(Boolean); }
   function geriYukle() {
     ui.dosyaSec({ kabul: '.json,application/json' }).then(function (d) {
       if (!d) return;
       var nesne, s;
-      try { nesne = JSON.parse(d.metin); s = V.dogrula(nesne); }
+      try { nesne = JSON.parse(d.metin); s = V.dogrula(nesne);
+        if (!s.yazilan.some(function (k) { return !V.baskasininMi(k); })) throw new Error('Bu dosyada öğrenci kaydı yok. Veli ya da öğretmen yedeği kendi ekranından yüklenir.'); }
       catch (e) { ui.pencere({ baslik: 'Yedek okunamadı', icerik: el('p', e instanceof SyntaxError ? 'Bu dosya bozuk ya da Masadayım yedeği değil.' : trIleti(e, 'Bu dosya Masadayım yedeği olmayabilir.')), eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
       var tarih = s.tarih && T.gecerli(s.tarih.slice(0, 10)) ? T.trTarih(s.tarih.slice(0, 10), { yil: true, gun: true }) : 'bilinmiyor';
       var satirlar = ozetSatirlari(nesne.veri), pa = V.kisi.aktif();
@@ -204,62 +212,79 @@
       var profilNot = !pa ? null : (typeof nesne.profilAd === 'string' && nesne.profilAd !== pa.ad
         ? ui.bilgi('Bu yedek “' + nesne.profilAd + '” profilinden alınmış; şu an “' + pa.ad + '” profilindesin. Devam edersen kayıtlar “' + pa.ad + '” profiline yazılır; diğer profillere dokunulmaz.', 'uyari')
         : ui.bilgi('Yedek yalnız şu an açık olan “' + pa.ad + '” profiline yüklenir; diğer profillere dokunulmaz.'));
-      var onceki = V.disaAktar({ kapsam: 'ogrenci', haric: [] }), burada = kayitSay(onceki.veri), dolu = burada.length > 0;
+      var burada = kayitSay(V.disaAktar({ kapsam: 'ogrenci', haric: [] }).veri), dolu = burada.length > 0, bagli = !!(CM.esitle && CM.esitle.durum && CM.esitle.durum().acik);
       ui.pencere({
         baslik: 'Yedekten geri yükle',
         icerik: [
           profilNot,
           el('p', el('b', 'Yedek tarihi: '), tarih),
           satirlar.length ? el('ul', { class: 'madde-liste' }, satirlar.map(function (m) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', m)); })) : null,
-          dolu ? ui.bilgi(ui.neden('Birleştirirsen bu cihazdaki kayıtların kalır; yedekte olup burada olmayanlar eklenir.', el('div', el('p', 'Aynı not ya da test iki yerde farklıysa ikisi de kalır. Sınav seçimin, ayarların ve aynı konunun işareti bu cihazdaki gibi kalır.'), el('p', 'Fotoğraflar yedeğe girmez: yedekte kaydı olup fotoğrafı bu cihazda olmayan soru fotoğrafsız gelir.'), el('p', 'Aynı tarayıcıda veli ya da öğretmen kaydı varsa onlara dokunulmaz.'))))
-            : ui.bilgi(ui.neden('Bu cihazda henüz çalışma kaydı yok; yedekteki masan olduğu gibi gelir.', 'Fotoğraflar yedeğe girmez: fotoğrafı bu cihazda olmayan soru fotoğrafsız gelir. Aynı tarayıcıda veli ya da öğretmen kaydı varsa onlara dokunulmaz.'))],
-        eylemler: dolu ? [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Yalnız yedek kalsın', tur: 'ikinci', tikla: function () {
-          ui.onayla({ baslik: 'Buradaki kayıtlar çıkarılsın mı?', metin: el('div', { class: 'yigin sik' }, el('p', 'Bu cihazda ' + burada.join(', ') + ' var. Yedekte olmayanlar bu cihazdan çıkar.'), el('p', 'Emin değilsen Vazgeç’e bas ve “Birleştir”i seç.')), evet: 'Yalnız yedek kalsın', hayir: 'Vazgeç', tehlike: true }).then(function (evet) { if (evet) yerineYaz(); });
-        } }, { ad: 'Birleştir', tur: 'ana', tikla: function () { return birlestirYaz(); } }]
-          : [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Geri yükle', tur: 'ana', tikla: function () { return birlestirYaz(); } }]
+          dolu ? ui.bilgi(ui.neden('Birleştirirsen bu cihazdaki kayıtların kalır; yedekte olup burada olmayanlar eklenir.', el('div', el('p', 'Sonradan değiştirdiğin bir not ya da test yedekte eski hâliyle duruyorsa ikisi de kalır; istemediğini silebilirsin. Biten iş bitmiş kalır. Sınav seçimin, ayarların ve aynı konunun işareti bu cihazdaki gibi kalır.'), el('p', 'Soru fotoğraflarının küçük kopyası yedekle gelir; yer sınırına sığmayan fotoğraf yalnız çekildiği cihazda kalır.'), bagli ? el('p', 'Cihazların bağlı olduğu için yedek yalnız birleştirilir. Yalnız yedektekiler kalsın istersen önce Eşitlemeyi kapat.') : null, el('p', 'Aynı tarayıcıda veli ya da öğretmen kaydı varsa onlara dokunulmaz.'))))
+            : ui.bilgi(ui.neden('Bu cihazda henüz çalışma kaydı yok; yedekteki masan olduğu gibi gelir.', 'Soru fotoğraflarının küçük kopyası yedekle gelir; yer sınırına sığmayan fotoğraf yalnız çekildiği cihazda kalır. Aynı tarayıcıda veli ya da öğretmen kaydı varsa onlara dokunulmaz.'))],
+        eylemler: dolu ? [{ ad: 'Vazgeç', tur: 'ikinci' }].concat(bagli ? [] : [{ ad: 'Yalnız yedek kalsın', tur: 'ikinci', tikla: function () {
+          ui.onayla({ baslik: 'Buradaki kayıtlar çıkarılsın mı?', metin: el('div', { class: 'yigin sik' }, el('p', 'Bu cihazda ' + burada.join(', ') + ' var. Yedekte olmayanlar bu cihazdan çıkar.'), el('p', 'Emin değilsen Vazgeç’e bas ve “Birleştir”i seç.')), evet: 'Yalnız yedek kalsın', hayir: 'Vazgeç', tehlike: true }).then(function (evet) { if (evet) yukle(false); });
+        } }], [{ ad: 'Birleştir', tur: 'ana', tikla: function (p) { return yukle(true, p); } }])
+          : [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Geri yükle', tur: 'ana', tikla: function (p) { return yukle(true, p); } }]
       });
-      function bitir(soz, metin, birlesti) {
-        var haricOnce = V.mektupHaric();                         // "Mektuplarımı yedeğe koyma" bu cihazın seçimidir; dosyadaki ayar onu değiştirmesin
-        return soz().then(function () {
+      var VAZGECTI = {};
+      function simdiki() { return V.disaAktar({ kapsam: 'ogrenci', haric: [] }); }
+      function kilit(fn, tabanSil) { return CM.esitle && CM.esitle.yuklemeIci ? CM.esitle.yuklemeIci(fn, tabanSil) : Promise.resolve().then(fn); }
+      function dosya(veri) { return { uygulama: nesne.uygulama, surum: nesne.surum, tarih: nesne.tarih, veri: veri }; }
+      /* Yükleme eşitlemenin kilidi içinde ve O ANKİ kayıtlarla hesaplanır: pencere açıkken yazılan (sayaç, başka sekme, öbür cihaz) hiçbir kayıt düşmez.
+         birles: cihazda çalışma kaydı varsa bu cihaz öncelikli; yoksa (yeni telefon) yedek öncelikli: eski sınav seçimi ve ayarlar geri gelir. */
+      function yukle(birles, p) {
+        var basladi = false, vazgecti = false;                    // eşitleme sürerken beklenir; o arada pencere kapatılırsa hiçbir şey yüklenmez
+        if (p) {
+          p.bitti.then(function () { vazgecti = !basladi; });
+          [].forEach.call(p.alt.querySelectorAll('button'), function (b) { if (b.textContent !== 'Vazgeç') b.disabled = true; });
+          if (CM.esitle && CM.esitle.mesgul && CM.esitle.mesgul()) p.govde.appendChild(el('p', { role: 'status' }, 'Eşitleme bitince yüklenecek. Vazgeçersen yüklenmez.'));
+        }
+        var haricOnce = V.mektupHaric(), once = null, sonra = null, metin = 'Yedek geri yüklendi.';      // "Mektuplarımı yedeğe koyma" bu cihazın seçimidir; dosyadaki ayar onu değiştirmesin
+        return kilit(function () {
+          if (vazgecti) throw VAZGECTI;
+          basladi = true; once = simdiki();
+          var veri = nesne.veri, r, doluSimdi = kayitSay(once.veri).length > 0;
+          if (birles) {
+            r = doluSimdi ? CM.esitle.yedekleBirlestir(once.veri, nesne.veri) : CM.esitle.yedekleBirlestir(nesne.veri, once.veri);
+            if (r.kayip.length) throw new Error('Birleştirilemedi; hiçbir kaydın değişmedi. Yedek dosyanı saklayıp “Sorun bildir”den bize yazabilirsin.');
+            veri = r.veri;
+            var fark = kayitFarki(once.veri, veri), cift = ikiHal(once.veri, veri);
+            if (doluSimdi) metin = (fark.length ? 'Birleştirildi; yedekten ' + fark.join(', ') + ' eklendi.' : 'Birleştirildi; yedekteki kayıtlar bu cihazda zaten vardı.') + (cift ? ' ' + cift + ' kaydın yedekteki hâli farklıydı; ikisi de duruyor.' : '');
+            if ('sayac' in once.veri) veri.sayac = once.veri.sayac; else delete veri.sayac;      // çalışan sayaç bu cihazındır, yedekten başlamaz
+          }
+          return V.iceAktar(dosya(veri), { ustune: true, kapsam: 'ogrenci' });
+        }, true).then(function () {
           return V.mektupHaric() !== haricOnce ? ayarKoy('mektupHaric', haricOnce) : null;
         }).then(function () {
-          if (CM.esitle && CM.esitle.tabaniSifirla) CM.esitle.tabaniSifirla();       // eşitleme açıksa sonraki tur BİRLEŞTİRİR; yedekte olmayan kayıtlar diğer cihazlardan silinmez
-          if (!birlesti) V.ic('sonYedek', s.tarih || new Date().toISOString());
+          if (!birles || !dolu) V.ic('sonYedek', s.tarih || new Date().toISOString());
+          sonra = simdiki();
           CM.ekran.yenile();
-          ui.bildir(metin, { sure: 0, geriAl: geriAl });
-        }, function (e) { ui.bildir(trIleti(e, 'Geri yüklenemedi; bu cihazdaki kayıtların duruyor.'), { tur: 'uyari', sure: 0 }); });
-      }
-      function geriAl() {                                        // yükleme öncesi hâl aynen döner; yedekten gelen kitap/mektup bölümü de çıkar
-        ['kitaplar', 'mektuplar', 'kapsul'].forEach(function (k) { if (!(k in onceki.veri)) onceki.veri[k] = []; });
-        V.iceAktar(onceki, { ustune: true, kapsam: 'ogrenci' }).then(function () {
-          if (CM.esitle && CM.esitle.tabaniSifirla) CM.esitle.tabaniSifirla();
-          CM.ekran.yenile(); ui.bildir('Geri alındı; kayıtların yükleme öncesindeki hâlinde.');
-        }, function (e) { ui.bildir(trIleti(e, 'Geri alınamadı.'), { tur: 'uyari', sure: 0 }); });
-      }
-      function yerineYaz() { return bitir(function () { return V.iceAktar(nesne, { ustune: true, kapsam: 'ogrenci' }); }, 'Yedek geri yüklendi.', false); }
-      /* Cihazda çalışma kaydı varsa bu cihaz öncelikli; yoksa (yeni telefon) yedek öncelikli: eski sınav seçimi ve ayarlar geri gelir. İki yönde de hiçbir kayıt düşmez. */
-      function birlestirYaz() {
-        var r;
-        try { r = dolu ? CM.esitle.yedekleBirlestir(onceki.veri, nesne.veri) : CM.esitle.yedekleBirlestir(nesne.veri, onceki.veri); } catch (e) { r = null; }
-        if (!r || r.kayip.length) { ui.bildir('Birleştirilemedi; hiçbir kaydın değişmedi. Yedek dosyanı saklayıp “Sorun bildir”den bize yazabilirsin.', { tur: 'uyari', sure: 0 }); return; }
-        var fark = kayitFarki(onceki.veri, r.veri);
-        if ('sayac' in onceki.veri) r.veri.sayac = onceki.veri.sayac; else delete r.veri.sayac;   // çalışan sayaç bu cihazındır, yedekten başlamaz
-        return bitir(function () { return V.iceAktar({ uygulama: nesne.uygulama, surum: nesne.surum, tarih: nesne.tarih, veri: r.veri }, { ustune: true, kapsam: 'ogrenci' }); },
-          !dolu ? 'Yedek geri yüklendi.' : fark.length ? 'Birleştirildi; yedekten ' + fark.join(', ') + ' eklendi.' : 'Birleştirildi; yedekteki kayıtlar bu cihazda zaten vardı.', dolu);
+          ui.bildir(metin + (bagli ? ' 10 dakika içinde geri alabilirsin; sonra öbür cihazlarına da gider.' : ''), { sure: 0, geriAl: geriAl });
+        }, function (e) { if (e === VAZGECTI) return; ui.bildir(trIleti(e, 'Geri yüklenemedi; bu cihazdaki kayıtların duruyor.'), { tur: 'uyari', sure: 0 }); });
+        /* Geri al: yalnız yüklemenin getirdiği çıkar, çıkardığı döner. Yüklemeden SONRA yapılan çalışma ve öbür cihazdan gelen kayıt yerinde kalır. */
+        function geriAl() {
+          kilit(function () {
+            var veri = CM.esitle.yuklemeyiGeriAl(once.veri, sonra.veri, simdiki().veri);
+            V.MEKTUP_HARIC.concat('kitaplar').forEach(function (k) { if (!(k in veri)) veri[k] = []; });
+            return V.iceAktar(dosya(veri), { ustune: true, kapsam: 'ogrenci' });
+          }, false).then(function () {
+            CM.ekran.yenile(); ui.bildir('Geri alındı; yedekten gelenler çıkarıldı. Yüklemeden sonra yaptıkların duruyor.');
+          }, function (e) { ui.bildir(trIleti(e, 'Geri alınamadı.'), { tur: 'uyari', sure: 0 }); });
+        }
       }
     }, function (e) { ui.bildir(trIleti(e, 'Dosya okunamadı.'), { tur: 'uyari' }); });
   }
   function hepsiniSil() {
     var p = ui.pencere({
       baslik: 'Tüm verimi sil',
-      icerik: [el('p', 'Bütün kayıtların bu cihazdan silinir. Yedek almadıysan geri getirilemez.'), CM.kayitKoru ? CM.kayitKoru.dosyaUyari() : null, ui.neden(null, el('div', el('p', 'Çalışma süreleri, testler, denemeler, konu işaretleri, notlar ve ayarlar silinir; başka yerde kopyası yoktur.'), el('p', 'Cihazlar arası eşitleme açıksa bu cihazda kapanır; sunucudaki kilitli kopya ve diğer cihazlar yerinde kalır (kopyayı da silmek için önce Eşitlemeyi kapat).'), el('p', 'Silinmeyenler: bu tarayıcıda veli ya da öğretmen ekranı kullanıldıysa oradaki kayıtlar yerinde kalır; onlar kendi ekranlarından silinir.')), { ad: 'Ayrıntı' })],
+      icerik: [el('p', 'Bütün kayıtların bu cihazdan silinir. Yedek almadıysan geri getirilemez.'), CM.kayitKoru ? CM.kayitKoru.dosyaUyari() : null, ui.neden(null, el('div', el('p', 'Çalışma süreleri, testler, denemeler, konu işaretleri, notlar ve ayarlar silinir; başka yerde kopyası yoktur.'), el('p', 'Cihazlar arası eşitleme açıksa bu cihazda kapanır; sunucudaki kilitli kopya ve diğer cihazlar yerinde kalır (kopyayı da silmek için önce Eşitlemeyi kapat).'), el('p', 'Silinmeyenler: profil adın ve şifren kalır; onları silmek için Profiller kartından profili sil. Soru Panosu’na yazdıkların sunucuda kalır; önce oradan sil. Bu tarayıcıda veli ya da öğretmen ekranı kullanıldıysa oradaki kayıtlar da yerinde kalır; onlar kendi ekranlarından silinir.')), { ad: 'Ayrıntı' })],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Önce yedek al', tur: 'ikinci', tikla: function () { yedekAl(); return false; } }, { ad: 'Silmeye devam et', tur: 'tehlike', deger: 'devam' }]
     });
     p.bitti.then(function (v) {
       if (v !== 'devam') return;
       ui.onayla({ baslik: 'Son onay', metin: 'Öğrenci kayıtlarının hepsi kalıcı olarak silinecek; kendi ses ve video dosyaların da. Dosyalar yedeğe girmediği için geri gelmez.', evet: 'Hepsini sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (evet) {
         if (!evet) return;
-        (CM.esitle && CM.esitle.cihazdanKaldir ? CM.esitle.cihazdanKaldir() : Promise.resolve()).then(function () { return V.ogrenciSil(); }).then(function (t) { return CM.zil && CM.zil.izSil ? CM.zil.izSil().then(function () { return t; }) : t; }).then(function () {
+        (CM.esitle && CM.esitle.cihazdanKaldir ? CM.esitle.cihazdanKaldir() : Promise.resolve()).then(function () { return V.ogrenciSil(); }).then(function (t) { return CM.zil && CM.zil.izSil ? CM.zil.izSil(V.kisi.baskaBildirimli()).then(function () { return t; }) : t; }).then(function () {
           try { window.history.replaceState(null, '', window.location.pathname + window.location.search + '#/bugun'); } catch (e) { /* yok say */ }
           window.location.reload();
         });

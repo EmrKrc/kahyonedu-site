@@ -182,7 +182,7 @@
         'Ayarlar › Verin › “Yedek al”a basınca bütün kayıtların tek bir dosya olarak iner.',
         'Dosyayı kaybetmeyeceğin bir yere koy: kendine gönder ya da bulut klasörüne at.',
         'Geri yüklemek için Ayarlar › Verin › “Yedekten geri yükle”ye basıp dosyayı seçersin.',
-        'Cihazında kayıt varsa “Birleştir”i seç: buradaki kayıtların kalır, yedekte olup burada olmayanlar eklenir. Yanlışlıkla yüklersen hemen “Geri al”a bas.',
+        'Cihazında kayıt varsa “Birleştir”i seç: buradaki kayıtların kalır, yedekte olup burada olmayanlar eklenir. Sonradan değiştirdiğin bir notun eski hâli de yedekteyse ikisi de kalır. Yanlışlıkla yüklersen “Geri al”a bas: yalnız yedekten gelenler çıkar, sonra yaptıkların durur.',
         'Birden fazla profil varsa yedek yalnız o anda açık olan profilin kayıtlarını kapsar; her profil kendi yedeğini almalıdır.',
         'Yanlış defterindeki soru fotoğraflarının ve ders programının küçültülmüş kopyası yedeğe de girer; yedekten dönersen fotoğraflar da gelir (yer sınırına sığanlar). Tam boyutlu hâli yalnız çekildiği cihazda kalır.'
       ] },
@@ -218,7 +218,7 @@
       { ad: 'Öğretmeninden gelen ek çalışma', sirali: true, m: [
         'Öğretmenin sınıfta isteğe bağlı bir ek çalışmanın karekodunu gösterir; istersen telefonunun kamerasıyla okutursun.',
         'Ne çalışacağını görürsün: ders, konu, soru sayısı ve son gün. Bağlantıyı kimin hazırladığını biz bilemeyiz; karekodu derste öğretmenin gösterdiyse “Ek çalışmayı masama al”a bas. Tanımadığın biri gönderdiyse “Alma”ya bas ve velinle konuş.',
-        'Aldığın çalışma, menüde Daha › Ek çalışmalar ekranında durur. Gönderenin kendi yazdığı cümleler, güvenliğin için gösterilmez.',
+        'Aldığın çalışma, menüde Daha › Ek çalışmalar ekranında durur. Gönderenin adı ve kendi yazdığı cümleler, güvenliğin için gösterilmez. Kitabın adını yalnız aynı kitap senin kitaplarında da varsa görürsün; sayfa ya da test numarası her zaman görünür.',
         'Bitirince “Bitirdim”e basarsın. Öğretmenin bunu ancak sen bir sonraki özetini paylaşınca görür.',
         'Ek çalışma isteğe bağlıdır; okulun resmî ödevleri okulun kendi kanalından gelir.'
       ] }
@@ -291,7 +291,7 @@
       ] },
       { ad: 'Pazar özeti', m: [
         'Önerdiğimiz düzen: çocuğunuz haftanın özetini Pazar günü paylaşır, birlikte bakarsınız.',
-        'Kaydettiğiniz özetler hafta hafta saklanır (son 12 hafta). Her hafta, çocuğunuzun kendi önceki haftasıyla yan yana görünür; başka çocukla kıyas yoktur.',
+        'Kaydettiğiniz özetler hafta hafta, iki yıl saklanır. Her hafta, çocuğunuzun kendi önceki haftasıyla yan yana görünür; başka çocukla kıyas yoktur.',
         'Sayfa bildirim göndermez. İsterseniz telefonunuzun takvimine her Pazar tekrar eden bir hatırlatma ekleyebilirsiniz.'
       ] },
       { ad: 'Gizlilik', m: [
@@ -319,7 +319,7 @@
       ] },
       { ad: 'Sınıf özeti', m: [
         'Öğrencilerin paylaştığı haftalık özetleri sınıf olarak tek ekranda görürsünüz.',
-        'Öğrenci her hafta yeni bağlantı gönderdikçe haftaları birikir (son 12 hafta).',
+        'Öğrenci her hafta yeni bağlantı gönderdikçe haftaları birikir (iki yıl saklanır).',
         'Öğrenciye kendi verdiğiniz adı ve notunuzu yazabilirsiniz. Bunlar yalnız sizin cihazınızda durur; öğrenciye ya da başka bir yere gönderilmez.',
         'Sınıf tablosunu kopyalayıp hesap tablosuna yapıştırabilirsiniz.'
       ] },
@@ -332,7 +332,7 @@
       ] },
       { ad: 'Ek çalışma önerme ve takibi', sirali: true, m: [
         'Sınıfın içinde “Ek çalışma öner”e basar, listeden seçersiniz: ne yapılacak, ders, konu, soru sayısı, süre ve son tarih. “Öğrencinin ekranı” kutusu, öğrencinin ne göreceğini siz yazarken gösterir.',
-        'Başlık ve kendi yazdığınız ders ya da konu öğrencide görünmez. Bağlantıyı kimin hazırladığını bilemediğimiz için öğrencinin ekranına serbest yazı koymayız; açıklamanızı derste yaparsınız.',
+        'Başlık ve kendi yazdığınız ders ya da konu öğrencide görünmez; kitap adı yalnız öğrencinin kitaplarında aynı ad varsa görünür. Bağlantıyı kimin hazırladığını bilemediğimiz için öğrencinin ekranına serbest yazı koymayız; açıklamanızı derste yaparsınız.',
         'Ekran bir bağlantı ve karekod üretir. Karekodu sınıfta tahtaya yansıtırsınız; isteyen öğrenci okutur. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.',
         'Öğrenci karekodu okutunca çalışma kendi masasındaki Ek çalışmalar ekranına eklenir.',
         'Çalışmanın durumu size öğrencinin bir sonraki özetindeki “ek çalışma durumu” satırıyla döner. Anlık bildirim gelmez.'

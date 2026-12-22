@@ -1326,18 +1326,19 @@
   function sayfaBaslat() {
     var b = document.body && document.body.getAttribute('data-ks');
     if (!b) return;
+    function acma() { if (CM.renk && CM.renk.site) CM.renk.site(false); }                                        // tanıtım açılmıyor: ekran kendi renginde
     try { if (CM.ortam && CM.ortam().kurulu) CM.swKaydet(); } catch (e) { /* yok say */ }   // ana ekrana eklenmişse, daha kayıt yokken de internetsiz açılır
     var anahtar = b === 'veli' ? 'karsilamaVeli' : 'karsilamaOgretmen';
-    if (CM.veri && CM.veri.hizli && CM.veri.hizli.al(anahtar, null)) return;
+    if (CM.veri && CM.veri.hizli && CM.veri.hizli.al(anahtar, null)) { acma(); return; }
     try {
       if (window.sessionStorage.getItem('cm-tanitim-goruldu') === b) {
         window.sessionStorage.removeItem('cm-tanitim-goruldu');
         if (CM.veri && CM.veri.hizli) CM.veri.hizli.koy(anahtar, new Date().toISOString().slice(0, 10));
-        return;
+        acma(); return;
       }
     } catch (e) { /* yok say */ }
     /* Öğrencinin paylaştığı bağlantıyla gelen (#p=…) doğrudan özeti görsün; tanıtım araya girmesin (Hakkında'dan açılabilir). */
-    if (/^#(p=|\/ornek)/.test(window.location.hash || '')) return;   // örnekle gezmeye gelen de doğrudan örneği görsün
+    if (/^#(p=|\/ornek)/.test(window.location.hash || '')) { acma(); return; }   // örnekle gezmeye gelen de doğrudan örneği görsün
     CM.karsilama.ac({ anahtar: anahtar, rol: b, sayfa: b, son: b === 'veli' ? 'Veli sayfası →' : 'Öğretmen ekranı →' });
   }
   /* "Hakkında" düğmeleri: data-ks-hakkinda="rol" */
