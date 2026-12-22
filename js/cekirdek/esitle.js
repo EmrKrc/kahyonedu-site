@@ -486,9 +486,13 @@
   function dbSilTum() {
     return new Promise(function (coz2) {
       var bitti = false; function son() { if (!bitti) { bitti = true; coz2(); } }
+      /* Önce içi boşaltılır: donmuş bir sekme veritabanının silinmesini engellerse bile eski anahtar ve ortak hâl geride kalmaz. */
+      var gecti = false; function sonra() { if (gecti) return; gecti = true;
       var p = dbSoz; dbSoz = null;
       function sil() { try { var i = g.indexedDB.deleteDatabase(CM.veri.esitleDbAd()); i.onsuccess = i.onerror = i.onblocked = son; setTimeout(son, 3000); } catch (e) { son(); } }
       if (p) p.then(function (d) { try { d.close(); } catch (e) { /* yok say */ } sil(); }, sil); else sil();
+      }
+      idb('readwrite', function (o) { o.clear(); }).then(sonra, sonra); setTimeout(sonra, 3000);
     });
   }
   function durumOku() { return dbOku('durum').then(function (d) { return d && typeof d === 'object' && typeof d.sir === 'string' ? d : null; }, function () { return null; }); }
@@ -530,7 +534,8 @@
 
   /* ------------------------------------------------------------------ yerel anlık görüntü ------------------------------------------------------------------ */
   function yerelTopla() {
-    var tum = CM.veri.disaAktar({ kapsam: 'ogrenci' }).veri, K = koleksiyonlar(), s = {};
+    /* haric: [] şart (22.12): "Mektuplarımı yedeğe koyma" yalnız yedek DOSYASINI ilgilendirir. Verilmezse mektuplar burada yok görünür, eşitleme onları silinmiş sayar. */
+    var tum = CM.veri.disaAktar({ kapsam: 'ogrenci', haric: [] }).veri, K = koleksiyonlar(), s = {};
     K.hepsi.forEach(function (ad) {
       var v = tum[ad];
       if (K.dizi.indexOf(ad) >= 0) s[ad] = Array.isArray(v) ? v : [];
@@ -592,6 +597,12 @@
   function cagAl(j) { return j && typeof j.c === 'string' && j.c ? j.c : null; }       // eski sunucu çağ göndermez → null: davranış eskisi gibi
   function yeniIsaret() { return new Date().toISOString() + '|' + hexYaz(g.crypto.getRandomValues(new Uint8Array(8))); }
   /* Tek eşitleme turu (kilit içinde). sec: {zorla, gizlenme} → {durum, ...} */
+  /* Bu masanın kayıtları gerçekten okundu mu? Profil seçilmediyse, tarayıcı kayıt deposunu açamadıysa ya da profil başka bir sekmede silindiyse
+     bellek boştur; boş bellek "hepsi silinmiş" diye gönderilirse öbür cihazların kayıtları da silinirdi (22.12). Böyle bir sayfa hiçbir şey göndermez. */
+  function kayitlarOkundu() { var V = CM.veri; return V.kalici !== false && !V.bosaltildi && !(V.kisi && V.kisi.bekliyor && V.kisi.bekliyor()); }
+  /* Bağ başka bir sekmede kapatıldı ya da kayıtlar silindi: bu sekmenin belleğindeki eski anahtarla artık yazılmaz. */
+  function bagDuruyor() { try { return g.localStorage.getItem('cm2_esitle_acik_' + CM.veri.esitleDbAd()) === '1'; } catch (e) { return true; } }
+
   async function tur(sec) {
     sec = sec || {};
     var d = await durumOku();
@@ -607,7 +618,8 @@
     yok = !!r.j.yok; uzakV = yok ? 0 : (+r.j.v || 0);
     var pcagYeni = null, zorlaOku = false, uzakC = cagAl(r.j), geri = false, geriZ = null, pcag = d.pcag || null;
     for (deneme = 0; deneme < 3; deneme++) {
-      var yerel = yerelTopla(), taban = await tabanOku(), yerelOzet = veriOzet(yerel), tabanOzet = taban ? veriOzet(taban) : null;
+      if (!kayitlarOkundu()) return { durum: 'okunmadi' };
+      var yerel = yerelTopla(), taban = d.v ? await tabanOku() : null, yerelOzet = veriOzet(yerel), tabanOzet = taban ? veriOzet(taban) : null;
       d = (await durumOku()) || d;
       var yerelDegisti = yerelOzet !== tabanOzet;
       if (taban && d.v && !d.katil && (yok || uzakV < d.v || (uzakC && d.cag && uzakC !== d.cag))) geri = true;   // kasa geriye gitmiş ya da yeniden kurulmuş
@@ -684,6 +696,8 @@
   }
   /* Başarılı tur: taban = birleşik hâl, v, zamanlar, mezar kaydedilir. */
   async function tabanVeDurum(d, sonuc, v, kaldiYazilan, cag, pcag) {
+    /* Cihazda yer yokken kayıt yalnız bellekte durur; gönderilir ama ortak hâle yazılmaz. Yoksa sayfa yenilenince burada bulunamayan kayıt "silindi" sayılıp öbür cihazdan da gidiyordu. */
+    if (CM.veri.yazilamadi) { durumBilgi.son = Date.now(); return null; }
     await dbYaz('taban', kopya(sonuc.veri));
     var yeni = await dbGuncelle('durum', function (x) {
       if (!x) return undefined;
@@ -729,6 +743,7 @@
     if (!E.destek) return Promise.resolve({ durum: 'destek' });
     if (!sec.elle && Date.now() < izinZaman) return Promise.resolve({ durum: 'bekle' });
     if (!sec.elle && g.navigator && g.navigator.onLine === false) { yay('cevrimdisi'); return Promise.resolve({ durum: 'cevrimdisi' }); }
+    if (durumBilgi.acik && !kayitlarOkundu()) { yay('okunmadi'); return Promise.resolve({ durum: 'okunmadi' }); }
     yay('esitleniyor');
     sonOturum = {};
     return kilitli(function () { return tur(sec); }, sec).then(function (s) {
@@ -826,6 +841,7 @@
     if (ad === 'sayac') { kaldiKaydet(); return; }
     if (ad === '*' || DISLA.indexOf(ad) >= 0) return;
     var simdi = new Date().toISOString();
+    if (!kayitlarOkundu()) return;                                             // saklanmayan değişiklik "en son yazan" sayılıp öbür cihazdakini ezmesin
     dbGuncelle('durum', function (x) { if (!x) return undefined; var z = Object.assign({}, x.zamanlar || {}); z[ad] = simdi; return Object.assign({}, x, { zamanlar: z }); }).catch(function () { /* yok say */ });
     if (bellek) { bellek.z = Object.assign({}, bellek.z); bellek.z[ad] = simdi; }
     yay(durumBilgi.kod === 'kapali' ? 'kapali' : 'bekliyor');
@@ -833,6 +849,7 @@
   }
   /* Sayfa gizlenirken/kapanırken: bekleyen değişiklik varsa sürüm kontrollü hızlı yazma (keepalive). Sığmazsa bir sonraki açılışa kalır. */
   function hizliYaz() {
+    if (!kayitlarOkundu() || !bagDuruyor()) return;
     if (!bellek || bellek.kopuk || bellek.duraklat || calisiyor || !durumBilgi.acik || !bellek.tabanOzet) return;
     try {
       var yerel = yerelTopla();
@@ -887,6 +904,7 @@
   /* Eşitlemeyi aç: yeni sır, ilk yükleme. → {durum:'tamam', kod} | {durum:hata} */
   E.ac = async function (onay) {
     if (!E.destek) return { durum: 'destek' };
+    if (!kayitlarOkundu()) return { durum: 'okunmadi' };
     if (await durumOku()) return { durum: 'zaten' };
     var sir = yeniSir(), hex = hexYaz(sir);
     var d = { s: 1, sir: hex, v: 0, cid: yeniCid(), onay: onay || null, zamanlar: {}, mezar: {}, son: 0, kopuk: false };
@@ -901,6 +919,7 @@
     if (!E.destek) return { durum: 'destek' };
     var c = kodCoz(kodMetin);
     if (c.hata) return { durum: 'kod', neden: c.hata };
+    if (!kayitlarOkundu()) return { durum: 'okunmadi' };
     if (await durumOku()) return { durum: 'zaten' };
     var K = await turet(c.sir), r;
     try { r = await istek('/v1/kasa/oku', { k: K.k, t: K.t }); } catch (e) { return { durum: 'ag' }; }
@@ -1078,10 +1097,16 @@
   E.oncekineDon = async function (i) {
     var L = await dbOku('yedekler'), x = Array.isArray(L) ? L[i] : null;
     if (!x || !x.veri) return { durum: 'yok' };
+    if (!kayitlarOkundu()) return { durum: 'okunmadi' };
     var simdiki = yerelTopla();
     await yedekEkle(simdiki, 'donus');
     var parcalar = {}, K = koleksiyonlar();
-    K.hepsi.forEach(function (ad) { parcalar[ad] = x.veri[ad] !== undefined ? x.veri[ad] : (K.dizi.indexOf(ad) >= 0 ? [] : undefined); });
+    var mektup = CM.veri.MEKTUP_HARIC || ['mektuplar', 'kapsul'];
+    K.hepsi.forEach(function (ad) {
+      /* Eski hâl mektupsuz alınmış olabilir (22.12 öncesi): mektup ve kapsül o hâlde yoksa cihazdakine dokunulmaz. */
+      if (mektup.indexOf(ad) >= 0 && !(Array.isArray(x.veri[ad]) && x.veri[ad].length) && simdiki[ad] && simdiki[ad].length) return;
+      parcalar[ad] = x.veri[ad] !== undefined ? x.veri[ad] : (K.dizi.indexOf(ad) >= 0 ? [] : undefined);
+    });
     var t = await CM.veri.esitleUygula(parcalar);
     if (t === false) return { durum: 'depo' };
     await dbYaz('taban', kopya(simdiki));
@@ -1124,10 +1149,11 @@
   }
   var DURUM_METIN = {
     esitlendi: 'Eşitlendi', esitleniyor: 'Eşitleniyor…', bekliyor: 'Gönderim bekliyor', cevrimdisi: 'İnternet yok · kayıtların bu cihazda güvende, internet gelince gönderilecek', kapali: 'Kapalı',
-    kopuk: 'Bağ kaldırıldı', okunamadi: 'Okunamadı', 'yeni-surum': 'Masayı güncelle', guvenlik: 'Durduruldu', buyuk: 'Çok büyük', duraklat: 'Duraklatıldı', cakisma: 'Gönderim bekliyor'
+    kopuk: 'Bağ kaldırıldı', okunamadi: 'Okunamadı', okunmadi: 'Kayıtlar açılamadı', 'yeni-surum': 'Masayı güncelle', guvenlik: 'Durduruldu', buyuk: 'Çok büyük', duraklat: 'Duraklatıldı', cakisma: 'Gönderim bekliyor'
   };
   var SORUN_METIN = {
     kopuk: 'Bu cihazın eşitleme bağı kaldırıldı. Kayıtların bu cihazda duruyor.',
+    okunmadi: 'Kayıtların bu tarayıcıda şu an açılamadı; silinmedi. Eşitleme bekliyor, öbür cihazlarındaki kayıtlara dokunulmadı. Sayfayı yenile.',
     okunamadi: 'Sunucudaki kayıt okunamadı. Hiçbir şey değiştirilmedi; kayıtların bu cihazda aynen duruyor.',
     'yeni-surum': 'Sunucudaki kayıt masanın daha yeni bir sürümüyle yazılmış. Masayı güncelleyince devam eder; şimdilik hiçbir şey değiştirilmedi.',
     guvenlik: 'Birleştirme bazı kayıtları eksiltecek gibi göründü; güvenlik için durduruldu. Kayıtların bu cihazda aynen duruyor.',
@@ -1387,7 +1413,7 @@
     return ({
       yok: 'Bu kodla kayıt bulunamadı. Kod yenilenmiş ya da eşitleme kapatılmış olabilir.',
       ag: 'İnternete bağlanılamadı. Biraz sonra yeniden dene.',
-      okunamadi: 'Kayıt okunamadı; hiçbir şey değiştirilmedi.',
+      okunamadi: 'Kayıt okunamadı; hiçbir şey değiştirilmedi.', okunmadi: 'Kayıtların bu tarayıcıda şu an açılamadı. Sayfayı yenileyip yeniden dene.',
       'yeni-surum': 'Bu kayıt masanın daha yeni bir sürümüyle yazılmış. Masayı güncelleyip yeniden dene.',
       zaten: 'Bu cihazda eşitleme zaten açık. Önce “Eşitlemeyi kapat”.',
       guvenlik: 'Birleştirme güvenlik için durduruldu; kayıtların bu cihazda aynen duruyor.',

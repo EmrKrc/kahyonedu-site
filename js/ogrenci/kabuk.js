@@ -566,7 +566,7 @@
       basladi = true; gunDenetle();
       gelenOku();
       var profil = CM.veri.al('profil');
-      rehberGerek = !profil || !profil.kurulum;
+      rehberGerek = (!profil || !profil.kurulum) && !(CM.veri.oncedenVar && !CM.veri.kalici);   // kayıtları açılamayan eski masa 'yeni masa' sanılıp yeniden kurdurulmaz
       ciz(false);
       window.addEventListener('hashchange', function () { if (gelenOku()) { CM.olay.yay('gelen', CM.gelen); } ciz(false); });
       CM.veri.dinle(function (ad) {
@@ -578,7 +578,11 @@
         else ui.bildir('Başka bir sekmede değişiklik yapıldı.', { eylem: { ad: 'Güncelle', tikla: function () { CM.ekran.yenile(); } }, sure: 0 });
       });
       CM.olay.dinle('veri-hata', function (h) { ui.bildir(h.ileti + ' Ayarlar’dan yedek alıp yer açmayı dene.', { tur: 'uyari', sure: 0 }); });
-      if (!CM.veri.kalici && !CM.ornekKip) ui.bildir('Bu tarayıcı kayıtları saklayamıyor (gizli sekme olabilir). Sayfayı kapatınca kayıtların gider.', { tur: 'uyari', sure: 0 });
+      /* Kayıt deposu açılamadı: bu masa daha önce kullanıldıysa kayıtlar silinmiş değildir (depo o an meşgul/yavaş); boş masayı görüp korkmasın, yeniden kurmasın. */
+      if (!CM.veri.kalici && !CM.ornekKip) {
+        if (CM.veri.oncedenVar) ui.bildir('Kayıtların şu an açılamadı; silinmedi. Yenilemeden yazdıkların saklanmaz. Düzelmezse Masadayım’ın öbür sekmelerini kapatıp yeniden dene.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { window.location.reload(); } } });
+        else ui.bildir('Bu tarayıcı kayıtları saklayamıyor (gizli sekme olabilir). Sayfayı kapatınca kayıtların gider.', { tur: 'uyari', sure: 0 });
+      }
       geceyiKur();
       document.addEventListener('visibilitychange', function () { if (!document.hidden) gunDenetle(); });
       window.addEventListener('focus', gunDenetle); window.addEventListener('pageshow', gunDenetle);
