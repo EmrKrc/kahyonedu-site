@@ -1327,7 +1327,7 @@
     return kilitli(async function () {
       var d = await durumOku(), v, onceki = null;
       if (d && !d.kopuk && !tabanSil && !(d.beklet > Date.now())) {
-        var yol = (await E.yedekler()).some(function (x) { return x.neden === 'yukleme'; }) ? 'Yüklemeden önceki hâline Ayarlar › Cihazlarım › “Önceki hâle dön” ile dönebilirsin.' : 'İstemediğin kaydı tek tek silebilirsin.';
+        var yol = (await E.yedekler()).some(function (x) { return x.neden === 'yukleme'; }) ? 'Yüklemeden önceki hâline Ayarlar › Cihazlarım › Daha fazlası › “Önceki hâle dön” ile dönebilirsin.' : 'İstemediğin kaydı tek tek silebilirsin.';
         var g2 = new Error('Bu kayıtlar öbür cihazlarına da gitti; buradan geri alınamaz. ' + yol); g2.gec = true; throw g2;
       }
       if (d) {
@@ -1614,7 +1614,7 @@
         el('p', { class: 'ikincil' }, 'Öbür cihazının ekranında bir karekod görüyorsan:'), esDugmeler(kam.dugme), kam.video],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: null }, { ad: 'Devam', tur: 'ana', tikla: function () {
         var c = kodCoz(girdi.value);
-        if (c.hata) { hata.textContent = KOD_HATA[girdi.value.replace(/-/g, '').length === 12 ? 'acma' : c.hata]; girdi.focus(); return false; }
+        if (c.hata) { hata.textContent = KOD_HATA[girdi.value.replace(/[\s\-_.]/g, '').length === 12 ? 'acma' : c.hata]; girdi.focus(); return false; }
         return { kod: girdi.value };
       } }]
     });
@@ -1922,7 +1922,7 @@
   function kapatYap() {
     CM.ui.bildir('Bağlantı kapatılıyor…', { sure: 2500 });
     return E.kapat().then(null, function () { return { durum: 'yapilamadi' }; }).then(function (s) {
-      if (s.durum === 'tamam') CM.ui.bildir('Eşitleme kapandı; kayıtların bu cihazda duruyor.');
+      if (s.durum === 'tamam') CM.ui.bildir('Bağlantı kapatıldı; kayıtların bu cihazda duruyor.');
       else CM.ui.bildir('Şu an kapatılamadı: ' + sonucMetni(s.durum), { tur: 'uyari' });
       return s.durum === 'tamam';
     });
@@ -1968,7 +1968,7 @@
         var alt = el('span', { class: 'cihaz-alt' });
         cihazSatirlar.push([alt, c]);
         var eski = !c.bu && c.son && Date.now() - c.son > 30 * 86400000;
-        var cik = eski ? ui.dugme('Listeden çıkar', { tur: 'sade', tikla: function () { CM.cihazlar.cikar(c.id); ui.bildir('Listeden çıkarıldı. O cihaz yeniden açılırsa yine görünür; tamamen ayırmak için “Kodu yenile”.', { sure: 5000 }); yukle(); } }) : null;
+        var cik = eski ? ui.dugme('Listeden çıkar', { tur: 'sade', tikla: function () { CM.cihazlar.cikar(c.id); ui.bildir('Listeden çıkarıldı. O cihaz yeniden açılırsa yine görünür; tamamen ayırmak için Daha fazlası › “Kodu yenile”.', { sure: 5000 }); yukle(); } }) : null;
         ul.appendChild(el('li', { class: 'cihaz' + (c.bu ? ' bu' : '') }, ui.simge(c.tur === 'telefon' ? 'telefon' : c.tur === 'tablet' ? 'tablet' : 'bilgisayar', { boyut: 22 }),
           el('span', { class: 'cihaz-yazi' }, el('b', c.ad), alt), cik));
       });
@@ -2022,7 +2022,7 @@
     function yukle() { return Promise.all([E.durumOku(), E.yedekListe()]).then(function (r) { ciz(r[0], r[1]); }); }
     function yenileAkis() { kodYenile().then(yukle); }
     function kapatAkis() {
-      ui.onayla({ baslik: 'Eşitleme kapatılsın mı?', metin: 'Sunucudaki kilitli kopya silinir. Bu cihazdaki kayıtların yerinde kalır; diğer cihazlardakiler de kendi cihazlarında kalır ama artık eşitlenmez.', evet: 'Bağlantıyı kapat', hayir: 'Vazgeç', tehlike: true }).then(function (e) {
+      ui.onayla({ baslik: 'Bağlantı kapatılsın mı?', metin: 'Sunucudaki kilitli kopya silinir. Bu cihazdaki kayıtların yerinde kalır; diğer cihazlardakiler de kendi cihazlarında kalır ama artık eşitlenmez.', evet: 'Bağlantıyı kapat', hayir: 'Vazgeç', tehlike: true }).then(function (e) {
         if (!e) return; return sifreSor('Bağlantıyı kapatmak için', 'Devam etmek için profil şifreni yaz.').then(function (ok) { if (ok) return kapatYap().then(yukle); });
       });
     }

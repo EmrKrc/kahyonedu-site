@@ -174,18 +174,22 @@
     /* Kayıtlar açılamadıysa bellekte yalnız bu sayfada yazılanlar vardır: yazılan varsa o indirilir (yenilenince giderdi), yoksa yedek alınmaz. */
     var KK = CM.kayitKoru, eksik = !V.kalici && V.oncedenVar, yenileEylem = { ad: 'Yenile', tikla: function () { if (KK && KK.yenile) KK.yenile(); else window.location.reload(); } };
     if (eksik && !(KK && KK.yalnizSayfada && KK.yalnizSayfada('ogrenci'))) { ui.bildir('Kayıtların şu an açılamadı; alacağın yedek eksik olurdu. Sayfayı yenileyip yeniden dene.', { tur: 'uyari', sure: 0, eylem: yenileEylem }); return; }
-    var n = V.disaAktar({ kapsam: 'ogrenci' });
+    /* "Mektuplarımı yedeğe koyma" açık olsa bile, cihaza saklanamayan kayıt varken dosya eksiksizdir: mektup da yalnız bu sayfada olabilir; dosyaya girmezse yenilenince giderdi. */
+    var haric = V.mektupHaric(), tam = haric && !!(KK && KK.saklanamayan && KK.saklanamayan());
+    var n = V.disaAktar(tam ? { kapsam: 'ogrenci', haric: [] } : { kapsam: 'ogrenci' });
+    var mektuplu = tam && V.MEKTUP_HARIC.some(function (k) { return (n.veri[k] || []).length > 0; });
     if (eksik) {
       ui.dosyaIndir('masadayim-yalniz-bu-sayfa-' + T.bugun() + '.json', JSON.stringify(n));
       KK.yedeklendi();
-      ui.bildir('Bu sayfada yazdıkların indirildi; eski kayıtların bu dosyada yok. Sayfayı yenile; kayıtların açılınca bu dosyayı “Yedekten geri yükle” ile ekle.', { tur: 'uyari', sure: 0, eylem: yenileEylem });
+      ui.bildir('Bu sayfada yazdıkların indirildi; eski kayıtların bu dosyada yok.' + (mektuplu ? ' Bu kez mektupların da içinde.' : '') + ' Sayfayı yenile; kayıtların açılınca bu dosyayı “Yedekten geri yükle” ile ekle.', { tur: 'uyari', sure: 0, eylem: yenileEylem });
       return;
     }
     ui.dosyaIndir('masadayim-yedek-' + T.bugun() + '.json', JSON.stringify(n));   // dosya adında kişi adı yok; hangi profilin yedeği olduğu dosyanın içinde yazar
     V.ic('sonYedek', new Date().toISOString());
     if (CM.ilkgun && !(KK && KK.risk && KK.risk())) CM.ilkgun.isaretle('yedek');      // cihaz doluyken yeni bir yazma denenmez
     if (KK && KK.yedeklendi) KK.yedeklendi();
-    ui.bildir(V.mektupHaric() ? 'Yedek dosyası indirildi; mektupların dosyada yok. Dosyayı kaybetmeyeceğin bir yere koy.' : 'Yedek dosyası indirildi. Dosyayı kaybetmeyeceğin bir yere koy.');
+    ui.bildir(mektuplu ? 'Yedek dosyası indirildi. Cihaza saklanamayan kaydın kaybolmasın diye bu kez mektupların da dosyada. Dosyayı kimseyle paylaşma; kaybetmeyeceğin bir yere koy.' :
+      haric && !tam ? 'Yedek dosyası indirildi; mektupların dosyada yok. Dosyayı kaybetmeyeceğin bir yere koy.' : 'Yedek dosyası indirildi. Dosyayı kaybetmeyeceğin bir yere koy.');
     yenile('#yedekAlDugme');
   }
   CM.yedekAl = yedekAl;
@@ -380,7 +384,7 @@
             ui.bildir(v ? 'Mektupların yedek dosyasına girmeyecek; masanda duruyor.' : 'Mektupların yeniden yedeğe giriyor.');
           }, function () { ui.bildir('Ayar kaydedilemedi.', { tur: 'uyari' }); });
         } })),
-      nedenSatir('Yedek dosyası mektupları okunabilir metin olarak içerir. Anahtar açıkken mektupların dosyaya girmez; masandan silinmez. Cihazlarını bağladıysan mektupların onların arasında yine kilitli olarak taşınır.'),
+      nedenSatir('Yedek dosyası mektupları okunabilir metin olarak içerir. Anahtar açıkken mektupların dosyaya girmez; masandan silinmez. Tek istisna: cihaza saklanamayan bir kaydın varken aldığın yedeğe, kaybolmasın diye mektupların da girer; masa bunu söyler. Cihazlarını bağladıysan mektupların onların arasında yine kilitli olarak taşınır.'),
       ui.akordeon('Cihaz değiştiriyorum', el('ol', { class: 'adimlar' },
         el('li', el('span', 'Eski cihazında “Yedek al”a bas; inen dosyayı (adı masadayim-yedek- ile başlar) kendine gönder ya da bulut klasörüne koy.')),
         el('li', el('span', 'Yeni cihazında Masadayım’ı aç, ilk kurulumu “Şimdilik geç” ile atla.')),

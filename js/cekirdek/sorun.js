@@ -85,16 +85,33 @@
     ];
   }
 
-  /* 18 yaşından küçükten ve yaşı bilinmeyenden e-posta istenmez (22.12). → 'yetiskin' | 'kucuk' | 'belirsiz'
+  /* 18 yaşından küçükten ve yaşı bilinmeyenden e-posta istenmez (22.12). → 'yetiskin' | 'kucuk' | 'yazilmamis' | 'belirsiz'
      Yaş yalnız masanın içinde okunur. Tanıtımda ve "Nasıl kullanılır?" sayfasında (CM.ekran yok) kimin yazdığı bilinmez → 'belirsiz': orada da e-posta sorulmaz (23.12).
+     Örnek masadaki profil ziyaretçinin kendi bilgisi değildir → 'belirsiz'. 'yazilmamis': kendi masasında, yaşını yazmamış (alanın nasıl açılacağı söylenir; LGS'de söylenmez).
      Veli ve öğretmen ekranları kucuk:false verir. */
   function yasHali(o) {
     if (o.kucuk === false) return 'yetiskin';
+    if (CM.ornekKip) return 'belirsiz';
     var p = null;
     try { p = CM.ekran && CM.ekran.var && CM.veri && CM.veri.al ? CM.veri.al('profil', null) : null; } catch (e) { p = null; }
     if (p && p.on8Alti === true) return 'kucuk';
     if (p && p.on8Alti === false) return 'yetiskin';
-    return 'belirsiz';
+    return p && p.program !== 'lgs' ? 'yazilmamis' : 'belirsiz';
+  }
+  /* 18 yaşından büyük olduğunu yazmayanın mesajında telefon ya da e-posta var mı? → bulunanın adı | ''
+     Kayıt kaybını bildiren kişi tarih, saat ve sürüm adı yazar; bunlar ve bizim adreslerimiz sayılmaz. */
+  var KENDI = /[\w.+-]+@kahyon(?:masa)?\.com(?:\.tr)?(?![\w-]|\.\w)/gi;
+  var TARIH = /(^|\D)(?:\d{1,2}[.\/-]\d{1,2}[.\/-](?:20)?\d{2}|20\d{2}[.\/-]\d{1,2}[.\/-]\d{1,2}(?:-\d+)?)(?!\d)/g;      // 22.12.2026 · 2026-12-22 · cm-2026.12.22-267
+  var TELEFON = [
+    /\d{10}/,                                                                                                   // 05551234567 · 5551234567 · 902321234567
+    /(?:^|\D)(?:(?:00)?90|0)?[\s().\/-]{0,3}5\d{2}[\s().\/-]{0,3}\d{3}[\s().\/-]{0,3}\d{2}[\s().\/-]{0,3}\d{2}(?!\d)/,      // 0555 123 45 67 · 555-123-45-67
+    /(?:^|\D)(?:(?:\+|00)90|0)[\s().\/-]{0,3}[2-58]\d{2}(?:[\s().\/-]{0,3}\d){7}/,                                // 0 (232) 123 45 67 · 0555 12 34 567
+    /\+\d{1,3}(?:[\s().\/-]{0,3}\d){9}/                                                                         // +49 151 234 56 789
+  ];
+  function iletisimVar(m) {
+    if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(m.replace(KENDI, ' '))) return 'e-posta adresi';
+    var s = m.replace(TARIH, '$1x');
+    return TELEFON.some(function (r) { return r.test(s); }) ? 'telefon numarası ya da ona benzeyen uzun bir numara' : '';
   }
   var acik = null;
   function ac(o) {
@@ -192,7 +209,8 @@
       var m = metin.value.trim(), e = epostaVar ? eposta.value.trim() : '';
       if (m.length < 3) { durum.textContent = d('Önce birkaç kelime yazın.', 'Önce birkaç kelime yaz.'); try { metin.focus(); } catch (x) { /* yok say */ } return; }
       if (e && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { durum.textContent = 'E-posta adresi doğru görünmüyor; boş da ' + d('bırakabilirsiniz.', 'bırakabilirsin.'); try { eposta.focus(); } catch (x) { /* yok say */ } return; }
-      if (yas !== 'yetiskin' && (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(m) || /(?:\d[\s().-]?){10,}/.test(m))) { durum.textContent = 'Mesajına telefon ya da e-posta yazma. ' + CEVAP; try { metin.focus(); } catch (x) { /* yok say */ } return; }
+      var bulunan = yas === 'yetiskin' ? '' : iletisimVar(m);
+      if (bulunan) { durum.textContent = 'Mesajında ' + bulunan + ' var gibi görünüyor. Onu çıkarıp yeniden gönder. ' + CEVAP; try { metin.focus(); } catch (x) { /* yok say */ } return; }
       var k = sorunMu() ? S.filter(function (x) { return secili[x.kod]; }).map(function (x) { return x.et + ': ' + x.deger; }).join('\n') : '';
       gonderiliyor = true; yolla.disabled = true; yolla.textContent = 'Gönderiliyor…'; durum.textContent = '';
       var bitti = false, zaman = setTimeout(function () { if (!bitti) hata(); }, 15000);
@@ -224,6 +242,7 @@
           el('small', { class: 'alan-ipucu' }, d('Adınızı, okulunuzu ya da telefonunuzu yazmanız gerekmez.', 'Adını, okulunu ya da telefonunu yazman gerekmez.'))),
         epostaVar ? el('div', { class: 'alan' }, el('label', { class: 'alan-etiket', for: uid + 'e' }, d('Cevap almak isterseniz e-postanız (isteğe bağlı)', 'Cevap almak istersen e-postan (isteğe bağlı)')), eposta)
           : el('p', { class: 'sb-not' }, yas === 'kucuk' ? 'Senden e-posta istemiyoruz. Cevap istersen velin kendi e-postasından ' + ADR + ' adresine yazabilir.'
+            : yas === 'yazilmamis' ? 'Yaşını belirtmediğin için burada e-posta sormuyoruz. 18 yaşından büyüksen bunu Ayarlar’daki “Yaş bilgisi”nde belirt; “Bize yaz”ı yeniden açınca e-posta alanı çıkar. ' + CEVAP
             : 'Burada e-posta sormuyoruz. ' + CEVAP),
         tekKap,
         durum,

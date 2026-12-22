@@ -82,8 +82,10 @@
     return V.adlar().some(function (k) { return rol === 'veli' ? k.indexOf('veli_') === 0 : rol === 'ogretmen' ? k.indexOf('ogr_') === 0 : !V.baskasininMi(k); }) ||
       (rol === 'ogretmen' && (V.ic('ogrSablonlar') || []).length > 0);
   };
+  /* Bu sayfada cihaza saklanamamış kayıt var mı? Yedek alınınca da değişmez: sonraki yedek de eksiksiz olmalı (ayarlar.js, mektuplar). */
+  K.saklanamayan = function () { return !!U && !CM.ornekKip && (hataVar || K.yalnizSayfada()); };
   /* Yedeklenmemiş, yalnız bu sayfada duran kayıt var mı? */
-  K.risk = function () { return !!U && !CM.ornekKip && !yedekli && (hataVar || K.yalnizSayfada()); };
+  K.risk = function () { return !yedekli && K.saklanamayan(); };
   K.yedeklendi = function () { yedekli = true; gizle = false; K.uyariCiz(); };
   function git() { cikiyor = true; window.location.reload(); }
   /* Sayfa yenilenmeden ya da kilitlenmeden önce: kayıp olacaksa sorar. evetAd: 'Yedeksiz yenile' */
