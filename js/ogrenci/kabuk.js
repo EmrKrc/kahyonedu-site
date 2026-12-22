@@ -342,6 +342,7 @@
     var e = { kod: t.kod, ad: t.ad, kisaAd: t.kisaAd, simge: t.simge, sira: t.sira, grup: 'daha', gizli: !!t.yasGizli, tembel: true };   // yasGizli: 18 yaş üstü olduğu kesin değilse (on8Alti !== false) başta gizli
     if (t.bolum) e.bolum = t.bolum;
     e.ciz = function (k, param) {
+      if (!inenler[t.kod] && !(param && typeof param === 'object') && CM.otoGuncel && CM.otoGuncel.simdi && CM.otoGuncel.simdi()) return;   // yeni sürüm bekliyor: bu ekran doğrudan yeni sürümle açılır
       var konumu = sonKonum, bekle = el('p', { class: 'ikincil', role: 'status', hidden: true }, 'Açılıyor…'), z = setTimeout(function () { bekle.hidden = false; }, 300);
       k.appendChild(bekle);
       function tekrar() { if (aktifKod !== t.kod) return; aktifKod = null; konum[t.kod] = konumu; bekleyenParam = param; ciz(false); }
@@ -364,6 +365,7 @@
   CM.ekran.tembelDosyalar = function () { return TEMBEL.map(function (t) { return t.dosya; }); };
   CM.olay.dinle('acilis-bitti', function () {
     var isle = function () {
+      if (CM.otoGuncel && CM.otoGuncel.bekliyor && CM.otoGuncel.bekliyor()) return;   // yeni sürüm bekliyor: yeni dosya eski sayfaya önden indirilmez
       TEMBEL.filter(function (t) { return t.bosta; }).reduce(function (s, t) { return s.then(function () { return tembelIndir(t); }); }, Promise.resolve()).then(function () {
         var var_ = false; try { var_ = !!(CM.ilanYaklasan && CM.ilanYaklasan(7).length); } catch (x) { /* yok say */ }
         if (var_ && aktifKod === 'bugun' && !ui.pencereAcik() && !yaziliyor()) CM.ekran.yenile();   // izlenen ilanın yaklaşan son günü Bugün'e gelsin

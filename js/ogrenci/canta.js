@@ -173,6 +173,16 @@
     return kart;
   }
 
+  /* Kayıt sürerken, ses çalarken ya da hazırlanan çanta henüz kaydedilmemişken masa kendiliğinden yenilenmez (otoguncel.js): ses ve seçim yalnız bellektedir. */
+  function kaydedilmemis() {
+    if (!secim) return false;
+    if (secim.ses) return true;
+    var t = taslak(), ad = function (L) { return L.map(anahtar).sort().join('|'); };
+    return ad(t.ogeler) !== ad(secim.ogeler) || t.sesEski !== secim.sesEski;
+  }
+  var oncekiEngel = CM.otoEngel;
+  CM.otoEngel = function () { return !!kayitci || !!calan || kaydedilmemis() || !!(oncekiEngel && oncekiEngel()); };
+
   /* ---------- hazırlama ekranı ---------- */
   function taslak() {
     var gun = hedefGun(), c = canta();
