@@ -434,6 +434,9 @@
         },
         {
           "metin": "Önce hatırlamaya çalış; sonra kendine uygun düğmeye bas."
+        },
+        {
+          "metin": "Sırası gelen konudan test kaydedersen “Evet, sayılsın” ile tekrarın da işlenir."
         }
       ]
     },

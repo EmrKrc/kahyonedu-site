@@ -1,5 +1,7 @@
 /* Kahyon Çalışma Masası · Testler ekranı — soru bankası / test kaydı ve yanlış defteri.
-   Kayıt: testler[] = {id, tarih, ders, konu|null, d, y, b, dk|null, kaynak|null, neden|null, sureEklendi?}
+   Kayıt: testler[] = {id, tarih, ders, konu|null, d, y, b, dk|null, kaynak|null, neden|null, sureEklendi?, tekrarOnce?}
+   tekrarOnce = {konu, once, sonra}: yalnız "Bu test tekrarın sayılsın mı?" sorusuna "Evet" denen testte. once = dereceden önceki konu kaydının TAM kopyası
+   (yoksa null), sonra = derecenin yazdığı kayıt. Test silinir ya da konusu değişirse ve konu kaydı hâlâ "sonra" ile birebir aynıysa "once" geri konur.
    Yanlış defteri: yanlislar[] = {id, tarih, ders, konu|null, neden, not, cozuldu:'ISO'|null, test? (bağlı test), adet?, durak?, foto?} (ayrıntı: yanlis.js)
    Test kaydında "doğrulardan kaçında emin değildin?" → yanlislar[] içine {neden:'emin', adet, eminTest:<testId>}: tekrar düzenine girer, yanlış sayılmaz; testin d/y/b ve neti DEĞİŞMEZ.
    Test süresi çalışma süresine eklenirse gunler[tarih].oturumlar içine {…, kaynak:'elle', test:<testId>} yazılır (çift sayım olmasın
@@ -125,6 +127,75 @@
     if (t.kaynak && typeof k.kitap === 'string' && k.kitap) t.kitap = k.kitap.slice(0, 40);   // kitap kimliği isteğe bağlı; yoksa alan hiç yazılmaz
     return t;
   }
+  /* ════════ test kaydı tekrar sayılsın ════════
+     Kayıttan sonra, konu bugün ya da daha önce tekrar sırasındaysa ve en az 5 soru çözüldüyse sorulur. Derece doğru oranından: %70 ve üstü İyi (3),
+     %50–70 Zor (2), altı Unuttum (1); "Kolay" hiç verilmez, tahminle bulunan doğrular orana katılmaz. Eski test kayıtları geriye dönük işlenmez.
+     Test ile tekrar tek geri almaya bağlıdır: önceki konu kaydı testin kendisinde (tekrarOnce) durur; geri alma koşulu tarih değil, birebir eşitliktir. */
+  function esitMi(a, b) {
+    if (a === b) return true;
+    if (a == null || b == null || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+    var ka = Object.keys(a), kb = Object.keys(b);
+    return ka.length === kb.length && ka.every(function (k) { return Object.prototype.hasOwnProperty.call(b, k) && esitMi(a[k], b[k]); });
+  }
+  function konuKaydi(id) { var k = (V.al('konular', {}) || {})[id]; return k == null ? null : kopya(k); }
+  function tekrarOnceGecerli(x) { return !!x && typeof x === 'object' && typeof x.konu === 'string' && !!x.konu && !!x.sonra && typeof x.sonra === 'object' && (x.once === null || typeof x.once === 'object'); }
+  /* → {gr, kg} | null. tahmin: tahminle bulunan doğru sayısı (orana katılmaz). */
+  takip.tekrarSayilirMi = function (t, tahmin) {
+    if (!t || !t.konu || !takip.hesap || !takip.baglam || !CM.fsrs) return null;
+    var bugun = T.bugun(), kg = gunu(t), n = (+t.d || 0) + (+t.y || 0) + (+t.b || 0), k = (V.al('konular', {}) || {})[t.konu];
+    if (kg !== bugun && kg !== T.ekle(bugun, -1)) return null;                          // eski tarihli kayıt geriye dönük işlenmez (dün: gece yarısından sonra girilen kayıt)
+    if (n < 5 || !k || +k.d !== 1 || typeof k.sonraki !== 'string' || k.sonraki > kg) return null;
+    var c = takip.baglam(); if (c.gecerli && !c.gecerli(t.konu)) return null;
+    var o = Math.max(0, (+t.d || 0) - Math.max(0, +tahmin || 0)) / n;
+    return { gr: o >= 0.7 ? 3 : o >= 0.5 ? 2 : 1, kg: kg };
+  };
+  /* Dereceyi işler; önce testin kaydına tekrarOnce yazılır, sonra konu kaydı. → Promise<yeni konu kaydı | null> */
+  takip.tekrarSay = function (testId, gr, kg) {
+    var t = null; testler().forEach(function (x) { if (x && x.id === testId) t = x; });
+    if (!t || !t.konu || [1, 2, 3].indexOf(gr) < 0) return Promise.resolve(null);
+    var c = takip.baglam(), bugun = T.bugun(), ck = c;
+    kg = kg || bugun;
+    if (kg !== bugun && typeof c.kalan === 'number') { ck = {}; Object.keys(c).forEach(function (a) { ck[a] = c[a]; }); ck.kalan = c.kalan + takip.hesap.fark(bugun, kg); }
+    var once = konuKaydi(t.konu), sonra = kopya(takip.hesap.derecele(once, gr, kg, ck)), konu = t.konu;
+    return V.degistir('testler', function (L) { L.forEach(function (x) { if (x && x.id === testId) x.tekrarOnce = { konu: konu, once: kopya(once), sonra: kopya(sonra) }; }); }, [])
+      .then(function () { return V.degistir('konular', function (G) { if (esitMi(G[konu] == null ? null : G[konu], once)) G[konu] = kopya(sonra); }, {}); })
+      .then(function () { return konuKaydi(konu); });
+  };
+  /* Geri alma koşulu: konu kaydı bugün "sonra" ile BİREBİR aynıysa "once" geri konur (null ise kayıt silinir); arada başka tekrar yapıldıysa dokunulmaz. → Promise<bool> */
+  function tekrarGeriKoy(tk) {
+    if (!tekrarOnceGecerli(tk) || !esitMi(konuKaydi(tk.konu), tk.sonra)) return Promise.resolve(false);
+    var yapildi = false;
+    return V.degistir('konular', function (G) { if (!esitMi(G[tk.konu] == null ? null : G[tk.konu], tk.sonra)) return; if (tk.once) G[tk.konu] = kopya(tk.once); else delete G[tk.konu]; yapildi = true; }, {}).then(function () { return yapildi; });
+  }
+  /* Silmenin "Geri al"ı: konu kaydı geri alınmış "once" ile birebir aynıysa derece yeniden yerine konur. */
+  function tekrarYenidenKoy(tk) {
+    if (!tekrarOnceGecerli(tk) || !esitMi(konuKaydi(tk.konu), tk.once)) return Promise.resolve(false);
+    return V.degistir('konular', function (G) { if (esitMi(G[tk.konu] == null ? null : G[tk.konu], tk.once)) G[tk.konu] = kopya(tk.sonra); }, {}).then(function () { return true; });
+  }
+  /* "Geri al" (soru bildirimi): derece geri alınır ve testteki alan kalkar; test kaydı yerinde kalır. */
+  takip.tekrarGeri = function (testId) {
+    var tk = null; testler().forEach(function (x) { if (x && x.id === testId && x.tekrarOnce) tk = kopya(x.tekrarOnce); });
+    if (!tk) return Promise.resolve(false);
+    return tekrarGeriKoy(tk).then(function (y) { return V.degistir('testler', function (L) { L.forEach(function (x) { if (x && x.id === testId) delete x.tekrarOnce; }); }, []).then(function () { return y; }); });
+  };
+  function tekrarSor(t, tahmin) {
+    var s = takip.tekrarSayilirMi(t, tahmin);
+    if (!s) return Promise.resolve(false);
+    var p = ui.pencere({
+      baslik: 'Kaydedildi',
+      icerik: [el('p', el('b', 'Bu konu tekrar sırandaydı.'), ' Bu test tekrarın sayılsın mı?'), el('p', { class: 'ikincil' }, konuAd(t.konu) || '')],
+      eylemler: [{ ad: 'Hayır', tur: 'ikinci', deger: false }, { ad: 'Evet, sayılsın', tur: 'ana', tikla: function () {
+        return takip.tekrarSay(t.id, s.gr, s.kg).then(function (y) {
+          if (!y) return;
+          ui.bildir('Tekrar işlendi. ' + (+y.d === 2 ? 'Konu pekişti.' : y.sonraki ? 'Sıradaki tekrar: ' + T.trTarih(y.sonraki) + '.' : 'Sınavdan önce başka tekrar günü yok.'),
+            { geriAl: function () { takip.tekrarGeri(t.id).then(yenile); } });
+          yenile();
+        });
+      } }]
+    });
+    return p.bitti.then(function () { return true; }, function () { return true; });
+  }
+
   /* testEkle({tarih, ders, konu, d, y, b, dk, kaynak}, {sureEkle}) → Promise<kayıt> (ekranı yenilemez, bildirmez) */
   takip.testEkle = function (k, s) {
     s = s || {};
@@ -142,10 +213,12 @@
     return V.degistir('testler', function (L) { for (var i = L.length - 1; i >= 0; i--) if (L[i] && L[i].id === id) L.splice(i, 1); }, [])
       .then(function () { return oturumSil(id); })
       .then(function () { return yl.length ? V.degistir('yanlislar', function (L) { for (var i = L.length - 1; i >= 0; i--) if (bagli(L[i], id)) L.splice(i, 1); }, []) : null; })
-      .then(function () {
+      .then(function () { return t.tekrarOnce ? tekrarGeriKoy(t.tekrarOnce) : false; })      // bu testle işlenen tekrar derecesi de geri alınır (koşul: birebir eşitlik)
+      .then(function (tekrarGeri) {
         if (!s.sessiz) {
           ui.bildir('Test kaydı silindi.', { geriAl: function () {
             V.degistir('testler', function (L) { L.push(t); }, [])
+              .then(function () { return tekrarGeri ? tekrarYenidenKoy(t.tekrarOnce) : null; })
               .then(function () { return t.sureEklendi ? oturumYaz(t) : null; })
               .then(function () { return yl.length ? V.degistir('yanlislar', function (L) { yl.forEach(function (x) { L.push(x); }); }, []) : null; })
               .then(yenile);
@@ -159,8 +232,13 @@
     var t = temiz(yeni); t.id = id;
     var eski = null; testler().forEach(function (x) { if (x && x.id === id) eski = x; });
     if (eski && eski.neden && !yeni.neden) t.neden = eski.neden;
+    // Tekrar sayılmış test: doğru ya da yanlış sayısı değişse de verilmiş derece değişmez, yeniden sorulmaz (alan korunur).
+    // Yalnız konu ya da ders değişirse test silinmiş gibi geri alma koşulu denenir ve alan kaldırılır.
+    var tkEski = eski && tekrarOnceGecerli(eski.tekrarOnce) ? kopya(eski.tekrarOnce) : null, tkKalkar = !!tkEski && (t.konu !== eski.konu || t.ders !== eski.ders);
+    if (tkEski && !tkKalkar) t.tekrarOnce = tkEski;
     if (sureEkle && t.dk && sureSigar(t.tarih, t.dk, id)) t.sureEklendi = true;
     return V.degistir('testler', function (L) { for (var i = 0; i < L.length; i++) if (L[i] && L[i].id === id) L[i] = t; }, [])
+      .then(function () { return tkKalkar ? tekrarGeriKoy(tkEski) : null; })
       .then(function () { return oturumSil(id); })
       .then(function () { return t.sureEklendi ? oturumYaz(t) : null; })
       .then(function () {
@@ -367,6 +445,7 @@
           if (r.tahmin > 0) L.push(takip.yeniYanlis({ tarih: t.tarih, ders: t.ders || null, konu: t.konu || null, neden: 'tahmin', not: '', adet: r.tahmin, tahminTest: t.id }));
           if (r.emin > 0) L.push(takip.yeniYanlis({ tarih: t.tarih, ders: t.ders || null, konu: t.konu || null, neden: 'emin', not: '', adet: r.emin, eminTest: t.id }));
         }, []).then(function () { ui.bildir((r.tahmin > 0 ? 'Tahminle bulduğun ' + r.tahmin + ' doğru, yanlış defterine düştü. ' : '') + (r.emin > 0 ? 'Emin olmadığın ' + r.emin + ' doğru tekrar listene girdi; netin değişmedi.' : '')); yenile(); }) : Promise.resolve();
+        sonra = sonra.then(function () { return tekrarSor(t, r.tahmin); });       // konu tekrar sırasındaysa: "Bu test tekrarın sayılsın mı?" (öbür pencerelerden önce)
         if (t.y > 0) sonra.then(function () { nedenPencere(t); });
         else if (r.tahmin > 0 && takip.kuralTeklifi) sonra.then(function () { takip.sonra(takip.kuralTeklifi); });
       }, function () { mesgul = false; });
