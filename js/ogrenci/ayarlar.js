@@ -463,7 +463,7 @@
   function zorlanmaKart() {
     return el('section', { class: 'kart sakin', 'aria-label': 'Zorlandığında' },
       ui.baslik('kalp', 'Zorlandığında'),
-      el('p', 'Kendini çok yorgun ya da bunalmış hissediyorsan ' + ((V.al('profil', {}) || {}).on8Alti === false ? 'güvendiğin biriyle ya da bir uzmanla' : 'okulundaki rehber öğretmenle ya da güvendiğin bir yetişkinle') + ' konuş. Mola vermek geri kalmak değildir. ALO 183 Sosyal Destek Hattı ücretsizdir ve 7 gün 24 saat açıktır; acil durumda 112.'));
+      el('p', 'Kendini çok yorgun ya da bunalmış hissediyorsan ' + ((V.al('profil', {}) || {}).on8Alti === false ? 'güvendiğin biriyle ya da bir uzmanla' : 'okulundaki rehber öğretmenle ya da güvendiğin bir yetişkinle') + ' konuş. Mola vermek geri kalmak değildir. Biri sana zarar veriyorsa ALO 183’ü arayabilirsin; ücretsizdir, gece gündüz açıktır. Acil durumda 112’yi ara.'));
   }
 
   /* ---------- açılır kartlar: kapalıyken görünen tek satır ---------- */
