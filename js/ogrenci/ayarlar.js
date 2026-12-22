@@ -117,7 +117,7 @@
       ui.baslik('erisim', 'Erişilebilirlik', { tabindex: '-1' }),
       el('p', { class: 'ikincil' }, 'Yüksek kontrast için Görünüm › Tema › “Yüksek kontrast”ı seç; yazıyı büyütmek için “Yazı boyutu”nu kullan.'),
       el('div', { class: 'ayar-satir' },
-        el('div', el('span', 'Sesli okuma'), el('small', 'Üst çubukta “Bu ekranı sesli oku” çıkar. Cihazın sesiyle okur; hiçbir şey dışarı gitmez.')),
+        el('div', el('span', 'Sesli okuma'), el('small', 'Üst çubukta “Bu ekranı sesli oku” çıkar. Cihazın kendi sesiyle okur; masa hiçbir şeyi dışarı göndermez.')),
         ui.anahtar({ acik: a.sesli === true, etiket: 'Sesli okuma', degisti: function (v) { ayarKoy('sesli', v); } })),
       durum,
       el('div', { class: 'dugmeler' }, ui.dugme('Sesi dene', { tur: 'ikinci', simge: 'ses', tikla: function () { if (CM.sesli) CM.sesli.oku('Merhaba. Masadayım sesli okuma çalışıyor.'); } })),

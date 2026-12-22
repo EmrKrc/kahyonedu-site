@@ -31,7 +31,7 @@
   var DURUM_METIN = {
     yok: 'Bu tarayıcı sesli okumayı desteklemiyor.',
     sessiz: 'Bu cihazda Türkçe ses yok; sesli okuma çalışmaz. Cihaz ayarlarından Türkçe ses yükle.',
-    yerel: 'Cihazının Türkçe sesi bulundu. Ses cihazında üretilir; internet gerekmez.',
+    yerel: 'Cihazının Türkçe sesi bulundu. Okuma bu sesle yapılır.',
     cevrimici: 'Bu cihazdaki Türkçe ses internet kullanıyor. Ekrandaki yazı dışarı gitmesin diye masa onu kullanmaz. Cihaz ayarlarından Türkçe ses yüklersen sesli okuma çalışır.',
     bekle: 'Cihazın sesleri henüz yüklenmedi ya da hiç ses yok. Birkaç saniye sonra yeniden dene.'
   };
