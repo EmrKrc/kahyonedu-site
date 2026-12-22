@@ -323,7 +323,7 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 
 /* ===== Yazdırma / PDF (tek kural, dosyanın sonunda: önceki ekran kurallarını ezer) =====
    Tarayıcıdan yazdır ya da PDF'e kaydet: açık sayfa beyaz kâğıda, kartlar açık, tek sütun, hiçbir kart sayfa sonunda bölünmez.
-   "Yazdır (toplantı için tek sayfa)" düğmesi body.ks-tek ekler: yalnız tek sayfalık özet basılır. */
+   "Yazdır (tek sayfa)" düğmesi body.ks-tek ekler: yalnız tek sayfalık özet basılır. */
 @media print{
   @page{margin:14mm 14mm 16mm}
   .ks,.ks *{animation:none!important;transition:none!important}
@@ -715,3 +715,64 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 @media (max-height:520px) and (min-width:640px){.ks-hero-rol .ks-rol-d{min-height:56px;padding-top:8px;padding-bottom:8px}}
 :root[data-tema="kontrast"] .ks-rol-d{border-width:2px}
 @media print{.ks-rol,.ks-rol-not{display:none!important}}
+
+/* ===== Okullar için sayfa (okul/index.html · 23.12) =====
+   Düz yazı: betik çalışmadan okunur; hiçbir kayıt yazmaz (tek betik renkerken.js yalnız tema ayarını okur). Renkler masa.css değişkenlerinden (site rengi; koyu, açık ve kontrast temada aynı kurallar).
+   14 px altı yazı yok; bağlantı satırları 44 px. Dar ekranda tablo satırları alt alta dizilir (320 px'te taşma yok). İki A4'e basılır; veli notu bölünmez. */
+.ok-ust{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;max-width:880px;margin:0 auto;padding:calc(12px + var(--ustg)) 20px 0}
+.ok-baglar{display:flex;flex-wrap:wrap;gap:0 20px}
+.ok-baglar a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.ok-govde{display:grid;gap:28px;max-width:880px;margin:0 auto;padding:20px 20px calc(64px + var(--altg));min-width:0}
+.ok-govde:focus{outline:0}
+.ok-bas h1{font-size:clamp(1.75rem,6vw,2.25rem);line-height:1.2}
+.ok-etiket{margin-bottom:6px;font-size:.875rem;font-weight:700;color:var(--vurgu-yazi)}
+.ok-ana{margin-top:10px;max-width:62ch;font-size:1.125rem;line-height:1.5;color:var(--yazi2)}
+.ok-bolum{display:grid;gap:10px;min-width:0}
+.ok-bolum h2{font-size:1.375rem}
+.ok-bolum p,.ok-bolum li,.ok-bolum dd{max-width:72ch;line-height:1.55;color:var(--yazi2)}
+.ok-bolum .ok-sinav{font-weight:600;color:var(--yazi)}
+.ok-adim{padding-left:1.4em;display:grid;gap:6px;list-style:decimal}
+.ok-tablo{width:100%;border-collapse:collapse;border:1px solid var(--cizgi);background:var(--yuzey)}
+.ok-tablo th,.ok-tablo td{padding:12px 14px;border-top:1px solid var(--cizgi);text-align:left;vertical-align:top;line-height:1.5;overflow-wrap:anywhere}
+.ok-tablo thead th{border-top:0;font-size:.875rem;font-weight:700;color:var(--yazi2);background:var(--yuzey2)}
+.ok-tablo tbody th{width:32%;font-weight:650;color:var(--yazi)}
+.ok-tablo td{color:var(--yazi2)}
+.ok-kaynak{display:block;margin-top:6px;font-size:.875rem}
+.ok-kutu{padding:16px 18px;border:1px solid var(--cizgi);border-left:4px solid var(--vurgu);border-radius:var(--r2);background:var(--yuzey)}
+.ok-veli{padding:20px;border:1px solid var(--kenar);border-radius:var(--r);background:var(--yuzey)}
+.ok-veli dl{margin:0;display:grid;gap:12px}
+.ok-veli dt{font-weight:700;color:var(--yazi)}
+.ok-veli dd{margin:2px 0 0}
+.ok-alt{font-size:.875rem;line-height:1.5;color:var(--yazi2)}
+.ok-alt a{display:inline-flex;align-items:center;min-height:44px}
+:root[data-tema="kontrast"] .ok-tablo,:root[data-tema="kontrast"] .ok-kutu,:root[data-tema="kontrast"] .ok-veli{border-width:2px}
+@media (max-width:640px){
+  .ok-ust,.ok-govde{padding-left:16px;padding-right:16px}
+  .ok-tablo thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .ok-tablo tr,.ok-tablo tbody th,.ok-tablo td{display:block;width:auto}
+  .ok-tablo tbody tr{border-top:1px solid var(--cizgi)}
+  .ok-tablo tbody tr:first-child{border-top:0}
+  .ok-tablo tbody th{border-top:0;padding-bottom:2px}
+  .ok-tablo td{border-top:0;padding-top:0}
+  .ok-veli{padding:16px}
+}
+@media print{
+  .ok-baglar,.ok-ekranda{display:none!important}
+  .ok-ust{max-width:none;padding:0 0 6pt}
+  .ok-govde{display:block!important}
+  .ok-govde > * + *{margin-top:9pt}
+  .ok-bas h1{font-size:19pt!important}
+  .ok-etiket{margin-bottom:2pt;font-size:10.5pt}
+  .ok-ana{margin-top:3pt;max-width:none;font-size:11pt;line-height:1.35}
+  .ok-bolum{gap:3pt}
+  .ok-bolum h2{font-size:13pt!important}
+  .ok-bolum p,.ok-bolum li,.ok-bolum dd,.ok-veli dt,.ok-tablo th,.ok-tablo td,.ok-kaynak,.ok-alt{max-width:none;font-size:10.5pt;line-height:1.3;color:#111!important}
+  .ok-adim{gap:1pt}
+  .ok-tablo,.ok-kutu,.ok-veli{background:#fff!important;border-color:#9a9a9a!important}
+  .ok-tablo th,.ok-tablo td{padding:3pt 6pt;border-color:#cfcfcf!important;background:#fff!important}
+  .ok-kaynak{display:inline;margin:0}
+  .ok-kaynak a,.ok-alt a,.ok-bolum a{display:inline;min-height:0;color:#111!important;text-decoration:none}
+  .ok-kutu{padding:6pt 9pt}
+  .ok-veli{padding:9pt 11pt;break-inside:avoid;page-break-inside:avoid}
+  .ok-veli dl{gap:5pt}
+}

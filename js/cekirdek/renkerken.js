@@ -77,7 +77,7 @@
   }
   /* SİTE her zaman Masadayım'ın kendi renginde kalır (Başkan 22.12): içeride seçilen renk yalnız masayı, veli ve öğretmen ekranını ve oradaki logoyu boyar.
      siteSayfa: kendisi site olan sayfa (kılavuz, gizlilik, yazılar…) · siteUst: tanıtım ekranı açık (karsilama.js açar ve kapatır). */
-  var siteSayfa = /\/(nasil|gizlilik|kullanim|yenilikler|yazilar|[a-z]+-calisma-programi)\//.test(window.location.pathname || ''), siteUst = tanitimGelir(), sonRenk = null, sonTema = null;
+  var siteSayfa = /\/(nasil|gizlilik|kullanim|yenilikler|yazilar|okul|[a-z]+-calisma-programi)\//.test(window.location.pathname || ''), siteUst = tanitimGelir(), sonRenk = null, sonTema = null;
   /* Masanın adresinde birazdan tanıtım açılacaksa ilk boyama da sitenin renginde olur (kabuk.js ile aynı kural; açılmazsa kabuk.js geri alır). */
   function tanitimGelir() {
     try {
