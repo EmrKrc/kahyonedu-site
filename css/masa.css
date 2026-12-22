@@ -1501,3 +1501,32 @@ html[data-ornek] .ust{top:var(--ornek-boy,0px)}
 .kur-kart{bottom:calc(var(--altg) + 12px)}
 .kur-kart p{margin:0;line-height:1.5}
 @media (min-width:1024px){.kur-kart{bottom:24px}}
+/* ───────── destek kartı (destekkart.js): sakin, kırmızısız; pencerenin içinde formun üstünde durur ───────── */
+.dk-arka{display:none!important}
+.dk-kart [hidden]{display:none!important}
+dialog.pencere>.dk-kart{flex:1 1 auto;min-height:0;border:0;border-radius:0;margin:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 20px calc(18px + var(--altg))}
+.dk-kart{display:grid;gap:12px;min-width:0;overflow-wrap:anywhere}
+.dk-kart p{margin:0}
+.dk-baslik{font-size:1.375rem;line-height:1.3;margin:0}
+.dk-ust{display:grid;gap:8px;font-size:1rem;line-height:1.5}
+.dk-ana{display:grid;gap:8px}
+.dk-ana .dugme{width:100%;min-height:48px}
+.dk-yan{display:flex;flex-wrap:wrap;gap:0 8px;align-items:center}
+.dk-yan .dugme{min-height:44px;min-width:44px}
+.dk-alt,.dk-ek{display:grid;gap:6px}
+.dk-alt,.dk-not,.dk-bilgi,.dk-tel{font-size:.875rem;line-height:1.5;color:var(--yazi2)}
+.dk-durum{font-weight:650;color:var(--yazi)}
+.dk-tel-bag{display:inline-block;min-width:44px;min-height:44px;line-height:44px;text-align:center;font-weight:700;color:var(--vurgu-yazi)}
+.dk-adim{display:grid;gap:10px}
+.dk-adim-baslik{font-size:1.125rem;margin:0}
+.dk-bilgi:empty{display:none}
+.sb-acil a{display:inline-block;min-width:44px;min-height:44px;line-height:44px;text-align:center;font-weight:700;color:var(--vurgu-yazi)}
+.sb-zor .dugme{min-height:44px}
+.dk-kisi-liste{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.dk-kisi{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;border:1px solid var(--cizgi);border-radius:12px;padding:8px 12px;background:var(--yuzey)}
+.dk-kisi-ad{font-weight:650;overflow-wrap:anywhere;min-width:0}
+.dk-kisi-ad small{display:block;font-weight:400;font-size:.875rem;color:var(--yazi2)}
+.dk-kisi-form{display:grid;gap:10px}
+.dk-zor-satir{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin:0}
+.dk-rehber ol{margin:0;padding-left:22px;display:grid;gap:8px}
+.dk-rehber hr{border:0;border-top:1px solid var(--cizgi);margin:6px 0;width:100%}
