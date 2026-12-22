@@ -16,8 +16,8 @@
   var DURUST = 'Bu sayfa, çocuğunuzun gönderdiği paylaşım bağlantısıyla özeti gösterir; yeni haftayı görmek için yeni bir bağlantı gerekir.';
   var EN_COK_OZET = 12;
   var kap, baslikEl;
-  var gelen = null;         // {ozet, ogretmenIcin} — açılan ama henüz kaydedilmemiş özet
-  var gelenHata = null;
+  var gelen = null;         // {ozet} — açılan ama henüz kaydedilmemiş özet (yalnız veli için hazırlanmış olan)
+  var gelenHata = null;     // 'metin' ya da {baslik, metin}
   var gosterilen = null;    // seçili çocukta gösterilen özetin ut değeri (null = en yeni)
   var oneriSonuc = null;    // {kimlik, tarih, baglanti}
   var odakIste = null;
@@ -113,9 +113,12 @@
     var m = /#(p|odev|oneri)=([A-Za-z0-9._-]+)/.exec(String(metin || ''));
     return m ? '#' + m[1] + '=' + m[2] : metin;
   }
+  /* Öğretmen için hazırlanan özet bu sayfada açılmaz: çizilmez, kaydedilmez. Süzgeç yalnız yeni gelen bağlantı ve yapıştırma içindir;
+     önceden kaydedilmiş özete ve yedekten gelene dokunulmaz. */
   function kodAc(metin) {
     return P.coz(koduAyikla(metin), { tip: 'ozet' }).then(function (n) {
-      gelen = { ozet: n, ogretmenIcin: n.kime !== 'v' }; gelenHata = null; gelenHedef = null;
+      if (n.kime !== 'v') { gelenHata = { baslik: 'Bu özet öğretmen için hazırlanmış', metin: 'Bu sayfada açılmaz. Çocuğunuz size “Paylaş › Velime” ile ayrı bir özet gönderebilir.' }; return; }
+      gelen = { ozet: n }; gelenHata = null; gelenHedef = null;
     }, function (e) {
       gelen = null;
       gelenHata = e && e.kod === 'tur' ? 'Bu bağlantı bir özet bağlantısı değil; çocuğunuzun kendi Masadayım uygulamasında açılması gerekir.'
@@ -149,7 +152,7 @@
         ui.bildir('Özet ' + cocukAd(onceki) + ' kartına eklendi.', { sure: 12000, geriAl: geri(function () {
           degistir('veli_ogrenciler', function (L) { for (var i = 0; i < L.length; i++) if (L[i] && L[i].kimlik === kimlik) L[i] = onceki; })
             .then(function () { return ayarKoy('secili', onceki.kimlik); })
-            .then(function () { gelen = { ozet: ozet, ogretmenIcin: ozet.kime !== 'v' }; gelenHata = null; gelenHedef = null; odakIste = '[data-vl-odak]'; ciz(); window.scrollTo(0, 0); });
+            .then(function () { gelen = { ozet: ozet }; gelenHata = null; gelenHedef = null; odakIste = '[data-vl-odak]'; ciz(); window.scrollTo(0, 0); });
         }) });
       } else {
         ui.bildir(sonuc === 'ayni' ? 'Bu özet zaten kayıtlıydı.' : sonuc === 'eski' ? 'Bu haftanın daha yeni bir özeti zaten kayıtlı; o gösteriliyor.'
@@ -346,8 +349,9 @@
     if (!gelen && !gelenHata) return null;
     var kart = el('section', { class: 'kart vurgu vl-gelen', 'aria-label': 'Açılan özet' });
     if (gelenHata) {
-      kart.appendChild(el('h2', { class: 'kart-baslik', tabindex: '-1', 'data-vl-odak': '' }, 'Bağlantı açılamadı'));
-      kart.appendChild(ui.bilgi(gelenHata, 'uyari'));
+      kart.setAttribute('aria-label', 'Bağlantı');
+      kart.appendChild(el('h2', { class: 'kart-baslik', tabindex: '-1', 'data-vl-odak': '' }, gelenHata.baslik || 'Bağlantı açılamadı'));
+      kart.appendChild(gelenHata.baslik ? el('p', gelenHata.metin) : ui.bilgi(gelenHata, 'uyari'));
       kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Tamam', { tur: 'ikinci', tikla: function () { gelenHata = null; ciz(); } })));
       return kart;
     }
@@ -355,7 +359,6 @@
     var kayitli = kartBul(cocuklar(), o.k);
     kart.appendChild(el('div', { class: 'yigin sik' }, ui.etiket('Yeni özet açıldı'),
       el('h2', { class: 'kart-baslik', tabindex: '-1', 'data-vl-odak': '' }, (kayitli ? cocukAd(kayitli) : ad) + ' · ' + (T.gecerli(gun) ? T.trTarih(gun, { yil: true }) + ' tarihli özet' : 'özet'))));
-    if (gelen.ogretmenIcin) kart.appendChild(ui.bilgi('Bu özet öğretmen için hazırlanmış görünüyor. Yine de açabilirsiniz; çocuğunuz size “Paylaş › Velime” ile ayrı bir özet de gönderebilir.', 'uyari'));
     var ayniHafta = kayitli ? ozetleri(kayitli).some(function (x) { return x.hb === o.hb; }) : false;
     if (!kayitli && !cocuklar().length) {
       // İlk kez gelen veli: bu sayfa nedir, güvenli mi — tek bakışta.
@@ -446,7 +449,7 @@
     return el('section', { class: 'kart' }, ui.baslik('goz', 'Neyi görürsünüz?'),
       el('ul', { class: 'madde-liste' }, ['Çalışılan günler ve kabaca süre', 'Dinlenme günleri', 'Ders süreleri ve konu ilerlemesi', 'Çocuğunuz açtıysa: deneme gidişi, test toplamı, ek çalışma, dışarıdan ders süresi', 'Çocuğunuz açtıysa: sizden istediği destek ve Pazar 10 dakikası', 'Çocuğunuz isterse: takıldığı ek çalışma ve yazdığı kısa not', 'Çocuğunuz açtıysa: güçlü yanları ve ilgi alanları'].map(madde('tik'))),
       el('h3', 'Neyi görmezsiniz?'),
-      el('ul', { class: 'madde-liste vl-gorunmez' }, ['Çalışma notlarını ve kişisel ayrıntıları (çocuğunuzun isteğiyle gelen kısa “takıldım” notu hariç)', 'Tek tek yanlışları ve test kayıtlarını', 'Saat saat ne zaman çalıştığını', 'Paylaşmayı seçmediği satırları'].map(madde('kilit'))),
+      el('ul', { class: 'madde-liste vl-gorunmez' }, ['Çalışma notlarını (çocuğunuz isterse kısa bir notunu ya da Pazar cevaplarını özete ekleyebilir)', 'Kişisel ayrıntıları', 'Tek tek yanlışları ve test kayıtlarını', 'Saat saat ne zaman çalıştığını', 'Paylaşmayı seçmediği satırları'].map(madde('kilit'))),
       ui.neden(null, 'Göndermeden önce çocuğunuz, sizin göreceğiniz ekranı aynen görür. 18 yaşından küçükse uygulama, satırlara sizinle birlikte bakmasını ister. Dışarıdan derslerde hoca adı ve ders içeriği gitmez.', { ad: 'Çocuğum neyi gönderdiğini görür mü?' }),
       ui.neden(null, 'Her bağlantı o haftanın anlık görüntüsüdür ve kendiliğinden güncellenmez; çocuğunuz her hafta yenisini gönderir. Sayfa bildirim göndermez; canlı izleme yapmaz.', { ad: 'Özet kendiliğinden güncellenir mi?' }));
   }
@@ -1042,8 +1045,8 @@
       var g = gelenKart();
       if (g) kap.appendChild(g);
       var kk = veliKayitKartlari(); if (kk) kap.appendChild(kk);
-      if (gelen) {
-        // Kaydedilmeden önce de özet görülebilir.
+      if (gelen && !gelenHata) {
+        // Kaydedilmeden önce de özet görülebilir. (Üstte ileti varsa önce o kapanır; açık özet yerinde durur.)
         var gelenOzet = gelen.ozet;
         parca(function () { var onizle = el('div', { class: 'vl-gelen-ozet' }); OC(onizle, gelenOzet, { kim: 'veli' }); kap.appendChild(onizle); });
         parca(function () { kap.appendChild(sohbetKart(gelenOzet)); });

@@ -1,6 +1,8 @@
 /* Kahyon Çalışma Masası · Paylaş ekranı (öğrenci → veli / öğretmen).
    Sunucu yok: özet, öğrencinin ürettiği bağlantının # parçasında taşınır (CM.paylasim). Akış:
    kime → (18 yaş altıysa: velinle birlikte karar) → satırlar → ön izleme (karşı tarafın göreceği ekranın aynısı) → bağlantı.
+   TEK KURAL (22.12): öğrencinin serbest yazısı ("Takıldım" notu, destek notu, Pazar cevapları) yalnız öğrenci o satırı açarsa gider; alıcı öğretmen de olsa,
+   geçen hafta açılmış da olsa her paylaşımda kapalı başlar (KENDI).
    Koleksiyonlar: paylasimlar [{id, kime:'veli'|'ogretmen', tarih:'ISO', satirlar:[kod]}] (içerik saklanmaz),
    profil.paylasimKimligi / on8Alti, dinlenme.veliOnerileri (yalnız listelenir; karar Bugün ekranındaki kartta).
    Dışa açılan: CM.paylasDurum() → {veli:{son:'ISO'|null, gun:n|null}, ogretmen:{…}} */
@@ -57,8 +59,17 @@
      (kural okunamazsa da kapalı); 18 ve üstünde varsayılan dahildir. İlgi satırı yalnız "Kendini tanı" yapıldıysa listelenir. */
   function kapaliBaslar() { return !(CM.paylasim && CM.paylasim.kapaliBaslar) || CM.paylasim.kapaliBaslar(V.al('profil', {}) || {}); }
   function ilgiVar() { return !!(CM.ilgi && CM.ilgi.sonuc && CM.ilgi.sonuc()); }
+  /* Öğrencinin kendi yazdıkları: yaştan ve önceki paylaşımdan bağımsız, her seferinde kapalı başlar; yalnız kaydı varsa listelenir. */
+  var KENDI = ['takildi', 'destek', 'pazar'];
+  function kendiMi(kod) { return KENDI.indexOf(kod) >= 0; }
+  /* Özete yalnız son 10 ek çalışma girer (paylasim.js · ozetUret); "Takıldım" satırı da yalnız onlarda not varsa çıkar. */
+  function takildiVar() {
+    var L = V.al('odevler', []);
+    return (Array.isArray(L) ? L : []).filter(function (o) { return o && typeof o.id === 'string'; }).slice(-10)
+      .some(function (o) { return !o.bitti && o.takildi && typeof o.takildi === 'object'; });
+  }
   function satirTanim(kime) {
-    return (CM.ozetCiz ? CM.ozetCiz.SATIRLAR : []).filter(function (s) { return (!s.yalniz || s.yalniz === KIME[kime].kod) && (s.kod !== 'ilgi' || ilgiVar()) && (s.kod !== 'dis' || !!(CM.disders && CM.disders.var())) && (s.kod !== 'destek' || !!(CM.aile && CM.aile.destekVar())) && (s.kod !== 'pazar' || !!(CM.aile && CM.aile.pazarVar())); });
+    return (CM.ozetCiz ? CM.ozetCiz.SATIRLAR : []).filter(function (s) { return (!s.yalniz || s.yalniz === KIME[kime].kod) && (s.kod !== 'ilgi' || ilgiVar()) && (s.kod !== 'takildi' || takildiVar()) && (s.kod !== 'dis' || !!(CM.disders && CM.disders.var())) && (s.kod !== 'destek' || !!(CM.aile && CM.aile.destekVar())) && (s.kod !== 'pazar' || !!(CM.aile && CM.aile.pazarVar())); });
   }
   function satirAd(kod) {
     var L = CM.ozetCiz ? CM.ozetCiz.SATIRLAR : [], i;
@@ -72,6 +83,7 @@
     // Önceki bağlantı bu bölümlerden önce hazırlandıysa varsayılan dahildir; öğrenci daha önce bilerek çıkardıysa (g2) o seçim korunur.
     if (!(son && son.g2)) { c.guclu = true; c.ilgi = true; }
     if (kapaliBaslar()) { c.guclu = false; c.ilgi = false; }   // önceki paylaşımda açık olsa da yeniden kapalı başlar
+    KENDI.forEach(function (k) { c[k] = false; });             // geçen hafta açılmış olsa da: yeni yazılan not yeni bir seçim olmadan gitmez
     return c;
   }
 
@@ -145,20 +157,28 @@
     var k = KIME[akis.kime], uyari = el('p', { class: 'uyari-satir', role: 'alert', hidden: true }, 'En az bir satır seç.');
     var kart = el('section', { class: 'kart py-akis' }, adimBasligi(1, 3, 'Hangi satırlar gitsin?'),
       el('p', k.kisi + ' yalnız açık bıraktığın satırları görür.'));
-    var liste = el('div'), kapali = kapaliBaslar(), son = sonPaylasim(akis.kime);
+    var liste = el('div'), kapali = kapaliBaslar(), son = sonPaylasim(akis.kime), satirlar = satirTanim(akis.kime), ayarlar = {};
     // Eski kuralla (bu bölümler kendiliğinden giderken) paylaşmış öğrenciye, yeni kuralla ilk bağlantısını hazırlayana kadar tek satır bilgi.
     if (kapali && son && !son.g3 && Array.isArray(son.satirlar) && (son.satirlar.indexOf('guclu') >= 0 || son.satirlar.indexOf('ilgi') >= 0)) {
       kart.appendChild(ui.bilgi('Güçlü yanların ve ilgi alanların artık kendiliğinden gitmiyor; istersen açarsın.'));
     }
-    satirTanim(akis.kime).forEach(function (s) {
-      var oz = kapali && (s.kod === 'guclu' || s.kod === 'ilgi');
+    function satirEkle(s) {
+      var oz = kendiMi(s.kod) || (kapali && (s.kod === 'guclu' || s.kod === 'ilgi'));
       var not = oz ? el('small', { class: 'py-kilit', role: 'status' }) : null;
       function notYaz() { if (not) not.textContent = akis.satirlar[s.kod] ? 'Bu bölüm ' + (akis.kime === 'veli' ? 'velinin' : 'öğretmeninin') + ' özetinde görünür.' : 'Sen açmadıkça gitmez.'; }
       notYaz();
-      liste.appendChild(el('div', { class: 'ayar-satir' },
-        el('div', el('b', s.ad), el('small', s.aciklama), not),
-        ui.anahtar({ acik: !!akis.satirlar[s.kod], etiket: s.ad, degisti: function (v) { akis.satirlar[s.kod] = v; if (v) uyari.hidden = true; notYaz(); } })));
-    });
+      var dugme = ui.anahtar({ acik: !!akis.satirlar[s.kod], etiket: s.ad, degisti: function (v) {
+        akis.satirlar[s.kod] = v; if (v) uyari.hidden = true; notYaz();
+        // "Takıldım" notu ek çalışma durumunun içinde görünür: biri açılınca öbürü de açılır, durum kapanınca not da kapanır.
+        if (s.kod === 'takildi' && v && !akis.satirlar.odev) ayarlar.odev(true);
+        if (s.kod === 'odev' && !v && akis.satirlar.takildi && ayarlar.takildi) ayarlar.takildi(false);
+      } });
+      ayarlar[s.kod] = function (v) { akis.satirlar[s.kod] = v; dugme.setAttribute('aria-checked', v ? 'true' : 'false'); notYaz(); };
+      liste.appendChild(el('div', { class: 'ayar-satir' }, el('div', el('b', s.ad), el('small', s.aciklama), not), dugme));
+    }
+    satirlar.filter(function (s) { return !kendiMi(s.kod); }).forEach(satirEkle);
+    var kendi = satirlar.filter(function (s) { return kendiMi(s.kod); });
+    if (kendi.length) { liste.appendChild(el('h3', { class: 'py-kendi' }, 'Kendi yazdıkların')); kendi.forEach(satirEkle); }
     kart.appendChild(liste);
     kart.appendChild(uyari);
     kart.appendChild(el('div', { class: 'dugmeler' },
@@ -172,16 +192,11 @@
     kap.appendChild(aslaKart());
   }
 
-  // "Takıldım" notu: varsayılan yalnız öğretmene; veliye ancak öğrencinin önizlemede açık seçimiyle.
-  function takildiAcik() { return akis.takildi != null ? !!akis.takildi : akis.kime === 'ogretmen'; }
-  function takildiVar() {
-    return !!akis.satirlar.odev && (V.al('odevler', []) || []).some(function (o) { return o && !o.bitti && o.takildi && typeof o.takildi === 'object'; });
-  }
   function ozetHazirla() {
     var st = {};
     yasDenetle();
     satirTanim(akis.kime).forEach(function (s) { st[s.kod] = akis.satirlar[s.kod] ? 1 : 0; });
-    return CM.paylasim.ozetUret({ kime: KIME[akis.kime].kod, satirlar: st, takildi: takildiAcik() });
+    return CM.paylasim.ozetUret({ kime: KIME[akis.kime].kod, satirlar: st });
   }
 
   function onizlemeAdimi(kap) {
@@ -196,13 +211,6 @@
       return;
     }
     ust.appendChild(el('p', 'Çerçevenin içinde olmayan hiçbir şey gitmez.'));
-    if (takildiVar()) {
-      var tk = KIME[akis.kime], acik = takildiAcik();
-      ust.appendChild(el('div', { class: 'ayar-satir py-takildi' },
-        el('div', el('b', '“Takıldım” notların ' + (akis.kime === 'veli' ? 'velinde de görünsün' : 'öğretmeninde görünsün')),
-          el('small', akis.kime === 'veli' ? 'Kapalıyken takıldığın şeyler özete girmez; açarsan aşağıdaki çerçevede görünür.' : 'Kapatırsan takıldığın ek çalışma ve notun özete girmez; gidecek olanı çerçevede görürsün.')),
-        ui.anahtar({ acik: acik, etiket: '“Takıldım” notların ' + (akis.kime === 'veli' ? 'velinin' : 'öğretmenin') + ' özetinde görünsün', degisti: function (v) { akis.takildi = v; CM.ekran.yenile(); } })));
-    }
     var hazirla = ui.dugme('Bağlantıyı hazırla', { tur: 'ana', simge: 'baglanti', tikla: function () {
       hazirla.disabled = true;
       CM.paylasim.kodla(akis.ozet).then(function (kod) {
@@ -231,17 +239,22 @@
       ui.dugme('Satırları değiştir', { tur: 'ikinci', tikla: function () { adimGit('satir'); } }))));
   }
 
+  /* Nasıl iletilir: alıcıya göre tek kısa kutu, düğmelerin üstünde. 18 yaşından küçük ya da yaşı belirsiz öğrenci, özetini öğretmenine özel mesajla değil
+     okulunun ya da kursunun resmî kanalından iletir (CM.paylasim.KANAL; öğretmenin yönergesi aynı cümleyi kullanır). Yetişkin adaya yasak yazılmaz. */
+  function iletimKutu() {
+    var veli = akis.kime === 'veli', yol = veli ? 'Velin yanındaysa karekodu göster; değilse bağlantıyı ailenin kullandığı yoldan sen iletirsin.'
+      : kapaliBaslar() ? CM.paylasim.KANAL : 'Öğretmeninle konuştuğunuz yoldan ilet. Herkesin gördüğü bir gruba yazma.';
+    return ui.kutu('dikkat', veli ? 'Veline nasıl iletirsin?' : 'Öğretmenine nasıl iletirsin?', el('div', { class: 'yigin sik' }, el('p', yol),
+      el('p', 'Bağlantıyı elinde bulunduran herkes özeti açabilir; yalnız göndermek istediğin kişiye gönder.')));
+  }
   function baglantiAdimi(kap) {
-    var k = KIME[akis.kime];
     if (!akis.baglanti) { adimGit('onizleme'); return; }
+    var veli = akis.kime === 'veli';
     var kart = el('section', { class: 'kart py-akis' }, adimBasligi(3, 3, 'Bağlantın hazır'),
-      ui.kutu('dikkat', 'Yalnız güvendiğin kişiye gönder', 'Bu bağlantıyı açan herkes bu özeti görür.'),
-      CM.ozetCiz.paylasKutu({
-        baglanti: akis.baglanti, siz: false,
-        baslik: 'Masadayım · haftalık özet',
-        metin: akis.kime === 'veli' ? 'Bu haftaki çalışma özetim:' : 'Bu haftaki çalışma özetim (öğretmenim için):'
-      }),
-      ui.neden('Bu bağlantı şu anki özetindir; her hafta yenisini gönderirsin.', 'Bağlantıyı kendi seçtiğin yoldan (mesaj, e-posta ya da karekod) sen gönderirsin; uygulama kimseye bir şey göndermez. Özet, adresin # işaretinden sonraki parçasında durur ve sunucuya gitmez. Kendiliğinden güncellenmez.', { ad: 'Bağlantı nereye gider?' }),
+      iletimKutu(),
+      CM.ozetCiz.paylasKutu({ baglanti: akis.baglanti, siz: false, alici: akis.kime, baslik: 'Masadayım · haftalık özet', metin: 'Bu haftaki çalışma özetim:' }),
+      ui.neden('Bu bağlantı şu anki özetindir; kendiliğinden güncellenmez.', (veli ? '' : 'Kursta ya da özel derste karekodu gösterebilirsin. ') +
+        'Uygulama kimseye bir şey göndermez; bağlantıyı sen iletirsin. Özet, adresin # işaretinden sonraki parçasında durur ve sunucuya gitmez. Yeni hafta için yeni bağlantı hazırlarsın.', { ad: 'Bağlantı nereye gider?' }),
       el('div', { class: 'dugmeler' },
         ui.dugme('Bitti', { tur: 'ikinci', tikla: bitir }),
         ui.dugme('Önizlemeye dön', { tur: 'sade', tikla: function () { akis.baglanti = null; adimGit('onizleme'); } })));

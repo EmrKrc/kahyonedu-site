@@ -142,7 +142,7 @@
         ne: 'Haftalık özetini velinle ya da öğretmeninle bağlantıyla paylaşırsın.',
         neden: 'Neyin gideceğini sen seçersin; kimse seni canlı izleyemez.',
         nasil: '“Velime” ya da “Öğretmenime” dokun, satırları seç.',
-        baglanti: 'Hazırlanan bağlantıyı kendi seçtiğin yoldan sen gönderirsin; masa kimseye bir şey göndermez.'
+        baglanti: 'Bağlantıyı sen iletirsin: veline ailenin kullandığı yoldan, öğretmenine okulunun ya da kursunun resmî kanalından. Masa kimseye bir şey göndermez.'
       },
       odev: {
         ne: 'Öğretmeninin gönderdiği ek çalışmaları toplar; bitirdiğini işaretlersin.',

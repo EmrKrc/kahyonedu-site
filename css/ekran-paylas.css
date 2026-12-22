@@ -37,4 +37,4 @@
 /* Takıldım (öğrenci tarafı) */
 .od-takildi{padding:10px 12px;border-left:4px solid var(--sari);background:var(--sari-zemin);border-radius:var(--r2);overflow-wrap:anywhere}
 .od-takildi p{overflow-wrap:anywhere}
-.py-takildi{margin:10px 0;padding:10px 12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2)}
+.py-kendi{margin:18px 0 0;font-size:1rem}

@@ -115,6 +115,8 @@ body.ogr .kart-ust{min-width:0}
 .ogr-sec input{flex:none;width:24px;height:24px;margin:2px 0 0;accent-color:var(--vurgu)}
 .ogr-sec-bos{flex:none;width:24px}
 .ogr-sec .satir-govde{gap:4px}
+.ogr-gelen-veli .ogr-sec{cursor:default}
+.ogr-gelen-veli .satir-baslik{color:var(--yazi2)}
 
 /* ödev */
 .ogr-odevler{display:grid}

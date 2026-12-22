@@ -260,7 +260,7 @@
       if (x[1] !== 'bitti' && x[1] !== 'surer') throw hata('sema', a);
       return [desenli(x[0], D_KIMLIK, a), x[1], x[2] === '' ? '' : tarih(x[2], a)];
     });
-    // "Takıldım" notu (ek çalışma kimliği, en çok 200 karakter): öğrenci isterse öğretmen ve/veya veli özetine girer. Eski sürümler bu alanı yok sayar.
+    // "Takıldım" notu (ek çalışma kimliği, en çok 200 karakter): yalnız öğrenci açarsa öğretmen ya da veli özetine girer. Eski sürümler bu alanı yok sayar.
     if (var_(n, 'ot')) c.ot = dizi(n.ot, 10, 'ot', function (x, a) {
       demet(x, 2, a);
       return [desenli(x[0], D_KIMLIK, a), metin(x[1], 200, a, true)];
@@ -485,6 +485,7 @@
 
   /* ozetUret({kime:'v'|'o', satirlar:{sure,ihmal,dersSure,deneme,konu,test,zayif,odev,dinlenme}, simdi?})
      → özet v1 nesnesi (kodla()'ya verilmeye hazır). satirlar verilmezse güçlü yan ve ilgi dışındaki satırlar açıktır; bu ikisi yalnız açıkça istenince girer (yaş kuralını çağıran ekran uygular: kapaliBaslar).
+     Öğrencinin kendi yazdıkları (satirlar.takildi, .destek, .pazar) HİÇBİR özete kendiliğinden girmez, öğretmen dahil; yalnız öğrenci o satırı açtıysa girer.
      simdi (Date) yalnız sınama içindir. */
   function ozetUret(sec) {
     sec = sec || {};
@@ -675,7 +676,7 @@
       }).slice(0, 5).map(function (id) { return kes(konuAdi[id], 60); });
     }
 
-    // Güçlü yanlar (kanıtlı, olumlu) ve ilgi alanları (envanter yapıldıysa): yalnız öğrencinin kayıtlarından; notlar hiçbir zaman girmez.
+    // Güçlü yanlar (kanıtlı, olumlu) ve ilgi alanları (envanter yapıldıysa): yalnız öğrencinin kayıtlarından; çalışma notları girmez.
     if (st.guclu && CM.guclu && typeof CM.guclu.hesapla === 'function') {
       try { var gy = CM.guclu.hesapla(simdi); if (gy.length) ozet.gy = gy; } catch (e) { /* güçlü yanlar hesaplanamadıysa özet yine gider */ }
     }
@@ -713,9 +714,8 @@
         if (gun && !(D_TARIH.test(gun) && gunOku(gun) && gunGecerli(+gun.slice(0, 4), +gun.slice(5, 7), +gun.slice(8, 10)))) gun = '';
         return [o.id, o.bitti ? 'bitti' : 'surer', gun];
       });
-      // "Takıldım" notu: sec.takildi belirtilmediyse yalnız öğretmen özetine girer; veliye yalnız öğrencinin açık seçimiyle (sec.takildi:true) gider.
-      // Biten ek çalışmanın notu gitmez.
-      if (sec.takildi != null ? !!sec.takildi : kime === 'o') {
+      // "Takıldım" notu (öğrencinin serbest yazısı): alıcı kim olursa olsun yalnız öğrenci satırı açtıysa girer. Biten ek çalışmanın notu gitmez.
+      if (st.takildi) {
         var ot = odSon.filter(function (o) { return !o.bitti && o.takildi && typeof o.takildi === 'object'; })
           .map(function (o) { return [o.id, kes(o.takildi.not, 200)]; });
         if (ot.length) ozet.ot = ot;
@@ -729,6 +729,10 @@
 
     return dogrula(ozet);
   }
+
+  /* Öğrenci, özetini öğretmenine nasıl iletir? Paylaşımın son adımı ve öğretmenin öğrenciye yazdığı yönerge AYNI cümleyi buradan okur.
+     ("Nasıl kullanılır?" ayrı sayfadır, bu dosyayı yüklemez; aynı cümle js/cekirdek/nasil.js'te de yazılıdır.) */
+  var KANAL = 'Okulunun ya da kursunun resmî kanalından ilet. Özel mesajla gönderme, herkesin gördüğü bir gruba yazma. Böyle bir kanal yoksa göndermen gerekmez.';
 
   /* ================= Ek çalışma ve öneri üretimi ================= */
   /* odevUret({id?, ogretmen, sinif, baslik, pr?, ders?, konu?, soru?, dk?, sonTarih?}) → ek çalışma v1 nesnesi.
@@ -794,6 +798,7 @@
     ILGI: ILGI,
     DESTEK: DESTEK,
     PAZAR_SORU: PAZAR_SORU,
+    KANAL: KANAL,
     kapaliBaslar: kapaliBaslar,
     // Sınama için saf yardımcılar
     _b64url: b64url,
