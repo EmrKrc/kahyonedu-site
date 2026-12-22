@@ -154,6 +154,7 @@
   function gelenKaydet() {
     var ozet = gelen.ozet, sonuc = 'yeni', hedef = gelenHedef && gelenHedef !== '+yeni' ? gelenHedef : null;
     var kimlik = ozet.k, onceki = null, cikan = null;   // onceki: dolu karta bağlandıysa kartın bağlamadan önceki hâli (geri al için)
+    var kod = gelen.kod || null;                        // geri alınınca özet koduyla yeniden açılır (iPhone'da uygulamaya geçiş adımları yine gösterilsin)
     return degistir('veli_ogrenciler', function (L) {
       if (hedef && !kartBul(L, ozet.k)) L.forEach(function (x) { if (x && x.kimlik === hedef && Array.isArray(x.ozetler) && x.ozetler.length) onceki = JSON.parse(JSON.stringify(x)); });
       ozetIsle.dusen = null; sonuc = ozetIsle(L, ozet, hedef); cikan = ozetIsle.dusen; var c = kartBul(L, ozet.k); if (c) kimlik = c.kimlik;
@@ -161,17 +162,19 @@
       return ayarKoy('secili', kimlik);
     }).then(function () {
       gelen = null; gelenHedef = null; gosterilen = sonuc === 'eski' ? gosterilen : null;
-      if (sonuc === 'yeni' || sonuc === 'guncel') ortakSor();
       if (onceki) {
         // Yanlış kart seçildiyse tek dokunuşla eski hâline döner: kart bağlamadan önceki özetleri ve kimliğiyle geri gelir, özet yeniden açılır.
+        // Ortak cihaz sorusu bu kayıtta AÇILMAZ (sonraki saklamaya kalır): pencere “Geri al” şeridini örter, şerit kapanınca iki çocuğun özetleri tek kartta kalırdı.
         ui.bildir('Özet ' + cocukAd(onceki) + ' kartına eklendi.', { sure: 12000, geriAl: geri(function () {
           degistir('veli_ogrenciler', function (L) { for (var i = 0; i < L.length; i++) if (L[i] && L[i].kimlik === kimlik) L[i] = onceki; })
             .then(function () { return ayarKoy('secili', onceki.kimlik); })
-            .then(function () { gelen = { ozet: ozet }; gelenHata = null; gelenHedef = null; odakIste = '[data-vl-odak]'; ciz(); window.scrollTo(0, 0); });
+            .then(function () { gelen = { ozet: ozet, kod: kod }; gelenHata = null; gelenHedef = null; odakIste = '[data-vl-odak]'; ciz(); window.scrollTo(0, 0); });
         }) });
       } else {
-        ui.bildir(sonuc === 'sigmadi' ? 'Bu özet, kayıtlı iki yıldan daha eski; eklenmedi.' : sonuc === 'ayni' ? 'Bu özet zaten kayıtlıydı.' : sonuc === 'eski' ? 'Bu haftanın daha yeni bir özeti zaten kayıtlı; o gösteriliyor.'
-          : sonuc === 'guncel' ? 'Bu haftanın özeti yenisiyle değiştirildi.' : 'Özet bu cihaza kaydedildi.' + (cikan ? ' İki yıldan eski bir hafta (' + T.trTarih(cikan.hb, { yil: true }) + ') listeden çıktı.' : ''));
+        var onay = sonuc === 'sigmadi' ? 'Bu özet, kayıtlı iki yıldan daha eski; eklenmedi.' : sonuc === 'ayni' ? 'Bu özet zaten kayıtlıydı.' : sonuc === 'eski' ? 'Bu haftanın daha yeni bir özeti zaten kayıtlı; o gösteriliyor.'
+          : sonuc === 'guncel' ? 'Bu haftanın özeti yenisiyle değiştirildi.' : 'Özet bu cihaza kaydedildi.' + (cikan ? ' İki yıldan eski bir hafta (' + T.trTarih(cikan.hb, { yil: true }) + ') listeden çıktı.' : '');
+        // Soru açılacaksa onay cümlesi pencerenin ilk satırında yazar (arkada kalan şerit okunamaz); açılmayacaksa her zamanki şerit.
+        if (!((sonuc === 'yeni' || sonuc === 'guncel') && ortakSor(onay))) ui.bildir(onay);
       }
       ciz(); window.scrollTo(0, 0);
     });
@@ -455,17 +458,20 @@
     OR.adSor({ rol: 'veli', onceki: k.takmaAd, yeni: o.a }).then(function (ayni) { if (ayni === true && gelen && gelen.ozet === o) devam(); });
   }
   /* Ortak cihaz sorusu (P13): ilk gerçek kayıttan sonra, bir kez (var olan kullanıcıya: bir sonraki gerçek kayıtta). Sorulduğu gün veli_ek'te durur.
-     Kilit zaten kuruluysa sorulmaz. Soru yalnız ekranda başka pencere yokken açılır; açılamadıysa bir sonraki kayıtta yeniden denenir. */
-  function ortakSor() {
+     Kilit zaten kuruluysa sorulmaz. Soru yalnız ekranda başka pencere yokken açılır; açılamadıysa bir sonraki kayıtta yeniden denenir.
+     Dolu karta bağlanan özette (“Geri al” şeridi dururken) hiç çağrılmaz. onay: kaydın onay cümlesi; soru açılırsa pencerenin ilk satırında, açılamazsa şeritte
+     gösterilir. true dönerse onay cümlesini göstermeyi bu işlev üstlenmiştir. */
+  function ortakSor(onay) {
     var OR = CM.ortakRol;
-    if (ornek || !EK || !kilit || !kilit.kur || !OR || !OR.ortakCihazSor || ekAl('ortakSoruldu') || V.kisi.veliKilit.var()) return;
+    if (ornek || !EK || !kilit || !kilit.kur || !OR || !OR.ortakCihazSor || ekAl('ortakSoruldu') || V.kisi.veliKilit.var()) return false;
     setTimeout(function () {
-      if (ornek || ui.pencereAcik() || kilitliMi() || ekAl('ortakSoruldu')) return;
+      if (ornek || ui.pencereAcik() || kilitliMi() || ekAl('ortakSoruldu')) { ui.bildir(onay); return; }
       ekDegistir(function (e) { e.ortakSoruldu = T.bugun(); }).then(function (tamam) {
-        if (tamam === false) return;
-        OR.ortakCihazSor({ rol: 'veli', yedekVer: yedekVer, kilitKur: function () { kilit.kur(function () { ciz(); }); } });
+        if (tamam === false) { ui.bildir(onay); return; }
+        OR.ortakCihazSor({ rol: 'veli', onay: onay, yedekVer: yedekVer, kilitKur: function () { kilit.kur(function () { ciz(); }); } });
       });
     }, 200);
+    return true;
   }
   function sakla(dugme) {
     var OR = CM.ortakRol, kod = gelen && gelen.kod;

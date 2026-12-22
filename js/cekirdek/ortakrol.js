@@ -8,8 +8,10 @@
                                                Yeni alanların ayrı koleksiyonu (22.12 kararı): kol 'veli_ek' | 'ogr_ek'; iz 'veli_ayar' | 'ogr_ayar'. Aşağıda.
      dosyaVer(ad, metin, tur) → Promise<'paylasildi'|'indirildi'|'vazgecildi'>
                                                Dosyayı paylaşma penceresiyle verir (kişi kendi e-postasını, bulut klasörünü, belleğini seçer); desteklenmiyorsa indirir.
-     ortakCihazSor({rol, yedekVer, kilitKur, okul}) → Promise<'hayir'|'evet'|'okul'|null>
+     ortakCihazSor({rol, onay, yedekVer, kilitKur, okul}) → Promise<'hayir'|'evet'|'okul'|null>
                                                "Bu cihazı başkası da kullanıyor mu?" · önce yedek, sonra kilit. Sorulduğunu ÇAĞIRAN saklar (ek kayıt).
+                                               onay: az önceki kaydın onay cümlesi (ör. "Özet bu cihaza kaydedildi."); pencerenin ilk satırında yazılır, çünkü
+                                               pencere açılınca arkadaki bildirim şeridi okunamaz. "Geri al" şeridi dururken bu soru AÇILMAZ (çağıran açmaz).
      adFarkli(onceki, yeni) → bool             İki ad da dolu ve gerçekten farklı mı (harf büyüklüğü ve boşluk farkı sayılmaz)?
      adSor({rol, onceki, yeni}) → Promise<true|false|null>
                                                "Aynı çocuğunuz mu?" true: aynı kişi (kaydet) · false: başka biri (kaydetme; açıklama gösterildi) · null: yanıtsız kapatıldı.
@@ -235,7 +237,7 @@
           { ad: 'Yedeği al', tur: 'ana', tikla: function () { if (s.okul && s.okul.yedek) s.okul.yedek(); } }] });
     }
     A.goster({ baslik: 'Bu cihazı başkası da kullanıyor mu?',
-      icerik: [el('p', { class: 'ikincil' }, ogr ? 'Kullanıyorsa öğrencilerinizin özetlerini başkasının görmemesi için ne yapabileceğinizi gösteririz.' : 'Kullanıyorsa sayfayı 4 haneli şifreyle kapatabilirsiniz.')],
+      icerik: [typeof s.onay === 'string' && s.onay ? el('p', { role: 'status' }, s.onay) : null, el('p', { class: 'ikincil' }, ogr ? 'Kullanıyorsa öğrencilerinizin özetlerini başkasının görmemesi için ne yapabileceğinizi gösteririz.' : 'Kullanıyorsa sayfayı 4 haneli şifreyle kapatabilirsiniz.')],
       eylemler: ogr
         ? [{ ad: 'Hayır, yalnız ben', tikla: function () { yanit = 'hayir'; A.kapat(); } },
           { ad: 'Evet, kendi cihazım; başkası da kullanıyor', tikla: function () { yanit = 'evet'; onceYedek(); } },
