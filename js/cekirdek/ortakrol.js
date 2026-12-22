@@ -120,33 +120,59 @@
         { _iz: 1, <kisi>: { alan: değer, … } }      kisi: '_veli' (velinin kendisi) · '_ogr' (öğretmenin kendisi) · öğrencinin kimliği
      Önek veli_ / ogr_ olduğu için öğrencinin "Tüm verimi sil"i, ilk profil silme ve eşitleme dokunmaz; yedeğe ve "hepsini sil"e sayfa kodu ekler.
      iz: eski sürümün "hepsini sil"de sildiği koleksiyon. Ek kayıt yazılırken iz koleksiyonu yoksa boş nesneyle açılır. Sonradan ek kayıt durduğu hâlde
-     iz koleksiyonu yoksa eski sürümlü bir sekme bütün kayıtları silmiştir: artik() true döner, temizle() ek kaydı da siler (silinen geri gelmez). */
+     iz koleksiyonu yoksa eski sürümlü bir sekme bütün kayıtları silmiştir: artik() true döner, temizle() ek kaydı da siler (silinen geri gelmez).
+     Yazım, bellekteki kopyaya değil DEPODAKİ hâle bakar ve ek kayıt ile iz koleksiyonunu TEK işlemde yazar (V.depodaDegistir): iletisi ulaşmamış
+     (bayat) sekme, öbür sekmenin yazdığı ayarı boş nesneyle ezmez, öbür sekmenin ek kaydını da silmez; iz yazılamazsa ek kayıt da yazılmaz.
+     BİLİNEN SINIR (karar bekliyor): eski sürümlü sekmede "hepsini sil" dendikten sonra AYNI eski sekmede yeni kayıt yapılırsa iz koleksiyonu yeniden
+     açılır; artik() bunu ayırt edemez ve ek kayıt (velinin kendi adımları, sorunun sorulduğu gün) yerinde kalır. Kesin ayırmanın yolu iz koleksiyonuna
+     işaret koymaktır; o da bayat eski sekmenin işareti düşürüp sağlam ek kaydı sildirmesi demektir (kayıp daha ağır). Bu yüzden işaret konmadı. */
   function nesneMi(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   O.ek = function (kol, iz) {
     function hepsi() { var e = V.al(kol, null); return nesneMi(e) ? e : null; }
     function kisi(k) { var e = hepsi(), x = e ? e[k] : null; return nesneMi(x) ? x : null; }
+    var depoda = typeof V.depodaDegistir === 'function';   // yoksa (önbellekte eski veri.js) bellekteki kopyayla yazılır
     var E = {
       kol: kol,
       al: function (k, alan, vars) { var x = kisi(k); return x && Object.prototype.hasOwnProperty.call(x, alan) ? x[alan] : vars; },
       /* fn(kisiNesnesi): yerinde değiştirir. Promise<bool> (false: saklanamadı) */
       degistir: function (k, fn) {
+        function uygula(e) {
+          if (!nesneMi(e)) e = {};
+          if (!nesneMi(e[k])) e[k] = {};
+          fn(e[k]);
+          if (iz) e._iz = 1;
+          return e;
+        }
+        if (depoda) return V.depodaDegistir(iz ? [kol, iz] : [kol], function (D) {
+          var L = [[kol, uygula(D[kol])]];
+          if (iz && D[iz] === undefined) L.push([iz, {}]);
+          return L;
+        });
         var izSoz = iz && V.al(iz, undefined) === undefined ? V.koy(iz, {}) : Promise.resolve(true);
-        return izSoz.then(function () {
-          return V.degistir(kol, function (e) {
-            if (!nesneMi(e)) e = {};
-            if (!nesneMi(e[k])) e[k] = {};
-            fn(e[k]);
-            if (iz) e._iz = 1;
-            return e;
-          }, {});
+        return izSoz.then(function (izTamam) {
+          if (izTamam === false && V.kalici) return false;   // iz yazılamadı: ek kayıt da yazılmaz (yoksa sonraki açılışta artık sayılıp silinirdi)
+          return V.degistir(kol, uygula, {});
         });
       },
       koy: function (k, alan, deger) { return E.degistir(k, function (x) { if (deger === undefined) delete x[alan]; else x[alan] = deger; }); },
       /* Bir kişinin (ör. sınıftan çıkarılan öğrencinin) ek kaydını siler. */
-      kisiSil: function (k) { return kisi(k) ? V.degistir(kol, function (e) { delete e[k]; }, {}) : Promise.resolve(true); },
+      kisiSil: function (k) {
+        if (!kisi(k)) return Promise.resolve(true);
+        if (depoda) return V.depodaDegistir([kol], function (D) { if (!nesneMi(D[kol]) || !(k in D[kol])) return []; delete D[kol][k]; return [[kol, D[kol]]]; });
+        return V.degistir(kol, function (e) { delete e[k]; }, {});
+      },
       sil: function () { return V.koy(kol, undefined); },
       artik: function () { var e = hepsi(); return !!e && !!iz && e._iz === 1 && V.al(iz, undefined) === undefined; },
-      temizle: function () { return E.artik() ? E.sil().then(function () { return true; }) : Promise.resolve(false); }
+      /* Silmeden önce depoya bakılır: iz koleksiyonu depoda duruyorsa (bu sekmenin belleği bayat) ek kayıt silinmez. Promise<bool> (true: silindi) */
+      temizle: function () {
+        var silindi = false;
+        if (!E.artik()) return Promise.resolve(false);
+        if (!depoda) return E.sil().then(function () { return true; });
+        return V.depodaDegistir([kol, iz], function (D) {
+          if (!nesneMi(D[kol]) || D[kol]._iz !== 1 || D[iz] !== undefined) return [];
+          silindi = true; return [[kol, undefined]];
+        }).then(function (t) { return silindi && (t !== false || !V.kalici); });
+      }
     };
     return E;
   };
