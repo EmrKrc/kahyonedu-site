@@ -218,7 +218,7 @@
         ui.dugme('Sınavı değiştir', { tur: 'sade', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } })),
       durustKutu(a));
     kap.appendChild(ust);
-    if (a.alanGerekli) kap.appendChild(ui.kutu('dikkat', 'Alanını seç', el('div', { class: 'yigin sik' }, el('p', 'Seçersen yalnız senin testlerin listelenir.'), el('div', ui.dugme('Ayarlara git', { sinif: 'kucuk', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } })))));
+    if (a.alanGerekli) kap.appendChild(ui.kutu('dikkat', 'Alanını seç', el('div', { class: 'yigin sik' }, el('p', 'Seçersen yalnız senin testlerin listelenir.'), el('div', ui.dugme('Alanını seç', { sinif: 'kucuk', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } })))));
     if (a.program.kod === 'ags' && CM.ilkgun && CM.ilkgun.alanSecici && CM.sinav.program('ags')) { var ak = alanKart(a, yenile); if (ak) kap.appendChild(ak); }
     kap.appendChild(el('div', { class: 'izgara iki gd-ust-hiza' },
       el('div', { class: 'yigin genis' }, hedefKart(a, durum, yenile)),

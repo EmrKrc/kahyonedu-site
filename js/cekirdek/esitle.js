@@ -526,7 +526,7 @@
       });
     })();
   }
-  function istek(yol, govde, sec) { return E._ag(yol, govde, sec); }
+  function istek(yol, govde, sec) { return CM.bakimda ? Promise.reject(new Error('bakim')) : E._ag(yol, govde, sec); }   // bakımda "Çalışmaya devam et" denmişse ağ yokmuş gibi bekler
 
   /* ------------------------------------------------------------------ yerel anlık görüntü ------------------------------------------------------------------ */
   function yerelTopla() {

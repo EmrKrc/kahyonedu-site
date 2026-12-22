@@ -152,11 +152,19 @@
       })) : el('p', 'Henüz işaretlenmiş konu yok.'),
       baslanan.length && kalan ? el('p', { class: 'ikincil' }, 'Diğer ' + kalan + ' derste henüz işaretlenmiş konu yok; sırası gelince başlanır.') : null);
   }
+  /* "Net" ne demek? Sınav dilini bilmeyen veli de okuyabilsin (22.12). Özet sınavı yazıyorsa o sınavın kuralı eklenir. */
+  function netNotu(kod) {
+    var p = null; try { p = kod && CM.sinav && CM.sinav.program ? CM.sinav.program(kod) : null; } catch (e) { p = null; }
+    var g = p && typeof p.yanlisGoturur === 'number' ? p.yanlisGoturur : null;
+    if (g === 0) return 'Net: bu sınavda yanlış cevap doğruyu götürmez; net, doğru sayısıdır.';
+    return 'Net: doğrulardan, yanlışların götürdüğü çıkınca kalan sayı.' + (g > 0 ? ' Bu sınavda ' + g + ' yanlış 1 doğruyu götürür.' : '');
+  }
   function denemeKart(o) {
     var L = o.de, k = kart('Deneme gidişi');
     if (!L.length) { k.appendChild(el('p', 'Henüz deneme kaydı yok.')); return k; }
     if (L.length === 1) {
       k.appendChild(el('p', T.trTarih(L[0][0], { yil: true }) + (L[0][1] ? ' · ' + L[0][1] : '') + ' · toplam net ' + ui.sayi(L[0][2])));
+      k.appendChild(el('p', { class: 'ikincil' }, netNotu(o.pr)));
       k.appendChild(el('p', { class: 'ikincil' }, 'Gidiş, ikinci denemeden sonra görünür.'));
       return k;
     }
@@ -172,6 +180,7 @@
         ? 'Son üç denemede yön ' + yon + ' (' + ui.sayi(son[0][2]) + ' → ' + ui.sayi(son[2][2]) + ' net).'
         : 'İki deneme: ' + ui.sayi(son[0][2]) + ' ve ' + ui.sayi(son[1][2]) + ' net. İki denemeyle yön söylenmez; denemelerin zorluğu da aynı olmayabilir.'
     }));
+    k.appendChild(el('p', { class: 'ikincil' }, netNotu(o.pr)));
     k.appendChild(el('p', { class: 'ikincil' }, 'Tek bir deneme dalgalanabilir; birkaç denemenin yönü daha çok şey söyler. Netten puan hesaplanmaz.'));
     return k;
   }
@@ -376,4 +385,5 @@
   ozetCiz.destekKart = destekKart;
   ozetCiz.pazarKart = pazarKart;
   CM.ozetCiz = ozetCiz;
+  CM.ozetCiz.netNotu = netNotu;
 })();

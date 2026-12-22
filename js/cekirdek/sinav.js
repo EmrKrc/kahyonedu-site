@@ -184,6 +184,14 @@
 
     /* Aktif ders listesi: [{kod, ad, test, testAd, oturum, soru, yuzde, pay, payBilinen, brans}] */
     dersler: function (profil) { var a = S.aktif(profil); return a ? a.dersler : []; },
+    /* Kutulardaki örnek yazılar öğrencinin kendi sınavından ("LGS Matematik"); sınav seçilmemişse sınav adı geçmez ("Matematik"). */
+    ornekDers: function () {
+      var a = null; try { a = S.aktif(); } catch (e) { a = null; }
+      if (!a) return 'Matematik';
+      var ad = /^kpss/.test(a.program.kod) ? 'KPSS' : (a.program.kisaAd || a.program.ad), L = a.dersler || [];
+      var d = L.filter(function (x) { return /matematik/i.test(x.ad || ''); })[0] || L.filter(function (x) { return String(x.ad || '').length <= 20; })[0];
+      return d ? ad + ' ' + (/matematik/i.test(d.ad) ? 'Matematik' : d.ad) : ad;
+    },
 
     /* Ders adı: önce aktif program, sonra konular.json, sonra bütün programlar (eski kayıtlar için). Bulunamazsa null. */
     dersAd: function (kod) {

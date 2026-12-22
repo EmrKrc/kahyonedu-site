@@ -580,6 +580,7 @@
       ui.akordeon('Bu özeti nasıl okumalı?', el('ul', { class: 'madde-liste' },
         madde('Buradaki süreler çocuğunuzun uygulamaya kendi girdiği kayıtlardır. Okuldaki ders, etüt ya da kaydetmeyi unuttuğu çalışma burada görünmez; az görünen bir gün, az çalışılmış gün demek değildir.'),
         madde('Süre tek başına başarı göstergesi değildir. Düzen, dinlenme ve konuların ilerlemesi birlikte anlam taşır.'),
+        madde('Net, doğru sayısından yanlışların götürdüğü çıkınca kalan sayıdır. Kaç yanlışın bir doğruyu götürdüğü sınava göre değişir; deneme kartında yazar.'),
         madde('Dinlenme günü planın parçasıdır; boş geçmiş gün gibi okunmaz.'),
         madde('Bir haftalık düşüş alarm değildir. Sınav haftası, hastalık ya da yorgunluk olabilir; birkaç haftanın yönüne bakın.'),
         madde('Karşılaştırma yapmayın: kardeş, arkadaş ya da sınıf ortalaması çocuğunuzun kendi yolunu göstermez.'),
@@ -1081,6 +1082,7 @@
       if (kilit) kilit.baslat();
       // Kilitliyken gelen #p= bekler; kilit açılınca okunur (özet şifre sorulmadan gösterilmez).
       acilinca(function () { if (!gelenIsle()) ciz(); });
+      if (CM.bekci) CM.bekci.tamam();
       if (CM.olay) CM.olay.yay('acilis-bitti');
       window.addEventListener('hashchange', function () {
         acilinca(function () {

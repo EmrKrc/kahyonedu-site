@@ -303,6 +303,45 @@
       ]
     },
     {
+      "kod": "ek-calisma",
+      "kime": [
+        "ogrenci"
+      ],
+      "ana": false,
+      "baslik": "Öğretmenim ek çalışma gönderdi",
+      "esAnlam": [
+        "ek çalışma",
+        "ödev",
+        "öğretmen",
+        "karekod",
+        "bağlantı",
+        "takıldım",
+        "bitirdim"
+      ],
+      "adimlar": [
+        {
+          "metin": "Karekodu okut ya da bağlantıya dokun. Bağlantı açılmadıysa bu ekrana yapıştır.",
+          "ekran": "odev",
+          "hedef": "Bağlantı yapıştır|Ek çalışma bağlantısı ya da kodu"
+        },
+        {
+          "metin": "Öğretmenin gösterdiyse “Ek çalışmayı masama al”a, tanımadığın biriyse “Alma”ya bas.",
+          "ekran": "odev",
+          "hedef": "Ek çalışmayı masama al|Ek çalışma bağlantısı ekle"
+        },
+        {
+          "metin": "Çalışınca “Bitirdim”e, zorlandıysan “Takıldım”a bas.",
+          "ekran": "odev",
+          "hedef": "Bitirdim|Bekleyen ek çalışmalar|Henüz ek çalışman yok"
+        },
+        {
+          "metin": "Öğretmenin, sen yeni özet gönderince görür.",
+          "ekran": "odev",
+          "hedef": "Öğretmenime özet gönder"
+        }
+      ]
+    },
+    {
       "kod": "konu-isaretle",
       "kime": [
         "ogrenci"

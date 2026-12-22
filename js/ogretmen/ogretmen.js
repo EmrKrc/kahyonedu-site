@@ -942,7 +942,7 @@
       ozet: 'Son deneme ' + ui.sayi(D[D.length - 1][2]) + ' net; bir önceki ' + ui.sayi(D[D.length - 2][2]) + ' net.' }));
     if (D.length) kD.appendChild(ui.tablo({ baslik: 'Denemeler', basliklar: ['Tarih', 'Deneme', { ad: 'Toplam net', sayi: true }], satirlar: D.slice().reverse().map(function (d) { return [T.trTarih(d[0]), d[1] || '—', ui.sayi(d[2])]; }) }));
     else kD.appendChild(el('p', o.ozetler.some(function (x) { return x.de; }) ? 'Öğrenci henüz deneme kaydetmemiş.' : 'Öğrenci deneme satırını paylaşmadı.'));
-    if (D.length) kD.appendChild(ikincil('Yalnız toplam net gelir; doğru, yanlış ve boş ayrıntısı öğrencide kalır. Netten puan hesaplanmaz.'));
+    if (D.length) kD.appendChild(ikincil((CM.ozetCiz && CM.ozetCiz.netNotu ? CM.ozetCiz.netNotu(oz && oz.pr) + ' ' : '') + 'Yalnız toplam net gelir; doğru, yanlış ve boş ayrıntısı öğrencide kalır. Netten puan hesaplanmaz.'));
     sol.appendChild(kD);
 
     // konu ilerlemesi
@@ -1632,6 +1632,7 @@
       swKur();
       if (CM.ogrKilit) CM.ogrKilit.baslat();
       ilkAc(function () { gelenOku(); ciz(); });
+      if (CM.bekci) CM.bekci.tamam();
       if (CM.olay) CM.olay.yay('acilis-bitti');
       window.addEventListener('hashchange', function () {
         if (CM.ogrKilit && CM.ogrKilit.kilitliMi()) {   // kilitliyken yeni özet açılmaz; kilit açılınca okunur

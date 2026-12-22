@@ -329,6 +329,25 @@
     { kod: 'ilan', dosya: 'js/ogrenci/ilan.js', ad: 'Kamu ilanları', kisaAd: 'İlanlar', simge: 'ilan', sira: 130, bosta: true, lgsGizli: true },
     { kod: 'kadro', dosya: 'js/ogrenci/kadro.js', ad: 'Merkezi atama', kisaAd: 'Atama', simge: 'bina', sira: 131, bosta: true, lgsGizli: true }
   ], inenler = {};
+  /* Soru panosu kime açık? (22.12) LGS'de, 18 yaşından küçükte ve yaşını belirtmeyende kapalı. "Küçüğüm" deyip sonradan değiştirene 30 gün sonra açılır:
+     yanlış işaretleyen ya da bu arada 18'ini dolduran dışarıda kalmaz, meraktan değiştiren çocuk hemen giremez. → null (açık) | nedeni (ekranda yazar) */
+  CM.panoKapali = function (p) {
+    p = p || {};
+    if (p.program === 'lgs' || p.on8Alti !== false) return 'Soru panosu 18 yaş üstü içindir.';
+    var T = ui.tarih, g = p.yasDegisti, a = /^\d{4}-\d{2}-\d{2}$/.test(g || '') ? T.ekle(g, 30) : null;
+    return a && T.bugun() < a ? 'Yaş bilgini ' + T.trTarih(g, { yil: true }) + ' günü değiştirdin. Soru panosu ' + T.trTarih(a, { yil: true }) + ' günü açılır.' : null;
+  };
+  function yasIzle() {
+    var V = CM.veri;
+    function kim() { try { var k = V.kisi && V.kisi.aktif(); return k ? k.id : ''; } catch (e) { return ''; } }
+    var once = (V.al('profil', null) || {}).on8Alti, kisi = kim();
+    V.dinle(function (ad, b) {
+      if (ad !== 'profil' && ad !== '*') return;
+      var simdi = (V.al('profil', null) || {}).on8Alti, k = kim(), degisti = ad === 'profil' && !(b && b.dis) && k === kisi && once === true && simdi === false;
+      once = simdi; kisi = k;
+      if (degisti) V.degistir('profil', function (x) { x.yasDegisti = ui.tarih.bugun(); }, {});
+    });
+  }
   function tembelIndir(t) {
     if (!inenler[t.kod]) inenler[t.kod] = new Promise(function (coz, ret) {
       var s = document.createElement('script'); s.src = CM.KOK + t.dosya;
@@ -357,7 +376,7 @@
     if (t.lgsGizli || t.yasGizli) CM.olay.dinle('ekran', function () {
       if (ekranlar[t.kod] !== e) return;
       var pr = CM.veri.al('profil', null) || {};
-      var gizle = t.yasGizli ? pr.on8Alti !== false : (pr.program || '') === 'lgs';
+      var gizle = t.yasGizli ? !!CM.panoKapali(pr) : (pr.program || '') === 'lgs';
       if (e.gizli !== gizle) { e.gizli = gizle; CM.ekran.kaydet(e); }
     });
   });
@@ -533,6 +552,7 @@
        Tanıtım profil verisine dokunmaz (anahtar verilmez); profil seçilene kadar hiçbir kayıt açılmaz kuralı korunur. */
     /* İnternetsiz çalışma parçası (service worker) tanıtım ya da profil seçimi beklenmeden hemen kurulur (13.12: tanıtım kapanmadan kurulmuyordu). */
     swKur();
+    if (CM.bekci) CM.bekci.tamam();   // betikler indi: tanıtım ya da şifre ekranı geliyor
     var onTanitim = false;
     var baglaGeldi = !!(CM.esitle && CM.esitle.bekleyenVar && CM.esitle.bekleyenVar());   // karekod bağlantısıyla geldi
     var onceki = Promise.resolve();
@@ -557,6 +577,7 @@
     })();
     if (!onTanitim && CM.renk && CM.renk.site) CM.renk.site(false);   // tanıtım açılmıyor: masa kendi renginde
     var kapi = onceki.then(function () { return CM.kisi && CM.kisi.kapi && !CM.ornekKip ? CM.kisi.kapi() : null; });   // örnek masada profil ve şifre yoktur
+    if (CM.bekci) kapi.then(function () { CM.bekci.bekle(); }, CM.bekci.hata);
     var acilisBitti = kapi.then(surumDenetle).then(karsilama).then(function () { return CM.acilis ? CM.acilis.baslat() : null; });
     var hazir = kapi.then(function () { return Promise.all([CM.veri.hazirla(), CM.sinav.yukle(), CM.soz ? CM.soz.yukle() : null]); });
     if (CM.ornekKip) hazir = hazir.then(ornekYukle);   // örnek masa: uydurma kayıtlar yalnız belleğe (js/cekirdek/ornekkip.js)
@@ -564,11 +585,12 @@
 
     var menuHazir = hazir.then(renkKarari).catch(function () { /* yok say: renk olduğu gibi kalır */ }).then(menuKarari).catch(function () { /* yok say: karar verilemezse sade menü */ }).then(bugunKarari).catch(function () { /* yok say: karar verilemezse kurulmuş profil hepsini, yeni profil sade görür */ });
     menuHazir.then(function () {
-      basladi = true; gunDenetle();
+      basladi = true; gunDenetle(); yasIzle();
       gelenOku();
       var profil = CM.veri.al('profil');
       rehberGerek = !profil || !profil.kurulum;
       ciz(false);
+      if (CM.bekci) CM.bekci.tamam();
       window.addEventListener('hashchange', function () { if (gelenOku()) { CM.olay.yay('gelen', CM.gelen); } ciz(false); });
       CM.veri.dinle(function (ad) {
         if ((ad === 'ayarlar' || ad === '*') && sonImza !== null && imza() !== sonImza) { menuCiz(); if (aktifKod === 'daha') ciz(true); }

@@ -1,6 +1,6 @@
 /* Kahyon Çalışma Masası · günlük isimsiz sayım ve duyuru şeridi (13.12).
    1) Sayım: masa her cihazda GÜNDE BİR KEZ sunucuya yalnız "bugün açıldı" (ve ilk kez açılıyorsa "yeni") bilgisi gönderir.
-      Kimlik, IP, cihaz, konum gitmez; sunucu yalnız günlük toplamı tutar. "Sessiz kütüphane" ayarı kapalıysa hiç gönderilmez.
+      Kimlik, IP, cihaz, konum gitmez; sunucu yalnız günlük toplamı tutar. Ayar: ayarlar.sayim (varsayılan açık; "Sessiz kütüphane"yi eskiden kapatmış olanda kapalı kalır).
    2) Duyuru: masa açılınca yönetimin yayınladığı kısa duyuruyu okur (bakım, yenilik); öğrenci kapatınca aynı duyuru bir daha görünmez. */
 (function () {
   'use strict';
@@ -8,7 +8,7 @@
   var API = 'https://api.kahyonmasa.com.tr/v1/';
   function bugun() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } return null; }
-  function acikMi() { var a = CM.veri && CM.veri.al ? CM.veri.al('ayarlar', {}) : {}; return !a || a.kutuphane !== false; }
+  function acikMi() { var a = CM.veri && CM.veri.al ? CM.veri.al('ayarlar', {}) : {}; if (!a) return true; return a.sayim === true || a.sayim === false ? a.sayim : a.kutuphane !== false; }
   function say() {
     if (!acikMi() || navigator.onLine === false || typeof fetch !== 'function') return;
     var g = bugun(); if (ls('cm2_sayim_gun') === g) return;
@@ -32,5 +32,5 @@
   function basla() { setTimeout(function () { try { say(); } catch (e) { /* yok say */ } try { duyuru(); } catch (e) { /* yok say */ } }, 2500); }
   if (CM.veri && CM.veri.hazirla) CM.veri.hazirla().then(basla, basla); else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla); else basla();
   window.addEventListener('online', function () { try { say(); } catch (e) { /* yok say */ } });
-  CM.sayim = { say: say, duyuru: duyuru };
+  CM.sayim = { say: say, duyuru: duyuru, acik: acikMi };
 })();

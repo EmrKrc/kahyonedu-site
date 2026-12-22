@@ -24,6 +24,7 @@ var DOSYALAR = [
   'css/cantadosya.css',
   'js/cekirdek/stilkoru.js',
   'js/cekirdek/bakim.js',
+  'js/cekirdek/bekci.js',
   'css/ekran-gidisat.css',
   'css/ekran-guclu.css',
   'css/ekran-ilan.css',
@@ -369,6 +370,25 @@ function pushIsle() {
   }).catch(function () { return bildirimGoster('İlanlara ve merkezi atama listesine bakabilirsin.', 'ilan'); });
 }
 self.addEventListener('push', function (olay) { olay.waitUntil(pushIsle()); });
+
+/* Tarayıcı aboneliği kendisi yenilerse (masa kapalıyken de olur) yeni adres sunucuya yazılır; yoksa ayar "açık" görünür, haber gelmez (22.12). Yalnız ayar açıkken. */
+function anahtarBayt(s) {
+  s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+  var h = atob(s), u = new Uint8Array(h.length), i; for (i = 0; i < h.length; i++) u[i] = h.charCodeAt(i); return u;
+}
+function abonelikYenile(olay) {
+  return bildirimDurumOku().then(function (d) {
+    if (!d || (d.mod !== 'anlik' && d.mod !== 'gunluk')) return;
+    var yeni = olay.newSubscription ? Promise.resolve(olay.newSubscription) : fetch(API_OZ + 'bildirim/anahtar', { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then(function (y) { return y.ok ? y.json() : null; }).then(function (j) { return j && typeof j.anahtar === 'string' ? self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: anahtarBayt(j.anahtar) }) : null; });
+    return yeni.then(function (sub) {
+      if (!sub) return;
+      return fetch(API_OZ + 'bildirim/abone', { method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ endpoint: sub.endpoint, tur: d.tur || 'diger', mod: d.mod, sessiz: d.sessiz || { bas: '22:00', bit: '08:00' } }) });
+    });
+  }).catch(function () { });
+}
+self.addEventListener('pushsubscriptionchange', function (olay) { olay.waitUntil(abonelikYenile(olay)); });
 
 self.addEventListener('notificationclick', function (olay) {
   olay.notification.close();

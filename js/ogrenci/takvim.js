@@ -464,6 +464,11 @@
         });
         govde.push(ui.alan('Gireceğin oturum', secKutu, { ipucu: 'Bugün ekranındaki gün sayacı ve yaklaşan başvuru hatırlatması seçtiğin oturuma göre çalışır.' }));
       }
+      /* Kontrol üç haftadan eskiyse tarihe güvenilmesin: sakin not, resmî takvim bağlantısı (22.12). */
+      var kontrol = S.veri && S.veri() ? S.veri().guncelleme : null;
+      if (isoGecerli(kontrol) && t.ekle(kontrol, 21) < bugun) govde.push(ui.kutu('dikkat', null, el('div', { class: 'yigin sik' },
+        el('p', 'Bu tarihler ' + t.trTarih(kontrol, { yil: true }) + ' günü kontrol edildi. Başvurmadan önce resmî takvime bak.'),
+        program.kaynaklar && program.kaynaklar.takvim ? disBag(program.kaynaklar.takvim, 'Resmî sınav takvimi') : null)));
       if (!L.length && !program.durumNotu) govde.push(el('p', 'Bu sınav için takvimde kayıt yok; açıklanınca eklenecek.'));
       var ana = sec.donem, digerleri = L.filter(function (d) { return d !== ana; });
       if (ana) govde.push(donemKart(ana, L.length > 1 ? (sec.secilmis ? 'Seçtiğin oturum' : 'Sıradaki') : null));
@@ -489,7 +494,7 @@
       ui.kutu('resmi', 'Tarihler değişebilir', el('div', { class: 'yigin sik' },
         el('p', 'Başvurmadan önce resmî duyuruya bak.'),
         program && program.kaynaklar && program.kaynaklar.takvim ? disBag(program.kaynaklar.takvim, 'Resmî sınav takvimi') : null,
-        veri && veri.guncelleme ? el('small', 'Buradaki veri en son ' + t.trTarih(veri.guncelleme, { yil: true }) + ' günü güncellendi.') : null)),
+        veri && veri.guncelleme ? el('small', 'Buradaki veri en son ' + t.trTarih(veri.guncelleme, { yil: true }) + ' günü kontrol edildi.') : null)),
       hepsi.length ? el('div', { class: 'dugmeler' }, ui.dugme('Hepsini takvime ekle', { tur: 'ana', simge: 'indir', tikla: function () { icsIndir('kahyon-sinav-takvimi', hepsi, { ad: 'Sınav takvimi' }); indirBildir(hepsi.length); } })) : null,
       hepsi.length ? ui.neden(hepsi.length + ' gelecek tarih tek dosyaya (.ics) yazılır.', 'Dosya yalnız cihazına iner. Tarih değişirse dosyayı yeniden indirip eklemen gerekir.' + (L.length > 1 ? ' Öbür oturumları kendi kartlarındaki “Takvime ekle” ile ekleyebilirsin.' : ''), { ad: 'Dosya nereye gider?' }) : el('p', { class: 'ikincil' }, 'Eklenecek gelecek tarih yok.'));
 

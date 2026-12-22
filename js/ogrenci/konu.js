@@ -340,7 +340,7 @@
   function ciz(kap, param) {
     var bugun = T.bugun();
     if (!S.aktif()) {
-      kap.appendChild(ui.bos({ simge: 'kitap', baslik: 'Önce sınavını seç', metin: 'Sınavını seçtiğinde o sınavın konuları burada ders ders listelenir.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Ayarlara git', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } : null }));
+      kap.appendChild(ui.bos({ simge: 'kitap', baslik: 'Önce sınavını seç', metin: 'Sınavını seçtiğinde o sınavın konuları burada ders ders listelenir.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Sınavını seç', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } : null }));
       return;
     }
     if (!S.konuHazir) {

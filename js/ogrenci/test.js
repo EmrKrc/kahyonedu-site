@@ -479,7 +479,7 @@
     }
     sekme = param === 'yanlis' ? 'yanlis' : 'test';
     if (!S.aktif()) {
-      kap.appendChild(ui.bos({ simge: 'test', baslik: 'Önce sınavını seç', metin: 'Sınavını seçtiğinde dersleri ve net kuralı buraya gelir; test kayıtlarını ona göre tutarsın.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Ayarlara git', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } : null }));
+      kap.appendChild(ui.bos({ simge: 'test', baslik: 'Önce sınavını seç', metin: 'Sınavını seçtiğinde dersleri ve net kuralı buraya gelir; test kayıtlarını ona göre tutarsın.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Sınavını seç', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } : null }));
       return;
     }
     if (taslak.ders && !S.dersler().some(function (d) { return d.kod === taslak.ders; })) { taslak.ders = ''; taslak.konu = ''; }

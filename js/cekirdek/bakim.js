@@ -13,6 +13,17 @@
   })();
   var LOGO = '<svg viewBox="0 0 512 512" width="84" height="84" aria-hidden="true" focusable="false"><defs><linearGradient id="mzBakim" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#6F63C6"/><stop offset="1" stop-color="#43378C"/></linearGradient></defs><rect width="512" height="512" rx="128" fill="url(#mzBakim)"/><circle class="lg-bas" cx="256" cy="167" r="46" fill="#FFC9A6"/><path d="M130 365V203l126 100 126-100v162" fill="none" stroke="#FFFAF4" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var kutu = null, baslikP = null, altP = null, gosterildi = false;
+  /* Masa, veli ve öğretmen sayfası bakımda da çalışır (kayıtlar cihazda): orada kayıtların durduğu yazar ve "Çalışmaya devam et" vardır.
+     Devam edilince bu sekmede kutu çıkmaz; CM.bakimda doğruyken eşitleme sunucuya gitmez, bakım bitince kendiliğinden sürer. */
+  var MASA = !!document.getElementById('ekranKap'), SIZ = /\/(veli|ogretmen)(\/|$)/.test(location.pathname), DEVAM = 'cm-bakim-devam';
+  function CMal() { return (window.CM = window.CM || {}); }
+  function devamMi() { try { return window.sessionStorage.getItem(DEVAM) === '1'; } catch (e) { return CMal().bakimda === true; } }
+  function devamEt() {
+    try { window.sessionStorage.setItem(DEVAM, '1'); } catch (e) { /* yok say */ }
+    CMal().bakimda = true; gosterildi = false;
+    if (kutu && kutu.parentNode) kutu.parentNode.removeChild(kutu);
+    kutu = null;
+  }
   function stil(e, o) { for (var k in o) e.style[k] = o[k]; return e; }
   /* Sayfanın gerçek teması (Ayarlar'daki seçim cihaz ayarından önce gelir). Renkler masa.css / renk.css değişkenlerinden okunur; değişken yoksa eski sabitler. */
   function koyuEkran() { var t = ''; try { t = document.documentElement.getAttribute('data-tema') || ''; } catch (e) { t = ''; } return t === 'koyu' || t === 'kontrast' || (t !== 'acik' && koyuMu()); }
@@ -52,6 +63,13 @@
         noktalar.appendChild(n);
       }
       kutu.appendChild(logo); kutu.appendChild(baslikP); kutu.appendChild(noktalar); kutu.appendChild(altP);
+      if (MASA || SIZ) {
+        var kp = stil(document.createElement('p'), { margin: '0', maxWidth: '30em', fontSize: '16px' });
+        kp.textContent = SIZ ? 'Kayıtlarınız cihazınızda, yerinde duruyor.' : 'Kayıtların cihazında, yerinde duruyor.';
+        var db = stil(document.createElement('button'), { minHeight: '44px', padding: '10px 22px', borderRadius: '12px', border: '1px solid var(--kenar, #8A94A0)', background: 'transparent', color: 'inherit', font: 'inherit', fontWeight: '600', cursor: 'pointer' });
+        db.type = 'button'; db.textContent = 'Çalışmaya devam et'; db.addEventListener('click', devamEt);
+        kutu.appendChild(kp); kutu.appendChild(db);
+      }
       document.body.appendChild(kutu);
     }
     baslikP.textContent = b; altP.textContent = a;
@@ -79,9 +97,10 @@
       oncelik = apiIzinli() ? oku(API, true).catch(function () { return oku(KOK + 'bakim.json?t=' + Date.now(), false); }) : oku(KOK + 'bakim.json?t=' + Date.now(), false);
     } catch (e) { return plan(); }
     oncelik.then(function (d) {
-      if (d.acik === true) { yaz(d.baslik, d.metin); plan(); }
+      if (d.acik === true) { if ((MASA || SIZ) && devamMi()) CMal().bakimda = true; else yaz(d.baslik, d.metin); plan(); }
       else if (gosterildi) { location.reload(); }
-    }).catch(function () { if (gosterildi) plan(); });   // hata: hiçbir şey yapma (kutu zaten açıksa yalnız yeniden bak)
+      else if (devamMi()) { CMal().bakimda = false; try { window.sessionStorage.removeItem(DEVAM); } catch (e) { /* yok say */ } }   // çalışırken sayfa yenilenmez
+    }).catch(function () { if (gosterildi || CMal().bakimda) plan(); });   // hata: hiçbir şey yapma (kutu zaten açıksa yalnız yeniden bak)
   }
   var sayac = null;
   function plan() { if (sayac) clearTimeout(sayac); sayac = setTimeout(bak, 60000); }

@@ -48,7 +48,7 @@
         ui.satir({ simge: 'saat', baslik: 'Günlük hedef', alt: T.dkYaz(p.gunlukHedefDk >= 15 ? p.gunlukHedefDk : 120) + ' · haftada ' + (p.haftaHedefGun || 5) + ' gün', etiket: 'Günlük hedefi değiştir', tikla: function () {
           duzenle('Günlük hedef', function (t) { return CM.ilkgun.hedefSecici(t); }, null, '#bolum-profil .satir:nth-child(3)');
         } }),
-        ui.satir({ simge: 'kisi', baslik: 'Yaş bilgisi', alt: '18 yaş altı: ' + (p.on8Alti === true ? 'evet' : p.on8Alti === false ? 'hayır' : 'belirtilmedi'), etiket: 'Yaş bilgisini değiştir', tikla: function () {
+        ui.satir({ simge: 'kisi', baslik: 'Yaş bilgisi', alt: '18 yaş altı: ' + (p.on8Alti === true ? 'evet' : p.on8Alti === false ? 'hayır' : 'belirtilmedi') + (p.on8Alti === false && p.program !== 'lgs' && CM.panoKapali && CM.panoKapali(p) ? '. ' + CM.panoKapali(p) : ''), etiket: 'Yaş bilgisini değiştir', tikla: function () {
           duzenle('Yaş bilgisi', function (t) { return CM.ilkgun.kimlikSecici(t); }, null, '#bolum-profil .satir:nth-child(4)');
         } })),
       S.hazir && S.veri() && S.veri().kaynakNotu ? el('p', { class: 'ikincil' }, S.veri().kaynakNotu) : null);
@@ -145,10 +145,16 @@
     return el('section', { class: 'kart', id: 'bolum-kutuphane', 'aria-label': 'Sessiz kütüphane' },
       ui.baslik('kaynak', 'Sessiz kütüphane', { tabindex: '-1' }),
       el('p', 'Odak sayacı açıkken masa, kaç kişinin çalıştığını saymak için yalnız “bir masa açık” bilgisi gönderir.'),
-      nedenSatir('Adın, cihazın ve konumun gitmez; oturum kodu kaydedilmez, sunucuda yalnız günlük toplam sayı saklanır. Ayarı kapatırsan hiçbir istek gitmez ve sayı da gösterilmez.'),
+      nedenSatir('Adın, cihazın ve konumun gitmez; oturum kodu kaydedilmez, sunucuda yalnız günlük toplam sayı saklanır. 18 yaşından küçüksen ya da yaşını belirtmediysen kapalı başlar.'),
       el('div', { class: 'ayar-satir' },
-        el('div', el('span', 'Sessiz kütüphane'), el('small', 'Kapalıyken sayaç ve günlük isimsiz sayım gitmez, sayı görünmez.')),
-        ui.anahtar({ acik: a.kutuphane !== false, etiket: 'Sessiz kütüphane', degisti: function (v) { ayarKoy('kutuphane', !!v).then(function () { if (CM.kutuphane) CM.kutuphane.yenile(); }); } })));
+        el('div', el('span', 'Sessiz kütüphane'), el('small', 'Kapalıyken hiçbir istek gitmez, sayı da görünmez.')),
+        ui.anahtar({ acik: CM.kutuphane ? CM.kutuphane.acik() : a.kutuphane !== false, etiket: 'Sessiz kütüphane', degisti: function (v) {
+          var s = CM.sayim ? CM.sayim.acik() : null;   // öbür anahtar bu değişince yerinden oynamasın
+          V.degistir('ayarlar', function (x) { if (s !== null && x.sayim !== true && x.sayim !== false) x.sayim = s; x.kutuphane = !!v; }, {}).then(function () { if (CM.kutuphane) CM.kutuphane.yenile(); });
+        } })),
+      CM.sayim ? el('div', { class: 'ayar-satir' },
+        el('div', el('span', 'Günlük isimsiz sayım'), el('small', 'Günde bir kez yalnız “bugün açıldı” bilgisi gider; kim olduğun gitmez.')),
+        ui.anahtar({ acik: CM.sayim.acik(), etiket: 'Günlük isimsiz sayım', degisti: function (v) { ayarKoy('sayim', !!v); } })) : null);
   }
   /* Video oynatıcı onayı ("bir daha sorma" denmişse ya da tek tek videolara onay verilmişse): yeniden sorulsun. */
   function videoOnaySatir(a) {
@@ -420,7 +426,7 @@
     erisim: function () { return 'Sesli okuma ' + acikKapali(ayar().sesli === true).toLocaleLowerCase('tr'); },
     tasarruf: function () { return ayar().veriKip === 'her' ? 'Her bağlantıda' : 'Yalnız Wi-Fi’da'; },
     bildirim: function () { var a = V.hizli && V.hizli.al('zilAyar', null); return a && a.mod === 'anlik' ? 'Anlık' : a && a.mod === 'gunluk' ? 'Günlük özet' : 'Kapalı'; },
-    kutuphane: function () { return acikKapali(ayar().kutuphane !== false); },
+    kutuphane: function () { return acikKapali(CM.kutuphane ? CM.kutuphane.acik() : ayar().kutuphane !== false); },
     ag: 'Bağlandığı adresler',
     veri: function () {
       if (!V.kalici) return { metin: 'Bu sekmede kayıtlar saklanmaz', uyari: true };

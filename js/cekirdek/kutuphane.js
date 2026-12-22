@@ -1,7 +1,7 @@
 /* Kahyon Çalışma Masası · Sessiz kütüphane sayacı (CM.kutuphane).
    Odak sayacı çalışırken (duraklatılmamış, bitmemiş) ve sekme görünürken, ayar açıksa, sunucuya yalnız "bir masa açık" bilgisi gider.
    Oturum kodu: sayfa açıkken bellekte üretilen 24 hex karakter; localStorage / IndexedDB / çereze ASLA yazılmaz, sayfa kapanınca yok olur.
-   Ad, cihaz, konum gitmez; gönderilen tek şey bu rastgele kod. Ayar: ayarlar.kutuphane (varsayılan açık; kapalıyken hiç istek yapılmaz). */
+   Ad, cihaz, konum gitmez; gönderilen tek şey bu rastgele kod. Ayar: ayarlar.kutuphane (kapalıyken hiç istek yapılmaz). Seçim yapılmamışsa yalnız 18 yaşından küçük olmadığını yazanda açık başlar (22.12). */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
@@ -19,7 +19,12 @@
     kod = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
     return kod;
   }
-  function acikMi() { var a = CM.veri && CM.veri.al ? CM.veri.al('ayarlar', {}) : {}; return !a || a.kutuphane !== false; }
+  function acikMi() {
+    if (!CM.veri || !CM.veri.al) return false;
+    var a = CM.veri.al('ayarlar', {}) || {};
+    if (a.kutuphane === true || a.kutuphane === false) return a.kutuphane;
+    return (CM.veri.al('profil', {}) || {}).on8Alti === false;
+  }
   function haber() { dinleyen.slice().forEach(function (f) { try { f(); } catch (e) { /* yok say */ } }); }
   function ayarla(y) { son = y; haber(); }
 

@@ -143,13 +143,16 @@
   function swDurumYaz() {
     if (!window.caches) return Promise.resolve();
     var a = ayarAl(), I = ilanlar(), P = CM.ilan && CM.ilan.profil ? CM.ilan.profil() : {}, o = CM.kadro && CM.kadro.ozet ? CM.kadro.ozet() : null;
-    var d = { surum: 1, tur: tur(), mod: a.mod, profil: { ogrenim: P.ogrenim || null, puanlar: P.puanlar || {}, iller: P.iller || [] },
+    var d = { surum: 1, tur: tur(), mod: a.mod, sessiz: { bas: a.bas, bit: a.bit }, profil: { ogrenim: P.ogrenim || null, puanlar: P.puanlar || {}, iller: P.iller || [] },
       ilanlar: I ? I.map(function (i) { return i.id; }) : null, kadroDonem: o ? o.donem : (hz('zil', null) && hz('zil', null).gorulen ? hz('zil', null).gorulen.kadro : null) };
     return caches.open(SW_KASA).then(function (c) {
       return c.put(new URL('__bildirim/durum', CM.KOK).href, new Response(JSON.stringify(d), { headers: { 'content-type': 'application/json' } }));
     }).catch(function () { });
   }
-  function abonelikKur(mod, a) {
+  /* Abonelik adresinin kısa izi: sunucuya kayıtlı adres değişmediyse yeniden gönderilmez. */
+  function iz(s) { var h = 5381, i; s = String(s || ''); for (i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + '.' + s.length; }
+  /* sakin: günlük denetim. Adres sunucudakiyle aynıysa hiçbir şey gönderilmez. */
+  function abonelikKur(mod, a, sakin) {
     var ios = iosMu();
     if (ios) mod = 'gunluk';
     return izinIste().then(function (iz) {
@@ -169,10 +172,29 @@
         }).then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bayt }); });
       });
     }).then(function (sub) {
+      if (sakin && hz('zilIz', '') === iz(sub.endpoint)) return mod;
       return postJson('/abone', { endpoint: sub.endpoint, tur: tur(), mod: mod, sessiz: { bas: a.bas, bit: a.bit } }).then(function (r) {
         if (!r.ok) throw hata('ag');
+        hzYaz('zilIz', iz(sub.endpoint));
         return mod;
       }, function () { throw hata('ag'); });
+    });
+  }
+  /* Ayar "açık" ise gerçekten çalışsın (22.12): tarayıcı aboneliği yenileyebilir, sunucu anahtarı değişebilir, izin geri alınabilir, ayar yedekle yeni telefona gelebilir.
+     Masa açılınca günde bir kez bakılır; izin yeniden SORULMAZ. İzin yoksa ayar "Kapalı" görünür ve nedeni yazılır. Ayar kapalıyken hiçbir istek gitmez. */
+  function denetle() {
+    var a = ayarAl(), gun = T.bugun();
+    if (a.mod === 'kapali' || program() === 'lgs' || !desteklenir()) return Promise.resolve('bakilmadi');
+    if (Notification.permission !== 'granted') {
+      a.mod = 'kapali'; ayarYaz(a); hzYaz('zilNeden', 'izin'); hzYaz('zilIz', '');
+      return swDurumYaz().then(function () { return 'izin'; });
+    }
+    if (hz('zilDenet', '') === gun) return Promise.resolve('bugun');
+    return abonelikKur(a.mod, a, true).then(function () {
+      hzYaz('zilDenet', gun); hzYaz('zilNeden', ''); return 'tamam';
+    }, function (e) {
+      var k = e && e.kod; if (k !== 'ag' && k !== 'kapali') hzYaz('zilNeden', 'kurulamadi');      // internet yoksa ya da sunucu bakımdaysa sonraki açılışta yeniden denenir
+      return k || 'kurulamadi';
     });
   }
   function abonelikKapat() {
@@ -221,12 +243,12 @@
       var yeni = ayarAl(); yeni.bas = bas.value || '22:00'; yeni.bit = bit.value || '08:00';
       if (mod === 'kapali') {
         yaz('Kapatılıyor…');
-        abonelikKapat().then(function () { yeni.mod = 'kapali'; ayarYaz(yeni); swDurumYaz(); yaz('Telefona bildirim kapalı.'); mesgul = false; });
+        abonelikKapat().then(function () { yeni.mod = 'kapali'; ayarYaz(yeni); hzYaz('zilIz', ''); hzYaz('zilNeden', ''); swDurumYaz(); yaz('Telefona bildirim kapalı.'); mesgul = false; });
         return;
       }
       yaz('Açılıyor…');
       abonelikKur(mod, yeni).then(function (m) {
-        yeni.mod = m; ayarYaz(yeni); isaretle(); swDurumYaz();
+        yeni.mod = m; ayarYaz(yeni); hzYaz('zilDenet', T.bugun()); hzYaz('zilNeden', ''); isaretle(); swDurumYaz();
         yaz(m === 'anlik' ? 'Açık: yeni bir şey olunca haber gelir.' : 'Açık: günde bir kez haber gelir.' + (ios ? ' (iPhone’da günlük özet kullanılır.)' : ''));
       }, function (e) {
         var onceki = ayarAl(); sec.koy(onceki.mod === 'anlik' && ios ? 'gunluk' : onceki.mod);
@@ -240,6 +262,9 @@
     bas.addEventListener('change', sessizDegisti); bit.addEventListener('change', sessizDegisti);
     kok.appendChild(sessiz);
     kok.appendChild(durumEl);
+    var neden = hz('zilNeden', '');
+    if (neden === 'kurulamadi' && a.mod !== 'kapali') yaz('Bildirim bu cihazda yeniden kurulamadı; haber gelmeyebilir. “Kapalı”yı seçip yeniden aç.', true);
+    if (neden === 'izin' && a.mod === 'kapali') yaz('Bu cihazda bildirim izni olmadığı için kapandı. Haber almak istersen yeniden seç.', true);
     if (Notification.permission === 'denied') yaz('Bu site için bildirim tarayıcıda engelli. Açmak için tarayıcının site ayarlarından izin ver.', true);
     return kok;
   }
@@ -281,9 +306,9 @@
     if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
       var d = e.data; if (d && d.tur === 'git' && /^(kadro|ilan|bugun)$/.test(d.ekran) && CM.ekran.var(d.ekran)) CM.ekran.git(d.ekran);
     });
-    if (ayarAl().mod !== 'kapali') setTimeout(swDurumYaz, 6000);
+    if (ayarAl().mod !== 'kapali') setTimeout(function () { denetle().then(swDurumYaz, function () { }); }, 6000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', baslat); else baslat();
 
-  CM.zil = { hesapla: hesapla, ac: ac, bugunKart: bugunKart, ayarKart: ayarKart, pushKutu: pushKutu, gordu: gordu, izSil: izSil };
+  CM.zil = { hesapla: hesapla, ac: ac, bugunKart: bugunKart, ayarKart: ayarKart, pushKutu: pushKutu, gordu: gordu, izSil: izSil, denetle: denetle };
 })();
