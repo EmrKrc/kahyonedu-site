@@ -441,12 +441,18 @@
     return false;
   }
   function eskiGunluk() { try { var g = JSON.parse(window.localStorage.getItem('cm_gunluk')); return nesneMi(g) ? g : {}; } catch (e) { return {}; } }
-  /* Kişi bekleyen eski bir günü sildiyse o gün eski kopyadan da hemen çıkar: aynı anda yazan öbür sekme onu geri getiremez. */
-  function eskiGunDus(yeni) {
-    var gitti = eskiBekler.tarihler.filter(function (k) { return !(nesneMi(yeni) && yeni[k]); });
-    if (!gitti.length) return;
-    var g = eskiGunluk(); gitti.forEach(function (k) { delete g[k]; });
-    try { window.localStorage.setItem('cm_gunluk', JSON.stringify(g)); } catch (e) { /* yok say */ }
+  /* Eski kopya kişinin yaptığını hemen izler: bekleyen bir gün silinince oradan da çıkar (aynı anda yazan öbür sekme geri getiremez), "Geri al" denince geri konur. */
+  function eskiGunEsle(yeni) {
+    try {
+      if (window.localStorage.getItem('cm_gunluk') === null) return;      // eski kopya kalkmış: yeniden kurulmaz
+      var g = eskiGunluk(), oldu = false;
+      eskiBekler.tarihler.forEach(function (k) {
+        var dur = nesneMi(yeni) && yeni[k];
+        if (dur && !(k in g)) { g[k] = eskiBekler.ham[k]; oldu = true; }
+        else if (!dur && k in g) { delete g[k]; oldu = true; }
+      });
+      if (oldu) window.localStorage.setItem('cm_gunluk', JSON.stringify(g));
+    } catch (e) { /* yok say */ }
   }
   /* Bellek başka sekmenin yazdığıyla değişti: orada olmayan bekleyen gün kişinin silmesi sayılmaz. */
   function eskiTazele() { if (eskiBekler) eskiBekler.tarihler = eskiBekler.tarihler.filter(function (k) { return nesneMi(bellek.gunler) && bellek.gunler[k]; }); }
@@ -524,7 +530,7 @@
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
   function eskiGoc() {
-    var o = { adlar: [], tarihler: [], tut: false };
+    var o = { adlar: [], tarihler: [], ham: {}, tut: false };
     if (!eskiVar()) return o;
     var PR = { LGS: 'lgs', YKS: 'yks', AGS: 'ags', ALES: 'ales', DGS: 'dgs', YDS: 'yds', 'MSÜ': 'msu' };
     var sinav = eskiOku('sinav'), hedef = eskiOku('hedefDk'), gunluk = eskiOku('gunluk'), dinlen = eskiOku('dinlen'), duzey = eskiOku('kpssDuzey');
@@ -555,7 +561,7 @@
       var olan = bellek.gunler || {}, eksik = Object.keys(yeni).filter(function (k) { return !olan[k]; });
       if (eksik.length) {
         var hepsi = kopya(olan); eksik.forEach(function (k) { hepsi[k] = yeni[k]; });
-        bellek.gunler = hepsi; o.adlar.push('gunler'); o.tarihler = eksik;
+        bellek.gunler = hepsi; o.adlar.push('gunler'); o.tarihler = eksik; o.ham = g;
       }
     }
     if (!bellek.dinlenme && nesneMi(dinlen) && nesneMi(dinlen.ben)) {
@@ -704,7 +710,7 @@
 
     koy: function (ad, deger) {
       if (typeof ad !== 'string' || !ad) return Promise.reject(new Error('Koleksiyon adı gerekli.'));
-      if (eskiBekler && ad === 'gunler') eskiGunDus(deger);
+      if (eskiBekler && ad === 'gunler') eskiGunEsle(deger);
       if (deger === undefined) delete bellek[ad]; else bellek[ad] = deger;
       var islemler = [[ad, deger]];
       if (!icMi(ad)) {
