@@ -683,13 +683,13 @@
           "metin": "Çocuğunuz kendi masasından size bir bağlantı gönderir."
         },
         {
-          "metin": "Bağlantıya dokunun; özet bu sayfada açılır.",
+          "metin": "Bağlantıya dokunun; özet bu sayfada açılır. Önce “Son özet” kartına bakın.",
           "ekran": "veli"
         },
         {
-          "metin": "Bağlantıyı elle yapıştıracaksanız “Özeti aç”a basın.",
+          "metin": "Bağlantıyı kopyaladıysanız “Çocuğumun gönderdiği özeti aç”a basın.",
           "ekran": "veli",
-          "hedef": "Özeti aç"
+          "hedef": "Çocuğumun gönderdiği özeti aç"
         }
       ]
     },
@@ -709,9 +709,9 @@
       ],
       "adimlar": [
         {
-          "metin": "Ana sayfada “Örnekle gez”e basın.",
+          "metin": "Çocuk kartınız yokken açılan sayfada “Örneğe bak”a basın.",
           "ekran": "veli",
-          "hedef": "Örnekle gez"
+          "hedef": "Örneğe bak"
         },
         {
           "metin": "Örnek hiçbir kayıt bırakmaz; çıkmak için “Örnekten çık”.",

@@ -230,7 +230,7 @@
     { kod: 'paylasim', ad: 'Paylaşım ve karekod', alt: 'Özet velinize ya da öğretmeninize nasıl ulaşır?', bolumler: [
       { ad: 'Öğrenci: özetini adım adım paylaş', sirali: true, m: [
         'Menüden “Paylaş”ı aç; “Velime” ya da “Öğretmenime”yi seç.',
-        'Hangi satırların gideceğini sen seçersin. Kapattığın satır karşı tarafta “paylaşılmadı” diye görünür.',
+        'Hangi satırların gideceğini sen seçersin. Kapattığın satır karşı tarafta hiç görünmez.',
         'Çalışma notların özete girmez; “Takıldım” notu, destek notu ve Pazar cevapları yalnız sen açarsan gider. Bu satırlar her paylaşımda kapalı başlar.',
         'Önizlemeye bak: karşı tarafın göreceği ekranın aynısıdır. İçinde olmayan hiçbir şey gitmez.',
         'Velin için: yanındaysa “Karekod göster”e bas; değilse bağlantıyı ailenin kullandığı yoldan ilet.',
@@ -272,21 +272,23 @@
     ] },
     { kod: 'veli', ad: 'Veli', alt: 'Çocuğunuzun paylaştığı özeti nasıl görürsünüz?', bolumler: [
       { ad: 'Sayfanızı kurma', sirali: true, m: [
-        'Veli sayfasında “Çocuk kartı oluştur”a dokunursunuz: çocuğunuzun adı ve isterseniz hazırlandığı sınav yeter. Size nasıl hitap edileceğini de yazabilirsiniz.',
-        'Kart yalnız sizin cihazınızda durur. Çocuğunuz Masadayım’ı henüz kullanmıyorsa da kartı açabilirsiniz.',
-        'Karttaki “Davet bağlantısını ve karekodu göster” ile Masadayım’ın adresini çocuğunuza iletirsiniz; kendi masasını kurar.',
-        'Önce nasıl göründüğüne bakmak isterseniz “Örnekle gez”e dokunun: uydurma bir özetle sayfa gezilir, hiçbir şey kaydedilmez.'
+        'Çocuğunuzun gönderdiği özeti açın: bağlantıya dokunmanız yeter. Bağlantı başka yerde açıldıysa kopyalayıp veli sayfasında “Çocuğumun gönderdiği özeti aç”a basın.',
+        'İsterseniz önceden “Çocuk kartı oluştur” ile kart açarsınız: çocuğunuzun adı ve isterseniz hazırlandığı sınav yeter. Kart yalnız sizin cihazınızda durur; ilk özet gelince bu karta bağlarsınız.',
+        '“Daveti ve karekodu göster” ile Masadayım’ın adresini çocuğunuza iletirsiniz; isterse kendi masasını kurar.',
+        'Önce nasıl göründüğüne bakmak isterseniz “Örneğe bak”a dokunun: uydurma bir özetle sayfa gezilir, hiçbir şey kaydedilmez.'
       ] },
       { ad: 'Bağlanma', sirali: true, m: [
         'Çocuğunuz kendi Masadayım uygulamasında “Paylaş › Velime” ile bir bağlantı ya da karekod hazırlar.',
         'Bağlantıya dokunursunuz ya da karekodu telefonunuzun kamerasıyla okutursunuz. Özet veli sayfasında açılır.',
         'Bir masadan ilk kez özet geldiğinde sayfa “Bu özet hangi çocuğunuzun?” diye sorar; kartı siz seçersiniz. Sonraki özetler kendiliğinden aynı karta gelir.',
         '“Kaydet”e basarsanız özet sizin cihazınızda saklanır. Kaydetmezseniz sayfayı kapatınca gider.',
-        'Bağlantı açılmazsa kopyalayıp veli sayfasındaki kutuya yapıştırabilirsiniz.',
+        'Bağlantı açılmazsa kopyalayın; veli sayfasında “Çocuğumun gönderdiği özeti aç”a basın ya da açılan kutuya yapıştırın.',
         'Ücretsiz ve reklamsız. Hesap yok.'
       ] },
       { ad: 'Neyi görürsünüz, neyi görmezsiniz?', m: [
-        'Yalnız çocuğunuzun açık bıraktığı satırları görürsünüz. Kapalı satır “paylaşılmadı” diye görünür.',
+        'Önce “Son özet” kartına bakın; ayrıntılar “Daha” altında.',
+        'Yalnız çocuğunuzun açık bıraktığı satırları görürsünüz. Kapalı satır sizde görünmez.',
+        'Öğretmen de yalnız çocuğunuzun kendi seçip gönderdiğini görür.',
         'Tek tek test kayıtlarını, saat saat çalışma dökümünü ve ilan profilini görmezsiniz.',
         'Çalışma notları özete girmez; çocuğunuz isterse kısa bir notunu ya da Pazar cevaplarını özete ekleyebilir.',
         'Süreler çocuğunuzun kendi girdiği kayıtlardır. Okuldaki ders, etüt ya da kaydetmeyi unuttuğu çalışma burada görünmez.',
