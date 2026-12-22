@@ -178,22 +178,34 @@
     if (!tk) return Promise.resolve(false);
     return tekrarGeriKoy(tk).then(function (y) { return V.degistir('testler', function (L) { L.forEach(function (x) { if (x && x.id === testId) delete x.tekrarOnce; }); }, []).then(function () { return y; }); });
   };
+  /* → Promise<null | {metin, geri}>. "Tekrar işlendi … [Geri al]" haberini çağıran verir (tekrarHaber): testte yanlış varsa hemen ardından
+     "Yanlışların nedeni?" penceresi açılır; haber o anda verilseydi şerit pencerenin arkasında kalır, "Geri al"a dokunulamazdı. */
   function tekrarSor(t, tahmin) {
-    var s = takip.tekrarSayilirMi(t, tahmin);
-    if (!s) return Promise.resolve(false);
+    var s = takip.tekrarSayilirMi(t, tahmin), haber = null;
+    if (!s) return Promise.resolve(null);
     var p = ui.pencere({
       baslik: 'Kaydedildi',
       icerik: [el('p', el('b', 'Bu konu tekrar sırandaydı.'), ' Bu test tekrarın sayılsın mı?'), el('p', { class: 'ikincil' }, konuAd(t.konu) || '')],
       eylemler: [{ ad: 'Hayır', tur: 'ikinci', deger: false }, { ad: 'Evet, sayılsın', tur: 'ana', tikla: function () {
         return takip.tekrarSay(t.id, s.gr, s.kg).then(function (y) {
           if (!y) return;
-          ui.bildir('Tekrar işlendi. ' + (+y.d === 2 ? 'Konu pekişti.' : y.sonraki ? 'Sıradaki tekrar: ' + T.trTarih(y.sonraki) + '.' : 'Sınavdan önce başka tekrar günü yok.'),
-            { geriAl: function () { takip.tekrarGeri(t.id).then(yenile); } });
+          haber = { metin: 'Tekrar işlendi. ' + (+y.d === 2 ? 'Konu pekişti.' : y.sonraki ? 'Sıradaki tekrar: ' + T.trTarih(y.sonraki) + '.' : 'Sınavdan önce başka tekrar günü yok.'),
+            geri: function () { takip.tekrarGeri(t.id).then(yenile); } };
           yenile();
         });
       } }]
     });
-    return p.bitti.then(function () { return true; }, function () { return true; });
+    return p.bitti.then(function () { return haber; }, function () { return haber; });
+  }
+  /* Tekrar haberini verir. Açık bir pencere varsa (ör. "kendi kuralın" önerisi) kapanmasını bekler: şerit ve "Geri al" hep dokunulabilir yerde çıkar.
+     on: önüne eklenecek söz (yanlış nedeni seçildiyse "Yanlış defterine eklendi. …"); o zaman düğmenin adı açık yazılır: "Tekrarı geri al". */
+  function tekrarHaber(haber, on) {
+    if (!haber) return;
+    function ver() {
+      if (ui.pencereAcik && ui.pencereAcik()) { setTimeout(ver, 300); return; }
+      ui.bildir((on ? on + ' ' : '') + haber.metin, on ? { eylem: { ad: 'Tekrarı geri al', tikla: haber.geri } } : { geriAl: haber.geri });
+    }
+    ver();
   }
 
   /* testEkle({tarih, ders, konu, d, y, b, dk, kaynak}, {sureEkle}) → Promise<kayıt> (ekranı yenilemez, bildirmez) */
@@ -259,18 +271,25 @@
       }, []);
     });
   }
-  function nedenPencere(t) {
+  /* haber (isteğe bağlı): bu testle işlenen tekrarın haberi; pencere kapanınca (neden seçilsin ya da seçilmesin) "Geri al" ile birlikte verilir. */
+  function nedenPencere(t, haber) {
+    var secildi = false;
     var p = ui.pencere({
       baslik: 'Yanlışların nedeni?',
       icerik: [el('p', dersAd(t.ders) + (konuAd(t.konu) ? ' · ' + konuAd(t.konu) : '') + ' · ' + t.y + ' yanlış'),
         el('p', { class: 'ikincil' }, 'Çoğu için hangisi geçerliyse ona dokun; yanlış defterine düşer, sonra not ekleyebilirsin.'),
         el('div', { class: 'secenekler iki', role: 'group', 'aria-label': 'Yanlış nedeni' }, NEDEN.map(function (n, i) {
           return el('button', { type: 'button', class: 'secenek', 'data-ilk-odak': i === 0 ? '' : null, onclick: function () {
-            nedenYaz(t, n[0]).then(function () { p.kapat(); ui.bildir('Yanlış defterine eklendi. ' + NEDEN_ADIM[n[0]]); yenile(); if (takip.kuralTeklifi) takip.sonra(takip.kuralTeklifi); });
+            secildi = true;
+            nedenYaz(t, n[0]).then(function () {
+              p.kapat(); ui.bildir('Yanlış defterine eklendi. ' + NEDEN_ADIM[n[0]]); yenile(); if (takip.kuralTeklifi) takip.sonra(takip.kuralTeklifi);
+              if (haber) setTimeout(function () { tekrarHaber(haber, 'Yanlış defterine eklendi.'); }, 700);      // kural önerisi penceresi açılacaksa (300 ms sonra) onun kapanması beklenir
+            });
           } }, el('span', { class: 'secenek-govde' }, el('b', n[1]), el('small', NEDEN_ACIKLAMA[n[0]])));
         }))],
       eylemler: [{ ad: 'Şimdi değil', tur: 'ikinci' }]
     });
+    if (haber) p.bitti.then(function () { if (!secildi) tekrarHaber(haber); });
     return p;
   }
 
@@ -447,8 +466,11 @@
           if (r.emin > 0) L.push(takip.yeniYanlis({ tarih: t.tarih, ders: t.ders || null, konu: t.konu || null, neden: 'emin', not: '', adet: r.emin, eminTest: t.id }));
         }, []).then(function () { ui.bildir((r.tahmin > 0 ? 'Tahminle bulduğun ' + r.tahmin + ' doğru, yanlış defterine düştü. ' : '') + (r.emin > 0 ? 'Emin olmadığın ' + r.emin + ' doğru tekrar listene girdi; netin değişmedi.' : '')); yenile(); }) : Promise.resolve();
         sonra = sonra.then(function () { return tekrarSor(t, r.tahmin); });       // konu tekrar sırasındaysa: "Bu test tekrarın sayılsın mı?" (öbür pencerelerden önce)
-        if (t.y > 0) sonra.then(function () { nedenPencere(t); });
-        else if (r.tahmin > 0 && takip.kuralTeklifi) sonra.then(function () { takip.sonra(takip.kuralTeklifi); });
+        if (t.y > 0) sonra.then(function (haber) { nedenPencere(t, haber); });
+        else sonra.then(function (haber) {
+          if (r.tahmin > 0 && takip.kuralTeklifi) { takip.sonra(takip.kuralTeklifi); if (haber) setTimeout(function () { tekrarHaber(haber); }, 700); }
+          else tekrarHaber(haber);
+        });
       }, function () { mesgul = false; });
     }
     return el('section', { class: 'kart tk-form', 'aria-label': 'Test kaydı gir' },

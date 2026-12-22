@@ -46,7 +46,7 @@
         'Çalıştığın konu Tekrar ekranında sırası gelince karşına çıkar. Konuyu hatırlayıp hatırlamadığına göre “Unuttum”, “Zor”, “İyi” ya da “Kolay”a basarsın; bir sonraki tekrar tarihi buna göre ayarlanır (herkese açık bir aralıklı tekrar yöntemi, adı FSRS; genel ayarlarla çalışır, sana özel öğrenmez).',
         '“Tahminle buldum” düğmesi, doğru bilsen bile konuyu öğrenilmemiş sayar ve yarın yeniden önüne koyar. Tahminle bulunan, bilinen değildir.',
         'Tekrar aralığı uzun bir süreye ulaşınca konu “pekişti” sayılır.',
-        'Tekrar sırası gelmiş bir konudan en az 5 soruluk test kaydedersen masa “Bu test tekrarın sayılsın mı?” diye sorar. “Evet, sayılsın” dersen doğru oranına göre işlenir: %70 ve üstü “İyi”, %50–70 “Zor”, altı “Unuttum”; tahminle bulduğun doğrular sayılmaz. “Geri al”a basarsan ya da o testi silersen tekrar kaydın eski hâline döner.',
+        'Tekrar sırası gelmiş bir konudan en az 5 soruluk test kaydedersen masa “Bu test tekrarın sayılsın mı?” diye sorar. “Evet, sayılsın” dersen doğru oranına göre işlenir: %70 ve üstü “İyi”, %50–70 “Zor”, altı “Unuttum”; tahminle bulduğun doğrular sayılmaz. “Geri al”a basarsan ya da o testi silersen tekrar kaydın eski hâline döner. Testte yanlışın varsa önce yanlışların nedeni sorulur; “Geri al” o pencere kapanınca çıkar.',
         'Hedefini net olarak yazarsın (örnek: Türkçe 30 net). Hedef ekranı “şu anki durum” olarak son üç denemenin ortalamasını gösterir.'
       ] },
       { ad: 'Yanlış defteri ve 4 durak', m: [
