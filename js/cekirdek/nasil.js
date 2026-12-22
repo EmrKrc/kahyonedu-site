@@ -312,6 +312,8 @@
         'Kaydettiğiniz özetler yalnız sizin cihazınızda durur.',
         'Kayıtlı özetleri veli sayfasının Ayarlar bölümünden silebilirsiniz.',
         'İsterseniz Ayarlar’dan veli sayfasına 4 haneli ekran kilidi koyabilirsiniz. Kilit ekranı örter; kayıtları şifrelemez. Şifreyi unutursanız açma kodunuzla hemen, kodunuz yoksa 7 gün bekleyerek yenisini koyarsınız; kayıtlarınız silinmez.',
+        'Cihazı paylaşıyorsanız ekran kilidini kurun; önce yedek alın ve dosyayı kendinize alın, ortak cihazda bırakmayın. Yedek dosyası şifreli değildir.',
+        'Bir özette ad öncekinden farklıysa sayfa “Aynı çocuğunuz mu?” diye sorar. “Hayır, başka biri” derseniz özet kaydedilmez; iki kardeş aynı masayı kullanıyorsa her biri Masadayım’da kendi profilini açsın.',
         'Mesajlaşma bilinçli olarak yoktur; çocuğunuzla iletişim sizin kendi kanallarınızda kalır.'
       ] },
       { ad: 'Birden fazla çocuk', m: [

@@ -6,6 +6,8 @@
                      bekliyor:true → velinin kendi açtığı, henüz özet bağlanmamış kart (kimlik yerel 'y…'); ilk özet bağlanınca kimlik özetin k değeri olur.
                      eski:[k…] → çocuk masasında "Kimliği yenile" dediyse velinin aynı karta bağladığı önceki kimlikler.
      veli_ayar       {secili, tema, renk, hitap, hatirlatmaSaat, oneriler:[{kimlik, tarih, zaman}]}
+     veli_ek         {_iz:1, _veli:{ortakSoruldu:'YYYY-AA-GG'}} — 23.12'den sonraki YENİ alanlar buraya yazılır, veli_ayar'a değil (eski sürümlü açık sekme
+                     bu koleksiyonu hiç yazmaz; js/cekirdek/ortakrol.js `ek`). Yedeğe girer; “Bütün veli kayıtlarını sil” onu da siler.
    19.12: veli sayfasını kendisi kurar (hitap adı, çocuk kartları, isteğe bağlı kilit); gelen özet karta EŞLEŞTİRİLEREK kaydedilir;
    "Örnekle gez" (#/ornek) uydurma veriyle aynı ekranı çizer ve hiçbir şey kaydetmez (yazmalar bellekteki kopyaya gider).
    Özetten gelen bütün metinler güvenilmezdir; yalnız metin düğümü olarak yazılır. */
@@ -28,8 +30,12 @@
   var tasindiGoster = false;   // eski kullanıcıya bir kez: “Ayrıntılar ‘Daha’ altına taşındı.”
   var D_KIMLIK = /^[A-Za-z0-9_-]{1,40}$/;
   var kilit = null;
+  var EK_KISI = '_veli', EK = CM.ortakRol && CM.ortakRol.ek ? CM.ortakRol.ek('veli_ek', 'veli_ayar') : null;
 
   /* ---------- veri ---------- */
+  /* Ek kayıt (veli_ek): örnek modunda yalnız bellekteki kopya okunur ve değişir. */
+  function ekAl(alan, vars) { if (ornek) return ornek.ek && alan in ornek.ek ? ornek.ek[alan] : vars; return EK ? EK.al(EK_KISI, alan, vars) : vars; }
+  function ekDegistir(fn) { if (ornek) { if (!ornek.ek) ornek.ek = {}; fn(ornek.ek); return Promise.resolve(true); } return EK ? EK.degistir(EK_KISI, fn) : Promise.resolve(false); }
   function cocuklar() { var L = ornek ? ornek.cocuklar : V.al('veli_ogrenciler', []); return Array.isArray(L) ? L.filter(function (c) { return c && typeof c.kimlik === 'string'; }) : []; }
   function gercekAyar() { var a = V.al('veli_ayar', {}); return a && typeof a === 'object' && !Array.isArray(a) ? a : {}; }
   function ayar() { return ornek ? ornek.ayar : gercekAyar(); }
@@ -154,6 +160,7 @@
       return ayarKoy('secili', kimlik);
     }).then(function () {
       gelen = null; gelenHedef = null; gosterilen = sonuc === 'eski' ? gosterilen : null;
+      if (sonuc === 'yeni' || sonuc === 'guncel') ortakSor();
       if (onceki) {
         // Yanlış kart seçildiyse tek dokunuşla eski hâline döner: kart bağlamadan önceki özetleri ve kimliğiyle geri gelir, özet yeniden açılır.
         ui.bildir('Özet ' + cocukAd(onceki) + ' kartına eklendi.', { sure: 12000, geriAl: geri(function () {
@@ -431,11 +438,32 @@
       return;
     }
     var dolu = es && gelenHedef !== '+yeni' ? cocuklar().filter(function (c) { return c.kimlik === gelenHedef && !bekliyorMu(c); })[0] : null;
-    if (!dolu) { if (dugme) dugme.disabled = true; gelenKaydet(); return; }
+    if (!dolu) { adDenetle(function () { if (dugme) dugme.disabled = true; gelenKaydet(); }); return; }
     // Dolu karta başka masanın özeti: yanlış çocuğa yazılmasın diye bir kez daha sorulur.
     ui.onayla({ siz: true, baslik: 'Bu özet ' + cocukAd(dolu) + ' kartındaki çocuğunuza mı ait?',
       metin: 'Evet derseniz bu özet ve aynı masadan gelecek sonraki özetler ' + cocukAd(dolu) + ' kartına eklenir.' + (o.a ? ' Özeti gönderen masadaki ad: ' + o.a + '.' : '') + ' Başka bir çocuğunuzsa vazgeçip “Başka bir çocuğum (yeni kart)” seçin.',
       evet: 'Evet, ' + cocukAd(dolu), hayir: 'Vazgeç' }).then(function (evet) { if (evet && gelen) { if (dugme) dugme.disabled = true; gelenKaydet(); } });
+  }
+  /* Ad değişti sorusu (P13): aynı kimlikle gelen özette ad, karttaki son addan farklıysa kaydetmeden önce sorulur (iki çocuğun kaydı karışmasın).
+     Biri boşsa ya da fark yalnız harf büyüklüğü ve boşluksa sorulmaz. Yalnız yeni gelen özette çalışır; yedekten yüklemede çalışmaz.
+     “Hayır, başka biri”: özet kaydedilmez, ekranda okunur kalır; kart, kimlik ve ad değişmez. */
+  function adDenetle(devam) {
+    var OR = CM.ortakRol, o = gelen.ozet, k = kartBul(cocuklar(), o.k);
+    if (!OR || !OR.adFarkli || !OR.adSor || !k || !OR.adFarkli(k.takmaAd, o.a)) { devam(); return; }
+    OR.adSor({ rol: 'veli', onceki: k.takmaAd, yeni: o.a }).then(function (ayni) { if (ayni === true && gelen && gelen.ozet === o) devam(); });
+  }
+  /* Ortak cihaz sorusu (P13): ilk gerçek kayıttan sonra, bir kez (var olan kullanıcıya: bir sonraki gerçek kayıtta). Sorulduğu gün veli_ek'te durur.
+     Kilit zaten kuruluysa sorulmaz. Soru yalnız ekranda başka pencere yokken açılır; açılamadıysa bir sonraki kayıtta yeniden denenir. */
+  function ortakSor() {
+    var OR = CM.ortakRol;
+    if (ornek || !EK || !kilit || !kilit.kur || !OR || !OR.ortakCihazSor || ekAl('ortakSoruldu') || V.kisi.veliKilit.var()) return;
+    setTimeout(function () {
+      if (ornek || ui.pencereAcik() || kilitliMi() || ekAl('ortakSoruldu')) return;
+      ekDegistir(function (e) { e.ortakSoruldu = T.bugun(); }).then(function (tamam) {
+        if (tamam === false) return;
+        OR.ortakCihazSor({ rol: 'veli', yedekVer: yedekVer, kilitKur: function () { kilit.kur(function () { ciz(); }); } });
+      });
+    }, 200);
   }
   function sakla(dugme) {
     var OR = CM.ortakRol, kod = gelen && gelen.kod;
@@ -918,13 +946,27 @@
         return degistir('veli_ogrenciler', function (L) { L.forEach(function (x) { if (x && x.kimlik === c.kimlik) x.etiket = v; }); }).then(function () { ciz(); });
       } }] });
   }
-  function yedekIndir() {
-    // Yalnız veli kayıtları: aynı tarayıcıyı kullanan öğrencinin notları ve kayıtları velinin dosyasına girmez.
-    if (!V.kalici && V.oncedenVar) { ui.bildir('Kayıtlarınız şu an açılamadı; alacağınız yedek eksik olurdu. Sayfayı yenileyip yeniden deneyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { window.location.reload(); } } }); return; }
+  /* Yedek dosyasının adı ve metni. Yalnız veli kayıtları: aynı tarayıcıyı kullanan öğrencinin notları ve kayıtları velinin dosyasına girmez. */
+  function yedekMetni() {
+    if (!V.kalici && V.oncedenVar) { ui.bildir('Kayıtlarınız şu an açılamadı; alacağınız yedek eksik olurdu. Sayfayı yenileyip yeniden deneyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { window.location.reload(); } } }); return null; }
     var y = V.disaAktar(), veri = {};
-    ['veli_ogrenciler', 'veli_ayar'].forEach(function (ad) { if (y.veri && y.veri[ad] !== undefined) veri[ad] = y.veri[ad]; });
+    ['veli_ogrenciler', 'veli_ayar', 'veli_ek'].forEach(function (ad) { if (y.veri && y.veri[ad] !== undefined) veri[ad] = y.veri[ad]; });
     y.veri = veri; y.kapsam = 'veli';
-    ui.dosyaIndir('kahyon-veli-yedek-' + T.bugun() + '.json', JSON.stringify(y), 'application/json');
+    return { ad: 'kahyon-veli-yedek-' + T.bugun() + '.json', metin: JSON.stringify(y) };
+  }
+  /* Ortak cihazda yedek (P13): cihaz destekliyorsa dosya paylaşma penceresiyle verilir (kişi kendi e-postasını, bulut klasörünü ya da belleğini seçer;
+     ortak cihazın İndirilenler klasörüne düşmez), desteklemiyorsa iner. Promise<'paylasildi'|'indirildi'|'vazgecildi'> */
+  function yedekVer() {
+    var d = yedekMetni(), OR = CM.ortakRol, soz;
+    if (!d) return Promise.resolve('vazgecildi');
+    if (OR && OR.dosyaVer) soz = OR.dosyaVer(d.ad, d.metin, 'application/json');
+    else { ui.dosyaIndir(d.ad, d.metin, 'application/json'); soz = Promise.resolve('indirildi'); }
+    return soz.then(function (s) { if (s !== 'vazgecildi') V.ic('veliSonYedek', T.bugun()); return s; });
+  }
+  function yedekIndir() {
+    var d = yedekMetni();
+    if (!d) return;
+    ui.dosyaIndir(d.ad, d.metin, 'application/json');
     V.ic('veliSonYedek', T.bugun());
     ui.bildir('Yedek dosyası indirildi. İçinde çocuk özetleri var; güvenli bir yerde saklayın.');
     if (rota() === 'ayarlar') ciz();
@@ -1036,7 +1078,7 @@
     }, function (e) { ui.bildir(e && /büyük/i.test(e.message || '') ? 'Bu dosya çok büyük (en çok 20 MB); bir veli yedeği olamaz.' : 'Dosya okunamadı. Yedek dosyasını yeniden seçin.', { tur: 'uyari' }); });
   }
   function tumunuSil() { ['veliSonYedek', 'veliIlkOzet', 'veliYedekErtele'].forEach(function (k) { V.ic(k, null); });   // eski yedek tarihi yeni kayıtları yedekli göstermesin
-    return Promise.all([V.koy('veli_ogrenciler', undefined), V.koy('veli_ayar', undefined)]); }
+    return Promise.all([V.koy('veli_ogrenciler', undefined), V.koy('veli_ayar', undefined), V.koy('veli_ek', undefined)]); }
   function hepsiniSil() {
     ui.onayla({ siz: true, baslik: 'Bütün veli kayıtları silinsin mi?', metin: 'Bu cihazdaki bütün çocuk kartları, kayıtlı özetler, hazırladığınız öneriler ve veli ayarları silinir. Bu işlem geri alınamaz; önce yedek indirebilirsiniz.', evet: 'Hepsini sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (evet) {
       if (!evet) return;
@@ -1171,7 +1213,7 @@
       kap.appendChild(ornekSerit());
       if (ornek) kap.appendChild(cocukGorunumu());
       else parca(function () {   // örnek veri ayrı bir kısa işte kurulur (ilk dokunuş takılmasın)
-        try { ornek = { cocuklar: CM.ornek.veli(), ayar: {} }; gosterilen = null; oneriSonuc = null; } catch (e) { ornek = null; window.location.hash = '#/'; return; }
+        try { ornek = { cocuklar: CM.ornek.veli(), ayar: {}, ek: {} }; gosterilen = null; oneriSonuc = null; } catch (e) { ornek = null; window.location.hash = '#/'; return; }
         parca(function () { kap.appendChild(cocukGorunumu()); });
       });
     }
@@ -1236,6 +1278,7 @@
     Promise.all([V.hazirla(), CM.sinav && CM.sinav.yukle ? CM.sinav.yukle() : null]).then(function () {
       temaUygula();
       swKur();
+      if (EK) EK.temizle();   // eski sürümlü sekme bütün veli kayıtlarını sildiyse geride kalan ek kayıt da silinir (silinen geri gelmez)
       tasindiGoster = tasindiBak();
       if (kilit) kilit.baslat();
       // Kilitliyken gelen #p= bekler; kilit açılınca okunur (özet şifre sorulmadan gösterilmez).
@@ -1250,6 +1293,7 @@
       });
       V.dinle(function (ad, b) {
         if (!b || !b.dis) return;
+        if (EK && (ad === 'veli_ayar' || ad === '*')) EK.temizle();
         if (ad === 'veli_ayar' || ad === '*') temaUygula();
         if (ad !== '*' && ad.indexOf('veli_') !== 0) return;
         if (!ui.pencereAcik() && !yaziliyor() && !kilitliMi()) ciz();
