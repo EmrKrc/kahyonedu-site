@@ -75,15 +75,30 @@
       a.parentNode.replaceChild(n, a);
     } catch (e) { /* simge bugünkü kalır */ }
   }
+  /* SİTE her zaman Masadayım'ın kendi renginde kalır (Başkan 22.12): içeride seçilen renk yalnız masayı, veli ve öğretmen ekranını ve oradaki logoyu boyar.
+     siteSayfa: kendisi site olan sayfa (kılavuz, gizlilik, yazılar…) · siteUst: tanıtım ekranı açık (karsilama.js açar ve kapatır). */
+  var siteSayfa = /\/(nasil|gizlilik|kullanim|yenilikler|yazilar|[a-z]+-calisma-programi)\//.test(window.location.pathname || ''), siteUst = tanitimGelir(), sonRenk = null, sonTema = null;
+  /* Masanın adresinde birazdan tanıtım açılacaksa ilk boyama da sitenin renginde olur (kabuk.js ile aynı kural; açılmazsa kabuk.js geri alır). */
+  function tanitimGelir() {
+    try {
+      if (siteSayfa || /\/(veli|ogretmen)\//.test(window.location.pathname || '') || /^#bagla/.test(window.location.hash || '')) return false;
+      if (/[?&](tanitim|karsilama)\b/.test(window.location.search || '')) return true;
+      if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true) return false;
+      return window.sessionStorage.getItem('cm-tanitim-oturum') !== '1';
+    } catch (e) { return false; }
+  }
   function uygula(renk, tema) {
-    renk = gecerli(renk) ? renk : VARSAYILAN;
-    if (kok.getAttribute('data-renk') !== renk) kok.setAttribute('data-renk', renk);
+    renk = gecerli(renk) ? renk : VARSAYILAN; sonRenk = renk; sonTema = tema;
+    var gor = siteSayfa || siteUst ? VARSAYILAN : renk;
+    if (kok.getAttribute('data-renk') !== gor) kok.setAttribute('data-renk', gor);
     var m = document.querySelector ? document.querySelector('meta[name="theme-color"]') : null;
-    if (m) m.setAttribute('content', temaRengi(renk, tema));
-    simge(renk, tema);
+    if (m) m.setAttribute('content', temaRengi(gor, tema));
+    simge(gor, tema);
     return renk;
   }
-  CM.renk = { LISTE: LISTE, VARSAYILAN: VARSAYILAN, ESKI: ESKI, bul: bul, gecerli: gecerli, karar: karar, gecis: gecis, temaRengi: temaRengi, uygula: uygula };
+  /* Tanıtım açıldı (true) / kapandı (false): son renk ve tema yeniden uygulanır. */
+  function site(acik) { siteUst = !!acik; if (sonRenk) uygula(sonRenk, sonTema); }
+  CM.renk = { LISTE: LISTE, VARSAYILAN: VARSAYILAN, ESKI: ESKI, bul: bul, gecerli: gecerli, karar: karar, gecis: gecis, temaRengi: temaRengi, uygula: uygula, site: site };
   var o = hizli(), t = o.tema;
   if (t === 'acik' || t === 'koyu' || t === 'kontrast') kok.setAttribute('data-tema', t);
   uygula(karar(o), t);

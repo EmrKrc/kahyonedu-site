@@ -4,6 +4,9 @@
    Koleksiyon: odevler [{id, ogretmen, sinif, baslik, ders, konu, soru, dk, sonTarih, alindi, bitti:'YYYY-AA-GG'|null,
                          kitapAd?, aralik?, birim?:'test'|'sayfa' (kitap ödevi)}].
    Biten ek çalışma öğretmene, öğrencinin bir sonraki özetindeki "ek çalışma durumu" satırıyla yansır.
+   GÜVENLİK (22.12): bağlantıyı kimin hazırladığı bilinemez; herkes "öğretmen" adıyla bağlantı üretebilir. Bu yüzden gönderenin serbest yazısı
+   (başlık, listede olmayan ders/konu, sınıf adı) ekrana KONMAZ ve kaydedilmez; cümleyi CM.paylasim.odevCumle kurar. Kitap adı ve gönderenin adı
+   öğrencinin cihazındaki süzgeçten (CM.adKural) geçer. Daha önce alınmış ek çalışmalar olduğu gibi durur.
    "Takıldım": kayıtta isteğe bağlı takildi:{not (en çok 200 karakter), tarih}; özete yalnız öğrencinin seçimiyle (öğretmen ve/veya veli; varsayılan yalnız öğretmen) ve önizlemede görünür hâlde girer (paylasim.js `ot`). */
 (function () {
   'use strict';
@@ -44,6 +47,22 @@
     try { x = CM.sinav && CM.sinav.konu ? CM.sinav.konu(k) : null; } catch (e) { x = null; }
     return x && x.ad ? x.ad : k;
   }
+  function konuKodMu(k) { try { return !!(k && CM.sinav && CM.sinav.konu && CM.sinav.konu(k)); } catch (e) { return false; } }
+  /* Bağlantıdan gelen ek çalışma → {k: güvenli kayıt, gizli: gösterilmeyen serbest yazı var mı, kitapGizli} */
+  function guvenliKayit(n) {
+    var A = CM.adKural, k = CM.paylasim.odevKaydi(n), gizli = false, kitapGizli = false, ad;
+    if (k.ders && !dersKodMu(k.ders)) { k.ders = null; gizli = true; }
+    if (k.konu && !konuKodMu(k.konu)) { k.konu = null; gizli = true; }
+    if (k.kitapAd) {
+      ad = A.kitapAd(k.kitapAd);
+      if (ad) { k.kitapAd = ad; k.aralik = A.aralikAd(k.aralik); }
+      else { delete k.kitapAd; delete k.aralik; delete k.birim; kitapGizli = true; }
+    }
+    k.ogretmen = A.gonderenAd(k.ogretmen); k.sinif = '';
+    k.baslik = CM.paylasim.odevCumle(k, { ders: k.ders ? dersAd(k.ders) : '', konu: k.konu ? konuAd(k.konu) : '' });
+    k.beyan = true;                                                          // gönderen doğrulanmadı: adı "kendi yazdığı ad" olarak gösterilir
+    return { k: k, gizli: gizli, kitapGizli: kitapGizli };
+  }
   function kalan(sonTarih) {
     if (!sonTarih || !T.gecerli(sonTarih)) return null;
     var f = T.gunFark(sonTarih, T.bugun()), gun = T.trTarih(sonTarih, { gun: true });
@@ -64,6 +83,7 @@
   }
   function kimden(o) {
     var p = [];
+    if (o.beyan) return o.ogretmen ? 'Gönderen, adını “' + o.ogretmen + '” yazmış' : '';
     if (o.ogretmen) p.push(o.ogretmen);
     if (o.sinif) p.push(o.sinif);
     return p.join(' · ');
@@ -79,17 +99,28 @@
       kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Tamam', { tur: 'ikinci', tikla: function () { gelenHata = null; yenile(); } })));
       return kart;
     }
-    var k = CM.paylasim.odevKaydi(bekleyen), eski = odevler().filter(function (o) { return o && o.id === k.id; })[0] || null, varMi = !!eski;
+    var G = guvenliKayit(bekleyen), k = G.k, eski = odevler().filter(function (o) { return o && o.id === k.id; })[0] || null, varMi = !!eski;
     // Öğretmen ek çalışmayı düzeltip aynı kimlikle yeniden gönderdiyse: ikinci kayıt açılmaz, eldeki kayıt güncellenir (bitti durumu korunur).
-    var ALANLAR = ['ogretmen', 'sinif', 'baslik', 'ders', 'konu', 'soru', 'dk', 'sonTarih', 'kitapAd', 'aralik', 'birim'];
+    // Yalnız denetlenebilen alanlar güncellenir; gizlenen alan eldekini silmez. Başlık, masanın kurduğu cümleyse yeniden kurulur; eski başlık korunur.
+    var ALANLAR = ['ders', 'konu', 'soru', 'dk', 'sonTarih', 'kitapAd', 'aralik', 'birim', 'tur'].filter(function (a) {
+      return !(G.gizli && (a === 'ders' || a === 'konu') && k[a] == null) && !(G.kitapGizli && (a === 'kitapAd' || a === 'aralik' || a === 'birim')) && !(a === 'tur' && !k.tur);
+    });
+    if (varMi && eski.beyan) {
+      // Gelen hâlde olmayan bilgi (ör. ne yapılacağı) elde kalır; cümle de kalan bilgiyle birlikte kurulur ki başlık ile kayıt birbirini tutsun.
+      var yeniHal = Object.assign({}, eski); ALANLAR.forEach(function (a) { yeniHal[a] = k[a]; });
+      k.baslik = CM.paylasim.odevCumle(yeniHal, { ders: yeniHal.ders ? dersAd(yeniHal.ders) : '', konu: yeniHal.konu ? konuAd(yeniHal.konu) : '' });
+      ALANLAR.push('baslik');
+    }
     var degisen = varMi && ALANLAR.some(function (a) { return (eski[a] == null ? '' : String(eski[a])) !== (k[a] == null ? '' : String(k[a])); });
-    kart.appendChild(el('div', { class: 'yigin sik' }, ui.etiket(degisen ? 'Öğretmenin bu ek çalışmayı güncelledi' : 'Öğretmeninden ek çalışma geldi'), el('h2', { class: 'kart-baslik', tabindex: '-1', 'data-od-odak': '' }, k.baslik)));
+    kart.appendChild(el('div', { class: 'yigin sik' }, ui.etiket(degisen ? 'Bu ek çalışmanın yeni hâli geldi' : 'Ek çalışma geldi'), el('h2', { class: 'kart-baslik', tabindex: '-1', 'data-od-odak': '' }, k.baslik)));
     var bilgiler = [];
     function satir(ad, deger) { if (deger != null && deger !== '') bilgiler.push(el('div', { class: 'od-bilgi' }, el('span', { class: 'ikincil' }, ad), el('span', String(deger)))); }
-    satir('Öğretmen', k.ogretmen); satir('Sınıf', k.sinif); satir('Ders', dersAd(k.ders)); satir('Konu', konuAd(k.konu));
+    satir('Ders', dersAd(k.ders)); satir('Konu', konuAd(k.konu));
     satir('Kitap', kitapYaz(k)); satir('Soru sayısı', k.soru); satir('Süre', k.dk != null ? T.dkYaz(k.dk) : null);
     satir('Son gün', k.sonTarih ? T.trTarih(k.sonTarih, { yil: true, gun: true }) : null);
-    kart.appendChild(el('div', { class: 'od-bilgiler' }, bilgiler));
+    if (bilgiler.length) kart.appendChild(el('div', { class: 'od-bilgiler' }, bilgiler));
+    kart.appendChild(ui.kutu('ipucu', 'Bunu kim gönderdi?', (k.ogretmen ? 'Gönderen, adını “' + k.ogretmen + '” yazmış. Gerçekten o mu, biz bilemeyiz. ' : 'Gönderenin kim olduğunu biz bilemeyiz. ') + 'Karekodu derste öğretmenin gösterdiyse alabilirsin. Tanımadığın biri gönderdiyse “Alma”ya bas ve velinle konuş.'));
+    if (G.gizli || G.kitapGizli) kart.appendChild(el('p', { class: 'ikincil' }, G.kitapGizli ? 'Kitap adı güvenliğin için gösterilmedi. Hangi kitap olduğunu öğretmenine derste sor.' : 'Gönderenin kendi yazdığı ders ya da konu, güvenliğin için gösterilmez. Ne çalışacağını öğretmenine derste sorabilirsin.'));
     var profil = V.al('profil', {}) || {};
     if (bekleyen.pr && profil.program && bekleyen.pr !== profil.program) {
       var pr = null;
@@ -98,9 +129,10 @@
     }
     if (degisen) {
       // Neyin değiştiğini açıkça söyle: öğrenci iki kartı karşılaştırmak zorunda kalmasın.
-      var AD = { ogretmen: 'öğretmen', sinif: 'sınıf', baslik: 'başlık', ders: 'ders', konu: 'konu', soru: 'soru sayısı', dk: 'süre', sonTarih: 'son gün', kitapAd: 'kitap', aralik: 'aralık', birim: 'birim' };
+      var AD = { ogretmen: 'öğretmen', sinif: 'sınıf', baslik: 'başlık', ders: 'ders', konu: 'konu', soru: 'soru sayısı', dk: 'süre', sonTarih: 'son gün', kitapAd: 'kitap', aralik: 'aralık', birim: 'birim', tur: 'yapılacak iş' };
       var yazim = function (a, v) {
         if (v == null || v === '') return 'yok';
+        if (a === 'tur') return CM.paylasim.ODEV_TUR[v] || String(v);
         if (a === 'ders') return dersAd(v); if (a === 'konu') return konuAd(v);
         if (a === 'dk') return T.dkYaz(v); if (a === 'sonTarih') return T.gecerli(v) ? T.trTarih(v, { gun: true }) : String(v);
         return String(v);
@@ -108,7 +140,7 @@
       var farklar = ALANLAR.filter(function (a) { return (eski[a] == null ? '' : String(eski[a])) !== (k[a] == null ? '' : String(k[a])); });
       kart.appendChild(el('div', { class: 'yigin sik' }, el('p', el('b', 'Değişenler')),
         el('ul', { class: 'madde-liste' }, farklar.map(function (a) { return el('li', el('span', AD[a] + ': ' + yazim(a, eski[a]) + ' → ' + yazim(a, k[a]))); }))));
-      kart.appendChild(el('p', { class: 'ikincil' }, 'Bu ek çalışma masanda var; öğretmen bazı bilgileri değiştirmiş. Güncellersen yukarıdakiler geçerli olur' + (eski.bitti ? '; “bitti” işaretin yerinde kalır.' : '.')));
+      kart.appendChild(el('p', { class: 'ikincil' }, 'Bu ek çalışma masanda var; bazı bilgileri değişmiş. Güncellersen yukarıdakiler geçerli olur' + (eski.bitti ? '; “bitti” işaretin yerinde kalır.' : '.')));
       kart.appendChild(el('div', { class: 'dugmeler' },
         ui.dugme('Ek çalışmayı güncelle', { tur: 'ana', simge: 'tik', tikla: function () {
           V.degistir('odevler', function (L) {
@@ -123,7 +155,7 @@
       kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Tamam', { tur: 'ana', tikla: function () { bekleyen = null; yenile(); } })));
       return kart;
     }
-    kart.appendChild(el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Öğretmeninin bağlantısından okundu; alırsan kendi listene eklenir.')));
+    kart.appendChild(el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Alırsan yalnız kendi listene eklenir; gönderene haber gitmez.')));
     kart.appendChild(el('div', { class: 'dugmeler' },
       ui.dugme('Ek çalışmayı masama al', { tur: 'ana', simge: 'tik', tikla: function () {
         var kayit = k; kayit.alindi = T.bugun();
@@ -154,16 +186,17 @@
   function takildim(o) {
     var mevcut = o.takildi && typeof o.takildi === 'object' ? notTemizle(o.takildi.not) : '';
     var not = ui.metinAlani({ satir: 3, en: NOT_EN, deger: mevcut, yer: 'ör. 4. soruda hangi formülü kullanacağımı bilemedim' });
-    var say = el('p', { class: 'ikincil', 'aria-live': 'polite' }, mevcut.length + ' / ' + NOT_EN);
+    var say = el('p', { class: 'ikincil', 'aria-live': 'polite' }, mevcut.length + ' / ' + NOT_EN), notHata = el('p', { class: 'kk-hata', role: 'alert' });
     not.addEventListener('input', function () { say.textContent = not.value.length + ' / ' + NOT_EN; });
     ui.pencere({
       baslik: 'Takıldım', genis: false,
       icerik: [
         el('p', el('b', o.baslik || 'Ek çalışma'), ' ek çalışmasında takıldığını öğretmenine söyleyebilirsin.'),
-        ui.alan('Kısa not (isteğe bağlı)', not), say,
+        ui.alan('Kısa not (isteğe bağlı)', not), say, notHata,
         ui.bilgi(ui.neden('Adını, telefonunu, adresini yazma. Not yalnız sen özet paylaşınca öğretmenine gider.', 'Veline gitmesi senin seçimindir.', { ad: 'Veli?' }), 'uyari')
       ],
       eylemler: [{ ad: 'Vazgeç' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
+        if (CM.adKural.iletisimVar(not.value)) { notHata.textContent = 'Notta telefon numarasına, hesaba ya da bağlantıya benzer bir şey var. Onu silip yalnız soruyu yaz.'; not.focus(); return false; }
         return takildiKaydet(o, { not: notTemizle(not.value), tarih: T.bugun() }).then(function () { yenile(); ui.bildir('Takıldığın kaydedildi. Öğretmenine, ona özet gönderdiğinde ulaşır.'); });
       } }]
     });

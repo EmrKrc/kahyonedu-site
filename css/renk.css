@@ -1,7 +1,7 @@
 /* Masadayım · renk seçenekleri (18.12; Lavanta 19.12 yenilendi). ÜRETİLMİŞ DOSYA: değerler tek tablodan gelir (KAHYON_Belgeler/Ogrenci/renk_1812/palet_uret.py).
    Seçenekler: lavanta (masanın kendi rengi, varsayılan: kâğıt zemin, lavanta, kayısı ışığı) · gok (Gök ve şeftali) · adacayi (Adaçayı ve bal). "klasik" = masa.css içindeki eski renkler; burada kuralı yoktur.
    <html data-renk="…"> niteliğini js/cekirdek/renkerken.js (boyamadan önce), veri.js ve yazitema.js koyar. Uyarı renkleri (sarı, kırmızı, mavi) her seçenekte aynıdır.
-   Yüksek kontrast teması ve yazdırma bu dosyadan etkilenmez (seçiciler kontrastı dışlar, kurallar yalnız ekranda). Logo her seçenekte aynı kalır (kendi lavanta zemini). */
+   Yüksek kontrast teması ve yazdırma bu dosyadan etkilenmez (seçiciler kontrastı dışlar, kurallar yalnız ekranda). Logo rengi css/masa.css içindedir: içeride seçilen rengi alır, sitede hep kendi moru kalır (22.12). */
 @media screen{
   /* Lavanta ve kayısı ışığı */
   :root[data-renk="lavanta"]:not([data-tema="kontrast"]){--iyi:#1E6248;--iyi-zemin:#E2F1E9;--zemin:#FAF8F4;--yuzey:#FFFFFF;--yuzey2:#F1EEF7;--cizgi:#E2DDEA;--kenar:#7F7B96;--yazi:#25233A;--yazi2:#53506A;--ana:#5B57A6;--ana-ustu:#FFFFFF;--ana-koyu:#4B4791;--vurgu:#57529F;--vurgu-ustu:#FFFFFF;--vurgu-zemin:#FCEEE2;--vurgu-yazi:#4B4791;--alinti:#F4F1F9;--odak:#4640B0;--golge:rgba(52,44,84,.10);--perde:rgba(37,35,58,.55);--uste:rgba(250,248,244,.94);--resmi-zemin:#F1EEF7;--resmi:#5B57A6;--sari-dolgu:#B57C0E;--sh-zemin:#FFFFFF;--sh-panel:#FAF8F4;--sh-cizgi:#D8D3E6;--sh-ana:#5B57A6;--sh-yesil:#DD8A52;--sh-ustu:#FFFFFF;--sh-isik:#5B57A6;--sh-lamba:#E0A526;--sh-sari:#C98A10;--sh-parlak:#C98A10;color-scheme:light}

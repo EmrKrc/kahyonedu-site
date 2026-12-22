@@ -147,7 +147,7 @@
       odev: {
         ne: 'Öğretmeninin gönderdiği ek çalışmaları toplar; bitirdiğini işaretlersin.',
         neden: 'Ek çalışmaların dağılmasın, son günü gözünün önünde olsun.',
-        nasil: 'Öğretmeninin gönderdiği bağlantıyı aç; ek çalışma buraya düşer.',
+        nasil: 'Derste öğretmeninin gösterdiği karekodu okut; ne çalışacağını görür, istersen masana alırsın.',
         baglanti: 'Özet düğmesi Paylaş ekranını açar; göndermek senin elinde.'
       },
       mektup: {

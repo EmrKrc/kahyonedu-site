@@ -712,7 +712,7 @@
       ],
       "adimlar": [
         {
-          "metin": "Sınıf sayfasında “Ek çalışma öner”e basın.",
+          "metin": "Sınıf sayfasında “Ek çalışma öner”e basın; ne yapılacağını, dersi ve soru sayısını listeden seçin.",
           "ekran": "ogretmen",
           "param": "bakis",
           "hedef": "Ek çalışma öner"

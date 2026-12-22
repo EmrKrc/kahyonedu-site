@@ -291,6 +291,25 @@
     return c;
   }
 
+  /* Ek çalışmanın türü (22.12). Öğretmen listeden seçer, cümleyi uygulama kurar: gönderenin serbest yazısı öğrencinin ekranına konmaz. */
+  var ODEV_TUR = {
+    cozum: 'Soru çözümü', tekrar: 'Konu tekrarı', t137: '1., 3. ve 7. gün tekrar', deneme: 'Deneme çöz, yanlışlarının nedenini yaz', paragraf: 'Süre tutarak paragraf',
+    yanlis: 'Yanlış defterinden yeniden çöz', ozet: 'Konu özeti çıkar', kart: 'Formül ya da kural kartı hazırla', okuma: 'Okuma', yazma: 'Yazma çalışması'
+  };
+  /* Türü olmayan eski bağlantılar: hazır şablonların başlığı türe çevrilir, anlam kaybolmaz. */
+  var ESKI_BASLIK = { 'Konu tekrarı: 20 soru': 'tekrar', 'Deneme çöz, yanlışlarının nedenini yaz': 'deneme', 'Konuyu 1-3-7. gün tekrar et': 't137', 'Paragraf: 15 soru, süre tutarak': 'paragraf',
+    'Yanlış defterinden 10 soruyu yeniden çöz': 'yanlis', 'Haftalık konu özeti çıkar': 'ozet', 'Formül ya da kural kartı hazırla': 'kart' };
+  /* odevCumle({tur, soru, dk, kitapAd}, {ders, konu}) → öğrencinin göreceği başlık. ders/konu: listedeki adlar (gönderenin yazısı değil). */
+  function odevCumle(k, ad) {
+    ad = ad || {};
+    var tur = k.tur && Object.prototype.hasOwnProperty.call(ODEV_TUR, k.tur) ? ODEV_TUR[k.tur] : '';
+    var miktar = k.soru ? k.soru + ' soru' : (k.dk ? k.dk + ' dakika' : '');
+    function yaz(p) { return (p.filter(Boolean).join(' · ') || (k.kitapAd ? 'Kitap çalışması' : 'Ek çalışma')) + (miktar ? ': ' + miktar : ''); }
+    var t = yaz([ad.ders, ad.konu, tur]);
+    if (t.length > 80) t = yaz([ad.konu, tur]);
+    return t.length > 80 ? t.slice(0, 79) + '…' : t;
+  }
+
   function odevDenetle(n) {
     var c = { v: 1, tip: 'odev' };
     c.id = desenli(n.id, D_KIMLIK, 'id');
@@ -303,6 +322,7 @@
     if (var_(n, 'soru')) c.soru = tam(n.soru, 0, 2000, 'soru');
     if (var_(n, 'dk')) c.dk = tam(n.dk, 0, 1440, 'dk');
     if (var_(n, 'son')) c.son = tarih(n.son, 'son');
+    if (typeof n.tr === 'string' && Object.prototype.hasOwnProperty.call(ODEV_TUR, n.tr)) c.tr = n.tr;   // bilinmeyen tür atılır (ileride eklenirse eski masa yine açar)
     // Kitap ödevi (20.12, isteğe bağlı): kt kitap adı · ar aralık ("34–41") · br 'test'|'sayfa'. Eski masa bu alanları atar, ek çalışma yine açılır.
     if (var_(n, 'kt')) {
       c.kt = metin(n.kt, 60, 'kt');
@@ -727,6 +747,7 @@
     if (o.dk != null && o.dk !== '') n.dk = Number(o.dk);
     var son = sec('son', 'sonTarih');
     if (son != null && son !== '') n.son = String(son).slice(0, 10);
+    if (o.tur) n.tr = String(o.tur);
     var kt = sec('kt', 'kitapAd'), ar = sec('ar', 'aralik');
     if (kt != null && kt !== '') { n.kt = String(kt); if (ar != null && ar !== '') n.ar = String(ar); n.br = sec('br', 'birim') === 'sayfa' ? 'sayfa' : 'test'; }
     try { return dogrula(n); }
@@ -741,6 +762,8 @@
       soru: n.soru != null ? n.soru : null, dk: n.dk != null ? n.dk : null, sonTarih: n.son || null,
       alindi: new Date().toISOString(), bitti: null
     };
+    var tur = n.tr || (Object.prototype.hasOwnProperty.call(ESKI_BASLIK, n.bs) ? ESKI_BASLIK[n.bs] : null);
+    if (tur) k.tur = tur;
     if (n.kt) { k.kitapAd = n.kt; k.aralik = n.ar || ''; k.birim = n.br || 'test'; }
     return k;
   }
@@ -760,6 +783,8 @@
     dogrula: dogrula,
     ozetUret: ozetUret,
     odevUret: odevUret,
+    ODEV_TUR: ODEV_TUR,
+    odevCumle: odevCumle,
     odevKaydi: odevKaydi,
     oneriUret: oneriUret,
     baglanti: baglanti,

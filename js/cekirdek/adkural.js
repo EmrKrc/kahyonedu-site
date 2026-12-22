@@ -87,5 +87,39 @@
     if (kufurMu(ad)) return { tamam: false, ad: ad, ileti: 'Bu ad olmadı. Başka bir ad dene.' };
     return { tamam: true, ad: ad };
   }
-  CM.adKural = { kufurMu: kufurMu, adTemizle: adTemizle, harfSay: harfSay, denetle: denetle, AD_EN: AD_EN, AD_EN_AZ: AD_EN_AZ };
+  /* ---- 22.12: dışarıdan gelen kısa yazılar (ek çalışmanın kitap adı, gönderenin adı) ve öğretmene giden "Takıldım" notu.
+     Gönderenin kim olduğu bilinemediği için süzgeç ÖĞRENCİNİN cihazında çalışır. iletisimVar: telefon, e-posta, bağlantı, sosyal medya adı.
+     cagriVar: başka yerde konuşmaya çağıran sözler. gonderenAd / kitapAd: uygun değilse '' döner (yazı ekrana hiç konmaz). */
+  var SAYI_SOZ = {}, UYG_TAM = {}, CAGRI = {};
+  'sifir bir iki uc dort bes alti yedi sekiz dokuz on yirmi otuz kirk elli altmis yetmis seksen doksan yuz'.split(' ').forEach(function (w) { SAYI_SOZ[w] = 1; });
+  'wp dm ig insta snap teleg tg fb whats'.split(' ').forEach(function (w) { UYG_TAM[w] = 1; });
+  var UYG_ONEK = 'whatsap watsap vatsap telegram instagr snapcha tiktok discord facebook messenger skype'.split(' ');
+  'ara arasana arayin beni bana sana seni mesaj numara numaram numarani telefon telefonum tel cep gel gelsene bulus bulusalim bulusuruz gorusalim goruselim goruselim konusalim konus konusuruz adres adresin adresini kimseye soyleme gizli gizlice foto fotograf fotografini resmini kamera canim askim tatlim guzelim ozelden yazsana evime evine'.split(' ').forEach(function (w) { CAGRI[w] = 1; });
+  function sozler(s) { return katla(s).replace(/\u0131/g, 'i').match(/[a-z0-9]+/g) || []; }
+  function duzYaz(s) { s = String(s == null ? '' : s).replace(/[\u200b-\u200f\u2060\u2066-\u2069\ufeff\u00ad]/g, ''); try { s = s.normalize('NFKC'); } catch (e) { /* eski tarayıcı */ } return s.replace(/[\u0660-\u0669]/g, function (c) { return c.charCodeAt(0) - 0x660; }); }
+  function iletisimVar(s) {
+    var t = duzYaz(s), sik = t.replace(/\s*\.\s*/g, '.').toLowerCase(), seri = 0;
+    if (/@/.test(t) || /https?:|:\/\/|www\.|(^|[^a-z])t\.me(?![a-z])/.test(sik)) return true;
+    if (/[a-z0-9\u00e7\u011f\u0131\u00f6\u015f\u00fc-]{2,}\.(com|net|org|edu|gov|tr|me|io|gg|co|app|link|ly|xyz|site|info|biz|tv|online|club|shop|page)(?![a-z\u00e7\u011f\u0131\u00f6\u015f\u00fc])/.test(sik)) return true;
+    if (/(?:\d[\s\-.()\/+]{0,3}){7,}/.test(t)) return true;                     // "0 555 123 45 67"; virgülle ayrılan soru numaraları takılmaz
+    return sozler(t).some(function (w, i, L) {
+      if (i && UYG_ONEK.some(function (o) { return (L[i - 1] + w).indexOf(o) === 0; })) return true;      // "insta gram"
+      seri = SAYI_SOZ[w] ? seri + 1 : 0;
+      return seri >= 5 || !!UYG_TAM[w] || UYG_ONEK.some(function (o) { return w.indexOf(o) === 0; });
+    });
+  }
+  function cagriVar(s) { return sozler(duzYaz(s)).some(function (w) { return !!CAGRI[w]; }); }
+  function disYaziUygun(s) { return !iletisimVar(s) && !cagriVar(s) && !kufurMu(s); }
+  var KISI_RE = null;
+  try { KISI_RE = new RegExp("^\\p{L}[\\p{L}.'\u2019 -]{1,29}$", 'u'); } catch (e) { KISI_RE = /^[A-Za-z\u00c0-\u024f][A-Za-z\u00c0-\u024f.'\u2019 -]{1,29}$/; }
+  function gonderenAd(s) { var t = duzYaz(s).replace(/\s+/g, ' ').trim(); return KISI_RE.test(t) && t.split(' ').length <= 4 && disYaziUygun(t) ? t : ''; }
+  function kitapAd(s) { var t = duzYaz(s).replace(/\s+/g, ' ').trim(); return t && t.length <= 60 && (t.match(/\d/g) || []).length < 9 && disYaziUygun(t) ? t : ''; }
+  /* Kitaptaki yer: "12", "34–41", "3, 5, 7". Başka hiçbir biçim gösterilmez. */
+  function aralikAd(s) {
+    var t = duzYaz(s).replace(/\s+/g, ' ').trim().replace(/\s*[-\u2013\u2014]\s*/g, '\u2013').replace(/\s*,\s*/g, ', ');
+    if (!/^[1-9]\d{0,3}(\u2013[1-9]\d{0,3})?(, [1-9]\d{0,3}(\u2013[1-9]\d{0,3})?){0,2}$/.test(t)) return '';
+    return t.split(', ').every(function (p) { var x = p.split('\u2013'); return +x[0] <= 2000 && (x.length < 2 || (+x[1] >= +x[0] && +x[1] - +x[0] <= 300)); }) ? t : '';
+  }
+
+  CM.adKural = { iletisimVar: iletisimVar, cagriVar: cagriVar, gonderenAd: gonderenAd, kitapAd: kitapAd, aralikAd: aralikAd, kufurMu: kufurMu, adTemizle: adTemizle, harfSay: harfSay, denetle: denetle, AD_EN: AD_EN, AD_EN_AZ: AD_EN_AZ };
 })();

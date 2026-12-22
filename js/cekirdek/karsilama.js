@@ -1229,6 +1229,7 @@
         window.removeEventListener('resize', satirDenetle);
         if (gizliDinle) gizliDinle();
         document.body.classList.remove('ks-acik');
+        if (CM.renk && CM.renk.site) CM.renk.site(false);
         if (kok.parentNode) kok.parentNode.removeChild(kok);
         if (o.anahtar && CM.veri && CM.veri.hizli) CM.veri.hizli.koy(o.anahtar, new Date().toISOString().slice(0, 10));
         window.scrollTo(0, y0);
@@ -1291,6 +1292,7 @@
       try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!bitti) satirDenetle(); }); } catch (e) { /* yok say */ }
 
       /* Karşılama belgenin kendi kaydırmasını kullanır: açıkken uygulama gövdesi gizlidir (CSS: body.ks-acik), kapanınca eski düzen ve kaydırma konumu geri gelir. */
+      if (CM.renk && CM.renk.site) CM.renk.site(true);   // site hep kendi rengimizde; içeride seçilen renk kapanınca geri gelir
       document.body.classList.add('ks-acik');
       document.body.appendChild(kok);
       /* Sağ üst düğmenin yazısı sayfaya göre değişir; genişliği değişince ortadaki menü kayıyor, peş peşe basışlar boşa geliyordu (13.12).

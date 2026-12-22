@@ -1100,13 +1100,13 @@
 
   /* Hazır şablonlar: sınavdan bağımsız, sade; form doldurulur, öğretmen düzenler. */
   var HAZIR_SABLON = [
-    { ad: '20 soru: konu tekrarı', baslik: 'Konu tekrarı: 20 soru', soru: 20, dk: 30 },
-    { ad: 'Deneme çöz + yanlışlarının nedenini yaz', baslik: 'Deneme çöz, yanlışlarının nedenini yaz', dk: 90 },
-    { ad: 'Bir konuyu 1-3-7. gün tekrar et', baslik: 'Konuyu 1-3-7. gün tekrar et', dk: 20 },
-    { ad: 'Paragraf: 15 soru, süre tutarak', baslik: 'Paragraf: 15 soru, süre tutarak', soru: 15, dk: 20 },
-    { ad: 'Yanlış defterinden 10 soruyu yeniden çöz', baslik: 'Yanlış defterinden 10 soruyu yeniden çöz', soru: 10, dk: 25 },
-    { ad: 'Haftalık konu özeti çıkar', baslik: 'Haftalık konu özeti çıkar', dk: 30 },
-    { ad: 'Formül ya da kural kartı hazırla', baslik: 'Formül ya da kural kartı hazırla', dk: 20 }
+    { ad: '20 soru: konu tekrarı', tur: 'tekrar', baslik: 'Konu tekrarı: 20 soru', soru: 20, dk: 30 },
+    { ad: 'Deneme çöz + yanlışlarının nedenini yaz', tur: 'deneme', baslik: 'Deneme çöz, yanlışlarının nedenini yaz', dk: 90 },
+    { ad: 'Bir konuyu 1-3-7. gün tekrar et', tur: 't137', baslik: 'Konuyu 1-3-7. gün tekrar et', dk: 20 },
+    { ad: 'Paragraf: 15 soru, süre tutarak', tur: 'paragraf', baslik: 'Paragraf: 15 soru, süre tutarak', soru: 15, dk: 20 },
+    { ad: 'Yanlış defterinden 10 soruyu yeniden çöz', tur: 'yanlis', baslik: 'Yanlış defterinden 10 soruyu yeniden çöz', soru: 10, dk: 25 },
+    { ad: 'Haftalık konu özeti çıkar', tur: 'ozet', baslik: 'Haftalık konu özeti çıkar', dk: 30 },
+    { ad: 'Formül ya da kural kartı hazırla', tur: 'kart', baslik: 'Formül ya da kural kartı hazırla', dk: 20 }
   ];
   var SABLON_KOL = 'ogrSablonlar', EN_COK_SABLON = 20;   // yalnız bu cihazda (V.ic: yedeğe ve eşitlemeye girmez)
   function sablonlarim() {
@@ -1121,6 +1121,8 @@
     var dersSec = ui.secim({ bosAd: 'Ders belirtme', secenekler: dersler.map(function (d) { return [d.kod, d.ad]; }).concat([['__s', 'Listede yok, kendim yazacağım']]), secili: dersKodlu ? k.ders : (k.ders ? '__s' : '') });
     var dersYaz = ui.girdi({ en: 40, deger: dersKodlu ? '' : (k.dersAd || k.ders || ''), yer: 'Ders adı', 'aria-label': 'Ders adı' });
     var konuSec = el('select', { class: 'girdi' }), konuYaz = ui.girdi({ en: 80, deger: '', yer: 'Konu adı', 'aria-label': 'Konu adı' });
+    var turSec = ui.secim({ bosAd: 'Belirtme', secenekler: Object.keys(P.ODEV_TUR).map(function (a) { return [a, P.ODEV_TUR[a]]; }), secili: k.tur || '' });
+    var gorur = el('p', { class: 'ikincil', 'aria-live': 'polite' });
     var soru = ui.girdi({ tur: 'number', min: 0, max: 2000, step: 1, inputmode: 'numeric', deger: k.soru || '', yer: 'isteğe bağlı' });
     var dk = ui.girdi({ tur: 'number', min: 0, max: 1440, step: 5, inputmode: 'numeric', deger: k.dk || '', yer: 'isteğe bağlı' });
     var son = ui.girdi({ tur: 'date', deger: eski ? (k.sonTarih || '') : '', min: eski ? null : T.bugun() });
@@ -1143,7 +1145,13 @@
       if (ilk && kn.konu) { konuSec.value = bulundu ? kn.konu : '__s'; if (!bulundu) konuYaz.value = kn.konuAd || kn.konu; }
       gorunum();
     }
+    // Öğrencinin göreceği cümle: yalnız listeden seçilenlerden kurulur (kendi yazılan ders/konu ve başlık öğrenciye gitmez).
+    function cumle() {
+      var d = dersSec.value && dersSec.value !== '__s' ? dersler.filter(function (x) { return x.kod === dersSec.value; })[0] : null, kn = konuSec.value && konuSec.value !== '__s' ? S.konu(konuSec.value) : null;
+      return P.odevCumle({ tur: turSec.value, soru: Math.round(+soru.value) || 0, dk: Math.round(+dk.value) || 0, kitapAd: kirp(kitap.value, 60) }, { ders: d ? d.ad : '', konu: kn ? kn.ad : '' });
+    }
     function gorunum() {
+      gorur.textContent = 'Öğrenci bunu görür: “' + cumle() + '”.' + (dersSec.value === '__s' || konuSec.value === '__s' ? ' Kendi yazdığınız ders ya da konu öğrencide görünmez; derste söyleyin.' : '');
       dersYaz.hidden = dersSec.value !== '__s';
       konuYaz.hidden = konuSec.value !== '__s';
       ui.bosalt(yuk);
@@ -1151,13 +1159,13 @@
       if (d > 120 || q > 100) yuk.appendChild(ui.bilgi('Bu ek çalışma uzun görünüyor. Öğrencinin diğer derslerden de işi olabilir; iki küçük ek çalışmaya bölmek tamamlanmasını kolaylaştırabilir.', 'uyari'));
     }
     dersSec.addEventListener('change', function () { konuDoldur(false); });
-    konuSec.addEventListener('change', gorunum); soru.addEventListener('input', gorunum); dk.addEventListener('input', gorunum);
+    konuSec.addEventListener('change', gorunum); turSec.addEventListener('change', gorunum); kitap.addEventListener('input', gorunum); soru.addEventListener('input', gorunum); dk.addEventListener('input', gorunum);
     konuDoldur(true);
 
     // Şablon ya da önceki ek çalışma formu yerinde doldurur (yazılanlar kaybolmaz: yalnız şablonun taşıdığı alanlar değişir).
     function doldur(t) {
       baslik.value = t.baslik || '';
-      soru.value = t.soru || ''; dk.value = t.dk || '';
+      soru.value = t.soru || ''; dk.value = t.dk || ''; turSec.value = t.tur || '';
       kitap.value = t.kitapAd || ''; aralik.value = t.aralik || ''; birim.value = t.birim === 'sayfa' ? 'sayfa' : 'test'; if (t.kitapAd) kitapAk.open = true;
       var kodlu = t.ders && dersler.some(function (d) { return d.kod === t.ders; });
       dersSec.value = kodlu ? t.ders : (t.ders || t.dersAd ? '__s' : '');
@@ -1234,6 +1242,7 @@
       var kt = kirp(kitap.value, 60), ar = kirp(aralik.value, 20);
       if (!kt && ar) { uyari.textContent = 'Aralık yazdınız; kitabın adını da yazın.'; kitapAk.open = true; kitap.focus(); return null; }
       var v = { baslik: b, ders: ders || '', dersAd: ders ? dersAd : '', konu: konu || '', konuAd: kn ? kn.ad : (konu || ''), soru: q || null, dk: d || null };
+      if (turSec.value) v.tur = turSec.value;
       if (kt) { v.kitapAd = kt; v.aralik = ar; v.birim = birim.value === 'sayfa' ? 'sayfa' : 'test'; }
       return v;
     }
@@ -1252,10 +1261,12 @@
       icerik: [
         sablonSec ? ui.alan('Hazır şablondan başla (isteğe bağlı)', sablonSec) : null, sablonSil,
         eski ? ui.bilgi('Düzeltme yeni bir bağlantı üretir. Eski bağlantıyı daha önce açmış öğrencinin masasındaki ek çalışma değişmez; takip aynı ek çalışma üzerinden sürer.', 'uyari') : null,
-        ui.alan('Başlık', baslik),
+        ui.alan('Başlık (yalnız sizin listenizde görünür)', baslik),
+        ui.alan('Ne yapılacak?', turSec),
         el('div', { class: 'form-izgara' }, el('div', { class: 'yigin sik' }, ui.alan('Ders', dersSec), dersYaz), el('div', { class: 'yigin sik' }, ui.alan('Konu', konuSec), konuYaz)),
         el('div', { class: 'form-izgara' }, ui.alan('Soru sayısı', soru), ui.alan('Süre (dakika)', dk), ui.alan('Son gün', son)),
         kitapAk,
+        ui.kutu('ipucu', 'Öğrencinin ekranı', gorur),
         yuk,
         kimeKutu || ikincil('Sınıfta henüz öğrenci yok. Bağlantıyı yine de paylaşabilirsiniz; öğrenci özet gönderince takipte görünür.'),
         s.program === 'lgs' ? ikincil('LGS’ye hazırlanan öğrenciler 13–14 yaşında. Kısa, tek konuya odaklı ve son günü belli ek çalışmalar daha kolay tamamlanır; hafta içi günlük toplam yükü gözetmeniz iyi olur.')
@@ -1264,16 +1275,19 @@
       ],
       eylemler: [{ ad: 'Vazgeç' }, { ad: 'Şablon olarak kaydet', tikla: sablonKaydet }, { ad: eski ? 'Düzelt ve yeni bağlantı üret' : 'Bağlantıyı üret', tur: 'ana', tikla: function () {
         var v = oku(false); if (!v) return false;
+        var gorunen = cumle();
+        if (gorunen === 'Ek çalışma') { uyari.textContent = 'Öğrenci ne yapacağını görsün: ders, soru sayısı ya da “Ne yapılacak?” seçin.'; turSec.focus(); return false; }
         var secilen = s.ogrenciler.filter(function (o) { return secili[o.kimlik]; });
         if (s.ogrenciler.length && !secilen.length) { uyari.textContent = 'En az bir öğrenci seçin ya da sınıfın tümünü seçin.'; return false; }
         var kayit = { id: eski ? eski.id : V.kimlik(), baslik: v.baslik, ders: v.ders, dersAd: v.dersAd, konu: v.konu, konuAd: v.konuAd,
           soru: v.soru, dk: v.dk, sonTarih: son.value || '', olusturma: eski ? eski.olusturma : new Date().toISOString() };
         if (s.ogrenciler.length && secilen.length < s.ogrenciler.length) kayit.alicilar = secilen.map(function (o) { return o.kimlik; });
+        if (v.tur) kayit.tur = v.tur;
         if (v.kitapAd) { kayit.kitapAd = v.kitapAd; kayit.aralik = v.aralik; kayit.birim = v.birim; }
         if (eski) kayit.duzeltme = new Date().toISOString();
         var nesne;
         try {
-          nesne = P.odevUret({ id: kayit.id, ogretmen: s.ogretmen || '', sinif: s.ad, baslik: v.baslik, pr: s.program || null, ders: kayit.ders, konu: kayit.konu, soru: kayit.soru, dk: kayit.dk, sonTarih: kayit.sonTarih, kitapAd: kayit.kitapAd, aralik: kayit.aralik, birim: kayit.birim });
+          nesne = P.odevUret({ id: kayit.id, ogretmen: s.ogretmen || '', sinif: '', baslik: gorunen, tur: v.tur || null, pr: s.program || null, ders: dersSec.value === '__s' ? '' : kayit.ders, konu: konuSec.value === '__s' ? '' : kayit.konu, soru: kayit.soru, dk: kayit.dk, sonTarih: kayit.sonTarih, kitapAd: kayit.kitapAd, aralik: kayit.aralik, birim: kayit.birim });
         } catch (e) { uyari.textContent = (e && e.mesaj) || 'Ek çalışma hazırlanamadı.'; return false; }
         return P.kodla(nesne).then(function (kod) {
           kayit.kod = kod;

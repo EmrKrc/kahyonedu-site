@@ -217,7 +217,8 @@
       ] },
       { ad: 'Öğretmeninden gelen ek çalışma', sirali: true, m: [
         'Öğretmenin sınıfta isteğe bağlı bir ek çalışmanın karekodunu gösterir; istersen telefonunun kamerasıyla okutursun.',
-        'Çalışma, menüde Daha › Ek çalışmalar ekranına eklenir: başlık, ders, konu, soru sayısı ve son gün görünür.',
+        'Ne çalışacağını görürsün: ders, konu, soru sayısı ve son gün. Bağlantıyı kimin hazırladığını biz bilemeyiz; karekodu derste öğretmenin gösterdiyse “Ek çalışmayı masama al”a bas. Tanımadığın biri gönderdiyse “Alma”ya bas ve velinle konuş.',
+        'Aldığın çalışma, menüde Daha › Ek çalışmalar ekranında durur. Gönderenin kendi yazdığı cümleler, güvenliğin için gösterilmez.',
         'Bitirince “Bitirdim”e basarsın. Öğretmenin bunu ancak sen bir sonraki özetini paylaşınca görür.',
         'Ek çalışma isteğe bağlıdır; okulun resmî ödevleri okulun kendi kanalından gelir.'
       ] }
@@ -330,7 +331,8 @@
         'Bu bir tahmindir, karar değildir: öğrenciyle konuşmadan sonuç çıkarmayın ve öğrenciye ya da veliye “sistem böyle gösterdi” diye aktarmayın.'
       ] },
       { ad: 'Ek çalışma önerme ve takibi', sirali: true, m: [
-        'Sınıfın içinde isteğe bağlı bir ek çalışma yazarsınız: başlık, ders, konu, soru sayısı, süre ve son tarih.',
+        'Sınıfın içinde “Ek çalışma öner”e basar, listeden seçersiniz: ne yapılacak, ders, konu, soru sayısı, süre ve son tarih. “Öğrencinin ekranı” kutusu, öğrencinin ne göreceğini siz yazarken gösterir.',
+        'Başlık ve kendi yazdığınız ders ya da konu öğrencide görünmez. Bağlantıyı kimin hazırladığını bilemediğimiz için öğrencinin ekranına serbest yazı koymayız; açıklamanızı derste yaparsınız.',
         'Ekran bir bağlantı ve karekod üretir. Karekodu sınıfta tahtaya yansıtırsınız; isteyen öğrenci okutur. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.',
         'Öğrenci karekodu okutunca çalışma kendi masasındaki Ek çalışmalar ekranına eklenir.',
         'Çalışmanın durumu size öğrencinin bir sonraki özetindeki “ek çalışma durumu” satırıyla döner. Anlık bildirim gelmez.'

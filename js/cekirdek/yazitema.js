@@ -1,7 +1,6 @@
 /* Kahyon Çalışma Masası · içerik sayfaları (sınav programları, Masa Bülteni) için tema tercihi.
    Masadaki güneş/ay düğmesiyle aynı 'tema' anahtarını (cm2_hizli) okur ve yazar; seçim yoksa cihazın renk ayarı geçerlidir.
-   Renk seçeneği de (18.12; lavanta · gok · adacayi · klasik) aynı kayıttan okunur: 'renk' yoksa lavanta (19.12: masanın kendi rengi)
-   (js/cekirdek/renkerken.js ile aynı kural; bu sayfalar o dosyayı yüklemediği için küçük tablo burada da durur).
+   Renk seçeneği burada UYGULANMAZ (Başkan 22.12): bu sayfalar sitedir, hep Masadayım'ın kendi renginde (lavanta) kalır.
    Başka veri okumaz, ağa bağlanmaz. Sayfanın <head> içinde (boyamadan önce) yüklenir. */
 (function () {
   'use strict';
@@ -18,7 +17,7 @@
   function guncelle() {
     var t = tercih(); if (t) kok.setAttribute('data-tema', t); else kok.removeAttribute('data-tema');
     var koyu = koyuMu(), ad = koyu ? 'Açık temaya geç' : 'Koyu temaya geç';
-    var r = renk(oku()), z = ZEMIN[r];
+    var r = 'lavanta', z = ZEMIN[r];
     if (kok.getAttribute('data-renk') !== r) kok.setAttribute('data-renk', r);
     var m = document.querySelectorAll ? document.querySelectorAll('meta[name="theme-color"]') : [];
     // Seçim yoksa her etiket kendi ortamının (açık / koyu) zeminini taşır; seçim varsa ikisi de seçilen temanın zeminini.

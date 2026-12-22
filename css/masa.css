@@ -1231,6 +1231,14 @@ body:has(.serit-kap .serit) .basa-don{opacity:0;pointer-events:none}
 .sb-tamam{display:grid;gap:8px;padding:18px 4px;text-align:center}
 .sb-tamam-baslik{font-size:1.25rem;font-weight:700;color:var(--vurgu-yazi,var(--vurgu))}
 
+/* İçerideki logo seçilen rengi alır (Başkan 22.12). Site ve yüksek kontrast hep kendi moru: orada data-renk "lavanta" kalır ya da kural dışlanır.
+   Tonlar renkerken.js içindeki "simge" değerleriyle aynıdır (sekme simgesi ile logo bir). */
+:root[data-renk="gok"]:not([data-tema="kontrast"]) [id^="mz"]>stop:first-child{stop-color:#5A9BD2}
+:root[data-renk="gok"]:not([data-tema="kontrast"]) [id^="mz"]>stop:last-child{stop-color:#2D6598}
+:root[data-renk="adacayi"]:not([data-tema="kontrast"]) [id^="mz"]>stop:first-child{stop-color:#6FA37E}
+:root[data-renk="adacayi"]:not([data-tema="kontrast"]) [id^="mz"]>stop:last-child{stop-color:#3A6B4D}
+:root[data-renk="klasik"]:not([data-tema="kontrast"]) [id^="mz"]>stop:first-child{stop-color:#3F6592}
+:root[data-renk="klasik"]:not([data-tema="kontrast"]) [id^="mz"]>stop:last-child{stop-color:#1B2E48}
 /* Logo canlandırması (20.12, M simgesi): baş arada bir yumuşakça kalkıp iner (5,2 sn döngünün ilk 0,9 sn’si), M yerinde durur. Yalnız transform.
    Sekme gizliyken ([data-gizli]) ve ekran dışındayken (.lg-dur) durur; hareketi azalt tercihinde hiç hareket yok. */
 @media (prefers-reduced-motion:no-preference){
