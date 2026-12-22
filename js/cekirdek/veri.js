@@ -859,7 +859,7 @@
       if (hazirSoz) return hazirSoz;
       hazirSoz = secimSozu.then(function () {
         /* Bu masa bu tarayıcıda daha önce açıldı mı? (kayıt deposu açılamazsa söylenecek söz buna göre seçilir) */
-        try { V.oncedenVar = !!hizli.al('sonAcilis', null) || window.localStorage.getItem('cm2_esitle_acik_' + V.esitleDbAd()) === '1'; if (hizli.al('depoYok', 0)) V.oncedenVar = false; } catch (e) { V.oncedenVar = false; }      // depoYok: bu tarayıcıda depo hiç açılmadı, eski kayıt da yok
+        try { V.oncedenVar = !!hizli.al('sonAcilis', null) || !!hizli.al('kayitVar', 0) || window.localStorage.getItem('cm2_esitle_acik_' + V.esitleDbAd()) === '1'; if (hizli.al('depoYok', 0)) V.oncedenVar = false; } catch (e) { V.oncedenVar = false; }      // depoYok: bu tarayıcıda depo hiç açılmadı, eski kayıt da yok
         return dbAc();
       }).then(function (d) {
         db = d;
@@ -867,6 +867,7 @@
       }).then(function (hepsi) {
         bellek = hepsi || {}; V.kalici = true;                                 // ancak kayıtlar gerçekten okununca (eşitleme buna bakar)
         if (hizli.al('depoYok', 0)) hizli.koy('depoYok', 0);
+        var dolu = Object.keys(bellek).some(function (k) { return !icMi(k); }) ? 1 : 0; if (hizli.al('kayitVar', 0) !== dolu) hizli.koy('kayitVar', dolu);      // veli ve öğretmen sayfası da "kayıt vardı"yı bilsin
         if (Array.isArray(bellek[IC_GUNLUK])) V.degisiklikGunlugu = bellek[IC_GUNLUK];
       }).catch(function () {
         if (!V.oncedenVar) hizli.koy('depoYok', 1);

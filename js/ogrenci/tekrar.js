@@ -318,7 +318,7 @@
   function ciz(kap, param) {
     var bugun = T.bugun(), c = baglam(), K = V.al('konular', {}) || {};
     if (!S.aktif()) {
-      kap.appendChild(ui.bos({ simge: 'tekrar', baslik: 'Önce sınavını seç', metin: 'Konuların ve tekrar günlerin burada görünür.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Ayarlara git', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } : null }));
+      kap.appendChild(ui.bos({ simge: 'tekrar', baslik: 'Önce sınavını seç', metin: 'Konuların ve tekrar günlerin burada görünür.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Sınavını seç', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } : null }));
       return;
     }
     var r = takip.tekrarBugun(), merdivende = 0, pekisen = 0, basamaklar = [0, 0, 0, 0, 0];

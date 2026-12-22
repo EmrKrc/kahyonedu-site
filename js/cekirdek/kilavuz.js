@@ -268,7 +268,7 @@
       ciz(kap, { ekran: o.ekran, is: o.is, onKapat: function () { if (p) p.kapat(); return new Promise(function (c) { setTimeout(c, 250); }); } });
       p = ui.pencere({ baslik: 'Kılavuz', icerik: kap, genis: true, eylemler: [{ ad: 'Kapat', tur: 'ikinci' }] });
       return p;
-    }, function () { ui.bildir('Kılavuz şu an açılamadı. Sayfayı yenileyip yeniden deneyin.', { tur: 'uyari' }); });
+    }, function () { ui.bildir('Kılavuz şu an açılamadı. ' + (/\/(veli|ogretmen)(\/|$)/.test(window.location.pathname) ? 'Sayfayı yenileyip yeniden deneyin.' : 'Sayfayı yenileyip yeniden dene.'), { tur: 'uyari' }); });
   }
 
   /* "?" balonundaki bağlantı: ekran başlığının yanındaki yardımdan o ekranın işlerine gider. */

@@ -101,7 +101,7 @@
     ] },
     { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', ozet: 'Okul yöneticisi: öğretmen ekranı ücretsiz ve reklamsız; öğrenci bilgisi satılmaz. Öğretmen ekranı hesap istemez.', m: [
       { t: 'Öğretmen ekranı hesap istemez; öğretmenin kimliği doğrulanmaz. Öğrenci, özetini yalnız tanıdığı öğretmene gönderir.' },
-      { t: 'Öğretmen ekranı ücretsiz ve reklamsızdır; okul için sözleşme ya da ödeme yoktur. Öğrenci masası da ücretsiz. Öğrenci bilgisi satılmaz, kimseyle paylaşılmaz.' },
+      { t: 'Öğretmen ekranı ücretsiz ve reklamsızdır; okul için sözleşme ya da ödeme yoktur. Öğrenci masası da ücretsiz. Öğrenci bilgisi satılmaz; reklam ya da pazarlama için kimseyle paylaşılmaz.' },
       { t: 'Öğrenciler birbirinin kayıtlarını görmez, sıralanmaz ve birbirine özel mesaj atamaz; puan tablosu yoktur. Soru Panosu açıldığında yalnız 18 yaş üstü içindir ve sorular isimsiz görünür. Öğrencinin paylaştığı özeti, bağlantıyı gönderdiği kişi görür; bu yüzden yalnız güvendiği kişiye gönderir.' },
       { t: 'Rehber öğretmenleriniz, öğrencinin paylaştığı güçlü yanlar ve ilgi alanlarıyla görüşmeye hazırlanabilir. Veli toplantısı için aşağıda yazdırılabilir tek sayfa var.' }
     ] }
@@ -139,7 +139,7 @@
       { q: 'Çocuğumun notlarını görebilir miyim?', a: 'Hayır. Notlar çocuğun kendi çalışma defteridir ve özete girmez; çocuk rahat yazsın diye böyle tasarlandı. Siz haftalık özeti görürsünüz.' },
       { q: 'Güçlü yanlar ve ilgi alanları nedir? Görür müyüm?', a: 'Çocuğunuzun kendi çalışma kayıtlarından çıkan olumlu cümleler ve isteğe bağlı bir ilgi envanteri; puan, sıralama ve karşılaştırma yoktur. Çocuğunuz bu bölümleri açıp özetini paylaşırsa görürsünüz; 18 yaşından küçükse ya da yaşını belirtmediyse kapalı başlar. Özet kendiliğinden güncellenmez; çocuğunuz yeni bağlantı gönderince güncellenir.' },
       { q: 'Ücret ya da reklam var mı?', a: 'Ücretsiz ve reklamsız. Hesap yok. Veli sayfası da ücretsiz ve reklamsızdır.' },
-      { q: 'Bilgiler satılıyor mu?', a: 'Hayır. Çocuğunuzun bilgileri satılmaz, kimseyle paylaşılmaz. Kayıtlar cihazlarda durur; öğrenci eşitlemeyi açarsa bile kilitli gider, biz içini okuyamayız.' },
+      { q: 'Bilgiler satılıyor mu?', a: 'Hayır. Çocuğunuzun bilgileri satılmaz; reklam ya da pazarlama için kimseyle paylaşılmaz. Kayıtlar cihazlarda durur; öğrenci eşitlemeyi açarsa bile kilitli gider, biz içini okuyamayız.' },
       { q: 'Çocuğum 18 yaşından küçükse?', a: 'Çocuğunuzdan, özetini paylaşmadan önce sizinle birlikte bakması istenir. Güçlü yanları ve ilgi alanları kapalı başlar; yalnız çocuğunuz açarsa size gelir.' },
       { q: 'Çocuğuma nasıl destek olabilirim?', a: 'Özetteki hazır sorularla, sorgulamadan konuşmaya başlayabilirsiniz. Yorgun görünüyorsa dinlenme günü önerebilirsiniz; sınav yaklaşırken uyku ve sakin bir sabah, ek çalışmadan daha çok işe yarar.' },
       { q: 'Özete ne sıklıkla bakmalıyım?', a: 'Haftada bir yeterli; Pazar günü birlikte bakmanızı öneririz. Her gün kontrol etmek çocuğunuzu baskı altında hissettirebilir.' },
@@ -173,7 +173,7 @@
       { q: 'Hangi sınavları kapsıyor?', a: 'Sekiz sınav: KPSS, YKS, LGS, ALES, DGS, YDS, AGS ve MSÜ. Ortaokul (LGS) ve lise (YKS, MSÜ) öğrencileri ile mezun ve yetişkin adaylar kullanır.' },
       { q: 'Okuldaki telefon kuralıyla çelişir mi?', a: 'Hayır. Masadayım evde, öğrencinin kendi zamanında kullanılır; okulda telefon kuralınız aynen sürer.' },
       { q: 'Farklı ihtiyacı olan öğrenciler kullanabilir mi?', a: 'Evet. Ayarlar’dan yazı büyütülür ve tema seçilir; cihazda hareketi azaltma tercihi açıksa canlandırmalar durur. Ekran okuyucular için başlıklar ve etiketler eklenmiştir.' },
-      { q: 'Bir sorun ya da öneriyi nereye iletiriz?', a: 'Her sayfanın sık sorulanlar bölümündeki “Bize yaz” ile calisma@kahyon.com.tr adresine yazabilirsiniz. Ekibimiz ilgilenir; genellikle bir gün içinde cevap veririz.' }
+      { q: 'Bir sorun ya da öneriyi nereye iletiriz?', a: 'Her sayfanın sık sorulanlar bölümündeki “Bize yaz” ile calisma@kahyon.com.tr adresine yazabilirsiniz. Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.' }
     ]
   };
 
@@ -184,14 +184,14 @@
     maddeler: [
       ['Kayıtların senin.', 'Kayıtların cihazında durur; yedeğini istediğin zaman alırsın.'],
       ['Veli ve öğretmen için de ücretsiz.', 'Veli sayfası ve öğretmen ekranı da ücretsizdir.'],
-      ['Reklam yok, bilgi satışı yok.', 'Masada reklam olmaz, bilgilerin satılmaz, kimseyle paylaşılmaz.']
+      ['Reklam yok, bilgi satışı yok.', 'Masada reklam olmaz. Bilgilerin satılmaz; reklam ya da pazarlama için kimseyle paylaşılmaz.']
     ]
   };
 
   var SOZ = [
     'Senin yerine düşünmez, düşünmeni kolaylaştırır: masa senin yerine soru çözmez; cevabı bulmak, hatanı anlamak ve karar vermek sende kalır.',
     'Ücretsiz ve reklamsız.',
-    'Öğrencinin bilgileri satılmaz, kimseyle paylaşılmaz. Kayıtlar öğrencinin cihazında durur; neyi kime göstereceğine öğrenci karar verir; 18 yaşından küçükse velisiyle birlikte.',
+    'Öğrencinin bilgileri satılmaz; reklam ya da pazarlama için kimseyle paylaşılmaz. Kayıtlar öğrencinin cihazında durur; neyi kime göstereceğine öğrenci karar verir; 18 yaşından küçükse velisiyle birlikte.',
     'Herkes kendi yolunda: öğrenciler birbirinin kayıtlarını görmez ve sıralanmaz; puan tablosu ve özel mesaj yok.',
     'Amacımız: Kahyon’un eğitim vakfını kurmak ve masa ile öğrenci desteğini zamanla bu çatı altında sürdürmek.',
     'Doğru bilgi: sınav tarihleri ve ilanlar resmî kaynaktan gelir; uydurma bilgi, söz ya da vaat yoktur.'
@@ -247,7 +247,7 @@
   var SOZ_NEDEN = [
     'Sınavda da hayatta da düşünen sensin. Masa ne çalışacağını görmeni ve düzenli çalışmanı kolaylaştırır; cevabı bulmak, hatanı anlamak ve karar vermek sende kalır. Kendi başına düşünme alışkanlığı, her sınavdan daha uzun yaşar.',
     'Masa ücretsiz ve reklamsızdır; veli ve okuldan para alınmaz. Uygulama içi satış yoktur: öğrencinin dikkati satılan bir şeye dönüşmez; masa, çalışmak için var.',
-    'Hesap zorunlu değildir; kayıtlar öğrencinin cihazında durur. İleride hesap açan öğrencinin bilgisi de satılmaz, kimseyle paylaşılmaz. Paylaşım, öğrencinin kendi hazırladığı bağlantıyla olur.',
+    'Hesap zorunlu değildir; kayıtlar öğrencinin cihazında durur. İleride hesap açan öğrencinin bilgisi de satılmaz; reklam ya da pazarlama için kimseyle paylaşılmaz. Paylaşım, öğrencinin kendi hazırladığı bağlantıyla olur.',
     'Kıyaslama çoğu zaman çalışma isteğini değil kaygıyı artırır. Her öğrenci yalnız kendi gidişatını görür.',
     'Masadayım, Kahyon’un eğitim projesinin ilk adımıdır. Uzun vadeli amacımız, bir vakıf kurup imkânı kısıtlı gençlere de açık vakıf okulları ve bir vakıf üniversitesi hedefine çalışmaktır.',
     'Yanlış bir tarih ya da yanlış bir bilgi, aylarca emeği boşa çıkarabilir. Bu yüzden sınav tarihlerini ÖSYM ve MEB takviminden, ilanları resmî kaynaktan alırız; günün sözünün kaynağı yazılıdır. Kesin olmayanı kesinmiş gibi göstermeyiz; başvurudan önce resmî duyuruyu okumanı her zaman hatırlatırız.'
@@ -802,7 +802,7 @@
           el('div', null, el('h3', null, 'Sorunun cevabı burada yok mu?'),
             el('p', null, 'Soru, öneri ya da bir sorun: hepsini tek yerden yaz. Sık gelen soruları bu listeye ekleriz.')),
           el('div', { class: 'dugmeler' }, d),
-          el('p', { class: 'ks-yaz-soz' }, 'Ekibimiz ilgilenir; genellikle bir gün içinde cevap veririz.'));
+          el('p', { class: 'ks-yaz-soz' }, 'Ekibimiz ilgilenir; en geç üç iş günü içinde cevap veririz.'));
       }
       function payYap(h) {
         var pay = bolum(h || 'Öğretmenine ve velilere göster', 'ks-pay');
@@ -979,7 +979,7 @@
           ul.appendChild(el('li', { class: 'ks-sayi' }, el('span', { class: 'ks-sayi-on' }, 'en az'), el('b', null, r.sayilar[x[0]].toLocaleString('tr-TR')), el('span', { class: 'ks-sayi-ad' }, x[1])));
         });
         b.appendChild(ul);
-        b.appendChild(el('p', { class: 'ks-not' }, 'Bunlar gerçek sayılardır; aşağı yuvarlanır, küçük sayılar gösterilmez. Kimlik, cihaz ya da konum bilgisi toplanmaz; IP adresi kaydedilmez; sunucu yalnız günlük toplam sayıyı tutar. ', el('a', { class: 'ks-dis', href: (CM.KOK || '') + 'gizlilik/' }, 'Gizlilik')));
+        b.appendChild(el('p', { class: 'ks-not' }, 'Bunlar gerçek sayılardır; aşağı yuvarlanır, küçük sayılar gösterilmez. Kimlik, cihaz ya da konum bilgisi toplanmaz; IP adresini kaydetmeyiz; sunucu yalnız günlük toplam sayıyı tutar. ', el('a', { class: 'ks-dis', href: (CM.KOK || '') + 'gizlilik/' }, 'Gizlilik')));
         if (t) b.appendChild(el('p', { class: 'ks-not' }, 'Son güncelleme: ' + t.toLocaleDateString('tr-TR') + ' ' + t.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })));
         return b;
       }

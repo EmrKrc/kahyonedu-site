@@ -146,13 +146,13 @@
 
     /* oynatma listesi */
     var lAdres = ui.girdi({ tur: 'url', en: 500, deger: v && listeMi(v) ? v.adres : '', yer: 'https://www.youtube.com/playlist?list=…', inputmode: 'url', autocomplete: 'off' });
-    var lAd = ui.girdi({ en: 80, deger: v && listeMi(v) ? v.baslik : '', yer: 'ör. TYT Matematik · kanal ya da hoca adı' });
+    var lAd = ui.girdi({ en: 80, deger: v && listeMi(v) ? v.baslik : '', yer: 'ör. ' + S.ornekDers() + ' · kanal ya da hoca adı' });
     var lSay = ui.girdi({ tur: 'number', inputmode: 'numeric', min: 1, max: 2000, deger: v && v.videoSay ? v.videoSay : '', yer: 'ör. 100' });
     var lIzl = ui.sayiAlani({ deger: v && listeMi(v) ? (v.izlenenSay || 0) : 0, min: 0, max: 2000, adim: 1, etiket: 'İzlediğin video', birim: 'video' });
 
     /* çok bağlantı */
     var tAlan = ui.metinAlani({ satir: 6, en: 60000, yer: 'Bağlantıları yapıştır; YouTube bağlantıları metnin içinden ayıklanır.' });
-    var tAd = ui.girdi({ en: 60, yer: 'ör. AYT Fizik kampı', list: dlId });
+    var tAd = ui.girdi({ en: 60, yer: 'ör. ' + S.ornekDers() + ' kampı', list: dlId });
     var tSonuc = el('p', { class: 'ikincil rakam', role: 'status' });
     var bulunan = { videolar: [], listeler: [] };
     function tSay() {
@@ -207,7 +207,7 @@
       } else {
         govde.appendChild(ui.alan('Bağlantılar', tAlan, { ipucu: 'Bir mesajdan, nottan ya da listeden kopyaladığın metni olduğu gibi yapıştırabilirsin.' }));
         govde.appendChild(tSonuc);
-        govde.appendChild(ui.alan('Liste adı', el('div', tAd, listeDl), { ipucu: 'Videolar bu adla bir arada durur ve sırayla adlanır: “' + 'AYT Fizik kampı · 1”, “· 2”… Sonra istediğini tek tek düzeltebilirsin.' }));
+        govde.appendChild(ui.alan('Liste adı', el('div', tAd, listeDl), { ipucu: 'Videolar bu adla bir arada durur ve sırayla adlanır: “' + S.ornekDers() + ' kampı · 1”, “· 2”… Sonra istediğini tek tek düzeltebilirsin.' }));
         govde.appendChild(ortak());
         tSay();
       }
@@ -220,7 +220,7 @@
       if (mod === 'liste') {
         var c = adresCoz(lAdres.value), ad = lAd.value.trim(), sy = lSay.value.trim() ? Math.round(+lSay.value) : null, iz = lIzl.al();
         if (!c || !c.yt || !c.yt.liste) { hata.textContent = 'YouTube oynatma listesi bağlantısı içinde “list=” olmalı (ör. https://www.youtube.com/playlist?list=…).'; lAdres.focus(); return false; }
-        if (!ad) { hata.textContent = 'Listeye bir ad ver; ör. “TYT Matematik · hoca adı”.'; lAd.focus(); return false; }
+        if (!ad) { hata.textContent = 'Listeye bir ad ver; ör. “' + S.ornekDers() + ' · hoca adı”.'; lAd.focus(); return false; }
         if (sy != null && (!isFinite(sy) || sy < 1 || sy > 2000)) { hata.textContent = 'Video sayısı 1 ile 2000 arasında olmalı; bilmiyorsan boş bırak.'; lSay.focus(); return false; }
         if (sy && iz > sy) iz = sy;
         var isL = v ? guncelle(v.id, function (x) { x.baslik = ad; x.adres = c.adres; x.ders = dr; x.konu = kn; x.kaynak = kd; x.videoSay = sy; x.izlenenSay = iz; x.izlendi = !!(sy && iz >= sy); })
@@ -234,7 +234,7 @@
         var yeni = bulunan.videolar.filter(function (x) { return !var0[x.id]; });
         if (!yeni.length) { hata.textContent = bulunan.videolar.length ? 'Bu videoların hepsi zaten ekli.' : 'Yapıştırdığın metinde YouTube video bağlantısı bulunamadı.'; tAlan.focus(); return false; }
         if (yeni.length > 500) { hata.textContent = 'Bir seferde en çok 500 video eklenir; bağlantıları ikiye böl.'; return false; }
-        if (!lad) { hata.textContent = 'Videolar sırayla adlansın diye bir liste adı yaz; ör. “AYT Fizik kampı”.'; tAd.focus(); return false; }
+        if (!lad) { hata.textContent = 'Videolar sırayla adlansın diye bir liste adı yaz; ör. “' + S.ornekDers() + ' kampı”.'; tAd.focus(); return false; }
         var bas = L.filter(function (x) { return x.liste === lad && !listeMi(x); }).length;
         return V.degistir('videolar', function (D) {
           yeni.forEach(function (x, i) { D.push({ id: V.kimlik(), baslik: lad + ' · ' + (bas + i + 1), adres: x.adres, ders: dr, konu: kn, kaynak: kd, toplamDk: null, kalinanDk: 0, izlendi: false, liste: lad, eklendi: T.bugun() }); });

@@ -2,7 +2,7 @@
    Veri: masa sunucusu (api.kahyonmasa.com.tr/v1/pano). Pano kapalıyken sunucu {acik:false} döner; ekran yalnız açılınca sorar (masa açılışında istek yok).
    Okuma: tarayıcı ETag ile sorar (cache:'no-cache'); liste hiçbir yerde saklanmaz (Cache Storage yok), yalnız ekran durumu bellekte durur.
    Yazma: cihaz kimliği bu cihazda (localStorage 'cm2_pano_cihaz', 22 karakter rastgele); yedeğe, eşitlemeye ve taşımaya girmez.
-   Pano yalnız profilinde "18 yaşından küçük değilim" diyene açılır (on8Alti === false); 18 altı ya da belirsiz olana menüde/aramada/kılavuzda yoktur, adresle gelene "18 yaş üstü içindir" denir.
+   Pano yalnız profilinde "18 yaşından küçük değilim" diyene açılır (CM.panoKapali, kabuk.js; LGS'de ve yaşını yeni değiştirende kapalı); 18 altı ya da belirsiz olana menüde/aramada/kılavuzda yoktur, adresle gelene "18 yaş üstü içindir" denir.
    18 yaş onayı bu cihazda (localStorage 'cm2_pano_yas', değer = onaylanan en küçük yaş); onaysız ne okunur ne yazılır. Sunucu yanıtında ek "yas" (18–25) gelirse o sınır uygulanır, yoksa 18.
    Görünen ad hep "Bir öğrenci".
    Kullanıcı metinleri yalnız textContent ile basılır (innerHTML yok). Soru ayrıntısı adreste: #/pano/<id>. */
@@ -11,7 +11,7 @@
   var CM = window.CM, ui = CM.ui, el = ui.el, V = CM.veri;
   var API = 'https://api.kahyonmasa.com.tr/v1/pano';
   var KONULAR = [['kpss', 'KPSS'], ['yks', 'YKS'], ['ales', 'ALES'], ['dgs', 'DGS'], ['yds', 'YDS'], ['ags', 'AGS'], ['msu', 'MSÜ'], ['genel', 'Genel']];   // sunucu PANO_KONULAR ile aynı; LGS yok (eski lgs gönderileri sunucuda "genel"de görünür)
-  var HAK_ADRES = 'calisma@kahyon.com.tr', MSG_KAPALI = 'Soru panosu şu an kapalı.', MSG_YAS = 'Soru panosu 18 yaş üstü içindir.';
+  var HAK_ADRES = 'calisma@kahyon.com.tr', MSG_KAPALI = 'Soru panosu şu an kapalı.', MSG_YAS = 'Soru panosu 18 yaş üstü içindir.';   // kapalılık nedeni yasMsg() ile yazılır; bu yalnız yaş onayı eksikse
   var KIMLIK_AD = 'cm2_pano_cihaz', YAS_AD = 'cm2_pano_yas', SIK_AD = 'cm2_pano_sik';
   var TAZE_MS = 60000, SIK_EN_COK = 300;
   var YAZMA = { baslik: [5, 80], metin: [3, 1000], yanit: [2, 600] };
@@ -41,7 +41,8 @@
     var y = j && j.yas;
     sunucuYas = (typeof y === 'number' && isFinite(y) && Math.floor(y) >= 18 && Math.floor(y) <= 25) ? Math.floor(y) : 18;
   }
-  function yasUygun() { return profil().on8Alti === false; }   // 18 altı ve belirsiz (null/yok) → pano yok
+  function yasMsg() { return CM.panoKapali(profil()); }   // 18 altı, belirsiz, LGS ya da yaşını yeni değiştiren → neden; açıksa null (kural kabuk.js'te, tek yerde)
+  function yasUygun() { return !yasMsg(); }
   function yasOnayli() {
     var v = parseInt(lsOku(YAS_AD), 10);
     if (v === 1) v = 18;   // eski kayıt: "1" = 18
@@ -155,7 +156,7 @@
   /* ---------- yazma penceresi ---------- */
   /* o: {tur:'soru'|'yanit', soruId, konu} → Promise<'yayinda'|'inceleme'|'kapali'|undefined> */
   function yazAc(o) {
-    if (yazamaz() || !yasOnayli()) { ui.bildir(MSG_YAS); return Promise.resolve(); }
+    if (yazamaz() || !yasOnayli()) { ui.bildir(yasMsg() || MSG_YAS); return Promise.resolve(); }
     if (!cihazKimlik()) { ui.bildir('Bu tarayıcıda yazma açılamadı.'); return Promise.resolve(); }
     var soru = o.tur === 'soru', bekliyor = false, kilitli = false;
     var konuSec = soru ? ui.secim({ secenekler: KONULAR, secili: o.konu || konu || 'genel', etiket: 'Konu' }) : null;
@@ -264,7 +265,7 @@
       ui.bosalt(kok);
       kok.appendChild(el('div', { class: 'pano-ust' },
         el('div', { class: 'pano-konular' }, sekme),
-        yazamaz() ? el('p', { class: 'ikincil' }, MSG_YAS) : ui.dugme('Soru sor', { tur: 'ana', simge: 'kalem', tikla: function () {
+        yazamaz() ? el('p', { class: 'ikincil' }, yasMsg() || MSG_YAS) : ui.dugme('Soru sor', { tur: 'ana', simge: 'kalem', tikla: function () {
           yazAc({ tur: 'soru', konu: konu }).then(function (s) {
             if (!canli() || !s) return;
             if (s.durum === 'kapali') { kapaliYap(); return; }
@@ -381,7 +382,7 @@
             el('div', { class: 'pano-yanit-alt' }, el('p', { class: 'pano-meta' }, el('span', 'Bir öğrenci'), el('span', goreli(y.zaman))), sikayetAlani('y' + y.id, y.id)));
         })));
       }
-      kok.appendChild(yazamaz() ? el('p', { class: 'ikincil' }, MSG_YAS) : el('div', { class: 'dugmeler' }, ui.dugme('Yanıt yaz', { tur: 'ana', simge: 'kalem', tikla: function () {
+      kok.appendChild(yazamaz() ? el('p', { class: 'ikincil' }, yasMsg() || MSG_YAS) : el('div', { class: 'dugmeler' }, ui.dugme('Yanıt yaz', { tur: 'ana', simge: 'kalem', tikla: function () {
         yazAc({ tur: 'yanit', soruId: s.id }).then(function (x) {
           if (!canli() || !x) return;
           if (x.durum === 'kapali') { ui.bosalt(kok); kok.appendChild(kartTek('konus', MSG_KAPALI)); return; }
@@ -418,7 +419,7 @@
     var id = typeof param === 'string' && guvenliId(param) ? param : null;
     if (!id) listedenGeldi = false;
     if (!yasUygun()) {
-      kap.appendChild(kartTek('bilgi', MSG_YAS));
+      kap.appendChild(kartTek('bilgi', yasMsg() || MSG_YAS));
     } else if (!yasOnayli()) {
       yasKapisi(kap);
     } else if (CM.ag && CM.ag.izin() !== 'evet' && !oturumIzin) {

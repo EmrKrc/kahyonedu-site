@@ -445,7 +445,8 @@
     var orn = ornekMi(), L = liste(), r = rota(), anahtar = (orn ? 'ornek/' : '') + (L.length ? r.sinif + '/' + r.bolum + '/' + r.param : 'bos'), ayni = anahtar === sonRota, y = window.scrollY;
     sonRota = anahtar;
     ui.bosalt(kap); kap.removeAttribute('aria-busy');
-    if (!V.kalici) kap.appendChild(ui.bilgi('Bu tarayıcı şu an kayıt saklayamıyor (gizli pencere olabilir). Sayfayı kapattığınızda sınıf bilgileri silinir.', 'uyari'));
+    if (!V.kalici && V.oncedenVar) kap.appendChild(el('div', ui.bilgi('Kayıtlarınız şu an açılamadı; silinmedi. Yenilemeden yazdıklarınız saklanmaz. Düzelmezse Masadayım’ın öbür sekmelerini kapatıp yeniden deneyin.', 'uyari'), ui.dugme('Sayfayı yenile', { tur: 'ikinci', tikla: function () { window.location.reload(); } })));
+    else if (!V.kalici) kap.appendChild(ui.bilgi('Bu tarayıcı şu an kayıt saklayamıyor (gizli pencere olabilir). Sayfayı kapattığınızda sınıf bilgileri silinir.', 'uyari'));
     if (!S.hazir) kap.appendChild(ui.bilgi('Sınav bilgileri yüklenemedi; ders ve konu listeleri eksik görünebilir. Sayfayı yenilemeyi deneyin.', 'uyari'));
     if (orn) kap.appendChild(el('div', { class: 'ogr-ornek', role: 'status' },
       el('p', el('b', 'Örnek · '), 'Bu sınıf ve öğrenciler uydurmadır; yaptığınız hiçbir şey kaydedilmez.'),
@@ -943,7 +944,7 @@
       ozet: 'Son deneme ' + ui.sayi(D[D.length - 1][2]) + ' net; bir önceki ' + ui.sayi(D[D.length - 2][2]) + ' net.' }));
     if (D.length) kD.appendChild(ui.tablo({ baslik: 'Denemeler', basliklar: ['Tarih', 'Deneme', { ad: 'Toplam net', sayi: true }], satirlar: D.slice().reverse().map(function (d) { return [T.trTarih(d[0]), d[1] || '—', ui.sayi(d[2])]; }) }));
     else kD.appendChild(el('p', o.ozetler.some(function (x) { return x.de; }) ? 'Öğrenci henüz deneme kaydetmemiş.' : 'Öğrenci deneme satırını paylaşmadı.'));
-    if (D.length) kD.appendChild(ikincil('Yalnız toplam net gelir; doğru, yanlış ve boş ayrıntısı öğrencide kalır. Netten puan hesaplanmaz.'));
+    if (D.length) kD.appendChild(ikincil((CM.ozetCiz && CM.ozetCiz.netNotu ? CM.ozetCiz.netNotu(oz && oz.pr) + ' ' : '') + 'Yalnız toplam net gelir; doğru, yanlış ve boş ayrıntısı öğrencide kalır. Netten puan hesaplanmaz.'));
     sol.appendChild(kD);
 
     // konu ilerlemesi
@@ -1388,6 +1389,7 @@
     return p.bitti.then(function (v) { return v === true; });
   }
   function yedekAl() {
+    if (!V.kalici && V.oncedenVar) { ui.bildir('Kayıtlarınız şu an açılamadı; alacağınız yedek eksik olurdu. Sayfayı yenileyip yeniden deneyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { window.location.reload(); } } }); return; }
     var y = V.disaAktar();
     y.veri = { ogr_siniflar: kopya(liste()) };     // yalnız öğretmen verisi; aynı cihazdaki öğrenci kayıtları yedeğe girmez
     var sb = sablonlarim(), ay = V.al('ogr_ayar', null);
@@ -1641,6 +1643,7 @@
       swKur();
       if (CM.ogrKilit) CM.ogrKilit.baslat();
       ilkAc(function () { gelenOku(); ciz(); });
+      if (CM.bekci) CM.bekci.tamam();
       if (CM.olay) CM.olay.yay('acilis-bitti');
       window.addEventListener('hashchange', function () {
         if (CM.ogrKilit && CM.ogrKilit.kilitliMi()) {   // kilitliyken yeni özet açılmaz; kilit açılınca okunur

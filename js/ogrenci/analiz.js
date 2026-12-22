@@ -236,7 +236,7 @@
 
   function ciz(kap) {
     if (!S.aktif()) {
-      kap.appendChild(ui.bos({ simge: 'analiz', baslik: 'Önce sınavını seç', metin: 'Test kaydı girdikçe hangi konuya bakman gerektiği burada görünür.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Ayarlara git', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } : null }));
+      kap.appendChild(ui.bos({ simge: 'analiz', baslik: 'Önce sınavını seç', metin: 'Test kaydı girdikçe hangi konuya bakman gerektiği burada görünür.', eylem: CM.ekran.var('ayarlar') ? { ad: 'Sınavını seç', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } } : null }));
       return;
     }
     var hepsi = testler(), bugun = T.bugun(), esik = T.ekle(bugun, -(PENCERE - 1)), gunler = V.al('gunler', {}) || {};

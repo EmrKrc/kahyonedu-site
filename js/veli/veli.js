@@ -581,6 +581,7 @@
       ui.akordeon('Bu özeti nasıl okumalı?', el('ul', { class: 'madde-liste' },
         madde('Buradaki süreler çocuğunuzun uygulamaya kendi girdiği kayıtlardır. Okuldaki ders, etüt ya da kaydetmeyi unuttuğu çalışma burada görünmez; az görünen bir gün, az çalışılmış gün demek değildir.'),
         madde('Süre tek başına başarı göstergesi değildir. Düzen, dinlenme ve konuların ilerlemesi birlikte anlam taşır.'),
+        madde('Net, doğru sayısından yanlışların götürdüğü çıkınca kalan sayıdır. Kaç yanlışın bir doğruyu götürdüğü sınava göre değişir; deneme kartında yazar.'),
         madde('Dinlenme günü planın parçasıdır; boş geçmiş gün gibi okunmaz.'),
         madde('Bir haftalık düşüş alarm değildir. Sınav haftası, hastalık ya da yorgunluk olabilir; birkaç haftanın yönüne bakın.'),
         madde('Karşılaştırma yapmayın: kardeş, arkadaş ya da sınıf ortalaması çocuğunuzun kendi yolunu göstermez.'),
@@ -794,6 +795,7 @@
   }
   function yedekIndir() {
     // Yalnız veli kayıtları: aynı tarayıcıyı kullanan öğrencinin notları ve kayıtları velinin dosyasına girmez.
+    if (!V.kalici && V.oncedenVar) { ui.bildir('Kayıtlarınız şu an açılamadı; alacağınız yedek eksik olurdu. Sayfayı yenileyip yeniden deneyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { window.location.reload(); } } }); return; }
     var y = V.disaAktar(), veri = {};
     ['veli_ogrenciler', 'veli_ayar'].forEach(function (ad) { if (y.veri && y.veri[ad] !== undefined) veri[ad] = y.veri[ad]; });
     y.veri = veri; y.kapsam = 'veli';
@@ -1091,6 +1093,7 @@
       if (kilit) kilit.baslat();
       // Kilitliyken gelen #p= bekler; kilit açılınca okunur (özet şifre sorulmadan gösterilmez).
       acilinca(function () { if (!gelenIsle()) ciz(); });
+      if (CM.bekci) CM.bekci.tamam();
       if (CM.olay) CM.olay.yay('acilis-bitti');
       window.addEventListener('hashchange', function () {
         acilinca(function () {
@@ -1105,7 +1108,8 @@
         if (!ui.pencereAcik() && !yaziliyor() && !kilitliMi()) ciz();
       });
       if (window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', temaUygula); } catch (e) { /* eski tarayıcı */ } }
-      if (!V.kalici) ui.bildir('Bu tarayıcı kayıtları saklayamıyor (gizli sekme olabilir). Sayfayı kapatınca kaydettiğiniz özetler gider.', { tur: 'uyari', sure: 0 });
+      if (!V.kalici && V.oncedenVar) ui.bildir('Kayıtlarınız şu an açılamadı; silinmedi. Yenilemeden yazdıklarınız saklanmaz. Düzelmezse Masadayım’ın öbür sekmelerini kapatıp yeniden deneyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: function () { window.location.reload(); } } });
+      else if (!V.kalici) ui.bildir('Bu tarayıcı kayıtları saklayamıyor (gizli sekme olabilir). Sayfayı kapatınca kaydettiğiniz özetler gider.', { tur: 'uyari', sure: 0 });
     });
   }
 
