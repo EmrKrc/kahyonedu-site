@@ -406,7 +406,7 @@
           "hedef": "@baslik"
         },
         {
-          "metin": "Dersi seç, doğru, yanlış ve boş sayını yaz.",
+          "metin": "Dersi seç, doğru ve yanlış sayını yaz; gerisi “Ayrıntı ekle”nin altında.",
           "ekran": "test",
           "hedef": "Kaydet"
         }

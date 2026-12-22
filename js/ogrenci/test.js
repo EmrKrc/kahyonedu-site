@@ -241,10 +241,23 @@
     if (g) (g.oturumlar || []).forEach(function (o) { if (o && o.kaynak === 'sayac' && o.ders === ders && o.dk > 0) dk += o.dk; });
     return dk;
   }
+  /* Kısa test kaydı: yeni kayıtta açık alanlar ders + doğru + yanlış + Kaydet; konu, boş, tahmin, emin değildim, süre, gün ve kaynak "Ayrıntı ekle"nin altındadır.
+     Bu alanları daha önce kullanmış kişide form açık gelir (var olan kayıtlardan okunur; yeni alan yok). Düzeltme penceresi her zaman tam formdur. */
+  function ayrintiKullanir() {
+    return testler().some(function (t) { return t && IC_KAYNAK.indexOf(t.kaynak) < 0 && (t.konu || +t.b > 0 || +t.dk > 0 || t.kaynak); }) ||
+      yanlislar().some(function (x) { return x && (x.tahminTest || x.eminTest); });
+  }
+  /* Son ders hatırlanır: bu oturumda seçilen (taslak), yoksa son test kaydının dersi (ders hâlâ listedeyse). */
+  function sonDers() {
+    var L = testler(), i, d;
+    for (i = L.length - 1; i >= 0; i--) { d = L[i] && L[i].ders; if (d) return S.dersler().some(function (x) { return x.kod === d; }) ? d : ''; }
+    return '';
+  }
   function testForm(k, s) {
     s = s || {};
     var bugun = T.bugun(), yeni = !k;
-    k = k || { ders: taslak.ders, konu: taslak.konu, kaynak: taslak.kaynak, tarih: bugun };
+    k = k || { ders: taslak.ders || sonDers(), konu: taslak.konu, kaynak: taslak.kaynak, tarih: bugun };
+    var kisa = yeni && !k.konu && !ayrintiKullanir();
     var kitapKutu = null;
     var ders = takip.dersSecim({ secili: k.ders || '', bosAd: 'Ders seç', degisti: function (v) { konu.dersDegisti(v); if (kitapKutu) kitapKutu.yenile(); if (yeni) { taslak.ders = v; taslak.konu = ''; } sureGuncelle(); kuralGuncelle(); } });
     var konu = konuSecim(k.ders || '', k.konu || '');
@@ -284,21 +297,35 @@
     }
     sure.addEventListener('input', sureGuncelle); tarih.addEventListener('change', sureGuncelle);
     netGuncelle(); sureGuncelle(); kuralGuncelle();
-    var oge = el('div', { class: 'yigin' },
+    // Ayrıntı alanları (sıra ve yer değişmez; kısa formda yalnız gizlenir, "Ayrıntı ekle" ile açılır)
+    var konuAlan = ui.alan('Konu (isteğe bağlı)', konu);
+    var tahminAlan = tahmin ? ui.alan('Doğrulardan kaçını tahminle buldun? (isteğe bağlı)', tahmin, { ipucu: 'Tahminle bulduğun doğru, öğrenilmiş sayılmaz: yanlış defterine düşer ve dört durakta yeniden önüne gelir.' }) : null;
+    var eminAlan = emin ? ui.alan('Doğrulardan kaçında emin değildin? (isteğe bağlı)', emin, { ipucu: 'Doğru sayılır, netin değişmez. Yalnız dört durakta yeniden önüne gelir.' }) : null;
+    var ikili = el('div', { class: 'tk-ikili' }, ui.alan('Süre (isteğe bağlı)', sure), ui.alan('Gün', tarih));
+    var kaynakAlan = ui.alan('Kaynak (isteğe bağlı)', el('div', { class: 'yigin sik' }, kaynak, kitapKutu,
+      el('datalist', { id: lid }, kaynaklar.map(function (x) { return el('option', { value: x }); })),
+      yeni && kaynaklar.length ? el('div', { class: 'cipler', role: 'group', 'aria-label': 'Son kullandığın kaynaklar' }, kaynaklar.slice(0, 3).map(function (x) {
+        return el('button', { type: 'button', class: 'cip', onclick: function () { kaynak.value = x; } }, x);
+      })) : null));
+    var AY = [konuAlan, tahminAlan, eminAlan, ikili, kaynakAlan].filter(Boolean), oge;
+    var ayrintiDugme = kisa ? ui.dugme('Ayrıntı ekle', { tur: 'sade', simge: 'arti', sinif: 'tk-ayrinti-dugme', etiket: 'Ayrıntı ekle: konu, boş, süre, gün, kaynak', tikla: function () {
+      kisa = false; AY.forEach(function (x) { x.hidden = false; }); oge.classList.remove('tk-kisa');
+      if (ayrintiDugme.parentNode) ayrintiDugme.parentNode.removeChild(ayrintiDugme);
+      try { konu.querySelector('select').focus(); } catch (e) { /* yok say */ }
+    } }) : null;
+    if (kisa) AY.forEach(function (x) { x.hidden = true; });
+    oge = el('div', { class: 'yigin' + (kisa ? ' tk-kisa' : '') },
       ui.alan('Ders', ders),
-      ui.alan('Konu (isteğe bağlı)', konu),
+      konuAlan,
       kuralKutu,
       el('div', { class: 'alan', role: 'group', 'aria-label': 'Doğru, yanlış, boş' }, dyb, net, el('small', { class: 'alan-ipucu' }, kuralCumle())),
-      tahmin ? ui.alan('Doğrulardan kaçını tahminle buldun? (isteğe bağlı)', tahmin, { ipucu: 'Tahminle bulduğun doğru, öğrenilmiş sayılmaz: yanlış defterine düşer ve dört durakta yeniden önüne gelir.' }) : null,
-      emin ? ui.alan('Doğrulardan kaçında emin değildin? (isteğe bağlı)', emin, { ipucu: 'Doğru sayılır, netin değişmez. Yalnız dört durakta yeniden önüne gelir.' }) : null,
+      tahminAlan,
+      eminAlan,
       (yeni && CM.bugun && CM.bugun.geceGunSec) ? CM.bugun.geceGunSec(tarih) : null,
-      el('div', { class: 'tk-ikili' }, ui.alan('Süre (isteğe bağlı)', sure), ui.alan('Gün', tarih)),
+      ikili,
       sureSatir,
-      ui.alan('Kaynak (isteğe bağlı)', el('div', { class: 'yigin sik' }, kaynak, kitapKutu,
-        el('datalist', { id: lid }, kaynaklar.map(function (x) { return el('option', { value: x }); })),
-        yeni && kaynaklar.length ? el('div', { class: 'cipler', role: 'group', 'aria-label': 'Son kullandığın kaynaklar' }, kaynaklar.slice(0, 3).map(function (x) {
-          return el('button', { type: 'button', class: 'cip', onclick: function () { kaynak.value = x; } }, x);
-        })) : null)),
+      kaynakAlan,
+      ayrintiDugme,
       hata);
     return {
       oge: oge, dyb: dyb, ders: ders,

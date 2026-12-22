@@ -86,8 +86,14 @@
 
   /* ---------- denetim ---------- */
   var bekleyen = null, haberSira = [], haberZaman = null;
+  /* Çalışma sürerken (Bugün'deki sayaç ya da odak modunun çalışma fazı işlerken) rozet haberi çıkmaz; çalışma bitince verilir. */
+  function calisiyorMu() {
+    var sy = V.al('sayac', null), od = V.ic ? V.ic('odak') : null;
+    return !!(sy && sy.t0) || !!(od && od.faz === 'calis' && od.duraklat == null && od.bitis > Date.now());
+  }
   function haberVer(deneme) {
     if (!haberSira.length) return;
+    if (calisiyorMu()) { clearTimeout(haberZaman); haberZaman = setTimeout(function () { haberVer(deneme); }, 3000); return; }
     // Açık bir bildirim (ör. "Geri al") varsa onu ezme; biraz sonra yeniden dene.
     if (document.querySelector('#cmSerit .serit') && (deneme || 0) < 6) { clearTimeout(haberZaman); haberZaman = setTimeout(function () { haberVer((deneme || 0) + 1); }, 2500); return; }
     var L = haberSira.splice(0), git = { ad: 'Gör', tikla: function () { CM.ekran.git('rozet'); } };

@@ -158,6 +158,8 @@ body.rehberde .kabuk{display:none}
 .surum-serit{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:8px 16px;background:var(--vurgu-zemin);color:var(--yazi);border-bottom:1px solid var(--cizgi);font-weight:600}
 .daha-bolum{display:grid;gap:10px}
 .daha-baslik{font-size:1rem;font-weight:650;color:var(--yazi2)}
+.daha-govde{display:grid;gap:inherit;min-width:0}
+.daha-ara .girdi{width:100%;max-width:420px}
 .daha-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
 button.daha-oge{font:inherit;font-weight:600;text-align:left;cursor:pointer;width:100%}
 .daha-oge{display:grid;gap:10px;justify-items:start;padding:16px;min-height:104px;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:var(--r);color:var(--yazi);text-decoration:none;font-weight:600}
@@ -476,6 +478,9 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .b-diger-ic{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;align-items:start;min-width:0}
 .b-diger-ic[hidden]{display:none}
 .b-diger-ic > *{min-width:0}
+/* Kısa test kaydı: yalnız ders, doğru, yanlış; "Boş" kutusu ve öbür alanlar "Ayrıntı ekle" ile açılır */
+.tk-form .tk-kisa .tk-dyb-kutu.b{display:none}
+.tk-ayrinti-dugme{justify-self:start}
 /* Çalışma bitince kutusu (odak katmanı ve sade Bugün): başlık, iki sayı kutusu, onay satırı, yarının ilk işi, Tamam / Atla */
 .bt-kutu{display:grid;gap:12px;width:100%;min-width:0;padding:16px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey);color:var(--yazi);text-align:left}
 .bt-kutu p{margin:0}
