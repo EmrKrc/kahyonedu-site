@@ -90,7 +90,7 @@
       { t: 'Kayıtlarından güçlü yanlarını görürsün. İstersen “Kendini tanı” ile ilgi alanlarını da keşfedersin; bu bir test değildir.' },
       { t: 'Özetini istediğin kişiyle sen paylaşırsın. Kimse seni kıyaslamaz; kayıtların cihazında durur, hesap açman gerekmez.' }
     ] },
-    { kod: 'yetiskin', ad: 'Yetişkin adayım', baslik: 'Yetişkin aday için', ozet: 'Yetişkin aday: KPSS, ALES, DGS, YDS ve AGS için, kısıtlı vaktine göre çalışma önerisi alır; veli onayı gerekmez.', m: [
+    { kod: 'yetiskin', ad: 'Çalışan adayım', baslik: 'Çalışan aday için', ozet: 'Çalışan aday: KPSS, ALES, DGS, YDS ve AGS için, kısıtlı vaktine göre çalışma önerisi alır; veli onayı gerekmez.', m: [
       { t: 'Vaktin kısıtlıysa “Bugün ne kadar vaktin var?” diye sorar: 15 ile 90 dakikaya sığan tek bir yol çıkar. Az bir süre de hiç yoktan iyidir.' },
       { t: 'Kamu ilanlarını profiline göre süzersin. “Uygunsun” denmez; son karar için resmî ilanı sen okursun.' },
       { t: 'Haftalık planın ve Pazar özeti için takvimine hatırlatma ekleyebilirsin. Hatırlatmayı takvim uygulaman yapar; hesap gerekmez.' },
@@ -250,7 +250,7 @@
       'Öğretmen ekranını açıp bir sınıf oluşturursunuz (aşağıdaki bağlantı).',
       'Öğrenci kendi masasında “Paylaş › Öğretmenime” ile bağlantı hazırlayıp size gönderir.',
       'Sınıf tablosunda gidişatı görürsünüz; güçlü yanlar ve ilgi alanları, öğrenci açtıysa görünür.',
-      'İsterseniz ek çalışma hazırlayıp karekodunu sınıfta gösterirsiniz; okutan öğrencinin Bugün ekranına düşer. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.'
+      'İsterseniz ek çalışma hazırlayıp karekodunu sınıfta gösterirsiniz; okutan öğrencinin Bugün ekranına düşer. Bu, okulun resmî ödevi değildir; ayrıntısı aşağıda, “Ek çalışma nasıl öneririm?” sorusunda.'   // uzun MEB cümlesi öğretmen sorularında (SSS.ogretmen[1]) durur (w069)
     ] },
     yonetici: { neden: 'Okulunuz kurulum, sözleşme ve ücret olmadan öğrencilerine düzenli bir çalışma aracı sunabilsin diye.', adim: [
       'Adresi ya da karekodu öğrencilerle paylaşın.',
@@ -279,7 +279,7 @@
   var SINAV_SAYFA = [['KPSS', 'kpss'], ['YKS', 'yks'], ['LGS', 'lgs'], ['ALES', 'ales'], ['DGS', 'dgs'], ['YDS', 'yds'], ['AGS', 'ags'], ['MSÜ', 'msu']];
   function sinavSayfaYol(kod) { return (CM.KOK || '') + kod + '-calisma-programi/'; }
   var GRUP = { LGS: ['lgs'], YKS: ['yks'], KPSS: ['kpss-lisans', 'kpss-onlisans', 'kpss-ortaogretim', 'kpss-a'], AGS: ['ags'], ALES: ['ales'], DGS: ['dgs'], YDS: ['yds'], 'MSÜ': ['msu'] };
-  var SAYFALAR = [['ana', 'Ana sayfa'], ['sinav', 'Sınavlar'], ['ogrenci', 'Öğrenci'], ['yetiskin', 'Yetişkin'], ['veli', 'Veli'], ['ogretmen', 'Öğretmen'], ['yonetici', 'Okul'], ['soz', 'Sözümüz']];
+  var SAYFALAR = [['ana', 'Ana sayfa'], ['sinav', 'Sınavlar'], ['ogrenci', 'Öğrenci'], ['yetiskin', 'Çalışan aday'], ['veli', 'Veli'], ['ogretmen', 'Öğretmen'], ['yonetici', 'Okul'], ['soz', 'Sözümüz']];
   /* Satır hizalı kart ızgarası: kartlar sırayla satır satır dizilir (01 02 03 / 04 05 06); ızgara alt-ızgarayla (subgrid)
      aynı satırdaki kartların başlıklarını ve açık cevaplarını aynı boyda tutar. Son satırda tek kart kalmasın diye
      gerekirse sütun azaltılır (4 kart 3+1 değil 2+2). Sütun sayısı CSS'ten okunur, genişlik değişince yeniden bakılır. */

@@ -57,9 +57,21 @@
   :root[data-tema="koyu"],:root[data-tema="kontrast"]{--sari:#E2C078}
   :root[data-renk="klasik"][data-tema="acik"]{color-scheme:light;--zemin:#F2F5F3;--yuzey:#fff;--cizgi:#D3DED8;--yazi:#16211F;--yazi2:#3d4b47;--vurgu:#0b6e55}
   :root[data-renk="klasik"][data-tema="koyu"],:root[data-renk="klasik"][data-tema="kontrast"]{color-scheme:dark;--zemin:#141B24;--yuzey:#1C2531;--cizgi:#2C3746;--yazi:#ECE8DF;--yazi2:#B4BCC7;--vurgu:#8FE0C2}
+  /* eski sürümler: başlığa dokununca açılır (betiksiz de çalışır); js/disari/yenilikler.js adresteki # başlığını açar */
+  details.eski{margin-top:10px}
+  details.eski>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 14px;border:1px solid var(--cizgi);border-radius:14px;background:var(--yuzey);cursor:pointer;list-style:none}
+  details.eski>summary::-webkit-details-marker{display:none}
+  details.eski>summary::before{content:"+";flex:none;width:20px;text-align:center;font-size:20px;font-weight:600;color:var(--vurgu)}
+  details.eski[open]>summary::before{content:"−"}
+  details.eski>summary h2{margin:0;font-size:18px;overflow-wrap:anywhere}
+  details.eski>summary:focus-visible{outline:3px solid var(--vurgu);outline-offset:3px}
+  details.eski>.kutu{margin-top:8px}
+  h2[id],details.eski{scroll-margin-top:12px}
+  @media print{details.eski>summary::before{content:""}}
 .atla{position:absolute;left:12px;top:-80px;z-index:100;background:var(--yazi);color:var(--zemin);padding:12px 16px;border-radius:10px;font-weight:600;text-decoration:none}.atla:focus{top:8px}</style>
 <script src="../js/cekirdek/renkerken.js"></script>
 <script defer src="/js/cekirdek/bakim.js"></script>
+<script defer src="/js/disari/yenilikler.js"></script>
 </head>
 <body>
 <a class="atla" href="#icerik">İçeriğe geç</a>
@@ -68,7 +80,8 @@
   <h1>Yenilikler ve bilinen sorunlar</h1>
   <div class="tarih">Masadayım · Bir Kahyon projesi · kahyonmasa.com.tr · son güncelleme: 22.12.2026</div>
 
-  <h2>Tek uygulama, üç rol · 22.12.2026</h2>
+  <!-- Son üç başlık açık durur. Yeni başlık eklenince dördüncü başlık aşağıdaki eski başlıklar gibi details (class eski) içine alınır; her başlığın kendi kimliği (id) vardır. -->
+  <h2 id="tek-uygulama-uc-rol-22-12-2026">Tek uygulama, üç rol · 22.12.2026</h2>
   <div class="kutu">
     <ul>
       <li><b>Kim kullanacak?</b> Masadayım ilk açılışta kimin kullanacağını sorar: sınava hazırlanan, veli ya da öğretmen. Ana ekrana eklenen uygulama sonra doğrudan oraya açılır.</li>
@@ -78,7 +91,7 @@
     </ul>
   </div>
 
-  <h2>Şifre, paylaşım, cihaz ve yedek · 22.12.2026</h2>
+  <h2 id="sifre-paylasim-cihaz-ve-yedek-22-12-2026">Şifre, paylaşım, cihaz ve yedek · 22.12.2026</h2>
   <div class="kutu">
     <ul>
       <li><b>Tanımadığın kişi sana yazı gönderemez:</b> gelen ek çalışmada yalnız ne yapılacağı, ders, konu, soru sayısı, süre, sayfa ya da test numarası ve son gün görünür; cümleyi Masadayım kurar. Gönderenin adı ve kendi yazdıkları gösterilmez. Kitap adını yalnız o kitap senin kitaplarında da varsa görürsün. Gönderenin kim olduğunu biz bilemeyiz; ekran bunu açıkça yazar, tanımıyorsan almazsın.</li>
@@ -101,7 +114,7 @@
     </ul>
   </div>
 
-  <h2>Güvenlik ve kayıt düzeltmeleri · 22.12.2026</h2>
+  <h2 id="guvenlik-ve-kayit-duzeltmeleri-22-12-2026">Güvenlik ve kayıt düzeltmeleri · 22.12.2026</h2>
   <div class="kutu">
     <ul>
       <li><b>Masa artık Türkiye’deki bir sunucudan açılıyor:</b> adresi aynı, kayıtların cihazında olduğu gibi duruyor. Senin bir şey yapman gerekmez.</li>
@@ -121,7 +134,8 @@
     </ul>
   </div>
 
-  <h2>Metin düzeltmeleri · 20.12.2026</h2>
+  <details class="eski" id="metin-duzeltmeleri-20-12-2026">
+  <summary><h2>Metin düzeltmeleri · 20.12.2026</h2></summary>
   <div class="kutu">
     <ul>
       <li><b>Zor günler:</b> Destek metinlerinin yanına ALO 183 Sosyal Destek Hattı eklendi (ücretsiz, 7 gün 24 saat); acil durumda 112.</li>
@@ -130,8 +144,10 @@
       <li><b>Sınav sayfaları:</b> Her sınavın sayfasına bültenlerden, bu sayfadan ve Nasıl kullanılır sayfasından bağlantı var.</li>
     </ul>
   </div>
+  </details>
 
-  <h2>60 saniyelik mola, son 30 gün ve kendi dosyaların · 20.12.2026</h2>
+  <details class="eski" id="60-saniyelik-mola-son-30-gun-ve-kendi-dosyalarin-20-12-2026">
+  <summary><h2>60 saniyelik mola, son 30 gün ve kendi dosyaların · 20.12.2026</h2></summary>
   <div class="kutu">
     <ul>
       <li><b>Yeni simge:</b> Masadayım’ın artık kendi simgesi var: masasında oturan insan, yani M. Uygulama ekliyse kendiliğinden gelir ya da telefonun sorar, onaylayabilirsin. iPhone ve iPad’de eski simge kalabilir; uygulamayı silme, kayıtların gidebilir.</li>
@@ -143,8 +159,10 @@
       <li><b>Kendi dosyaların:</b> Yarının çantası’na kendi ses ya da video dosyanı ekler, internetsiz açarsın. Dosya yalnız bu cihazda durur; eşitlenmez, yedeğe girmez. Tarayıcı yer açarken silebilir; aslını sakla.</li>
     </ul>
   </div>
+  </details>
 
-  <h2>Kısa kurulum, sade Bugün ve AGS alanları · 20.12.2026</h2>
+  <details class="eski" id="kisa-kurulum-sade-bugun-ve-ags-alanlari-20-12-2026">
+  <summary><h2>Kısa kurulum, sade Bugün ve AGS alanları · 20.12.2026</h2></summary>
   <div class="kutu">
     <ul>
       <li><b>Kurulum iki adım:</b> sınavını seçersin, masan hazır olur. İstersen hemen ilk 5 dakikanı başlatırsın.</li>
@@ -166,8 +184,10 @@
       <li><b>ÖABT çalışma alt konuları:</b> 17 alanın resmî başlıklarının altında ayrıntılı alt konular açılır. Alt konuları hazırlık için biz ekledik; resmî liste ana başlıklardır.</li>
     </ul>
   </div>
+  </details>
 
-  <h2>Tanıtım sayfası, veli sayfası ve ilk giriş · 19.12.2026</h2>
+  <details class="eski" id="tanitim-sayfasi-veli-sayfasi-ve-ilk-giris-19-12-2026">
+  <summary><h2>Tanıtım sayfası, veli sayfası ve ilk giriş · 19.12.2026</h2></summary>
   <div class="kutu">
     <ul>
       <li><b>Veli kendi sayfasını kurar:</b> veli sayfasında hitabını ve çocuk kartlarını kendin eklersin; gelen özet doğru karta yazılır, önceki haftayla yan yana görünür. Önce bakmak istersen “Örnekle gez” ile örnek bir sayfayı dolaşırsın.</li>
@@ -178,8 +198,10 @@
       <li><b>Beş yeni sınav sayfası:</b> sınav günleri, soru sayıları ve örnek haftalık plan artık <a href="../ales-calisma-programi/">ALES</a>, <a href="../dgs-calisma-programi/">DGS</a>, <a href="../yds-calisma-programi/">YDS</a>, <a href="../ags-calisma-programi/">AGS</a> ve <a href="../msu-calisma-programi/">MSÜ</a> için de var.</li>
     </ul>
   </div>
+  </details>
 
-  <h2>Odam ve günün türü · 19.12.2026</h2>
+  <details class="eski" id="odam-ve-gunun-turu-19-12-2026">
+  <summary><h2>Odam ve günün türü · 19.12.2026</h2></summary>
   <div class="kutu">
     <ul>
       <li><b>Masanın kendi rengi:</b> Lavanta yenilendi: kâğıt gibi yumuşak zemin, lavanta ve sıcak lamba ışığı. Rengini kendin seçmediysen masan bununla açılır; eskisi Ayarlar’da “Klasik” adıyla durur.</li>
@@ -193,16 +215,20 @@
       <li><b>Yeni çizimler:</b> tanıtım sayfasındaki oda yeniden çizildi; Sınavlar, Öğrenci, Yetişkin, Veli, Öğretmen, Okul ve Sözümüz sayfalarının her birine kendi çizimi geldi.</li>
     </ul>
   </div>
+  </details>
 
-  <h2>Adımız artık Masadayım · 18.12.2026</h2>
+  <details class="eski" id="adimiz-artik-masadayim-18-12-2026">
+  <summary><h2>Adımız artık Masadayım · 18.12.2026</h2></summary>
   <div class="kutu">
     <ul>
       <li><b>Yeni ad:</b> Adımız artık Masadayım. Adres, kayıtların ve şifren aynı; hiçbir kaydına dokunulmadı.</li>
       <li><b>Üç yeni renk:</b> Lavanta, Gök ve şeftali, Adaçayı ve bal. Yeni masa Lavanta ile açılır; önceden kullanıyorsan renklerin aynı kaldı. İstersen Ayarlar › Görünüm › Renk’ten değiştirirsin.</li>
     </ul>
   </div>
+  </details>
 
-  <h2>Son yenilikler · 13.12.2026</h2>
+  <details class="eski" id="son-yenilikler-13-12-2026">
+  <summary><h2>Son yenilikler · 13.12.2026</h2></summary>
   <div class="kutu">
     <ul>
       <li><b>Başka cihazımda devam et:</b> isteğe bağlı eşitleme. Kayıtların cihazında kilitlenip gider; anahtar kurtarma kodundadır ve yalnız sende durur, biz içini okuyamayız. Masanın 4 haneli şifresi şarttır; 18 yaşından küçüksen velinle birlikte açarsın. Soru fotoğraflarının küçültülmüş kopyası ve görünüm ayarların da gider; fotoğrafların tam boyu ve cihaza özgü ayarlar (veri tasarrufu gibi) gitmez.</li>
@@ -218,8 +244,10 @@
       <li><b>Yeni görünüm:</b> bütün ekranlar daha sade, okunaklı ve telefona uygun.</li>
     </ul>
   </div>
+  </details>
 
-  <h2>12.12.2026</h2>
+  <details class="eski" id="12-12-2026">
+  <summary><h2>12.12.2026</h2></summary>
   <div class="kutu">
     <ul>
       <li><b>Destek kartı:</b> zor bir günde ne yapabileceğini gösteren sakin bir kart ve “Bize yaz” düğmesi.</li>
@@ -234,6 +262,7 @@
       <li><b>Bize yaz:</b> soru, öneri ve sorun tek pencerede; sorun bildirirken mesaja hangi cihaz bilgisinin ekleneceğini önce sen görürsün.</li>
     </ul>
   </div>
+  </details>
 
   <h2>Sınav sayfaları</h2>
   <p><a href="../kpss-calisma-programi/">KPSS</a> · <a href="../yks-calisma-programi/">YKS</a> · <a href="../lgs-calisma-programi/">LGS</a> · <a href="../ales-calisma-programi/">ALES</a> · <a href="../dgs-calisma-programi/">DGS</a> · <a href="../yds-calisma-programi/">YDS</a> · <a href="../ags-calisma-programi/">AGS</a> · <a href="../msu-calisma-programi/">MSÜ</a>.</p>

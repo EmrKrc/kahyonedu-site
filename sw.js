@@ -158,6 +158,7 @@ var DOSYALAR = [
   'js/ogretmen/kilavuz.js',
   'js/ogretmen/ogretmen.js',
   'js/disari/sinavsayfa.js',
+  'js/disari/yenilikler.js',
   'veri/ilanlar.json',
   'veri/ipuclari.json',
   'veri/kilavuz.json',
