@@ -360,7 +360,7 @@
       el('li', el('b', 'Görüşmek iyi olabilir: '), 'süre sinyaliyle birlikte ek çalışma ya da deneme sinyali varsa. ', el('b', 'Göz atın: '), 'bunlardan yalnız biri varsa.'),
       el('li', '“Görüştüm” dediğinizde işaret ' + GORUSME_SUS + ' gün gizlenir ve öğrenci notuna tarihle yazılır.'),
       el('li', el('b', 'İşaret yanlış olabilir: '), 'öğrenci çalıştığı hâlde kaydetmemiş olabilir; okul sınavı haftası, hastalık ya da aile durumu süreyi düşürmüş olabilir; denemeler farklı zorlukta olabilir; öğrenci bir satırı paylaşmamayı seçmiş olabilir (paylaşılmayan satırdan uyarı üretilmez).'),
-      el('li', 'Bu bir tahmindir; öğrenciyle konuşmadan sonuç çıkarmayın. Özet gelmemesi, çalışılmadığı anlamına gelmez. İşareti öğrenciye ya da velisine “sistem böyle gösterdi” diye aktarmayın; yalnız size bir hatırlatmadır. Öğrenci çok zorlanıyorsa rehberlik servisine yönlendirin; ALO 183 Sosyal Destek Hattı ücretsizdir ve 7 gün 24 saat açıktır, acil durumda 112.')));
+      el('li', 'Bu bir tahmindir; öğrenciyle konuşmadan sonuç çıkarmayın. Özet gelmemesi, çalışılmadığı anlamına gelmez. İşareti öğrenciye ya da velisine “sistem böyle gösterdi” diye aktarmayın; yalnız size bir hatırlatmadır. Öğrenci çok zorlanıyorsa rehberlik servisine yönlendirin; ALO 183 (Aile ve Sosyal Hizmetler Bakanlığı) ücretsizdir ve 7 gün 24 saat açıktır, acil durumda 112.')));
   }
 
   /* ================= satır modeli ve sınıf toplamları ================= */
