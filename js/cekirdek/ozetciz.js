@@ -92,7 +92,8 @@
 
     var D = durum(o), top = D.top;
     if (top === null) {
-      k.appendChild(el('p', 'Bu özette çalışma süresi yok.'));
+      // Günlük süre kapalı, ders süreleri açık olabilir (iki ayrı anahtar): veli kartındaki toplamla aynı sayı burada da yazar.
+      k.appendChild(el('p', D.dersTop > 0 ? 'Bu özette günlere göre süre yok. Ders süreleri toplamı ' + T.dkYaz(D.dersTop) + '; dersler aşağıda.' : 'Bu özette çalışma süresi yok.'));
     } else {
       var buHafta = T.haftaBasi() === o.hb, idx = D.idx, bitti = D.bitti;
       var calisilan = D.gun;

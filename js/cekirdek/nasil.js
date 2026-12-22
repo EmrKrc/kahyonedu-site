@@ -282,7 +282,7 @@
         'Bağlantıya dokunursunuz ya da karekodu telefonunuzun kamerasıyla okutursunuz. Özet veli sayfasında açılır.',
         'Bir masadan ilk kez özet geldiğinde sayfa “Bu özet hangi çocuğunuzun?” diye sorar; kartı siz seçersiniz. Sonraki özetler kendiliğinden aynı karta gelir.',
         '“Kaydet”e basarsanız özet sizin cihazınızda saklanır. Kaydetmezseniz sayfayı kapatınca gider.',
-        'Bağlantı açılmazsa kopyalayın; veli sayfasında “Çocuğumun gönderdiği özeti aç”a basın ya da açılan kutuya yapıştırın.',
+        'Bağlantı açılmazsa kopyalayın; veli sayfasında “Çocuğumun gönderdiği özeti aç”a basın ya da açılan kutuya yapıştırın. Düğme yalnız kopyaladığınız bağlantıyı panodan alır; tarayıcınız izin sorabilir.',
         'Ücretsiz ve reklamsız. Hesap yok.'
       ] },
       { ad: 'Neyi görürsünüz, neyi görmezsiniz?', m: [
