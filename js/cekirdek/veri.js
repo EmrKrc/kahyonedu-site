@@ -441,15 +441,16 @@
     return false;
   }
   function eskiGunluk() { try { var g = JSON.parse(window.localStorage.getItem('cm_gunluk')); return nesneMi(g) ? g : {}; } catch (e) { return {}; } }
-  /* Eski kopya kişinin yaptığını hemen izler: bekleyen bir gün silinince oradan da çıkar (aynı anda yazan öbür sekme geri getiremez), "Geri al" denince geri konur. */
+  /* Eski kopya kişinin yaptığını hemen izler: bekleyen bir gün silinince oradan da çıkar (aynı anda yazan öbür sekme geri getiremez).
+     "Geri al" denince geri konur: yalnız bu sekmenin düşürdüğü gün ve yalnız aynı kayıtsa (başka sekmenin sildiği ya da yerine başkası yazılan gün geri gelmez). */
   function eskiGunEsle(yeni) {
     try {
       if (window.localStorage.getItem('cm_gunluk') === null) return;      // eski kopya kalkmış: yeniden kurulmaz
       var g = eskiGunluk(), oldu = false;
       eskiBekler.tarihler.forEach(function (k) {
         var dur = nesneMi(yeni) && yeni[k];
-        if (dur && !(k in g)) { g[k] = eskiBekler.ham[k]; oldu = true; }
-        else if (!dur && k in g) { delete g[k]; oldu = true; }
+        if (dur && !(k in g) && eskiBekler.dusen[k] && yeni[k].dk === eskiBekler.ham[k]) { g[k] = eskiBekler.ham[k]; oldu = true; }
+        else if (!dur && k in g) { delete g[k]; eskiBekler.dusen[k] = true; oldu = true; }
       });
       if (oldu) window.localStorage.setItem('cm_gunluk', JSON.stringify(g));
     } catch (e) { /* yok say */ }
@@ -477,7 +478,7 @@
           if (!eskiBekler || !eskiVar() || m === undefined) return;            // bu arada silindi
           if (ad !== 'gunler') { if (d === undefined) { depo.put(m, ad); yazilan.push(ad); } return; }
           if (d !== undefined && !nesneMi(d)) { tut = true; return; }          // okunamayan kayda dokunulmaz, eski kopya da durur
-          var g = d || {}, duran = eskiGunluk(), ek = eskiBekler.tarihler.filter(function (k) { return m[k] && !g[k] && k in duran; });
+          var g = d || {}, duran = eskiGunluk(), ek = eskiBekler.tarihler.filter(function (k) { return m[k] && !g[k] && (k in duran || eskiBekler.dusen[k]); });
           if (ek.length) { ek.forEach(function (k) { g[k] = m[k]; }); depo.put(g, ad); yazilan.push(ad); }
         };
       });
@@ -530,7 +531,7 @@
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
   function eskiGoc() {
-    var o = { adlar: [], tarihler: [], ham: {}, tut: false };
+    var o = { adlar: [], tarihler: [], ham: {}, dusen: {}, tut: false };
     if (!eskiVar()) return o;
     var PR = { LGS: 'lgs', YKS: 'yks', AGS: 'ags', ALES: 'ales', DGS: 'dgs', YDS: 'yds', 'MSÜ': 'msu' };
     var sinav = eskiOku('sinav'), hedef = eskiOku('hedefDk'), gunluk = eskiOku('gunluk'), dinlen = eskiOku('dinlen'), duzey = eskiOku('kpssDuzey');
