@@ -359,7 +359,7 @@
       { ad: 'Mesajlaşma neden yok?', m: [
         'Mesajlaşma ve kurum paneli bilinçli olarak yoktur.',
         'Çocukların güvenliği için iletişim okulun ya da kursun kendi kanallarında kalır.',
-        'Bu sayfa kimseye kendiliğinden bir şey göndermez; ek çalışma karekodunu siz gösterirsiniz.'
+        'Bu sayfa kimseye kendiliğinden bir şey göndermez; ek çalışma karekodunu siz verirsiniz.'
       ] }
     ] },
     { kod: 'sss', ad: 'Sık sorulanlar', alt: 'Farkımız ve en çok sorulan sorular.', bolumler: [

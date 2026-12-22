@@ -841,10 +841,10 @@
           "hedef": "Sınıfı oluştur|Yeni sınıf"
         },
         {
-          "metin": "Karekodu tahtada gösterin; öğrenci okutup bağlantı gönderir.",
+          "metin": "Okulda karekodu yazdırıp verin; öğrenci evde okutur. Kursta ya da özel derste karekodu gösterebilirsiniz.",
           "ekran": "ogretmen",
           "param": "bakis",
-          "hedef": "Karekodu göster|Karekod ve duyuru"
+          "hedef": "Karekod ve duyuru"
         }
       ]
     },
@@ -910,13 +910,12 @@
         "ogretmen"
       ],
       "ana": true,
-      "baslik": "Kimden haber yok, bakayım",
+      "baslik": "Özeti gelmeyenlere bakmak",
       "esAnlam": [
         "haber yok",
         "özet gelmeyen",
         "sessiz",
-        "eksik",
-        "uyarı"
+        "eksik"
       ],
       "adimlar": [
         {
@@ -926,7 +925,33 @@
           "hedef": "Genel bakış"
         },
         {
-          "metin": "“Kimden haber yok?” kartı iki haftadır özet göndermeyenleri sayar."
+          "metin": "Genel bakışın en altındaki “Özeti gelmeyenler” kutusunu açın. Göndermek öğrencinin kararıdır.",
+          "ekran": "ogretmen",
+          "param": "bakis",
+          "hedef": "Özeti gelmeyenler"
+        }
+      ]
+    },
+    {
+      "kod": "ogr-adgizle",
+      "kime": [
+        "ogretmen"
+      ],
+      "ana": false,
+      "baslik": "Ekranı sınıfa yansıtacağım",
+      "esAnlam": [
+        "yansıt",
+        "tahta",
+        "projeksiyon",
+        "adları gizle",
+        "ad görünmesin"
+      ],
+      "adimlar": [
+        {
+          "metin": "Ekranı yansıtmadan önce öğrenci tablosundaki “Adları gizle”yi açın; adlar “Öğrenci 1, Öğrenci 2…” diye görünür.",
+          "ekran": "ogretmen",
+          "param": "bakis",
+          "hedef": "Adları gizle"
         }
       ]
     },
