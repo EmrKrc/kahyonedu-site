@@ -25,7 +25,7 @@
       ] },
       { ad: 'Bugün ekranı: sade görünüm', m: [
         'Sade görünümde Bugün ekranı yukarıdan aşağıya şöyle durur: kayıtlarının durumu, bugünün dersi, sırası gelen tekrar ve yanlışlar, sınava kalan gün, bugün ne yaptığın.',
-        'Öbür kartların hepsi en alttaki “Diğer kartlar”ın altındadır; dokununca açılır. Hiçbir kart silinmez.',
+        'Öbür kartların hepsi en alttaki “Diğer kartlar”ın altındadır; dokununca açılır. Hiçbir kart silinmez; yalnız yedek hatırlatmasının yerini en üstteki kayıt satırı tutar.',
         'Bütün kartları hep görmek istersen “Hepsini göster”e bas; Ayarlar › Görünüm’den de değiştirirsin. Bütün kartlar görünümünü kullanıyorsan ekranın olduğu gibi kalır.',
         'Sade görünümde sayacı bitirince tek bir kutu çıkar: kaç soru çözdüğünü yazarsın (boş bırakabilirsin), yarının ilk işine bakarsın, “Tamam” dersin; istemezsen “Atla”. Süren o anda yazılmıştır; soru kaydı aynı süreyi ikinci kez eklemez.',
         '“Yarının ilk işi” ertesi gün Bugün ekranında dersinin üstünde seni karşılar.'
@@ -194,7 +194,7 @@
       { ad: 'Yedek al ve geri yükle', m: [
         'Ayarlar › Verin › “Yedek al”a basınca bütün kayıtların tek bir dosya olarak iner.',
         'Dosyayı kaybetmeyeceğin bir yere koy: kendine gönder ya da bulut klasörüne at.',
-        'Sade Bugün ekranının en üstündeki satır kayıtlarının durumunu söyler. Cihazların bağlıysa: “Son eşitleme bugün.” ya da “Son eşitleme 3 gün önce.” (sırada bekliyorsa “İnternete bağlanınca yenilenir.” eklenir). Bağlı değilse: “Son yedeğin 3 gün önce. Dosyayı başka bir yerde de sakla.” ya da “Yedeğin yok. 1 dakikada al.” Eşitleme kendiliğinden yenilenmeyecek bir hâldeyse “Eşitleme durdu. Ayarlar › Cihazlarım’a bak.” yazar.',
+        'Sade Bugün ekranının en üstündeki satır kayıtlarının durumunu söyler. Cihazların bağlıysa: “Son eşitleme bugün.” ya da “Son eşitleme 3 gün önce.” (sırada bekliyorsa “İnternete bağlanınca yenilenir.” eklenir). Bağlı değilse: “Son yedeğin 3 gün önce. Dosyayı başka bir yerde de sakla.” ya da “Yedeğin yok. 1 dakikada al.” Yedeğin 14 günden eskiyse “Yenisini al.” yazar; yanındaki “Yedek al” düğmesiyle hemen alırsın. Eşitleme kendiliğinden yenilenmeyecek bir hâldeyse “Eşitleme durdu. Ayarlar › Cihazlarım’a bak.” yazar.',
         'Geri yüklemek için Ayarlar › Verin › “Yedekten geri yükle”ye basıp dosyayı seçersin.',
         'Cihazında kayıt varsa “Birleştir”i seç: buradaki kayıtların kalır, yedekte olup burada olmayanlar eklenir. Sonradan değiştirdiğin bir notun eski hâli de yedekteyse ikisi de kalır. Yanlışlıkla yüklersen “Geri al”a bas: yalnız yedekten gelenler çıkar, sonra yaptıkların durur.',
         'Birden fazla profil varsa yedek yalnız o anda açık olan profilin kayıtlarını kapsar; her profil kendi yedeğini almalıdır.',

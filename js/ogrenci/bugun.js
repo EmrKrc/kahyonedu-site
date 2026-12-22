@@ -688,21 +688,32 @@
      "İnternete bağlanınca yenilenir" yalnız eşitleme gerçekten sırada beklerken yazılır. Kaydı olmayan ve cihaz bağlamamış kişiye satır çıkmaz.
      Bütün kartlar görünümünde bu satır yoktur; oradaki yedek kartı aynen kalır. → {kod, metin, dugme?} | null */
   var ESIT_DURDU = ['kopuk', 'duraklat', 'buyuk', 'okunamadi', 'guvenlik', 'yeni-surum'], ESIT_SIRADA = ['bekliyor', 'cevrimdisi', 'cakisma'];
+  /* "esitleniyor" geçici bir durumdur: eşitleme açık ekranda birkaç saniyede bir dener ve her denemenin başında bu kodu yayar.
+     Satır o anda değişmez; son kesin kod (sonEsitKod) geçerli sayılır. Yoksa duraklatılmış cihazda satır "durdu" ile "gün önce" arasında gidip gelirdi. */
+  var sonEsitKod = null;
+  function esitKod(d) {
+    if (!d || !d.acik) { sonEsitKod = null; return d ? d.kod : null; }
+    if (d.kod !== 'esitleniyor') sonEsitKod = d.kod;
+    return sonEsitKod || d.kod;
+  }
   function kayitHal() {
-    var d = null, simdi = Date.now();
+    var d = null, simdi = Date.now(), kod;
     try { d = CM.esitle && CM.esitle.durum ? CM.esitle.durum() : null; } catch (e) { d = null; }
+    kod = esitKod(d);
     if (d && d.acik) {
-      if (ESIT_DURDU.indexOf(d.kod) >= 0) return { kod: 'durdu', metin: 'Eşitleme durdu. Ayarlar › Cihazlarım’a bak.', dugme: 'Cihazlarım’ı aç' };
+      if (ESIT_DURDU.indexOf(kod) >= 0) return { kod: 'durdu', metin: 'Eşitleme durdu. Ayarlar › Cihazlarım’a bak.', dugme: 'Cihazlarım’ı aç' };
       if (d.son > 0 && d.son <= simdi + 60000) {
         var gun = Math.floor((simdi - d.son) / 864e5);
         if (gun < 1) return { kod: 'esit', metin: 'Son eşitleme bugün.' };
-        return { kod: 'eski', metin: 'Son eşitleme ' + gun + ' gün önce.' + (ESIT_SIRADA.indexOf(d.kod) >= 0 ? ' İnternete bağlanınca yenilenir.' : '') };
+        return { kod: 'eski', metin: 'Son eşitleme ' + gun + ' gün önce.' + (ESIT_SIRADA.indexOf(kod) >= 0 ? ' İnternete bağlanınca yenilenir.' : '') };
       }
     }
     if (!profil().kurulum || !kayitVarMi()) return null;
     var son = V.ic('sonYedek'), sonGun = typeof son === 'string' && T.gecerli(son.slice(0, 10)) ? son.slice(0, 10) : null;
     if (sonGun) {
       var g = Math.max(0, T.gunFark(T.bugun(), sonGun));
+      // 14 gün ve daha eski yedek (Bütün kartlar'daki yedek kartının ve Ayarlar'daki özetin sınırı): yenisi istenir, düğme satırdadır.
+      if (g >= 14) return { kod: 'yedek-eski', metin: 'Son yedeğin ' + g + ' gün önce. Yenisini al.', dugme: 'Yedek al', yedek: true };
       return { kod: 'yedek', metin: 'Son yedeğin ' + (g === 0 ? 'bugün' : g === 1 ? 'dün' : g + ' gün önce') + '. Dosyayı başka bir yerde de sakla.' };
     }
     return { kod: 'yok', metin: 'Yedeğin yok. 1 dakikada al.', dugme: 'Yedek al', yedek: true };
@@ -940,7 +951,8 @@
     }
     kap.appendChild(kok);
     // Eşitleme durumu değişince (bağlandı, durdu, eşitlendi) yalnız kayıt satırı yenilenir; ekranın geri kalanına dokunulmaz.
-    var dinle = !tum && CM.olay ? CM.olay.dinle('esitle-durum', function () {
+    var dinle = !tum && CM.olay ? CM.olay.dinle('esitle-durum', function (d) {
+      if (d && d.kod === 'esitleniyor') return;          // geçici durum: satıra dokunulmaz (düğme ve üstündeki odak yerinde kalır)
       var eski = kok.querySelector('.b-kayit'), yeni = kayitSatiri();
       if (eski && yeni && eski.getAttribute('data-hal') === yeni.getAttribute('data-hal') && eski.textContent === yeni.textContent) return;
       if (eski && yeni) kok.replaceChild(yeni, eski); else if (eski) kok.removeChild(eski); else if (yeni) kok.insertBefore(yeni, sol);
