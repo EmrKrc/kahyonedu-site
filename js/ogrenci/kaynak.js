@@ -415,7 +415,7 @@
     K.denetle(false);
     var L = liste(), acik = L.filter(function (k) { return !k.bitti; }), bitmis = L.filter(function (k) { return k.bitti; });
     var ust = el('section', { class: 'kart', 'aria-label': 'Kaynak kitaplarım' }, ui.baslik('kitap', 'Kaynak kitaplarım'),
-      ui.neden('Çalıştığın kitabı ekle; ilerlemen kendiliğinden dolsun.', 'Test kaydı girerken kaynağı seçersen “34/80 test” gibi sayaç kendi ilerler. Liste yalnız bu cihazda durur.', { ad: 'Nasıl dolar?' }));
+      ui.neden('Çalıştığın kitabı ekle; ilerlemen kendiliğinden dolsun.', 'Test kaydı girerken kaynağı seçersen “34/80 test” gibi sayaç kendi ilerler. Liste yalnız senin cihazlarında durur.', { ad: 'Nasıl dolar?' }));
     if (!L.length) ust.appendChild(ui.bos({ simge: 'kitap', baslik: 'Henüz kaynak yok', metin: 'Örnek: “' + S.ornekDers() + ' soru bankası, 80 test”.', eylem: { ad: 'Kaynak ekle', tikla: K.ekle } }));
     else {
       if (acik.length) ust.appendChild(el('div', { class: 'yigin' }, acik.map(oge)));

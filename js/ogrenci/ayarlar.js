@@ -87,7 +87,7 @@
     }
     return el('section', { class: 'kart', id: 'bolum-okuma', 'aria-label': 'Okuma kolaylığı' },
       ui.baslik('kitap', 'Okuma kolaylığı', { tabindex: '-1' }),
-      el('p', { class: 'ikincil' }, 'Yazıyı okumayı kolaylaştıran seçenekler. Seçimlerin yalnız bu cihazda durur, istediğin an kapatırsın.'),
+      el('p', { class: 'ikincil' }, 'Yazıyı okumayı kolaylaştıran seçenekler. İstediğin an kapatırsın; bağlı cihazların varsa onlarda da aynı olur.'),
       satir('Daha geniş harf aralığı', 'Harfler ve sözcükler arasındaki boşluk artar.', a.harfGenis === true, function (v) { ayarKoy('harfGenis', v); }),
       satir('Daha geniş satır aralığı', 'Satırlar arası boşluk artar.', a.satirGenis === true, function (v) { ayarKoy('satirGenis', v); }),
       satir('Yüksek karşıtlık', 'Yazı ve zemin arasındaki fark artar (Görünüm › Tema › “Yüksek kontrast” ile aynıdır).', a.tema === 'kontrast', function (v) { ayarKoy('tema', v ? 'kontrast' : 'oto').then(function () { yenile(); }); }),
@@ -293,9 +293,11 @@
     }, function (e) { ui.bildir(trIleti(e, 'Dosya okunamadı.'), { tur: 'uyari' }); });
   }
   function hepsiniSil() {
+    /* Eşitleme açıksa sunucudaki kilitli kopya kalır ve bu cihazın anahtarı da silinir: bu bilgi "Ayrıntı"nın içinde değil, açıkta durur (profil silmedeki gibi). */
+    var ben = V.kisi && V.kisi.aktif ? V.kisi.aktif() : null, esitli = !!(V.kisi && V.kisi.esitliMi && V.kisi.esitliMi(ben ? ben.id : null));
     var p = ui.pencere({
       baslik: 'Tüm verimi sil',
-      icerik: [el('p', 'Bütün kayıtların bu cihazdan silinir. Yedek almadıysan geri getirilemez.'), CM.kayitKoru ? CM.kayitKoru.dosyaUyari() : null, ui.neden(null, el('div', el('p', 'Çalışma süreleri, testler, denemeler, konu işaretleri, notlar ve ayarlar silinir; başka yerde kopyası yoktur.'), el('p', 'Cihazlar arası eşitleme açıksa bu cihazda kapanır; sunucudaki kilitli kopya ve diğer cihazlar yerinde kalır (kopyayı da silmek için önce Eşitlemeyi kapat).'), el('p', 'Silinmeyenler: profil adın, şifren ve aldıysan şifre açma kodun kalır; onları silmek için Profiller kartından profili sil. Soru Panosu’na yazdıkların sunucuda kalır; önce oradan sil. Bu tarayıcıda veli ya da öğretmen ekranı kullanıldıysa oradaki kayıtlar da yerinde kalır; onlar kendi ekranlarından silinir.')), { ad: 'Ayrıntı' })],
+      icerik: [el('p', 'Bütün kayıtların bu cihazdan silinir; yedeğin ya da bağlı cihazın yoksa geri gelmez.'), CM.kayitKoru ? CM.kayitKoru.dosyaUyari() : null, esitli ? el('p', 'Sunucudaki kilitli kopya yerinde kalır. Onu da silmek istersen Vazgeç’e bas ve önce Ayarlar › Cihazlarım › “Bağlantıyı kapat”.') : null, ui.neden(null, el('div', el('p', 'Çalışma süreleri, testler, denemeler, konu işaretleri, notlar ve ayarlar silinir.'), esitli ? el('p', 'Eşitleme bu cihazda kapanır; bağlı diğer cihazlarındaki kayıtların yerinde kalır. Kilitli kopya 12 ay kullanılmazsa kendiliğinden silinir.') : null, el('p', 'Silinmeyenler: profil adın, şifren ve aldıysan şifre açma kodun kalır; onları silmek için Profiller kartından profili sil. Soru Panosu’na yazdıkların sunucuda kalır; kaldırılmasını istersen önce panodaki “Hak ihlali bildir”le ya da calisma@kahyon.com.tr adresinden yaz. Bu tarayıcıda veli ya da öğretmen ekranı kullanıldıysa oradaki kayıtlar da yerinde kalır; onlar kendi ekranlarından silinir.')), { ad: 'Ayrıntı' })],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Önce yedek al', tur: 'ikinci', tikla: function () { yedekAl(); return false; } }, { ad: 'Silmeye devam et', tur: 'tehlike', deger: 'devam' }]
     });
     p.bitti.then(function (v) {
@@ -421,7 +423,7 @@
       el('ul', { class: 'madde-liste' },
         m('Ücretsiz ve reklamsız. Hesap yok.'),
         m('Reklam ve üçüncü taraf izleme yok; öğrenciler birbirine mesaj atamaz.'),
-        m('Kayıtların bu cihazda durur. Hesap, okul, telefon, doğum tarihi gerekmez.', 'E-posta adresini yalnız bize yazarken, istersen, cevap için yazarsın.'),
+        m('Kayıtların bu cihazda durur. Hesap, okul, telefon, doğum tarihi gerekmez.', 'E-posta yalnız 18 yaşından büyüksen, bize yazarken cevap için sorulur; boş bırakabilirsin.'),
         m('Kayıtların, cihazlarını bağlamadıkça hiçbir yere gitmez. Kendiliğinden yalnız isimsiz bir sayım gider; kapatabilirsin. Pano, bildirim, Bize yaz ve eşitleme yalnız sen kullanırsan çalışır.', el('div', el('p', 'Masa yalnız kendi sitemizden ve sunucumuzdan bilgi okur: sınav, soru, duyuru, ilan, tanıtım sayıları.'), el('p', 'İsimsiz bir sayım gider: günde bir “bugün açıldı”, odak sırasında sessiz kütüphane sayacı. Ayarlar’dan kapatırsın.'), el('p', 'Cihazlarını bağlarsan kayıtların yalnız kilitli olarak gider. Bunun dışında yalnız tıkladığın dış bağlantılar ve onayladığın video oynatıcı vardır.'))),
         m('Bir kez açtıktan sonra çoğu bölüm internetsiz çalışır.'),
         m('Net hesabı sınavın kuralına göre yapılır; puan hesabı yapılmaz.', 'Puanı ÖSYM ve MEB, o sınava girenlerin sonuçlarına göre hesaplar.')),

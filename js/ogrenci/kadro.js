@@ -375,7 +375,7 @@
       var n = +v; return isFinite(n) && n > 0 && n <= 100 ? n : NaN;
     }
     var icerik = el('div', { class: 'yigin' },
-      el('p', 'Bilgilerin yalnız bu cihazda durur; İlanlar ekranıyla ortaktır, hiçbir yere gönderilmez.'),
+      el('p', 'Bilgilerin yalnız senin cihazlarında durur; İlanlar ekranıyla ortaktır, hiçbir paylaşıma girmez.'),
       ui.alan('Öğrenim düzeyi', seviye),
       el('div', { class: 'form-izgara' }, ui.alan('Ortaöğretim puanı (P94)', p94), ui.alan('Ön lisans puanı (P93)', p93), ui.alan('Lisans puanı (P3)', p3)),
       ui.alan('Bölüm ya da program (isteğe bağlı)', bolum, { ipucu: 'Yalnız kadronun nitelik metninde aranır; emin olunamazsa “Kararsız” denir.' }),
@@ -497,7 +497,7 @@
         ui.baslik('kisi', 'Kadroları sana göre ayıralım'),
         el('p', 'Düzeyini, puanını ve illerini bir kez gir; her kadro için uyup uymadığını yazarız.'),
         el('div', { class: 'dugmeler' }, ui.dugme('Bilgilerimi gir', { tur: 'ana', simge: 'kisi', tikla: profilFormu })),
-        el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Bilgilerin yalnız bu cihazda durur.'))));
+        el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Bilgilerin yalnız senin cihazlarında durur.'))));
     } else {
       var kutucuk = function (n, ad, kod, renk) {
         return el('button', { type: 'button', class: 'il-sayi il-sayi-' + renk, 'aria-pressed': suz.sonuc === kod ? 'true' : 'false', 'aria-label': n + ' kadro: ' + ad + '. Listeyi buna göre süz.',

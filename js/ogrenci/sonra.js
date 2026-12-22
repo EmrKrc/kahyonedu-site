@@ -25,7 +25,7 @@
     else if (CM.ekran.var('takvim')) satirlar.push(ui.satir({ simge: 'takvim', baslik: 'Sınav takvimi', alt: 'Sonuç tarihi açıklandıysa burada yazar', tikla: function () { CM.ekran.git('takvim'); } }));
     if (kpss && CM.ekran.var('ilan')) {
       satirlar.push(ui.satir({ simge: 'ilan', baslik: 'Kamu ilanları', alt: 'Kurumların kendi ilanları; şartlarına göre ayrılır', tikla: function () { CM.ekran.git('ilan'); } }));
-      satirlar.push(ui.satir({ simge: 'kisi', baslik: 'İlan profilim', alt: 'Öğrenim, puan ve il tercihin; yalnız bu cihazda durur', tikla: function () { CM.ekran.git('ilan', 'profil'); } }));
+      satirlar.push(ui.satir({ simge: 'kisi', baslik: 'İlan profilim', alt: 'Öğrenim, puan ve il tercihin; yalnız senin cihazlarında durur', tikla: function () { CM.ekran.git('ilan', 'profil'); } }));
     }
     var kil = P.kaynaklar && typeof P.kaynaklar.kilavuz === 'string' && /^https:\/\//.test(P.kaynaklar.kilavuz) ? P.kaynaklar.kilavuz : null;
     var kart = el('section', { class: 'kart', 'aria-label': 'Sınavdan sonra' },

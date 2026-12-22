@@ -207,7 +207,7 @@
     return ui.akordeon('Bu araç nereden geliyor?', [
       el('p', 'Altı ilgi alanı (RIASEC), ABD Çalışma Bakanlığı’nın O*NET Mini Interest Profiler’ından esinlenir.'),
       el('p', 'Maddeler sade Türkçeyle yeniden yazılmıştır; resmî bir ölçek ya da çeviri değildir.'),
-      el('p', { class: 'ikincil' }, 'Sonuç bu cihazda durur; yalnız sen özet bağlantısı hazırlarsan o özete girer.')
+      el('p', { class: 'ikincil' }, 'Sonuç senin cihazlarında durur; yalnız sen özet bağlantısı hazırlarsan o özete girer.')
     ]);
   }
 
@@ -215,7 +215,7 @@
     var k = el('section', { class: 'kart gu-kart' }, ui.baslik('goz', 'Kimler görür?'));
     k.appendChild(ui.neden('Sen göndermedikçe kimse görmez.', (kapali()
       ? 'Paylaş ekranında güçlü yanların ve ilgi alanların kapalı başlar; istersen açarsın. Okul rehber öğretmenine de “Öğretmenime” bağlantısıyla gönderebilirsin.'
-      : 'İstersen velinle, öğretmeninle ya da okul rehber öğretmeninle paylaşabilirsin. Paylaş ekranında bu bölümleri açık ya da kapalı bırakırsın; varsayılan olarak açıktır.') + ' Özet, senin hazırladığın bağlantıyla gider; sunucuya gitmez. Çalışma notların özete girmez; “Takıldım” notu, destek notu ve Pazar cevapları yalnız sen açarsan gider.', { ad: 'Ayrıntı' }));
+      : 'İstersen velinle, öğretmeninle ya da okul rehber öğretmeninle paylaşabilirsin. Paylaş ekranında bu bölümleri açık ya da kapalı bırakırsın; varsayılan olarak açıktır.') + ' Özet, senin hazırladığın bağlantıyla gider; bizim sunucumuza gitmez. Çalışma notların özete girmez; “Takıldım” notu, destek notu ve Pazar cevapları yalnız sen açarsan gider.', { ad: 'Ayrıntı' }));
     k.appendChild(el('div', { class: 'dugmeler' },
       ui.dugme('Velime paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'veli'); } }),
       ui.dugme('Öğretmenime paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'ogretmen'); } })));
@@ -242,7 +242,7 @@
     k.appendChild(el('div', { class: 'dugmeler' },
       i > 0 ? ui.dugme('Geri', { tur: 'sade', simge: 'oksol', tikla: function () { durum.adim = i - 1; yenile(); } }) : null,
       ui.dugme('Bırak', { tur: 'sade', tikla: function () { durum = { mod: 'ana', adim: 0, cev: [] }; yenile(); } })));
-    k.appendChild(el('p', { class: 'ikincil' }, 'Doğru ya da yanlış cevap yok. Cevapların bu cihazda kalır.'));
+    k.appendChild(el('p', { class: 'ikincil' }, 'Doğru ya da yanlış cevap yok. Cevapların yalnız senin cihazlarında durur.'));
     kap.appendChild(k);
   }
   function cevapla(d) {

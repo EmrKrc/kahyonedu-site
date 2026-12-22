@@ -1,6 +1,6 @@
 /* Kahyon Çalışma Masası · "Bize yaz" penceresi (soru, öneri, sorun tek yerde; 13.12).
    Gönder düğmesi mesajı masa sunucusuna iletir (IP kaydedilmez, 180 gün sonra silinir); e-posta uygulamasında açma (mailto) yedek yol olarak durur. Önce masanın içinde ne gideceği gösterilir;
-   her teknik satırı öğrenci tek tek çıkarabilir. Kayıt, not, sınav sonucu, ad, okul, tam tarayıcı kimliği HİÇ eklenmez.
+   teknik bilginin tamamı tek kutuyla eklenir ya da çıkarılır. Kayıt, not, sınav sonucu, ad, okul, tam tarayıcı kimliği HİÇ eklenmez.
    Başka dosyaya bağlı değildir (ayrı sayfalarda da çalışır). CM.sorun.ac({ekran, kucuk}) · CM.sorun.SOZ = yanıt sözü. */
 (function () {
   'use strict';
@@ -83,20 +83,23 @@
     ];
   }
 
-  /* 18 yaşından küçükten ve yaşını belirtmeyenden e-posta istenmez (22.12). → 'yetiskin' | 'kucuk' | 'belirsiz' (masa kurulu, yaş yazılmamış) | 'sayfa' (masa kurulu değil: kim olduğu bilinmez) */
+  /* 18 yaşından küçükten ve yaşı bilinmeyenden e-posta istenmez (22.12). → 'yetiskin' | 'kucuk' | 'belirsiz'
+     Yaş yalnız masanın içinde okunur. Tanıtımda ve "Nasıl kullanılır?" sayfasında (CM.ekran yok) kimin yazdığı bilinmez → 'belirsiz': orada da e-posta sorulmaz (23.12).
+     Veli ve öğretmen ekranları kucuk:false verir. */
   function yasHali(o) {
     if (o.kucuk === false) return 'yetiskin';
     var p = null;
     try { p = CM.ekran && CM.ekran.var && CM.veri && CM.veri.al ? CM.veri.al('profil', null) : null; } catch (e) { p = null; }
     if (p && p.on8Alti === true) return 'kucuk';
     if (p && p.on8Alti === false) return 'yetiskin';
-    return o.kucuk === true || (p && (p.kurulum || p.program)) ? 'belirsiz' : 'sayfa';
+    return 'belirsiz';
   }
   var acik = null;
   function ac(o) {
     o = o || {};
     if (acik) return acik;
-    var yas = yasHali(o), epostaVar = yas === 'yetiskin' || yas === 'sayfa';
+    var yas = yasHali(o), epostaVar = yas === 'yetiskin';
+    var CEVAP = yas === 'kucuk' ? 'Cevap istersen velin ' + ADR + ' adresine yazabilir.' : 'Cevap istersen ' + ADR + ' adresine e-postayla yaz; 18 yaşından küçüksen velin yazsın.';   // e-posta alanı olmayanlara
     var onceki = document.activeElement, tur = o.tur || 'soru', S = satirlar(o), secili = {};
     function sorunMu() { return tur !== 'soru' && tur !== 'oneri'; }
     S.forEach(function (x) { secili[x.kod] = sorunMu(); });
@@ -116,7 +119,7 @@
     function konu() { return 'Masadayım · ' + (tur === 'soru' ? 'Soru' : tur === 'oneri' ? 'Öneri' : 'Sorun bildirimi') + (sorunMu() && secili.surum ? ' · ' + (CM.SURUM || '') : ''); }
     function govde() {
       var L = ['Konu: ' + turAd(), '', metin.value.trim().slice(0, 800), ''], k = sorunMu() ? S.filter(function (x) { return secili[x.kod]; }) : [];
-      if (k.length) { L.push('—', 'Cihaz bilgisi (kendi seçtiklerim):'); k.forEach(function (x) { L.push(x.et + ': ' + x.deger); }); }
+      if (k.length) { L.push('—', 'Cihaz bilgisi:'); k.forEach(function (x) { L.push(x.et + ': ' + x.deger); }); }
       return L.join('\n');
     }
     function guncelle() {
@@ -149,7 +152,7 @@
       el('li', null, 'Masayı kayıtlarını girdiğin cihazda ve aynı tarayıcıda aç. Başka bir tarayıcıda, gizli sekmede ya da ana ekrana eklenmiş uygulamada kayıtların görünmeyebilir; ana ekrandaki uygulama tarayıcıdan ayrı bir kayıt alanı kullanabilir.'),
       el('li', null, 'Birden çok profil varsa profil seçiciden diğer profillere de bak.'),
       el('li', null, 'Daha önce “Yedek al” ile bir dosya indirdiysen (adı masadayim-yedek- ya da eski adıyla kahyon-calisma-masasi-yedek- ile başlar): Ayarlar › Verin › “Yedekten geri yükle”ye bas ve o dosyayı seç.'),
-      el('li', null, 'Yedek dosyan yoksa kayıtları biz de geri getiremeyiz; kayıtların bizde değil, yalnız cihazında durur.')));
+      el('li', null, 'Yedek dosyan ve bağlı başka cihazın yoksa kayıtları biz de geri getiremeyiz; kayıtların bizde değil, senin cihazında durur.')));
     if (ayarDugme) yedekPanel.appendChild(el('div', { class: 'dugmeler' }, ayarDugme));
     yedekPanel.appendChild(el('p', { class: 'sb-not' }, 'Yedek dosyası e-postaya kendiliğinden eklenmez. Dosyayı bize göndermek istersen yalnız sen karar verirsin; 18 yaşından küçüksen velinle birlikte karar ver. Çoğu zaman geri yükleme için bize göndermen gerekmez.'));
 
@@ -178,7 +181,7 @@
       var m = metin.value.trim(), e = epostaVar ? eposta.value.trim() : '';
       if (m.length < 3) { durum.textContent = 'Önce birkaç kelime yaz.'; try { metin.focus(); } catch (x) { /* yok say */ } return; }
       if (e && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { durum.textContent = 'E-posta adresi doğru görünmüyor; boş da bırakabilirsin.'; try { eposta.focus(); } catch (x) { /* yok say */ } return; }
-      if (yas === 'kucuk' && (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(m) || /(?:\d[\s().-]?){10,}/.test(m))) { durum.textContent = 'Mesajına telefon ya da e-posta yazma. Cevap istersen velin ' + ADR + ' adresine yazabilir.'; try { metin.focus(); } catch (x) { /* yok say */ } return; }
+      if (yas !== 'yetiskin' && (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(m) || /(?:\d[\s().-]?){10,}/.test(m))) { durum.textContent = 'Mesajına telefon ya da e-posta yazma. ' + CEVAP; try { metin.focus(); } catch (x) { /* yok say */ } return; }
       var k = sorunMu() ? S.filter(function (x) { return secili[x.kod]; }).map(function (x) { return x.et + ': ' + x.deger; }).join('\n') : '';
       gonderiliyor = true; yolla.disabled = true; yolla.textContent = 'Gönderiliyor…'; durum.textContent = '';
       var bitti = false, zaman = setTimeout(function () { if (!bitti) hata(); }, 15000);
@@ -194,7 +197,7 @@
           bitti = true;
           var g = dlg.querySelector('.pencere-govde'); while (g.firstChild) g.removeChild(g.firstChild);
           g.appendChild(el('div', { class: 'sb-tamam' }, el('p', { class: 'sb-tamam-baslik' }, 'Mesajın bize ulaştı.'),
-            el('p', null, e ? 'Ekibimiz en geç üç iş günü içinde ' + e + ' adresine cevap verir.' : 'Ekibimiz okuyacak. ' + (yas === 'kucuk' ? 'Cevap istersen velin ' + ADR + ' adresine yazabilir.' : yas === 'belirsiz' ? 'Cevap istersen ' + ADR + ' adresine e-postayla yaz; 18 yaşından küçüksen velin yazsın.' : 'Cevap istersen bir dahaki sefere e-posta adresini de yaz.'))));
+            el('p', null, e ? 'Ekibimiz en geç üç iş günü içinde ' + e + ' adresine cevap verir.' : 'Ekibimiz okuyacak. ' + (epostaVar ? 'Cevap istersen bir dahaki sefere e-posta adresini de yaz.' : CEVAP))));
           var alt = dlg.querySelector('.pencere-alt'); while (alt.firstChild) alt.removeChild(alt.firstChild);
           var tm = el('button', { type: 'button', class: 'dugme ana' }, 'Tamam'); tm.addEventListener('click', function () { kapat(); }); alt.appendChild(tm);
           try { tm.focus(); } catch (x) { /* yok say */ }
@@ -208,10 +211,9 @@
         turKap, yedekPanel,
         el('div', { class: 'alan' }, etiket, metin,
           el('small', { class: 'alan-ipucu' }, 'Adını, okulunu ya da telefonunu yazman gerekmez.')),
-        epostaVar ? el('div', { class: 'alan' }, el('label', { class: 'alan-etiket', for: uid + 'e' }, 'Cevap almak istersen e-postan (isteğe bağlı)'), eposta,
-          yas === 'sayfa' ? el('small', { class: 'alan-ipucu' }, '18 yaşından küçüksen burayı boş bırak; cevap istersen velin bize yazsın.') : null)
+        epostaVar ? el('div', { class: 'alan' }, el('label', { class: 'alan-etiket', for: uid + 'e' }, 'Cevap almak istersen e-postan (isteğe bağlı)'), eposta)
           : el('p', { class: 'sb-not' }, yas === 'kucuk' ? 'Senden e-posta istemiyoruz. Cevap istersen velin kendi e-postasından ' + ADR + ' adresine yazabilir.'
-            : 'Yaşını belirtmediğin için burada e-posta sormuyoruz. Cevap istersen ' + ADR + ' adresine e-postayla yaz; 18 yaşından küçüksen velin yazsın.'),
+            : 'Burada e-posta sormuyoruz. ' + CEVAP),
         tekKap,
         durum,
         (baskaYol = el('details', { class: 'sb-detay' }, el('summary', null, 'Başka yolla gönder (e-posta, ekran görüntüsü)'),

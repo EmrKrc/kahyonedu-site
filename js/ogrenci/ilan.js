@@ -544,7 +544,7 @@
         el('div', { class: 'dugmeler' },
           ui.dugme('Profilimi gir', { tur: 'ana', simge: 'kisi', tikla: function () { CM.ekran.git('ilan', 'profil'); } }),
           ui.dugme('Özgeçmişimden doldur', { tur: 'ikinci', simge: 'belge', tikla: function () { CM.ekran.git('ilan', 'profil-ozgecmis'); } })),
-        el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Bilgilerin yalnız bu cihazda durur; hiçbir paylaşıma girmez.'))), tazeKutu);
+        el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Bilgilerin yalnız senin cihazlarında durur; hiçbir paylaşıma girmez.'))), tazeKutu);
     } else {
       var say = {}; gorunur.forEach(function (i) { var s = D[i.id].sinif; say[s] = (say[s] || 0) + 1; });
       var adaylar = gorunur.filter(function (i) { return D[i.id].sinif === 'aday'; }).sort(function (a, b) { return a.basvuru.bit < b.basvuru.bit ? -1 : 1; });

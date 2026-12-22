@@ -71,7 +71,7 @@
     var L = ['Haftalık karne · ' + aralikYaz(o), 'Çalışma: ' + T.dkYaz(o.dk) + ', ' + o.gun + ' gün', 'Çözülen soru: ' + o.soru + (o.test ? ' (' + o.test + ' test)' : ''), 'Çalıştığı ya da tekrar ettiği konu: ' + o.konu];
     if (o.kapananYanlis) L.push('Yanlış defterinde kapanan soru: ' + o.kapananYanlis);
     if (o.biten.length) L.push('Biten kaynak: ' + o.biten.length);
-    L.push('Gelecek hafta için: ' + (o.oneriGenel || o.oneri), '(Masadayım · kayıtlar yalnız öğrencinin cihazında durur)');
+    L.push('Gelecek hafta için: ' + (o.oneriGenel || o.oneri), '(Masadayım · kayıtlar öğrencinin kendi cihazında durur)');
     return L.join('\n');
   };
   function paylas(o) {

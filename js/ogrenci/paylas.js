@@ -118,7 +118,7 @@
     if (p.on8Alti !== true) {
       kart.appendChild(adimBasligi(0, 0, '18 yaşından küçük müsün?'));
       kart.appendChild(el('p', 'Küçüksen paylaşmadan önce bir adım daha gösteririz.'));
-      kart.appendChild(el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Yanıtın yalnız bu cihazda kalır; Ayarlar’dan değiştirebilirsin.')));
+      kart.appendChild(el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Yanıtın yalnız senin cihazlarında durur; Ayarlar’dan değiştirebilirsin.')));
       function sec(v) { V.degistir('profil', function (x) { x.on8Alti = v; }, {}).then(function () { akis.satirlar = baslangicSatirlari(akis.kime); adimGit(v ? 'once' : 'satir'); }); }
       kart.appendChild(el('div', { class: 'dugmeler' },
         ui.dugme('Evet, küçüğüm', { tur: 'ikinci', tikla: function () { sec(true); } }),
@@ -254,7 +254,7 @@
       iletimKutu(),
       CM.ozetCiz.paylasKutu({ baglanti: akis.baglanti, siz: false, alici: akis.kime, baslik: 'Masadayım · haftalık özet', metin: 'Bu haftaki çalışma özetim:' }),
       ui.neden('Bu bağlantı şu anki özetindir; kendiliğinden güncellenmez.', (veli ? '' : 'Kursta ya da özel derste karekodu gösterebilirsin. ') +
-        'Uygulama kimseye bir şey göndermez; bağlantıyı sen iletirsin. Özet, adresin # işaretinden sonraki parçasında durur ve sunucuya gitmez. Yeni hafta için yeni bağlantı hazırlarsın.', { ad: 'Bağlantı nereye gider?' }),
+        'Uygulama kimseye bir şey göndermez; bağlantıyı sen iletirsin. Özet, adresin # işaretinden sonraki parçasında durur ve bizim sunucumuza gitmez; bağlantıyı ilettiğin uygulama tamamını taşır. Yeni hafta için yeni bağlantı hazırlarsın.', { ad: 'Bağlantı nereye gider?' }),
       el('div', { class: 'dugmeler' },
         ui.dugme('Bitti', { tur: 'ikinci', tikla: bitir }),
         ui.dugme('Önizlemeye dön', { tur: 'sade', tikla: function () { akis.baglanti = null; adimGit('onizleme'); } })));

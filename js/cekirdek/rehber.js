@@ -191,7 +191,7 @@
       },
       ayarlar: {
         ne: 'Profilini, görünümü, yedeğini ve gizlilik seçeneklerini buradan yönetirsin. İstersen “Cihazlarım” ile telefonunu, tabletini ve bilgisayarını bağlarsın.',
-        neden: 'Masa senin cihazında çalışır; ayarların da yalnız bu cihazda durur.',
+        neden: 'Masa senin cihazında çalışır; neyin açık, neyin kapalı olacağına buradan sen karar verirsin.',
         nasil: 'Sınavını, hedefini ve görünümü buradan değiştir.',
         baglanti: 'Veli ve öğretmen bağlantıları ayrı sayfalara götürür. Onlar senin kayıtlarına bu yolla erişemez.'
       },
