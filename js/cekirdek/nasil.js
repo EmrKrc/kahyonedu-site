@@ -13,7 +13,7 @@
         'Her adımı atlayabilirsin. Hepsini sonradan Ayarlar’dan değiştirirsin.',
         'Masana bir ad yazarsın; gerçek adın olması gerekmez, takma ad olur. Okulun, telefonun ve doğum tarihin sorulmaz; e-posta yalnız bize yazarken, istersen yazılır. Hesap açman gerekmez.',
         'Telefonda alttaki çubuktan, bilgisayarda soldaki menüden ekranlar arasında gezersin. Telefonda diğer ekranlar “Daha” altındadır.',
-        'Sade menüde “Daha”nın üstünde bir arama kutusu ve “Sık kullandıkların” durur: paylaşım, temel ekranlar, sabitlediklerin ve en çok açtıkların. Çok açtığın ekran üste kısa yol olarak gelir; “Tüm ekranlar”daki yeri değişmez. Sınavınla ilgisi olmayan kutu “Tüm ekranlar”ın en altında kapalı durur; hiçbiri silinmez. Hangi ekranı kaç kez açtığın yalnız bu cihazda durur.',
+        'Sade menüde “Daha”nın üstünde bir arama kutusu ve “Sık kullandıkların” durur: paylaşım, temel ekranlar, sabitlediklerin ve en çok açtıkların. Çok açtığın ekran üste kısa yol olarak gelir; “Tüm ekranlar”daki yeri değişmez. Arama alt çubuktaki ekranları da bulur; “veli”, “öğretmen” ya da “özet” yazınca paylaşım kutusu çıkar. KPSS dışında bir sınava hazırlanıyorsan Kamu ilanları, Merkezi atama ve KPSS sık sorulan sorular “Tüm ekranlar”ın en altındaki kapalı kutuda durur; hiçbiri silinmez. Hangi ekranı kaç kez açtığın yalnız bu cihazda durur.',
         'Daha › Masayı tanı: sınavına göre en çok işine yarayan ekranlar, her ekranın ne işe yaradığı ve masanın bağlandığı adresler. Tanıtımı oradan yeniden açarsın.',
         'Takılırsan Daha › Kılavuz ya da her ekran başlığındaki “?”: ne yapmak istediğini seçersin, masa adım adım gösterir.'
       ] },
@@ -32,7 +32,7 @@
       ] },
       { ad: 'Süre, test ve deneme kaydı', m: [
         'Süre: Bugün ekranında sayacı başlatırsın ya da çalıştığın süreyi sonradan elle eklersin.',
-        'Test: Testler ekranında dersi seçip doğru ve yanlış sayını yazar, “Kaydet”e basarsın; son seçtiğin ders hatırlanır. Konu, boş sayısı, süre, gün ve kaynak “Ayrıntı ekle”nin altındadır; bu alanları daha önce kullandıysan form açık gelir. Yanlışlarını yanlış defterine alabilirsin.',
+        'Test: Testler ekranında dersi seçip doğru ve yanlış sayını yazar, “Kaydet”e basarsın; kısa formda son seçtiğin ders hatırlanır. Konu, boş sayısı, süre, gün ve kaynak “Ayrıntı ekle”nin altındadır; bu alanları daha önce kullandıysan form açık gelir ve dersi her seferinde kendin seçersin. Çalışma bitince çıkan kutudan yazdığın sorular listede “Çalışma sonu” diye görünür. Yanlışlarını yanlış defterine alabilirsin.',
         'Deneme: Denemeler ekranında her test için doğru, yanlış ve boş sayını girersin; netin kendiliğinden hesaplanır.',
         'Yanlış girdiğin kaydı düzeltebilir ya da silebilirsin.'
       ] },

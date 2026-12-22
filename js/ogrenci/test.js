@@ -14,7 +14,7 @@
 
   var NEDEN = [['bilgi', 'Bilgi eksiği'], ['kavram', 'Kavram karıştı'], ['islem', 'İşlem hatası'], ['dikkat', 'Dikkat / okuma'], ['sure', 'Süre yetmedi'], ['tahmin', 'Tahmin']];
   var NEDEN_ACIKLAMA = { bilgi: 'Konuyu bilmiyordum ya da eksik biliyordum', dikkat: 'Biliyordum; soruyu yanlış okudum ya da yanlış işaretledim', sure: 'Yetişmedi ya da aceleye geldi', islem: 'Yol doğruydu, işlemde hata yaptım', kavram: 'İki kavramı ya da kuralı birbirine karıştırdım', tahmin: 'Bilmeden işaretledim; doğru çıksa bile öğrenmiş sayılmam' };
-  var IC_KAYNAK = ['Tekrar testi', 'Kahyon alıştırma soruları'];
+  var IC_KAYNAK = ['Tekrar testi', 'Kahyon alıştırma soruları', 'Çalışma sonu'];      // 'Çalışma sonu': çalışma bitince çıkan kutudan yazılan kayıt (odak.js · bittiKutu)
   /* Nedene göre sonraki adım: yazilar/yanlisin-sana-ne-soyluyor sayfasındaki cümlelerle aynıdır; biri değişirse öbürü de değişir. */
   var NEDEN_ADIM = { bilgi: 'Konuya dön; konuyu yeniden çalış.', kavram: 'İki kavramı yan yana yaz, farkını kendi cümlenle anlat.', islem: 'Soruyu yeniden, yavaş ve adım adım çöz.', dikkat: 'Soru kökünü altını çizerek yeniden oku; “değildir” gibi sözcüklere bak.', sure: 'Süre tutarak benzer soruları çözmeyi dene.', tahmin: 'Doğru çıksa da öğrenilmiş sayma; tekrar listesine ekle.' };
   takip.nedenAdim = function (k) { return NEDEN_ADIM[k] || ''; };
@@ -325,7 +325,8 @@
     return testler().some(function (t) { return t && IC_KAYNAK.indexOf(t.kaynak) < 0 && (t.konu || +t.b > 0 || +t.dk > 0 || t.kaynak); }) ||
       yanlislar().some(function (x) { return x && (x.tahminTest || x.eminTest); });
   }
-  /* Son ders hatırlanır: bu oturumda seçilen (taslak), yoksa son test kaydının dersi (ders hâlâ listedeyse). */
+  /* Son ders hatırlanır: bu oturumda seçilen (taslak), yoksa son test kaydının dersi (ders hâlâ listedeyse).
+     Son kayıttan okuma yalnız kısa formdadır: ayrıntılı formu kullanan kişide ders alanı eskisi gibi boş gelir (fark etmeden yanlış derse kayıt olmasın). */
   function sonDers() {
     var L = testler(), i, d;
     for (i = L.length - 1; i >= 0; i--) { d = L[i] && L[i].ders; if (d) return S.dersler().some(function (x) { return x.kod === d; }) ? d : ''; }
@@ -334,8 +335,8 @@
   function testForm(k, s) {
     s = s || {};
     var bugun = T.bugun(), yeni = !k;
-    k = k || { ders: taslak.ders || sonDers(), konu: taslak.konu, kaynak: taslak.kaynak, tarih: bugun };
-    var kisa = yeni && !k.konu && !ayrintiKullanir();
+    var kisa = yeni && !taslak.konu && !ayrintiKullanir();
+    k = k || { ders: taslak.ders || (kisa ? sonDers() : ''), konu: taslak.konu, kaynak: taslak.kaynak, tarih: bugun };
     var kitapKutu = null;
     var ders = takip.dersSecim({ secili: k.ders || '', bosAd: 'Ders seç', degisti: function (v) { konu.dersDegisti(v); if (kitapKutu) kitapKutu.yenile(); if (yeni) { taslak.ders = v; taslak.konu = ''; } sureGuncelle(); kuralGuncelle(); } });
     var konu = konuSecim(k.ders || '', k.konu || '');
@@ -389,7 +390,7 @@
     var ayrintiDugme = kisa ? ui.dugme('Ayrıntı ekle', { tur: 'sade', simge: 'arti', sinif: 'tk-ayrinti-dugme', etiket: 'Ayrıntı ekle: konu, boş, süre, gün, kaynak', tikla: function () {
       kisa = false; AY.forEach(function (x) { x.hidden = false; }); oge.classList.remove('tk-kisa');
       if (ayrintiDugme.parentNode) ayrintiDugme.parentNode.removeChild(ayrintiDugme);
-      try { konu.querySelector('select').focus(); } catch (e) { /* yok say */ }
+      try { if (ders.value) konu.querySelector('select').focus(); else ders.focus(); } catch (e) { /* yok say */ }      // ders seçilmediyse konu kutusu kapalıdır: odak derse gider
     } }) : null;
     if (kisa) AY.forEach(function (x) { x.hidden = true; });
     oge = el('div', { class: 'yigin' + (kisa ? ' tk-kisa' : '') },
@@ -412,7 +413,7 @@
         var v = dyb.al(), iso = tarih.value, dk = Math.round(+sure.value) || 0;
         hata.textContent = '';
         if (!ders.value) { hata.textContent = 'Önce dersi seç.'; ders.focus(); return null; }
-        if (v.d + v.y + v.b <= 0) { hata.textContent = 'Doğru, yanlış ya da boş sayısından en az birini gir.'; dyb.odak(); return null; }
+        if (v.d + v.y + v.b <= 0) { hata.textContent = kisa ? 'Doğru ya da yanlış sayını gir.' : 'Doğru, yanlış ya da boş sayısından en az birini gir.'; dyb.odak(); return null; }
         if (!T.gecerli(iso) || iso > bugun) { hata.textContent = 'Gün bugün ya da geçmiş bir gün olmalı.'; tarih.focus(); return null; }
         if (dk < 0 || dk > 600) { hata.textContent = 'Süre 0 ile 600 dakika arasında olmalı.'; sure.focus(); return null; }
         var th = tahmin ? Math.round(+tahmin.value) || 0 : 0;

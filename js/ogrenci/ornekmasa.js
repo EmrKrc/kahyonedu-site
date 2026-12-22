@@ -4,6 +4,26 @@
 (function () {
   'use strict';
   var CM = window.CM, V = CM.veri, S = CM.sinav, ui = CM.ui, el = ui.el, T = ui.tarih;
+  /* Deneme sonucu, gerçek deneme formunun girdiği birimlerle yazılır (deneme.js · yapi ile aynı kural): testin bütün derslerinin soru sayısı
+     biliniyorsa ders ders (YKS'de Fen = Fizik, Kimya, Biyoloji), bilinmiyorsa test düzeyinde. Test koduyla yazılan "Fen" kaydını masa tanımaz:
+     Hedef ekranı "deneme kaydı yok" derdi. → [{kod, soru}] */
+  function denemeBirimleri(a) {
+    var B = [];
+    (a.oturumlar || []).forEach(function (o) {
+      (o.testler || []).forEach(function (t) {
+        var L = (t.dersler || []).filter(function (d) { return d && d.kod; }), ts = typeof t.soru === 'number' && isFinite(t.soru) ? t.soru : null;
+        var sor = L.map(function (d) {
+          if (typeof d.soru === 'number' && isFinite(d.soru)) return d.soru;
+          if (typeof d.yuzde === 'number' && isFinite(d.yuzde) && ts != null) { var x = ts * d.yuzde / 100; return Math.abs(x - Math.round(x)) < 1e-9 ? Math.round(x) : null; }
+          return null;
+        });
+        var top = sor.reduce(function (x, y) { return x + (y || 0); }, 0);
+        if (L.length > 1 && sor.every(function (x) { return x != null; }) && (ts == null || top === ts)) L.forEach(function (d, i) { B.push({ kod: d.kod, soru: sor[i] }); });
+        else B.push({ kod: L.length === 1 ? L[0].kod : t.kod, soru: ts != null ? ts : (L.length === 1 ? sor[0] : null) });
+      });
+    });
+    return B;
+  }
   function doldur() {
     var b = T.bugun(), yks = CM.ornekKip === 'yks', lgs = CM.ornekKip === 'lgs', GUN = 45, i;
     function g(n) { return T.ekle(b, -n); }
@@ -27,7 +47,7 @@
       }
       D.forEach(function (d, j) { K[d.kod].slice(0, 7 - (j % 3)).forEach(function (k, n) { var cal = 3 + n * 3 + j; konular[k.id] = { d: n % 3 === 2 ? 2 : 1, b: n % 4, son: g(cal), sonraki: n < 2 && j < 2 ? b : g(cal - 9 - n * 4) }; }); });
       [38, 24, 10, 3].forEach(function (n, j) {
-        var sonuc = {}; a.testler.forEach(function (t, q) { if (!t.soru) return; var dg = Math.round(t.soru * (.48 + .06 * j + (q % 2 ? .03 : 0))), yn = Math.round((t.soru - dg) * .6); sonuc[t.kod] = { d: dg, y: yn, b: t.soru - dg - yn }; });
+        var sonuc = {}; denemeBirimleri(a).forEach(function (t, q) { if (!t.soru) return; var dg = Math.round(t.soru * (.48 + .06 * j + (q % 2 ? .03 : 0))), yn = Math.round((t.soru - dg) * .6); sonuc[t.kod] = { d: dg, y: yn, b: t.soru - dg - yn }; });
         denemeler.push({ id: 'od' + n, tarih: g(n), ad: (j + 1) + '. deneme', oturum: a.oturumlar.length > 1 ? 'tum' : a.oturumlar[0].kod, sonuc: sonuc, not: '', program: profil.program, kural: a.kural });
       });
       for (i = 1; i <= 6; i++) plan[i] = [{ ders: D[i % D.length].kod, dk: lgs ? 30 : 45, bas: g(GUN) }, { ders: D[(i + 2) % D.length].kod, dk: lgs ? 20 : 30, bas: g(GUN) }];

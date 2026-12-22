@@ -208,13 +208,19 @@
   }
   /* Daha · en çok açılanlar ve arama (yalnız sade menüde; "Bütün ekranları her zaman göster" açıkken Daha aynen kalır). */
   var COK_ESIK = 3, dahaAra = '';
-  function dahaNorm(m) { return String(m || '').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim(); }
+  /* Arama tek harf düzeninde yapılır: "calisma" da "ÇALIŞMA" da "çalışma"yı bulur. */
+  var DAHA_HARF = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' };
+  function dahaNorm(m) { return String(m || '').toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, function (h) { return DAHA_HARF[h]; }).replace(/\s+/g, ' ').trim(); }
+  /* Ekranın adında geçmeyen ama aranırken yazılan sözler (üstteki "Velime / Öğretmenime paylaş" kutusu). */
+  var DAHA_EK = { paylas: 'Velime Öğretmenime paylaş veli öğretmen özet' };
   function dahaSay() { var o = CM.veri && CM.veri.hizli ? CM.veri.hizli.al('dahaSay', null) : null; return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
   function dahaSayEkle(kod) {
     try { var o = {}, e = dahaSay(); Object.keys(e).forEach(function (a) { if (typeof e[a] === 'number' && ekranlar[a]) o[a] = e[a]; }); o[kod] = Math.min(9999, (o[kod] || 0) + 1); CM.veri.hizli.koy('dahaSay', o); } catch (x) { /* yok say */ }
   }
-  /* Sınavla ilgisi olmayan kutu: yalnız adı bir sınava bağlı olan ekran (KPSS sık sorulan sorular), başka bir sınava hazırlanan kişide. Sınav seçilmediyse hiçbir kutu ayrılmaz. */
-  function ilgisizMi(e) { var pr = String((CM.veri.al('profil', null) || {}).program || ''); return !!pr && e.kod === 'kpssyardim' && pr.indexOf('kpss') !== 0; }
+  /* Sınavla ilgisi olmayan kutular: KPSS'ye bağlı üç ekran (Kamu ilanları, Merkezi atama, KPSS sık sorulan sorular), başka bir sınava hazırlanan kişide.
+     KPSS'de yerlerinde durur. Sınav seçilmediyse hiçbir kutu ayrılmaz. Sabitlenen ya da çok açılan kutu üstte yine görünür. */
+  var KPSS_KUTU = ['ilan', 'kadro', 'kpssyardim'];
+  function ilgisizMi(e) { var pr = String((CM.veri.al('profil', null) || {}).program || ''); return !!pr && KPSS_KUTU.indexOf(e.kod) >= 0 && pr.indexOf('kpss') !== 0; }
   function dahaCiz(k) {
     var L = sirali().filter(function (e) { return !altta(e.kod); });
     if (menuTumu()) {
@@ -235,9 +241,10 @@
         var q = dahaNorm(dahaAra);
         ui.bosalt(govde);
         if (q) {
-          var B = L.filter(function (e) { return dahaNorm(e.ad).indexOf(q) >= 0 || dahaNorm(e.kisaAd || '').indexOf(q) >= 0; });
+          // Bütün görünür ekranlarda aranır: alt çubuktakiler (Bugün, Konular, Testler, Denemeler) de bulunur.
+          var B = sirali().filter(function (e) { return e.kod !== 'daha' && dahaNorm(e.ad + ' ' + (e.kisaAd || '') + ' ' + (DAHA_EK[e.kod] || '')).indexOf(q) >= 0; });
           govde.appendChild(el('section', { class: 'daha-bolum', 'aria-label': 'Bulunan ekranlar', 'aria-live': 'polite' },
-            B.length ? el('div', { class: 'daha-izgara' }, B.map(function (e) { return dahaHucre(e); })) : el('p', { class: 'ikincil' }, 'Bu adla bir ekran yok. Başka bir sözcük dene.')));
+            B.length ? el('div', { class: 'daha-izgara' }, B.map(function (e) { return e.kod === 'paylas' ? dahaHucre({ kod: e.kod, simge: e.simge, ad: 'Velime / Öğretmenime paylaş' }) : dahaHucre(e); })) : el('p', { class: 'ikincil' }, 'Bu adla bir ekran yok. Başka bir sözcük dene.')));
           return;
         }
         var ustHucre = (paylasVar ? [el('a', { href: '#/paylas', class: 'daha-oge', 'data-sabit': 'paylas' }, el('span', { class: 'daha-simge' }, ui.simge('paylas')), el('span', 'Velime / Öğretmenime paylaş'))] : [])

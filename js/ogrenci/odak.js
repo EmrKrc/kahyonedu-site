@@ -231,7 +231,7 @@
       if (mesgul) return; mesgul = true;
       var dS = sayiOku(dG.value), yS = sayiOku(yG.value), is = Promise.resolve(), kayit = null, yarinM = yarinVar ? String(t.yarin || '').trim() : '';
       if (kaydet) {
-        if (dS + yS > 0 && takip.testEkle) is = is.then(function () { return takip.testEkle({ tarih: sec.iso, ders: sec.ders || null, konu: konu ? sec.konu : null, d: dS, y: yS, b: 0, dk: null }, {}); }).then(function (x) { kayit = x; });
+        if (dS + yS > 0 && takip.testEkle) is = is.then(function () { return takip.testEkle({ tarih: sec.iso, ders: sec.ders || null, konu: konu ? sec.konu : null, d: dS, y: yS, b: 0, dk: null, kaynak: 'Çalışma sonu' }, {}); }).then(function (x) { kayit = x; });
         if (tekrarKutu && tekrarKutu.checked) is = is.then(function () { return takip.tekrarGir(sec.konu); });
         if (yarinM && yarinM !== CM.baslangic.devamOku(bugun)) is = is.then(function () { return CM.baslangic.devamYaz(bugun, yarinM); }).then(function () { sonOneri = t.oneri && yarinM === t.oneri ? { gun: bugun, metin: yarinM } : null; });
       }
