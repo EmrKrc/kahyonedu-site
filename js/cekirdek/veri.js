@@ -440,6 +440,16 @@
     try { for (var i = 0; i < window.localStorage.length; i++) if (String(window.localStorage.key(i)).indexOf('cm_') === 0) return true; } catch (e) { /* yok say */ }
     return false;
   }
+  function eskiGunluk() { try { var g = JSON.parse(window.localStorage.getItem('cm_gunluk')); return nesneMi(g) ? g : {}; } catch (e) { return {}; } }
+  /* Kişi bekleyen eski bir günü sildiyse o gün eski kopyadan da hemen çıkar: aynı anda yazan öbür sekme onu geri getiremez. */
+  function eskiGunDus(yeni) {
+    var gitti = eskiBekler.tarihler.filter(function (k) { return !(nesneMi(yeni) && yeni[k]); });
+    if (!gitti.length) return;
+    var g = eskiGunluk(); gitti.forEach(function (k) { delete g[k]; });
+    try { window.localStorage.setItem('cm_gunluk', JSON.stringify(g)); } catch (e) { /* yok say */ }
+  }
+  /* Bellek başka sekmenin yazdığıyla değişti: orada olmayan bekleyen gün kişinin silmesi sayılmaz. */
+  function eskiTazele() { if (eskiBekler) eskiBekler.tarihler = eskiBekler.tarihler.filter(function (k) { return nesneMi(bellek.gunler) && bellek.gunler[k]; }); }
   function eskiYaz() {
     if (!eskiBekler || eskiYolda || !db) return;
     if (!eskiVar()) { eskiBekler = null; return; }
@@ -461,7 +471,7 @@
           if (!eskiBekler || !eskiVar() || m === undefined) return;            // bu arada silindi
           if (ad !== 'gunler') { if (d === undefined) { depo.put(m, ad); yazilan.push(ad); } return; }
           if (d !== undefined && !nesneMi(d)) { tut = true; return; }          // okunamayan kayda dokunulmaz, eski kopya da durur
-          var g = d || {}, ek = eskiBekler.tarihler.filter(function (k) { return m[k] && !g[k]; });
+          var g = d || {}, duran = eskiGunluk(), ek = eskiBekler.tarihler.filter(function (k) { return m[k] && !g[k] && k in duran; });
           if (ek.length) { ek.forEach(function (k) { g[k] = m[k]; }); depo.put(g, ad); yazilan.push(ad); }
         };
       });
@@ -592,7 +602,7 @@
         if (m.tur === 'yukle') {
           if (!db) return;
           hepsiniOku().then(function (hepsi) {
-            bellek = hepsi || {};
+            bellek = hepsi || {}; eskiTazele();
             if (Array.isArray(bellek[IC_GUNLUK])) V.degisiklikGunlugu = bellek[IC_GUNLUK];
             ayarYansit();
             haber('*', { dis: true });
@@ -607,6 +617,7 @@
               bellek[IC] = yeni; return;
             }
             if (v === undefined) delete bellek[m.ad]; else bellek[m.ad] = v;
+            if (m.ad === 'gunler') eskiTazele();
             if (m.ad === 'ayarlar') ayarYansit();
             haber(m.ad, { dis: true });
           }, function () { /* okunamadı: eldeki kayıt kalır */ });
@@ -693,6 +704,7 @@
 
     koy: function (ad, deger) {
       if (typeof ad !== 'string' || !ad) return Promise.reject(new Error('Koleksiyon adı gerekli.'));
+      if (eskiBekler && ad === 'gunler') eskiGunDus(deger);
       if (deger === undefined) delete bellek[ad]; else bellek[ad] = deger;
       var islemler = [[ad, deger]];
       if (!icMi(ad)) {
@@ -1141,6 +1153,7 @@
         if (id === TEMEL_ID && r[0] === false) return { hata: 'Profilin kayıtları silinemedi (başka bir sekmede açık olabilir). Diğer sekmeleri kapatıp yeniden dene.' };
         var bildirimli = function (pid) { try { var z = JSON.parse(window.localStorage.getItem(profilAdlari(pid).hizli) || '{}').zilAyar; return !!z && (z.mod === 'anlik' || z.mod === 'gunluk'); } catch (e) { return false; } };
         var kapat = bildirimli(id) && !k.liste.some(function (x) { return x.id !== id && bildirimli(x.id); });      // telefon bildirimi cihaz başınadır: başka profil kullanıyorsa açık kalır
+        if (id === TEMEL_ID) eskiSil();      // ilk demodan kalan kopya da o profilindir: silinen günler geri gelmez
         hizliOgrenciSil(a.hizli);
         if (CM.zil && CM.zil.izSil) CM.zil.izSil(!kapat);      // silinen masanın öğrenim/puan özeti cihazda kalmaz
         var h = pinHatalari(); delete h[id]; pinHataYaz(h);
