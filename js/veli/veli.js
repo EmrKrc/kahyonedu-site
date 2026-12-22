@@ -651,7 +651,7 @@
     ['telefon', 'Akşam yemeğinde telefonumu kaldıracağım.']
   ];
   var ADIM_EN = 120, ADIM_SONUC = { yaptim: 'Yaptım', biraz: 'Biraz', olmadi: 'Olmadı' };
-  var adimHal = { sec: null, tum: false, yaz: false, olmadi: null, gec: null };   // kartın geçici hâli (kayıt değil): sec = adım seçilen hafta
+  var adimHal = { sec: null, tum: false, yaz: false, olmadi: null, gec: null, taslak: '' };   // kartın geçici hâli (kayıt değil): sec = adım seçilen hafta · taslak = “Kendim yazayım”a yazılan, henüz kaydedilmemiş cümle (kart yeniden çizilince alana geri konur)
   function adimTemiz(x) {
     if (!x || typeof x !== 'object' || typeof x.hb !== 'string' || !T.gecerli(x.hb)) return null;
     var y = { hb: x.hb }, kod = typeof x.kod === 'string' ? x.kod : '';
@@ -673,14 +673,14 @@
     d = (P.DESTEK || []).filter(function (x) { return 'istek:' + x.kod === a.kod; })[0];
     return 'Çocuğunuzun isteği' + (d ? ': ' + d.ad : '');
   }
-  /* alanlar: {kod} | {metin} (adım seçildi: işaret sıfırlanır) ya da {sonuc}. Aynı haftanın kaydı yerinde güncellenir; başka haftaya dokunulmaz. */
+  /* alanlar: {kod} | {metin} (BAŞKA adım seçildi: işaret sıfırlanır; aynı adım yeniden seçildiyse işaret durur) ya da {sonuc}. Aynı haftanın kaydı yerinde güncellenir; başka haftaya dokunulmaz. */
   function adimYaz(hb, alanlar) {
     return ekDegistir(function (e) {
       var L = Array.isArray(e.adimlar) ? e.adimlar : (e.adimlar = []), a = null;
       L.forEach(function (x) { if (x && x.hb === hb) a = x; });
       if (!a) { if (!('kod' in alanlar) && !('metin' in alanlar)) return; a = { hb: hb, sonuc: '' }; L.push(a); }
-      if ('kod' in alanlar) { a.kod = alanlar.kod; delete a.metin; a.sonuc = ''; }
-      if ('metin' in alanlar) { a.metin = alanlar.metin; delete a.kod; a.sonuc = ''; }
+      if ('kod' in alanlar) { if (a.kod !== alanlar.kod) a.sonuc = ''; a.kod = alanlar.kod; delete a.metin; }
+      if ('metin' in alanlar) { if (a.metin !== alanlar.metin) a.sonuc = ''; a.metin = alanlar.metin; delete a.kod; }
       if ('sonuc' in alanlar) a.sonuc = alanlar.sonuc;
       L.sort(function (x, y) { return String(x && x.hb) < String(y && y.hb) ? -1 : 1; });
     }).then(function (t) { if (!ornek) swKur(); return t; });
@@ -692,7 +692,7 @@
     o.bd.forEach(function (k) { if (!kod && P.DESTEK.some(function (x) { return x.kod === k; })) kod = k; });
     return kod ? 'istek:' + kod : null;
   }
-  /* Yedekteki adımlar hafta anahtarıyla birleşir: cihazda kaydı olan hafta EZİLMEZ, yalnız olmayan hafta eklenir. Eklenen hafta sayısı döner. */
+  /* Yedekteki adımlar hafta anahtarıyla birleşir: cihazda kaydı olan hafta EZİLMEZ, yalnız olmayan hafta eklenir. Eklenen hafta sayısı döner; -1: yazılamadı (hiçbiri eklenmedi). */
   function adimBirlestir(G) {
     var OR = CM.ortakRol, var_ = {}, yeni;
     if (!EK || !OR || !OR.anahtarlaBirlestir || !G.length) return Promise.resolve(0);
@@ -702,7 +702,7 @@
     if (!yeni.length) return Promise.resolve(0);
     return ekDegistir(function (e) {
       e.adimlar = OR.anahtarlaBirlestir(e.adimlar, G, anahtar).sort(function (x, y) { return String(x && x.hb) < String(y && y.hb) ? -1 : 1; });
-    }).then(function () { swKur(); return yeni.length; });
+    }).then(function (t) { if (t === false && V.kalici) return -1; swKur(); return yeni.length; });
   }
   function adimKart() {
     if (!EK && !ornek) return null;   // ek kayıt katmanı yüklenmediyse (eski sayfa dosyası önbellekte) kart çizilmez: saklanamayacak adım seçtirilmez
@@ -712,11 +712,12 @@
     var kart = el('section', { class: 'kart vl-adim', 'aria-label': 'Bu haftaki adımım' }, el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Bu haftaki adımım'));
     function yenile(odak) { odakIste = odak || '.vl-adim .kart-baslik'; ciz(); }
     function yaz(hb, alanlar) { return adimYaz(hb, alanlar).then(function () { yenile(); }); }
-    function sifirla() { adimHal.sec = null; adimHal.tum = false; adimHal.yaz = false; }
-    /* “Nasıl gitti?”: Pazar günü bu haftanın adımı için; sonraki hafta, yeni adım seçilene kadar geçen haftanın adımı için. Daha eski hafta sorulmaz. */
-    var soru = null;
+    function sifirla() { adimHal.sec = null; adimHal.tum = false; adimHal.yaz = false; adimHal.taslak = ''; }
+    /* “Nasıl gitti?”: Pazar günü bu haftanın adımı için; sonraki ilk açılışta (yeni adım seçilene kadar) en son adım için. Veli iki üç hafta sonra dönerse de
+       sorulur: en son adım son dört haftadansa ve işaretsizse. Daha eskisi sorulmaz; hiçbir hafta için uyarı, sayı, renk yok. */
+    var soru = null, sonGecmis = L.filter(function (a) { return a.hb < bu; }).pop() || null;
     if (buA && buA.kod !== 'ara' && !buA.sonuc && pazar) soru = buA;
-    else if (!buA && gecen && gecen.kod !== 'ara' && !gecen.sonuc && adimHal.gec !== gecen.hb) soru = gecen;
+    else if (!buA && sonGecmis && sonGecmis.hb >= T.ekle(bu, -28) && sonGecmis.kod !== 'ara' && !sonGecmis.sonuc && adimHal.gec !== sonGecmis.hb) soru = sonGecmis;
     var olmadi = adimHal.olmadi ? bul(adimHal.olmadi) : null;
     if (olmadi && olmadi.sonuc !== 'olmadi') olmadi = null;
     var hedef = olmadi ? (olmadi.hb === bu ? T.ekle(bu, 7) : bu) : null;   // “Olmadı”dan sonra seçilen adım: Pazar günü gelecek haftaya, sonraki hafta bu haftaya yazılır
@@ -724,6 +725,7 @@
     var secHafta = adimHal.sec || (!buA && !soru && !olmadi ? bu : null);
 
     function secici(hb) {
+      var girdi = null, tut = function () { if (girdi) adimHal.taslak = girdi.value; };   // yeniden çizmeden önce yazılan cümle saklanır
       var sec = function (alanlar) { return function () { sifirla(); adimHal.olmadi = null; yaz(hb, alanlar); }; };
       var liste = el('div', { class: 'vl-adim-liste', role: 'group', 'aria-label': 'Hazır adımlar' }), istek = adimIstek();
       if (hb !== bu) kart.appendChild(el('h3', 'Gelecek haftanın adımı'));
@@ -732,12 +734,15 @@
       (adimHal.tum ? ADIM : ADIM.slice(0, 2)).forEach(function (a) { liste.appendChild(ui.dugme(a[1], { sinif: 'vl-adim-sec', tikla: sec({ kod: a[0] }) })); });
       kart.appendChild(liste);
       kart.appendChild(el('div', { class: 'dugmeler' },
-        adimHal.tum ? null : ui.dugme('Başka öneriler', { tur: 'sade', tikla: function () { adimHal.tum = true; yenile(); } }),
+        adimHal.tum ? null : ui.dugme('Başka öneriler', { tur: 'sade', tikla: function () { tut(); adimHal.tum = true; yenile(adimHal.yaz && adimHal.taslak ? '[data-vl-adim-yaz]' : null); } }),
         adimHal.yaz ? null : ui.dugme('Kendim yazayım', { tur: 'sade', simge: 'kalem', tikla: function () { adimHal.yaz = true; yenile('[data-vl-adim-yaz]'); } }),
         adimHal.sec ? ui.dugme('Vazgeç', { tur: 'sade', tikla: function () { sifirla(); yenile(); } }) : null));
       if (adimHal.yaz) {
-        var girdi = ui.girdi({ en: ADIM_EN, yer: 'ör. Akşam yürüyüşüne çıkacağım.', autocomplete: 'off' }), hata = el('p', { class: 'uyari-satir', role: 'alert', hidden: true });
+        var hata = el('p', { class: 'uyari-satir', role: 'alert', hidden: true });
+        girdi = ui.girdi({ en: ADIM_EN, yer: 'ör. Akşam yürüyüşüne çıkacağım.', autocomplete: 'off' });
         girdi.setAttribute('data-vl-adim-yaz', '');
+        if (adimHal.taslak) girdi.value = adimHal.taslak;
+        girdi.addEventListener('input', tut);
         kart.appendChild(alanSatir('Kendi adımınız', girdi, 'Kendi yapacağınız şeyi yazın. Çocuğunuz hakkında not tutmayın; bu telefonu o da kullanıyor olabilir.',
           ui.dugme('Kaydet', { tur: 'ikinci', tikla: function () {
             var v = kirp(girdi.value, ADIM_EN);
@@ -756,12 +761,12 @@
         ui.dugme('Ara vereyim', { tur: 'sade', tikla: function () { adimHal.olmadi = null; yaz(hedef, { kod: 'ara' }); } })));
     } else if (soru && !adimHal.sec) {
       kart.appendChild(el('h3', 'Nasıl gitti?'));
-      kart.appendChild(el('p', { class: 'vl-adim-secili' }, (soru === gecen ? 'Geçen haftaki adımınız: ' : 'Bu haftaki adımınız: ') + '“' + adimMetni(soru) + '”'));
+      kart.appendChild(el('p', { class: 'vl-adim-secili' }, (soru === buA ? 'Bu haftaki adımınız: ' : soru === gecen ? 'Geçen haftaki adımınız: ' : OC.haftaAd(soru.hb) + ' haftasındaki adımınız: ') + '“' + adimMetni(soru) + '”'));
       kart.appendChild(el('div', { class: 'dugmeler' },
         ui.dugme('Yaptım', { tur: 'ikinci', tikla: function () { yaz(soru.hb, { sonuc: 'yaptim' }); } }),
         ui.dugme('Biraz', { tur: 'ikinci', tikla: function () { yaz(soru.hb, { sonuc: 'biraz' }); } }),
         ui.dugme('Olmadı', { tur: 'ikinci', tikla: function () { adimHal.olmadi = soru.hb; yaz(soru.hb, { sonuc: 'olmadi' }); } }),
-        soru === gecen ? ui.dugme('Bu haftanın adımını seç', { tur: 'sade', tikla: function () { adimHal.gec = gecen.hb; yenile(); } }) : null));
+        soru !== buA ? ui.dugme('Bu haftanın adımını seç', { tur: 'sade', tikla: function () { adimHal.gec = soru.hb; yenile(); } }) : null));
     } else if (secHafta) {
       secici(secHafta);
     } else if (buA.kod === 'ara') {
@@ -1161,7 +1166,7 @@
   function yedekYukle() {
     ui.dosyaSec({ kabul: '.json,.txt,application/json,text/plain' }).then(function (d) {   // .txt: paylaşma penceresi .json'u kabul etmeyen tarayıcıda yedek bu adla verilir (ortakrol.js dosyaVer)
       if (!d) return;
-      var n, gelenler, eklenen = 0, kart = 0, hitap = '', yerYok = false;
+      var n, gelenler, eklenen = 0, kart = 0, hitap = '', yerYok = false, adimHata = false;
       if (typeof d.metin !== 'string' || d.metin.length > 20000000) { ui.bildir('Bu dosya çok büyük; bir veli yedeği olmayabilir.', { tur: 'uyari', sure: 0 }); return; }
       try { n = JSON.parse(d.metin); } catch (e) { n = null; }
       if (n && n.veri && typeof n.veri === 'object' && !n.veri.veli_ogrenciler && !n.veri.veli_ek) {   // başka rolün yedeği: anlaşılır söylenir, hiçbir şey alınmaz
@@ -1224,14 +1229,15 @@
       }, []).then(function (yazildi) {
         if (yazildi === false && V.kalici) return V.koy('veli_ogrenciler', oncekiKart.length ? oncekiKart : undefined).then(function () { yerYok = true; });
         swKur();
-        return V.degistir('veli_ayar', function (a) { ayarBirlestir(a, ga, hitap); }, {}).then(temaUygula).then(function () { return adimBirlestir(gelenAdim); }).then(function (k) { adimEk = k; });
+        return V.degistir('veli_ayar', function (a) { ayarBirlestir(a, ga, hitap); }, {}).then(temaUygula).then(function () { return adimBirlestir(gelenAdim); }).then(function (k) { if (k < 0) { adimHata = true; k = 0; } adimEk = k; });
       }).then(function () {
         ciz();
         if (yerYok) { ui.bildir('Yedek kaydedilemedi: cihazda yer kalmadı. Kayıtlarınız değişmedi; yedek dosyanızı silmeyin.', { tur: 'uyari', sure: 0 }); return; }
-        if (!eklenen && !kart && !adimEk) { ui.bildir('Yedekte bu cihazda olmayan veli kaydı bulunamadı.'); return; }
+        // Adımlar yazılamadıysa “eklendi” denmez: veli eklendi sanıp yedek dosyasını silmesin.
+        if (!eklenen && !kart && !adimEk) { if (adimHata) ui.bildir('Yedekteki adımlar kaydedilemedi; yedek dosyanızı silmeyin.', { tur: 'uyari', sure: 0 }); else ui.bildir('Yedekte bu cihazda olmayan veli kaydı bulunamadı.'); return; }
         var sonraKart = JSON.parse(JSON.stringify(V.al('veli_ogrenciler', []) || [])), sonraAyar = JSON.parse(JSON.stringify(V.al('veli_ayar', {}) || {}));
         var sonraEk = V.al('veli_ek', undefined); if (sonraEk !== undefined) sonraEk = JSON.parse(JSON.stringify(sonraEk));
-        ui.bildir('Yedekten ' + [eklenen ? eklenen + ' haftalık özet' : '', kart ? kart + ' çocuk kartı' : '', adimEk ? adimEk + ' haftanın adımı' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' ve $1') + ' eklendi.', { sure: 0, geriAl: geri(function () {
+        ui.bildir('Yedekten ' + [eklenen ? eklenen + ' haftalık özet' : '', kart ? kart + ' çocuk kartı' : '', adimEk ? adimEk + ' haftanın adımı' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' ve $1') + ' eklendi.' + (adimHata ? ' Adımlar kaydedilemedi; yedek dosyanızı silmeyin.' : ''), { sure: 0, tur: adimHata ? 'uyari' : undefined, geriAl: geri(function () {
           V.degistir('veli_ogrenciler', function (L) { return V.farkiCikar(L, sonraKart, oncekiKart); }, []).then(function () { return V.degistir('veli_ayar', function (a) { return V.farkiCikar(a, sonraAyar, oncekiAyar); }, {}); }).then(function () {
             var simdiEk = V.al('veli_ek', undefined);   // yedeğin eklediği adımlar çıkar; sonradan seçilen ya da işaretlenen adım durur
             return adimEk && simdiEk !== undefined ? V.koy('veli_ek', V.farkiCikar(simdiEk, sonraEk, oncekiEk)) : null;
