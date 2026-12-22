@@ -342,9 +342,11 @@
   }
   function icDigerAd(ort) { return ort.ios ? '“Safari’de aç”' : '“Chrome’da aç”'; }
   var IC_ANAHTAR = 'cm-ic-serit', icKapandi = false;
-  function icSerit(ort, kopyaAdres, kapatsiz) {   // kapatsiz: pencere içinde kullanılır (kabuk.js, '?sinav' ile gelen yeni masa); kapatma düğmesi çizilmez
+  /* kapatsiz: pencere içinde kullanılır (kabuk.js, '?sinav' ile gelen yeni masa); kapatma düğmesi çizilmez.
+     Tanıtımdaki şeridi daha önce kapatmış kişide de çizilir: masa kurulmadan hemen önceki uyarı bir kez her durumda gösterilir. */
+  function icSerit(ort, kopyaAdres, kapatsiz) {
     try { if (window.sessionStorage.getItem(IC_ANAHTAR) === '1') icKapandi = true; } catch (e) { /* yok say */ }
-    if (!ort || !ort.ic || icKapandi) return null;
+    if (!ort || !ort.ic || (icKapandi && !kapatsiz)) return null;
     var durum = el('p', { class: 'ks-ic-alt', role: 'status' });   // kopyalayınca dolar
     var kp = el('button', { type: 'button', class: 'dugme ikinci ks-ic-kopya' }, 'Adresi kopyala');
     var kapa = el('button', { type: 'button', class: 'ks-ic-kapat', 'aria-label': 'Bu öneriyi kapat' });
