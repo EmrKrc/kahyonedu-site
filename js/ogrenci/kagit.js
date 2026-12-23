@@ -190,7 +190,7 @@
         ui.dugme('Telefonda işaretle', { tur: 'sade', simge: 'tik', tikla: function () { CM.ekran.git('kagit', hb); } })));
     var adetGirdi = ui.sayiAlani({ deger: kopyaSay, min: 1, max: 30, adim: 1, etiket: 'Kopya sayısı', birim: 'kopya', degisti: function (v) { kopyaSay = v; } });
     var ogr = ui.kart(ui.baslik('belge', 'Öğretmen için: boş çizelge'),
-      ui.neden('Sınıfa dağıtmak için boş haftalık çizelge.', '1–30 kopya tek yazdırma işinde çıkar; yazdırma penceresinde “PDF olarak kaydet”i seçersen hepsi tek PDF olur. Öğrenci bilgisi içermez.', { ad: 'Nasıl basılır?' }),
+      ui.neden('Birden çok kişi için boş haftalık çizelge.', '1–30 kopya tek yazdırma işinde çıkar; yazdırma penceresinde “PDF olarak kaydet”i seçersen hepsi tek PDF olur. Öğrenci bilgisi içermez.', { ad: 'Nasıl basılır?' }),
       ui.alan('Kopya sayısı', adetGirdi),
       el('div', { class: 'dugmeler' },
         ui.dugme('Kopyaları yazdır / tek PDF', { tur: 'ana', simge: 'indir', tikla: function () { var n = Math.max(1, Math.min(30, adetGirdi.al())); kopyaSay = n; yazdir(KG.kopyalar(hb, n)); } }),

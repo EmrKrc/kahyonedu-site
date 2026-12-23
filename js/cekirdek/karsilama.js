@@ -158,7 +158,7 @@
     ['ogrenci', 'Sınava hazırlanan', 'Sınavını seçince konu listesi hazır gelir; açıklanmış sınav tarihi de masada durur. Güçlü yanların kendi kayıtlarından çıkar.'],
     ['veli', 'Veli', 'Çocuğunuzun paylaştığı haftalık özetten ne kadar çalıştığını ve dinlenip dinlenemediğini görürsünüz.'],
     ['ogretmen', 'Öğretmen', 'Öğrencilerinizin paylaştığı özetlerle sınıfın gidişatını görür, isteğe bağlı ek çalışma önerirsiniz. Koç ve özel öğretmenler de aynı ekranı kullanır.'],
-    ['yonetici', 'Okul', 'Rehber öğretmeniniz görüşmeye, öğrencinin paylaştığı özetle hazırlanabilir. Veliler için bilgi notunu okul sayfasından yazdırırsınız. Öğrenci siteyi kendi telefonundan ya da bilgisayarından açar; okuldan öğrenci listesi almayız, okula hesap açmayız.']
+    ['yonetici', 'Okul', 'Öğrenci isterse haftalık karnesini yazdırıp rehber öğretmeniyle görüşmeye getirebilir. Veliler için bilgi notunu okul sayfasından yazdırırsınız. Öğrenci siteyi kendi telefonundan ya da bilgisayarından açar; okuldan öğrenci listesi almayız, okula hesap açmayız.']
   ];
   var KIMIN_TANIM = 'Bugün hangi derse bakacağını görürsün; konu, test ve denemelerini tek yerde tutarsın.';
   var GUVEN = [
