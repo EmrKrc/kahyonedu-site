@@ -2,7 +2,7 @@
    Üç derinlikte yıldız (fareyle çok hafif kayar); iki boşlukta aynı anda iki takımyıldız: yıldızlar toplanır, ışıklı bir uç şekli çizer, şekil parlar ve söner.
    Ara sıra kayan, nadiren kuyruklu yıldız. Üstte dalgalanan kutup ışığı; ufuk rengi saate göre (sabah pembe, akşam turuncu).
    Göğe dokununca kıvılcım patlar ve oraya yeni bir yıldız yerleşir; kutuya yazarken kıvılcım süzülür, 4 haneli şifre tamamlanınca küçük kutlama. Açılışta yıldızlar yerine oturur; kapanışta ışık dalgasıyla dağılır (en çok 650 ms). Bulut CSS'tedir (.kur-sahne::before/::after).
-   Tek <canvas>; ağ, resim, yazı yok. Sekme gizliyken durur. prefers-reduced-motion: tek durağan kare. Yüksek kontrastta kurulmaz.
+   Tek <canvas>; ağ, resim, yazı yok. Sekme gizliyken durur. Her zaman oynar (23.12); prefers-reduced-motion'da daha yavaş, kıvılcımsız ve kayan yıldızsız. Yüksek kontrastta kurulmaz.
    CM.kurSahne.ac(kap, kutuAl) → kaldır işlevi. kap: kapsayıcı ("sahneli" sınıfı verilir) ya da null → <body>; kutuAl: öndeki kutuyu veren işlev (şekiller dışındaki boşluğa çizilir). */
 (function () {
   'use strict';
@@ -232,35 +232,28 @@
       if (sokuldu || !d.isConnected) return;
       rid = window.requestAnimationFrame(kare);
       if (z - son < (az ? 30 : 12)) return; // zayıf cihazda ~30, diğerlerinde ~60 kare/sn
-      var dt = Math.min(.1, (z - son) / 1000), b = null, i, y, sag; son = z; t += dt;
+      var sakin = !!(mq && mq.matches), dt = Math.min(.1, (z - son) / 1000) * (sakin ? .5 : 1), b = null, i, y, sag; son = z; t += dt;
       if (cikT < 0) {
         for (i = 0; i < yuva.length; i++) {
           y = yuva[i];
           if (y.f && t - y.f.t0 > T1 + T2 + T3 + T4) { birak(y); y.z = t + T5; }
           if (!y.f && t >= y.z) { b = b || bosluklar(); if (b[i]) y.f = kur(b[i], true); else y.z = t + 2; }
         }
-        if (t > kayZ) {
+        if (!sakin && t > kayZ) {
           kayZ = t + 6 + Math.random() * 9; sag = Math.random() < .5 ? 1 : -1;
           ucan.push({ t0: t, s: .9, b: .28, x: W * (.5 - sag * .5 + sag * Math.random() * .6), y: Math.random() * H * .4, vx: sag * (W * .32 + 150), vy: H * .14 + 70 });
         }
-        if (t > kuyZ) {
+        if (!sakin && t > kuyZ) {
           kuyZ = t + 30 + Math.random() * 30; sag = Math.random() < .5 ? 1 : -1;
           ucan.push({ t0: t, s: 6.5, b: .13, k: 1, x: sag > 0 ? -40 : W + 40, y: H * (.06 + Math.random() * .3), vx: sag * (W + 80), vy: H * .22 });
         }
       }
       ciz(dt);
     }
-    /* Azaltılmış hareket: en geniş iki boşlukta birer takımyıldızı, tümüyle çizili tek kare. */
-    function duragan() {
-      yuva.forEach(birak); ucan.length = 0; tur = 0; t = T1 + T2 + 1; px = py = hx = hy = 0;
-      bosluklar().forEach(function (b, i) { if (yuva[i]) { yuva[i].f = kur(b, false); yuva[i].f.t0 = 0; } });
-      ciz(0);
-    }
     function dur() { if (rid) { window.cancelAnimationFrame(rid); rid = 0; } }
     function basla() {
       dur();
       if (bitti || document.hidden) return;
-      if (mq && mq.matches) { window.requestAnimationFrame(function () { if (!bitti) duragan(); }); return; } // yerleşim bittikten sonra ölç
       son = 0; rid = window.requestAnimationFrame(kare);
     }
     function boyut() {

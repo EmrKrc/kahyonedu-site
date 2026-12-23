@@ -124,7 +124,7 @@
         ui.anahtar({ acik: a.sesli === true, etiket: 'Sesli okuma', degisti: function (v) { ayarKoy('sesli', v); } })),
       durum,
       el('div', { class: 'dugmeler' }, ui.dugme('Sesi dene', { tur: 'ikinci', simge: 'ses', tikla: function () { if (CM.sesli) CM.sesli.oku('Merhaba. Masadayım sesli okuma çalışıyor.'); } })),
-      el('p', { class: 'ikincil' }, 'Hareket: cihazının “hareketi azalt” ayarı ' + (reduce ? 'açık; masa animasyonları kapalı çalışıyor.' : 'kapalı. Cihazında açarsan masa animasyonları kendiliğinden azalır.')));
+      el('p', { class: 'ikincil' }, 'Hareket: cihazının “hareketi azalt” ayarı ' + (reduce ? 'açık; geçiş hareketleri kapalı, sahneler sakin oynuyor.' : 'kapalı. Cihazında açarsan geçiş hareketleri azalır, sahneler sakinleşir.')));
   }
   /* Tek cümle + katlanır "Neden?" (ayrıntı gerekçesi) */
   function nedenSatir(metin) {

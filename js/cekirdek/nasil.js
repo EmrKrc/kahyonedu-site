@@ -209,7 +209,7 @@
         'Şifreni unutursan: şifre ekranında “Şifremi unuttum”a bas. Şifre açma kodun varsa hemen, yoksa 7 gün bekleyerek yeni şifre koyarsın; kayıtların olduğu gibi kalır. Kodu Ayarlar › Bu cihazdaki profiller’den alırsın; kâğıda yazabilir ya da kendi e-postana gönderebilirsin. Kayıtların gizli kalsın diye başka bir profil şifreni yenileyemez. Profil silmek her zaman senden açık onay ister.'
       ] },
       { ad: 'Erişilebilirlik', m: [
-        'Ayarlar › Görünüm: tema olarak “Yüksek kontrast” (siyah zemin, beyaz yazı, sarı vurgu) ve “Yazı boyutu: Büyük” seçilebilir. Cihazının “hareketi azalt” ayarı açıksa masa animasyonları azalır.',
+        'Ayarlar › Görünüm: tema olarak “Yüksek kontrast” (siyah zemin, beyaz yazı, sarı vurgu) ve “Yazı boyutu: Büyük” seçilebilir. Cihazının “hareketi azalt” ayarı açıksa geçiş hareketleri azalır, sahneler daha sakin oynar.',
         'Ayarlar › Erişilebilirlik › Sesli okuma: açarsan üst çubukta “Bu ekranı sesli oku” düğmesi çıkar. Okuma cihazının kendi Türkçe sesiyle yapılır; masa hiçbir şeyi dışarı göndermez. Cihazında Türkçe ses yoksa ya da olan ses internet kullanıyorsa masa okumaz ve bunu açıkça söyler; başka dilde bir sesle Türkçe okutmaz.'
       ] },
       { ad: 'Rengi nasıl değiştiririm?', m: [

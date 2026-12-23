@@ -743,11 +743,6 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
   .dn-ilk .ks-sahne svg{max-height:none}   /* çizim kutusunu doldurur; yanlarda boş şerit kalmaz */
 }
 .dn-sahne-b{justify-self:start;font-size:clamp(1.375rem,2.6vw,1.75rem);font-weight:700}
-/* sahneyi durdur / oynat: çizime dokunmaz; yalnız hareket açıkken çizilir */
-.dn-sahne-d{justify-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--kenar);background:var(--yuzey);color:var(--yazi);font-weight:600;font-size:1rem}
-@media (hover:hover){.dn-sahne-d:hover{background:var(--yuzey2)}}
-.dn-sahne-d::before{content:"";width:10px;height:12px;border-left:3px solid currentColor;border-right:3px solid currentColor}
-.dn-sahne-d.dn-donuk::before{width:0;height:0;border:6px solid transparent;border-right:0;border-left:10px solid currentColor}
 /* ---- denetme: soru · tanım · sınav · vakit · örnek ilk iş · "<AD> masamı kur" ----
    Rol sorusuyla yarışmaz: çerçeveli sakin bir panel; dolu (mor) tek düğme ancak sınav seçilince belirir, yeri baştan ayrılmıştır (sayfa zıplamaz). */
 .dn-denet{display:grid;gap:16px 32px;padding:20px;border:1px solid var(--cizgi);border-radius:22px;background:var(--yuzey);scroll-margin-top:calc(var(--ust-boy) + 60px)}
@@ -929,7 +924,7 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 /* ---- yüksek kontrast ----
    Yalnız YENİ (dn-) kutulara 2 px beyaz çerçeve verilir. Canlıdan gelen ks- kutular (.ks-sk, .ks-cip, .ks-ornek, .ks-ileri, .ks-yk-panel, .ks-yaz, .ks-sk-tum, .ks-amac, .ks-rol-ana)
    bugünkü hâlinde kalır: kontrastta --cizgi ve --kenar beyaz olduğu için 1 px beyaz çerçeveleri, --ana sarı olduğu için sarı zemin siyah yazıları zaten vardır. */
-:root[data-tema="kontrast"] .dn-denet,:root[data-tema="kontrast"] .dn-kart,:root[data-tema="kontrast"] .dn-kim-d,:root[data-tema="kontrast"] .dn-akis2-k,:root[data-tema="kontrast"] .dn-denet .ks-cip,:root[data-tema="kontrast"] .dn-yk-ek,:root[data-tema="kontrast"] .dn-yk-uyari,:root[data-tema="kontrast"] .dn-guven li,:root[data-tema="kontrast"] .dn-ekran,:root[data-tema="kontrast"] .dn-sahne-d,:root[data-tema="kontrast"] .dn-kapanir > .dn-ac{border-width:2px;border-style:solid;border-color:#fff}
+:root[data-tema="kontrast"] .dn-denet,:root[data-tema="kontrast"] .dn-kart,:root[data-tema="kontrast"] .dn-kim-d,:root[data-tema="kontrast"] .dn-akis2-k,:root[data-tema="kontrast"] .dn-denet .ks-cip,:root[data-tema="kontrast"] .dn-yk-ek,:root[data-tema="kontrast"] .dn-yk-uyari,:root[data-tema="kontrast"] .dn-guven li,:root[data-tema="kontrast"] .dn-ekran,:root[data-tema="kontrast"] .dn-kapanir > .dn-ac{border-width:2px;border-style:solid;border-color:#fff}
 :root[data-tema="kontrast"] .dn-kart.dn-dolu{background:#000}
 /* Kapı 287: kontrastta her bağlantının altı çizilir (masa.css); denetmedeki "<AD> masamı kur" bir bağlantıdır ama DÜĞME görünüşündedir (sarı zemin, siyah yazı).
    Sayfa sonundaki aynı adlı düğme (button) çizgisizdir; ikisi aynı görünsün diye çizgi yalnız bu düğmeden kalkar. */

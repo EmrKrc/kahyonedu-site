@@ -1,7 +1,7 @@
 /* Kahyon Çalışma Masası · canlı arka plan sahnesi (12.12 görsel dil).
    Yalnız "Kim çalışıyor?" kapısında ve açılış ekranında kullanılır; masa içi ekranlarda sahne YOKTUR (dikkati dağıtmasın).
    Günün saatine uyar: sabah / gündüz / akşam / gece. Yavaş süzülen ışık lekeleri, geceleyin seyrek yıldız, ara sıra geçen küçük kâğıt uçak.
-   Saf DOM + CSS: ağ isteği yok; animasyon yalnız transform/opacity (css/masa.css "Görsel dil 12.12"). prefers-reduced-motion'da hareket durur, durağan görüntü kalır.
+   Saf DOM + CSS: ağ isteği yok; animasyon yalnız transform/opacity (css/masa.css "Görsel dil 12.12"). Sahne her zaman oynar (23.12); hareketi zaten yavaştır.
    Kullanım: CM.sahne.yap({donem:'gece'?}) → <div class="sahne-arka" aria-hidden="true">; kapsayıcıya ilk çocuk olarak eklenir, kapsayıcıya "sahneli" sınıfı verilir. */
 (function () {
   'use strict';

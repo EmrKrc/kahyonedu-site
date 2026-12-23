@@ -716,43 +716,29 @@
   }
 
   function sahneYap() {
-    var hareket = !hareketsiz();
+    var YAVAS = hareketsiz() ? 0.6 : 1;   /* Sahne her zaman oynar (Başkan 23.12); cihazda hareketi azaltma açıksa daha yavaş */
     var k = el('div', { class: 'ks-sahne', 'aria-hidden': 'true' });
-    k.innerHTML = sahneSvg(hareket, vakitBul());
+    k.innerHTML = sahneSvg(true, vakitBul());
     var ol = el('ol', { class: 'ks-akis', 'aria-label': 'Masadayım nasıl işler' });
     var li = SAHNE_ADIM.map(function (t, i) { var x = el('li', null, el('span', { class: 'ks-akis-no', 'aria-hidden': 'true' }, String(i + 1)), el('span', null, t)); ol.appendChild(x); return x; });
     var svg = k.querySelector('svg'), saat = null, gizli = null;
-    /* Sürekli oynayan çizim (SMIL) ana iş parçacığında her karede stil/yerleşim hesaplatır. 3 tur oynadıktan sonra çizim son karede (her şey görünür) durur;
-       üzerine gelince ya da dokununca bir kez daha oynar. Böylece açık bırakılan ana sayfa boşuna işlemci harcamaz. */
-    var DONDUR_DONGU = 3, DONUK_ZAMAN = 10.8, donduruldu = false, api = null, elle = false;   /* kapı 276: api ve elle (durdur/oynat düğmesi) */
+    /* Sahne görünür olduğu sürece hiç durmadan döner; durdurma düğmesi yoktur. Ekranda değilken ya da sekme gizliyken bekler, görününce sürer (ayarla). */
     /* SMIL saati elle ilerletilir (en çok ~30 kare/sn; cihaz zorlanıyorsa ~15): tarayıcı her ekran karesinde (60 Hz) bütün sahneyi yeniden hesaplamasın, işlemci yükü yarıya iner. */
     var rid = 0, sonT = 0, ort = 16, aralik = 33;
     function adim(ts) {
       rid = 0;
-      if (!svg || donduruldu) return;
+      if (!svg) return;
       rid = window.requestAnimationFrame(adim);
       if (!sonT) { sonT = ts; return; }
       var dt = ts - sonT;
       if (dt < aralik - 3) return;
       sonT = ts; ort = ort * 0.8 + Math.min(dt, 200) * 0.2; aralik = ort > 48 ? 66 : 33;
-      try { svg.setCurrentTime(svg.getCurrentTime() + Math.min(dt, 100) / 1000); } catch (e) { /* yok say */ }
+      try { svg.setCurrentTime(svg.getCurrentTime() + Math.min(dt, 100) * YAVAS / 1000); } catch (e) { /* yok say */ }
     }
     function saatBas() { if (!rid && window.requestAnimationFrame) { sonT = 0; rid = window.requestAnimationFrame(adim); } }
     function saatDur() { if (rid) { window.cancelAnimationFrame(rid); rid = 0; } }
-    function dondur() {
-      donduruldu = true; saatDur(); if (api && api.degisti) api.degisti(true);
-      try { svg.setCurrentTime(DONUK_ZAMAN); svg.pauseAnimations(); } catch (e) { /* yok say */ }
-      if (saat) { clearInterval(saat); saat = null; }
-    }
-    function tekrarOynat() {
-      if (!donduruldu || elle) return;   /* elle: kişi düğmeyle durdurduysa sahnenin üstüne gelmek yeniden oynatmaz */
-      donduruldu = false; if (api && api.degisti) api.degisti(false);
-      try { svg.setCurrentTime(0); } catch (e) { /* yok say */ }
-      ayarla();
-    }
     function isaretle() {
       if (!svg || !svg.getCurrentTime) return;
-      if (!donduruldu && svg.getCurrentTime() >= DONDUR_DONGU * DONGU) dondur();
       var t = svg.getCurrentTime() % DONGU, a = -1;
       ADIM_ZAMAN.forEach(function (z, i) { if (t >= z[0] && t < z[1]) a = i; });
       li.forEach(function (x, i) { x.classList.toggle('etkin', i === a); });
@@ -767,38 +753,26 @@
       return b.bottom > 0 && b.top < h && b.width > 0;
     }
     function ayarla() {
-      var oyna = ekranda() && !document.hidden && !donduruldu;
+      var oyna = ekranda() && !document.hidden;
       try { svg.pauseAnimations(); } catch (e) { /* yok say */ }
       if (oyna) saatBas(); else saatDur();
       if (oyna && !saat) { saat = setInterval(isaretle, 200); isaretle(); }
       else if (!oyna && saat) { clearInterval(saat); saat = null; }
     }
     function kaydi() { if (bekleyen) return; bekleyen = setTimeout(function () { bekleyen = null; ayarla(); }, 150); }
-    if (hareket) {
-      gizli = ayarla;
-      k.addEventListener('pointerenter', tekrarOynat); k.addEventListener('pointerdown', tekrarOynat);
-      document.addEventListener('visibilitychange', gizli);
-      window.addEventListener('scroll', kaydi, { passive: true, capture: true });
-      window.addEventListener('resize', kaydi);
-      window.addEventListener('focus', kaydi);
-      window.addEventListener('pageshow', kaydi);
-      ayarla(); ilkBakis = setTimeout(function () { ilkBakis = null; ayarla(); }, 700);   /* sahne sayfaya yerleştikten sonra bir kez daha bakılır */
-    } else {
-      li.forEach(function (x) { x.classList.add('etkin'); });
-    }
-    api = { sahne: k, adimlar: ol, durdur: function () {
+    gizli = ayarla;
+    document.addEventListener('visibilitychange', gizli);
+    window.addEventListener('scroll', kaydi, { passive: true, capture: true });
+    window.addEventListener('resize', kaydi);
+    window.addEventListener('focus', kaydi);
+    window.addEventListener('pageshow', kaydi);
+    ayarla(); ilkBakis = setTimeout(function () { ilkBakis = null; ayarla(); }, 700);   /* sahne sayfaya yerleştikten sonra bir kez daha bakılır */
+    return { sahne: k, adimlar: ol, durdur: function () {
       saatDur(); if (saat) clearInterval(saat); saat = null; if (bekleyen) clearTimeout(bekleyen); if (ilkBakis) { clearTimeout(ilkBakis); ilkBakis = null; }
       window.removeEventListener('scroll', kaydi, { capture: true }); window.removeEventListener('resize', kaydi);
       window.removeEventListener('focus', kaydi); window.removeEventListener('pageshow', kaydi);
       if (gizli) document.removeEventListener('visibilitychange', gizli);
     } };
-    /* Durdur / oynat düğmesi için (yalnız hareket açıkken çizilir). api.degisti(donuk): sahne durunca ya da yeniden oynayınca çağrılır (üç turdan sonra kendiliğinden durunca da).
-       dondur() sonunda isaretle(): elle durdurunca çizim son kareye alınır; yanan adım da o kareyle aynı olsun. */
-    api.hareket = hareket;
-    api.dondur = function () { if (!hareket) return; elle = true; dondur(); isaretle(); };
-    api.oynat = function () { if (!hareket) return; elle = false; tekrarOynat(); };
-    api.donukMu = function () { return donduruldu; };
-    return api;
   }
 
 
@@ -1445,17 +1419,8 @@
               return el('p', { class: 'ks-hero-sinav' }, ic);
             })(),
             null));
-        /* Sahne ve dört adımı. Tek sütunlu düzende üstünde "Masa nasıl işler?" başlığı durur (yan yana düzende gizlenir).
-           Durdur / oynat düğmesi yalnız hareket açıkken çizilir. Yalnız adı değişir; aria-pressed YOKTUR ("Sahneyi oynat, basılı" yanlış anlaşılır). */
+        /* Sahne ve dört adımı. Tek sütunlu düzende üstünde "Masa nasıl işler?" başlığı durur (yan yana düzende gizlenir). Durdurma düğmesi yoktur: sahne her zaman oynar. */
         var sahneKutu = el('div', { class: 'ks-hero-sahne' }, el('h2', { class: 'dn-sahne-b' }, 'Masa nasıl işler?'), sh.sahne, sh.adimlar);
-        if (sh.hareket) {
-          var sd = el('button', { type: 'button', class: 'dn-sahne-d' }, 'Sahneyi durdur');
-          var sdYaz = function (donuk) { sd.classList.toggle('dn-donuk', !!donuk); sd.textContent = donuk ? 'Sahneyi oynat' : 'Sahneyi durdur'; };
-          sh.degisti = sdYaz;   // üç turdan sonra kendiliğinden durunca da düğme "Sahneyi oynat" olur
-          sd.addEventListener('click', function () { if (sh.donukMu()) sh.oynat(); else sh.dondur(); });
-          sahneKutu.appendChild(sd);
-          sdYaz(sh.donukMu());
-        }
         /* Panelden ana cümle gelirse denetme başlığının altındaki tanım cümlesinin YERİNE yazılır (tanımın tek yeri orası). */
         s.appendChild(el('div', { class: 'dn-ilk' }, rolKutu, sahneKutu,
           el('div', { class: 'dn-denet-kap' }, denetBolumu(function (k2) { serit.sinav(k2); if (sonOrnekYaz) sonOrnekYaz(k2); }, yi && yi.alt_cumle ? yi.alt_cumle : null), ikiAkis())));

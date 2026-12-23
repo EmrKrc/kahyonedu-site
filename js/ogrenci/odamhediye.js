@@ -470,7 +470,6 @@
   H.durum = durum; H.sec = sec; H.yeniBitti = function () { yeniKod = null; };
 
   /* ════════ 4) dokununca yapılan küçük iş ════════ */
-  function azalt() { try { return !!(g.matchMedia && g.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
   /* → kullanıcıya söylenecek kısa cümle | '' */
   function isYap(svg, kod) {
     var e = bul(kod), gr;
@@ -483,7 +482,6 @@
     }
     gr = svg.querySelector('[data-hk="' + kod + '"]');
     if (!gr) return '';
-    if (azalt() && e.is === 'don') return '';                    // hareketi azalt: dönme yok; kar ve buhar kıpırdamadan 2 sn görünür
     gr.classList.remove('odh-oyna');
     try { void gr.getBoundingClientRect(); } catch (x) { /* yok say */ }
     gr.classList.add('odh-oyna');
