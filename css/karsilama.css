@@ -715,3 +715,174 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 @media (max-height:520px) and (min-width:640px){.ks-hero-rol .ks-rol-d{min-height:56px;padding-top:8px;padding-bottom:8px}}
 :root[data-tema="kontrast"] .ks-rol-d{border-width:2px}
 @media print{.ks-rol,.ks-rol-not{display:none!important}}
+
+/* ===== Kapı 276 · yeni ana sayfa (23.12; KAHYON_Belgeler/Ogrenci/kapi_276/KESIN.md) =====
+   Bu bölümdeki her kural dn- ile başlar ya da bir dn- kutunun altında yazılır; canlıdan gelen ks- kuralları yukarıda olduğu gibi durur.
+   Yeni renk değeri yoktur: renkler var olan değişkenlerden gelir (açık, koyu, kontrast). En küçük yazı 14 px (.875rem).
+   Rol bloğu (.ks-hero-rol) artık .ks-hero kutusu değildir: ızgarayı .dn-ilk kurar; rol bloğunun kendi kuralları (yukarıda, "İlk ekran: rol sorusu") aynen geçerlidir. */
+/* Belge sırası rol → sahne → denetme (klavye ve ekran okuyucu); GÖRÜNEN sıra ızgara alanlarıyla verilir: dar ekranda rol → denetme → sahne.
+   Yan yana düzenin sınırı canlıdaki .ks-hero ile aynıdır: 1100 px ve üstü; ayrıca yatay telefon (en çok 520 px yükseklik, en az 640 px genişlik). */
+/* Dördüncü tur: tek sütunlu her düzende (telefon, 1100 px altındaki tablet, yarım pencere) görünen sıra rol → denetme → sahne, belge sırası rol → sahne → denetme.
+   reading-flow destekleyen tarayıcıda Tab ve okuma sırası görünen satırları izler (yukarı geri sıçrama olmaz); yan yana düzende satır sırası belge sırasıyla aynıdır, bir şey değişmez.
+   Desteklemeyen tarayıcı bu bildirimi yok sayar: sıra belge sırası olarak kalır (KESIN.md bölüm 2 ve karar 8'deki bedel). */
+.dn-ilk{display:grid;gap:28px;grid-template-areas:"rol" "denet" "sahne";align-items:start;reading-flow:grid-rows}
+.dn-ilk > .ks-hero-rol{grid-area:rol;min-width:0}
+/* 380 px ve altında rol bloğunun kendi dar ekran kuralı geçerlidir (yukarıda: .ks-hero-rol .ks-ust{gap:2px 10px}); bu kural onu ezmesin diye yalnız daha geniş ekranda yazılır */
+@media (min-width:380.02px){.dn-ilk .ks-ust{gap:12px}}
+.dn-denet-kap{grid-area:denet;min-width:0;display:grid;gap:16px}
+.dn-ilk > .ks-hero-sahne{grid-area:sahne;display:grid;gap:14px;justify-items:center;min-width:0}
+@media (min-width:1100px){
+  .dn-ilk{grid-template-columns:minmax(0,.82fr) minmax(0,1.3fr);grid-template-areas:"rol sahne" "denet denet";gap:36px 44px;align-items:center}
+  .dn-sahne-b{display:none}
+}
+@media (max-height:520px) and (min-width:640px){
+  .dn-ilk{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"rol sahne" "denet denet";gap:24px;align-items:start}
+  .dn-sahne-b{display:none}
+  .dn-ilk .ks-sahne{max-width:420px}
+}
+.dn-sahne-b{justify-self:start;font-size:clamp(1.375rem,2.6vw,1.75rem);font-weight:700}
+/* sahneyi durdur / oynat: çizime dokunmaz; yalnız hareket açıkken çizilir */
+.dn-sahne-d{justify-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--kenar);background:var(--yuzey);color:var(--yazi);font-weight:600;font-size:1rem}
+.dn-sahne-d:hover{background:var(--yuzey2)}
+.dn-sahne-d::before{content:"";width:10px;height:12px;border-left:3px solid currentColor;border-right:3px solid currentColor}
+.dn-sahne-d.dn-donuk::before{width:0;height:0;border:6px solid transparent;border-right:0;border-left:10px solid currentColor}
+/* ---- denetme: soru · tanım · sınav · vakit · örnek ilk iş · "<AD> masamı kur" ----
+   Rol sorusuyla yarışmaz: çerçeveli sakin bir panel; dolu (mor) tek düğme ancak sınav seçilince belirir, yeri baştan ayrılmıştır (sayfa zıplamaz). */
+.dn-denet{display:grid;gap:16px 32px;padding:20px;border:1px solid var(--cizgi);border-radius:22px;background:var(--yuzey);scroll-margin-top:calc(var(--ust-boy) + 60px)}
+.dn-denet-bas{display:grid;gap:4px}
+.dn-ust{font-size:.9375rem;font-weight:650;line-height:1.4;color:var(--vurgu-yazi)}
+.dn-soru{font-size:clamp(1.375rem,2.6vw,1.75rem);font-weight:700;line-height:1.25}
+/* "bu ne?" sorusunun tek cümlelik cevabı (panelden cümle gelirse o yazılır) */
+.dn-tanim{margin-top:4px;font-size:1rem;line-height:1.5;color:var(--yazi);max-width:60ch}
+.dn-secim{display:grid;gap:14px;align-content:start;min-width:0}
+/* fieldset ve legend ızgara boşluğunu (gap) almaz: boşluk legend'in alt kenar boşluğuyla verilir */
+.dn-grup{display:block;min-width:0;margin:0;padding:0;border:0}
+.dn-grup-ad{display:block;margin:0 0 8px;padding:0;font-size:1rem;font-weight:700;line-height:1.4;color:var(--yazi)}
+/* Sütun sayısı yazı boyuna bağlıdır: %100 yazıda 4 (600–899 px arası 8) sütun; yazı büyütülünce sütun azalır, sınav adı ("KPSS") düğmenin içinde bölünmez.
+   3.5rem: en geniş ad + düğmenin iç boşluğu ve çerçevesi (kontrast temasında 2 px). Hesaptır, ekranda ölçülmedi. */
+.dn-sinavlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(3.5rem,calc((100% - 24px)/4 - .02px)),1fr));gap:8px}
+.dn-sinavlar .ks-cip,.dn-vakitler .ks-cip{padding:8px 4px;font-size:1rem;min-width:0}
+.dn-vakitler{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:420px}
+.dn-cikti{display:grid;gap:12px;align-content:start;min-width:0}
+/* sonuç kartı: yüksekliği baştan ayrılır; içinde yalnız kısa metin durur (canlı bölge budur) */
+.dn-kart{display:grid;gap:4px;align-content:center;min-height:11rem;padding:16px;border:1px dashed var(--kenar);border-radius:16px;background:var(--zemin)}
+.dn-kart.dn-dolu{align-content:start;border-style:solid;border-color:var(--vurgu);background:var(--alinti)}
+.dn-bos{font-size:1rem;line-height:1.5;color:var(--yazi2)}
+.dn-kart-ust{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:4px}
+.dn-etiket{display:inline-flex;align-items:center;min-height:26px;padding:2px 10px;border-radius:999px;border:1px solid var(--vurgu-yazi);color:var(--vurgu-yazi);font-size:.875rem;font-weight:700;line-height:1.3}
+.dn-kart-kim{font-size:1rem;font-weight:650;line-height:1.3;color:var(--yazi2)}
+.dn-is-ad{font-size:clamp(1.5rem,4.4vw,1.875rem);font-weight:700;line-height:1.2;letter-spacing:-.01em;color:var(--yazi);overflow-wrap:anywhere}
+.dn-is-dk{font-size:1.125rem;font-weight:650;line-height:1.4;color:var(--vurgu-yazi);font-variant-numeric:tabular-nums}
+.dn-is-sonra{margin-top:4px;padding-top:8px;border-top:1px solid var(--cizgi);font-size:1rem;line-height:1.4;color:var(--yazi)}
+.dn-eylem{display:flex;min-height:52px}
+.dn-kur{flex:1 1 auto;min-height:52px;font-weight:700;font-size:1.0625rem;padding-left:26px;padding-right:26px}
+.dn-alt{display:grid;gap:2px}
+.dn-kaynak{font-size:.9375rem;line-height:1.5;color:var(--yazi2)}
+.dn-baglar{display:flex;flex-wrap:wrap;gap:0 20px}
+.dn-gizli{font-size:.9375rem;line-height:1.45;color:var(--yazi2)}
+@media (min-width:600px){
+  .dn-sinavlar{grid-template-columns:repeat(auto-fit,minmax(max(3.5rem,calc((100% - 56px)/8 - .02px)),1fr))}
+  .dn-kur{flex:0 1 auto;min-width:240px}
+}
+@media (min-width:900px){
+  .dn-denet{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:28px;align-items:start}
+  .dn-denet-bas,.dn-gizli{grid-column:1 / -1}
+  .dn-sinavlar{grid-template-columns:repeat(auto-fit,minmax(max(3.5rem,calc((100% - 24px)/4 - .02px)),1fr))}
+}
+@media (max-width:480px){
+  .dn-denet{padding:16px 14px;border-radius:18px}
+}
+/* 360 px ve altı: 60 dakikada uzun ders adı ve "Sonra" satırı ikişer satıra iner (YKS: 217 px, hesap); yer baştan ayrılır.
+   Ayrılan yükseklik rem ile yazılır (11rem = 176 px, 13.75rem = 220 px): yazı büyütülünce kartın yeri de büyür, vakit değişince düğme yer değiştirmez. */
+@media (max-width:360px){
+  .dn-kart{min-height:13.75rem}
+}
+/* Büyük yazı ayarı (kök 18 px): yazı 1,125 kat genişler, aynı satırlar 360 px'in üstünde de ikiye iner (375 px'te "TYT Temel Matematik"); sınır da aynı oranda büyür (360 × 1,125 = 405 px).
+   Olağan yazıda 361 px ve üstü değişmez (kartta boş yer açılmaz). Hesap; ekranda ölçülmedi. */
+@media (max-width:405px){
+  :root[data-yazi="buyuk"] .dn-kart{min-height:13.75rem}
+}
+/* iki akış (onaylı metin): "Bugün" sönük çerçeve, "Masadayım'la" vurgulu çerçeve; yazı rengi ikisinde de tam */
+.dn-akis2{display:grid;gap:12px}
+.dn-akis2-k{display:grid;gap:6px;align-content:start;padding:14px 16px;border-radius:16px;border:1px dashed var(--kenar);background:transparent}
+.dn-akis2-k.dn-masa{border:1px solid var(--vurgu);background:var(--yuzey)}
+.dn-akis2-k h3{font-family:var(--f);font-size:1rem;font-weight:700;color:var(--vurgu-yazi)}
+.dn-akis2-k li{position:relative;padding-left:18px;font-size:1rem;line-height:1.5}
+.dn-akis2-k li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--kenar)}
+.dn-akis2-k.dn-masa li::before{border-color:var(--vurgu);background:var(--vurgu)}
+@media (min-width:700px){
+  .dn-akis2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+/* ---- bölümler ---- */
+.dn-ekran-not{margin-top:-6px}
+/* örnek masa yolu: şeridin altında, her zaman açıkta */
+.dn-ekran-ornek{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;font-size:.9375rem;line-height:1.45;color:var(--yazi2)}
+/* masada neler var: beş gerçek ekran, her genişlikte yana kayar; kendiliğinden ilerlemez.
+   Kart en çok 288 px: 390 px’lik ekran görüntüsü yaklaşık 266 px’e iner (16 px yazı ≈ 10,9 px; canlıdaki telefon çerçevesinde ≈ 9,7 px). Anlamı alttaki cümle taşır. */
+/* Yana kayan şerit bölümünü ve sayfayı genişletemez: bölüm (ks-bolum) ve sayfa (ks-sayfa) tek "auto" sütunlu ızgaradır; sütunun en küçük genişliği içeriğe bakmasın diye
+   bölüme min-width:0 ve minmax(0,1fr) verilir (üst menüdeki .ks-nav ile aynı önlem). Görünüş değişmez; tarayıcı motorunun kayan kutuyu nasıl saydığına bağlı kalınmaz. */
+.dn-ekran-bol{min-width:0;grid-template-columns:minmax(0,1fr)}
+.dn-ekranlar{min-width:0}
+.dn-ekranlar{display:grid;grid-auto-flow:column;grid-auto-columns:min(78%,288px);gap:12px;margin:0 -2px;padding:4px 2px 12px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;border-radius:16px}
+.dn-ekran{scroll-snap-align:start;display:grid;gap:4px;align-content:start;min-width:0;padding:10px 10px 12px;border:1px solid var(--cizgi);border-radius:16px;background:var(--yuzey)}
+.dn-ekran-res{aspect-ratio:390 / 520;overflow:hidden;margin-bottom:4px;border:1px solid var(--cizgi);border-radius:10px;background:var(--yuzey2)}
+.dn-ekran-res img{display:block;width:100%;height:auto}
+.dn-ekran h3{font-family:var(--f);font-size:1.0625rem;font-weight:700;line-height:1.3}
+.dn-ekran p{font-size:.9375rem;line-height:1.4;color:var(--yazi)}
+/* Hangi görselin görüneceği: kurallar .dn-ekran-res ALTINDA yazılır (canlıdaki karşılıkları yalnız .ks-tur-ekran içindir, bu şeride işlemez).
+   Gizlenen görsel loading="lazy" olduğu için inmez. Sıra: varsayılan açık · cihaz koyu ve tema "acik" değil · tema koyu · tema kontrast. */
+.dn-ekran-res img.tur-koyu{display:none}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="acik"]) .dn-ekran-res img.tur-acik{display:none}
+  :root:not([data-tema="acik"]) .dn-ekran-res img.tur-koyu{display:block}
+}
+:root[data-tema="koyu"] .dn-ekran-res img.tur-acik,:root[data-tema="kontrast"] .dn-ekran-res img.tur-acik{display:none}
+:root[data-tema="koyu"] .dn-ekran-res img.tur-koyu,:root[data-tema="kontrast"] .dn-ekran-res img.tur-koyu{display:block}
+/* kimin için: dört rol, dört satır; veli, öğretmen ve okula "siz" */
+.dn-kim{display:grid;gap:10px}
+.dn-kim-d{position:relative;display:grid;gap:2px;align-content:start;width:100%;min-height:64px;padding:12px 40px 12px 16px;border:1px solid var(--cizgi);border-radius:16px;background:var(--yuzey);color:var(--yazi);text-align:left;transition:border-color .18s ease-out,background-color .18s ease-out}
+.dn-kim-d b{font-size:1.0625rem;font-weight:700;line-height:1.3;color:var(--vurgu-yazi)}
+.dn-kim-d span{font-size:.9375rem;line-height:1.45;color:var(--yazi)}
+.dn-kim-d::after{content:"";position:absolute;right:18px;top:24px;width:8px;height:8px;border-right:2px solid var(--vurgu-yazi);border-top:2px solid var(--vurgu-yazi);transform:rotate(45deg)}
+.dn-kim-d:hover{background:var(--yuzey2);border-color:var(--kenar)}
+.dn-kim-ek{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:.9375rem;line-height:1.4;color:var(--yazi2)}
+/* veli ve öğretmenin örnek ekranları: iki bağlantı yan yana, sığmazsa alt alta; aralarındaki nokta süs */
+.dn-kim-ornek{gap:0 10px}
+@media (min-width:700px){
+  .dn-kim{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1100px){
+  .dn-kim{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* kayıt nerede durur, kim görür: beş açık satır (kapalı soru içinde değil) */
+.dn-guven{display:grid;gap:10px}
+.dn-guven li{display:grid;gap:2px;padding:12px 16px;border:1px solid var(--cizgi);border-left:3px solid var(--vurgu);border-radius:0 14px 14px 0;background:var(--yuzey)}
+.dn-guven b{font-size:1.0625rem;font-weight:700;line-height:1.3}
+.dn-guven span{font-size:1rem;line-height:1.5;color:var(--yazi)}
+@media (min-width:700px){
+  .dn-guven{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.dn-guven-bag{display:flex;flex-wrap:wrap;gap:0 20px}
+.dn-bag-d{min-height:44px;padding:8px 0;border:0;background:none;color:var(--vurgu-yazi);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+/* telefonuna ekle: kısa hâl (yukleCiz o.kisa); ks-yk kuralları yukarıda */
+.dn-yk-ek{border:1px solid var(--cizgi);border-radius:16px;background:var(--yuzey)}
+.dn-yk-ek summary{display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:14px;align-items:center;min-height:52px;padding:10px 16px;cursor:pointer;list-style:none;font-weight:650}
+.dn-yk-ek summary::-webkit-details-marker{display:none}
+.dn-yk-ek[open] .ks-sk-arti{transform:rotate(45deg);border-color:var(--vurgu)}
+.dn-yk-ek-ic{display:grid;gap:10px;padding:0 16px 16px}
+/* kayıt kaybettiren şey açıkta durur: kaldırma ve yedek uyarısı */
+.dn-yk-uyari{padding:12px 16px;border:1px solid var(--kenar);border-left:3px solid var(--vurgu);border-radius:0 14px 14px 0;background:var(--yuzey);font-size:1rem;line-height:1.5;max-width:76ch}
+.dn-yk-uyari b{display:block}
+.dn-yk-qr{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center}
+.dn-yk-qr p{display:grid;gap:2px;max-width:40ch;line-height:1.5}
+.dn-yk-qr p span{color:var(--yazi2)}
+/* ---- yüksek kontrast ----
+   Yalnız YENİ (dn-) kutulara 2 px beyaz çerçeve verilir. Canlıdan gelen ks- kutular (.ks-sk, .ks-cip, .ks-ornek, .ks-ileri, .ks-yk-panel, .ks-yaz, .ks-sk-tum, .ks-amac, .ks-rol-ana)
+   bugünkü hâlinde kalır: kontrastta --cizgi ve --kenar beyaz olduğu için 1 px beyaz çerçeveleri, --ana sarı olduğu için sarı zemin siyah yazıları zaten vardır. */
+:root[data-tema="kontrast"] .dn-denet,:root[data-tema="kontrast"] .dn-kart,:root[data-tema="kontrast"] .dn-kim-d,:root[data-tema="kontrast"] .dn-akis2-k,:root[data-tema="kontrast"] .dn-denet .ks-cip,:root[data-tema="kontrast"] .dn-yk-ek,:root[data-tema="kontrast"] .dn-yk-uyari,:root[data-tema="kontrast"] .dn-guven li,:root[data-tema="kontrast"] .dn-ekran,:root[data-tema="kontrast"] .dn-sahne-d{border-width:2px;border-style:solid;border-color:#fff}
+:root[data-tema="kontrast"] .dn-kart.dn-dolu{background:#000}
+/* ---- yazdırma ---- örnek kartın zemini (--alinti) baskıda değişmez; koyu temada koyu zemin üstünde koyu yazı basılmasın */
+@media print{.dn-kart,.dn-kart.dn-dolu{background:#fff!important;border:1px solid #cfcfcf!important}}
+/* Ekran şeridi kâğıtta yana kaymaz: beş kart alt alta, bölünmeden basılır; ekran görüntüleri basılmaz (yazısı okunmaz, anlamı alttaki cümle taşır).
+   "Telefonuna ekle"nin kapalı bölümünü baskıdan önce betik açar (karsilama.js yukleCiz, beforeprint). */
+@media print{.dn-ekranlar{display:block!important;overflow:visible!important;margin:0!important;padding:0!important}.dn-ekran-res{display:none!important}.dn-ekran{break-inside:avoid;page-break-inside:avoid;margin-bottom:8px}}
