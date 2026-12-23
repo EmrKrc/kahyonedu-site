@@ -828,7 +828,7 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
    bölüme min-width:0 ve minmax(0,1fr) verilir (üst menüdeki .ks-nav ile aynı önlem). Görünüş değişmez; tarayıcı motorunun kayan kutuyu nasıl saydığına bağlı kalınmaz. */
 .dn-ekran-bol{min-width:0;grid-template-columns:minmax(0,1fr)}
 .dn-ekranlar{min-width:0}
-.dn-ekranlar{display:grid;grid-auto-flow:column;grid-auto-columns:min(78%,288px);gap:12px;margin:0 -2px;padding:4px 2px 12px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;border-radius:16px}
+.dn-ekranlar{display:grid;grid-auto-flow:column;grid-auto-columns:min(78%,288px);gap:12px;margin:0 -2px;padding:4px 2px 12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:2px;-webkit-overflow-scrolling:touch;border-radius:16px}
 .dn-ekran{scroll-snap-align:start;display:grid;gap:4px;align-content:start;min-width:0;padding:10px 10px 12px;border:1px solid var(--cizgi);border-radius:16px;background:var(--yuzey)}
 .dn-ekran-res{aspect-ratio:390 / 520;overflow:hidden;margin-bottom:4px;border:1px solid var(--cizgi);border-radius:10px;background:var(--yuzey2)}
 .dn-ekran-res img{display:block;width:100%;height:auto}
@@ -874,17 +874,23 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 }
 .dn-guven-bag{display:flex;flex-wrap:wrap;gap:0 20px}
 /* ---- telefonda kapalı bölüm (kapı 287; KESIN.md bölüm 13: sayfa boyu) ----
-   Düğme yalnız 700 px altında görünür; geniş ekranda içerik hep açıktır. İçerik sayfadan çıkmaz (karsilama.js telKapali). İki yerde kullanılır: iki akış, sayfa sonundaki sekiz çalışma programı. */
-.dn-ac{display:none}
+   Düğme 700 px altında görünür; geniş ekranda içerik hep açıktır ve düğme çizilmez. İçerik sayfadan çıkmaz (karsilama.js telKapali). İki yerde kullanılır: iki akış, sayfa sonundaki sekiz çalışma programı.
+   Geniş ekranda düğme yalnız ODAKTA DEĞİLKEN gizlenir: düğme odaktayken ekran genişlerse (telefonu çevirme, yakınlaştırmadan dönüş) gizlenen düğme odağı sayfanın başına düşürürdü. Odak başka yere geçince düğme kaybolur. */
+.dn-kapanir > .dn-ac{display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:14px;align-items:center;width:100%;min-height:52px;padding:10px 16px;border:1px solid var(--cizgi);border-radius:16px;background:var(--yuzey);color:var(--yazi);font:inherit;font-size:1rem;font-weight:650;line-height:1.4;text-align:left;cursor:pointer}
+.dn-kapanir > .dn-ac:hover{background:var(--yuzey2)}
+.dn-kapanir.dn-acik > .dn-ac .ks-sk-arti{transform:rotate(45deg);border-color:var(--vurgu)}
 .dn-akis2-kap{display:grid;min-width:0}
+@media (min-width:700px){
+  .dn-kapanir > .dn-ac:not(:focus){display:none}
+  .dn-kapanir > .dn-ac{margin-bottom:12px}
+}
 @media (max-width:699.98px){
-  .dn-kapanir > .dn-ac{display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:14px;align-items:center;width:100%;min-height:52px;padding:10px 16px;border:1px solid var(--cizgi);border-radius:16px;background:var(--yuzey);color:var(--yazi);font:inherit;font-size:1rem;font-weight:650;line-height:1.4;text-align:left;cursor:pointer}
-  .dn-kapanir > .dn-ac:hover{background:var(--yuzey2)}
   .dn-kapanir.dn-acik > .dn-ac{margin-bottom:12px}
-  .dn-kapanir.dn-acik > .dn-ac .ks-sk-arti{transform:rotate(45deg);border-color:var(--vurgu)}
   .dn-kapanir:not(.dn-acik) > .dn-kapanan{display:none}
   /* sayfa sonu: düğme grubun başlığının yerini tutar ("Sınavlar" yazısı düğmenin adında geçer) */
   .ks-alt-grup.dn-kapanir > .ks-alt-baslik{display:none}
+  /* sayfa sonunun 4 px'lik yan iç boşluğu (.ks-baglar) düğmede geri alınır: kutu, üstündeki kutularla ve "Masama geç" düğmesiyle aynı hizada başlar ve biter */
+  .ks-alt-grup.dn-kapanir > .dn-ac{width:calc(100% + 8px);margin-inline:-4px}
 }
 /* Sayfa sonu, yalnız ana sayfa, telefonda: üç küçük grup tek sütun yerine iki sütun. Belge sırası değişmez (Masa · Veli ve öğretmen · Güven): Masa ile Veli ve öğretmen yan yana,
    Güven altlarında tam genişlikte ve bağlantıları iki sütunda. Sınavlar grubu (kapalı bölüm) en üstte tam genişliktedir (yukarıdaki genel kural: .ks-alt-sinav{grid-column:1/-1}). */
@@ -893,6 +899,9 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
   .dn-baglar-sik > .ks-alt-grup:last-child{grid-column:1 / -1}
   .dn-baglar-sik > .ks-alt-grup:last-child ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
 }
+/* Sayfa sonu, ana sayfa, büyük yazı (Ayarlar: yazı boyu): sekiz çalışma programı iki sütuna 420 px'e kadar sığmaz; bölünmeyen bağlantı yan sütunun üstüne biner (375 px'te 16,9 px). Tek sütuna inme sınırı büyük yazıda 420 px.
+   Kusur öbür tanıtım sayfalarında da vardır (canlıda da); oradaki kural eski bölümdedir ve bu turda değişmez (KESIN.md bölüm 3). */
+@media (max-width:420px){:root[data-yazi="buyuk"] .ks-alt-sinav.dn-kapanir > ul{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}}
 @media print{.dn-ac{display:none!important}.dn-akis2-kap > .dn-kapanan{display:grid!important}}
 .dn-bag-d{min-height:44px;padding:8px 0;border:0;background:none;color:var(--vurgu-yazi);font-weight:650;text-decoration:underline;text-underline-offset:3px}
 /* telefonuna ekle: kısa hâl (yukleCiz o.kisa); ks-yk kuralları yukarıda */
