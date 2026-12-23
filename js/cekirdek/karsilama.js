@@ -425,7 +425,7 @@
     var serit = el('aside', { class: 'ks-ic-serit', 'aria-label': 'Tarayıcıda açma önerisi' },
       el('p', { class: 'ks-ic-ana' }, el('b', null, 'En rahat hâli tarayıcıda: '), icTarif(ort) + ' ya da ' + icDigerAd(ort) + '.'), durum, kp, kapatsiz ? null : kapa);
     kp.addEventListener('click', function () {
-      kopyala(kopyaAdres).then(function (ok) {
+      kopyala(CM.sayim && CM.sayim.tasi ? CM.sayim.tasi(kopyaAdres) : kopyaAdres).then(function (ok) {   // tarayıcıda açılan masa da nereden gelindiğini bilsin (sayim.js)
         durum.textContent = ok ? 'Adres kopyalandı. Tarayıcını aç, adres çubuğuna yapıştır.' : 'Kopyalanamadı. Tarayıcını açıp şu adresi yaz: ' + kopyaAdres.replace(/^https?:\/\//, '').replace(/\/$/, '');
         if (ok) kp.textContent = 'Kopyalandı';
       });

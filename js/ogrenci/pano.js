@@ -84,8 +84,8 @@
   /* "İnternet yok" yalnız cihaz gerçekten çevrimdışıyken söylenir. */
   function agMsg() { return navigator.onLine === false ? MSG_AG : 'Panoya şu an ulaşılamıyor. Biraz sonra yine dene.'; }
   function kapaliMi(r) { return !!(r && r.j && (r.j.acik === false || r.j.hata === 'kapali' || r.j.kip === 'kapali')); }
-  /* Çalışan yanıttan yaş sınırı ve kip alınır. kip: 'kapali' | 'onayli' | 'acik'; alan yoksa bilinmez (bilgi satırı konmaz). */
-  var KIPLER = ['kapali', 'onayli', 'acik'], kip = null;
+  /* Çalışan yanıttan yaş sınırı ve kip alınır. kip: 'kapali' | 'onayli' | 'acik' | 'otomatik' (sunucudaki denetçi); alan yoksa ya da tanınmıyorsa bilinmez (bilgi satırı konmaz). */
+  var KIPLER = ['kapali', 'onayli', 'acik', 'otomatik'], kip = null;
   function kipAl(j) {
     if (!j || j.acik !== true) return;
     yasAl(j);
@@ -132,6 +132,11 @@
     return d.getDate() + ' ' + AY[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
   }
   function yanitYazi(n) { n = +n || 0; return n > 0 ? n + ' yanıt' : 'Yanıt yok'; }
+  /* Yazma yanıtında sunucunun cümlesi gösterilir: nedenler ve sözleri sunucudadır, burada neden listesi yoktur (yeni bir neden eklenince de doğru çalışır). Cümle yoksa ya da biçimi bozuksa buradaki söz. */
+  function sunucuSozu(j, yedek) { var m = j && typeof j.mesaj === 'string' ? j.mesaj.trim() : ''; return m && m.length <= 300 ? m : yedek; }
+  function destekSozu(j) { var d = j && j.destek; if (d && typeof d === 'object') d = d.metin || d.mesaj; return typeof d === 'string' && d.trim() ? d.trim() : null; }
+  /* Bekleme kişinin kendi hakkından da panonun toplam sınırından da gelebilir; yanıt hangisi olduğunu söylemez, bu yüzden "hakkın doldu" denmez. */
+  function bekleSozu(sn) { var dk = Math.max(1, Math.ceil((+sn || 60) / 60)); return dk < 120 ? 'Biraz bekle: ' + dk + ' dakika' : 'Şu an yeni yazı gönderemezsin. Yaklaşık ' + Math.ceil((dk - 5) / 60) + ' saat sonra yeniden deneyebilirsin.'; }
   function guvenliId(x) { return typeof x === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(x); }
   function sayiMi(x) { return typeof x === 'number' && isFinite(x); }
 
@@ -149,7 +154,7 @@
     function dugme() {
       ui.bosalt(yer);
       yer.appendChild(ui.dugme('Şikâyet et', { sinif: 'kucuk', tur: 'sade', tikla: function () {
-        ui.onayla({ baslik: 'Şikâyet edilsin mi?', metin: 'Bu gönderi kontrol için ekibimize iletilir.', evet: 'Şikâyet et', hayir: 'Vazgeç' }).then(function (ok) {
+        ui.onayla({ baslik: 'Şikâyet edilsin mi?', metin: 'Şikâyetin kaydedilir. Gerekirse gönderi gizlenir ve ekibimiz bakar.', evet: 'Şikâyet et', hayir: 'Vazgeç' }).then(function (ok) {
           if (!ok) return;
           var k = cihazKimlik();
           if (!k) { ui.bildir('Şikâyet gönderilemedi. Biraz sonra yine dene.'); return; }
@@ -167,11 +172,12 @@
   }
 
   /* ---------- yazma penceresi ---------- */
-  /* o: {tur:'soru'|'yanit', soruId, konu} → Promise<'yayinda'|'inceleme'|'kapali'|undefined> */
+  /* o: {tur:'soru'|'yanit', soruId, konu} → Promise<{durum: 'yayinda'|'inceleme'|'kapali'|'belirsiz'}|undefined>. Pano yazarken kapanırsa pencere ve yazılan durur;
+     'kapali' ve 'belirsiz' (sonuç öğrenilemedi) kişi pencereyi kapatınca döner: ekran o zaman yenilenir. */
   function yazAc(o) {
     if (yazamaz() || !yasOnayli()) { ui.bildir(yasMsg() || MSG_YAS); return Promise.resolve(); }
     if (!cihazKimlik()) { ui.bildir('Bu tarayıcıda yazma açılamadı.'); return Promise.resolve(); }
-    var soru = o.tur === 'soru', bekliyor = false, kilitli = false, sonHata = false, anahtar = soru ? 'soru' : 'yanit:' + o.soruId;
+    var soru = o.tur === 'soru', bekliyor = false, kilitli = false, sonHata = false, kalan = '', anahtar = soru ? 'soru' : 'yanit:' + o.soruId;
     var eski = taslak ? taslak.al(anahtar) : null;      // burada silinmez: gönderilince, "Yazımı sil"de, süresi dolunca ya da uygulamadan çıkınca silinir
     var eskiBitis = eski ? taslak.bitis(anahtar) : 0, kapanisCikis;
     var KISA = (CM.sorun && CM.sorun.BELLEK_DK) || 10, sureDk = (eski && eski.sure) || KISA;      // "40 dakika bekle" denince uzar
@@ -180,7 +186,7 @@
     var metin = ui.metinAlani({ satir: soru ? 6 : 4, en: soru ? YAZMA.metin[1] : YAZMA.yanit[1] });
     metin.setAttribute('aria-label', soru ? 'Soru' : 'Yanıt');
     var metinSinir = soru ? YAZMA.metin : YAZMA.yanit;
-    var hata = el('p', { class: 'pano-hata', role: 'alert', tabindex: '-1', hidden: true }), sayaclar = [];
+    var hata = el('p', { class: 'pano-hata', role: 'alert', tabindex: '-1', hidden: true }), destekYer = el('div', { hidden: true }), sayaclar = [];      // kalan: pencere açık dururken sunucunun son hâli ('kapali' | 'belirsiz')
     if (eski) {
       if (soru) baslik.value = eski.baslik;
       metin.value = eski.metin;
@@ -210,7 +216,7 @@
       soru ? ui.alan('Konu', konuSec) : null,
       soru ? ui.alan('Başlık', el('div', { class: 'pano-alan' }, baslik, sayac(baslik, YAZMA.baslik[1]))) : null,
       ui.alan(soru ? 'Sorun' : 'Yanıtın', el('div', { class: 'pano-alan' }, metin, sayac(metin, metinSinir[1]))),
-      hata);
+      hata, destekYer);
     var p = ui.pencere({
       baslik: soru ? 'Soru sor' : 'Yanıt yaz', icerik: govde,
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Gönder', tur: 'ana', tikla: function () { return gonder(); } }]
@@ -244,12 +250,18 @@
     [baslik, metin].forEach(function (g) { if (g) { g.addEventListener('input', denetle); g.addEventListener('change', denetle); } });
     denetle();
 
+    function destekKart(d) { return el('section', { class: 'kart pano-destek', 'aria-label': 'Destek' }, el('p', { class: 'pano-metin' }, d)); }
+    /* Form açık kalırken gösterilen destek sözü: yazı saklanmadığında kişinin yazdığı yerinde durur. */
+    function destekYaz(d) {
+      ui.bosalt(destekYer); destekYer.hidden = !d;
+      if (!d) return;
+      destekYer.appendChild(destekKart(d));
+      try { destekYer.scrollIntoView({ block: 'nearest' }); } catch (e) { /* yok say */ }
+    }
     function sonucGoster(mesaj, destek) {
       p.dialog.querySelector('h2').textContent = 'Gönderildi';
       ui.bosalt(p.govde);
-      p.govde.appendChild(el('div', { class: 'yigin' },
-        el('p', 'Gönderin onaydan sonra görünür.'),
-        destek ? el('section', { class: 'kart pano-destek', 'aria-label': 'Destek' }, el('p', { class: 'pano-metin' }, destek)) : null));
+      p.govde.appendChild(el('div', { class: 'yigin' }, el('p', mesaj), destek ? destekKart(destek) : null));
       ui.bosalt(p.alt);
       p.alt.hidden = false;
       var tamam = ui.dugme('Tamam', { tur: 'ana', tikla: function () { p.kapat('inceleme'); } });
@@ -297,8 +309,9 @@
         ? { cihaz: k, konu: konuSec.value, baslik: baslik.value.trim(), metin: metin.value.trim(), yas_onay: true }
         : { cihaz: k, soru_id: o.soruId, metin: metin.value.trim(), yas_onay: true };
       return istek(yol, gov).then(null, function () { return { ag: true }; }).then(function (r) {
-        bekliyor = false; if (taslak) taslak.bitti();
+        bekliyor = false; kalan = ''; destekYaz(null); if (taslak) taslak.bitti();
         var j = r.j || {}, belirsiz = !!r.zamanAsimi || (r.durum === 200 && !r.j);      // yanıt gelmedi ya da içeriği okunamadı: yazı ulaşmış, hatta yayınlanmış olabilir
+        if (belirsiz) kalan = 'belirsiz';
         if (r.durum === 200 && !belirsiz) { eskiBitis = 0; var tv = taslak && taslak.al(anahtar); if (tv && (pencereVar() || tv.metin === metin.value)) taslak.sil(anahtar); }      // pencere kapandıysa aynı yere sonradan konan başka yazıya dokunulmaz
         /* Yeni sunucu: destek: {kademe, metin} + saklandi. Cihaz eşleşmediyse kart sunucunun kademesiyle şimdi çizilir. */
         var sd = j.destek && typeof j.destek === 'object' && /^(acik|zarar|genis)$/.test(String(j.destek.kademe)) ? j.destek : null;
@@ -331,22 +344,21 @@
         if (r.durum === 200 && !pencereVar() && (j.durum === 'yayinda' || j.durum === 'inceleme')) { ui.bildir(j.durum === 'yayinda' ? (soru ? 'Sorun yayınlandı.' : 'Yanıtın yayınlandı.') : 'Gönderin onaydan sonra görünür.'); return false; }
         if (r.durum === 200) {
           if (j.durum === 'yayinda') { p.sonKonu = soru ? konuSec.value : null; return 'yayinda'; }
-          if (j.durum === 'inceleme') {
-            var d = j.destek; if (d && typeof d === 'object') d = d.metin || d.mesaj;
-            sonucGoster(j.mesaj, typeof d === 'string' && d ? d : null); return false;
-          }
-          hataYaz('Gönderilemedi. Biraz sonra yine dene.'); denetle(); return false;
+          if (j.durum === 'inceleme' && j.saklandi !== false) { sonucGoster(sunucuSozu(j, 'Gönderin onaydan sonra görünür.'), destekSozu(j)); return false; }
+          /* Saklanmayan yazı ("inceleme" + saklandi:false) ve tanınmayan durum: "Gönderildi" denmez, yazılan formda kalır. */
+          hataYaz(sunucuSozu(j, j.saklandi === false ? 'Bu yazı kaydedilmedi ve panoda yayınlanmadı.' : 'Gönderilemedi. Biraz sonra yine dene.')); destekYaz(destekSozu(j)); denetle(); return false;
         }
-        if (r.durum === 422) { hataYaz(typeof j.mesaj === 'string' && j.mesaj ? j.mesaj : 'Gönderin kabul edilmedi.'); denetle(); return false; }
+        /* Denetçi geri çevirdi: nedeni sunucunun cümlesi söyler; yazılan formda kalır, düzeltip yeniden gönderilir. */
+        if (r.durum === 422) { hataYaz(sunucuSozu(j, 'Gönderin kabul edilmedi.')); destekYaz(destekSozu(j)); denetle(); return false; }
         if (r.durum === 429) {
           var dk = Math.max(1, Math.ceil((+j.bekle_sn || 60) / 60));
           sureDk = dk + KISA;      // söyleneni yapan kişi yazısını yerinde bulsun
-          hataYaz('Biraz bekle: ' + (CM.sorun && CM.sorun.sureYaz ? CM.sorun.sureYaz(dk) : dk + ' dakika')); denetle(); return false;
+          hataYaz(sunucuSozu(j, bekleSozu(j.bekle_sn))); denetle(); return false;
         }
         if (r.durum === 403) {
           if (j.hata === 'yas') { lsSil(YAS_AD); kilitli = true; hataYaz('Yazmak için ' + sunucuYas + ' yaşından büyük olmalısın.'); denetle(); return false; }
-          if (j.hata === 'engelli') { kilitli = true; hataYaz('Şu an bu cihazdan yazamıyorsun.'); denetle(); return false; }
-          if (j.hata === 'kapali') { sonKapali = true; if (!pencereVar()) gorununce(function () { ui.bildir(MSG_KAPALI + (soru ? ' Sorun gönderilmedi.' : ' Yanıtın gönderilmedi.'), { sure: 12000 }); }); return 'kapali'; }
+          if (j.hata === 'engelli') { kilitli = true; hataYaz(sunucuSozu(j, 'Şu an bu cihazdan yazamıyorsun.')); denetle(); return false; }
+          if (j.hata === 'kapali') { sonKapali = true; if (!pencereVar()) gorununce(function () { ui.bildir(MSG_KAPALI + (soru ? ' Sorun gönderilmedi.' : ' Yanıtın gönderilmedi.'), { sure: 12000 }); }); kalan = 'kapali'; hataYaz('Pano şu an kapalı. Yazdığın burada duruyor; istersen kopyala.'); denetle(); return false; }
           hataYaz('Gönderilemedi. Biraz sonra yine dene.'); denetle(); return false;
         }
         if (r.durum === 404 && !soru) { kilitli = true; hataYaz('Bu soru artık yok.'); denetle(); return false; }
@@ -361,7 +373,7 @@
         if (sonHata) sakla('');
         else if (eskiBitis) { if (metin.value.trim() || (soru && baslik.value.trim())) sakla('', metin.value === eski.metin && (!soru || baslik.value === eski.baslik) ? { bitis: eskiBitis } : {}); else if (taslak) taslak.sil(anahtar); }      // geri gelen yazı gönderilmeden kapatıldı: değişmediyse kalan süresiyle durur, değiştirildiyse süre baştan başlar
       } else if (v === undefined && taslak) taslak.sil(anahtar);      // gönderim sürüyor: giden yazının eski hâli durmasın; ulaşmazsa giden metin saklanır
-      return v === 'yayinda' ? { durum: v, konu: p.sonKonu, destek: !!kart } : v === 'kapali' || v === 'inceleme' ? { durum: v } : undefined; });
+      return v === 'yayinda' ? { durum: v, konu: p.sonKonu, destek: !!kart } : v === 'inceleme' ? { durum: v } : kalan ? { durum: kalan } : undefined; });
   }
 
   /* ---------- liste ---------- */
@@ -391,6 +403,7 @@
           yazAc({ tur: 'soru', konu: konu }).then(function (s) {
             if (!canli() || !s) return;
             if (s.durum === 'kapali') { kapaliYap(); return; }
+            if (s.durum === 'belirsiz') { doldur(true); return; }
             if (s.durum === 'yayinda') { if (!s.destek) ui.bildir('Sorun yayınlandı.'); if (s.konu) { konu = s.konu; konuSecildi = true; sekme.sec(konu); } if (liste[konu]) liste[konu].zaman = 0; doldur(true); }
           });
         } }),
@@ -410,7 +423,7 @@
       if (!m) return;
       if (!m.sorular.length) {
         g.appendChild(kartTek('konus', 'Bu konuda henüz soru yok.', yazamaz() ? null : { ad: 'İlk soruyu sen sor', simge: 'kalem', tur: 'ana', tikla: function () {
-          yazAc({ tur: 'soru', konu: konu }).then(function (s) { if (canli() && s && s.durum === 'yayinda') { if (!s.destek) ui.bildir('Sorun yayınlandı.'); doldur(true); } });
+          yazAc({ tur: 'soru', konu: konu }).then(function (s) { if (!canli() || !s) return; if (s.durum === 'kapali') { kapaliYap(); return; } if (s.durum === 'yayinda' && !s.destek) ui.bildir('Sorun yayınlandı.'); if (s.durum !== 'inceleme') doldur(true); });
         } }));
         return;
       }
@@ -509,6 +522,7 @@
           if (!canli() || !x) return;
           if (x.durum === 'kapali') { ui.bosalt(kok); kok.appendChild(kartTek('konus', MSG_KAPALI)); return; }
           if (x.durum === 'yayinda') { if (!x.destek) ui.bildir('Yanıtın yayınlandı.'); yukle(); }
+          if (x.durum === 'belirsiz') yukle();
         });
       } })));
       kok.appendChild(altBilgi(s.id));

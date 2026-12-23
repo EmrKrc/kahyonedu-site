@@ -520,7 +520,7 @@
       var r = e.ciz(kap, param, !!yeniden);
       if (typeof r === 'function') temizle = r;
     } catch (x) {
-      console.error(x);
+      console.error(x); if (CM.hataBildir) CM.hataBildir(x);
       ui.bosalt(kap);
       kap.appendChild(ui.bos({ simge: 'uyari', baslik: 'Bu ekran açılamadı', metin: 'Sayfayı yenilemeyi dene. Kayıtların yerinde duruyor.', eylem: { ad: 'Sayfayı yenile', tikla: function () { window.location.reload(); } } }));
     }

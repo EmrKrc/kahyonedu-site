@@ -1734,7 +1734,7 @@
         q.onsuccess = function () { tabanAl(IC); uzlas(IC, q.result); var kal = icBaskasinin(bellek[IC]) || undefined; bellegeKoy(IC, kal); y[IC] = goruntu(taban[IC], kal); if (kal) depo.put(kal, IC); else depo.delete(IC); };
         if (hep) hep.onsuccess = function () { (hep.result || []).forEach(function (k) { k = String(k); if (!onun(k) || k in y) return; tabanAl(k); uzlas(k, undefined); y[k] = undefined; depo.delete(k); }); };
       });
-      return Promise.all([sil, dsil, bekleyenSil]).then(function (r) { var t = r[0]; yayinla({ tur: 'yukle' }); haber('*', {}); return t; });
+      return Promise.all([sil, dsil, bekleyenSil]).then(function (r) { var t = r[0]; yayinla({ tur: 'yukle' }); haber('*', { sil: true }); return t; });
     },
 
     hepsiniSil: function () {
@@ -1746,7 +1746,7 @@
       var is = !db ? Promise.resolve(true) : yaz(adlar.map(function (k) { return [k, undefined]; }), function (depo) { depo.clear(); });
       if (V.foto) V.foto.hepsiniSil();
       var dsil = dosyaDbSil(profilAdlari(aktifId).dosya);
-      return Promise.all([is, dsil]).then(function (r) { var t = r[0]; yayinla({ tur: 'sil' }); haber('*', {}); return t; });
+      return Promise.all([is, dsil]).then(function (r) { var t = r[0]; yayinla({ tur: 'sil' }); haber('*', { sil: true }); return t; });
     },
 
     kimlik: function () {
