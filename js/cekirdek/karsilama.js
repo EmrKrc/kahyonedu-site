@@ -824,7 +824,7 @@
       function sss(L, h) {
         var k = el('div', { class: 'ks-ss-kap' });
         var tum = el('button', { type: 'button', class: 'ks-sk-tum', 'aria-pressed': 'false' }, 'Tümünü aç');
-        k.appendChild(el('div', { class: 'ks-sk-bas' }, el('div', null, el('h2', null, h || 'Sık sorulanlar'), el('p', { class: 'ks-not' }, 'Bir soruya dokunun; yalnız o kart açılır.')), tum));
+        k.appendChild(el('div', { class: 'ks-sk-bas' }, el('div', null, el('h2', null, h || 'Sık sorulanlar'), el('p', { class: 'ks-not' }, 'Soruya dokununca yalnız o kart açılır.')), tum));
         var izg = el('div', { class: 'ks-sk' }), kartlar = [];
         function ac(kart, d) { kart.classList.toggle('acik', d); kart.firstChild.setAttribute('aria-expanded', d ? 'true' : 'false'); }
         function tumYaz() { var hep = kartlar.every(function (x) { return x.classList.contains('acik'); }); tum.setAttribute('aria-pressed', hep ? 'true' : 'false'); tum.textContent = hep ? 'Tümünü kapat' : 'Tümünü aç'; }
@@ -1263,6 +1263,7 @@
 
       function sayfaAc(kod, odak) {
         if (!CIZ[kod]) kod = 'ana';
+        gecmisYaz(kod);
         etkin = kod;
         try { window.sessionStorage.setItem('cm-tanitim-sayfa', kod); } catch (e) { /* yok say */ }   // yenilenirse aynı sayfa gelsin
         var gg = gecis2(kod); gec.textContent = gg.ad; gecF = gg.f; satirDenetle();
@@ -1277,6 +1278,36 @@
         if (!hareketsiz()) { s.classList.add('ks-gecis'); }
         if (CM.kay) CM.kay(0, false); else window.scrollTo(0, 0);
         if (odak) { var h = s.querySelector('.ks-h1'); if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } } }
+      }
+
+      /* Geri tuşu (kapı 286): sekmeler tam sayfa gibi değişir ama adres aynı kalır; geçmişe kayıt eklenmediği için Geri kişiyi siteden çıkarıyordu.
+         İlk sekme değişiminde geçmişe TEK kayıt eklenir ({ ksSayfa, ksIlk }); sonraki değişimler o kaydı günceller (her sekme için ayrı kayıt birikmez).
+         Geri: açılıştaki sekmeye döner; zaten o sekmedeyse (ya da bir daha basılırsa) bugünkü gibi önceki sayfaya gider. İleri: son bakılan sekme geri gelir.
+         Yalnız durumu boş olan ya da kendi kaydımız olan girdiye dokunulur: pencere ({ cmPencere }, arayuz.js) ve "Masanı kur" ({ masaKur }, kabuk.js) girdileri olduğu gibi kalır.
+         gecmisUstte: kişi bizim eklediğimiz kayıtta duruyor. Bir pencerenin kapanırken yaptığı geri adımı bununla ayrılır (o adım açılış girdisine iner; siteden çıkarılmaz).
+         Adres değişmez, hiçbir kayıt yazılmaz. Tanıtım kapanınca dinleyici kalkar ve kendi kaydımızın durumu boşaltılır (gecmisBirak): yeniden açılan tanıtım eski sekmeyi devralmaz. */
+      var gecmisIlk = null, gecmisGeri = false, gecmisUstte = false;
+      function gecmisYaz(kod) {
+        try {
+          var st = window.history.state, bizim = !!(st && st.ksSayfa);
+          if (gecmisIlk === null) { gecmisIlk = bizim && CIZ[st.ksIlk] ? st.ksIlk : kod; gecmisUstte = bizim; return; }   // açılış: geçmişe dokunulmaz (yenilenen sayfada kayıt bizimse açılış sekmesi ondan okunur)
+          if (gecmisGeri || kod === etkin) return;
+          if (bizim) window.history.replaceState({ ksSayfa: kod, ksIlk: gecmisIlk }, '');
+          else if (!st) { window.history.pushState({ ksSayfa: kod, ksIlk: gecmisIlk }, ''); gecmisUstte = true; }
+        } catch (e) { /* geçmişe yazılamadı: Geri bugünkü gibi çalışır */ }
+      }
+      function geriGel(e) {
+        if (bitti) return;
+        var st = e.state, bizim = !!(st && st.ksSayfa), ustteydi = gecmisUstte, k = bizim ? st.ksSayfa : st ? null : gecmisIlk;
+        if (bizim) gecmisUstte = true; else if (!st) gecmisUstte = false;
+        if (!k || !CIZ[k]) return;
+        if (k === etkin) { if (!st && ustteydi) { try { window.history.back(); } catch (e2) { /* yok say */ } } return; }   // açılış sekmesine menüden dönülmüştü: Geri boşa gitmesin
+        gecmisGeri = true; try { sayfaAc(k, true); } finally { gecmisGeri = false; }
+      }
+      window.addEventListener('popstate', geriGel);
+      function gecmisBirak() {
+        window.removeEventListener('popstate', geriGel);
+        try { if (window.history.state && window.history.state.ksSayfa) window.history.replaceState(null, ''); } catch (e) { /* yok say */ }
       }
 
       /* ---- yazdırılabilir tek sayfa ---- */
@@ -1296,6 +1327,7 @@
       ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ad) { kok.addEventListener(ad, basisAni, true); });
       function kapat() {
         if (bitti) return; bitti = true; acik = false;
+        gecmisBirak();
         /* Sağ üstteki "… geç" düğmesinin altında sayfanın kendi düğmesi durur (velide Ayarlar). Parmak iki kez değerse ikinci dokunuş ona gitmesin:
            tanıtım bir işaretçi basışıyla kapandıysa, kısa süre yalnız işaretçiyle gelen tıklama yutulur; klavye (detail 0) etkilenmez.
            Esc ya da klavyeyle kapanınca yutma hiç kurulmaz: hemen ardından gelen ilk tıklama kaybolmaz. */

@@ -622,7 +622,8 @@
       try { window.sessionStorage.setItem('cm-tanitim-oturum', 'acik'); } catch (e) { /* yok say */ }
       if (CM.rol) CM.rol.oturum.yaz();   // kök sayfa bu oturumda yönlenmeden açıldı (tanıtım): buradan masaya geçen kişi geri atılmaz
       onTanitim = true; CM.kur.tanitim = true;
-      try { window.history.replaceState(null, '', window.location.pathname + q.replace(/([?&])tanitim(=[^&]*)?(&|$)/, '$1').replace(/[?&]$/, '') + window.location.hash); } catch (e) { /* yok say */ }
+      var gst = null; try { gst = window.history.state && window.history.state.ksSayfa ? window.history.state : null; } catch (e) { gst = null; }   // tanıtımın sekme kaydı (karsilama.js gecmisYaz): yenilemede silinmez, Geri açılış sekmesine döner
+      try { window.history.replaceState(gst, '', window.location.pathname + q.replace(/([?&])tanitim(=[^&]*)?(&|$)/, '$1').replace(/[?&]$/, '') + window.location.hash); } catch (e) { /* yok say */ }
       var ilk = sm && /^(ana|sinav|ogrenci|yetiskin|veli|ogretmen|yonetici|soz)$/.test(sm[1]) ? sm[1] : undefined;
       if (!ilk && yarim) { try { var ks = window.sessionStorage.getItem('cm-tanitim-sayfa'); if (/^(ana|sinav|ogrenci|yetiskin|veli|ogretmen|yonetici|soz)$/.test(ks || '')) ilk = ks; } catch (e) { /* yok say */ } }
       try { window.localStorage.setItem('cm2_karsilama_cihaz', '1'); } catch (e) { /* özel gezinme */ }   // bu cihaz tanıtımı gördü: ana ekrandaki uygulamada yeniden çıkmaz
@@ -685,7 +686,8 @@
         if (serit) { baslik = 'Önce tarayıcıda aç'; icerik = [serit, el('p', 'Bu pencerede kurduğun masa tarayıcına geçmez.')]; }
       } else if (o.ios && CM.kurDavet && CM.kurDavet.icerik) { baslik = 'Masanı ana ekrana ekle'; anlatim = true; icerik = CM.kurDavet.icerik('ios', false).concat([el('p', 'Eklediysen Masadayım’ı ana ekrandaki simgeden aç; masanı orada kur.')]); }
       if (!icerik) return null;
-      return ui.pencere({ baslik: baslik, kapatilabilir: false, icerik: icerik, eylemler: [{ ad: 'Burada devam et', tur: 'ikinci', deger: true }] }).bitti.then(function (v) {
+      /* gecmissiz: bu iki bilgi penceresinde Geri, kişiyi geldiği sayfaya (sınav sayfası) döndürür; pencere geçmişe girdi eklemez (arayuz.js). */
+      return ui.pencere({ baslik: baslik, kapatilabilir: false, gecmissiz: true, icerik: icerik, eylemler: [{ ad: 'Burada devam et', tur: 'ikinci', deger: true }] }).bitti.then(function (v) {
         if (anlatim && CM.kurDavet.anlatildi) CM.kurDavet.anlatildi();
         return v;
       });

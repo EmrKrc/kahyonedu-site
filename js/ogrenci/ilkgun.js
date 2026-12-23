@@ -107,10 +107,12 @@
   /* ---------- sınav seçici ---------- */
   /* o.istek (w063): sınav sayfasındaki "… masamı kur" düğmesinden gelen sekiz koddan biri. Yalnız sınavı seçilmemiş taslakta işler: sınav seçili gelir;
      'kpss'te yalnız dört düzey sorulur; düzey seçilince de dört düzey ve KPSS başlığı kalır, bütün listeyi yalnız "Başka bir sınav seç" açar.
-     o.kpss(acik): başlık buna göre yazılır. o.hal: adımlar arasında korunan nesne ({genis}: "Başka bir sınav seç" dendi; "Geri"de liste açık kalır). Ayarlar bu seçenekleri vermez. */
+     o.kpss(acik): başlık buna göre yazılır. o.hal: adımlar arasında korunan nesne ({genis}: "Başka bir sınav seç" dendi; "Geri"de liste açık kalır ·
+     ust: istekle gelen sınavın kodu; o sınav listenin EN ÜSTÜNDE çizilir ki seçili satır ekranın altında kalmasın, kişi başka sınav seçse de sıra değişmez ·
+     kpss: yalnız KPSS düzeyleri soruluyor; "Devam" düzey seçilmeden geçirmez). Ayarlar bu seçenekleri vermez. */
   function sinavSecici(t, degisti, o) {
     var kok = el('div', { class: 'yigin genis' }), istek = o && o.istek ? o.istek : null, kpss = false, hal = o && o.hal ? o.hal : {};
-    function kpssYaz(v) { kpss = v; if (o && o.kpss) o.kpss(v); }
+    function kpssYaz(v) { kpss = v; hal.kpss = v; if (o && o.kpss) o.kpss(v); }
     function ciz(odakKod) {
       ui.bosalt(kok);
       if (!CM.sinav.hazir) {
@@ -122,11 +124,13 @@
       }
       if (istek) {
         if (istek === 'kpss') { if (!hal.genis && (!t.program || t.program.indexOf('kpss-') === 0)) kpssYaz(true); }
-        else if (!t.program && CM.sinav.program(istek)) t.program = istek;
+        else if (!t.program && CM.sinav.program(istek)) { t.program = istek; hal.ust = istek; }
         istek = null;
       }
       var liste = el('div', { class: 'secenekler iki', role: 'group', 'aria-label': kpss ? 'KPSS düzeyleri' : 'Sınavlar' });
-      CM.sinav.siraliProgramlar().forEach(function (p) {
+      var sirali = CM.sinav.siraliProgramlar();
+      if (hal.ust) sirali = sirali.filter(function (p) { return p.kod === hal.ust; }).concat(sirali.filter(function (p) { return p.kod !== hal.ust; }));
+      sirali.forEach(function (p) {
         if (kpss && p.kod.indexOf('kpss-') !== 0) return;
         var b = secenek(p.kisaAd || p.ad, p.kisaAd && p.ad !== p.kisaAd ? p.ad : null, t.program === p.kod, function () {
           if (t.program !== p.kod) { t.program = p.kod; t.alan = null; t.brans = null; t.bransDurum = null; t.dilAlani = null; t.alanTestleri = []; t.sinavTarihi = null; }
@@ -349,6 +353,12 @@
     var ileri = ui.dugme('Devam', { tur: 'ana', tikla: function () {
       // Alanı olan sınavda (YKS) alan seçilmeden geçilmez: dersler ve testler alana göre gelir.
       var pp = adim === 0 ? CM.sinav.program(t.program) : null;
+      /* KPSS sayfasından gelen kişi düzey seçmeden geçemez (masa sınavsız kurulmasın); "Şimdilik geç" ve "Başka bir sınav seç" açıktır. */
+      if (adim === 0 && !pp && sinavHal.kpss) {
+        ui.bildir('Önce düzeyini seç. Sonradan değiştirebilirsin.');
+        var dz = govde.querySelector('button[data-kod]'); if (dz) { try { dz.scrollIntoView({ block: 'center' }); dz.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+        return;
+      }
       if (pp && pp.alanlar && pp.alanlar.length && !t.alan) {
         ui.bildir('Önce alanını seç (' + pp.alanlar.map(function (x) { return x.ad; }).join(', ') + '). Sonradan değiştirebilirsin.');
         var ig = govde.querySelector('.ig-alt'); if (ig) { try { ig.scrollIntoView({ block: 'center' }); var ic = ig.querySelector('button'); if (ic) ic.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
