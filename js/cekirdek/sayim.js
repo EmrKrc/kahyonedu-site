@@ -102,7 +102,7 @@
   if (CM.veri && CM.veri.dinle) CM.veri.dinle(function (ad, b) {
     if (b && b.dis) return;                                                        // öbür sekmenin işi; o sekme gönderir
     if (ad !== '*') return adim(ad);
-    if (b && b.sil) return birak();                                                 // "Tüm verimi sil"
+    if (b && b.sil) return birak();                                                 // "Tüm verimi sil" (veri.js ogrenciSil ve hepsiniSil bu işaretle haber verir)
     if (izlenir() && !oldu('kur') && kurulu()) ls('cm2_adim', 'eski');               // masa başka cihazdan ya da yedekten geldi: burada kurulmadı
   });
 
