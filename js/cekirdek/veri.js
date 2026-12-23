@@ -1097,6 +1097,43 @@
       return V.koy(ad, r === undefined ? v : r);
     },
 
+    /* Adı verilen koleksiyonları AYNI işlemde DEPODAN okur, fn ile değiştirir ve yazar. Bellekteki kopya bayat olsa da (başka sekmenin iletisi
+       ulaşmadıysa) o sekmenin yazdığı ezilmez; işlem bölünmez: ya hepsi yazılır ya hiçbiri.
+       fn(kayit) → [[ad, deger]] (deger undefined: sil; boş dizi: hiçbir şey yazılmaz) · kayit: { ad: depodaki değer } (depoda yoksa ad bulunmaz).
+       Bellek ancak yazım tutunca, depodaki hâlle yenilenir. Promise<bool> (false: saklanamadı; bellek değişmez).
+       Yalnız eşitlenmeyen veli_ / ogr_ ek kayıtları içindir (js/cekirdek/ortakrol.js `ek`): değişiklik günlüğüne ve eşitlemeye girmez. */
+    depodaDegistir: function (adlar, fn) {
+      function bellege(L) { L.forEach(function (i) { if (i[1] === undefined) delete bellek[i[0]]; else bellek[i[0]] = i[1]; }); }
+      function duyur(L) { L.forEach(function (i) { haber(i[0], {}); yayinla({ tur: 'koy', ad: i[0] }); }); }
+      if (!db) {   // kayıt deposu yok: yalnız bellek (sayfa kapanınca gider); V.koy gibi false döner
+        var k0 = {}, L0;
+        adlar.forEach(function (ad) { if (ad in bellek) k0[ad] = bellek[ad]; });
+        L0 = fn(k0) || []; bellege(L0); L0.forEach(function (i) { haber(i[0], {}); });
+        return Promise.resolve(false);
+      }
+      return new Promise(function (coz) {
+        var kayit = {}, L = null, kalan = adlar.length;
+        try {
+          var tx = db.transaction(DEPO, 'readwrite'), depo = tx.objectStore(DEPO);
+          adlar.forEach(function (ad) {
+            var q = depo.get(ad);
+            q.onsuccess = function () {
+              if (q.result !== undefined) kayit[ad] = q.result;
+              if (--kalan > 0) return;
+              try { L = fn(kayit) || []; } catch (e) { L = null; console.error(e); tx.abort(); return; }
+              L.forEach(function (i) { if (i[1] === undefined) depo.delete(i[0]); else depo.put(i[1], i[0]); });
+            };
+          });
+          tx.oncomplete = function () {
+            adlar.forEach(function (ad) { if (ad in kayit) bellek[ad] = kayit[ad]; else delete bellek[ad]; });   // okunan adlar depodaki hâliyle
+            bellege(L || []); if (L && L.length) kaliciIste(); duyur(L || []);
+            coz(true);
+          };
+          tx.onerror = tx.onabort = function () { hata(tx.error); coz(false); };
+        } catch (e) { hata(e); coz(false); }
+      });
+    },
+
     /* fn(ad, {dis:true|undefined}) · dis = değişiklik başka sekmeden geldi. Aboneliği kaldıran işlev döner. */
     dinle: function (fn) {
       dinleyenler.push(fn);

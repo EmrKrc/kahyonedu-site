@@ -146,7 +146,7 @@
     satir('Kitap', kitapYaz(kG)); satir('Soru sayısı', k.soru); satir('Süre', k.dk != null ? T.dkYaz(k.dk) : null);
     satir('Son gün', k.sonTarih ? T.trTarih(k.sonTarih, { yil: true, gun: true }) : null);
     if (bilgiler.length) kart.appendChild(el('div', { class: 'od-bilgiler' }, bilgiler));
-    kart.appendChild(ui.kutu('ipucu', 'Bunu kim gönderdi?', 'Gönderenin kim olduğunu biz bilemeyiz. ' + 'Karekodu derste öğretmenin gösterdiyse alabilirsin. ' + (varMi && !degisen ? '' : 'Tanımadığın biri gönderdiyse ' + (degisen ? '“Eskisi kalsın”a' : '“Alma”ya') + ' bas ve velinle konuş.')));
+    kart.appendChild(ui.kutu('ipucu', 'Bunu kim gönderdi?', 'Gönderenin kim olduğunu biz bilemeyiz. ' + 'Karekodu öğretmenin verdiyse ya da gösterdiyse alabilirsin. ' + (varMi && !degisen ? '' : 'Tanımadığın biri gönderdiyse ' + (degisen ? '“Eskisi kalsın”a' : '“Alma”ya') + ' bas ve velinle konuş.')));
     var gz = [G.baslikGizli ? 'başlık' : '', G.gizli ? 'ders ya da konu' : '', G.kitapGizli ? 'kitap adı' : '', G.aralikGizli ? 'sayfa/test bilgisi' : ''].filter(Boolean);
     if (gz.length) kart.appendChild(el('p', { class: 'ikincil' }, 'Gönderenin yazdığı ' + gz.join(', ') + ' güvenliğin için gösterilmedi. Ne çalışacağını öğretmenine derste sor.'));
     var profil = V.al('profil', {}) || {};
@@ -285,7 +285,14 @@
       var m = girdi.value.trim();
       if (!m) { hata.textContent = 'Önce bağlantıyı yapıştır.'; hata.hidden = false; girdi.focus(); return; }
       ac.disabled = true;
-      kodAc(m).then(function () { yenile('[data-od-odak]'); window.scrollTo(0, 0); });
+      /* Aynı adlı düğme Daha'da iki türü de açar (kabuk.js baglantiYapistir); burada da öyle: velinin dinlenme önerisi yapıştırıldıysa adresle gelen
+         öneriyle AYNI yoldan Bugün ekranına verilir (CM.gelen), özet bağlantısıysa nerede açılacağı söylenir. Tür, çözülen içerikten anlaşılır. */
+      var P = CM.paylasim;
+      (P.yapistirCoz ? P.yapistirCoz(m).then(function (x) { return x; }, function () { return null; }) : Promise.resolve(null)).then(function (x) {
+        if (x && x.tur === 'oneri') { CM.gelen = { tur: 'oneri', kod: x.kod }; CM.olay.yay('gelen', CM.gelen); CM.ekran.git('bugun'); return; }
+        if (x && x.tur === 'p') { ac.disabled = false; hata.textContent = 'Bu bir özet bağlantısı; veli sayfasında ya da öğretmen ekranında açılır. Buraya ek çalışma ya da dinlenme önerisi bağlantısı yapıştırılır.'; hata.hidden = false; return; }
+        kodAc(m).then(function () { yenile('[data-od-odak]'); window.scrollTo(0, 0); });   // ek çalışma ya da okunamayan metin: bugünkü yol ve bugünkü sözler
+      });
     } });
     return el('section', { class: 'kart' }, ui.baslik('baglanti', 'Ek çalışma bağlantısı ekle'),
       ui.neden('Bağlantı kendiliğinden açılmadıysa buraya yapıştır.', 'Öğretmenin ek çalışmayı bağlantıyla gönderir. Bağlantıya dokunduysan ek çalışma kendiliğinden açılır.', { ad: 'Bağlantı nereden gelir?' }),

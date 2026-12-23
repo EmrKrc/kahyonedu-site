@@ -3,7 +3,8 @@
       + ilk gerçek kayıttan sonra (aynı gün) çıkar. "Sonra" 3 gün susturur; kurulana kadar döner. Hiçbir kayıt biçimi değişmez; susturma V.ic'te (yedeğe girmez).
    2) Kalıcı saklama durumu: tek sade yazı (Ayarlar / Yedek kartında). Kalıcı saklama isteği veri.js'te ilk kayıtta zaten yapılır.
    3) Saklanamayan kayıt şeridi: cihaz doluyken ya da kayıt yalnız açık sayfadayken "önce yedek al, sonra yenile" (aşağıda K.uyari).
-   iPhone'da ana ekrandaki uygulamanın kaydı Safari'dekiyle ORTAK DEĞİLDİR: eklemeden önce yedek, ekledikten sonra yedekten geri yükleme (ya da karekodla taşıma) açıkça yazılır. */
+   iPhone'da ana ekrandaki uygulamanın kaydı Safari'dekiyle ORTAK DEĞİLDİR: eklemeden önce yedek, ekledikten sonra yedekten geri yükleme açıkça yazılır.
+   Karekodla taşıma yalnız öğrenci masasında vardır; veli ve öğretmen dilinde anılmaz (23.12). */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
@@ -30,7 +31,7 @@
           el('p', el('b', '2. Paylaş düğmesine ' + ad('dokunun', 'dokun') + '. '), 'Kare içinden yukarı çıkan ok; iPhone’da altta, iPad’de üstte. Görünmüyorsa önce ⋯ düğmesine ' + ad('basın', 'bas') + '.'),
           el('p', el('b', '3. “Ana Ekrana Ekle”yi ' + ad('seçin', 'seç') + '. '), 'Listeyi aşağı kaydırınca çıkar.'),
           el('p', el('b', '4. Sağ üstteki “Ekle”ye ' + ad('basın', 'bas') + '. ')),
-          el('p', el('b', '5. Ana ekrandaki simgeden ' + ad('açın', 'aç') + ' ve “Yedekten geri yükle”yi ' + ad('kullanın', 'kullan') + '. '), 'Yedek dosyasını ' + ad('seçersiniz', 'seçersin') + '; ya da bir cihazdan öbürüne karekodla taşıyabilirsiniz.'.replace('taşıyabilirsiniz', ad('taşıyabilirsiniz', 'taşıyabilirsin')))),
+          el('p', el('b', '5. Ana ekrandaki simgeden ' + ad('açın', 'aç') + ' ve “Yedekten geri yükle”yi ' + ad('kullanın', 'kullan') + '. '), 'Yedek dosyasını ' + ad('seçersiniz.', 'seçersin; ya da bir cihazdan öbürüne karekodla taşıyabilirsin.'))),
         el('p', { class: 'ikincil' }, 'Yedek almadan eklerseniz eski kayıtlar Safari’de kalır; yedek dosyanız varsa yine geri yüklenir.'.replace('eklerseniz', ad('eklerseniz', 'eklersen')).replace('yedek dosyanız', ad('yedek dosyanız', 'yedek dosyan')))],
       eylemler: [{ ad: 'Kapat', tur: 'ikinci' }].concat(yedekAl ? [{ ad: 'Yedek al', tur: 'ana', tikla: function () { yedekAl(); return false; } }] : [])
     });
@@ -41,7 +42,7 @@
     if (!K.uygun() || !o || !o.gercek || !o.gercek() || susuyor(o.rol)) return null;
     var siz = !!o.siz, kart = el('section', { class: 'kart vurgu b-kayitkoru', 'aria-label': 'Kayıtların silinmesin' }, ui.baslik('kilit', siz ? 'iPhone’da kayıtlarınız silinmesin' : 'iPhone’da kayıtların silinmesin'),
       el('p', siz ? 'Masayı ana ekrana ekleyin.' : 'Masayı ana ekrana ekle.'),
-      ui.neden ? ui.neden(null, 'Safari, ana ekrana eklenmemiş sitenin kayıtlarını uzun süre açılmazsa silebilir. Ana ekrandaki uygulamanın kayıtları Safari’dekiyle ortak değildir: eklemeden önce “Yedek al”, ekledikten sonra “Yedekten geri yükle” (ya da karekodla taşı) adımını ' + (siz ? 'uygulayın' : 'uygula') + '.', { ad: 'Neden?' }) : null,
+      ui.neden ? ui.neden(null, 'Safari, ana ekrana eklenmemiş sitenin kayıtlarını uzun süre açılmazsa silebilir. Ana ekrandaki uygulamanın kayıtları Safari’dekiyle ortak değildir: eklemeden önce “Yedek al”, ekledikten sonra “Yedekten geri yükle”' + (siz ? '' : ' (ya da karekodla taşı)') + ' adımını ' + (siz ? 'uygulayın' : 'uygula') + '.', { ad: 'Neden?' }) : null,
       el('div', { class: 'dugmeler' },
         ui.dugme('Nasıl eklenir?', { tur: 'ana', tikla: function () { K.nasil(siz, o.yedekAl); } }),
         o.yedekAl ? ui.dugme('Yedek al', { tur: 'ikinci', simge: 'indir', tikla: o.yedekAl }) : null,

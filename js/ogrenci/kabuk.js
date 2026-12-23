@@ -272,9 +272,38 @@
       doldur();
       k.appendChild(govde);
     }
+    if (!CM.ornekKip && CM.paylasim && CM.paylasim.yapistirCoz) k.appendChild(baglantiYapistir());
     k.appendChild(el('div', { class: 'daha-bolum' },
       CM.sorun ? ui.dugme('Bize yaz', { tur: 'sade', simge: 'konus', tikla: function () { var e = aktifKod; CM.sorun.ac({ ekran: e || '' }); } }) : (CM.oneriAc ? ui.dugme('Bize yaz', { tur: 'sade', simge: 'bilgi', tikla: CM.oneriAc }) : null)));
     if (CM.rol && !CM.ornekKip) k.appendChild(el('div', { class: 'daha-bolum' }, CM.rol.satir()));   // Daha'nın en altı: rol değiştir, her zaman görünür ve açık adlı (22.12)
+  }
+
+  /* “Bağlantı yapıştır” (23.12, P9): ek çalışma ya da dinlenme önerisi bağlantısı başka yerde açıldıysa (ör. iPhone'da Safari'de; uygulamadaki masa onu görmez)
+     buraya yapıştırılır. Çözülen kod, adresle gelen bağlantıyla AYNI yoldan geçer (gelenOku). Yapıştırılan metin hiçbir yere yazılmaz. */
+  var yapistirAcik = false;
+  function baglantiYapistir() {
+    var girdi = ui.metinAlani({ satir: 3, en: 13000, yer: 'Bağlantıyı buraya yapıştır' });
+    var hata = el('p', { class: 'uyari-satir', role: 'alert', hidden: true });
+    function soyle(m) { hata.textContent = m; hata.hidden = false; }
+    var ac = ui.dugme('Aç', { tur: 'ikinci', tikla: function () {
+      var m = girdi.value.trim();
+      if (!m) { soyle('Önce bağlantıyı yapıştır.'); girdi.focus(); return; }
+      ac.disabled = true;
+      CM.paylasim.yapistirCoz(m).then(function (x) {
+        ac.disabled = false;
+        if (x.tur === 'p') { soyle('Bu bir özet bağlantısı; veli sayfasında ya da öğretmen ekranında açılır. Buraya ek çalışma ya da dinlenme önerisi bağlantısı yapıştırılır.'); return; }
+        yapistirAcik = false;
+        if (gelenOku({ tur: x.tur, kod: x.kod })) { CM.olay.yay('gelen', CM.gelen); ciz(false); }
+      }, function (e) { ac.disabled = false; soyle(((e && e.mesaj) || 'Bağlantı okunamadı.') + (e && e.kod === 'eksik' ? ' Mesajdaki bağlantının tamamını kopyalayıp yeniden dene.' : '')); });
+    } });
+    var kutu = el('div', { class: 'yigin sik', hidden: !yapistirAcik }, ui.alan('Bağlantı', girdi), hata, el('div', { class: 'dugmeler' }, ac));
+    var dugme = ui.dugme('Bağlantı yapıştır', { tur: 'sade', simge: 'baglanti', tikla: function () {
+      yapistirAcik = !yapistirAcik; kutu.hidden = !yapistirAcik; dugme.setAttribute('aria-expanded', String(yapistirAcik));
+      if (yapistirAcik) { try { girdi.focus(); } catch (e) { /* yok say */ } }
+    } });
+    dugme.setAttribute('aria-expanded', String(yapistirAcik));
+    return el('div', { class: 'daha-bolum' }, dugme,
+      el('p', { class: 'ikincil' }, 'Öğretmeninin ek çalışması ya da velinin dinlenme önerisi başka yerde açıldıysa bağlantısını buraya yapıştır.'), kutu);
   }
 
   var boyZaman = null;
@@ -438,9 +467,10 @@
   });
 
   /* ---------- gelen bağlantılar: #odev=<kod> · #oneri=<kod> ---------- */
-  function gelenOku() {
+  /* hazir: “Bağlantı yapıştır”dan gelen çözülmüş {tur, kod}; verilmezse adres okunur. İkisi de aynı yerden devam eder. */
+  function gelenOku(hazir) {
     // Adres çözümü tek yerde: CM.paylasim.adrestenOku (yüzde kodlamasını ve boşlukları da temizler).
-    var g = CM.paylasim && CM.paylasim.adrestenOku ? CM.paylasim.adrestenOku(window.location.hash || '') : null, m;
+    var g = hazir || (CM.paylasim && CM.paylasim.adrestenOku ? CM.paylasim.adrestenOku(window.location.hash || '') : null), m;
     if (g) m = [null, g.tur, g.kod];
     else if (!CM.paylasim || !CM.paylasim.adrestenOku) m = /^#(odev|oneri)=(.+)$/.exec(window.location.hash || '');
     if (!m || (m[1] !== 'odev' && m[1] !== 'oneri')) return false;

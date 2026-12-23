@@ -159,8 +159,9 @@ dialog.ogr-tam::backdrop{background:#fff}
   .ogr-tam-ic > h2{grid-column:2;grid-row:2}
   .ogr-tam-ayrinti{grid-column:2;grid-row:3}
   .ogr-tam-okut{grid-column:2;grid-row:4}
-  .ogr-tam-kapat{grid-column:2;grid-row:5;margin-top:12px}
+  .ogr-tam-alt{grid-column:2;grid-row:5;margin-top:12px}
 }
+.ogr-tam-alt{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .ogr-tam-kapat{min-height:48px;padding:10px 28px;border-radius:12px;border:2px solid #000;background:#fff;color:#000;font-weight:650;font-size:1rem}
 .ogr-tam-kapat:focus-visible{outline:3px solid #0B6E99;outline-offset:3px}
 
@@ -178,14 +179,26 @@ dialog.ogr-tam::backdrop{background:#fff}
   body.ogr .ogr-ekran{padding:24px 32px 48px;max-width:1504px}
   .ogr-alt > *{max-width:1440px}
   .ogr-karsilama{grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr);gap:28px}
-  .ogr-uclu{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ogr-uclu{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ogr-uclu > :first-child:nth-last-child(3){grid-column:auto}
   .ogr-ikili{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 }
 @media (min-width:1024px){body.ogr .serit-kap{left:50%;bottom:24px}}
 
+/* derste denediğim (P22) */
+.ogr-dnm-liste{display:grid;gap:8px}
+.ogr-dnm-liste > .ogr-dnm-sec{justify-content:flex-start;text-align:left;width:100%;white-space:normal;font-weight:500;overflow-wrap:anywhere}
+.ogr-dnm-secili{font-size:1.0625rem;line-height:1.45;overflow-wrap:anywhere;margin:0}
+.ogr-dnm-ic p,.ogr-dnm-ic h3{margin:0}
+.ogr-dnm-hafta .dugme[aria-pressed="true"]{border-color:var(--vurgu);box-shadow:inset 0 0 0 2px var(--vurgu);font-weight:700}
+.ogr-dnm-gecmis{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.ogr-dnm-gecmis li{display:grid;gap:2px;padding-bottom:10px;border-bottom:1px solid var(--cizgi);overflow-wrap:anywhere}
+.ogr-dnm-gecmis li:last-child{border-bottom:0;padding-bottom:0}
+.ogr-dnm-yer:empty{display:none}
+@media print{.ogr-deneme{display:none!important}}
+
 /* yazdırma: yalnız düz tablo */
-.ogr-baski{display:none}
+.ogr-baski,.ogr-fis-sayfa{display:none}
 @media print{
   body.ogr-baskida > *:not(.ogr-baski){display:none!important}
   body.ogr-baskida{display:block;background:#fff;color:#000}
@@ -195,6 +208,36 @@ dialog.ogr-tam::backdrop{background:#fff}
   .ogr-baski .tablo{font-size:10pt}
   .ogr-baski .tablo th,.ogr-baski .tablo td{border:1px solid #666;color:#000;background:#fff;padding:4px 6px}
   .ogr-baski p{font-size:10pt}
+  /* ek çalışma fişi (P21): kâğıda yalnız fişler çıkar. Küçük: A4'e 2 × 4 fiş, kesme çizgili. Büyük: tek sayfa. Yazı kâğıtta en az 10,5 pt (14 px).
+     Küçük fişte başlık üstte tam genişliktedir; karekod sağa yaslıdır, kalan yazı yanından akar ve altında tam genişlikte sürer.
+     Kutu sabit yükseklikte DEĞİLDİR ve yazı gizlenmez: çok uzun yazıda fiş uzar (dördüncü sıra ikinci sayfaya geçer), hiçbir cümle kesilmez. */
+  @page ogrfis{size:A4 portrait;margin:10mm}
+  body.ogr-fis-baskida > *:not(.ogr-fis-sayfa){display:none!important}
+  body.ogr-fis-baskida{display:block;background:#fff;color:#000}
+  body.ogr-fis-baskida .ogr-fis-sayfa{display:grid;color:#000;background:#fff;page:ogrfis}
+  .ogr-fis-kucuk{grid-template-columns:1fr 1fr}
+  .ogr-fis{border:1px dashed #000;color:#000;background:#fff;break-inside:avoid;page-break-inside:avoid}
+  .ogr-fis p{margin:0;font-size:10.5pt;line-height:1.25;color:#000;overflow-wrap:anywhere}
+  .ogr-fis .ogr-fis-baslik{font-size:12pt;font-weight:700}
+  .ogr-fis .ogr-qr{display:block;width:100%;height:auto;border-radius:0}
+  .ogr-fis-kucuk .ogr-fis{display:flow-root;min-height:64mm;padding:3mm}
+  .ogr-fis-kucuk .ogr-fis p{margin-bottom:1mm}
+  .ogr-fis-kucuk .ogr-fis p:last-child{margin-bottom:0}
+  .ogr-fis-kucuk .ogr-fis-qr{float:right;width:33mm;margin:0 0 1mm 2mm}
+  .ogr-fis-buyuk .ogr-fis{display:grid;grid-template-columns:1fr;justify-items:center;text-align:center;border:0;padding:0;gap:6mm}
+  .ogr-fis-buyuk .ogr-fis p{font-size:16pt}
+  .ogr-fis-buyuk .ogr-fis .ogr-fis-baslik{font-size:24pt}
+  .ogr-fis-buyuk .ogr-fis-qr{width:110mm;order:1}
+  /* karekod penceresindeki "Yazdır": kâğıda yalnız pencerenin içi çıkar, düğmeler basılmaz */
+  body.ogr-qr-baskida > *:not(dialog.ogr-tam){display:none!important}
+  body.ogr-qr-baskida{display:block;background:#fff;color:#000}
+  body.ogr-qr-baskida dialog.ogr-tam{position:absolute;inset:0 auto auto 0;width:100%;height:auto;overflow:visible}
+  body.ogr-qr-baskida .ogr-tam-ic{display:block;height:auto;padding:0;text-align:center}
+  body.ogr-qr-baskida .ogr-tam-ic p{margin:6mm auto;font-size:14pt}
+  body.ogr-qr-baskida .ogr-tam-ic h2{font-size:22pt}
+  body.ogr-qr-baskida .ogr-tam-qr{display:block;height:auto;margin:8mm auto}
+  body.ogr-qr-baskida .ogr-tam-ic .ogr-qr{width:90mm;height:90mm;max-width:100%}
+  body.ogr-qr-baskida .ogr-tam-alt{display:none}
 }
 
 /* ilk açılış: forma atlama düğmesi yalnız tek sütunlu düzende */
@@ -263,3 +306,29 @@ body.ogr .kart .dugmeler > .dugme.sade:last-child{margin-right:0}
 .ogr-ust .rol-degistir{min-height:44px;padding:8px 10px;margin-left:auto}
 body.ogr .rol-serit-ic{max-width:none}
 @media (max-width:640px){.ogr-ust .ogr-baslik-kap,.ogr-ust > h1{order:3;flex:1 1 100%}}
+
+/* açılış satırı (genel bakışın en üstü): bu hafta gelen özet sayısı ve ortak zorlanılan konu */
+.ogr-acilis{display:grid;gap:8px}
+.ogr-acilis .kart-baslik .ikincil{font-weight:400}
+.ogr-acilis-sayi{font-size:1.25rem;font-weight:650}
+.ogr-acilis p{margin:0;overflow-wrap:anywhere}
+/* "Adları gizle" anahtarı ve genel bakışın sonundaki kapalı kutu */
+.ogr-gizle{padding:8px 0}
+.ogr-gelmeyen > summary{min-height:48px}
+/* telefonda öğrenci listesi: her öğrenci tek satır (ad · son özet tarihi); süre ve öbür sütunlar öğrenci sayfasında durur */
+@media (max-width:639px){
+  .ogr-tablo tr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;padding:2px 12px}
+  .ogr-tablo th[scope="row"]{flex:1 1 12ch;min-width:0}
+  .ogr-tablo th[scope="row"] .ogr-ad{overflow-wrap:anywhere}
+  .ogr-tablo td:not(.ogr-tel){display:none}
+  .ogr-tablo td.ogr-tel{display:block;flex:none;padding:0;color:var(--yazi2);font-size:.9375rem}
+  .ogr-tablo td.ogr-tel[data-baslik]::before{content:none}
+  .ogr-tablo td.ogr-tel .ogr-blok,.ogr-tablo th[scope="row"] .ogr-blok{display:none}
+  /* "Görüşmek iyi olabilecekler önce" seçiliyken işaretli satırın rozeti de görünür: sıranın nedeni okunur */
+  .ogr-tablo.ogr-isaret-sira td.ogr-isaret{display:block;flex:1 1 100%;padding:0 0 8px}
+  .ogr-tablo.ogr-isaret-sira td.ogr-isaret[data-baslik]::before{content:none}
+}
+/* takıldım notunun altındaki yönlendirme satırı; genel bakışta takılan öğrenci satırı */
+.ogr-takildi-yol{display:block;max-width:100%;overflow-wrap:anywhere}
+.ogr-odev-ogr .ogr-takildi-yol{flex:1 1 100%}
+.ogr-takilan{padding:8px 12px;border-radius:var(--r2);border:1px solid var(--cizgi);background:var(--yuzey2)}

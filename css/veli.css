@@ -22,8 +22,6 @@ body.veli .serit-kap{bottom:calc(16px + var(--altg));left:50%}
 .vl-cocuklar > .alan{flex:1 1 260px;min-width:0}
 .vl-cocuk-ad{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0;font-size:1.25rem;min-width:0;overflow-wrap:anywhere}
 /* 19.12 · kurulum, eşleştirme, yan yana hafta, örnek */
-.vl-basla .adimlar li span{min-width:0}
-.vl-basla-dugme{padding-top:4px}
 .vl-davet{display:grid;gap:10px;padding:12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey)}
 .vl-esles{padding:12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey)}
 .vl-esles h3{font-size:1.0625rem}
@@ -46,7 +44,6 @@ body.veli .serit-kap{bottom:calc(16px + var(--altg));left:50%}
 .vl-guven{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;list-style:none}
 .vl-guven li{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--yazi)}
 .vl-guven li .ik{flex:none;color:var(--vurgu)}
-.vl-bekleyen{border-color:var(--sari-dolgu);background:var(--sari-zemin)}
 .vl-sorular{display:grid;gap:10px}
 .vl-sorular li{padding:12px 14px;border-radius:var(--r2);background:var(--vurgu-zemin);color:var(--yazi);font-size:1.0625rem;line-height:1.45}
 .vl-gorunmez li .ik{color:var(--yazi2)}
@@ -74,29 +71,40 @@ body.veli .serit-kap{bottom:calc(16px + var(--altg));left:50%}
 }
 @media (min-width:1024px){
   body.veli .ekran{max-width:var(--en);padding:20px 24px 48px}
-  .izgara.iki.vl-ilk{grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);align-items:stretch}
 }
 /* Tablet (1365'e kadar): özet tam genişlikte, içindeki kartlar ikili; yan sütun altta. Dar yan sütun sayfa boyunca boş alan bırakıyordu. */
 @media (min-width:768px) and (max-width:1365px){.izgara.iki.vl-ana{grid-template-columns:minmax(0,1fr)}}
-@media (min-width:768px) and (max-width:1023px){.izgara.iki.vl-ilk{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:1366px){.izgara.iki.vl-ana{grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr)}}
 .vl-tek{white-space:nowrap}
 /* Ayar satırı, geri bağlantısı ve alt bilgi düğmeleri (19.12) */
 .vl-satir{display:grid;gap:6px}
 .vl-geri{margin:-8px 0 -4px -20px}
 .vl-alt-baglar .dugme.sade{padding:0;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;background:none}
-/* 19.12 (denetim) · "Daha" kutusu: iki açık sütun, Gizlilik altta tam genişlik. Kutu dar ise (telefon, PC yan sütunu) tek sütun.
-   Örnekte ve gerçek veride aynı düzen. */
-.vl-daha{container-type:inline-size}
-.vl-daha-iki,.vl-daha-sutun{display:grid;gap:12px;min-width:0;align-content:start}
-.vl-daha-sutun > *{min-width:0}
-/* Geniş kutuda (yatay tablet) iki sütun: gidiş + okurken | öneri + hatırlatma. Kısa sütunun kartları aradaki küçük farkı paylaşır.
-   Daha dar kutuda (dik tablet, telefon, PC yan sütunu) tek sütun: yan yana konunca kartların boyu çok ayrılıyor, biri yarı boş kalıyordu. */
-@container (min-width:960px){
-  .vl-daha-iki{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-items:stretch}
-  .vl-daha-sutun{display:flex;flex-direction:column}
-  .vl-daha-sutun > *{flex:1 0 auto}
-}
+/* 22.12 · ilk ekranda yalnız “Son özet” kartı ve “Özet ekle”; gerisi tek “Daha” başlığı altında (içi: .izgara.iki.vl-ana, geniş ekranda iki sütun).
+   Boş sayfa: tek iş (özeti aç) ve “Başka seçenekler”. */
+.vl-daha{scroll-margin-top:calc(var(--ust-boy) + var(--ustg) + 12px)}
+.vl-daha > summary{min-height:56px;font-size:1.0625rem}
+.vl-son .kart-baslik{font-size:1.25rem}
+.vl-son-hafta{font-weight:500;color:var(--yazi2)}
+.vl-son-istek,.vl-son-durum{font-size:1.0625rem;line-height:1.45;overflow-wrap:anywhere}
+.vl-tasindi{margin:0;padding:10px 14px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2);color:var(--yazi)}
+.vl-yapistir{padding:12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey)}
+.vl-baska-ad{font-size:1rem;font-weight:600;color:var(--yazi2)}
+/* 23.12 · “Bu özeti sakla” çubuğu: ekranın altında durur; sayfanın sonuna gelinince kendi yerine oturur (özetin son satırını örtmez) */
+.vl-cubuk{position:sticky;bottom:calc(8px + var(--altg));z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid var(--kenar);border-radius:var(--r2);background:var(--yuzey);box-shadow:0 2px 10px var(--golge)}
+.vl-cubuk > .dugme{flex:1 1 auto;min-width:0}
+/* 23.12 · “Bu haftaki adımım”: seçenekler tam genişlikte ve sola yaslı; geçmişte sayı, renk, grafik yok */
+.vl-adim-liste{display:grid;gap:8px}
+.vl-adim-liste > .vl-adim-sec{justify-content:flex-start;text-align:left;width:100%;white-space:normal;font-weight:500;overflow-wrap:anywhere}
+.vl-adim-secili{font-size:1.0625rem;line-height:1.45;overflow-wrap:anywhere}
+.vl-adim-gecmis{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.vl-adim-gecmis li{display:grid;gap:2px;padding-bottom:10px;border-bottom:1px solid var(--cizgi);overflow-wrap:anywhere}
+.vl-adim-gecmis li:last-child{border-bottom:0;padding-bottom:0}
+.vl-adim-hafta,.vl-adim-isaret{color:var(--yazi2);font-size:.9375rem}
+.vl-adim .kart-baslik:focus-visible{outline-offset:4px}
+.vl-karsilama > .vl-adim,.vl-karsilama > .yigin{max-width:760px}
+.vl-baska{gap:4px 8px}
+.vl-karsilama > .vl-basla{max-width:760px}
 /* Girdi + düğme satırı: düğme kendi genişliğinde ve tek satır; sığmazsa girdinin altına iner (boyu girdiyle aynı kalır) */
 .vl-satir .form-izgara{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
 .vl-satir .form-izgara > .alan{flex:1 1 200px;min-width:0}

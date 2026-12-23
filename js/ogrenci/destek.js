@@ -407,7 +407,7 @@
     return el('section', { class: 'kart sakin', 'aria-label': 'Biriyle konuşmak iyi gelir' },
       ui.baslik('konus', 'Biriyle konuşmak iyi gelir'),
       el('p', 'Kaygı uykunu, iştahını ya da günlük hayatını haftalardır etkiliyorsa tek başına taşımak zorunda değilsin. ' + kim),
-      el('p', { class: 'ikincil' }, 'Sağlık hizmeti değildir; tanı koymaz, tedavi önermez. Konuşmak istersen ALO 183 Sosyal Destek Hattı ücretsizdir ve 7 gün 24 saat açıktır; acil durumda 112’yi ara.'));
+      el('p', { class: 'ikincil' }, 'Sağlık hizmeti değildir; tanı koymaz, tedavi önermez. Konuşmak istersen ALO 183 (Aile ve Sosyal Hizmetler Bakanlığı) ücretsizdir ve 7 gün 24 saat açıktır; acil durumda 112’yi ara.'));
   }
   /* ---------- Bu haftanın hikâyesi · KPSS sık sorulan sorular (veri/yardim.json, ekran açılınca tembel yüklenir) ----------
      Hikâyeler uydurma "gerçek olay" değildir: açıkça örnek öğrenci durumudur. Haftalık seçim: ISO hafta numarası + yıla bağlı karışık sıra (yıl içinde tekrarsız, internetsiz çalışır). */

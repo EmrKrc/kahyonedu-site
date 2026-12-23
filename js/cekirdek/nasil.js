@@ -230,8 +230,8 @@
         'Rozetlerini menüde Daha › Rozetler ekranında görürsün; kimseyle paylaşılmaz.'
       ] },
       { ad: 'Öğretmeninden gelen ek çalışma', sirali: true, m: [
-        'Öğretmenin kursta ya da özel derste isteğe bağlı bir ek çalışmanın karekodunu gösterir; istersen telefonunun kamerasıyla okutursun.',
-        'Ne çalışacağını görürsün: ders, konu, soru sayısı ve son gün. Bağlantıyı kimin hazırladığını biz bilemeyiz; karekodu derste öğretmenin gösterdiyse “Ek çalışmayı masama al”a bas. Tanımadığın biri gönderdiyse “Alma”ya bas ve velinle konuş.',
+        'Öğretmenin isteğe bağlı bir ek çalışmanın karekodunu kâğıtta verir ya da kursta gösterir; istersen telefonunun kamerasıyla okutursun.',
+        'Ne çalışacağını görürsün: ders, konu, soru sayısı ve son gün. Bağlantıyı kimin hazırladığını biz bilemeyiz; karekodu öğretmenin verdiyse ya da gösterdiyse “Ek çalışmayı masama al”a bas. Tanımadığın biri gönderdiyse “Alma”ya bas ve velinle konuş.',
         'Aldığın çalışma, menüde Daha › Ek çalışmalar ekranında durur. Gönderenin adı ve kendi yazdığı cümleler, güvenliğin için gösterilmez. Kitabın adını yalnız aynı kitap senin kitaplarında da varsa görürsün; sayfa ya da test numarası her zaman görünür.',
         'Bitirince “Bitirdim”e basarsın. Öğretmenin bunu ancak sen bir sonraki özetini paylaşınca görür.',
         'Takılırsan “Takıldım”a basar, istersen kısa bir not yazarsın. Bu not kendiliğinden gitmez; özetini hazırlarken “Takıldım” satırını açarsan gider.',
@@ -241,7 +241,7 @@
     { kod: 'paylasim', ad: 'Paylaşım ve karekod', alt: 'Özet velinize ya da öğretmeninize nasıl ulaşır?', bolumler: [
       { ad: 'Öğrenci: özetini adım adım paylaş', sirali: true, m: [
         'Menüden “Paylaş”ı aç; “Velime” ya da “Öğretmenime”yi seç.',
-        'Hangi satırların gideceğini sen seçersin. Kapattığın satır karşı tarafta “paylaşılmadı” diye görünür.',
+        'Hangi satırların gideceğini sen seçersin. Kapattığın satır karşı tarafta hiç görünmez.',
         'Çalışma notların özete girmez; “Takıldım” notu, destek notu ve Pazar cevapları yalnız sen açarsan gider. Bu satırlar her paylaşımda kapalı başlar.',
         'Önizlemeye bak: karşı tarafın göreceği ekranın aynısıdır. İçinde olmayan hiçbir şey gitmez.',
         'Velin için: yanındaysa “Karekod göster”e bas; değilse bağlantıyı ailenin kullandığı yoldan ilet.',
@@ -284,21 +284,24 @@
     ] },
     { kod: 'veli', ad: 'Veli', alt: 'Çocuğunuzun paylaştığı özeti nasıl görürsünüz?', bolumler: [
       { ad: 'Sayfanızı kurma', sirali: true, m: [
-        'Veli sayfasında “Çocuk kartı oluştur”a dokunursunuz: çocuğunuzun adı ve isterseniz hazırlandığı sınav yeter. Size nasıl hitap edileceğini de yazabilirsiniz.',
-        'Kart yalnız sizin cihazınızda durur. Çocuğunuz Masadayım’ı henüz kullanmıyorsa da kartı açabilirsiniz.',
-        'Karttaki “Davet bağlantısını ve karekodu göster” ile Masadayım’ın adresini çocuğunuza iletirsiniz; kendi masasını kurar.',
-        'Önce nasıl göründüğüne bakmak isterseniz “Örnekle gez”e dokunun: uydurma bir özetle sayfa gezilir, hiçbir şey kaydedilmez.'
+        'Çocuğunuzun gönderdiği özeti açın: bağlantıya dokunmanız yeter. Bağlantı başka yerde açıldıysa kopyalayıp veli sayfasında “Çocuğumun gönderdiği özeti aç”a basın.',
+        'İsterseniz önceden “Çocuk kartı oluştur” ile kart açarsınız: çocuğunuzun adı ve isterseniz hazırlandığı sınav yeter. Kart yalnız sizin cihazınızda durur; ilk özet gelince bu karta bağlarsınız.',
+        '“Daveti ve karekodu göster” ile Masadayım’ın adresini çocuğunuza iletirsiniz; isterse kendi masasını kurar.',
+        'Önce nasıl göründüğüne bakmak isterseniz “Örneğe bak”a dokunun: uydurma bir özetle sayfa gezilir, hiçbir şey kaydedilmez.'
       ] },
       { ad: 'Bağlanma', sirali: true, m: [
         'Çocuğunuz kendi Masadayım uygulamasında “Paylaş › Velime” ile bir bağlantı ya da karekod hazırlar.',
         'Bağlantıya dokunursunuz ya da karekodu telefonunuzun kamerasıyla okutursunuz. Özet veli sayfasında açılır.',
         'Bir masadan ilk kez özet geldiğinde sayfa “Bu özet hangi çocuğunuzun?” diye sorar; kartı siz seçersiniz. Sonraki özetler kendiliğinden aynı karta gelir.',
-        '“Kaydet”e basarsanız özet sizin cihazınızda saklanır. Kaydetmezseniz sayfayı kapatınca gider.',
-        'Bağlantı açılmazsa kopyalayıp veli sayfasındaki kutuya yapıştırabilirsiniz.',
+        '“Bu özeti sakla”ya basarsanız özet sizin cihazınızda saklanır. Saklamazsanız sayfayı kapatınca gider.',
+        'iPhone ve iPad’de özetler ana ekrandaki Masadayım uygulamasında saklanır. “Bu özeti sakla”ya basınca adımlar gösterilir: önce ana ekrana ekleyin (bir kez), sonra özeti uygulamada açın. Sonraki haftalarda yalnız bağlantıyı kopyalayıp uygulamada açarsınız.',
+        'Bağlantı açılmazsa kopyalayın; veli sayfasında “Çocuğumun gönderdiği özeti aç”a basın ya da açılan kutuya yapıştırın. Düğme yalnız kopyaladığınız bağlantıyı panodan alır; tarayıcınız izin sorabilir.',
         'Ücretsiz ve reklamsız. Hesap yok.'
       ] },
       { ad: 'Neyi görürsünüz, neyi görmezsiniz?', m: [
-        'Yalnız çocuğunuzun açık bıraktığı satırları görürsünüz. Kapalı satır “paylaşılmadı” diye görünür.',
+        'Önce “Son özet” kartına bakın; ayrıntılar “Daha” altında.',
+        'Yalnız çocuğunuzun açık bıraktığı satırları görürsünüz. Kapalı satır sizde görünmez.',
+        'Öğretmen de yalnız çocuğunuzun kendi seçip gönderdiğini görür.',
         'Tek tek test kayıtlarını, saat saat çalışma dökümünü ve ilan profilini görmezsiniz.',
         'Çalışma notları özete girmez; çocuğunuz isterse kısa bir notunu ya da Pazar cevaplarını özete ekleyebilir.',
         'Süreler çocuğunuzun kendi girdiği kayıtlardır. Okuldaki ders, etüt ya da kaydetmeyi unuttuğu çalışma burada görünmez.',
@@ -309,6 +312,11 @@
         'Bağlantıyı çocuğunuza kendiniz iletirsiniz (mesajla ya da karekodu göstererek).',
         'Karar çocuğunuzundur. Kabul ederse o gün planına dinlenme günü olarak girer.',
         'Yanıt bu sayfaya kendiliğinden gelmez; kabul ettiyse o haftanın özetinde dinlenme günü olarak görünür.'
+      ] },
+      { ad: 'Bu haftaki adımım', m: [
+        'Haftada bir, kendiniz için küçük bir adım seçebilirsiniz: hazır önerilerden biri, çocuğunuzun paylaştığı istek ya da kendi cümleniz. Çocuğunuz özet göndermese de seçebilirsiniz.',
+        'Pazar günü ya da sonraki hafta “Yaptım”, “Biraz” ya da “Olmadı” diye işaretlersiniz. İşaretlemediğiniz hafta için hatırlatma ya da uyarı çıkmaz.',
+        'Adımlarınız yalnız bu cihazda durur; çocuğunuza, öğretmene ya da bize gönderilmez. Yedek dosyanıza girer.'
       ] },
       { ad: 'Pazar özeti', m: [
         'Önerdiğimiz düzen: çocuğunuz haftanın özetini Pazar günü paylaşır, birlikte bakarsınız.',
@@ -321,6 +329,8 @@
         'Kaydettiğiniz özetler yalnız sizin cihazınızda durur.',
         'Kayıtlı özetleri veli sayfasının Ayarlar bölümünden silebilirsiniz.',
         'İsterseniz Ayarlar’dan veli sayfasına 4 haneli ekran kilidi koyabilirsiniz. Kilit ekranı örter; kayıtları şifrelemez. Şifreyi unutursanız açma kodunuzla hemen, kodunuz yoksa 7 gün bekleyerek yenisini koyarsınız; kayıtlarınız silinmez.',
+        'Cihazı paylaşıyorsanız ekran kilidini kurun; önce yedek alın ve dosyayı kendinize alın, ortak cihazda bırakmayın. Yedek dosyası şifreli değildir.',
+        'Bir özette ad öncekinden farklıysa sayfa “Aynı çocuğunuz mu?” diye sorar. “Hayır, başka biri” derseniz özet kaydedilmez; iki kardeş aynı masayı kullanıyorsa her biri Masadayım’da kendi profilini açsın.',
         'Mesajlaşma bilinçli olarak yoktur; çocuğunuzla iletişim sizin kendi kanallarınızda kalır.'
       ] },
       { ad: 'Birden fazla çocuk', m: [
@@ -333,17 +343,20 @@
     { kod: 'ogretmen', ad: 'Öğretmen', alt: 'Sınıf özeti ve isteğe bağlı ek çalışma.', bolumler: [
       { ad: 'Öğrenciyi sınıfa ekleme', sirali: true, m: [
         'Öğretmen ekranında bir sınıf oluşturursunuz. Önce bakmak isterseniz “Örnekle gez” uydurma bir sınıfı gösterir; hiçbir şey kaydedilmez.',
-        '“Karekodu göster” Masadayım’ın karekodunu açar: kursta ya da özel derste öğrenciler okutup kendi masalarını açar. Okulda adresi verirsiniz; öğrenci evde açar.',
+        'Okulda Masadayım’ın karekodunu yazdırıp verirsiniz; öğrenci evde okutur. Kursta ya da özel derste karekodu gösterebilirsiniz.',
         'Öğrenci kendi masasında “Paylaş › Öğretmenime” ile bağlantı ya da karekod hazırlar.',
         'Bağlantıyı açarsınız ya da karekodu telefonunuzun kamerasıyla okutursunuz; öğrenciyi sınıfınıza eklersiniz.',
-        'Birçok bağlantıyı tek seferde de yapıştırabilirsiniz. Kopyalanmış karışık metin olur; bağlantılar içinden ayıklanır.',
+        'Birçok bağlantıyı tek seferde de yapıştırabilirsiniz: “Gelen özetleri ekle”ye basın. Kopyalanmış karışık metin olur; bağlantılar içinden ayıklanır. Sınıfınız yoksa özetler, sınıfı oluşturunca eklenir.',
+        'iPhone ve iPad’de sınıfınız ana ekrandaki Masadayım uygulamasında durur. Tarayıcıda açılan özette “Sınıfa ekle”ye basınca adımlar gösterilir: önce ana ekrana ekleyin (bir kez), sonra bağlantıyı kopyalayıp uygulamada “Gelen özetleri ekle”ye yapıştırın. Sonraki haftalarda yalnız kopyalayıp yapıştırırsınız.',
         'Öğrenci onayı esastır: bağlantı göndermeyen öğrenci eklenmez.'
       ] },
       { ad: 'Sınıf özeti', m: [
         'Öğrencilerin paylaştığı haftalık özetleri sınıf olarak tek ekranda görürsünüz.',
         'Öğrenci her hafta yeni bağlantı gönderdikçe haftaları birikir (iki yıl saklanır).',
         'Öğrenciye kendi verdiğiniz adı ve notunuzu yazabilirsiniz. Bunlar yalnız sizin cihazınızda durur; öğrenciye ya da başka bir yere gönderilmez.',
-        'Sınıf tablosunu kopyalayıp hesap tablosuna yapıştırabilirsiniz.'
+        'Sınıf tablosunu kopyalayıp hesap tablosuna yapıştırabilirsiniz.',
+        'Genel bakıştaki “Derste denediğim” kartında iki hafta deneyeceğiniz tek küçük şeyi seçersiniz; haftada bir “Denedim” ya da “Fırsat olmadı” dersiniz. Yalnız sizin cihazınızda durur; okula ya da öğrenciye gönderilmez, tabloya ve yazdırılan sayfaya girmez.',
+        'Ekranı sınıfa yansıtmadan önce öğrenci tablosundaki “Adları gizle”yi açın; adlar “Öğrenci 1, Öğrenci 2…” diye görünür.'
       ] },
       { ad: 'Desteğe ihtiyacı olanı fark etme', m: [
         'Ekran, öğrencinin kendi düzenine göre iki yumuşak işaret gösterir: “Göz atın” ve “Görüşmek iyi olabilir”.',
@@ -355,7 +368,7 @@
       { ad: 'Ek çalışma önerme ve takibi', sirali: true, m: [
         'Sınıfın içinde “Ek çalışma öner”e basar, listeden seçersiniz: ne yapılacak, ders, konu, soru sayısı, süre ve son tarih. “Öğrencinin ekranı” kutusu, öğrencinin ne göreceğini siz yazarken gösterir.',
         'Başlık ve kendi yazdığınız ders ya da konu öğrencide görünmez; kitap adı yalnız öğrencinin kitaplarında aynı ad varsa görünür. Bağlantıyı kimin hazırladığını bilemediğimiz için öğrencinin ekranına serbest yazı koymayız; açıklamanızı derste yaparsınız.',
-        'Ekran bir bağlantı ve karekod üretir. Karekodu kursta ya da özel derste gösterirsiniz; isteyen öğrenci okutur. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.',
+        'Ekran bir bağlantı ve karekod üretir. Okulda fiş verin: “Fiş olarak yazdır” bir A4’e sekiz küçük fiş ya da tek büyük sayfa basar; fişte adınız ve sınıfın adı yazmaz. İsteyen öğrenci evde, masasının olduğu cihazla okutur. Kursta ya da özel derste karekodu gösterebilirsiniz. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.',
         'Öğrenci karekodu okutunca çalışma kendi masasındaki Ek çalışmalar ekranına eklenir.',
         'Çalışmanın durumu size öğrencinin bir sonraki özetindeki “ek çalışma durumu” satırıyla döner. Anlık bildirim gelmez.'
       ] },
@@ -365,12 +378,14 @@
         'Veli için hazırlanan özet yalnız veli sayfasında, öğretmen için hazırlanan özet yalnız öğretmen ekranında açılır. Bağlantıyı elinde bulunduran herkes özeti açabilir; öğrencinizin bağlantısını kimseyle paylaşmayın.',
         'Öğrencinin okulu ve telefonu özetle gelmez; yalnız masasına yazdığı ad gelir.',
         'Özet göndermeyen öğrencinin hiçbir verisi sizde olmaz.',
-        'Veriler yalnız sizin cihazınızda durur. Cihaz değiştirecekseniz öğretmen ekranının “Daha” bölümünden yedek alın; ekran kilidi de oradadır. Kilidin şifresini unutursanız açma kodunuzla hemen, kodunuz yoksa 7 gün bekleyerek yenisini koyarsınız; kayıtlarınız silinmez.'
+        'Veriler yalnız sizin cihazınızda durur. Cihaz değiştirecekseniz öğretmen ekranının “Daha” bölümünden yedek alın; ekran kilidi de oradadır. Kilidin şifresini unutursanız açma kodunuzla hemen, kodunuz yoksa 7 gün bekleyerek yenisini koyarsınız; kayıtlarınız silinmez.',
+        'Cihazı paylaşıyorsanız ekran kilidini kurun; önce yedek alın ve dosyayı kendinize alın, ortak cihazda bırakmayın. Yedek dosyası şifreli değildir. Okulun ortak bilgisayarında kilit yerine işiniz bitince yedeği alıp kayıtları silin.',
+        'Aynı öğrenciden farklı bir adla özet gelirse eklemeden önce “Aynı öğrenci mi?” diye sorulur. “Hayır, başka biri” derseniz özet eklenmez; aynı masayı iki kişi kullanıyorsa her biri kendi profilini açmalıdır.'
       ] },
       { ad: 'Mesajlaşma neden yok?', m: [
         'Mesajlaşma ve kurum paneli bilinçli olarak yoktur.',
-        'Çocukların güvenliği için iletişim sizin kendi kanallarınızda (sınıf grubu, okul, veli) kalır.',
-        'Bu sayfa kimseye kendiliğinden bir şey göndermez; ek çalışma karekodunu siz gösterirsiniz.'
+        'Çocukların güvenliği için iletişim okulun ya da kursun kendi kanallarında kalır.',
+        'Bu sayfa kimseye kendiliğinden bir şey göndermez; ek çalışma karekodunu siz verirsiniz.'
       ] }
     ] },
     { kod: 'sss', ad: 'Sık sorulanlar', alt: 'Farkımız ve en çok sorulan sorular.', bolumler: [

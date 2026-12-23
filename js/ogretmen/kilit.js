@@ -1,5 +1,6 @@
 /* js/ogretmen/kilit.js · İsteğe bağlı 4 haneli ekran kilidi (18.12 öğretmen ekranı; 19.12'den beri veli sayfası da AYNI kodu kullanır).
-   CM.ekranKilit({K, yer, kayitlar, kayitKisa, sil, yenile, yollar}) → {kart, baslat, kilitliMi, acilinca, kilitle}
+   CM.ekranKilit({K, yer, kayitlar, kayitKisa, sil, yenile, yollar}) → {kart, baslat, kilitliMi, acilinca, kilitle, kur}
+     kur(yenile): kilit kapalıysa “Ekran kilidini aç” penceresini açar (23.12: ortak cihaz sorusundan, js/cekirdek/ortakrol.js).
      K: V.kisi.ozelKilit | V.kisi.veliKilit · yer: 'Öğretmen ekranı' · kayitlar: silinecek şeylerin açık adı · sil(): kayıtları siler (Promise)
      yollar: [[adres, ad]…] kilit ekranından çıkış bağlantıları (kimse şifre kapısında tıkanmasın).
    Varsayılan KAPALI. Açıksa: sayfa her açıldığında ve 10 dakika işlem yapılmayınca ekran kilitlenir.
@@ -143,6 +144,9 @@
     kilitliMi: function () { return kilitli; },
     acilinca: function (f) { if (kilitli) kuyruk.push(f); else f(); },
     kilitle: kilitle,
+    /* Şimdiki şifreyi sorar; doğruysa sonra() çalışır. Kilit kurulu değilse sormadan çalışır. Yanlış şifrede pencere açık kalır, sonra() çalışmaz. */
+    sifreSor: function (baslik, sonra) { if (!K.var()) { sonra(); return; } mevcutIste(baslik, 'Devam', sonra); },
+    kur: function (yenile) { if (!K.var()) yeniKur(yenile || function () { }, false); },
     _sure: function (ms) { SURE = ms; }   // yalnız deneme için
   };
   };
