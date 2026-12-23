@@ -807,6 +807,42 @@
   }
 
   /* ================= genel bakış ================= */
+  /* Sınıfı silme: önce sorulur, sonra geri alınabilir ("Daha" bölümü ve dönem kartı aynı yolu kullanır). */
+  function sinifSilSor(s) {
+    ui.onayla({ siz: true, baslik: 'Sınıf silinsin mi?', metin: s.ad + ' sınıfı, ' + s.ogrenciler.length + ' öğrencinin özetleri ve notlarınızla birlikte bu cihazdan silinir.' +
+      (dnmListe().length ? ' Ders denemeleriniz sınıfa bağlı değildir, silinmez; onları “Tüm öğretmen verisini sil” siler.' : ''), evet: 'Sınıfı sil', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
+      if (!evet) return;
+      var LL = liste(), yer = LL.indexOf(s); if (yer >= 0) LL.splice(yer, 1);
+      V.koy(KOL, LL).then(function () { sonra(function () {
+        window.location.hash = '#/'; ciz();
+        ui.bildir('Sınıf silindi.', { geriAl: geri(function () { var Y = liste(); Y.splice(Math.min(yer, Y.length), 0, s); V.koy(KOL, Y).then(function () { git(s.id, 'arac'); }); }) });
+      }); });
+    });
+  }
+  /* Dönemi biten sınıf (23.12): 120 gün özet gelmediyse bir kez sorulur. Kendiliğinden hiçbir şey silinmez; "Sakla" denince yeni özet gelene kadar yeniden sorulmaz. */
+  var DONEM_GUN = 120;
+  function donemSonu(s) {
+    var son = '';
+    s.ogrenciler.forEach(function (o) { var g = utGun(sonOzet(o)); if (g && T.gecerli(g) && g > son) son = g; });
+    if (!son && s.olusturma && !isNaN(Date.parse(s.olusturma))) son = T.iso(new Date(s.olusturma));
+    if (!son) return null;
+    var gun = Math.round((Date.parse(T.bugun() + 'T00:00:00Z') - Date.parse(son + 'T00:00:00Z')) / 86400000), sak = ekAyar('donemSakla');
+    return gun >= DONEM_GUN && !(sak && typeof sak === 'object' && sak[s.id] === son) ? { son: son, ay: Math.floor(gun / 30) } : null;
+  }
+  function donemKarti(s) {
+    var d = ornekMi() || !V.kalici ? null : donemSonu(s);
+    if (!d) return null;
+    return el('section', { class: 'kart', id: 'ogrDonem' }, ui.baslik('takvim', 'Bu sınıftan ' + d.ay + ' aydır özet gelmedi'),
+      el('p', 'Dönem bittiyse sınıfı silebilirsiniz. Siz silmedikçe hiçbir kayıt silinmez.'),
+      el('div', { class: 'dugmeler' },
+        ui.dugme('Sakla', { tur: 'ana', tikla: function () {
+          var m = ekAyar('donemSakla'), y = {}, k; if (m && typeof m === 'object') for (k in m) if (Object.prototype.hasOwnProperty.call(m, k) && sinifBul(k)) y[k] = m[k];
+          y[s.id] = d.son; ekAyarYaz('donemSakla', y).then(function () { ciz(); ui.bildir('Sınıf saklanıyor. Yeni özet gelene kadar sorulmaz.'); });
+        } }),
+        ui.dugme('Yedek al', { simge: 'indir', tikla: yedekAl }),
+        ui.dugme('Sınıfı sil', { tur: 'tehlike', simge: 'cop', tikla: function () { sinifSilSor(s); } })));
+  }
+
   function bakisEkrani(s) {
     if (!s.ogrenciler.length) {
       kap.appendChild(el('section', { class: 'kart vurgu' }, ui.baslik('kisi', 'Sınıf hazır; sıra öğrencilerde'),
@@ -820,8 +856,9 @@
         ikincil('Öğrenci onayı esastır: bağlantı göndermeyen öğrenci eklenmez.')));
       return;
     }
-    var M = null, uclu = el('div', { class: 'ogr-uclu' }), yh = yedekHatirlat(), odak = odakIste;
+    var M = null, uclu = el('div', { class: 'ogr-uclu' }), yh = yedekHatirlat(), odak = odakIste, dk = donemKarti(s);
     odakIste = null;
+    if (dk) kap.appendChild(dk);
     var acBas = el('h2', { class: 'kart-baslik' }, 'Bu hafta', el('span', { class: 'ikincil' }, ' · ' + s.ad));
     var acilis = el('section', { class: 'kart vurgu ogr-acilis' }, acBas);
     kap.appendChild(acilis);
@@ -2141,15 +2178,7 @@
           } })),
           aracSatir('Düz tablo', 'Sınıf özetini kopyalanabilir ve yazdırılabilir sade tablo olarak açar.', ui.dugme('Tabloyu aç', { simge: 'liste', kapali: !s.ogrenciler.length, tikla: function () { duzTablo(s); } })),
           aracSatir('Sınıfı sil', 'Bu sınıfın öğrencileri, özetleri, notlarınız ve ek çalışma listesi bu cihazdan silinir.', ui.dugme('Sınıfı sil', { tur: 'tehlike', simge: 'cop', tikla: function () {
-            ui.onayla({ siz: true, baslik: 'Sınıf silinsin mi?', metin: s.ad + ' sınıfı, ' + s.ogrenciler.length + ' öğrencinin özetleri ve notlarınızla birlikte bu cihazdan silinir.' +
-              (dnmListe().length ? ' Ders denemeleriniz sınıfa bağlı değildir, silinmez; onları “Tüm öğretmen verisini sil” siler.' : ''), evet: 'Sınıfı sil', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
-              if (!evet) return;
-              var LL = liste(), yer = LL.indexOf(s); if (yer >= 0) LL.splice(yer, 1);
-              V.koy(KOL, LL).then(function () { sonra(function () {
-                window.location.hash = '#/'; ciz();
-                ui.bildir('Sınıf silindi.', { geriAl: geri(function () { var Y = liste(); Y.splice(Math.min(yer, Y.length), 0, s); V.koy(KOL, Y).then(function () { git(s.id, 'arac'); }); }) });
-              }); });
-            });
+            sinifSilSor(s);
           } }))),
         ui.kart(ui.baslik('liste', 'Sınıflarınız'),
           el('ul', { class: 'liste' }, L.map(function (x) { return el('li', { class: 'ogr-satir' }, el('a', { class: 'ogr-ad', href: adres(x.id) }, x.ad), ikincil(programAd(x.program) + ' · ' + x.ogrenciler.length + ' öğrenci')); })),
