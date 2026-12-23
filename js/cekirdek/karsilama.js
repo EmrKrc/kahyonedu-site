@@ -876,8 +876,8 @@
         var d = CM.sorun ? CM.sorun.dugme(Object.assign({ sinif: 'dugme ana', ad: 'Bize yaz' }, kim))
           : el('a', { class: 'dugme ana', href: 'mailto:' + ADR + '?subject=' + encodeURIComponent('Masadayım') }, 'Bize yaz');
         return el('div', { class: 'ks-yaz' },
-          el('div', null, el('h3', null, 'Sorunun cevabı burada yok mu?'),
-            el('p', null, 'Soru, öneri ya da bir sorun: hepsini tek yerden yaz. Sık gelen soruları bu listeye ekleriz.')),
+          el('div', null, el('h3', null, kim.siz ? 'Sorunuzun cevabı burada yok mu?' : 'Sorunun cevabı burada yok mu?'),
+            el('p', null, 'Soru, öneri ya da bir sorun: hepsini tek yerden ' + (kim.siz ? 'yazın' : 'yaz') + '. Sık gelen soruları bu listeye ekleriz.')),
           el('div', { class: 'dugmeler' }, d),
           el('p', { class: 'ks-yaz-soz' }, kim.siz ? 'Ekibimiz okur; cevap isterseniz e-postayla yazın.' : 'Ekibimiz okur; cevap istersen e-postayla yaz.'));
       }

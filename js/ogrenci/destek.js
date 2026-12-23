@@ -410,13 +410,17 @@
     if (!K || !K.kisiVar || !K.kisiVar()) return null;
     var M = K.M.kisi, kok = el('div', { class: 'yigin dk-kisiler' });
     /* Pencere kendiliğinden kapanmaz: mesajın gidip gitmediği bilinmez, öbür yollar ekranda kalır. */
-    function yazPencere(k, baslik, metin, sonra) { ui.pencere({ baslik: baslik, icerik: K.yazPaneli({ kisi: k, metin: metin, sonra: sonra }), eylemler: [{ ad: 'Kapat', tur: 'ikinci' }] }); }
+    function yazPencere(k, baslik, metin, sonra) { ui.pencere({ baslik: baslik, icerik: K.yazPaneli({ kisi: k, metin: metin, sonra: sonra, uyari: sonra ? gecmisUyari() : null }), eylemler: [{ ad: 'Kapat', tur: 'ikinci' }] }); }
     function haberVer(k) { yazPencere(k, M.haber, K.M.hazir.haber, null); }
-    function yaz(k) { yazPencere(k, K.M.yaz.mesaj, K.M.hazir.agir, K.M.yaz.sonra); }
+    /* Bu ekranda yazanın durumu bilinmez: evde zarar gören çocuk da buradan yazar. Hazır mesaj aramayı ve yanına gelmeyi istemez. */
+    function yaz(k) { yazPencere(k, K.M.yaz.mesaj, K.M.hazir.ekran, K.M.yaz.sonraEkran); }
+    /* odak: true → ad kutusu · 'baslik' → bölüm başlığı (basılan düğme yeniden çizimde yok olur; klavye ve ekran okuyucu yerini kaybetmesin) */
     function cizK(odak) {
       var L = K.kisiler();
       ui.bosalt(kok);
-      kok.appendChild(el('h3', M.baslik));
+      var hb = el('h3', { tabindex: '-1' }, M.baslik);
+      function basaOdak() { try { hb.focus(); } catch (e) { /* yok say */ } }
+      kok.appendChild(hb);
       kok.appendChild(el('p', { class: 'ikincil' }, M.aciklama + ' ', el('b', M.herkes)));
       if (profil().on8Alti !== false) kok.appendChild(el('p', { class: 'ikincil' }, M.genc));
       /* Zor anda asıl yol: önce ara, sonra yaz. "Ona haber ver" (sakin gün mesajı) ve "Sil" ikincildir. */
@@ -429,14 +433,14 @@
             ui.dugme(M.haber, { tur: 'sade', etiket: k.et + ': ona haber ver', tikla: function () { haberVer(k); } }),
             ui.dugme(M.sil, { tur: 'sade', etiket: k.et + ': listeden sil', tikla: function () {
               K.kisiSil(i).then(function (t) {
-                if (!t) { ui.bildir(M.silinemedi, { tur: 'uyari' }); cizK(); return; }
-                ui.bildir('Listeden silindi.', { geriAl: function () { K.kisiEkle(k.et, k.tel, i).then(function (g) { if (!g) ui.bildir(K.kisiler().length >= K.EN_COK ? M.yerYok : M.olmadi, { tur: 'uyari' }); cizK(); }); } }); cizK();
+                if (!t) { ui.bildir(M.silinemedi, { tur: 'uyari' }); cizK('baslik'); return; }
+                ui.bildir('Listeden silindi.', { geriAl: function () { K.kisiEkle(k.et, k.tel, i).then(function (g) { if (!g) ui.bildir(K.kisiler().length >= K.EN_COK ? M.yerYok : M.olmadi, { tur: 'uyari' }); cizK('baslik'); }); } }); cizK('baslik');
               });
             } })));
       })));
       else kok.appendChild(el('div', { class: 'dugmeler' }, ui.dugme(M.birine, { tur: 'ikinci', tikla: function () { yaz(null); } })));
       if (L.length && V.kalici === false) kok.appendChild(el('p', { class: 'ikincil' }, M.gecici));
-      if (L.length >= K.EN_COK) { kok.appendChild(el('p', { class: 'ikincil' }, M.dolu)); return; }
+      if (L.length >= K.EN_COK) { kok.appendChild(el('p', { class: 'ikincil' }, M.dolu)); if (odak) basaOdak(); return; }
       var ad = ui.girdi({ en: K.ET_EN, yer: M.adOrnek, autocomplete: 'off' }), tel = ui.girdi({ tur: 'tel', en: 16, inputmode: 'tel', autocomplete: 'off' });
       var uyari = el('p', { class: 'uyari-satir', role: 'alert', hidden: true });
       tel.addEventListener('input', function () { var t = tel.value.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, ''); if (t !== tel.value) tel.value = t; });
@@ -447,21 +451,27 @@
       }
       [ad, tel].forEach(function (g) { g.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ekle(); } }); });
       kok.appendChild(el('div', { class: 'dk-kisi-form' }, ui.alan(M.ad, ad), ui.alan(M.tel, tel), uyari, el('div', { class: 'dugmeler' }, ui.dugme(M.ekle, { tur: 'ikinci', tikla: ekle }))));
-      if (odak) { try { ad.focus(); } catch (e) { /* yok say */ } }
+      if (odak === true) { try { ad.focus(); } catch (e) { /* yok say */ } } else if (odak) basaOdak();
     }
     cizK();
     return kok;
   }
-  /* once: karttan ya da "Zor bir gün mü?" satırından geliş. İlk cümle 112'dir; kaygı cümlesi düğmelerin ve kişilerin altına iner. */
+  function gecmisUyari() { var B = CM.destekKart && CM.destekKart.M ? CM.destekKart.M.B : null; return B ? (gencMi() ? B.gecmis : B.gecmisY) : null; }
+  /* once: karttan ya da "Zor bir gün mü?" satırından geliş. İlk cümle 112'dir; kaygı cümlesi düğmelerin ve kişilerin altına iner.
+     İki kısa bölüm: kendine zarar → 112; biri zarar veriyorsa → 183. Her düğme kendi cümlesinin altındadır; geçmiş uyarısı 183 düğmesinden ÖNCE okunur. */
   function konusKarti(once) {
     var kim = gencMi() ? 'Okulundaki rehber öğretmen ya da güvendiğin bir yetişkin, konuşabileceğin ilk kişilerdir.' : 'Güvendiğin bir yakınına, bir uzmana ya da okulunun rehberlik birimine ulaşabilirsin.';
     var kaygi = el('p', 'Kaygı uykunu, iştahını ya da günlük hayatını haftalardır etkiliyorsa tek başına taşımak zorunda değilsin. ' + kim);
-    return el('section', { class: 'kart sakin', 'aria-label': 'Biriyle konuşmak iyi gelir' },
-      ui.baslik('konus', 'Biriyle konuşmak iyi gelir'),
+    return el('section', { class: 'kart sakin', 'aria-label': 'Biriyle konuşmak' },
+      ui.baslik('konus', 'Biriyle konuşmak'),
       once ? null : kaygi,
       el('p', 'Kendine zarar verebileceğini düşünüyorsan şimdi 112’yi ara.'),
-      el('div', { class: 'dugmeler' }, el('a', { class: 'dugme ana', href: 'tel:112' }, '112’yi ara'), el('a', { class: 'dugme ikinci', href: 'tel:183' }, '183’ü ara')),
-      el('p', { class: 'ikincil' }, 'Biri sana zarar veriyorsa ALO 183’ü arayabilirsin; ücretsizdir, gece gündüz açıktır. Acil durumda 112’yi ara. Önce telefonun arama ekranı açılır; aramayı sen başlatırsın.'),
+      el('div', { class: 'dugmeler' }, el('a', { class: 'dugme ana', href: 'tel:112' }, '112’yi ara')),
+      el('h3', 'Biri sana ya da bir yakınına zarar veriyorsa'),
+      el('p', 'Bu senin suçun değil. Biri sana zarar veriyorsa ALO 183’ü arayabilirsin; ücretsizdir, gece gündüz açıktır. Acil durumda 112’yi ara.'),
+      gecmisUyari() ? el('p', { class: 'ikincil' }, gecmisUyari()) : null,
+      el('div', { class: 'dugmeler' }, el('a', { class: 'dugme ikinci', href: 'tel:183' }, '183’ü ara')),
+      el('p', { class: 'ikincil' }, 'Önce telefonun arama ekranı açılır; aramayı sen başlatırsın.'),
       kisilerBolumu(),
       once ? kaygi : null,
       el('p', { class: 'ikincil' }, 'Burası acil yardım yeri değildir. Sağlık hizmeti değildir; tanı koymaz, tedavi önermez.'));

@@ -214,6 +214,7 @@
         if (kapandi) return; kapandi = true;
         var i = acikPencereler.indexOf(p); if (i >= 0) acikPencereler.splice(i, 1);
         var sk = document.getElementById('cmSerit');
+        if (sk) seritAc(sk);
         if (sk && dlg.contains(sk)) (acikPencereler.length ? acikPencereler[acikPencereler.length - 1].dialog : document.body).appendChild(sk);
         try { if (dlg.open && dlg.close) dlg.close(); } catch (e) { /* yok say */ }
         if (dlg.parentNode) dlg.parentNode.removeChild(dlg);
@@ -281,6 +282,8 @@
 
   /* ---------- alt bildirim şeridi ---------- */
   var seritZaman = null;
+  /* Şerit açık pencerenin içine taşınır; pencerenin içeriğini gizleyen bir iş (destek kartı) onu da gizlemiş olabilir. */
+  function seritAc(k) { k.hidden = false; k.classList.remove('dk-arka'); }
   /* bildir('Kaydedildi') · bildir('Silindi', {geriAl: fn}) · {sure: ms, eylem:{ad, tikla}} */
   function bildir(metin, s) {
     s = s || {};
@@ -291,6 +294,7 @@
     // Açık bir pencere varsa şerit onun içinde görünür (dialog üst katmandadır).
     var ust = acikPencereler.length ? acikPencereler[acikPencereler.length - 1].dialog : document.body;
     if (kap.parentNode !== ust) ust.appendChild(kap);
+    seritAc(kap);
     bosalt(kap); clearTimeout(seritZaman);
     function kapat() { bosalt(kap); clearTimeout(seritZaman); }
     var eylem = s.geriAl ? { ad: 'Geri al', tikla: s.geriAl } : s.eylem;

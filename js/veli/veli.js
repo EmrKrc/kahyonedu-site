@@ -596,14 +596,14 @@
   function zorDonemRehberi() {
     function m(kalin, metin) { return el('li', el('b', kalin), ' ' + metin); }
     var d = ui.akordeon('Çocuğunuz zor bir dönemden geçiyorsa', [
-      el('p', 'Birkaç haftadır süren isteksizlik, uyku ya da iştah düzeninde belirgin değişiklik, sürekli gerginlik ya da içe kapanma fark ederseniz okulun rehber öğretmeniyle görüşmek iyi bir ilk adımdır.'),
       el('ol',
         m('Tehlike varsa beklemeyin.', 'Çocuğunuz şu an tehlikedeyse yanından ayrılmayın ve 112’yi arayın.'),
         m('Önce dinleyin.', '“Bunu bana söylemen çok iyi oldu” demeniz yeter. Hemen çözüm ya da öğüt gerekmez.'),
         m('Küçültmeyin, suçlamayın.', '“Abartma”, “bizim zamanımızda…”, “sınav yüzünden mi?” gibi sözler konuşmayı kapatır.'),
         m('Açıkça sorabilirsiniz.', 'Kendine zarar vermeyi düşünüp düşünmediğini sormak bu düşünceyi artırmaz; konuşmanın yolunu açar.'),
-        m('“Evet” derse:', 'sakin kalın, yanından ayrılmayın, aynı gün bir ruh sağlığı uzmanına ya da en yakın sağlık kuruluşuna başvurun. Evde ona zarar verebilecek şeyleri ulaşamayacağı yere kaldırın.'),
+        m('“Evet” derse:', 'sakin kalın, yanından ayrılmayın, aynı gün bir ruh sağlığı uzmanına, ulaşamazsanız en yakın acil servise başvurun. Evde ona zarar verebilecek şeyleri ulaşamayacağı yere kaldırın.'),
         m('Destek almayı birlikte kararlaştırın.', 'Okulun rehber öğretmeni, aile hekiminiz ya da bir ruh sağlığı uzmanı ilk adımdır.')),
+      el('p', 'Birkaç haftadır süren isteksizlik, uyku ya da iştah düzeninde belirgin değişiklik, sürekli gerginlik ya da içe kapanma fark ederseniz okulun rehber öğretmeniyle görüşmek iyi bir ilk adımdır.'),
       el('p', 'Bir çocuğun zarar gördüğünü düşünüyorsanız ALO 183’ü arayabilirsiniz; ücretsizdir, gece gündüz açıktır. Acil durumda 112’yi arayın.'),
       el('div', { class: 'dugmeler' }, el('a', { class: 'dugme ana', href: 'tel:112' }, '112’yi ara'), el('a', { class: 'dugme ikinci', href: 'tel:183' }, '183’ü ara')),
       el('p', 'Masadayım bir sağlık hizmeti değildir; tanı koymaz. Çocuğunuz kendisi eklemedikçe notlarını size göstermez. Hâl kayıtlarını ve bize yazdıklarını hiçbir biçimde göstermez, bunlar hakkında size haber göndermez. Buradan haber gelmemesi, her şeyin yolunda olduğu anlamına gelmez; en iyi yol ona sormaktır.'),
@@ -613,7 +613,7 @@
       el('p', 'Çocuğunuz zor bir anda güvendiği bir yetişkine kolayca yazabilir. Kimi seçeceği onun kararıdır.'),
       el('p', 'Bunu sakin bir günde konuşun: “Kötü bir gün olursa bana yaz, kızmam; önce dinlerim.”'),
       el('p', 'Sizi seçip seçmediğini sormayın; başka bir yetişkini seçmesi size güvenmediği anlamına gelmez.'),
-      el('p', 'Size “Çok zor bir gündeyim” diye bir mesaj gelirse: hemen arayın ya da yanına gidin, önce dinleyin.')]);
+      el('p', 'Size “Zor bir gündeyim” diye bir mesaj gelirse hemen karşılık verin: yazmanızı istediyse önce yazın, aramanızı istediyse hemen arayın ya da yanına gidin. Önce dinleyin.')]);
     d.id = 'vlZorDonem'; d.classList.add('dk-rehber');
     return d;
   }

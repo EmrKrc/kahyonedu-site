@@ -1515,7 +1515,7 @@ dialog.pencere>.dk-kart{flex:1 1 auto;min-height:0;border:0;border-radius:0;marg
 .dk-yan .dugme{min-height:44px;min-width:44px}
 .dk-alt,.dk-ek,.dk-canli{display:grid;gap:6px}
 .dk-canli .dk-ek:empty{display:none}
-.dk-alt,.dk-not,.dk-bilgi,.dk-tel{font-size:.875rem;line-height:1.5;color:var(--yazi2)}
+.dk-alt,.dk-not,.dk-bilgi,.dk-tel,.dk-uyari{font-size:.875rem;line-height:1.5;color:var(--yazi2)}
 .dk-durum{font-weight:650;color:var(--yazi)}
 .dk-tel-bag{display:inline-block;min-width:44px;min-height:44px;line-height:44px;text-align:center;font-weight:700;color:var(--vurgu-yazi)}
 .dk-adim{display:grid;gap:10px}
