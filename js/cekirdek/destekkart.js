@@ -7,10 +7,10 @@
    A ve C'de de yazıda ev, aile ya da kayıtlı kişinin adı geçiyorsa kişi öne çıkmaz: düğme seçim listesini açar (yakin; yalnız evet/hayır, yazı karta verilmez).
    "Güvendiğim kişiler": en çok üç kişi, YALNIZ bu cihazda ve profil başına, ayrı iç kayıtta (_guven_kisi). Yedeğe, eşitlemeye, taşımaya, özete girmez
    (veri.js ve esitle.js'te kalıcı dışlama); eski sürüm bu kaydı hiç yazmaz, bu yüzden ezemez.
-     CM.destekKart.bak(metin)   → null | {kademe:'acik'|'zarar'|'genis', acikDa}
+     CM.destekKart.bak(metin)   → null | {kademe:'acik'|'zarar'|'genis', acikDa, vuran}   (vuran: kişi kendisinin birine vurduğunu ya da vurmaktan korktuğunu yazıyor; yalnız evet/hayır)
      CM.destekKart.cikar(metin) → {metin, numara, adres}   (telefon ve e-posta cihazda çıkarılır; yalnız destek ifadeli gönderide kullanılır)
      CM.destekKart.yakinGecer(metin) → true | false   (ev, aile ya da kayıtlı kişinin adı geçiyor mu)
-     CM.destekKart.ac({kap, kademe, acikDa, yakin, siz, yetiskin, yer, zorGunler, rehber, yenidenDene, kapandi}) → {durum(kod, ek), acik(), kapat()}
+     CM.destekKart.ac({kap, kademe, acikDa, vuran, yakin, siz, yetiskin, yer, zorGunler, rehber, yenidenDene, kapandi}) → {durum(kod, ek), acik(), kapat()}
      CM.destekKart.kisiler() · kisiEkle(et, tel, sira) · kisiSil(i) · yazPaneli({kisi, metin, sonra, geri, acildi}) */
 (function () {
   'use strict';
@@ -32,8 +32,9 @@
       c1: 'Kendine zarar verebileceğini düşünüyorsan ya da biri sana zarar veriyorsa şimdi 112’yi ara.',
       c2: 'Bunu tek başına taşımak zorunda değilsin. Güvendiğin bir yetişkine söyle: şimdi yazabilir ya da arayabilirsin.',
       c2y: 'Bunu tek başına taşımak zorunda değilsin. Güvendiğin birine söyle: şimdi yazabilir ya da arayabilirsin.',
-      arkadas: 'Bunu bir arkadaşın için yazdıysan onu yalnız bırakma, bir yetişkine hemen söyle; bu onu ele vermek değildir.',
-      arkadasY: 'Bunu bir arkadaşın için yazdıysan onu yalnız bırakma, güvendiğin birine hemen söyle; bu onu ele vermek değildir.',
+      /* Düğmelerin üstünde durur: arkadaşı ya da annesi için korkan çocuk da ilk bakışta ne yapacağını okur. "Onu yalnız bırakma" denmez (çocuğa yük olur); önce 112 söylenir. */
+      arkadas: 'Bunu bir arkadaşın ya da yakının için yazdıysan: şu an tehlikedeyse 112’yi ara ve bir yetişkine hemen söyle; bu onu ele vermek değildir.',
+      arkadasY: 'Bunu bir arkadaşın ya da yakının için yazdıysan: şu an tehlikedeyse 112’yi ara ve güvendiğin birine hemen söyle; bu onu ele vermek değildir.',
       s183: 'Konuşacak bir yetişkin bulamıyorsan ALO 183’ü arayabilirsin; ücretsizdir, gece gündüz açıktır.',
       s183y: 'Konuşacak birini bulamıyorsan ALO 183’ü arayabilirsin; ücretsizdir, gece gündüz açıktır.'
     },
@@ -41,18 +42,32 @@
       baslik: 'Bunu yazman iyi oldu.',
       c1: 'Bu senin suçun değil.',
       c2: 'Sen ya da başka biri şu an tehlikedeyse 112’yi ara.',
-      c2acik: 'Kendine zarar verebileceğini düşünüyorsan ya da sen veya başka biri şu an tehlikedeyse şimdi 112’yi ara.',     // yazıda kendine zarar da varsa: ana düğme de 112 olur
-      c3: 'Biri sana ya da bir yakınına zarar veriyorsa ALO 183’ü arayabilirsin; ücretsizdir, gece gündüz açıktır. Güvendiğin bir yetişkine ya da rehber öğretmenine de söyleyebilirsin; evin dışından biri de olabilir.',
+      c2acik: 'Kendine zarar verebileceğini düşünüyorsan şimdi 112’yi ara. Sen ya da başka biri şu an tehlikedeyse de 112’yi ara.',     // yazıda kendine zarar da varsa: ana düğme de 112 olur
+      /* Zarar veren öğretmen ya da okuldaki biri olabilir: rehber öğretmen ve "okuldaki telefon" bu kartta hiç kimseye önerilmez. */
+      c3: 'Biri sana ya da bir yakınına zarar veriyorsa ALO 183’ü arayabilirsin; ücretsizdir, gece gündüz açıktır. Güvendiğin bir yetişkine de söyleyebilirsin; evin ya da okulun dışından biri de olabilir.',
       c3y: 'Biri sana ya da bir yakınına zarar veriyorsa ALO 183’ü arayabilirsin; ücretsizdir, gece gündüz açıktır. Güvendiğin birine de söyleyebilirsin; evin dışından biri de olabilir.',
-      gecmis: 'Aramalar ve mesajlar telefonun geçmişinde kalır; istersen okuldaki ya da güvendiğin birinin telefonundan ara.',
-      gecmisY: 'Aramalar ve mesajlar telefonun geçmişinde kalır; istersen güvendiğin birinin telefonundan ara.',
+      gecmis: 'Aramalar ve mesajlar telefonun geçmişinde kalır; istersen güvendiğin birinin telefonundan ara.',
       arkadas: 'Bunu bir arkadaşın için yazdıysan bir yetişkine hemen söyle; bu onu ele vermek değildir.',
       arkadasY: 'Bunu bir arkadaşın için yazdıysan güvendiğin birine hemen söyle; bu onu ele vermek değildir.'
     },
     C: {
       baslik: 'Zor bir gün gibi görünüyor.',
+      /* Yazıda ev ya da aile geçiyorsa (her gün hakaret, sürekli kavga) "zor bir gün" demek yazılanı küçültür. */
+      baslikYakin: 'Yazdığın iyi oldu.',
       c1: 'Bunu tek başına taşımak zorunda değilsin; güvendiğin birine söylemek iyi gelebilir.',
-      c2a: 'Kendine zarar verebileceğini düşünüyorsan ', c2b: '’yi ara.'
+      c2a: 'Kendine zarar verebileceğini düşünüyorsan ', c2b: '’yi ara.',
+      yakinA: 'Biri sana zarar veriyorsa ALO ', yakinB: '’ü arayabilirsin; ücretsizdir, gece gündüz açıktır.'
+    },
+    /* Kendisinin birine vurduğunu ya da vurmaktan korktuğunu yazan: suçlamadan, önce karşıdakinin güvenliği. Metinler uzman okumasına özellikle sunulacak. */
+    V: {
+      baslik: 'Yazdığın iyi oldu.',
+      c1a: 'Biri şu an tehlikedeyse ', c1b: '’yi ara.',
+      c2: 'Öfken yükselince oradan uzaklaş ve bugün güvendiğin bir yetişkine söyle.',
+      c2y: 'Öfken yükselince oradan uzaklaş; karşındaki bir çocuksa yanında güvendiğin başka bir yetişkin kalsın. Bugün güvendiğin birine söyle.',
+      siz1: 'Kendinizi durduramayacağınızı hissederseniz onun yanından ayrılın; bir çocuksa yanında güvendiğiniz başka bir yetişkin kalsın.',
+      siz2: 'Biri yaralandıysa ya da tehlikedeyse 112’yi arayın.',
+      siz2acik: 'Biri yaralandıysa, siz ya da çocuk tehlikedeyseniz ya da kendinize zarar verebilecekseniz 112’yi arayın.',
+      siz3: 'Danışmak için ALO 183’ü arayabilirsiniz; ücretsizdir, gece gündüz açıktır.'
     },
     D: {
       baslik: 'Yazdığınız iyi oldu.',
@@ -60,10 +75,11 @@
       c2: 'Önce dinleyin; bugün okulun rehber öğretmeniyle ya da bir ruh sağlığı uzmanıyla görüşün.',
       c1zarar: 'Siz ya da bir çocuk şu an tehlikedeyseniz 112’yi arayın.',
       c2zarar: 'Biri size ya da bir çocuğa zarar veriyorsa ALO 183’ü arayabilirsiniz; ücretsizdir, gece gündüz açıktır.',
-      /* Yazıda hem zarar hem kendine zarar varsa: çocuk ikisinden de korunmalı; yazan yetişkinin kendisi için olan cümle düğmelerin altına iner. */
-      c1ikisi: 'Çocuk şu an tehlikedeyse ya da kendine zarar verebilecekse yalnız bırakmayın ve 112’yi arayın.',
+      /* Yazıda hem zarar hem kendine zarar varsa: ilk cümle yazan yetişkini ve çocuğu birlikte karşılar. */
+      c1ikisi: 'Siz ya da çocuk şu an tehlikedeyseniz ya da kendinize zarar verebilecekseniz 112’yi arayın; çocuğu yalnız bırakmayın.',
       c3ikisi: 'Önce dinleyin; bugün bir ruh sağlığı uzmanıyla ya da okulun rehber öğretmeniyle görüşün.',
-      kendiIkisi: 'Bunu kendiniz için yazdıysanız: şu an tehlikedeyseniz ya da kendinize zarar verebileceğinizi düşünüyorsanız 112’yi arayın.',
+      /* Telefonu denetlenen yetişkin aramadan ÖNCE okusun: düğmelerin hemen üstünde. */
+      gecmis: 'Aramalar telefonun geçmişinde kalır; isterseniz güvendiğiniz birinin telefonundan arayın.',
       /* Geniş (zor bir gün): önce konuşmak; 112 cümle içi bağlantıdır (tasarımda kademe ayrımı yoktu, 23.12 düzeltmesi). */
       genisA: 'Çocuk şu an tehlikedeyse yalnız bırakmayın ve ', genisB: '’yi arayın.',
       c3: 'Bunu kendiniz için yazdıysanız ve kendinize zarar verebileceğinizi düşünüyorsanız 112’yi arayın.'
@@ -101,6 +117,8 @@
     gizliZarar: 'Adını sormuyoruz; evine ya da okuluna haber gitmedi.',
     gizliZararAdres: 'Evine ya da okuluna haber gitmedi.',
     gizliY: 'Adını sormuyoruz; bizden başka kimseye haber gitmedi.', gizliAdresY: 'Bizden başka kimseye haber gitmedi.',      // 18+: okulu olmayabilir, yakını söylenmez
+    /* Yazı bize kaydedilmediyse "bizden başka" denmez; yayınlandıysa bu satır hiç yazılmaz (panoyu açan herkes görür). */
+    gizliYok: 'Adını sormuyoruz; kimseye haber vermedik.',
     /* 183 için hayati tehlike aranmaz (tasarım 4.6): cümle iki durumu ayrı söyler. */
     istisna: ISTISNA + ' Anlaşılmıyorsa seni bulamayız.',
     /* Numara ya da e-posta bize gittiyse "seni bulamayız" denmez. */
@@ -118,8 +136,10 @@
     sonZor: 'İstediğin zaman kapatabilirsin. Bunlar “Zor günler için”de her zaman durur.',
     sonSiz: 'İstediğiniz zaman kapatabilirsiniz.',
     /* zarar: evde zarar gören çocuğun yanında telefonun çalması ya da kapıya birinin gelmesi onu ele verebilir. Mesaj aramayı istemez, yer adı vermez, "zor durumdayım" demez: başkası okursa bir şey anlatmasın; evde de okulda da internette de geçerli olsun.
-       ekran: "Zor günler için" ekranında yazanın durumu bilinmez; o mesaj da aramayı ve yanına gelmeyi istemez. */
-    hazir: { agir: 'Çok zor bir gündeyim ve yalnız kalmak istemiyorum. Bunu görünce beni hemen arar mısın ya da yanıma gelir misin?', zarar: 'Seninle konuşmam gereken önemli bir şey var. Bunu görünce bana yazar mısın? Nerede ve ne zaman görüşeceğimize birlikte karar verelim.', ekran: 'Zor bir gündeyim ve seninle konuşmam gerekiyor. Bunu görünce bana yazar mısın?', hafif: 'Bugün zor geçiyor. Müsait olunca beni arar mısın?', haber: 'Seni zor bir günümde yazabileceğim kişi olarak seçtim. Yazarsam beni arar mısın?' },
+       zararAcik: yazıda kendine zarar da varsa mesaj aramayı yine istemez ama bugün ilgilenilmesi gerektiğini söyler.
+       ekran: "Zor günler için" ekranında yazanın durumu bilinmez; o mesaj da aramayı ve yanına gelmeyi istemez. Evin geçtiği C kartı ve vuran kartı da bunu kullanır.
+       haber: önceden kurulan anlaşma da aramayı istemez; zor günde evde telefon çalmasın. */
+    hazir: { agir: 'Çok zor bir gündeyim ve yalnız kalmak istemiyorum. Bunu görünce beni hemen arar mısın ya da yanıma gelir misin?', zarar: 'Seninle konuşmam gereken önemli bir şey var. Bunu görünce bana yazar mısın? Nerede ve ne zaman görüşeceğimize birlikte karar verelim.', zararAcik: 'Bugün çok zor bir gündeyim ve seninle konuşmam gerekiyor. Bunu görünce bana hemen yazar mısın?', ekran: 'Zor bir gündeyim ve seninle konuşmam gerekiyor. Bunu görünce bana yazar mısın?', hafif: 'Bugün zor geçiyor. Müsait olunca beni arar mısın?', haber: 'Seni zor bir günümde yazabileceğim kişi olarak seçtim. Yazarsam önce bana yazar mısın?' },
     yaz: {
       baslik: 'Güvendiğin birine yaz', etiket: 'Mesajın (değiştirebilirsin)',
       not: 'Bu mesajı sen gönderirsin; biz göndermeyiz ve kime yazdığını bilmeyiz.',
@@ -136,7 +156,7 @@
       herkes: 'Bu cihazı kullanan herkes bu listeyi görebilir.',
       genc: 'Yanında kendini güvende hissettiğin bir yetişkin seç. Evden biri olmak zorunda değil: bir yakının ya da rehber öğretmenin de olur.',
       ad: 'Ona ne diyorsun?', adOrnek: 'Teyzem', tel: 'Telefonu (isteğe bağlı)', ekle: 'Ekle', sil: 'Sil', haber: 'Ona haber ver', birine: 'Güvendiğin birine yaz',
-      zaten: 'Bu kişi zaten listende.', olmadi: 'Kaydedilemedi. Yeniden dene.', silinemedi: 'Silinemedi. Yeniden dene.', gecici: 'Bu tarayıcı kayıt tutmuyor; liste yalnız bu sekme kapanana kadar durur.', yerYok: 'Geri alınamadı: listede üç kişi var.',
+      zaten: 'Bu kişi zaten listende.', olmadi: 'Kaydedilemedi. Yeniden dene.', yok: 'Bu kişi listede değildi; liste yenilendi.', silinemedi: 'Silinemedi. Yeniden dene.', gecici: 'Bu tarayıcı kayıt tutmuyor; liste yalnız bu sekme kapanana kadar durur.', yerYok: 'Geri alınamadı: listede üç kişi var.',
       dolu: 'En çok üç kişi ekleyebilirsin; yeni birini eklemek için önce birini sil.'
     },
     /* "Bize yaz" penceresinde ve pano ekranında her zaman duran satırlar (kural bir cümleyi kaçırsa da yardım yolu elle açılır). */
@@ -146,11 +166,11 @@
   /* "Nasıl kullanılır?" (nasil.js) ve gizlilik sayfası (gizlilik/index.html) bu cümleleri HARFİ HARFİNE taşır; deneme üç yeri karşılaştırır. */
   var ANLATIM = [
     'Bize ya da panoya yazıp “Gönder”e basınca cihazın yazına bakar: kendine zarar, birinin sana zarar vermesi ya da çok zor bir gün geçirdiğin yazıyorsa yardım yollarını gösterir. Her cümleyi tanıyamaz; kart çıkmasa da 112, 183 ve “Zor günler için” ekranı her zaman yerinde durur.',
-    'Cihazın yalnız “Gönder”, “E-posta uygulamasında aç” ya da “Metni kopyala” düğmesine bastığın metne bakar; notlarına, hâl kayıtlarına, günlüğüne ve planına bakmaz, yazarken de bakmaz.',
+    'Cihazın yalnız “Gönder”, “E-posta uygulamasında aç” ya da “Metni kopyala” düğmesine bastığın metne bakar; notlarına, hâl kayıtlarına, günlüğüne ve planına bakmaz, yazarken de bakmaz. Kart çıkarsa cihazın, yazında evinden ya da kaydettiğin birinden söz edip etmediğine de bakar; öyleyse o kişiyi öne çıkarmaz.',
     'Bunun sonucu cihazında saklanmaz ve bize ayrıca gönderilmez; gönderdiğin yazıyı ekibimiz okur.',
     'Biz ailene ya da okuluna haber vermeyiz. ' + ISTISNA + ' Yazında adın, yerin ya da iletişim bilgin yoksa seni bulamayız.',
-    '18 yaşından küçüksen ya da yaşını belirtmediysen, böyle bir yazıdaki telefon numarasını ve e-posta adresini tanıyabildiğimiz kadarıyla cihazında çıkarırız; yine de yazmamanı öneririz.',
-    'Gönderilemeyen yazın yalnız bu sayfanın belleğinde durur. Pencereyi kapattıysan en çok 10 dakika sonra ya da uygulamadan çıkınca silinir. Pencere açıkken çıkarsan en çok 10 dakika daha ekranda kalır; telefonunu başkası da kullanıyorsa önce “Yazımı sil”e bas.',
+    '18 yaşından küçüksen, yaşını belirtmediysen ya da tanıtımdan, örnek masadan veya “Nasıl kullanılır?” sayfasından yazıyorsan, böyle bir yazıdaki telefon numarasını ve e-posta adresini tanıyabildiğimiz kadarıyla cihazında çıkarırız; yine de yazmamanı öneririz.',
+    'Gönderilemeyen yazın yalnız bu sayfanın belleğinde durur. Pencereyi kapattıysan en çok 10 dakika sonra ya da uygulamadan çıkınca silinir. Pencere açıkken çıkarsan en çok 10 dakika daha ekranda kalır. Yeniden denemek için beklemen istendiyse bu süreler uzar ve ekranda yazar. Telefonunu başkası da kullanıyorsa önce “Yazımı sil”e bas.',
     '“Güvendiğim kişiler”e yazdığın ad ve telefon yalnız bu cihazda durur; bize gelmez, yedeğe, eşitlemeye ve özetlere girmez. Bu cihazı kullanan herkes bu listeyi görebilir.',
     'Karttaki düğmeler hiçbir şeyi kendiliğinden aramaz ya da göndermez; yalnız telefonunun arama, mesaj ya da paylaşım ekranını açar.',
     'Burası acil yardım yeri değildir; sağlık hizmeti vermez. Acil durumda 112.'
@@ -172,11 +192,12 @@
   function iosMi() { try { return !!(CM.ortam && CM.ortam().ios); } catch (e) { return false; } }
 
   /* ---------- kural: yalnız gönderilen metin ---------- */
+  var VURAN = /^g-(vuruyorum|vurmaktan|vurmaktan-2|tokat-attim)$/;      // kural adları: kapi_282/destek_kural.json
   function bak(metin) {
     try {
       if (!CM.destekIfade || typeof metin !== 'string' || !metin) return null;
       var a = CM.destekIfade.ayrinti(metin);
-      return a && (a.kademe === 'acik' || a.kademe === 'zarar' || a.kademe === 'genis') ? { kademe: a.kademe, acikDa: !!a.acikDa } : null;
+      return a && (a.kademe === 'acik' || a.kademe === 'zarar' || a.kademe === 'genis') ? { kademe: a.kademe, acikDa: !!a.acikDa, vuran: (a.kurallar || []).some(function (k) { return VURAN.test(k); }) } : null;
     } catch (e) { return null; }
   }
 
@@ -253,7 +274,10 @@
     if (sira >= 0 && sira < L.length) L.splice(sira, 0, k); else L.push(k);
     return kisiYaz(L);
   }
-  function kisiSil(i) { var L = kisiler(); if (!(i >= 0 && i < L.length)) return Promise.resolve(false); L.splice(i, 1); return kisiYaz(L); }
+  /* Kişinin listedeki yeri (ad ve numara birlikte) → 0, 1, 2 | -1. Ekrandaki sıra güvenilir değildir: çift dokunuş ya da başka bir sekme listeyi değiştirmiş olabilir. */
+  function kisiSira(k) { var t = temizKisi(k), L = kisiler(), i; for (i = 0; t && i < L.length; i++) if (L[i].tel === t.tel && katla(L[i].et) === katla(t.et)) return i; return -1; }
+  /* Sıra numarasıyla değil kişinin kendisiyle siler; listede yoksa hiçbir şey silinmez → 'yok'. */
+  function kisiSil(k) { var L = kisiler(), i = kisiSira(k); if (i < 0) return Promise.resolve('yok'); L.splice(i, 1); return kisiYaz(L); }
   /* "Teyzem" → "Teyzeme yaz" (yönelme eki ünlü uyumuyla); harfle bitmeyen ya da ünlüsüz yazıda ek konmaz. */
   function kisiyeYaz(et) {
     var s = String(et || '').trim(), u = s.match(/[aeıioöuüAEIİOÖUÜâîû]/g), h = s.charAt(s.length - 1);
@@ -322,9 +346,11 @@
     var siz = !!o.siz, kademe = o.kademe === 'zarar' ? 'zarar' : o.kademe === 'acik' ? 'acik' : 'genis';
     var surum = siz ? 'D' : kademe === 'zarar' ? 'B' : kademe === 'acik' ? 'A' : 'C';
     var yetiskin = !!o.yetiskin, pano = o.yer === 'pano';
+    /* Vuran kartı: zarar kademesinde yazan kişi de zarar görüyordur, orada kart değişmez. */
+    var vuran = !!o.vuran && kademe !== 'zarar', evde = surum === 'C' && !vuran && !!o.yakin;
     var K = siz ? [] : kisiler();
     var uid = 'dkb' + Math.floor(Math.random() * 1e6), acikMi = true, teslim = null;
-    var baslik = el('h2', { class: 'dk-baslik', id: uid, tabindex: '-1' }, M[surum].baslik);
+    var baslik = el('h2', { class: 'dk-baslik', id: uid, tabindex: '-1' }, vuran && surum === 'C' ? M.V.baslik : evde ? M.C.baslikYakin : M[surum].baslik);
     var ust = el('div', { class: 'dk-ust' }), ana = el('div', { class: 'dk-ana' }), yan = el('div', { class: 'dk-yan' }), adim = el('div', { class: 'dk-adim-kap', hidden: '' });
     var alt = el('div', { class: 'dk-alt' });
     /* Sonuç satırı ve ek satırlar (numara, gizlilik) aynı canlı bölgededir: ekran okuyucu ikisini birlikte okur. */
@@ -334,11 +360,11 @@
     /* Gönderilemeyen yazı ekranda dururken telefonu başkası eline alabilir: silme düğmesi kartın üstündedir, formda aramak gerekmez. */
     var silD = dugme(M.dugme.sil, 'sade', function () { if (o.yaziSil) o.yaziSil(); });
     silD.hidden = true;
-    var sonraMetin = kademe === 'zarar' ? M.yaz.sonraZarar : M.yaz.sonra, sonraSatir = el('p', { hidden: '' }, sonraMetin), mesajAcildi = false;
+    var sonraMetin = kademe === 'zarar' ? (o.acikDa ? M.yaz.sonraEkran : M.yaz.sonraZarar) : evde ? M.yaz.sonraEkran : M.yaz.sonra, sonraSatir = el('p', { hidden: '' }, sonraMetin), mesajAcildi = false;
     var kapatD = dugme(M.dugme.kapat, 'sade', function () { kapat(); });
-    var hazir = kademe === 'genis' ? M.hazir.hafif : kademe === 'zarar' ? M.hazir.zarar : M.hazir.agir;
+    var hazir = kademe === 'genis' ? (evde || vuran ? M.hazir.ekran : M.hazir.hafif) : kademe === 'zarar' ? (o.acikDa ? M.hazir.zararAcik : M.hazir.zarar) : M.hazir.agir;
     /* Yazıda ev, aile ya da kayıtlı kişinin adı geçiyorsa kişi öne çıkmaz; kime yazacağını listeden kendisi seçer. */
-    var one = K.length && !o.yakin ? K[0] : null, gecmis = yetiskin ? M.B.gecmisY : M.B.gecmis;
+    var one = K.length && !o.yakin ? K[0] : null, gecmis = M.B.gecmis;
 
     function p(m) { return el('p', null, m); }
     function anaGoster(goster) { ust.hidden = !goster; ana.hidden = !goster; yan.hidden = !goster; adim.hidden = goster; }
@@ -348,7 +374,7 @@
       var h = adim.querySelector('h3'); if (h) { try { h.focus(); } catch (e) { /* yok say */ } }
     }
     function adimKapat() { anaGoster(true); sonraSatir.hidden = !mesajAcildi; try { baslik.focus(); } catch (e) { /* yok say */ } }
-    function yazAc(kisi) { adimAc(yazPaneli({ kisi: kisi, metin: hazir, sonra: sonraMetin, uyari: surum === 'B' ? gecmis : null, geri: adimKapat, acildi: function () { mesajAcildi = true; } })); }
+    function yazAc(kisi) { adimAc(yazPaneli({ kisi: kisi, metin: hazir, sonra: sonraMetin, uyari: surum === 'B' || evde ? gecmis : null, geri: adimKapat, acildi: function () { mesajAcildi = true; } })); }
     /* Kime yazılacağını kişi seçer: kayıtlı kişiler ad sırasıyla, hiçbiri öne çıkmadan; sonda "Başka biri". Seçilecek kimse yoksa boş bir soru sorulmaz. */
     function secAc(L) {
       if (!L.length) { yazAc(null); return; }
@@ -361,19 +387,20 @@
     }
     function zorDugme() { return o.zorGunler ? dugme(M.dugme.zor, 'sade', function () { var f = o.zorGunler; kapat(true); f(); }) : null; }
     function yanEkle(x) { if (x) yan.appendChild(x); }
-    function p112(once, sonra) { return el('p', null, once, el('a', { href: 'tel:112', class: 'dk-tel-bag' }, '112'), sonra); }     // sakin kartta 112 düğme değil, cümle içinde bağlantı
+    function pTel(once, no, sonra) { return el('p', null, once, el('a', { href: 'tel:' + no, class: 'dk-tel-bag' }, no), sonra); }     // sakin kartta 112 ve 183 düğme değil, cümle içinde bağlantı
+    function p112(once, sonra) { return pTel(once, '112', sonra); }
     function rehberDugme(sinif) { return o.rehber ? dugme(M.dugme.rehber, sinif, function () { var f = o.rehber; kapat(true); f(); }) : null; }
     function kisiDugme(sinif) { return one ? dugme(kisiyeYaz(one.et), sinif, function () { yazAc(one); }) : dugme(M.dugme.kisi, sinif, function () { secAc(K); }); }
 
     if (surum === 'A') {
-      ust.appendChild(p(M.A.c1)); ust.appendChild(p(yetiskin ? M.A.c2y : M.A.c2));
+      ust.appendChild(p(M.A.c1)); ust.appendChild(p(yetiskin ? M.A.c2y : M.A.c2)); ust.appendChild(p(yetiskin ? M.A.arkadasY : M.A.arkadas));
       ana.appendChild(telDugme('112', M.dugme.d112, 'ana'));
       ana.appendChild(kisiDugme('ikinci'));
       if (ACIK_KARTTA_183) ana.appendChild(el('p', { class: 'dk-not' }, yetiskin ? M.A.s183y : M.A.s183));
       if (one) yanEkle(dugme(M.dugme.baska, 'sade', function () { secAc(K.slice(1)); }));
       if (ACIK_KARTTA_183) yanEkle(telDugme('183', M.dugme.d183, 'sade'));
       yanEkle(zorDugme()); yanEkle(kapatD);
-      alt.appendChild(p(yetiskin ? M.A.arkadasY : M.A.arkadas));
+      if (vuran) alt.appendChild(p(yetiskin ? M.V.c2y : M.V.c2));
     } else if (surum === 'B') {
       ust.appendChild(p(M.B.c1)); ust.appendChild(p(o.acikDa ? M.B.c2acik : M.B.c2)); ust.appendChild(p(yetiskin ? M.B.c3y : M.B.c3));
       ust.appendChild(p(gecmis));     // düğmelerin hemen üstünde: telefonu denetlenen çocuk aramadan ÖNCE okusun
@@ -382,21 +409,32 @@
       ana.appendChild(dugme(M.dugme.birine, 'ikinci', function () { secAc(K); }));
       yanEkle(kapatD);
       alt.appendChild(p(yetiskin ? M.B.arkadasY : M.B.arkadas));
+    } else if (surum === 'C' && vuran) {
+      ust.appendChild(p112(M.V.c1a, M.V.c1b)); ust.appendChild(p(yetiskin ? M.V.c2y : M.V.c2));
+      ana.appendChild(kisiDugme('ana'));
+      ana.appendChild(el('p', { class: 'dk-not' }, yetiskin ? M.A.s183y : M.A.s183));
+      if (one) yanEkle(dugme(M.dugme.baska, 'sade', function () { secAc(K.slice(1)); }));
+      yanEkle(zorDugme()); yanEkle(kapatD);
     } else if (surum === 'C') {
+      if (evde) ust.appendChild(pTel(M.C.yakinA, '183', M.C.yakinB));
       ust.appendChild(p(M.C.c1));
       ust.appendChild(p112(M.C.c2a, M.C.c2b));
       ana.appendChild(kisiDugme('ana'));
       if (one) yanEkle(dugme(M.dugme.baska, 'sade', function () { secAc(K.slice(1)); }));
       yanEkle(zorDugme()); yanEkle(kapatD);
     } else {
-      if (kademe === 'genis') {
+      if (vuran) {
+        /* Tehlikenin kaynağı yazan kişinin kendisi olabilir: "yalnız bırakmayın" bu kartta hiç geçmez. */
+        ust.appendChild(p(M.V.siz1)); ust.appendChild(p(kademe === 'acik' ? M.V.siz2acik : M.V.siz2)); ust.appendChild(p(M.V.siz3));
+        ana.appendChild(telDugme('112', M.dugme.d112, 'ana')); ana.appendChild(telDugme('183', M.dugme.d183, 'ikinci'));
+        yanEkle(rehberDugme('sade'));
+      } else if (kademe === 'genis') {
         ust.appendChild(p(M.D.c2)); ust.appendChild(p112(M.D.genisA, M.D.genisB)); ust.appendChild(p(M.D.c3));
         ana.appendChild(rehberDugme('ana') || telDugme('112', M.dugme.d112, 'ikinci'));      // öğretmende ve tanıtımda rehber yok: 112 ikincil düğme olarak durur
       } else if (kademe === 'zarar') {
-        ust.appendChild(p(o.acikDa ? M.D.c1ikisi : M.D.c1zarar)); ust.appendChild(p(M.D.c2zarar)); ust.appendChild(p(o.acikDa ? M.D.c3ikisi : M.D.c3));
+        ust.appendChild(p(o.acikDa ? M.D.c1ikisi : M.D.c1zarar)); ust.appendChild(p(M.D.c2zarar)); ust.appendChild(p(o.acikDa ? M.D.c3ikisi : M.D.c3)); ust.appendChild(p(M.D.gecmis));
         ana.appendChild(telDugme('112', M.dugme.d112, 'ana')); ana.appendChild(telDugme('183', M.dugme.d183, 'ikinci'));
         yanEkle(rehberDugme('sade'));
-        if (o.acikDa) alt.appendChild(p(M.D.kendiIkisi));
       } else {
         ust.appendChild(p(M.D.c1)); ust.appendChild(p(M.D.c2)); ust.appendChild(p(M.D.c3));
         ana.appendChild(telDugme('112', M.dugme.d112, 'ana'));
@@ -453,7 +491,7 @@
       var gizle = (kod !== 'hata' && kod !== 'pano-bilinmiyor') || !o.yenidenDene || !!ek.kilitli;
       if (gizle && !yeniden.hidden && document.activeElement === yeniden) { try { canli.focus(); } catch (e) { /* yok say */ } }     // gizlenen düğme odağı yutmasın
       yeniden.hidden = gizle;
-      var silGizle = (kod !== 'hata' && kod !== 'pano-bilinmiyor') || !o.yaziSil;
+      var silGizle = !/^(hata|pano-bilinmiyor|eposta|kopya|kopya-yok)$/.test(kod) || !o.yaziSil;      // e-posta ve kopyalama yolunda da yazı ekranda kalır: silinebilsin
       if (silGizle && !silD.hidden && document.activeElement === silD) { try { canli.focus(); } catch (e) { /* yok say */ } }
       silD.hidden = silGizle;
       while (ekSatir.firstChild) ekSatir.removeChild(ekSatir.firstChild);
@@ -463,7 +501,8 @@
         ekSatir.appendChild(p(M.kaldir.join(ek.kaldir)));
         ekSatir.appendChild(el('div', { class: 'dk-yan' }, el('a', { class: 'dugme sade', href: 'mailto:' + ek.kaldir + '?subject=' + encodeURIComponent('Soru panosu: gönderimi kaldırın') }, M.kaldirDugme)));
       }
-      if (gitti || kod === 'pano-saklanmadi') ekSatir.appendChild(p(yetiskin ? (ek.adres ? M.gizliAdresY : M.gizliY) : surum === 'B' ? (ek.adres ? M.gizliZararAdres : M.gizliZarar) : ek.adres ? M.gizliAdres : M.gizli));
+      if (kod === 'pano-saklanmadi') ekSatir.appendChild(p(M.gizliYok));
+      else if (gitti && kod !== 'pano-yayinda') ekSatir.appendChild(p(yetiskin ? (ek.adres ? M.gizliAdresY : M.gizliY) : surum === 'B' ? (ek.adres ? M.gizliZararAdres : M.gizliZarar) : ek.adres ? M.gizliAdres : M.gizli));
       if (gitti && kod !== 'pano-yayinda') ekSatir.appendChild(p(ek.adres || ek.numaraKaldi ? M.istisnaIletisim : M.istisna));
       ekMetin(kod, ek).forEach(function (x) { ekSatir.appendChild(p(x)); });
     }
@@ -472,7 +511,7 @@
 
   CM.destekKart = {
     bak: bak, cikar: cikar, yakinGecer: yakinGecer, ekMetin: ekMetin, ac: ac, yazPaneli: yazPaneli,
-    kisiler: kisiler, kisiEkle: kisiEkle, kisiSil: kisiSil, kisiyeYaz: kisiyeYaz, kisiVar: function () { return !!depo(); },
+    kisiler: kisiler, kisiEkle: kisiEkle, kisiSira: kisiSira, kisiSil: kisiSil, kisiyeYaz: kisiyeYaz, kisiVar: function () { return !!depo(); },
     M: M, ANLATIM: ANLATIM, S183_SEN: S183_SEN, S183_SIZ: S183_SIZ, KAYIT: KAYIT, EN_COK: EN_COK, ET_EN: ET_EN
   };
 })();

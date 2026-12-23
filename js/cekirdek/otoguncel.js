@@ -85,6 +85,8 @@
   }
   /* Cihazlar arası eşitleme bir gönderim ya da birleştirme yaparken sayfa yenilenmez (CM.esitle.mesgul). */
   function esitleSuruyor() { try { return !!(CM.esitle && CM.esitle.mesgul && CM.esitle.mesgul()); } catch (e) { return false; } }
+  /* "Bize yaz" ya da pano gönderimi sürüyor, gönderilemeyen bir yazı bellekte duruyor (pencere kapalı olabilir): yenilenirse yazı ve sonuç yok olur. Yazının süresi dolunca ya da uygulamadan çıkılınca biter. */
+  function gonderimSuruyor() { try { return !!(CM.sorun && CM.sorun.mesgul && CM.sorun.mesgul()); } catch (e) { return false; } }
   /* Video, ses dosyası ya da sesli okuma çalıyor; tam ekran açık: kişi dokunmasa da sayfayı kullanıyordur. (Çantanın ses kaydı: canta.js › CM.otoEngel.) */
   function izliyor() {
     var a = document.activeElement;
@@ -110,7 +112,7 @@
     if (donus && su - donus <= DONUS_AN && donusOncesi >= DONUS_EN_AZ && sonDokunus < donus) return true;
     return !kilitSuresiIsler() && su - sonDokunus >= DURGUN;
   }
-  function guvenli() { return cevrimici() && !yenileniyor && !sayacCaliyor() && !pencereAcik() && !yazanAlan() && !kaydedilmemisYazi() && !secimVar() && Date.now() >= seciciSonu && !sayfaMesgul() && !esitleSuruyor(); }
+  function guvenli() { return cevrimici() && !yenileniyor && !sayacCaliyor() && !pencereAcik() && !yazanAlan() && !kaydedilmemisYazi() && !secimVar() && Date.now() >= seciciSonu && !sayfaMesgul() && !esitleSuruyor() && !gonderimSuruyor(); }
 
   var bekleyenSurum = '';
   /* Okunan yerin adı: adres + tanıtım açık mı (tanıtım ile masa aynı adrestedir). */

@@ -225,11 +225,11 @@
       ] },
       { ad: 'Zor bir anda yazarsan', m: [
         'Bize ya da panoya yazıp “Gönder”e basınca cihazın yazına bakar: kendine zarar, birinin sana zarar vermesi ya da çok zor bir gün geçirdiğin yazıyorsa yardım yollarını gösterir. Her cümleyi tanıyamaz; kart çıkmasa da 112, 183 ve “Zor günler için” ekranı her zaman yerinde durur.',
-        'Cihazın yalnız “Gönder”, “E-posta uygulamasında aç” ya da “Metni kopyala” düğmesine bastığın metne bakar; notlarına, hâl kayıtlarına, günlüğüne ve planına bakmaz, yazarken de bakmaz.',
+        'Cihazın yalnız “Gönder”, “E-posta uygulamasında aç” ya da “Metni kopyala” düğmesine bastığın metne bakar; notlarına, hâl kayıtlarına, günlüğüne ve planına bakmaz, yazarken de bakmaz. Kart çıkarsa cihazın, yazında evinden ya da kaydettiğin birinden söz edip etmediğine de bakar; öyleyse o kişiyi öne çıkarmaz.',
         'Bunun sonucu cihazında saklanmaz ve bize ayrıca gönderilmez; gönderdiğin yazıyı ekibimiz okur.',
         'Biz ailene ya da okuluna haber vermeyiz. Kim ya da nerede olduğun yazından anlaşılıyorsa yardım gelsin diye haber verebiliriz: hayatın tehlikedeyse 112’ye, biri sana zarar veriyorsa 183’e. Yazında adın, yerin ya da iletişim bilgin yoksa seni bulamayız.',
-        '18 yaşından küçüksen ya da yaşını belirtmediysen, böyle bir yazıdaki telefon numarasını ve e-posta adresini tanıyabildiğimiz kadarıyla cihazında çıkarırız; yine de yazmamanı öneririz.',
-        'Gönderilemeyen yazın yalnız bu sayfanın belleğinde durur. Pencereyi kapattıysan en çok 10 dakika sonra ya da uygulamadan çıkınca silinir. Pencere açıkken çıkarsan en çok 10 dakika daha ekranda kalır; telefonunu başkası da kullanıyorsa önce “Yazımı sil”e bas.',
+        '18 yaşından küçüksen, yaşını belirtmediysen ya da tanıtımdan, örnek masadan veya “Nasıl kullanılır?” sayfasından yazıyorsan, böyle bir yazıdaki telefon numarasını ve e-posta adresini tanıyabildiğimiz kadarıyla cihazında çıkarırız; yine de yazmamanı öneririz.',
+        'Gönderilemeyen yazın yalnız bu sayfanın belleğinde durur. Pencereyi kapattıysan en çok 10 dakika sonra ya da uygulamadan çıkınca silinir. Pencere açıkken çıkarsan en çok 10 dakika daha ekranda kalır. Yeniden denemek için beklemen istendiyse bu süreler uzar ve ekranda yazar. Telefonunu başkası da kullanıyorsa önce “Yazımı sil”e bas.',
         '“Güvendiğim kişiler”e yazdığın ad ve telefon yalnız bu cihazda durur; bize gelmez, yedeğe, eşitlemeye ve özetlere girmez. Bu cihazı kullanan herkes bu listeyi görebilir.',
         'Karttaki düğmeler hiçbir şeyi kendiliğinden aramaz ya da göndermez; yalnız telefonunun arama, mesaj ya da paylaşım ekranını açar.',
         'Burası acil yardım yeri değildir; sağlık hizmeti vermez. Acil durumda 112.',
@@ -338,7 +338,7 @@
       { ad: 'Çocuğunuz zor bir dönemden geçiyorsa', m: [
         'Veli sayfasının altında aynı adla kalıcı bir rehber durur: tehlike varsa ne yapılır, nasıl dinlenir, kimden destek alınır.',
         'Siz bize yazınca da cihazınız aynı biçimde bakar: yalnız “Gönder”, “E-posta uygulamasında aç” ya da “Metni kopyala” düğmesine bastığınız metne; kendine zarar, birinin zarar görmesi ya da çok zor bir gün geçiyorsa yardım yollarını gösterir. Her cümleyi tanıyamaz; kart çıkmaması her şeyin yolunda olduğu anlamına gelmez, 112 ve ALO 183 her zaman açıktır. Sonucu saklanmaz, bize ayrıca gönderilmez.',
-        'Tanıtımdaki “Bize yaz”dan yazarsanız böyle bir yazıdaki telefon numarasını ve e-posta adresini, tanıyabildiğimiz kadarıyla cihazınızda çıkarırız; oradan size cevap yazamayız. Cevap isterseniz merhaba@kahyonmasa.com.tr adresine kendi e-postanızdan yazın.',
+        'Tanıtımdaki ya da “Nasıl kullanılır?” sayfasındaki “Bize yaz”dan yazarsanız böyle bir yazıdaki telefon numarasını ve e-posta adresini, tanıyabildiğimiz kadarıyla cihazınızda çıkarırız; oradan size cevap yazamayız. Cevap isterseniz merhaba@kahyonmasa.com.tr adresine kendi e-postanızdan yazın.',
         'Çocuğunuzun bize ya da panoya yazdığı hiçbir şey size gösterilmez, bunlar hakkında size haber gönderilmez. Buradan haber gelmemesi, her şeyin yolunda olduğu anlamına gelmez; en iyi yol ona sormaktır.',
         'Çocuğunuz zor bir anda güvendiği bir yetişkine kolayca yazabilir. Kimi seçeceği onun kararıdır; sizi seçip seçmediğini sormayın.',
         'Bir çocuğun zarar gördüğünü düşünüyorsanız ALO 183’ü arayabilirsiniz; ücretsizdir, gece gündüz açıktır. Acil durumda 112’yi arayın.',
@@ -391,7 +391,7 @@
       { ad: 'Bize yazdığınız metne cihazınız neden bakar?', m: [
         'Bize yazıp “Gönder”, “E-posta uygulamasında aç” ya da “Metni kopyala” düğmesine basınca cihazınız o metne bakar: kendine zarar, birinin zarar görmesi ya da çok zor bir gün geçiyorsa yardım yollarını gösterir. Yazarken bakmaz; öğrenci kayıtlarınıza ve notlarınıza hiç bakmaz.',
         'Her cümleyi tanıyamaz; kart çıkmaması her şeyin yolunda olduğu anlamına gelmez. 112 ve ALO 183 her zaman açıktır.',
-        'Tanıtımdaki “Bize yaz”dan yazarsanız böyle bir yazıdaki telefon numarasını ve e-posta adresini, tanıyabildiğimiz kadarıyla cihazınızda çıkarırız; oradan size cevap yazamayız. Cevap isterseniz merhaba@kahyonmasa.com.tr adresine kendi e-postanızdan yazın.',
+        'Tanıtımdaki ya da “Nasıl kullanılır?” sayfasındaki “Bize yaz”dan yazarsanız böyle bir yazıdaki telefon numarasını ve e-posta adresini, tanıyabildiğimiz kadarıyla cihazınızda çıkarırız; oradan size cevap yazamayız. Cevap isterseniz merhaba@kahyonmasa.com.tr adresine kendi e-postanızdan yazın.',
         'Bunun sonucu cihazınızda saklanmaz ve bize ayrıca gönderilmez; gönderdiğiniz yazıyı ekibimiz okur.',
         'Burası acil yardım yeri değildir; sağlık hizmeti vermez. Acil durumda 112.'
       ] },

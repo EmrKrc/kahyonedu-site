@@ -4,7 +4,7 @@
    Başka dosyaya bağlı değildir (ayrı sayfalarda da çalışır). CM.sorun.ac({ekran, kucuk, rehber}) · CM.sorun.SOZ = yanıt sözü (süre sözü verilmez, 23.12). rehber: veli sayfasının kalıcı rehberini açan işlev.
    Destek kartı (destekkart.js) yüklüyse Gönder'in ilk adımı odur; yüklü değilse pencere eskisi gibi çalışır.
    ekran 'veli' ya da 'ogretmen' ise bütün cümleler "siz" diyedir; öğrencide "sen". Tanıtım ekran:'tanitim' ile birlikte siz:true verebilir (karsilama.js): yaş yine bilinmez sayılır.
-   Gönderilemeyen yazı yalnız bellekte durur (ortak telefon): pencere kapandıysa en çok 10 dakika ya da sayfa arka plana geçene kadar; pencere açıkken uygulamadan çıkılırsa en çok 10 dakika daha.
+   Gönderilemeyen yazı yalnız bellekte durur (ortak telefon): pencere kapandıysa en çok 10 dakika ya da sayfa arka plana geçene kadar; pencere açıkken uygulamadan çıkılırsa çıkıştan sonra en çok 10 dakika. "Bir saat sonra dene" denen yazıda iki süre de beklemeden 10 dakika uzundur.
    Kişi arama, mesaj ya da bağlantı ayarına geçip dönünce yazısını bulsun diye açık pencere hemen silinmez. CM.sorun.bellek() ve CM.sorun.sureSiniri() aynı kuralı panoya da verir. */
 (function () {
   'use strict';
@@ -13,39 +13,58 @@
   var SOZ = 'Ekibimiz okur; e-posta adresi bırakana döneriz.';
   var SOZ_YOK = 'Ekibimiz okur; bu ekrandan cevap gönderemiyoruz.';          // e-posta sorulmayan kişiye (18 yaşından küçük, yaşı belirsiz)
   var ACIL = ['Burası acil yardım yeri değildir; acil durumda ', '112', '.'];
-  /* Gönderilemeden kapanan pencerenin yazısı: yalnız bellekte, tek yazı. Hiçbir kayda yazılmaz, denetlenmez (içinde ne olduğu bilinmediği için kural her yazıda aynıdır). */
-  var BELLEK_DK = 10;
+  /* Gönderilemeden kapanan pencerenin yazısı: yalnız bellekte. Her yazı kendi anahtarıyla ayrı durur; araya giren başka bir gönderim onu silmez. Hiçbir kayda yazılmaz, denetlenmez (içinde ne olduğu bilinmediği için kural her yazıda aynıdır). */
+  var BELLEK_DK = 10, bellekler = [];
+  function sureYaz(dk) { return dk < 120 ? dk + ' dakika' : Math.ceil(dk / 60) + ' saat'; }
   function bellek() {
-    var v = null, bitis = 0, z = 0, cikis = 0;
-    function sil() { v = null; clearTimeout(z); }
-    function cikti() { cikis++; sil(); }
+    var L = [], cikis = 0, suren = 0;      // L: {a, v, bitis, z}; en yeni sonda
+    function sil(a) { L = L.filter(function (x) { if (x.a !== a) return true; clearTimeout(x.z); return false; }); }
+    function cikti() { cikis++; L.forEach(function (x) { clearTimeout(x.z); }); L = []; }
+    /* a verilmezse en son konan yazı */
+    function bul(a) {
+      L.slice().forEach(function (x) { if (Date.now() >= x.bitis) sil(x.a); });
+      for (var i = L.length - 1; i >= 0; i--) if (a === undefined || L[i].a === a) return L[i];
+      return null;
+    }
     document.addEventListener('visibilitychange', function () { if (document.hidden) cikti(); });
     window.addEventListener('pagehide', cikti);
-    return {
-      /* → tutuldu mu? Sayfa arka plandaysa ya da pencere kapandıktan (o: {cikis}) sonra uygulamadan bir kez çıkıldıysa tutulmaz. o.bitis: geri gelen yazının kalan süresi (uzatılmaz). */
+    var B = {
+      /* x.anahtar: yazının kimliği. → tutuldu mu? Sayfa arka plandaysa ya da pencere kapandıktan (o: {cikis}) sonra uygulamadan bir kez çıkıldıysa tutulmaz. o.sure: dakika (yazılmazsa 10). o.bitis: geri gelen yazının kalan süresi (uzatılmaz). */
       koy: function (x, o) {
-        sil(); o = o || {};
-        var son = o.bitis || Date.now() + BELLEK_DK * 60000;
+        o = o || {};
+        var a = x.anahtar, son = o.bitis || Date.now() + (o.sure || BELLEK_DK) * 60000;
+        sil(a);
         if (document.hidden || (o.cikis !== undefined && o.cikis !== cikis) || son <= Date.now()) return false;
-        v = x; bitis = son; z = setTimeout(sil, son - Date.now());
+        L.push({ a: a, v: x, bitis: son, z: setTimeout(function () { sil(a); }, son - Date.now()) });
         return true;
       },
-      al: function () { if (v && Date.now() >= bitis) sil(); return v; },
-      bitis: function () { return bitis; },
+      al: function (a) { var x = bul(a); return x ? x.v : null; },
+      bitis: function (a) { var x = bul(a); return x ? x.bitis : 0; },
       cikis: function () { return cikis; },
-      sil: sil
+      sil: sil,
+      /* Süren gönderim: sayfa kendiliğinden yenilenmesin diye sayılır (CM.sorun.mesgul). */
+      basla: function () { suren++; }, bitti: function () { suren = Math.max(0, suren - 1); },
+      mesgul: function () { return suren > 0 || !!bul(); }
     };
+    bellekler.push(B);
+    return B;
   }
-  /* Pencere açıkken gönderilemeyen yazı: kur() her başarısız gönderimde, birak() yeni gönderimde ve kapanışta. Süre dolduğunda kişi ekrandaysa dokunulmaz; uygulamadan çıkmışsa ya da çıkınca silinir. */
+  /* Bir gönderim sürüyor ya da gönderilemeyen bir yazı bellekte duruyor mu? (otoguncel.js sorar: yenileme yazıyı ve sonucu yok ederdi.) */
+  function mesgul() { return bellekler.some(function (b) { return b.mesgul(); }); }
+  /* Pencere açıkken gönderilemeyen yazı: kur(dakika) her başarısız gönderimde, birak() yeni gönderimde ve kapanışta.
+     Süre kişinin uygulamadan ÇIKTIĞI anda başlar, süresi dolmadan dönünce durur: ekranda yazmayı sürdüren kişinin yeni yazısı silinmez. */
   function sureSiniri(temizle) {
-    var bitis = 0, z = 0;
-    function bak() { if (bitis && Date.now() >= bitis) { birak(); temizle(); } }
-    function birak() { bitis = 0; clearTimeout(z); document.removeEventListener('visibilitychange', bak); window.removeEventListener('pageshow', bak); }
+    var sure = 0, bitis = 0, z = 0;
+    function doldu() { birak(); temizle(); }
+    function cikti() { if (!sure || bitis) return; bitis = Date.now() + sure; z = setTimeout(function () { if (document.hidden && bitis && Date.now() >= bitis) doldu(); }, sure); }
+    function dondu() { if (!bitis) return; if (Date.now() >= bitis) { doldu(); return; } bitis = 0; clearTimeout(z); }
+    function bak() { if (document.hidden) cikti(); else dondu(); }
+    function birak() { sure = 0; bitis = 0; clearTimeout(z); document.removeEventListener('visibilitychange', bak); window.removeEventListener('pagehide', cikti); window.removeEventListener('pageshow', dondu); }
     return {
-      kur: function (son) {
-        birak(); bitis = son || Date.now() + BELLEK_DK * 60000;
-        z = setTimeout(function () { if (document.hidden) bak(); }, Math.max(0, bitis - Date.now()));
-        document.addEventListener('visibilitychange', bak); window.addEventListener('pageshow', bak);
+      kur: function (dk) {
+        birak(); sure = (dk || BELLEK_DK) * 60000;
+        document.addEventListener('visibilitychange', bak); window.addEventListener('pagehide', cikti); window.addEventListener('pageshow', dondu);
+        if (document.hidden) cikti();
       },
       birak: birak
     };
@@ -66,7 +85,9 @@
     k.addEventListener('click', function () { while (kap.firstChild) kap.removeChild(kap.firstChild); });
     kap.appendChild(el('div', { class: 'serit' }, el('span', { class: 'serit-metin' }, m), k));
   }
-  var taslak = bellek(), gonderimNo = 0;      // gonderimNo: zaman aşımından sonra gelen geç yanıt yalnız son gönderimin sonucunu değiştirir
+  var taslak = bellek(), yaziNo = 0;
+  /* Son gönderilen yazı: {k: tür + metin + cevap adresi, ulasti, canli: süren deneme}. "Yeniden dene" aynı yazının yeni denemesidir; hangisi ulaşırsa yazı ulaşmıştır, sonraki hata bunu değiştirmez. */
+  var sonDeneme = null;
   var TURLER = [
     ['soru', 'Bir sorum var'],
     ['oneri', 'Masaya bir şey eklensin istiyorum'],
@@ -149,8 +170,9 @@
      Örnek masadaki profil ziyaretçinin kendi bilgisi değildir → 'belirsiz'. 'yazilmamis': kendi masasında, yaşını yazmamış (alanın nasıl açılacağı söylenir; LGS'de söylenmez).
      Veli ve öğretmen ekranları kucuk:false verir. */
   function yasHali(o) {
+    if (CM.ornekKip) return 'belirsiz';      // ilk satır: örnek profil 18 yaş üstü olsa da ziyaretçinin yaşı bilinmez
     if (o.kucuk === false) return 'yetiskin';
-    if (CM.ornekKip || o.siz === true) return 'belirsiz';
+    if (o.siz === true) return 'belirsiz';
     var p = null;
     try { p = CM.ekran && CM.ekran.var && CM.veri && CM.veri.al ? CM.veri.al('profil', null) : null; } catch (e) { p = null; }
     if (p && p.on8Alti === true) return 'kucuk';
@@ -181,7 +203,8 @@
     /* E-posta alanı olmayanlara. "Velin" denmez: kural bir cümleyi kaçırdıysa sorun evde olabilir; "güvendiğin bir yetişkin" veliyi de kapsar. */
     var CEVAP = siz ? 'Cevap isterseniz ' + ADR + ' adresine e-postayla yazın.' : yas === 'kucuk' ? 'Cevap istersen güvendiğin bir yetişkin ' + ADR + ' adresine yazabilir.' : 'Cevap istersen ' + ADR + ' adresine e-postayla yaz; 18 yaşından küçüksen güvendiğin bir yetişkin yazsın.';
     /* Geri gelen yazı burada silinmez: gönderilince, "Yazımı sil"de, süresi dolunca ya da uygulamadan çıkınca silinir. */
-    var eskiYazi = taslak.al(), eskiBitis = eskiYazi ? taslak.bitis() : 0;
+    var eskiYazi = taslak.al(), anahtarim = eskiYazi ? eskiYazi.anahtar : 'm' + (++yaziNo), eskiBitis = eskiYazi ? taslak.bitis(anahtarim) : 0;
+    var sureDk = (eskiYazi && eskiYazi.sure) || BELLEK_DK;      // "bir saat sonra dene" denince uzar
     if (eskiYazi && !o.tur) o = Object.assign({}, o, { tur: eskiYazi.tur });
     var onceki = document.activeElement, tur = o.tur || 'soru', S = satirlar(o), secili = {};
     function sorunMu() { return tur !== 'soru' && tur !== 'oneri'; }
@@ -199,18 +222,21 @@
     var durum = el('p', { class: 'ikincil', role: 'status' });
     var eskiSil = el('button', { type: 'button', class: 'dugme sade' }, 'Yazımı sil');
     eskiSil.addEventListener('click', function () { yaziSil(); try { metin.focus(); } catch (e) { /* yok say */ } });
-    var eskiSatir = el('p', { class: 'sb-not sb-eski', hidden: eskiYazi ? null : '' }, d('Gönderilmemiş yazınız burada. ', 'Gönderilmemiş yazın burada. '), eskiSil);
+    var eskiSure = el('span'), eskiSatir = el('p', { class: 'sb-not sb-eski', hidden: eskiYazi ? null : '' }, d('Gönderilmemiş yazınız burada. ', 'Gönderilmemiş yazın burada. '), eskiSure, eskiSil);
+    /* Süre sınırı kurulur ve ekranda yazar: çıkıp dönen kişi yazısının neden gittiğini önceden bilsin. */
+    function sinirKur() { sinir.kur(sureDk); eskiSure.textContent = d('Başka bir uygulamaya ya da sekmeye geçerseniz en çok ', 'Başka bir uygulamaya ya da sekmeye geçersen en çok ') + sureYaz(sureDk) + ' durur. '; eskiSatir.hidden = false; }
     if (eskiYazi) metin.value = String(eskiYazi.metin || '');
     /* Gönderilemeyen yazı formdan, ön izlemeden ve bellekten birlikte silinir; kart açıksa yardım düğmeleri yerinde kalır. */
     function yaziSil(neden) {
       var s = d('Yazınız silindi.', 'Yazın silindi.');
       metin.value = ''; eskiSatir.hidden = true; eskiBitis = 0; sonHata = false; sonGonderim = null; kartMetin = null;
-      taslak.sil(); sinir.birak(); guncelle(); yolla.textContent = 'Gönder';
+      if (sonDeneme) sonDeneme.k = null;
+      taslak.sil(anahtarim); sinir.birak(); guncelle(); yolla.textContent = 'Gönder';
       durum.textContent = (neden ? neden + ' ' : '') + s;
       if (kartAcik()) kart.durum('silindi');
     }
     var sinir = sureSiniri(function () { if (!gonderiliyor && pencereAcik) yaziSil('Süre doldu.'); });
-    if (eskiYazi) sinir.kur(eskiBitis);
+    if (eskiYazi) sinirKur();
 
     function turAd() { return TURLER.filter(function (t) { return t[0] === tur; })[0][1]; }
     function konu() { return 'Masadayım · ' + (tur === 'soru' ? 'Soru' : tur === 'oneri' ? 'Öneri' : 'Sorun bildirimi') + (sorunMu() && secili.surum ? ' · ' + (CM.SURUM || '') : ''); }
@@ -287,9 +313,10 @@
     function sakla(yazi, once, o) {
       if (!yazi || !yazi.metin.trim()) return;
       sonHata = false;
-      var oldu = taslak.koy(yazi, o);
+      yazi.anahtar = anahtarim; yazi.sure = sureDk;
+      var oldu = taslak.koy(yazi, Object.assign({ sure: sureDk }, o));
       gorununce(function () {
-        kisaBildir((once ? once + ' ' : '') + (oldu && taslak.al() ? d('Yazınız en çok ' + BELLEK_DK + ' dakika burada durur: “Bize yaz”ı açıp yeniden deneyebilir ya da silebilirsiniz.', 'Yazın en çok ' + BELLEK_DK + ' dakika burada durur: “Bize yaz”ı açıp yeniden deneyebilir ya da silebilirsin.') : d('Yazınız silindi.', 'Yazın silindi.')));
+        kisaBildir((once ? once + ' ' : '') + (oldu && taslak.al(anahtarim) ? d('Yazınız en çok ' + sureYaz(sureDk) + ' burada durur, uygulamadan çıkarsanız silinir. “Bize yaz”ı açıp yeniden deneyebilir ya da silebilirsiniz.', 'Yazın en çok ' + sureYaz(sureDk) + ' burada durur, uygulamadan çıkarsan silinir. “Bize yaz”ı açıp yeniden deneyebilir ya da silebilirsin.') : d('Yazınız silindi.', 'Yazın silindi.')));
       });
     }
     function kisaBildir(m, s) { gorununce(function () { bildir(m, s || { sure: 12000 }); }); }
@@ -300,7 +327,7 @@
         kartMetin = m;
         if (baskaYol) baskaYol.open = false;
         kart = K.ac({
-          kap: dlg, kademe: b.kademe, acikDa: b.acikDa, yakin: yakin(m), siz: siz, yetiskin: yas === 'yetiskin' && !siz, yer: yer,
+          kap: dlg, kademe: b.kademe, acikDa: b.acikDa, vuran: b.vuran, yakin: yakin(m), siz: siz, yetiskin: yas === 'yetiskin' && !siz, yer: yer,
           zorGunler: zorVar() ? zorGit : null, rehber: o.ekran === 'veli' && typeof o.rehber === 'function' ? o.rehber : null,
           yenidenDene: function () { if (sonGonderim && !gonderiliyor) sonGonderim(); },
           yaziSil: function () { if (!gonderiliyor) yaziSil(); },
@@ -333,6 +360,7 @@
       var K = DK(), e = y.b && K && K.ekMetin ? K.ekMetin(kod, y.ek, siz) : [];
       if (formda) durum.textContent = [formda].concat(e).join(' ');
       if (y.b && kartAcik()) kart.durum(kod, y.ek);
+      if (y.b) { sureDk = BELLEK_DK; sinirKur(); }      // yazı ekranda duruyor: süre ve "Yazımı sil" bu yolda da geçerli
       if (kod !== 'kopya-yok') { sonHata = false; disYol = y.m; }
     }
     function baskaYolKart(y) {
@@ -381,15 +409,22 @@
         if (bulunan) { durum.textContent = d('Mesajınızda ', 'Mesajında ') + bulunan + ' var gibi görünüyor. Onu çıkarıp yeniden ' + d('gönderin. ', 'gönder. ') + CEVAP; try { metin.focus(); } catch (x) { /* yok say */ } return; }
       }
       var k = sorunMu() ? S.filter(function (x) { return secili[x.kod]; }).map(function (x) { return x.et + ': ' + x.deger; }).join('\n') : '';
-      var turu = tur;
+      var turu = tur, kimlik = turu + '\n' + m + '\n' + e;
       sonGonderim = function () {
-        gonderiliyor = true; sonHata = false; sinir.birak(); yolla.disabled = true; yolla.textContent = 'Gönderiliyor…'; durum.textContent = '';
+        /* Aynı yazının yeni denemesi önceki denemelerle aynı kayda bağlanır. */
+        var dn = sonDeneme && sonDeneme.k === kimlik && !sonDeneme.ulasti ? sonDeneme : (sonDeneme = { k: kimlik, ulasti: false, canli: null });
+        gonderiliyor = true; sonHata = false; sinir.birak(); taslak.basla(); yolla.disabled = true; yolla.textContent = 'Gönderiliyor…'; durum.textContent = '';
         if (b && kartAcik()) kart.durum('gidiyor', ek);
-        var bitti = false, bu = ++gonderimNo, zaman = setTimeout(function () { if (!bitti) hata(0); }, 15000);
+        var bitti = false, ben = { tamamla: function () { if (!bitti) tamam(null); } }, zaman = setTimeout(function () { if (!bitti) hata(0); }, 15000);
+        dn.canli = ben;
+        function son() { if (bitti) return; bitti = true; clearTimeout(zaman); gonderiliyor = false; taslak.bitti(); if (dn.canli === ben) dn.canli = null; }
+        /* Ulaşan yazı bellekten silinir; pencere kapandıysa aynı yerdeki değiştirilmiş yeni yazıya dokunulmaz. */
+        function bellektenSil() { var v = taslak.al(anahtarim); if (v && (pencereAcik || v === eskiYazi || v.metin.trim() === m)) taslak.sil(anahtarim); }
         function hata(kod) {
-          bitti = true; gonderiliyor = false; sonHata = true; yolla.disabled = false;
+          son(); sonHata = true; yolla.disabled = false;
+          sureDk = kod === 429 && !b ? 60 + BELLEK_DK : BELLEK_DK;      // "bir saat sonra dene" denen yazı bir saatten uzun durur; kart çıkaran yazıda bekleme söylenmez, süre kısa kalır
           if (!pencereAcik) { sakla({ tur: turu, metin: m }, d('Mesajınız bize ulaşmadı.', 'Mesajın bize ulaşmadı.'), { cikis: kapanisCikis }); return; }
-          sinir.kur(); eskiSatir.hidden = false;
+          sinirKur();
           if (b) {
             /* Destek ifadeli mesaj: yalnız olan söylenir ("ulaştı", "okuyacağız" yok); "Başka yolla gönder" açılmaz. */
             var hm = d('Mesajınız bize ulaşmadı.', 'Mesajın bize ulaşmadı.');
@@ -403,10 +438,10 @@
           if (baskaYol) baskaYol.open = true;
         }
         function tamam(j) {
-          bitti = true; gonderiliyor = false; sonHata = false; eskiSatir.hidden = true; eskiBitis = 0; sinir.birak(); taslak.sil();
+          son(); dn.ulasti = true; dn.k = null; sonHata = false; eskiSatir.hidden = true; eskiBitis = 0; sinir.birak(); bellektenSil();
           /* Sunucu "destek" nesnesi döndürdüyse (kural sürümü cihazdakinden yeni) kart o an, sunucunun bildirdiği kademeyle çizilir. Bugünkü sunucu bu nesneyi döndürmez. */
           var sd = !b && j && j.destek && typeof j.destek === 'object' && /^(acik|zarar|genis)$/.test(String(j.destek.kademe)) ? j.destek : null;
-          if (sd && pencereAcik) { b = { kademe: sd.kademe, acikDa: false }; ek.adres = e; kartAc(b, 'mesaj', m); }
+          if (sd && pencereAcik) { b = { kademe: sd.kademe, acikDa: false, vuran: false }; ek.adres = e; kartAc(b, 'mesaj', m); }
           else if (sd) {
             /* Pencere kapandı, kart çizilemez: yardım yolu bildirimde, kapatılana kadar durur. */
             var MK = K && K.M, yol = MK ? ' ' + (siz ? MK.D.c1zarar : MK.A.c1) : '';
@@ -427,15 +462,21 @@
           var bas = d('Mesajınız bize ulaştı.', 'Mesajın bize ulaştı.');
           tamamGoster(bas, um.indexOf(bas) === 0 ? um.slice(bas.length).trim() : um); kisaBildir(bas);
         }
-        /* Zaman aşımından sonra gelen "ulaştı": bu arada yeni gönderim başlamadıysa ekran gerçeği söyler; aynı mesaj ikinci kez gönderilmez. */
+        /* Zaman aşımından sonra gelen "ulaştı": ekran gerçeği söyler; aynı mesaj ikinci kez gönderilmez. */
         function gecUlasti() {
-          if (bu !== gonderimNo) return;
+          if (dn.ulasti) return;
+          if (dn.canli) { dn.canli.tamamla(); return; }      // aynı yazının yeni denemesi sürüyor: beklemeye gerek kalmadı
+          var ONCEKI = d('Önceki mesajınız bize ulaştı.', 'Önceki mesajın bize ulaştı.');
+          if (dn !== sonDeneme) { dn.ulasti = true; if (!pencereAcik) bellektenSil(); kisaBildir(ONCEKI); return; }      // arada başka bir yazı gönderildi
           if (!pencereAcik && acik && acik.ulasti) {      // yazı yeniden açılan pencerede duruyor olabilir
-            if (acik.ulasti(m)) taslak.sil(); else kisaBildir(d('Önceki mesajınız bize ulaştı.', 'Önceki mesajın bize ulaştı.'));
+            dn.ulasti = true; dn.k = null;
+            if (!acik.ulasti(m)) kisaBildir(ONCEKI);
+            bellektenSil();
             return;
           }
           if (pencereAcik && metin.value.trim() !== m) {      // kişi yazısını değiştirmiş: yeni yazıya dokunulmaz
-            sonHata = false; sinir.birak(); yolla.textContent = 'Gönder'; durum.textContent = d('Önceki mesajınız bize ulaştı.', 'Önceki mesajın bize ulaştı.');
+            dn.ulasti = true; dn.k = null;
+            sonHata = false; sinir.birak(); eskiSatir.hidden = true; yolla.textContent = 'Gönder'; durum.textContent = ONCEKI;
             if (b && kartAcik()) kart.durum('ulasti', ek);
             return;
           }
@@ -444,13 +485,13 @@
         fetch('https://api.kahyonmasa.com.tr/v1/mesaj', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tur: turu, metin: giden.slice(0, 2000), iletisim: e || '', cihaz: k }), credentials: 'omit', referrerPolicy: 'no-referrer' })
           .then(function (y) {
             if (bitti) { if (y.ok) gecUlasti(); return; }
-            clearTimeout(zaman);
             if (!y.ok) return hata(y.status);
+            clearTimeout(zaman);
             var oku = null;
             try { oku = !b && y.json ? y.json() : null; } catch (x) { oku = null; }
             /* Yanıt başlığı geldi: mesaj ulaştı. Gövde takılırsa pencere "Gönderiliyor…"da kalmasın diye en çok 3 saniye beklenir. */
             if (oku && oku.then) { setTimeout(function () { if (!bitti) tamam(null); }, 3000); oku.then(function (j) { if (!bitti) tamam(j); }, function () { if (!bitti) tamam(null); }); } else tamam(null);
-          }, function () { if (!bitti) { clearTimeout(zaman); hata(0); } });
+          }, function () { if (!bitti) hata(0); });
       };
       sonGonderim();
     });
@@ -491,10 +532,10 @@
       try { if (dlg.open && dlg.close) dlg.close(); } catch (e) { /* yok say */ }
       if (dlg.parentNode) dlg.parentNode.removeChild(dlg);
       if (odakVer !== false && onceki && onceki.focus && document.contains(onceki)) { try { onceki.focus(); } catch (e) { /* yok say */ } }
-      if (gonderiliyor) return;
+      if (gonderiliyor) { taslak.sil(anahtarim); return; }      // giden yazının eski hâli durmasın; ulaşmazsa giden metin saklanır
       if (sonHata) sakla({ tur: tur, metin: metin.value });     // pencere kalktıktan sonra: bildirim görünen yerde çıkar
-      else if (eskiBitis) {      // geri gelen yazı gönderilmeden kapatıldı: kalan süresiyle durur (uzatılmaz), silinip silinmediği söylenir
-        if (metin.value.trim() && metin.value.trim() !== disYol) sakla({ tur: tur, metin: metin.value }, '', { bitis: eskiBitis }); else taslak.sil();
+      else if (eskiBitis) {      // geri gelen yazı gönderilmeden kapatıldı: değişmediyse kalan süresiyle durur (uzatılmaz), değiştirildiyse süre baştan başlar; silinip silinmediği söylenir
+        if (metin.value.trim() && metin.value.trim() !== disYol) sakla({ tur: tur, metin: metin.value }, '', metin.value === eskiYazi.metin ? { bitis: eskiBitis } : {}); else taslak.sil(anahtarim);
       }
     }
     kapatDugme.addEventListener('click', function () { kapat(); });
@@ -510,7 +551,7 @@
     acik = { kapat: kapat, dialog: dlg, ulasti: function (m) {
       /* Kapanan pencereden gelen geç "ulaştı": aynı yazı burada duruyorsa ikinci kez gönderilmesin. → işlendi mi */
       if (gonderiliyor || metin.value.trim() !== m) return false;
-      sonHata = false; eskiSatir.hidden = true; eskiBitis = 0; sinir.birak();
+      sonHata = false; eskiSatir.hidden = true; eskiBitis = 0; sinir.birak(); taslak.sil(anahtarim);
       var u = d('Mesajınız bize ulaştı.', 'Mesajın bize ulaştı.');
       if (kartAcik()) { kart.durum('ulasti', {}); yolla.disabled = true; yolla.textContent = 'Gönderildi'; durum.textContent = u; } else tamamGoster(u, '');
       return true;
@@ -526,5 +567,5 @@
     return d;
   }
 
-  CM.sorun = { ac: ac, dugme: dugme, SOZ: SOZ, SOZ_YOK: SOZ_YOK, bellek: bellek, sureSiniri: sureSiniri, gorununce: gorununce, BELLEK_DK: BELLEK_DK, ADRES: ADR, satirlar: satirlar };
+  CM.sorun = { ac: ac, dugme: dugme, SOZ: SOZ, SOZ_YOK: SOZ_YOK, bellek: bellek, sureSiniri: sureSiniri, sureYaz: sureYaz, mesgul: mesgul, gorununce: gorununce, BELLEK_DK: BELLEK_DK, ADRES: ADR, satirlar: satirlar };
 })();

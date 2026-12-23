@@ -158,7 +158,7 @@
       { q: 'Çocuğum 18 yaşından küçükse?', a: 'Çocuğunuzdan, özetini paylaşmadan önce sizinle birlikte bakması istenir. Güçlü yanları ve ilgi alanları kapalı başlar; yalnız çocuğunuz açarsa size gelir.' },
       { q: 'Çocuğuma nasıl destek olabilirim?', a: 'Özetteki hazır sorularla, sorgulamadan konuşmaya başlayabilirsiniz. Yorgun görünüyorsa dinlenme günü önerebilirsiniz; sınav yaklaşırken uyku ve sakin bir sabah, ek çalışmadan daha çok işe yarar.' },
       { q: 'Özete ne sıklıkla bakmalıyım?', a: 'Haftada bir yeterli; Pazar günü birlikte bakmanızı öneririz. Her gün kontrol etmek çocuğunuzu baskı altında hissettirebilir.' },
-      { q: 'Çocuğum az çalışıyor görünüyorsa ne yapmalıyım?', a: 'Önce nedenini dinleyin: okul sınavı, yorgunluk ya da kaygı olabilir. Veli sayfasındaki “Ne zaman destek istemeli?” bölümü yol gösterir; gerekirse okulun rehber öğretmeniyle görüşün.' },
+      { q: 'Çocuğum az çalışıyor görünüyorsa ne yapmalıyım?', a: 'Önce nedenini dinleyin: okul sınavı, yorgunluk ya da kaygı olabilir. Veli sayfasının altındaki “Çocuğunuz zor bir dönemden geçiyorsa” bölümü yol gösterir; gerekirse okulun rehber öğretmeniyle görüşün.' },
       { q: 'Hesap ya da uygulama gerekir mi?', a: 'Hayır. Çocuğunuzun gönderdiği bağlantıyı açmanız yeterli; özet tarayıcıda açılır. İsterseniz özetleri bu cihazda saklarsınız.' },
       { q: 'Birden fazla çocuğum var, olur mu?', a: 'Evet. Her çocuğunuzun gönderdiği özet ayrı saklanır; veli sayfasında hepsini ayrı ayrı görürsünüz.' }
     ],

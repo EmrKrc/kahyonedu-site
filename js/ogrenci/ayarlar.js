@@ -449,7 +449,7 @@
       el('p', 'Soru, öneri ya da bir sorun: buradan yaz, doğrudan bize gelir. Kayıtların eklenmez.'),
       el('div', { class: 'dugmeler' },
         ui.dugme('Bize yaz', { tur: 'ana', simge: 'konus', tikla: CM.sorun ? sorunAc : oneriAc })),
-      el('p', { class: 'ikincil' }, (CM.sorun && (profil().on8Alti === false ? CM.sorun.SOZ : CM.sorun.SOZ_YOK)) || ''));      // e-posta yalnız 18 yaş üstüne sorulur: söz pencereyle aynı
+      el('p', { class: 'ikincil' }, (CM.sorun && (profil().on8Alti === false && !CM.ornekKip ? CM.sorun.SOZ : CM.sorun.SOZ_YOK)) || ''));      // e-posta yalnız 18 yaş üstüne sorulur, örnek masada hiç sorulmaz: söz pencereyle aynı
   }
   /* Şifresiz (profilsiz) masa: "Masanı şifreyle koru" (kisi.js koru). Şifreli profilde görünmez. Eşitleme yalnız şifreli masada açılır. */
   function koruKart() {

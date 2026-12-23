@@ -405,10 +405,14 @@
       el('div', ui.dugme('Birlikte çalışma daveti hazırla', { tur: 'ikinci', simge: 'paylas', tikla: davetPencere })));
   }
   /* Güvendiğim kişiler: en çok üç kişi, yalnız bu cihazda. Hiçbir şey zorunlu değil; kurulumda sorulmaz, hatırlatma çıkmaz. */
+  var silKilit = false;      // bölüm yeniden kurulsa da geçerli kalsın diye dışarıda
   function kisilerBolumu() {
     var K = CM.destekKart;
     if (!K || !K.kisiVar || !K.kisiVar()) return null;
     var M = K.M.kisi, kok = el('div', { class: 'yigin dk-kisiler' });
+    /* Çift dokunuş iki kişiyi silmesin: ilk dokunuşta bütün "Sil" düğmeleri kapanır; yeniden çizimden sonra parmağın altına gelen düğme kısa süre dokunuş saymaz. Bu liste yedekte olmadığı için giden kişi başka yerden dönmez. */
+    function silBasla() { if (silKilit) return false; silKilit = true; [].forEach.call(kok.querySelectorAll('.dk-kisi-sil'), function (d) { d.disabled = true; }); return true; }
+    function silBitti() { cizK('baslik'); setTimeout(function () { silKilit = false; }, 700); }
     /* Pencere kendiliğinden kapanmaz: mesajın gidip gitmediği bilinmez, öbür yollar ekranda kalır. */
     function yazPencere(k, baslik, metin, sonra) { ui.pencere({ baslik: baslik, icerik: K.yazPaneli({ kisi: k, metin: metin, sonra: sonra, uyari: sonra ? gecmisUyari() : null }), eylemler: [{ ad: 'Kapat', tur: 'ikinci' }] }); }
     function haberVer(k) { yazPencere(k, M.haber, K.M.hazir.haber, null); }
@@ -424,18 +428,20 @@
       kok.appendChild(el('p', { class: 'ikincil' }, M.aciklama + ' ', el('b', M.herkes)));
       if (profil().on8Alti !== false) kok.appendChild(el('p', { class: 'ikincil' }, M.genc));
       /* Zor anda asıl yol: önce ara, sonra yaz. "Ona haber ver" (sakin gün mesajı) ve "Sil" ikincildir. */
-      if (L.length) kok.appendChild(el('ul', { class: 'dk-kisi-liste' }, L.map(function (k, i) {
+      if (L.length) kok.appendChild(el('ul', { class: 'dk-kisi-liste' }, L.map(function (k) {
         return el('li', { class: 'dk-kisi' }, el('span', { class: 'dk-kisi-ad' }, k.et, k.tel ? el('small', k.tel) : null),
           el('span', { class: 'dugmeler' },
             k.tel ? el('a', { class: 'dugme ikinci', href: 'tel:' + k.tel, 'aria-label': k.et + ': ara' }, K.M.yaz.ara) : null,
             ui.dugme(K.kisiyeYaz(k.et), { tur: 'ikinci', tikla: function () { yaz(k); } })),
           el('span', { class: 'dugmeler dk-kisi-yan' },
             ui.dugme(M.haber, { tur: 'sade', etiket: k.et + ': ona haber ver', tikla: function () { haberVer(k); } }),
-            ui.dugme(M.sil, { tur: 'sade', etiket: k.et + ': listeden sil', tikla: function () {
-              K.kisiSil(i).then(function (t) {
-                if (!t) { ui.bildir(M.silinemedi, { tur: 'uyari' }); cizK('baslik'); return; }
-                ui.bildir('Listeden silindi.', { geriAl: function () { K.kisiEkle(k.et, k.tel, i).then(function (g) { if (!g) ui.bildir(K.kisiler().length >= K.EN_COK ? M.yerYok : M.olmadi, { tur: 'uyari' }); cizK('baslik'); }); } }); cizK('baslik');
-              });
+            ui.dugme(M.sil, { tur: 'sade', sinif: 'dk-kisi-sil', etiket: k.et + ': listeden sil', tikla: function () {
+              if (!silBasla()) return;
+              var sira = K.kisiSira(k);      // o andaki yeri: "Geri al" listeyi silmeden önceki hâline getirir
+              K.kisiSil(k).then(function (t) {
+                if (!t || t === 'yok') { ui.bildir(t ? M.yok : M.silinemedi, { tur: 'uyari' }); silBitti(); return; }
+                ui.bildir('Listeden silindi.', { geriAl: function () { K.kisiEkle(k.et, k.tel, sira).then(function (g) { if (!g) ui.bildir(K.kisiler().length >= K.EN_COK ? M.yerYok : M.olmadi, { tur: 'uyari' }); cizK('baslik'); }); } }); silBitti();
+              }, function () { ui.bildir(M.silinemedi, { tur: 'uyari' }); silBitti(); });
             } })));
       })));
       else kok.appendChild(el('div', { class: 'dugmeler' }, ui.dugme(M.birine, { tur: 'ikinci', tikla: function () { yaz(null); } })));
@@ -456,7 +462,7 @@
     cizK();
     return kok;
   }
-  function gecmisUyari() { var B = CM.destekKart && CM.destekKart.M ? CM.destekKart.M.B : null; return B ? (gencMi() ? B.gecmis : B.gecmisY) : null; }
+  function gecmisUyari() { var B = CM.destekKart && CM.destekKart.M ? CM.destekKart.M.B : null; return B ? B.gecmis : null; }
   /* once: karttan ya da "Zor bir gün mü?" satırından geliş. İlk cümle 112'dir; kaygı cümlesi düğmelerin ve kişilerin altına iner.
      İki kısa bölüm: kendine zarar → 112; biri zarar veriyorsa → 183. Her düğme kendi cümlesinin altındadır; geçmiş uyarısı 183 düğmesinden ÖNCE okunur. */
   function konusKarti(once) {
