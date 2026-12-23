@@ -856,7 +856,7 @@
     if (esit(R, taban[ad])) return false;                                      // hızlı yol: bu sekmenin son gördüğü hâl
     if (ad in yolda && esit(R, yolda[ad])) { taban[ad] = yolda[ad]; return false; }      // ya da az önce kendi yazdığı
     m = bellek[ad];
-    y = esit(m, taban[ad]) ? R : esit(m, R) ? m : kopya(ucYonlu(ad, taban[ad], m, R));
+    y = esit(m, taban[ad]) ? R : esit(m, R) ? m : ucYonlu(ad, taban[ad], m, R);
     degisti = !esit(m, y);
     taban[ad] = goruntu(taban[ad], R);                                         // R'nin parçaları belleğe girebilir: görüntü ondan önce alınır
     y = yerlestir(m, y); if (y === undefined) delete bellek[ad]; else bellek[ad] = y;
@@ -893,14 +893,57 @@
   /* Bir koleksiyonun üç yönlü birleşimi (b: son ortak hâl, l: bu sekme, r: depodaki): iki yanda eklenen kalır, bir yanda silinen gider, düzenleme silmeyi yener.
      Öğrenci kayıtlarında eşitlemenin kuralları geçerlidir (esitle.js · E.ucYonlu); veli ve öğretmen kayıtları, ayarlar ve iç kayıt aşağıdaki genel kuralla birleşir (o iki sayfada esitle.js yoktur). */
   function ucYonlu(ad, b, l, r) {
-    var E = CM.esitle, s = E && E.ucYonlu && !icMi(ad) && !V.baskasininMi(ad) ? E.ucYonlu(ad, b, l, r) : null, bos, v;
-    if (s) return s.v;
+    var E = CM.esitle, s = null, d, bos, v;
+    if (E && E.ucYonlu && !icMi(ad) && !V.baskasininMi(ad)) {
+      d = degisenler(b, l, r); s = d ? E.ucYonlu(ad, d.b, d.l, d.r) : E.ucYonlu(ad, b, l, r);
+      if (s) return d ? d.koy(s.v) : s.v;
+    }
     v = l === undefined ? r : l;
     if (ad === 'sayac') return (l === undefined || r === undefined) && nesneMi(b) && nesneMi(v) && v.ilk === b.ilk ? undefined : v;      // süren sayaç bölünmez; bir sekmede bitirilip kaydedilen sayaç öbüründen geri gelmez
     if (!v || typeof v !== 'object') return v;
     bos = Array.isArray(v) ? [] : {};
-    v = ad === IC || ad === 'ayarlar' ? ucAlan(b, l || bos, r || bos, ad === IC) : ucDeger(b === undefined ? bos : b, l === undefined ? bos : l, r === undefined ? bos : r, ad);
+    v = kopya(ad === IC || ad === 'ayarlar' ? ucAlan(b, l || bos, r || bos, ad === IC) : ucDeger(b === undefined ? bos : b, l === undefined ? bos : l, r === undefined ? bos : r, ad));
     return (l === undefined || r === undefined) && v && typeof v === 'object' && !Object.keys(v).length ? undefined : v;
+  }
+  /* Üç yanda da aynı duran kayıt (dizide kimliğiyle, nesnede adıyla) kurala girmez, sonuçta bu sekmedeki yerinde kalır. Kural kayıtları tek tek ele aldığı için sonuç aynıdır;
+     üç yıllık listede birleşme birkaç kat kısa sürer. Kimliksiz ya da kimliği yinelenen satır varsa → null: bütünü birleşir. */
+  function degisenler(b, l, r) {
+    var di = Array.isArray(l), ayni = Object.create(null), n = 0, B, L, R;
+    function dizin(x) {
+      var m = Object.create(null), i, y;
+      if (!di) { if (!nesneMi(x)) return null; Object.keys(x).forEach(function (k) { m[k] = x[k]; }); return m; }
+      if (!Array.isArray(x)) return null;
+      for (i = 0; i < x.length; i++) { y = x[i]; if (!nesneMi(y) || typeof y.id !== 'string' || !y.id || y.id in m) return null; m[y.id] = y; }
+      return m;
+    }
+    function suz(x) {
+      var c = {};
+      if (di) return x.filter(function (y) { return !(y.id in ayni); });
+      Object.keys(x).forEach(function (k) { if (!(k in ayni)) c[k] = x[k]; }); return c;
+    }
+    function koy(v) {
+      var son = di ? [] : {}, yer = Object.create(null), kondu = Object.create(null);
+      if (!di) {
+        Object.keys(l).concat(Object.keys(v)).forEach(function (k) {
+          if (k in kondu) return;
+          if (k in ayni) son[k] = l[k]; else if (Object.prototype.hasOwnProperty.call(v, k)) son[k] = v[k]; else return;      // kuralın düşürdüğü
+          kondu[k] = 1;
+        });
+        return son;
+      }
+      v.forEach(function (y, i) { yer[y.id] = i; });
+      l.forEach(function (y) {
+        var i = yer[y.id];
+        if (y.id in ayni) { son.push(y); return; }
+        if (i === undefined) return;
+        do { son.push(v[i]); kondu[i] = 1; i++; } while (i < v.length && !(v[i].id in L) && !(v[i].id in R));      // çakışmanın kopyası asıl kaydın yanında durur
+      });
+      v.forEach(function (y, i) { if (!kondu[i] && !(y.id in ayni)) son.push(y); });
+      return son;
+    }
+    if (!(B = dizin(b)) || !(L = dizin(l)) || !(R = dizin(r))) return null;
+    Object.keys(L).forEach(function (k) { if (k in B && k in R && esit(B[k], L[k]) && esit(L[k], R[k])) { ayni[k] = 1; n++; } });
+    return n ? { b: suz(b), l: suz(l), r: suz(r), koy: koy } : null;
   }
   /* Ayarlar ve iç kayıt: her alan bir bütündür; iki yanda da değiştiyse bu sekmedeki (son yazan) kalır. İç kayıttaki listeler (öğretmenin şablonları) birleşir. */
   function ucAlan(b, l, r, dizili) {
