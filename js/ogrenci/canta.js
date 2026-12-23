@@ -192,12 +192,20 @@
     if (kayitci) { ui.bildir('Önce ses kaydını bitir.', { tur: 'uyari' }); return; }
     var eski = canta(), s = secim;
     if (!s.ogeler.length && !s.ses && !s.sesEski) { ui.bildir('Çantaya en az bir şey koy.', { tur: 'uyari' }); return; }
-    var id = s.ses ? 'ses-' + V.kimlik() : s.sesEski;
+    var id = s.ses ? 'ses-' + V.kimlik() : s.sesEski, sesYok = false;
     (s.ses ? V.foto.koy(id, s.ses) : Promise.resolve(true)).then(function (ok) {
-      if (!ok) { id = null; ui.bildir('Ses saklanamadı (cihazda yer kalmamış olabilir); çanta sessiz kaydedildi.', { tur: 'uyari' }); }
+      if (!ok) { sesYok = true; id = s.sesEski || null; }
       var bitti = eski && eski.gun === s.gun && Array.isArray(eski.bitti) ? eski.bitti.filter(function (a) { return s.ogeler.some(function (o) { return anahtar(o) === a; }); }) : [];
-      return yaz({ gun: s.gun, ogeler: s.ogeler, bitti: bitti, ses: id || null });
-    }).then(function () {
+      return yaz({ gun: s.gun, ogeler: s.ogeler.slice(), bitti: bitti, ses: id || null });
+    }).then(function (tamam) {
+      /* Cihaza yazılamadıysa çanta eski hâline döner, eski ses silinmez, seçim ekranda kalır. */
+      if (tamam === false && V.kalici) {
+        return yaz(eski).then(function () {
+          if (s.ses && id && id !== s.sesEski) V.foto.sil(id);
+          ui.bildir('Çanta kaydedilemedi; cihazda yer kalmamış olabilir. Yer açıp yeniden kaydet.', { tur: 'uyari' });
+        });
+      }
+      if (sesYok) ui.bildir('Yeni ses saklanamadı (cihazda yer kalmamış olabilir); çanta ' + (id ? 'eski sesle' : 'sessiz') + ' kaydedildi.', { tur: 'uyari' });
       if (eski && eski.ses && eski.ses !== id) V.foto.sil(eski.ses);
       secim = null; CM.ekran.yenile(); CM.ekran.basa();
     });
