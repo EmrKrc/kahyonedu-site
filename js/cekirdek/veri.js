@@ -1049,7 +1049,7 @@
       return V.koy(ad, r === undefined ? v : r);
     },
 
-    /* fn(ad, {dis:true|undefined}) · dis = değişiklik başka sekmeden geldi. Aboneliği kaldıran işlev döner. */
+    /* fn(ad, {dis:true|undefined}) · dis = değişiklik başka sekmeden geldi · sil = "Tüm verimi sil". Aboneliği kaldıran işlev döner. */
     dinle: function (fn) {
       dinleyenler.push(fn);
       return function () { var i = dinleyenler.indexOf(fn); if (i >= 0) dinleyenler.splice(i, 1); };
@@ -1226,7 +1226,7 @@
       temaUygula();
       if (V.foto) V.foto.hepsiniSil();
       var dsil = dosyaDbSil(profilAdlari(aktifId).dosya);
-      return Promise.all([ogrenciSilYaz(silinen), dsil, bekleyenSil]).then(function (r) { var t = r[0]; yayinla({ tur: 'yukle' }); haber('*', {}); return t; });
+      return Promise.all([ogrenciSilYaz(silinen), dsil, bekleyenSil]).then(function (r) { var t = r[0]; yayinla({ tur: 'yukle' }); haber('*', { sil: true }); return t; });
     },
 
     hepsiniSil: function () {
@@ -1245,7 +1245,7 @@
       });
       if (V.foto) V.foto.hepsiniSil();
       var dsil = dosyaDbSil(profilAdlari(aktifId).dosya);
-      return Promise.all([is, dsil]).then(function (r) { var t = r[0]; yayinla({ tur: 'sil' }); haber('*', {}); return t; });
+      return Promise.all([is, dsil]).then(function (r) { var t = r[0]; yayinla({ tur: 'sil' }); haber('*', { sil: true }); return t; });
     },
 
     kimlik: function () {

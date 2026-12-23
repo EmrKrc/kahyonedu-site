@@ -1,7 +1,7 @@
 /* Masadayım · hata bildirimi (23.12). Masa açıldıktan sonra kendi dosyalarımızdan birinde hata olursa sunucuya yalnız dört şey gider:
      s  masanın sürüm numarası · e  açık ekranın kodu · h  hatanın adı ("TypeError" gibi) · y  "dosya.js:satır"
    Hata iletisi, yığın, adres, kayıt, ad GİTMEZ: ileti ve yığın öğrencinin yazdığı bir sözü taşıyabilir. Yığından yalnız en üstteki dosya adı ve satır okunur.
-   Sınır: bir oturumda en çok 3; aynı hata aynı yerde bir kez. Çevrimdışıyken atılır, saklanmaz. "Günlük isimsiz sayım" kapalıysa ve örnek masada hiç gitmez.
+   Sınır: bir oturumda en çok 3; aynı hata aynı yerde bir kez. Çevrimdışıyken atılır, saklanmaz. "Günlük isimsiz sayım" kapalıysa, ayar daha okunamadıysa (sayim.js izin()) ve örnek masada hiç gitmez.
    Açılamayan masanın bekçisi ayrıdır (bekci.js). Veli ve öğretmen sayfasında yoktur. */
 (function () {
   'use strict';
@@ -24,7 +24,7 @@
   function adi(e) { var a = String((e && e.name) || ''); return /^[A-Z][A-Za-z]{2,40}$/.test(a) && /(Error|Exception)$/.test(a) ? a : 'Error'; }
   function gonder(h, y) {
     var S = CM.sayim, k = h + ' ' + y, e;
-    if (!y || giden.length >= EN_COK || giden.indexOf(k) >= 0 || CM.ornekKip || !S || !S.iste || !S.acik() || navigator.onLine === false) return;
+    if (!y || giden.length >= EN_COK || giden.indexOf(k) >= 0 || CM.ornekKip || !S || !S.izin()) return;
     giden.push(k);
     try { window.sessionStorage.setItem(AD, JSON.stringify(giden)); } catch (x) { /* yalnız bu sayfada sayılır */ }
     e = String((CM.ekran && CM.ekran.aktif && CM.ekran.aktif()) || '');
