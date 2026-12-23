@@ -1262,7 +1262,7 @@
           el('p', { class: 'dn-gizli' }, 'Burada denerken seçtiklerin kaydedilmez, gönderilmez.'));
       }
       /* Telefonda kapalı bölüm (kapı 287; KESIN.md bölüm 13: sayfa boyu). kap: dış kutu · ic: kapanan içerik (kap'ın doğrudan çocuğu) · ad: düğmenin yazısı.
-         Düğme YALNIZ dar ekranda görünür (CSS: 700 px altı, .dn-kapanir > .dn-ac); geniş ekranda içerik hep açıktır ve düğme çizilmez (Tab durağı da olmaz).
+         Düğme YALNIZ dar ekranda görünür (CSS: 700 px altı, .dn-kapanir > .dn-ac); geniş ekranda içerik hep açıktır ve düğme çizilmez (Tab durağı da olmaz). Tek ayrık: düğme odaktayken ekran genişlerse düğme odak ondan çıkana kadar görünür kalır (CSS :not(:focus)); gizlenseydi odak sayfanın başına düşerdi.
          Hiçbir söz silinmez: içerik sayfanın içindedir, tek dokunuşla açılır; yazdırırken açıktır (CSS). Hiçbir şey saklanmaz: seçim yalnız bu sayfanın belleğinde durur.
          Odak içeriğe girdiyse (geniş ekranda Tab ile) bölüm açık sayılır: ekran sonradan daralırsa odaktaki bağlantı gizlenmez, klavye odağı kaybolmaz. */
       var dnAcSay = 0;
