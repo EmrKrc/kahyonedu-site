@@ -37,9 +37,10 @@
       x.oturumlar.push(o); topla(x);
     }, {});
   }
-  function oturumSil(iso, i) {
+  /* Kayıt sıra numarasıyla değil kendisiyle bulunur: pencere açıkken öbür sekmede silinen kayıt sırayı kaydırır, başka bir çalışma silinirdi. */
+  function oturumSil(iso, o) {
     return V.degistir('gunler', function (g) {
-      var x = g[iso]; if (!x || !x.oturumlar) return;
+      var x = g[iso], i = x && x.oturumlar ? x.oturumlar.indexOf(o) : -1; if (i < 0) return;
       x.oturumlar.splice(i, 1); topla(x);
       if (!x.oturumlar.length) delete g[iso];
     }, {});
@@ -74,7 +75,7 @@
   /* ---------- süre ekle / düzelt penceresi ---------- */
   function surePencere(s) {
     s = s || {};
-    var bugun = T.bugun(), duzenle = s.indeks != null, eski = duzenle ? gunKaydi(s.iso).oturumlar[s.indeks] : null;
+    var bugun = T.bugun(), eski = s.indeks != null ? gunKaydi(s.iso).oturumlar[s.indeks] : null, duzenle = !!eski;
     var dersler = S.dersler().map(function (d) { return { deger: d.kod, ad: d.ad }; });
     var seciliDers = eski ? (eski.ders || '') : (s.ders || '');
     if (seciliDers && !dersler.some(function (d) { return d.deger === seciliDers; })) dersler.push({ deger: seciliDers, ad: dersAd(seciliDers) });
@@ -96,8 +97,13 @@
       var is;
       if (duzenle && iso === s.iso) {      // aynı gün: kayıt yerinde düzeltilir (sıra bozulmaz)
         ertelemeSifirla(o.ders);
-        is = V.degistir('gunler', function (g) { var x = g[iso]; if (x && x.oturumlar && x.oturumlar[s.indeks]) { x.oturumlar[s.indeks] = o; topla(x); } }, {});
-      } else is = duzenle ? oturumSil(s.iso, s.indeks).then(function () { return oturumEkle(iso, o); }) : oturumEkle(iso, o);
+        is = V.degistir('gunler', function (g) {
+          var x = g[iso] || (g[iso] = { dk: 0, oturumlar: [] }), i;
+          if (!Array.isArray(x.oturumlar)) x.oturumlar = [];
+          i = x.oturumlar.indexOf(eski); if (i >= 0) x.oturumlar[i] = o; else x.oturumlar.push(o);      // öbür sekmede bu arada silinmiş ya da değişmişse düzeltme kaybolmaz
+          topla(x);
+        }, {});
+      } else is = duzenle ? oturumSil(s.iso, eski).then(function () { return oturumEkle(iso, o); }) : oturumEkle(iso, o);
       return is.then(function () {
         if (!duzenle && iso === bugun && geceMi()) V.ic('geceNot', geceAnahtar());
         ui.bildir(dersAd(o.ders) + ' · ' + T.dkYaz(m) + (duzenle ? ' olarak düzeltildi.' : (iso === bugun ? ' eklendi.' : ' ' + T.trTarih(iso) + ' gününe eklendi.')));
@@ -107,7 +113,7 @@
     var eylemler = [{ ad: 'Vazgeç', tur: 'ikinci' }];
     if (duzenle) eylemler.push({ ad: 'Sil', tur: 'sade', tikla: function () {
       var yedek = JSON.parse(JSON.stringify(eski));
-      return oturumSil(s.iso, s.indeks).then(function () {
+      return oturumSil(s.iso, eski).then(function () {
         ui.bildir('Kayıt silindi.', { geriAl: function () { oturumEkle(s.iso, yedek).then(function () { yenile(); }); } });
         if (s.bitince) s.bitince(); else yenile();
       });

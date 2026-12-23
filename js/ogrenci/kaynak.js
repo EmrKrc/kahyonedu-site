@@ -361,6 +361,7 @@
         return once.then(function () {
           return V.degistir('kitaplar', function (L) {
             if (yeni) { v.id = kimlik; v.eklendi = bugun; v.bitti = null; L.push(v); return; }
+            V.yoksaKoy(L, k);
             L.forEach(function (x) {
               if (!x || x.id !== k.id) return;
               Object.keys(v).forEach(function (f) { x[f] = v[f]; });

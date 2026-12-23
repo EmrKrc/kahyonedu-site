@@ -260,10 +260,12 @@
     if (geri.takildi && !ileri.takildi) { ileri = kopya(ileri); ileri.takildi = kopya(geri.takildi); }
     return ileri;
   }
+  /* Aynı cihazın iki sekmesi aynı kaydın AYRI alanlarını değiştirdiyse yalnız güncelleme zamanı çakışır: yenisi alınır, kayıt ikiye bölünmez. */
+  function yeniZaman(yol, b, l, r) { return ZAMAN_ALANLARI.indexOf(yol[yol.length - 1]) >= 0 && typeof l === 'string' && typeof r === 'string' ? { v: r > l ? r : l } : undefined; }
   /* Aynı kaydın iki yanda da (tabana göre) farklı değiştirilmesi. → {v, kopya} */
   function ogeCakisma(b, l, r, sec) {
     if (sec.ilerle && duz(l) && duz(r)) { var il = ilerlemeFarki(l, r); if (il) return { v: il, kopya: null }; }
-    var alt = { celiski: [], izinli: {}, ozel: null, coz: function (a) { alt.celiski.push(1); return a; } };
+    var alt = { celiski: [], izinli: {}, ozel: sec.sekme ? yeniZaman : null, coz: function (a) { alt.celiski.push(1); return a; } };
     var m = (duz(l) && duz(r)) ? m3(b, l, r, 3, alt, ['oge']) : l;
     if (duz(l) && duz(r) && !alt.celiski.length) return { v: m, kopya: null };
     var kazanan = zamanKarsilastir(l, r) > 0 ? r : l, kaybeden = kazanan === l ? r : l, kop = null;
@@ -470,7 +472,7 @@
         var mz = mezarBirlestir(gi.uzakMezar ? gi.uzakMezar[ad] : null, gi.yerelMezar ? gi.yerelMezar[ad] : null, simdi);
         if (!ctx.geri) dirilt(mz, ctx.yMezar, dizi(Lv));
         if (Rv === undefined) veri[ad] = kopya(dizi(Lv));       // uzakta bu koleksiyon hiç yok: bilgi yok, yerel aynen kalır
-        else veri[ad] = kopya(diziBirlestir(ad, dizi(Bv), dizi(Lv), dizi(Rv), mz, ctx, { kopya: true, ilerle: !!gi.dosya }));
+        else veri[ad] = kopya(diziBirlestir(ad, dizi(Bv), dizi(Lv), dizi(Rv), mz, ctx, { kopya: true, ilerle: !!gi.dosya, sekme: !!gi.sekme }));
         mezar[ad] = mz;
       } else {
         ctx.ozel = ozelKural(ad); ctx.yMezar = null;
@@ -492,6 +494,18 @@
     Object.keys(mezar).forEach(function (a) { if (!Object.keys(mezar[a]).length) delete mezar[a]; });
     return { veri: veri, mezar: mezar, z: z, celiski: ctx.celiski, izinli: ctx.izinli, kayip: kayipBul(gi.yerel || {}, veri, ctx.izinli) };
   }
+  /* Aynı cihazda iki sekmenin yazdığı aynı koleksiyon (veri.js · birleşerek yazma) eşitlemenin kurallarıyla birleşir. b: son ortak hâl, l: yazan sekme, r: depodaki (undefined: kayıt yok).
+     Çakışan tek değerde yazan sekmedeki kalır. → {v} | null: eşitlenmeyen koleksiyon ya da beklenmeyen biçim; çağıran genel kuralı kullanır */
+  E.ucYonlu = function (ad, b, l, r) {
+    var K = koleksiyonlar(), di = K.dizi.indexOf(ad) >= 0, bos = di ? [] : {}, gi, s, v;
+    if ((!di && K.nesne.indexOf(ad) < 0) || [b, l, r].some(function (x) { return x !== undefined && !(di ? Array.isArray(x) : duz(x)); })) return null;
+    function tek(x) { var o = {}; o[ad] = x === undefined ? bos : x; return o; }
+    gi = { taban: tek(b), yerel: tek(l), uzak: tek(r), zY: {}, sekme: true }; gi.zY[ad] = '1';
+    s = birlestir(gi);
+    if (s.kayip.length) { gi.geri = true; s = birlestir(gi); }               // açıklanamayan eksik: hiçbir kayıt düşmeden birleşir
+    v = s.veri[ad];
+    return { v: (l === undefined || r === undefined) && v && !Object.keys(v).length ? undefined : v };
+  };
 
   /* ------------------------------------------------------------------ 4) DURUM (IndexedDB, profil başına) ------------------------------------------------------------------ */
   var dbSoz = null;
@@ -646,6 +660,9 @@
   /* Bu masanın kayıtları gerçekten okundu mu? Profil seçilmediyse, tarayıcı kayıt deposunu açamadıysa ya da profil başka bir sekmede silindiyse
      bellek boştur; boş bellek "hepsi silinmiş" diye gönderilirse öbür cihazların kayıtları da silinirdi (22.12). Böyle bir sayfa hiçbir şey göndermez. */
   function kayitlarOkundu() { var V = CM.veri; return V.kalici !== false && !V.bosaltildi && !(V.kisi && V.kisi.bekliyor && V.kisi.bekliyor()); }
+  /* Öbür sekmenin ekleyip eşitlediği kayıt burada bilinmiyorsa "silinmiş" sayılıp öbür cihazlardan da gidiyordu. Ortak hâl okunduktan SONRA bellek depodan tazelenir (22.12).
+     Okunamazsa tur durur, sonra yeniden denenir. */
+  function bellekTazele() { return CM.veri.tazele ? CM.veri.tazele().catch(function () { throw hataKodu('depo'); }) : Promise.resolve(false); }
   /* Bağ başka bir sekmede kapatıldı ya da kayıtlar silindi: bu sekmenin belleğindeki eski anahtarla artık yazılmaz. */
   function bagDuruyor() { try { return g.localStorage.getItem('cm2_esitle_acik_' + CM.veri.esitleDbAd()) === '1'; } catch (e) { return true; } }
 
@@ -671,7 +688,8 @@
     var mektupIz = null, pcagYeni = null, zorlaOku = false, uzakC = cagAl(r.j), geri = false, geriZ = null, pcag = d.pcag || null;
     for (deneme = 0; deneme < 3; deneme++) {
       if (!kayitlarOkundu()) return { durum: 'okunmadi' };
-      var yerel = yerelTopla(), taban = d.v ? await tabanOku() : null, yerelOzet = veriOzet(yerel), tabanOzet = taban ? veriOzet(taban) : null;
+      var taban = d.v ? await tabanOku() : null, tabanOzet = taban ? veriOzet(taban) : null, yerel = yerelTopla(), yerelOzet = veriOzet(yerel);
+      if (yerelOzet !== tabanOzet) { await bellekTazele(); yerel = yerelTopla(); yerelOzet = veriOzet(yerel); }
       d = (await durumOku()) || d;
       var yerelDegisti = yerelOzet !== tabanOzet;
       if (taban && d.v && !d.katil && (yok || uzakV < d.v || (uzakC && d.cag && uzakC !== d.cag))) geri = true;   // kasa geriye gitmiş ya da yeniden kurulmuş
@@ -884,7 +902,7 @@
   function sonrasi(s) {
     try {
       if (sonOturum.yerelDegisti && CM.ekran && CM.ekran.yenile && CM.ui && !CM.ui.pencereAcik()) {
-        var a = g.document && g.document.activeElement, yaziyor = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+        var a = g.document && g.document.activeElement, yaziyor = (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || (CM.yarimYazi && CM.yarimYazi());
         if (!yaziyor) CM.ekran.yenile();
       }
     } catch (e) { /* yok say */ }
@@ -1228,8 +1246,8 @@
     var d = await durumOku(); if (!d) return { durum: 'kapali' };
     if (d.kopuk) return { durum: 'kopuk' };
     if (!kayitlarOkundu()) return { durum: 'okunmadi' };
-    var sir = yeniSir(), yeni = await turet(sir);
-    var yerel = yerelTopla(), taban = await tabanOku();
+    var sir = yeniSir(), yeni = await turet(sir), taban = await tabanOku();
+    await bellekTazele(); var yerel = yerelTopla();
     var mezar = taban && !d.katil ? silmeKaydi(taban, yerel, d.mezar || {}, new Date().toISOString()) : d.mezar || {};   // son eşitlemeden sonra silinenler: yeniden bağlanan cihazda dirilmesin
     var paket = paketYap(yerel, mezar, d.zamanlar, Object.assign({}, d, { pcag: null })), b64 = await sifrele(paket, yeni.anahtar);
     if (b64.length > MAX_B64) return { durum: 'buyuk' };
@@ -1330,6 +1348,7 @@
         var yol = (await E.yedekler()).some(function (x) { return x.neden === 'yukleme'; }) ? 'Yüklemeden önceki hâline Ayarlar › Cihazlarım › Daha fazlası › “Önceki hâle dön” ile dönebilirsin.' : 'İstemediğin kaydı tek tek silebilirsin.';
         var g2 = new Error('Bu kayıtlar öbür cihazlarına da gitti; buradan geri alınamaz. ' + yol); g2.gec = true; throw g2;
       }
+      await bellekTazele();                                                     // yedek ve "geri al" öbür sekmenin son yazdığını da bilsin
       if (d) {
         if (tabanSil) {   // değişiklik zamanları (zamanlar) DURUR: henüz gönderilmemiş yeni değişiklik öbür cihazdaki eski hâle yenilmesin
           var t = await tabanOku(), surer = d.beklet > Date.now();
@@ -1398,6 +1417,7 @@
     var L = await dbOku('yedekler'), x = Array.isArray(L) ? L[i] : null;
     if (!x || !x.veri) return { durum: 'yok' };
     if (!kayitlarOkundu()) return { durum: 'okunmadi' };
+    try { await bellekTazele(); } catch (e) { return { durum: 'depo' }; }
     var simdiki = yerelTopla();
     await yedekEkle(simdiki, 'donus');
     var parcalar = {}, K = koleksiyonlar();

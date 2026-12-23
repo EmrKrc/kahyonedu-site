@@ -309,7 +309,7 @@
         v.foto = f.id;
         return V.degistir('yanlislar', function (L) {
           if (yeni) { var n = takip.yeniYanlis({ ders: v.ders, konu: v.konu, neden: v.neden, not: v.not }); if (v.foto) n.foto = v.foto; L.push(n); }
-          else L.forEach(function (x) { if (x && x.id === k.id) { x.ders = v.ders; x.konu = v.konu; x.neden = v.neden; x.not = v.not; if (v.foto) x.foto = v.foto; else delete x.foto; } });
+          else { V.yoksaKoy(L, k); L.forEach(function (x) { if (x && x.id === k.id) { x.ders = v.ders; x.konu = v.konu; x.neden = v.neden; x.not = v.not; if (v.foto) x.foto = v.foto; else delete x.foto; } }); }
         }, []).then(function () { if (f.sil) V.foto.sil(f.sil); });
       }).then(function (devam) {
         if (devam === false) return false;

@@ -208,8 +208,8 @@
   /* ---------- Takıldım ---------- */
   var NOT_EN = 200;
   function notTemizle(m) { return String(m == null ? '' : m).replace(/\s+/g, ' ').trim().slice(0, NOT_EN); }
-  function takildiKaydet(o, bilgi) {
-    return V.degistir('odevler', function (L) { L.forEach(function (x) { if (x && x.id === o.id) x.takildi = bilgi; }); }, []);
+  function takildiKaydet(o, bilgi, k) {      // k: pencerede notu yazılan ek çalışma (öbür sekmede silinmişse geri konur)
+    return V.degistir('odevler', function (L) { V.yoksaKoy(L, k); L.forEach(function (x) { if (x && x.id === o.id) x.takildi = bilgi; }); }, []);
   }
   function takildim(o) {
     var mevcut = o.takildi && typeof o.takildi === 'object' ? notTemizle(o.takildi.not) : '';
@@ -227,7 +227,7 @@
         var b = CM.adKural.iletisimBul(not.value), tak = b ? (b.parca.length > 40 ? b.parca.slice(0, 39) + '…' : b.parca) : '';
         if (b && b.kesin) { notHata.textContent = 'Notundaki “' + tak + '” bir telefon numarasına, hesaba ya da bağlantıya benziyor. Onu silip yalnız soruyu yaz.'; not.focus(); return false; }
         if (b && soruldu !== b.parca) { soruldu = b.parca; notHata.textContent = '“' + tak + '” bir numara ya da hesap adıysa sil. Soruyla ilgiliyse yeniden Kaydet’e bas.'; not.focus(); return false; }
-        return takildiKaydet(o, { not: notTemizle(not.value), tarih: T.bugun() }).then(function () { yenile(); ui.bildir('Takıldığın kaydedildi. Öğretmenin görsün istersen özetini hazırlarken “Takıldım” satırını aç.'); });
+        return takildiKaydet(o, { not: notTemizle(not.value), tarih: T.bugun() }, o).then(function () { yenile(); ui.bildir('Takıldığın kaydedildi. Öğretmenin görsün istersen özetini hazırlarken “Takıldım” satırını aç.'); });
       } }]
     });
   }

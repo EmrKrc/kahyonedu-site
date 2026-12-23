@@ -386,7 +386,7 @@
       if (!isoGecerli(tarih.value)) { hata.textContent = 'Bir tarih seç.'; tarih.focus(); return false; }
       return V.degistir('takvimIsaret', function (o) {
         if (!Array.isArray(o.ozel)) o.ozel = [];
-        if (kayit) o.ozel.forEach(function (x) { if (x.id === kayit.id) { x.ad = a; x.tarih = tarih.value; } });
+        if (kayit) { V.yoksaKoy(o.ozel, kayit); o.ozel.forEach(function (x) { if (x.id === kayit.id) { x.ad = a; x.tarih = tarih.value; } }); }
         else o.ozel.push({ id: V.kimlik(), tarih: tarih.value, ad: a });
       }, {}).then(function () { ui.bildir(kayit ? 'Tarih düzeltildi.' : 'Tarih eklendi.'); CM.ekran.yenile(); });
     }

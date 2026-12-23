@@ -1233,7 +1233,7 @@
       return ui.onayla({ siz: true, baslik: 'Yedek geri yüklensin mi?', evet: 'Geri yükle', hayir: 'Vazgeç',
         metin: 'Yedekte ' + [gecerliKart ? gecerliKart + ' çocuk kartı' : '', gelenAdim.length ? gelenAdim.length + ' haftanın adımı' : ''].filter(Boolean).join(' ve ') + ' var' + tarihYazi + '. Bu cihazdaki kayıtlarla birleştirilir; hiçbiri silinmez.' }).then(function (evet) {
       if (!evet) return null;
-      var oncekiKart = JSON.parse(JSON.stringify(V.al('veli_ogrenciler', []) || [])), oncekiAyar = JSON.parse(JSON.stringify(V.al('veli_ayar', {}) || {}));
+      var gelenKart = null, oncekiKart = JSON.parse(JSON.stringify(V.al('veli_ogrenciler', []) || [])), oncekiAyar = JSON.parse(JSON.stringify(V.al('veli_ayar', {}) || {}));
       var oncekiEk = V.al('veli_ek', undefined); if (oncekiEk !== undefined) oncekiEk = JSON.parse(JSON.stringify(oncekiEk));
       return V.degistir('veli_ogrenciler', function (L) {
         gelenler.forEach(function (c) {
@@ -1267,8 +1267,9 @@
             if (typeof c.not === 'string' && c.not && !x.not) x.not = c.not.slice(0, 4000);
           });
         });
+        gelenKart = JSON.parse(JSON.stringify(L));      // yedeğin getirdiği tam bu hâl; sonradan öbür sekmeden gelen kayıt geri alınırken çıkmasın
       }, []).then(function (yazildi) {
-        if (yazildi === false && V.kalici) return V.koy('veli_ogrenciler', oncekiKart.length ? oncekiKart : undefined).then(function () { yerYok = true; });
+        if (yazildi === false && V.kalici) return V.farkiKoy('veli_ogrenciler', gelenKart, oncekiKart.length ? oncekiKart : undefined).then(function () { yerYok = true; });
         swKur();
         return V.degistir('veli_ayar', function (a) { ayarBirlestir(a, ga, hitap); }, {}).then(temaUygula).then(function () { return adimBirlestir(gelenAdim); }).then(function (k) { if (k < 0) { adimHata = true; k = 0; } adimEk = k; });
       }).then(function () {
@@ -1276,7 +1277,7 @@
         if (yerYok) { ui.bildir('Yedek kaydedilemedi: cihazda yer kalmadı. Kayıtlarınız değişmedi; yedek dosyanızı silmeyin.', { tur: 'uyari', sure: 0 }); return; }
         // Adımlar yazılamadıysa “eklendi” denmez: veli eklendi sanıp yedek dosyasını silmesin.
         if (!eklenen && !kart && !adimEk) { if (adimHata) ui.bildir('Yedekteki adımlar kaydedilemedi; yedek dosyanızı silmeyin.', { tur: 'uyari', sure: 0 }); else ui.bildir('Yedekte bu cihazda olmayan veli kaydı bulunamadı.'); return; }
-        var sonraKart = JSON.parse(JSON.stringify(V.al('veli_ogrenciler', []) || [])), sonraAyar = JSON.parse(JSON.stringify(V.al('veli_ayar', {}) || {}));
+        var sonraKart = gelenKart, sonraAyar = JSON.parse(JSON.stringify(V.al('veli_ayar', {}) || {}));
         var sonraEk = V.al('veli_ek', undefined); if (sonraEk !== undefined) sonraEk = JSON.parse(JSON.stringify(sonraEk));
         ui.bildir('Yedekten ' + [eklenen ? eklenen + ' haftalık özet' : '', kart ? kart + ' çocuk kartı' : '', adimEk ? adimEk + ' haftanın adımı' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' ve $1') + ' eklendi.' + (adimHata ? ' Adımlar kaydedilemedi; yedek dosyanızı silmeyin.' : ''), { sure: 0, tur: adimHata ? 'uyari' : undefined, geriAl: geri(function () {
           V.degistir('veli_ogrenciler', function (L) { return V.farkiCikar(L, sonraKart, oncekiKart); }, []).then(function () { return V.degistir('veli_ayar', function (a) { return V.farkiCikar(a, sonraAyar, oncekiAyar); }, {}); }).then(function () {
@@ -1469,7 +1470,7 @@
     try { window.localStorage.setItem('cm2_acikkart', JSON.stringify(o)); } catch (e) { /* saklanamazsa satır yalnız bu açılışta görünür */ }
     return vardi;
   }
-  function yaziliyor() { var a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
+  function yaziliyor() { var a = document.activeElement; return (!!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!(CM.yarimYazi && CM.yarimYazi()); }
 
   function kilitliMi() { return !!kilit && kilit.kilitliMi(); }
   CM.otoEngel = function () { return !!gelen || !!ornek || !!V.sonHata; };     // kaydedilmemiş özet ya da örnek gezisi varken sayfa kendiliğinden yenilenmez

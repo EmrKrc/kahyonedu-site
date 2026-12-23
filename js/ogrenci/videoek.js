@@ -78,7 +78,7 @@
     return K.oku((V.al('videoKonum', {}) || {})[c.yt.id]);
   }
   function guncel(id) { return (V.al('videolar', []) || []).filter(function (x) { return x && x.id === id; })[0] || null; }
-  function degistir(id, fn) { return V.degistir('videolar', function (L) { L.forEach(function (x) { if (x && x.id === id) fn(x); }); }, []); }
+  function degistir(id, fn, k) { return V.degistir('videolar', function (L) { V.yoksaKoy(L, k); L.forEach(function (x) { if (x && x.id === id) fn(x); }); }, []); }      // k: penceredeki video (silinmişse geri konur)
   function dinMi(iso) { try { return !!S.dinlenmeMi(iso); } catch (e) { return false; } }
   function gunDkAl() { var n = Math.round(+((V.al('ayarlar', {}) || {}).videoGunDk)); return n >= 5 && n <= 600 ? n : 0; }
 
@@ -154,7 +154,7 @@
       var m = temizMetin(metin.value, NOT_EN);
       if (!m) { hata.textContent = 'Önce notunu yaz.'; metin.focus(); return; }
       hata.textContent = '';
-      degistir(id, function (x) { notEkle(x, dk.al(), m, V.kimlik(), T.bugun()); }).then(function () { metin.value = ''; ciz(); metin.focus(); });
+      degistir(id, function (x) { notEkle(x, dk.al(), m, V.kimlik(), T.bugun()); }, v).then(function () { metin.value = ''; ciz(); metin.focus(); });
     }
     ciz();
     ui.pencere({
@@ -174,7 +174,7 @@
         ui.alan('Aklında ne kaldı?', metin, { ipucu: 'İsteğe bağlı. Videoya bakmadan yazmak, anlatılanın kalıcı olmasına yardım eder. Yalnız sen görürsün.' })),
       eylemler: [{ ad: 'Vazgeç' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
         var m = temizMetin(metin.value, OZET_EN);
-        return degistir(id, function (x) { if (m) x.ozet = m; else delete x.ozet; }).then(function () {
+        return degistir(id, function (x) { if (m) x.ozet = m; else delete x.ozet; }, v).then(function () {
           ui.bildir(m ? 'Özetin kaydedildi.' : 'Özetin kaldırıldı.', !m && eski ? { geriAl: function () { degistir(id, function (x) { x.ozet = eski; }).then(function () { CM.ekran.yenile(); }); } } : undefined);
           CM.ekran.yenile();
         });

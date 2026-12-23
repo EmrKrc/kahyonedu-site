@@ -1155,12 +1155,12 @@
       V.koy('ilanProfil', y).then(function () { suz.il = null; suz.sinif = ''; ui.bildir('Profilin kaydedildi; ilanlar sana göre ayrıldı.'); CM.ekran.git('ilan'); });
     }
     function temizle() {
-      var eski = V.al('ilanProfil', null);
       ui.onayla({ baslik: 'Profil temizlensin mi?', metin: 'İlan profilindeki bütün bilgiler silinir; ilanlar süzgeçsiz listelenir.', evet: 'Temizle', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
         if (!evet) return;
-        V.koy('ilanProfil', eski && eski.kadro ? { kadro: eski.kadro } : undefined).then(function () {
+        var eski = V.al('ilanProfil', null), kalan; eski = eski ? JSON.parse(JSON.stringify(eski)) : undefined; kalan = eski && eski.kadro ? { kadro: eski.kadro } : undefined;
+        V.koy('ilanProfil', kalan && JSON.parse(JSON.stringify(kalan))).then(function () {
           suz.il = null; suz.sinif = ''; CM.ekran.git('ilan');
-          ui.bildir('Profil temizlendi.', { geriAl: function () { V.koy('ilanProfil', eski).then(function () { CM.ekran.yenile(); }); } });
+          ui.bildir('Profil temizlendi.', { geriAl: function () { V.farkiKoy('ilanProfil', kalan, eski).then(function () { CM.ekran.yenile(); }); } });
         });
       });
     }

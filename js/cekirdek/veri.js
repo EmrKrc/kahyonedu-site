@@ -124,7 +124,11 @@
     tasiYuk = null;
   }
   function tasiDurum(d, ek) { if (V.tasima && V.tasima.durum === 'tasindi' && d !== 'tasindi') return; V.tasima = Object.assign({ durum: d }, ek || {}); }
-  function tazele(h) { bellek = h || {}; if (Array.isArray(bellek[IC_GUNLUK])) V.degisiklikGunlugu = bellek[IC_GUNLUK]; }
+  /* Bellek, depodan okunan bütün kayıtlarla (h) tazelenir; bu sekmenin henüz yazılmamış değişikliği korunur (uzlas). */
+  function tazele(h) {
+    var gor = Object.create(null); h = h || {};
+    Object.keys(h).concat(Object.keys(bellek), Object.keys(taban)).forEach(function (k) { if (gor[k]) return; gor[k] = 1; uzlas(k, h[k]); });
+  }
   function baskaProfil() { return !!aktifId && aktifId !== TEMEL_ID; }
   /* Paketin bu sayfada sorulacak bölümü: {adlar, eski} */
   function tasiBolum(p) {
@@ -246,7 +250,7 @@
         tazele(h);
         f = tasiFark(p, b); if (!f) return [];
         adlar = Object.keys(f);
-        adlar.forEach(function (k) { once[k] = kopya(bellek[k]); bellek[k] = f[k]; sonra[k] = kopya(f[k]); });
+        adlar.forEach(function (k) { once[k] = kopya(bellek[k]); bellegeKoy(k, f[k]); sonra[k] = kopya(f[k]); });
         return adlar.map(function (k) { return [k, bellek[k]]; });
       }).then(function (t) {
         if (!f || (adlar.length && !t)) throw new Error('yer');                  // paket durur; sonraki açılışta yeniden sorulur
@@ -268,7 +272,7 @@
           adlar = Object.keys(f);
           /* Cihaz ayarları (renk, yazı boyu, bildirim seçimi) öğrencinindir: veli ve öğretmen sayfasından yazılmaz; masada yalnız el değmemişse yazılır. */
           masaBos = !b.rol && !Object.keys(bellek).some(function (k) { return !icMi(k) && !V.baskasininMi(k) && bellek[k] && typeof bellek[k] === 'object' && Object.keys(bellek[k]).length; });
-          adlar.forEach(function (k) { once[k] = kopya(bellek[k]); bellek[k] = f[k]; sonra[k] = kopya(f[k]); });
+          adlar.forEach(function (k) { once[k] = kopya(bellek[k]); bellegeKoy(k, f[k]); sonra[k] = kopya(f[k]); });
           taze = adlar.every(function (k) { return icMi(k) || once[k] === undefined; });
           return adlar.map(function (k) { return [k, bellek[k]]; });
         }).then(function (t) {
@@ -285,21 +289,23 @@
   /* "Geri al": yalnız paketin getirdiği çıkar, sonradan yapılan kalır. */
   function tasiGeri(L) {
     return tasiSar(function () {
+      var degisen = {}, eskiHal = {};
       return okuYaz(function (h) {
         tazele(h);
-        var degisen = {}, E = CM.esitle;
+        var E = CM.esitle;
         L.reverse().forEach(function (a) {                                                          // son eklenen önce çıkar
           var once = {}, sonra = {}, simdi = {}, ogr = Object.keys(a[1]).filter(function (k) { return !icMi(k) && !V.baskasininMi(k); }), r = null;
           if (ogr.length && E && E.yuklemeyiGeriAl) { ogr.forEach(function (k) { if (a[0][k] !== undefined) once[k] = a[0][k]; sonra[k] = a[1][k]; if (bellek[k] !== undefined) simdi[k] = bellek[k]; }); r = E.yuklemeyiGeriAl(once, sonra, simdi); }
           Object.keys(a[1]).forEach(function (k) {
             var v = r && ogr.indexOf(k) >= 0 ? r[k] : V.farkiCikar(bellek[k], a[1][k], a[0][k]);
             if (v !== undefined && a[0][k] === undefined && typeof v === 'object' && v && !Object.keys(v).length) v = undefined;
-            if (v === undefined) delete bellek[k]; else bellek[k] = v; degisen[k] = 1;
+            if (!degisen[k]) eskiHal[k] = kopya(bellek[k]);
+            bellegeKoy(k, v); degisen[k] = 1;
           });
         });
         return Object.keys(degisen).map(function (k) { return [k, bellek[k]]; });
       }).then(function (t) {
-        if (!t) return hepsiniOku().then(tazele).then(function () { throw new Error('Geri alınamadı.'); });      // yer yok: ekrandaki de depodaki gibi kalır
+        if (!t) { Object.keys(degisen).forEach(function (k) { bellegeKoy(k, eskiHal[k]); }); throw new Error('Geri alınamadı.'); }      // yer yok: ekrandaki de depodaki gibi kalır
         ayarYansit(); yayinla({ tur: 'yukle' }); haber('*', {}); });
     }, true);
   }
@@ -328,6 +334,10 @@
   }
 
   var bellek = {};            // ad → değer
+  /* Aynı cihazdaki öbür sekmelerle uyum (bkz. "birleşerek yazma"). taban[ad]: bu sekmenin depoda SON GÖRDÜĞÜ hâlin özel görüntüsü (undefined = kayıt yok); yalnız nesnesi dışarı
+     verilen ya da değiştirilen adlar için tutulur, kendisi dışarı verilmez ve değiştirilmez. yolda[ad]: yazması istenmiş, işlemi henüz bitmemiş hâl. sirada[ad]: açılmış ama depoyu henüz okumamış yazma. kor[ad]: bekleyen bütün yazma sayısı.
+     eskiler[ad]: tabanın önceki birkaç hâli (silinip geri konan kayıt için, bkz. ortakEkle). */
+  var taban = Object.create(null), yolda = Object.create(null), sirada = Object.create(null), kor = Object.create(null), eskiler = Object.create(null);
   var db = null;
   var dinleyenler = [];
   var hazirSoz = null;
@@ -798,88 +808,401 @@
       } catch (e) { ret(e); }
     });
   }
-  /* işlemler: [[ad, deger]] ; deger === undefined → sil */
-  function yaz(islemler) {
+  /* ---------- birleşerek yazma (22.12) ----------
+     Her sekme kayıtları kendi belleğinde tutar. Eskiden koleksiyon bellekteki hâliyle BÜTÜN yazılırdı; öbür sekmenin az önce eklediği, haberi gelmeden ezilebiliyordu.
+     Şimdi her yazma TEK işlemdir: depodaki okunur; bu sekmenin son gördüğü hâlle (taban) aynıysa bellekteki yazılır, farklıysa taban + bellek + depodaki üç yönlü birleşir, birleşik hâl yazılır.
+     Depodakinin bütünü karşılaştırılır (sayaç ya da özet değil): eski sürümlü sekmenin eşitlemesi yazdığına hiçbir iz bırakmaz. */
+  /* İçerik aynı mı: alan sırası ve değeri tanımsız alan sayılmaz. Büyük kayıtta JSON yazısı çıkarıp karşılaştırmaktan kat kat hızlıdır. */
+  var diziMi = Array.isArray;
+  function esit(a, b) {
+    var i, k, n = 0, m = 0;
+    if (a === b) return true;
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return a !== a && b !== b;      // NaN kendine eşittir
+    if (diziMi(a)) {
+      if (!diziMi(b) || a.length !== b.length) return false;
+      for (i = 0; i < a.length; i++) if (a[i] !== b[i] && !esit(a[i], b[i])) return false;
+      return true;
+    }
+    if (diziMi(b)) return false;
+    for (k in a) if (a[k] !== undefined) { if (a[k] !== b[k] && !esit(a[k], b[k])) return false; n++; }
+    for (k in b) if (b[k] !== undefined) m++;
+    return n === m;
+  }
+  /* m'nin özel görüntüsü: t'de aynısı duran parçalar yeniden kopyalanmaz (hepsi aynıysa t'nin kendisi döner), m'nin hiçbir nesnesi görüntüye girmez. t değiştirilmez. */
+  function goruntu(t, m) {
+    var c = null, yer = null, i, k, v;
+    if (!m || typeof m !== 'object') return m;
+    if (diziMi(m)) {
+      if (!diziMi(t)) c = t = [];
+      for (i = 0; i < m.length; i++) {
+        v = t[i];
+        if ((yer || i < t.length) && (k = kimligi(m[i])) && k !== kimligi(v)) { yer = yer || dizinle(t); v = yer[k]; }      // araya eklenen ya da silinen kayıttan sonrakiler yer değiştirir: yeniden kopyalanmaz
+        v = goruntu(v, m[i]);
+        if (!c && (i >= t.length || v !== t[i] && (v === v || t[i] === t[i]))) c = t.slice(0, i);      // iki yanda da NaN ise aynıdır
+        if (c) c[i] = v;
+      }
+      return c || (t.length === m.length ? t : t.slice(0, m.length));
+    }
+    if (esit(t, m)) return t;
+    if (!nesneMi(t)) t = {};
+    c = {}; for (k in m) if (m[k] !== undefined) c[k] = goruntu(t[k], m[k]);
+    return c;
+  }
+  /* Dışarı verilen nesne yerinde değiştirilebilir: son görülen hâl ondan ÖNCE saklanır. Belleği değiştiren her yol bellegeKoy'dan geçer. */
+  function tabanAl(ad) { if (!(ad in taban)) taban[ad] = goruntu(undefined, bellek[ad]); }
+  function bellegeKoy(ad, v) { tabanAl(ad); if (v === undefined) delete bellek[ad]; else bellek[ad] = v; }
+  /* Son görülen hâl değişti. Önceki hâller değişmeyen kayıtları paylaşır, az yer tutar; günlerde kullanılmaz (bkz. ortakEkle). */
+  function tabanKoy(ad, t) {
+    var e = taban[ad], G = eskiler[ad] || [];
+    taban[ad] = t;
+    if (t === undefined) { delete eskiler[ad]; return; }
+    if (e === t || !e || typeof e !== 'object' || icMi(ad) || ad === 'gunler') return;
+    G.push(e); if (G.length > 12) G.shift();
+    eskiler[ad] = G;
+  }
+  /* Depodan okunan hâl (R) bellekle birleşir; bu sekmenin yazılmamış değişikliği korunur. → ekranda görülebilecek bir şey değişti mi */
+  function uzlas(ad, R) {
+    var m, y, degisti;
+    if (kor[ad]) return false;                                                 // bütün yazma sırada: ondan önce okunan hâl zaten geçersiz olacak
+    if (ad === IC_GUNLUK || !(ad in taban)) {                                  // bu sekmede kimse görmedi: olduğu gibi alınır
+      if (R === undefined) delete bellek[ad]; else bellek[ad] = R;
+      if (ad === IC_GUNLUK && Array.isArray(R)) V.degisiklikGunlugu = R;
+      return false;
+    }
+    if (esit(R, taban[ad])) return false;                                      // hızlı yol: bu sekmenin son gördüğü hâl
+    if (ad in yolda && esit(R, yolda[ad])) { tabanKoy(ad, yolda[ad]); return false; }      // ya da az önce kendi yazdığı
+    m = bellek[ad];
+    y = esit(m, taban[ad]) ? R : esit(m, R) ? m : ucYonlu(ad, ortakEkle(eskiler[ad], taban[ad], m, R, V.baskasininMi(ad)), m, R);
+    degisti = !esit(m, y);
+    tabanKoy(ad, goruntu(taban[ad], R));                                       // R'nin parçaları belleğe girebilir: görüntü ondan önce alınır
+    y = yerlestir(m, y); if (y === undefined) delete bellek[ad]; else bellek[ad] = y;
+    return degisti;
+  }
+  /* e'yi y'ye eşitler ama nesnelerin kendisini korur: açık kartın, pencerenin elindeki kayıt kopuk bir kopyaya dönüşmesin, orada yapılan değişiklik kaybolmasın. */
+  function yerlestir(e, y) {
+    var yer, L, K;
+    if (e === undefined || y === undefined || e === y) return y;
+    if (esit(e, y)) return e;
+    function iz(x) { var k = kimligi(x); return k ? 'a' + k : x && typeof x === 'object' ? 'i' + JSON.stringify(x) : null; }
+    if (Array.isArray(e) && Array.isArray(y)) {
+      yer = Object.create(null);
+      e.forEach(function (x) { var k = iz(x); if (k) (yer[k] = yer[k] || []).push(x); });
+      L = y.map(function (x) { var k = iz(x); return k && yer[k] && yer[k].length ? yerlestir(yer[k].shift(), x) : x; });
+      e.length = 0; L.forEach(function (x) { e.push(x); });
+      return e;
+    }
+    if (nesneMi(e) && nesneMi(y)) {
+      K = Object.keys(y); L = K.map(function (k) { return yerlestir(e[k], y[k]); });
+      if (K.join('\n') !== Object.keys(e).join('\n')) Object.keys(e).forEach(function (k) { delete e[k]; });
+      K.forEach(function (k, i) { e[k] = L[i]; });
+      return e;
+    }
+    return y;
+  }
+  function dizinle(L) { var m = Object.create(null); L.forEach(function (x) { var k = kimligi(x); if (k) m[k] = x; }); return m; }
+  function kimligi(x) { return nesneMi(x) ? x.id || (x.zaman ? null : x.kimlik) || x.hb || null : null; }      // {kimlik, tarih, zaman}: kimlik çocuğun, satırın değil
+  /* Alan sırasından bağımsız yazı: kimliği olmayan satırın adı. */
+  function ozdes(x) {
+    if (Array.isArray(x)) return '[' + x.map(ozdes).join() + ']';
+    if (nesneMi(x)) return '{' + Object.keys(x).sort().filter(function (k) { return x[k] !== undefined; }).map(function (k) { return JSON.stringify(k) + ':' + ozdes(x[k]); }).join() + '}';
+    return x === undefined ? '' : JSON.stringify(x);
+  }
+  /* Silinip geri konan kayıt: bir sekme siler, öbürü haberi almadan aynı kaydı düzeltir (düzenleme silmeyi yener), burada "Geri al" denir ya da kayıt açık pencereden saklanır. Kayıt iki yanda da durur ama
+     son görülen hâlde (b) yoktur; kural ikisini de yeni eklenmiş sanır, eski hâl düzeltmeyi ezer ya da kayıt ikiye bölünürdü. b'ye bu kayıtların ortak hâli eklenir, gerisi kuralın işidir. G: eskiler[ad].
+     derin: kaydın içindeki listelere de bakılır (sınıfın öğrencileri) · geriAl: l'deki kayıt eski hâldir, depoya hiç yazılmamış olsa da ortak odur */
+  function ortakEkle(G, b, l, r, derin, geriAl) {
+    var di = diziMi(l), B, L, R, P, c;
+    if (!G && !geriAl || (di ? !diziMi(b) || !diziMi(r) : !nesneMi(b) || !nesneMi(l) || !nesneMi(r))) return b;
+    function parca(v) { return di ? diziMi(v) ? dizinle(v) : {} : nesneMi(v) ? v : {}; }
+    function listeli(x) { return JSON.stringify(x).indexOf('[') >= 0; }
+    B = parca(b); L = parca(l); R = parca(r); c = di ? b.slice() : Object.assign({}, b);
+    Object.keys(L).forEach(function (k) {
+      var x = L[k], z = R[k], g, y;
+      if (k in B && !derin || !nesneMi(x) || !nesneMi(z) || esit(x, z)) return;
+      P = P || (G || []).map(parca); g = P.map(function (p) { return p[k]; }).filter(nesneMi);
+      if (k in B) {
+        y = Object.assign({}, B[k]);
+        Object.keys(y).forEach(function (f) { if (diziMi(y[f])) y[f] = ortakEkle(g.map(function (e) { return e[f]; }), y[f], x[f], z[f], true, geriAl); });
+        if (di) c[b.indexOf(B[k])] = y; else c[k] = y;
+      } else if (di || !listeli(x) && !listeli(z)) {                           // gün, içindeki oturumun ortak hâli değildir: son oturumu silinince düşen güne öbür sekme yenisini eklemiş olabilir
+        y = ortakHal(g, x, z, geriAl);
+        if (y) { if (di) c.push(y); else c[k] = y; }
+      }
+    });
+    return c;
+  }
+  /* x: geri konan kayıt, z: depodaki, g: kaydın bu sekmede görülmüş hâlleri (eskiden yeniye). Ortak hâl silinen kayıttır; yalnız depoda ondan ÖNCE görülmüş bir değer duran alanda o değerdir:
+     öbür sekme o alana dokunmamış, burada yapılan son düzeltmeyi görmeden yazmıştır. Görülmemiş değer öbür sekmenin düzeltmesidir.
+     Kimliği rastgele olmayan kayıt (konu, günün hâli, çocuk, öğrenci) silindikten sonra iki sekmede de sıfırdan eklenmiş olabilir: onda ortak hâle yalnız iki yanda da dolu duran parçalar girer. */
+  function ortakHal(g, x, z, geriAl) {
+    var son = -1, az = Infinity, yeni = false, ac = [], y = {}, o;
+    function alanlar(p, q) { return Object.keys(Object.assign({}, p, q)); }
+    g.forEach(function (q, i) { var n = alanlar(q, x).filter(function (f) { return !esit(q[f], x[f]); }).length; if (n <= az) { az = n; son = i; } });
+    g = g.slice(0, son + 1); if (geriAl && az) g.push(x);                      // geri konan hâlden sonra görülenler ortak olamaz
+    if (!g.length) return null;
+    o = g[g.length - 1];
+    alanlar(o, z).forEach(function (f) {
+      var v = o[f], w = z[f], e;
+      if (!esit(w, v)) {
+        e = g.map(function (q) { return q[f]; }).filter(function (q) { return !esit(q, v); });
+        if (e.some(function (q) { return esit(q, w); })) { if (!w || w === true || w === 1) ac.push(f); v = w; }
+        else { yeni = true; if (e.length && w && typeof w === 'object') v = e[e.length - 1]; }      // iki yanda da değişmiş liste: ikisinin eklediği de kalır
+      }
+      if (v !== undefined) y[f] = v;
+    });
+    if (!yeni) ac.forEach(function (f) { if (o[f] === undefined) delete y[f]; else y[f] = o[f]; });      // hiç yeni değer yoksa öbür sekme aç/kapa alanını (yıldız) eski değerine çevirmiştir: bu da düzeltmedir
+    return x.id ? y : ikisinde(y, x, z);
+  }
+  /* o'nun iki yanda da dolu duran parçaları: bir yanda olmayan alan ya da satır, silinmiş sayılmaz. */
+  function ikisinde(o, x, z) {
+    var c = {}, X, Z;
+    function adi(q) { return kimligi(q) || ozdes(q); }
+    function bos(v) { return v === undefined || v === null || v === ''; }
+    if (diziMi(o) && diziMi(x) && diziMi(z)) { X = x.map(adi); Z = z.map(adi); return o.filter(function (q) { q = adi(q); return X.indexOf(q) >= 0 && Z.indexOf(q) >= 0; }); }
+    if (!nesneMi(o) || !nesneMi(x) || !nesneMi(z)) return o;
+    Object.keys(o).forEach(function (f) { if (!bos(x[f]) && !bos(z[f])) c[f] = ikisinde(o[f], x[f], z[f]); });
+    return c;
+  }
+  /* Bir koleksiyonun üç yönlü birleşimi (b: son ortak hâl, l: bu sekme, r: depodaki): iki yanda eklenen kalır, bir yanda silinen gider, düzenleme silmeyi yener.
+     Öğrenci kayıtlarında eşitlemenin kuralları geçerlidir (esitle.js · E.ucYonlu); veli ve öğretmen kayıtları, ayarlar ve iç kayıt aşağıdaki genel kuralla birleşir (o iki sayfada esitle.js yoktur). */
+  function ucYonlu(ad, b, l, r) {
+    var E = CM.esitle, s = null, d, bos, v;
+    if (E && E.ucYonlu && !icMi(ad) && !V.baskasininMi(ad)) {
+      d = degisenler(b, l, r); s = d ? E.ucYonlu(ad, d.b, d.l, d.r) : E.ucYonlu(ad, b, l, r);
+      if (s) return d ? d.koy(s.v) : s.v;
+    }
+    v = l === undefined ? r : l;
+    if (ad === 'sayac') return (l === undefined || r === undefined) && nesneMi(b) && nesneMi(v) && v.ilk === b.ilk ? undefined : v;      // süren sayaç bölünmez; bir sekmede bitirilip kaydedilen sayaç öbüründen geri gelmez
+    if (!v || typeof v !== 'object') return v;
+    bos = Array.isArray(v) ? [] : {};
+    v = kopya(ad === IC || ad === 'ayarlar' ? ucAlan(b, l || bos, r || bos, ad === IC) : ucDeger(b === undefined ? bos : b, l === undefined ? bos : l, r === undefined ? bos : r, ad));
+    return (l === undefined || r === undefined) && v && typeof v === 'object' && !Object.keys(v).length ? undefined : v;
+  }
+  /* Üç yanda da aynı duran kayıt (dizide kimliğiyle, nesnede adıyla) kurala girmez, sonuçta bu sekmedeki yerinde kalır. Kural kayıtları tek tek ele aldığı için sonuç aynıdır;
+     üç yıllık listede birleşme birkaç kat kısa sürer. Kimliksiz ya da kimliği yinelenen satır varsa → null: bütünü birleşir. */
+  function degisenler(b, l, r) {
+    var di = Array.isArray(l), ayni = Object.create(null), n = 0, B, L, R;
+    function dizin(x) {
+      var m = Object.create(null), i, y;
+      if (!di) { if (!nesneMi(x)) return null; Object.keys(x).forEach(function (k) { m[k] = x[k]; }); return m; }
+      if (!Array.isArray(x)) return null;
+      for (i = 0; i < x.length; i++) { y = x[i]; if (!nesneMi(y) || typeof y.id !== 'string' || !y.id || y.id in m) return null; m[y.id] = y; }
+      return m;
+    }
+    function suz(x) {
+      var c = {};
+      if (di) return x.filter(function (y) { return !(y.id in ayni); });
+      Object.keys(x).forEach(function (k) { if (!(k in ayni)) c[k] = x[k]; }); return c;
+    }
+    function koy(v) {
+      var son = di ? [] : {}, yer = Object.create(null), kondu = Object.create(null);
+      if (!di) {
+        Object.keys(l).concat(Object.keys(v)).forEach(function (k) {
+          if (k in kondu) return;
+          if (k in ayni) son[k] = l[k]; else if (Object.prototype.hasOwnProperty.call(v, k)) son[k] = v[k]; else return;      // kuralın düşürdüğü
+          kondu[k] = 1;
+        });
+        return son;
+      }
+      v.forEach(function (y, i) { yer[y.id] = i; });
+      l.forEach(function (y) {
+        var i = yer[y.id];
+        if (y.id in ayni) { son.push(y); return; }
+        if (i === undefined) return;
+        do { son.push(v[i]); kondu[i] = 1; i++; } while (i < v.length && !(v[i].id in L) && !(v[i].id in R));      // çakışmanın kopyası asıl kaydın yanında durur
+      });
+      v.forEach(function (y, i) { if (!kondu[i] && !(y.id in ayni)) son.push(y); });
+      return son;
+    }
+    if (!(B = dizin(b)) || !(L = dizin(l)) || !(R = dizin(r))) return null;
+    Object.keys(L).forEach(function (k) { if (k in B && k in R && esit(B[k], L[k]) && esit(L[k], R[k])) { ayni[k] = 1; n++; } });
+    return n ? { b: suz(b), l: suz(l), r: suz(r), koy: koy } : null;
+  }
+  /* Ayarlar ve iç kayıt: her alan bir bütündür; iki yanda da değiştiyse bu sekmedeki (son yazan) kalır. İç kayıttaki listeler (öğretmenin şablonları) birleşir. */
+  function ucAlan(b, l, r, dizili) {
+    var c = {}, bb = nesneMi(b) ? b : {};
+    Object.keys(Object.assign({}, l, r)).forEach(function (k) {
+      var x = l[k], z = r[k], v = esit(x, bb[k]) || x === undefined && !esit(z, bb[k]) ? z : dizili && Array.isArray(x) && Array.isArray(z) && !esit(z, bb[k]) ? ucDizi(Array.isArray(bb[k]) ? bb[k] : [], x, z, k) : x;
+      if (v !== undefined) c[k] = v;
+    });
+    return c;
+  }
+  function ucDeger(b, l, r, ad) {
+    var c = {}, bb, n;
+    if (esit(l, r) || esit(r, b)) return l;
+    if (esit(l, b)) return r;
+    if (l === undefined || l === null) return r;
+    if (r === undefined || r === null) return l;
+    if (l === '') return r;                                                    // boş alan öbür sekmede yazılanı silmez
+    if (Array.isArray(l) && Array.isArray(r)) return ucDizi(Array.isArray(b) ? b : [], l, r, ad);
+    if (nesneMi(l) && nesneMi(r)) {
+      if ((l.hb && r.hb) || ad === 'odevler') {      // haftanın özeti ve ek çalışma (bağlantısıyla birlikte) bölünmez: yalnız bir yan değiştirdiyse o, ikisi de değiştirdiyse yenisi
+        n = ad === 'odevler' ? 'duzeltme' : 'ut';
+        return String(r[n] || '') > String(l[n] || '') ? r : l;
+      }
+      bb = nesneMi(b) ? b : {};
+      Object.keys(Object.assign({}, l, r)).forEach(function (k) { var v = ucDeger(bb[k], l[k], r[k], k); if (v !== undefined) c[k] = v; });
+      if (c.bekliyor && Array.isArray(c.ozetler) && c.ozetler.length) delete c.bekliyor;
+      return c;
+    }
+    return ad === 'not' && typeof l === 'string' && typeof r === 'string' ? notBirlestir(b, l, r) : l;
+  }
+  /* İki sekmede de yazılmış not: hiçbir sözcük düşmez, iki sözcük birbirine yapışmaz. Biri öbürünün içinde sözcük sözcük geçiyorsa uzun olan yeter ("5", "15"in içinde geçmiş sayılmaz). */
+  function notBirlestir(b, l, r) {
+    var ek;
+    function harf(c) { return !!c && (c.toLowerCase() !== c.toUpperCase() || c >= '0' && c <= '9'); }
+    function sinir(s, i) { return !harf(s.charAt(i - 1)) || !harf(s.charAt(i)); }
+    function icinde(x, y) { for (var i = x.indexOf(y); i >= 0; i = x.indexOf(y, i + 1)) if (sinir(x, i) && sinir(x, i + y.length)) return true; return false; }
+    if (!r || l && icinde(l, r)) return l;
+    if (!l || icinde(r, l)) return r;
+    ek = b && typeof b === 'string' && l.indexOf(b) === 0 && r.indexOf(b) === 0 && sinir(r, b.length) ? r.slice(b.length) : '\n' + r;
+    return l + (sinir(l + ek, l.length) ? '' : '\n') + ek;
+  }
+  function ucDizi(b, l, r, ad) {
+    var yeni = Object.create(null), sonuc = [], hep = l.concat(r), B, L, R;
+    if (!hep.some(nesneMi) && hep.some(function (x) { return typeof x === 'number' || Array.isArray(x); })) return l;      // sayı dizisi (haftanın yedi günü) bölünmez
+    b.concat(l, r).forEach(function (x) { if (nesneMi(x) && x.kimlik && Array.isArray(x.eski)) x.eski.forEach(function (e) { if (e !== x.kimlik) yeni[e] = x.kimlik; }); });      // kimliği yenilenen kart aynı karttır
+    function dizin(D) {
+      var m = Object.create(null), s = [], say = Object.create(null);
+      D.forEach(function (x) {
+        var k = kimligi(x), i;
+        for (i = 0; i < 20 && k && yeni[k]; i++) k = yeni[k];
+        k = k ? 'a' + k : 'i' + ozdes(x);
+        say[k] = (say[k] || 0) + 1; if (say[k] > 1) k += '#' + say[k];
+        m[k] = x; s.push(k);
+      });
+      return { m: m, s: s };
+    }
+    B = dizin(b); L = dizin(l); R = dizin(r);
+    L.s.forEach(function (k) {
+      if (k in R.m) sonuc.push(ucDeger(B.m[k], L.m[k], R.m[k], ad));
+      else if (!(k in B.m) || !esit(L.m[k], B.m[k])) sonuc.push(L.m[k]);
+    });
+    R.s.forEach(function (k) { if (!(k in L.m) && (!(k in B.m) || !esit(R.m[k], B.m[k]))) sonuc.push(R.m[k]); });
+    if (sonuc[0] && sonuc[0].hb) sonuc.sort(function (x, z) { return String(x.hb) < String(z.hb) ? -1 : String(x.hb) > String(z.hb) ? 1 : 0; });
+    return sonuc;
+  }
+  /* İşlem bitti: yazılan hâl artık depodadır (tamam) ya da hiç yazılmamıştır. */
+  function yoldaBitti(y, tamam) { Object.keys(y).forEach(function (a) { if (!(a in yolda) || yolda[a] !== y[a]) return; if (tamam) tabanKoy(a, y[a]); delete yolda[a]; }); }
+  /* adlar TEK işlemde okunur, bellekle birleşir ve yazılır. sec.karar(): birleşmeden sonra çağrılır; false dönerse hiçbir şey yazılmaz. sec.okundu(): depo okundu, bundan sonraki değişiklik yeni işlem ister.
+     Okunamazsa körlemesine yazılmaz: değişiklik bellekte kalır, sonraki yazmayla gider. → Promise<{tamam, neden, dis: [öbür sekmeden değişiklik gelen adlar], yazilan}> ; reddetmez */
+  function birlikteYaz(adlar, sec) {
+    var s = { tamam: false, neden: null, dis: [], yazilan: [] };
+    sec = sec || {};
+    if (!db || !adlar.length) { s.kapali = !db; s.tamam = !!db; return Promise.resolve(s); }
+    return new Promise(function (coz) {
+      var h = Object.create(null), y = Object.create(null), kalan = adlar.length, bitti = false;
+      function son(tamam) { if (sec.okundu) sec.okundu(); yoldaBitti(y, tamam); s.tamam = tamam; coz(s); }
+      try {
+        var tx = db.transaction(DEPO, 'readwrite'), depo = tx.objectStore(DEPO);
+        var isle = function () {
+          if (sec.okundu) sec.okundu();
+          adlar.forEach(function (a) { tabanAl(a); if (uzlas(a, h[a])) s.dis.push(a); });
+          if (!sec.karar || sec.karar() !== false) adlar.forEach(function (a) {
+            var m = goruntu(taban[a], bellek[a]); if (kor[a] || m === taban[a]) return;      // bütün yazma sırada ya da depodaki zaten bu
+            y[a] = yolda[a] = m; s.yazilan.push(a);
+            if (m === undefined) depo.delete(a); else depo.put(bellek[a], a);
+          });
+          if (sec.gunluk && s.yazilan.length) depo.put(V.degisiklikGunlugu, IC_GUNLUK);
+          bitti = true;
+          if (tx.commit) tx.commit();                                          // sayfa o an kapanıyorsa yazma yarım kalmasın
+        };
+        adlar.forEach(function (a) {
+          var q = depo.get(a);
+          q.onsuccess = function () { h[a] = q.result; if (--kalan) return; try { isle(); } catch (e) { s.neden = e || new Error('birlikteYaz'); bitti = false; tx.abort(); } };
+          q.onerror = function () { s.neden = q.error || new Error('okunamadı'); };
+        });
+        tx.oncomplete = function () { son(bitti); };
+        tx.onabort = function () { s.neden = s.neden || tx.error; son(false); };
+      } catch (e) { s.neden = e; son(false); }
+    });
+  }
+  /* Yazma bitti: öbür sekmelere haber gider ya da hata bildirilir; öbür sekmeden belleğe giren varsa ekranlar haber alır. ic: iç kayıtta değişen adlar. → tamam mı */
+  function yazSonu(s, ic) {
+    if (s.tamam) s.yazilan.forEach(function (a) { yayinla({ tur: 'koy', ad: a }); });
+    else if (!s.kapali) (Array.isArray(ic) && ic.length ? ic : [undefined]).forEach(function (k) { hata(s.neden, k); });
+    s.dis.forEach(disHaber);
+    return s.tamam;
+  }
+  function disHaber(ad) { if (ad === IC) return; if (ad === 'ayarlar') ayarYansit(); haber(ad, { dis: true }); }      // iç kayıtta ekran çizilmez
+  /* Bir koleksiyonu (ya da iç kaydı) yazar. Depoyu henüz okumamış bir yazması varsa değişiklik onunla gider: art arda elli değişiklik elli işlem değildir. ic: iç kayıtta değişen ad (uyarı metni için). */
+  function esle(ad, ic) {
+    var is = sirada[ad];
+    if (!is) {
+      is = { ic: [] }; if (db) sirada[ad] = is;
+      is.soz = birlikteYaz([ad], { gunluk: !icMi(ad), okundu: function () { if (sirada[ad] === is) delete sirada[ad]; } }).then(function (s) { return yazSonu(s, is.ic); });
+    }
+    if (ic !== undefined && is.ic.indexOf(ic) < 0) is.ic.push(ic);
+    return is.soz;
+  }
+  /* Bellek depodan tazelenir (tek okuma işlemi; her koleksiyon kendi olayında, uzun iş olmasın). → Promise<[değişen adlar]> ; okunamazsa reddeder, eldeki bellek kalır */
+  function tazeleHepsi() {
+    return new Promise(function (coz, ret) {
+      var gor = Object.create(null), degisen = [];
+      function bak(k, v) { gor[k] = 1; if (uzlas(k, v)) degisen.push(k); }
+      if (!db) return ret(new Error('depo'));
+      try {
+        var tx = db.transaction(DEPO, 'readonly'), ist = tx.objectStore(DEPO).openCursor();
+        ist.onsuccess = function () {
+          var c = ist.result;
+          if (c) { bak(c.key, c.value); c.continue(); return; }
+          Object.keys(bellek).concat(Object.keys(taban)).forEach(function (k) { if (!gor[k]) bak(k, undefined); });
+          coz(degisen);
+        };
+        ist.onerror = tx.onabort = function () { ret(ist.error || tx.error || new Error('okunamadı')); };
+      } catch (e) { ret(e); }
+    });
+  }
+  /* BİLEREK bütün yazma (hepsini sil, yalnız yedek kalsın, önceki hâle dön): birleştirilmez, depodakinin yerine geçer. işlemler: [[ad, deger]] ; deger === undefined → sil.
+     ek(depo, y): aynı işlemde ek istek; yazdığını y'ye koyar. */
+  function yaz(islemler, ek) {
+    var y = Object.create(null), adlar;
     if (!db) return Promise.resolve(false);
+    islemler.forEach(function (i) { y[i[0]] = goruntu(taban[i[0]], i[1]); });
+    adlar = Object.keys(y);
+    adlar.forEach(function (a) { kor[a] = (kor[a] || 0) + 1; delete sirada[a]; });      // bundan sonraki değişiklik, bu yazmadan ÖNCE açılmış işleme eklenmez
+    function bitti(tamam) {
+      adlar.forEach(function (a) { if (!--kor[a]) delete kor[a]; });
+      if (tamam) Object.keys(y).forEach(function (a) { taban[a] = y[a]; delete eskiler[a]; });
+    }
     return new Promise(function (coz) {
       try {
         var tx = db.transaction(DEPO, 'readwrite'), depo = tx.objectStore(DEPO);
         islemler.forEach(function (i) { if (i[1] === undefined) depo.delete(i[0]); else depo.put(i[1], i[0]); });
-        tx.oncomplete = function () { coz(true); };
-        tx.onerror = tx.onabort = function () { hata(tx.error); coz(false); };
-      } catch (e) { hata(e); coz(false); }
+        if (ek) ek(depo, y);
+        tx.oncomplete = function () { bitti(true); coz(true); };
+        tx.onabort = function () { bitti(false); hata(tx.error); coz(false); };
+      } catch (e) { bitti(false); hata(e); coz(false); }
     });
   }
   /* Bütün depoyu okur ve AYNI işlemde yazar; araya başka sekmenin yazması giremez. fn(kayıtlar) → [[ad, deger]] (eşzamanlı çalışır). Depo açılamazsa ya da fn hata verirse reddeder, hiçbir şey yazılmaz. */
   function okuYaz(fn) {
     return new Promise(function (coz, ret) {
-      var kayit = {}, neden = null;
+      var kayit = {}, neden = null, y = Object.create(null);
       try {
         var tx = db.transaction(DEPO, 'readwrite'), depo = tx.objectStore(DEPO), ist = depo.openCursor();
         ist.onsuccess = function () {
           var c = ist.result, L;
           if (c) { kayit[c.key] = c.value; c.continue(); return; }
           try { L = fn(kayit); } catch (e) { neden = e || new Error('okuYaz'); tx.abort(); return; }
-          L.forEach(function (i) { if (i[1] === undefined) depo.delete(i[0]); else depo.put(i[1], i[0]); });
+          L.forEach(function (i) { y[i[0]] = yolda[i[0]] = goruntu(taban[i[0]], i[1]); if (i[1] === undefined) depo.delete(i[0]); else depo.put(i[1], i[0]); });
         };
-        tx.oncomplete = function () { coz(true); };
-        tx.onerror = tx.onabort = function () { if (neden) { ret(neden); return; } hata(tx.error); coz(false); };
+        tx.oncomplete = function () { yoldaBitti(y, true); coz(true); };
+        tx.onabort = function () { yoldaBitti(y, false); if (neden) { ret(neden); return; } hata(tx.error); coz(false); };
       } catch (e) { ret(e); }
     });
   }
-  /* İç kayıt (_ic) tek nesnedir ama üç sayfa (masa, veli, öğretmen) birlikte kullanır. Yazan sekme yalnız KENDİ değiştirdiği adı,
-     aynı işlemde depodan okuyup değiştirir: bellekteki eski kopya bütünüyle yazılınca öbür sekmenin yeni şablonu siliniyordu (22.12). */
-  var icBekleyen = {};
-  function icYaz(k, v) {
-    if (!db) return;
-    icBekleyen[k] = (icBekleyen[k] || 0) + 1;
-    function bitti() { if (--icBekleyen[k] <= 0) delete icBekleyen[k]; }
-    try {
-      var tx = db.transaction(DEPO, 'readwrite'), depo = tx.objectStore(DEPO), q = depo.get(IC);
-      q.onsuccess = function () { var o = nesneMi(q.result) ? q.result : {}; if (v === undefined) delete o[k]; else o[k] = v; depo.put(o, IC); };
-      tx.oncomplete = function () { bitti(); yayinla({ tur: 'koy', ad: IC }); };
-      tx.onerror = tx.onabort = function () { bitti(); hata(tx.error, k); };
-    } catch (e) { bitti(); hata(e, k); }
-  }
-  /* Eşitlemenin birleştirdiği bölümler: depodaki ve bellekteki hâl, birleştirmenin hesaplandığı hâlle hâlâ aynıysa yazılır (hepsi aynı işlemde).
-     Öbür sekme tam bu arada kayıt eklediyse hiçbir şey yazılmaz, bellek depodan tazelenir ve 'yaris' döner: tur baştan hesaplar (22.12). */
+  /* Eşitlemenin birleştirdiği bölümler: önce öbür sekmenin yazdığı belleğe girer; bellek hâlâ birleştirmenin hesaplandığı hâlse (ayniMi) hepsi aynı işlemde yazılır.
+     Değilse (bu sekme ya da öbürü bu arada kayıt ekledi) hiçbir şey yazılmaz, 'yaris' döner: tur baştan hesaplar (22.12). */
   function esitleKarsilastirYaz(adlar, parcalar, ayniMi) {
-    return new Promise(function (coz) {
-      try {
-        var tx = db.transaction(DEPO, 'readwrite'), depo = tx.objectStore(DEPO), h = {}, kalan = adlar.length, sonuc = true;
-        adlar.forEach(function (k) {
-          var q = depo.get(k);
-          q.onsuccess = function () {
-            h[k] = q.result;
-            if (--kalan) return;
-            var farkli = adlar.filter(function (a) { return !ayniMi(a, h[a]); });
-            if (farkli.length || adlar.some(function (a) { return !ayniMi(a, bellek[a]); })) {
-              sonuc = 'yaris';
-              farkli.forEach(function (a) { if (ayniMi(a, bellek[a])) { if (h[a] === undefined) delete bellek[a]; else bellek[a] = h[a]; } });
-              return;
-            }
-            adlar.forEach(function (a) {
-              var v = parcalar[a];
-              if (v === undefined) { delete bellek[a]; depo.delete(a); } else if (v !== null && typeof v === 'object') { bellek[a] = kopya(v); depo.put(bellek[a], a); }
-            });
-          };
-        });
-        tx.oncomplete = function () { if (sonuc === true) yayinla({ tur: 'yukle' }); haber('*', { esitle: true }); coz(sonuc); };
-        tx.onerror = tx.onabort = function () { hata(tx.error); haber('*', { esitle: true }); coz(false); };
-      } catch (e) { hata(e); coz(false); }
-    });
-  }
-  /* Öğrenci kayıtlarını siler; iç kaydın veli ve öğretmene ait kısmı bellekten değil aynı işlemde depodan okunur, yerinde kalır. */
-  function ogrenciSilYaz(adlar) {
-    if (!db) { var y = icBaskasinin(bellek[IC]); if (y) bellek[IC] = y; else delete bellek[IC]; return Promise.resolve(false); }
-    return new Promise(function (coz) {
-      try {
-        var tx = db.transaction(DEPO, 'readwrite'), depo = tx.objectStore(DEPO), q = depo.get(IC);
-        adlar.forEach(function (ad) { if (ad !== IC) depo.delete(ad); });
-        q.onsuccess = function () { var kal = icBaskasinin(q.result); if (kal) { bellek[IC] = kal; depo.put(kal, IC); } else { delete bellek[IC]; depo.delete(IC); } };
-        tx.oncomplete = function () { coz(true); };
-        tx.onerror = tx.onabort = function () { hata(tx.error); coz(false); };
-      } catch (e) { hata(e); coz(false); }
+    var sonuc = true;
+    return birlikteYaz(adlar, { karar: function () {
+      if (adlar.some(function (a) { return kor[a] || !ayniMi(a, bellek[a]); })) { sonuc = 'yaris'; return false; }
+      adlar.forEach(function (a) { var v = parcalar[a]; if (v === undefined) bellegeKoy(a, undefined); else if (v !== null && typeof v === 'object') bellegeKoy(a, yerlestir(bellek[a], kopya(v))); });
+    } }).then(function (s) {
+      if (!s.tamam) hata(s.neden); else if (sonuc === true) yayinla({ tur: 'yukle' });
+      s.dis.forEach(disHaber); haber('*', { esitle: true });
+      return s.tamam ? sonuc : false;
     });
   }
   /* ic: yazılamayan bir iç kayıtsa adı (ör. son yedek tarihi); uyarı "kaydın saklanamadı" demesin (kayitkoru.js). */
@@ -906,6 +1229,7 @@
       for (i = 0; i < window.localStorage.length; i++) if (String(window.localStorage.key(i)).indexOf('cm_') === 0) { varMi = true; break; }
     } catch (e) { return []; }
     if (!varMi) return [];
+    ['profil', 'gunler', 'dinlenme'].forEach(tabanAl);
     islemler = eskiCevir(eskiOku, bellek);
     return islemler;
   }
@@ -971,34 +1295,19 @@
         if (m.tur === 'profilsil') {
           if (!aktifId || SABIT_TEMEL) return;   /* bu profil başka bir sekmeden silindi: yazma durur, sayfa yenilenip kapıya döner */
           try { if (db) db.close(); } catch (e) { /* yok say */ }
-          db = null; V.kalici = false; bellek = {};
+          db = null; V.kalici = false; bellek = {}; taban = Object.create(null); eskiler = Object.create(null);
           if (CM.ui && CM.ui.bildir) CM.ui.bildir('Bu profil başka bir sekmede silindi. Sayfa yenileniyor.', { tur: 'uyari', sure: 0 });
           setTimeout(function () { window.location.reload(); }, 1500);
           return;
         }
-        if (m.tur === 'sil') { bellek = {}; V.bosaltildi = true; V.degisiklikGunlugu = []; haber('*', { dis: true }); return; }
-        /* Başka sekmede yedek geri yüklendi: depoyu baştan oku (boş kalma). */
-        if (m.tur === 'yukle') {
-          if (!db) return;
-          hepsiniOku().then(function (hepsi) {
-            bellek = hepsi || {};
-            if (Array.isArray(bellek[IC_GUNLUK])) V.degisiklikGunlugu = bellek[IC_GUNLUK];
-            ayarYansit();
-            haber('*', { dis: true });
-          }, function () { /* okunamadı: eldeki bellek kalır */ });
+        if (m.tur === 'sil') { V.bosaltildi = true; V.degisiklikGunlugu = []; }
+        /* Başka sekmede bütün kayıtlar silindi, yedek yüklendi ya da eşitleme yazdı: depo baştan okunur (boş kalma). */
+        if (m.tur === 'sil' || m.tur === 'yukle') {
+          tazeleHepsi().then(function () { if (m.tur === 'yukle') ayarYansit(); haber('*', { dis: true }); }, function () { /* okunamadı: eldeki bellek kalır */ });
           return;
         }
         if (m.tur === 'koy' && typeof m.ad === 'string') {
-          birOku(m.ad).then(function (v) {
-            if (m.ad === IC) {   // iç kayıt: yalnız bellek tazelenir (ekran çizilmez); bu sekmenin henüz yazılmakta olan adları korunur
-              var yeni = nesneMi(v) ? v : {}, eski = nesneMi(bellek[IC]) ? bellek[IC] : {};
-              Object.keys(icBekleyen).forEach(function (k) { if (k in eski) yeni[k] = eski[k]; else delete yeni[k]; });
-              bellek[IC] = yeni; return;
-            }
-            if (v === undefined) delete bellek[m.ad]; else bellek[m.ad] = v;
-            if (m.ad === 'ayarlar') ayarYansit();
-            haber(m.ad, { dis: true });
-          }, function () { /* okunamadı: eldeki kayıt kalır */ });
+          birOku(m.ad).then(function (v) { var yeni = !(m.ad in taban); if (uzlas(m.ad, v) || yeni) disHaber(m.ad); }, function () { /* okunamadı: eldeki kayıt kalır */ });
         }
       };
     } catch (e) { kanal = null; }
@@ -1043,23 +1352,24 @@
       hazirSoz = secimSozu.then(function () {
         /* Bu masa bu tarayıcıda daha önce açıldı mı? (kayıt deposu açılamazsa söylenecek söz buna göre seçilir) */
         try { V.oncedenVar = !!hizli.al('sonAcilis', null) || !!hizli.al('kayitVar', 0) || window.localStorage.getItem('cm2_esitle_acik_' + V.esitleDbAd()) === '1'; if (hizli.al('depoYok', 0)) V.oncedenVar = false; } catch (e) { V.oncedenVar = false; }      // depoYok: bu tarayıcıda depo hiç açılmadı, eski kayıt da yok
+        kanalKur();                                                            // kanal okumadan önce: tam o arada başka sekmede yazılan görülsün
         return dbAc();
       }).then(function (d) {
         db = d;
         return hepsiniOku();
       }).then(function (hepsi) {
-        bellek = hepsi || {}; V.kalici = true;                                 // ancak kayıtlar gerçekten okununca (eşitleme buna bakar)
+        tazele(hepsi); V.kalici = true;                                        // ancak kayıtlar gerçekten okununca (eşitleme buna bakar)
+        Object.keys(taban).forEach(function (k) { if (!esit(bellek[k], taban[k])) esle(k); });      // depo açılmadan yapılan değişiklik (ör. tema)
         if (hizli.al('depoYok', 0)) hizli.koy('depoYok', 0);
         var dolu = Object.keys(bellek).some(function (k) { return !icMi(k); }) ? 1 : 0; if (hizli.al('kayitVar', 0) !== dolu) hizli.koy('kayitVar', dolu);      // veli ve öğretmen sayfası da "kayıt vardı"yı bilsin
-        if (Array.isArray(bellek[IC_GUNLUK])) V.degisiklikGunlugu = bellek[IC_GUNLUK];
       }).catch(function () {
         if (!V.oncedenVar) hizli.koy('depoYok', 1);
-        db = null; V.kalici = false; bellek = {};
-      }).then(function () { kanalKur(); return tasiUygula(); }).then(function () {        // kanal önce: soru ekrandayken başka sekmede yazılan görülsün
+        db = null; V.kalici = false; bellek = {}; taban = Object.create(null);
+      }).then(tasiUygula).then(function () {
         /* Eski kopya ancak yeni depoya yazıldığı GÖRÜLÜNCE silinir (22.12): depo açılamadıysa ya da cihaz doluysa günler eski yerinde durur, sonraki açılışta yeniden alınır. */
         if (!aktifId || aktifId === TEMEL_ID) {
           var goc = eskiGoc();
-          if (goc.length) yaz(goc).then(function (tamam) { if (tamam) eskiSil(); });
+          if (goc.length) birlikteYaz(goc.map(function (i) { return i[0]; })).then(yazSonu).then(function (tamam) { if (tamam) eskiSil(); });
           else if (V.kalici) eskiSil();
         }
         if (V.tasima) setTimeout(tasiBildir, 1800);
@@ -1071,18 +1381,18 @@
       return hazirSoz;
     },
 
-    al: function (ad, varsayilan) { return ad in bellek ? bellek[ad] : varsayilan; },
+    al: function (ad, varsayilan) { tabanAl(ad); return ad in bellek ? bellek[ad] : varsayilan; },
 
-    koy: function (ad, deger) {
+    /* Öbür sekmenin yazdığıyla birleşerek yazar (bkz. "birleşerek yazma"). deger === undefined: kayıt bütünüyle ve bilerek silinir ("Hepsini sil"); öbür sekmenin az önce eklediği de gider.
+       birles: değer yoksa da birleşir (degistir). Süren sayaç da hep birleşir: öbür sekmede yeni başlatılan sayaç, burada biteni silerken gitmesin. */
+    koy: function (ad, deger, birles) {
       if (typeof ad !== 'string' || !ad) return Promise.reject(new Error('Koleksiyon adı gerekli.'));
-      if (deger === undefined) delete bellek[ad]; else bellek[ad] = deger;
-      var islemler = [[ad, deger]];
+      bellegeKoy(ad, deger);
       if (!icMi(ad)) {
         var kayit = { ad: ad, zaman: new Date().toISOString() };
         V.degisiklikGunlugu.push(kayit);
         if (V.degisiklikGunlugu.length > 200) V.degisiklikGunlugu.splice(0, V.degisiklikGunlugu.length - 200);
         bellek[IC_GUNLUK] = V.degisiklikGunlugu;
-        islemler.push([IC_GUNLUK, V.degisiklikGunlugu]);
         kaliciIste();
         if (V.bagdastirici && typeof V.bagdastirici.gonder === 'function') {
           try { V.bagdastirici.gonder(kayit); } catch (e) { console.error(e); }
@@ -1090,7 +1400,8 @@
       }
       if (ad === 'ayarlar') ayarYansit();
       haber(ad, {});
-      return yaz(islemler).then(function (tamam) { if (tamam) yayinla({ tur: 'koy', ad: ad }); return tamam; });
+      if (deger !== undefined || birles || ad === 'sayac') return esle(ad);
+      return yaz([[ad, undefined]].concat(icMi(ad) ? [] : [[IC_GUNLUK, V.degisiklikGunlugu]])).then(function (tamam) { if (tamam) yayinla({ tur: 'koy', ad: ad }); return tamam; });
     },
 
     /* al → fn(deger) → koy. fn değeri yerinde değiştirebilir ya da yenisini döndürebilir. */
@@ -1098,7 +1409,28 @@
       var v = V.al(ad, undefined);
       if (v === undefined) v = kopya(varsayilan);
       var r = fn(v);
-      return V.koy(ad, r === undefined ? v : r);
+      return V.koy(ad, r === undefined ? v : r, true);
+    },
+
+    /* "Geri al": bundan → buna farkı ŞİMDİKİ kayda uygulanır (ikisi de kopya olmalı). Eski hâl bütünüyle geri yazılırsa, o arada öbür sekmede ya da burada eklenen de giderdi. */
+    farkiKoy: function (ad, bundan, buna) {
+      tabanAl(ad); var s = bellek[ad];                                         // geri gelecek kayıt zaten duruyorsa (öbür sekmedeki düzenleme silmeyi yenmiştir) duran kalır, ikinci kopyası oluşmaz: ortakEkle
+      return V.koy(ad, yerlestir(s, kopya(ucYonlu(ad, ortakEkle(eskiler[ad], bundan, buna, s, V.baskasininMi(ad), true), buna, s))), true);
+    },
+    /* Açık formdaki alan kaydedilirken: ilk = form açıldığındaki değer, yazilan = formdaki, simdi = kayıttaki (form açıkken öbür sekmede değişmiş olabilir).
+       Dokunulmayan alan öbür sekmeninkini ezmez; iki yanda da yazılan notta ('not') hiçbir cümle düşmez. */
+    alanBirlestir: function (ad, ilk, yazilan, simdi) { return ucDeger(ilk, yazilan, simdi, ad); },
+    /* Pencerede düzeltilen kayıt (k) o sırada öbür sekmede silinmiş olabilir: düzenleme silmeyi yener, kayıt listeye (L) geri konur; yoksa yazılan, haber verilmeden kaybolurdu. */
+    yoksaKoy: function (L, k) { if (k && !L.some(function (x) { return x && x.id === k.id; })) L.push(kopya(k)); },
+    /* Öbür sekmenin haberi kaçmış olabilir (sekme donmuştu, tarayıcıda kanal yok): bellek depodan tazelenir. Bu sekmenin yazılmamış değişikliği korunur. → Promise<bool: bir şey değişti mi> */
+    tazele: function () {
+      if (!db) return Promise.resolve(false);
+      return tazeleHepsi().then(function (L) {
+        L = L.filter(function (a) { return a !== IC; });
+        if (!L.length) return false;
+        if (L.indexOf('ayarlar') >= 0) ayarYansit();
+        haber('*', { dis: true }); return true;
+      });
     },
 
     /* Adı verilen koleksiyonları AYNI işlemde DEPODAN okur, fn ile değiştirir ve yazar. Bellekteki kopya bayat olsa da (başka sekmenin iletisi
@@ -1107,7 +1439,7 @@
        Bellek ancak yazım tutunca, depodaki hâlle yenilenir. Promise<bool> (false: saklanamadı; bellek değişmez).
        Yalnız eşitlenmeyen veli_ / ogr_ ek kayıtları içindir (js/cekirdek/ortakrol.js `ek`): değişiklik günlüğüne ve eşitlemeye girmez. */
     depodaDegistir: function (adlar, fn) {
-      function bellege(L) { L.forEach(function (i) { if (i[1] === undefined) delete bellek[i[0]]; else bellek[i[0]] = i[1]; }); }
+      function bellege(L) { L.forEach(function (i) { bellegeKoy(i[0], i[1]); }); }
       function duyur(L) { L.forEach(function (i) { haber(i[0], {}); yayinla({ tur: 'koy', ad: i[0] }); }); }
       if (!db) {   // kayıt deposu yok: yalnız bellek (sayfa kapanınca gider); V.koy gibi false döner
         var k0 = {}, L0;
@@ -1129,8 +1461,11 @@
             };
           });
           tx.oncomplete = function () {
-            adlar.forEach(function (ad) { if (ad in kayit) bellek[ad] = kayit[ad]; else delete bellek[ad]; });   // okunan adlar depodaki hâliyle
-            bellege(L || []); if (L && L.length) kaliciIste(); duyur(L || []);
+            var son = {}, dis = [];
+            adlar.forEach(function (ad) { son[ad] = kayit[ad]; }); (L || []).forEach(function (i) { son[i[0]] = i[1]; });
+            /* Depodaki hâl belleğe birleşerek girer: bu sekmenin sıradaki değişikliği düşmez, açık kartın elindeki nesne yerinde kalır. */
+            Object.keys(son).forEach(function (ad) { if (uzlas(ad, son[ad]) && !(L || []).some(function (i) { return i[0] === ad; })) dis.push(ad); });
+            if (L && L.length) kaliciIste(); duyur(L || []); dis.forEach(disHaber);
             coz(true);
           };
           tx.onerror = tx.onabort = function () { hata(tx.error); coz(false); };
@@ -1222,6 +1557,7 @@
         return { tamam: true, cumle: 'Dosya sağlam' + (eski ? ' ve eski bir sürümden' : '') + ': ' + (p.length ? p.join(', ') : ogr.length + ' kayıt bölümü') + (haric ? '; mektuplar dosyada yok' : '') + (yas ? '; ' + yas : '') + '.' };
       } catch (e) { return no('Bu dosya okunamadı.'); }
     },
+    /* secenek.ustune: yedek kayıtların YERİNE geçer · secenek.birlesik: nesne, şimdiki kayıtlarla çoktan birleştirilmiştir; öbür sekmenin bu arada eklediği de kalır. */
     iceAktar: function (nesne, secenek) {
       var s;
       try { s = V.dogrula(nesne); } catch (e) { return Promise.reject(e); }
@@ -1232,15 +1568,16 @@
         if (!s.yazilan.length) return Promise.reject(new Error('Bu dosyada öğrenci kaydı yok. Veli ya da öğretmen yedeği kendi ekranından yüklenir.'));
       }
       var once = Object.assign({}, bellek);
-      if (ustune) V.adlar().forEach(function (k) { if (ogr && V.baskasininMi(k)) return; if (s.yazilan.indexOf(k) < 0 && KORU.indexOf(k) < 0) { delete bellek[k]; islemler.push([k, undefined]); } });
+      if (ustune) V.adlar().forEach(function (k) { if (ogr && V.baskasininMi(k)) return; if (s.yazilan.indexOf(k) < 0 && KORU.indexOf(k) < 0) { bellegeKoy(k, undefined); islemler.push([k, undefined]); } });
       s.yazilan = s.yazilan.filter(function (k) {
         if (!ustune && k in bellek) { s.atlanan.push(k); return false; }
-        bellek[k] = kopya(nesne.veri[k]); islemler.push([k, bellek[k]]); return true;
+        bellegeKoy(k, kopya(nesne.veri[k])); islemler.push([k, bellek[k]]); return true;
       });
       ayarYansit();
-      return yaz(islemler).then(function (tamam) {
+      return (!ustune || secenek && secenek.birlesik ? birlikteYaz(islemler.map(function (i) { return i[0]; })).then(function (x) { if (!x.tamam && !x.kapali) hata(x.neden); return x.tamam; }) : yaz(islemler)).then(function (tamam) {
         if (!tamam && db) {
-          islemler.forEach(function (i) { if (i[0] in once) bellek[i[0]] = once[i[0]]; else delete bellek[i[0]]; });
+          /* Yalnız yedeğin getirdiği geri alınır; tam bu arada burada ya da öbür sekmede yapılan değişiklik kalır. */
+          islemler.forEach(function (i) { var k = i[0], v = kopya(ucYonlu(k, i[1] === undefined ? undefined : nesne.veri[k], bellek[k], once[k])); bellegeKoy(k, yerlestir(once[k], v)); if (!esit(bellek[k], taban[k])) esle(k); });
           ayarYansit(); haber('*', {});
           throw new Error('Yedek kaydedilemedi: cihazda yer kalmadı. Kayıtların değişmedi; yedek dosyanı silme.');
         }
@@ -1281,7 +1618,7 @@
       });
     },
     planBloklari: function (gunNo, secenek, hb) {
-      var p = bellek.plan, L = p && typeof p === 'object' && Array.isArray(p[gunNo]) ? p[gunNo] : [], T = window.CM && window.CM.ui && window.CM.ui.tarih;
+      var p = V.al('plan'), L = p && typeof p === 'object' && Array.isArray(p[gunNo]) ? p[gunNo] : [], T = window.CM && window.CM.ui && window.CM.ui.tarih;
       hb = hb || (T ? T.haftaBasi(T.bugun()) : null);
       return L.filter(function (b) {
         if (!b || !(b.dk > 0)) return false;
@@ -1292,11 +1629,11 @@
     dosyaDbAd: function () { return profilAdlari(aktifId).dosya; },   // "Kendi dosyaların": profil başına ayrı veritabanı (başka profil göremez)
     esitleUygula: function (parcalar, ayniMi) {
       var islemler = [], adlar = Object.keys(parcalar || {}).filter(function (k) { return /^[a-zA-Z][A-Za-z0-9_]{0,40}$/.test(k) && !V.baskasininMi(k); });
-      if (ayniMi && db && adlar.length && !V.yazilamadi) return esitleKarsilastirYaz(adlar, parcalar, ayniMi);
+      if (ayniMi && db && adlar.length) return esitleKarsilastirYaz(adlar, parcalar, ayniMi);
       adlar.forEach(function (k) {
         var v = parcalar[k];
-        if (v === undefined) { if (k in bellek) { delete bellek[k]; islemler.push([k, undefined]); } }
-        else if (v !== null && typeof v === 'object') { bellek[k] = kopya(v); islemler.push([k, bellek[k]]); }
+        if (v === undefined) { if (k in bellek) { bellegeKoy(k, undefined); islemler.push([k, undefined]); } }
+        else if (v !== null && typeof v === 'object') { bellegeKoy(k, kopya(v)); islemler.push([k, bellek[k]]); }
       });
       if (!islemler.length) return Promise.resolve(true);
       return yaz(islemler).then(function (t) { if (t) yayinla({ tur: 'yukle' }); haber('*', { esitle: true }); return t; });
@@ -1309,7 +1646,8 @@
     /* Yalnız öğrenci kayıtlarını siler; veli_* ve ogr_* koleksiyonları yerinde kalır. */
     ogrenciSil: function () {
       var silinen = [];
-      Object.keys(bellek).forEach(function (k) { if (V.baskasininMi(k) || k === IC || k === TASI) return; delete bellek[k]; silinen.push(k); });
+      function onun(k) { return !(V.baskasininMi(k) || k === IC || k === TASI); }
+      Object.keys(bellek).forEach(function (k) { if (!onun(k)) return; bellegeKoy(k, undefined); silinen.push(k); });
       var bekleyenSil = baskaProfil() ? null : tasiDepo(function (L) { return L.length ? tasiRol(L) || [] : L; });
       V.degisiklikGunlugu = [];
       eskiSil();
@@ -1321,23 +1659,23 @@
       temaUygula();
       if (V.foto) V.foto.hepsiniSil();
       var dsil = dosyaDbSil(profilAdlari(aktifId).dosya);
-      return Promise.all([ogrenciSilYaz(silinen), dsil, bekleyenSil]).then(function (r) { var t = r[0]; yayinla({ tur: 'yukle' }); haber('*', {}); return t; });
+      /* İç kaydın veli ve öğretmene ait kısmı bellekten değil aynı işlemde depodan okunur, yerinde kalır; öbür sekmenin yeni açtığı koleksiyon da silinir. */
+      if (!db) bellegeKoy(IC, icBaskasinin(bellek[IC]) || undefined);
+      var sil = yaz(silinen.map(function (k) { return [k, undefined]; }), function (depo, y) {
+        var q = depo.get(IC), hep = depo.getAllKeys ? depo.getAllKeys() : null;
+        q.onsuccess = function () { tabanAl(IC); uzlas(IC, q.result); var kal = icBaskasinin(bellek[IC]) || undefined; bellegeKoy(IC, kal); y[IC] = goruntu(taban[IC], kal); if (kal) depo.put(kal, IC); else depo.delete(IC); };
+        if (hep) hep.onsuccess = function () { (hep.result || []).forEach(function (k) { k = String(k); if (!onun(k) || k in y) return; tabanAl(k); uzlas(k, undefined); y[k] = undefined; depo.delete(k); }); };
+      });
+      return Promise.all([sil, dsil, bekleyenSil]).then(function (r) { var t = r[0]; yayinla({ tur: 'yukle' }); haber('*', {}); return t; });
     },
 
     hepsiniSil: function () {
-      bellek = {}; V.degisiklikGunlugu = [];
+      var adlar = Object.keys(bellek); adlar.forEach(function (k) { bellegeKoy(k, undefined); }); V.degisiklikGunlugu = [];
       eskiSil();
       try { window.localStorage.removeItem(HIZLI); } catch (e) { /* yok say */ }
       panoYerelSil();
       temaUygula();
-      var is = !db ? Promise.resolve(true) : new Promise(function (coz) {
-        try {
-          var tx = db.transaction(DEPO, 'readwrite');
-          tx.objectStore(DEPO).clear();
-          tx.oncomplete = function () { coz(true); };
-          tx.onerror = tx.onabort = function () { coz(false); };
-        } catch (e) { coz(false); }
-      });
+      var is = !db ? Promise.resolve(true) : yaz(adlar.map(function (k) { return [k, undefined]; }), function (depo) { depo.clear(); });
       if (V.foto) V.foto.hepsiniSil();
       var dsil = dosyaDbSil(profilAdlari(aktifId).dosya);
       return Promise.all([is, dsil]).then(function (r) { var t = r[0]; yayinla({ tur: 'sil' }); haber('*', {}); return t; });
@@ -1352,10 +1690,11 @@
 
     /* İç kayıt (yedeğe girmez): son yedek tarihi gibi cihaza özgü bilgiler. */
     ic: function (k, v) {
+      tabanAl(IC);
       var o = nesneMi(bellek[IC]) ? bellek[IC] : {};
       if (arguments.length < 2) return o[k];
       if (v === undefined) delete o[k]; else o[k] = v;
-      bellek[IC] = o; icYaz(k, v);
+      bellek[IC] = o; esle(IC, k);
       return v;
     },
 
@@ -1374,6 +1713,13 @@
     }
   };
 
+  /* Sekme öne gelince (ya da geri tuşuyla bellekten dönünce) kayıtlar depodan tazelenir: donmuş sekmenin kaçırdığı haber, kanalı olmayan tarayıcı. Kanal yoksa pencereye her dönüşte de. */
+  function oneGeldi() { V.tazele().catch(function () { /* okunamadı: eldeki bellek kalır */ }); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) oneGeldi(); });
+  if (window.addEventListener) {
+    window.addEventListener('pageshow', function (e) { if (e && e.persisted) oneGeldi(); });
+    window.addEventListener('focus', function () { if (!kanal) oneGeldi(); });
+  }
 
   /* ---------- profil API'si: CM.veri.kisi (öğrencinin sınav "profil" koleksiyonuyla karışmasın diye "kisi") ---------- */
   function adGecerli(ad, haricId) {

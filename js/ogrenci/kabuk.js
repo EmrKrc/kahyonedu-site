@@ -765,7 +765,7 @@
 
   function yaziliyor() {
     var a = document.activeElement;
-    return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+    return (!!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!(CM.yarimYazi && CM.yarimYazi());      // odak başka yere geçmiş olsa da yazılıp kaydedilmemiş metin durur
   }
 
   /* Örnek masa kayıtları: yalnız ?ornek= kipinde iner. İnemezse boş örnek masa yerine normal adrese dönülür. */

@@ -180,13 +180,13 @@
     });
   }
   function ozelSil(konu) {
-    var L0 = JSON.parse(JSON.stringify(V.al('ozelKonular', []) || [])), k0 = (V.al('konular', {}) || {})[konu.id];
+    var L0 = JSON.parse(JSON.stringify(V.al('ozelKonular', []) || [])), L1 = L0.filter(function (x) { return x.id !== konu.id; }), k0 = (V.al('konular', {}) || {})[konu.id];
     k0 = k0 ? JSON.parse(JSON.stringify(k0)) : null;
     V.degistir('ozelKonular', function (L) { for (var i = L.length - 1; i >= 0; i--) if (L[i].id === konu.id) L.splice(i, 1); }, [])
       .then(function () { return V.degistir('konular', function (K) { delete K[konu.id]; }, {}); })
       .then(function () {
         ui.bildir(konu.ad + ' silindi.', { geriAl: function () {
-          V.koy('ozelKonular', L0).then(function () { return k0 ? V.degistir('konular', function (K) { K[konu.id] = k0; }, {}) : null; }).then(yenile);
+          V.farkiKoy('ozelKonular', L1, L0).then(function () { return k0 ? V.degistir('konular', function (K) { K[konu.id] = k0; }, {}) : null; }).then(yenile);
         } });
         yenile();
       });

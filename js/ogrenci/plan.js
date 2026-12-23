@@ -180,8 +180,9 @@
         if (!oneri || !oneri.toplamDk) return false;
         var yedek = JSON.parse(JSON.stringify(V.al('plan', {}) || {})), yeni = {};
         SIRA.forEach(function (g) { yeni[g] = oneri.gunler[g]; });
+        var yazilan = JSON.parse(JSON.stringify(yeni));
         return V.koy('plan', yeni).then(function () {
-          ui.bildir('Haftalık planın yazıldı.', { geriAl: function () { V.koy('plan', yedek).then(function () { CM.ekran.yenile(); }); } });
+          ui.bildir('Haftalık planın yazıldı.', { geriAl: function () { V.farkiKoy('plan', yazilan, yedek).then(function () { CM.ekran.yenile(); }); } });
           CM.ekran.yenile();
         });
       } }]
@@ -230,12 +231,13 @@
     ui.pencere({
       baslik: 'Planı bu haftaya uyarla', icerik: icerik,
       eylemler: u.ekler.length ? [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Kalan günlere ekle', tur: 'ana', tikla: function () {
-        var yedek = JSON.parse(JSON.stringify(V.al('plan', {}) || {}));
+        var yedek = JSON.parse(JSON.stringify(V.al('plan', {}) || {})), yazilan;
         return planYaz(function (p) {
           SIRA.forEach(function (g) { p[g] = p[g].filter(function (b) { return !(b && b.hafta === u.hb && !b.bol); }); });
           u.ekler.forEach(function (e) { p[e.gun].push({ ders: e.ders, dk: e.dk, hafta: u.hb }); });
+          yazilan = JSON.parse(JSON.stringify(p));
         }).then(function () {
-          ui.bildir('Bu haftaya ' + u.ekler.length + ' ek blok yazıldı.', { geriAl: function () { V.koy('plan', yedek).then(function () { CM.ekran.yenile(); }); } });
+          ui.bildir('Bu haftaya ' + u.ekler.length + ' ek blok yazıldı.', { geriAl: function () { V.farkiKoy('plan', yazilan, yedek).then(function () { CM.ekran.yenile(); }); } });
           CM.ekran.yenile();
         });
       } }] : [{ ad: 'Tamam', tur: 'ana' }]
@@ -256,9 +258,10 @@
     var gunSec = ui.secim({ secenekler: SIRA.map(function (g) { return { deger: String(g), ad: T.GUN[g] }; }), secili: String(gun) });
     var siraSec = eski && p[gun].length > 1 ? ui.secim({ secenekler: p[gun].map(function (b, i) { return { deger: String(i), ad: (i + 1) + '. sırada' }; }), secili: String(indeks) }) : null;
     var eylemler = [{ ad: 'Vazgeç', tur: 'ikinci' }];
+    function cikar(x) { var i = x[gun].indexOf(eski); if (i >= 0) x[gun].splice(i, 1); }      // sıra numarasıyla değil kendisiyle: pencere açıkken öbür sekmede silinen blok sırayı kaydırır
     if (eski) eylemler.push({ ad: 'Sil', tur: 'sade', tikla: function () {
       var yedek = JSON.parse(JSON.stringify(eski));
-      return planYaz(function (x) { x[gun].splice(indeks, 1); }).then(function () {
+      return planYaz(cikar).then(function () {
         ui.bildir('Blok silindi.', { geriAl: function () { planYaz(function (x) { x[gun].splice(Math.min(indeks, x[gun].length), 0, yedek); }).then(function () { CM.ekran.yenile(); }); } });
         CM.ekran.yenile();
       });
@@ -271,7 +274,7 @@
       if (eski && eski.bol) b.bol = eski.bol;
       var kid = kitapSec ? kitapSec.al() : null; if (kid) b.kitap = kid;
       return planYaz(function (x) {
-        if (eski) x[gun].splice(indeks, 1);
+        if (eski) cikar(x);
         if (eski && yg === gun) x[gun].splice(siraSec ? Math.min(+siraSec.value, x[gun].length) : indeks, 0, b);
         else x[yg].push(b);
       }).then(function () {
@@ -345,7 +348,7 @@
       ui.dugme('Planı benim için öner', { tur: 'ikinci', simge: 'lamba', tikla: onerPencere }),
       hp.var ? ui.dugme('Planı temizle', { tur: 'sade', simge: 'cop', tikla: function () {
         var yedek = JSON.parse(JSON.stringify(V.al('plan', {}) || {}));
-        V.koy('plan', {}).then(function () { elleAcik = false; ui.bildir('Haftalık plan temizlendi.', { geriAl: function () { V.koy('plan', yedek).then(function () { CM.ekran.yenile(); }); } }); CM.ekran.yenile(); });
+        V.koy('plan', {}).then(function () { elleAcik = false; ui.bildir('Haftalık plan temizlendi.', { geriAl: function () { V.farkiKoy('plan', {}, yedek).then(function () { CM.ekran.yenile(); }); } }); CM.ekran.yenile(); });
       } }) : null));
     return kart;
   }

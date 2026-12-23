@@ -30,7 +30,7 @@
     ui.dosyaIndir('notlarim-' + T.bugun() + '.txt', metin.replace(/\n/g, '\r\n'), 'text/plain');
     ui.bildir(L.length + ' not tek metin dosyası olarak indi.');
   }
-  function guncelle(id, fn) { return V.degistir('notlar', function (L) { L.forEach(function (x) { if (x.id === id) fn(x); }); }, []); }
+  function guncelle(n, fn) { return V.degistir('notlar', function (L) { V.yoksaKoy(L, n); L.forEach(function (x) { if (x.id === n.id) fn(x); }); }, []); }
   function sil(n) {
     var L = V.al('notlar', []), sira = L.map(function (x) { return x.id; }).indexOf(n.id);
     return V.degistir('notlar', function (D) { var i = D.map(function (x) { return x.id; }).indexOf(n.id); if (i >= 0) D.splice(i, 1); }, []).then(function () {
@@ -45,6 +45,7 @@
     if (n && n.ders && !dersler.some(function (d) { return d.deger === n.ders; })) dersler.push({ deger: n.ders, ad: dersAd(n.ders) });
     var baslik = ui.girdi({ en: 100, deger: n ? (n.baslik || '') : '', yer: 'İsteğe bağlı' });
     var metin = ui.metinAlani({ deger: n ? n.metin : '', satir: 9, en: 20000, yer: 'Aklında kalsın istediğini yaz…' });
+    var ilk = n ? { baslik: n.baslik || '', metin: n.metin || '', ders: n.ders || null } : null;
     metin.classList.add('nt-metin-alani');
     var ders = ui.secim({ secenekler: dersler, bosAd: 'Ders belirtmeden', secili: n ? (n.ders || '') : (suz.ders || '') });
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
@@ -60,7 +61,10 @@
       var b = baslik.value.trim(), m = metin.value.replace(/\s+$/, '');
       if (!b && !m.trim()) { hata.textContent = 'Not boş; bir şeyler yaz ya da vazgeç.'; metin.focus(); return false; }
       var is;
-      if (n) is = guncelle(n.id, function (x) { x.baslik = b; x.metin = m; x.ders = ders.value || null; x.guncel = T.bugun(); });
+      if (n) is = guncelle(n, function (x) {      // pencere açıkken öbür sekmede de düzeltilmiş olabilir: orada yazılan ezilmez
+        x.baslik = V.alanBirlestir('baslik', ilk.baslik, b, x.baslik || ''); x.metin = V.alanBirlestir('not', ilk.metin, m, x.metin || '');
+        x.ders = V.alanBirlestir('ders', ilk.ders, ders.value || null, x.ders || null); x.guncel = T.bugun();
+      });
       else is = V.degistir('notlar', function (L) { L.push({ id: V.kimlik(), tarih: T.bugun(), guncel: T.bugun(), baslik: b, metin: m, ders: ders.value || null, sabit: false }); }, []);
       return is.then(function () { ui.bildir(n ? 'Not düzeltildi.' : 'Not kaydedildi.'); CM.ekran.yenile(); });
     }
@@ -81,7 +85,7 @@
         el('p', { class: 'ikincil' }, T.trTarih(n.tarih, { yil: true, gun: true }) + (n.guncel && n.guncel !== n.tarih ? ' · düzeltme ' + T.trTarih(n.guncel) : '') + (n.ders ? ' · ' + dersAd(n.ders) : '') + (n.sabit ? ' · sabitlendi' : '')),
         el('div', { class: 'dugmeler' },
           ui.dugme(n.sabit ? 'Sabitlemeyi kaldır' : 'Üste sabitle', { sinif: 'kucuk', simge: 'bayrak', tikla: function () {
-            guncelle(n.id, function (x) { x.sabit = !n.sabit; }).then(function () { p.kapat(); ui.bildir(n.sabit ? 'Sabitleme kaldırıldı.' : 'Not üste sabitlendi.'); CM.ekran.yenile(); });
+            guncelle(n, function (x) { x.sabit = !n.sabit; }).then(function () { p.kapat(); ui.bildir(n.sabit ? 'Sabitleme kaldırıldı.' : 'Not üste sabitlendi.'); CM.ekran.yenile(); });
           } }),
           ui.dugme('Metin dosyası indir', { sinif: 'kucuk', simge: 'indir', tikla: function () { indir(n); } }),
           ui.dugme('Sil', { tur: 'sade', sinif: 'kucuk', simge: 'cop', tikla: function () { p.kapat(); sil(n); } })),
