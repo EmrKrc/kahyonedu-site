@@ -252,7 +252,7 @@
       { q: 'Çocuğum 18 yaşından küçükse?', a: 'Çocuğunuzdan, özetini paylaşmadan önce sizinle birlikte bakması istenir. Güçlü yanları ve ilgi alanları kapalı başlar; yalnız çocuğunuz açarsa size gelir.' },
       { q: 'Çocuğuma nasıl destek olabilirim?', a: 'Özetteki hazır sorularla, sorgulamadan konuşmaya başlayabilirsiniz. Yorgun görünüyorsa dinlenme günü önerebilirsiniz; sınav yaklaşırken uyku ve sakin bir sabah, ek çalışmadan daha çok işe yarar.' },
       { q: 'Özete ne sıklıkla bakmalıyım?', a: 'Haftada bir yeterli; Pazar günü birlikte bakmanızı öneririz. Her gün kontrol etmek çocuğunuzu baskı altında hissettirebilir.' },
-      { q: 'Çocuğum az çalışıyor görünüyorsa ne yapmalıyım?', a: 'Önce nedenini dinleyin: okul sınavı, yorgunluk ya da kaygı olabilir. Veli sayfasındaki “Ne zaman destek istemeli?” bölümü yol gösterir; gerekirse okulun rehber öğretmeniyle görüşün.' },
+      { q: 'Çocuğum az çalışıyor görünüyorsa ne yapmalıyım?', a: 'Önce nedenini dinleyin: okul sınavı, yorgunluk ya da kaygı olabilir. Veli sayfasının altındaki “Çocuğunuz zor bir dönemden geçiyorsa” bölümü yol gösterir; gerekirse okulun rehber öğretmeniyle görüşün.' },
       { q: 'Hesap ya da uygulama gerekir mi?', a: 'Hayır. Çocuğunuzun gönderdiği bağlantıyı açmanız yeterli; özet tarayıcıda açılır. İsterseniz özetleri bu cihazda saklarsınız.' },
       { q: 'Birden fazla çocuğum var, olur mu?', a: 'Evet. Her çocuğunuzun gönderdiği özet ayrı saklanır; veli sayfasında hepsini ayrı ayrı görürsünüz.' }
     ],
@@ -968,15 +968,25 @@
       }
       /* Tek kanal "Bize yaz" (13.12): soru, öneri ve sorun aynı pencerede (sorun.js). E-posta kişinin kendi uygulamasında açılır;
          açılmazsa pencerede metni kopyalama yolu var. sorun.js yüklenmediyse düz e-posta bağlantısı. */
+      /* Pencere ve destek kartı kime "siz" der? Veli ve öğretmen sayfasının tanıtımında sayfanın kendisi belirler; ana sayfanın tanıtımında Veli, Öğretmen ve Okul sekmesi.
+         Bu cihazda kurulu öğrenci masası varsa ana sayfanın tanıtımı hep öğrenci metniyle açılır: yazan büyük olasılıkla öğrencidir, onun yardım yolu eksilmesin.
+         Tanıtımda kimin yazdığı bilinmez: hiçbirinde e-posta sorulmaz. */
+      function yazanKim() {
+        if (EV === 'veli') return { ekran: 'veli', siz: true, rehber: CM.veliRehber ? function () { kapat(); CM.veliRehber(); } : null };
+        if (EV === 'ogretmen') return { ekran: 'ogretmen', siz: true };
+        var masa = false;
+        try { masa = CM.rol && CM.rol.masaVar ? CM.rol.masaVar() : !!(CM.veri && CM.veri.masaVar && CM.veri.masaVar()); } catch (e) { masa = false; }
+        return !masa && /^(veli|ogretmen|yonetici)$/.test(etkin || '') ? { ekran: 'tanitim', siz: true } : { ekran: 'tanitim' };
+      }
       function bizeYaz() {
-        var ADR = 'merhaba@kahyonmasa.com.tr';
-        var d = CM.sorun ? CM.sorun.dugme({ sinif: 'dugme ana', ad: 'Bize yaz', ekran: 'tanitim' })
+        var ADR = 'merhaba@kahyonmasa.com.tr', kim = yazanKim();
+        var d = CM.sorun ? CM.sorun.dugme(Object.assign({ sinif: 'dugme ana', ad: 'Bize yaz' }, kim))
           : el('a', { class: 'dugme ana', href: 'mailto:' + ADR + '?subject=' + encodeURIComponent('Masadayım') }, 'Bize yaz');
         return el('div', { class: 'ks-yaz' },
-          el('div', null, el('h3', null, 'Sorunun cevabı burada yok mu?'),
-            el('p', null, 'Soru, öneri ya da sorun için tek yer burası. Sık gelen soruları bu listeye ekleriz.')),
+          el('div', null, el('h3', null, kim.siz ? 'Sorunuzun cevabı burada yok mu?' : 'Sorunun cevabı burada yok mu?'),
+            el('p', null, 'Soru, öneri ya da bir sorun: hepsini tek yerden ' + (kim.siz ? 'yazın' : 'yaz') + '. Sık gelen soruları bu listeye ekleriz.')),
           el('div', { class: 'dugmeler' }, d),
-          el('p', { class: 'ks-yaz-soz' }, 'Ekibimiz okur; e-posta adresi bırakana döneriz.'));
+          el('p', { class: 'ks-yaz-soz' }, kim.siz ? 'Ekibimiz okur; cevap isterseniz e-postayla yazın.' : 'Ekibimiz okur; cevap istersen e-postayla yaz.'));
       }
       function payYap(h, kod) {
         var kopya = sayfaAdresi(url, kod);   // kartın tek adresi: kopyalanan bağlantı, karekod ve yazılı adres aynıdır (veli → /veli/, öğretmen → /ogretmen/, okul → /okul/)
@@ -1594,6 +1604,8 @@
         coz();
       }
       function tus(e) {
+        /* Tanıtımın üstünde bir pencere açıksa ("Bize yaz", destek kartı) tuşlar onundur: Tab karttaki düğmelerde gezer, Esc tanıtımı değil üsttekini kapatır. */
+        if (document.querySelector('dialog[open]')) return;
         if (e.key === 'Escape') {
           e.preventDefault();
           if (!ZOR) { kapat(); return; }

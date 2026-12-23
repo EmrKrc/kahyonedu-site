@@ -16,6 +16,10 @@
   /* "Mektuplarımı yedeğe koyma" (ayarlar.mektupHaric, cihaza özgü): bu iki koleksiyon YALNIZ yedek dosyasına girmez; cihazdan silinmez.
      Eşitleme bundan etkilenmez (20.12: eşitlemeden de çıkarmak, anahtar kapanırken öbür cihazlardaki mektubun silinmesine yol açabiliyordu; bilerek yapılmadı). */
   var MEKTUP_HARIC = ['mektuplar', 'kapsul'];
+  /* YALNIZ BU CİHAZDA duran kayıtlar (23.12): "Güvendiğim kişiler" (destekkart.js) başkasının telefon numarasını taşır. Asıl kayıt iç addadır (_guven_kisi):
+     iç adlar yedeğe, eşitlemeye, taşımaya ve geri yüklemeye zaten girmez. Bu liste ikinci kattır: seçenek ne olursa olsun (haric: [] verilse de)
+     yedek dosyasına yazılmaz, yedekten de alınmaz. Eski sürüm bu adı hiç yazmaz; "Kayıtlarımı sil" ve profil silme kaydı siler. */
+  var YALNIZ_CIHAZ = ['_guven_kisi', 'guven_kisi'];
 
   var NESNE = ['profil', 'haller', 'destek', 'takvimIsaret', 'gunler', 'dinlenme', 'konular', 'plan', 'erteleme', 'rozetler', 'ilanProfil', 'ayarlar',
     'sayac', 'ilkGun', 'veli_ayar', 'ilgi', 'kaygi', 'baslangic', 'destekIstek', 'pazar10', 'videoKonum', 'ipucu', 'profilResmi', 'gorunumPaylas', 'fotoPaylas', 'cihazlar'];
@@ -1160,11 +1164,13 @@
     mektupHaric: function () { var a = bellek.ayarlar; return !!(a && typeof a === 'object' && a.mektupHaric === true); },
     haricAdlar: function () { return V.mektupHaric() ? MEKTUP_HARIC.slice() : []; },
     MEKTUP_HARIC: MEKTUP_HARIC.slice(),
+    YALNIZ_CIHAZ: YALNIZ_CIHAZ.slice(),
     /* secenek.haric: dosyaya girmeyecek koleksiyonlar; verilmezse öğrenci kapsamında "mektupları yedeğe koyma" anahtarı uygulanır. Dosyaya yalnız ad listesi (haric) yazılır. */
     disaAktar: function (secenek) {
       var veri = {}, ogr = secenek && secenek.kapsam === 'ogrenci';
       var haric = secenek && Array.isArray(secenek.haric) ? secenek.haric : (ogr ? V.haricAdlar() : []);
       V.adlar().forEach(function (k) { if (ogr && V.baskasininMi(k)) return; if (haric.indexOf(k) >= 0) return; veri[k] = kopya(bellek[k]); });
+      YALNIZ_CIHAZ.forEach(function (k) { delete veri[k]; });
       var cikti = { uygulama: 'kahyon-cm', surum: CM.SURUM, tarih: new Date().toISOString(), veri: veri };
       if (haric.length) cikti.haric = haric.slice();
       var pa = V.kisi.aktif(); if (pa && ogr) cikti.profilAd = pa.ad;     // yedek PROFİL BAŞINA; adı yalnız bilgi içindir (geri yüklemede uyarı)
@@ -1178,7 +1184,7 @@
       }
       var yazilan = [], atlanan = [];
       Object.keys(nesne.veri).forEach(function (k) {
-        var v = nesne.veri[k], uygun = adUygun(k) && v !== null && typeof v === 'object';
+        var v = nesne.veri[k], uygun = adUygun(k) && YALNIZ_CIHAZ.indexOf(k) < 0 && v !== null && typeof v === 'object';
         if (uygun && NESNE.indexOf(k) >= 0 && !nesneMi(v)) uygun = false;
         if (uygun && DIZI.indexOf(k) >= 0 && !Array.isArray(v)) uygun = false;
         (uygun ? yazilan : atlanan).push(k);

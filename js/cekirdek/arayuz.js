@@ -214,6 +214,7 @@
         if (kapandi) return; kapandi = true;
         var i = acikPencereler.indexOf(p); if (i >= 0) acikPencereler.splice(i, 1);
         var sk = document.getElementById('cmSerit');
+        if (sk) seritAc(sk);
         if (sk && dlg.contains(sk)) (acikPencereler.length ? acikPencereler[acikPencereler.length - 1].dialog : document.body).appendChild(sk);
         try { if (dlg.open && dlg.close) dlg.close(); } catch (e) { /* yok say */ }
         if (dlg.parentNode) dlg.parentNode.removeChild(dlg);
@@ -235,8 +236,8 @@
     });
     if (!alt.firstChild) alt.hidden = true;
     dlg.addEventListener('cancel', function (ev) { ev.preventDefault(); if (kapatilir) p.kapat(undefined); });
-    /* Tarayıcı Esc'i iki kez basınca iletişim kutusunu engellenemeden kapatabilir: kapatılamaz pencere hemen yeniden açılır (13.12). */
-    dlg.addEventListener('close', function () { if (kapandi || kapatilir || !dlg.isConnected) return; try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } });
+    /* Tarayıcı Esc'i iki kez basınca iletişim kutusunu engellenemeden kapatabilir: kapatılamaz pencere hemen yeniden açılır (13.12); kapatılabilir pencere yarım kalmasın, düzgün kapatılır (23.12). */
+    dlg.addEventListener('close', function () { if (kapandi || !dlg.isConnected) return; if (kapatilir) { p.kapat(undefined); return; } try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } });
     dlg.addEventListener('click', function (ev) { if (ev.target === dlg && kapatilir) p.kapat(undefined); });
     document.body.appendChild(dlg);
     try { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } catch (e) { dlg.setAttribute('open', ''); }
@@ -247,6 +248,13 @@
     return p;
   }
   function pencereAcik() { return acikPencereler.length > 0; }
+  /* Pencere kapanırken tarayıcı geçmişinde bir adım geri gidilir (yukarıda); ekran değiştiren iş bu adım bitince yapılır, yoksa geri adım yeni ekranı geri alır. */
+  function pencereSonrasi(fn) {
+    var bitti = false;
+    function calis() { if (bitti) return; bitti = true; window.removeEventListener('popstate', calis); fn(); }
+    window.addEventListener('popstate', calis);
+    setTimeout(calis, 300);
+  }
 
   /* onayla({baslik, metin, evet:'Sil', hayir:'Vazgeç', tehlike:true, yazarak:'SİL', siz:true}) → Promise<bool>
      siz:true → veli/öğretmen sayfaları için "siz" dili (varsayılan öğrenci dili: "sen"). yazarakEtiket ile etiket ayrıca verilebilir. */
@@ -274,6 +282,8 @@
 
   /* ---------- alt bildirim şeridi ---------- */
   var seritZaman = null;
+  /* Şerit açık pencerenin içine taşınır; pencerenin içeriğini gizleyen bir iş (destek kartı) onu da gizlemiş olabilir. */
+  function seritAc(k) { k.hidden = false; k.classList.remove('dk-arka'); }
   /* bildir('Kaydedildi') · bildir('Silindi', {geriAl: fn}) · {sure: ms, eylem:{ad, tikla}} */
   function bildir(metin, s) {
     s = s || {};
@@ -284,6 +294,7 @@
     // Açık bir pencere varsa şerit onun içinde görünür (dialog üst katmandadır).
     var ust = acikPencereler.length ? acikPencereler[acikPencereler.length - 1].dialog : document.body;
     if (kap.parentNode !== ust) ust.appendChild(kap);
+    seritAc(kap);
     bosalt(kap); clearTimeout(seritZaman);
     function kapat() { bosalt(kap); clearTimeout(seritZaman); }
     var eylem = s.geriAl ? { ad: 'Geri al', tikla: s.geriAl } : s.eylem;
@@ -857,7 +868,7 @@
   CM.ui = {
     el: el, svgEl: svgEl, bosalt: bosalt, simge: simge, SIMGE: SIMGE, kimlik: kimlikUret,
     tarih: tarih, sayi: sayi,
-    pencere: pencere, pencereAcik: pencereAcik, onayla: onayla, bildir: bildir,
+    pencere: pencere, pencereAcik: pencereAcik, pencereSonrasi: pencereSonrasi, onayla: onayla, bildir: bildir,
     alan: alan, girdi: girdi, metinAlani: metinAlani, secim: secim, sayiAlani: sayiAlani, cipSecim: cipSecim, renkSecim: renkSecim, dyb: dyb, anahtar: anahtar,
     sekmeler: sekmeler, akordeon: akordeon, tablo: tablo, cubuk: cubuk, rozet: rozet, etiket: etiket,
     kart: kart, satir: satir, bos: bos, bilgi: bilgi, dugme: dugme, kutu: kutu, baslik: baslik, liste: liste, yardim: yardim, sutunlu: sutunlu, davet: davet, neden: neden,

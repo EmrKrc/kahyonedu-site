@@ -214,7 +214,10 @@
   /* Ekranın adında geçmeyen ama aranırken yazılan sözler (üstteki "Velime / Öğretmenime paylaş" kutusu). */
   var DAHA_EK = { paylas: 'Velime Öğretmenime paylaş veli öğretmen özet' };
   function dahaSay() { var o = CM.veri && CM.veri.hizli ? CM.veri.hizli.al('dahaSay', null) : null; return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
+  /* "Zor günler için" kaç kez açıldığıyla öne çıkmaz: telefonu eline alan kişi Daha'yı açınca bu ekranın sık açıldığını görmesin. Kişi kendisi sabitlerse üstte durur. */
+  function sayilmaz(kod) { return kod === 'destek' || kod === 'paylas'; }
   function dahaSayEkle(kod) {
+    if (kod === 'destek') return;
     try { var o = {}, e = dahaSay(); Object.keys(e).forEach(function (a) { if (typeof e[a] === 'number' && ekranlar[a]) o[a] = e[a]; }); o[kod] = Math.min(9999, (o[kod] || 0) + 1); CM.veri.hizli.koy('dahaSay', o); } catch (x) { /* yok say */ }
   }
   /* Sınavla ilgisi olmayan kutular: KPSS'ye bağlı üç ekran (Kamu ilanları, Merkezi atama, KPSS sık sorulan sorular), başka bir sınava hazırlanan kişide.
@@ -234,7 +237,7 @@
          En çok açılan ekran üste kısa yol olarak gelir; "Tüm ekranlar"daki yerinden OYNAMAZ. Sınavla ilgisi olmayan kutu "Tüm ekranlar"ın en altında, kapalı durur.
          Hiçbir kutu silinmez. Açılış sayıları ve arama yalnız bu cihazda durur (hızlı ayar dahaSay; yedeğe ve eşitlemeye girmez). */
       var sab = sabitler(), ust = L.filter(function (e) { return TEMEL.indexOf(e.kod) >= 0 || sab.indexOf(e.kod) >= 0; }), kalan = L.filter(function (e) { return ust.indexOf(e) < 0; });
-      var say = dahaSay(), cok = kalan.filter(function (e) { return e.kod !== 'paylas' && say[e.kod] >= COK_ESIK; }).sort(function (a, b) { return say[b.kod] - say[a.kod]; }).slice(0, 4);
+      var say = dahaSay(), cok = kalan.filter(function (e) { return !sayilmaz(e.kod) && say[e.kod] >= COK_ESIK; }).sort(function (a, b) { return say[b.kod] - say[a.kod]; }).slice(0, 4);
       var paylasVar = !!ekranlar.paylas && !ekranlar.paylas.gizli;
       var ara = ui.girdi({ tur: 'search', yer: 'Ekran ara', 'aria-label': 'Ekran ara', autocomplete: 'off', deger: dahaAra }), govde = el('div', { class: 'daha-govde' });
       var doldur = function () {

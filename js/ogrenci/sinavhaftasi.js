@@ -162,8 +162,8 @@
           });
         } })),
       el('p', { class: 'ikincil' }, genc()
-        ? 'Çok bunaldığını hissediyorsan güvendiğin bir yetişkinle ya da okulundaki rehber öğretmenle konuş. Konuşmak istersen ALO 183 (Aile ve Sosyal Hizmetler Bakanlığı) ücretsizdir ve 7 gün 24 saat açıktır; acil durumda 112.'
-        : 'Çok bunaldığını hissediyorsan güvendiğin biriyle ya da bir uzmanla konuşabilirsin. ALO 183 (Aile ve Sosyal Hizmetler Bakanlığı) ücretsizdir ve 7 gün 24 saat açıktır; acil durumda 112.'));
+        ? 'Çok bunaldığını hissediyorsan güvendiğin bir yetişkinle ya da okulundaki rehber öğretmenle konuş. Biri sana zarar veriyorsa ALO 183’ü arayabilirsin; ücretsizdir, gece gündüz açıktır. Acil durumda 112’yi ara.'
+        : 'Çok bunaldığını hissediyorsan güvendiğin biriyle ya da bir uzmanla konuşabilirsin. Biri sana zarar veriyorsa ALO 183’ü arayabilirsin; ücretsizdir, gece gündüz açıktır. Acil durumda 112’yi ara.'));
     return kart;
   }
   function listeKart() {
