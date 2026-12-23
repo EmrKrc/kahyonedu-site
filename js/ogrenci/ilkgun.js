@@ -367,6 +367,8 @@
       onProg = t.program;
       if (t.program !== ilkProg) anaTarih(t);
     }
+    /* Kendiliğinden konan hedef kişinin seçimi sayılmaz: öbür sekmede kaydedilmiş hedefin üstüne yazılmaz. */
+    function onDeger(k, v) { t[k] = v; var ilk = ILK && ILK.get(t); if (ilk) ilk[k] = v; }
     var govde = el('div', { class: 'rehber-govde' }), noktalar = el('div', { class: 'rehber-adim', 'aria-hidden': 'true' });
     var geri = ui.dugme('Geri', { tur: 'ikinci', tikla: function () { git(adim - 1); } });
     var ileri = ui.dugme('Devam', { tur: 'ana', tikla: function () {
@@ -463,8 +465,8 @@
         anaTarihOner();
         ozetSatirlari(ozet);
         function degisti() { ozetSatirlari(ozet); }
-        if (!(t.gunlukHedefDk >= 15)) t.gunlukHedefDk = varsayilanHedef(t.program);
-        if (!(t.haftaHedefGun >= 1 && t.haftaHedefGun <= 7)) t.haftaHedefGun = 5;
+        if (!(t.gunlukHedefDk >= 15)) onDeger('gunlukHedefDk', varsayilanHedef(t.program));
+        if (!(t.haftaHedefGun >= 1 && t.haftaHedefGun <= 7)) onDeger('haftaHedefGun', 5);
         var ayarla = ui.akordeon('Ayarla', el('div', { class: 'yigin genis' },
           ui.alan('Sınav tarihi', tarihSecici(t, degisti)),
           hedefSecici(t, degisti),

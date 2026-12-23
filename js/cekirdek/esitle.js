@@ -588,7 +588,7 @@
       });
     })();
   }
-  function istek(yol, govde, sec) { return CM.bakimda ? Promise.reject(new Error('bakim')) : E._ag(yol, govde, sec); }   // bakımda "Çalışmaya devam et" denmişse ağ yokmuş gibi bekler
+  function istek(yol, govde, sec) { return CM.bakimda ? Promise.reject(new Error('bakim')) : E._ag(yol, govde, sec); }   // bakım ekranı açıkken ağ yokmuş gibi bekler
 
   /* ------------------------------------------------------------------ yerel anlık görüntü ------------------------------------------------------------------ */
   function yerelTopla() {
@@ -874,6 +874,7 @@
     sec = sec || {};
     if (!E.destek) return Promise.resolve({ durum: 'destek' });
     if (!sec.elle && Date.now() < izinZaman) return Promise.resolve({ durum: 'bekle' });
+    if (!sec.elle && CM.bakimda) return Promise.resolve({ durum: 'bekle' });   // bakım ekranı açıkken (bakim.js) istek gitmez, geri çekilme de birikmez
     if (!sec.elle && g.navigator && g.navigator.onLine === false) { yay('cevrimdisi'); return Promise.resolve({ durum: 'cevrimdisi' }); }
     if (durumBilgi.acik && !kayitlarOkundu()) { yay('okunmadi'); return Promise.resolve({ durum: 'okunmadi' }); }
     yay('esitleniyor');

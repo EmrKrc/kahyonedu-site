@@ -1715,7 +1715,7 @@
         var ad = kok.querySelector('.ks-bar-ad'); if (!ad || !gec.isConnected) return;
         var dar = function () { return gec.getBoundingClientRect().left - ad.getBoundingClientRect().right < 13; }, tam = gec.textContent;
         if (!dar()) return;
-        var L = [tam.replace(/ →$/, '')]; if (hedefi(etkin) === EV && tam === ETIKET[EV]) L.push(ETIKET.masa);   // kendi masasına giden düğme "Masama geç" de olabilir
+        var L = [tam.replace(/ →$/, '')]; if (hedefi(etkin) === EV && tam === ETIKET[EV]) L.push(ETIKET.masa, 'Masam →');   // kendi masasına giden düğme "Masama geç" de olabilir; 320 px'te "Masam"
         for (var i = 0; i < L.length; i++) { gec.textContent = L[i]; if (!dar()) return; }
         gec.textContent = tam;
         bar.classList.add('ks-bar-adsiz');

@@ -30,14 +30,15 @@
     if (goz) { goz.disconnect(); goz = null; }
     if (kutu) { var k = kutu; kutu = null; try { if (k.close) k.close(); } catch (e) { /* yok say */ } if (k.parentNode) k.parentNode.removeChild(k); }
     document.documentElement.removeAttribute('data-bakim');
+    CMal().bakimda = false;   // eşitleme kendiliğinden sürer (esitle.js)
   }
   function dugmeKaldir() { if (dugme && dugme.parentNode) dugme.parentNode.removeChild(dugme); dugme = null; }
   function dugmeKoy() {
     if (dugme || !document.body) return;
-    dugme = kur('button', 'Bakım açık', { position: 'fixed', left: '12px', bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))', zIndex: '2147483646', minHeight: '44px', padding: '0 16px', borderRadius: '14px', background: '#14202B', color: '#F2F5F7', border: '1px solid #6B7A88', font: '600 16px/1.4 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif', cursor: 'pointer' });
+    dugme = kur('button', 'Bakım açık', { display: 'block', position: 'relative', margin: '0 auto', zIndex: '2147483646', minHeight: '44px', padding: '0 16px', borderRadius: '0 0 14px 14px', background: '#14202B', color: '#F2F5F7', border: '1px solid #6B7A88', font: '600 16px/1.4 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif', cursor: 'pointer' });
     dugme.type = 'button'; dugme.setAttribute('aria-label', 'Bakım açık. Ziyaretçinin gördüğünü göster'); dugme.title = 'Ziyaretçinin gördüğünü göster';
     dugme.addEventListener('click', function () { icerdeYap(false); dugmeKaldir(); yaz(); });
-    document.documentElement.appendChild(dugme);   // gövdeye değil: tanıtım açıkken gövdedeki öbür ögeler gizlenir
+    document.documentElement.insertBefore(dugme, document.body);   // sayfa akışında, en üstte: menünün ve düğmelerin üstüne binmez. Gövdeye değil: tanıtım açıkken gövdedeki öbür ögeler gizlenir
   }
   function soz(x, y) { return typeof x === 'string' && ESKI.indexOf(x.trim()) < 0 ? x.trim() : y; }
   function yaz() {
@@ -72,7 +73,7 @@
       if (!sakin() && dolu.animate) dolu.animate([{ transform: 'translateX(-110%)' }, { transform: 'translateX(290%)' }], { duration: 2400, iterations: Infinity, easing: 'ease-in-out' });
     }
     basEl.textContent = soz(son.baslik, BAS); altEl.textContent = soz(son.metin, ALT);
-    gosterildi = true;
+    gosterildi = true; CMal().bakimda = true;
   }
   /* Sunucudaki bakım durumu (https://api.kahyonmasa.com.tr/v1/bakim; yönetim panelinden açılıp kapanır) ve sitedeki bakim.json;
      ulaşılamazsa ya da sayfanın güvenlik ilkesi (CSP) izin vermiyorsa bakim.json. İkisi de olmazsa kutu çıkmaz. */
