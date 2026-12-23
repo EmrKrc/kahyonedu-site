@@ -400,6 +400,7 @@
         'Öğrencinin okulu ve telefonu özetle gelmez; yalnız masasına yazdığı ad gelir.',
         'Özet göndermeyen öğrencinin hiçbir verisi sizde olmaz.',
         'Veriler yalnız sizin cihazınızda durur. Cihaz değiştirecekseniz öğretmen ekranının “Daha” bölümünden yedek alın; ekran kilidi de oradadır. Kilidin şifresini unutursanız açma kodunuzla hemen, kodunuz yoksa 7 gün bekleyerek yenisini koyarsınız; kayıtlarınız silinmez.',
+        'Bir sınıftan dört ay özet gelmezse ekran bir kez sorar: saklansın mı, yedeği alınsın mı, silinsin mi? Siz silmedikçe hiçbir kayıt silinmez.',
         'Cihazı paylaşıyorsanız ekran kilidini kurun; önce yedek alın ve dosyayı kendinize alın, ortak cihazda bırakmayın. Yedek dosyası şifreli değildir. Okulun ortak bilgisayarında kilit yerine işiniz bitince yedeği alıp kayıtları silin.',
         'Aynı öğrenciden farklı bir adla özet gelirse eklemeden önce “Aynı öğrenci mi?” diye sorulur. “Hayır, başka biri” derseniz özet eklenmez; aynı masayı iki kişi kullanıyorsa her biri kendi profilini açmalıdır.'
       ] },
