@@ -388,7 +388,7 @@
     oturtIste();
   }
   function uzak(q) { return !!sonIz && sonIz.y != null && Math.abs(belgeYeri(q).y - sonIz.y) > window.innerHeight; }
-  function basa() { istek = null; if (kap) { clearTimeout(boyZaman); kap.style.minHeight = ''; } konumKoy(0); }
+  function basa() { if (kap) { clearTimeout(boyZaman); kap.style.minHeight = ''; } konumKoy(0); }
   function katmanAcik() { return ui.pencereAcik() || document.body.classList.contains('odak-acik'); }
   function odakSec(iz) {
     var L = odakListe(), harita = {}, h = null, i, x, aday, H = window.innerHeight;
