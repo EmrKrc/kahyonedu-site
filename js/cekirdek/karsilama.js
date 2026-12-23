@@ -77,8 +77,9 @@
     yol: 'img/tur/', en: 390, boy: 844, kat: 2, varsayilan: 'kpss',
     ekranlar: ['deneme', 'plan', 'konu', 'odak', 'paylas'],
     sinav: {
-      kpss: { ad: 'KPSS', deneme: ['deneme.webp', 'deneme-koyu.webp'], plan: ['plan.webp', 'plan-koyu.webp'], konu: ['konu.webp', 'konu-koyu.webp'], odak: ['odak.webp', 'odak-koyu.webp'], paylas: ['paylas.webp', 'paylas-koyu.webp'] }
-      /* yks: { ad: 'YKS', deneme: ['yks-deneme.webp', 'yks-deneme-koyu.webp'], … }, lgs: { ad: 'LGS', … }   ← görselleri çekilince eklenir */
+      kpss: { ad: 'KPSS', deneme: ['deneme.webp', 'deneme-koyu.webp'], plan: ['plan.webp', 'plan-koyu.webp'], konu: ['konu.webp', 'konu-koyu.webp'], odak: ['odak.webp', 'odak-koyu.webp'], paylas: ['paylas.webp', 'paylas-koyu.webp'] },
+      yks: { ad: 'YKS', deneme: ['yks-deneme.webp', 'yks-deneme-koyu.webp'], plan: ['yks-plan.webp', 'yks-plan-koyu.webp'], konu: ['yks-konu.webp', 'yks-konu-koyu.webp'], odak: ['odak.webp', 'odak-koyu.webp'], paylas: ['paylas.webp', 'paylas-koyu.webp'] },
+      lgs: { ad: 'LGS', deneme: ['lgs-deneme.webp', 'lgs-deneme-koyu.webp'], plan: ['lgs-plan.webp', 'lgs-plan-koyu.webp'], konu: ['lgs-konu.webp', 'lgs-konu-koyu.webp'], odak: ['lgs-odak.webp', 'lgs-odak-koyu.webp'], paylas: ['lgs-paylas.webp', 'lgs-paylas-koyu.webp'] }
     }
   };
   /* Verilen sınav kodu için hangi takımın görüneceği: kendi takımı tamsa o; değilse o sınavın örnek masasının takımı (ALES → KPSS, MSÜ → YKS); o da yoksa KPSS. */

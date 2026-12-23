@@ -94,6 +94,7 @@
   }
   function haberVer(deneme) {
     if (!haberSira.length) return;
+    if (CM.ornekKip) { haberSira = []; return; }                              // örnek masanın hazır kayıtları ziyaretçinin başarısı değildir: rozetler ekranında durur, haber çıkmaz
     if (calisiyorMu() || document.querySelector('.bt-kutu')) { clearTimeout(haberZaman); haberZaman = setTimeout(function () { haberVer(deneme); }, 3000); return; }
     // Açık bir bildirim (ör. "Geri al") varsa onu ezme; biraz sonra yeniden dene.
     if (document.querySelector('#cmSerit .serit') && (deneme || 0) < 6) { clearTimeout(haberZaman); haberZaman = setTimeout(function () { haberVer((deneme || 0) + 1); }, 2500); return; }

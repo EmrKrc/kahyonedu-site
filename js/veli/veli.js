@@ -1450,8 +1450,11 @@
         parca(function () {
           if (!cocuklar().length) return;
           // Kayıtlı çocuklar kapalı bölümde durur; içerik ilk açılışta kurulur.
-          var kayitli = ui.akordeon('Kayıtlı çocukları göster', []), dolu = false;
-          kayitli.addEventListener('toggle', function () { if (kayitli.open && !dolu) { dolu = true; kayitli.querySelector('.akordeon-ic').appendChild(cocukGorunumu()); } });
+          var kayitli = ui.akordeon('Kayıtlı çocukları göster', []), dolu = false, kbas = kayitli.querySelector('summary');
+          var kur = function () { if (!dolu) { dolu = true; kayitli.querySelector('.akordeon-ic').appendChild(cocukGorunumu()); } };
+          kbas.addEventListener('pointerdown', kur);                              // içerik dokunuş anında kurulur: kutu boş boyda açılıp sonra uzamaz (Daha ile aynı)
+          kbas.addEventListener('keydown', function (e) { if (e && (e.key === 'Enter' || e.key === ' ')) kur(); });
+          kayitli.addEventListener('toggle', function () { if (kayitli.open) kur(); });
           kap.appendChild(kayitli);
         });
       } else if (cocuklar().length) kap.appendChild(cocukGorunumu());
