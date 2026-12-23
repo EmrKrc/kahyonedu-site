@@ -920,11 +920,6 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
 .sa-tepe2{height:34vh}
 .sa-tepe1 path{fill:var(--sa-t1)}.sa-tepe2 path{fill:var(--sa-t2)}
 .sa-karart{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(10,14,20,.58) 0%,rgba(10,14,20,.34) 78%)}
-@media (prefers-reduced-motion:reduce){
-  .sahne-arka *{animation:none!important}
-  .sa-u-bir{transform:translate3d(64vw,0,0) rotate(-8deg)}
-  .sa-u-iki{transform:translate3d(24vw,0,0) rotate(-8deg)}
-}
 /* profil kapısı: sahne üstünde okunur kart */
 #kisiKapi.sahneli{background:var(--zemin)}
 #kisiKapi .kk-ic{position:relative;z-index:1;width:100%;max-width:440px}
@@ -942,7 +937,6 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
 .kur-sahne::after{background:radial-gradient(34% 28% at 70% 26%,rgba(157,187,224,.14) 0%,rgba(157,187,224,0) 70%),radial-gradient(36% 30% at 26% 76%,rgba(95,201,162,.12) 0%,rgba(95,201,162,0) 70%);opacity:.2;animation:kur-bulut2 31s ease-in-out infinite alternate}
 @keyframes kur-bulut1{from{transform:translate3d(-4%,-3%,0) rotate(0deg) scale(1)}to{transform:translate3d(5%,4%,0) rotate(14deg) scale(1.14)}}
 @keyframes kur-bulut2{from{transform:translate3d(4%,2%,0) rotate(8deg) scale(1.1);opacity:.2}to{transform:translate3d(-5%,-4%,0) rotate(-10deg) scale(1);opacity:1}}
-@media (prefers-reduced-motion:reduce){.kur-sahne::before,.kur-sahne::after{animation:none}.kur-sahne::after{opacity:.6}}
 .kur-sahne.kur-cikis{opacity:0;transition:opacity .3s ease .35s}
 /* 19.12 · açık temadan gece göğüne geçiş sert olmasın: sahne yumuşakça belirir (yalnız opacity; bitince kural bırakır, çıkış geçişi bozulmaz) */
 @keyframes kurGir{from{opacity:0}to{opacity:1}}

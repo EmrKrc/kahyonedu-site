@@ -54,7 +54,7 @@
 .od-sahne .od-isik{animation:od-isik 9s steps(8) infinite}
 .od-ses{animation:od-ses 3.2s steps(6) infinite}
 .od-dur .od-nefes,.od-dur .od-perde,.od-dur .od-isik,.od-dur .od-ses{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.od-nefes,.od-perde,.od-sahne .od-isik,.od-ses{animation:none}.od-es{transition:none}}
+@media (prefers-reduced-motion:reduce){.od-es{transition:none}}
 
 .od-ipucu{margin:0}
 .od-dar{display:none}
@@ -115,7 +115,7 @@
 .odh-oyna .odh-buhar{animation:odh-buhar 1s ease-out 2}
 .odh-don{transform-box:fill-box;transform-origin:50% 50%}
 .odh-oyna .odh-don{animation:odh-don 2s cubic-bezier(.25,.6,.3,1)}
-@media (prefers-reduced-motion:reduce){.odh-yeni,.odh-oyna .odh-kar,.odh-oyna .odh-buhar,.odh-oyna .odh-don{animation:none}.odh-oyna .odh-kar,.odh-oyna .odh-buhar{opacity:1}.odh-parla{transition:none}}
+@media (prefers-reduced-motion:reduce){.odh-parla{transition:none}}
 .odh-kucuk{display:block;width:100%;max-width:128px;aspect-ratio:1;border-radius:14px;background:#EFE6D8;--od-ana:var(--ana);--od-vurgu:var(--sh-yesil,var(--vurgu))}
 .odh-kucuk.odh-buyuk{max-width:150px;margin:0 auto}
 .odh-pencere{display:grid;gap:12px}

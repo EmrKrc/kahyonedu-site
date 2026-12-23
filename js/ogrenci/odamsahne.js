@@ -6,7 +6,7 @@
          'ayarlar' yedek dosyasına girer, cihazlar arası eşitlemeye GİRMEZ (esitle.js · DISLA): hayvanın adı hiçbir sunucuya gitmez. Eksik ya da bozuk alan varsayılana düşer.
    IŞIK  Açık temada pencereden gelen gün ışığı; koyu temada masa lambası (oda kararır, lambanın çevresi aydınlık kalır). Odak sürüyorsa lamba iki temada da yanar.
    SES   Radyo: dosyasız, cihazda üretilen üç ses (WebAudio). Kayıt tutmaz; masa açık kaldıkça çalar.
-   Hareket çok az ve yavaştır (lamba ışığı, hayvanın nefesi, perde); hareketi azalt tercihinde ve sekme/sahne görünmezken durur (css/ekran-oda.css · .od-dur). */
+   Hareket çok az ve yavaştır (lamba ışığı, hayvanın nefesi, perde); her zaman oynar, yalnız sekme/sahne görünmezken bekler (css/ekran-oda.css · .od-dur). */
 (function () {
   'use strict';
   var g = typeof window !== 'undefined' ? window : globalThis;
