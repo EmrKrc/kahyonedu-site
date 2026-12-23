@@ -186,15 +186,19 @@
 
   /* ---------- pencere (dialog) ---------- */
   var acikPencereler = [], geriYoksay = 0;
+  /* Geçmişte kendi eklediğimiz girdiden bir adım geri (karsilama.js kayittanIn): kişinin Geri'si sayılmaz, açık pencereyi kapatmaz. */
+  function geriAdim() { geriYoksay++; window.history.back(); }
   window.addEventListener('popstate', function () {
     if (geriYoksay > 0) { geriYoksay--; return; }
     var p = acikPencereler[acikPencereler.length - 1];
-    if (p && p.kapatilamaz) { try { window.history.pushState({ cmPencere: 'zorunlu' }, ''); } catch (e) { /* yok say */ } return; }   // kapatılamaz pencere geri tuşuyla kapanmaz
+    if (p && p.kapatilamaz) { if (!p.gecmissiz) { try { window.history.pushState({ cmPencere: 'zorunlu' }, ''); } catch (e) { /* yok say */ } } return; }   // kapatılamaz pencere geri tuşuyla kapanmaz; gecmissiz olan geçmişi de tutmaz
     if (p) p._kapat(undefined, true);
   });
-  /* pencere({baslik, icerik, eylemler:[{ad, tur:'ana|ikinci|sade|tehlike', deger, tikla(p)}], kapatilabilir, genis})
+  /* pencere({baslik, icerik, eylemler:[{ad, tur:'ana|ikinci|sade|tehlike', deger, tikla(p)}], kapatilabilir, genis, gecmissiz})
      → {dialog, govde, kapat(deger), bitti:Promise<deger>}
-     eylem.tikla(p) false döndürürse pencere açık kalır; Promise döndürürse sonucu beklenir. Esc/geri/× → undefined. */
+     eylem.tikla(p) false döndürürse pencere açık kalır; Promise döndürürse sonucu beklenir. Esc/geri/× → undefined.
+     gecmissiz: pencere geçmişe kendi girdisini eklemez; tarayıcının Geri tuşu pencereyi değil sayfayı geri alır, kişi geldiği sayfaya döner
+     (kapatılamayan bilgi pencereleri: “Önce tarayıcıda aç”, “Masanı ana ekrana ekle”). Şifre gibi zorunlu pencereler bunu vermez: onlarda Geri bir şey yapmaz. */
   function pencere(o) {
     o = o || {};
     var kapatilir = o.kapatilabilir !== false, bid = kimlikUret('pb'), coz, kapandi = false;
@@ -207,7 +211,7 @@
         kapatilir ? el('button', { type: 'button', class: 'dugme sade simgeli', 'aria-label': 'Kapat', onclick: function () { p.kapat(undefined); } }, simge('carpi')) : null),
       govde, alt);
     var p = {
-      dialog: dlg, govde: govde, alt: alt, kapatilamaz: !kapatilir,
+      dialog: dlg, govde: govde, alt: alt, kapatilamaz: !kapatilir, gecmissiz: !!o.gecmissiz,
       bitti: new Promise(function (c) { coz = c; }),
       kapat: function (deger) { p._kapat(deger, false); },
       _kapat: function (deger, geridenGeldi) {
@@ -242,7 +246,7 @@
     document.body.appendChild(dlg);
     try { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } catch (e) { dlg.setAttribute('open', ''); }
     acikPencereler.push(p);
-    try { window.history.pushState({ cmPencere: bid }, ''); } catch (e) { /* yok say */ }
+    if (!o.gecmissiz) { try { window.history.pushState({ cmPencere: bid }, ''); } catch (e) { /* yok say */ } }
     var ilk = govde.querySelector('[data-ilk-odak]') || govde.querySelector('input:not([type=hidden]),select,textarea') || dlg.querySelector('#' + bid);
     if (ilk && ilk.focus) { try { ilk.focus(); } catch (e) { /* yok say */ } }
     return p;
@@ -866,7 +870,7 @@
   })();
 
   CM.ui = {
-    el: el, svgEl: svgEl, bosalt: bosalt, simge: simge, SIMGE: SIMGE, kimlik: kimlikUret,
+    el: el, svgEl: svgEl, bosalt: bosalt, simge: simge, SIMGE: SIMGE, kimlik: kimlikUret, geriAdim: geriAdim,
     tarih: tarih, sayi: sayi,
     pencere: pencere, pencereAcik: pencereAcik, pencereSonrasi: pencereSonrasi, onayla: onayla, bildir: bildir,
     alan: alan, girdi: girdi, metinAlani: metinAlani, secim: secim, sayiAlani: sayiAlani, cipSecim: cipSecim, renkSecim: renkSecim, dyb: dyb, anahtar: anahtar,

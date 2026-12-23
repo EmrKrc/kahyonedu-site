@@ -5,14 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#181824">
+<meta name="theme-color" content="#FAF8F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#181824" media="(prefers-color-scheme: dark)">
 <title>Bu sayfa bulunamadı · Masadayım</title>
 <link rel="icon" href="/masadayim-m1.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/masadayim-m1.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/masadayim-m1-apple-180.png">
 <style>
   :root{color-scheme:dark;--zemin:#181824;--yuzey:#23233A;--cizgi:#37365A;--yazi:#ECEAF4;--yazi2:#BDBAD3;--vurgu:#B7B2F0}
-  @media (prefers-color-scheme:light){:root{color-scheme:light;--zemin:#FAF8F4;--yuzey:#fff;--cizgi:#DCD8EC;--yazi:#25233A;--yazi2:#53506A;--vurgu:#5B57A6}}
+  @media (prefers-color-scheme:light){:root:not([data-tema="koyu"]){color-scheme:light;--zemin:#FAF8F4;--yuzey:#fff;--cizgi:#DCD8EC;--yazi:#25233A;--yazi2:#53506A;--vurgu:#5B57A6}}
+  /* Sitede seçilen tema (js/cekirdek/yazitema.js data-tema yazar): cihaz koyuyken açık seçen de açık görür. Renk hep Masadayım'ın kendi rengi (lavanta). Betik yoksa cihazın ayarı geçerlidir. */
+  :root[data-tema="acik"]{color-scheme:light;--zemin:#FAF8F4;--yuzey:#fff;--cizgi:#DCD8EC;--yazi:#25233A;--yazi2:#53506A;--vurgu:#5B57A6}
   html,body{margin:0;background:var(--zemin);color:var(--yazi);font:16px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
   main{max-width:560px;margin:0 auto;padding:56px 20px 64px}
   h1{font-size:28px;line-height:1.25;margin:0 0 8px}
@@ -21,6 +24,7 @@
   a{display:flex;align-items:center;min-height:44px;padding:0 16px;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:14px;color:var(--vurgu);font-weight:600;text-decoration:none}
   a:hover,a:focus-visible{border-color:var(--vurgu)}
 </style>
+<script src="/js/cekirdek/yazitema.js"></script>
 </head>
 <body>
 <main>
