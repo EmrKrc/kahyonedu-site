@@ -81,14 +81,18 @@
     if (seciliDers && !dersler.some(function (d) { return d.deger === seciliDers; })) dersler.push({ deger: seciliDers, ad: dersAd(seciliDers) });
     var ders = ui.secim({ secenekler: dersler, bosAd: 'Ders belirtmeden', secili: seciliDers });
     var dk = ui.sayiAlani({ deger: eski ? eski.dk : (s.dk || 30), min: 1, max: 600, adim: 5, etiket: 'Süre', birim: 'dakika' });
+    var ham = null;      // kutuya yazılan ilk hâl: alan boşu ve 0'ı 1'e çevirir; kişi yazmadığı bir dakikayı kaydetmesin (337)
+    dk.girdi.addEventListener('input', function () { ham = dk.girdi.value; });
+    [].forEach.call(dk.querySelectorAll('button'), function (d) { d.addEventListener('click', function () { ham = null; }); });
     var hizli = el('div', { class: 'cipler', role: 'group', 'aria-label': 'Hazır süreler' }, [15, 30, 45, 60, 90].map(function (m) {
-      return el('button', { type: 'button', class: 'cip', onclick: function () { dk.koy(m); } }, T.dkYaz(m));
+      return el('button', { type: 'button', class: 'cip', onclick: function () { ham = null; dk.koy(m); } }, T.dkYaz(m));
     }));
     var tarih = ui.girdi({ tur: 'date', deger: s.iso || bugun, max: bugun, min: T.ekle(bugun, -365) });
     var saat = ui.girdi({ tur: 'time', deger: eski ? (eski.saat || '') : '' });
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
     function kaydet() {
       var iso = tarih.value, m = dk.al();
+      if (ham !== null && !(+ham >= 1)) { hata.textContent = 'Kaç dakika çalıştığını yaz.'; dk.girdi.focus(); return false; }
       if (!T.gecerli(iso) || iso > bugun) { hata.textContent = 'Tarih bugün ya da geçmiş bir gün olmalı.'; tarih.focus(); return false; }
       var gun = gunKaydi(iso), baska = (gun.dk || 0) - (duzenle && iso === s.iso && eski ? eski.dk : 0);
       if (baska + m > 1440) { hata.textContent = 'Bir güne 24 saatten fazla süre yazılamaz.'; return false; }

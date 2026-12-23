@@ -205,7 +205,7 @@
         'Birden fazla profil varsa masa her açılışta “Kim çalışıyor?” diye sorar. Her profil 4 haneli bir şifreyle açılır; şifreyi kimseyle paylaşma. Şifre dosyaları şifrelemez: yalnız masayı açarken yanlışlıkla ya da merakla bakmayı engeller; telefonun ekran kilidi yerine geçmez.',
         'İstersen Ayarlar’dan “Parmak izi / yüzle aç”ı açabilirsin (cihazın destekliyorsa görünür). Parmak izin ya da yüzün bize gelmez; tanımayı cihazın kendisi yapar. Bu cihaza parmak izi ya da yüzü kayıtlı herkes masanı açabilir ve şifreni yenileyebilir. Şifren yedek olarak kalır.',
         'Profiline bir resim de koyabilirsin: Ayarlar’da “Resmini seç” ile hazır ikonlardan birini seç ya da kendi fotoğrafını ekle. Fotoğrafın kimseye gönderilmez ve paylaştığın özete girmez. Cihazında küçültülür; yedek dosyana girer, cihazların bağlıysa kilitli olarak diğer cihazına da gelir.',
-        'Masaya bir süre dokunmazsan profil yeniden şifre ister (Ayarlar’da 5 dakika, 10 dakika, 30 dakika ya da 1 saat seçebilirsin). Odak sayacı çalışırken ve video oynarken kilitlenmez.',
+        'Masaya bir süre dokunmazsan profil yeniden şifre ister (Ayarlar’da 5 dakika, 10 dakika, 30 dakika ya da 1 saat seçebilirsin). Çalışma sayacı işlerken ve video oynarken kilitlenmez.',
         'Şifreni unutursan: şifre ekranında “Şifremi unuttum”a bas. Şifre açma kodun varsa hemen, yoksa 7 gün bekleyerek yeni şifre koyarsın; kayıtların olduğu gibi kalır. Kodu Ayarlar › Bu cihazdaki profiller’den alırsın; kâğıda yazabilir ya da kendi e-postana gönderebilirsin. Kayıtların gizli kalsın diye başka bir profil şifreni yenileyemez. Profil silmek her zaman senden açık onay ister.'
       ] },
       { ad: 'Erişilebilirlik', m: [

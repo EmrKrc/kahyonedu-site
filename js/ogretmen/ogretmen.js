@@ -1673,12 +1673,14 @@
     /* Yazdır: kâğıda yalnız bu pencere (başlık, kısa yönerge, karekod, okutma cümlesi) çıkar; düğmeler basılmaz. */
     function baskiBitti() { document.body.classList.remove('ogr-qr-baskida'); window.removeEventListener('afterprint', baskiBitti); }
     function yazdir() { document.body.classList.add('ogr-qr-baskida'); window.addEventListener('afterprint', baskiBitti); try { window.print(); } catch (e) { baskiBitti(); } setTimeout(baskiBitti, 60000); }
-    function kapat() { baskiBitti(); try { dlg.close(); } catch (e) { /* yok say */ } if (dlg.parentNode) dlg.parentNode.removeChild(dlg); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () { }); if (donus && donus.focus && document.contains(donus)) { try { donus.focus(); } catch (e) { /* yok say */ } } }
+    var birak = null;
+    function kapat() { if (birak) birak(); baskiBitti(); try { dlg.close(); } catch (e) { /* yok say */ } if (dlg.parentNode) dlg.parentNode.removeChild(dlg); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () { }); if (donus && donus.focus && document.contains(donus)) { try { donus.focus(); } catch (e) { /* yok say */ } } }
     dlg.addEventListener('cancel', function (ev) { ev.preventDefault(); kapat(); });
     dlg.querySelector('[data-kapat]').addEventListener('click', kapat);
     if (qr) dlg.querySelector('[data-yazdir]').addEventListener('click', yazdir);
     document.body.appendChild(dlg);
     dlg.showModal();
+    if (ui.pencereKaydi) birak = ui.pencereKaydi(dlg, kapat);      // Geri tuşu karekodu kapatır, arkadaki ekran değişmez (337)
     try { var kok = document.documentElement; if (kok.requestFullscreen) kok.requestFullscreen().catch(function () { }); } catch (e) { /* tam ekran izni yoksa pencere yine bütün sayfayı kaplar */ }
   }
   // Büyük karekod: tam ekran, beyaz zemin.

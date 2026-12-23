@@ -1,6 +1,6 @@
 /* js/ogretmen/kilit.js · İsteğe bağlı 4 haneli ekran kilidi (18.12 öğretmen ekranı; 19.12'den beri veli sayfası da AYNI kodu kullanır).
    CM.ekranKilit({K, yer, kayitlar, kayitKisa, sil, yenile, yollar}) → {kart, baslat, kilitliMi, acilinca, kilitle, kur}
-     kur(yenile): kilit kapalıysa “Ekran kilidini aç” penceresini açar (23.12: ortak cihaz sorusundan, js/cekirdek/ortakrol.js).
+     kur(yenile): kilit kapalıysa “Ekran kilidi koyun” penceresini açar (23.12: ortak cihaz sorusundan, js/cekirdek/ortakrol.js).
      K: V.kisi.ozelKilit | V.kisi.veliKilit · yer: 'Öğretmen ekranı' · kayitlar: silinecek şeylerin açık adı · sil(): kayıtları siler (Promise)
      yollar: [[adres, ad]…] kilit ekranından çıkış bağlantıları (kimse şifre kapısında tıkanmasın).
    Varsayılan KAPALI. Açıksa: sayfa her açıldığında ve 10 dakika işlem yapılmayınca ekran kilitlenir.
@@ -100,7 +100,7 @@
   }
   function yeniKur(yenile, mevcut) {
     var a = sifreGirdi('Yeni şifre, 4 rakam'), b = sifreGirdi('Yeni şifreyi tekrar yazın');
-    pencereKur(mevcut ? 'Şifreyi değiştir' : 'Ekran kilidini aç', [a, b], function (hata) {
+    pencereKur(mevcut ? 'Şifreyi değiştir' : 'Ekran kilidi koyun', [a, b], function (hata) {
       if (!V.kisi.pinGecerli(a.value)) { hata.textContent = 'Şifre tam 4 rakam olmalı.'; a.focus(); return false; }
       if (V.kisi.pinBasit(a.value)) { hata.textContent = 'Bu şifre kolay tahmin edilir; başka bir şifre seçin.'; a.focus(); return false; }
       if (a.value !== b.value) { hata.textContent = 'İki şifre aynı değil.'; b.focus(); return false; }

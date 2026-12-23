@@ -1,7 +1,7 @@
 /* Kahyon Çalışma Masası · "Geçmiş sen" (kendinle kıyas) + "Gelecekteki bana not" (zaman kapsülü).
    YALNIZ öğrencinin kendi kayıtlarından hesaplanır; başkasıyla kıyas, sıralama ya da puan yoktur. Yeni ölçüt kaydı tutmaz.
    Karşılaştırma: son W gün ile önceki W gün (W en çok 30; kayıt süresi 14-59 gün ise W = kayıt süresinin yarısı).
-   Ölçütler: çalışma süresi (gunler), çözülen soru ve doğru oranı (testler: d+y), tamamlanan konu (konular: d>0, son tarih pencerede).
+   Ölçütler: çalışma süresi (gunler), çözülen soru (test ve denemeler: d+y), doğru oranı (testler), tamamlanan konu (konular: d>0, son tarih pencerede).
    En çok gelişen tek konu: iki pencerede de en az 5 soru çözülmüş konular arasında doğru oranı en az 10 puan artan en büyük artış.
    Düşüşte suçlama, kırmızı ya da sıralama yok. Veri yetersizse (kayıt <14 gün) tek cümle.
    Zaman kapsülü: kapsul[] = {id, metin, yazildi:'ISO', ac:'ISO' (yazıldıktan 30 gün sonra), acildi:'ISO'|null}; tek etkin not (açılmamış en yeni).
@@ -26,10 +26,12 @@
     var g = V.al('gunler', {}) || {};
     Object.keys(g).forEach(function (k) { if (g[k] && g[k].dk > 0) al(k); });
     liste('testler').forEach(function (t) { if (t) al(t.tarih); });
+    liste('denemeler').forEach(function (k) { if (denemeSoru(k) > 0) al(k.tarih); });
     var K = V.al('konular', {}) || {};
     Object.keys(K).forEach(function (id) { if (K[id] && K[id].d > 0) al(K[id].son); });
     return en;
   }
+  function denemeSoru(k, bossuz) { var n = 0; if (k && k.sonuc) Object.keys(k.sonuc).forEach(function (kod) { var r = k.sonuc[kod] || {}; n += (+r.d || 0) + (+r.y || 0) + (bossuz ? 0 : +r.b || 0); }); return n; }
   function pencereOlc(bas, bit) {
     var o = { dk: 0, soru: 0, dogru: 0, yanlis: 0, oran: null, konu: 0, konuOran: {} };
     var g = V.al('gunler', {}) || {};
@@ -41,6 +43,7 @@
       if (anahtar) { var c = o.konuOran[anahtar] || (o.konuOran[anahtar] = { d: 0, y: 0 }); c.d += d; c.y += y; }
     });
     if (o.soru >= MIN_SORU) o.oran = o.dogru / o.soru;
+    liste('denemeler').forEach(function (k) { var g = k && gun10(k.tarih); if (g && g >= bas && g <= bit) o.soru += denemeSoru(k, true); });      // bu kartta boşlar sayılmaz; oran testlerden kalır (337)
     var K = V.al('konular', {}) || {};
     Object.keys(K).forEach(function (id) { var k = K[id]; if (k && k.d > 0 && typeof k.son === 'string' && k.son >= bas && k.son <= bit) o.konu++; });
     return o;
@@ -98,7 +101,7 @@
 
   /* ---------- Gelişimin: 7 · 30 · 90 gün (Analiz ekranının üstündeki kart) ----------
      Yalnız kendi geçmişi: son W gün, aynı uzunluktaki önceki dönemle yan yana. Yeni kayıt tutulmaz; seçilen dönem yalnız bu cihazda (hızlı ayar).
-     Soru ve başarı Analiz ve karnedeki ölçütle aynıdır: soru = doğru + yanlış + boş, başarı = doğru / soru.
+     Soru sayısı karnedeki ölçütle aynıdır: test ve denemelerdeki doğru + yanlış + boş. Başarı yalnız testlerden: doğru / testteki soru.
      "Tekrar edilen konu" grafiği yoktur: masa her konunun yalnız SON tarihini saklar, eski dönem hep eksik görünürdü. */
   var GEL = { 7: { dilim: 7, gun: 1 }, 30: { dilim: 5, gun: 6 }, 90: { dilim: 6, gun: 15 } }, GEL_AD = 'gelisimGun';
   G.gelisim = function (W) {
@@ -106,7 +109,7 @@
     W = y.dilim * y.gun;
     var o = { W: W, kayit: ilk ? T.gunFark(bugun, ilk) + 1 : 0, dilimler: [], son: null, once: null };
     var bas = T.ekle(bugun, -(W - 1)), oBas = T.ekle(bugun, -(2 * W - 1));
-    function bosOlc() { return { dk: 0, gun: 0, soru: 0, dogru: 0 }; }
+    function bosOlc() { return { dk: 0, gun: 0, soru: 0, tsoru: 0, dogru: 0 }; }
     o.son = bosOlc(); o.once = o.kayit >= 2 * W ? bosOlc() : null;   // önceki dönemin tamamı kayıtlı değilse kıyas yapılmaz
     for (i = 0; i < y.dilim; i++) { var x = bosOlc(); x.bas = T.ekle(bas, i * y.gun); x.bit = T.ekle(x.bas, y.gun - 1); o.dilimler.push(x); }
     function yere(k, fn) {
@@ -118,12 +121,14 @@
     Object.keys(g).forEach(function (k) { var dk = g[k] && +g[k].dk; if (dk > 0) yere(k, function (x) { x.dk += dk; x.gun++; }); });
     liste('testler').forEach(function (t) {
       if (!t) return; var d = +t.d || 0, n = d + (+t.y || 0) + (+t.b || 0);
-      if (n > 0) yere(gun10(t.tarih), function (x) { x.dogru += d; x.soru += n; });
+      if (n > 0) yere(gun10(t.tarih), function (x) { x.dogru += d; x.soru += n; x.tsoru += n; });
     });
+    /* Deneme soruları testlere kopyalanmaz; karnedeki gibi burada da soru sayısına girer (337). Başarı yalnız testlerden: denemeye giren haftanın yüzdesi düşmüş görünmesin (Analiz'deki eğilim de testlerden). */
+    liste('denemeler').forEach(function (k) { var n = denemeSoru(k); if (n > 0) yere(gun10(k.tarih), function (x) { x.soru += n; }); });
     return o;
   };
   function saat(dk) { return ui.sayi(Math.round(dk / 6) / 10); }
-  function basari(x) { return x.soru >= MIN_SORU ? x.dogru / x.soru : null; }
+  function basari(x) { return x.tsoru >= MIN_SORU ? x.dogru / x.tsoru : null; }
   G.gelisimKart = function () {
     var W = +V.hizli.al(GEL_AD, 7); if (!GEL[W]) W = 7;
     var o = G.gelisim(W), kart = el('section', { class: 'kart gs-gelisim', 'aria-label': 'Gelişimin' });
@@ -154,7 +159,7 @@
     if (s.soru) {
       cizim.push(grafik('Çözdüğün soru', 'soru', D.map(function (x) { return x.soru; }), String, ozet(ui.sayi(s.soru), p && ui.sayi(p.soru))));
       var bs = basari(s), bp = p ? basari(p) : null;
-      if (bs != null) cizim.push(grafik('Başarı (doğru / bütün sorular)', 'yüzde', D.map(function (x) { var b = basari(x); return b == null ? 0 : yuzde(b); }), function (v) { return v ? '%' + v : 'az kayıt'; }, ozet('%' + yuzde(bs), bp == null ? null : '%' + yuzde(bp))));
+      if (bs != null) cizim.push(grafik('Test başarın (doğru / testteki bütün sorular)', 'yüzde', D.map(function (x) { var b = basari(x); return b == null ? 0 : yuzde(b); }), function (v) { return v ? '%' + v : 'az kayıt'; }, ozet('%' + yuzde(bs), bp == null ? null : '%' + yuzde(bp))));
     }
     kart.appendChild(el('div', { class: 'gs-grafikler' + (W === 90 ? ' gs-alti' : '') }, cizim));
     if (!p) kart.appendChild(el('p', { class: 'ikincil' }, 'Önceki ' + W + ' günle kıyas, kaydın ' + 2 * W + ' güne ulaşınca görünür.'));
@@ -253,7 +258,7 @@
     kart.appendChild(el('div', { class: 'kr-izgara' },
       kutu('Çalışma süresi', T.dkYaz(h.son.dk), T.dkYaz(h.once.dk)),
       kutu('Çözülen soru', String(h.son.soru), String(h.once.soru)),
-      kutu('Doğru oranı', oran(h.son), oran(h.once)),
+      kutu('Testlerde doğru oranı', oran(h.son), oran(h.once)),
       kutu('Tamamlanan konu', String(h.son.konu), String(h.once.konu))));
     kart.appendChild(kapsulSatir(false));
     return kart;

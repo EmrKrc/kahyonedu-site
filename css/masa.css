@@ -250,13 +250,14 @@ button.daha-oge{font:inherit;font-weight:600;text-align:left;cursor:pointer;widt
 .dugme.sade{color:var(--vurgu-yazi)}
 /* kart içindeki yazı düğmesi kartın sol hizasında durur (19.12): yan boşluğu dar, dokunma boyu aynı */
 .ayar-satir>.dugme{flex:none;white-space:nowrap}
-.kart .dugme.sade:not(.simgeli),.kd-kart .dugme.sade:not(.simgeli){padding-left:4px;padding-right:4px;margin-right:12px}
+.kart .dugme.sade:not(.simgeli),.kd-kart .dugme.sade:not(.simgeli){padding-left:4px;padding-right:4px;margin-right:12px;min-width:44px}
 .dugme.sade:hover,.dugme.ikinci:hover{background:var(--yuzey2)}
 .dugme.tehlike{background:var(--kirmizi);color:var(--kirmizi-ustu)}
 .dugme.simgeli{width:48px;height:48px;padding:0;flex:none}
 .dugme.kucuk{min-height:48px;padding:10px 20px;font-size:1rem}
 .dugme.tam{width:100%}
 .dugme:disabled{cursor:not-allowed;background:var(--yuzey2);color:var(--yazi2);border-color:var(--cizgi);border-style:dashed}
+.dugme.sade.simgeli:disabled{background:transparent;border-color:transparent;opacity:.45}      /* basılamayan ok, basılabilenden daha belirgin durmaz */
 .dugmeler{display:flex;flex-wrap:wrap;gap:8px}
 
 /* ───────── form ───────── */
@@ -756,6 +757,8 @@ body.odak-acik .odak-kap{padding-top:max(24px,var(--ustg),calc(var(--serit-boy,0
 @media (max-width:430px){.ust #kisiDugme{min-width:44px}.ust #kisiDugme .kisi-ad{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 .ust #kisiDugme .kisi-ad{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ust #sesliDugme ~ #kisiDugme,.ust #kisiDugme ~ #sesliDugme{margin-left:0}
+/* Profil düğmesi yokken (örnek masa, ilk açılış) zil ve tema düğmesi yine sağ kenarda durur */
+.ust:not(:has(> #kisiDugme,> #sesliDugme,> .rol-degistir)) > .yardim,.ust:not(:has(> #kisiDugme,> #sesliDugme,> .rol-degistir)) > h1:not(:has(+ .yardim)){margin-right:auto}
 /* Telefonda (480 px ve altı) üst çubuk:
    · Sağdaki düğmeler her ekranda sağ kenara yaslanır: iten boşluk başlığın (yanında "?" varsa onun) sağındadır; profil düğmesi gizliyken de yerleri değişmez.
    · "Sesli oku" açıksa düğmesi çubuğun ikinci sırasına, adıyla iner: başlığın yanına altıncı bir düğme sığmıyor, sözcükler harften bölünüyordu. */

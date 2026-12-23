@@ -19,13 +19,20 @@
   /* hb = haftanın Pazartesi'si → hesaplanmış karne */
   R.hesap = function (hb) {
     var bit = T.ekle(hb, 6), h = S.haftaDk(hb), bugun = T.bugun();
-    var o = { hb: hb, bit: bit, dk: h.toplam, gun: h.calisilanGun, dersler: [], soru: 0, test: 0, konu: 0, kapananYanlis: 0, biten: [], oneri: null, simdi: hb === T.haftaBasi(bugun) };
+    var o = { hb: hb, bit: bit, dk: h.toplam, gun: h.calisilanGun, dersler: [], soru: 0, test: 0, deneme: 0, konu: 0, kapananYanlis: 0, biten: [], oneri: null, simdi: hb === T.haftaBasi(bugun) };
     Object.keys(h.dersler).forEach(function (k) { o.dersler.push({ ders: k, ad: dersAd(k), dk: h.dersler[k] }); });
     o.dersler.sort(function (a, b) { return b.dk - a.dk; });
     liste('testler').forEach(function (t) {
       var g = String(t && t.tarih || '').slice(0, 10);
       if (!t || g < hb || g > bit) return;
       o.test++; o.soru += (+t.d || 0) + (+t.y || 0) + (+t.b || 0);
+    });
+    /* Deneme soruları testlere kopyalanmaz (deneme.js); Bugün'de günlük soru sayısına eklendiği gibi karnede de sayılır (337). */
+    liste('denemeler').forEach(function (k) {
+      var g = String(k && k.tarih || '').slice(0, 10), n = 0;
+      if (!k || !k.sonuc || g < hb || g > bit) return;
+      Object.keys(k.sonuc).forEach(function (kod) { var r = k.sonuc[kod] || {}; n += (+r.d || 0) + (+r.y || 0) + (+r.b || 0); });
+      if (n > 0) { o.deneme++; o.soru += n; }
     });
     var K = V.al('konular', {}) || {};
     Object.keys(K).forEach(function (id) { var k = K[id]; if (k && k.d > 0 && typeof k.son === 'string' && k.son >= hb && k.son <= bit) o.konu++; });
@@ -66,9 +73,11 @@
   }
   function aralikYaz(o) { return T.trTarih(o.hb) + ' – ' + T.trTarih(o.bit, { yil: true }); }
 
+  function soruNerden(o) { return [o.test ? o.test + ' test' : '', o.deneme ? o.deneme + ' deneme' : ''].filter(Boolean).join(' · '); }
+
   /* Paylaşılacak düz metin (yalnız sayılar ve öneri) */
   R.metin = function (o) {
-    var L = ['Haftalık karne · ' + aralikYaz(o), 'Çalışma: ' + T.dkYaz(o.dk) + ', ' + o.gun + ' gün', 'Çözülen soru: ' + o.soru + (o.test ? ' (' + o.test + ' test)' : ''), 'Çalıştığı ya da tekrar ettiği konu: ' + o.konu];
+    var L = ['Haftalık karne · ' + aralikYaz(o), 'Çalışma: ' + T.dkYaz(o.dk) + ', ' + o.gun + ' gün', 'Çözülen soru: ' + o.soru + (soruNerden(o) ? ' (' + soruNerden(o) + ')' : ''), 'Çalıştığı ya da tekrar ettiği konu: ' + o.konu];
     if (o.kapananYanlis) L.push('Yanlış defterinde kapanan soru: ' + o.kapananYanlis);
     if (o.biten.length) L.push('Biten kaynak: ' + o.biten.length);
     L.push('Gelecek hafta için: ' + (o.oneriGenel || o.oneri), '(Masadayım · kayıtlar öğrencinin kendi cihazında durur)');
@@ -109,7 +118,7 @@
     }
     if (!bos) kart.appendChild(el('div', { class: 'kr-izgara' },
       kutu('Çalışma süresi', T.dkYaz(o.dk), o.gun + ' gün'),
-      kutu('Çözülen soru', say(o.soru), o.test ? o.test + ' test' : 'test kaydı yok'),
+      kutu('Çözülen soru', say(o.soru), soruNerden(o) || 'test kaydı yok'),
       kutu('Konu', say(o.konu), 'çalıştığın ya da tekrar ettiğin'),
       kutu('Biten kaynak', say(o.biten.length), o.kapananYanlis ? o.kapananYanlis + ' yanlış kapandı' : null)));
     if (o.biten.length) kart.appendChild(ui.kutu('iyi', haftaAd(o.hb) + ' bitirdiğin kaynak', o.biten.map(function (k) { return '“' + k.ad + '”'; }).join(', ') + '. Emeğine sağlık.'));

@@ -257,6 +257,22 @@
     if (ilk && ilk.focus) { try { ilk.focus(); } catch (e) { /* yok say */ } }
     return p;
   }
+  /* Kendi <dialog>'unu kuran dosyalar için (sorun.js "Bize yaz", öğretmenin tam ekran karekodu): pencere Geri tuşuyla kapanır, arkadaki ekran değişmez (337).
+     → birak(): pencere kapanırken bir kez çağrılır; geçmişteki girdisini geri alır. kapatFn Geri tuşunda çağrılır. */
+  function pencereKaydi(dlg, kapatFn) {
+    var bitti = false;
+    function birak(geridenGeldi) {
+      if (bitti) return; bitti = true;
+      var i = acikPencereler.indexOf(p); if (i >= 0) acikPencereler.splice(i, 1);
+      var sk = document.getElementById('cmSerit');
+      if (sk && dlg.contains(sk)) { seritAc(sk); (acikPencereler.length ? acikPencereler[acikPencereler.length - 1].dialog : document.body).appendChild(sk); }
+      if (geridenGeldi !== true && window.history.state && window.history.state.cmPencere) { geriYoksay++; window.history.back(); }
+    }
+    var p = { dialog: dlg, kapatilamaz: false, gecmissiz: false, _kapat: function () { birak(true); kapatFn(); } };
+    acikPencereler.push(p);
+    try { window.history.pushState({ cmPencere: kimlikUret('pb') }, ''); } catch (e) { /* yok say */ }
+    return birak;
+  }
   function pencereAcik() { return acikPencereler.length > 0; }
   /* Pencere kapanırken tarayıcı geçmişinde bir adım geri gidilir (yukarıda); ekran değiştiren iş bu adım bitince yapılır, yoksa geri adım yeni ekranı geri alır. */
   function pencereSonrasi(fn) {
@@ -904,7 +920,7 @@
   CM.ui = {
     el: el, svgEl: svgEl, bosalt: bosalt, simge: simge, SIMGE: SIMGE, kimlik: kimlikUret, geriAdim: geriAdim,
     tarih: tarih, sayi: sayi,
-    pencere: pencere, pencereAcik: pencereAcik, pencereSonrasi: pencereSonrasi, onayla: onayla, bildir: bildir,
+    pencere: pencere, pencereKaydi: pencereKaydi, pencereAcik: pencereAcik, pencereSonrasi: pencereSonrasi, onayla: onayla, bildir: bildir,
     alan: alan, girdi: girdi, metinAlani: metinAlani, secim: secim, sayiAlani: sayiAlani, cipSecim: cipSecim, renkSecim: renkSecim, dyb: dyb, anahtar: anahtar,
     sekmeler: sekmeler, akordeon: akordeon, tablo: tablo, cubuk: cubuk, rozet: rozet, etiket: etiket,
     kart: kart, satir: satir, bos: bos, bilgi: bilgi, dugme: dugme, kutu: kutu, baslik: baslik, liste: liste, yardim: yardim, sutunlu: sutunlu, davet: davet, neden: neden,

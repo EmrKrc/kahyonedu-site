@@ -197,6 +197,10 @@
     else {
       var enCok = Math.max.apply(null, dolu.map(function (x) { return x.v.sure; }).concat([1])), topSure = dolu.reduce(function (a, x) { return a + x.v.sure; }, 0), topSoru = dolu.reduce(function (a, x) { return a + x.v.n; }, 0);
       kart.appendChild(el('p', { class: 'rakam' }, el('b', 'Toplam ' + T.dkYaz(topSure) + ' · ' + topSoru + ' soru')));
+      /* Deneme sonucu derslere bölünmez (testin tamamı girilir): sayı yukarıdaki "Çözdüğün soru"dan az görünürse nedeni yazar (337). */
+      var dBas = T.ekle(T.bugun(), -(donem - 1)), dSoru = 0;
+      (V.al('denemeler', []) || []).forEach(function (k) { var g = k && gunu(k); if (!k || !k.sonuc || g < dBas || g > T.bugun()) return; Object.keys(k.sonuc).forEach(function (kod) { var r = k.sonuc[kod] || {}; dSoru += (+r.d || 0) + (+r.y || 0) + (+r.b || 0); }); });
+      if (dSoru) kart.appendChild(el('p', { class: 'ikincil' }, 'Burada yalnız test kayıtların var; denemelerde çözdüğün ' + dSoru + ' soru bu sayıya girmez.'));
       kart.appendChild(el('div', { class: 'tk-ders-dagilim' }, dolu.map(function (x) {
         var v = x.v, alt = v.n ? v.n + ' soru · ' + (v.n >= ESIK ? 'başarı ' + yuz(v.d / v.n) : 'başarı için veri az') : 'soru kaydı yok';
         return el('div', { class: 'tk-ders-oge' },

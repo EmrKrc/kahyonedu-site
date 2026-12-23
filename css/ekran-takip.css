@@ -147,6 +147,7 @@
 
 /* ───────── FSRS dereceleri ve yanlış soruların dört durağı (12.12) ───────── */
 .tk-derece{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tk-tekrar-eylem > .tk-derece{flex:1 1 100%}      /* dört derece satırı baştan sona doldurur; telefonda iki eşit sütun */
 .tk-derece .dugme{min-width:0;padding-inline:6px;white-space:normal;text-align:center;line-height:1.2}
 @media (max-width:480px){.tk-derece{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Yeniden çözme düğmeleri ("Yine yanlış", "Zor çözdüm", "Çözdüm", "Kolay çözdüm") uzun yazılıdır ve satırın tamamını kaplar. Kural ekran boyuna değil karta bağlıdır

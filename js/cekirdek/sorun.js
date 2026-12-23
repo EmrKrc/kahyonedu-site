@@ -268,7 +268,7 @@
     var ayarDugme = null;
     if (CM.ekran && CM.ekran.var && CM.ekran.var('ayarlar')) {
       ayarDugme = el('button', { type: 'button', class: 'dugme ikinci' }, 'Ayarlar’ı aç');
-      ayarDugme.addEventListener('click', function () { kapat(false); CM.ekran.git('ayarlar', 'veri'); });
+      ayarDugme.addEventListener('click', function () { kapat(false); geriSonra(function () { CM.ekran.git('ayarlar', 'veri'); }); });
     }
     yedekPanel.appendChild(el('h3', null, d('Önce yedekten geri yüklemeyi deneyin', 'Önce yedekten geri yüklemeyi dene')));
     /* Veli ve öğretmenin yedeği öğrencininkinden ayrıdır: dosya adı, düğme adı ve yeri kendi sayfasınınkidir; profil seçici ve bağlı cihaz onlarda yoktur. */
@@ -306,7 +306,9 @@
     function zorVar() {
       try { return !siz && !!(CM.ekran && CM.ekran.var && CM.ekran.git && CM.ekran.var('destek')) && !!CM.ekran.aktif() && !document.getElementById('karsilama'); } catch (e) { return false; }
     }
-    function zorGit() { CM.ekran.git('destek', 'konus'); }
+    function zorGit() { geriSonra(function () { CM.ekran.git('destek', 'konus'); }); }
+    /* Pencere kapanırken geçmişte bir adım geri gidilir (arayuz.js pencereKaydi); ekran o adım bitince değişir. Arayüz dosyası olmayan sayfada hemen çalışır. */
+    function geriSonra(fn) { if (gecmisBirak && CM.ui && CM.ui.pencereSonrasi) CM.ui.pencereSonrasi(fn); else fn(); }
     function bak(m) { var K = DK(); try { return K ? K.bak(m) : null; } catch (e) { return null; } }
     function yakin(m) { var K = DK(); try { return K ? K.yakinGecer(m) : false; } catch (e) { return false; } }
     /* Gönderilemeyen yazıyı kısa süre bellekte tutar ve bunu söyler (gönderim sürüyorsa sonucu beklenir: hata() kendisi saklar). Kişi bu arada uygulamadan çıktıysa tutmaz, bunu da dönünce söyler. */
@@ -522,7 +524,7 @@
 
     /* İsimsiz cevap kutusu (cevapkutusu.js): yalnız öğrenci masasında ve panelden açıldıysa çizilir; yüklü değilse pencere eskisi gibidir. */
     var cevapUst = el('div', { class: 'sb-cevaplar', hidden: '' }), cevapYer = el('div', { class: 'sb-grup sb-cevap-sec', hidden: '' }), sozYazi = el('span', null, epostaVar ? SOZ : SOZ_YOK), cevapK = null, sormaNot = null;
-    var bid = uid + 'b';
+    var bid = uid + 'b', gecmisBirak = null;
     var dlg = el('dialog', { class: 'pencere genis sb-pencere', 'aria-labelledby': bid },
       el('div', { class: 'pencere-ust' }, el('h2', { id: bid, tabindex: '-1' }, 'Bize yaz')),
       el('div', { class: 'pencere-govde' },
@@ -548,6 +550,7 @@
     function kapat(odakVer) {
       if (!pencereAcik) return;
       acik = null; pencereAcik = false; kapanisCikis = taslak.cikis(); sinir.birak();
+      if (gecmisBirak) gecmisBirak();
       try { if (dlg.open && dlg.close) dlg.close(); } catch (e) { /* yok say */ }
       if (dlg.parentNode) dlg.parentNode.removeChild(dlg);
       if (odakVer !== false && onceki && onceki.focus && document.contains(onceki)) { try { onceki.focus(); } catch (e) { /* yok say */ } }
@@ -567,6 +570,7 @@
     document.body.appendChild(dlg);
     if (!siz && CM.cevapKutusu) { try { cevapK = CM.cevapKutusu.bagla({ ust: cevapUst, yer: cevapYer, acik: function () { return pencereAcik; }, cizildi: function () { sozYazi.textContent = (epostaVar ? SOZ : 'Ekibimiz okur.') + ' ' + CM.cevapKutusu.M.soz; if (sormaNot) sormaNot.textContent = yas === 'kucuk' ? 'Senden e-posta istemiyoruz. Cevap istersen aşağıdaki seçeneği işaretle ya da güvendiğin bir yetişkin kendi e-postasından ' + ADR + ' adresine yazsın.' : 'Burada e-posta sormuyoruz. Cevap istersen aşağıdaki seçeneği işaretle.'; } }); } catch (x) { cevapK = null; } }
     try { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } catch (e) { dlg.setAttribute('open', ''); }
+    if (CM.ui && CM.ui.pencereKaydi) gecmisBirak = CM.ui.pencereKaydi(dlg, function () { kapat(); });      // Geri tuşu pencereyi kapatır (337)
     try { metin.focus(); } catch (e) { /* yok say */ }
     acik = { kapat: kapat, dialog: dlg, ulasti: function (m) {
       /* Kapanan pencereden gelen geç "ulaştı": aynı yazı burada duruyorsa ikinci kez gönderilmesin. → işlendi mi */

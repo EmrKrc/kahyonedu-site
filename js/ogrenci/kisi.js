@@ -575,7 +575,7 @@
 
   /* ---------- otomatik kilit ----------
      Masa AYAR dk (5/10/30/60, varsayılan 10) hiç dokunulmazsa ya da sekme/uygulama 5 dk arka planda kalırsa profil yeniden kilitlenir:
-     oturum seçimi silinip sayfa yenilenir, ekranda yalnız kapı görünür. Odak sayacı çalışırken kilitlenmez; sayaç bitince süre yeniden başlar.
+     oturum seçimi silinip sayfa yenilenir, ekranda yalnız kapı görünür. Odak sayacı ya da Bugün'deki sayaç çalışırken kilitlenmez; sayaç bitince süre yeniden başlar.
      Video oynarken de kilitlenmez (video.js her oynatıcı iletisinde CM.videoOynuyorZaman yazar): son VIDEO_MS içinde oynadıysa kilit ertelenir;
      video durunca hem "dokunmama" hem "arka plan" süresi videonun son oynadığı andan baştan sayılır. Tam ekran oynatıcıda dokunuşlar masaya
      ulaşmaz (iframe) ama bu sinyal ulaşır; sekme gizliyken zamanlayıcı yavaşlasa da geri dönüşte aynı hesap yapılır (zamanlayıcıya güvenilmez).
@@ -591,7 +591,14 @@
     return { video: !!video && su - video < VIDEO_MS, bos: Math.max(0, su - Math.max(etki || 0, video)), arka: arka ? Math.max(0, su - Math.max(arka, video)) : 0 };
   }
   function otoYaz(n) { try { window.localStorage.setItem(OTO_ANAHTAR, String(n)); } catch (e) { /* yok say */ } }
-  function odakSuruyor() { try { return !!(CM.odak && CM.odak.calisiyor && CM.odak.calisiyor()); } catch (e) { return false; } }
+  /* Bugün'deki çalışma sayacı da sayaçtır (337): işlerken masa kilitlenmez. Unutulmuş sayaç kilidi süresiz kapatmasın: 4 saatten sonra sayılmaz (bugun.js de o sürede "Gerçekte kaç dakika?" diye sorar). */
+  function odakSuruyor() {
+    try {
+      if (CM.odak && CM.odak.calisiyor && CM.odak.calisiyor()) return true;
+      var s = CM.veri.al('sayac', null), ms = s && s.t0 ? (+s.gecen || 0) + Date.now() - s.t0 : -1;
+      return ms >= 0 && ms < 4 * 3600000;
+    } catch (e) { return false; }
+  }
   /* Kaydedilmemiş yazı varken kilit iki kat bekler: kilit sayfayı yeniler, yarım yazı kaybolur (23.12). Süre yine dolunca kilitlenir; gizlilik önde. */
   function yaziVar() { try { return !!(CM.yarimYazi && CM.yarimYazi()); } catch (e) { return false; } }
   /* Saf karar: bosMs = son dokunuştan beri, arkaMs = arka planda geçen süre. Sayaç çalışıyorsa asla. */
@@ -629,7 +636,7 @@
   function otoKart() {
     var sel = el('select', { class: 'girdi', id: 'otoKilitSec', 'aria-label': 'Otomatik kilit süresi' }, OTO_SECENEK.map(function (n) { return el('option', { value: String(n), selected: n === otoDk() }, otoAd(n)); }));
     sel.addEventListener('change', function () { otoYaz(+sel.value); sonEtki = Date.now(); ui.bildir('Otomatik kilit ' + (+sel.value === 60 ? '1 saat.' : sel.value + ' dakika.')); });
-    return el('div', { class: 'kk-oto' }, ui.alan('Otomatik kilit', sel, { ipucu: 'Süre dolunca ya da 5 dakika başka uygulamada kalınca şifre sorulur. Odak ve video sırasında, bir de cihaza saklanamayan kaydın varken sorulmaz. Kaydetmediğin yazı varken daha uzun beklenir; yine de kalkmadan kaydet.' }));
+    return el('div', { class: 'kk-oto' }, ui.alan('Otomatik kilit', sel, { ipucu: 'Süre dolunca ya da 5 dakika başka uygulamada kalınca şifre sorulur. Sayaç işlerken ve video oynarken, bir de cihaza saklanamayan kaydın varken sorulmaz. Kaydetmediğin yazı varken daha uzun beklenir; yine de kalkmadan kaydet.' }));
   }
 
   /* ---------- üst çubukta kim açık ---------- */

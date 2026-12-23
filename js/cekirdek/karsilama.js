@@ -1799,6 +1799,13 @@
     try { if (CM.ortam && CM.ortam().kurulu) CM.swKaydet(); } catch (e) { /* yok say */ }   // ana ekrana eklenmişse, daha kayıt yokken de internetsiz açılır
     var anahtar = b === 'veli' ? 'karsilamaVeli' : 'karsilamaOgretmen';
     if (CM.veri && CM.veri.hizli && CM.veri.hizli.al(anahtar, null)) { acma(); return; }
+    /* Çocuğunun ya da öğrencisinin bağlantısıyla gelip kaydeden kişi tanıtımı hiç görmemiştir: bir sonraki açılışta kaydının yerine tanıtım çıkmasın (337).
+       Bu sayfanın kaydı oluştuğu an "görüldü" yazılır; daha önce kaydetmiş olanda rol işareti (rol.js, kayitIsareti) aynı işi görür. Örnekle gezen kayıtlı sayılmaz. */
+    function kayitliysa() { try { if (!/^#\/ornek/.test(window.location.hash || '') && CM.veri.kalici !== false && !CM.veri.hizli.al(anahtar, null) && CM.rol && CM.rol.kayitVar(b)) CM.veri.hizli.koy(anahtar, bugunStr()); } catch (e) { /* yok say */ } }
+    try {
+      if (CM.veri && CM.veri.hizli && CM.rol && CM.rol.al() === b) { CM.veri.hizli.koy(anahtar, bugunStr()); acma(); return; }
+      if (CM.veri && CM.veri.hizli && CM.veri.hazirla && CM.veri.dinle) { CM.veri.dinle(kayitliysa); CM.veri.hazirla().then(kayitliysa, function () { /* kayıtlar okunamadı: hiçbir şey yazılmaz */ }); }
+    } catch (e) { /* yok say */ }
     try {
       if (window.sessionStorage.getItem('cm-tanitim-goruldu') === b) {
         window.sessionStorage.removeItem('cm-tanitim-goruldu');
