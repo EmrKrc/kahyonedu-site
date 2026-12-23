@@ -10,11 +10,14 @@
   var CM = window.CM = window.CM || {};
   var ui = CM.ui, el = ui.el, T = ui.tarih;
 
+  /* Taslak açıldığındaki hâl: form açıkken öbür sekmede değişen alan (ör. günlük hedef) bu formda dokunulmadıysa eskiye dönmez. */
+  var ILK = window.WeakMap ? new WeakMap() : null;
   function taslakAl() {
     var p = JSON.parse(JSON.stringify(CM.veri.al('profil', {}) || {}));
     if (!Array.isArray(p.alanTestleri)) p.alanTestleri = [];
     if (typeof p.takmaAd !== 'string') p.takmaAd = '';
     if (!(p.on8Alti === true || p.on8Alti === false)) p.on8Alti = null;
+    if (ILK) ILK.set(p, JSON.parse(JSON.stringify(p)));
     return p;
   }
   function varsayilanHedef(program) { return program === 'lgs' ? 90 : 120; }
@@ -259,9 +262,9 @@
   }
 
   function kaydet(t) {
-    var eski = CM.veri.al('profil', {}) || {}, p = {}, k;
+    var eski = CM.veri.al('profil', {}) || {}, p = {}, k, ilk = ILK && ILK.get(t);
     for (k in eski) if (Object.prototype.hasOwnProperty.call(eski, k)) p[k] = eski[k];
-    for (k in t) if (Object.prototype.hasOwnProperty.call(t, k)) p[k] = t[k];
+    for (k in t) if (Object.prototype.hasOwnProperty.call(t, k) && !(ilk && k in eski && JSON.stringify(ilk[k]) === JSON.stringify(t[k]))) p[k] = t[k];
     p.takmaAd = String((CM.veri.kisi && CM.veri.kisi.aktif() ? CM.veri.kisi.aktif().ad : '') || p.takmaAd || '').replace(/\s+/g, ' ').trim().slice(0, 24);   // tek ad: masa kurulurken yazılan ad (13.12)
     if (!(p.gunlukHedefDk >= 15)) p.gunlukHedefDk = varsayilanHedef(p.program);
     if (!(p.haftaHedefGun >= 1)) p.haftaHedefGun = 5;

@@ -579,7 +579,7 @@
      video durunca hem "dokunmama" hem "arka plan" süresi videonun son oynadığı andan baştan sayılır. Tam ekran oynatıcıda dokunuşlar masaya
      ulaşmaz (iframe) ama bu sinyal ulaşır; sekme gizliyken zamanlayıcı yavaşlasa da geri dönüşte aynı hesap yapılır (zamanlayıcıya güvenilmez).
      Profil sistemi kapalıysa (tek kullanıcı) hiç çalışmaz. */
-  var OTO_ANAHTAR = 'cm2_otokilit', ARKA_DK = 5, VIDEO_MS = 60000, OTO_SECENEK = [5, 10, 30, 60], sonEtki = Date.now(), arkaBas = 0, otoKur = false;
+  var OTO_ANAHTAR = 'cm2_otokilit', ARKA_DK = 5, ARKA_YAZI_DK = 15, VIDEO_MS = 60000, OTO_SECENEK = [5, 10, 30, 60], sonEtki = Date.now(), arkaBas = 0, otoKur = false;
   function otoDk() { try { var n = +window.localStorage.getItem(OTO_ANAHTAR); return n === 5 || n === 30 || n === 60 ? n : 10; } catch (e) { return 10; } }
   function otoAd(n) { return n === 60 ? '1 saat' : n + ' dk'; }
   function videoZaman() { var v = +CM.videoOynuyorZaman || 0; return v > 0 && v <= Date.now() + 1000 ? v : 0; }
@@ -591,10 +591,12 @@
   }
   function otoYaz(n) { try { window.localStorage.setItem(OTO_ANAHTAR, String(n)); } catch (e) { /* yok say */ } }
   function odakSuruyor() { try { return !!(CM.odak && CM.odak.calisiyor && CM.odak.calisiyor()); } catch (e) { return false; } }
+  /* Kaydedilmemiş yazı varken kilit iki kat bekler: kilit sayfayı yeniler, yarım yazı kaybolur (23.12). Süre yine dolunca kilitlenir; gizlilik önde. */
+  function yaziVar() { try { return !!(CM.yarimYazi && CM.yarimYazi()); } catch (e) { return false; } }
   /* Saf karar: bosMs = son dokunuştan beri, arkaMs = arka planda geçen süre. Sayaç çalışıyorsa asla. */
-  function otoKilitGerekli(bosMs, arkaMs, odak) {
+  function otoKilitGerekli(bosMs, arkaMs, odak, yazi) {
     if (odak) return false;
-    return bosMs >= otoDk() * 60000 || arkaMs >= ARKA_DK * 60000;
+    return bosMs >= otoDk() * (yazi ? 2 : 1) * 60000 || arkaMs >= (yazi ? ARKA_YAZI_DK : ARKA_DK) * 60000;
   }
   function kilitle() { K.degistir(); }
   /* Kilit sayfayı yeniler. Cihaza saklanamamış kayıt yalnız bu sayfadaysa: kendiliğinden kilit yedek alınana kadar bekler, elle çıkışta önce sorulur (22.12). */
@@ -605,7 +607,7 @@
     var su = Date.now();
     if (odakSuruyor()) { sonEtki = su; if (arkaBas) arkaBas = su; return; }
     var s = otoSure(su, sonEtki, arkaBas, videoZaman());
-    if (otoKilitGerekli(s.bos, s.arka, s.video)) kilitle();
+    if (otoKilitGerekli(s.bos, s.arka, s.video, yaziVar())) kilitle();
   }
   function otoKilitKur() {
     if (otoKur || !K.var() || !K.aktif()) return;
@@ -617,7 +619,7 @@
       var gec = arkaBas; arkaBas = 0;
       if (!K.var() || !K.aktif()) return;
       var s = otoSure(Date.now(), Date.now(), gec, videoZaman());
-      if (!odakSuruyor() && gec && !kayitRiski() && otoKilitGerekli(0, s.arka, s.video)) { kilitle(); return; }
+      if (!odakSuruyor() && gec && !kayitRiski() && otoKilitGerekli(0, s.arka, s.video, yaziVar())) { kilitle(); return; }
       sonEtki = Date.now();
     });
     window.addEventListener('pageshow', function (o) { if (o.persisted) otoKontrol(); });
@@ -626,7 +628,7 @@
   function otoKart() {
     var sel = el('select', { class: 'girdi', id: 'otoKilitSec', 'aria-label': 'Otomatik kilit süresi' }, OTO_SECENEK.map(function (n) { return el('option', { value: String(n), selected: n === otoDk() }, otoAd(n)); }));
     sel.addEventListener('change', function () { otoYaz(+sel.value); sonEtki = Date.now(); ui.bildir('Otomatik kilit ' + (+sel.value === 60 ? '1 saat.' : sel.value + ' dakika.')); });
-    return el('div', { class: 'kk-oto' }, ui.alan('Otomatik kilit', sel, { ipucu: 'Süre dolunca ya da 5 dakika başka uygulamada kalınca şifre sorulur. Odak ve video sırasında, bir de cihaza saklanamayan kaydın varken sorulmaz.' }));
+    return el('div', { class: 'kk-oto' }, ui.alan('Otomatik kilit', sel, { ipucu: 'Süre dolunca ya da 5 dakika başka uygulamada kalınca şifre sorulur. Odak ve video sırasında, bir de cihaza saklanamayan kaydın varken sorulmaz. Kaydetmediğin yazı varken daha uzun beklenir; yine de kalkmadan kaydet.' }));
   }
 
   /* ---------- üst çubukta kim açık ---------- */
