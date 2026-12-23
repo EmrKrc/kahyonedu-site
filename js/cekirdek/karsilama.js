@@ -163,12 +163,14 @@
   var GUVEN = [
     ['Kayıt cihazda durur; biz okuyamayız', 'Çalışma kayıtları öğrencinin kendi cihazında, tarayıcının içinde durur. Cihazlarını birbirine bağlarsa bizde yalnız kilitli bir kopya durur. 18 yaşından küçükler bunu velisiyle birlikte açar.'],
     ['Neyi kiminle paylaşacağına öğrenci karar verir', 'Veli ve öğretmen yalnız öğrencinin seçip gönderdiği özeti görür. Bağlantıyı elinde bulunduran herkes özeti açabilir; öğrenci yalnız göndermek istediği kişiye gönderir. Öğrenci 18 yaşından küçükse bu kararı velisiyle birlikte verir. Öğrenciler birbirinin kaydını görmez.'],
-    ['Hesap yok; bir ad ve 4 haneli şifre yeter', 'Masa kurulurken bir ad (takma ad olur) ve 4 haneli bir şifre yazılır; ad, paylaşılan özette de görünür. Masayı kurarken e-posta, telefon numarası ve okul sorulmaz.'],
+    ['Hesap yok; bir ad ve 4 haneli şifre yeter', 'Masa kurulurken bir ad (takma ad olur) ve 4 haneli bir şifre yazılır; ad, paylaşılan özette de görünür. Masayı kurarken e-\u2060posta, telefon numarası ve okul sorulmaz.'],   // U+2060: "e-" ile "posta" satır sonunda ayrılmaz (görünmez, okunuşu değiştirmez)
     ['Yedeği masa hatırlatır', 'Kayıt girildikten sonra masa iki haftada bir yedek almayı hatırlatır. Yedek alma ve cihaz bağlama Ayarlar’da.'],
     ['Reklam yok, bilgi satışı yok', 'Bilgiler satılmaz; reklam ya da pazarlama için kimseyle paylaşılmaz.']
   ];
-  /* Ana sayfadaki soru listesi (11 soru): beş zor soru + Öğrenci sorularından beşi + koç sorusu. Kayıtlar SORU METNİNE göre seçilir (sıra numarasına güvenilmez). */
-  var ANA_SORU = ['Hesap açmam gerekir mi?', 'Kayıtlarım nerede durur? Telefonumu değiştirirsem ne olur?', 'Öğretmenim ya da ailem neyi görür?', 'İnternet olmadan çalışır mı?', 'Müfredata uygun mu?'];
+  /* Ana sayfadaki soru listesi (8 soru): beş zor soru + Öğrenci sorularından ikisi + koç sorusu. Kayıtlar SORU METNİNE göre seçilir (sıra numarasına güvenilmez).
+     Kapı 287 (KESIN.md bölüm 13, kısaltma sırası 2): "Öğretmenim ya da ailem neyi görür?", "İnternet olmadan çalışır mı?" ve "Müfredata uygun mu?" ana sayfa listesinden çıktı;
+     üçü de Öğrenci sayfasında aynen durur (SSS.ogrenci). Bilgileri ana sayfada da açıktadır: kimin neyi gördüğü rol notunda ve güven satırlarında, resmî kaynak sözü sınav sayfalarında. */
+  var ANA_SORU = ['Hesap açmam gerekir mi?', 'Kayıtlarım nerede durur? Telefonumu değiştirirsem ne olur?'];
 
   var ROLLER = [
     { kod: 'ogrenci', ad: 'Öğrenciyim', baslik: 'Öğrenci için', ozet: 'Öğrenci: bugün hangi derse bakacağını görür; konu, test ve denemelerini tek yerde tutar.', m: [
@@ -452,6 +454,11 @@
     var cipler = el('div', { class: 'ks-cipler ks-yk-cipler', role: 'group', 'aria-label': 'Cihazını seç' });
     var panel = el('div', { class: 'ks-yk-panel', id: 'ksYkPanel' + no, 'aria-live': 'polite' });
     var dug = {}, kaldirLi = el(kisa ? 'span' : 'li', null, ''), qr = null;
+    /* Cihaz notu (kapı 287; KESIN.md bölüm 13, kısaltma sırası 3). Kısa hâlde (ana sayfa) not, YALNIZ adımlar kişinin kendi tarayıcısı için yazılmışsa kapalı bölüme iner
+       (Android'de Chrome, bilgisayarda Chrome ya da Edge): o kişi için not başka tarayıcının yoludur. Öbür her durumda açıkta kalır: Samsung Internet ve Firefox kullanan
+       kendi yolunu adımların hemen altında görür; başka cihazın düğmesine basan da (tarayıcısı bilinmez). iPhone notu HER ZAMAN açıktadır: kayıt koruyan sözdür ("önce Yedek al"). */
+    var notKapali = el('p', { class: 'ks-not' }, '');
+    function notAcikMi(c) { return !kisa || c.kod === 'ios' || c.kod !== ort.cihaz || !(c.kod === 'android' ? ort.tarayici === 'chrome' : ort.tarayici === 'chrome' || ort.tarayici === 'edge'); }
     if (kisa && CM.qr && CM.qr.svg) {
       try {
         var qs = CM.qr.svg('https://kahyonmasa.com.tr/', { kenar: 2, boyut: 132, duzey: 'M', etiket: 'kahyonmasa.com.tr karekodu' });
@@ -469,7 +476,9 @@
       var ol = el('ol', { class: 'ks-yk-adim' });
       c.adim.forEach(function (a, i) { ol.appendChild(el('li', null, el('span', { class: 'ks-yk-no', 'aria-hidden': 'true' }, String(i + 1)), el('div', null, el('b', null, a[0]), el('span', null, a[1])))); });
       panel.appendChild(ol);
-      panel.appendChild(el('p', { class: 'ks-not' }, c.not));
+      var notAcik = notAcikMi(c);
+      if (notAcik) panel.appendChild(el('p', { class: 'ks-not' }, c.not));
+      notKapali.textContent = notAcik ? '' : c.not; notKapali.hidden = notAcik;
       kaldirLi.textContent = YUKLE.kaldir[c.kod] || YUKLE.kaldir.android;
       if (qr) qr.hidden = c.kod !== 'pc';   // karekod yalnız "Bilgisayar" seçiliyken
     }
@@ -489,7 +498,7 @@
       kap.appendChild(el('p', { class: 'dn-yk-uyari' }, el('b', null, 'Kaldırma ve yedek'), kaldirLi));   // kayıt kaybettiren şey açıkta durur
       var det = el('details', { class: 'dn-yk-ek' },
         el('summary', null, 'Güvenli mi? Simge değişirse ne olur?', el('span', { class: 'ks-sk-arti', 'aria-hidden': 'true' })),
-        el('div', { class: 'dn-yk-ek-ic' }, el('p', { class: 'ks-yk-tek' }, YUKLE.tek), gv, simgeNot, adresNot, git));
+        el('div', { class: 'dn-yk-ek-ic' }, el('p', { class: 'ks-yk-tek' }, YUKLE.tek), gv, simgeNot, adresNot, notKapali, git));
       kap.appendChild(det);
       /* Yazdırma (üçüncü tur): kapalı bölüm kâğıtta da okunur. Baskıdan önce açılır, sonra kişinin bıraktığı hâle döner. Aynı anda tek çift dinleyici durur:
          bölüm yeniden çizilince öncekinin dinleyicileri bırakılır; sayfa değişince ve tanıtım kapanınca da bırakılır (CIZ.ana › gizliDinle); yine de sayfadan çıkmış bölüm ilk baskıda kendini bırakır. */
@@ -1054,8 +1063,12 @@
           L.forEach(function (x) { ul.appendChild(el('li', null, el('a', x[2] ? { href: x[0], target: '_blank', rel: 'noopener' } : { href: x[0] }, x[1]))); });
           return el('div', { class: 'ks-alt-grup' + (sinif ? ' ' + sinif : '') }, el('p', { class: 'ks-alt-baslik' }, baslik), ul);
         }
-        son.appendChild(el('nav', { class: 'ks-baglar', 'aria-label': 'Diğer sayfalar' },
-          grup('Sınavlar', SINAV_SAYFA.map(function (x) { return [sinavSayfaYol(x[1]), x[0] + ' çalışma programı']; }), 'ks-alt-sinav'),
+        /* Ana sayfa (kapı 287; KESIN.md bölüm 13, kısaltma sırası 1): telefonda sekiz çalışma programı bağlantısı kapalı bölümdür (telKapali), öbür üç grup iki sütuna dizilir (CSS .dn-baglar-sik).
+           Öbür tanıtım sayfalarında sayfa sonu eskisi gibidir: ne düğme eklenir ne sınıf. Geniş ekranda ana sayfada da görünüş aynıdır. */
+        var gSinav = grup('Sınavlar', SINAV_SAYFA.map(function (x) { return [sinavSayfaYol(x[1]), x[0] + ' çalışma programı']; }), 'ks-alt-sinav');
+        if (kod === 'ana') telKapali(gSinav, gSinav.lastChild, 'Sekiz sınavın çalışma programı');
+        son.appendChild(el('nav', { class: 'ks-baglar' + (kod === 'ana' ? ' dn-baglar-sik' : ''), 'aria-label': 'Diğer sayfalar' },
+          gSinav,
           grup('Masa', [[(CM.KOK || '') + 'nasil/#' + (kod === 'veli' ? 'veli' : kod === 'ogretmen' || kod === 'yonetici' ? 'ogretmen' : 'ogrenci'), 'Nasıl kullanılır?'], [(CM.KOK || '') + 'yazilar/', 'Masa Bülteni'], [(CM.KOK || '') + 'yenilikler/', 'Yenilikler']]),
           grup('Veli ve öğretmen', [[(CM.KOK || '') + 'veli/', 'Veli sayfası'], [(CM.KOK || '') + 'ogretmen/', 'Öğretmen ekranı']]),
           grup('Güven', [[(CM.KOK || '') + 'gizlilik/', 'Gizlilik ve KVKK'], [(CM.KOK || '') + 'kullanim/', 'Kullanım koşulları'], ['https://kahyon.com.tr/', 'Kahyon’u tanı', 1]])));
@@ -1188,7 +1201,7 @@
           kim.textContent = ad + ' · ' + vakit + ' dakika';
           isAd.textContent = L[0].ad;
           isDk.textContent = L[0].dk + ' dk';
-          if (L[1]) { isSonra.textContent = 'Sonra: ' + L[1].ad + ' · ' + L[1].dk + ' dk'; isSonra.hidden = false; }
+          if (L[1]) { /* U+00A0: "· 15 dk" bölünmez; satır sonunda nokta tek başına kalmaz, sayı ile birimi ayrılmaz */ isSonra.textContent = 'Sonra: ' + L[1].ad + '\u00a0·\u00a0' + L[1].dk + '\u00a0dk'; isSonra.hidden = false; }
           else { isSonra.textContent = ''; isSonra.hidden = true; }
           kur.hidden = false;
           kur.textContent = ad + ' masamı kur';
@@ -1223,7 +1236,23 @@
           el('div', { class: 'dn-cikti' }, kart, el('div', { class: 'dn-eylem' }, kur), alt),
           el('p', { class: 'dn-gizli' }, 'Burada denerken seçtiklerin kaydedilmez, gönderilmez.'));
       }
-      /* İki akış (onaylı metin, birebir): "Bugün" sönük çerçeve, "Masadayım’la" dolu çerçeve; yazı rengi ikisinde de tam. */
+      /* Telefonda kapalı bölüm (kapı 287; KESIN.md bölüm 13: sayfa boyu). kap: dış kutu · ic: kapanan içerik (kap'ın doğrudan çocuğu) · ad: düğmenin yazısı.
+         Düğme YALNIZ dar ekranda görünür (CSS: 700 px altı, .dn-kapanir > .dn-ac); geniş ekranda içerik hep açıktır ve düğme çizilmez (Tab durağı da olmaz).
+         Hiçbir söz silinmez: içerik sayfanın içindedir, tek dokunuşla açılır; yazdırırken açıktır (CSS). Hiçbir şey saklanmaz: seçim yalnız bu sayfanın belleğinde durur.
+         Odak içeriğe girdiyse (geniş ekranda Tab ile) bölüm açık sayılır: ekran sonradan daralırsa odaktaki bağlantı gizlenmez, klavye odağı kaybolmaz. */
+      var dnAcSay = 0;
+      function telKapali(kap, ic, ad) {
+        var id = 'dnAc' + (++dnAcSay);
+        var d = el('button', { type: 'button', class: 'dn-ac', 'aria-expanded': 'false', 'aria-controls': id }, el('span', null, ad), el('span', { class: 'ks-sk-arti', 'aria-hidden': 'true' }));
+        function yaz(acik) { kap.classList.toggle('dn-acik', acik); d.setAttribute('aria-expanded', acik ? 'true' : 'false'); }
+        ic.id = id; ic.classList.add('dn-kapanan'); kap.classList.add('dn-kapanir');
+        d.addEventListener('click', function () { yaz(!kap.classList.contains('dn-acik')); });
+        ic.addEventListener('focusin', function () { yaz(true); });
+        kap.insertBefore(d, ic);
+        return kap;
+      }
+      /* İki akış (onaylı metin, birebir): "Bugün" sönük çerçeve, "Masadayım’la" dolu çerçeve; yazı rengi ikisinde de tam.
+         Kapı 287: telefonda kapalı bölümdür (telKapali); iki kutunun sözü aynen sayfadadır. Düğmenin adı iki kutunun başlığından gelir. */
       function ikiAkis() {
         var k = el('div', { class: 'dn-akis2' });
         IKI_AKIS.forEach(function (x) {
@@ -1231,7 +1260,7 @@
           x.m.forEach(function (m) { ul.appendChild(el('li', null, m)); });
           k.appendChild(el('div', { class: 'dn-akis2-k' + (x.masa ? ' dn-masa' : '') }, el('h3', null, x.b), ul));
         });
-        return k;
+        return telKapali(el('div', { class: 'dn-akis2-kap' }, k), k, IKI_AKIS[0].b + ' nasıl, ' + IKI_AKIS[1].b + ' nasıl?');
       }
       /* Masada neler var? Beş gerçek ekran; her genişlikte yana kayar, KENDİLİĞİNDEN İLERLEMEZ. Görüntü kanıttır; anlamı alttaki cümle (TUR[i].s) tek başına taşır.
          Her kartta iki görsel (açık, koyu) vardır; hangisinin görüneceğini CSS temaya göre seçer (.dn-ekran-res), gizlenen görsel lazy olduğu için inmez.
@@ -1291,7 +1320,7 @@
           a.addEventListener('click', function () { if (EV === rol) kapat(); });
           return a;
         }
-        k.appendChild(el('p', { class: 'dn-kim-ek dn-kim-ornek' }, 'Veli ya da öğretmenseniz önce örneğe bakın: ', ornekBag('veli', 'Örnek veli sayfası'), el('span', { 'aria-hidden': 'true' }, '·'), ornekBag('ogretmen', 'Örnek öğretmen ekranı')));
+        k.appendChild(el('p', { class: 'dn-kim-ek dn-kim-ornek' }, 'Veli ya da öğretmenseniz önce örneğe bakın: ', ornekBag('veli', 'Örnek veli sayfası'), ornekBag('ogretmen', 'Örnek öğretmen ekranı')));   // aralarında nokta yok: dar ekranda satır sonunda tek başına kalıyordu; boşluğu CSS verir
         return k;
       }
       /* Kayıt nerede durur, kim görür? Açık durur (kapalı soru içinde değil). Altında amaç cümlesi ve iki bağlantı. */
