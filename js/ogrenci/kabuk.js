@@ -623,6 +623,10 @@
          Pencere girdisi de "Masanı kur" girdisidir (üçüncü tur): "Masanı kur" bir pencere olarak açılır ve her pencere geçmişe kendi girdisini ekler (arayuz.js, { cmPencere });
          kişi pencere açıkken O girdide durur. Ana sayfanın kendi girdisinde bu iki ad bulunmaz; geri tuşu davranışı değişmez.
          "Masanı kur" girdisinin kendisi (ileri tuşu, tarayıcının bellekten atıp geri yüklediği ya da çoğaltılan sekme; sınav sayfasından gelen kişi) bu koşula girmez: sınavı korunur.
+         BİR İSTİSNA (kapı 287, gerçek tarayıcıda görüldü; bilerek böyle bırakıldı): kişi geri tuşuyla tanıtıma döndükten SONRA ileri tuşuna basar ve sayfa bellekten gelmeyip yeniden
+         yüklenirse "Masanı kur" değil tanıtım açılır, sınav seçili gelmez. Çünkü o geri dönüş sınav isteğini silmiş, oturumu 'acik' yapmıştır (aşağıda); ileri gidilen girdide silinen
+         istek geri gelmez, 'acik' oturum da tanıtımı açar. Kayıt yazılmaz, kayıt kaybolmaz; kişi sınavını yeniden seçer. Sayfa bellekten dönerse betik hiç çalışmaz, "Masanı kur" sınavıyla
+         görünür. Ek koşul yazılmadı: geri tuşunun çalışan yolunu bozma riski, kazancından büyük.
          Ana ekrandaki uygulamada da çalışır (Android geri tuşu); orada tanıtım bugünkü kuralla, rol sorusu kipinde açılır (rol seçmeden kapanmaz).
          Koşulun herhangi bir parçası tutmazsa aşağıdaki akış AYNEN çalışır: masası, veli ya da öğretmen kaydı olan cihazda hiçbir şey değişmez. Hiçbir kayıt yazılmaz. */
       var geriGeldi = false;
