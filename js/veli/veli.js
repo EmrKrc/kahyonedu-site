@@ -596,7 +596,7 @@
   function zorDonemRehberi() {
     function m(kalin, metin) { return el('li', el('b', kalin), ' ' + metin); }
     var d = ui.akordeon('Çocuğunuz zor bir dönemden geçiyorsa', [
-      el('p', 'Birkaç haftadır süren isteksizlik, uyku ya da iştah düzeninde belirgin değişiklik, sürekli gerginlik ya da içe kapanma fark ederseniz beklemeyin.'),
+      el('p', 'Birkaç haftadır süren isteksizlik, uyku ya da iştah düzeninde belirgin değişiklik, sürekli gerginlik ya da içe kapanma fark ederseniz okulun rehber öğretmeniyle görüşmek iyi bir ilk adımdır.'),
       el('ol',
         m('Tehlike varsa beklemeyin.', 'Çocuğunuz şu an tehlikedeyse yanından ayrılmayın ve 112’yi arayın.'),
         m('Önce dinleyin.', '“Bunu bana söylemen çok iyi oldu” demeniz yeter. Hemen çözüm ya da öğüt gerekmez.'),
@@ -610,13 +610,14 @@
       el('p', { class: 'ikincil' }, 'Kaynak: UNICEF veli rehberi, ABD Ulusal Ruh Sağlığı Enstitüsü.'),
       el('hr'),
       el('h3', 'Zor bir günde size yazabilsin'),
-      el('p', 'Çocuğunuz zor bir anda güvendiği bir yetişkine tek dokunuşla yazabilir. Kimi seçeceği onun kararıdır.'),
+      el('p', 'Çocuğunuz zor bir anda güvendiği bir yetişkine kolayca yazabilir. Kimi seçeceği onun kararıdır.'),
       el('p', 'Bunu sakin bir günde konuşun: “Kötü bir gün olursa bana yaz, kızmam; önce dinlerim.”'),
       el('p', 'Sizi seçip seçmediğini sormayın; başka bir yetişkini seçmesi size güvenmediği anlamına gelmez.'),
       el('p', 'Size “Çok zor bir gündeyim” diye bir mesaj gelirse: hemen arayın ya da yanına gidin, önce dinleyin.')]);
     d.id = 'vlZorDonem'; d.classList.add('dk-rehber');
     return d;
   }
+  CM.veliRehber = zorDonemAc;      // tanıtımdaki "Bize yaz" kartı da rehberi açabilsin (karsilama.js)
   function zorDonemAc() {
     var d = document.getElementById('vlZorDonem'), s;
     if (!d) return;

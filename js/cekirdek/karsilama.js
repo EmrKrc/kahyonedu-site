@@ -188,7 +188,7 @@
       { q: 'Hangi sınavları kapsıyor?', a: 'Sekiz sınav: KPSS, YKS, LGS, ALES, DGS, YDS, AGS ve MSÜ. Ortaokul (LGS) ve lise (YKS, MSÜ) öğrencileri ile mezun ve yetişkin adaylar kullanır.' },
       { q: 'Okuldaki telefon kuralıyla çelişir mi?', a: 'Hayır. Masadayım evde, öğrencinin kendi zamanında kullanılır; okulda telefon kuralınız aynen sürer.' },
       { q: 'Farklı ihtiyacı olan öğrenciler kullanabilir mi?', a: 'Evet. Ayarlar’dan yazı büyütülür ve tema seçilir; cihazda hareketi azaltma tercihi açıksa canlandırmalar durur. Ekran okuyucular için başlıklar ve etiketler eklenmiştir.' },
-      { q: 'Bir sorun ya da öneriyi nereye iletiriz?', a: 'Her sayfanın sık sorulanlar bölümündeki “Bize yaz” ile merhaba@kahyonmasa.com.tr adresine yazabilirsiniz. Ekibimiz okur; e-posta adresi bırakana döneriz.' }
+      { q: 'Bir sorun ya da öneriyi nereye iletiriz?', a: 'Her sayfanın sık sorulanlar bölümündeki “Bize yaz” ile merhaba@kahyonmasa.com.tr adresine yazabilirsiniz. Ekibimiz okur; cevap isterseniz e-postayla yazın.' }
     ]
   };
 
@@ -861,15 +861,25 @@
       }
       /* Tek kanal "Bize yaz" (13.12): soru, öneri ve sorun aynı pencerede (sorun.js). E-posta kişinin kendi uygulamasında açılır;
          açılmazsa pencerede metni kopyalama yolu var. sorun.js yüklenmediyse düz e-posta bağlantısı. */
+      /* Pencere ve destek kartı kime "siz" der? Veli ve öğretmen sayfasının tanıtımında sayfanın kendisi belirler; ana sayfanın tanıtımında Veli, Öğretmen ve Okul sekmesi.
+         Bu cihazda kurulu öğrenci masası varsa ana sayfanın tanıtımı hep öğrenci metniyle açılır: yazan büyük olasılıkla öğrencidir, onun yardım yolu eksilmesin.
+         Tanıtımda kimin yazdığı bilinmez: hiçbirinde e-posta sorulmaz. */
+      function yazanKim() {
+        if (EV === 'veli') return { ekran: 'veli', siz: true, rehber: CM.veliRehber ? function () { kapat(); CM.veliRehber(); } : null };
+        if (EV === 'ogretmen') return { ekran: 'ogretmen', siz: true };
+        var masa = false;
+        try { masa = CM.rol && CM.rol.masaVar ? CM.rol.masaVar() : !!(CM.veri && CM.veri.masaVar && CM.veri.masaVar()); } catch (e) { masa = false; }
+        return !masa && /^(veli|ogretmen|yonetici)$/.test(etkin || '') ? { ekran: 'tanitim', siz: true } : { ekran: 'tanitim' };
+      }
       function bizeYaz() {
-        var ADR = 'merhaba@kahyonmasa.com.tr';
-        var d = CM.sorun ? CM.sorun.dugme({ sinif: 'dugme ana', ad: 'Bize yaz', ekran: 'tanitim' })
+        var ADR = 'merhaba@kahyonmasa.com.tr', kim = yazanKim();
+        var d = CM.sorun ? CM.sorun.dugme(Object.assign({ sinif: 'dugme ana', ad: 'Bize yaz' }, kim))
           : el('a', { class: 'dugme ana', href: 'mailto:' + ADR + '?subject=' + encodeURIComponent('Masadayım') }, 'Bize yaz');
         return el('div', { class: 'ks-yaz' },
           el('div', null, el('h3', null, 'Sorunun cevabı burada yok mu?'),
             el('p', null, 'Soru, öneri ya da bir sorun: hepsini tek yerden yaz. Sık gelen soruları bu listeye ekleriz.')),
           el('div', { class: 'dugmeler' }, d),
-          el('p', { class: 'ks-yaz-soz' }, 'Ekibimiz okur; e-posta adresi bırakana döneriz.'));
+          el('p', { class: 'ks-yaz-soz' }, kim.siz ? 'Ekibimiz okur; cevap isterseniz e-postayla yazın.' : 'Ekibimiz okur; cevap istersen e-postayla yaz.'));
       }
       function payYap(h, kod) {
         var kopya = sayfaAdresi(url, kod);   // kartın tek adresi: kopyalanan bağlantı, karekod ve yazılı adres aynıdır (veli → /veli/, öğretmen → /ogretmen/, okul → /okul/)
@@ -1326,6 +1336,8 @@
         coz();
       }
       function tus(e) {
+        /* Tanıtımın üstünde bir pencere açıksa ("Bize yaz", destek kartı) tuşlar onundur: Tab karttaki düğmelerde gezer, Esc tanıtımı değil üsttekini kapatır. */
+        if (document.querySelector('dialog[open]')) return;
         if (e.key === 'Escape') {
           e.preventDefault();
           if (!ZOR) { kapat(); return; }
