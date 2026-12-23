@@ -29,9 +29,12 @@
   function koyuEkran() { var t = ''; try { t = document.documentElement.getAttribute('data-tema') || ''; } catch (e) { t = ''; } return t === 'koyu' || t === 'kontrast' || (t !== 'acik' && koyuMu()); }
   function koyuMu() { try { return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { return false; } }
   function sakin() { try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+  /* Varsayılan söz bakim.json ve sunucudaki varsayılanla aynıdır. */
+  var ALT = 'Kayıtların yerinde. Birazdan yeniden açılacak.';
   function yaz(bas, alt) {
-    var b = (typeof bas === 'string' && bas) ? bas : 'Kısa bir bakım yapılıyor';
-    var a = (typeof alt === 'string') ? alt : 'Birazdan kendiliğinden açılacak.';
+    var b = (typeof bas === 'string' && bas) ? bas : 'Kısa bir bakım yapıyoruz';
+    var a = (typeof alt === 'string') ? alt : ALT;
+    if ((MASA || SIZ) && a === ALT) a = 'Birazdan yeniden açılacak.';   // bu sayfalarda kayıtların yerinde durduğu hemen altta ayrı satırda yazar (veli ve öğretmene "siz" diliyle)
     if (!kutu) {
       if (!document.body) return;
       kutu = stil(document.createElement('div'), { position: 'fixed', top: '0', right: '0', bottom: '0', left: '0', zIndex: '2147483647',

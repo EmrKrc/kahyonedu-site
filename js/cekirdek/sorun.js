@@ -198,6 +198,13 @@
           var alt = dlg.querySelector('.pencere-alt'); while (alt.firstChild) alt.removeChild(alt.firstChild);
           var tm = el('button', { type: 'button', class: 'dugme ana' }, 'Tamam'); tm.addEventListener('click', function () { kapat(); }); alt.appendChild(tm);
           try { tm.focus(); } catch (x) { /* yok say */ }
+          /* Yanıtta "destek" varsa o cümle "ulaştı" bildiriminin altında aynen gösterilir; yoksa ya da yanıt okunamazsa ekran aynı kalır. */
+          try {
+            y.json().then(function (j) {
+              var d = j && j.destek, k = dlg.querySelector('.sb-tamam'); if (d && typeof d === 'object') d = d.metin;
+              if (k && typeof d === 'string' && d.trim()) k.appendChild(el('p', { role: 'status' }, d.trim()));
+            }).catch(function () { /* destek yok */ });
+          } catch (x) { /* destek yok */ }
         }, function () { if (!bitti) { clearTimeout(zaman); hata(); } });
     });
 

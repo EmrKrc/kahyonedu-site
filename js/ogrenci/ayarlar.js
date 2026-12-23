@@ -153,7 +153,7 @@
           V.degistir('ayarlar', function (x) { if (s !== null && x.sayim !== true && x.sayim !== false) x.sayim = s; x.kutuphane = !!v; }, {}).then(function () { if (CM.kutuphane) CM.kutuphane.yenile(); });
         } })),
       CM.sayim ? el('div', { class: 'ayar-satir' },
-        el('div', el('span', 'Günlük isimsiz sayım'), el('small', 'Günde bir kez yalnız “bugün açıldı” bilgisi gider; kim olduğun gitmez.')),
+        el('div', el('span', 'Günlük isimsiz sayım'), el('small', 'Günde bir kez “bugün açıldı” ve masayı kurma, ilk kayıt, geri dönme adımları gider; kim olduğun gitmez.')),
         ui.anahtar({ acik: CM.sayim.acik(), etiket: 'Günlük isimsiz sayım', degisti: function (v) { ayarKoy('sayim', !!v); } })) : null);
   }
   /* Video oynatıcı onayı ("bir daha sorma" denmişse ya da tek tek videolara onay verilmişse): yeniden sorulsun. */
@@ -413,7 +413,7 @@
         m('Ücretsiz ve reklamsız. Hesap yok.'),
         m('Reklam ve üçüncü taraf izleme yok; öğrenciler birbirine mesaj atamaz.'),
         m('Kayıtların bu cihazda durur. Hesap, okul, telefon, doğum tarihi gerekmez.', 'E-posta adresini yalnız bize yazarken, istersen, cevap için yazarsın.'),
-        m('Kayıtların, cihazlarını bağlamadıkça hiçbir yere gitmez. Kendiliğinden yalnız isimsiz bir sayım gider; kapatabilirsin. Pano, bildirim, Bize yaz ve eşitleme yalnız sen kullanırsan çalışır.', el('div', el('p', 'Masa yalnız kendi sitemizden ve sunucumuzdan bilgi okur: sınav, soru, duyuru, ilan, tanıtım sayıları.'), el('p', 'İsimsiz bir sayım gider: günde bir “bugün açıldı”, odak sırasında sessiz kütüphane sayacı. Ayarlar’dan kapatırsın.'), el('p', 'Cihazlarını bağlarsan kayıtların yalnız kilitli olarak gider. Bunun dışında yalnız tıkladığın dış bağlantılar ve onayladığın video oynatıcı vardır.'))),
+        m('Kayıtların, cihazlarını bağlamadıkça hiçbir yere gitmez. Kendiliğinden yalnız isimsiz bir sayım gider; kapatabilirsin. Pano, bildirim, Bize yaz ve eşitleme yalnız sen kullanırsan çalışır.', el('div', el('p', 'Masa yalnız kendi sitemizden ve sunucumuzdan bilgi okur: sınav, soru, duyuru, ilan, tanıtım sayıları.'), el('p', 'İsimsiz bir sayım gider: günde bir “bugün açıldı”, masayı kurma, ilk kayıt ve geri dönme adımları, masa hata verirse hatanın adı ve yeri; odak sırasında sessiz kütüphane sayacı. Ayarlar’dan kapatırsın.'), el('p', 'Cihazlarını bağlarsan kayıtların yalnız kilitli olarak gider. Bunun dışında yalnız tıkladığın dış bağlantılar ve onayladığın video oynatıcı vardır.'))),
         m('Bir kez açtıktan sonra çoğu bölüm internetsiz çalışır.'),
         m('Net hesabı sınavın kuralına göre yapılır; puan hesabı yapılmaz.', 'Puanı ÖSYM ve MEB, o sınava girenlerin sonuçlarına göre hesaplar.')),
       ui.neden('Velin ve öğretmenin yalnız senin gönderdiğini görür.', durust(), { ad: 'Nasıl çalışır?' }),

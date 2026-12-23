@@ -78,8 +78,8 @@
     }, function () { clearTimeout(z); return { ag: true }; });
   }
   function kapaliMi(r) { return !!(r && r.j && (r.j.acik === false || r.j.hata === 'kapali' || r.j.kip === 'kapali')); }
-  /* Çalışan yanıttan yaş sınırı ve kip alınır. kip: 'kapali' | 'onayli' | 'acik'; alan yoksa bilinmez (bilgi satırı konmaz). */
-  var KIPLER = ['kapali', 'onayli', 'acik'], kip = null;
+  /* Çalışan yanıttan yaş sınırı ve kip alınır. kip: 'kapali' | 'onayli' | 'acik' | 'otomatik' (sunucudaki denetçi); alan yoksa ya da tanınmıyorsa bilinmez (bilgi satırı konmaz). */
+  var KIPLER = ['kapali', 'onayli', 'acik', 'otomatik'], kip = null;
   function kipAl(j) {
     if (!j || j.acik !== true) return;
     yasAl(j);
@@ -120,6 +120,9 @@
     return d.getDate() + ' ' + AY[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
   }
   function yanitYazi(n) { n = +n || 0; return n > 0 ? n + ' yanıt' : 'Yanıt yok'; }
+  /* Yazma yanıtında sunucunun cümlesi gösterilir: nedenler ve sözleri sunucudadır, burada neden listesi yoktur (yeni bir neden eklenince de doğru çalışır). Cümle yoksa ya da biçimi bozuksa buradaki söz. */
+  function sunucuSozu(j, yedek) { var m = j && typeof j.mesaj === 'string' ? j.mesaj.trim() : ''; return m && m.length <= 300 ? m : yedek; }
+  function destekSozu(j) { var d = j && j.destek; if (d && typeof d === 'object') d = d.metin || d.mesaj; return typeof d === 'string' && d.trim() ? d.trim() : null; }
   function guvenliId(x) { return typeof x === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(x); }
   function sayiMi(x) { return typeof x === 'number' && isFinite(x); }
 
@@ -164,7 +167,7 @@
     var metin = ui.metinAlani({ satir: soru ? 6 : 4, en: soru ? YAZMA.metin[1] : YAZMA.yanit[1] });
     metin.setAttribute('aria-label', soru ? 'Soru' : 'Yanıt');
     var metinSinir = soru ? YAZMA.metin : YAZMA.yanit;
-    var hata = el('p', { class: 'pano-hata', role: 'alert', hidden: true });
+    var hata = el('p', { class: 'pano-hata', role: 'alert', hidden: true }), destekYer = el('div', { hidden: true });
     function sayac(g, en) { var s = el('small', { class: 'pano-sayac' }, '0 / ' + en); g.addEventListener('input', function () { s.textContent = g.value.length + ' / ' + en; }); return s; }
     var govde = el('div', { class: 'yigin pano-form' },
       el('div', { class: 'pano-kural' },
@@ -174,7 +177,7 @@
       soru ? ui.alan('Konu', konuSec) : null,
       soru ? ui.alan('Başlık', el('div', { class: 'pano-alan' }, baslik, sayac(baslik, YAZMA.baslik[1]))) : null,
       ui.alan(soru ? 'Sorun' : 'Yanıtın', el('div', { class: 'pano-alan' }, metin, sayac(metin, metinSinir[1]))),
-      hata);
+      hata, destekYer);
     var p = ui.pencere({
       baslik: soru ? 'Soru sor' : 'Yanıt yaz', icerik: govde,
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Gönder', tur: 'ana', tikla: function () { return gonder(); } }]
@@ -191,12 +194,18 @@
     [baslik, metin].forEach(function (g) { if (g) { g.addEventListener('input', denetle); g.addEventListener('change', denetle); } });
     denetle();
 
+    function destekKart(d) { return el('section', { class: 'kart pano-destek', 'aria-label': 'Destek' }, el('p', { class: 'pano-metin' }, d)); }
+    /* Form açık kalırken gösterilen destek sözü: yazı saklanmadığında kişinin yazdığı yerinde durur. */
+    function destekYaz(d) {
+      ui.bosalt(destekYer); destekYer.hidden = !d;
+      if (!d) return;
+      destekYer.appendChild(destekKart(d));
+      try { destekYer.scrollIntoView({ block: 'nearest' }); } catch (e) { /* yok say */ }
+    }
     function sonucGoster(mesaj, destek) {
       p.dialog.querySelector('h2').textContent = 'Gönderildi';
       ui.bosalt(p.govde);
-      p.govde.appendChild(el('div', { class: 'yigin' },
-        el('p', 'Gönderin onaydan sonra görünür.'),
-        destek ? el('section', { class: 'kart pano-destek', 'aria-label': 'Destek' }, el('p', { class: 'pano-metin' }, destek)) : null));
+      p.govde.appendChild(el('div', { class: 'yigin' }, el('p', mesaj), destek ? destekKart(destek) : null));
       ui.bosalt(p.alt);
       p.alt.hidden = false;
       var tamam = ui.dugme('Tamam', { tur: 'ana', tikla: function () { p.kapat('inceleme'); } });
@@ -217,20 +226,19 @@
         if (r.ag) { hataYaz(MSG_AG); denetle(); return false; }
         if (r.durum === 200) {
           if (j.durum === 'yayinda') { p.sonKonu = soru ? konuSec.value : null; return 'yayinda'; }
-          if (j.durum === 'inceleme') {
-            var d = j.destek; if (d && typeof d === 'object') d = d.metin || d.mesaj;
-            sonucGoster(j.mesaj, typeof d === 'string' && d ? d : null); return false;
-          }
-          hataYaz('Gönderilemedi. Biraz sonra yine dene.'); denetle(); return false;
+          if (j.durum === 'inceleme' && j.saklandi !== false) { sonucGoster(sunucuSozu(j, 'Gönderin onaydan sonra görünür.'), destekSozu(j)); return false; }
+          /* Saklanmayan yazı ("inceleme" + saklandi:false) ve tanınmayan durum: "Gönderildi" denmez, yazılan formda kalır. */
+          hataYaz(sunucuSozu(j, j.saklandi === false ? 'Bu yazı kaydedilmedi ve panoda yayınlanmadı.' : 'Gönderilemedi. Biraz sonra yine dene.')); destekYaz(destekSozu(j)); denetle(); return false;
         }
-        if (r.durum === 422) { hataYaz(typeof j.mesaj === 'string' && j.mesaj ? j.mesaj : 'Gönderin kabul edilmedi.'); denetle(); return false; }
+        /* Denetçi geri çevirdi: nedeni sunucunun cümlesi söyler; yazılan formda kalır, düzeltip yeniden gönderilir. */
+        if (r.durum === 422) { hataYaz(sunucuSozu(j, 'Gönderin kabul edilmedi.')); destekYaz(destekSozu(j)); denetle(); return false; }
         if (r.durum === 429) {
           var dk = Math.max(1, Math.ceil((+j.bekle_sn || 60) / 60));
           hataYaz('Biraz bekle: ' + dk + ' dakika'); denetle(); return false;
         }
         if (r.durum === 403) {
           if (j.hata === 'yas') { lsSil(YAS_AD); kilitli = true; hataYaz('Yazmak için ' + sunucuYas + ' yaşından büyük olmalısın.'); denetle(); return false; }
-          if (j.hata === 'engelli') { kilitli = true; hataYaz('Şu an bu cihazdan yazamıyorsun.'); denetle(); return false; }
+          if (j.hata === 'engelli') { kilitli = true; hataYaz(sunucuSozu(j, 'Şu an bu cihazdan yazamıyorsun.')); denetle(); return false; }
           if (j.hata === 'kapali') { sonKapali = true; return 'kapali'; }
           hataYaz('Gönderilemedi. Biraz sonra yine dene.'); denetle(); return false;
         }
