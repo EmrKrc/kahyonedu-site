@@ -197,7 +197,10 @@
     try {
       if (!CM.destekIfade || typeof metin !== 'string' || !metin) return null;
       var a = CM.destekIfade.ayrinti(metin);
-      return a && (a.kademe === 'acik' || a.kademe === 'zarar' || a.kademe === 'genis') ? { kademe: a.kademe, acikDa: !!a.acikDa, vuran: (a.kurallar || []).some(function (k) { return VURAN.test(k); }) } : null;
+      var K = (a && a.kurallar) || [], vuran = K.some(function (k) { return VURAN.test(k); }), kademe = a && a.kademe;
+      // Yazan kişi birine vurduğunu yazdıysa ve "zarar gören" sonucu yalnız puandan geldiyse kart ona göre konuşur: önce karşıdaki için 112, sonra uzaklaşmak.
+      if (vuran && kademe === 'zarar' && !K.some(function (k) { return /^z-/.test(k); })) kademe = a.acikDa ? 'acik' : 'genis';
+      return kademe === 'acik' || kademe === 'zarar' || kademe === 'genis' ? { kademe: kademe, acikDa: !!a.acikDa, vuran: vuran } : null;
     } catch (e) { return null; }
   }
 
