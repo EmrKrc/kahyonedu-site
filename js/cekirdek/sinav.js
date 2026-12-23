@@ -251,6 +251,25 @@
       return bos;
     },
 
+    /* Oturum türleri: yalnız tarih kayıtlarında "tur" olan sınavda (YDS: kâğıt sınav 'yds', bilgisayarda yapılan 'e-yds'). Her türün sıradaki İLK tarihi.
+       [{tur, ana:bool, sayilan:bool, ad, tarih, gun}] · ana: türün adı sınavın koduyla aynı (kâğıt sınav) · sayilan: geri sayımın (siradakiTarih) o an saydığı tür.
+       Türü olmayan sınavda boş dizi. Yalnız okur; profil ve kayıt değişmez. */
+    turTarihleri: function (profil) {
+      profil = profilAl(profil);
+      var t = T(), bugun = t.bugun(), p = S.program(profil.program), L = [], gor = {};
+      if (!p) return L;
+      var hepsi = (p.tarihler || []).filter(function (x) { return x && typeof x.tarih === 'string' && typeof x.tur === 'string' && x.tur && x.tarih >= bugun; })
+        .sort(function (a, b) { return a.tarih < b.tarih ? -1 : a.tarih > b.tarih ? 1 : 0; });
+      if (!hepsi.length) return L;
+      var st = S.siradakiTarih(profil), sayilan = null;
+      if (st.tarih && !st.elle) hepsi.forEach(function (x) { if (sayilan === null && x.tarih === st.tarih && x.ad === st.ad) sayilan = x.tur; });
+      hepsi.forEach(function (x) {
+        if (gor[x.tur]) return; gor[x.tur] = 1;
+        L.push({ tur: x.tur, ana: x.tur === p.kod, sayilan: x.tur === sayilan, ad: x.ad, tarih: x.tarih, gun: t.gunFark(x.tarih, bugun) });
+      });
+      return L.length > 1 ? L : [];
+    },
+
     /* Ders konu ağacı (öğrencinin eklediği konular sonda, gizledikleri çıkarılmış). Yoksa null.
        {ad, kaynak, kaynakNotu, uniteler:[{ad, konuKaynagi, konular:[{id, ad, ozel}]}]} */
     konuAgaci: function (dersKod, secenek) {

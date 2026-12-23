@@ -348,6 +348,18 @@
   function kurulumAc() {
     if (acik) return; acik = true;
     var t = taslakAl(), adim = 0, gorunum = 'sade';
+    /* Ana oturum (kapı 286, üçüncü tur). İki türlü sınavda (YDS: kâğıt sınav ve bilgisayarda yapılan e-YDS) en yakın tarih çoğu zaman e-YDS'dir; sınav sayfası ise kâğıt sınavı sayar.
+       Bu kurulumda SEÇİLEN sınavda, kişi tarih seçmediyse geri sayım kâğıt sınavın sıradaki tarihine kurulur: bildik alana (profil.sinavTarihi) o tarih yazılır, kişinin
+       “Ayarla › Sınav tarihi”nde kendi seçeceği yolun aynısıdır. Yeni alan yok, kayıt biçimi aynı. Sınavı kurulum açılmadan önce seçilmiş masaya (ilkProg) dokunulmaz;
+       kişi “Sıradaki resmî tarihi say”ı seçerse bir daha önerilmez (sınav başına bir kez). */
+    var ilkProg = t.program || null, onProg = null;
+    function anaTarihOner() {
+      if (!t.program || onProg === t.program) return;
+      onProg = t.program;
+      if (t.program === ilkProg || t.sinavTarihi || !CM.sinav.turTarihleri) return;
+      var ana = CM.sinav.turTarihleri(t).filter(function (x) { return x.ana; })[0];
+      if (ana && !ana.sayilan) t.sinavTarihi = ana.tarih;
+    }
     var govde = el('div', { class: 'rehber-govde' }), noktalar = el('div', { class: 'rehber-adim', 'aria-hidden': 'true' });
     var geri = ui.dugme('Geri', { tur: 'ikinci', tikla: function () { git(adim - 1); } });
     var ileri = ui.dugme('Devam', { tur: 'ana', tikla: function () {
@@ -406,12 +418,27 @@
         }), { ipucu: 'İstersen boş bırak; doğum tarihi sormayız.' }),
         not);
     }
+    /* Özetteki tarih: günün HANGİ oturuma ait olduğu her zaman yazar (oturumun resmî adı; kendi girilen tarihte “Kendi girdiğin tarih”).
+       İki türlü sınavda (YDS) sayılan oturum ile öbür türün sıradaki tarihi yan yana, adları ve günleriyle durur. */
+    function kalan(gun) { return gun === 0 ? 'bugün' : gun + '\u00a0gün\u00a0kaldı'; }   // bölünmez boşluk: “87 gün” satır sonunda ikiye ayrılmaz
+    function tarihOzeti(st) {
+      if (!st.tarih) return el('p', { class: 'ikincil' }, 'Sınav tarihi yok. Tarih açıklanınca sayaç başlar.');
+      var ad = st.elle || !st.ad ? 'Kendi girdiğin tarih' : st.ad, gunYazi = T.trTarih(st.tarih, { yil: true, gun: true });
+      var diger = CM.sinav.turTarihleri ? CM.sinav.turTarihleri(t).filter(function (x) { return !x.sayilan; }) : [];
+      if (!diger.length) return el('p', { class: 'ikincil' }, ad + ' · ' + gunYazi + ' · ' + kalan(st.gun));
+      function kutu(et, a, g, k, sayilan) { return el('p', { class: 'ig-tur' + (sayilan ? ' ig-tur-sayilan' : '') }, el('span', { class: 'ig-tur-et' }, et), el('b', a), el('span', g), el('span', k)); }
+      return el('div', { class: 'yigin sik' },
+        el('div', { class: 'ig-turler', role: 'group', 'aria-label': 'Sınav tarihleri' },
+          kutu('Geri sayım', ad, gunYazi, kalan(st.gun), true),
+          diger.map(function (x) { return kutu('Diğer tarih', x.ad, T.trTarih(x.tarih, { yil: true, gun: true }), kalan(x.gun), false); })),
+        el('p', { class: 'ikincil' }, 'Hangisine göre sayılacağını aşağıdaki “Ayarla”dan seçersin.'));
+    }
     function ozetSatirlari(kap) {
       ui.bosalt(kap);
       var p = CM.sinav.program(t.program), akt = p ? CM.sinav.aktif(t) : null, st = CM.sinav.siradakiTarih(t);
       kap.appendChild(el('div', { class: 'yigin sik' },
         el('p', el('b', p ? (p.kisaAd || p.ad) + (akt && akt.alan ? ' · ' + akt.alan.ad : '') : 'Sınav seçilmedi'), p && akt ? ' · ' + akt.dersler.length + ' ders' : ''),
-        el('p', { class: 'ikincil' }, st.tarih ? T.trTarih(st.tarih, { yil: true, gun: true }) + ' · ' + st.gun + ' gün kaldı' : 'Sınav tarihi yok. Tarih açıklanınca sayaç başlar.'),
+        tarihOzeti(st),
         el('p', { class: 'ikincil' }, 'Günde ' + T.dkYaz(t.gunlukHedefDk || varsayilanHedef(t.program)) + ', haftada ' + (t.haftaHedefGun || 5) + ' gün')));
     }
     var sinavHal = {};   // KPSS sayfasından gelen kişi “Başka bir sınav seç” dedi mi? Adımlar arasında (Devam, Geri) korunur
@@ -426,6 +453,7 @@
       function () {
         var ad = (CM.veri.kisi && CM.veri.kisi.aktif() ? CM.veri.kisi.aktif().ad : '') || t.takmaAd;
         var ozet = el('div', { class: 'kart' });
+        anaTarihOner();
         ozetSatirlari(ozet);
         function degisti() { ozetSatirlari(ozet); }
         if (!(t.gunlukHedefDk >= 15)) t.gunlukHedefDk = varsayilanHedef(t.program);
@@ -462,6 +490,7 @@
     }
     function bitir(bes) {
       if (CM.rol && CM.rol.sinavIstek) CM.rol.sinavIstek.sil();   // sınav sayfasından gelen seçim bir kez kullanılır (w063)
+      anaTarihOner();   // “Şimdilik geç” ile ikinci adım görülmeden biterse de aynı kural
       kaydet(t).then(function () {
         // Bugün ekranının görünümü: bir kez yazılır (seçilmediyse sade); ayarlar.bugunKarar kabuk.js'in kararıyla aynı alan.
         return CM.veri.degistir('ayarlar', function (a) { a.bugunKarar = 1; a.bugunSecim = 1; a.bugunTumu = gorunum === 'tum'; delete a.bugunEski; }, {});
