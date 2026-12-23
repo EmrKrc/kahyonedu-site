@@ -1551,14 +1551,18 @@
       return P.kodla(a);
     });
   }
+  /* Fişin yazısı üç paragraftır: başlık · (kitap, süre, son gün tek satırda) · iki sabit cümle. Küçük fişte yer dardır: paragraf sayısı az tutulur ki
+     "Yapmak senin isteğine bağlıdır." her fişte görünsün (kutu sabit yükseklikte değildir, yazı kesilmez: css/ogretmen.css). */
   function fisSatirlari(s, od) {
     var L = [ogrenciEk(od), od.sonTarih ? 'Son gün: ' + T.trTarih(od.sonTarih, { gun: true }) : ''].filter(Boolean);
-    return { baslik: ogrenciCumle(s, od).replace(/^(?!Ek çalışma)/, 'Ek çalışma: '), ara: L, okut: 'Evde, masanın olduğu cihazla okut. Masadayım’da açılır.', istek: 'Yapmak senin isteğine bağlıdır.' };
+    return { baslik: ogrenciCumle(s, od).replace(/^(?!Ek çalışma)/, 'Ek çalışma: '), ara: L.join(' · '), okut: 'Evde, masanın olduğu cihazla okut. Masadayım’da açılır.', istek: 'Yapmak senin isteğine bağlıdır.' };
   }
+  /* Sıra: başlık (tam genişlik) → karekod → kalan yazı. Küçük fişte karekod sağa yaslanır, yazı yanından akar ve altında tam genişlikte sürer. */
   function fisOge(m, bag) {
     return el('div', { class: 'ogr-fis' },
-      el('div', { class: 'ogr-fis-yazi' }, el('p', { class: 'ogr-fis-baslik' }, m.baslik), m.ara.map(function (x) { return el('p', x); }), el('p', m.okut), el('p', m.istek)),
-      el('div', { class: 'ogr-fis-qr' }, qrOge(bag, 'Ek çalışma karekodu')));
+      el('p', { class: 'ogr-fis-baslik' }, m.baslik),
+      el('div', { class: 'ogr-fis-qr' }, qrOge(bag, 'Ek çalışma karekodu')),
+      m.ara ? el('p', m.ara) : null, el('p', m.okut + ' ' + m.istek));
   }
   /* bicim: 'kucuk' (A4'e 8 fiş; kesilip dağıtılır) | 'buyuk' (tek sayfa; panoya asılır ya da elden verilir). Kâğıda yalnız fişler çıkar. Promise<bool> */
   function fisYazdir(s, od, bicim) {
@@ -2216,5 +2220,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla); else basla();
 
   // Deneme sayfaları için saf yardımcılar (ekrana bir şey çizmez).
-  CM.ogretmen = { _ciz: function () { ciz(); }, tumunuSil: tumunuSil, yenile: function () { window.location.hash = '#/'; ciz(); }, _kodlariAyikla: kodlariAyikla, _ozetIsle: ozetIsle, _sinyal: sinyal, _odevDurum: odevDurum, _temizSiniflar: temizSiniflar, _yedekBirlestir: yedekBirlestir, _geriYukle: geriYukle, _yedekAl: yedekAl, _odevDuyuru: odevDuyuru, _cogunluk: cogunluk, _dnmTemiz: dnmTemiz, _dnmMetni: dnmMetni, _dnmTirnakli: dnmTirnakli, _dnmBirlesim: dnmBirlesim, _dnmGeriCikar: dnmGeriCikar, _dnmAcik: dnmAcik, _yonelme: yonelme, _sayiEki: sayiEki, _yonerge: yonergeMetni, _hatirlatma: HATIRLATMA };
+  CM.ogretmen = { _ciz: function () { ciz(); }, tumunuSil: tumunuSil, yenile: function () { window.location.hash = '#/'; ciz(); }, _kodlariAyikla: kodlariAyikla, _ozetIsle: ozetIsle, _sinyal: sinyal, _odevDurum: odevDurum, _temizSiniflar: temizSiniflar, _yedekBirlestir: yedekBirlestir, _geriYukle: geriYukle, _yedekAl: yedekAl, _odevDuyuru: odevDuyuru, _cogunluk: cogunluk, _fisSatirlari: fisSatirlari, _dnmTemiz: dnmTemiz, _dnmMetni: dnmMetni, _dnmTirnakli: dnmTirnakli, _dnmBirlesim: dnmBirlesim, _dnmGeriCikar: dnmGeriCikar, _dnmAcik: dnmAcik, _yonelme: yonelme, _sayiEki: sayiEki, _yonerge: yonergeMetni, _hatirlatma: HATIRLATMA };
 })();

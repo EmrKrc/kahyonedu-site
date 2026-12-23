@@ -208,22 +208,26 @@ dialog.ogr-tam::backdrop{background:#fff}
   .ogr-baski .tablo{font-size:10pt}
   .ogr-baski .tablo th,.ogr-baski .tablo td{border:1px solid #666;color:#000;background:#fff;padding:4px 6px}
   .ogr-baski p{font-size:10pt}
-  /* ek çalışma fişi (P21): kâğıda yalnız fişler çıkar. Küçük: A4'e 2 × 4 fiş, kesme çizgili. Büyük: tek sayfa. Yazı kâğıtta en az 10,5 pt (14 px). */
+  /* ek çalışma fişi (P21): kâğıda yalnız fişler çıkar. Küçük: A4'e 2 × 4 fiş, kesme çizgili. Büyük: tek sayfa. Yazı kâğıtta en az 10,5 pt (14 px).
+     Küçük fişte başlık üstte tam genişliktedir; karekod sağa yaslıdır, kalan yazı yanından akar ve altında tam genişlikte sürer.
+     Kutu sabit yükseklikte DEĞİLDİR ve yazı gizlenmez: çok uzun yazıda fiş uzar (dördüncü sıra ikinci sayfaya geçer), hiçbir cümle kesilmez. */
+  @page ogrfis{size:A4 portrait;margin:10mm}
   body.ogr-fis-baskida > *:not(.ogr-fis-sayfa){display:none!important}
   body.ogr-fis-baskida{display:block;background:#fff;color:#000}
-  body.ogr-fis-baskida .ogr-fis-sayfa{display:grid;color:#000;background:#fff}
+  body.ogr-fis-baskida .ogr-fis-sayfa{display:grid;color:#000;background:#fff;page:ogrfis}
   .ogr-fis-kucuk{grid-template-columns:1fr 1fr}
-  .ogr-fis{display:grid;gap:3mm;align-items:center;border:1px dashed #000;color:#000;background:#fff;break-inside:avoid;page-break-inside:avoid;overflow:hidden}
-  .ogr-fis p{margin:0;font-size:10.5pt;line-height:1.3;color:#000;overflow-wrap:anywhere}
-  .ogr-fis-yazi{display:grid;gap:1.5mm;min-width:0}
+  .ogr-fis{border:1px dashed #000;color:#000;background:#fff;break-inside:avoid;page-break-inside:avoid}
+  .ogr-fis p{margin:0;font-size:10.5pt;line-height:1.25;color:#000;overflow-wrap:anywhere}
   .ogr-fis .ogr-fis-baslik{font-size:12pt;font-weight:700}
   .ogr-fis .ogr-qr{display:block;width:100%;height:auto;border-radius:0}
-  .ogr-fis-kucuk .ogr-fis{grid-template-columns:minmax(0,1fr) 36mm;height:62mm;padding:4mm}
-  .ogr-fis-buyuk .ogr-fis{grid-template-columns:1fr;justify-items:center;text-align:center;border:0;padding:0;gap:8mm}
+  .ogr-fis-kucuk .ogr-fis{display:flow-root;min-height:64mm;padding:3mm}
+  .ogr-fis-kucuk .ogr-fis p{margin-bottom:1mm}
+  .ogr-fis-kucuk .ogr-fis p:last-child{margin-bottom:0}
+  .ogr-fis-kucuk .ogr-fis-qr{float:right;width:33mm;margin:0 0 1mm 2mm}
+  .ogr-fis-buyuk .ogr-fis{display:grid;grid-template-columns:1fr;justify-items:center;text-align:center;border:0;padding:0;gap:6mm}
   .ogr-fis-buyuk .ogr-fis p{font-size:16pt}
   .ogr-fis-buyuk .ogr-fis .ogr-fis-baslik{font-size:24pt}
-  .ogr-fis-buyuk .ogr-fis-yazi{gap:4mm}
-  .ogr-fis-buyuk .ogr-fis-qr{width:110mm}
+  .ogr-fis-buyuk .ogr-fis-qr{width:110mm;order:1}
   /* karekod penceresindeki "Yazdır": kâğıda yalnız pencerenin içi çıkar, düğmeler basılmaz */
   body.ogr-qr-baskida > *:not(dialog.ogr-tam){display:none!important}
   body.ogr-qr-baskida{display:block;background:#fff;color:#000}
