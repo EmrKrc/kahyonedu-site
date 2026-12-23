@@ -442,7 +442,7 @@
       ayrinti.addEventListener('toggle', function () { if (ayrinti.open && !kuruldu) { kuruldu = true; ic.appendChild(ayrintiKur(i, d)); } });
     }
     var ayniKurum = (d.sinif === 'duzeltme' || d.sinif === 'iptal') ? durum.hepsi.filter(function (x) { return x.kurum === i.kurum && x.id !== i.id && x.tur !== 'düzeltme ilanı' && x.tur !== 'iptal ilanı'; }) : [];
-    return el('article', { class: 'il-kart' + (d.sinif ? ' il-s-' + d.sinif : '') + (izleniyor ? ' il-izlenen' : ''), 'aria-label': i.kurum + ', ' + i.baslik },
+    return el('article', { class: 'il-kart' + (d.sinif ? ' il-s-' + d.sinif : '') + (izleniyor ? ' il-izlenen' : ''), 'data-id': 'ilan-' + i.id, 'aria-label': i.kurum + ', ' + i.baslik },      // data-id: klavye odağı aynı ilanda kalır (kabuk.js · odak izi)
       el('div', { class: 'il-ust' },
         el('div', { class: 'il-rozetler' },
           s ? ui.rozet(s.ad, s.rozet) : null,

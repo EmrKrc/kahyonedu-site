@@ -76,6 +76,9 @@
 .tk-tekrar-eylem{display:flex;flex-wrap:wrap;gap:8px}
 .tk-tekrar-eylem .dugme.ana,.tk-tekrar-eylem .dugme.ikinci{flex:1 1 auto}
 .tk-takvim .cubuklar{gap:2px;height:150px}
+/* 14 günlük grafik dar kartta: gün sayıları birbirine yapışmasın diye birer atlanarak yazılır (ilk sütun bugün, hep yazılır). Yazı küçülmez. */
+.tk-takvim{container-type:inline-size}
+@container (max-width:319.98px){.tk-takvim .cubuk-sutun:nth-child(even) .cubuk-ad{visibility:hidden}}
 .tk-basamak{display:grid}
 .tk-basamak li{display:flex;justify-content:space-between;gap:12px;padding:8px 0}
 .tk-basamak li + li{border-top:1px solid var(--cizgi)}
@@ -96,8 +99,12 @@
   .tk-dyb-kutu{grid-template-columns:48px minmax(0,1fr) 48px;padding:8px;gap:6px}
   .tk-dyb-ad{grid-column:1/-1;text-align:center}
 }
+/* Çok dar kutu (320 px ekran): sütunların en küçük toplamı kartı aşmasın (4,25rem + 48 + 52 + 48 + aralık = 244 px). */
+@container (max-width:279.98px){.tk-dyb-kutu{grid-template-columns:minmax(4.25rem,1fr) 48px minmax(52px,5.5rem) 48px;gap:4px;padding:6px 6px 6px 8px}}
 .tk-ikili{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
 .tk-ikili .girdi{padding-left:10px;padding-right:8px}
+/* 360 px altı: tarih kutusuna yılın son rakamı sığmaz (tarayıcının takvim simgesi üstüne gelir); Süre ve Gün alt alta. */
+@media (max-width:359.98px){.tk-ikili{grid-template-columns:minmax(0,1fr)}}
 .tk-sure-ekle{padding:0}
 .tk-ozet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tk-ozet-kutu{display:grid;gap:2px;align-content:start;padding:12px 14px;border-radius:12px;background:var(--yuzey2);border:1px solid var(--cizgi);min-width:0}
@@ -142,6 +149,10 @@
 .tk-derece{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tk-derece .dugme{min-width:0;padding-inline:6px;white-space:normal;text-align:center;line-height:1.2}
 @media (max-width:480px){.tk-derece{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Yeniden çözme düğmeleri ("Yine yanlış", "Zor çözdüm", "Çözdüm", "Kolay çözdüm") uzun yazılıdır ve satırın tamamını kaplar. Kural ekran boyuna değil karta bağlıdır
+   (768'de kart yarım genişliktir, yazılar düğmeden taşıyordu): --esik'ten geniş satırda çarpım eksi çıkar, en küçük sütun dörtte bir olur (dörtlü sıra);
+   dar satırda çarpım çok büyür, sütun yarıya takılır (ikişerli iki sıra). Yarım piksel pay yuvarlama içindir. */
+.yigin > .tk-derece{--esik:26.5rem;grid-template-columns:repeat(auto-fit,minmax(clamp(25% - 6.5px,(var(--esik) - 100%)*999,50% - 4.5px),1fr))}
 .tk-durak{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
 .tk-durak li{display:grid;justify-items:center;gap:4px;text-align:center;padding:6px 2px;border-radius:10px;color:var(--yazi2);font-size:14px;min-width:0}
 .tk-durak-nokta{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--kenar);font-weight:700;font-size:14px;color:var(--yazi)}

@@ -89,9 +89,11 @@
   .od-liste li+li{border-top:1px solid var(--cizgi)}
   .od-oge-simge{grid-row:1;width:36px;height:36px;border-radius:10px}
   .od-oge-govde{gap:0}
-  .od-oge-metin{line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .od-oge-metin{line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}      /* üç satır: uzun sınav adında tarihin yılı kesilmesin */
   .od-oge-eylem{grid-column:3;font-size:0}
 }
+/* 1024-1179 px (yatay tablet): liste sütunu dardır, üç satır sınırı sınav tarihini kesiyordu ("…172 gü"). Bu aralıkta satır sınırı yok. */
+@media (min-width:1024px) and (max-width:1179.98px){.od-oge-metin{display:block;-webkit-line-clamp:unset;overflow:visible}}
 /* oda arkadaşının satırı: sahnenin altında tek kart */
 .od-liste.od-arkadas{gap:8px;grid-template-columns:minmax(0,1fr)}
 .od-liste.od-arkadas button.od-oge{border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey);padding:10px 14px}

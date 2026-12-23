@@ -402,10 +402,7 @@
     sag.appendChild(nasilCalisir(c));
 
     kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, sol, sag)));
-    if (seciliOge) setTimeout(function () {
-      var o = kap.querySelector('.tk-tekrar-oge.vurgu');
-      if (o) { try { o.scrollIntoView({ block: 'center' }); o.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
-    }, 0);
+    if (seciliOge) CM.ekran.goster('.tk-tekrar-oge.vurgu');      // başka ekrandan gelinen konu: görünür yere gelir, odak ona geçer (kabuk.js · tek kural)
   }
 
   CM.ekran.kaydet({ kod: 'tekrar', ad: 'Tekrar', simge: 'tekrar', sira: 70, grup: 'daha', ciz: ciz });

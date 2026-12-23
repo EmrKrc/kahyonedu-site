@@ -226,7 +226,7 @@
       try { nesne = JSON.parse(d.metin); s = V.dogrula(nesne);
         if (!s.yazilan.some(function (k) { return !V.baskasininMi(k); })) throw new Error('Bu dosyada öğrenci kaydı yok. Veli ya da öğretmen yedeği kendi ekranından yüklenir.'); }
       catch (e) { ui.pencere({ baslik: 'Yedek okunamadı', icerik: el('p', e instanceof SyntaxError ? 'Bu dosya bozuk ya da Masadayım yedeği değil.' : trIleti(e, 'Bu dosya Masadayım yedeği olmayabilir.')), eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return; }
-      var tarih = s.tarih && T.gecerli(s.tarih.slice(0, 10)) ? T.trTarih(s.tarih.slice(0, 10), { yil: true, gun: true }) : 'bilinmiyor';
+      var tarih = s.tarih && T.gecerli(T.yerelGun(s.tarih)) ? T.trTarih(T.yerelGun(s.tarih), { yil: true, gun: true }) : 'bilinmiyor';
       var satirlar = ozetSatirlari(nesne.veri), pa = V.kisi.aktif();
       if (Array.isArray(nesne.haric) && nesne.haric.indexOf('mektuplar') >= 0) satirlar.push('Mektuplar bu yedekte yok; bu cihazdakiler yerinde kalır.');
       var profilNot = !pa ? null : (typeof nesne.profilAd === 'string' && nesne.profilAd !== pa.ad
@@ -350,7 +350,7 @@
     return el('div', { class: 'kt-saglik', role: 'group', 'aria-label': 'Yedek sağlığı' }, s1, a2, a3);
   }
   function veriKart() {
-    var son = V.ic('sonYedek'), sonGun = typeof son === 'string' && T.gecerli(son.slice(0, 10)) ? son.slice(0, 10) : null;
+    var son = V.ic('sonYedek'), sonGun = typeof son === 'string' && T.gecerli(T.yerelGun(son)) ? T.yerelGun(son) : null;
     var boyut = 0; try { boyut = JSON.stringify(V.disaAktar({ kapsam: 'ogrenci' }).veri).length; } catch (e) { /* yok say */ }
     var sonuc = el('div', { id: 'yedekSonuc', 'aria-live': 'polite' });
     function denetle(dugme) {
@@ -481,7 +481,7 @@
     ag: 'Bağlandığı adresler',
     veri: function () {
       if (!V.kalici) return { metin: V.oncedenVar ? 'Kayıtların şu an açılamadı; sayfayı yenile' : 'Bu sekmede kayıtlar saklanmaz', uyari: true };
-      var son = V.ic('sonYedek'), g = typeof son === 'string' && T.gecerli(son.slice(0, 10)) ? son.slice(0, 10) : null;
+      var son = V.ic('sonYedek'), g = typeof son === 'string' && T.gecerli(T.yerelGun(son)) ? T.yerelGun(son) : null;
       return { metin: 'Son yedek: ' + (g ? T.goreli(g) : 'henüz yok'), uyari: !g || T.gunFark(T.bugun(), g) >= 14 };
     },
     koru: 'Şifre konmadı',

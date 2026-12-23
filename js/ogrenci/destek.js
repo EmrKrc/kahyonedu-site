@@ -246,7 +246,7 @@
   function nedenKart() {
     var p = profil(), d = destek();
     if (!p.kurulum || nedenAl() || d.nedenSoruldu) return null;
-    var kur = String(p.kurulum).slice(0, 10), bugun = T.bugun();
+    var kur = T.yerelGun(p.kurulum), bugun = T.bugun();
     if (!T.gecerli(kur) || T.gunFark(bugun, kur) > 7) return null;
     if (!Object.keys(V.al('gunler', {}) || {}).length) return null;      // önce bir kayıt olsun
     return el('section', { class: 'kart sakin gd-neden-kart', 'aria-label': 'Neden başladın' },

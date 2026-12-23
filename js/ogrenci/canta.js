@@ -199,7 +199,7 @@
       return yaz({ gun: s.gun, ogeler: s.ogeler, bitti: bitti, ses: id || null });
     }).then(function () {
       if (eski && eski.ses && eski.ses !== id) V.foto.sil(eski.ses);
-      secim = null; CM.ekran.yenile(); window.scrollTo(0, 0);
+      secim = null; CM.ekran.yenile(); CM.ekran.basa();
     });
   }
   function ciz(kap) {

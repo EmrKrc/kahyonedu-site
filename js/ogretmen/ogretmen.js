@@ -1848,7 +1848,7 @@
             el('div', { class: 'sira' }, od.sonTarih ? ui.rozet('son gün ' + T.trTarih(od.sonTarih), od.sonTarih < T.bugun() ? '' : 'mavi') : ui.rozet('son gün yok'),
               ui.rozet(c.bitti.length + ' bitti', 'iyi'), ui.rozet(c.surer.length + ' sürüyor', c.surer.length ? 'sari' : ''), c.takildi.length ? ui.rozet(c.takildi.length + ' takıldı') : null, ui.rozet(c.yok.length + ' bilgi yok'),
               ui.rozet(od.alicilar ? c.n + ' öğrenciye' : 'sınıfın tümüne'),
-              od.duzeltme ? ikincil('düzeltildi: ' + T.trTarih(od.duzeltme.slice(0, 10))) : null))),
+              od.duzeltme ? ikincil('düzeltildi: ' + T.trTarih(T.yerelGun(od.duzeltme))) : null))),
           alicilar(s, od).length ? el('ul', { class: 'ogr-odev-ogr', 'aria-label': od.baslik + ': öğrenci durumları' }, alicilar(s, od).map(function (o) { return el('li', el('span', { class: 'ogr-odev-ogr-ad' }, gorunenAd(o)), odevRozet(odevDurum(o, od), true)); })) : el('p', { class: 'ikincil ogr-odev-bos' }, 'Bu sınıfta henüz öğrenci yok.'),
           el('div', { class: 'dugmeler' },
             ui.dugme('Bağlantı ve karekod', { simge: 'baglanti', sinif: 'kucuk', tikla: function () { odevPaylas(s, od); } }),
@@ -2025,7 +2025,7 @@
       var gelenDnm = dnmTemizListe(gEk && typeof gEk === 'object' && Array.isArray(gEk.denemeler) ? gEk.denemeler.slice(-200) : []);
       if (!temiz.length && !sbl.length && !gelenDnm.length) { ui.bildir('Bu yedekte sınıf bilgisi yok. Öğrenci masasının ya da velinin yedeği olabilir; o dosya kendi ekranından yüklenir.', { tur: 'uyari', sure: 0 }); return; }
       var ogr = topla(temiz.map(function (s) { return s.ogrenciler.length; })), var_ = liste().length;
-      var gun = typeof n.tarih === 'string' && T.gecerli(n.tarih.slice(0, 10)) ? T.trTarih(n.tarih.slice(0, 10), { yil: true }) : '';
+      var gun = typeof n.tarih === 'string' && T.gecerli(T.yerelGun(n.tarih)) ? T.trTarih(T.yerelGun(n.tarih), { yil: true }) : '';
       ui.onayla({ siz: true, baslik: 'Yedek geri yüklensin mi?', evet: 'Geri yükle', hayir: 'Vazgeç',
         metin: 'Yedekte ' + temiz.length + ' sınıf ve ' + ogr + ' öğrenci' + (gelenDnm.length ? ', ' + gelenDnm.length + ' ders denemesi' : '') + ' var' + (gun ? ' (' + gun + ' tarihli)' : '') + '.' +
           (var_ ? ' Bu cihazdaki sınıflarla birleştirilir; hiçbir kaydınız silinmez.' : '') }).then(function (evet) {

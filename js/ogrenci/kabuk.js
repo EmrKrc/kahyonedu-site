@@ -71,7 +71,17 @@
     }
     return { ust: ust, kalan: kalan, gecici: gecici, sab: sab };
   }
-  function sabitle(kod, ac, odakKod) {
+  /* Seçiciye uyan ve EKRANDA GÖRÜNEN ilk öğeye odak verir. Aynı düğmenin bir eşi sol menüde, bir eşi Daha'da durur; dar ekranda sol menü gizlidir
+     ve gizli öğe odak alamaz: belgedeki ilk eşe verilen odak kaybolurdu. Seçicideki sıra önceliktir. */
+  function gorunenOdak(secici) {
+    var i, j, L, P = String(secici).split(',');
+    for (i = 0; i < P.length; i++) {
+      try { L = document.querySelectorAll(P[i]); } catch (x) { L = []; }
+      for (j = 0; j < L.length; j++) if (L[j].getClientRects().length) { try { L[j].focus({ preventScroll: true }); } catch (x) { /* yok say */ } return L[j]; }
+    }
+    return null;
+  }
+  function sabitle(kod, ac, odakKod, yer) {
     return CM.veri.degistir('ayarlar', function (a) {
       var L = (Array.isArray(a.menuSabit) ? a.menuSabit : []).filter(function (x) { return x !== kod; });
       if (ac) L.push(kod);
@@ -79,22 +89,23 @@
     }, {}).then(function () {
       sonImza = null; menuCiz();
       if (aktifKod === 'daha') ciz(true);
-      var h = odakKod === 'tum' ? document.querySelector('.yan-tum, .daha-tum') : document.querySelector('#yanMenu a[href="#/' + kod + '"], #ekranKap a[href="#/' + kod + '"]');
-      if (h) { try { h.focus({ preventScroll: true }); } catch (x) { /* yok say */ } }
+      /* Sol menüde basıldıysa odak oradaki öğeye (sabitlenen ekranın bağlantısı ya da "Tüm ekranlar") gider.
+         Daha'da basıldıysa ekran yeniden çizilince odak listede sıradaki kutuya geçer (oturt): kişi art arda sabitleyebilir, sayfa başa atmaz. */
+      if (yer !== 'daha') gorunenOdak(odakKod === 'tum' ? '.yan-tum, .daha-tum' : '#yanMenu a[href="#/' + kod + '"], #ekranKap a[href="#/' + kod + '"]');
       ui.bildir(ac ? ekranlar[kod].ad + ' menüye sabitlendi.' : ekranlar[kod].ad + ' menüden kaldırıldı.');
     });
   }
   function sabitDugme(e, sabitli, sinif) {
     return el('button', {
       type: 'button', class: sinif, 'aria-label': e.ad + (sabitli ? ': menüden kaldır' : ': menüye sabitle'), title: sabitli ? 'Menüden kaldır' : 'Menüye sabitle',
-      onclick: function (ev) { ev.preventDefault(); ev.stopPropagation(); sabitle(e.kod, !sabitli, sabitli ? 'tum' : null); }
+      onclick: function (ev) { ev.preventDefault(); ev.stopPropagation(); sabitle(e.kod, !sabitli, sabitli ? 'tum' : null, sinif === 'daha-sabit' ? 'daha' : 'yan'); }
     }, ui.simge(sabitli ? 'carpi' : 'arti', { boyut: 18 }), sinif === 'daha-sabit' ? el('span', sabitli ? 'Kaldır' : 'Sabitle') : null);
   }
   function tumDugme(sinif, adet) {
     var acik = tumAcik();
     return el('button', {
       type: 'button', class: sinif, 'aria-expanded': acik ? 'true' : 'false', 'aria-controls': sinif === 'yan-oge yan-tum' ? 'yanTum' : 'dahaTum',
-      onclick: function () { CM.veri.hizli.koy('menuAcik', !tumAcik()); sonImza = null; menuCiz(); if (aktifKod === 'daha') ciz(true); var h = document.querySelector('.yan-tum, .daha-tum'); if (h) { try { h.focus({ preventScroll: true }); } catch (x) { /* yok say */ } } }
+      onclick: function () { CM.veri.hizli.koy('menuAcik', !tumAcik()); sonImza = null; menuCiz(); if (aktifKod === 'daha') ciz(true); gorunenOdak(/daha-tum/.test(sinif) ? '.daha-tum, .yan-tum' : '.yan-tum, .daha-tum'); }      // odak basılan düğmenin kendi eşinde kalır
     }, ui.simge('liste', { boyut: 20 }), el('span', 'Tüm ekranlar' + (adet ? ' (' + adet + ')' : '')));
   }
 
@@ -212,7 +223,24 @@
   var DAHA_HARF = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' };
   function dahaNorm(m) { return String(m || '').toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, function (h) { return DAHA_HARF[h]; }).replace(/\s+/g, ' ').trim(); }
   /* Ekranın adında geçmeyen ama aranırken yazılan sözler (üstteki "Velime / Öğretmenime paylaş" kutusu). */
-  var DAHA_EK = { paylas: 'Velime Öğretmenime paylaş veli öğretmen özet' };
+  var DAHA_EK = { paylas: 'Velime Öğretmenime paylaş veli öğretmen özet',
+    /* Günlük sözle arayan da bulsun: aranan şey bir ekranın adı değil, o ekranın içindeki iştir. */
+    ayarlar: 'yedek yedekle geri yükle tema karanlık koyu açık renk görünüm yazı boyutu bildirim şifre cihaz cihazlarım eşitleme profil',
+    test: 'yanlış yanlış defteri net soru doğru', deneme: 'net', odak: 'sayaç süre kronometre zamanlayıcı mola', bugun: 'sayaç günlük hedef',
+    hedef: 'puan net', analiz: 'grafik', tekrar: 'unutma', takvim: 'sınav tarihi başvuru', kaynak: 'kitap soru bankası', notlar: 'not',
+    plan: 'program', karne: 'rapor', destek: 'moral stres', rozet: 'ödül', odam: 'oda eşya hediye', video: 'ders videosu' };
+  /* Bulunanların sırası (Enter ilkini açar): adı aranan sözün kendisi olan ekran · adında ayrı bir sözcük olarak geçen · adı onunla başlayan · adının içinde geçen ·
+     yalnız ek sözlerinde (DAHA_EK) geçen. Eşitlikte, sözü ek sözlerinde tam sözcük olarak taşıyan öne geçer ("oda": Odam, Odak modu'ndan önce); sonra menü sırası. */
+  function dahaBul(L, q) {
+    function sozcuk(m) { return (' ' + m.replace(/[^a-z0-9]+/g, ' ') + ' ').indexOf(' ' + q + ' ') >= 0; }
+    function puan(e) {
+      var adlar = [dahaNorm(e.ad), dahaNorm(e.kisaAd)], ek = dahaNorm(DAHA_EK[e.kod]);
+      function biri(f) { return adlar.some(f); }
+      var p = biri(function (a) { return a === q; }) ? 0 : biri(sozcuk) ? 1 : biri(function (a) { return a.indexOf(q) === 0; }) ? 2 : biri(function (a) { return a.indexOf(q) >= 0; }) ? 3 : ek.indexOf(q) >= 0 ? 4 : 9;
+      return p * 2 + (sozcuk(ek) ? 0 : 1);
+    }
+    return L.map(function (e, i) { return { e: e, p: puan(e), i: i }; }).filter(function (x) { return x.p < 18; }).sort(function (a, b) { return a.p - b.p || a.i - b.i; }).map(function (x) { return x.e; });
+  }
   function dahaSay() { var o = CM.veri && CM.veri.hizli ? CM.veri.hizli.al('dahaSay', null) : null; return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
   /* "Zor günler için" kaç kez açıldığıyla öne çıkmaz: telefonu eline alan kişi Daha'yı açınca bu ekranın sık açıldığını görmesin. Kişi kendisi sabitlerse üstte durur. */
   function sayilmaz(kod) { return kod === 'destek' || kod === 'paylas'; }
@@ -240,12 +268,14 @@
       var say = dahaSay(), cok = kalan.filter(function (e) { return !sayilmaz(e.kod) && say[e.kod] >= COK_ESIK; }).sort(function (a, b) { return say[b.kod] - say[a.kod]; }).slice(0, 4);
       var paylasVar = !!ekranlar.paylas && !ekranlar.paylas.gizli;
       var ara = ui.girdi({ tur: 'search', yer: 'Ekran ara', 'aria-label': 'Ekran ara', autocomplete: 'off', deger: dahaAra }), govde = el('div', { class: 'daha-govde' });
+      var bulunan = [];
       var doldur = function () {
         var q = dahaNorm(dahaAra);
-        ui.bosalt(govde);
+        ui.bosalt(govde); bulunan = [];
         if (q) {
           // Bütün görünür ekranlarda aranır: alt çubuktakiler (Bugün, Konular, Testler, Denemeler) de bulunur.
-          var B = sirali().filter(function (e) { return e.kod !== 'daha' && dahaNorm(e.ad + ' ' + (e.kisaAd || '') + ' ' + (DAHA_EK[e.kod] || '')).indexOf(q) >= 0; });
+          var B = dahaBul(sirali().filter(function (e) { return e.kod !== 'daha'; }), q);
+          bulunan = B;
           govde.appendChild(el('section', { class: 'daha-bolum', 'aria-label': 'Bulunan ekranlar', 'aria-live': 'polite' },
             B.length ? el('div', { class: 'daha-izgara' }, B.map(function (e) { return e.kod === 'paylas' ? dahaHucre({ kod: e.kod, simge: e.simge, ad: 'Velime / Öğretmenime paylaş' }) : dahaHucre(e); })) : el('p', { class: 'ikincil' }, 'Bu adla bir ekran yok. Başka bir sözcük dene.')));
           return;
@@ -271,6 +301,8 @@
         }
       };
       ara.addEventListener('input', function () { dahaAra = ara.value; doldur(); });
+      // Enter: bulunan ilk ekran açılır (tek sonuç için Tab'la kutuya inmek gerekmez).
+      ara.addEventListener('keydown', function (ev) { if (ev.key !== 'Enter' || ev.isComposing || !bulunan.length) return; ev.preventDefault(); if (bulunan[0].eylem) bulunan[0].eylem(); else CM.ekran.git(bulunan[0].kod); });
       k.appendChild(el('div', { class: 'daha-bolum daha-ara' }, ara));
       doldur();
       k.appendChild(govde);
@@ -318,6 +350,142 @@
     [].forEach.call(kok.querySelectorAll('details:not(.ack)'), function (d) { var i = kalan.indexOf(ozetMetni(d)); if (i >= 0) { d.open = true; kalan.splice(i, 1); } });
   }
   CM.acikBolum = { al: acikOzetler, geriAc: acikGeriAc };
+  /* ---------- klavye odağı ve kaydırma: TEK KURAL ----------
+     (1) Bir düğmeye basınca sayfa yerinden oynamaz. Tek istisna: odağın verildiği öğe görünmüyorsa (üst çubuk ya da örnek şeridi ile alt menü
+         arasında değilse) en az kaydırmayla görünür olur; yeni yer korunanKonum'dur (goster).
+     (2) Ekran (bütünü ya da bir parçası) yeniden çizilince odaktaki öğe silinir ve odak sayfanın başına (BODY) düşer. Odak şu sırayla geri verilir (odakSec):
+         ekranın açıkça verdiği hedef (kendi focus() çağrısı ya da CM.ekran.goster) · AYNI kaydın aynı düğmesi (iz, kaydın kimliğini taşır: [data-id]) ·
+         aynı yerde duran eşi (adı değişen düğme) · sekme sırasında ardından ve önünden gelenler (aynı kart, aynı liste) · ekran başlığı.
+         Basılan düğmenin yerinden bir ekran boyundan uzaktaki öğeye asla gidilmez.
+     (3) Ekran bilerek bir yere götürüyorsa (Konular "Devam et", testin başı ve sonu) CM.ekran.goster / CM.ekran.basa kullanır; kabuk bunu geri almaz.
+     İz, odak ekrana her girdiğinde ve düğmeye her basıldığında alınır (odakIzle). Ekran içeriği değişince tek yerde bakılır (oturt). */
+  var korunanKonum = 0, sonIz = null, sonBasis = 0, istek = null, oturtBekliyor = false;
+  var ODAK_SEC = 'a[href], button, input, select, textarea, summary, [tabindex]';
+  function odakListe() {
+    return [].filter.call(kap ? kap.querySelectorAll(ODAK_SEC) : [], function (x) { return !x.disabled && x.type !== 'hidden' && x.getClientRects().length > 0; });
+  }
+  function kayitKimlik(x) { var k = x.closest ? x.closest('[data-id]') : null; return k && kap.contains(k) ? k.getAttribute('data-id') : null; }
+  function odakImza(x) {
+    return x.id ? '#' + x.id : x.tagName + '|' + (x.getAttribute('href') || '') + '|' + (x.getAttribute('data-bt') || '') + '|' + (kayitKimlik(x) || '') + '|' + String(x.getAttribute('aria-label') || x.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  }
+  function belgeYeri(x) { var r = x.getBoundingClientRect(); return { x: r.left, y: r.top + window.scrollY }; }
+  function odakAl() {
+    var a = document.activeElement;
+    if (!kap || !a || a === document.body || !kap.contains(a)) return null;
+    var L = odakListe(), i = L.indexOf(a), say = {};
+    if (i < 0) return { kendi: null, sonra: [], once: [] };
+    var izler = L.map(function (x) { var m = odakImza(x), n = say[m] || 0; say[m] = n + 1; return [m, n]; });
+    var kayit = kayitKimlik(a), yer = belgeYeri(a);
+    return { kendi: izler[i], sonra: izler.slice(i + 1, i + 13), once: izler.slice(Math.max(0, i - 6), i).reverse(), etiket: a.tagName, x: yer.x, y: yer.y,
+      kayit: kayit, sira: kayit == null ? 0 : L.filter(function (x) { return kayitKimlik(x) === kayit; }).indexOf(a) };
+  }
+  /* Görünür aralık: üstte yapışık duranların (üst çubuk, örnek şeridi) altı ile alt menünün üstü. seritli: açık duran bildirim şeridi de sayılır
+     (yalnız ekran isterse: bitiş kutusunun başlığı şeridin arkasında kalmasın). */
+  function aralik(seritli) {
+    var ust = 0, alt = window.innerHeight;
+    [baslikEl && baslikEl.parentNode, document.getElementById('ornekSerit')].forEach(function (x) {
+      if (!x || !x.getClientRects().length || !/sticky|fixed/.test(window.getComputedStyle(x).position)) return;
+      var r = x.getBoundingClientRect(); if (r.top < 4 && r.bottom < window.innerHeight / 2) ust = Math.max(ust, r.bottom);
+    });
+    [altEl, seritli ? document.querySelector('body > #cmSerit > .serit') : null].forEach(function (x) {
+      if (!x || !x.getClientRects().length) return;
+      var r = x.getBoundingClientRect(); if (r.top > window.innerHeight / 2 && r.top < alt && /fixed/.test(window.getComputedStyle(x.id === 'altCubuk' ? x : x.parentNode).position)) alt = r.top;
+    });
+    return { ust: ust, alt: alt };
+  }
+  var kayBekliyor = false;   // ekran değişiminde kaydırma bir kare sonra yapılır (CM.kay): o karede yeni yer yazılırsa bekleyen kaydırma da ona çevrilir
+  function konumKoy(y) {
+    window.scrollTo(0, Math.max(0, Math.round(y))); korunanKonum = window.scrollY;
+    if (kayBekliyor && CM.kay) CM.kay(korunanKonum, false);
+  }
+  /* Tek ortak işlev: öğe görünür aralıkta değilse en az kaydırmayla oraya getirilir ve yeni yer korunur. yer:'bas' → öğe aralığın başına alınır. */
+  function gosterSimdi(o, s) {
+    s = s || {};
+    if (!o || !o.getBoundingClientRect || !document.contains(o) || !o.getClientRects().length) return false;
+    if (s.odak !== false && document.activeElement !== o && o.focus) { try { o.focus({ preventScroll: true }); } catch (x) { /* yok say */ } }
+    if (!kap || !kap.contains(o)) return true;                       // üst çubuk, menü, katman: sayfayla birlikte kaymaz
+    var r = o.getBoundingClientRect(), A = aralik(s.serit), pay = 8, dy = 0;
+    if (s.yer === 'bas') dy = r.top - A.ust - pay;
+    else if (r.height > A.alt - A.ust - 2 * pay) { if (r.top > A.alt - 60 || r.bottom < A.ust + 60) dy = r.top - A.ust - pay; }   // aralıktan büyük öğe: başı görünsün
+    else if (r.top < A.ust - 1) dy = r.top - A.ust - pay;
+    else if (r.bottom > A.alt + 1) dy = r.bottom - A.alt + pay;
+    konumKoy(window.scrollY + (Math.abs(dy) > 1 ? dy : 0));
+    return true;
+  }
+  /* Ekranlar için: CM.ekran.goster(öğe | seçici | işlev, {yer:'bas', odak:false, yakin:true}). Çizim sürerken ya da başka ekrana geçerken de çağrılabilir:
+     öğe sayfaya girince uygulanır (en çok 4 sn beklenir). yakin:true → "basılan düğmenin yerine odak ver" isteğidir, bilerek götürme değildir:
+     öğe bir ekran boyundan uzaktaysa oraya gidilmez, odak genel kurala göre verilir. */
+  function goster(o, s) {
+    istek = { o: o, s: s || {}, t: Date.now() };
+    oturtIste();
+  }
+  function uzak(q) { return !!sonIz && sonIz.y != null && Math.abs(belgeYeri(q).y - sonIz.y) > window.innerHeight; }
+  function basa() { if (kap) { clearTimeout(boyZaman); kap.style.minHeight = ''; } konumKoy(0); }
+  function katmanAcik() { return ui.pencereAcik() || document.body.classList.contains('odak-acik'); }
+  function odakSec(iz) {
+    var L = odakListe(), harita = {}, h = null, i, x, aday, H = window.innerHeight;
+    function yakin(q) { return iz.y == null || Math.abs(belgeYeri(q).y - iz.y) <= H; }
+    L.forEach(function (q) { var m = odakImza(q); (harita[m] = harita[m] || []).push(q); });
+    if (iz.kendi) h = (harita[iz.kendi[0]] || [])[iz.kendi[1]] || null;                                   // aynı kaydın aynı düğmesi
+    if (!h && iz.kayit != null) { x = L.filter(function (q) { return kayitKimlik(q) === iz.kayit; }); h = x[Math.min(iz.sira, x.length - 1)] || null; }   // kayıt duruyor, düğmenin adı değişti
+    if (h && !yakin(h)) h = null;
+    if (!h && iz.kendi && iz.kayit == null) {                                                              // aynı yerde duran eşi (adı değişen düğme)
+      for (i = 0; i < L.length && !h; i++) { x = belgeYeri(L[i]); if (L[i].tagName === iz.etiket && Math.abs(x.y - iz.y) < 4 && Math.abs(x.x - iz.x) < 4) h = L[i]; }
+    }
+    aday = (iz.sonra || []).concat(iz.once || []);
+    for (i = 0; i < aday.length && !h; i++) { x = (harita[aday[i][0]] || [])[aday[i][1]] || null; if (x && yakin(x)) h = x; }   // aynı kartın, aynı listenin sıradaki öğesi
+    return h || baslikEl;
+  }
+  /* Katman, pencere ya da şerit kapanınca: odak ize göre geri verilir (ekran o arada baştan çizilmiş olsa da). Ekran odağı kendisi verdiyse dokunulmaz. */
+  function odakVer(iz) {
+    if (!iz || !kap) return null;
+    if (!odakDustu()) return document.activeElement;
+    var h = odakSec(iz);
+    gosterSimdi(h, {});
+    return h;
+  }
+  /* Ekran içeriği değiştikten sonra, çizen kodun kendi satırları bitince bir kez çalışır. */
+  function oturt() {
+    oturtBekliyor = false;
+    var is = istek, a = document.activeElement, h = null, basti = Date.now() - sonBasis < 5000; istek = null;
+    if (is) {                                                             // ekranın açıkça verdiği hedef
+      try { h = typeof is.o === 'function' ? is.o() : typeof is.o === 'string' ? kap.querySelector(is.o) : is.o; } catch (x) { h = null; }
+      if (h && !(document.contains(h) && h.getClientRects().length)) h = null;
+      if (!h && Date.now() - is.t < 4000) istek = is;                     // öğe henüz sayfada değil (ekran değişiyor, dosya iniyor): içerik gelince yeniden bakılır
+      else if (h && !(is.s.yakin && uzak(h)) && gosterSimdi(h, katmanAcik() ? { odak: false, yer: is.s.yer } : is.s)) {
+        if (is.s.serit) CM.ekran.seritUstu(h);                            // şerit çizimden sonra çıkar: biraz sonra bir kez daha bakılır
+        return;
+      }
+    }
+    if (katmanAcik()) return;
+    if (!odakDustu()) {                                                   // ekran odağı kendisi verdi
+      if (!basti || !kap.contains(a)) return;
+      if (!uzak(a)) { gosterSimdi(a, { odak: false }); return; }
+    }
+    if (!sonIz) return;
+    h = odakSec(sonIz);
+    if (basti) gosterSimdi(h, {});                                        // kişi az önce bastı: odak görünür olur
+    else { try { h.focus({ preventScroll: true }); } catch (x) { /* yok say */ } }   // kendiliğinden çizim (eşitleme, sayaç): sayfa oynatılmaz
+  }
+  function oturtIste() { if (oturtBekliyor) return; oturtBekliyor = true; Promise.resolve().then(oturt); }
+  /* Odak düştü mü: öğe silindi (BODY) ya da gizlendi (tarayıcı gizlenen öğeden odağı biraz sonra, haber vermeden alır). */
+  function odakDustu() { var a = document.activeElement; return !a || a === document.body || !document.contains(a) || (kap.contains(a) && !a.getClientRects().length); }
+  function odakIzle() {
+    kap.addEventListener('focusin', function () { sonIz = odakAl(); });
+    function basildi(e) {
+      if (e.type === 'keydown') istek = null;                             // kişi yeni bir tuşa bastı: bekleyen eski istek artık uygulanmaz
+      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') { if (e.key === 'Tab') sonBasis = 0; return; }
+      var iz = odakAl(); if (iz) { sonIz = iz; sonBasis = Date.now(); }
+    }
+    document.addEventListener('keydown', basildi, true);
+    document.addEventListener('click', basildi, true);
+    document.addEventListener('pointerdown', function (e) { istek = null; if (!e.target || !e.target.closest || !e.target.closest(ODAK_SEC)) { sonIz = null; sonBasis = 0; } }, true);
+    /* Açılır bölüm açılıp kapanınca (içerik yer değiştirir) az önce basılan başlık ekranın dışında kalmasın. */
+    kap.addEventListener('toggle', function () {
+      setTimeout(function () { var a = document.activeElement; if (a && kap.contains(a) && Date.now() - sonBasis < 2000 && !katmanAcik()) gosterSimdi(a, { odak: false }); }, 0);
+    }, true);
+    if (window.MutationObserver) new MutationObserver(function () { if (istek || odakDustu()) oturtIste(); }).observe(kap, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  }
   function ciz(yeniden) {
     var a = adresCoz(), e = ekranlar[a.kod];
     if (a.kod === 'daha' && altListe().daha) e = { kod: 'daha', ad: 'Daha', ciz: dahaCiz };
@@ -329,7 +497,9 @@
     bekleyenParam = undefined;
     if (aktifKod && !yeniden) konum[aktifKod] = window.scrollY;
     var eskiKonum = yeniden ? window.scrollY : (ileriGidis ? 0 : (konum[e.kod] || 0));
-    ileriGidis = false; sonKonum = eskiKonum;
+    ileriGidis = false; sonKonum = korunanKonum = eskiKonum;
+    var odakIz = yeniden && e.kod === aktifKod ? odakAl() : null;      // yeniden çizimde klavye odağı yerinde kalsın (oturt)
+    if (odakIz) sonIz = odakIz; else if (!yeniden || e.kod !== aktifKod) sonIz = null;
     if (temizle) { try { temizle(); } catch (x) { console.error(x); } temizle = null; }
     /* Yeniden çizimde (ör. başka cihazdan güncelleme gelince) açık bölümler açık kalsın. */
     var acikBolum = yeniden && e.kod === aktifKod ? acikOzetler(kap) : null;
@@ -355,9 +525,10 @@
       kap.appendChild(ui.bos({ simge: 'uyari', baslik: 'Bu ekran açılamadı', metin: 'Sayfayı yenilemeyi dene. Kayıtların yerinde duruyor.', eylem: { ad: 'Sayfayı yenile', tikla: function () { window.location.reload(); } } }));
     }
     if (acikBolum && acikBolum.length) acikGeriAc(kap, acikBolum);
-    if (!yeniden && CM.kay) CM.kay(eskiKonum, false); else window.scrollTo(0, eskiKonum);
-    if (yeniden) requestAnimationFrame(function () { if (Math.abs(window.scrollY - eskiKonum) > 2) window.scrollTo(0, eskiKonum); });
+    if (!yeniden && CM.kay) { window.scrollTo(0, eskiKonum); CM.kay(eskiKonum, false); kayBekliyor = true; requestAnimationFrame(function () { kayBekliyor = false; }); } else window.scrollTo(0, eskiKonum);
+    if (yeniden) requestAnimationFrame(function () { if (Math.abs(window.scrollY - korunanKonum) > 2) window.scrollTo(0, korunanKonum); });
     if (!ilkCizim && !yeniden) { try { baslikEl.focus({ preventScroll: true }); } catch (x) { /* yok say */ } }
+    oturtIste();
     ilkCizim = false;
     CM.olay.yay('ekran', e.kod);
   }
@@ -385,6 +556,17 @@
     },
     /* Açık ekranı baştan çizer (kaydırma konumu korunur). */
     yenile: function () { if (basladi && aktifKod) ciz(true); },
+    /* Katman ya da pencere açılırken odağın izini alır, kapanınca geri verir (ekran o arada baştan çizilmiş olsa da). */
+    odakAl: odakAl, odakVer: odakVer,
+    /* Ekran bilerek bir yere götürüyorsa: goster(öğe | seçici | işlev, {yer:'bas', odak:false}) · basa() sayfayı başa alır. Kabuk bunları geri almaz. */
+    goster: goster, basa: basa,
+    /* Odak verilen öğe açık duran bildirim şeridinin arkasında kalıyorsa sayfa o kadar kaydırılır (dar ekranda bitiş kutusunun üç satırlık başlığı).
+       Az önce bir pencere kapandıysa tarayıcı eski kaydırma yerini biraz sonra geri yükler (gece "Bu kayıt dünün mü?" sorusu): odak hâlâ oradaysa bir kez daha bakılır. */
+    seritUstu: function (o, ikinci) {
+      if (!o || !kap || !kap.contains(o)) return;
+      gosterSimdi(o, { odak: false, serit: true });
+      if (!ikinci) setTimeout(function () { if (document.activeElement === o) CM.ekran.seritUstu(o, true); }, 300);
+    },
     dahaCiz: dahaCiz,          // Daha sayfasının çizimi (denemeler doğrudan çağırır)
     baslik: function (metin) { if (baslikEl) baslikEl.textContent = metin; }
   };
@@ -596,6 +778,7 @@
     kap = document.getElementById('ekranKap'); baslikEl = document.getElementById('ekranBaslik');
     yanEl = document.getElementById('yanMenu'); altEl = document.getElementById('altCubuk'); geriEl = document.getElementById('geriDugme');
     if (!kap || !baslikEl) return;
+    odakIzle();
     if (CM.rol && CM.rol.yonleniyor) return;   // ana ekrandaki uygulama veli sayfasına ya da öğretmen ekranına yönleniyor (js/cekirdek/rol.js): masa hiç çizilmez
     geriEl.addEventListener('click', function () { if (!CM.ekran.git('daha')) CM.ekran.git('bugun'); });
 

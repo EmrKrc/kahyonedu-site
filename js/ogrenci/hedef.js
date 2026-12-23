@@ -183,7 +183,7 @@
     else ad = CM.ilkgun && CM.ilkgun.alanAd ? CM.ilkgun.alanAd(p) : null;
     var t = CM.ilkgun.taslak(), kutu = CM.ilkgun.alanSecici(t, function () {
       V.degistir('profil', function (x) { x.brans = t.brans || null; x.bransDurum = t.bransDurum || null; x.dilAlani = t.dilAlani || null; if (t.puanTuru) x.puanTuru = t.puanTuru; }, {}).then(yenile).then(function () {
-        setTimeout(function () { var s = document.querySelector('.gd-alan summary'); if (s) { try { s.focus({ preventScroll: true }); } catch (e) { /* yok say */ } } }, 60);   // klavye odağı sayfa başına düşmesin
+        CM.ekran.goster('.gd-alan summary', { yakin: true });   // klavye odağı sayfa başına düşmesin
       });
     });
     if (!kutu) return null;

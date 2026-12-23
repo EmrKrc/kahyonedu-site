@@ -291,7 +291,7 @@
       (P.yapistirCoz ? P.yapistirCoz(m).then(function (x) { return x; }, function () { return null; }) : Promise.resolve(null)).then(function (x) {
         if (x && x.tur === 'oneri') { CM.gelen = { tur: 'oneri', kod: x.kod }; CM.olay.yay('gelen', CM.gelen); CM.ekran.git('bugun'); return; }
         if (x && x.tur === 'p') { ac.disabled = false; hata.textContent = 'Bu bir özet bağlantısı; veli sayfasında ya da öğretmen ekranında açılır. Buraya ek çalışma ya da dinlenme önerisi bağlantısı yapıştırılır.'; hata.hidden = false; return; }
-        kodAc(m).then(function () { yenile('[data-od-odak]'); window.scrollTo(0, 0); });   // ek çalışma ya da okunamayan metin: bugünkü yol ve bugünkü sözler
+        kodAc(m).then(function () { yenile('[data-od-odak]'); CM.ekran.basa(); });   // ek çalışma ya da okunamayan metin: bugünkü yol ve bugünkü sözler
       });
     } });
     return el('section', { class: 'kart' }, ui.baslik('baglanti', 'Ek çalışma bağlantısı ekle'),
@@ -327,7 +327,7 @@
 
     if (odakIste) {
       var hedef = kap.querySelector(odakIste); odakIste = null;
-      if (hedef) setTimeout(function () { try { hedef.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }, 0);
+      if (hedef) CM.ekran.goster(hedef);
     }
   }
 

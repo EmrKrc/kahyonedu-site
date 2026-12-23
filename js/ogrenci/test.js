@@ -183,7 +183,8 @@
       eylemler: [{ ad: 'Hayır', tur: 'ikinci', deger: false }, { ad: 'Evet, sayılsın', tur: 'ana', tikla: function () {
         return takip.tekrarSay(t.id, s.gr, s.kg).then(function (y) {
           if (!y) return;
-          haber = { metin: 'Tekrar işlendi. ' + (+y.d === 2 ? 'Konu pekişti.' : y.sonraki ? 'Sıradaki tekrar: ' + T.trTarih(y.sonraki) + '.' : 'Sınavdan önce başka tekrar günü yok.'),
+          var kisa = +y.d === 2 ? 'Konu pekişti.' : y.sonraki ? 'Sıradaki tekrar: ' + T.trTarih(y.sonraki) + '.' : 'Sınavdan önce başka tekrar günü yok.';
+          haber = { metin: 'Tekrar işlendi. ' + kisa, kisa: kisa,
             geri: function () { takip.tekrarGeri(t.id).then(yenile); } };
           yenile();
         });
@@ -192,12 +193,13 @@
     return p.bitti.then(function () { return haber; }, function () { return haber; });
   }
   /* Tekrar haberini verir. Açık bir pencere varsa (ör. "kendi kuralın" önerisi) kapanmasını bekler: şerit ve "Geri al" hep dokunulabilir yerde çıkar.
-     on: önüne eklenecek söz (yanlış nedeni seçildiyse "Yanlış defterine eklendi. …"); o zaman düğmenin adı açık yazılır: "Tekrarı geri al". */
+     on: önüne eklenecek söz (yanlış nedeni seçildiyse "Yanlış defterine eklendi. …"); o zaman düğmenin adı açık yazılır: "Tekrarı geri al".
+     O hâlde "Tekrar işlendi." yinelenmez (düğmenin adı zaten söylüyor): dar ekranda şerit kısa kalır. */
   function tekrarHaber(haber, on) {
     if (!haber) return;
     function ver() {
       if (ui.pencereAcik && ui.pencereAcik()) { setTimeout(ver, 300); return; }
-      ui.bildir((on ? on + ' ' : '') + haber.metin, on ? { eylem: { ad: 'Tekrarı geri al', tikla: haber.geri } } : { geriAl: haber.geri });
+      ui.bildir(on ? on + ' ' + (haber.kisa || haber.metin) : haber.metin, on ? { eylem: { ad: 'Tekrarı geri al', tikla: haber.geri } } : { geriAl: haber.geri });
     }
     ver();
   }

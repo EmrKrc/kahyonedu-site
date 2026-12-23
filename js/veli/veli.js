@@ -1229,7 +1229,7 @@
           : 'Bu yedekte veli kaydı (çocuk kartı) yok.', { tur: 'uyari', sure: 0 });
         return;
       }
-      var tarihYazi = typeof n.tarih === 'string' && T.gecerli(n.tarih.slice(0, 10)) ? ' (' + T.trTarih(n.tarih.slice(0, 10), { yil: true }) + ' tarihli)' : '';
+      var tarihYazi = typeof n.tarih === 'string' && T.gecerli(T.yerelGun(n.tarih)) ? ' (' + T.trTarih(T.yerelGun(n.tarih), { yil: true }) + ' tarihli)' : '';
       return ui.onayla({ siz: true, baslik: 'Yedek geri yüklensin mi?', evet: 'Geri yükle', hayir: 'Vazgeç',
         metin: 'Yedekte ' + [gecerliKart ? gecerliKart + ' çocuk kartı' : '', gelenAdim.length ? gelenAdim.length + ' haftanın adımı' : ''].filter(Boolean).join(' ve ') + ' var' + tarihYazi + '. Bu cihazdaki kayıtlarla birleştirilir; hiçbiri silinmez.' }).then(function (evet) {
       if (!evet) return null;

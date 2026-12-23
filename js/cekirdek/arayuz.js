@@ -145,6 +145,9 @@
     /* Yerel saatle 'YYYY-AA-GG' */
     iso: function (d) { d = d || new Date(); return d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate()); },
     bugun: function () { return tarih.iso(new Date()); },
+    /* Kayıtlı an ('2026-12-22T22:24:05.000Z') → o anın YEREL günü ('2026-12-23'). Yalnız gün yazılmışsa ('2026-12-23') aynen döner.
+       Anın ilk on harfi UTC günüdür: gece 00.00–03.00 arasında bir önceki günü verir. Kayıtlı bir andan gün okuyan her yer bunu kullanır. */
+    yerelGun: function (x) { var s = String(x == null ? '' : x), d; if (s.length > 10) { d = new Date(s); if (!isNaN(d.getTime())) return tarih.iso(d); } return s.slice(0, 10); },
     /* 'YYYY-AA-GG' → yerel gece yarısı Date */
     cozumle: function (iso) { var p = String(iso).slice(0, 10).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); },
     gecerli: function (iso) { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso))) return false; return tarih.iso(tarih.cozumle(iso)) === iso; },
@@ -202,7 +205,8 @@
   function pencere(o) {
     o = o || {};
     var kapatilir = o.kapatilabilir !== false, bid = kimlikUret('pb'), coz, kapandi = false;
-    var onceki = document.activeElement;
+    var onceki = document.activeElement, oncekiIz = null;
+    try { oncekiIz = CM.ekran && CM.ekran.odakAl ? CM.ekran.odakAl() : null; } catch (e) { oncekiIz = null; }      // pencere açıkken ekran baştan çizilirse açan düğme silinir: izi tutulur
     var govde = el('div', { class: 'pencere-govde' }, o.icerik);
     var alt = el('div', { class: 'pencere-alt' });
     var dlg = el('dialog', { class: 'pencere' + (o.genis ? ' genis' : ''), 'aria-labelledby': bid },
@@ -224,6 +228,7 @@
         if (dlg.parentNode) dlg.parentNode.removeChild(dlg);
         if (!geridenGeldi && window.history.state && window.history.state.cmPencere) { geriYoksay++; window.history.back(); }
         if (onceki && onceki.focus && document.contains(onceki)) { try { onceki.focus(); } catch (e) { /* yok say */ } }
+        else if (oncekiIz && !acikPencereler.length) { try { CM.ekran.odakVer(oncekiIz); } catch (e) { /* yok say */ } }      // açan düğme yeniden çizildi: odak aynı düğmenin yenisine (yoksa sıradakine) döner
         coz(deger);
       }
     };
@@ -285,7 +290,16 @@
   }
 
   /* ---------- alt bildirim şeridi ---------- */
-  var seritZaman = null;
+  var seritZaman = null, seritOnceki = null;   // seritOnceki: şerit çıktığı anda odaktaki öğe ve izi (şerit kapanınca odak oraya döner)
+  function seritOdakGeri() {
+    var o = seritOnceki || {}, h = o.el && o.el !== document.body && document.contains(o.el) && o.el.getClientRects().length ? o.el : null;
+    if (!h && !acikPencereler.length) {
+      var kat = document.querySelector('body > [aria-modal="true"]');      // odak modu gibi tam ekran katman: odak katmanın içinde kalır
+      if (kat) h = kat.querySelector('[data-bt]') || kat.querySelector('button:not([disabled])') || kat.querySelector('[tabindex="-1"]');
+      else { try { if (CM.ekran && CM.ekran.odakVer) CM.ekran.odakVer(o.iz || { kendi: null, sonra: [], once: [] }); } catch (e) { /* yok say */ } return; }
+    }
+    if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+  }
   /* Şerit açık pencerenin içine taşınır; pencerenin içeriğini gizleyen bir iş (destek kartı) onu da gizlemiş olabilir. */
   function seritAc(k) { k.hidden = false; k.classList.remove('dk-arka'); }
   /* bildir('Kaydedildi') · bildir('Silindi', {geriAl: fn}) · {sure: ms, eylem:{ad, tikla}} */
@@ -299,14 +313,31 @@
     var ust = acikPencereler.length ? acikPencereler[acikPencereler.length - 1].dialog : document.body;
     if (kap.parentNode !== ust) ust.appendChild(kap);
     seritAc(kap);
+    /* Şeritteki düğmeye klavyeyle basılınca (ya da süresi dolunca, ya da yerine yeni şerit gelince) şerit silinir; odak onun içindeyse sayfanın
+       başına düşmesin: bildirim verildiği anda odakta duran öğeye, o kalktıysa izine (sıradaki öğe, ekran başlığı), katman açıksa katmanın içine döner. */
+    var icindeydi = kap.contains(document.activeElement);
+    if (!icindeydi) {
+      seritOnceki = { el: document.activeElement, iz: null };
+      try { seritOnceki.iz = CM.ekran && CM.ekran.odakAl ? CM.ekran.odakAl() : null; } catch (e) { /* yok say */ }
+    }
     bosalt(kap); clearTimeout(seritZaman);
-    function kapat() { bosalt(kap); clearTimeout(seritZaman); }
+    if (icindeydi) seritOdakGeri();
+    function kapat() {
+      var icinde = kap.contains(document.activeElement);
+      bosalt(kap); clearTimeout(seritZaman);
+      document.documentElement.style.removeProperty('--serit-boy');
+      if (icinde) seritOdakGeri();
+    }
     var eylem = s.geriAl ? { ad: 'Geri al', tikla: s.geriAl } : s.eylem;
-    kap.appendChild(el('div', { class: 'serit' + (s.tur ? ' ' + s.tur : '') },
+    // Söz ile düğme adı birlikte uzunsa (52 harften çok) dar ekranda iki sıra çizilir (masa.css · .serit.iki): söz üstte, düğmeler altta.
+    var iki = !!eylem && String(metin).length + String(eylem.ad).length > 52;
+    kap.appendChild(el('div', { class: 'serit' + (s.tur ? ' ' + s.tur : '') + (iki ? ' iki' : '') },
       el('span', { class: 'serit-metin' }, metin),
       eylem ? el('button', { type: 'button', class: 'dugme sade', onclick: function () { kapat(); eylem.tikla(); } }, eylem.ad) : null,
       el('button', { type: 'button', class: 'dugme sade simgeli', 'aria-label': 'Bildirimi kapat', onclick: kapat }, simge('carpi', { boyut: 20 }))));
     if (s.sure !== 0) seritZaman = setTimeout(kapat, s.sure || (eylem ? 9000 : 5000));
+    try { document.documentElement.style.setProperty('--serit-boy', kap.offsetHeight + 'px'); } catch (e) { /* yok say */ }      // şeride yer açan yerler için (odak modu: masa.css)
+
     return { kapat: kapat };
   }
 

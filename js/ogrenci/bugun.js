@@ -19,7 +19,7 @@
   function gunKaydi(iso) { return (V.al('gunler', {}) || {})[iso] || { dk: 0, oturumlar: [] }; }
   function yenile(odak) {
     CM.ekran.yenile();
-    if (odak) { var o = document.querySelector('#ekranKap ' + odak); if (o) { try { o.focus({ preventScroll: true }); } catch (e) { /* yok say */ } } }
+    if (odak) CM.ekran.goster(odak, { yakin: true, serit: true });      // odak verilen öğe ekranın dışındaysa en az kaydırmayla görünür olur; bir ekrandan uzaktaysa oraya gidilmez (kabuk.js · tek kural)
   }
 
   /* ---------- gün kayıtları ---------- */
@@ -160,7 +160,7 @@
     // 2) sınavdaki pay × (son çalışmadan bu yana gün + 1) + erteleme ağırlığı
     var adaylar = dersler.filter(function (d) { return bugunErt.indexOf(d.kod) < 0; });
     if (!adaylar.length) return { hepsiErtelendi: true };
-    var kur = profil().kurulum ? String(profil().kurulum).slice(0, 10) : bugun;
+    var kur = profil().kurulum ? T.yerelGun(profil().kurulum) : bugun;
     var hicGun = Math.max(3, Math.min(14, T.gunFark(bugun, T.gecerli(kur) ? kur : bugun) + 3));
     var en = null;
     adaylar.forEach(function (d) {
@@ -692,12 +692,17 @@
   var ESIT_DURDU = ['kopuk', 'duraklat', 'buyuk', 'okunamadi', 'guvenlik', 'yeni-surum'], ESIT_SIRADA = ['bekliyor', 'cevrimdisi', 'cakisma'];
   /* "esitleniyor" geçici bir durumdur: eşitleme açık ekranda birkaç saniyede bir dener ve her denemenin başında bu kodu yayar.
      Satır o anda değişmez; son kesin kod (sonEsitKod) geçerli sayılır. Yoksa duraklatılmış cihazda satır "durdu" ile "gün önce" arasında gidip gelirdi. */
-  var sonEsitKod = null;
+  var sonEsitKod = null, esitDenendi = false;
   function esitKod(d) {
-    if (!d || !d.acik) { sonEsitKod = null; return d ? d.kod : null; }
-    if (d.kod !== 'esitleniyor') sonEsitKod = d.kod;
+    if (!d || !d.acik) { sonEsitKod = null; esitDenendi = false; return d ? d.kod : null; }
+    /* "bekliyor" iki ayrı anda yayılır. Kayıt değişince: deneme henüz yapılmamıştır; eşitleme durmuşken (ESIT_DURDU) satır o arada
+       "İnternete bağlanınca yenilenir" demez. Bir denemenin SONUCU olarak (sunucu yanıt vermedi ya da "bekle" dedi): kesindir, eşitleme durmuş değildir.
+       Ayıran şey araya "esitleniyor" girmesi ve denemenin bitmiş olmasıdır (deneme sürerken kayıt değişirse o "bekliyor" sonuç sayılmaz). */
+    if (d.kod === 'esitleniyor') esitDenendi = true;
+    else if (d.kod !== 'bekliyor' || ESIT_DURDU.indexOf(sonEsitKod) < 0 || (esitDenendi && !d.calisiyor)) { sonEsitKod = d.kod; esitDenendi = false; }
     return sonEsitKod || d.kod;
   }
+  if (CM.olay) CM.olay.dinle('esitle-durum', esitKod);      // Bugün kapalıyken de izlenir: "Sürdür"e Ayarlar'da basılır, satır sonra çizilir
   function kayitHal() {
     var d = null, simdi = Date.now(), kod;
     try { d = CM.esitle && CM.esitle.durum ? CM.esitle.durum() : null; } catch (e) { d = null; }
@@ -711,7 +716,7 @@
       }
     }
     if (!profil().kurulum || !kayitVarMi()) return null;
-    var son = V.ic('sonYedek'), sonGun = typeof son === 'string' && T.gecerli(son.slice(0, 10)) ? son.slice(0, 10) : null;
+    var son = V.ic('sonYedek'), sonGun = typeof son === 'string' && T.gecerli(T.yerelGun(son)) ? T.yerelGun(son) : null;      // yedeğin alındığı YEREL gün (gece alınan yedek "dün" görünmesin)
     if (sonGun) {
       var g = Math.max(0, T.gunFark(T.bugun(), sonGun));
       // 14 gün ve daha eski yedek (Bütün kartlar'daki yedek kartının ve Ayarlar'daki özetin sınırı): yenisi istenir, düğme satırdadır.
@@ -732,8 +737,8 @@
     var bugun = T.bugun(), kayitVar = kayitVarMi();
     if (!kayitVar) return null;
     var ertele = V.ic('yedekErtele'); if (typeof ertele === 'string' && ertele > bugun) return null;
-    var son = V.ic('sonYedek'), sonGun = typeof son === 'string' ? son.slice(0, 10) : null;
-    var kurGun = String(p.kurulum).slice(0, 10);
+    var son = V.ic('sonYedek'), sonGun = typeof son === 'string' && T.gecerli(T.yerelGun(son)) ? T.yerelGun(son) : null;
+    var kurGun = T.yerelGun(p.kurulum);
     var gerek = sonGun ? T.gunFark(bugun, sonGun) >= 14 : (T.gecerli(kurGun) && T.gunFark(bugun, kurGun) >= 14);
     if (!gerek) return null;
     return el('section', { class: 'kart sakin b-yedek', 'aria-label': 'Yedek hatırlatması' },

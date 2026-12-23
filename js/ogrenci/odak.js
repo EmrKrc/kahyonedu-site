@@ -117,8 +117,10 @@
     var u = document.getElementById('uygulama'); if (!u) return;
     if (ac) { u.setAttribute('inert', ''); u.setAttribute('aria-hidden', 'true'); } else { u.removeAttribute('inert'); u.removeAttribute('aria-hidden'); }
   }
+  var acanIz = null;        // katmanı açan düğmenin izi: kapanınca klavye odağı oraya döner (CM.ekran.odakAl / odakVer)
   function katmanAc() {
     if (kok) return;
+    try { acanIz = CM.ekran.odakAl ? CM.ekran.odakAl() : null; } catch (e) { acanIz = null; }
     kok = el('div', { class: 'odak-kap', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Odak modu' });
     document.body.appendChild(kok); document.body.classList.add('odak-acik');
     uygulama(true);
@@ -134,6 +136,9 @@
     if (kok && kok.parentNode) kok.parentNode.removeChild(kok);
     kok = null; document.body.classList.remove('odak-acik'); uygulama(false);
     CM.ekran.yenile();
+    // Katman kapanınca odak sayfanın başına düşmesin: açan düğmeye, o yoksa ekran başlığına.
+    try { if (CM.ekran.odakVer) CM.ekran.odakVer(acanIz || { kendi: null, sonra: [], once: [] }); } catch (e) { /* yok say */ }
+    acanIz = null;
   }
 
   /* ════════ 60 saniyelik mola (20.12) ════════
@@ -175,7 +180,7 @@
   }
 
   /* ════════ çalışma bitince: tek kutu ════════
-     "Bitti. 45 dakika çalıştın." · kaç soru (doğru, yanlış; boş bırakılabilir) · konu seçildiyse ve takipte değilse "yarın tekrara gelsin" · "Yarının ilk işi" · Tamam / Atla.
+     "Bitti. Matematik: 45 dakika çalıştın." (başlık BİTEN dersi söyler; sade Bugün'de kutunun üstünde sıradaki dersin adı durur) · kaç soru (doğru, yanlış; boş bırakılabilir) · konu seçildiyse ve takipte değilse "yarın tekrara gelsin" · "Yarının ilk işi" · Tamam / Atla.
      Odak katmanında (bitti, mola ve "mola bitti" ekranları) ve sade Bugün'de sayaç bitince aynı kutu çizilir.
      Süre, çalışma bittiği anda günlük kayda yazılmıştır: buradaki soru kaydı test kaydına SÜRE EKLEMEDEN girer (aynı süre iki kez sayılmaz).
      Kutulara yazılan, ekran yeniden çizilince (mola bitti, duraklat) silinmesin diye bellekte taslak olarak durur; iç kayda ve depoya yazılmaz.
@@ -242,7 +247,7 @@
       }, function () { mesgul = false; hata.textContent = 'Kaydedilemedi. Yeniden dene; yazdıkların duruyor.'; });
     }
     return el('div', { class: 'bt-kutu', role: 'group', 'aria-label': 'Çalışma bitti' },
-      el('p', { class: 'bt-baslik', tabindex: '-1' }, el('b', 'Bitti. ' + sec.dk + ' dakika çalıştın.'), sec.toplam > sec.dk ? ' Bu oturumda toplam ' + T.dkYaz(sec.toplam) + '.' : ''),
+      el('p', { class: 'bt-baslik', tabindex: '-1' }, el('b', 'Bitti. ' + (dersAd(sec.ders) ? dersAd(sec.ders) + ': ' : '') + sec.dk + ' dakika çalıştın.'), sec.toplam > sec.dk ? ' Bu oturumda toplam ' + T.dkYaz(sec.toplam) + '.' : ''),
       el('div', { class: 'bt-soru', role: 'group', 'aria-label': 'Kaç soru çözdün?' },
         el('p', el('b', 'Kaç soru çözdün?'), ' Boş bırakabilirsin.'),
         el('div', { class: 'bt-sayilar' }, ui.alan('Doğru', dG), ui.alan('Yanlış', yG))),
@@ -332,6 +337,7 @@
     return L;
   }
 
+  var baslikVerilen = null;      // odağın başlığına bir kez verildiği bitiş kutusu (kimlik:tur)
   function ciz() {
     if (!durum || !kok) return;
     var d = durum, kutulu = kutuGerek(d) && d.faz !== 'calis';
@@ -350,7 +356,7 @@
         if (kutulu) govde.appendChild(odakKutu(d, false));      // mola sayacı işlerken kutular durur
       }
     } else if (d.faz === 'bekle') {
-      govde.appendChild(el('p', { class: 'odak-faz' }, 'Mola bitti'));
+      govde.appendChild(el('p', { class: 'odak-faz', tabindex: '-1' }, 'Mola bitti'));
       if (kutulu) govde.appendChild(odakKutu(d, false));        // kutular "Tamam" ya da "Atla"ya kadar durur; "Yeni tur" denirse sorulmamış sayılır
       govde.appendChild(el('p', { class: 'odak-mesaj' }, 'Bir tur daha çalışmak ister misin? ' + (d.yazilan ? 'Şimdiye kadar ' + T.dkYaz(d.yazilan) + ' yazıldı.' : '')));
       govde.appendChild(el('div', { class: 'dugmeler odak-dugme' },
@@ -388,8 +394,17 @@
     if (tik) clearInterval(tik);
     tik = (d.faz === 'calis' || d.faz === 'mola') ? setInterval(tikla, 500) : null;
     tikla();
-    var ilk = (odakli && kok.querySelector('[data-bt="' + odakli + '"]')) || kok.querySelector('.dugme.ana') || kok.querySelector('.dugme');
+    /* Bitiş kutusu açıkken odak hiçbir çizimde kendiliğinden "Tamam"a gitmez: o anda basılan Enter ya da boşluk kutuyu okunmadan onaylardı.
+       Kutuda yazan yerinde kalır. Kutu ilk çıktığında odak "Bitti…" başlığına (sade Bugün'deki gibi; ekran okuyucu sözü duyar), mola bitince
+       "Mola bitti" sözüne gider; molada Duraklat / Sürdür'e basan o düğmede kalır. */
+    var kutuAd = kutulu ? d.kimlik + ':' + d.tur : null, yeniKutu = !!kutuAd && kutuAd !== baslikVerilen, baslik = null, ilk = null;
+    if (yeniKutu) baslikVerilen = kutuAd;
+    if (kutulu) baslik = kok.querySelector(!yeniKutu && d.faz === 'bekle' ? '.odak-faz' : '.bt-baslik');
+    if (odakli) ilk = kok.querySelector('[data-bt="' + odakli + '"]');
+    if (!ilk && kutulu) ilk = (!yeniKutu && d.faz === 'mola' && kok.querySelector('.odak-dugme .dugme')) || baslik;
+    if (!ilk) ilk = kok.querySelector('.dugme.ana') || kok.querySelector('.dugme');
     if (ilk) { try { ilk.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+    if (ilk && ilk === baslik) { try { kok.scrollTop = 0; } catch (e) { /* yok say */ } }
   }
 
   /* Başlat (kullanıcı hareketi içinde çağrılmalı: tam ekran istemi bunu ister) */

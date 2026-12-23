@@ -170,7 +170,7 @@
     function ilerle() {
       q.ip = Math.min(3, (q.ip || 0) + 1); alistirmaCiz(kutu);
       var yeni = kutu.querySelector('.im-b:last-child .im-ic');
-      if (yeni) { try { yeni.focus({ preventScroll: true }); yeni.scrollIntoView({ block: 'nearest' }); } catch (e) { /* yok say */ } }
+      if (yeni) CM.ekran.goster(yeni);
     }
     if (ac) kap.appendChild(el('ol', { class: 'im-liste' }, BASAMAK.slice(0, ac).map(function (b, i) {
       return el('li', { class: 'im-b im-' + (i + 1) }, el('span', { class: 'im-no', 'aria-hidden': 'true' }, String(i + 1)),
@@ -278,7 +278,7 @@
       gununBekle = false;
       var gs = gununSorusu(program);
       if (gs && !(oturum && !oturum.bitti && oturum.sorular[oturum.i] && oturum.sorular[oturum.i].yanit == null && oturum.sorular[oturum.i].k === gs)) { basla(program, [gs]); oturum.tek = true; odak = true; }
-      if (oturum && oturum.tek) setTimeout(function () { if (document.contains(kutu)) { try { kutu.scrollIntoView({ block: 'start' }); } catch (e) { /* yok say */ } } }, 0);   // telefonda soru kartı resmî kaynakların altında kalır
+      if (oturum && oturum.tek) CM.ekran.goster(kutu, { yer: 'bas', odak: false });   // telefonda soru kartı resmî kaynakların altında kalır
     }
     if (!oturum) {
       var dersSay = {}, adlar = [];
@@ -305,8 +305,7 @@
   function odakVer(kutu) {
     var o = kutu.querySelector('[data-odak]') || kutu.querySelector('.tk-soru');
     if (o) { try { o.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
-    var r = kutu.getBoundingClientRect();
-    if (r.top < 0) { try { kutu.scrollIntoView({ block: 'start' }); } catch (e) { /* yok say */ } }
+    if (kutu.getBoundingClientRect().top < 0) CM.ekran.goster(kutu, { yer: 'bas', odak: false });      // testin başı ve sonu: kart ekranın başına gelir
   }
 
   function ciz(kap) {
