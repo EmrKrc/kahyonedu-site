@@ -195,6 +195,35 @@ function saklanir(yanit) { return yanit && yanit.ok && yanit.type === 'basic'; }
 var OTO_IZ = 'kahyon-oto-guncelleme';
 var gecis = false;
 
+/* 23.12: etkinleşen sürüm yalnız KENDİNDEN ESKİ depoları siler. Eskiden adı farklı olan her depoyu siliyordu: iki sürüm üst üste geldiğinde
+   önceki sürüm etkinleşirken arkada kurulmakta olan yeni sürümün deposunu da siliyor, yeni sürüm yarım depoyla kalıyordu (internetsizken /veli açılmıyordu).
+   Sürüm adı: cm-YYYY.AA.GG-SIRA. Tanınmayan ad eski sayılır. */
+function surumSirasi(ad) { var m = /^cm-(\d{4})\.(\d{2})\.(\d{2})-(\d+)$/.exec(ad); return m ? [Number(m[1] + m[2] + m[3]), Number(m[4])] : [0, 0]; }
+function dahaEski(ad) {
+  if (ad === ONBELLEK) return false;
+  var a = surumSirasi(ad), b = surumSirasi(ONBELLEK);
+  return a[0] !== b[0] ? a[0] < b[0] : a[1] < b[1];
+}
+
+/* Depoda eksik dosya varsa arkada tamamlanır (etkinleşince ve bu çalışma parçası her uyandığında ilk sayfada bir kez).
+   Sunucuda başka bir sürüm varsa HİÇBİR dosya alınmaz: iki sürümün dosyası aynı depoda karışmaz; yeni sürüm kendi yolundan kurulur. */
+function eksikleriTamamla() {
+  return caches.open(ONBELLEK).then(function (kasa) {
+    return kasa.keys().then(function (L) {
+      var elde = {}; L.forEach(function (i) { elde[i.url] = 1; });
+      var eksik = DOSYALAR.map(function (yol) { return new URL(yol, self.registration.scope).href; }).filter(function (a) { return !elde[a]; });
+      if (!eksik.length) return;
+      return fetch(new URL('js/cekirdek/surum.js', self.registration.scope).href, { cache: 'no-store' }).then(function (y) { return y.ok ? y.text() : ''; }).then(function (m) {
+        if (m.indexOf("'" + ONBELLEK + "'") < 0) return;
+        return Promise.all(eksik.map(function (a) {
+          return fetch(new Request(a, { cache: 'reload', credentials: 'same-origin' })).then(function (yanit) { if (saklanir(yanit)) return kasa.put(a, yanit); }).catch(function () { });
+        }));
+      });
+    });
+  }).catch(function () { });   // internet yok ya da depo açılmadı: bir sonraki uyanışta yeniden denenir
+}
+var tamamlandi = false;
+
 self.addEventListener('install', function (olay) {
   olay.waitUntil(caches.keys().then(function (adlar) {
     gecis = adlar.indexOf(OTO_IZ) < 0 && adlar.some(function (ad) { return ad.indexOf(ON_EK) === 0; });
@@ -216,9 +245,9 @@ self.addEventListener('install', function (olay) {
 self.addEventListener('activate', function (olay) {
   olay.waitUntil(caches.keys().then(function (adlar) {
     return Promise.all(adlar.map(function (ad) {
-      if (ad.indexOf(ON_EK) === 0 && ad !== ONBELLEK) return caches.delete(ad);
+      if (ad.indexOf(ON_EK) === 0 && dahaEski(ad)) return caches.delete(ad);
     }));
-  }).then(function () { return self.clients.claim(); }).then(function () {
+  }).then(function () { return self.clients.claim(); }).then(eksikleriTamamla).then(function () {
     return caches.open(OTO_IZ);
   }).then(function () {
     if (!gecis) return;
@@ -293,6 +322,7 @@ self.addEventListener('fetch', function (olay) {
   // Aynı sürümün önbelleğine yeni yayının dosyası karışmasın diye arkada yalnız veri/*.json yenilenir.
   // Önbellekte yoksa (ilk ziyaret, listede olmayan dosya) eskisi gibi önce ağ.
   var veri = /\/veri\/[^/]+\.json$/.test(adres.pathname);
+  if (!tamamlandi && istek.mode === 'navigate') { tamamlandi = true; olay.waitUntil(eksikleriTamamla()); }
   olay.respondWith(caches.open(ONBELLEK).then(function (kasa) {
     return kasa.match(anahtar, { ignoreSearch: true }).then(function (kayitli) {
       if (!kayitli && istek.mode === 'navigate' && /\/[^\/.]+$/.test(adres.pathname)) {
