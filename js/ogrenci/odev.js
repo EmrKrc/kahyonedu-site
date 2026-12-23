@@ -53,10 +53,6 @@
   function ogretmenDersAd(pr, kod) {
     try { var a = pr && kod ? CM.sinav.aktif({ program: pr }) : null, d = a ? a.dersler.filter(function (x) { return x.kod === kod; })[0] : null; return d ? d.ad : ''; } catch (e) { return ''; }
   }
-  /* Dersin, öğretmenin seçtiği sınavdaki adı (öğrencinin sınavında başka yazılabilir). */
-  function ogretmenDersAd(pr, kod) {
-    try { var a = pr && kod ? CM.sinav.aktif({ program: pr }) : null, d = a ? a.dersler.filter(function (x) { return x.kod === kod; })[0] : null; return d ? d.ad : ''; } catch (e) { return ''; }
-  }
   /* Bağlantıdan gelen ek çalışma → {k: güvenli kayıt, gizli: gösterilmeyen serbest yazı var mı, kitapGizli} */
   function guvenliKayit(n) {
     var A = CM.adKural, k = CM.paylasim.odevKaydi(n), gizli = false, kitapGizli = false, aralikGizli = false, baslikGizli, ar;

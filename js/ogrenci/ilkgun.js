@@ -345,6 +345,12 @@
     if (acik || turAcik) return;
     kurulumAc(0);
   }
+  /* Kişi tarih seçmediyse ve sınavın asıl (kâğıt) oturumu en yakın tarih değilse geri sayım ona kurulur (kurulum ve Ayarlar aynı kural). */
+  function anaTarih(t) {
+    if (!t || !t.program || t.sinavTarihi || !CM.sinav.turTarihleri) return;
+    var ana = CM.sinav.turTarihleri(t).filter(function (x) { return x.ana; })[0];
+    if (ana && !ana.sayilan) t.sinavTarihi = ana.tarih;
+  }
   function kurulumAc() {
     if (acik) return; acik = true;
     var t = taslakAl(), adim = 0, gorunum = 'sade';
@@ -356,9 +362,7 @@
     function anaTarihOner() {
       if (!t.program || onProg === t.program) return;
       onProg = t.program;
-      if (t.program === ilkProg || t.sinavTarihi || !CM.sinav.turTarihleri) return;
-      var ana = CM.sinav.turTarihleri(t).filter(function (x) { return x.ana; })[0];
-      if (ana && !ana.sayilan) t.sinavTarihi = ana.tarih;
+      if (t.program !== ilkProg) anaTarih(t);
     }
     var govde = el('div', { class: 'rehber-govde' }), noktalar = el('div', { class: 'rehber-adim', 'aria-hidden': 'true' });
     var geri = ui.dugme('Geri', { tur: 'ikinci', tikla: function () { git(adim - 1); } });
@@ -634,7 +638,7 @@
 
   CM.ilkgun = {
     yolKart: yolKart, yolVar: yolVar, yolDurum: yolDurum,
-    ac: ac, tur: tur, turGordu: turGordu, liste: liste, isaretle: isaretle, kaydet: kaydet, taslak: taslakAl,
+    ac: ac, tur: tur, turGordu: turGordu, liste: liste, isaretle: isaretle, kaydet: kaydet, taslak: taslakAl, anaTarih: anaTarih,
     sinavSecici: sinavSecici, alanSecici: alanSecici, alanAd: alanAd, tarihSecici: tarihSecici, hedefSecici: hedefSecici, kimlikSecici: kimlikSecici
   };
 })();

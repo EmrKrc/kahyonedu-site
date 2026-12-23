@@ -26,11 +26,14 @@
 
   /* ---------- profil ---------- */
   function duzenle(baslik, kur, not, odak) {
-    var t = CM.ilkgun.taslak();
+    var t = CM.ilkgun.taslak(), ilkProg = t.program || null;
     ui.pencere({
       baslik: baslik, genis: true,
       icerik: [not ? ui.bilgi(typeof not === 'string' ? not : ui.neden(not[0], not[1])) : null, kur(t)],
-      eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Kaydet', tur: 'ana', tikla: function () { return CM.ilkgun.kaydet(t).then(function () { ui.bildir('Kaydedildi.'); yenile(odak); }); } }]
+      eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
+        if (t.program !== ilkProg) CM.ilkgun.anaTarih(t);   // sınav burada değiştiyse geri sayım kurulumdaki kuralla başlar (YDS'de kâğıt sınav)
+        return CM.ilkgun.kaydet(t).then(function () { ui.bildir('Kaydedildi.'); yenile(odak); });
+      } }]
     });
   }
   function profilKart() {
