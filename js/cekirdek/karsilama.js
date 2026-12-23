@@ -826,7 +826,7 @@
      bekle: girdinin üstünde bir pencere vardı, onun kapanırken yaptığı geri adımı sürüyor; önce o biter. Adres değişmez, hiçbir kayıt yazılmaz. */
   var inisBekler = [];
   function girdiDurumu() { try { return window.history.state; } catch (e) { return null; } }
-  function sekmeKaydinda() { var g = girdiDurumu(); return !!(g && g.ksSayfa); }
+  function sekmeKaydinda() { var g = girdiDurumu(); return !!(g && (g.ksSayfa || g.ksHak)); }   // ksHak: “Hakkında”nın açılış girdisi (aşağıda gecmisYaz); tanıtım kapalıyken onun üstünde de durulmaz
   function birGeri() { if (CM.ui && CM.ui.geriAdim) CM.ui.geriAdim(); else window.history.back(); }
   /* Girdinin ilerisinde başka bir sayfa var mı ("Hakkında"daki bağlantıyla gidilip dönülmüş)? Buraya aynı sayfada yalnız İleri ile gelinir; öyleyse o sayfaya geçilir, İleri de boşa gitmez.
      Tarayıcı bunu bildirmiyorsa (navigation yok) hayır sayılır: açılış girdisinde kalınır. */
@@ -1627,22 +1627,30 @@
          Yalnız durumu boş olan ya da kendi kaydımız olan girdiye dokunulur: pencere ({ cmPencere }, arayuz.js) ve "Masanı kur" ({ masaKur }, kabuk.js) girdileri olduğu gibi kalır.
          gecmisUstte: kişi bizim eklediğimiz kayıtta duruyor. Bir pencerenin kapanırken yaptığı geri adımı bununla ayrılır (o adım açılış girdisine iner; siteden çıkarılmaz).
          Adres değişmez, hiçbir kayıt yazılmaz. Tanıtım kapanınca dinleyici kalkar ve kendi kaydımızın üstünden açılış girdisine inilir (kayittanIn): Geri boşa gitmez, yeniden açılan tanıtım eski sekmeyi devralmaz. */
-      var gecmisIlk = null, gecmisGeri = false, gecmisUstte = false;
+      /* “Hakkında” (o.son: 'Kapat'; kapı 286, üçüncü tur): tanıtım bir ekranın ÜSTÜNDE açılır ve geçmişe kendi açılış girdisini ekler ({ ksHak }). Eklenmezse Geri arkadaki ekranı
+         değiştirir (Daha → Plan), tanıtım ise ekranda kalırdı. Açılış sekmesinde Geri o girdiden iner ve tanıtımı “Kapat” gibi kapatır: arkadaki ekran, kaydırma yeri ve odak yerinde kalır.
+         Sekme değişince bugünkü tek kayıt ({ ksSayfa }) bu girdinin üstüne eklenir: Geri önce açılış sekmesine, bir daha basılınca kapanışa götürür. hakTaban: tanıtımın açıldığı girdinin durumu;
+         Geri ile YALNIZ ona inildiğinde kapanır. Siteye ilk girişteki tanıtım (o.son yok) girdi eklemez: orada Geri bugünkü gibi önceki sayfaya çıkar. Adres değişmez, hiçbir kayıt yazılmaz. */
+      var gecmisIlk = null, gecmisGeri = false, gecmisUstte = false, hak = false, hakTaban = '', geridenKapandi = false;
+      function durumYazi(st) { try { return JSON.stringify(st === undefined ? null : st); } catch (e) { return '?'; } }
       function gecmisYaz(kod) {
         try {
           var st = window.history.state, bizim = !!(st && st.ksSayfa);
+          if (gecmisIlk === null && o.son) { gecmisIlk = kod; hakTaban = durumYazi(st); window.history.pushState({ ksHak: 1 }, ''); hak = true; return; }
           if (gecmisIlk === null) { gecmisIlk = bizim && CIZ[st.ksIlk] ? st.ksIlk : kod; gecmisUstte = bizim; return; }   // açılış: geçmişe dokunulmaz (yenilenen sayfada kayıt bizimse açılış sekmesi ondan okunur)
           if (gecmisGeri || kod === etkin) return;
           if (bizim) window.history.replaceState({ ksSayfa: kod, ksIlk: gecmisIlk }, '');
-          else if (!st) { window.history.pushState({ ksSayfa: kod, ksIlk: gecmisIlk }, ''); gecmisUstte = true; }
+          else if (!st || (hak && st.ksHak)) { window.history.pushState({ ksSayfa: kod, ksIlk: gecmisIlk }, ''); gecmisUstte = true; }
         } catch (e) { /* geçmişe yazılamadı: Geri bugünkü gibi çalışır */ }
       }
       function geriGel(e) {
         if (bitti) return;
-        var st = e.state, bizim = !!(st && st.ksSayfa), ustteydi = gecmisUstte, k = bizim ? st.ksSayfa : st ? null : gecmisIlk;
-        if (bizim) gecmisUstte = true; else if (!st) gecmisUstte = false;
+        var st = e.state, bizim = !!(st && st.ksSayfa), hakta = hak && !!(st && st.ksHak), ustteydi = gecmisUstte;
+        if (hak && !bizim && !hakta) { if (durumYazi(st) === hakTaban) { geridenKapandi = true; kapat(); } return; }   // “Hakkında”nın açıldığı girdiye inildi: “Kapat” gibi kapanır (başka girdi: dokunulmaz)
+        var taban = hak ? hakta : !st, k = bizim ? st.ksSayfa : taban ? gecmisIlk : null;
+        if (bizim) gecmisUstte = true; else if (taban) gecmisUstte = false;
         if (!k || !CIZ[k]) return;
-        if (k === etkin) { if (!st && ustteydi) { try { window.history.back(); } catch (e2) { /* yok say */ } } return; }   // açılış sekmesine menüden dönülmüştü: Geri boşa gitmesin
+        if (k === etkin) { if (taban && ustteydi) { try { window.history.back(); } catch (e2) { /* yok say */ } } return; }   // açılış sekmesine menüden dönülmüştü: Geri boşa gitmesin
         gecmisGeri = true; try { sayfaAc(k, true); } finally { gecmisGeri = false; }
       }
       window.addEventListener('popstate', geriGel);
@@ -1684,8 +1692,9 @@
         window.scrollTo(0, y0);
         if (onceki && onceki.focus && document.body.contains(onceki)) { try { onceki.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
         /* Sekme kaydından inerken tarayıcı o girdinin eski kaydırma yerini (tanıtımınkini) geri verir; ekran kişinin bıraktığı yerde kalsın diye inişten sonra yeniden konur. */
-        kayittanIn(gecmisUstte).then(function () {
-          if (gecmisUstte) { window.scrollTo(0, y0); requestAnimationFrame(function () { window.scrollTo(0, y0); }); }
+        var inis = !geridenKapandi && (gecmisUstte || hak);   // Geri ile kapandıysa zaten açılış girdisindeyiz: inilecek adım yok
+        kayittanIn(inis).then(function () {
+          if (inis || geridenKapandi) { window.scrollTo(0, y0); requestAnimationFrame(function () { window.scrollTo(0, y0); }); }
           coz();
         });
       }
