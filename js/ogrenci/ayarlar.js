@@ -274,12 +274,13 @@
           }
           /* Bağlı cihazlar listesi şu anki bağa aittir: eski dosyadaki liste kopmuş bir cihazı "yeni bağlandı" gösterirdi. */
           if (bagli) { veri = Object.assign({}, veri); if ('cihazlar' in once.veri) veri.cihazlar = once.veri.cihazlar; else delete veri.cihazlar; }
-          return V.iceAktar(dosya(veri), { ustune: true, kapsam: 'ogrenci' });
+          var is = V.iceAktar(dosya(veri), { ustune: true, birlesik: birles, kapsam: 'ogrenci' });
+          sonra = simdiki();                                      // yüklemenin getirdiği tam bu hâl: yazılırken öbür sekmeden gelen kayıt "Geri al"da çıkmasın
+          return is;
         }, true).then(function () {
-          return V.mektupHaric() !== haricOnce ? ayarKoy('mektupHaric', haricOnce) : null;
+          return V.mektupHaric() !== haricOnce ? ayarKoy('mektupHaric', haricOnce).then(function () { sonra.veri.ayarlar = simdiki().veri.ayarlar; }) : null;
         }).then(function () {
           if (!birles || !dolu) V.ic('sonYedek', s.tarih || new Date().toISOString());
-          sonra = simdiki();
           CM.ekran.yenile();
           ui.bildir(metin + (bagli ? ' 10 dakika içinde geri alabilirsin; sonra öbür cihazlarına da gider.' : ''), { sure: 0, geriAl: geriAl });
         }, function (e) { if (e === VAZGECTI) return; ui.bildir(trIleti(e, 'Geri yüklenemedi; bu cihazdaki kayıtların duruyor.'), { tur: 'uyari', sure: 0 }); });
@@ -288,7 +289,7 @@
           kilit(function () {
             var veri = CM.esitle.yuklemeyiGeriAl(once.veri, sonra.veri, simdiki().veri);
             V.MEKTUP_HARIC.concat('kitaplar').forEach(function (k) { if (!(k in veri)) veri[k] = []; });
-            return V.iceAktar(dosya(veri), { ustune: true, kapsam: 'ogrenci' });
+            return V.iceAktar(dosya(veri), { ustune: true, birlesik: true, kapsam: 'ogrenci' });
           }, false).then(function () {
             CM.ekran.yenile(); ui.bildir('Geri alındı; yedekten gelenler çıkarıldı. Yüklemeden sonra yaptıkların duruyor.');
           }, function (e) { ui.bildir(trIleti(e, 'Geri alınamadı.'), { tur: 'uyari', sure: 0 }); });

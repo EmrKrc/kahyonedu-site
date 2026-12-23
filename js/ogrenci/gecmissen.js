@@ -187,7 +187,7 @@
         var m = metin.value.trim();
         if (m.length < 3) { hata.textContent = 'Nota birkaç söz yaz.'; metin.focus(); return false; }
         return V.degistir('kapsul', function (L) {
-          if (k) { L.forEach(function (x) { if (x && x.id === k.id && !x.acildi) x.metin = m.slice(0, 600); }); return; }
+          if (k) { V.yoksaKoy(L, k); L.forEach(function (x) { if (x && x.id === k.id && !x.acildi) x.metin = m.slice(0, 600); }); return; }
           L.forEach(function (x) { if (x && !x.acildi) x.acildi = bugun; });   // tek etkin not: eskisi (varsa) kapanır
           L.push({ id: V.kimlik(), metin: m.slice(0, 600), yazildi: bugun, ac: T.ekle(bugun, KAPSUL_GUN), acildi: null });
         }, []).then(function () { ui.bildir(k ? 'Not güncellendi.' : 'Not saklandı. ' + gunYaz(T.ekle(bugun, KAPSUL_GUN)) + ' günü açılacak.'); yenile(); });

@@ -372,7 +372,9 @@
         { ad: 'Sil', tur: 'sade', tikla: function () { return takip.testSil(t.id); } },
         { ad: 'Kaydet', tur: 'ana', tikla: function () {
           var r = f.oku(); if (!r) return false;
-          return testGuncelle(t.id, r.kayit, r.sureEkle).then(function () { ui.bildir('Test kaydı düzeltildi.'); yenile(); });
+          var duruyor = testler().some(function (x) { return x && x.id === t.id; });      // pencere açıkken öbür sekmede silinmişse geri konur: yazılan kaybolmaz
+          return (duruyor ? Promise.resolve() : V.degistir('testler', function (L) { V.yoksaKoy(L, t); }, [])).then(function () { return testGuncelle(t.id, r.kayit, r.sureEkle); })
+            .then(function () { ui.bildir('Test kaydı düzeltildi.'); yenile(); });
         } }]
     });
   }

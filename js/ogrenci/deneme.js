@@ -256,7 +256,7 @@
     return P.join(' · ');
   }
   function bakisFormu(h, bitince) {
-    var bk = h.bakis || {};
+    var bk = h.bakis || {}, ham = kayitBul(h.id);
     var sure = ui.cipSecim({ etiket: 'Süre yetti mi?', secenekler: SURE, secili: bk.sure || null, bosOlabilir: true });
     var takildi = ui.cipSecim({ etiket: 'En çok nerede takıldın?', secenekler: h.birimler.map(function (b) { return { deger: b.kod, ad: b.ad }; }), secili: bk.takildi || null, bosOlabilir: true });
     var degisim = ui.girdi({ en: 140, deger: bk.degisim || '' });
@@ -269,6 +269,7 @@
           var yeni = { sure: sure.al() || null, takildi: takildi.al() || null, degisim: degisim.value.trim(), zaman: new Date().toISOString() };
           var bos = !yeni.sure && !yeni.takildi && !yeni.degisim;
           V.degistir('denemeler', function (L) {
+            V.yoksaKoy(L, ham);
             L.forEach(function (k) { if (k && k.id === h.id) { if (bos) { delete k.bakis; k.not = ''; } else { k.bakis = yeni; k.not = notMetni(yeni, h); } } });
           }, []).then(function () { ui.bildir(bos ? 'Değerlendirme boş bırakıldı.' : 'Değerlendirmen denemeye yazıldı.'); bitince(); });
         } }),
@@ -312,7 +313,7 @@
         var o = { n: n, konu: n === 'bilgi' && x.konu && x.konu.value ? x.konu.value : null, cumle: n === 'dikkat' ? x.cumle.value.trim().slice(0, 140) : '' };
         yeni[x.b.kod] = o; if (o.konu) girecek.push(o.konu);
       });
-      V.degistir('denemeler', function (L) { L.forEach(function (k) { if (k && k.id === id) { if (Object.keys(yeni).length) k.neden = yeni; else delete k.neden; } }); }, []).then(function () {
+      V.degistir('denemeler', function (L) { V.yoksaKoy(L, ham); L.forEach(function (k) { if (k && k.id === id) { if (Object.keys(yeni).length) k.neden = yeni; else delete k.neden; } }); }, []).then(function () {
         return Promise.all(girecek.map(function (kid) { return (CM.takip && CM.takip.tekrarGir) ? CM.takip.tekrarGir(kid) : false; }));
       }).then(function (r) {
         var n = r.filter(Boolean).length;

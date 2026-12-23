@@ -875,7 +875,7 @@
       return ui.onayla({ siz: true, baslik: 'Yedek geri yüklensin mi?', evet: 'Geri yükle', hayir: 'Vazgeç',
         metin: 'Yedekte ' + gecerliKart + ' çocuk kartı var' + tarihYazi + '. Bu cihazdaki kayıtlarla birleştirilir; hiçbiri silinmez.' }).then(function (evet) {
       if (!evet) return null;
-      var oncekiKart = JSON.parse(JSON.stringify(V.al('veli_ogrenciler', []) || [])), oncekiAyar = JSON.parse(JSON.stringify(V.al('veli_ayar', {}) || {}));
+      var gelenKart = null, oncekiKart = JSON.parse(JSON.stringify(V.al('veli_ogrenciler', []) || [])), oncekiAyar = JSON.parse(JSON.stringify(V.al('veli_ayar', {}) || {}));
       return V.degistir('veli_ogrenciler', function (L) {
         gelenler.forEach(function (c) {
           if (!c || !Array.isArray(c.ozetler) || typeof c.kimlik !== 'string' || !D_KIMLIK.test(c.kimlik)) return;
@@ -908,15 +908,16 @@
             if (typeof c.not === 'string' && c.not && !x.not) x.not = c.not.slice(0, 4000);
           });
         });
+        gelenKart = JSON.parse(JSON.stringify(L));      // yedeğin getirdiği tam bu hâl; sonradan öbür sekmeden gelen kayıt geri alınırken çıkmasın
       }, []).then(function (yazildi) {
-        if (yazildi === false && V.kalici) return V.koy('veli_ogrenciler', oncekiKart.length ? oncekiKart : undefined).then(function () { yerYok = true; });
+        if (yazildi === false && V.kalici) return V.farkiKoy('veli_ogrenciler', gelenKart, oncekiKart.length ? oncekiKart : undefined).then(function () { yerYok = true; });
         swKur();
         return V.degistir('veli_ayar', function (a) { ayarBirlestir(a, ga, hitap); }, {}).then(temaUygula);
       }).then(function () {
         ciz();
         if (yerYok) { ui.bildir('Yedek kaydedilemedi: cihazda yer kalmadı. Kayıtlarınız değişmedi; yedek dosyanızı silmeyin.', { tur: 'uyari', sure: 0 }); return; }
         if (!eklenen && !kart) { ui.bildir('Yedekte bu cihazda olmayan veli kaydı bulunamadı.'); return; }
-        var sonraKart = JSON.parse(JSON.stringify(V.al('veli_ogrenciler', []) || [])), sonraAyar = JSON.parse(JSON.stringify(V.al('veli_ayar', {}) || {}));
+        var sonraKart = gelenKart, sonraAyar = JSON.parse(JSON.stringify(V.al('veli_ayar', {}) || {}));
         ui.bildir('Yedekten ' + [eklenen ? eklenen + ' haftalık özet' : '', kart ? kart + ' çocuk kartı' : ''].filter(Boolean).join(' ve ') + ' eklendi.', { sure: 0, geriAl: geri(function () {
           V.degistir('veli_ogrenciler', function (L) { return V.farkiCikar(L, sonraKart, oncekiKart); }, []).then(function () { return V.degistir('veli_ayar', function (a) { return V.farkiCikar(a, sonraAyar, oncekiAyar); }, {}); }).then(function () { temaUygula(); ciz(); ui.bildir('Yedekten gelenler çıkarıldı; sonradan yaptıklarınız duruyor.'); });
         }) });
@@ -1083,7 +1084,7 @@
       else kap.appendChild(karsilama());
     }
   }
-  function yaziliyor() { var a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
+  function yaziliyor() { var a = document.activeElement; return (!!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!(CM.yarimYazi && CM.yarimYazi()); }
 
   function kilitliMi() { return !!kilit && kilit.kilitliMi(); }
   CM.otoEngel = function () { return !!gelen || !!ornek || !!V.sonHata; };     // kaydedilmemiş özet ya da örnek gezisi varken sayfa kendiliğinden yenilenmez

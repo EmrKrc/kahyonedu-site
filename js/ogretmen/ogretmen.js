@@ -1005,8 +1005,12 @@
 
     // öğretmenin kendi kayıtları
     var adG = ui.girdi({ en: 40, deger: o.ad || '', yer: 'ör. sınıf listenizdeki adı', autocomplete: 'off' }), notEn = Math.max(4000, (o.not || '').length), notG = ui.metinAlani({ satir: 5, en: notEn, deger: o.not || '', yer: 'Görüşme notları, hatırlamak istedikleriniz' });
-    function kaydetNot() {
-      o.ad = kirp(adG.value, 40); o.not = String(notG.value || '').slice(0, notEn);
+    var ilkAd = o.ad || '', ilkNot = o.not || '';
+    function kaydetNot() {      // kart açıkken öbür sekmede de yazılmış ya da öğrenci (belki sınıfıyla birlikte) çıkarılmış olabilir: yazılan not kaybolmaz
+      var L = liste(), z = sinifBul(s.id) || s, x = ogrBul(z, o.kimlik) || o;
+      if (z.ogrenciler.indexOf(x) < 0) z.ogrenciler.push(x);
+      if (L.indexOf(z) < 0) { L.push(z); V.koy(KOL, L); }
+      x.ad = V.alanBirlestir('ad', ilkAd, kirp(adG.value, 40), x.ad || ''); x.not = V.alanBirlestir('not', ilkNot, String(notG.value || '').slice(0, notEn), x.not || '');
       return yaz().then(function () { ui.bildir('Kaydedildi.'); ciz(); });
     }
     sag.appendChild(ui.kart(ui.baslik('not', 'Sizin kayıtlarınız'),
@@ -1022,7 +1026,7 @@
         ui.onayla({ siz: true, baslik: 'Öğrenci sınıftan çıkarılsın mı?', metin: gorunenAd(o) + ' için bu cihazda duran özetler ve notunuz silinir.', evet: 'Sınıftan çıkar', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
           if (!evet) return;
           var yer = s.ogrenciler.indexOf(o);
-          s.ogrenciler.splice(yer, 1);
+          if (yer >= 0) s.ogrenciler.splice(yer, 1);      // öbür sekmede çoktan çıkarılmışsa listenin sonundaki öğrenci silinmesin
           yaz().then(function () { sonra(function () {
             git(s.id);
             ui.bildir('Öğrenci sınıftan çıkarıldı.', { geriAl: geri(function () { s.ogrenciler.splice(Math.min(yer, s.ogrenciler.length), 0, o); yaz().then(ciz); }) });
@@ -1331,7 +1335,7 @@
         } catch (e) { uyari.textContent = (e && e.mesaj) || 'Ek çalışma hazırlanamadı.'; return false; }
         return P.kodla(nesne).then(function (kod) {
           kayit.kod = kod;
-          if (eski) s.odevler[s.odevler.indexOf(eski)] = kayit; else s.odevler.push(kayit);
+          var yer = eski ? s.odevler.indexOf(eski) : -1; if (yer >= 0) s.odevler[yer] = kayit; else s.odevler.push(kayit);
           return yaz();
         }).then(function () {
           ciz();
@@ -1363,7 +1367,7 @@
             ui.dugme('Düzelt', { tur: 'sade', simge: 'kalem', sinif: 'kucuk', etiket: od.baslik + ' ek çalışmasını düzelt', tikla: function () { odevFormu(s, od); } }),
             ui.dugme('Çoğalt', { tur: 'sade', sinif: 'kucuk', etiket: od.baslik + ' ek çalışmasını çoğalt', tikla: function () { odevFormu(s, null, od); } }),
             ui.dugme('Sil', { tur: 'sade', simge: 'cop', sinif: 'kucuk', etiket: od.baslik + ' ek çalışmasını sil', tikla: function () {
-              var yer = s.odevler.indexOf(od); s.odevler.splice(yer, 1);
+              var yer = s.odevler.indexOf(od); if (yer >= 0) s.odevler.splice(yer, 1);
               yaz().then(function () { ciz(); ui.bildir('Ek çalışma bu listeden silindi. Bağlantıyı almış öğrencilerin masasındaki ek çalışma durur.', { geriAl: geri(function () { s.odevler.splice(Math.min(yer, s.odevler.length), 0, od); yaz().then(ciz); }) }); });
             } })));
       }))));
@@ -1519,16 +1523,16 @@
         metin: 'Yedekte ' + temiz.length + ' sınıf ve ' + ogr + ' öğrenci var' + (gun ? ' (' + gun + ' tarihli)' : '') + '.' +
           (var_ ? ' Bu cihazdaki sınıflarla birleştirilir; hiçbir kaydınız silinmez.' : '') }).then(function (evet) {
         if (!evet) return;
-        var onceki = kopya(liste()), oncekiSablon = kopya(sablonlarim()), r = null;
-        V.degistir(KOL, function (L) { if (!Array.isArray(L)) L = []; r = yedekBirlestir(L, temiz, gun); return r.siniflar; }, []).then(function (yazildi) {
-          if (yazildi === false && V.kalici) { V.koy(KOL, onceki.length ? onceki : undefined).then(function () { sonra(function () { ciz(); ui.bildir('Yedek kaydedilemedi: cihazda yer kalmadı. Kayıtlarınız değişmedi; yedek dosyanızı silmeyin.', { tur: 'uyari', sure: 0 }); }); }); return; }
+        var onceki = kopya(liste()), oncekiSablon = kopya(sablonlarim()), r = null, gelen = null;      // gelen: yedeğin getirdiği tam hâl; sonradan öbür sekmeden gelen kayıt geri alınırken çıkmasın
+        V.degistir(KOL, function (L) { if (!Array.isArray(L)) L = []; r = yedekBirlestir(L, temiz, gun); gelen = kopya(r.siniflar); return r.siniflar; }, []).then(function (yazildi) {
+          if (yazildi === false && V.kalici) { V.farkiKoy(KOL, gelen, onceki.length ? onceki : undefined).then(function () { sonra(function () { ciz(); ui.bildir('Yedek kaydedilemedi: cihazda yer kalmadı. Kayıtlarınız değişmedi; yedek dosyanızı silmeyin.', { tur: 'uyari', sure: 0 }); }); }); return; }
           var eskiAd = {}, S2 = sablonlarim(); S2.forEach(function (x) { eskiAd['_' + x.baslik] = 1; });
           var eklenenSablon = sbl.filter(function (x) { return !eskiAd['_' + x.baslik]; });
           if (eklenenSablon.length) ic(SABLON_KOL, S2.concat(eklenenSablon));      // yedekten yüklerken sınır işlemez
           var ga = n.veri.ogr_ayar, R = CM.renk, buAyar = V.al('ogr_ayar', null);
           if (ga && R && R.gecerli(ga.renk) && !(buAyar && buAyar.renk)) V.degistir('ogr_ayar', function (a) { a.renk = ga.renk; }, {}).then(renkUygula);
           swKur();
-          var p = [], sonraki = kopya(liste()), sonrakiSablon = kopya(sablonlarim());
+          var p = [], sonraki = gelen, sonrakiSablon = kopya(sablonlarim());
           if (r.sinif) p.push(r.sinif + ' sınıf'); if (r.ogrenci) p.push(r.ogrenci + ' öğrenci'); if (r.ozet) p.push(r.ozet + ' haftalık özet');
           if (r.odev) p.push(r.odev + ' ek çalışma'); if (r.not) p.push(r.not + ' öğrenci notu'); if (eklenenSablon.length) p.push(eklenenSablon.length + ' şablon');
           sonra(function () {
@@ -1606,7 +1610,7 @@
           aracSatir('Sınıfı sil', 'Bu sınıfın öğrencileri, özetleri, notlarınız ve ek çalışma listesi bu cihazdan silinir.', ui.dugme('Sınıfı sil', { tur: 'tehlike', simge: 'cop', tikla: function () {
             ui.onayla({ siz: true, baslik: 'Sınıf silinsin mi?', metin: s.ad + ' sınıfı, ' + s.ogrenciler.length + ' öğrencinin özetleri ve notlarınızla birlikte bu cihazdan silinir.', evet: 'Sınıfı sil', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
               if (!evet) return;
-              var LL = liste(), yer = LL.indexOf(s); LL.splice(yer, 1);
+              var LL = liste(), yer = LL.indexOf(s); if (yer >= 0) LL.splice(yer, 1);
               V.koy(KOL, LL).then(function () { sonra(function () {
                 window.location.hash = '#/'; ciz();
                 ui.bildir('Sınıf silindi.', { geriAl: geri(function () { var Y = liste(); Y.splice(Math.min(yer, Y.length), 0, s); V.koy(KOL, Y).then(function () { git(s.id, 'arac'); }); }) });
@@ -1654,6 +1658,8 @@
   }
 
   /* ================= başlangıç ================= */
+  /* Kişi bir alandaysa ya da yazıp kaydetmediği metin ekrandaysa öbür sekmeden gelen değişiklik ekranı yeniden çizmez (not yarım kalmasın); kayıt bellektedir, ilk çizimde görünür. */
+  function yaziliyor() { var a = document.activeElement; return (!!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!(CM.yarimYazi && CM.yarimYazi()); }
   function ilkAc(f) { if (CM.ogrKilit) CM.ogrKilit.acilinca(f); else f(); }
   function tumunuSil() { return Promise.all([V.koy(KOL, undefined), V.koy('ogr_ayar', undefined)]).then(function () { ic('ogrSonYedek', null); ic(SABLON_KOL, null); renkUygula(); }); }
   CM.otoEngel = function () { return !!bekleyen || !!V.sonHata || CM.ornekKip === true || /^#\/ornek/.test(window.location.hash || ''); };   // sınıf bekleyen özet ya da örnek gezisi varken yenilenmez
@@ -1688,7 +1694,7 @@
         var b = kap.querySelector('h2.ogr-buyuk') || document.getElementById('ogrBaslik');
         if (b && !ui.pencereAcik()) { try { b.setAttribute('tabindex', '-1'); b.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
       });
-      V.dinle(function (ad, bilgi) { if ((ad === KOL && bilgi && bilgi.dis) || ad === '*') { if (!ui.pencereAcik()) ciz(); } });
+      V.dinle(function (ad, bilgi) { if ((ad === KOL && bilgi && bilgi.dis) || ad === '*') { if (!ui.pencereAcik() && !(bilgi && bilgi.dis && yaziliyor())) ciz(); } });
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla); else basla();

@@ -41,6 +41,7 @@
     yazilan = yazilan.filter(function (a) { return a.isConnected !== false; });
     return yazilan.some(function (a) { return !!(a.isContentEditable === true ? a.textContent : a.value); });
   }
+  CM.yarimYazi = kaydedilmemisYazi;      // öbür sekmeden değişiklik gelince ekranı yenileyenler de bakar (kabuk.js, veli.js, ogretmen.js, esitle.js)
   /* Ekranda duran, belki henüz kaydedilmemiş seçim (çip, onay kutusu, açılır liste): öğe ekrandan kalkana kadar yenilenmez. Kaydedince ya da
      başka ekrana geçince öğe kalkar. En çok 12 saat beklenir; yoksa hiç kapatılmayan sayfa eski sürümde kalırdı. */
   var secilen = [];

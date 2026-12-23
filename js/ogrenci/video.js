@@ -88,8 +88,8 @@
     if (k && k.sure) return K.oran(k);
     return v.toplamDk > 0 ? Math.min(1, (v.kalinanDk || 0) / v.toplamDk) : 0;
   }
-  function guncelle(id, fn) {
-    return V.degistir('videolar', function (L) { L.forEach(function (x) { if (x.id === id) fn(x); }); }, []);
+  function guncelle(id, fn, k) {      // k: penceresinde düzeltilen video (öbür sekmede silinmişse geri konur)
+    return V.degistir('videolar', function (L) { V.yoksaKoy(L, k); L.forEach(function (x) { if (x.id === id) fn(x); }); }, []);
   }
   function gomIzinli() { return ((V.al('profil', null) || {}).program || '') !== 'lgs'; }
 
@@ -223,7 +223,7 @@
         if (!ad) { hata.textContent = 'Listeye bir ad ver; ör. “' + S.ornekDers() + ' · hoca adı”.'; lAd.focus(); return false; }
         if (sy != null && (!isFinite(sy) || sy < 1 || sy > 2000)) { hata.textContent = 'Video sayısı 1 ile 2000 arasında olmalı; bilmiyorsan boş bırak.'; lSay.focus(); return false; }
         if (sy && iz > sy) iz = sy;
-        var isL = v ? guncelle(v.id, function (x) { x.baslik = ad; x.adres = c.adres; x.ders = dr; x.konu = kn; x.kaynak = kd; x.videoSay = sy; x.izlenenSay = iz; x.izlendi = !!(sy && iz >= sy); })
+        var isL = v ? guncelle(v.id, function (x) { x.baslik = ad; x.adres = c.adres; x.ders = dr; x.konu = kn; x.kaynak = kd; x.videoSay = sy; x.izlenenSay = iz; x.izlendi = !!(sy && iz >= sy); }, v)
           : V.degistir('videolar', function (D) { D.push({ id: V.kimlik(), tur: 'liste', baslik: ad, adres: c.adres, ders: dr, konu: kn, kaynak: kd, videoSay: sy, izlenenSay: iz, izlendi: !!(sy && iz >= sy), liste: null, eklendi: T.bugun() }); }, []);
         return isL.then(function () { ui.bildir(v ? 'Liste düzeltildi.' : 'Oynatma listesi eklendi.'); CM.ekran.yenile(); });
       }
@@ -250,7 +250,7 @@
         else b = (dr ? dersAd(dr) + ' videosu' : 'Video') + (kd ? ' · ' + kd : '');
       }
       var is;
-      if (v) is = guncelle(v.id, function (x) { x.baslik = b; x.adres = c2.adres; x.ders = dr; x.konu = kn; x.kaynak = kd; x.toplamDk = td; x.liste = la; if (td && x.kalinanDk > td) x.kalinanDk = td; });
+      if (v) is = guncelle(v.id, function (x) { x.baslik = b; x.adres = c2.adres; x.ders = dr; x.konu = kn; x.kaynak = kd; x.toplamDk = td; x.liste = la; if (td && x.kalinanDk > td) x.kalinanDk = td; }, v);
       else is = V.degistir('videolar', function (D) { D.push({ id: V.kimlik(), baslik: b, adres: c2.adres, ders: dr, konu: kn, kaynak: kd, toplamDk: td, kalinanDk: 0, izlendi: false, liste: la, eklendi: T.bugun() }); }, []);
       return is.then(function () { ui.bildir(v ? 'Video düzeltildi.' : 'Video eklendi.'); CM.ekran.yenile(); });
     }
@@ -269,14 +269,15 @@
   }
   /* Grubun tamamını sil (toplu eklenen listeler için) */
   function grubuSil(ad) {
-    var L = V.al('videolar', []) || [], eski = L.slice(), n = L.filter(function (x) { return x.liste === ad && !listeMi(x); }).length;
+    var L = V.al('videolar', []) || [], n = L.filter(function (x) { return x.liste === ad && !listeMi(x); }).length;
     ui.pencere({
       baslik: '“' + ad + '” silinsin mi?',
       icerik: el('p', null, 'Bu listedeki ' + n + ' video silinir. Hemen ardından “Geri al” ile geri getirebilirsin.'),
       eylemler: [{ ad: 'Vazgeç' }, { ad: 'Listeyi sil', tur: 'ana', tikla: function () {
-        return V.degistir('videolar', function (D) { for (var i = D.length - 1; i >= 0; i--) if (D[i].liste === ad && !listeMi(D[i])) D.splice(i, 1); }, []).then(function () {
+        var eski, sonra;
+        return V.degistir('videolar', function (D) { eski = JSON.parse(JSON.stringify(D)); for (var i = D.length - 1; i >= 0; i--) if (D[i].liste === ad && !listeMi(D[i])) D.splice(i, 1); sonra = JSON.parse(JSON.stringify(D)); }, []).then(function () {
           CM.ekran.yenile();
-          ui.bildir(n + ' video silindi.', { geriAl: function () { V.degistir('videolar', function (D) { D.length = 0; eski.forEach(function (x) { D.push(x); }); }, []).then(function () { CM.ekran.yenile(); }); } });
+          ui.bildir(n + ' video silindi.', { geriAl: function () { V.farkiKoy('videolar', sonra, eski).then(function () { CM.ekran.yenile(); }); } });
         });
       } }]
     });

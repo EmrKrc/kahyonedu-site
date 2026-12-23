@@ -54,7 +54,7 @@
   function yaz() {
     if (mesgul) { planla(); return Promise.resolve(); }
     mesgul = true;
-    var eski = V.al(ANAHTAR, {}) || {}, yeni = {}, top = 0, kalan = 0, A = adaylar(), gecerli = {};
+    var eski = Object.assign({}, V.al(ANAHTAR, {}) || {}), yeni = {}, top = 0, kalan = 0, A = adaylar(), gecerli = {};
     A.forEach(function (a) { gecerli[a.id] = 1; });
     return A.reduce(function (p, a) {
       return p.then(function () {
@@ -77,7 +77,7 @@
         Object.keys(yeni).every(function (k) { return eski[k] && eski[k].v === yeni[k].v; }) &&
         Object.keys(eski).every(function (k) { return gecerli[k]; });
       mesgul = false; bekleyen = false;
-      if (!ayni) return V.koy(ANAHTAR, yeni);
+      if (!ayni) return V.farkiKoy(ANAHTAR, eski, yeni);                       // hesap sürerken öbür sekmenin ya da cihazın eklediği fotoğraf kalır
     }, function () { mesgul = false; bekleyen = false; });
   }
   /* Başka cihazdan gelenleri bu cihazın foto deposuna yazar: bu cihazda yoksa ya da başka cihazda değiştirildiyse
