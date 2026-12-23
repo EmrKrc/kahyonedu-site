@@ -90,6 +90,7 @@
     durum: {
       gidiyor: 'Gönderiliyor…',
       ulasti: 'Mesajın bize ulaştı. Okuyacağız ama hemen okuyamayabiliriz ve sana buradan cevap yazamayız; yardım için bizi bekleme.',
+      ulastiKutu: 'Mesajın bize ulaştı. Okuyacağız ama hemen okuyamayabiliriz; yardım için bizi bekleme. Cevap yazarsak bu cihazda, “Bize yaz”ı açınca görürsün.',
       ulastiAdres: ['Mesajın bize ulaştı. Okuyacağız ama hemen okuyamayabiliriz; yardım için bizi bekleme. Cevabımız ', ' adresine gelir.'],
       ulastiSiz: 'Mesajınız bize ulaştı. Okuyacağız ama hemen okuyamayabiliriz ve size buradan cevap yazamayız; yardım için bizi beklemeyin.',
       ulastiAdresSiz: ['Mesajınız bize ulaştı. Okuyacağız ama hemen okuyamayabiliriz; yardım için bizi beklemeyin. Cevabımız ', ' adresine gelir.'],
@@ -472,14 +473,14 @@
       if (o.kapandi) { try { o.kapandi(teslim, sessiz === true); } catch (e) { /* yok say */ } }
     }
     /* kod: 'gidiyor' | 'ulasti' | 'pano-saklandi' | 'pano-saklanmadi' | 'pano-inceleme' | 'pano-yayinda' | 'pano-bilinmiyor' | 'hata' | 'eposta' (e-posta uygulaması açıldı) | 'kopya' | 'kopya-yok' | 'silindi' (gönderilemeyen yazı silindi)
-       ek: {adres: cevap adresi (gönderildiyse), numara: metinden numara çıkarıldı, numaraKaldi: numara metinde duruyor (18+, veli, öğretmen),
+       ek: {adres: cevap adresi (gönderildiyse), kutu: isimsiz cevap kutusu bu mesaj için açıldı (cevapkutusu.js), numara: metinden numara çıkarıldı, numaraKaldi: numara metinde duruyor (18+, veli, öğretmen),
             adresCikti: 'kucuk'|'belirsiz', adresHatali: cevap adresi eksik yazıldığı için gönderilmedi, kilitli: bu cihazdan yeniden göndermek işe yaramaz, kaldir: kaldırma isteği adresi} */
     function durum(kod, ek) {
       ek = ek || {};
       var D = M.durum, m = '', gitti = false;
       teslim = kod;
       if (kod === 'gidiyor') m = D.gidiyor;
-      else if (kod === 'ulasti') { gitti = true; m = ek.adres ? (siz ? D.ulastiAdresSiz : D.ulastiAdres).join(ek.adres) : siz ? D.ulastiSiz : D.ulasti; }
+      else if (kod === 'ulasti') { gitti = true; m = ek.adres ? (siz ? D.ulastiAdresSiz : D.ulastiAdres).join(ek.adres) : siz ? D.ulastiSiz : ek.kutu ? D.ulastiKutu : D.ulasti; }
       else if (kod === 'pano-saklandi') { gitti = true; m = D.panoSaklandi; }
       else if (kod === 'pano-inceleme') { gitti = true; m = D.panoInceleme; }
       else if (kod === 'pano-yayinda') { gitti = true; m = D.panoYayinda; }

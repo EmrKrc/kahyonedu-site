@@ -230,6 +230,7 @@
         'Biz ailene ya da okuluna haber vermeyiz. Kim ya da nerede olduğun yazından anlaşılıyorsa yardım gelsin diye haber verebiliriz: hayatın tehlikedeyse 112’ye, biri sana zarar veriyorsa 183’e. Yazında adın, yerin ya da iletişim bilgin yoksa seni bulamayız.',
         '18 yaşından küçüksen, yaşını belirtmediysen ya da tanıtımdan, örnek masadan veya “Nasıl kullanılır?” sayfasından yazıyorsan, böyle bir yazıdaki telefon numarasını ve e-posta adresini tanıyabildiğimiz kadarıyla cihazında çıkarırız; yine de yazmamanı öneririz.',
         'Gönderilemeyen yazın yalnız bu sayfanın belleğinde durur. Pencereyi kapattıysan en çok 10 dakika sonra ya da uygulamadan çıkınca silinir. Pencere açıkken çıkarsan en çok 10 dakika daha ekranda kalır. Yeniden denemek için beklemen istendiyse bu süreler uzar ve ekranda yazar. Telefonunu başkası da kullanıyorsa önce “Yazımı sil”e bas.',
+        '“Bize yaz”da “Cevabı bu cihazda okumak istiyorum” seçeneğini görürsen ve işaretlersen, yazdığımız cevabı “Bize yaz”ı yeniden açınca okursun; adını ve iletişim bilgini vermezsin. Hemen cevap veremeyebiliriz. Bu cihazı kullanan herkes cevabı görebilir; okuyunca silebilirsin.',
         '“Güvendiğim kişiler”e yazdığın ad ve telefon yalnız bu cihazda durur; bize gelmez, yedeğe, eşitlemeye ve özetlere girmez. Bu cihazı kullanan herkes bu listeyi görebilir.',
         'Karttaki düğmeler hiçbir şeyi kendiliğinden aramaz ya da göndermez; yalnız telefonunun arama, mesaj ya da paylaşım ekranını açar.',
         'Burası acil yardım yeri değildir; sağlık hizmeti vermez. Acil durumda 112.',

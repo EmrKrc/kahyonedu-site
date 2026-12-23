@@ -19,7 +19,7 @@
   /* YALNIZ BU CİHAZDA duran kayıtlar (23.12): "Güvendiğim kişiler" (destekkart.js) başkasının telefon numarasını taşır. Asıl kayıt iç addadır (_guven_kisi):
      iç adlar yedeğe, eşitlemeye, taşımaya ve geri yüklemeye zaten girmez. Bu liste ikinci kattır: seçenek ne olursa olsun (haric: [] verilse de)
      yedek dosyasına yazılmaz, yedekten de alınmaz. Eski sürüm bu adı hiç yazmaz; "Kayıtlarımı sil" ve profil silme kaydı siler. */
-  var YALNIZ_CIHAZ = ['_guven_kisi', 'guven_kisi'];
+  var YALNIZ_CIHAZ = ['_guven_kisi', 'guven_kisi', '_cevap_kutusu', 'cevap_kutusu'];      // son ikisi: isimsiz cevap kutusunun kodları (cevapkutusu.js)
 
   var NESNE = ['profil', 'haller', 'destek', 'takvimIsaret', 'gunler', 'dinlenme', 'konular', 'plan', 'erteleme', 'rozetler', 'ilanProfil', 'ayarlar',
     'sayac', 'ilkGun', 'veli_ayar', 'ilgi', 'kaygi', 'baslangic', 'destekIstek', 'pazar10', 'videoKonum', 'ipucu', 'profilResmi', 'gorunumPaylas', 'fotoPaylas', 'cihazlar'];

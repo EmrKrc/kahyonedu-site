@@ -39,7 +39,7 @@
   var KOD_UZ = 28;                                              // 26 karakter sır + 2 karakter denetim
   var BICIM_DUZ = 0, BICIM_SIKISIK = 1, PAKET_SURUM = 1;
   var MAX_B64 = 5600000, HIZLI_B64 = 60000;
-  var DISLA = ['ayarlar', 'sayac', '_guven_kisi', 'guven_kisi'];   // eşitlenmeyen koleksiyonlar; son ikisi "Güvendiğim kişiler": yalnız o cihazda durur (veri.js YALNIZ_CIHAZ)
+  var DISLA = ['ayarlar', 'sayac', '_guven_kisi', 'guven_kisi', '_cevap_kutusu', 'cevap_kutusu'];   // eşitlenmeyen koleksiyonlar; son dördü ("Güvendiğim kişiler", isimsiz cevap kutusu) yalnız o cihazda durur (veri.js YALNIZ_CIHAZ)
   var EK_NESNE = ['videoKonum'];                                // veri.js listesi yüklenmese de eşitlenir; birleştirme kuralı burada yazılı
   var MEZAR_GUN = 180, MEZAR_EN = 1000, YEDEK_EN = 3;
   var AG_BEKLE = 25000, AG_TABAN_HIZ = 10000, AG_EN = 600000;   // yanıt bekleme: 25 sn + gönderilen boy / 10 KB/sn (yavaş mobil hat), en çok 10 dk

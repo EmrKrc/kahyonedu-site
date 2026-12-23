@@ -415,6 +415,8 @@
         var dn = sonDeneme && sonDeneme.k === kimlik && !sonDeneme.ulasti ? sonDeneme : (sonDeneme = { k: kimlik, ulasti: false, canli: null });
         gonderiliyor = true; sonHata = false; sinir.birak(); taslak.basla(); yolla.disabled = true; yolla.textContent = 'Gönderiliyor…'; durum.textContent = '';
         if (b && kartAcik()) kart.durum('gidiyor', ek);
+        var CK = !siz && CM.cevapKutusu, kutuIste = !!(CK && cevapK && cevapK.secili()), kutu = null;      // kutu: {id, ozet} · bu denemenin cevap kodu
+        ek.kutu = false;
         var bitti = false, ben = { tamamla: function () { if (!bitti) tamam(null); } }, zaman = setTimeout(function () { if (!bitti) hata(0); }, 15000);
         dn.canli = ben;
         function son() { if (bitti) return; bitti = true; clearTimeout(zaman); gonderiliyor = false; taslak.bitti(); if (dn.canli === ben) dn.canli = null; }
@@ -440,6 +442,8 @@
         function tamam(j) {
           son(); dn.ulasti = true; dn.k = null; sonHata = false; eskiSatir.hidden = true; eskiBitis = 0; sinir.birak(); bellektenSil();
           /* Sunucu "destek" nesnesi döndürdüyse (kural sürümü cihazdakinden yeni) kart o an, sunucunun bildirdiği kademeyle çizilir. Bugünkü sunucu bu nesneyi döndürmez. */
+          var kutuOldu = !!(kutu && j && j.cevap === true), kutuSoz = kutuOldu ? CK.M.acildi : kutuIste && j ? CK.M.acilmadi : '';
+          ek.kutu = kutuOldu;
           var sd = !b && j && j.destek && typeof j.destek === 'object' && /^(acik|zarar|genis)$/.test(String(j.destek.kademe)) ? j.destek : null;
           if (sd && pencereAcik) { b = { kademe: sd.kademe, acikDa: false, vuran: false }; ek.adres = e; kartAc(b, 'mesaj', m); }
           else if (sd) {
@@ -450,10 +454,11 @@
           }
           if (!b) {
             if (!pencereAcik) { kisaBildir(d('Mesajınız bize ulaştı.', 'Mesajın bize ulaştı.')); return; }
-            tamamGoster(d('Mesajınız bize ulaştı.', 'Mesajın bize ulaştı.'), e ? 'Ekibimiz okur ve ' + e + ' adresine döner.' : 'Ekibimiz okuyacak. ' + (epostaVar ? d('Cevap isterseniz bir dahaki sefere e-posta adresinizi de yazın.', 'Cevap istersen bir dahaki sefere e-posta adresini de yaz.') : CEVAP));
+            tamamGoster(d('Mesajınız bize ulaştı.', 'Mesajın bize ulaştı.'), e ? 'Ekibimiz okur ve ' + e + ' adresine döner.' + (kutuSoz ? ' ' + kutuSoz : '') : 'Ekibimiz okuyacak. ' + (kutuOldu ? kutuSoz : (kutuSoz ? kutuSoz + ' ' : '') + (epostaVar ? d('Cevap isterseniz bir dahaki sefere e-posta adresinizi de yazın.', 'Cevap istersen bir dahaki sefere e-posta adresini de yaz.') : CEVAP)));
             return;
           }
-          var D = K && K.M ? K.M.durum : null, um = D ? (e ? (siz ? D.ulastiAdresSiz : D.ulastiAdres).join(e) : siz ? D.ulastiSiz : D.ulasti) : d('Mesajınız bize ulaştı.', 'Mesajın bize ulaştı.');
+          var D = K && K.M ? K.M.durum : null, um = D ? (e ? (siz ? D.ulastiAdresSiz : D.ulastiAdres).join(e) : siz ? D.ulastiSiz : kutuOldu ? D.ulastiKutu : D.ulasti) : d('Mesajınız bize ulaştı.', 'Mesajın bize ulaştı.');
+          if (kutuSoz && (e || !kutuOldu)) um += ' ' + kutuSoz;
           if (sd && !D && typeof sd.metin === 'string' && sd.metin.trim()) um += ' ' + sd.metin.trim();      // kart dosyası yüklenmediyse sunucunun cümlesi yazılır
           /* Kart ekranda değilken de numaranın ve adresin gitmediği söylenir: kişi aranmayı beklemesin. */
           if (D && K.ekMetin && !kartAcik()) um = [um].concat(K.ekMetin('ulasti', ek, siz)).join(' ');
@@ -483,13 +488,18 @@
           }
           tamam(null);
         }
-        fetch('https://api.kahyonmasa.com.tr/v1/mesaj', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tur: turu, metin: giden.slice(0, 2000), iletisim: e || '', cihaz: k }), credentials: 'omit', referrerPolicy: 'no-referrer' })
+        function gonder1() { return fetch('https://api.kahyonmasa.com.tr/v1/mesaj', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ tur: turu, metin: giden.slice(0, 2000), iletisim: e || '', cihaz: k }, kutu ? { cevap_ozet: kutu.ozet } : null)), credentials: 'omit', referrerPolicy: 'no-referrer' }); }
+        /* Kutu işaretliyse kod önce cihaza yazılır, sonra mesaj gider. Sunucu kutuyu açmadıysa ya da mesajı kabul etmediyse kod silinir; sonuç bilinmiyorsa (ağ koptu, zaman aşımı, 5xx) kalır. */
+        function kutuKapat(j) { if (kutu && !(j && j.cevap === true)) CK.birak(kutu.id); }
+        (kutuIste ? CK.basla().then(function (x) { kutu = x; return gonder1(); }) : gonder1())
           .then(function (y) {
-            if (bitti) { if (y.ok) gecUlasti(); return; }
+            if (kutu && !y.ok && y.status < 500) kutuKapat(null);
+            if (bitti) { if (y.ok) { gecUlasti(); if (kutu && y.json) y.json().then(kutuKapat, function () { /* sonuç bilinmiyor: kod kalır */ }); } return; }
             if (!y.ok) return hata(y.status);
             clearTimeout(zaman);
             var oku = null;
-            try { oku = !b && y.json ? y.json() : null; } catch (x) { oku = null; }
+            try { oku = (!b || kutu) && y.json ? y.json() : null; } catch (x) { oku = null; }
+            if (kutu && oku && oku.then) oku.then(kutuKapat, function () { /* sonuç bilinmiyor: kod kalır */ });
             /* Yanıt başlığı geldi: mesaj ulaştı. Gövde takılırsa pencere "Gönderiliyor…"da kalmasın diye en çok 3 saniye beklenir. */
             if (oku && oku.then) { setTimeout(function () { if (!bitti) tamam(null); }, 3000); oku.then(function (j) { if (!bitti) tamam(j); }, function () { if (!bitti) tamam(null); }); } else tamam(null);
           }, function () { if (!bitti) hata(0); });
@@ -505,17 +515,20 @@
       zorSatir = el('p', { class: 'sb-not sb-zor' }, 'Zor bir gün mü? ', zorD);
     }
 
+    /* İsimsiz cevap kutusu (cevapkutusu.js): yalnız öğrenci masasında ve panelden açıldıysa çizilir; yüklü değilse pencere eskisi gibidir. */
+    var cevapUst = el('div', { class: 'sb-cevaplar', hidden: '' }), cevapYer = el('div', { class: 'sb-grup sb-cevap-sec', hidden: '' }), sozYazi = el('span', null, epostaVar ? SOZ : SOZ_YOK), cevapK = null;
     var bid = uid + 'b';
     var dlg = el('dialog', { class: 'pencere genis sb-pencere', 'aria-labelledby': bid },
       el('div', { class: 'pencere-ust' }, el('h2', { id: bid, tabindex: '-1' }, 'Bize yaz')),
       el('div', { class: 'pencere-govde' },
-        turKap, yedekPanel, eskiSatir,
+        cevapUst, turKap, yedekPanel, eskiSatir,
         el('div', { class: 'alan' }, etiket, metin,
           el('small', { class: 'alan-ipucu' }, d('Adınızı, okulunuzu ya da telefonunuzu yazmanız gerekmez.', 'Adını, okulunu ya da telefonunu yazman gerekmez.'))),
         epostaVar ? el('div', { class: 'alan' }, el('label', { class: 'alan-etiket', for: uid + 'e' }, d('Cevap almak isterseniz e-postanız (isteğe bağlı)', 'Cevap almak istersen e-postan (isteğe bağlı)')), eposta)
           : el('p', { class: 'sb-not' }, yas === 'kucuk' ? 'Senden e-posta istemiyoruz. Cevap istersen güvendiğin bir yetişkin kendi e-postasından ' + ADR + ' adresine yazabilir.'
             : yas === 'yazilmamis' ? 'Yaşını belirtmediğin için burada e-posta sormuyoruz. 18 yaşından büyüksen bunu Ayarlar’daki “Yaş bilgisi”nde belirt; “Bize yaz”ı yeniden açınca e-posta alanı çıkar. ' + CEVAP
             : 'Burada e-posta sormuyoruz. ' + CEVAP),
+        cevapYer,
         tekKap,
         durum,
         (baskaYol = el('details', { class: 'sb-detay' }, el('summary', null, d('Başka yolla gönderin', 'Başka yolla gönder') + ' (e-posta, ekran görüntüsü)'),
@@ -523,7 +536,7 @@
           el('p', { class: 'sb-not' }, siz ? 'Ekran görüntüsü eklemek isterseniz e-posta uygulamanızda ekleyin; önce üzerinde ad ya da not görünmediğinden emin olun. E-posta uygulamanız açılmazsa metni kopyalayıp ' + ADR + ' adresine kendi e-postanızdan gönderin.'
             : 'Ekran görüntüsü eklemek istersen e-posta uygulamanda ekle; önce üzerinde adın ya da notların görünmediğinden emin ol. E-posta uygulaman açılmazsa metni kopyalayıp ' + ADR + ' adresine kendi e-postandan gönder.'),
           el('div', { class: 'dugmeler' }, gonder, kopyala), onizle)),
-        el('p', { class: 'sb-soz' }, (epostaVar ? SOZ : SOZ_YOK) + d(' Mesajınız', ' Mesajın') + ' Türkiye’deki sunucumuzda durur; cevaplanınca 180 gün, cevap beklerken en çok 210 gün sonra silinir.'),
+        el('p', { class: 'sb-soz' }, sozYazi, d(' Mesajınız', ' Mesajın') + ' Türkiye’deki sunucumuzda durur; cevaplanınca 180 gün, cevap beklerken en çok 210 gün sonra silinir.'),
         acilSatir, zorSatir),
       el('div', { class: 'pencere-alt' }, yolla, kapatDugme));
 
@@ -547,6 +560,7 @@
     metin.addEventListener('input', function () { guncelle(); durum.textContent = ''; });
     guncelle();
     document.body.appendChild(dlg);
+    if (!siz && CM.cevapKutusu) { try { cevapK = CM.cevapKutusu.bagla({ ust: cevapUst, yer: cevapYer, acik: function () { return pencereAcik; }, cizildi: function () { sozYazi.textContent = epostaVar ? 'Ekibimiz okur; e-posta adresi bırakana ya da cevap kutusunu seçene döneriz.' : 'Ekibimiz okur; cevap kutusunu seçene bu cihazda döneriz.'; } }); } catch (x) { cevapK = null; } }
     try { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } catch (e) { dlg.setAttribute('open', ''); }
     try { metin.focus(); } catch (e) { /* yok say */ }
     acik = { kapat: kapat, dialog: dlg, ulasti: function (m) {
