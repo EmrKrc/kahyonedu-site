@@ -1710,10 +1710,15 @@
         } catch (e1) { /* yok say */ }
       }
       window.addEventListener('pageshow', bellektenDon);
-      /* Dar telefonda ad ile sağdaki düğme arasında en az 10 px kalır (düğmenin 3 px'lik halkası hariç); sığmıyorsa yalnız logo kalır. */
+      /* Dar telefonda ad ile sağdaki düğme arasında en az 10 px kalır (düğmenin 3 px'lik halkası hariç). Sığmıyorsa önce düğmenin yazısı kısalır; yine sığmıyorsa yalnız logo kalır. */
       function adDenetle(bar) {
         var ad = kok.querySelector('.ks-bar-ad'); if (!ad || !gec.isConnected) return;
-        if (gec.getBoundingClientRect().left - ad.getBoundingClientRect().right < 13) bar.classList.add('ks-bar-adsiz');
+        var dar = function () { return gec.getBoundingClientRect().left - ad.getBoundingClientRect().right < 13; }, tam = gec.textContent;
+        if (!dar()) return;
+        var L = [tam.replace(/ →$/, '')]; if (hedefi(etkin) === EV && tam === ETIKET[EV]) L.push(ETIKET.masa);   // kendi masasına giden düğme "Masama geç" de olabilir
+        for (var i = 0; i < L.length; i++) { gec.textContent = L[i]; if (!dar()) return; }
+        gec.textContent = tam;
+        bar.classList.add('ks-bar-adsiz');
       }
       /* Menü yana taşıyorsa kenarı yumuşakça solar: sağda devamı var, kaydırınca solda da (CSS maskesi; renge ve temaya bağlı değildir). */
       function navKenar() {
@@ -1736,7 +1741,7 @@
       /* Menü tek satıra sığmıyorsa (uzun düğme yazısı, yakın görünüm) ikinci satıra iner; sığdığı sürece tek satırda kalır. */
       function satirDenetle() {
         var b0 = kok.querySelector('.ks-bar'); if (!b0) return;
-        b0.classList.remove('ks-bar-adsiz');
+        b0.classList.remove('ks-bar-adsiz'); var tamAd = etkin ? gecis2(etkin).ad : ''; if (tamAd && gec.isConnected && gec.textContent !== tamAd) gec.textContent = tamAd;   // ekran genişleyince ok geri gelir
         satirIc(); adDenetle(b0);
         if (navOlcu() !== navEn) seciliGorunsun();   // ekran döndü ya da yazı tipi yerleşti; kişinin kendi kaydırması (genişlik aynı) bozulmaz
       }
