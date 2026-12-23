@@ -1630,13 +1630,20 @@
       /* “Hakkında” (o.son: 'Kapat'; kapı 286, üçüncü tur): tanıtım bir ekranın ÜSTÜNDE açılır ve geçmişe kendi açılış girdisini ekler ({ ksHak }). Eklenmezse Geri arkadaki ekranı
          değiştirir (Daha → Plan), tanıtım ise ekranda kalırdı. Açılış sekmesinde Geri o girdiden iner ve tanıtımı “Kapat” gibi kapatır: arkadaki ekran, kaydırma yeri ve odak yerinde kalır.
          Sekme değişince bugünkü tek kayıt ({ ksSayfa }) bu girdinin üstüne eklenir: Geri önce açılış sekmesine, bir daha basılınca kapanışa götürür. hakTaban: tanıtımın açıldığı girdinin durumu;
-         Geri ile YALNIZ ona inildiğinde kapanır. Siteye ilk girişteki tanıtım (o.son yok) girdi eklemez: orada Geri bugünkü gibi önceki sayfaya çıkar. Adres değişmez, hiçbir kayıt yazılmaz. */
-      var gecmisIlk = null, gecmisGeri = false, gecmisUstte = false, hak = false, hakTaban = '', geridenKapandi = false;
+         Geri ile YALNIZ ona inildiğinde kapanır. İlk giriş tanıtımı girdi eklemez: kök sayfada (o.son yok) da, veli ve öğretmen sayfasında (sayfaBaslat; o.son 'Veli sayfası →' / 'Öğretmen ekranı →') da
+         Geri bugünkü gibi önceki sayfaya çıkar. Bu yüzden ölçü 'son' yazısının varlığı DEĞİL, 'Kapat' olmasıdır (ustte). Eklenirse: bağlantıyla gelen kişinin Geri'si boş sayfada kalır, her yenileme bir boş adım biriktirir.
+         Açılışta zaten { ksHak } girdisinde duruluyorsa (iniş bitmeden açıldı) ikincisi eklenmez, duran girdi devralınır (hakTaban '*': altındaki girdinin durumu bilinmez, bizim olmayan ilk girdide kapanır).
+         Adres değişmez, hiçbir kayıt yazılmaz. */
+      var gecmisIlk = null, gecmisGeri = false, gecmisUstte = false, hak = false, hakTaban = '', geridenKapandi = false, ustte = o.son === 'Kapat';
       function durumYazi(st) { try { return JSON.stringify(st === undefined ? null : st); } catch (e) { return '?'; } }
       function gecmisYaz(kod) {
         try {
           var st = window.history.state, bizim = !!(st && st.ksSayfa);
-          if (gecmisIlk === null && o.son) { gecmisIlk = kod; hakTaban = durumYazi(st); window.history.pushState({ ksHak: 1 }, ''); hak = true; return; }
+          if (gecmisIlk === null && ustte) {
+            gecmisIlk = kod; hak = true;
+            if (st && st.ksHak) hakTaban = '*'; else { hakTaban = durumYazi(st); window.history.pushState({ ksHak: 1 }, ''); }
+            return;
+          }
           if (gecmisIlk === null) { gecmisIlk = bizim && CIZ[st.ksIlk] ? st.ksIlk : kod; gecmisUstte = bizim; return; }   // açılış: geçmişe dokunulmaz (yenilenen sayfada kayıt bizimse açılış sekmesi ondan okunur)
           if (gecmisGeri || kod === etkin) return;
           if (bizim) window.history.replaceState({ ksSayfa: kod, ksIlk: gecmisIlk }, '');
@@ -1646,7 +1653,7 @@
       function geriGel(e) {
         if (bitti) return;
         var st = e.state, bizim = !!(st && st.ksSayfa), hakta = hak && !!(st && st.ksHak), ustteydi = gecmisUstte;
-        if (hak && !bizim && !hakta) { if (durumYazi(st) === hakTaban) { geridenKapandi = true; kapat(); } return; }   // “Hakkında”nın açıldığı girdiye inildi: “Kapat” gibi kapanır (başka girdi: dokunulmaz)
+        if (hak && !bizim && !hakta) { if (hakTaban === '*' || durumYazi(st) === hakTaban) { geridenKapandi = true; kapat(); } return; }   // “Hakkında”nın açıldığı girdiye inildi: “Kapat” gibi kapanır (başka girdi: dokunulmaz)
         var taban = hak ? hakta : !st, k = bizim ? st.ksSayfa : taban ? gecmisIlk : null;
         if (bizim) gecmisUstte = true; else if (taban) gecmisUstte = false;
         if (!k || !CIZ[k]) return;
