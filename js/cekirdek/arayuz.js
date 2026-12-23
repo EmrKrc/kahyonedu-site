@@ -235,8 +235,8 @@
     });
     if (!alt.firstChild) alt.hidden = true;
     dlg.addEventListener('cancel', function (ev) { ev.preventDefault(); if (kapatilir) p.kapat(undefined); });
-    /* Tarayıcı Esc'i iki kez basınca iletişim kutusunu engellenemeden kapatabilir: kapatılamaz pencere hemen yeniden açılır (13.12). */
-    dlg.addEventListener('close', function () { if (kapandi || kapatilir || !dlg.isConnected) return; try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } });
+    /* Tarayıcı Esc'i iki kez basınca iletişim kutusunu engellenemeden kapatabilir: kapatılamaz pencere hemen yeniden açılır (13.12); kapatılabilir pencere yarım kalmasın, düzgün kapatılır (23.12). */
+    dlg.addEventListener('close', function () { if (kapandi || !dlg.isConnected) return; if (kapatilir) { p.kapat(undefined); return; } try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } });
     dlg.addEventListener('click', function (ev) { if (ev.target === dlg && kapatilir) p.kapat(undefined); });
     document.body.appendChild(dlg);
     try { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } catch (e) { dlg.setAttribute('open', ''); }
@@ -247,6 +247,13 @@
     return p;
   }
   function pencereAcik() { return acikPencereler.length > 0; }
+  /* Pencere kapanırken tarayıcı geçmişinde bir adım geri gidilir (yukarıda); ekran değiştiren iş bu adım bitince yapılır, yoksa geri adım yeni ekranı geri alır. */
+  function pencereSonrasi(fn) {
+    var bitti = false;
+    function calis() { if (bitti) return; bitti = true; window.removeEventListener('popstate', calis); fn(); }
+    window.addEventListener('popstate', calis);
+    setTimeout(calis, 300);
+  }
 
   /* onayla({baslik, metin, evet:'Sil', hayir:'Vazgeç', tehlike:true, yazarak:'SİL', siz:true}) → Promise<bool>
      siz:true → veli/öğretmen sayfaları için "siz" dili (varsayılan öğrenci dili: "sen"). yazarakEtiket ile etiket ayrıca verilebilir. */
@@ -857,7 +864,7 @@
   CM.ui = {
     el: el, svgEl: svgEl, bosalt: bosalt, simge: simge, SIMGE: SIMGE, kimlik: kimlikUret,
     tarih: tarih, sayi: sayi,
-    pencere: pencere, pencereAcik: pencereAcik, onayla: onayla, bildir: bildir,
+    pencere: pencere, pencereAcik: pencereAcik, pencereSonrasi: pencereSonrasi, onayla: onayla, bildir: bildir,
     alan: alan, girdi: girdi, metinAlani: metinAlani, secim: secim, sayiAlani: sayiAlani, cipSecim: cipSecim, renkSecim: renkSecim, dyb: dyb, anahtar: anahtar,
     sekmeler: sekmeler, akordeon: akordeon, tablo: tablo, cubuk: cubuk, rozet: rozet, etiket: etiket,
     kart: kart, satir: satir, bos: bos, bilgi: bilgi, dugme: dugme, kutu: kutu, baslik: baslik, liste: liste, yardim: yardim, sutunlu: sutunlu, davet: davet, neden: neden,

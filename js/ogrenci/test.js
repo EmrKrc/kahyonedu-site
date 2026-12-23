@@ -37,13 +37,7 @@
   function bagli(x, id) { return !!x && (x.test === id || x.tahminTest === id || x.eminTest === id); }
   function topla(g) { g.dk = (g.oturumlar || []).reduce(function (a, o) { return a + (o && o.dk > 0 ? o.dk : 0); }, 0); }
 
-  /* Pencere kapanırken tarayıcı geçmişinde bir adım geri gidilir; ekran değiştiren işler bu adım bitince yapılmalı. */
-  takip.sonra = function (fn) {
-    var bitti = false;
-    function calis() { if (bitti) return; bitti = true; window.removeEventListener('popstate', calis); fn(); }
-    window.addEventListener('popstate', calis);
-    setTimeout(calis, 300);
-  };
+  takip.sonra = ui.pencereSonrasi;      // ekran değiştiren iş, kapanan pencerenin geri adımı bitince (arayuz.js; pano da aynı kuralı kullanır)
 
   /* ════════ ortak: Doğru / Yanlış / Boş (büyük − + tuşlu) ════════ */
   takip.dyb = function (s) {
