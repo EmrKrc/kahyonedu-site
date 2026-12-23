@@ -18,7 +18,7 @@
   var CM = window.CM, ui = CM.ui, el = ui.el, V = CM.veri, P = CM.paylasim, S = CM.sinav, T = ui.tarih;
   var KOL = 'ogr_siniflar', EN_COK_OZET = 104, GORUSME_SUS = 21;
   var D_KIMLIK = /^[A-Za-z0-9_-]{1,40}$/, D_KOD = /^[A-Za-z0-9_.-]{1,40}$/;
-  var kap = null, sonRota = '', siralama = 'ad', bekleyen = null;
+  var kap = null, sonRota = '', siralama = 'ad', bekleyen = null, bekleBurada = false;   // bekleBurada: iPhone tarayıcısında "Şimdilik burada sakla" dendi (bekleyen özetler için bir kez sorulur)
   var ornekL = null;   // örnek modundaki sınıf listesi (yalnız bellekte)
   var EK = 'ogr_ek', EK_AYAR = '.ayar', gizliOrnek = false;
   var EKK = CM.ortakRol && CM.ortakRol.ek ? CM.ortakRol.ek(EK, KOL, []) : null;   // yoksa (önbellekte eski dosyalar) yalnız "Adları gizle" eski yoldan yazılır; yeni alanlar yazılmaz
@@ -297,7 +297,8 @@
   }
 
   /* Sınıf yokken gelen özetler (bağlantı ya da boş ekrandaki "Gelen özetleri ekle"): veli için hazırlanan ayıklanır, kalanı sınıf oluşturulana kadar
-     yalnız bellekte bekler (`bekleyen`); tek özetse hemen gösterilir (karsilama). */
+     yalnız bellekte bekler (`bekleyen`); tek özetse hemen gösterilir (karsilama). İkinci kez gelenler ÖNCEKİLERİN YANINA eklenir (aynı bağlantı bir kez sayılır);
+     ekrandaki sayı toplamdır. */
   function bosaGelen(ogeler) {
     var veliN = ogeler.filter(veliIcinMi).length, iyi = ogeler.filter(function (x) { return x.ozet && !veliIcinMi(x); }), bozuk = ogeler.length - veliN - iyi.length, ek = [];
     if (!iyi.length) {
@@ -305,10 +306,13 @@
       else ui.bildir(ogeler.length === 1 ? ogeler[0].hata : 'Bu bağlantılar okunamadı. Öğrenciden bağlantıyı baştan kopyalayıp yeniden göndermesini isteyebilirsiniz.', { tur: 'uyari', sure: 0 });
       ciz(); return;
     }
-    bekleyen = iyi; ciz(); window.scrollTo(0, 0);
+    var onceki = Array.isArray(bekleyen) ? bekleyen : [], gor = {}, tum = [];
+    onceki.concat(iyi).forEach(function (x) { var a = '_' + (x.kod || x.ozet.k + ' ' + x.ozet.hb + ' ' + x.ozet.ut); if (gor[a]) return; gor[a] = 1; tum.push(x); });
+    if (onceki.length) ek.push(tum.length > onceki.length ? (tum.length - onceki.length) + ' özet daha alındı; şimdi ' + tum.length + ' özet bekliyor.' : 'Bu özetler zaten bekliyor.');
+    bekleyen = tum; ciz(); window.scrollTo(0, 0);
     if (veliN) ek.push(veliN + ' özet veli için hazırlanmış; sınıfa eklenmez.');
     if (bozuk) ek.push(bozuk + ' bağlantı okunamadı.');
-    if (ek.length) ui.bildir(ek.join(' '), { tur: 'uyari', sure: 0 });
+    if (ek.length) ui.bildir(ek.join(' '), veliN || bozuk ? { tur: 'uyari', sure: 0 } : undefined);
   }
   function topluEkle(s) {   // s yoksa (boş ekran) özetler sınıf oluşturulana kadar bekler
     var alan = ui.metinAlani({ satir: 8, en: 400000, yer: 'Bağlantıları buraya yapıştırın' });
@@ -539,7 +543,7 @@
       el('p', el('b', 'Örnek · '), 'Bu sınıf ve öğrenciler uydurmadır; yaptığınız hiçbir şey kaydedilmez.'),
       el('a', { class: 'dugme ana kucuk', href: '#/' }, 'Örnekten çık')));
     if (!L.length) { karsilama(); return 0; }
-    if (bekleyen && !orn) { var bk = bekleyen; bekleyen = null; sonra(function () { onizleme(bk, null); }); }   // özet beklerken sınıf geldi (ör. yedekten): özet yine sorulur, kaybolmaz
+    if (bekleyen && !orn) { var bk = bekleyen; bekleyen = null; bekleBurada = false; sonra(function () { onizleme(bk, null); }); }   // özet beklerken sınıf geldi (ör. yedekten): özet yine sorulur, kaybolmaz
     var s = sinifBul(r.sinif) || L[0];
     if (!Array.isArray(s.ogrenciler)) s.ogrenciler = [];
     if (!Array.isArray(s.odevler)) s.odevler = [];
@@ -585,7 +589,7 @@
     var s = { id: V.kimlik(), ad: d.ad, program: d.program, ogretmen: d.ogretmen, olusturma: new Date().toISOString(), ogrenciler: [], odevler: [] }, b = null;
     if (oz) ozetIsle(s, oz);
     return V.degistir(KOL, function (L) { L.push(s); }, []).then(function (tuttu) {
-      b = bekleyen; bekleyen = null;   // bekleyen özet burada alınır: araya giren çizim onu ikinci kez açmasın
+      b = bekleyen; bekleyen = null; bekleBurada = false;   // bekleyen özet burada alınır: araya giren çizim onu ikinci kez açmasın
       swKur();
       sonra(function () {
         git(s.id);
@@ -622,6 +626,14 @@
     if (OR && OR.iosSor && x.kod && OR.iosSor({ rol: 'ogretmen', baglanti: function () { return P.baglanti('ogretmen', x.kod); }, burada: function () { ilkEkle(x.ozet); } })) return;
     ilkEkle(x.ozet);
   }
+  /* Aynı ayrılık toplu yolda: özetler beklerken "Sınıfı oluştur"a basılınca da önce sorulur; bekleyen bağlantıların HEPSİ birlikte kopyalanır
+     (uygulamadaki "Gelen özetleri ekle" karışık metni ayıklar). "Şimdilik burada sakla" → devam(): bugünkü form. true: soru açıldı. */
+  function bekleyenSor(devam) {
+    var OR = CM.ortakRol, L = (bekleyen || []).filter(function (x) { return x && x.kod; });
+    if (bekleBurada || !L.length || !OR || !OR.iosSor) return false;
+    return OR.iosSor({ rol: 'ogretmen', adet: L.length, baglanti: function () { return L.map(function (x) { return P.baglanti('ogretmen', x.kod); }).join('\n'); },
+      burada: function () { bekleBurada = true; devam(); } });
+  }
   function ilkEkle(oz) {
     var f = sinifFormu({ program: oz.pr && S.program(oz.pr) ? oz.pr : '' }, 'Öğrencilerim');
     ui.pencere({ baslik: 'Sınıfa ekle', icerik: [f.oge, ikincil(SORUMLULUK)],
@@ -644,7 +656,7 @@
       ui.baslik('arti', 'İlk sınıfınızı oluşturun'),
       bekleyen ? ui.bilgi(bekleyen.length > 1 ? bekleyen.length + ' özet bekliyor; sınıfı oluşturur oluşturmaz eklenmek üzere karşınıza gelecek.' : 'Açtığınız bağlantıdaki özet, sınıfı oluşturur oluşturmaz eklenmek üzere karşınıza gelecek.', 'iyi') : null,
       f.oge, ikincil(SORUMLULUK),
-      el('div', { class: 'dugmeler' }, ui.dugme('Sınıfı oluştur', { tur: 'ana', tikla: function () { var d = f.al(); if (d) sinifOlustur(d); } }),
+      el('div', { class: 'dugmeler' }, ui.dugme('Sınıfı oluştur', { tur: 'ana', tikla: function () { function olustur() { var d = f.al(); if (d) sinifOlustur(d); } if (!bekleyenSor(olustur)) olustur(); } }),
         ui.dugme('Yedekten geri yükle', { tur: 'sade', simge: 'yukle', tikla: geriYukle })),
       ikincil('Ücretsiz ve reklamsız. Hesap yok; sınıf bilgileri yalnız bu cihazda durur.'));
     var anlat = el('div', { class: 'yigin genis' },

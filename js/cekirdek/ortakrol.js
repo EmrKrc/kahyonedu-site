@@ -1,9 +1,11 @@
 /* Masadayım · veli sayfası ve öğretmen ekranının ORTAK işlevleri (23.12; kesin tasarım P9, P13, P20). Yalnız bu iki sayfada yüklenir.
    CM.ortakRol:
      iosGerek() → bool                         iPhone/iPad TARAYICISINDA mıyız (ana ekrandan açılmamış)?
-     iosSor({rol, baglanti, burada}) → bool    "Bu özeti sakla" / "Sınıfa ekle"den önce: özet uygulamaya nasıl geçer? true: pencere açıldı (çağıran beklemeli);
+     iosSor({rol, baglanti, burada, adet?}) → bool
+                                               "Bu özeti sakla" / "Sınıfa ekle"den önce: özet uygulamaya nasıl geçer? true: pencere açıldı (çağıran beklemeli);
                                                false: soru gerekmedi (çağıran bugünkü gibi kaydeder). rol: 'veli' | 'ogretmen' · baglanti: özetin tam bağlantısı (metin ya da işlev)
-                                               · burada(): "Şimdilik burada sakla" seçilince çağrılır.
+                                               · burada(): "Şimdilik burada sakla" seçilince çağrılır. · adet: birden çok özet bekliyorsa sayısı (öğretmenin toplu yolu);
+                                               baglanti o zaman alt alta bütün bağlantılardır, metinler çoğul yazılır.
      ek(kol, iz, izBos) → {al, koy, degistir, kisiSil, sil, artik, temizle}
                                                Yeni alanların ayrı koleksiyonu (22.12 kararı): kol 'veli_ek' | 'ogr_ek'; iz 'veli_ayar' | 'ogr_ayar'. Aşağıda.
      dosyaVer(ad, metin, tur) → Promise<'paylasildi'|'indirildi'|'vazgecildi'>
@@ -59,30 +61,32 @@
     if (!O.iosGerek()) return false;
     var bag = typeof s.baglanti === 'function' ? s.baglanti() : s.baglanti;
     if (typeof bag !== 'string' || !bag) return false;
-    var ogr = s.rol === 'ogretmen', o = ortam(), A = akis();
+    var ogr = s.rol === 'ogretmen', o = ortam(), A = akis(), cok = s.adet > 1;
+    var KOPYA = cok ? 'Bekleyen ' + s.adet + ' özetin bağlantılarını kopyalayın.' : 'Bu özetin bağlantısını kopyalayın.', KOPYA_AD = cok ? 'Bağlantıları kopyala' : 'Bağlantıyı kopyala';
     var DUGME = ogr ? '“Gelen özetleri ekle”ye' : '“Çocuğumun gönderdiği özeti aç”a', ROL = ogr ? '“Öğretmenim”i' : '“Veliyim”i';
     function burada() { A.kapat(); if (s.burada) setTimeout(s.burada, 120); }   // pencere kapanışı geri tuşu geçmişini bir adım geri alır; sıradaki pencere ondan sonra açılır
     /* "Bağlantıyı kopyala": kopyalanamazsa bağlantı elle seçilecek kutuda gösterilir. kopyalandi(): işaret yazmak için. */
     function kopyaAdim(metin, ad, kopyalandi) {
-      var durum = el('p', { class: 'ikincil', role: 'status' }), kutu = ui.metinAlani({ satir: 3, en: 13000 });
-      kutu.value = bag; kutu.readOnly = true; kutu.hidden = true; kutu.setAttribute('aria-label', 'Özet bağlantısı');
+      var durum = el('p', { class: 'ikincil', role: 'status' }), kutu = ui.metinAlani({ satir: 3, en: Math.max(13000, bag.length) });
+      kutu.value = bag; kutu.readOnly = true; kutu.hidden = true; kutu.setAttribute('aria-label', cok ? 'Özet bağlantıları' : 'Özet bağlantısı');
       var d = ui.dugme(ad, { tur: 'ana', simge: 'baglanti', tikla: function () {
         ui.kopyala(bag).then(function (tamam) {
           if (tamam) { durum.textContent = 'Kopyalandı.'; if (kopyalandi) kopyalandi(); return; }
-          durum.textContent = 'Kendiliğinden kopyalanamadı; aşağıdaki bağlantıyı elle seçip kopyalayın.'; kutu.hidden = false;
+          durum.textContent = cok ? 'Kendiliğinden kopyalanamadı; aşağıdaki bağlantıları elle seçip kopyalayın.' : 'Kendiliğinden kopyalanamadı; aşağıdaki bağlantıyı elle seçip kopyalayın.'; kutu.hidden = false;
           try { kutu.focus(); kutu.select(); } catch (e) { /* yok say */ }
         });
       } });
       return el('li', el('div', { class: 'yigin sik' }, el('span', metin), el('div', { class: 'dugmeler' }, d), durum, kutu));
     }
     function adim(m) { return el('li', el('span', m)); }
-    var UYARI = 'Bu bağlantıyı yalnız kendi Masadayım uygulamanıza yapıştırın. Açan herkes özeti görür.';
+    var UYARI = cok ? 'Bu bağlantıları yalnız kendi Masadayım uygulamanıza yapıştırın. Açan herkes özetleri görür.' : 'Bu bağlantıyı yalnız kendi Masadayım uygulamanıza yapıştırın. Açan herkes özeti görür.';
+    var YAPISTIR = cok ? ' dokunun, bağlantıları yapıştırın.' : ' dokunun.';
     function ikiAdim() {
-      A.goster({ baslik: 'Özeti Masadayım’da açın',
+      A.goster({ baslik: cok ? 'Özetleri Masadayım’da açın' : 'Özeti Masadayım’da açın',
         icerik: [
           el('ol', { class: 'adimlar' },
-            kopyaAdim('Bu özetin bağlantısını kopyalayın.', 'Bağlantıyı kopyala'),
-            adim('Ana ekrandaki Masadayım’ı açın, ' + DUGME + ' dokunun.')),
+            kopyaAdim(KOPYA, KOPYA_AD),
+            adim('Ana ekrandaki Masadayım’ı açın, ' + DUGME + YAPISTIR)),
           el('p', UYARI),
           el('div', { class: 'dugmeler' }, ui.dugme('Uygulamayı kaldırdım', { tur: 'sade', tikla: function () { lsKoy(IOS_ISARET, null); ucAdim(); } }))],
         eylemler: [{ ad: 'Şimdilik burada sakla', tikla: burada }] });
@@ -93,8 +97,8 @@
           el('p', 'Tarayıcıda saklanan kayıtlar uzun süre açılmazsa silinebilir.'),
           el('ol', { class: 'adimlar' },
             el('li', el('span', 'Paylaş düğmesine dokunun, “Ana Ekrana Ekle”yi seçin, “Ekle”ye basın. ', el('b', 'Yalnız bir kez ekleyin.'))),
-            kopyaAdim('Bu özetin bağlantısını kopyalayın.', 'Bağlantıyı kopyala', function () { lsKoy(IOS_ISARET, '1'); }),   // 2. adıma gelen, 1. adımı tamamlamıştır: sonraki haftalarda soru sorulmaz
-            adim('Ana ekrandaki Masadayım’ı açın, ' + ROL + ' seçin, ' + DUGME + ' dokunun.')),
+            kopyaAdim(KOPYA, KOPYA_AD, function () { lsKoy(IOS_ISARET, '1'); }),   // 2. adıma gelen, 1. adımı tamamlamıştır: sonraki haftalarda soru sorulmaz
+            adim('Ana ekrandaki Masadayım’ı açın, ' + ROL + ' seçin, ' + DUGME + YAPISTIR)),
           el('p', UYARI)],
         eylemler: [{ ad: 'Şimdilik burada sakla', tikla: burada }] });
     }
@@ -108,10 +112,13 @@
       A.goster({ baslik: 'Önce bu sayfayı tarayıcınızda açın',
         icerik: [
           el('p', (o.ic && o.ic !== 'uygulama' ? o.ic + ' penceresinde' : 'Bu pencerede') + ' “Ana Ekrana Ekle” bulunmaz.'),
-          el('ol', { class: 'adimlar' },
+          cok ? el('ol', { class: 'adimlar' },
+            kopyaAdim(KOPYA, KOPYA_AD),
+            adim('Safari’de Masadayım’ın öğretmen ekranını açın, ' + DUGME + ' dokunup yapıştırın. Saklama adımları orada gösterilir.'))
+          : el('ol', { class: 'adimlar' },
             kopyaAdim('Bu özetin adresini kopyalayın.', 'Adresi kopyala'),
             adim('Safari’yi açıp adres çubuğuna yapıştırın. Özet orada açılır; saklama adımları orada gösterilir.')),
-          el('p', 'Bu adresi yalnız kendi tarayıcınıza yapıştırın. Açan herkes özeti görür.')],
+          el('p', cok ? UYARI.replace('Masadayım uygulamanıza', 'tarayıcınıza') : 'Bu adresi yalnız kendi tarayıcınıza yapıştırın. Açan herkes özeti görür.')],
         eylemler: [{ ad: 'Şimdilik burada sakla', tikla: burada }] });
     }
     if (o.ic) icPencere(); else if (O.iosKurulu()) ikiAdim(); else soru();
