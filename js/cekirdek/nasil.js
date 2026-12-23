@@ -224,11 +224,12 @@
         'iPhone ve iPad’de Safari, yedi gün açılmayan sitelerin kayıtlarını silebilir. Uygulamayı ana ekrana ekle ve ara sıra yedek al.'
       ] },
       { ad: 'Zor bir anda yazarsan', m: [
-        'Bize ya da panoya gönderdiğin yazı, kendine zarar ya da zarar görme ifadesi için cihazında denetlenir; amaç sana yardım yollarını hemen göstermektir.',
-        'Denetim yalnız gönderme düğmesine bastığın metne bakar: notların, hâl kayıtların, günlüğün ve planın denetlenmez; yazarken de denetlenmez.',
-        'Denetimin sonucu cihazında saklanmaz ve bize ayrıca gönderilmez; gönderdiğin yazıyı ekibimiz okur.',
-        'Ailene ya da okuluna haber gitmez. Yazında kim ve nerede olduğun açıkça yazıyorsa ve hayatın tehlikedeyse 112’ye, biri sana zarar veriyorsa 183’e haber verebiliriz.',
-        '18 yaşından küçüksen ya da yaşını belirtmediysen, böyle bir yazıdaki telefon numarası ve e-posta adresi cihazında çıkarılır; bize gelmez.',
+        'Bize ya da panoya yazıp “Gönder”e basınca cihazın yazına bakar: kendine zarar ya da birinin sana zarar vermesi geçiyorsa yardım yollarını hemen gösterir.',
+        'Cihazın yalnız “Gönder”, “E-posta uygulamasında aç” ya da “Metni kopyala” düğmesine bastığın metne bakar; notlarına, hâl kayıtlarına, günlüğüne ve planına bakmaz, yazarken de bakmaz.',
+        'Bunun sonucu cihazında saklanmaz ve bize ayrıca gönderilmez; gönderdiğin yazıyı ekibimiz okur.',
+        'Biz ailene ya da okuluna haber vermeyiz. Yazında adın ve yerin yazmıyorsa seni bulamayız. Yazıyorsa ve tehlikedeysen, yardım gelsin diye 112’ye ya da 183’e haber verebiliriz.',
+        '18 yaşından küçüksen ya da yaşını belirtmediysen, böyle bir yazıdaki telefon numarasını ve e-posta adresini tanıyabildiğimiz kadarıyla cihazında çıkarırız; yine de yazmamanı öneririz.',
+        'Gönderilemeyen yazın yalnız bu sayfanın belleğinde, en çok 10 dakika durur; uygulamadan çıkınca silinir, istersen “Yazımı sil”e basarsın.',
         '“Güvendiğim kişiler”e yazdığın ad ve telefon yalnız bu cihazda durur; bize gelmez, yedeğe, eşitlemeye ve özetlere girmez. Bu cihazı kullanan herkes bu listeyi görebilir.',
         'Karttaki düğmeler hiçbir şeyi kendiliğinden aramaz ya da göndermez; yalnız telefonunun arama, mesaj ya da paylaşım ekranını açar.',
         'Burası acil yardım yeri değildir; sağlık hizmeti vermez. Acil durumda 112.',
@@ -336,8 +337,9 @@
       ] },
       { ad: 'Çocuğunuz zor bir dönemden geçiyorsa', m: [
         'Veli sayfasının altında aynı adla kalıcı bir rehber durur: tehlike varsa ne yapılır, nasıl dinlenir, kimden destek alınır.',
+        'Siz bize yazınca da cihazınız aynı biçimde bakar: yalnız “Gönder”, “E-posta uygulamasında aç” ya da “Metni kopyala” düğmesine bastığınız metne; kendine zarar ya da birinin zarar görmesi geçiyorsa yardım yollarını gösterir. Sonucu saklanmaz, bize ayrıca gönderilmez.',
         'Çocuğunuzun bize ya da panoya yazdığı hiçbir şey size gösterilmez, bunlar hakkında size haber gönderilmez. Buradan haber gelmemesi, her şeyin yolunda olduğu anlamına gelmez; en iyi yol ona sormaktır.',
-        'Çocuğunuz zor bir anda güvendiği bir yetişkine tek dokunuşla yazabilir. Kimi seçeceği onun kararıdır; sizi seçip seçmediğini sormayın.',
+        'Çocuğunuz zor bir anda güvendiği bir yetişkine kolayca yazabilir. Kimi seçeceği onun kararıdır; sizi seçip seçmediğini sormayın.',
         'Bir çocuğun zarar gördüğünü düşünüyorsanız ALO 183’ü arayabilirsiniz; ücretsizdir, gece gündüz açıktır. Acil durumda 112’yi arayın.',
         'Burası acil yardım yeri değildir; sağlık hizmeti vermez. Acil durumda 112.'
       ] },
@@ -385,6 +387,11 @@
         'Özet göndermeyen öğrencinin hiçbir verisi sizde olmaz.',
         'Veriler yalnız sizin cihazınızda durur. Cihaz değiştirecekseniz öğretmen ekranının “Daha” bölümünden yedek alın; ekran kilidi de oradadır. Kilidin şifresini unutursanız açma kodunuzla hemen, kodunuz yoksa 7 gün bekleyerek yenisini koyarsınız; kayıtlarınız silinmez.'
       ] },
+      { ad: 'Bize yazdığınız metne cihazınız neden bakar?', m: [
+        'Bize yazıp “Gönder”, “E-posta uygulamasında aç” ya da “Metni kopyala” düğmesine basınca cihazınız o metne bakar: kendine zarar ya da birinin zarar görmesi geçiyorsa yardım yollarını hemen gösterir. Yazarken bakmaz; öğrenci kayıtlarınıza ve notlarınıza hiç bakmaz.',
+        'Bunun sonucu cihazınızda saklanmaz ve bize ayrıca gönderilmez; gönderdiğiniz yazıyı ekibimiz okur.',
+        'Burası acil yardım yeri değildir; sağlık hizmeti vermez. Acil durumda 112.'
+      ] },
       { ad: 'Mesajlaşma neden yok?', m: [
         'Mesajlaşma ve kurum paneli bilinçli olarak yoktur.',
         'Çocukların güvenliği için iletişim sizin kendi kanallarınızda (sınıf grubu, okul, veli) kalır.',
@@ -428,7 +435,7 @@
         'Öğrenci: Ayarlar ekranındaki “Bize yaz” düğmesi (soru, öneri, sorun tek yerde).',
         'Veli ve öğretmen: sayfanın en altındaki “Bize yaz” düğmesi.',
         '“Gönder”e basınca mesajınız doğrudan bize (Türkiye’deki sunucumuza) gelir; isterseniz aynı pencereden e-postayla da yazabilirsiniz. Siz göndermedikçe bize bir şey ulaşmaz.',
-        'Ekibimiz okur; e-posta adresi bırakana döneriz.'
+        'Ekibimiz okur; cevap isterseniz e-postayla yazın.'
       ] }
     ] }
   ];
@@ -531,7 +538,7 @@
     var ilet = el('section', { class: 'kart ns-iletisim', 'aria-label': 'Bize ulaş' },
       el('h2', { class: 'kart-baslik' }, 'Bize yaz'),
       el('p', null, 'Soru, öneri ya da bir sorun: kısaca yaz. Sorun bildirirken mesaja eklenecek cihaz bilgisini önce görürsün; istemezsen kutuyu kaldırırsın. Kayıtların, notların ve sınav sonuçların hiçbir zaman eklenmez.'),
-      el('p', { class: 'ns-soz' }, 'Ekibimiz okur; e-posta adresi bırakana döneriz.'),
+      el('p', { class: 'ns-soz' }, 'Ekibimiz okur; cevap istersen e-postayla yaz.'),
       el('div', { class: 'dugmeler' },
         CM.sorun ? CM.sorun.dugme({ sinif: 'dugme ana' }) : null,
         el('a', { class: 'dugme ikinci', href: (CM.KOK || '../') + 'yenilikler/' }, 'Yenilikler ve bilinen sorunlar')));

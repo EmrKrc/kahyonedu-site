@@ -1513,7 +1513,8 @@ dialog.pencere>.dk-kart{flex:1 1 auto;min-height:0;border:0;border-radius:0;marg
 .dk-ana .dugme{width:100%;min-height:48px}
 .dk-yan{display:flex;flex-wrap:wrap;gap:0 8px;align-items:center}
 .dk-yan .dugme{min-height:44px;min-width:44px}
-.dk-alt,.dk-ek{display:grid;gap:6px}
+.dk-alt,.dk-ek,.dk-canli{display:grid;gap:6px}
+.dk-canli .dk-ek:empty{display:none}
 .dk-alt,.dk-not,.dk-bilgi,.dk-tel{font-size:.875rem;line-height:1.5;color:var(--yazi2)}
 .dk-durum{font-weight:650;color:var(--yazi)}
 .dk-tel-bag{display:inline-block;min-width:44px;min-height:44px;line-height:44px;text-align:center;font-weight:700;color:var(--vurgu-yazi)}
@@ -1521,9 +1522,12 @@ dialog.pencere>.dk-kart{flex:1 1 auto;min-height:0;border:0;border-radius:0;marg
 .dk-adim-baslik{font-size:1.125rem;margin:0}
 .dk-bilgi:empty{display:none}
 .sb-acil a{display:inline-block;min-width:44px;min-height:44px;line-height:44px;text-align:center;font-weight:700;color:var(--vurgu-yazi)}
-.sb-zor .dugme{min-height:44px}
+.sb-zor .dugme,.sb-eski .dugme{min-height:44px}
 .dk-kisi-liste{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .dk-kisi{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;border:1px solid var(--cizgi);border-radius:12px;padding:8px 12px;background:var(--yuzey)}
+.dk-kisi .dugmeler{min-width:0;max-width:100%}
+.dk-kisi .dugme{max-width:100%;text-decoration:none}
+.dk-kisi-yan{gap:0 8px}
 .dk-kisi-ad{font-weight:650;overflow-wrap:anywhere;min-width:0}
 .dk-kisi-ad small{display:block;font-weight:400;font-size:.875rem;color:var(--yazi2)}
 .dk-kisi-form{display:grid;gap:10px}
