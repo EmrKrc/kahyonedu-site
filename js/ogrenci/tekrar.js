@@ -80,10 +80,16 @@
     /* "Bu konuyu zaten biliyorum": doğrudan pekişti; önceki kayıt "o" alanında saklanır (geri alınabilsin). */
     pekistiElle: function (k, bugun) {
       var o = k && k.d > 0 ? { d: k.d, b: basamak(k), son: k.son || null, sonraki: k.sonraki || null } : null;
+      if (o && k.f) o.f = k.f;      // tekrar geçmişi de saklanır; geri alınca aralıklar kaldığı yerden hesaplanır (337)
       return { d: 2, b: SON, son: (k && k.son) || bugun, sonraki: null, el: 1, o: o };
     },
     /* Elle verilen pekiştiyi geri al: önceki kayıt (yoksa null = başlanmadı). */
-    pekistiGeri: function (k) { return k && k.o ? { d: k.o.d, b: k.o.b, son: k.o.son, sonraki: k.o.sonraki } : null; },
+    pekistiGeri: function (k) {
+      if (!k || !k.o) return null;
+      var r = { d: k.o.d, b: k.o.b, son: k.o.son, sonraki: k.o.sonraki };
+      if (k.o.f) r.f = k.o.f;
+      return r;
+    },
 
     /* ── listeler ── */
     /* Tekrar zamanı gelenler. konular = {id:{d,b,son,sonraki}}; s = {sinir (günlük tavan, varsayılan 5), dinlenmeMi, gecerli(id)}

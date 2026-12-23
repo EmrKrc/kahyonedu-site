@@ -164,6 +164,8 @@ body.veli .kart .dugmeler > .dugme.sade:last-child{margin-right:0}
   .vl-ev-bas dl > div + div{border-top:1pt solid #777}
   .vl-ev-bas dt{display:flex;align-items:center;gap:4mm;font-size:15pt;color:#333}
   .vl-ev-bas dd{margin:3mm 0 0;font-size:23pt;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+  .vl-ev-bas.uzun dl > div{padding:6mm 9mm}
+  .vl-ev-bas.uzun dd{font-size:18pt}
   .vl-ev-bas dd.bos{height:13mm;border-bottom:1pt dashed #777}
   .vl-ev-bas > p{margin:9mm 0 0;text-align:center;font-size:14pt;color:#333}
 }

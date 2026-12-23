@@ -903,7 +903,7 @@
   function sinifSilSor(s) {
     ui.onayla({ siz: true, baslik: 'Sınıf silinsin mi?', metin: s.ad + ' sınıfı, ' + s.ogrenciler.length + ' öğrencinin özetleri ve notlarınızla birlikte bu cihazdan silinir.' +
       (dnmListe().length ? ' Ders denemeleriniz sınıfa bağlı değildir, silinmez; onları “Tüm öğretmen verisini sil” siler.' : '') +
-      (KY && KY.adet(KY.temiz({ program: ekAl('program', []), defter: ekAl('defter', []) })) ? ' Ders programınız ve defteriniz de silinmez.' : ''), evet: 'Sınıfı sil', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
+      (KY && KY.adet(KY.temiz({ program: ekAl('program', []), defter: ekAl('defter', []) })) ? ' Ders programınız ve defteriniz silinmez.' : ''), evet: 'Sınıfı sil', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
       if (!evet) return;
       var LL = liste(), yer = LL.indexOf(s); if (yer >= 0) LL.splice(yer, 1);
       V.koy(KOL, LL).then(function () { sonra(function () {

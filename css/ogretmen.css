@@ -186,7 +186,7 @@ dialog.ogr-tam::backdrop{background:#fff}
   .ogr-baski h1{font-size:16pt}
   .ogr-baski .tablo-kap{border:0;overflow:visible}
   .ogr-baski .tablo{font-size:10pt}
-  .ogr-baski .tablo th,.ogr-baski .tablo td{border:1px solid #666;color:#000;background:#fff;padding:4px 6px}
+  .ogr-baski .tablo tr th,.ogr-baski .tablo tr td{border:1px solid #666;color:#000;background:#fff;padding:4px 6px}
   .ogr-baski p{font-size:10pt}
   /* ek çalışma fişi (P21): kâğıda yalnız fişler çıkar. Küçük: A4'e 2 × 4 fiş, kesme çizgili. Büyük: tek sayfa. Yazı kâğıtta en az 10,5 pt (14 px).
      Küçük fişte başlık üstte tam genişliktedir; karekod sağa yaslıdır, kalan yazı yanından akar ve altında tam genişlikte sürer.

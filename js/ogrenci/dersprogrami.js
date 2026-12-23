@@ -53,7 +53,12 @@
       if (dosya.size > PDF_SINIR) return ret(new Error('buyuk'));
       var fr = new FileReader();
       fr.onerror = function () { ret(new Error('okunamadi')); };
-      fr.onload = function () { var s = String(fr.result || ''); coz(s.replace(/^data:[^;,]*/, 'data:application/pdf')); };
+      fr.onload = function () {
+        var s = String(fr.result || ''), bas = '';
+        try { bas = window.atob(s.slice(s.indexOf(',') + 1).slice(0, 1368)); } catch (e) { bas = ''; }
+        if (bas.indexOf('%PDF') < 0) return ret(new Error('okunamadi'));      // adı .pdf olan başka dosya ya da boş dosya, duran programın yerine geçmesin (337)
+        coz(s.replace(/^data:[^;,]*/, 'data:application/pdf'));
+      };
       fr.readAsDataURL(dosya);
     });
   }

@@ -238,7 +238,7 @@
       el('div', { class: 'dugmeler' },
         ui.dugme('Kaydet', { tur: 'ana', tikla: function () {
           var m = g.value.trim();
-          if (!m && ilk) { g.focus(); return; }
+          if (!m && (ilk || !nedenAl())) { g.focus(); return; }      // silinecek cümle yokken "silindi" denmez (337)
           degistir(function (d) { d.neden = m; d.nedenSoruldu = d.nedenSoruldu || T.bugun(); }).then(function () { ui.bildir(m ? 'Cümlen kaydedildi. Zor bir günde sana bunu gösteririz.' : 'Cümlen silindi.'); sonra(); });
         } }),
         ilk ? ui.dugme('Şimdi değil', { tur: 'sade', tikla: function () { degistir(function (d) { d.nedenSoruldu = T.bugun(); }).then(sonra); } }) : null));

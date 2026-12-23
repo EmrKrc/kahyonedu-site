@@ -31,7 +31,7 @@
 /* ===== Okullar için sayfa (23.12) =====
    Kurallar sayfanın kendi içindedir: Masadayım’ı daha önce açmış cihazda stil dosyaları eski kopyadan gelse de sayfa düzgün görünür (yazilar/ ve kullanim/ kalıbı).
    Düz yazı: betik çalışmadan okunur; hiçbir kayıt yazmaz (tek betik renkerken.js yalnız tema ayarını okur). Renkler masa.css değişkenlerinden (site rengi; koyu, açık ve kontrast temada aynı kurallar).
-   14 px altı yazı yok; bağlantı satırları 44 px. Dar ekranda tablo satırları alt alta dizilir (320 px'te taşma yok). İki A4'e basılır; veli notu bölünmez. */
+   14 px altı yazı yok; bağlantı satırları 44 px. Dar ekranda tablo satırları alt alta dizilir (320 px'te taşma yok). Üç A4 basılır: ilk iki yaprak sayfanın kendisi, son yaprak yalnız veli notu. */
 .ok-ust{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;max-width:880px;margin:0 auto;padding:calc(12px + var(--ustg)) 20px 0}
 .ok-baglar{display:flex;flex-wrap:wrap;gap:0 20px}
 .ok-baglar a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
@@ -86,7 +86,7 @@
   .ok-kaynak{display:inline;margin:0}
   .ok-kaynak a,.ok-alt a,.ok-bolum a{display:inline;min-height:0;color:#111!important;text-decoration:none}
   .ok-kutu{padding:6pt 9pt}
-  .ok-veli{padding:9pt 11pt;break-inside:avoid;page-break-inside:avoid}
+  .ok-veli{padding:9pt 11pt;break-inside:avoid;page-break-inside:avoid;break-before:page;page-break-before:always}
   .ok-veli dl{gap:5pt}
 }
 </style>
@@ -162,7 +162,7 @@
   </section>
 
   <p class="ok-alt">Son gözden geçirme: 23.12.2026 · <a href="../gizlilik/#kayit">Gizlilik metninin değişiklik kaydı</a> · kahyonmasa.com.tr/okul</p>
-  <p class="ok-alt ok-ekranda">Yazdırmak isterseniz tarayıcınızın yazdır komutunu kullanın: sayfa iki A4’e sığar; sondaki bölüm veliler için bilgi notudur.</p>
+  <p class="ok-alt ok-ekranda">Yazdırmak isterseniz tarayıcınızın yazdır komutunu kullanın: üç A4 yaprağı çıkar; son yaprak, ayrıca verebileceğiniz veli bilgi notudur.</p>
 
   <section class="ok-bolum ok-veli" id="veli-notu" aria-labelledby="okVeli">
     <h2 id="okVeli">Veliler için bilgi notu</h2>

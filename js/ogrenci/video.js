@@ -513,9 +513,10 @@
     var dkAlan = ui.sayiAlani({
       deger: v.kalinanDk || 0, min: 0, max: v.toplamDk || 6000, adim: 5, etiket: 'Kaldığın dakika', birim: 'dk',
       degisti: function (yeni) {
+        var onceki = !!v.izlendi;      // kayıt yerinde değişir (v aynı nesnedir): önceki hâl baştan alınır, yoksa sona gelen video "bitti" görünmez (337)
         guncelle(v.id, function (x) { x.kalinanDk = yeni; if (x.toplamDk && yeni >= x.toplamDk) x.izlendi = true; }).then(function () {
           var g = V.al('videolar', []).filter(function (x) { return x.id === v.id; })[0];
-          if (g && g.izlendi !== v.izlendi) return konumElle(v, yeni, g.izlendi).then(function () { CM.ekran.yenile(); return false; });
+          if (g && !!g.izlendi !== onceki) return konumElle(v, yeni, !!g.izlendi).then(function () { CM.ekran.yenile(); return false; });
           v.kalinanDk = yeni;
           return konumElle(v, yeni, false);
         }).then(function (r) {

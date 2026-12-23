@@ -39,7 +39,8 @@
     /* ---------- yazdırma: tek sayfa; ad, karekod, adres yok ---------- */
     function yazdir() {
       var e = ev(), eski = document.getElementById('vlEvBas'); if (eski && eski.parentNode) eski.parentNode.removeChild(eski);
-      var kagit = el('div', { id: 'vlEvBas', class: 'vl-ev-bas', 'aria-hidden': 'true' },
+      var uzun = SATIR.reduce(function (a, x) { return a + String(e[x.k] || '').length; }, 0) > 250;      // uzun yazılan düzen de tek yaprağa sığsın (337)
+      var kagit = el('div', { id: 'vlEvBas', class: 'vl-ev-bas' + (uzun ? ' uzun' : ''), 'aria-hidden': 'true' },
         el('h1', 'Evimizin çalışma düzeni'),
         el('dl', SATIR.map(function (x) { return el('div', el('dt', ui.simge(x.simge, { boyut: 30 }), x.ad), el('dd', { class: e[x.k] ? '' : 'bos' }, e[x.k])); })),
         el('p', 'Birlikte karar verdik. Değişirse yenisini asarız.'));
