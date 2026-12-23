@@ -559,10 +559,7 @@
       if (d.a === 'test') dugmeler.push(ui.dugme('Test sonucu yaz', { tur: 'ana', tikla: function () { CM.ekran.git('test'); } }));
       if (d.a === 'hafta') dugmeler.push(ui.dugme('Haftanı kur', { tur: 'ana', tikla: function () {
         CM.ekran.git('plan');
-        setTimeout(function () {
-          var b = [].filter.call(document.querySelectorAll('main button, #icerik button, button'), function (x) { return /Planı benim için öner/.test(x.textContent); })[0];
-          if (b) { try { b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
-        }, 400);
+        CM.ekran.goster(function () { return [].filter.call(document.querySelectorAll('#ekranKap[data-ekran="plan"] button'), function (x) { return /Planı benim için öner/.test(x.textContent); })[0]; });
       } }));
       dugmeler.push(ui.dugme('Sonra', { tur: 'ikinci', tikla: function () { yolYaz(function (y) { y.sonra = bugun; }).then(yenile); } }));
     }

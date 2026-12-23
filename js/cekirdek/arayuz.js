@@ -278,7 +278,16 @@
   }
 
   /* ---------- alt bildirim şeridi ---------- */
-  var seritZaman = null;
+  var seritZaman = null, seritOnceki = null;   // seritOnceki: şerit çıktığı anda odaktaki öğe ve izi (şerit kapanınca odak oraya döner)
+  function seritOdakGeri() {
+    var o = seritOnceki || {}, h = o.el && o.el !== document.body && document.contains(o.el) && o.el.getClientRects().length ? o.el : null;
+    if (!h && !acikPencereler.length) {
+      var kat = document.querySelector('body > [aria-modal="true"]');      // odak modu gibi tam ekran katman: odak katmanın içinde kalır
+      if (kat) h = kat.querySelector('[data-bt]') || kat.querySelector('button:not([disabled])') || kat.querySelector('[tabindex="-1"]');
+      else { try { if (CM.ekran && CM.ekran.odakVer) CM.ekran.odakVer(o.iz || { kendi: null, sonra: [], once: [] }); } catch (e) { /* yok say */ } return; }
+    }
+    if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+  }
   /* bildir('Kaydedildi') · bildir('Silindi', {geriAl: fn}) · {sure: ms, eylem:{ad, tikla}} */
   function bildir(metin, s) {
     s = s || {};
@@ -289,15 +298,20 @@
     // Açık bir pencere varsa şerit onun içinde görünür (dialog üst katmandadır).
     var ust = acikPencereler.length ? acikPencereler[acikPencereler.length - 1].dialog : document.body;
     if (kap.parentNode !== ust) ust.appendChild(kap);
+    /* Şeritteki düğmeye klavyeyle basılınca (ya da süresi dolunca, ya da yerine yeni şerit gelince) şerit silinir; odak onun içindeyse sayfanın
+       başına düşmesin: bildirim verildiği anda odakta duran öğeye, o kalktıysa izine (sıradaki öğe, ekran başlığı), katman açıksa katmanın içine döner. */
+    var icindeydi = kap.contains(document.activeElement);
+    if (!icindeydi) {
+      seritOnceki = { el: document.activeElement, iz: null };
+      try { seritOnceki.iz = CM.ekran && CM.ekran.odakAl ? CM.ekran.odakAl() : null; } catch (e) { /* yok say */ }
+    }
     bosalt(kap); clearTimeout(seritZaman);
-    /* Şeritteki düğmeye klavyeyle basılınca (ya da süresi dolunca) şerit silinir; odak onun içindeyse sayfanın başına düşmesin:
-       bildirim verildiği andaki yere (o yoksa sıradaki öğeye, ekran başlığına) döner. Yalnız masada (CM.ekran) ve açık pencere yokken. */
-    var odakIz = null;
-    try { odakIz = CM.ekran && CM.ekran.odakAl ? CM.ekran.odakAl() : null; } catch (e) { odakIz = null; }
+    if (icindeydi) seritOdakGeri();
     function kapat() {
       var icinde = kap.contains(document.activeElement);
       bosalt(kap); clearTimeout(seritZaman);
-      if (icinde && !acikPencereler.length) { try { if (CM.ekran && CM.ekran.odakVer) CM.ekran.odakVer(odakIz || { kendi: null, sonra: [], once: [] }); } catch (e) { /* yok say */ } }
+      document.documentElement.style.removeProperty('--serit-boy');
+      if (icinde) seritOdakGeri();
     }
     var eylem = s.geriAl ? { ad: 'Geri al', tikla: s.geriAl } : s.eylem;
     // Söz ile düğme adı birlikte uzunsa (52 harften çok) dar ekranda iki sıra çizilir (masa.css · .serit.iki): söz üstte, düğmeler altta.
@@ -307,6 +321,8 @@
       eylem ? el('button', { type: 'button', class: 'dugme sade', onclick: function () { kapat(); eylem.tikla(); } }, eylem.ad) : null,
       el('button', { type: 'button', class: 'dugme sade simgeli', 'aria-label': 'Bildirimi kapat', onclick: kapat }, simge('carpi', { boyut: 20 }))));
     if (s.sure !== 0) seritZaman = setTimeout(kapat, s.sure || (eylem ? 9000 : 5000));
+    try { document.documentElement.style.setProperty('--serit-boy', kap.offsetHeight + 'px'); } catch (e) { /* yok say */ }      // şeride yer açan yerler için (odak modu: masa.css)
+
     return { kapat: kapat };
   }
 

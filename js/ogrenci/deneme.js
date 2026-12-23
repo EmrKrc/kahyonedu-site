@@ -466,7 +466,11 @@
       var iso = tarih.value; hata.textContent = ''; tarihUyari.textContent = '';
       if (!T.gecerli(iso) || iso > bugun) { tarihUyari.textContent = 'Tarih bugün ya da geçmiş bir gün olmalı.'; odakla(tarih, tarihUyari); return; }
       var g = guncelle();
-      if (g.hata) { hata.textContent = 'Bir derste doğru, yanlış ve boş toplamı soru sayısını geçiyor. İşaretli satırı düzelt.'; var h1 = satirKap.querySelector('.gd-db-satir.hata input'); if (h1) h1.focus(); return; }
+      if (g.hata) {      // söz, hatalı satırın kendi içinde çıkar (form uzundur: formun sonundaki söz ekranın dışında kalıyordu); bir sayı düzeltilince kalkar (guncelle)
+        var hk = Object.keys(girisler).filter(function (k) { return girisler[k].kok.classList.contains('hata'); })[0], hx = hk ? girisler[hk] : null;
+        if (hx) { hx.uyari.textContent = 'Bir derste doğru, yanlış ve boş toplamı soru sayısını geçiyor. İşaretli satırı düzelt.'; odakla(hx.d, hx.kok); }
+        return;
+      }
       if (!g.n) { var x1 = girisler[Object.keys(girisler)[0]]; if (x1) { x1.uyari.textContent = 'En az bir ders için doğru ya da yanlış sayısı gir.'; odakla(x1.d, x1.kok); } return; }      // bir sayı yazılınca söz kalkar (guncelle)
       var sonuc = {};
       Object.keys(girisler).forEach(function (kod) { var s = durum(kod); if (s.var) sonuc[kod] = { d: s.d, y: s.y, b: s.b }; });

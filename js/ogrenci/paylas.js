@@ -108,11 +108,11 @@
     if (akis) akis.adim = adim;
     odakBaslik = true;
     CM.ekran.yenile();
-    window.scrollTo(0, 0);
+    CM.ekran.basa();
   }
   function bitir() {
     akis = null; odakBaslik = false;
-    if (CM.ekran.param()) CM.ekran.git('paylas'); else { CM.ekran.yenile(); window.scrollTo(0, 0); }
+    if (CM.ekran.param()) CM.ekran.git('paylas'); else { CM.ekran.yenile(); CM.ekran.basa(); }
   }
   CM.olay.dinle('ekran', function (kod) { if (kod !== 'paylas') akis = null; });
 
@@ -120,7 +120,7 @@
   function adimBasligi(no, toplam, metin) {
     var k = KIME[akis.kime];
     var h = el('h2', { class: 'kart-baslik', tabindex: '-1' }, metin);
-    if (odakBaslik) { odakBaslik = false; setTimeout(function () { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }, 0); }
+    if (odakBaslik) { odakBaslik = false; CM.ekran.goster(h); }
     return el('div', { class: 'yigin sik' }, ui.etiket(k.ad + ' paylaşım' + (no ? ' · adım ' + no + ' / ' + toplam : ''), 'sakin'), h);
   }
 

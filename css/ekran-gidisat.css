@@ -46,12 +46,14 @@ blockquote.gd-neden{margin:0;padding:10px 14px;border-left:4px solid var(--vurgu
    sayfa sonunda yerine oturduğunda da Kaydet'in üstüne biniyordu (formun başında "Denemelere dön" var). */
 html:has(.gd-db-alt){scroll-padding-bottom:calc(var(--alt-boy) + var(--altg) + 92px)}
 body:has(.gd-db-alt) .basa-don{display:none}
+/* Bildirim şeridi yapışık kutunun (Toplam net + Kaydet) üstünde durur, onu örtmez. */
+body:has(.gd-db-alt) > .serit-kap{bottom:calc(var(--alt-boy) + var(--altg) + 96px)}
 @media (min-width:720px){
   .gd-db-satir{grid-template-columns:minmax(0,1fr) 84px 84px 84px 76px;align-items:center;padding:8px 12px}
   .gd-db-ad{grid-column:auto;display:grid;gap:0}
   .gd-db{grid-template-columns:1fr}
 }
-@media (min-width:1024px){.gd-db-alt{bottom:16px}html:has(.gd-db-alt){scroll-padding-bottom:100px}}
+@media (min-width:1024px){.gd-db-alt{bottom:16px}html:has(.gd-db-alt){scroll-padding-bottom:100px}body:has(.gd-db-alt) > .serit-kap{bottom:104px}}
 @media (min-width:1600px){.gd-db{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}.gd-db-baslik,.gd-db-test{grid-column:1/-1}}
 
 /* ───────── hedef ───────── */

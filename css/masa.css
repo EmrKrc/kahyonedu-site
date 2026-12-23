@@ -643,6 +643,10 @@ body.odak-acik{overflow:hidden}
 .odak-not{margin:0;max-width:44ch}
 /* Kutulu ekran (çalışma bitince) telefonda ekrandan uzun olabilir: ortalanır ama üstü kesilmez; sayaç küçülür */
 .odak-kap{align-items:flex-start}.odak-ic{margin:auto}
+/* Odak modunda bildirim şeridi ekranın üstünde çıkar ve katmanın başında şerit boyunca yer açılır: şerit Duraklat / Sürdür'ü örtmez
+   (düğmeler ekranın altındadır; --serit-boy: arayuz.js · bildir). */
+body.odak-acik > .serit-kap{top:calc(12px + var(--ustg));bottom:auto;left:50%}
+body.odak-acik .odak-kap{padding-top:max(24px,var(--ustg),calc(var(--serit-boy,0px) + 24px + var(--ustg)))}
 .odak-kutulu .odak-sure{font-size:clamp(2.5rem,14vw,4rem)}
 
 /* ───────── Mektuplarım (madde 8) ───────── */
@@ -734,6 +738,16 @@ body.odak-acik{overflow:hidden}
 @media (max-width:430px){.ust #kisiDugme{min-width:44px}.ust #kisiDugme .kisi-ad{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 .ust #kisiDugme .kisi-ad{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ust #sesliDugme ~ #kisiDugme,.ust #kisiDugme ~ #sesliDugme{margin-left:0}
+/* Telefonda (480 px ve altı) üst çubuk:
+   · Sağdaki düğmeler her ekranda sağ kenara yaslanır: iten boşluk başlığın (yanında "?" varsa onun) sağındadır; profil düğmesi gizliyken de yerleri değişmez.
+   · "Sesli oku" açıksa düğmesi çubuğun ikinci sırasına, adıyla iner: başlığın yanına altıncı bir düğme sığmıyor, sözcükler harften bölünüyordu. */
+@media (max-width:480px){
+  .ust > .yardim,.ust > h1:not(:has(+ .yardim)){margin-right:auto}
+  html:has(.ust > #sesliDugme){--ust-boy:104px}
+  .ust:has(> #sesliDugme){padding-bottom:48px}
+  .ust > #sesliDugme{position:absolute;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:3px;width:auto;height:44px;margin:0;justify-content:flex-start;gap:8px;padding:0 10px}
+  .ust > #sesliDugme::after{content:attr(aria-label);font-size:.9375rem;font-weight:500}
+}
 .kk-ayar-satir .dugme{min-width:48px;min-height:48px}
 
 /* ---------- Okuma kolaylığı (Ayarlar): body.okuma-harf / body.okuma-satir ---------- */

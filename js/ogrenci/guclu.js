@@ -143,7 +143,7 @@
   /* ---------- ekran ---------- */
   var durum = { mod: 'ana', adim: 0, cev: [] };
   var odak = false;
-  function yenile() { odak = true; CM.ekran.yenile(); window.scrollTo(0, 0); }
+  function yenile() { odak = true; CM.ekran.yenile(); CM.ekran.basa(); }      // testin her adımı sayfanın başından okunur
 
   function gucluKart() {
     var L = hesapla(), k = el('section', { class: 'kart gu-kart' }, ui.baslik('yildiz', 'Kayıtlarından çıkan güçlü yanların'));
@@ -223,7 +223,7 @@
   }
 
   /* ---------- envanter adımları ---------- */
-  function baslikOdak(h) { if (odak) { odak = false; setTimeout(function () { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }, 0); } }
+  function baslikOdak(h) { if (odak) { odak = false; CM.ekran.goster(h); } }
   function envanter(kap) {
     var M = CM.ilgi.MADDELER, n = M.length, i = Math.min(durum.adim, n - 1), m = M[i];
     var h = el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Madde ' + (i + 1) + ' / ' + n);

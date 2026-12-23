@@ -399,14 +399,12 @@
 
     if (odakKonu) {
       var hedef = odakKonu; odakKonu = null;
-      setTimeout(function () {
+      /* "Devam et": sıradaki konunun satırı görünür yere gelir, odak onun durum düğmesine geçer (kabuk.js · tek kural; kabuk bu yeri geri almaz). */
+      CM.ekran.goster(function () {
         var o = null;
         [].forEach.call(kap.querySelectorAll('.tk-konu-satir'), function (x) { if (x.getAttribute('data-id') === hedef) o = x; });
-        if (!o) return;
-        var r = o.getBoundingClientRect();
-        if (r.top < 80 || r.bottom > window.innerHeight - 80) { try { o.scrollIntoView({ block: 'center' }); } catch (e) { /* yok say */ } }
-        var b = o.querySelector('.tk-hal-dugme'); if (b && !ui.pencereAcik()) { try { b.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
-      }, 0);
+        return o ? o.querySelector('.tk-hal-dugme') || o : null;
+      });
     }
   }
 

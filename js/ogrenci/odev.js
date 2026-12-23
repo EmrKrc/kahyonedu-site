@@ -285,7 +285,7 @@
       var m = girdi.value.trim();
       if (!m) { hata.textContent = 'Önce bağlantıyı yapıştır.'; hata.hidden = false; girdi.focus(); return; }
       ac.disabled = true;
-      kodAc(m).then(function () { yenile('[data-od-odak]'); window.scrollTo(0, 0); });
+      kodAc(m).then(function () { yenile('[data-od-odak]'); CM.ekran.basa(); });
     } });
     return el('section', { class: 'kart' }, ui.baslik('baglanti', 'Ek çalışma bağlantısı ekle'),
       ui.neden('Bağlantı kendiliğinden açılmadıysa buraya yapıştır.', 'Öğretmenin ek çalışmayı bağlantıyla gönderir. Bağlantıya dokunduysan ek çalışma kendiliğinden açılır.', { ad: 'Bağlantı nereden gelir?' }),
@@ -320,7 +320,7 @@
 
     if (odakIste) {
       var hedef = kap.querySelector(odakIste); odakIste = null;
-      if (hedef) setTimeout(function () { try { hedef.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }, 0);
+      if (hedef) CM.ekran.goster(hedef);
     }
   }
 

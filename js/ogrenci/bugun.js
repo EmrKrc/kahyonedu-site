@@ -19,7 +19,7 @@
   function gunKaydi(iso) { return (V.al('gunler', {}) || {})[iso] || { dk: 0, oturumlar: [] }; }
   function yenile(odak) {
     CM.ekran.yenile();
-    if (odak) { var o = document.querySelector('#ekranKap ' + odak); if (o) { try { o.focus({ preventScroll: true }); CM.ekran.seritUstu(o); } catch (e) { /* yok say */ } } }
+    if (odak) CM.ekran.goster(odak, { yakin: true, serit: true });      // odak verilen öğe ekranın dışındaysa en az kaydırmayla görünür olur; bir ekrandan uzaktaysa oraya gidilmez (kabuk.js · tek kural)
   }
 
   /* ---------- gün kayıtları ---------- */
