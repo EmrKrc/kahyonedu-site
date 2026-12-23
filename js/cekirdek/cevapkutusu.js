@@ -14,6 +14,7 @@
     not: 'Bu cihazı kullanan herkes görebilir; okuyunca silebilirsin.',
     sil: 'Cevabı sil', silindi: 'Cevap silindi.', silinmedi: 'Silinemedi. Yeniden dene.',
     acildi: 'Cevap yazarsak bu cihazda, “Bize yaz”ı açınca görürsün; hemen yazamayabiliriz.',
+    soz: 'Cevap kutusunu seçersen ve cevap yazarsak bu cihazda görürsün.',
     acilmadi: 'Bu mesaj için cevap kutusu açılamadı.'
   };
   function el(ad, oz) {
@@ -36,6 +37,8 @@
       return x && typeof x === 'object' && typeof x.id === 'string' && +x.z > 0 && (/^[0-9a-f]{32}$/.test(x.kod || '') || (typeof x.metin === 'string' && x.metin)) && Math.max(+x.z, +x.o || 0) > sinir;
     });
   }
+  /* Süresi dolan kod ve cevap gizlenmez, gerçekten silinir: masa açılınca ve pencere açılınca bakılır. */
+  function supur(V) { try { var o = V.al(KAYIT, null); if (o && Array.isArray(o.L) && o.L.length !== temiz(o).length) yaz(V, function () { }); } catch (e) { /* yok say */ } }
   function oku(V) { try { return temiz(V.al(KAYIT, null)); } catch (e) { return []; } }
   /* → Promise<bool>: gerçekten kalıcı yazıldı mı. fn(liste) listeyi yerinde değiştirir. */
   function yaz(V, fn) {
@@ -76,11 +79,11 @@
     if (!V || navigator.onLine === false) return Promise.resolve();
     return oku(V).filter(function (x) { return x.kod; }).reduce(function (p, x) {
       return p.then(function () {
-        if (x.metin) return aldim(V, x.id, x.kod, x.no);
         return iste({ kod: x.kod }).then(function (j) {
-          if (!j || j.durum !== 'var' || typeof j.metin !== 'string' || !j.metin.trim() || !(j.no > 0) || j.no % 1) return;
+          if (!j || j.durum !== 'var'      /* "bekliyor": cevap yok ya da geri çekildi; kod kalır, yenisi yazılırsa gelir */ || typeof j.metin !== 'string' || !j.metin.trim() || !(j.no > 0) || j.no % 1) return;
+          if (x.metin && x.no === j.no) return aldim(V, x.id, x.kod, j.no);      // "aldım" yolda kalmış: yeniden gider
           return degis(V, x.id, function (y) { y.metin = j.metin.trim().slice(0, 4000); y.no = j.no; y.o = Date.now(); }).then(function (t) { if (t) return aldim(V, x.id, x.kod, j.no); });
-        });
+        }).catch(function (h) { if (h !== 429) throw h; /* bu kodun saatlik sınırı doldu: sıradaki koda geçilir */ });
       });
     }, Promise.resolve()).catch(function () { /* sonraki açılışta yeniden sorulur */ });
   }
@@ -120,7 +123,7 @@
     }
     function aldimBekliyor(x) { return oku(V).some(function (y) { return y.id === x.id && y.kod && y.no; }); }
     if (V) {
-      cevaplar();
+      supur(V); cevaplar();
       if (oku(V).some(function (x) { return x.kod; })) sor().then(function () { if (depo() === V) cevaplar(); });
       acikMi().then(function (a) {
         if (!a || !o.acik() || depo() !== V || oku(V).filter(function (x) { return x.kod; }).length >= EN_COK) return;
@@ -133,6 +136,8 @@
     }
     return { secili: function () { return !!(kutu && kutu.checked); } };
   }
+
+  (function () { var n = 0, z = setInterval(function () { var V = depo(); if (V) supur(V); if (V || ++n > 24) clearInterval(z); }, 5000); if (z && z.unref) z.unref(); })();
 
   CM.cevapKutusu = { bagla: bagla, basla: basla, birak: birak, M: M, KAYIT: KAYIT, _ozet: ozet, _oku: function () { var V = depo(); return V ? oku(V) : []; } };
 })(window);
