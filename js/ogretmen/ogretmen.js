@@ -24,7 +24,7 @@
   var EKK = CM.ortakRol && CM.ortakRol.ek ? CM.ortakRol.ek(EK, KOL, []) : null;   // yoksa (önbellekte eski dosyalar) yalnız "Adları gizle" eski yoldan yazılır; yeni alanlar yazılmaz
   /* Ortak ekran kilidi (kilit.js): öğretmen ekranının kendi anahtarıyla. */
   CM.ogrKilit = CM.ekranKilit ? CM.ekranKilit({ kimlik: '_ogr', K: V.kisi.ozelKilit, yer: 'Öğretmen ekranı',
-    kayitlar: 'bütün öğretmen kayıtlarınız (sınıflar, öğrenci özetleri, notlar, ek çalışma listeleri)', kayitKisa: 'öğretmen kayıtları',
+    kayitlar: 'bütün öğretmen kayıtlarınız (sınıflar, öğrenci özetleri, notlar, ek çalışma listeleri, ders denemeleriniz)', kayitKisa: 'öğretmen kayıtları',
     sil: function () { return tumunuSil(); }, yenile: function () { window.location.hash = '#/'; ciz(); },
     yollar: [['../?masa', 'Çalışma masasına geç'], ['../veli/', 'Veli sayfası'], ['../?tanitim', 'Ana sayfa']] }) : null;
 
@@ -664,6 +664,13 @@
       adim(2, 'Masadayım’ı öğrencilere ulaştırın.', 'Okulda karekodu yazdırıp verin; öğrenci evde okutur. Kursta ya da özel derste karekodu gösterebilirsiniz.'),
       adim(3, 'Öğrenciler eklenir.', 'Öğrenci “Paylaş › Öğretmenime” ile bağlantı hazırlar; gelen bağlantıları açarsınız ya da hepsini bir kerede yapıştırırsınız.'));
   }
+  /* Sınıf kalmadı ama ders denemeleri duruyor (son sınıf "Sınıfı sil" ile silindi; denemeler sınıfa bağlı değildir): boş ekranda silme yolu gösterilir.
+     Ortak bilgisayarda sonra sınıf açan kişi, öncekinin denemesini ve notunu görmesin. */
+  function kalanKutu() {
+    if (ornekMi() || !dnmListe().length) return null;
+    return el('div', { class: 'yigin sik ogr-kalan' }, el('p', 'Bu cihazda ders denemeleriniz duruyor. Sınıf oluşturduğunuzda “Derste denediğim” kartında görünür.'),
+      el('div', { class: 'dugmeler' }, ui.dugme('Tüm öğretmen verisini sil', { tur: 'sade', simge: 'cop', tikla: tumunuSilSor })));
+  }
   function karsilama() {
     document.title = 'Öğretmen ekranı · Masadayım';
     var f = sinifFormu();
@@ -673,7 +680,7 @@
       f.oge, ikincil(SORUMLULUK),
       el('div', { class: 'dugmeler' }, ui.dugme('Sınıfı oluştur', { tur: 'ana', tikla: function () { function olustur() { var d = f.al(); if (d) sinifOlustur(d); } if (!bekleyenSor(olustur)) olustur(); } }),
         ui.dugme('Yedekten geri yükle', { tur: 'sade', simge: 'yukle', tikla: geriYukle })),
-      ikincil('Ücretsiz ve reklamsız. Hesap yok; sınıf bilgileri yalnız bu cihazda durur.'));
+      ikincil('Ücretsiz ve reklamsız. Hesap yok; sınıf bilgileri yalnız bu cihazda durur.'), kalanKutu());
     var anlat = el('div', { class: 'yigin genis' },
       el('div', { class: 'yigin' },
         el('h2', { class: 'ogr-buyuk' }, 'Sınıfınızın haftalık çalışmasını tek ekranda görün'),
@@ -703,7 +710,7 @@
           : 'Bu pencere kayıt saklayamıyor: eklediğiniz özet de sayfa kapanınca gider. Saklamak için bağlantıyı gizli olmayan bir pencerede açın.'),
         el('div', { class: 'dugmeler' }, ui.dugme('Sınıfa ekle', { tur: 'ana', simge: 'arti', tikla: function () { ilkEkleSor(ilkX); } }),
           ui.dugme('Yedekten geri yükle', { tur: 'sade', simge: 'yukle', tikla: geriYukle })),
-        ikincil('Ücretsiz ve reklamsız. Hesap yok; sınıf bilgileri yalnız bu cihazda durur.')));
+        ikincil('Ücretsiz ve reklamsız. Hesap yok; sınıf bilgileri yalnız bu cihazda durur.'), kalanKutu()));
       kap.appendChild(gk);
       kap.appendChild(el('div', { class: 'ogr-karsilama' }, dahaEl));
       return;
@@ -1255,7 +1262,7 @@
   function farkliSay(s) { return s.ogrenciler.filter(function (o) { var oz = sonOzet(o); return oz && oz.pr && s.program && oz.pr !== s.program; }).length; }
   function farkliNot(s) { var n = farkliSay(s); return n ? ' Farklı bir sınava hazırlanan ' + n + ' öğrencinin özeti bu hesaba katılmadı (sınıfın sınavı: ' + programAd(s.program) + ').' : ''; }
   function genelEkrani(s) {
-    if (!s.ogrenciler.length) { kap.appendChild(ui.kart(null, ui.davet({ simge: 'grafik', metin: 'Henüz özet yok; eklendikçe sınıfın haftalık gidişi burada görünür.', eylem: { ad: 'Gelen özetleri ekle', simge: 'arti', tur: 'ana', tikla: function () { topluEkle(s); } } }))); return; }
+    if (!s.ogrenciler.length) { kap.appendChild(ui.kart(null, ui.davet({ simge: 'grafik', metin: 'Özetler eklendikçe sınıfın haftalık gidişi burada görünür.', eylem: { ad: 'Gelen özetleri ekle', simge: 'arti', tur: 'ana', tikla: function () { topluEkle(s); } } }))); return; }
     var H = haftaSerisi(s), sol = el('div', { class: 'yigin genis' }), sag = el('div', { class: 'yigin genis' });
     // süre
     var kSure = ui.kart(ui.baslik('saat', 'Haftalık çalışma süresi'));
@@ -2119,7 +2126,8 @@
           } })),
           aracSatir('Düz tablo', 'Sınıf özetini kopyalanabilir ve yazdırılabilir sade tablo olarak açar.', ui.dugme('Tabloyu aç', { simge: 'liste', kapali: !s.ogrenciler.length, tikla: function () { duzTablo(s); } })),
           aracSatir('Sınıfı sil', 'Bu sınıfın öğrencileri, özetleri, notlarınız ve ek çalışma listesi bu cihazdan silinir.', ui.dugme('Sınıfı sil', { tur: 'tehlike', simge: 'cop', tikla: function () {
-            ui.onayla({ siz: true, baslik: 'Sınıf silinsin mi?', metin: s.ad + ' sınıfı, ' + s.ogrenciler.length + ' öğrencinin özetleri ve notlarınızla birlikte bu cihazdan silinir.', evet: 'Sınıfı sil', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
+            ui.onayla({ siz: true, baslik: 'Sınıf silinsin mi?', metin: s.ad + ' sınıfı, ' + s.ogrenciler.length + ' öğrencinin özetleri ve notlarınızla birlikte bu cihazdan silinir.' +
+              (dnmListe().length ? ' Ders denemeleriniz sınıfa bağlı değildir, silinmez; onları “Tüm öğretmen verisini sil” siler.' : ''), evet: 'Sınıfı sil', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
               if (!evet) return;
               var LL = liste(), yer = LL.indexOf(s); LL.splice(yer, 1);
               V.koy(KOL, LL).then(function () { sonra(function () {
@@ -2148,7 +2156,7 @@
             el('span', { class: 'alan-ipucu' }, 'Yalnız öğretmen ekranını değiştirir. Açık ve koyu temada geçerlidir.'))) : null,
         CM.ogrKilit ? CM.ogrKilit.kart(function () { ciz(); }) : null,
         ui.kart(ui.baslik('cop', 'Tüm öğretmen verisini sil'),
-          el('p', 'Bütün sınıflarınız, öğrenci özetleri, notlarınız ve ek çalışma listeleri bu cihazdan silinir. Geri alınamaz; gerekiyorsa önce yedek alın.'),
+          el('p', 'Bütün sınıflarınız, öğrenci özetleri, notlarınız, ek çalışma listeleri ve ders denemeleriniz bu cihazdan silinir. Geri alınamaz; gerekiyorsa önce yedek alın.'),
           ikincil('Bu cihazda öğrenci olarak tutulan çalışma kayıtları varsa onlara dokunulmaz.'),
           el('div', { class: 'dugmeler' }, ui.dugme('Tüm öğretmen verisini sil', { tur: 'tehlike', simge: 'cop', tikla: tumunuSilSor })))].filter(Boolean)));
     /* Bu sekmenin her kartı açılır kapanır (js/cekirdek/acilir.js); kapalıyken başlığın altında tek satır özet durur. */
@@ -2166,7 +2174,9 @@
   /* ================= başlangıç ================= */
   function ilkAc(f) { if (CM.ogrKilit) CM.ogrKilit.acilinca(f); else f(); }
   function tumunuSilSor() {
-    yazarakOnay('Tüm öğretmen verisi silinsin mi?', liste().length + ' sınıf ve içindeki bütün öğrenci özetleri bu cihazdan kalıcı olarak silinir.', 'SİL', 'Hepsini sil').then(function (evet) {
+    var dn = dnmListe().length, sn = liste().length;
+    yazarakOnay('Tüm öğretmen verisi silinsin mi?', sn ? sn + ' sınıf ve içindeki bütün öğrenci özetleri' + (dn ? ', ders denemelerinizle birlikte' : '') + ' bu cihazdan kalıcı olarak silinir.'
+      : 'Ders denemeleriniz ve notları bu cihazdan kalıcı olarak silinir.', 'SİL', 'Hepsini sil').then(function (evet) {
       if (!evet) return;
       tumunuSil().then(function () { sonra(function () { window.location.hash = '#/'; ciz(); ui.bildir('Tüm öğretmen verisi silindi.'); }); });
     });
