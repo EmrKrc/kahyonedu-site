@@ -409,23 +409,33 @@
     var K = CM.destekKart;
     if (!K || !K.kisiVar || !K.kisiVar()) return null;
     var M = K.M.kisi, kok = el('div', { class: 'yigin dk-kisiler' });
-    function haberVer(k) {
-      var p = ui.pencere({ baslik: M.haber, icerik: K.yazPaneli({ kisi: k, metin: K.M.hazir.haber, gonderildi: function () { p.kapat(); } }), eylemler: [{ ad: 'Kapat', tur: 'ikinci' }] });
-    }
+    /* Pencere kendiliğinden kapanmaz: mesajın gidip gitmediği bilinmez, öbür yollar ekranda kalır. */
+    function yazPencere(k, baslik, metin, sonra) { ui.pencere({ baslik: baslik, icerik: K.yazPaneli({ kisi: k, metin: metin, sonra: sonra }), eylemler: [{ ad: 'Kapat', tur: 'ikinci' }] }); }
+    function haberVer(k) { yazPencere(k, M.haber, K.M.hazir.haber, null); }
+    function yaz(k) { yazPencere(k, K.M.yaz.mesaj, K.M.hazir.agir, K.M.yaz.sonra); }
     function cizK(odak) {
       var L = K.kisiler();
       ui.bosalt(kok);
       kok.appendChild(el('h3', M.baslik));
       kok.appendChild(el('p', { class: 'ikincil' }, M.aciklama + ' ', el('b', M.herkes)));
       if (profil().on8Alti !== false) kok.appendChild(el('p', { class: 'ikincil' }, M.genc));
+      /* Zor anda asıl yol: önce ara, sonra yaz. "Ona haber ver" (sakin gün mesajı) ve "Sil" ikincildir. */
       if (L.length) kok.appendChild(el('ul', { class: 'dk-kisi-liste' }, L.map(function (k, i) {
         return el('li', { class: 'dk-kisi' }, el('span', { class: 'dk-kisi-ad' }, k.et, k.tel ? el('small', k.tel) : null),
           el('span', { class: 'dugmeler' },
-            ui.dugme(M.haber, { tur: 'ikinci', tikla: function () { haberVer(k); } }),
+            k.tel ? el('a', { class: 'dugme ikinci', href: 'tel:' + k.tel, 'aria-label': k.et + ': ara' }, K.M.yaz.ara) : null,
+            ui.dugme(K.kisiyeYaz(k.et), { tur: 'ikinci', tikla: function () { yaz(k); } })),
+          el('span', { class: 'dugmeler dk-kisi-yan' },
+            ui.dugme(M.haber, { tur: 'sade', etiket: k.et + ': ona haber ver', tikla: function () { haberVer(k); } }),
             ui.dugme(M.sil, { tur: 'sade', etiket: k.et + ': listeden sil', tikla: function () {
-              K.kisiSil(i).then(function () { ui.bildir('Listeden silindi.', { geriAl: function () { K.kisiEkle(k.et, k.tel).then(function () { cizK(); }); } }); cizK(); });
+              K.kisiSil(i).then(function (t) {
+                if (!t) { ui.bildir(M.silinemedi, { tur: 'uyari' }); cizK(); return; }
+                ui.bildir('Listeden silindi.', { geriAl: function () { K.kisiEkle(k.et, k.tel, i).then(function (g) { if (!g) ui.bildir(K.kisiler().length >= K.EN_COK ? M.yerYok : M.olmadi, { tur: 'uyari' }); cizK(); }); } }); cizK();
+              });
             } })));
       })));
+      else kok.appendChild(el('div', { class: 'dugmeler' }, ui.dugme(M.birine, { tur: 'ikinci', tikla: function () { yaz(null); } })));
+      if (L.length && V.kalici === false) kok.appendChild(el('p', { class: 'ikincil' }, M.gecici));
       if (L.length >= K.EN_COK) { kok.appendChild(el('p', { class: 'ikincil' }, M.dolu)); return; }
       var ad = ui.girdi({ en: K.ET_EN, yer: M.adOrnek, autocomplete: 'off' }), tel = ui.girdi({ tur: 'tel', en: 16, inputmode: 'tel', autocomplete: 'off' });
       var uyari = el('p', { class: 'uyari-satir', role: 'alert', hidden: true });
@@ -433,7 +443,7 @@
       function ekle() {
         var a = ad.value.replace(/\s+/g, ' ').trim();
         if (!a) { uyari.textContent = 'Önce ona ne dediğini yaz.'; uyari.hidden = false; ad.focus(); return; }
-        K.kisiEkle(a, tel.value).then(function (t) { if (t === false) { uyari.textContent = 'Kaydedilemedi. Yeniden dene.'; uyari.hidden = false; return; } ui.bildir('Listeye eklendi.'); cizK(true); });
+        K.kisiEkle(a, tel.value).then(function (t) { if (!t || t === 'var') { uyari.textContent = t ? M.zaten : M.olmadi; uyari.hidden = false; return; } ui.bildir('Listeye eklendi.'); cizK(true); });
       }
       [ad, tel].forEach(function (g) { g.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ekle(); } }); });
       kok.appendChild(el('div', { class: 'dk-kisi-form' }, ui.alan(M.ad, ad), ui.alan(M.tel, tel), uyari, el('div', { class: 'dugmeler' }, ui.dugme(M.ekle, { tur: 'ikinci', tikla: ekle }))));
@@ -442,15 +452,18 @@
     cizK();
     return kok;
   }
-  function konusKarti() {
+  /* once: karttan ya da "Zor bir gün mü?" satırından geliş. İlk cümle 112'dir; kaygı cümlesi düğmelerin ve kişilerin altına iner. */
+  function konusKarti(once) {
     var kim = gencMi() ? 'Okulundaki rehber öğretmen ya da güvendiğin bir yetişkin, konuşabileceğin ilk kişilerdir.' : 'Güvendiğin bir yakınına, bir uzmana ya da okulunun rehberlik birimine ulaşabilirsin.';
+    var kaygi = el('p', 'Kaygı uykunu, iştahını ya da günlük hayatını haftalardır etkiliyorsa tek başına taşımak zorunda değilsin. ' + kim);
     return el('section', { class: 'kart sakin', 'aria-label': 'Biriyle konuşmak iyi gelir' },
       ui.baslik('konus', 'Biriyle konuşmak iyi gelir'),
-      el('p', 'Kaygı uykunu, iştahını ya da günlük hayatını haftalardır etkiliyorsa tek başına taşımak zorunda değilsin. ' + kim),
+      once ? null : kaygi,
       el('p', 'Kendine zarar verebileceğini düşünüyorsan şimdi 112’yi ara.'),
       el('div', { class: 'dugmeler' }, el('a', { class: 'dugme ana', href: 'tel:112' }, '112’yi ara'), el('a', { class: 'dugme ikinci', href: 'tel:183' }, '183’ü ara')),
       el('p', { class: 'ikincil' }, 'Biri sana zarar veriyorsa ALO 183’ü arayabilirsin; ücretsizdir, gece gündüz açıktır. Acil durumda 112’yi ara. Önce telefonun arama ekranı açılır; aramayı sen başlatırsın.'),
       kisilerBolumu(),
+      once ? kaygi : null,
       el('p', { class: 'ikincil' }, 'Burası acil yardım yeri değildir. Sağlık hizmeti değildir; tanı koymaz, tedavi önermez.'));
   }
   /* ---------- Bu haftanın hikâyesi · KPSS sık sorulan sorular (veri/yardim.json, ekran açılınca tembel yüklenir) ----------
@@ -554,8 +567,8 @@
 
   function ciz(kap, param) {
     if (param === 'konus') {
-      /* Destek kartından ya da "Zor bir gün mü?" satırından geliş: zor bir anda yazana ders hedefi gösterilmez. */
-      kap.appendChild(el('div', { class: 'yigin' }, konusKarti(), molaKarti(),
+      /* Destek kartından ya da "Zor bir gün mü?" satırından geliş: zor bir anda yazana ders hedefi ve çalışma molası öğüdü gösterilmez; hepsi "Diğerlerini göster ›" arkasındadır. */
+      kap.appendChild(el('div', { class: 'yigin' }, konusKarti(true),
         el('div', { class: 'dugmeler' }, ui.dugme('Diğerlerini göster ›', { tur: 'ikinci', tikla: function () { CM.ekran.git('destek'); } }))));
       return;
     }
