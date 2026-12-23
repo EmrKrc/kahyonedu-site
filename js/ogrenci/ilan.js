@@ -457,7 +457,7 @@
       ayniKurum.length ? el('p', { class: 'ikincil' }, 'Aynı kurumun listedeki ilanı: ' + ayniKurum.map(function (x) { return x.baslik; }).join(' · ')) : null,
       ayrinti,
       el('div', { class: 'dugmeler il-eylem' },
-        disBag(i.kaynakAdres || KAYNAK, 'Resmî ilanı aç', 'dugme ikinci kucuk'),
+        disBag(/^https:\/\//.test(i.kaynakAdres || '') ? i.kaynakAdres : KAYNAK, 'Resmî ilanı aç', 'dugme ikinci kucuk'),
         d.bitti ? null : ui.dugme(izleniyor ? 'İzlemeyi bırak' : 'İzle', { etiket: i.kurum + ' ilanını ' + (izleniyor ? 'izlemeyi bırak' : 'izlemeye al'), sinif: 'kucuk', simge: izleniyor ? 'carpi' : 'bayrak', tikla: function () {
           isaretDegistir(function (o) { var x = o.izlenen.indexOf(i.id); if (x >= 0) o.izlenen.splice(x, 1); else o.izlenen.push(i.id); }).then(function () {
             ui.bildir(izleniyor ? 'İzlemeden çıkarıldı.' : 'İzlemeye alındı. Son başvuru gününü takvimine de ekleyebilirsin.'); CM.ekran.yenile();

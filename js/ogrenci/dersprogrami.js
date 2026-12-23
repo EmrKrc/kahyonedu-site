@@ -88,7 +88,7 @@
             ui.bildir(h.cevrildi ? 'Ders programın eklendi (PDF\'in ilk sayfası).' : 'Ders programın eklendi.'); coz(true);
           });
         }, function (e) {
-          ui.bildir(e && e.message === 'buyuk' ? (pdf ? 'Bu PDF açılamadı. Programın ekran görüntüsünü ya da fotoğrafını ekleyebilirsin.' : 'Fotoğraf çok büyük.') : 'Dosya okunamadı.', { tur: 'uyari' });
+          ui.bildir(e && e.message === 'buyuk' ? (pdf ? (navigator.onLine === false ? 'Bunun için bir kez internet gerekir. Bağlanınca yeniden dene.' : 'Bu PDF açılamadı. Programın ekran görüntüsünü ya da fotoğrafını ekleyebilirsin.') : 'Fotoğraf çok büyük.') : 'Dosya okunamadı.', { tur: 'uyari' });
           coz(false);
         });
       });
