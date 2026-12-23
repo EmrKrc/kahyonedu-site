@@ -186,6 +186,8 @@
 
   /* ---------- pencere (dialog) ---------- */
   var acikPencereler = [], geriYoksay = 0;
+  /* Geçmişte kendi eklediğimiz girdiden bir adım geri (karsilama.js kayittanIn): kişinin Geri'si sayılmaz, açık pencereyi kapatmaz. */
+  function geriAdim() { geriYoksay++; window.history.back(); }
   window.addEventListener('popstate', function () {
     if (geriYoksay > 0) { geriYoksay--; return; }
     var p = acikPencereler[acikPencereler.length - 1];
@@ -857,7 +859,7 @@
   })();
 
   CM.ui = {
-    el: el, svgEl: svgEl, bosalt: bosalt, simge: simge, SIMGE: SIMGE, kimlik: kimlikUret,
+    el: el, svgEl: svgEl, bosalt: bosalt, simge: simge, SIMGE: SIMGE, kimlik: kimlikUret, geriAdim: geriAdim,
     tarih: tarih, sayi: sayi,
     pencere: pencere, pencereAcik: pencereAcik, onayla: onayla, bildir: bildir,
     alan: alan, girdi: girdi, metinAlani: metinAlani, secim: secim, sayiAlani: sayiAlani, cipSecim: cipSecim, renkSecim: renkSecim, dyb: dyb, anahtar: anahtar,

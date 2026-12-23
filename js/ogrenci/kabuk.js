@@ -706,6 +706,7 @@
     if (!onTanitim && CM.renk && CM.renk.site) CM.renk.site(false);   // tanıtım açılmıyor: masa kendi renginde
     /* Oturum işareti KARARDAN SONRA, kapı çizilmeden hemen önce yazılır (22.12): kök sayfa bu oturumda yönlenmeden masaya geçiyor (#odev=, #oneri=, #bagla=, ?tanitim, kapı).
        Rolü veli ya da öğretmen olan cihazda masadaki kişi "Çıkış"ta, yenilemede, otomatik kilitte veli sayfasına atılmaz. Karardan önce yazılsaydı eski kullanıcı göçünün yönlenmesi bozulurdu. */
+    onceki = onceki.then(function () { return CM.karsilama && CM.karsilama.kayittanIn ? CM.karsilama.kayittanIn() : null; });   // tanıtım kapalı: sayfa onun sekme kaydında açıldıysa ("Hakkında" açıkken yenileme, başka sayfadan Geri) önce o kayıttan inilir; Geri boşa gitmez
     var kapi = onceki.then(function () { if (CM.rol && !CM.rol.yonleniyor && !CM.ornekKip) CM.rol.oturum.yaz(); return CM.kisi && CM.kisi.kapi && !CM.ornekKip ? CM.kisi.kapi() : null; });   // örnek masada profil ve şifre yoktur
     if (CM.bekci) kapi.then(function () { CM.bekci.bekle(); }, CM.bekci.hata);
     var acilisBitti = kapi.then(surumDenetle).then(karsilama).then(function () { return CM.acilis ? CM.acilis.baslat() : null; });

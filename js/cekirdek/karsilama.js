@@ -394,7 +394,7 @@
     if (o.baglanti) kap.appendChild(el('p', { class: 'ks-yk-git' }, el('a', { class: 'ks-dis', href: (CM.KOK || '') + 'nasil/#yukle' }, 'Bu anlatımı ayrı sayfada aç')));
     return kap;
   }
-  CM.karsilama.yukleCiz = yukleCiz; CM.karsilama.icSerit = icSerit;
+  CM.karsilama.yukleCiz = yukleCiz; CM.karsilama.icSerit = icSerit; CM.karsilama.kayittanIn = kayittanIn;
   /* Tanıtım sayfasının kendi adresi (w065): paylaşım kartındaki "Bağlantıyı kopyala", karekod ve yazılı adres üçü de o sayfayı gösterir (veli → veli/, öğretmen → ogretmen/, okul → okul/;
      öbür sayfalarda sitenin kökü). Yazdırılan tek sayfalık özet bütün roller içindir: orada adres ve karekod sitenin köküdür. kok: sitenin kök adresi. */
   var SAYFA_YOLU = { veli: 'veli/', ogretmen: 'ogretmen/', yonetici: 'okul/' };
@@ -688,6 +688,31 @@
   }
 
   var acik = false;
+  /* Sekme kaydından iniş (kapı 286, ikinci tur). Tanıtımda sekme değişince geçmişe bir girdi eklenir ({ ksSayfa }, gecmisYaz). Tanıtım kapalıyken o girdinin üstünde DURULMAZ:
+     durulsa kişinin ilk Geri'si ekranda hiçbir şey değiştirmez, "Hakkında" her açılışta bir boş adım daha biriktirirdi. Bir adım geri, tanıtımın açıldığı girdiye inilir.
+     Girdiye üç yoldan gelinir: tanıtım orada kapanır (kapat); kişi İleri der; sayfa orada yeniden yüklenir ("Hakkında" açıkken yenileme ya da "Veli sayfası →" deyip Geri dönme: kabuk.js, basla).
+     kayittanIn(bekle) → Promise, iniş bitince çözülür: ardından açılan pencere ("Masanı kur") kendi girdisini ancak o zaman ekler, iki iş yarışmaz.
+     bekle: girdinin üstünde bir pencere vardı, onun kapanırken yaptığı geri adımı sürüyor; önce o biter. Adres değişmez, hiçbir kayıt yazılmaz. */
+  var inisBekler = [];
+  function girdiDurumu() { try { return window.history.state; } catch (e) { return null; } }
+  function sekmeKaydinda() { var g = girdiDurumu(); return !!(g && g.ksSayfa); }
+  function birGeri() { if (CM.ui && CM.ui.geriAdim) CM.ui.geriAdim(); else window.history.back(); }
+  /* Girdinin ilerisinde başka bir sayfa var mı ("Hakkında"daki bağlantıyla gidilip dönülmüş)? Buraya aynı sayfada yalnız İleri ile gelinir; öyleyse o sayfaya geçilir, İleri de boşa gitmez.
+     Tarayıcı bunu bildirmiyorsa (navigation yok) hayır sayılır: açılış girdisinde kalınır. */
+  function ilerideSayfa() { try { var n = window.navigation, s = n.entries()[n.currentEntry.index + 1]; return !!s && !s.sameDocument; } catch (e) { return false; } }
+  function kayittanIn(bekle) {
+    return new Promise(function (coz) {
+      if (acik || !(sekmeKaydinda() || (bekle && girdiDurumu()))) { coz(); return; }
+      inisBekler.push(coz); setTimeout(coz, 1000);   // geçmiş adımı gelmezse açılış yine de sürer
+      if (sekmeKaydinda()) birGeri();
+    });
+  }
+  window.addEventListener('popstate', function () {
+    if (acik) return;
+    if (sekmeKaydinda()) { if (ilerideSayfa()) window.history.forward(); else birGeri(); return; }
+    inisBekler.splice(0).forEach(function (coz) { coz(); });
+  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) kayittanIn(); });   // tarayıcı sayfayı bellekten getirdi
   function trTarih(s) {
     if (!s) return '';
     try { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return s; }
@@ -1285,7 +1310,7 @@
          Geri: açılıştaki sekmeye döner; zaten o sekmedeyse (ya da bir daha basılırsa) bugünkü gibi önceki sayfaya gider. İleri: son bakılan sekme geri gelir.
          Yalnız durumu boş olan ya da kendi kaydımız olan girdiye dokunulur: pencere ({ cmPencere }, arayuz.js) ve "Masanı kur" ({ masaKur }, kabuk.js) girdileri olduğu gibi kalır.
          gecmisUstte: kişi bizim eklediğimiz kayıtta duruyor. Bir pencerenin kapanırken yaptığı geri adımı bununla ayrılır (o adım açılış girdisine iner; siteden çıkarılmaz).
-         Adres değişmez, hiçbir kayıt yazılmaz. Tanıtım kapanınca dinleyici kalkar ve kendi kaydımızın durumu boşaltılır (gecmisBirak): yeniden açılan tanıtım eski sekmeyi devralmaz. */
+         Adres değişmez, hiçbir kayıt yazılmaz. Tanıtım kapanınca dinleyici kalkar ve kendi kaydımızın üstünden açılış girdisine inilir (kayittanIn): Geri boşa gitmez, yeniden açılan tanıtım eski sekmeyi devralmaz. */
       var gecmisIlk = null, gecmisGeri = false, gecmisUstte = false;
       function gecmisYaz(kod) {
         try {
@@ -1305,10 +1330,6 @@
         gecmisGeri = true; try { sayfaAc(k, true); } finally { gecmisGeri = false; }
       }
       window.addEventListener('popstate', geriGel);
-      function gecmisBirak() {
-        window.removeEventListener('popstate', geriGel);
-        try { if (window.history.state && window.history.state.ksSayfa) window.history.replaceState(null, ''); } catch (e) { /* yok say */ }
-      }
 
       /* ---- yazdırılabilir tek sayfa ---- */
       var yz = el('div', { class: 'ks-yazdir' }, el('div', { class: 'ks-yz-ust' }, logo('ks-logo'), el('div', null, el('p', { class: 'ks-yz-ad' }, 'Masadayım'), el('p', null, ANA))));
@@ -1327,7 +1348,7 @@
       ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ad) { kok.addEventListener(ad, basisAni, true); });
       function kapat() {
         if (bitti) return; bitti = true; acik = false;
-        gecmisBirak();
+        window.removeEventListener('popstate', geriGel);
         /* Sağ üstteki "… geç" düğmesinin altında sayfanın kendi düğmesi durur (velide Ayarlar). Parmak iki kez değerse ikinci dokunuş ona gitmesin:
            tanıtım bir işaretçi basışıyla kapandıysa, kısa süre yalnız işaretçiyle gelen tıklama yutulur; klavye (detail 0) etkilenmez.
            Esc ya da klavyeyle kapanınca yutma hiç kurulmaz: hemen ardından gelen ilk tıklama kaybolmaz. */
@@ -1345,7 +1366,11 @@
         if (o.anahtar && CM.veri && CM.veri.hizli) CM.veri.hizli.koy(o.anahtar, new Date().toISOString().slice(0, 10));
         window.scrollTo(0, y0);
         if (onceki && onceki.focus && document.body.contains(onceki)) { try { onceki.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
-        coz();
+        /* Sekme kaydından inerken tarayıcı o girdinin eski kaydırma yerini (tanıtımınkini) geri verir; ekran kişinin bıraktığı yerde kalsın diye inişten sonra yeniden konur. */
+        kayittanIn(gecmisUstte).then(function () {
+          if (gecmisUstte) { window.scrollTo(0, y0); requestAnimationFrame(function () { window.scrollTo(0, y0); }); }
+          coz();
+        });
       }
       function tus(e) {
         if (e.key === 'Escape') {
@@ -1469,6 +1494,9 @@
   function yazdirKancasi() {
     if (/[?&]karsilama/.test(window.location.search) && /[?&]yazdir/.test(window.location.search) && !document.body.getAttribute('data-ks')) CM.karsilama.ac({ rol: 'ogrenci', son: 'Kapat' });
   }
-  function basla() { dugmeBagla(); sayfaBaslat(); yazdirKancasi(); }
+  function basla() {
+    dugmeBagla(); sayfaBaslat(); yazdirKancasi();
+    if (!document.getElementById('ekranKap')) kayittanIn();   // veli, öğretmen ve kılavuz sayfası; kök sayfada tanıtımın açılıp açılmayacağı belli olunca kabuk.js çağırır
+  }
   if (document.readyState === 'complete' || document.readyState === 'interactive') basla(); else document.addEventListener('DOMContentLoaded', basla);
 })();
