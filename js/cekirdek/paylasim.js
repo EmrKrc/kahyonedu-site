@@ -20,10 +20,11 @@
     sema: 'Bu bağlantının içeriği tanınmadı; yeni bir bağlantı isteyin.',
     destek: 'Bu tarayıcı bu bağlantıyı açamıyor; tarayıcınızı güncelleyin.',
     tur: 'Bu bağlantı başka bir iş için üretilmiş.',
+    saat: 'Bu özetin tarihi ileride görünüyor. Cihazlardan birinin tarihi yanlış olabilir; düzeltip özeti yeniden isteyin.',
     uretim: 'Paylaşılacak bilgi hazırlanamadı.'
   };
 
-  // Hata: Error + Türkçe .mesaj (ekranda gösterilecek) + .kod (eksik|surum|sema|destek|tur|uretim) + .alan
+  // Hata: Error + Türkçe .mesaj (ekranda gösterilecek) + .kod (eksik|surum|sema|destek|tur|saat|uretim) + .alan
   function hata(kod, alan) {
     var e = new Error(MESAJ[kod] || MESAJ.sema);
     e.mesaj = e.message;
@@ -162,16 +163,37 @@
      bağlantıda serbest metin yerine yalnız kod, sayı ve ders adı taşınır. Her cümlenin kanıtı vardır; olumsuz ya da kıyaslayan şablon yoktur.
      İlgi alanı: altı alandan en çok 3'ü (RIASEC yaklaşımı; puan taşınmaz). */
   function sy(n) { return String(n).replace('.', ','); }
+  /* DERS ADI (23.12; O1). Özet imzasızdır ve ders adı bağlantıda yazı olarak gelir: sahte bir özet buraya istediği cümleyi koyup uygulamanın sözü gibi gösterebilirdi.
+     Ad yalnız sınav verisindeki derslerden biriyse yazılır; değilse (ya da veri henüz inmediyse) cümle adsız kurulur. Kayıt ve bağlantı biçimi değişmez, eski özetler okunur. */
+  var gyAd = { v: null, k: null, m: {} };
+  function dersAdi(ad) {
+    var S = CM.sinav, v = null, k = null;
+    try { v = S && S.veri ? S.veri() : null; k = S && S.konuVerisi ? S.konuVerisi() : null; } catch (e) { v = null; }
+    if (!v || !Array.isArray(v.programlar)) return null;
+    if (gyAd.v !== v || gyAd.k !== k) {
+      gyAd = { v: v, k: k, m: Object.create(null) };
+      var ekle = function (a) { a = String(a || '').replace(/\s+/g, ' ').trim(); if (a) gyAd.m[a.length > 40 ? a.slice(0, 39).trim() + '…' : a] = 1; };      // guclu.js ile aynı kısaltma
+      v.programlar.forEach(function (p) {
+        if (!p) return;
+        var O = (p.oturumlar || []).filter(Boolean), on = O.map(function (o) { return String(o.ad || '').split(' · ')[0].split(' – ')[0].trim(); }).filter(Boolean);
+        function ders(x) { if (!x || !x.ad) return; ekle(x.ad); on.forEach(function (o) { ekle(o + ' ' + x.ad); }); }      // "AYT Fizik" gibi (sinav.js · aktif)
+        O.forEach(function (o) { (o.testler || []).forEach(function (t) { ders(t); ((t && t.dersler) || []).forEach(ders); }); });
+        (p.branslar || []).forEach(ders);
+      });
+      Object.keys((k && k.dersler) || {}).forEach(function (d) { ekle(k.dersler[d] && k.dersler[d].ad); });
+    }
+    return gyAd.m[ad] === 1 ? ad : null;
+  }
   var GY_SABLON = {
-    ist: { t: 'snn', f: function (p, sen) { return { c: p[0] + ' dersinde istikrarlı' + (sen ? 'sın.' : '.'), k: 'Son ' + p[2] + ' haftada bu derse ' + p[1] + ' hafta çalıştı' + (sen ? 'n.' : '.') }; } },
+    ist: { t: 'snn', f: function (p, sen) { return { c: (p[0] ? p[0] + ' dersinde' : 'Bir derste') + ' istikrarlı' + (sen ? 'sın.' : '.'), k: 'Son ' + p[2] + ' haftada bu derse ' + p[1] + ' hafta çalıştı' + (sen ? 'n.' : '.') }; } },
     duz: { t: 'n', f: function (p, sen) { return { c: sen ? 'Düzenli çalışıyorsun.' : 'Düzenli çalışıyor.', k: 'Üst üste ' + p[0] + ' haftadır haftada en az 3 gün çalıştı' + (sen ? 'n.' : '.') }; } },
     zor: { t: 'n', f: function (p, sen) { return sen
       ? { c: 'Zor günlerde de masaya oturabiliyorsun.', k: 'Zor ya da rahat gün dediğin ' + p[0] + ' günde yine de çalıştın.' }
       : { c: 'Zor günlerde de çalışmayı sürdürüyor.', k: 'Zor ya da rahat gün olarak işaretlediği ' + p[0] + ' günde yine de çalıştı.' }; } },
-    hiz: { t: 'sn', f: function (p, sen) { return { c: p[0] + ' konularında hızlı ilerli' + (sen ? 'yorsun.' : 'yor.'), k: 'Son 14 günde bu dersten ' + p[1] + ' konuyu çalıştı' + (sen ? 'n.' : '.') }; } },
+    hiz: { t: 'sn', f: function (p, sen) { return { c: (p[0] ? p[0] + ' konularında' : 'Bir dersin konularında') + ' hızlı ilerli' + (sen ? 'yorsun.' : 'yor.'), k: 'Son 14 günde bu dersten ' + p[1] + ' konuyu çalıştı' + (sen ? 'n.' : '.') }; } },
     tek: { t: 'n', f: function (p, sen) { return { c: sen ? 'Tekrarı aksatmıyorsun.' : 'Tekrarı aksatmıyor.', k: p[0] + ' konunun en az 2 tekrarını tamamla' + (sen ? 'dın.' : 'dı.') }; } },
     din: { t: 'nn', f: function (p, sen) { return { c: sen ? 'Çalışmayı dinlenmeyle dengeliyorsun.' : 'Çalışmayı dinlenmeyle dengeliyor.', k: 'Haftalık planında ' + p[0] + ' dinlenme günü var; son 14 günde ' + p[1] + ' gün çalıştı' + (sen ? 'n.' : '.') }; } },
-    den: { t: 'snnn', f: function (p, sen) { return { c: sen ? p[0] + ' netin yükseliyor.' : p[0] + ' neti yükseliyor.', k: 'Son ' + p[3] + ' denemede ' + sy(p[1]) + ' → ' + sy(p[2]) + ' net.' }; } },
+    den: { t: 'snnn', f: function (p, sen) { return { c: (p[0] || 'Bir derste') + (sen ? ' netin' : ' neti') + ' yükseliyor.', k: 'Son ' + p[3] + ' denemede ' + sy(p[1]) + ' → ' + sy(p[2]) + ' net.' }; } },
     soru: { t: 'n', f: function (p, sen) { return { c: sen ? 'Soru çözmeyi alışkanlık edindin.' : 'Soru çözmeyi alışkanlık edinmiş.', k: 'Son 30 günde ' + p[0] + ' soru çözdü' + (sen ? 'n.' : '.') }; } },
     hdf: { t: 'n', f: function (p, sen) { return { c: sen ? 'Günlük hedefine sık ulaşıyorsun.' : 'Günlük hedefine sık ulaşıyor.', k: 'Son 14 günün ' + p[0] + ' gününde hedefine ulaştı' + (sen ? 'n.' : '.') }; } }
   };
@@ -183,6 +205,7 @@
     if (!sb || x.length - 1 !== sb.t.length) return null;
     var p = x.slice(1), i;
     for (i = 0; i < p.length; i++) if ((sb.t.charAt(i) === 'n') !== (typeof p[i] === 'number')) return null;
+    for (i = 0; i < p.length; i++) if (sb.t.charAt(i) === 's') p[i] = dersAdi(p[i]);
     return sb.f(p, !!sen);
   }
   var ILGI = [
@@ -208,8 +231,9 @@
   var ILGI_KOD = {};
   ILGI.forEach(function (x) { ILGI_KOD[x.kod] = true; });
   /* Yaş kuralı (20.12): 18 yaşından küçük ya da yaşı belirtilmemiş öğrencide güçlü yanlar ve ilgi alanları her paylaşımda KAPALI başlar;
-     yalnız öğrenci açarsa gider. 18 ve üstünde varsayılan açıktır, öğrenci çıkarabilir. Yaş yalnız açıkça "Hayır" denince 18 ve üstü sayılır. */
-  function kapaliBaslar(profil) { return !profil || profil.on8Alti !== false; }
+     yalnız öğrenci açarsa gider. 18 ve üstünde varsayılan açıktır, öğrenci çıkarabilir. Yaş yalnız açıkça "Hayır" denince 18 ve üstü sayılır.
+     LGS'de ve "küçüğüm"den vazgeçeli 30 gün olmayanda da kapalı başlar (ortak kural: CM.kucukMu, veri.js). */
+  function kapaliBaslar(profil) { return !profil || (CM.kucukMu ? CM.kucukMu(profil) : profil.on8Alti !== false); }
 
   // Özet v1: yalnız bilinen alanlar, denetlenmiş olarak yeni nesneye alınır.
   function ozetDenetle(n) {
@@ -454,8 +478,17 @@
       var nesne;
       try { nesne = JSON.parse(utf8Oku(bayt)); }
       catch (e) { throw hata('eksik'); }
-      return { kod: yalin, nesne: dogrula(nesne) };
+      nesne = dogrula(nesne);
+      if (ileriTarihli(nesne)) throw hata('saat');
+      return { kod: yalin, nesne: nesne };
     });
+  }
+  /* İleri tarihli özet (23.12; O1). Kartta en yeni tarihli özet gösterilir: tarihi yıllar sonrası olan sahte bir özet hep en üstte kalır, gerçeği "eski" sayılırdı.
+     Yalnız yeni açılan bağlantıda bakılır; kayıtlı özet ve yedek (dogrula) bu süzgeçten geçmez, hiçbir kayıt düşmez. 2 gün pay: saat dilimi ve küçük saat farkı. */
+  function ileriTarihli(n) {
+    if (!n || n.tip !== 'ozet') return false;
+    var s = Date.now(), ut = Date.parse(n.ut), hb = Date.parse(n.hb);
+    return ut > s + 2 * 864e5 || hb > s + 2 * 864e5;
   }
 
   /* ================= Bağlantı ================= */
@@ -769,9 +802,10 @@
         return [o.id, o.bitti ? 'bitti' : 'surer', gun];
       });
       // "Takıldım" notu (öğrencinin serbest yazısı): alıcı kim olursa olsun yalnız öğrenci satırı açtıysa girer. Biten ek çalışmanın notu gitmez.
+      // 18 yaşından küçükte (CM.kucukMu) yalnız işaret gider: eskiden yazılmış not cihazda durur, özete girmez (23.12; O3).
       if (st.takildi) {
         var ot = odSon.filter(function (o) { return !o.bitti && o.takildi && typeof o.takildi === 'object'; })
-          .map(function (o) { return [o.id, kes(o.takildi.not, 200)]; });
+          .map(function (o) { return [o.id, kapaliBaslar(CM.veri.al('profil', {})) ? '' : kes(o.takildi.not, 200)]; });
         if (ot.length) ozet.ot = ot;
       }
     }

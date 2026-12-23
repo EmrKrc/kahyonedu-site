@@ -414,7 +414,7 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 .ks-tur-ekran::before{content:'';position:absolute;z-index:1;left:0;right:0;top:0;height:26px;background:var(--tk-serit)}
 .ks-tur-ekran img{position:absolute;left:0;right:0;top:26px;width:100%;height:auto;opacity:0;transform:translateX(14px);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
 .ks-tur-ekran img.acik{opacity:1;transform:none}
-.ks-tur-sekmeler{position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:6px 8px 10px;border-radius:0 0 32px 32px;background:var(--tk-bar);border-top:1px solid var(--tk-cizgi)}
+.ks-tur-sekmeler{position:relative;z-index:2;display:grid;grid-template-columns:repeat(var(--tur-n,5),1fr);gap:0;padding:6px 8px 10px;border-radius:0 0 32px 32px;background:var(--tk-bar);border-top:1px solid var(--tk-cizgi)}
 .ks-tur-sekme{position:relative;overflow:hidden;display:grid;justify-items:center;gap:2px;min-height:48px;padding:5px 2px 4px;border:0;border-radius:12px;background:transparent;color:var(--tk-yazi);font:inherit;cursor:pointer;touch-action:manipulation;transition:color .2s ease,background-color .2s ease}
 @media (hover:hover){.ks-tur-sekme:hover{color:var(--tk-yazi-ust)}}
 .ks-tur-sekme[aria-selected="true"]{color:var(--tk-vurgu);background:var(--tk-vurgu-zemin)}
@@ -679,6 +679,8 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
 .ks-rol-d:active{transform:scale(.99)}
 .ks-rol-d:focus-visible,.ks-rol-okul-d:focus-visible{outline:3px solid var(--odak);outline-offset:3px}
 .ks-rol-okul{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:.9375rem;line-height:1.4;color:var(--yazi2)}
+.ks-rol-ornek{gap:0 14px}
+.ks-rol-git{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
 .ks-rol-okul-d{min-height:44px;padding:8px 6px;border:0;border-radius:8px;background:none;color:var(--vurgu-yazi);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .ks-rol-not{margin:0;font-size:.9375rem;line-height:1.45;color:var(--yazi2);max-width:56ch}
 .ks-hero-devam{display:grid;gap:12px;justify-items:start;max-width:760px}
@@ -846,20 +848,10 @@ button.ks-bar-ad{border:0;background:transparent;color:var(--yazi);padding:0;min
   .dn-ekranlar{grid-auto-columns:calc((100% - 48px) / 5)}
 }
 /* kimin için: dört rol, dört satır; veli, öğretmen ve okula "siz" */
-.dn-kim{display:grid;gap:10px}
-.dn-kim-d{position:relative;display:grid;gap:2px;align-content:start;width:100%;min-height:64px;padding:12px 40px 12px 16px;border:1px solid var(--cizgi);border-radius:16px;background:var(--yuzey);color:var(--yazi);text-align:left;transition:border-color .18s ease-out,background-color .18s ease-out}
-.dn-kim-d b{font-size:1.0625rem;font-weight:700;line-height:1.3;color:var(--vurgu-yazi)}
-.dn-kim-d span{font-size:.9375rem;line-height:1.45;color:var(--yazi)}
-.dn-kim-d::after{content:"";position:absolute;right:18px;top:24px;width:8px;height:8px;border-right:2px solid var(--vurgu-yazi);border-top:2px solid var(--vurgu-yazi);transform:rotate(45deg)}
-@media (hover:hover){.dn-kim-d:hover{background:var(--yuzey2);border-color:var(--kenar)}}
-.dn-kim-ek{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:.9375rem;line-height:1.4;color:var(--yazi2)}
 /* Kapı 287: bağlantı alt satıra inince üstündeki metinle aynı hizada başlar (düğmenin 6 px yan iç boşluğu yalnız burada sıfırlanır; dokunma boyu 44 px kalır, eni yazısı kadardır) */
-.dn-kim-ek .ks-rol-okul-d{padding-left:0;padding-right:0}
 /* veli ve öğretmenin örnek ekranları: iki bağlantı yan yana, sığmazsa alt alta; aralarında nokta yok, boşluk var */
-.dn-kim-ornek{gap:0 20px}
 /* Kapı 287: 700 px ve üstünde her genişlikte 2 x 2. Dört sütun kaldırıldı: 283 px'lik kartta Okul satırı 10 satıra iniyor, öbür üç kartın altında 100-144 px boşluk kalıyordu. */
 @media (min-width:700px){
-  .dn-kim{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 /* kayıt nerede durur, kim görür: beş açık satır (kapalı soru içinde değil) */
 .dn-guven{display:grid;gap:10px}

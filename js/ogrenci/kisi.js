@@ -135,7 +135,7 @@
       } }).bitti.then(function (v) { return v === true; });
   }
 
-  /* Profilsiz masa yok (13.12 başkan): şifresiz açılan masa (hiç profil yok ya da tek şifresiz profil) ilk açılışta
+  /* Profilsiz masa yok (13.12): şifresiz açılan masa (hiç profil yok ya da tek şifresiz profil) ilk açılışta
      ad + 4 haneli şifreyle kurulur. Kapatılamaz; kayıtlar olduğu gibi kalır (K.temelKoru). Veli/öğretmen sayfalarında yok. */
   var kuruldu = 0;
   function zorunluGerek() {
@@ -147,13 +147,14 @@
   /* getir: yeni cihazda "Başka cihazımdaki masamı getir" (22.12). Aynı pencere, aynı iki bilgi (ad + şifre); sonra karekod penceresi gelir (esitle.js). */
   function zorunluKur(getir) {
     var a = K.aktif(), bagla = !!(CM.esitle && CM.esitle.bekleyenVar && CM.esitle.bekleyenVar());
-    /* Yeni cihazın karekodu, masası olmayan bir tarayıcıda açıldı (iPhone'da Kamera uygulaması Safari'yi açar; masa ana ekrandaki uygulamadadır).
-       Burada boş bir masa kurdurulmaz; ne yapacağı söylenir. */
-    if (bagla && !K.var() && CM.esitle.verBekliyor && CM.esitle.verBekliyor()) {
-      return ui.pencere({ baslik: 'Bu cihaz henüz bağlı değil', kapatilabilir: false, icerik: [CM.esitle.baskaYerde()], eylemler: [{ ad: 'Tamam', tur: 'ana', tikla: function () { tanitimaDon(); return false; } }] }).bitti;
+    /* Bağlama bağlantısı ya da karekodu, masası olmayan bir tarayıcıda açıldı (iPhone'da Kamera uygulaması Safari'yi açar; masa ana ekrandaki uygulamadadır).
+       Burada boş bir masa kurdurulmaz; ne yapacağı söylenir (esitle.js: bağlantı hiçbir işlem başlatmaz). */
+    if (bagla && !K.var()) {
+      var an = CM.esitle.gelenAnlat('yok');
+      return ui.pencere({ baslik: an.baslik, kapatilabilir: false, icerik: an.icerik, eylemler: [{ ad: 'Tamam', tur: 'ana', tikla: function () { tanitimaDon(); return false; } }] }).bitti;
     }
     /* İlk kurulumda (henüz hiç profil yokken) Geri: tanıtım sayfasına döner; hiçbir şey kaydedilmemiştir. */
-    var ilkKurulum = !K.var() && !bagla;
+    var ilkKurulum = !K.var();
     /* Sitede seçilen tema (kapı 286, üçüncü tur): tanıtımda ya da sınav sayfasında güneş/ay düğmesiyle seçilen tema cihazın hızlı ayarında durur; masa kurulunca
        masanın boş ayarı onun üstüne yazılıyor, kurulum cihazın temasıyla açılıyordu. Masa İLK kez ve BOŞ kurulurken (profil yok, kayıt yok, ayarda tema yok; “getir” ve
        karekodla bağlama değil) seçim masanın ayarına yazılır (ayarlar.tema: Ayarlar › Görünüm ile aynı alan). Var olan masanın ayarına dokunulmaz. */
@@ -165,8 +166,8 @@
     return sifreBelirle({ zorunlu: true, kisa: true, ad: (a && a.ad) || '',
       geri: ilkKurulum && !getir ? tanitimaDon : null,
       ek: !ilkKurulum || !(CM.esitle && CM.esitle.destek) ? null : getir ? { metin: 'Masan başka bir cihazında değilse:', ad: 'Yeni masa kur', deger: 'yeni' } : { metin: 'Masan başka bir cihazında mı?', ad: 'Başka cihazımdaki masamı getir', deger: 'getir' },
-      baslik: getir ? 'Başka cihazımdaki masamı getir' : bagla ? 'Önce bu cihazda masanı kur' : 'Masanı kur',
-      not: getir ? 'Önce bu cihaz için adını ve 4 haneli bir şifre yaz. Sonra bir karekod çıkar; onu öbür cihazınla okutursun.' : bagla ? 'Adını ve 4 haneli bir şifre yaz; sonra öbür cihazındaki masan buraya gelir.' : ['Adını ve 4 haneli bir şifre yaz; masan yalnız senin için açılır.', 'Kayıtların silinmez. Masan kurulunca Ayarlar’dan bir şifre açma kodu al: şifreni unutursan o kodla hemen yenisini koyarsın. Kodun yoksa 7 gün beklersin.', 'Şifremi unutursam'],
+      baslik: getir ? 'Başka cihazımdaki masamı getir' : 'Masanı kur',
+      not: getir ? 'Önce bu cihaz için adını ve 4 haneli bir şifre yaz. Sonra bir karekod çıkar; onu öbür cihazınla okutursun.' : ['Adını ve 4 haneli bir şifre yaz; masan yalnız senin için açılır.', 'Kayıtların silinmez. Masan kurulunca Ayarlar’dan bir şifre açma kodu al: şifreni unutursan o kodla hemen yenisini koyarsın. Kodun yoksa 7 gün beklersin.', 'Şifremi unutursam'],
       tamam: function (s, ad) {
         var temaYaz = null;   // masa şu an boş mu: profil eklenmeden ÖNCE bakılır (kayıtlar bu ana kadar okunmuştur)
         try { if (siteTema && !V.masaVar() && !(V.al('ayarlar', {}) || {}).tema) temaYaz = siteTema; } catch (e) { temaYaz = null; }
@@ -237,8 +238,8 @@
           CM.rol ? el('div', { class: 'kk-rol', role: 'group', 'aria-labelledby': 'kkRolBaslik' },
             el('h2', { id: 'kkRolBaslik', class: 'kk-rol-baslik' }, 'Rol değiştir'),
             el('div', { class: 'kk-rol-sira' },
-              el('button', { type: 'button', class: 'dugme ikinci kk-rol-d', onclick: function () { CM.rol.sec('veli', { kapidan: true }); } }, 'Veli sayfası'),
-              el('button', { type: 'button', class: 'dugme ikinci kk-rol-d', onclick: function () { CM.rol.sec('ogretmen', { kapidan: true }); } }, 'Öğretmen ekranı'))) : null,
+              el('button', { type: 'button', class: 'dugme ikinci kk-rol-d', onclick: function () { CM.rol.sec('veli', { kapidan: true }); } }, 'Veli masası'),
+              el('button', { type: 'button', class: 'dugme ikinci kk-rol-d', onclick: function () { CM.rol.sec('ogretmen', { kapidan: true }); } }, 'Öğretmen masası'))) : null,
           secili ? null : el('p', { class: 'kk-aciklama' }, 'Bu cihazı başka biriyle paylaşıyorsan her biriniz kendi masasını açar.'));
         if (!secili) {
           var ul = el('ul', { class: 'kk-liste' }), son = sonOku();

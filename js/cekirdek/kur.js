@@ -16,13 +16,13 @@
   if (!ui || !V || (BU !== 'veli' && BU !== 'ogretmen')) return;
   var el = ui.el, T = ui.tarih;
   var ANAHTAR = BU === 'veli' ? 'kurDavetVeli' : 'kurDavetOgretmen', BEKLE_GUN = 7, ISTEM_BEKLE = 15000;
-  var ROL_AD = BU === 'veli' ? 'Veliyim' : 'Öğretmenim', KAPI_AD = BU === 'veli' ? 'Veli sayfası' : 'Öğretmen ekranı', SAYFA = BU === 'veli' ? 'veli sayfanız' : 'öğretmen ekranınız', SAYFAYA = BU === 'veli' ? 'veli sayfanıza' : 'öğretmen ekranınıza';
+  var ROL_AD = BU === 'veli' ? 'Veliyim' : 'Öğretmenim', KAPI_AD = BU === 'veli' ? 'Veli masası' : 'Öğretmen masası', SAYFA = BU === 'veli' ? 'veli masanız' : 'öğretmen masanız', SAYFAYA = BU === 'veli' ? 'veli masanıza' : 'öğretmen masanıza';
   var istem = null, kart = null, oncekiOdak = null, acildi = false, zaman = null, t0 = Date.now(), kuruldu = false, bekliyor = false, bekSonra = false, istemGeldi = false;
 
   function ortam() { try { return CM.ortam ? CM.ortam() : {}; } catch (e) { return {}; } }
   function oku() { var x = V.hizli.al(ANAHTAR, null); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
   function yaz(fn) { var x = oku(); fn(x); V.hizli.koy(ANAHTAR, x); return x; }
-  function kayitVar() { try { var L = V.al(BU === 'veli' ? 'veli_ogrenciler' : 'ogr_siniflar', []); return Array.isArray(L) && L.length > 0; } catch (e) { return false; } }
+  function kayitVar() { if (CM.rol && CM.rol.kayitVar) return CM.rol.kayitVar(BU); try { var L = V.al(BU === 'veli' ? 'veli_ogrenciler' : 'ogr_siniflar', []); return Array.isArray(L) && L.length > 0; } catch (e) { return false; } }
   function yaziliyor() { var a = d.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
   function pcMi() { return ortam().cihaz === 'pc'; }
 
@@ -160,7 +160,7 @@
   w.addEventListener('resize', sigdir);
   d.addEventListener('visibilitychange', function () { if (!d.hidden) dene(); });
   if (CM.olay && CM.olay.dinle) CM.olay.dinle('acilis-bitti', function () { acildi = true; zaman = setTimeout(dene, 1500); });
-  if (V.dinle) V.dinle(function (ad) { if (acildi && (ad === '*' || ad === 'veli_ogrenciler' || ad === 'ogr_siniflar')) dene(); });
+  if (V.dinle) V.dinle(function (ad) { if (acildi && (ad === '*' || ad === 'veli_ogrenciler' || ad === 'ogr_siniflar' || ad === 'veli_ek' || ad === 'ogr_ek')) dene(); });
 
   CM.kurKart = {
     /* Deneme için: kartı koşulsuz gösterir, kayıt tutmaz. tur: 'istem' | 'ic' | 'olabilir' */

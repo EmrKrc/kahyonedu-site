@@ -140,7 +140,7 @@
   function posta(s, kod, gun) {
     var d = dil(s.siz), t = gun && T.gecerli(gun) ? T.trTarih(gun, { yil: true }) : '';
     return 'mailto:?subject=' + encodeURIComponent('Masadayım şifre açma kodum' + (t ? ' · ' + t : '')) + '&body=' + encodeURIComponent([
-      'Şifre açma kodum: ' + kod + ' ', '', 'Nerede: ' + (s.id === '_veli' ? 'Veli sayfası' : s.id === '_ogr' ? 'Öğretmen ekranı' : 'Öğrenci masası'), t ? 'Alındığı gün: ' + t : '', '',
+      'Şifre açma kodum: ' + kod + ' ', '', 'Nerede: ' + (s.id === '_veli' ? 'Veli masası' : s.id === '_ogr' ? 'Öğretmen masası' : 'Öğrenci masası'), t ? 'Alındığı gün: ' + t : '', '',
       'Şifremi unutursam bu kodla yeni şifre koyacağım.', 'Kod yalnız alındığı cihazda çalışır. ' + d('Kodu bilen kilidi açabilir; kimseyle paylaşmayın.', 'Kodu bilen masanı açabilir; kimseyle paylaşma.'), '', 'https://kahyonmasa.com.tr'].join('\r\n'));
   }
   /* Kod ekrandayken sayfa kapanır ya da otomatik kilit sayfayı yenilerse, saklanmayan kod sonraki açılışta bir kez söylenir. */

@@ -9,13 +9,18 @@
    bağlanırken kendi eski listesini de getirir; bağı kesilmiş cihaz "yeni bağlandı" görünür, kişi boşuna yeniden keserdi. Kesildiği günkü hâliyle ya da daha
    eskisiyle geri gelen satır gösterilmez ve son:0 ile işaretlenir. son:0 = "bağlı değil": hiçbir cihazda görünmez. Gerçekten bağlı cihaz kendi satırında son:0 görünce
    (237 de: 6 saat kuralı) onu hemen yeniden yazar ve listeye döner. Satır SİLİNMEZ: eski sürüm silineni "eksik" sayıp geri getirir, iki cihaz birbirini boşuna yazardı.
-   'ilk' ile 'son' hep o cihazın kendi saatindendir; iki cihazın saati farklıysa da sonuç değişmez. */
+   'ilk' ile 'son' hep o cihazın kendi saatindendir; iki cihazın saati farklıysa da sonuç değişmez.
+   GÜVENLİK İZİ (23.12; Y1, D1): masa bu cihazdan yeni bir cihaza verildiğinde ve kurtarma kodu bu cihazda gösterildiğinde iz yazılır: 'guvenIz' (cm2_hizli, dizi:
+   {t:'ver'|'kod', z: an, k: 'Ben yaptım' denen an, b: 1 → belki, e: 1 → eski bağ}). Yalnız bu cihazda; eşitlenmez, yedeğe girmez, adres ya da kod taşımaz. Liste kartından farkı:
+   karşı cihaz kendini listeye HİÇ yazmasa da çıkar. Bugün'de 7 gün durur. İlk üç saatte verilen "Ben yaptım" yalnız erteler: telefonu birkaç dakika eline alan kişi izi
+   kapatamasın, sahibi sonra bir kez görsün. Saat ileri alınıp kapatılan ya da süresi geçirilen iz, saat düzelince geri gelir; satır silinmez. */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
   var V = CM.veri;
   if (!V || !V.al || !V.koy) return;
   var ANAHTAR = 'cihazlar', KIMLIK = 'cm2_cihaz_kimlik', GORULEN = 'gorulenCihaz', KESILEN = 'kesilenCihaz', KESILEN_EN = 60, TAZE = 6 * 3600 * 1000;
+  var IZ = 'guvenIz', IZ_EN = 30, IZ_SURE = 7 * 86400000, IZ_ERTE = 3 * 3600000;
 
   function kimlik() {
     var k = null;
@@ -99,12 +104,13 @@
   /* Yeni bir kasaya geçerken (esitle.js: aç, katıl, kodu yenile): eski bağın cihazları listeden ve "görülenler"den çıkar, "kesilenler"e yazılır.
      Dönen işlev hepsini geri koyar (bağlantı kurulamadıysa hiçbir şey değişmemiş olur). */
   function yeniBag() {
-    var liste0 = V.al(ANAHTAR, null), gorulen0 = V.hizli.al(GORULEN, undefined), kesilen0 = V.hizli.al(KESILEN, undefined);
+    var liste0 = V.al(ANAHTAR, null), gorulen0 = V.hizli.al(GORULEN, undefined), kesilen0 = V.hizli.al(KESILEN, undefined), iz0 = V.hizli.al(IZ, undefined);
     var m = kayit(), K = Object.assign({}, kesilen()), y = {};
     Object.keys(m).forEach(function (k) { if (k !== kimlik() && satirMi(m[k])) { var a = satirAd(k, m[k]), e = Math.max(K[a] || 0, +m[k].ilk || 0, +m[k].son || 0); delete K[a]; K[a] = e; } });
     Object.keys(K).slice(-KESILEN_EN).forEach(function (a) { y[a] = K[a]; });
     sifirla(); V.hizli.koy(GORULEN, []); V.hizli.koy(KESILEN, y);
-    return function () { V.koy(ANAHTAR, liste0 === null ? undefined : liste0); V.hizli.koy(GORULEN, gorulen0); V.hizli.koy(KESILEN, kesilen0); };
+    if (izler().length) V.hizli.koy(IZ, izler().map(function (x) { return Object.assign({}, x, { e: 1 }); }));      // eski kod artık çalışmaz: sorulmaz, listede durur
+    return function () { V.koy(ANAHTAR, liste0 === null ? undefined : liste0); V.hizli.koy(GORULEN, gorulen0); V.hizli.koy(KESILEN, kesilen0); V.hizli.koy(IZ, iz0); };
   }
   /* Az önce katılınan masanın cihazları katılma ekranında yazıyordu: görülmüş ve bağlı sayılır (bu cihazın eski listesinde de duran satır "kesik" kalmasın). */
   function katildi() {
@@ -120,6 +126,58 @@
     return Object.keys(m).filter(function (k) { return satirMi(m[k]) && (k === id || !bagsiz(m[k])) && !hayalet(K, k, m[k]); }).map(function (k) {
       return { id: k, ad: String(m[k].ad || 'Cihaz').slice(0, 60), tur: m[k].tur || 'bilgisayar', ilk: +m[k].ilk || 0, son: +m[k].son || 0, bu: k === id };
     }).sort(function (a, b) { return (b.bu - a.bu) || (b.son - a.son); });
+  }
+
+  /* ---------- güvenlik izi ---------- */
+  function izler() { var L = V.hizli.al(IZ, null); return (Array.isArray(L) ? L : []).filter(function (x) { return satirMi(x) && (x.t === 'ver' || x.t === 'kod') && +x.z > 0; }); }
+  /* sessiz: işi yapan kişi zaten ekranın başında (ilk bağlama, kod yenileme): ilk üç saat sorulmaz. → izin kimliği */
+  function iz(t, sessiz) {
+    var L = izler(), z = Date.now(), y;
+    while (L.some(function (x) { return x.z === z; })) z++;
+    y = { t: t === 'ver' ? 'ver' : 'kod', z: z }; if (sessiz) y.k = z;
+    V.hizli.koy(IZ, L.concat(y).slice(-IZ_EN)); return z;
+  }
+  /* sonuc: 'yok' → olmadı, iz kalkar · 'belki' → sunucuya ulaşmış olabilir */
+  function izBitir(z, sonuc) {
+    V.hizli.koy(IZ, izler().filter(function (x) { return !(x.z === z && sonuc === 'yok'); }).map(function (x) { return x.z === z && sonuc === 'belki' ? Object.assign({}, x, { b: 1 }) : x; }));
+  }
+  function izKapat(L) {
+    var simdi = Date.now(), z = L.map(function (x) { return x.z; });
+    V.hizli.koy(IZ, izler().map(function (x) { return z.indexOf(x.z) >= 0 ? Object.assign({}, x, { k: simdi }) : x; }));
+  }
+  /* Şimdi sorulacak izler, yenisi başta. İleri bir saatle verilmiş "Ben yaptım" sayılmaz ve kayıttan kalkar. */
+  function izGor() {
+    if (!bagAcik()) return [];
+    var simdi = Date.now(), L = izler();
+    if (L.some(function (x) { return x.k > simdi + 60000; })) { L = L.map(function (x) { if (!(x.k > simdi + 60000)) return x; var y = Object.assign({}, x); delete y.k; return y; }); V.hizli.koy(IZ, L); }
+    return L.filter(function (x) {
+      if (x.e || simdi - x.z >= IZ_SURE) return false;
+      return !(x.k && (x.k - x.z >= IZ_ERTE || Math.abs(simdi - x.z) < IZ_ERTE));
+    }).reverse();
+  }
+  function izYaz(x) { return x.t === 'kod' ? 'kurtarma kodun gösterildi' : x.b ? 'masan yeni bir cihaza verilmiş olabilir' : 'masan yeni bir cihaza verildi'; }
+  function izKart(L) {
+    var ui = CM.ui, el = ui.el, kart = null, kod = L.some(function (x) { return x.t === 'kod'; }), ver = L.some(function (x) { return x.t === 'ver'; });
+    function tamam() {
+      izKapat(L);
+      if (kart && kart.parentNode) kart.parentNode.removeChild(kart);
+      var h = document.getElementById('ekranBaslik'); if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+      ui.bildir('Tamam.');
+    }
+    kart = el('section', { class: 'kart vurgu b-cihaz', 'aria-label': 'Masanın güvenliği', 'data-imza': izImza(L) },
+      ui.baslik('kilit', kod && ver ? 'Bunları sen mi yaptın?' : ver ? 'Masanı yeni bir cihaza sen mi verdin?' : 'Kurtarma kodunu sen mi açtın?'),
+      el('ul', { class: 'b-cihaz-liste' }, L.slice(0, 3).map(function (x) { return el('li', el('b', bas(zamanYaz(x.z))), el('span', { class: 'ikincil' }, bas(izYaz(x)))); })),
+      el('p', 'Sen yaptıysan bir şey yapmana gerek yok.'),
+      el('div', { class: 'dugmeler' }, ui.dugme('Ben yaptım', { tur: 'ana', tikla: tamam }),
+        ui.dugme('Ben değilim: bağlantıyı kes ve kodu yenile', { tur: 'ikinci', tikla: function () { if (CM.esitle && CM.esitle.kodYenile) CM.esitle.kodYenile({ kart: true }); } })));
+    return kart;
+  }
+  function bas(s) { s = String(s || ''); return s ? s.charAt(0).toLocaleUpperCase('tr') + s.slice(1) : s; }
+  function izImza(L) { return L.length ? 'iz:' + L.map(function (x) { return x.z; }).join(',') : ''; }
+  /* Cihazlarım › Daha fazlası: bu cihazdaki son üç iz (kapatılmış ya da eskimiş olsa da). → öğe | null */
+  function izListe() {
+    var L = izler().slice(-3).reverse(); if (!L.length) return null;
+    return CM.ui.el('p', { class: 'ikincil' }, 'Bu cihazda: ' + L.map(function (x) { return izYaz(x) + ' (' + zamanYaz(x.z) + ')'; }).join(', ') + '.');
   }
 
   /* ---------- Bugün kartı ---------- */
@@ -158,15 +216,17 @@
     return (iso === bugun ? 'bugün' : iso === T.ekle(bugun, -1) ? 'dün' : T.trTarih(d)) + ' ' + iki(d.getHours()) + '.' + iki(d.getMinutes());
   }
   function imza(b) { return b ? b.tur + ':' + b.liste.map(function (c) { return c.id; }).join(',') : ''; }
+  function kartImza() { var b = bekleyen(); return b ? imza(b) : izImza(izGor()); }
   function bugunKart() {
-    var b = bekleyen(); if (!b) return null;
+    var b = bekleyen(); if (!b) { var L = izGor(); return L.length ? izKart(L) : null; }      // önce listeye giren cihaz; o yoksa bu cihazdaki izler
     var ui = CM.ui, el = ui.el, yeni = b.tur === 'yeni', cok = b.liste.length > 1, kart = null;
     function tamam() {
       goruldu(b.liste);                                           // yalnız kartta yazanlar: o sırada bağlanan bir cihaz sorulmadan onaylanmasın
+      izKapat(izGor().filter(function (x) { return x.t === 'ver'; }));      // aynı iş ikinci kez hemen sorulmaz (ilk üç saatteki yanıt yalnız erteler)
       if (kart && kart.parentNode) kart.parentNode.removeChild(kart);
       var h = document.getElementById('ekranBaslik'); if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
       ui.bildir('Tamam. Bağlı cihazların Ayarlar › Cihazlarım’da görünür.');
-      if (bekleyen() && CM.ekran && CM.ekran.yenile) CM.ekran.yenile();
+      if (kartImza() && CM.ekran && CM.ekran.yenile) CM.ekran.yenile();
     }
     function yenile() { if (CM.esitle && CM.esitle.kodYenile) CM.esitle.kodYenile({ kart: true }); }
     var ic = yeni
@@ -188,7 +248,7 @@
   /* Eşitleme arkada bitince: kart gerekiyorsa ve ekranda yoksa Bugün bir kez yeniden çizilir (pencere açıkken ya da yazı yazılırken değil). */
   var denenen = '';
   function kartTazele() {
-    var im = imza(bekleyen());
+    var im = kartImza();
     if (!im || im === denenen || !CM.ekran || !CM.ekran.aktif || CM.ekran.aktif() !== 'bugun' || !CM.ui || CM.ui.pencereAcik()) return;
     if (document.body.classList.contains('rehberde')) return;
     var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
@@ -203,6 +263,7 @@
     try { kartTazele(); } catch (e) { /* yok say */ }
   });
   if (V.hazirla) V.hazirla().then(function () { setTimeout(function () { kaydet(false); }, 3000); }, function () { });
-  CM.cihazlar = { liste: liste, kaydet: kaydet, sifirla: sifirla, yeniBag: yeniBag, katildi: katildi, cikar: cikar, kimlik: kimlik, ad: ad, tur: tur, turYaz: turYaz, goruldu: goruldu, bekleyen: bekleyen, bugunKart: bugunKart,
+  CM.cihazlar = { liste: liste, kaydet: kaydet, sifirla: sifirla, yeniBag: yeniBag, katildi: katildi, cikar: cikar, kimlik: kimlik, ad: ad, tur: tur, turYaz: turYaz, goruldu: goruldu, bekleyen: bekleyen, sorulacak: function () { return !!kartImza(); }, bugunKart: bugunKart,
+    iz: iz, izBitir: izBitir, izGor: izGor, izListe: izListe,
     bagli: function () { return bagAcik() && liste().some(function (c) { return !c.bu; }); } };
 })();

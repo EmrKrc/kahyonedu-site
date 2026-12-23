@@ -8,6 +8,7 @@
     kime: 'ogrenci', siz: false, kok: CM.KOK || '',
     git: function (ekran, param) { if (CM.ekran.var(ekran)) CM.ekran.git(ekran, typeof param === 'string' ? param : undefined); },
     hazir: function (ekran) { return CM.ekran.aktif() === ekran; },
+    yok: function () { return CM.ornekKip ? 'Bu adım örnekte yok; kendi masanda yapılır.' : null; },
     ac: function (o) { CM.ekran.git('kilavuz', o && o.ekran ? 'ekran:' + o.ekran : undefined); },
     ekranAdres: function (kod) { return '#/kilavuz/' + encodeURIComponent('ekran:' + kod); }
   });
@@ -20,6 +21,8 @@
       var y = document.getElementById('klYukleniyor'); if (y && y.parentNode) y.parentNode.removeChild(y);
       if (!kap.isConnected || CM.ekran.aktif() !== 'kilavuz') return;
       K.ciz(kap, o);
+      if (!param) kap.appendChild(el('p', { class: 'kl-son' },
+        el('a', { href: '#/tani' }, 'Ekranları tanı'), el('a', { href: '#/nasil' }, 'Sayfa sayfa anlatım')));
     }, function () {
       ui.bosalt(kap);
       kap.appendChild(ui.bos({ simge: 'uyari', baslik: 'Kılavuz şu an açılamadı', metin: 'İnternet gelince ya da sayfayı yenileyince açılır. “Nasıl kullanılır?” ekranı internetsiz de açılır.',

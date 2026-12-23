@@ -25,7 +25,8 @@ body.ns-sayfa{background:var(--zemin);color:var(--yazi)}
 .ns-ust h1{font-size:1.75rem;line-height:1.2;flex:1 1 100%}
 .ns-ust-baglar{display:flex;flex-wrap:wrap;gap:4px 20px;flex:1 1 100%}
 .ns-ust-baglar a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
-body.ns-sayfa .ekran{padding-bottom:48px}
+body.ns-sayfa .ekran{padding-bottom:max(48px,var(--son-pay,0px))}
+body.ns-sayfa .basa-don{bottom:calc(var(--altg,0px) + 18px)}   /* bu sayfada alt menü yok */
 @media (min-width:768px){.ns-ust{padding-left:24px;padding-right:24px}}
 .ns-iletisim{display:grid;gap:10px}
 .ns-soz{font-weight:600;margin:0}

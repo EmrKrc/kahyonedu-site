@@ -158,10 +158,11 @@ body.rehberde .kabuk{display:none}
   .ust > #geriDugme:focus-visible,.ust > button.tema-dugme:focus-visible{outline-offset:-4px}      /* ekranın kenarındaki düğmede odak çerçevesi kesilmesin */
 }
 #icerik{outline:none}
-.ekran{width:100%;max-width:var(--en);margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(var(--alt-boy) + var(--altg) + 28px) max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px;align-content:start}
+.ekran{width:100%;max-width:var(--en);margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(var(--alt-boy) + var(--altg) + var(--son-pay,28px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px;align-content:start}
 .alt{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));background:var(--yuzey);border-top:1px solid var(--cizgi);padding:0 env(safe-area-inset-right,0px) var(--altg) env(safe-area-inset-left,0px)}
 .alt-oge{display:grid;justify-items:center;align-content:center;gap:2px;min-height:var(--alt-boy);padding:6px 2px;color:var(--yazi2);text-decoration:none;font-size:.875rem;font-weight:500;line-height:1.2;min-width:0}
 .alt-oge span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:379.98px){.alt{grid-template-columns:repeat(var(--n,5),auto)}.alt-oge{padding-left:0;padding-right:0;min-width:44px}}   /* en küçük telefonda sütun, adının uzunluğuna göre: büyük yazıda da ad kesilmez */
 .alt-oge[aria-current="page"]{color:var(--vurgu-yazi);font-weight:650}
 .alt-oge[aria-current="page"] .ik{stroke-width:2.1}
 .alt-oge:focus-visible{outline-offset:-3px}
@@ -196,7 +197,7 @@ button.daha-oge{font:inherit;font-weight:600;text-align:left;cursor:pointer;widt
   .ust{position:static;border-bottom:0;background:transparent;min-height:0;padding:32px 32px 0;max-width:calc(var(--en) + 64px);width:100%;margin:0 auto}
   .ust h1{font-size:1.75rem}
   .ust .marka.kucuk,.ust #geriDugme{display:none}
-  .ekran{padding:20px 32px 48px;max-width:calc(var(--en) + 64px)}
+  .ekran{padding:20px 32px max(48px,var(--son-pay,0px));max-width:calc(var(--en) + 64px)}
 }
 /* Yan menü küçültülmez: yazı 16 px, satır 44 px. Alçak ekranda (ör. 1366×768) sığmayan menü kendi içinde kayar;
    logo üstte sabit kalır, alttaki not menünün sonundadır. */
@@ -485,6 +486,7 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 /* S1 · sade görünüm satırı: selamın hemen altında, tek satır; dar ekranda düğme alta iner */
 .bugun .b-gorunum{order:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:2px 0}
 .b-gorunum p{margin:0}
+.bugun .b-gorunum-son{order:99}
 /* Kayıt satırı (sade görünüm): selamın altında tek satır; düğmesi varsa sağda durur. Metnin en küçük eni 160 px: 320 px ekranda "Yedek al" düğmesiyle aynı sırada kalır (ders kartı yukarı gelir). */
 .bugun .b-kayit{order:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-height:44px}
 .b-kayit p{margin:0;flex:1 1 160px;min-width:0}
@@ -553,6 +555,7 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
   .bugun-kol{display:grid;gap:20px;align-content:start;min-width:0}
   .bugun .b-selam{grid-column:1/-1;order:-1}
   .bugun .b-gorunum{grid-column:1/-1;order:-1}
+  .bugun .b-gorunum-son{order:99}
   .bugun .b-kayit{grid-column:1/-1;order:-1}
   .bugun .b-diger{grid-column:1/-1}
   .gun7-cubuk{max-width:56px}
@@ -569,6 +572,16 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .adimlar li{counter-increment:adim;display:flex;gap:12px;align-items:flex-start}
 .adimlar li::before{content:counter(adim);flex:none;width:28px;height:28px;border-radius:50%;background:var(--vurgu-zemin);color:var(--vurgu-yazi);font-weight:700;font-size:.9375rem;display:grid;place-items:center}
 .madde-liste{display:grid;gap:8px}
+.tn-ad{display:grid;gap:2px;margin:0}
+.tn-ad b{font-family:var(--serif,inherit);font-size:1.375rem;line-height:1.25;overflow-wrap:anywhere}
+.tn-ad span{color:var(--yazi2)}
+.tn-soru{font-weight:600;margin:4px 0 0}
+.tn-kart{justify-items:center;text-align:center}
+.tn-kod{width:min(300px,100%);padding:8px;border-radius:12px;background:#fff;border:1px solid var(--cizgi)}
+.tn-kod svg{display:block;width:100%;height:auto}
+.tn-rakam{margin:4px 0;text-align:center;font-size:2.25rem;font-weight:700;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.kl-son{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0}
+.kl-son a{display:inline-flex;align-items:center;min-height:44px}
 .madde-liste li{display:flex;gap:10px;align-items:flex-start}
 .madde-liste li .ik{margin-top:3px;color:var(--vurgu-yazi)}
 
@@ -1313,14 +1326,16 @@ html{scrollbar-gutter:stable}
 .basa-don.gorunur{opacity:1;transform:none;pointer-events:auto}
 .basa-don:hover{border-color:var(--vurgu,#5FC9A2)}
 .basa-don:focus-visible{outline:3px solid var(--vurgu,#5FC9A2);outline-offset:3px}
-body:has(.serit-kap .serit) .basa-don{opacity:0;pointer-events:none}
+body:has(.serit-kap .serit) .basa-don,body:has(.kd-kart) .basa-don{opacity:0;pointer-events:none}
+@media (min-width:1024px){.basa-don{bottom:calc(var(--altg,0px) + 18px)}}   /* bilgisayarda alt menü yok; ok köşede durur */
+body.bd-yer{--son-pay:78px}   /* başa dön okunun yeri (kaydir.js): 18 + 48 + 12 */
 @media print{.basa-don{display:none!important}}
 
 /* Bize yaz · gönderildi (13.12) */
 .sb-tamam{display:grid;gap:8px;padding:18px 4px;text-align:center}
 .sb-tamam-baslik{font-size:1.25rem;font-weight:700;color:var(--vurgu-yazi,var(--vurgu))}
 
-/* İçerideki logo seçilen rengi alır (Başkan 22.12). Site ve yüksek kontrast hep kendi moru: orada data-renk "lavanta" kalır ya da kural dışlanır.
+/* İçerideki logo seçilen rengi alır (22.12). Site ve yüksek kontrast hep kendi moru: orada data-renk "lavanta" kalır ya da kural dışlanır.
    Tonlar renkerken.js içindeki "simge" değerleriyle aynıdır (sekme simgesi ile logo bir). */
 :root[data-renk="gok"]:not([data-tema="kontrast"]) [id^="mz"]>stop:first-child{stop-color:#5A9BD2}
 :root[data-renk="gok"]:not([data-tema="kontrast"]) [id^="mz"]>stop:last-child{stop-color:#2D6598}

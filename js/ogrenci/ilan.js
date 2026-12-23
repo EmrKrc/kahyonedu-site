@@ -533,7 +533,7 @@
 
     /* profil özeti / çağrısı */
     if (!dolu) {
-      /* 13.12 başkan: "insanlar direk anlasın" → ekran ne işe yarar + 3 adım, güncelleme kutusunun ÜSTÜNDE. */
+      /* 13.12: ekran ne işe yarar + 3 adım, güncelleme kutusunun ÜSTÜNDE. */
       kap.insertBefore(el('section', { class: 'kart vurgu il-giris' },
         ui.baslik('kisi', 'Sana uygun kamu ilanlarını bulalım'),
         el('p', 'Burada kamu kurumlarının şu an açık ' + gorunur.length + ' iş ilanı var. Bilgilerini bir kez gir; her ilanda sana uyup uymadığını ve nedenini yazalım.'),

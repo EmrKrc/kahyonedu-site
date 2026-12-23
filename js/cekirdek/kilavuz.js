@@ -190,6 +190,7 @@
     }).then(function (n) {
       if (!durum || durum.no !== no) return null;
       if (n) { isaretle(n); seritCiz('\u200bGösterildi: ' + String(a.hedef === '@baslik' ? 'ekran başlığı' : (n.getAttribute('aria-label') || n.textContent || '').trim().slice(0, 40)) + '.'); }
+      else if (a.hedef && host.yok && host.yok(a)) seritCiz('\u200b' + host.yok(a));
       else if (a.hedef) seritCiz('Düğme bu ekranda: «' + String(a.hedef).split('|')[0] + '». Ekranı ' + (host.siz ? 'sizin için' : 'senin için') + ' açtım.');
       else seritCiz('');
       return n;

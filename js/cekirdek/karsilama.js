@@ -80,7 +80,9 @@
       kpss: { ad: 'KPSS', deneme: ['deneme.webp', 'deneme-koyu.webp'], plan: ['plan.webp', 'plan-koyu.webp'], konu: ['konu.webp', 'konu-koyu.webp'], odak: ['odak.webp', 'odak-koyu.webp'], paylas: ['paylas.webp', 'paylas-koyu.webp'] },
       yks: { ad: 'YKS', deneme: ['yks-deneme.webp', 'yks-deneme-koyu.webp'], plan: ['yks-plan.webp', 'yks-plan-koyu.webp'], konu: ['yks-konu.webp', 'yks-konu-koyu.webp'], odak: ['odak.webp', 'odak-koyu.webp'], paylas: ['paylas.webp', 'paylas-koyu.webp'] },
       lgs: { ad: 'LGS', deneme: ['lgs-deneme.webp', 'lgs-deneme-koyu.webp'], plan: ['lgs-plan.webp', 'lgs-plan-koyu.webp'], konu: ['lgs-konu.webp', 'lgs-konu-koyu.webp'], odak: ['lgs-odak.webp', 'lgs-odak-koyu.webp'], paylas: ['lgs-paylas.webp', 'lgs-paylas-koyu.webp'] }
-    }
+    },
+    /* Veli ve Öğretmen sekmesindeki tur (23.12): örnek masadan, uygulamanın alt çubuğundaki dört ekran ve sıra. Dosya adı: <rol>-<ekran>[-koyu].webp */
+    rol: { veli: ['bugun', 'cocugum', 'kendim', 'defterim'], ogretmen: ['bugun', 'siniflar', 'defter', 'kendim'] }
   };
   /* Verilen sınav kodu için hangi takımın görüneceği: kendi takımı tamsa o; değilse o sınavın örnek masasının takımı (ALES → KPSS, MSÜ → YKS); o da yoksa KPSS. */
   function gorselTakim(kod) {
@@ -91,10 +93,11 @@
     return tam(o) ? o : EKRAN_GORSEL.varsayilan;
   }
   function gorselYol(takim, ekran, koyu) { return (CM.KOK || '') + EKRAN_GORSEL.yol + EKRAN_GORSEL.sinav[takim][ekran][koyu ? 1 : 0]; }
+  function rolGorselYol(rol, ekran, koyu) { return (CM.KOK || '') + EKRAN_GORSEL.yol + rol + '-' + ekran + (koyu ? '-koyu' : '') + '.webp'; }
 
   /* Mağaza cümlesi (19.12, onaylı): sitede ve sosyal medyada aynı anlam. */
-  var MAGAZA = 'Masadayım şu an internet sitesinden açılıyor. Telefonunda kahyonmasa.com.tr’yi aç, ana ekranına ekle; uygulama gibi kullan.';
-  var MAGAZA_KISA = 'Masadayım şu an internet sitesinden açılıyor. Telefonunda kahyonmasa.com.tr’yi aç, ana ekranına ekle; uygulama gibi kullan.';
+  var MAGAZA = 'Masadayım internet sitesinden açılır. Telefonunda kahyonmasa.com.tr’yi aç, ana ekranına ekle; uygulama gibi kullan.';
+  var MAGAZA_KISA = 'Masadayım internet sitesinden açılır. Telefonunda kahyonmasa.com.tr’yi aç, ana ekranına ekle; uygulama gibi kullan.';
 
   /* "Telefonuna ekle": cihaza göre üç adım. Tanıtım ana sayfası ve "Nasıl kullanılır?" (nasil/#yukle) aynı listeyi çizer (CM.karsilama.yukleCiz). */
   var YUKLE = {
@@ -124,9 +127,9 @@
     tek: 'Tek uygulama, herkes için: öğrenci, veli ve öğretmen aynı Masadayım’ı ekler. İlk açılışta kimin kullanacağını sorar.',
     /* Kaldırma uyarısı cihaza göre: bu cihazdaki öğrenci, veli ve öğretmen kayıtları aynı yerde durur. */
     kaldir: {
-      android: 'İstemezsen simgeye basılı tutup kaldırırsın. Kaldırırken “site verilerini de sil” gibi bir seçenek çıkarsa işaretleme: bu cihazdaki öğrenci, veli ve öğretmen kayıtları aynı yerde durur, hepsi birlikte silinir. Önce herkes kendi yedeğini alsın: masada ve veli sayfasında Ayarlar’dan, öğretmen ekranında “Daha” sekmesinden.',
-      pc: 'İstemezsen kaldırırsın. Kaldırırken “verileri de sil” gibi bir seçenek çıkarsa işaretleme: bu cihazdaki öğrenci, veli ve öğretmen kayıtları aynı yerde durur, hepsi birlikte silinir. Önce herkes kendi yedeğini alsın: masada ve veli sayfasında Ayarlar’dan, öğretmen ekranında “Daha” sekmesinden.',
-      ios: 'Uygulamayı silmek bu cihazdaki öğrenci, veli ve öğretmen kayıtlarını da silebilir. Önce herkes kendi yedeğini alsın: masada ve veli sayfasında Ayarlar’dan, öğretmen ekranında “Daha” sekmesinden.'
+      android: 'İstemezsen simgeye basılı tutup kaldırırsın. Kaldırırken “site verilerini de sil” gibi bir seçenek çıkarsa işaretleme: bu cihazdaki öğrenci, veli ve öğretmen kayıtları aynı yerde durur, hepsi birlikte silinir. Önce herkes kendi yedeğini alsın: öğrenci masasında Ayarlar’dan, veli ve öğretmen masasında “Ayarlar ve yedek”ten.',
+      pc: 'İstemezsen kaldırırsın. Kaldırırken “verileri de sil” gibi bir seçenek çıkarsa işaretleme: bu cihazdaki öğrenci, veli ve öğretmen kayıtları aynı yerde durur, hepsi birlikte silinir. Önce herkes kendi yedeğini alsın: öğrenci masasında Ayarlar’dan, veli ve öğretmen masasında “Ayarlar ve yedek”ten.',
+      ios: 'Uygulamayı silmek bu cihazdaki öğrenci, veli ve öğretmen kayıtlarını da silebilir. Önce herkes kendi yedeğini alsın: öğrenci masasında Ayarlar’dan, veli ve öğretmen masasında “Ayarlar ve yedek”ten.'
     },
     simge: 'Telefonun “uygulama simgesi güncellensin mi?” diye sorarsa onaylayabilirsin; iPhone ve iPad’de eski simge kalabilir. Uygulamayı silme; kayıtların gidebilir.',
     adres: 'Tek adres kahyonmasa.com.tr. Biri sana dosya gönderirse yükleme.'
@@ -150,28 +153,15 @@
   ];
   /* "Bu ne?" sorusunun tek cümlelik cevabı: denetme başlığının altında durur. Panelden gelen alt cümle (yi.alt_cumle) varsa onun yerine yazılır; tanımın tek yeri burasıdır. */
   var TANIM = 'Masadayım bugün hangi derse bakılacağını gösterir; konu, test ve denemeler tek yerde durur.';
-  /* Üçüncü tur: hiçbir satır başka satırın ya da denetmedeki tanımın (TANIM) cümlesini yinelemez. Dördüncü tur: ekran kartlarının cümlesini de yinelemez (TUR: "netini masa hesaplasın",
-     "tekrar gününü masa hatırlatsın"). Sınava hazırlanan: ikinci cümle sahnenin üçüncü adımını ("Güçlü yanını keşfedersin") açıklar. Panelden gelen cümle tanımın yerine yazıldıysa
-     tanımın bilgisi sayfadan düşmesin diye KIMIN_TANIM ilk cümlenin ardına eklenir (kiminBolumu); hiçbir cümle düşmez. Okul: yalnız okula özgü üç bilgi, yararla başlar; öğretmenin gördüğü Öğretmen satırında yazıyor.
-     Yazdırılan sayfa adıyla anılır ("Masadayım tanıtımı"): içinde öğrenciye ait hiçbir bilgi yoktur (ks-yazdir: Sözümüz, Kimler için?, karekod). */
-  var KIMIN = [
-    ['ogrenci', 'Sınava hazırlanan', 'Sınavını seçince konu listesi hazır gelir; açıklanmış sınav tarihi de masada durur. Güçlü yanların kendi kayıtlarından çıkar.'],
-    ['veli', 'Veli', 'Çocuğunuzun paylaştığı haftalık özetten ne kadar çalıştığını ve dinlenip dinlenemediğini görürsünüz.'],
-    ['ogretmen', 'Öğretmen', 'Öğrencilerinizin paylaştığı özetlerle sınıfın gidişatını görür, isteğe bağlı ek çalışma önerirsiniz. Koç ve özel öğretmenler de aynı ekranı kullanır.'],
-    ['yonetici', 'Okul', 'Öğrenci isterse haftalık karnesini yazdırıp rehber öğretmeniyle görüşmeye getirebilir. Veliler için bilgi notunu okul sayfasından yazdırırsınız. Öğrenci siteyi kendi telefonundan ya da bilgisayarından açar; okuldan öğrenci listesi almayız, okula hesap açmayız.']
-  ];
-  var KIMIN_TANIM = 'Bugün hangi derse bakacağını görürsün; konu, test ve denemelerini tek yerde tutarsın.';
   var GUVEN = [
     ['Kayıt cihazda durur; biz okuyamayız', 'Çalışma kayıtları öğrencinin kendi cihazında, tarayıcının içinde durur. Cihazlarını birbirine bağlarsa bizde yalnız kilitli bir kopya durur. 18 yaşından küçükler bunu velisiyle birlikte açar.'],
     ['Neyi kiminle paylaşacağına öğrenci karar verir', 'Veli ve öğretmen yalnız öğrencinin seçip gönderdiği özeti görür. Bağlantıyı elinde bulunduran herkes özeti açabilir; öğrenci yalnız göndermek istediği kişiye gönderir. Öğrenci 18 yaşından küçükse bu kararı velisiyle birlikte verir. Öğrenciler birbirinin kaydını görmez.'],
-    ['Hesap yok; bir ad ve 4 haneli şifre yeter', 'Masa kurulurken bir ad (takma ad olur) ve 4 haneli bir şifre yazılır; ad, paylaşılan özette de görünür. Masayı kurarken e-\u2060posta, telefon numarası ve okul sorulmaz.'],   // U+2060: "e-" ile "posta" satır sonunda ayrılmaz (görünmez, okunuşu değiştirmez)
-    ['Yedeği masa hatırlatır', 'Kayıt girildikten sonra masa iki haftada bir yedek almayı hatırlatır. Yedek alma ve cihaz bağlama Ayarlar’da.'],
-    ['Reklam yok, bilgi satışı yok', 'Bilgiler satılmaz; reklam ya da pazarlama için kimseyle paylaşılmaz.']
+    ['Hesap yok; bir ad ve 4 haneli şifre yeter', 'Masa kurulurken bir ad (takma ad olur) ve 4 haneli bir şifre yazılır; ad, paylaşılan özette de görünür. Masayı kurarken e-\u2060posta, telefon numarası ve okul sorulmaz.']   // U+2060: "e-" ile "posta" satır sonunda ayrılmaz (görünmez, okunuşu değiştirmez)
   ];
   /* Ana sayfadaki soru listesi (8 soru): beş zor soru + Öğrenci sorularından ikisi + koç sorusu. Kayıtlar SORU METNİNE göre seçilir (sıra numarasına güvenilmez).
      Kapı 287 (KESIN.md bölüm 13, kısaltma sırası 2): "Öğretmenim ya da ailem neyi görür?", "İnternet olmadan çalışır mı?" ve "Müfredata uygun mu?" ana sayfa listesinden çıktı;
      üçü de Öğrenci sayfasında aynen durur (SSS.ogrenci). Bilgileri ana sayfada da açıktadır: kimin neyi gördüğü rol notunda ve güven satırlarında, resmî kaynak sözü sınav sayfalarında. */
-  var ANA_SORU = ['Hesap açmam gerekir mi?', 'Kayıtlarım nerede durur? Telefonumu değiştirirsem ne olur?'];
+  var ANA_SORU = ['Kayıtlarım nerede durur? Telefonumu değiştirirsem ne olur?'];
 
   var ROLLER = [
     { kod: 'ogrenci', ad: 'Öğrenciyim', baslik: 'Öğrenci için', ozet: 'Öğrenci: bugün hangi derse bakacağını görür; konu, test ve denemelerini tek yerde tutar.', m: [
@@ -186,15 +176,18 @@
       { t: 'Haftalık planın ve Pazar özeti için takvimine hatırlatma ekleyebilirsin. Hatırlatmayı takvim uygulaman yapar; hesap gerekmez.' },
       { t: 'Veli onayı gerekmez. Özetini yalnız istersen paylaşırsın; güçlü yanların ve ilgi alanların da senin kararındır.' }
     ] },
-    { kod: 'veli', ad: 'Veliyim', baslik: 'Veli için', ozet: 'Veli: çocuğunun paylaştığı haftalık özetten ne kadar çalıştığını ve dinlenip dinlenemediğini, paylaşmayı seçtiyse güçlü yanlarını görür.', m: [
+    { kod: 'veli', ad: 'Veliyim', baslik: 'Veli için', ozet: 'Veli: kendi masasında küçük adımlarını, defterini ve evin düzenini tutar; çocuğunun paylaştığı haftalık özetten ne kadar çalıştığını ve dinlenip dinlenemediğini görür.', m: [
+      { t: 'Kendiniz için bir başlık seçer, kısa adımlarla ilerler ve kısa okumalara bakarsınız.' },
+      { t: 'Defteriniz, evin düzeni, takvim ve haftalık bakışınız aynı masada durur.' },
       { t: 'Çocuğunuzun haftasını özet olarak görürsünüz: ne kadar çalıştı, hangi derse ne kadar zaman ayırdı, dinlenebildi mi.' },
       { t: 'Özeti çocuğunuz seçip paylaşır. Çalışma notları özete girmez; çocuğunuz isterse kısa bir notunu ya da Pazar cevaplarını özete ekleyebilir. Güçlü yanları ve ilgi alanları, çocuğunuz açarsa özette görünür.' },
-      { t: 'Özette, sorgulamadan konuşmaya başlamanız için hazır sorular vardır. Dinlenme günü de önerebilirsiniz; kabul etmek çocuğun kararıdır.' },
-      { t: 'Özet kendiliğinden güncellenmez; çocuğunuz yeni bağlantı gönderince güncellenir.' }
+      { t: 'Özette, sorgulamadan konuşmaya başlamanız için hazır sorular vardır. Dinlenme günü de önerebilirsiniz; kabul etmek çocuğun kararıdır.' }
     ] },
-    { kod: 'ogretmen', ad: 'Öğretmenim', baslik: 'Öğretmen için', ozet: 'Öğretmen: öğrencilerin paylaştığı özetlerle sınıfın gidişatını, öğrenci paylaşmayı seçtiyse güçlü yanlarını ve ilgi alanlarını görür, isteğe bağlı ek çalışma önerir.', m: [
+    { kod: 'ogretmen', ad: 'Öğretmenim', baslik: 'Öğretmen için', ozet: 'Öğretmen: ders programını ve ders defterini tutar; öğrencilerin paylaştığı özetlerle sınıfın gidişatını görür, isteğe bağlı ek çalışma önerir.', m: [
+      { t: 'Ders programınız, ders defteriniz ve derste denediğiniz küçük şey aynı masada durur.' },
+      { t: 'Kendiniz için kısa adımlar, okumalar, notlar, takvim ve odak bölümü vardır.' },
       { t: 'Öğrencilerin paylaştığı özetlerle sınıfın gidişatını tek tabloda görürsünüz; güçlü yanlar ve ilgi alanları, öğrenci paylaşmayı seçtiyse görünür. Öğrenciler birbirinin bilgisini görmez.' },
-      { t: 'İsteğe bağlı ek çalışma önerirsiniz; öğrencinin Bugün ekranında görünür. Bu, okulun resmî ödevinin yerine geçmez.' },
+      { t: 'İsteğe bağlı ek çalışma önerirsiniz; öğrencinin Bugün ekranında görünür. Bu, okulun resmî ödevinin yerine geçmez.' }
     ] },
     /* Okul içeriğinin tek kopyası okul/ sayfasındadır (23.12): burada yalnız dört cümle ve o sayfanın bağlantısı kalır. h1: sayfa başlığı (kartta 'baslik' görünür). */
     { kod: 'yonetici', ad: 'Okul yöneticisiyim', baslik: 'Okul yöneticisi için', h1: 'İnceleyin; karar okulunuzun.', ozet: 'Okul yöneticisi: Masadayım’ın ne olduğunu kahyonmasa.com.tr/okul sayfasından inceler. Okuldan öğrenci listesi alınmaz, okula hesap açılmaz.', m: [
@@ -213,13 +206,12 @@
     zor: [
       { q: 'Neden ücretsiz ve reklamsız?', a: 'Reklam almayız, bilgi satmayız. Masrafını Kahyon karşılıyor. Biz de adımızı iyi bir işle duyurmak istiyoruz. Dershaneye imkânı olmayan öğrenci de düzenli çalışabilsin.' },
       { q: 'Siz kimsiniz?', a: 'Masadayım, Kahyon’un öğrenciler için yaptığı bir projedir.' },
-      { q: 'Telefonum bozulursa?', a: 'Yedek almadıysan ve cihazlarını bağlamadıysan gider. İkisi de Ayarlar’da, birkaç dokunuş.' },
       { q: 'Siz kapanırsanız?', a: 'Kayıtların kendi cihazında durur. Eşitlemeyi açtıysan bizde yalnız kilitli bir kopyası bulunur, içini okuyamayız. Böyle bir gün gelirse önceden haber verir, yedeğini almanı isteriz.' },
       { q: 'Çocuğum için güvenli mi?', a: 'Reklam, puan tablosu ve özel mesaj yok. Neyi paylaşacağına çocuğunuz karar verir; 18 yaşından küçükse sizinle birlikte. Siz yalnız paylaştığını görürsünüz.' }
     ],
     ogrenci: [
       { q: 'Hesap açmam gerekir mi?', a: 'Hayır. Hesap ya da e-posta gerekmez; adresi açar, masana bir ad ve 4 haneli bir şifre yazıp kullanmaya başlarsın. İstersen kayıtlarını başka cihazınla kilitli olarak eşitlersin; 18 yaşından küçüksen bunu velinle birlikte açarsın.' },
-      { q: 'Kayıtlarım nerede durur? Telefonumu değiştirirsem ne olur?', a: 'Kayıtların bu cihazda, tarayıcının içinde durur. Telefon değiştireceksen eski telefonda Ayarlar › Verin › “Yedek al” ile bir dosya indir, yenisinde “Yedekten geri yükle” de. Ya da Ayarlar › Cihazlarım ile cihazlarını bağla: kayıtların kilitli gider, biz içini okuyamayız. 18 yaşından küçüksen bunu velinle birlikte açarsın. Telefon, tablet ve bilgisayar tek karekodla bağlanır; nerede kaldıysan oradan sürer.' },
+      { q: 'Kayıtlarım nerede durur? Telefonumu değiştirirsem ne olur?', a: 'Kayıtların bu cihazda, tarayıcının içinde durur. Telefon değiştireceksen eski telefonda Ayarlar › Verin › “Yedek al” ile bir dosya indir, yenisinde “Yedekten geri yükle” de. Ya da Ayarlar › Cihazlarım ile cihazlarını bağla: kayıtların kilitli gider, biz içini okuyamayız. 18 yaşından küçüksen bunu velinle birlikte açarsın. Telefon, tablet ve bilgisayar tek karekodla bağlanır; nerede kaldıysan oradan sürer. Yedek almadıysan ve cihazlarını bağlamadıysan, telefon bozulursa kayıtlar gider.' },
       { q: 'İnternet olmadan çalışır mı?', a: 'Bir kez açtıktan sonra çoğu bölüm internetsiz de açılır. Masanın dosyaları sıkıştırılmış hâliyle toplam yaklaşık 1,8 MB tutar; tarayıcı bunları ilk açılışta, internetsiz de açılabilsin diye cihaza kaydeder ve sonraki açılışlarda yeniden indirmez. Video ve resmî sayfa bağlantıları internet ister.' },
       { q: 'Hangi sınavı seçeceğim? Sonra değiştirebilir miyim?', a: 'İlk açılışta hazırlandığın sınavı seçersin; istersen bu adımı atlarsın. Ayarlar’dan istediğin zaman değiştirirsin.' },
       { q: 'Sınav kaygısı ve uyku için bir şey var mı?', a: 'Evet. “Sınav haftası ve uyku” sayfasında sade öneriler, isteğe bağlı bir kaygı notu (senin cihazlarında kalır, kimseyle paylaşılmaz, istediğinde silersin) ve sınav sabahı listesi var. Gece geç çalışırken seni bir kez, yargılamadan hatırlatır. Bugün ekranından ya da Daha menüsünden ulaşırsın.' },
@@ -250,27 +242,27 @@
       { q: 'Özeti nasıl alırım?', a: 'Çocuğunuz bağlantıyı size iletir ya da karekodu telefonunuzla okutursunuz. Hesap açmanız gerekmez. Önerimiz, haftada bir Pazar günü birlikte bakmanızdır.' },
       { q: 'Çocuğumun notlarını görebilir miyim?', a: 'Hayır. Çalışma notları özete girmez; çocuğunuz isterse kısa bir notunu ya da Pazar cevaplarını özete ekleyebilir. Çocuk rahat yazsın diye böyle tasarlandı.' },
       { q: 'Güçlü yanlar ve ilgi alanları nedir? Görür müyüm?', a: 'Çocuğunuzun kendi çalışma kayıtlarından çıkan olumlu cümleler ve isteğe bağlı bir ilgi envanteri; puan, sıralama ve karşılaştırma yoktur. Çocuğunuz bu bölümleri açıp özetini paylaşırsa görürsünüz; 18 yaşından küçükse ya da yaşını belirtmediyse kapalı başlar. Özet kendiliğinden güncellenmez; çocuğunuz yeni bağlantı gönderince güncellenir.' },
-      { q: 'Ücret ya da reklam var mı?', a: 'Ücretsiz ve reklamsız. Hesap yok. Veli sayfası da ücretsiz ve reklamsızdır.' },
+      { q: 'Ücret ya da reklam var mı?', a: 'Ücretsiz ve reklamsız. Hesap yok. Veli masası da ücretsiz ve reklamsızdır.' },
       { q: 'Bilgiler satılıyor mu?', a: 'Hayır. Çocuğunuzun bilgileri satılmaz; reklam ya da pazarlama için kimseyle paylaşılmaz. Kayıtlar cihazlarda durur; öğrenci eşitlemeyi açarsa bile kilitli gider, biz içini okuyamayız.' },
       { q: 'Çocuğum 18 yaşından küçükse?', a: 'Çocuğunuzdan, özetini paylaşmadan önce sizinle birlikte bakması istenir. Güçlü yanları ve ilgi alanları kapalı başlar; yalnız çocuğunuz açarsa size gelir.' },
       { q: 'Çocuğuma nasıl destek olabilirim?', a: 'Özetteki hazır sorularla, sorgulamadan konuşmaya başlayabilirsiniz. Yorgun görünüyorsa dinlenme günü önerebilirsiniz; sınav yaklaşırken uyku ve sakin bir sabah, ek çalışmadan daha çok işe yarar.' },
       { q: 'Özete ne sıklıkla bakmalıyım?', a: 'Haftada bir yeterli; Pazar günü birlikte bakmanızı öneririz. Her gün kontrol etmek çocuğunuzu baskı altında hissettirebilir.' },
-      { q: 'Çocuğum az çalışıyor görünüyorsa ne yapmalıyım?', a: 'Önce nedenini dinleyin: okul sınavı, yorgunluk ya da kaygı olabilir. Veli sayfasının altındaki “Çocuğunuz zor bir dönemden geçiyorsa” bölümü yol gösterir; gerekirse okulun rehber öğretmeniyle görüşün.' },
+      { q: 'Çocuğum az çalışıyor görünüyorsa ne yapmalıyım?', a: 'Önce nedenini dinleyin: okul sınavı, yorgunluk ya da kaygı olabilir. Veli masasının altındaki “Çocuğunuz zor bir dönemden geçiyorsa” bölümü yol gösterir; gerekirse okulun rehber öğretmeniyle görüşün.' },
       { q: 'Hesap ya da uygulama gerekir mi?', a: 'Hayır. Çocuğunuzun gönderdiği bağlantıyı açmanız yeterli; özet tarayıcıda açılır. İsterseniz özetleri bu cihazda saklarsınız.' },
-      { q: 'Birden fazla çocuğum var, olur mu?', a: 'Evet. Her çocuğunuzun gönderdiği özet ayrı saklanır; veli sayfasında hepsini ayrı ayrı görürsünüz.' }
+      { q: 'Birden fazla çocuğum var, olur mu?', a: 'Evet. Her çocuğunuzun gönderdiği özet ayrı saklanır; veli masasında hepsini ayrı ayrı görürsünüz.' }
     ],
     ogretmen: [
-      { q: 'Öğrencim tabloma nasıl eklenir?', a: 'Öğretmen ekranında sınıf oluşturursunuz. Öğrenci kendi masasında “Paylaş › Öğretmenime” ile bağlantı ya da karekod hazırlar; siz açınca öğrenci sınıfınıza eklenir. Bağlantı göndermeyen öğrenci eklenmez.' },
-      { q: 'Ek çalışma nasıl öneririm? Bu bir ödev mi?', a: 'Öğretmen ekranında ek çalışma hazırlayınca bir karekod ve bağlantı oluşur; kursta ya da özel derste karekodu gösterirsiniz, isteyen öğrenci okutur ve çalışma Bugün ekranında görünür. Bitirdiğinde sonraki özetinde size yansır. Bu, okulun resmî ödevi değildir. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.' },
+      { q: 'Öğrencim tabloma nasıl eklenir?', a: 'Öğretmen masasında sınıf oluşturursunuz. Öğrenci kendi masasında “Paylaş › Öğretmenime” ile bağlantı ya da karekod hazırlar; siz açınca öğrenci sınıfınıza eklenir. Bağlantı göndermeyen öğrenci eklenmez.' },
+      { q: 'Ek çalışma nasıl öneririm? Bu bir ödev mi?', a: 'Öğretmen masasında ek çalışma hazırlayınca bir karekod ve bağlantı oluşur; kursta ya da özel derste karekodu gösterirsiniz, isteyen öğrenci okutur ve çalışma Bugün ekranında görünür. Bitirdiğinde sonraki özetinde size yansır. Bu, okulun resmî ödevi değildir. Okulun resmî ödev ve duyuruları için MEB’in belirlediği platformlar kullanılır; MEB’in 2026-2027 eğitim yılı genelgesi, ödev ve bilgilendirmede Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister; bu yüzden mesajlaşma grubundan ek çalışma gönderilmez.' },
       { q: 'Öğrencilerin özel bilgilerini görür müyüm?', a: 'Hayır. Yalnız öğrencinin sizinle paylaşmayı seçtiği özeti görürsünüz: çalışma süreleri, konu, test ve deneme özetleri gibi. Okulu ve telefonu özette yer almaz. Çalışma notları özete girmez; öğrenci isterse “Takıldım” notunu ekleyebilir. Öğrenciyi masasına yazdığı adla ya da sizin verdiğiniz adla görürsünüz.' },
       { q: 'Güçlü yanları ve ilgi alanlarını nerede görürüm?', a: 'Öğrenci özetini size paylaşınca, sınıf tablosunda “İlgi alanları” sütununda ve öğrencinin sayfasında “Güçlü yanlar” ile “İlgi alanları” kartlarında. 18 yaşından küçük ya da yaşını belirtmemiş öğrencide bu bölümler kapalı başlar; son özetinde açmadıysa görünmez.' },
-      { q: 'Ücret var mı?', a: 'Ücretsiz. Öğretmen ekranı hesap ve reklam içermez.' },
-      { q: 'Sınıfım nerede durur, kaybolur mu?', a: 'Sınıfınız yalnız sizin cihazınızda, bu tarayıcıda durur. Tarayıcı verisini silerseniz silinir; öğretmen ekranından yedek alıp geri yükleyebilirsiniz.' },
+      { q: 'Ücret var mı?', a: 'Ücretsiz. Öğretmen masası hesap ve reklam içermez.' },
+      { q: 'Sınıfım nerede durur, kaybolur mu?', a: 'Sınıfınız yalnız sizin cihazınızda, bu tarayıcıda durur. Tarayıcı verisini silerseniz silinir; öğretmen masasından yedek alıp geri yükleyebilirsiniz.' },
       { q: 'Sınıf açmak için okul onayı gerekiyor mu?', a: 'Hayır. Sınıfı ya da tek öğrenciyi kendi cihazınızda hemen açarsınız; öğrenci özetini size kendisi gönderir.' },
       { q: 'Hangi öğrencinin desteğe ihtiyacı olduğunu nasıl anlarım?', a: 'Sınıf tablosu, öğrencinin kendi düzenine göre üç sinyale bakar: haftalık sürenin belirgin düşmesi, son günü geçmiş ek çalışma ve üst üste düşen denemeler. Birden çok sinyal varsa “Görüşmek iyi olabilir”, biri varsa “Göz atın” yazar. Bu bir not değil, konuşmaya başlamak için bir işarettir.' },
       { q: 'Birden fazla sınıfım var, olur mu?', a: 'Evet. İstediğiniz kadar sınıf açarsınız; her sınıfın öğrencileri ve ek çalışmaları ayrı durur.' },
       { q: 'Öğrenci özet göndermeyi bırakırsa ne olur?', a: 'Yeni özet gelmez; son özetin tarihi tabloda durur. Paylaşım öğrencinin kararıdır; onu zorlayamazsınız. Sınıfa genel bir hatırlatma yapabilirsiniz; tek öğrenciyi adıyla sormayın.' },
-      { q: 'Sınıf tablosunu dışa aktarabilir miyim?', a: 'Evet. Tabloyu kopyalayıp bir hesap tablosuna yapıştırabilir ya da öğretmen ekranından yedek alabilirsiniz.' },
+      { q: 'Sınıf tablosunu dışa aktarabilir miyim?', a: 'Evet. Tabloyu kopyalayıp bir hesap tablosuna yapıştırabilir ya da öğretmen masasından yedek alabilirsiniz.' },
       { q: 'Öğrencilerle mesajlaşabilir miyim?', a: 'Hayır, mesajlaşma bilerek yoktur. Öğrenciler de birbirine özel mesaj atamaz. İletişim okulun resmî kanalından sürer; MEB’in 2026-2027 genelgesi de ödevde Bakanlığın belirlediği platformlar dışındaki araçlardan kaçınılmasını ister.' }
     ]
   };
@@ -281,7 +273,7 @@
     giris: 'Ücretsiz ve reklamsız. Hesap yok.',
     maddeler: [
       ['Kayıtların senin.', 'Kayıtların cihazında durur; yedeğini istediğin zaman alırsın.'],
-      ['Veli ve öğretmen için de ücretsiz.', 'Veli sayfası ve öğretmen ekranı da ücretsizdir.'],
+      ['Veli ve öğretmen için de ücretsiz.', 'Veli masası ve öğretmen masası da ücretsizdir.'],
       ['Reklam yok, bilgi satışı yok.', 'Masada reklam olmaz. Bilgilerin satılmaz; reklam ya da pazarlama için kimseyle paylaşılmaz.']
     ]
   };
@@ -296,7 +288,7 @@
   ];
 
 
-  /* ---- Sayfa sayfa anlatım (06.12, başkan: "web sitesi gibi, her sekme kendi sayfası, soru işareti kalmasın") ----
+  /* ---- Sayfa sayfa anlatım (06.12: her sekme kendi sayfası) ----
      Kapı 276: ana sayfadaki "Neden yaptık?" (NEDEN) ve "Masa nasıl çalışır?" (ADIMLAR) kartları kaldırıldı; bilgileri denetme, iki akış, "Kimin için?",
      ekran şeridi ve sorulara dağıtıldı (KESIN.md bölüm 5). */
   /* Rol sayfaları: neden + nasıl başlanır (hepsi bugün uygulamada var). */
@@ -313,14 +305,14 @@
       'KPSS’ye hazırlanıyorsan kamu ilanlarını öğrenim durumuna, puanına ve illerine göre süz.',
       'Haftalık planını takvimine hatırlatma olarak ekle.'
     ] },
-    veli: { neden: 'Çocuğunuzla sorgulamadan, onun paylaştığı özet üzerinden haftasını konuşabilmeniz için.', adim: [
+    veli: { neden: 'Çocuğunuzun haftasını sorgulamadan konuşabilmeniz, kendinize de her gün küçük bir adım ayırabilmeniz için.', adim: [
       'Çocuğunuz kendi masasında “Paylaş › Velime” ile bir bağlantı ya da karekod hazırlar.',
       'Bağlantıyı açarsınız ya da karekodu telefonunuzla okutursunuz. Hesap gerekmez.',
       'Özette çalışma süresi, derslere ayrılan zaman ve dinlenme yer alır; güçlü yanlar, çocuğunuz açtıysa görünür.',
       'Özetteki hazır sorularla, örneğin Pazar günü birlikte konuşursunuz.'
     ] },
-    ogretmen: { neden: 'Sınıfınızın gidişatını, öğrencinin kendi isteğiyle paylaştığı özetle görebilmeniz için.', adim: [
-      'Öğretmen ekranını açıp bir sınıf oluşturursunuz (aşağıdaki bağlantı).',
+    ogretmen: { neden: 'Kendi ders düzeniniz ile öğrencilerinizin kendi isteğiyle paylaştığı özetler bir arada dursun diye.', adim: [
+      'Öğretmen masasını açıp bir sınıf oluşturursunuz (aşağıdaki bağlantı).',
       'Öğrenci kendi masasında “Paylaş › Öğretmenime” ile bağlantı hazırlayıp size gönderir.',
       'Sınıf tablosunda gidişatı görürsünüz; güçlü yanlar ve ilgi alanları, öğrenci açtıysa görünür.',
       'İsterseniz ek çalışma hazırlarsınız; karekodunu kâğıtta verir ya da kursta gösterirsiniz. Okutan öğrencinin Bugün ekranına düşer. Okulun resmî ödevi değildir; ayrıntısı “Ek çalışma nasıl öneririm?” sorusunda.'   // uzun MEB cümlesi öğretmen sorularında (SSS.ogretmen[1]) durur (w069)
@@ -369,9 +361,9 @@
     (function ilk() { if (kap.isConnected) { diz(); return; } if (++dene < 200) setTimeout(ilk, 0); })();
   };
   function anaSorular() {
-    return SSS.zor.concat(ANA_SORU.map(function (q) { return SSS.ogrenci.filter(function (x) { return x.q === q; })[0]; }).filter(Boolean), SSS.koc);
+    return SSS.zor.concat(ANA_SORU.map(function (q) { return SSS.ogrenci.filter(function (x) { return x.q === q; })[0]; }).filter(Boolean));
   }
-  CM.karsilama = { ICERIK: { ana: ANA, roller: ROLLER, soz: SOZ, ucret: UCRET, sinavlar: SINAVLAR, sss: SSS, sinavAdlari: sinavAdlari, magaza: MAGAZA, yukle: YUKLE, ornekIlk: ORNEK_ILK, ornekIs: ornekIs, ekranGorsel: EKRAN_GORSEL, gorselTakim: gorselTakim, ikiAkis: IKI_AKIS, kimin: KIMIN, guven: GUVEN, anaSorular: anaSorular } };
+  CM.karsilama = { ICERIK: { ana: ANA, roller: ROLLER, soz: SOZ, ucret: UCRET, sinavlar: SINAVLAR, sss: SSS, sinavAdlari: sinavAdlari, magaza: MAGAZA, yukle: YUKLE, ornekIlk: ORNEK_ILK, ornekIs: ornekIs, ekranGorsel: EKRAN_GORSEL, gorselTakim: gorselTakim, ikiAkis: IKI_AKIS, guven: GUVEN, anaSorular: anaSorular } };
 
   function el(ad, oz) {
     var e = document.createElement(ad), i, c;
@@ -716,7 +708,7 @@
   }
 
   function sahneYap() {
-    var YAVAS = hareketsiz() ? 0.6 : 1;   /* Sahne her zaman oynar (Başkan 23.12); cihazda hareketi azaltma açıksa daha yavaş */
+    var YAVAS = hareketsiz() ? 0.6 : 1;   /* Sahne her zaman oynar (23.12); cihazda hareketi azaltma açıksa daha yavaş */
     var k = el('div', { class: 'ks-sahne', 'aria-hidden': 'true' });
     k.innerHTML = sahneSvg(true, vakitBul());
     var ol = el('ol', { class: 'ks-akis', 'aria-label': 'Masadayım nasıl işler' });
@@ -796,7 +788,7 @@
   var acik = false;
   /* Sekme kaydından iniş (kapı 286, ikinci tur). Tanıtımda sekme değişince geçmişe bir girdi eklenir ({ ksSayfa }, gecmisYaz). Tanıtım kapalıyken o girdinin üstünde DURULMAZ:
      durulsa kişinin ilk Geri'si ekranda hiçbir şey değiştirmez, "Hakkında" her açılışta bir boş adım daha biriktirirdi. Bir adım geri, tanıtımın açıldığı girdiye inilir.
-     Girdiye üç yoldan gelinir: tanıtım orada kapanır (kapat); kişi İleri der; sayfa orada yeniden yüklenir ("Hakkında" açıkken yenileme ya da "Veli sayfası →" deyip Geri dönme: kabuk.js, basla).
+     Girdiye üç yoldan gelinir: tanıtım orada kapanır (kapat); kişi İleri der; sayfa orada yeniden yüklenir ("Hakkında" açıkken yenileme ya da "Veli masası →" deyip Geri dönme: kabuk.js, basla).
      kayittanIn(bekle) → Promise, iniş bitince çözülür: ardından açılan pencere ("Masanı kur") kendi girdisini ancak o zaman ekler, iki iş yarışmaz.
      bekle: girdinin üstünde bir pencere vardı, onun kapanırken yaptığı geri adımı sürüyor; önce o biter. Adres değişmez, hiçbir kayıt yazılmaz. */
   var inisBekler = [];
@@ -842,8 +834,8 @@
       var gizliDinle = null;
       var kok = el('div', { id: 'karsilama', class: 'ks', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Masadayım tanıtımı' });
       var ic = el('div', { class: 'ks-ic' });
-      /* "Geç" düğmeleri okunan sekmeye göre değişir: Veli → veli sayfası, Öğretmen → öğretmen ekranı, öğrenci sekmeleri → masa.
-         Gidilecek yer bulunduğumuz sayfaysa karşılama kapanır; değilse o sayfaya gidilir (veli öğretmen ekranına yönlendirilmez). */
+      /* "Geç" düğmeleri okunan sekmeye göre değişir: Veli → veli masası, Öğretmen → öğretmen masası, öğrenci sekmeleri → masa.
+         Gidilecek yer bulunduğumuz sayfaysa karşılama kapanır; değilse o sayfaya gidilir (veli öğretmen masasına yönlendirilmez). */
       var EV = (document.body && document.body.getAttribute('data-ks')) || 'masa';
       /* Rol sorusu (22.12): o.rolSoru = {zorunlu, kayitli}. zorunlu: tanıtımı ana ekrandaki uygulama, cihazda masa yokken açtı; çıkış yalnız rol seçimidir
          (üst çubukta "Masama geç" çizilmez, Esc kapatmaz: kimse rol seçmeden "Masanı kur" şifre penceresine düşmez). kayitli: veli ve öğretmen düğmesi "Bu cihazda kaydınız var" diye işaretlenir. */
@@ -872,7 +864,7 @@
           (adsiz ? R.adsizSor() : R.kendiMasaSor(true)).then(function (evet) { if (evet) { if (adsiz) R.adsizOnay = true; bilincli = true; gec(); } });
         }, gec);
       }
-      var ETIKET = { masa: 'Masama geç →', veli: 'Veli sayfası →', ogretmen: 'Öğretmen ekranı →' };
+      var ETIKET = { masa: 'Masama geç →', veli: 'Veli masası →', ogretmen: 'Öğretmen masası →' };
       function hedefi(kod) { return kod === 'veli' ? 'veli' : kod === 'ogretmen' ? 'ogretmen' : (kod === 'yonetici' || kod === 'soz') ? EV : 'masa'; }
       /* Zorunlu rol sorusunda ilk ekrana (rol sorusuna) dönüş: Esc ve rol seçimi sayılmayan sayfaların sonundaki düğme. */
       function ilkEkranaDon() {
@@ -890,7 +882,7 @@
         return { ad: ETIKET[h], f: function () {
           gorulduYaz();
           if (ZOR && R) { R.sec(h, { degistir: true, sessiz: true }); return; }
-          /* Veli sayfasından ya da öğretmen ekranından masaya: "Rol değiştir"deki aynı soru (masa yoksa "Kendi masanız", adı konmamış eski masa varsa uyarı). Seçilmiş rol değişmez. */
+          /* Veli masasından ya da öğretmen masasından masaya: "Rol değiştir"deki aynı soru (masa yoksa "Kendi masanız", adı konmamış eski masa varsa uyarı). Seçilmiş rol değişmez. */
           if (h === 'masa' && R && EV !== 'masa') { R.sec('masa', { yazma: true }); return; }
           if (h !== 'masa') { try { window.sessionStorage.setItem('cm-tanitim-goruldu', h); } catch (e) { /* yok say */ } }   // aynı tanıtım öbür sayfada ikinci kez açılmasın
           /* Masaya '?masa' ile gidilir: rolü veli ya da öğretmen olan cihazda kök sayfa geri atmaz. Tanıtım az önce görüldü: kök sayfa yeniden göstermez. */
@@ -905,7 +897,7 @@
       SAYFALAR.forEach(function (x) {
         var d = el('button', { type: 'button', class: 'ks-nav-dugme' }, x[1]);
         d.addEventListener('click', function () { sayfaAc(x[0], true); });
-        navDugme[x[0]] = d; if (x[0] !== 'ana') nav.appendChild(d);   // ana sayfaya soldaki logo götürür
+        navDugme[x[0]] = d; if (x[0] !== 'ana' && x[0] !== 'yetiskin') nav.appendChild(d);   // ana sayfaya soldaki logo, çalışan adaya Öğrenci sayfasının sonu götürür
       });
       kok.appendChild(el('div', { class: 'ks-bar' }, el('div', { class: 'ks-bar-ic' },
         el('button', { type: 'button', class: 'ks-bar-ad', 'aria-label': 'Ana sayfa' }, logo('ks-logo-k'), el('span', null, 'Masadayım', el('span', { class: 'ks-bar-alt' }, ' · Kahyon'))),
@@ -955,7 +947,7 @@
       function sss(L, h) {
         var k = el('div', { class: 'ks-ss-kap' });
         var tum = el('button', { type: 'button', class: 'ks-sk-tum', 'aria-pressed': 'false' }, 'Tümünü aç');
-        k.appendChild(el('div', { class: 'ks-sk-bas' }, el('div', null, el('h2', null, h || 'Sık sorulanlar'), el('p', { class: 'ks-not' }, 'Soruya dokununca yalnız o kart açılır.')), tum));
+        k.appendChild(el('div', { class: 'ks-sk-bas' }, el('div', null, el('h2', null, h || 'Sık sorulanlar')), tum));
         var izg = el('div', { class: 'ks-sk' }), kartlar = [];
         function ac(kart, d) { kart.classList.toggle('acik', d); kart.firstChild.setAttribute('aria-expanded', d ? 'true' : 'false'); }
         function tumYaz() { var hep = kartlar.every(function (x) { return x.classList.contains('acik'); }); tum.setAttribute('aria-pressed', hep ? 'true' : 'false'); tum.textContent = hep ? 'Tümünü kapat' : 'Tümünü aç'; }
@@ -1070,7 +1062,7 @@
         son.appendChild(el('nav', { class: 'ks-baglar' + (kod === 'ana' ? ' dn-baglar-sik' : ''), 'aria-label': 'Diğer sayfalar' },
           gSinav,
           grup('Masa', [[(CM.KOK || '') + 'nasil/#' + (kod === 'veli' ? 'veli' : kod === 'ogretmen' || kod === 'yonetici' ? 'ogretmen' : 'ogrenci'), 'Nasıl kullanılır?'], [(CM.KOK || '') + 'yazilar/', 'Masa Bülteni'], [(CM.KOK || '') + 'yenilikler/', 'Yenilikler']]),
-          grup('Veli ve öğretmen', [[(CM.KOK || '') + 'veli/', 'Veli sayfası'], [(CM.KOK || '') + 'ogretmen/', 'Öğretmen ekranı']]),
+          grup('Veli ve öğretmen', [[(CM.KOK || '') + 'veli/', 'Veli masası'], [(CM.KOK || '') + 'ogretmen/', 'Öğretmen masası']]),
           grup('Güven', [[(CM.KOK || '') + 'gizlilik/', 'Gizlilik ve KVKK'], [(CM.KOK || '') + 'kullanim/', 'Kullanım koşulları'], ['https://kahyon.com.tr/', 'Kahyon’u tanı', 1]])));
         /* Sosyal: yalnız iki logo düğmesi (yazısız; adı aria-label ve title'da) */
         function sosyal(ad, href, etiket, svg) { var a = el('a', { class: 'ks-sosyal-dugme', href: href, target: '_blank', rel: 'noopener', 'aria-label': etiket + ', yeni sekmede açılır', title: etiket }); a.innerHTML = svg; return a; }
@@ -1100,9 +1092,29 @@
         odak: '<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2 M10 3h4"/>',
         paylas: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4 M8.2 13.2l7.6 4"/>'
       };
-      function telefonTur() {
+      var TUR_KENDIM = { r: 'kendim', ad: 'Kendim', b: 'Kendim için', k: 'Bir başlık seçin, kısa adımlarla ilerleyin.', m: 'Hazır bir yol seçersiniz ya da kendi başlığınızı yazarsınız. Masa size sıradaki küçük adımı gösterir.' };
+      var ROL_TUR = {
+        veli: [
+          { r: 'bugun', ad: 'Bugün', b: 'Bugün', k: 'Masayı açınca ilk bunu görürsünüz.', m: 'Kendiniz için seçtiğiniz küçük adım ve çocuğunuzun son paylaştığı özet aynı ekranda durur.' },
+          { r: 'cocugum', ad: 'Çocuğum', b: 'Çocuğum', k: 'Haftasını, paylaştığı kadar görürsünüz.', m: 'Ne kadar çalıştığı, hangi derse zaman ayırdığı ve dinlenip dinlenemediği tek sayfadadır. Özeti çocuğunuz seçip gönderir.' },
+          TUR_KENDIM,
+          { r: 'defterim', ad: 'Defterim', b: 'Defterim', k: 'Aklınızda kalanı tek satırla yazın.', m: 'Kendinize not, öğretmene sorulacak soru, haftadan kalan bir an. Yazdıklarınız cihazınızda durur; kimseye gönderilmez.' }
+        ],
+        ogretmen: [
+          { r: 'bugun', ad: 'Bugün', b: 'Bugün', k: 'Bugünkü dersleriniz sırayla durur.', m: 'Dersten çıkınca “İşlendi” ya da “Yarım kaldı”ya basarsınız. Bir sonraki derste nerede kaldığınız yazar.' },
+          { r: 'siniflar', ad: 'Sınıflar', b: 'Sınıflarım', k: 'Paylaşılan özetler tek yerde.', m: 'Öğrencilerin gönderdiği haftalık özetlerle sınıfın gidişatını görürsünüz. Öğrenciler birbirinin bilgisini görmez.' },
+          { r: 'defter', ad: 'Defterim', b: 'Ders defterim', k: 'Hangi sınıfta nerede kaldınız?', m: 'İşlediğiniz konu, yarım kalan yer ve kısa notunuz sınıf sınıf durur.' },
+          TUR_KENDIM
+        ]
+      };
+      var EV_CIZ = '<path d="M4 11.5 12 4l8 7.5M6 10v9h4.5v-5h3v5H18v-9"/>', KISI_CIZ = '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0"/>';
+      TUR_SIMGE.bugun = EV_CIZ; TUR_SIMGE.cocugum = KISI_CIZ; TUR_SIMGE.siniflar = KISI_CIZ;
+      TUR_SIMGE.kendim = '<path d="M12 20v-8M12 12c0-4 2.5-6.5 7-6.5 0 4-2.5 6.5-7 6.5zM12 14.5c0-3-2-5-5.5-5 0 3 2 5 5.5 5z"/>';
+      TUR_SIMGE.defterim = '<path d="M6 4h12v16H6zM9 8.5h6M9 12h6M9 15.5h3.5"/>'; TUR_SIMGE.defter = '<path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h9M9 8.5h5"/>';
+      function telefonTur(rol) {   // rol: 'veli' | 'ogretmen'; boşsa öğrencinin beş ekranı
+        var TUR_L = rol ? ROL_TUR[rol] : TUR;
         var bol = bolum('Masada neler var?', 'ks-tur');
-        bol.appendChild(el('p', { class: 'ks-not' }, 'Bunlar masanın gerçek ekranları; içindeki kayıtlar örnektir (' + EKRAN_GORSEL.sinav[gorselTakim(null)].ad + '). Telefonun altındaki sekmelere dokun, ekranı değiştir.'));
+        bol.appendChild(el('p', { class: 'ks-not' }, rol ? 'Bunlar masanın gerçek ekranları; içindeki kayıtlar örnektir. Telefonun altındaki sekmelere dokunun, ekranı değiştirin.' : 'Bunlar masanın gerçek ekranları; içindeki kayıtlar örnektir (' + EKRAN_GORSEL.sinav[gorselTakim(null)].ad + '). Telefonun altındaki sekmelere dokun, ekranı değiştir.'));
         var izgara = el('div', { class: 'ks-tur-izgara' });
         var ekran = el('div', { class: 'ks-tur-ekran' });
         var sekmeler = el('div', { class: 'ks-tur-sekmeler', role: 'tablist', 'aria-label': 'Masa ekranları' });
@@ -1110,18 +1122,19 @@
         var noktalar = el('div', { class: 'ks-tur-noktalar', 'aria-hidden': 'true' });
         var dug = [], res = [], nok = [], sira = 0, dur = false, zaman = null, gorunur = false, gozcu = null;
         var az = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        TUR.forEach(function (x, i) {
+        sekmeler.style.setProperty('--tur-n', String(TUR_L.length));
+        TUR_L.forEach(function (x, i) {
           var b = el('button', { type: 'button', class: 'ks-tur-sekme', role: 'tab', 'aria-selected': 'false', 'aria-controls': 'ksTurEkran', tabindex: '-1', 'aria-label': x.b, title: x.b });
           var s = el('span', { class: 'ks-tur-sekme-simge', 'aria-hidden': 'true' }); s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + TUR_SIMGE[x.r] + '</svg>';
-          b.appendChild(s); b.appendChild(el('span', { class: 'ks-tur-sekme-ad' }, { deneme: 'Deneme', plan: 'Plan', konu: 'Konular', odak: 'Odak', paylas: 'Paylaş' }[x.r]));
+          b.appendChild(s); b.appendChild(el('span', { class: 'ks-tur-sekme-ad' }, x.ad || { deneme: 'Deneme', plan: 'Plan', konu: 'Konular', odak: 'Odak', paylas: 'Paylaş' }[x.r]));
           b.appendChild(el('span', { class: 'ks-tur-ilerleme', 'aria-hidden': 'true' }));
           b.addEventListener('click', function () { elleDur(); sec(i, true); });
-          b.addEventListener('keydown', function (e) { var k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (k) { e.preventDefault(); elleDur(); sec((i + k + TUR.length) % TUR.length, true); dug[sira].focus(); } });
+          b.addEventListener('keydown', function (e) { var k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (k) { e.preventDefault(); elleDur(); sec((i + k + TUR_L.length) % TUR_L.length, true); dug[sira].focus(); } });
           dug.push(b); sekmeler.appendChild(b);
           /* İki sürüm: açık ve koyu ekran; hangisinin görüneceğini CSS sitenin temasına göre seçer (tema düğmesiyle anında değişir). Yalnız görünen sürüm indirilir. */
           var koyuMu = (function () { var t = document.documentElement.getAttribute('data-tema'); return t === 'koyu' || (t !== 'acik' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); })();
           ['acik', 'koyu'].forEach(function (tm) {
-            var im = el('img', { class: 'tur-' + tm, src: gorselYol(gorselTakim(null), x.r, tm === 'koyu'), alt: tm === 'acik' ? 'Masada ' + x.b + ' ekranı' : '', width: String(EKRAN_GORSEL.en), height: String(EKRAN_GORSEL.boy), loading: i === 0 && (tm === 'koyu') === koyuMu ? 'eager' : 'lazy', decoding: 'async', draggable: 'false' });
+            var im = el('img', { class: 'tur-' + tm, src: rol ? rolGorselYol(rol, x.r, tm === 'koyu') : gorselYol(gorselTakim(null), x.r, tm === 'koyu'), alt: tm === 'acik' ? 'Masada ' + x.b + ' ekranı' : '', width: String(EKRAN_GORSEL.en), height: String(EKRAN_GORSEL.boy), loading: i === 0 && (tm === 'koyu') === koyuMu ? 'eager' : 'lazy', decoding: 'async', draggable: 'false' });
             if (tm === 'koyu') im.setAttribute('aria-hidden', 'true');
             res.push(im); ekran.appendChild(im);
           });
@@ -1133,25 +1146,25 @@
           dug.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); b.tabIndex = j === i ? 0 : -1; b.classList.toggle('oto', j === i && !dur && !az); });
           res.forEach(function (im, j) { im.classList.toggle('acik', (j >> 1) === i); });   // her adımın iki görseli var (açık, koyu)
           nok.forEach(function (n, j) { n.classList.toggle('acik', j === i); });
-          yanB.textContent = TUR[i].b; yanK.textContent = TUR[i].k; yanM.textContent = TUR[i].m;
-          ekran.setAttribute('aria-label', TUR[i].b + ': ' + TUR[i].k);
+          yanB.textContent = TUR_L[i].b; yanK.textContent = TUR_L[i].k; yanM.textContent = TUR_L[i].m;
+          ekran.setAttribute('aria-label', TUR_L[i].b + ': ' + TUR_L[i].k);
           if (elle) bol.classList.add('elle');
         }
         /* telefonun ekranına dokunmak/kaydırmak da ekran değiştirir */
         var bx = null;
         ekran.addEventListener('pointerdown', function (e) { bx = e.clientX; });
-        ekran.addEventListener('pointerup', function (e) { if (bx == null) return; var dx = e.clientX - bx; bx = null; elleDur(); sec((sira + (dx > 30 ? -1 : 1) + TUR.length) % TUR.length, true); });
+        ekran.addEventListener('pointerup', function (e) { if (bx == null) return; var dx = e.clientX - bx; bx = null; elleDur(); sec((sira + (dx > 30 ? -1 : 1) + TUR_L.length) % TUR_L.length, true); });
         function tik() {
           if (!bol.isConnected) { clearInterval(zaman); zaman = null; if (gozcu) gozcu.disconnect(); return; }
           if (dur || az || !gorunur || document.hidden) return;
-          sec((sira + 1) % TUR.length);
+          sec((sira + 1) % TUR_L.length);
         }
         var telefon = el('div', { class: 'ks-tur-telefon' }, el('div', { class: 'ks-tur-cerceve' }, el('span', { class: 'ks-tur-centik', 'aria-hidden': 'true' }), ekran, sekmeler));
         /* Canlı bölge (üçüncü tur): tur kendiliğinden ilerlerken KAPALIDIR ('off'); yoksa ekran okuyucu her 5 saniyede başlığı ve iki açıklamayı yeniden okur, okunan cümle bölünür.
            Kişi bir sekmeye, ok tuşuna ya da ekrana dokununca (elleDur) tur durur ve bölge açılır ('polite'): kendi seçtiği ekranın açıklaması okunur. Az harekette tur hiç ilerlemez; bölge baştan açıktır. */
         var yan = el('div', { class: 'ks-tur-yan', 'aria-live': az ? 'polite' : 'off' }, noktalar, yanB, yanK, yanM);
         function elleDur() { dur = true; yan.setAttribute('aria-live', 'polite'); }
-        if (CM.qr && CM.qr.svg) {
+        if (!rol && CM.qr && CM.qr.svg) {   // veli ve öğretmende paylaşım kutusu zaten karekodludur
           try {
             var q = el('div', { class: 'ks-tur-qr' });
             q.innerHTML = CM.qr.svg('https://kahyonmasa.com.tr/', { kenar: 2, boyut: 132, duzey: 'M', etiket: 'kahyonmasa.com.tr karekodu' });
@@ -1301,34 +1314,18 @@
           birak: function () { if (ro) ro.disconnect(); if (eski) window.removeEventListener('resize', ayar); if (zm) window.clearTimeout(zm); },
           sinav: function (kod) { var t = gorselTakim(kod); if (t !== takim) { takim = t; takimYaz(t); } ornekYaz(kod); } };
       }
-      /* Kimin için? Dört rol, eşit değerde dört satır; her satır o rolün sayfasını açar. Çalışan aday alttaki küçük satırda (tek yarar cümlesi + bağlantı); onun altında veli ve öğretmenin örnek ekranları. */
-      function kiminBolumu(tanimYok) {   // tanimYok: denetmedeki tanım cümlesinin yerinde panelin cümlesi var
-        var k = bolum(M('ana.kimin.1', 'Kimin için?')), kap = el('div', { class: 'dn-kim' });
-        KIMIN.forEach(function (x) {
-          var d = el('button', { type: 'button', class: 'dn-kim-d' }, el('b', null, x[1]), el('span', null, tanimYok && x[0] === 'ogrenci' ? x[2].split('. ')[0] + '. ' + KIMIN_TANIM + ' ' + x[2].split('. ').slice(1).join('. ') : x[2]));
-          d.addEventListener('click', function () { sayfaAc(x[0], true); });
-          kap.appendChild(d);
-        });
-        k.appendChild(kap);
-        var ya = el('button', { type: 'button', class: 'ks-rol-okul-d' }, 'Çalışan aday için');
-        ya.addEventListener('click', function () { sayfaAc('yetiskin', true); });
-        k.appendChild(el('p', { class: 'dn-kim-ek' }, 'Çalışırken hazırlanıyorsan kısıtlı vaktine göre çalışma önerisi alırsın; veli onayı gerekmez. ', ya));   // sözler ROLLER.yetiskin.ozet'ten
-        /* Veli ve öğretmenin hazır örneği (dördüncü tur): uydurma özet ve uydurma sınıf; ikisi de yalnız bellekte durur, cihaza hiçbir şey kaydetmez (veli.js, ogretmen.js: #/ornek).
-           Düz bağlantıdır. Tanıtım o sayfanın ÜSTÜNDE açıksa (veli sayfasında "Hakkında") adres yalnız # ile değişir, sayfa yenilenmez: örnek görünsün diye tanıtım kapanır. */
-        function ornekBag(rol, ad) {
-          var a = el('a', { class: 'ks-dis', href: (CM.KOK || './') + rol + '/#/ornek' }, ad);
-          a.addEventListener('click', function () { if (EV === rol) kapat(); });
-          return a;
-        }
-        k.appendChild(el('p', { class: 'dn-kim-ek dn-kim-ornek' }, 'Veli ya da öğretmenseniz önce örneğe bakın: ', ornekBag('veli', 'Örnek veli sayfası'), ornekBag('ogretmen', 'Örnek öğretmen ekranı')));   // aralarında nokta yok: dar ekranda satır sonunda tek başına kalıyordu; boşluğu CSS verir
-        return k;
+      /* Veli ve öğretmenin hazır örneği (dördüncü tur): uydurma özet ve uydurma sınıf; ikisi de yalnız bellekte durur, cihaza hiçbir şey kaydetmez (veli.js, ogretmen.js: #/ornek).
+         Düz bağlantıdır. Tanıtım o sayfanın ÜSTÜNDE açıksa (veli masasında "Hakkında") adres yalnız # ile değişir, sayfa yenilenmez: örnek görünsün diye tanıtım kapanır. */
+      function ornekBag(rol, ad) {
+        var a = el('a', { class: 'ks-dis', href: (CM.KOK || './') + rol + '/#/ornek' }, ad);
+        a.addEventListener('click', function () { if (EV === rol) kapat(); });
+        return a;
       }
       /* Kayıt nerede durur, kim görür? Açık durur (kapalı soru içinde değil). Altında amaç cümlesi ve iki bağlantı. */
       function guvenBolumu() {
         var b = bolum('Kayıt nerede durur, kim görür?'), ul = el('ul', { class: 'dn-guven' });
         GUVEN.forEach(function (x) { ul.appendChild(el('li', null, el('b', null, x[0]), el('span', null, x[1]))); });
         b.appendChild(ul);
-        b.appendChild(el('p', { class: 'ks-amac' }, M('ana.hero.3', 'Amacımız: her öğrencinin, nereden başlayacağını bilerek ve kimseyle kıyaslanmadan, kendi masasında düzenli çalışabilmesi.')));
         var soz = el('button', { type: 'button', class: 'dn-bag-d' }, 'Sözümüz →');
         soz.addEventListener('click', function () { sayfaAc('soz', true); });
         b.appendChild(el('div', { class: 'dn-guven-bag' }, el('a', { class: 'ks-dis', href: (CM.KOK || '') + 'gizlilik/' }, 'Gizlilik ve KVKK'), soz));
@@ -1408,8 +1405,9 @@
             el('div', { class: 'ks-rol', role: 'group', 'aria-labelledby': 'ksRolSoru' },
               el('h2', { class: 'ks-rol-soru', id: 'ksRolSoru' }, 'Masadayım’ı kim kullanacak?'),
               rolDugme('masa', 'Sınava hazırlanıyorum', 'Öğrenci, mezun ya da çalışan aday: çalışmamı burada tutacağım.', true),
-              rolDugme('veli', 'Veliyim', 'Çocuğumun bana gönderdiği haftalık özeti okuyacağım.'),
-              rolDugme('ogretmen', 'Öğretmenim', 'Öğrencilerimin gönderdiği özetleri bir arada göreceğim.'),
+              rolDugme('veli', 'Veliyim', 'Çocuğumun gönderdiği özeti okuyacağım; kendi masamı da kullanacağım.'),
+              rolDugme('ogretmen', 'Öğretmenim', 'Ders programım, defterim ve öğrencilerimin gönderdiği özetler tek yerde.'),
+              el('p', { class: 'ks-rol-okul ks-rol-ornek' }, el('span', null, 'Örnekler:'), ornekBag('veli', 'Veli masası'), ornekBag('ogretmen', 'Öğretmen masası')),
               el('p', { class: 'ks-rol-okul' }, 'Okul yöneticileri için: ', okul)),
             el('p', { class: 'ks-rol-not' }, 'Kayıtlar bu cihazda durur. Veli ve öğretmen yalnız öğrencinin kendi seçip gönderdiğini görür.'),
             /* Sekiz sınav: geniş ekranda tek satır, dar ekranda dengeli iki satır (4 + 4). Öbekler bölünmez; satır başına düşen ayırıcı kırpılır (CSS). */
@@ -1431,9 +1429,7 @@
         }
 
         s.appendChild(serit.bolum);
-        var k = kiminBolumu(!!(yi && yi.alt_cumle));
-        s.appendChild(k);
-        sayilarIzle(s, k);
+        sayilarIzle(s, serit.bolum);
         s.appendChild(guvenBolumu());
         s.appendChild(sss(anaSorular(), 'Önce merak edilenler'));
         s.appendChild(yukleBolumu());
@@ -1539,8 +1535,11 @@
           var b2 = bolum('Nasıl başlanır?'); b2.appendChild(adimlar(ek.adim || [])); iki.appendChild(b2);
           s.appendChild(iki);
           if (kod === 'ogrenci') { s.appendChild(telefonTur()); s.appendChild(kocBolumu()); }   // kapı 276: ana sayfadan taşındı (beş ekranın uzun açıklaması, koç ve özel öğretmen)
-          if (kod === 'ogretmen') s.appendChild(el('p', null, el('a', { class: 'ks-dis', href: (CM.KOK || '') + 'ogretmen/' }, 'Öğretmen ekranını aç')));
-          if (kod === 'veli') s.appendChild(el('p', null, el('a', { class: 'ks-dis', href: (CM.KOK || '') + 'veli/' }, 'Veli sayfasını aç')));
+          if (kod === 'ogretmen' || kod === 'veli') s.appendChild(telefonTur(kod));
+          if (kod === 'ogretmen' || kod === 'veli') {   // önce hazır örnek (cihaza hiçbir şey kaydetmez), yanında gerçek masa
+            var orn = ornekBag(kod, 'Örneğe bak'); orn.className = 'dugme ana';
+            s.appendChild(el('p', { class: 'ks-rol-git' }, orn, el('a', { class: 'ks-dis', href: (CM.KOK || '') + kod + '/' }, kod === 'veli' ? 'Veli masasını aç' : 'Öğretmen masasını aç')));
+          }
           s.appendChild(sss(SSS[kod] || []));
           if (kod === 'ogretmen' || kod === 'veli') s.appendChild(payYap(null, kod));
         };
@@ -1596,7 +1595,7 @@
       /* “Hakkında” (o.son: 'Kapat'; kapı 286, üçüncü tur): tanıtım bir ekranın ÜSTÜNDE açılır ve geçmişe kendi açılış girdisini ekler ({ ksHak }). Eklenmezse Geri arkadaki ekranı
          değiştirir (Daha → Plan), tanıtım ise ekranda kalırdı. Açılış sekmesinde Geri o girdiden iner ve tanıtımı “Kapat” gibi kapatır: arkadaki ekran, kaydırma yeri ve odak yerinde kalır.
          Sekme değişince bugünkü tek kayıt ({ ksSayfa }) bu girdinin üstüne eklenir: Geri önce açılış sekmesine, bir daha basılınca kapanışa götürür. hakTaban: tanıtımın açıldığı girdinin durumu;
-         Geri ile YALNIZ ona inildiğinde kapanır. İlk giriş tanıtımı girdi eklemez: kök sayfada (o.son yok) da, veli ve öğretmen sayfasında (sayfaBaslat; o.son 'Veli sayfası →' / 'Öğretmen ekranı →') da
+         Geri ile YALNIZ ona inildiğinde kapanır. İlk giriş tanıtımı girdi eklemez: kök sayfada (o.son yok) da, veli ve öğretmen sayfasında (sayfaBaslat; o.son 'Veli masası →' / 'Öğretmen masası →') da
          Geri bugünkü gibi önceki sayfaya çıkar. Bu yüzden ölçü 'son' yazısının varlığı DEĞİL, 'Kapat' olmasıdır (ustte). Eklenirse: bağlantıyla gelen kişinin Geri'si boş sayfada kalır, her yenileme bir boş adım biriktirir.
          Açılışta zaten { ksHak } girdisinde duruluyorsa (iniş bitmeden açıldı) ikincisi eklenmez, duran girdi devralınır (hakTaban '*': altındaki girdinin durumu bilinmez, bizim olmayan ilk girdide kapanır).
          Adres değişmez, hiçbir kayıt yazılmaz. */
@@ -1804,7 +1803,7 @@
     } catch (e) { /* yok say */ }
     /* Öğrencinin paylaştığı bağlantıyla gelen (#p=…) doğrudan özeti görsün; tanıtım araya girmesin (Hakkında'dan açılabilir). */
     if (/^#(p=|\/ornek)/.test(window.location.hash || '')) { acma(); return; }   // örnekle gezmeye gelen de doğrudan örneği görsün
-    CM.karsilama.ac({ anahtar: anahtar, rol: b, sayfa: b, son: b === 'veli' ? 'Veli sayfası →' : 'Öğretmen ekranı →' });
+    CM.karsilama.ac({ anahtar: anahtar, rol: b, sayfa: b, son: b === 'veli' ? 'Veli masası →' : 'Öğretmen masası →' });
   }
   /* "Hakkında" düğmeleri: data-ks-hakkinda="rol" */
   function dugmeBagla() {

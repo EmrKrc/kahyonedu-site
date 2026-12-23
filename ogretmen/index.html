@@ -13,23 +13,25 @@
 <meta name="theme-color" content="#181824">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Masadayım">
-<meta name="description" content="Masadayım öğretmen ekranı: öğrencilerinizin paylaştığı haftalık özetleri sınıf olarak görün, isteğe bağlı ek çalışma önerin. Veriler cihazınızda kalır.">
+<meta name="description" content="Masadayım öğretmen masası: ders programınız, ders defteriniz, öğrencilerinizin paylaştığı haftalık özetler ve kendiniz için küçük adımlar. Kayıtlar cihazınızda kalır.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Masadayım">
 <meta property="og:locale" content="tr_TR">
-<meta property="og:title" content="Öğretmen ekranı · Masadayım">
-<meta property="og:description" content="Masadayım öğretmen ekranı: öğrencilerinizin paylaştığı haftalık özetleri sınıf olarak görün, isteğe bağlı ek çalışma önerin. Veriler cihazınızda kalır.">
+<meta property="og:title" content="Öğretmen masası · Masadayım">
+<meta property="og:description" content="Masadayım öğretmen masası: ders programınız, ders defteriniz, öğrencilerinizin paylaştığı haftalık özetler ve kendiniz için küçük adımlar. Kayıtlar cihazınızda kalır.">
 <meta property="og:url" content="https://kahyonmasa.com.tr/ogretmen/">
-<meta property="og:image" content="https://kahyonmasa.com.tr/img/masadayim-m1-onizleme-ogretmen.png">
+<meta property="og:image" content="https://kahyonmasa.com.tr/img/masadayim-m1-ogretmen-masasi.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Masadayım öğretmen ekranı: öğrencilerinizin kendi isteğiyle paylaştığı haftalık özetler">
+<meta property="og:image:alt" content="Masadayım öğretmen masası: ders programınız, defteriniz ve öğrencilerinizin paylaştığı özetler">
 <meta name="twitter:card" content="summary_large_image">
-<title>Öğretmen ekranı · Masadayım</title>
+<title>Öğretmen masası · Masadayım</title>
 <link rel="canonical" href="https://kahyonmasa.com.tr/ogretmen/">
 <link rel="stylesheet" href="../css/masa.css">
 <link rel="stylesheet" href="../css/karsilama.css">
 <link rel="stylesheet" href="../css/ekran-guclu.css">
+<link rel="stylesheet" href="../css/rolmasa.css">
+<link rel="stylesheet" href="../css/kendim.css">
 <link rel="stylesheet" href="../css/ogretmen.css">
 <link rel="stylesheet" href="../css/kilavuz.css">
 <link rel="stylesheet" href="../css/renk.css">
@@ -38,42 +40,51 @@
 <script defer src="../js/cekirdek/stilkoru.js"></script>
 <script defer src="../js/cekirdek/bakim.js"></script>
 </head>
-<body data-ks="ogretmen" class="ogr kabuksuz">
+<body data-ks="ogretmen" class="ogr rolmasa">
 <a class="atla" href="#icerik">İçeriğe geç</a>
 
-<header class="ogr-ust">
-  <a class="marka" href="#/" aria-label="Genel bakışa dön">
-    <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><defs><linearGradient id="mzLogo" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#6F63C6"/><stop offset="1" stop-color="#43378C"/></linearGradient></defs><rect width="512" height="512" rx="128" fill="url(#mzLogo)"/><circle class="lg-bas" cx="256" cy="167" r="46" fill="#FFC9A6"/><path d="M130 365V203l126 100 126-100v162" fill="none" stroke="#FFFAF4" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span class="marka-ad">Masadayım<small>Kahyon</small></span>
-  </a>
-  <h1 id="ogrBaslik" tabindex="-1">Öğretmen ekranı</h1>
-  <button type="button" class="dugme sade rol-degistir" id="rolDegistir">Rol değiştir</button>
-</header>
-
-<main id="icerik" tabindex="-1">
-  <div id="ogrKap" class="ekran ogr-ekran" aria-busy="true">
-    <p class="ikincil" id="ogrBekle">Sayfa hazırlanıyor.</p>
+<div class="kabuk" id="uygulama">
+  <aside class="yan">
+    <a class="marka" href="#/">
+      <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><defs><linearGradient id="mzYan" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#6F63C6"/><stop offset="1" stop-color="#43378C"/></linearGradient></defs><rect width="512" height="512" rx="128" fill="url(#mzYan)"/><circle class="lg-bas" cx="256" cy="167" r="46" fill="#FFC9A6"/><path d="M130 365V203l126 100 126-100v162" fill="none" stroke="#FFFAF4" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="marka-ad">Masadayım<small>Kahyon</small></span>
+    </a>
+    <nav id="yanMenu" class="yan-menu" aria-label="Ana bölümler"></nav>
+    <p class="yan-alt">Reklamsız. Kayıtlarınız sizde kalır. Bir <a href="https://kahyon.com.tr/" target="_blank" rel="noopener">Kahyon</a> projesi.</p>
+  </aside>
+  <div class="orta">
+    <header class="ust ogr-ust">
+      <button type="button" id="geriDugme" class="dugme sade simgeli" aria-label="Daha sayfasına dön" hidden><svg class="ik" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+      <a class="marka kucuk" href="#/" aria-label="Bugün ekranına git">
+        <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><defs><linearGradient id="mzUst" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#6F63C6"/><stop offset="1" stop-color="#43378C"/></linearGradient></defs><rect width="512" height="512" rx="128" fill="url(#mzUst)"/><circle class="lg-bas" cx="256" cy="167" r="46" fill="#FFC9A6"/><path d="M130 365V203l126 100 126-100v162" fill="none" stroke="#FFFAF4" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <h1 id="ogrBaslik" tabindex="-1">Bugün</h1>
+      <button type="button" class="dugme sade rol-degistir" id="rolDegistir" title="Rol değiştir"><svg class="ik" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M7.5 4 4 7.5l3.5 3.5M4 7.5h13M16.5 13l3.5 3.5-3.5 3.5M20 16.5H7"/></svg><span>Rol değiştir</span></button>
+      <button type="button" class="tema-dugme" data-rm-tema aria-label="Koyu temaya geç"></button>
+    </header>
+    <main id="icerik" tabindex="-1">
+      <div id="ogrKap" class="ekran ogr-ekran" aria-busy="true"><p class="ikincil" id="ogrBekle" role="status">Masanız hazırlanıyor…</p></div>
+    </main>
+    <footer class="ogr-alt rm-alt"><div class="rm-alt-ic">
+      <p>Mesajlaşma ve kurum paneli bilinçli olarak yok: çocukların güvenliği için iletişim sizin kendi kanallarınızda kalır.</p>
+      <p class="rm-alt-baglar">
+        <a href="../?tanitim">Ana sayfa</a>
+        <a href="../nasil/#ogretmen">Nasıl kullanılır?</a>
+        <a href="../?masa">Öğrenci misin? Masadayım</a>
+        <a href="../veli/">Veli misiniz?</a>
+        <a href="../yenilikler/">Yenilikler</a>
+        <a href="../gizlilik/">Gizlilik ve KVKK</a>
+        <button type="button" class="dugme sade" data-ks-hakkinda="ogretmen">Hakkında</button>
+        <button type="button" class="dugme sade" id="ogrKilavuz">Kılavuz</button>
+        <button type="button" class="dugme sade" id="ogrOneri">Bize yaz</button>
+      </p>
+      <p class="ogr-alt-surum" id="ogrSurum">Masadayım · Bir Kahyon projesi · reklamsız</p>
+    </div></footer>
   </div>
-</main>
+  <nav id="altCubuk" class="alt" aria-label="Alt çubuk bölümleri"></nav>
+</div>
 
-<footer class="ogr-alt">
-  <p>Özet kendiliğinden güncellenmez; öğrenci yeni bağlantı gönderince güncellenir.</p>
-  <p>Mesajlaşma ve kurum paneli bilinçli olarak yok: çocukların güvenliği için iletişim sizin kendi kanallarınızda kalır.</p>
-  <p class="ogr-alt-sira">
-    <a href="../?tanitim">Ana sayfa</a>
-    <a href="../nasil/#ogretmen">Nasıl kullanılır?</a>
-    <a href="../?masa">Öğrenci misin? Masadayım</a>
-    <a href="../veli/">Veli misiniz?</a>
-    <a href="../yenilikler/">Yenilikler</a>
-    <a href="../gizlilik/">Gizlilik ve KVKK</a>
-    <button type="button" class="dugme sade" data-ks-hakkinda="ogretmen">Hakkında</button>
-    <button type="button" class="dugme sade" id="ogrKilavuz">Kılavuz</button>
-    <button type="button" class="dugme sade" id="ogrOneri">Bize yaz</button>
-  </p>
-  <p class="ogr-alt-surum" id="ogrSurum">Masadayım · Bir Kahyon projesi · reklamsız</p>
-</footer>
-
-<noscript><div class="noscript-kat"><div class="noscript"><p>Öğretmen ekranının açılması için tarayıcınızda JavaScript’in açık olması gerekir.</p><p><a href="../">Ana sayfa</a> <a href="../yazilar/">Masa Bülteni</a></p></div></div></noscript>
+<noscript><div class="noscript-kat"><div class="noscript"><p>Öğretmen masasının açılması için tarayıcınızda JavaScript’in açık olması gerekir.</p><p><a href="../">Ana sayfa</a> <a href="../yazilar/">Masa Bülteni</a></p></div></div></noscript>
 
 <script defer src="../js/cekirdek/surum.js"></script>
 <script defer src="../js/cekirdek/logoanim.js"></script>
@@ -90,6 +101,8 @@
 <script defer src="../js/cekirdek/qr.js"></script>
 <script defer src="../js/cekirdek/ozetciz.js"></script>
 <script defer src="../js/cekirdek/kaydir.js"></script>
+<script defer src="../js/cekirdek/rolmasa.js"></script>
+<script defer src="../js/cekirdek/yandar.js"></script>
 <script defer src="../js/cekirdek/icerik.js"></script>
 <script defer src="../js/cekirdek/kayitkoru.js"></script>
 <script defer src="../js/cekirdek/ortakrol.js"></script>
@@ -101,8 +114,19 @@
 <script defer src="../js/cekirdek/otoguncel.js"></script>
 <script defer src="../js/cekirdek/kur.js"></script>
 <script defer src="../js/cekirdek/ornekveri.js"></script>
+<script defer src="../js/cekirdek/kendim.js"></script>
+<script defer src="../js/cekirdek/okuma.js"></script>
+<script defer src="../js/cekirdek/rolnot.js"></script>
 <script defer src="../js/ogretmen/kilit.js"></script>
 <script defer src="../js/ogretmen/kilavuz.js"></script>
+<script defer src="../js/cekirdek/tanisma.js"></script>
+<script defer src="../js/ogretmen/kartim.js"></script>
+<script defer src="../js/ogretmen/kayit.js"></script>
+<script defer src="../js/ogretmen/ornek.js"></script>
+<script defer src="../js/ogretmen/program.js"></script>
+<script defer src="../js/ogretmen/defter.js"></script>
+<script defer src="../js/ogretmen/deneme.js"></script>
+<script defer src="../js/ogretmen/bugun.js"></script>
 <script defer src="../js/ogretmen/ogretmen.js"></script>
 </body>
 </html>

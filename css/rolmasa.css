@@ -1,0 +1,49 @@
+/* css/rolmasa.css — veli ve öğretmen masasının ortak kabuğu (js/cekirdek/rolmasa.js). Asıl görünüm masa.css'tedir (.kabuk .yan .ust .alt .daha-*);
+   burada yalnız bu iki masaya özgü küçük ekler durur. */
+body.rolmasa .orta{min-width:0}
+/* Kilitliyken menü de içerik de görünmez (kilit penceresi ayrıca bütün ekranı örter) */
+body.ek-kilitli .kabuk{visibility:hidden}
+
+/* Üst çubuk: başlık · "?" · Rol değiştir · tema */
+body.rolmasa .ust .rol-degistir{flex:none;margin-left:auto;padding-left:12px;padding-right:12px;gap:8px}
+body.rolmasa .ust .tema-dugme{margin-left:0}
+@media (max-width:559.98px){
+  body.rolmasa .ust .rol-degistir{width:44px;padding:0;justify-content:center}
+  body.rolmasa .ust .rol-degistir span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+@media (min-width:560px){body.rolmasa .ust .rol-degistir .ik{display:none}}
+@media (max-width:480px){body.rolmasa .ust > .yardim,body.rolmasa .ust > h1:not(:has(+ .yardim)){margin-right:auto}body.rolmasa .ust .rol-degistir{margin-left:0}}
+/* Alt çubuk: beş sözcük 320 px'te de tam okunur */
+body.rolmasa .alt-oge{padding-left:0;padding-right:0}
+@media (max-width:359.98px){body.rolmasa .alt-oge span{text-overflow:clip;letter-spacing:-.02em}}
+
+/* Alt bilgi: bilgisayarda her ekranın altında tek sakin satır; telefonda yalnız Daha ve Ayarlar'da (öbür ekranlarda çubuğun üstünde boş yer tutmasın) */
+.rm-alt{max-width:calc(var(--en) + 64px);width:100%;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(var(--alt-boy) + var(--altg) + var(--son-pay,28px)) max(16px,env(safe-area-inset-left,0px));color:var(--yazi2);font-size:.875rem}
+.rm-alt-ic{display:grid;gap:8px;padding-top:16px;border-top:1px solid var(--cizgi)}
+.rm-alt a,.rm-alt .dugme.sade{color:var(--yazi2)}
+.rm-alt-baglar{display:flex;flex-wrap:wrap;gap:0 20px}
+.rm-alt-baglar a,.rm-alt-baglar .dugme.sade{display:inline-flex;align-items:center;min-height:44px;padding:0;font-size:.9375rem;font-weight:500;background:none;border:0;text-decoration:underline;text-decoration-color:var(--cizgi);text-underline-offset:4px}
+.rm-alt-baglar a:hover,.rm-alt-baglar .dugme.sade:hover{color:var(--yazi);text-decoration-color:currentColor;transform:none;box-shadow:none}
+@media (max-width:1023.98px){
+  body.rolmasa .rm-alt{display:none}
+  body.rolmasa[data-rm-ekran="daha"] .rm-alt,body.rolmasa[data-rm-ekran="ayarlar"] .rm-alt{display:block}
+  body.rolmasa[data-rm-ekran="daha"] .ekran,body.rolmasa[data-rm-ekran="ayarlar"] .ekran{padding-bottom:24px}
+}
+@media (min-width:768px){.rm-alt{padding-left:24px;padding-right:24px}}
+@media (min-width:1024px){
+  .rm-alt{padding:0 32px 32px;margin-top:auto}
+  body.rolmasa .orta{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+  body.rolmasa .orta > main{flex:0 0 auto}
+  body.rolmasa .ust .rol-degistir{padding:8px 16px}
+}
+/* iki sütunlu telefonda tek kalan son kutu satırı doldurur */
+@media (min-width:340px) and (max-width:499.98px){body.rolmasa .daha-izgara > :last-child:nth-child(odd){grid-column:1/-1}}
+@media print{.rm-alt{display:none!important}}
+.rm-surum{white-space:nowrap}
+@media (min-width:1024px){.rm-proje{display:none}}      /* bilgisayarda aynı söz yan menünün altında yazar */
+.rm-alt-baglar .dugme.sade{margin:0;line-height:inherit;letter-spacing:inherit}
+/* Kurulum kartı (js/cekirdek/kur.js) alt çubuğu örtmesin */
+@media (max-width:1023.98px){body.rolmasa .kur-kart{bottom:calc(var(--alt-boy) + var(--altg) + 8px)}}
+/* "Başka adım · Bugün olmadı" satırı kart içeriğiyle aynı hizada başlar */
+body.rolmasa .kart .kn-ikincil{margin-left:-4px}
+body.rolmasa .kart .kn-ikincil .dugme.sade:not(.simgeli){margin-left:0}

@@ -11,11 +11,34 @@
   function yenile() { if (CM.ekran.aktif() === 'bugun') CM.ekran.yenile(); }
   function bugunCalisti() { var g = (V.al('gunler', {}) || {})[T.bugun()]; return !!(g && +g.dk > 0); }
 
+  /* Cümle, haftanın çalışma günlerinde yinelenen takvim olayı olur (dinlenme günleri dışında). Saat kaydedilmez; aynı kimlikle inen dosya eskisini günceller. */
+  function takvimOlayi(cumle, saat) {
+    var KOD = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], din = (V.al('dinlenme', {}) || {}).haftaGunleri || [], simdi = new Date(), b = T.bugun(), i, t, g;
+    var G = [1, 2, 3, 4, 5, 6, 0].filter(function (x) { return din.indexOf(x) < 0; }), dk = /(\d{1,3})\s*dk/.exec(cumle);
+    if (!G.length) return null;
+    for (i = 0; i < 8; i++) {
+      t = T.ekle(b, i); g = new Date(t + 'T12:00:00').getDay();
+      if (G.indexOf(g) >= 0 && !(i === 0 && simdi.getHours() * 60 + simdi.getMinutes() >= +saat.slice(0, 2) * 60 + +saat.slice(3))) break;
+    }
+    return { id: 'baslangic-cumlesi', tarih: t, saat: saat, sureDk: Math.min(180, Math.max(5, dk ? +dk[1] : 30)), alarmDk: [0],
+      tekrar: 'FREQ=WEEKLY;BYDAY=' + G.map(function (x) { return KOD[x]; }).join(','), baslik: 'Masadayım · çalışma', aciklama: cumle };
+  }
   function cumlePenceresi() {
     var g = ui.girdi({ en: 140, deger: veri().cumle || '', yer: 'Akşam yemeğinden sonra, masada, 25 dk matematik' });
+    var saat = ui.girdi({ tur: 'time', deger: '19:00' }), durum = el('p', { class: 'ikincil', role: 'status' });
+    var takvim = CM.ics && CM.ics.indir ? ui.akordeon('Takvimim hatırlatsın', el('div', { class: 'yigin sik' },
+      ui.alan('Saat', saat),
+      el('div', { class: 'dugmeler' }, ui.dugme('Takvimime ekle', { tur: 'ikinci', simge: 'takvim', tikla: function () {
+        var m = g.value.trim().slice(0, 140), o;
+        if (!m) { durum.textContent = 'Önce cümleni yaz.'; g.focus(); return; }
+        o = takvimOlayi(m, /^\d{2}:\d{2}$/.test(saat.value) ? saat.value : '19:00');
+        if (!o) { durum.textContent = 'Haftanın bütün günleri dinlenme günün; önce birini kaldır.'; return; }
+        CM.ics.indir('masadayim-calisma', [o], { ad: 'Masadayım · çalışma' });
+        durum.textContent = 'Dosya indi; açınca takvimine eklenir. İstemezsen takvimden silersin.';
+      } })), durum)) : null;
     ui.pencere({ baslik: 'Başlangıç cümlen', icerik: [
       ui.neden('Ne zaman, nerede ve ne kadar çalışacağını tek cümleyle yaz.', 'Böyle önceden karar vermek, başlamayı kolaylaştırır.'),
-      ui.alan('Cümlen', g, { ipucu: 'Örnek: “Akşam yemeğinden sonra, masada, 25 dk matematik.” İstediğin zaman değiştirirsin.' })],
+      ui.alan('Cümlen', g, { ipucu: 'Örnek: “Akşam yemeğinden sonra, masada, 25 dk matematik.” İstediğin zaman değiştirirsin.' }), takvim],
       eylemler: [{ ad: 'Vazgeç', tur: 'sade' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
         var m = g.value.trim().slice(0, 140);
         return yaz(function (b) { b.cumle = m; }).then(function () { yenile(); });

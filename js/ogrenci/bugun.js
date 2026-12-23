@@ -514,7 +514,7 @@
     return el('section', { class: 'kart b-hafta', 'aria-label': 'Son 7 gün ve haftalık düzen' },
       ui.baslik('grafik', 'Son 7 gün'),
       cubuklar,
-      el('p', { class: 'ikincil' }, 'Bir güne dokun: kayıtlarını gör, düzelt. Kesik çizgili gün dinlenme günüdür.'),
+      el('p', { class: 'ikincil' }, 'Güne dokun: kayıtlarını gör, düzelt. Kesik çizgi: dinlenme.'),
       el('div', { class: 'sira' }, noktalar, el('span', { class: 'ikincil' }, 'Pzt – Paz')),
       el('p', cumle),
       disSatir ? el('p', { class: 'ikincil' }, disSatir) : null);
@@ -785,7 +785,7 @@
         } }) : null));
   }
 
-  /* ---------- KPSS 2026 sonrası: puanla kamu ilanı takibi (13.12 başkan) ----------
+  /* ---------- KPSS 2026 sonrası: puanla kamu ilanı takibi (13.12) ----------
      KPSS Lisans/Ön Lisans/Ortaöğretim iki yılda bir; 2026 puanları açıklandı. Bu sınavlardan birini seçen, bir sonraki sınavı beklerken
      puanıyla açılan ilanları İlanlar ekranında izler. Puan yalnız bu cihazda durur (ilanProfil, hiçbir paylaşıma girmez). */
   function kpssIlanKart() {
@@ -854,7 +854,7 @@
     };
     var T0 = [
       k('cihaz', 'sol', function () { return CM.cihazlar && CM.cihazlar.bugunKart ? CM.cihazlar.bugunKart() : null; }, false,       // "Masana yeni bir cihaz bağlandı" (cihazlar.js); yalnız sorulacak cihaz varken
-        function () { return !!(CM.cihazlar && CM.cihazlar.bekleyen && CM.cihazlar.bekleyen()); }),
+        function () { return !!(CM.cihazlar && CM.cihazlar.sorulacak && CM.cihazlar.sorulacak()); }),
       k('kayitKoru', 'sol', function () {   // iPhone: ana ekrana eklenmemişse kayıtlar silinebilir (kayitkoru.js); yalnız iOS ve ilk gerçek kayıttan sonra
         return CM.kayitKoru ? CM.kayitKoru.kart({ rol: 'ogrenci', yedekAl: CM.yedekAl, gercek: function () {
           return Object.keys(V.al('gunler', {}) || {}).length > 0 || ['testler', 'notlar', 'yanlislar', 'denemeler', 'mektuplar', 'kitaplar'].some(function (a) { return (V.al(a, []) || []).length > 0; }) || Object.keys(V.al('konular', {}) || {}).length > 0;
@@ -903,7 +903,7 @@
 
   /* ---------- Bugün'ün görünümü: sade ya da hepsi ----------
      ayarlar.bugunKarar (bir kez, kabuk.js): kayıtlı profilde bugunTumu=true (ekran aynen kalır), yeni profilde sade.
-     ayarlar.bugunTumu: true = bütün kartlar. ayarlar.bugunEski: kararı sistem verdi (kayıtlı profil); düğme satırı çıkmaz, anahtar Ayarlar'dadır.
+     ayarlar.bugunTumu: true = bütün kartlar. ayarlar.bugunEski: kararı sistem verdi (kayıtlı profil); ekran kendiliğinden değişmez, düğme en alttadır.
      Karar henüz yazılmadıysa (nadir): kurulmuş profil = hepsi, kurulmamış = sade. */
   function ayarlar() { return V.al('ayarlar', {}) || {}; }
   function tumGoster() {
@@ -914,14 +914,12 @@
   function gorunumKoy(tum) {
     return V.degistir('ayarlar', function (a) { a.bugunKarar = 1; a.bugunSecim = 1; a.bugunTumu = !!tum; delete a.bugunEski; }, {}).then(function () { yenile('.b-gorunum button'); });
   }
-  function gorunumSatiri(tum) {
-    var a = ayarlar();
-    if (tum && a.bugunEski === true) return null;          // kayıtlı profilin ekranı aynen kalır: ek satır yok
+  function gorunumSatiri(tum) {      // kayıtlı profilin ekranı kendiliğinden değişmez; düğme her iki görünümde de durur (23.12)
     var duz = tum
       ? el('p', { class: 'ikincil' }, 'Bütün kartlar')
       : el('p', { class: 'ikincil' }, 'Sade görünüm');
-    return el('div', { class: 'b-gorunum', role: 'group', 'aria-label': 'Bugün görünümü' }, duz,
-      ui.dugme(tum ? 'Sade görünüme dön' : 'Hepsini göster', { tur: 'ikinci', etiket: tum ? 'Bugün ekranını sade görünüme döndür' : 'Bugün ekranında bütün kartları göster', tikla: function () { gorunumKoy(!tum); } }));
+    return el('div', { class: 'b-gorunum' + (tum && ayarlar().bugunEski === true ? ' b-gorunum-son' : ''), role: 'group', 'aria-label': 'Bugün görünümü' }, duz,
+      ui.dugme(tum ? 'Sade görünüme geç' : 'Hepsini göster', { tur: 'ikinci', etiket: tum ? 'Bugün ekranını sade görünüme döndür' : 'Bugün ekranında bütün kartları göster', tikla: function () { gorunumKoy(!tum); } }));
   }
 
   /* "Diğer kartlar" (sade görünümün sonu, kapalı): sade sırada çizilmeyen kartlar. Açılınca çizilir; açık kalması oturum boyunca hatırlanır (kayda yazılmaz). */

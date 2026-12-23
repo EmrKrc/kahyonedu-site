@@ -3,7 +3,8 @@
    göreceği ekranı aynen görür. Yalnız css/masa.css sınıflarına ve satır içi stile dayanır (ek CSS gerekmez).
    Gerekenler: surum.js, arayuz.js (CM.ui); karekod için qr.js (yoksa yalnız bağlantı gösterilir).
 
-   CM.ozetCiz(kap, ozet, {kim:'veli'|'ogretmen'|'onizleme'})  → kap'a eklenen kök öğe
+   CM.ozetCiz(kap, ozet, {kim:'veli'|'ogretmen'|'onizleme', ilkKez: true})  → kap'a eklenen kök öğe
+     ilkKez: bu cihazda kartı olmayan masadan gelen, henüz saklanmamış özet; içindeki serbest yazılar ("Takıldım" notu, istek notu, Pazar cevapları) kapalı kutuda durur
    CM.ozetCiz.SATIRLAR        paylaşılabilir satırların adları (kod = CM.paylasim.ozetUret satirlar anahtarı)
    CM.ozetCiz.ASLA            asla paylaşılmayanlar listesi (metin dizisi)
    CM.ozetCiz.utGun(ozet)     özetin üretildiği yerel gün 'YYYY-AA-GG'
@@ -205,7 +206,9 @@
         el('div', { class: 'sira' }, ui.rozet(t[1] + ' doğru', 'iyi'), ui.rozet(t[2] + ' yanlış'), ui.rozet(t[3] + ' boş')))
       : el('p', 'Hafta içinde test kaydı yok.'));
   }
-  function odevKart(o, kim) {
+  /* Serbest yazı kutusu (23.12; O1): özet imzasızdır. İlk kez gelen masanın yazısı uygulamanın sözü gibi okunmasın diye kapalı durur; açmak okuyanın kararıdır. */
+  function yazan(kapali, govde) { return kapali ? ui.akordeon('Bu yazıyı gönderen yazdı', govde) : govde; }
+  function odevKart(o, kim, kapali) {
     var biten = o.od.filter(function (x) { return x[1] === 'bitti'; }), suren = o.od.length - biten.length;
     var k = kart('Ek çalışma durumu');
     if (!o.od.length) { k.appendChild(el('p', 'Kayıtlı ek çalışma yok.')); return k; }
@@ -216,12 +219,13 @@
     if (Array.isArray(o.ot) && o.ot.length) {
       var veliGorur = kim === 'veli' || (kim === 'onizleme' && o.kime === 'v'), yerel = [];
       if (kim === 'onizleme' && !veliGorur) { try { yerel = CM.veri.al('odevler', []) || []; } catch (e) { yerel = []; } }
+      var notlu = o.ot.some(function (x) { return x[1]; });
       k.appendChild(el('div', { class: 'yigin sik od-takildi-kutu' }, el('p', el('b', 'Takıldığı çalışma')),
-        el('ul', { class: 'madde-liste' }, o.ot.map(function (x, i) {
+        yazan(kapali && notlu, el('ul', { class: 'madde-liste' }, o.ot.map(function (x, i) {
           var ad = null; yerel.forEach(function (y) { if (y && y.id === x[0]) ad = CM.odevGoster(y).baslik; });
-          return el('li', el('b', ad || (veliGorur && o.ot.length > 1 ? 'Ek çalışma ' + (i + 1) : 'Bir ek çalışma')), x[1] ? ': “' + x[1] + '”' : ' (not yazılmadı)');
-        })),
-        el('p', { class: 'ikincil' }, (o.kime === 'v' ? 'Çocuğunuzun' : 'Öğrencinin') + ' kendi isteğiyle gösterilir; yazdığı kısa nottur.')));
+          return el('li', el('b', ad || (veliGorur && o.ot.length > 1 ? 'Ek çalışma ' + (i + 1) : 'Bir ek çalışma')), x[1] ? ': “' + x[1] + '”' : null);
+        }))),
+        el('p', { class: 'ikincil' }, (o.kime === 'v' ? 'Çocuğunuzun' : 'Öğrencinin') + ' kendi isteğiyle gösterilir' + (notlu ? '; yazdığı kısa nottur.' : '.'))));
     }
     return k;
   }
@@ -259,7 +263,7 @@
   }
 
   /* ---------- bu hafta destek isteği ve Pazar 10 dakikası (yalnız veli özeti) ---------- */
-  function destekKart(o) {
+  function destekKart(o, kapali) {
     if (!o || o.kime !== 'v' || !CM.paylasim || !CM.paylasim.DESTEK) return null;
     var ad = {}; CM.paylasim.DESTEK.forEach(function (x) { ad[x.kod] = x.ad; });
     var L = (Array.isArray(o.bd) ? o.bd : []).filter(function (k) { return ad[k]; });
@@ -267,28 +271,28 @@
     return kart('Çocuğunuz bu hafta şunu istiyor',
       el('p', { class: 'ikincil' }, 'Çocuğunuzun kendi seçtiği, bu hafta sizden isteği olan destekler. Hepsi bir rica ve bir sohbet başlangıcıdır; karar ve konuşma sizindir.'),
       L.length ? el('ul', { class: 'madde-liste' }, L.map(function (k) { return el('li', ui.simge('tik', { boyut: 20 }), el('span', ad[k])); })) : null,
-      o.bn ? el('p', el('b', 'Çocuğunuzun notu: '), '“' + o.bn + '”') : null);
+      o.bn ? yazan(kapali, el('p', kapali ? null : el('b', 'Çocuğunuzun notu: '), '“' + o.bn + '”')) : null);
   }
-  function pazarKart(o) {
+  function pazarKart(o, kapali) {
     if (!o || o.kime !== 'v' || !Array.isArray(o.pz) || !CM.paylasim || !CM.paylasim.PAZAR_SORU) return null;
     var S = CM.paylasim.PAZAR_SORU;
     return kart('Pazar 10 dakikası',
       el('p', { class: 'ikincil' }, 'Çocuğunuzun bu üç soruya yazdığı cevaplar. Puan ya da kıyas yoktur; amaç dinlemektir.'),
-      el('div', { class: 'yigin' }, S.map(function (s, i) {
+      yazan(kapali && o.pz.some(Boolean), el('div', { class: 'yigin' }, S.map(function (s, i) {
         return el('div', { class: 'yigin sik' }, el('b', s), o.pz[i] ? el('p', '“' + o.pz[i] + '”') : el('p', { class: 'ikincil' }, 'Bu soru boş bırakıldı.'));
-      })));
+      }))));
   }
 
   /* ---------- ana işlev ---------- */
   function ozetCiz(kap, o, sec) {
-    var kim = (sec && sec.kim) || 'veli';
+    var kim = (sec && sec.kim) || 'veli', kapali = !!(sec && sec.ilkKez);
     var kok = el('div', { class: 'yigin genis' });
     if (!o || o.tip !== 'ozet') { kok.appendChild(ui.bilgi('Özet okunamadı.', 'uyari')); kap.appendChild(kok); return kok; }
     kok.appendChild(ustKart(o, kim));
     var gk = gucluKart(o, false), ik = ilgiKart(o, false);
     if (gk) kok.appendChild(gk);
     if (ik) kok.appendChild(ik);
-    var dk = destekKart(o), pk = pazarKart(o);
+    var dk = destekKart(o, kapali), pk = pazarKart(o, kapali);
     if (dk) kok.appendChild(dk);
     if (pk) kok.appendChild(pk);
 
@@ -303,7 +307,7 @@
     bolum('ko', konuKart);
     bolum('de', denemeKart, genis);
     bolum('ts', testKart, ince);
-    bolum('od', function (x) { return odevKart(x, kim); });
+    bolum('od', function (x) { return odevKart(x, kim, kapali); });
     if (o.dd) kartlar.push(disKart(o));
     if (o.kime === 'o' && kim !== 'veli') bolum('zk', zayifKart);
     if (o.g === undefined) eksik++;

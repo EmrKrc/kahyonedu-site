@@ -1,6 +1,6 @@
 /* Kahyon Çalışma Masası · içerik sayfaları (sınav programları, Masa Bülteni) için tema tercihi.
    Masadaki güneş/ay düğmesiyle aynı 'tema' anahtarını (cm2_hizli) okur ve yazar; seçim yoksa cihazın renk ayarı geçerlidir.
-   Renk seçeneği burada UYGULANMAZ (Başkan 22.12): bu sayfalar sitedir, hep Masadayım'ın kendi renginde (lavanta) kalır.
+   Renk seçeneği burada UYGULANMAZ (22.12): bu sayfalar sitedir, hep Masadayım'ın kendi renginde (lavanta) kalır.
    Başka veri okumaz, ağa bağlanmaz. Sayfanın <head> içinde (boyamadan önce) yüklenir. */
 (function () {
   'use strict';

@@ -184,7 +184,28 @@ var DOSYALAR = [
   'masadayim-m1-maskable-512.png',
   'masadayim-m1-tekrenk-192.png',
   'masadayim-m1-tekrenk-512.png',
-  'masadayim-m1-rozet-96.png'
+  'masadayim-m1-rozet-96.png',
+  'css/rolmasa.css',
+  'css/kendim.css',
+  'js/cekirdek/rolmasa.js',
+  'js/cekirdek/kendim.js',
+  'js/cekirdek/okuma.js',
+  'js/cekirdek/rolnot.js',
+  'js/cekirdek/tanisma.js',
+  'js/cekirdek/tanissoru.js',
+  'js/ogrenci/tanisma.js',
+  'js/veli/ev.js',
+  'js/veli/ornek.js',
+  'js/veli/tanis.js',
+  'js/ogretmen/kayit.js',
+  'js/ogretmen/program.js',
+  'js/ogretmen/defter.js',
+  'js/ogretmen/bugun.js',
+  'js/ogretmen/deneme.js',
+  'js/ogretmen/ornek.js',
+  'js/ogretmen/kartim.js',
+  'veri/yollar.json',
+  'veri/okumalar.json'
 ];
 
 function kendiKaynagi(adres) { return adres.origin === self.location.origin; }
@@ -253,7 +274,8 @@ self.addEventListener('activate', function (olay) {
     if (!gecis) return;
     gecis = false;
     return self.clients.matchAll({ type: 'window' }).then(function (L) {
-      return Promise.all(L.map(function (c) { return c.navigate(c.url).catch(function () { }); }));
+      /* Yenilenmenin bitmesi BEKLENMEZ (23.12): sayfanın isteği etkinleşmenin bitmesini, etkinleşme de sayfayı bekleyince ikisi birden duruyor, açık sayfa donuyordu. */
+      L.forEach(function (c) { try { c.navigate(c.url).catch(function () { }); } catch (e) { /* yok say */ } });
     });
   }).catch(function () { }));
 });

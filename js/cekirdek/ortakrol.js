@@ -116,7 +116,7 @@
           el('p', (o.ic && o.ic !== 'uygulama' ? o.ic + ' penceresinde' : 'Bu pencerede') + ' “Ana Ekrana Ekle” bulunmaz.'),
           cok ? el('ol', { class: 'adimlar' },
             kopyaAdim(KOPYA, KOPYA_AD),
-            adim('Safari’de Masadayım’ın öğretmen ekranını açın, ' + DUGME + ' dokunup yapıştırın. Saklama adımları orada gösterilir.'))
+            adim('Safari’de Masadayım’ın öğretmen masasını açın, ' + DUGME + ' dokunup yapıştırın. Saklama adımları orada gösterilir.'))
           : el('ol', { class: 'adimlar' },
             kopyaAdim('Bu özetin adresini kopyalayın.', 'Adresi kopyala'),
             adim('Safari’yi açıp adres çubuğuna yapıştırın. Özet orada açılır; saklama adımları orada gösterilir.')),
@@ -141,6 +141,13 @@
      açılır; artik() bunu ayırt edemez ve ek kayıt (velinin kendi adımları, sorunun sorulduğu gün) yerinde kalır. Kesin ayırmanın yolu iz koleksiyonuna
      işaret koymaktır; o da bayat eski sekmenin işareti düşürüp sağlam ek kaydı sildirmesi demektir (kayıp daha ağır). Bu yüzden işaret konmadı. */
   function nesneMi(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+  /* Kişinin KENDİ bölümünde (adı _ ya da . ile başlar) gerçek kayıt var mı: dolu dizi ya da dolu nesne. Yalın değerler (gün, seçim) ayardır. */
+  function kendiDolu(e) {
+    return nesneMi(e) && Object.keys(e).some(function (k) {
+      var x = e[k];
+      return /^[_.]/.test(k) && nesneMi(x) && Object.keys(x).some(function (a) { var y = x[a]; return Array.isArray(y) ? y.length > 0 : nesneMi(y) && Object.keys(y).length > 0; });
+    });
+  }
   O.ek = function (kol, iz, izBos) {
     function bos() { return izBos === undefined ? {} : JSON.parse(JSON.stringify(izBos)); }
     function hepsi() { var e = V.al(kol, null); return nesneMi(e) ? e : null; }
@@ -182,9 +189,12 @@
       temizle: function () {
         var silindi = false;
         if (!E.artik()) return Promise.resolve(false);
-        if (!depoda) return E.sil().then(function () { return true; });
+        if (!depoda) return kendiDolu(hepsi()) ? V.koy(iz, bos()).then(function () { return false; }) : E.sil().then(function () { return true; });
         return V.depodaDegistir([kol, iz], function (D) {
           if (!nesneMi(D[kol]) || D[kol]._iz !== 1 || D[iz] !== undefined) return [];
+          /* İz yokluğu her zaman "hepsini sil" demek değildir: eski sürümlü sekmede yer kalmayınca geri alınan yedek de izi siler (23.12). Kişinin kendi defteri, programı,
+             yolları varsa onlar DURUR ve iz geri konur; yalnız silinen öğrenci/çocuklara ait bölümler çıkar. Silmek isteyen, yeni sürümde “hepsini sil” der. */
+          if (kendiDolu(D[kol])) { Object.keys(D[kol]).forEach(function (k) { if (!/^[_.]/.test(k)) delete D[kol][k]; }); return [[kol, D[kol]], [iz, bos()]]; }
           silindi = true; return [[kol, undefined]];
         }).then(function (t) { return silindi && (t !== false || !V.kalici); });
       }

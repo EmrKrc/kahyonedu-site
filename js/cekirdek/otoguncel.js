@@ -3,7 +3,7 @@
    Denetim: sekme görünürken 30 dk'da bir ve en az 10 dk gizli kaldıktan sonra görünür olunca service worker güncellenir;
    ayrıca js/cekirdek/surum.js önbelleksiz (no-store) okunup CM.SURUM ile karşılaştırılır. Fark varsa GÜVENLİ ANDA sayfa yenilenir:
    çalışan sayaç/odak oturumu yok, açık pencere ya da diyalog yok, odak bir yazı alanında değil, internet var. Uygun an gelene kadar 20 sn'de bir bakılır.
-   22.12 (başkan: "aşağı inerken sayfa kendiliğinden yenileniyor"): güvenli olması YETMEZ, kişi o an sayfayı kullanmıyor olmalı. Yalnız üç anda yenilenir:
+   22.12 (aşağı inerken sayfa kendiliğinden yenileniyordu): güvenli olması YETMEZ, kişi o an sayfayı kullanmıyor olmalı. Yalnız üç anda yenilenir:
    (1) başka uygulamadan/sekmeden en az 5 dk sonra dönüldüğü an, daha hiç dokunulmamışken (şifreli masa da bu sürede kilitlenir); (2) sayfaya 10 dk hiç dokunulmamışsa;
    (3) kodu sonradan inen bir ekran ilk kez açılırken (kabuk.js, CM.otoGuncel.simdi). Kaydırma yeri korunur. Yeni sürüm tam inmeden yenilenmez.
    Şifreyle açılan masada ve kilidi açık veli/öğretmen ekranında (2) çalışmaz: kilit süresi baştan başlamasın; kilit gelince sayfa zaten yeni sürümle açılır.

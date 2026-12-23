@@ -1,4 +1,4 @@
-/* Kahyon Çalışma Masası · sol menüyü daralt / genişlet (13.12, başkan: "yer kaplıyor, açılıp kapanabilsin").
+/* Kahyon Çalışma Masası · sol menüyü daralt / genişlet (13.12).
    Geniş ekranda (≥1024 px) sol menünün logosuna basınca menü daralır/genişler; telefonda alt menü kullanılır. Tercih bu cihazda (localStorage 'cm2_yan_dar') tutulur.
    Daralınca yalnız simgeler kalır; her öğenin adı title ve aria-label olarak okunur. Ağ isteği yok. */
 (function () {
@@ -24,7 +24,7 @@
   }
   uygula(dar());
   function kur() {
-    /* Logo, geniş ekranda menüyü daraltıp genişletir (13.12 başkan: ayrı düğme kalabalık yapıyordu). "Bugün" menünün ilk öğesidir. */
+    /* Logo, geniş ekranda menüyü daraltıp genişletir (13.12: ayrı düğme kalabalık yapıyordu). "Bugün" menünün ilk öğesidir. */
     var m = marka();
     if (m) m.addEventListener('click', function (e) {
       if (!genis()) return;                       // telefonda logo eskisi gibi Bugün'e gider

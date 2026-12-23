@@ -9,9 +9,12 @@
   var kap, baslikEl, yanEl, altEl, geriEl;
   var ANA_SAYISI = 4;
 
+  /* Menüde ve aramada durmayan, adresi çalışan ekranlar (23.12): Kılavuz'dan ve Sınav takvimi'nden açılır. Öğrenci menüsüne sabitlediyse yerinde kalır. */
+  var MENU_DISI = ['nasil', 'tani', 'sonra'];
+  function menuDisi(e) { return MENU_DISI.indexOf(e.kod) >= 0 && sabitler().indexOf(e.kod) < 0; }
   function sirali(grup) {
     return Object.keys(ekranlar).map(function (k) { return ekranlar[k]; })
-      .filter(function (e) { return !e.gizli && (!grup || e.grup === grup); })
+      .filter(function (e) { return !e.gizli && !menuDisi(e) && (!grup || e.grup === grup); })
       .sort(function (a, b) { return (a.sira || 500) - (b.sira || 500); });
   }
   /* Telefon alt çubuğu: ekran sayısı azsa hepsi; çoksa ilk dört "ana" ekran + Daha. */
@@ -111,7 +114,7 @@
 
   function menuCiz() {
     if (!yanEl) return;
-    /* Menü yeniden kurulurken kaydırma yeri korunur (13.12 başkan: "bir yere basınca menü en üste atıyor"); seçilen öğe görünmüyorsa yalnız ona kadar kaydırılır. */
+    /* Menü yeniden kurulurken kaydırma yeri korunur (13.12: bir yere basınca menü en üste atıyordu); seçilen öğe görünmüyorsa yalnız ona kadar kaydırılır. */
     var kaydir = [yanEl, yanEl.parentNode, yanEl.parentNode && yanEl.parentNode.parentNode].filter(function (x) { return x && x.nodeType === 1; }).map(function (x) { return [x, x.scrollTop]; });
     ui.bosalt(yanEl); ui.bosalt(altEl);
     sonImza = imza();
@@ -227,7 +230,7 @@
     /* Günlük sözle arayan da bulsun: aranan şey bir ekranın adı değil, o ekranın içindeki iştir. */
     ayarlar: 'yedek yedekle geri yükle tema karanlık koyu açık renk görünüm yazı boyutu bildirim şifre cihaz cihazlarım eşitleme profil',
     test: 'yanlış yanlış defteri net soru doğru', deneme: 'net', odak: 'sayaç süre kronometre zamanlayıcı mola', bugun: 'sayaç günlük hedef',
-    hedef: 'puan net', analiz: 'grafik', tekrar: 'unutma', takvim: 'sınav tarihi başvuru', kaynak: 'kitap soru bankası', notlar: 'not',
+    hedef: 'puan net', analiz: 'grafik', tekrar: 'unutma', takvim: 'sınav tarihi başvuru sonuç sınavdan sonra', kilavuz: 'nasıl kullanılır masayı tanı yardım', kaynak: 'kitap soru bankası', notlar: 'not',
     plan: 'program', karne: 'rapor', destek: 'moral stres', rozet: 'ödül', odam: 'oda eşya hediye', video: 'ders videosu' };
   /* Bulunanların sırası (Enter ilkini açar): adı aranan sözün kendisi olan ekran · adında ayrı bir sözcük olarak geçen · adı onunla başlayan · adının içinde geçen ·
      yalnız ek sözlerinde (DAHA_EK) geçen. Eşitlikte, sözü ek sözlerinde tam sözcük olarak taşıyan öne geçer ("oda": Odam, Odak modu'ndan önce); sonra menü sırası. */
@@ -326,7 +329,7 @@
       ac.disabled = true;
       CM.paylasim.yapistirCoz(m).then(function (x) {
         ac.disabled = false;
-        if (x.tur === 'p') { soyle('Bu bir özet bağlantısı; veli sayfasında ya da öğretmen ekranında açılır. Buraya ek çalışma ya da dinlenme önerisi bağlantısı yapıştırılır.'); return; }
+        if (x.tur === 'p') { soyle('Bu bir özet bağlantısı; veli masasında ya da öğretmen masasında açılır. Buraya ek çalışma ya da dinlenme önerisi bağlantısı yapıştırılır.'); return; }
         yapistirAcik = false;
         if (gelenOku({ tur: x.tur, kod: x.kod })) { CM.olay.yay('gelen', CM.gelen); ciz(false); }
       }, function (e) { ac.disabled = false; soyle(((e && e.mesaj) || 'Bağlantı okunamadı.') + (e && e.kod === 'eksik' ? ' Mesajdaki bağlantının tamamını kopyalayıp yeniden dene.' : '')); });
@@ -588,24 +591,14 @@
     { kod: 'kadro', dosya: 'js/ogrenci/kadro.js', ad: 'Merkezi atama', kisaAd: 'Atama', simge: 'bina', sira: 131, bosta: true, lgsGizli: true }
   ], inenler = {};
   /* Soru panosu kime açık? (22.12) LGS'de, 18 yaşından küçükte ve yaşını belirtmeyende kapalı. "Küçüğüm" deyip sonradan değiştirene 30 gün sonra açılır:
-     yanlış işaretleyen ya da bu arada 18'ini dolduran dışarıda kalmaz, meraktan değiştiren çocuk hemen giremez. → null (açık) | nedeni (ekranda yazar) */
+     yanlış işaretleyen ya da bu arada 18'ini dolduran dışarıda kalmaz, meraktan değiştiren çocuk hemen giremez. → null (açık) | nedeni (ekranda yazar)
+     Aynı ölçü paylaşımda ve cihaz bağlamada da geçerlidir (CM.kucukMu, veri.js); günü (yasDegisti) veri.js yazar: yedekten ve eşitlemeden gelen değişikliği de. */
   CM.panoKapali = function (p) {
     p = p || {};
     if (p.program === 'lgs' || p.on8Alti !== false) return 'Soru panosu 18 yaş üstü içindir.';
     var T = ui.tarih, g = p.yasDegisti, a = /^\d{4}-\d{2}-\d{2}$/.test(g || '') ? T.ekle(g, 30) : null;
     return a && T.bugun() < a ? 'Yaş bilgini ' + T.trTarih(g, { yil: true }) + ' günü değiştirdin. Soru panosu ' + T.trTarih(a, { yil: true }) + ' günü açılır.' : null;
   };
-  function yasIzle() {
-    var V = CM.veri;
-    function kim() { try { var k = V.kisi && V.kisi.aktif(); return k ? k.id : ''; } catch (e) { return ''; } }
-    var once = (V.al('profil', null) || {}).on8Alti, kisi = kim();
-    V.dinle(function (ad, b) {
-      if (ad !== 'profil' && ad !== '*') return;
-      var simdi = (V.al('profil', null) || {}).on8Alti, k = kim(), degisti = ad === 'profil' && !(b && b.dis) && k === kisi && once === true && simdi === false;
-      once = simdi; kisi = k;
-      if (degisti) V.degistir('profil', function (x) { x.yasDegisti = ui.tarih.bugun(); }, {});
-    });
-  }
   function tembelIndir(t) {
     if (!inenler[t.kod]) inenler[t.kod] = new Promise(function (coz, ret) {
       var s = document.createElement('script'); s.src = CM.KOK + t.dosya;
@@ -782,7 +775,7 @@
     if (CM.rol && CM.rol.yonleniyor) return;   // ana ekrandaki uygulama veli sayfasına ya da öğretmen ekranına yönleniyor (js/cekirdek/rol.js): masa hiç çizilmez
     geriEl.addEventListener('click', function () { if (!CM.ekran.git('daha')) CM.ekran.git('bugun'); });
 
-    /* Karşılama sayfası, açılış sahnesinden ÖNCE, her cihazda bir kez (başkan 06.12: mevcut kullanıcılar da bir kez görsün). */
+    /* Karşılama sayfası, açılış sahnesinden ÖNCE, her cihazda bir kez (06.12: mevcut kullanıcılar da bir kez görür). */
     function karsilama() {
       var h = CM.veri.hizli;
       /* İnceleme kipi: yalnız adreste ?karsilama varken geçerlidir (12.12: kalıcı olmaz; düz /calisma/ açılışında karşılama gelmez). */
@@ -796,7 +789,7 @@
       var ilkSayfa = sm && /^(ana|sinav|ogrenci|yetiskin|veli|ogretmen|yonetici|soz)$/.test(sm[1]) ? sm[1] : null;
       if (tek) { try { window.history.replaceState(null, '', window.location.pathname + q.replace(/([?&])tanitim(=[^&]*)?(&|$)/, '$1').replace(/[?&]$/, '') + window.location.hash); } catch (e) { /* yok say */ } }
       /* Tanıtım CİHAZ başına bir kez: hızlı ayarlar profile özel olduğundan ikinci profil (kardeş) ya da yeni profil
-         tanıtımı yeniden görmesin diye ayrıca cihaz geneli işaret tutulur (12.12, başkan: profil seçince tanıtım açılıyordu). */
+         tanıtımı yeniden görmesin diye ayrıca cihaz geneli işaret tutulur (12.12: profil seçince tanıtım açılıyordu). */
       var cihazGordu = false; try { cihazGordu = window.localStorage.getItem('cm2_karsilama_cihaz') === '1' || /"karsilamaOgrenci2"\s*:\s*[^n]/.test(window.localStorage.getItem('cm2_hizli') || ''); } catch (e) { /* özel gezinme */ }
       if (onTanitim) return null;                                                     // tanıtım profil seçiminden önce zaten gösterildi
       if (sinavGel) return null;                                                      // sınav sayfasından gelindi: tanıtım araya girmez (w063)
@@ -812,7 +805,7 @@
     }
     /* Birden çok profil varsa (kardeşler aynı telefonda) önce "Kim çalışıyor?" kapısı; seçilene kadar hiçbir kayıt açılmaz (madde 13). */
     /* Şirket sitesinden ya da paylaşılan bağlantıdan (?tanitim) gelen, cihazda birden çok profil olsa bile ÖNCE tanıtımı görür;
-       "Masama geç" deyince profil seçimi gelir (13.12 başkan: "burada ana sayfa gelsin, masama geç deyince profilim gözüksün").
+       "Masama geç" deyince profil seçimi gelir (13.12).
        Tanıtım profil verisine dokunmaz (anahtar verilmez); profil seçilene kadar hiçbir kayıt açılmaz kuralı korunur. */
     /* İnternetsiz çalışma parçası (service worker) tanıtım ya da profil seçimi beklenmeden hemen kurulur (13.12: tanıtım kapanmadan kurulmuyordu). */
     swKur();
@@ -827,7 +820,7 @@
       var q = location.search, sm = /[?&]tanitim=([a-z]+)/.exec(q);
       if (sinavGel) { try { window.sessionStorage.setItem('cm-tanitim-oturum', '1'); window.sessionStorage.removeItem('cm-tanitim-sayfa'); } catch (e) { /* yok say */ } return; }   // yenileyince de tanıtım çıkmaz
       /* Tarayıcıdan (ana ekrana eklenmemiş) açan herkes, her yeni oturumda önce tanıtım ana sayfasını görür; ana ekrandaki uygulama doğrudan açılır.
-         Aynı oturumda yenileyince tekrar çıkmaz (13.12 başkan: "Google'dan açınca ana sayfa gelsin, masama geç deyince profilim"). */
+         Aynı oturumda yenileyince tekrar çıkmaz (13.12). */
       var uygulama = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
       /* 'acik': tanıtım açıkken yenilendi → aynı tanıtım sayfası geri gelir (13.12 hata: yenileyince şifre ekranına atıyordu). '1': masaya geçti → masada kalır. */
       var durum = null; try { durum = window.sessionStorage.getItem('cm-tanitim-oturum'); } catch (e) { durum = '1'; }
@@ -981,7 +974,7 @@
 
     var menuHazir = hazir.then(renkKarari).catch(function () { /* yok say: renk olduğu gibi kalır */ }).then(menuKarari).catch(function () { /* yok say: karar verilemezse sade menü */ }).then(bugunKarari).catch(function () { /* yok say: karar verilemezse kurulmuş profil hepsini, yeni profil sade görür */ });
     menuHazir.then(function () {
-      basladi = true; gunDenetle(); yasIzle();
+      basladi = true; gunDenetle();
       gelenOku();
       var profil = CM.veri.al('profil');
       rehberGerek = (!profil || !profil.kurulum) && !(CM.veri.oncedenVar && !CM.veri.kalici);   // kayıtları açılamayan eski masa 'yeni masa' sanılıp yeniden kurdurulmaz

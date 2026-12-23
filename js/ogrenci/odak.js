@@ -459,12 +459,8 @@
       el('div', { class: 'yigin genis' }, ui.kart(ui.baslik('lamba', 'Nasıl çalışır'), el('ul', { class: 'madde-liste' },
         el('li', ui.simge('tik', { boyut: 20 }), el('span', el('b', 'Süre kendiliğinden yazılır. '), 'Bitince günlük kaydına eklenir; kaç soru çözdüğünü aynı ekranda yazabilirsin.')),
         el('li', ui.simge('kilit', { boyut: 20 }), el('span', el('b', 'Telefonu kilitlesen de sayar. '), 'Sayaç saatle ölçülür.')),
-        el('li', ui.simge('test', { boyut: 20 }), el('span', el('b', 'Deneme kipi gerçek süredir. '), 'Mola ve duraklatma yok.')))),
-      ui.kart(ui.baslik('hedef', 'Neden odak modu?'), el('ul', { class: 'madde-liste' },
-        el('li', ui.simge('hedef', { boyut: 20 }), el('span', el('b', 'Tek işe odaklanmak dikkati korur. '), 'Sayaç çalışırken yalnız o işe bakarsın.')),
-        el('li', ui.simge('telefon', { boyut: 20 }), el('span', el('b', 'Telefonu uzağa koy, bildirimleri kapat. '), 'Küçük bir bildirim bile dikkati dağıtır.')),
-        el('li', ui.simge('saat', { boyut: 20 }), el('span', el('b', 'Süreyi bölmek araya nefes koyar. '), '25 ya da 45 dakikalık bloklar kullan; molada ekrandan uzaklaş.')),
-        el('li', ui.simge('bayrak', { boyut: 20 }), el('span', el('b', 'Deneme kipi sınava alıştırır. '), 'Gerçek oturum süresince ara vermeden çalışırsın.'))))))));
+        el('li', ui.simge('test', { boyut: 20 }), el('span', el('b', 'Deneme kipi gerçek süredir. '), 'Mola ve duraklatma yok.')),
+        el('li', ui.simge('telefon', { boyut: 20 }), el('span', el('b', 'Telefonu uzağa koy. '), 'Küçük bir bildirim bile dikkati dağıtır.'))))))));
   }
 
   CM.ekran.kaydet({ kod: 'odak', ad: 'Odak modu', kisaAd: 'Odak', simge: 'saat', sira: 58, grup: 'daha', bolum: 'Çalışma', ciz: ciz_ekran });

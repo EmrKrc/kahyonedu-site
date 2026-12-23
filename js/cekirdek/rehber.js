@@ -197,7 +197,7 @@
       },
       /* veli ve öğretmen sayfaları ("siz" dili) */
       veli: {
-        ne: 'Çocuğunuzun kendi seçip sizinle paylaştığı haftalık çalışma özetini, her çocuğunuz için ayrı kartta gösterir.',
+        ne: 'Çocuğunuzun paylaştığı haftalık özeti ve size ait küçük adımları, defteri ve takvimi bir arada tutar.',
         neden: 'Sormadan, sorgulamadan haberdar olmanız için. Canlı izleme yoktur.',
         baglanti: 'Özet, çocuğunuzun gönderdiği bağlantıyla gelir. Resmî bağlantılar kurumun kendi sitesini yeni sekmede açar.'
       },
@@ -206,7 +206,7 @@
         neden: 'Kayıtlar yalnız sizin cihazınızda durur; silmek de yedeklemek de sizin elinizde.'
       },
       ogretmen: {
-        ne: 'Öğrencilerinizin kendi isteğiyle paylaştığı haftalık özetleri sınıf olarak gösterir.',
+        ne: 'Ders programınızı, ders defterinizi ve öğrencilerinizin paylaştığı özetleri bir arada tutar.',
         neden: 'Kimden haber olmadığını ve sınıfın hangi konuda zorlandığını tek bakışta görmeniz için.',
         baglanti: 'Özetler öğrencinin gönderdiği bağlantıyla gelir; ek çalışma bağlantısını siz paylaşırsınız. Sayfa kimseye bir şey göndermez.'
       }

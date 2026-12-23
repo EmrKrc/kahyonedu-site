@@ -19,7 +19,7 @@
   var BURASI = alt ? alt[1] : 'masa';
   var AD = { masa: 'Sınava hazırlanıyorum', veli: 'Veliyim', ogretmen: 'Öğretmenim' };
   var ACIKLAMA = { masa: 'Kendi çalışma masanız', veli: 'Çocuğunuzun gönderdiği haftalık özet', ogretmen: 'Öğrencilerinizin gönderdiği özetler' };
-  var SAYFA = { veli: 'veli sayfanızla', ogretmen: 'öğretmen ekranınızla' };
+  var SAYFA = { veli: 'veli masanızla', ogretmen: 'öğretmen masanızla' };
 
   function al() { try { var r = w.localStorage.getItem(ANAHTAR); return ROLLER.indexOf(r) >= 0 ? r : null; } catch (e) { return null; } }
   function yaz(r) {
@@ -122,7 +122,14 @@
 
   /* ---------- kayıtlar ---------- */
   function masaVar() { var V = CM.veri; try { return profilVar() || !!(V && V.masaVar && V.masaVar()); } catch (e) { return profilVar(); } }
-  function kayitVar(rol) { var L; try { L = CM.veri.al(rol === 'veli' ? 'veli_ogrenciler' : 'ogr_siniflar', []); } catch (e) { L = []; } return Array.isArray(L) && L.length > 0; }
+  /* Kayıt: çocuk kartı ya da sınıf; 23.12'den beri kişinin kendi bölümleri de (program, defter, yollar, notlar): sınıfsız öğretmen de kayıtlı kullanıcıdır. */
+  function doluMu(x) { return Array.isArray(x) ? x.length > 0 : !!x && typeof x === 'object' && Object.keys(x).some(function (k) { return doluMu(x[k]); }); }
+  function kayitVar(rol) {
+    var L, e;
+    try { L = CM.veri.al(rol === 'veli' ? 'veli_ogrenciler' : 'ogr_siniflar', []); e = CM.veri.al(rol === 'veli' ? 'veli_ek' : 'ogr_ek', null); } catch (h) { L = []; }
+    e = e && e[rol === 'veli' ? '_veli' : '.ayar'];
+    return (Array.isArray(L) && L.length > 0) || doluMu(e) || !!(e && e.kart && e.kart.id);
+  }
   R.masaVar = masaVar; R.kayitVar = kayitVar;
 
   /* ---------- '?sinav=<kod>' ile gelen kişi (w063) ---------- → Promise<'yok' | 'var' | 'yeni'>
@@ -300,7 +307,7 @@
     if (CM.olay && CM.olay.dinle) CM.olay.dinle('acilis-bitti', function () {
       sayfaKur();
       w.addEventListener('hashchange', seritKur);
-      if (CM.veri && CM.veri.dinle) CM.veri.dinle(function (ad) { if (ad === '*' || ad === 'veli_ogrenciler' || ad === 'ogr_siniflar') { kayitIsareti(); seritKur(); } });
+      if (CM.veri && CM.veri.dinle) CM.veri.dinle(function (ad) { if (ad === '*' || ad === 'veli_ogrenciler' || ad === 'ogr_siniflar' || ad === 'veli_ek' || ad === 'ogr_ek') { kayitIsareti(); seritKur(); } });
     });
   }
 })();

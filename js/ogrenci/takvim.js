@@ -472,6 +472,7 @@
       if (!L.length && !program.durumNotu) govde.push(el('p', 'Bu sınav için takvimde kayıt yok; açıklanınca eklenecek.'));
       var ana = sec.donem, digerleri = L.filter(function (d) { return d !== ana; });
       if (ana) govde.push(donemKart(ana, L.length > 1 ? (sec.secilmis ? 'Seçtiğin oturum' : 'Sıradaki') : null));
+      if (CM.ekran.var('sonra')) govde.push(ui.satir({ simge: 'bayrak', baslik: 'Sınavdan sonra', alt: 'Sonuç tarihi ve resmî kılavuz', tikla: function () { CM.ekran.git('sonra'); } }));
       if (digerleri.length) govde.push(ui.akordeon('Diğer oturumlar (' + digerleri.length + ')', el('div', { class: 'yigin genis' }, digerleri.map(function (d) { return donemKart(d, null); }))));
       resmiKart = ui.kart(el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, (program.kisaAd || program.ad) + ' · resmî tarihler'), ui.rozet(program.kurum || 'Resmî', '')), govde);
     }

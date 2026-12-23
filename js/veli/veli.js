@@ -6,8 +6,11 @@
                      bekliyor:true → velinin kendi açtığı, henüz özet bağlanmamış kart (kimlik yerel 'y…'); ilk özet bağlanınca kimlik özetin k değeri olur.
                      eski:[k…] → çocuk masasında "Kimliği yenile" dediyse velinin aynı karta bağladığı önceki kimlikler.
      veli_ayar       {secili, tema, renk, hitap, hatirlatmaSaat, oneriler:[{kimlik, tarih, zaman}]}
-     veli_ek         {_iz:1, _veli:{ortakSoruldu:'YYYY-AA-GG', adimlar:[{hb, kod | metin, sonuc}]}} — 23.12'den sonraki YENİ alanlar buraya yazılır, veli_ayar'a değil (eski sürümlü açık sekme
+     veli_ek         {_iz:1, _veli:{ortakSoruldu:'YYYY-AA-GG', adimlar:[{hb, kod | metin, sonuc}], …}} — 23.12'den sonraki YENİ alanlar buraya yazılır, veli_ayar'a değil (eski sürümlü açık sekme
                      bu koleksiyonu hiç yazmaz; js/cekirdek/ortakrol.js `ek`). Yedeğe girer; “Bütün veli kayıtlarını sil” onu da siler.
+                     kendim, tarihler, hafta: js/cekirdek/kendim.js ve rolnot.js · ev, evHafta: js/veli/ev.js · arsiv [{id: çocuk kartının kimliği, g}]: listeden kaldırılan kart (silinmez)
+   24.12: tek sayfa, menülü VELİ MASASI oldu (kabuk: js/cekirdek/rolmasa.js). Bölümler: Bugün (#/) · Çocuğum · Kendim için · Defterim · Evin düzeni · Takvim · Okumalar · Bu haftam · Sessiz saat · Ayarlar.
+   Eski adresler çalışır: #/ Bugün'dür, #/ayarlar ve #/ornek aynı; #p= ile gelen özet Bugün'ün en üstünde açılır.
    19.12: veli sayfasını kendisi kurar (hitap adı, çocuk kartları, isteğe bağlı kilit); gelen özet karta EŞLEŞTİRİLEREK kaydedilir;
    "Örnekle gez" (#/ornek) uydurma veriyle aynı ekranı çizer ve hiçbir şey kaydetmez (yazmalar bellekteki kopyaya gider).
    Özetten gelen bütün metinler güvenilmezdir; yalnız metin düğümü olarak yazılır. */
@@ -25,9 +28,11 @@
   var odakIste = null;
   var ornek = null;         // örnek modunda {cocuklar, ayar}: yalnız bellekte
   var gelenHedef = null;    // eşleştirme seçimi: kartın kimliği | '+yeni' | null (seçilmedi)
-  var acik = { daha: null, bilgi: false, gelen: null }, davetAcik = false;   // daha, gelen: null → ilk hâl (bilgisayarda açık, telefon ve tablette kapalı)
+  var acik = { daha: false, gelen: null }, davetAcik = false;   // gelen: null → ilk hâl (bilgisayarda açık, telefon ve tablette kapalı)
   var odakKaydir = false;   // istenen odak ekranın dışındaysa oraya gidilir (“Kayıtlı özete git”)
-  var tasindiGoster = false;   // eski kullanıcıya bir kez: “Ayrıntılar ‘Daha’ altına taşındı.”
+  var tasindiGoster = false;   // eski kullanıcıya bir kez: “Çocuğunuzun özetleri artık ‘Çocuğum’ bölümünde.”
+  var masa = null, K = null, O = null, N = null, EV = null;   // kabuk (CM.rolMasa) ve bölüm modülleri: Kendim için, Okumalar, Defterim, Evin düzeni
+  var soruSira = 0;         // “Başka soru”: yalnız bellekte
   var D_KIMLIK = /^[A-Za-z0-9_-]{1,40}$/;
   var kilit = null;
   var EK_KISI = '_veli', EK = CM.ortakRol && CM.ortakRol.ek ? CM.ortakRol.ek('veli_ek', 'veli_ayar') : null;
@@ -35,7 +40,19 @@
   /* ---------- veri ---------- */
   /* Ek kayıt (veli_ek): örnek modunda yalnız bellekteki kopya okunur ve değişir. */
   function ekAl(alan, vars) { if (ornek) return ornek.ek && alan in ornek.ek ? ornek.ek[alan] : vars; return EK ? EK.al(EK_KISI, alan, vars) : vars; }
-  function ekDegistir(fn) { if (ornek) { if (!ornek.ek) ornek.ek = {}; fn(ornek.ek); return Promise.resolve(true); } return EK ? EK.degistir(EK_KISI, fn) : Promise.resolve(false); }
+  function ekDegistir(fn) { if (ornek) { if (!ornek.ek) ornek.ek = {}; fn(ornek.ek); return Promise.resolve(true); } return EK ? EK.degistir(EK_KISI, fn).then(function (t) { swKur(); return t; }) : Promise.resolve(false); }
+  /* Velinin kendi kayıtlarından biri var mı (çocuk kartı olmasa da)? İnternetsiz açılış, yedek hatırlatması ve iPhone uyarısı bunu da sayar. Yalnız gerçek kayda bakar. */
+  function kendiKayit() {
+    if (!EK) return false;
+    var k = EK.al(EK_KISI, 'kendim', null);
+    function dizi(x) { return Array.isArray(x) && x.length > 0; }
+    return (!!k && typeof k === 'object' && ['yollar', 'kayit', 'notlar', 'yildiz', 'satir'].some(function (a) { return dizi(k[a]); }))
+      || ['adimlar', 'evHafta', 'tarihler', 'hafta'].some(function (a) { return dizi(EK.al(EK_KISI, a, null)); }) || !!EK.al(EK_KISI, 'ev', null);
+  }
+  /* Listeden kaldırılan kart silinmez: kimliği `arsiv`de durur, Çocuğum'da ve Bugün'de görünmez, Ayarlar'dan geri alınır. Yeni özeti gelirse kendiliğinden geri döner. */
+  function arsivde(c) { var L = ekAl('arsiv', []); return Array.isArray(L) && L.some(function (x) { return x && x.id === c.kimlik; }); }
+  function gorunen() { return cocuklar().filter(function (c) { return !arsivde(c); }); }
+  function arsivCikar(kimlik) { return ekDegistir(function (e) { if (Array.isArray(e.arsiv)) e.arsiv = e.arsiv.filter(function (x) { return x && x.id !== kimlik; }); }); }
   function cocuklar() { var L = ornek ? ornek.cocuklar : V.al('veli_ogrenciler', []); return Array.isArray(L) ? L.filter(function (c) { return c && typeof c.kimlik === 'string'; }) : []; }
   function gercekAyar() { var a = V.al('veli_ayar', {}); return a && typeof a === 'object' && !Array.isArray(a) ? a : {}; }
   function ayar() { return ornek ? ornek.ayar : gercekAyar(); }
@@ -45,12 +62,11 @@
     return V.degistir(kol, fn, kol === 'veli_ogrenciler' ? [] : {}).then(function (x) { if (kol === 'veli_ogrenciler') swKur(); return x; });
   }
   /* İnternetsiz açılış yalnız bu cihazda veli kaydı varsa kurulur (ilk ziyarette paket indirilmez). Kendi adımını seçmiş veli de kayıtlıdır (çocuk kartı olmasa da). */
-  function adimVar() { var L = EK ? EK.al(EK_KISI, 'adimlar', []) : []; return Array.isArray(L) && L.length > 0; }
-  function swKur() { var L = V.al('veli_ogrenciler', []); if (CM.swKaydet && ((Array.isArray(L) && L.length) || adimVar())) CM.swKaydet(); }
+  function swKur() { var L = V.al('veli_ogrenciler', []); if (CM.swKaydet && ((Array.isArray(L) && L.length) || kendiKayit())) CM.swKaydet(); }
   /* "Geri al", bildirim dururken "Örnekle gez"e geçilmiş olsa da GERÇEK kayda uygulanır: önce örnekten çıkılır. */
   function geri(fn) {
     var gercek = !ornek;
-    return function () { if (gercek && ornek) { ornek = null; gosterilen = null; oneriSonuc = null; window.location.hash = '#/'; } else if (!gercek && !ornek) return; fn(); };   // örnekteki silmenin geri alınışı, örnekten çıkılmışsa gerçek kayda dokunmaz
+    return function () { if (gercek && ornek) { ornek = null; gosterilen = null; oneriSonuc = null; window.location.hash = '#/'; temaUygula(); } else if (!gercek && !ornek) return; fn(); };   // örnekteki silmenin geri alınışı, örnekten çıkılmışsa gerçek kayda dokunmaz
   }
   function ayarKoy(k, v) { return degistir('veli_ayar', function (a) { a[k] = v; }); }
   function kirp(x, n) { return String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n); }
@@ -59,8 +75,18 @@
   function cocukAd(c) { return (c && (c.etiket || c.takmaAd)) || 'Çocuğunuz'; }
   function utMs(o) { var t = Date.parse(o && o.ut); return isNaN(t) ? 0 : t; }
   function ozetleri(c) { return (c && Array.isArray(c.ozetler) ? c.ozetler : []).filter(function (o) { return o && o.tip === 'ozet'; }).slice().sort(function (a, b) { return utMs(a) - utMs(b); }); }
+  /* Aynı haftanın önceki hâlleri (23.12): yeni özet gelince eskisi silinmez, kartın isteğe bağlı `onceki` listesinde durur (özet imzasızdır; sahte bir özet gerçeğini silemesin).
+     Eski sürüm bu alanı okumaz, dokunmaz. Seçimdeki değeri 'onceki:<sıra>'dır. */
+  function oncekiler(c) { return ozetleri({ ozetler: c && c.onceki }); }
+  function oncekiKoy(c, ozet) {
+    var s = JSON.stringify(ozet);
+    if (!Array.isArray(c.onceki)) c.onceki = [];
+    if (c.onceki.concat(c.ozetler || []).some(function (o) { return JSON.stringify(o) === s; })) return false;
+    c.onceki.push(ozet);
+    return true;
+  }
   function secili() {
-    var L = cocuklar(), s = ayar().secili, i;
+    var L = gorunen(), s = ayar().secili, i;
     for (i = 0; i < L.length; i++) if (L[i].kimlik === s) return L[i];
     return L[0] || null;
   }
@@ -88,8 +114,12 @@
     // Aynı dakikada hazırlanmış ama içeriği değişmiş özet (ör. ek çalışma az önce bitti) 'aynı' sayılmaz.
     if (c.ozetler.some(function (o) { return o && o.ut === ozet.ut && JSON.stringify(o) === JSON.stringify(ozet); })) return 'ayni';
     var ayniHafta = c.ozetler.filter(function (o) { return o && o.hb === ozet.hb; });
-    if (ayniHafta.some(function (o) { return utMs(o) > utMs(ozet); })) return 'eski';
-    if (ayniHafta.length) { sonuc = 'guncel'; c.ozetler = c.ozetler.filter(function (o) { return !o || o.hb !== ozet.hb; }); }
+    ozetIsle.onceki = false;
+    if (ayniHafta.some(function (o) { return utMs(o) > utMs(ozet); })) { ozetIsle.onceki = oncekiKoy(c, ozet); return 'eski'; }
+    if (ayniHafta.length) {
+      sonuc = 'guncel'; c.ozetler = c.ozetler.filter(function (o) { return !o || o.hb !== ozet.hb; });
+      ayniHafta.forEach(function (o) { oncekiKoy(c, o); });
+    }
     c.ozetler.push(ozet);
     c.ozetler.sort(function (a, b) { return utMs(a) - utMs(b); });
     ozetIsle.dusen = null;
@@ -103,7 +133,7 @@
 
   /* ---------- tema (veliye özgü; öğrencinin ayarına dokunmaz) ---------- */
   function temaUygula() {
-    var t = gercekAyar().tema, r = gercekAyar().renk, kok = document.documentElement, R = CM.renk;
+    var t = (ornek && ornek.ayar.tema) || gercekAyar().tema, r = gercekAyar().renk, kok = document.documentElement, R = CM.renk;
     // Renk (18.12): velinin kendi seçimi varsa yalnız bu sayfada geçerlidir; yoksa bu cihazdaki masanın rengi kalır.
     if (R) { V.renkOnce = R.gecerli(r) ? r : null; if (!t) { V.temaUygula(); return; } }
     if (!t) return;
@@ -146,7 +176,7 @@
     adresTemizle('#/');
     if (a.tur !== 'p') {
       gelen = null;
-      gelenHata = 'Bu bağlantı veli sayfası için değil; çocuğunuzun kendi Masadayım uygulamasında açılır.';
+      gelenHata = 'Bu bağlantı veli masası için değil; çocuğunuzun kendi Masadayım uygulamasında açılır.';
       return Promise.resolve();
     }
     return kodAc(a.kod);
@@ -154,29 +184,33 @@
   function gelenKaydet() {
     var ozet = gelen.ozet, sonuc = 'yeni', hedef = gelenHedef && gelenHedef !== '+yeni' ? gelenHedef : null;
     var kimlik = ozet.k, onceki = null, cikan = null;   // onceki: dolu karta bağlandıysa kartın bağlamadan önceki hâli (geri al için)
-    var kod = gelen.kod || null;                        // geri alınınca özet koduyla yeniden açılır (iPhone'da uygulamaya geçiş adımları yine gösterilsin)
+    var yazildi = true, kod = gelen.kod || null;                        // geri alınınca özet koduyla yeniden açılır (iPhone'da uygulamaya geçiş adımları yine gösterilsin)
     return degistir('veli_ogrenciler', function (L) {
       if (hedef && !kartBul(L, ozet.k)) L.forEach(function (x) { if (x && x.kimlik === hedef && Array.isArray(x.ozetler) && x.ozetler.length) onceki = JSON.parse(JSON.stringify(x)); });
       ozetIsle.dusen = null; sonuc = ozetIsle(L, ozet, hedef); cikan = ozetIsle.dusen; var c = kartBul(L, ozet.k); if (c) kimlik = c.kimlik;
+    }).then(function (t) {
+      yazildi = t !== false;
+      if (cocuklar().some(function (c) { return c.kimlik === kimlik && arsivde(c); })) return arsivCikar(kimlik);      // arşivdeki çocuğun yeni özeti geldi: kart listeye döner
     }).then(function () {
       return ayarKoy('secili', kimlik);
     }).then(function () {
       gelen = null; gelenHedef = null; gosterilen = sonuc === 'eski' ? gosterilen : null;
-      if (onceki) {
+      if (!yazildi) ui.bildir('Özet açıldı ama bu cihaza kaydedilemedi. Bağlantıyı silmeyin; sayfa kapanınca özet buradan gider.', { tur: 'uyari', sure: 0 });
+      else if (onceki) {
         // Yanlış kart seçildiyse tek dokunuşla eski hâline döner: kart bağlamadan önceki özetleri ve kimliğiyle geri gelir, özet yeniden açılır.
         // Ortak cihaz sorusu bu kayıtta AÇILMAZ (sonraki saklamaya kalır): pencere “Geri al” şeridini örter, şerit kapanınca iki çocuğun özetleri tek kartta kalırdı.
         ui.bildir('Özet ' + cocukAd(onceki) + ' kartına eklendi.', { sure: 12000, geriAl: geri(function () {
           degistir('veli_ogrenciler', function (L) { for (var i = 0; i < L.length; i++) if (L[i] && L[i].kimlik === kimlik) L[i] = onceki; })
             .then(function () { return ayarKoy('secili', onceki.kimlik); })
-            .then(function () { gelen = { ozet: ozet, kod: kod }; gelenHata = null; gelenHedef = null; odakIste = '[data-vl-odak]'; ciz(); window.scrollTo(0, 0); });
+            .then(function () { gelen = { ozet: ozet, kod: kod }; gelenHata = null; gelenHedef = null; bugunAc(); });
         }) });
       } else {
-        var onay = sonuc === 'sigmadi' ? 'Bu özet, kayıtlı iki yıldan daha eski; eklenmedi.' : sonuc === 'ayni' ? 'Bu özet zaten kayıtlıydı.' : sonuc === 'eski' ? 'Bu haftanın daha yeni bir özeti zaten kayıtlı; o gösteriliyor.'
-          : sonuc === 'guncel' ? 'Bu haftanın özeti yenisiyle değiştirildi.' : 'Özet bu cihaza kaydedildi.' + (cikan ? ' İki yıldan eski bir hafta (' + T.trTarih(cikan.hb, { yil: true }) + ') listeden çıktı.' : '');
+        var onay = sonuc === 'sigmadi' ? 'Bu özet, kayıtlı iki yıldan daha eski; eklenmedi.' : sonuc === 'ayni' ? 'Bu özet zaten kayıtlıydı.' : sonuc === 'eski' ? 'Bu haftanın daha yeni bir özeti gösteriliyor; bu özet de “Ayrıntılar”da duruyor.'
+          : sonuc === 'guncel' ? 'Bu haftanın yeni özeti saklandı; önceki hâli “Ayrıntılar”da duruyor.' : 'Özet bu cihaza kaydedildi.' + (cikan ? ' İki yıldan eski bir hafta (' + T.trTarih(cikan.hb, { yil: true }) + ') listeden çıktı.' : '');
         // Soru açılacaksa onay cümlesi pencerenin ilk satırında yazar (arkada kalan şerit okunamaz); açılmayacaksa her zamanki şerit.
         if (!((sonuc === 'yeni' || sonuc === 'guncel') && ortakSor(onay))) ui.bildir(onay);
       }
-      ciz(); window.scrollTo(0, 0);
+      masa.git('cocugum');      // özet artık “Çocuğum” bölümünde: veli yerini görür
     });
   }
 
@@ -220,7 +254,7 @@
       'DURATION:PT15M',
       'RRULE:FREQ=WEEKLY;BYDAY=SU',
       'SUMMARY:' + icsKacis(baslik),
-      'DESCRIPTION:' + icsKacis('Gelen özet varsa birlikte bakabilirsiniz. Özet, çocuğunuzun kendi seçip paylaştığı bilgidir.\nVeli sayfası: ' + veliAdresi()),
+      'DESCRIPTION:' + icsKacis('Gelen özet varsa birlikte bakabilirsiniz. Özet, çocuğunuzun kendi seçip paylaştığı bilgidir.\nVeli masası: ' + veliAdresi()),
       'TRANSP:TRANSPARENT',
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsKacis(baslik), 'TRIGGER:PT0M', 'END:VALARM',
       'END:VEVENT'
@@ -259,7 +293,7 @@
         'DTSTART;VALUE=DATE:' + icsGun(o.tarih),
         'DTEND;VALUE=DATE:' + icsGun(son),
         'SUMMARY:' + icsKacis(o.ad),
-        'DESCRIPTION:' + icsKacis('Resmî sınav takviminden alınmıştır; tarih değişirse kurumun duyurusu geçerlidir.' + (o.kaynak ? '\nKaynak: ' + o.kaynak : '') + '\nVeli sayfası: ' + veliAdresi()),
+        'DESCRIPTION:' + icsKacis('Resmî sınav takviminden alınmıştır; tarih değişirse kurumun duyurusu geçerlidir.' + (o.kaynak ? '\nKaynak: ' + o.kaynak : '') + '\nVeli masası: ' + veliAdresi()),
         'TRANSP:TRANSPARENT',
         'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsKacis(o.ad), 'TRIGGER:' + o.alarm, 'END:VALARM',
         'END:VEVENT');
@@ -335,7 +369,7 @@
     var girdi = ui.metinAlani({ satir: 3, en: 13000, yer: 'Bağlantıyı buraya yapıştırın' });
     girdi.setAttribute('data-vl-yapistir', '');
     var hata = el('p', { class: 'uyari-satir', role: 'alert', hidden: true }), not = el('p', { role: 'status' });
-    function ac(m) { return kodAc(m).then(function () { odakIste = '[data-vl-odak]'; if (rota() !== 'ana') adresTemizle('#/'); ciz(); window.scrollTo(0, 0); }); }
+    function ac(m) { return kodAc(m).then(function () { bugunAc(); }); }
     var kutuAc = ui.dugme('Özeti aç', { tur: 'ikinci', tikla: function () {
       var m = girdi.value.trim();
       if (!m) { hata.textContent = 'Önce bağlantıyı yapıştırın.'; hata.hidden = false; girdi.focus(); return; }
@@ -359,12 +393,12 @@
         if (!gec) kutuGoster('Panoda özet bağlantısı yok. ' + YAPISTIR);
       }, function () { clearTimeout(sayac); dugme.disabled = false; if (!gec) kutuGoster(YAPISTIR); });
     } });
-    return { dugme: dugme, kutu: kutu, not: panoVar ? el('p', { class: 'ikincil vl-pano' }, 'Bu düğme, kopyaladığınız bağlantıyı panodan alır; tarayıcınız izin sorabilir. Panodaki başka yazı kullanılmaz, saklanmaz.') : null };
+    return { dugme: dugme, kutu: kutu, not: panoVar ? el('p', { class: 'ikincil vl-pano' }, 'Düğme panodan yalnız özet bağlantısını alır; başka yazı kullanılmaz, saklanmaz.') : null };
   }
   function ozetEkleKart() {
     var a = ozetAc();
     return el('section', { class: 'kart vl-ekle' }, ui.baslik('baglanti', 'Özet ekle'),
-      el('p', { class: 'ikincil' }, 'Çocuğunuzun gönderdiği bağlantıya dokunmanız yeter. Bağlantı başka yerde açıldıysa kopyalayıp bu düğmeye basın.'),
+      el('p', { class: 'ikincil' }, 'Çocuğunuzun bağlantısına dokunmanız yeter; başka yerde açıldıysa kopyalayıp bu düğmeye basın.'),
       el('div', { class: 'dugmeler' }, a.dugme), a.not, a.kutu);
   }
 
@@ -374,11 +408,11 @@
     var L = cocuklar(), bekleyen = L.filter(bekliyorMu), dolu = L.filter(function (c) { return !bekliyorMu(c); });
     if (!L.length) return null;
     var sec = bekleyen.map(function (c) { return { deger: c.kimlik, ad: cocukAd(c) }; })
-      .concat(dolu.map(function (c) { return { deger: c.kimlik, ad: cocukAd(c) + ' (masasını yeniledi)' }; }))
+      .concat(dolu.map(function (c) { return { deger: c.kimlik, ad: cocukAd(c) + ' (yeni cihaz ya da yeni kurulum)' }; }))
       .concat([{ deger: '+yeni', ad: 'Başka bir çocuğum (yeni kart)' }]);
     return el('div', { class: 'yigin sik vl-esles' },
       el('h3', 'Bu özet hangi çocuğunuzun?'),
-      el('p', { class: 'ikincil' }, (o.a ? 'Özeti gönderen masadaki ad: ' + o.a + '. ' : '') + 'Bu masadan ilk kez özet geliyor. Kartı siz seçersiniz; sonraki özetleri kendiliğinden aynı karta gelir.'),
+      el('p', { class: 'ikincil' }, (o.a ? 'Özeti gönderen masadaki ad: ' + o.a + '. ' : '') + 'Bu gönderenden ilk kez özet geliyor. Kartı siz seçersiniz; sonraki özetleri kendiliğinden aynı karta gelir.'),
       ui.cipSecim({ etiket: 'Bu özet hangi çocuğunuzun?', secili: gelenHedef, secenekler: sec, degisti: function (v) { gelenHedef = v || null; var h = kap.querySelector('#vlEslesHata'); if (h) h.hidden = true; } }),
       el('p', { class: 'uyari-satir', role: 'alert', id: 'vlEslesHata', hidden: true }, 'Önce özetin hangi çocuğunuza ait olduğunu seçin.'));
   }
@@ -399,29 +433,28 @@
     var ayniHafta = kayitli ? ozetleri(kayitli).some(function (x) { return x.hb === o.hb; }) : false;
     if (!kayitli && !cocuklar().length) {
       // İlk kez gelen veli: bu sayfa nedir, güvenli mi — tek bakışta.
-      kart.appendChild(el('p', 'Bu, çocuğunuzun kendi seçip sizinle paylaştığı haftalık çalışma özetidir. Aşağıdaki kart özünü gösterir; tamamı “Daha” altındadır.'));
+      kart.appendChild(el('p', 'Bu, çocuğunuzun kendi seçip sizinle paylaştığı haftalık çalışma özetidir.'));
       kart.appendChild(guvenSatiri());
     }
     var ayniOzet = kayitli ? ozetleri(kayitli).some(function (x) { return x.ut === o.ut && JSON.stringify(x) === JSON.stringify(o); }) : false;
     if (ayniOzet) {
       kart.appendChild(el('p', 'Bu özet ' + cocukAd(kayitli) + ' kartında zaten kayıtlı; yeniden kaydetmeniz gerekmez.'));
       kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Kayıtlı özete git', { tur: 'ana', tikla: function () {
-        // İstenen hafta en yeni özet değilse “Son özet” kartında görünmez: “Daha” açılır, “Gösterilen hafta”ya gidilir ve odak oraya verilir.
+        // İstenen hafta en yeni özet değilse “Son özet” kartında görünmez: “Ayrıntılar” açılır, “Gösterilen hafta”ya gidilir ve odak oraya verilir.
         var KL = ozetleri(kayitli), eskiHafta = KL.length > 1 && KL[KL.length - 1].ut !== o.ut;
         gelen = null; gosterilen = o.ut;
-        if (eskiHafta) { acik.daha = true; tasindiGoster = false; odakIste = '[data-vl-hafta]'; odakKaydir = true; }
-        ayarKoy('secili', kayitli.kimlik).then(function () { ciz(); if (!eskiHafta) window.scrollTo(0, 0); });
+        if (eskiHafta) { acik.daha = true; masa.odak('[data-vl-hafta]', { kaydir: true }); }
+        ayarKoy('secili', kayitli.kimlik).then(function () { masa.git('cocugum'); });
       } })));
       return kart;
     }
     var es = kayitli ? null : eslestirme(o);
     if (es) kart.appendChild(es);
     kart.appendChild(el('p', ayniHafta
-      ? 'Bu haftanın daha önce gelen özeti kayıtlı. Saklarsanız yenisi eskisinin yerine geçer.'
+      ? 'Bu haftanın bir özeti zaten kayıtlı. Saklarsanız yenisi gösterilir; önceki hâli “Ayrıntılar”da durur.'
       : kayitli
         ? 'Saklarsanız ' + cocukAd(kayitli) + ' kartına eklenir; önceki haftasıyla yan yana görürsünüz.'
-        : 'Saklarsanız özet bu cihazda durur; sonraki haftaların özetleri de yanına eklenir.'));
-    kart.appendChild(el('p', { class: 'ikincil' }, 'Saklamazsanız sayfayı kapattığınızda özet bu cihazda kalmaz.'));
+        : 'Saklarsanız bu cihazda durur; saklamazsanız sayfayı kapatınca silinir.'));
     return kart;
   }
   /* ---------- “Bu özeti sakla” (23.12, P9) ----------
@@ -481,7 +514,7 @@
   function saklaCubugu() {
     return el('div', { class: 'vl-cubuk', role: 'group', 'aria-label': 'Açılan özet' },
       ui.dugme('Bu özeti sakla', { tur: 'ana', simge: 'tik', tikla: function () { sakla(this); } }),
-      ui.dugme('Kaydetmeden kapat', { tur: 'sade', tikla: function () { gelen = null; gelenHedef = null; ciz(); } }));
+      ui.dugme('Kaydetmeden kapat', { tur: 'sade', tikla: function () { gelen = null; gelenHedef = null; basaCiz(); } }));
   }
 
   /* ---------- kurulum: çocuk kartı, hitap, davet ---------- */
@@ -506,14 +539,14 @@
     var prog = S && S.hazir ? ui.secim({ secenekler: S.siraliProgramlar().map(function (p) { return [p.kod, p.kisaAd || p.ad]; }), bosAd: 'Henüz belli değil' }) : null;
     if (prog && c && c.program) prog.value = c.program;
     var hata = el('p', { class: 'uyari-satir', role: 'alert', hidden: true });
-    ui.pencere({ baslik: c ? 'Çocuk kartını düzenle' : 'Çocuk kartı oluştur',
+    ui.pencere({ baslik: c ? 'Çocuk kartını düzenle' : 'Çocuk ekle',
       icerik: [
-        hitap ? ui.alan('Size nasıl hitap edelim? (isteğe bağlı)', hitap, { ipucu: 'Sayfanın başında “Merhaba, …” diye görünür.' }) : null,
+        hitap ? ui.alan('Size nasıl hitap edelim? (isteğe bağlı)', hitap, { ipucu: 'Bugün ekranında “İyi akşamlar, …” diye görünür.' }) : null,
         ui.alan('Çocuğunuzun adı', ad, { ipucu: 'Yalnız bu cihazda, bu sayfada görünür.' }),
-        prog ? ui.alan('Hazırlandığı sınav (isteğe bağlı)', prog, { ipucu: 'Seçerseniz sınav ve başvuru tarihlerini “Daha” altında görürsünüz.' }) : null,
+        prog ? ui.alan('Hazırlandığı sınav (isteğe bağlı)', prog, { ipucu: 'Seçerseniz sınav ve başvuru tarihlerini “Takvim”de görürsünüz.' }) : null,
         hata,
         el('p', { class: 'ikincil' }, 'Kart yalnız bu cihazda durur. Çocuğunuz Masadayım’ı henüz kullanmıyorsa da kartı açabilirsiniz; ilk özeti gelince bu karta bağlarsınız.')],
-      eylemler: [{ ad: 'Vazgeç' }, { ad: c ? 'Kaydet' : 'Kartı oluştur', tur: 'ana', tikla: function () {
+      eylemler: [{ ad: 'Vazgeç' }, { ad: c ? 'Kaydet' : 'Ekle', tur: 'ana', tikla: function () {
         var a = kirp(ad.value, 30), pr = prog && D_KIMLIK.test(prog.value) ? prog.value : null, h = hitap ? kirp(hitap.value, 30) : '';
         if (!a) { hata.textContent = 'Çocuğunuzun adını yazın; takma ad da olur.'; hata.hidden = false; ad.focus(); return false; }
         var kimlik = c ? c.kimlik : 'y' + V.kimlik();
@@ -536,10 +569,10 @@
       el('h3', 'Neyi görmezsiniz?'),
       el('ul', { class: 'madde-liste vl-gorunmez' }, ['Çalışma notlarını (çocuğunuz isterse kısa bir notunu ya da Pazar cevaplarını özete ekleyebilir)', 'Kişisel ayrıntıları', 'Tek tek yanlışları ve test kayıtlarını', 'Saat saat ne zaman çalıştığını', 'Paylaşmayı seçmediği satırları'].map(madde('kilit'))),
       ui.neden(null, 'Göndermeden önce çocuğunuz, sizin göreceğiniz ekranı aynen görür. 18 yaşından küçükse uygulama, satırlara sizinle birlikte bakmasını ister. Dışarıdan derslerde hoca adı ve ders içeriği gitmez.', { ad: 'Çocuğum neyi gönderdiğini görür mü?' }),
-      ui.neden(null, 'Öğretmen de yalnız çocuğunuzun kendi seçip gönderdiğini görür. Masadayım’da mesajlaşma yoktur.', { ad: 'Öğretmen ne görür?' }),
+      ui.neden(null, 'Öğretmen de yalnız çocuğunuzun kendi seçip gönderdiğini görür. Çocukların güvenliği için Masadayım’da mesajlaşma ve kurum paneli yoktur.', { ad: 'Öğretmen ne görür?' }),
       ui.neden(null, 'Her bağlantı o haftanın anlık görüntüsüdür ve kendiliğinden güncellenmez; çocuğunuz her hafta yenisini gönderir. Sayfa bildirim göndermez; canlı izleme yapmaz.', { ad: 'Özet kendiliğinden güncellenir mi?' }));
   }
-  /* "Daha": ikincil kartlar. İçerik ilk açılışta kurulur (kapalıyken her çizimde boşuna üretilmez). */
+  /* "Ayrıntılar" (24.12'ye kadar adı "Daha"ydı; menüdeki "Daha" ile karışmasın): ikincil kartlar. İçerik ilk açılışta kurulur (kapalıyken her çizimde boşuna üretilmez). */
   /* Kutu ile düğme aynı hizada; açıklama ikisinin altında (açıklama kutunun altına girince düğme aşağı kayıyordu). */
   function alanSatir(etiket, girdi, ipucu, dugme) {
     var id = 'vlIp' + (++alanNo); girdi.setAttribute('aria-describedby', id);
@@ -547,12 +580,12 @@
   }
   var alanNo = 0;
   function elde() { var o = CM.ortam ? CM.ortam() : null; return (o && o.cihaz !== 'pc') || window.innerWidth < 768 || !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); }
-  /* hangi: 'daha' (çocuk görünümü; bilgisayarda açık başlar) | 'bilgi' (boş sayfa; kapalı başlar). Seçim sayfa açık kaldıkça hatırlanır. */
+  /* hangi: 'daha' (Çocuğum; kapalı başlar) | 'gelen' (yeni açılan özet; bilgisayarda açık başlar). Seçim sayfa açık kaldıkça hatırlanır. */
   function daha(yap, ad, hangi) {
     hangi = hangi || 'daha';
     if (acik[hangi] === null) acik[hangi] = !elde();
-    var dolu = acik[hangi], d = ui.akordeon(ad || 'Daha', dolu ? yap() : [], { acik: acik[hangi] });
-    d.classList.add('vl-daha'); d._hangi = hangi;
+    var dolu = acik[hangi], d = ui.akordeon(ad || 'Ayrıntılar', dolu ? yap() : [], { acik: acik[hangi] });
+    d.classList.add('vl-daha'); d.setAttribute('data-kendi', ''); d._hangi = hangi;
     d._doldur = function () { if (dolu) return; dolu = true; var ic = d.querySelector('.akordeon-ic'); yap().forEach(function (k) { if (k) ic.appendChild(k); }); };
     // Açılış hareketi boyu dokunuş anında ölçer (acilir.js); içerik o andan ÖNCE kurulmuş olmalı, yoksa kutu boş boyda açılıp sonra birden uzar.
     var bas = d.querySelector('summary');
@@ -560,35 +593,33 @@
     bas.addEventListener('keydown', function (e) { if (e && (e.key === 'Enter' || e.key === ' ')) d._doldur(); });
     d.addEventListener('toggle', function () {
       acik[hangi] = d.open;
-      if (d.open) { d._doldur(); if (hangi === 'daha') tasindiGoster = false; }
+      if (d.open) d._doldur();
     });
     return d;
   }
-  /* “Ayrıntıları aç”: kartın yanındaki “Daha”yı açar ve oraya götürür (açılan özetin kartı kendi “Daha”sını açar). */
+  /* “Ayrıntıları aç”: kartın yanındaki “Ayrıntılar”ı açar ve oraya götürür (açılan özetin kartı kendi “Ayrıntılar”ını açar). */
   function ayrintiAc(kart) {
-    var d = kart && kart.parentNode ? kart.parentNode.querySelector('.vl-daha') : null;
+    // Kart sütunun içinde, “Ayrıntılar” sütunların altında olabilir: en yakın ortak kaba kadar yukarı çıkılır.
+    var kap = kart && kart.parentNode, d = null;
+    while (kap && kap.nodeType === 1 && !(d = kap.querySelector('.vl-daha')) && kap.id !== 'vlKap') kap = kap.parentNode;
     if (!d) return;
-    acik[d._hangi] = true; if (d._hangi === 'daha') tasindiGoster = false; d._doldur(); d.open = true;
+    acik[d._hangi] = true; d._doldur(); d.open = true;
     try { d.querySelector('summary').focus({ preventScroll: true }); d.scrollIntoView({ block: 'start' }); } catch (e) { /* yok say */ }
   }
-  /* Boş sayfa: tek iş “özeti aç”; öbür yollar “Başka seçenekler”de. Üç adım burada yeniden anlatılmaz (tanıtımda ve yardımda yazar). */
+  /* Boş sayfa: tek iş “özeti aç”; öbür yollar altındaki sade düğmelerde. Kim neyi görür: menüdeki “Kim neyi görüyor?”; yedek: Ayarlar. */
   function karsilama() {
     var a = ozetAc(), dv = davetKutu();
-    return el('div', { class: 'vl-karsilama yigin genis' },
-      el('section', { class: 'kart vurgu vl-basla' }, ui.baslik('filiz', 'Hoş geldiniz'),
-        el('p', 'Çocuğunuz özetini gönderince burada görürsünüz.'),
+    return el('div', { class: 'bugun vl-cocuk vl-karsilama' },
+      el('div', { class: 'bugun-kol' }, el('section', { class: 'kart vurgu vl-basla' }, ui.baslik('kisi', 'Henüz özet yok'),
+        el('p', 'Çocuğunuz masasından “Paylaş › Velime”ye dokununca özeti burada görünür. Paylaşmak çocuğunuzun kararıdır.'),
         el('div', { class: 'dugmeler' }, a.dugme), a.not, a.kutu,
-        el('h3', { class: 'vl-baska-ad' }, 'Başka seçenekler'),
         el('div', { class: 'dugmeler vl-baska' },
-          ui.dugme('Çocuk kartı oluştur', { tur: 'sade', simge: 'arti', tikla: function () { cocukFormu(null); } }),
-          ui.dugme('Yedekten geri yükle', { tur: 'sade', simge: 'yukle', tikla: yedekYukle }),
+          ui.dugme('Çocuk ekle', { tur: 'sade', simge: 'arti', tikla: function () { cocukFormu(null); } }),
           dv.dugme,
+          el('a', { class: 'dugme sade', href: '../nasil/#veli' }, ui.simge('soru', { boyut: 20 }), 'Nasıl eklenir?'),
           el('a', { class: 'dugme sade', href: '#/ornek' }, ui.simge('goz', { boyut: 20 }), 'Örneğe bak')),
-        dv.kutu,
-        guvenSatiri()),
-      adimKart(),   // çocuk kartı olmayan veli de kendi adımını seçebilir
-      veliKayitKartlari(),
-      daha(function () { return [gorurGormezKart(), gizlilikKart()]; }, 'Daha: ne görürsünüz, ne görmezsiniz?', 'bilgi'));
+        dv.kutu)),
+      el('div', { class: 'bugun-kol' }, adimKart()));   // çocuk kartı olmayan veli de kendi adımını seçebilir
   }
 
   /* ---------- çocuk görünümü ---------- */
@@ -603,13 +634,14 @@
     return 'Bu özette çalışma kaydı yok. Bu, çalışmadığı anlamına gelmez.';
   }
   /* İstek satırı yalnız çocuk o satırı paylaştıysa çıkar (özet kartındaki “Çocuğunuz bu hafta şunu istiyor” ile aynı alanlar). */
-  function istekSatiri(o) {
+  function istekSatiri(o, ilkKez) {      // ilkKez: kartı olmayan masadan gelen, saklanmamış özet; serbest yazı burada gösterilmez, “Ayrıntılar”da kapalı durur
     if (!o || o.kime !== 'v' || !P.DESTEK) return null;
     var ad = {}; P.DESTEK.forEach(function (x) { ad[x.kod] = x.ad; });
     var L = (Array.isArray(o.bd) ? o.bd : []).filter(function (k) { return ad[k]; }).map(function (k) { return ad[k]; });
+    if (o.bn && ilkKez) return el('p', { class: 'vl-son-istek' }, el('b', 'Sizden bir isteği var. '), 'Yazdığı not “Ayrıntılar”da.');
     if (o.bn) L.unshift(String(o.bn));   // çocuğun kendi yazdığı not hazır seçeneklerden önce okunur
     if (!L.length) return null;
-    return el('p', { class: 'vl-son-istek' }, el('b', 'Sizden bir isteği var: '), '“' + L[0] + '”' + (L.length > 1 ? '. ' + (L.length - 1) + ' isteği daha var; “Ayrıntıları aç”a basınca görürsünüz.' : ''));
+    return el('p', { class: 'vl-son-istek' }, el('b', 'Sizden bir isteği var: '), '“' + L[0] + '”' + (L.length > 1 ? ' ' + (L.length - 1) + ' isteği daha “Ayrıntılar”da.' : ''));
   }
   /* “Son özet” kartı (22.12): ilk bakışta okunan tek kart. Önce istek, sonra cümle, sonra sayım; yargı, ok, renk yoktur. */
   /* s.gelen: bağlantıyla açılmış, kaydedilmemiş özet (kaydet kartının altında aynı kart çizilir); s.baslik: 'Son özet' | 'Açılan özet'.
@@ -618,9 +650,9 @@
     s = s || {};
     var kac = kacGunOnce(son), eski = kac >= 7, ad = s.baslik || 'Son özet';
     var kart = el('section', { class: 'kart vl-son' + (s.gelen ? '' : ' vurgu'), 'aria-label': ad },
-      el('h2', { class: 'kart-baslik' }, ad, el('span', { class: 'vl-son-hafta' }, ' · ' + OC.haftaAd(son.hb))));
-    if (eski) kart.appendChild(el('p', { class: 'ikincil' }, 'Bu özet ' + kac + ' gün önce hazırlandı.' + (s.gelen ? '' : ' Bu hafta özet gelmedi. Bu olağandır; çocuğunuz hazır olduğunda gönderir.')));
-    var istek = istekSatiri(son);
+      ui.baslik('belge', [ad, el('span', { class: 'vl-son-hafta' }, ' · ' + OC.haftaAd(son.hb))]));
+    if (eski) kart.appendChild(el('p', { class: 'ikincil' }, 'Bu özet ' + kac + ' gün önce hazırlandı.' + (s.gelen ? '' : ' Paylaşmak çocuğunuzun kararıdır.')));
+    var istek = istekSatiri(son, !!s.ilkKez);
     if (istek) kart.appendChild(istek);
     if (!eski) {
       var cumle = olumluCumle(son);
@@ -632,7 +664,6 @@
     kart.appendChild(el('p', { class: 'vl-son-durum' }, durumSatiri(son)));
     if (yarim(son)) kart.appendChild(el('p', { class: 'ikincil' }, 'Özet ' + OC.durum(son).hazirGun + ' günü hazırlandı; hafta sürüyordu.'));
     kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Ayrıntıları aç', { tur: 'ikinci', tikla: function () { ayrintiAc(kart); } })));
-    kart.appendChild(el('p', { class: 'ikincil' }, 'Haftada bir bakmak yeterlidir.'));
     return kart;
   }
   /* ---------- bu haftaki adımım (23.12, P20) ----------
@@ -709,7 +740,7 @@
     var bu = T.haftaBasi(), L = adimlar(), pazar = T.cozumle(T.bugun()).getDay() === 0;
     function bul(hb) { return L.filter(function (a) { return a.hb === hb; })[0] || null; }
     var buA = bul(bu), gecen = bul(T.ekle(bu, -7)), gelecek = bul(T.ekle(bu, 7));
-    var kart = el('section', { class: 'kart vl-adim', 'aria-label': 'Bu haftaki adımım' }, el('h2', { class: 'kart-baslik', tabindex: '-1' }, 'Bu haftaki adımım'));
+    var kart = el('section', { class: 'kart vl-adim', 'aria-label': 'Bu haftaki adımım' }, ui.baslik('bayrak', 'Bu haftaki adımım', { tabindex: '-1' }));
     function yenile(odak) { odakIste = odak || '.vl-adim .kart-baslik'; ciz(); }
     function yaz(hb, alanlar) { return adimYaz(hb, alanlar).then(function () { yenile(); }); }
     function sifirla() { adimHal.sec = null; adimHal.tum = false; adimHal.yaz = false; adimHal.taslak = ''; }
@@ -729,7 +760,7 @@
       var sec = function (alanlar) { return function () { sifirla(); adimHal.olmadi = null; yaz(hb, alanlar); }; };
       var liste = el('div', { class: 'vl-adim-liste', role: 'group', 'aria-label': 'Hazır adımlar' }), istek = adimIstek();
       if (hb !== bu) kart.appendChild(el('h3', 'Gelecek haftanın adımı'));
-      kart.appendChild(el('p', { class: 'ikincil' }, 'Çocuğunuz için değil, kendiniz için küçük bir adım. Bu cihazda kalır; çocuğunuza gönderilmez.'));
+      kart.appendChild(el('p', { class: 'ikincil' }, 'Evde sizin yapacağınız küçük bir şey; bu cihazda kalır, çocuğunuza gönderilmez.'));
       if (istek) liste.appendChild(ui.dugme(adimMetni({ kod: istek }), { sinif: 'vl-adim-sec', tikla: sec({ kod: istek }) }));
       (adimHal.tum ? ADIM : ADIM.slice(0, 2)).forEach(function (a) { liste.appendChild(ui.dugme(a[1], { sinif: 'vl-adim-sec', tikla: sec({ kod: a[0] }) })); });
       kart.appendChild(liste);
@@ -786,8 +817,11 @@
   }
   function ozetBolumu(c, L, o) {
     var k = el('div', { class: 'yigin genis' });
-    if (L.length > 1) {
-      var sec = ui.secim({ etiket: 'Gösterilen hafta', secili: o.ut, secenekler: L.slice().reverse().map(function (x) { return { deger: x.ut, ad: OC.haftaAd(x.hb) + ' haftası' }; }),
+    var ESKI = oncekiler(c), sira = ESKI.indexOf(o), secenek = L.slice().reverse().map(function (x) { return { hb: x.hb, e: 0, deger: x.ut, ad: OC.haftaAd(x.hb) + ' haftası' }; })
+      .concat(ESKI.map(function (x, i) { return { hb: x.hb, e: 1, deger: 'onceki:' + i, ad: OC.haftaAd(x.hb) + ' haftası · önceki hâli (' + T.trTarih(OC.utGun(x)) + ')' }; }))
+      .sort(function (a, b) { return a.hb < b.hb ? 1 : a.hb > b.hb ? -1 : a.e - b.e; });
+    if (secenek.length > 1) {
+      var sec = ui.secim({ etiket: 'Gösterilen hafta', secili: sira >= 0 ? 'onceki:' + sira : o.ut, secenekler: secenek,
         degisti: function (v) { gosterilen = v; odakIste = '[data-vl-hafta]'; ciz(); } });
       sec.setAttribute('data-vl-hafta', '');
       k.appendChild(el('div', { class: 'vl-hafta' }, ui.alan('Gösterilen hafta', sec)));
@@ -923,6 +957,7 @@
   function zorDonemAc() {
     var d = document.getElementById('vlZorDonem'), s;
     if (!d) return;
+    if (!d.getClientRects().length && masa && masa.aktif() !== 'cocugum') { masa.git('cocugum'); setTimeout(zorDonemAc, 300); return; }      // rehber bu ekranda görünmüyor: göründüğü ekrana gidilir
     d.open = true; s = d.querySelector('summary');
     try { d.scrollIntoView({ block: 'start' }); if (s) s.focus({ preventScroll: true }); } catch (e) { /* yok say */ }
   }
@@ -981,15 +1016,13 @@
   function hatirlatmaKart() {
     var saat = ui.girdi({ tur: 'time', deger: ayar().hatirlatmaSaat || '19:00' });
     return el('section', { class: 'kart' }, ui.baslik('zil', 'Pazar akşamı hatırlatması'),
-      el('p', 'Sayfa bildirim gönderemez; takviminize her Pazar tekrar eden bir hatırlatma ekleyebilirsiniz.'),
-      alanSatir('Hatırlatma saati', saat, 'Her Pazar, cihazınızın saatiyle',
+      alanSatir('Hatırlatma saati', saat, 'Takviminize her Pazar için eklenir. Kaldırmak için etkinliği takviminizden silersiniz.',
         ui.dugme('Takvime ekle', { tur: 'ikinci', simge: 'takvim', etiket: 'Haftalık hatırlatmayı takvime ekle', tikla: function () {
           var v = /^([01]\d|2[0-3]):[0-5]\d$/.test(saat.value) ? saat.value : '19:00';
           ayarKoy('hatirlatmaSaat', v);
           ui.dosyaIndir('kahyon-haftalik-ozet.ics', icsHaftalik(v), 'text/calendar');
           ui.bildir('Takvim dosyası indirildi. Dosyayı açıp takviminize ekleyin.');
-        } })),
-      ui.neden(null, 'İnen dosyayı açtığınızda takvim uygulamanız etkinliği eklemeyi önerir. Hatırlatmayı kaldırmak için etkinliği takviminizden silmeniz yeterlidir.', { ad: 'Nasıl eklenir, nasıl kaldırılır?' }));
+        } })));
   }
   function sinavKart(c) {
     var kart = el('section', { class: 'kart' }, ui.baslik('takvim', 'Sınav ve başvuru tarihleri'));
@@ -1058,11 +1091,11 @@
 
   function ornekSerit() {
     return el('div', { class: 'vl-ornek', role: 'status' },
-      el('p', el('b', 'Örnek · '), 'Bu ekrandaki bilgiler uydurmadır; hiçbir şey kaydedilmez.'),
+      el('p', el('b', 'Örnek · '), 'Bilgiler uydurmadır, kaydedilmez.'),
       el('a', { class: 'dugme ana kucuk', href: '#/' }, 'Örnekten çık'));
   }
   function cocukGorunumu() {
-    var L0 = cocuklar(), c = secili(), kok = el('div', { class: 'yigin genis' });
+    var L0 = gorunen(), c = secili(), kok = el('div', { class: 'yigin genis' }), sol = el('div', { class: 'bugun-kol' }), sag = el('div', { class: 'bugun-kol' });
     var ust = el('div', { class: 'vl-cocuklar' });
     if (L0.length > 1) {
       ust.appendChild(ui.alan('Hangi çocuğunuz?', ui.cipSecim({ etiket: 'Çocuk seçimi', secili: c.kimlik,
@@ -1073,42 +1106,68 @@
     }
     if (!ornek) ust.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Çocuk ekle', { tur: 'sade', simge: 'arti', tikla: function () { cocukFormu(null); } })));
     kok.appendChild(ust);
-    /* İlk ekranda yalnız iki şey: “Son özet” kartı ve “Özet ekle”. Gerisi tek “Daha” başlığı altında (telefonda kapalı, bilgisayarda açık). */
+    /* Sıra (24.12): son özet › bu hafta sorabileceğiniz › bu haftaki adımım › özet ekle › önceki haftalar; gerisi tek “Ayrıntılar” başlığı altında (kapalı başlar). Bilgisayarda iki sütun.
+       Sınav tarihleri ve Pazar hatırlatması “Takvim”de, yedek ve kilit “Ayarlar”da, gizlilik “Kim neyi görüyor?”dadır; burada yinelenmez. */
+    kok.appendChild(el('div', { class: 'bugun vl-cocuk' }, sol, sag));
     var L = ozetleri(c), ikincil;
     if (!L.length) {
-      // Özet, çocuğun masası yoksa hiç gelmez: davet ilk kartta durur (kapalı “Daha”nın içinde aranmaz).
+      // Özet, çocuğun masası yoksa hiç gelmez: davet ilk kartta durur (kapalı “Ayrıntılar”ın içinde aranmaz).
       var dv = ornek ? null : davetKutu('ikinci');
-      kok.appendChild(el('section', { class: 'kart vurgu vl-son', 'aria-label': 'Son özet' }, el('h2', { class: 'kart-baslik' }, 'Son özet'),
-        el('p', 'Özet gelmedi. Çocuğunuz hazır olduğunda gönderir.'),
-        el('p', { class: 'ikincil' }, 'Kart hazır. İlk özet gelince bu karta bağlarsınız; sonraki haftalar kendiliğinden yanına eklenir.'),
-        dv ? el('p', { class: 'ikincil' }, cocukAd(c) + ' Masadayım’ı kullanmıyorsa adresini iletebilirsiniz: kendi masasını kurar; hesap ve e-posta gerekmez. Özet göndermek onun kararıdır.') : null,
-        c.program ? el('p', { class: 'ikincil' }, 'Sınav ve başvuru tarihleri “Daha” altında.') : null,
-        dv ? el('div', { class: 'dugmeler' }, dv.dugme, bekliyorMu(c) ? ui.dugme('Kartı düzenle', { tur: 'sade', simge: 'kalem', tikla: function () { cocukFormu(c); } }) : null) : null,
+      sol.appendChild(el('section', { class: 'kart vurgu vl-son', 'aria-label': 'Son özet' }, ui.baslik('belge', 'Son özet'),
+        el('p', 'Henüz özet yok. Çocuğunuz masasından “Paylaş › Velime”ye dokununca özeti burada görünür. Paylaşmak çocuğunuzun kararıdır.'),
+        dv ? el('p', { class: 'ikincil' }, cocukAd(c) + ' Masadayım’ı kullanmıyorsa adresini iletebilirsiniz; hesap ve e-posta gerekmez.') : null,
+        dv ? el('div', { class: 'dugmeler' }, dv.dugme, el('a', { class: 'dugme sade', href: '../nasil/#veli' }, 'Nasıl eklenir?'), bekliyorMu(c) ? ui.dugme('Kartı düzenle', { tur: 'sade', simge: 'kalem', tikla: function () { cocukFormu(c); } }) : null) : null,
         dv ? dv.kutu : null));
-      ikincil = function () { return [c.program ? sinavKart(c) : null, gizlilikKart()]; };
     } else {
-      if (tasindiGoster && !ornek) kok.appendChild(el('p', { class: 'vl-tasindi', role: 'status' }, 'Ayrıntılar “Daha” altına taşındı.'));
-      kok.appendChild(sonOzetKart(L[L.length - 1]));
+      sol.appendChild(sonOzetKart(L[L.length - 1]));
+      sag.appendChild(soruKart(L[L.length - 1]));
       ikincil = function () {
-        var son = L[L.length - 1], o = son, i, sol = el('div', { class: 'yigin genis' }), sag = el('div', { class: 'yigin genis' });
+        var son = L[L.length - 1], o = son, i, sl = el('div', { class: 'yigin genis' }), sg = el('div', { class: 'yigin genis' });
         for (i = 0; i < L.length; i++) if (L[i].ut === gosterilen) o = L[i];
-        // Sıra (telefonda tek sütun): ayrıntılar (iki hafta yan yana, özet kartları, gidiş) › konuşurken › sınav tarihleri › okuma rehberi › öneri › hatırlatma › yedek ve kilit › gizlilik.
-        parca(function () { sol.appendChild(yanYanaKart(L, o)); });
-        parca(function () { sol.appendChild(ozetBolumu(c, L, o)); });
-        parca(function () { if (L.length > 1) sol.appendChild(gidisKart(L)); sol.appendChild(sohbetKart(son, kacGunOnce(son) >= 7, true)); });
-        parca(function () { sag.appendChild(sinavKart(c)); sag.appendChild(rehberKart()); });
-        parca(function () { sag.appendChild(oneriKart(c)); sag.appendChild(hatirlatmaKart()); if (!ornek) sag.appendChild(ayarYoluKart()); sag.appendChild(gizlilikKart()); });
-        return [el('div', { class: 'izgara iki vl-ana' }, sol, sag)];
+        oncekiler(c).forEach(function (x, n) { if ('onceki:' + n === gosterilen) o = x; });
+        // Sıra (telefonda tek sütun): iki hafta yan yana › özet kartları › gidiş › konuşurken › okuma rehberi › öneri.
+        parca(function () { sl.appendChild(yanYanaKart(L, o)); });
+        parca(function () { sl.appendChild(ozetBolumu(c, L, o)); });
+        parca(function () { if (L.length > 1) sg.appendChild(gidisKart(L)); sg.appendChild(sohbetKart(son, kacGunOnce(son) >= 7, true)); });
+        parca(function () { sg.appendChild(rehberKart()); sg.appendChild(oneriKart(c)); });
+        return [el('div', { class: 'izgara iki vl-ana' }, sl, sg)];
       };
     }
-    var ak = adimKart(); if (ak) kok.appendChild(ak);   // “Son özet”in hemen altında tek kart (P20)
-    // Yedek ve iPhone uyarı kartları “Son özet”in altında durur (ilk bakışı kart karşılar).
-    var kk = veliKayitKartlari(); if (kk) kok.appendChild(kk);
-    if (!ornek) kok.appendChild(ozetEkleKart());
-    kok.appendChild(daha(ikincil));
+    var ak = adimKart(); if (ak) sag.appendChild(ak);
+    if (!ornek) sol.appendChild(ozetEkleKart());
+    if (L.length > 1) kok.appendChild(oncekiHaftalar(L));
+    if (ikincil) kok.appendChild(daha(ikincil));
+    if (!ornek) kok.appendChild(el('div', { class: 'dugmeler vl-kaldir' }, ui.dugme('Bu çocuğu kaldır', { tur: 'sade', simge: 'arsiv', etiket: cocukAd(c) + ' kartını listeden kaldır; kayıt silinmez', tikla: function () { arsivle(c); } })));
     return kok;
   }
-  /* Yedek ve ekran kilidi Ayarlar'da durur; “Daha”da yalnız yolu gösterilir. */
+  /* “Bu hafta sorabileceğiniz”: tek satır; “Başka soru” aynı havuzdan (sohbetSorulari) sıradakini gösterir. Bütün liste Ayrıntılar'daki “Çocuğunuzla konuşurken” kartındadır. */
+  function soruKart(son) {
+    var o = kacGunOnce(son) >= 7 ? { v: 1, tip: 'ozet', hb: T.haftaBasi(), ut: new Date().toISOString() } : son, S = sohbetSorulari(o);
+    var soz = el('p', { class: 'vl-soru', role: 'status' }, '“' + S[soruSira % S.length] + '”');
+    return el('section', { class: 'kart vl-soru-kart', 'aria-label': 'Bu hafta sorabileceğiniz' }, ui.baslik('konus', 'Bu hafta sorabileceğiniz'), soz,
+      el('div', { class: 'dugmeler' }, ui.dugme('Başka soru', { tur: 'sade', simge: 'tekrar', tikla: function () { soruSira++; soz.textContent = '“' + S[soruSira % S.length] + '”'; } })));
+  }
+  /* Önceki haftalar: kapalı liste. Haftaya dokununca “Ayrıntılar” o haftayla açılır. */
+  function oncekiHaftalar(L) {
+    var d = ui.akordeon('Önceki haftalar', el('div', { class: 'liste' }, L.slice(0, -1).reverse().slice(0, 26).map(function (o) {
+      return el('button', { type: 'button', class: 'satir', onclick: function () { gosterilen = o.ut; acik.daha = true; odakIste = '[data-vl-hafta]'; odakKaydir = true; ciz(); } },
+        el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, OC.haftaAd(o.hb) + ' haftası'), el('span', { class: 'satir-alt' }, durumSatiri(o))), ui.simge('oksag', { boyut: 20 }));
+    })));
+    d.classList.add('vl-onceki');
+    return d;
+  }
+  /* Listeden kaldırma: kart ve özetleri silinmez, arşive iner (veli_ek `arsiv`); Ayarlar › Çocuk kartları'ndan geri alınır. Kalıcı silme yalnız Ayarlar'dadır. */
+  function arsivle(c) {
+    ui.onayla({ siz: true, baslik: cocukAd(c) + ' listeden kaldırılsın mı?', metin: 'Kart ve özetleri silinmez; arşivde durur. Ayarlar’daki “Çocuk kartları”ndan geri alabilirsiniz.', evet: 'Listeden kaldır', hayir: 'Vazgeç' }).then(function (evet) {
+      if (!evet) return;
+      ekDegistir(function (e) { if (!Array.isArray(e.arsiv)) e.arsiv = []; if (!e.arsiv.some(function (x) { return x && x.id === c.kimlik; })) e.arsiv.push({ id: c.kimlik, g: T.bugun() }); }).then(function (t) {
+        if (t === false) { ui.bildir('Kaldırılamadı; kayıt değişmedi.', { tur: 'uyari' }); return; }
+        gosterilen = null; oneriSonuc = null; basaCiz();
+        ui.bildir(cocukAd(c) + ' listeden kaldırıldı; kayıtları arşivde.', { geriAl: geri(function () { arsivCikar(c.kimlik).then(function () { ciz(); }); }) });
+      });
+    });
+  }
+  /* Yedek ve ekran kilidi Ayarlar'da durur; “Ayrıntılar”da yalnız yolu gösterilir. */
   function ayarYoluKart() {
     return el('section', { class: 'kart sakin' }, ui.baslik('indir', 'Yedek ve ekran kilidi'),
       el('p', { class: 'ikincil' }, 'Kayıtlar yalnız bu cihazda durur. Yedek almak ve ekran kilidi koymak için Ayarlar’ı açın.'),
@@ -1117,12 +1176,12 @@
 
   /* ---------- ayarlar ---------- */
   function cocukKaldir(c) {
-    ui.onayla({ siz: true, baslik: cocukAd(c) + ' listeden kaldırılsın mı?', metin: (ozetleri(c).length ? 'Bu cihazda saklanan ' + ozetleri(c).length + ' haftalık özet silinir.' : 'Kart silinir.') + ' Çocuğunuzun kendi kayıtlarına dokunulmaz.', evet: 'Kaldır', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
+    ui.onayla({ siz: true, baslik: cocukAd(c) + ' kartı silinsin mi?', metin: (ozetleri(c).length ? 'Bu cihazda saklanan ' + ozetleri(c).length + ' haftalık özet silinir.' : 'Kart silinir.') + ' Çocuğunuzun kendi kayıtlarına dokunulmaz.', evet: 'Sil', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
       if (!evet) return;
       var sira = cocuklar().indexOf(c);
       degistir('veli_ogrenciler', function (L) { var i = L.indexOf(c); if (i >= 0) L.splice(i, 1); }).then(function () {
         ciz();
-        ui.bildir(cocukAd(c) + ' listeden kaldırıldı.', { geriAl: geri(function () {
+        ui.bildir(cocukAd(c) + ' kartı silindi.', { geriAl: geri(function () {
           degistir('veli_ogrenciler', function (L) { L.splice(Math.max(0, Math.min(sira, L.length)), 0, c); }).then(ciz);
         }) });
       });
@@ -1171,11 +1230,11 @@
     V.ic('veliSonYedek', T.bugun());
     if (KK && KK.yedeklendi) KK.yedeklendi();
     ui.bildir('Yedek dosyası indirildi. İçinde çocuk özetleri var; güvenli bir yerde saklayın.');
-    if (rota() === 'ayarlar') ciz();
+    if (masa.aktif() === 'ayarlar' || masa.aktif() === 'bugun') ciz();
   }
   /* Yedekten yalnız veli kayıtları alınır ve var olanlarla birleştirilir (aynı cihazı kullanan öğrencinin kayıtlarına dokunulmaz). */
   /* Kayıt güvencesi: iPhone uyarısı (kayitkoru.js) ve 30 günde bir sakin yedek hatırlatması. İlk özet kaydedilmeden ikisi de çıkmaz. */
-  function veliKayitVar() { return cocuklar().some(function (c) { return ozetleri(c).length > 0; }) || (!ornek && adimVar()); }
+  function veliKayitVar() { return cocuklar().some(function (c) { return ozetleri(c).length > 0; }) || (!ornek && kendiKayit()); }
   function veliKayitKartlari() {
     if (ornek || !veliKayitVar()) return null;
     var bugun = T.bugun(), kutu = el('div', { class: 'yigin' });
@@ -1204,6 +1263,31 @@
     L.sort(function (x, y) { return String(x.zaman) < String(y.zaman) ? -1 : 1; });
     a.oneriler = L.slice(-30);
   }
+  /* Yedekteki kişisel bölümler (Kendim için, Defterim, tarihler, haftalık bakış, evin düzeni). Temizlik ve birleştirme her modülün kendisindedir: id ile birleşir, cihazdaki ezilmez. */
+  function kendiOzet(gek) {
+    if (!gek || typeof gek !== 'object') return '';
+    var a = K && K.temiz ? K.temiz(gek.kendim) : null, b = EV ? EV.temiz(gek) : null, c = N && N.temiz ? N.temiz(gek) : null;
+    return a || b || c ? 'kendi kayıtlarınız (yollar, defter, evin düzeni)' : '';
+  }
+  function kendiBirlestir(gek, oncekiKart) {
+    var r = { tamam: true, sozler: [] };
+    if (!gek || typeof gek !== 'object') return Promise.resolve(r);
+    function al(x) { if (x && x.tamam === false) r.tamam = false; return x && x.tamam !== false ? x : {}; }
+    return Promise.resolve(K && K.birlestir && gek.kendim ? K.birlestir(gek.kendim) : null).then(function (x) {
+      x = al(x);
+      if (x.yol) r.sozler.push(x.yol + ' yol'); if (x.kayit) r.sozler.push(x.kayit + ' günün kaydı'); if (x.satir) r.sozler.push(x.satir + ' defter satırı'); if (x.not) r.sozler.push(x.not + ' not'); if (x.okuma) r.sozler.push(x.okuma + ' saklanan okuma');
+      if (x.sigmayan) r.tamam = false;
+      return N && N.birlestir ? N.birlestir(gek) : null;
+    }).then(function (x) {
+      x = al(x); if (x.tarih) r.sozler.push(x.tarih + ' tarih'); if (x.hafta) r.sozler.push(x.hafta + ' haftalık bakış'); if (x.sigmayan) r.tamam = false;
+      return EV ? EV.birlestir(gek) : null;
+    }).then(function (x) {
+      x = al(x); if (x.satir || x.hafta) r.sozler.push('evin düzeni');
+      // Arşiv işareti yalnız yedekle YENİ gelen kart için alınır: cihazda görünen kart gizlenmez.
+      var A = (Array.isArray(gek.arsiv) ? gek.arsiv.slice(0, 50) : []).filter(function (y) { return y && typeof y.id === 'string' && D_KIMLIK.test(y.id) && !oncekiKart.some(function (c) { return c && c.kimlik === y.id; }) && cocuklar().some(function (c) { return c.kimlik === y.id; }); });
+      return A.length ? ekDegistir(function (e) { if (!Array.isArray(e.arsiv)) e.arsiv = []; A.forEach(function (y) { if (!e.arsiv.some(function (z) { return z && z.id === y.id; })) e.arsiv.push({ id: y.id, g: T.gecerli(y.g) ? y.g : T.bugun() }); }); }) : null;
+    }).then(function () { return r; }, function () { r.tamam = false; return r; });
+  }
   function yedekYukle() {
     ui.dosyaSec({ kabul: '.json,.txt,application/json,text/plain' }).then(function (d) {   // .txt: paylaşma penceresi .json'u kabul etmeyen tarayıcıda yedek bu adla verilir (ortakrol.js dosyaVer)
       if (!d) return;
@@ -1211,8 +1295,8 @@
       if (typeof d.metin !== 'string' || d.metin.length > 20000000) { ui.bildir('Bu dosya çok büyük; bir veli yedeği olmayabilir.', { tur: 'uyari', sure: 0 }); return; }
       try { n = JSON.parse(d.metin); } catch (e) { n = null; }
       if (n && n.veri && typeof n.veri === 'object' && !n.veri.veli_ogrenciler && !n.veri.veli_ek) {   // başka rolün yedeği: anlaşılır söylenir, hiçbir şey alınmaz
-        if (Array.isArray(n.veri.ogr_siniflar)) { ui.bildir('Bu bir öğretmen yedeği. Öğretmen ekranından yüklenir; veli sayfasına yüklenmez.', { tur: 'uyari', sure: 0 }); return; }
-        if (n.veri.notlar || n.veri.gunler || n.veri.testler || n.veri.konular || n.veri.profil) { ui.bildir('Bu bir öğrenci masası yedeği. Öğrenci masasındaki Ayarlar’dan yüklenir; veli sayfasına yüklenmez.', { tur: 'uyari', sure: 0 }); return; }
+        if (Array.isArray(n.veri.ogr_siniflar)) { ui.bildir('Bu bir öğretmen yedeği. Öğretmen masasından yüklenir; veli masasına yüklenmez.', { tur: 'uyari', sure: 0 }); return; }
+        if (n.veri.notlar || n.veri.gunler || n.veri.testler || n.veri.konular || n.veri.profil) { ui.bildir('Bu bir öğrenci masası yedeği. Öğrenci masasındaki Ayarlar’dan yüklenir; veli masasına yüklenmez.', { tur: 'uyari', sure: 0 }); return; }
       }
       try { if (!n) throw new Error('x'); V.dogrula(n); } catch (e) { ui.bildir((e && e.message && /yedek/i.test(e.message)) ? e.message : 'Bu dosya okunamadı; Masadayım yedeği olmayabilir.', { tur: 'uyari', sure: 0 }); return; }
       if (!n.veri || typeof n.veri !== 'object') { ui.bildir('Bu dosyada yedek verisi yok.', { tur: 'uyari', sure: 0 }); return; }
@@ -1223,15 +1307,16 @@
       // Velinin kendi adımları (veli_ek): çocuk kartı olmayan yedekte de bulunabilir. Ortak cihaz sorusu cihaza özgüdür; yedekten geri konmaz.
       var gek = n.veri.veli_ek && typeof n.veri.veli_ek === 'object' && !Array.isArray(n.veri.veli_ek) ? n.veri.veli_ek[EK_KISI] : null;
       var gelenAdim = (gek && typeof gek === 'object' && Array.isArray(gek.adimlar) ? gek.adimlar.slice(-520) : []).map(adimTemiz).filter(Boolean), adimEk = 0;
-      if (!gecerliKart && !gelenAdim.length) {
-        ui.bildir(Array.isArray(n.veri.ogr_siniflar) ? 'Bu bir öğretmen yedeği. Öğretmen ekranından yüklenir; veli sayfasına yüklenmez.'
-          : (n.veri.notlar || n.veri.gunler || n.veri.testler || n.veri.konular) ? 'Bu bir öğrenci masası yedeği. Öğrenci masasındaki Ayarlar’dan yüklenir; veli sayfasına yüklenmez.'
+      var kendiSoz = kendiOzet(gek), kendiEk = [];      // Kendim için, Defterim, tarihler, evin düzeni: her modül kendi alanını temizler ve id ile birleştirir
+      if (!gecerliKart && !gelenAdim.length && !kendiSoz) {
+        ui.bildir(Array.isArray(n.veri.ogr_siniflar) ? 'Bu bir öğretmen yedeği. Öğretmen masasından yüklenir; veli masasına yüklenmez.'
+          : (n.veri.notlar || n.veri.gunler || n.veri.testler || n.veri.konular) ? 'Bu bir öğrenci masası yedeği. Öğrenci masasındaki Ayarlar’dan yüklenir; veli masasına yüklenmez.'
           : 'Bu yedekte veli kaydı (çocuk kartı) yok.', { tur: 'uyari', sure: 0 });
         return;
       }
       var tarihYazi = typeof n.tarih === 'string' && T.gecerli(T.yerelGun(n.tarih)) ? ' (' + T.trTarih(T.yerelGun(n.tarih), { yil: true }) + ' tarihli)' : '';
       return ui.onayla({ siz: true, baslik: 'Yedek geri yüklensin mi?', evet: 'Geri yükle', hayir: 'Vazgeç',
-        metin: 'Yedekte ' + [gecerliKart ? gecerliKart + ' çocuk kartı' : '', gelenAdim.length ? gelenAdim.length + ' haftanın adımı' : ''].filter(Boolean).join(' ve ') + ' var' + tarihYazi + '. Bu cihazdaki kayıtlarla birleştirilir; hiçbiri silinmez.' }).then(function (evet) {
+        metin: 'Yedekte ' + [gecerliKart ? gecerliKart + ' çocuk kartı' : '', gelenAdim.length ? gelenAdim.length + ' haftanın adımı' : '', kendiSoz].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' ve $1') + ' var' + tarihYazi + '. Bu cihazdaki kayıtlarla birleştirilir; hiçbiri silinmez.' }).then(function (evet) {
       if (!evet) return null;
       var gelenKart = null, oncekiKart = JSON.parse(JSON.stringify(V.al('veli_ogrenciler', []) || [])), oncekiAyar = JSON.parse(JSON.stringify(V.al('veli_ayar', {}) || {}));
       var oncekiEk = V.al('veli_ek', undefined); if (oncekiEk !== undefined) oncekiEk = JSON.parse(JSON.stringify(oncekiEk));
@@ -1251,7 +1336,12 @@
             try { o = P.dogrula(ham); } catch (e) { return; }
             if (o.tip !== 'ozet' || (o.k !== c.kimlik && eski.indexOf(o.k) < 0)) return;
             var r = ozetIsle(L, o, undefined, true);
-            if (r === 'yeni' || r === 'guncel') eklenen++;
+            if (r === 'yeni' || r === 'guncel' || (r === 'eski' && ozetIsle.onceki)) eklenen++;
+          });
+          (Array.isArray(c.onceki) ? c.onceki : []).forEach(function (ham) {      // aynı haftanın önceki hâlleri
+            var o, x = kartBul(L, c.kimlik);
+            try { o = P.dogrula(ham); } catch (e) { return; }
+            if (x && o.tip === 'ozet' && (o.k === c.kimlik || eski.indexOf(o.k) >= 0) && oncekiKoy(x, o)) eklenen++;
           });
           /* Yalnız bu çağrıda geçici açılmış boş kart atılır; bu cihazda zaten var olan kart (notlu, adı değişmiş, bekleyen, özetsiz bile) ASLA silinmez. */
           if (!yerelVardi) for (var bi = L.length - 1; bi >= 0; bi--) if (L[bi] && L[bi].kimlik === c.kimlik && L[bi].bekliyor !== true && !(L[bi].ozetler || []).length) L.splice(bi, 1);
@@ -1271,32 +1361,32 @@
       }, []).then(function (yazildi) {
         if (yazildi === false && V.kalici) return V.farkiKoy('veli_ogrenciler', gelenKart, oncekiKart.length ? oncekiKart : undefined).then(function () { yerYok = true; });
         swKur();
-        return V.degistir('veli_ayar', function (a) { ayarBirlestir(a, ga, hitap); }, {}).then(temaUygula).then(function () { return adimBirlestir(gelenAdim); }).then(function (k) { if (k < 0) { adimHata = true; k = 0; } adimEk = k; });
+        return V.degistir('veli_ayar', function (a) { ayarBirlestir(a, ga, hitap); }, {}).then(temaUygula).then(function () { return adimBirlestir(gelenAdim); }).then(function (k) { if (k < 0) { adimHata = true; k = 0; } adimEk = k; return kendiBirlestir(gek, oncekiKart); }).then(function (r) { if (!r.tamam) adimHata = true; kendiEk = r.sozler; });
       }).then(function () {
         ciz();
         if (yerYok) { ui.bildir('Yedek kaydedilemedi: cihazda yer kalmadı. Kayıtlarınız değişmedi; yedek dosyanızı silmeyin.', { tur: 'uyari', sure: 0 }); return; }
         // Adımlar yazılamadıysa “eklendi” denmez: veli eklendi sanıp yedek dosyasını silmesin.
-        if (!eklenen && !kart && !adimEk) { if (adimHata) ui.bildir('Yedekteki adımlar kaydedilemedi; yedek dosyanızı silmeyin.', { tur: 'uyari', sure: 0 }); else ui.bildir('Yedekte bu cihazda olmayan veli kaydı bulunamadı.'); return; }
+        if (!eklenen && !kart && !adimEk && !kendiEk.length) { if (adimHata) ui.bildir('Yedekteki kendi kayıtlarınız saklanamadı; yedek dosyanızı silmeyin.', { tur: 'uyari', sure: 0 }); else ui.bildir('Yedekte bu cihazda olmayan veli kaydı bulunamadı.'); return; }
         var sonraKart = gelenKart, sonraAyar = JSON.parse(JSON.stringify(V.al('veli_ayar', {}) || {}));
         var sonraEk = V.al('veli_ek', undefined); if (sonraEk !== undefined) sonraEk = JSON.parse(JSON.stringify(sonraEk));
-        ui.bildir('Yedekten ' + [eklenen ? eklenen + ' haftalık özet' : '', kart ? kart + ' çocuk kartı' : '', adimEk ? adimEk + ' haftanın adımı' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' ve $1') + ' eklendi.' + (adimHata ? ' Adımlar kaydedilemedi; yedek dosyanızı silmeyin.' : ''), { sure: 0, tur: adimHata ? 'uyari' : undefined, geriAl: geri(function () {
+        ui.bildir('Yedekten ' + [eklenen ? eklenen + ' haftalık özet' : '', kart ? kart + ' çocuk kartı' : '', adimEk ? adimEk + ' haftanın adımı' : ''].concat(kendiEk).filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' ve $1') + ' eklendi.' + (adimHata ? ' Kendi kayıtlarınızın bir bölümü saklanamadı; yedek dosyanızı silmeyin.' : ''), { sure: 0, tur: adimHata ? 'uyari' : undefined, geriAl: geri(function () {
           V.degistir('veli_ogrenciler', function (L) { return V.farkiCikar(L, sonraKart, oncekiKart); }, []).then(function () { return V.degistir('veli_ayar', function (a) { return V.farkiCikar(a, sonraAyar, oncekiAyar); }, {}); }).then(function () {
             var simdiEk = V.al('veli_ek', undefined);   // yedeğin eklediği adımlar çıkar; sonradan seçilen ya da işaretlenen adım durur
-            return adimEk && simdiEk !== undefined ? V.koy('veli_ek', V.farkiCikar(simdiEk, sonraEk, oncekiEk)) : null;
+            return (adimEk || kendiEk.length) && simdiEk !== undefined ? V.koy('veli_ek', V.farkiCikar(simdiEk, sonraEk, oncekiEk)) : null;
           }).then(function () { temaUygula(); ciz(); ui.bildir('Yedekten gelenler çıkarıldı; sonradan yaptıklarınız duruyor.'); });
         }) });
       });
       });
     }, function (e) { ui.bildir(e && /büyük/i.test(e.message || '') ? 'Bu dosya çok büyük (en çok 20 MB); bir veli yedeği olamaz.' : 'Dosya okunamadı. Yedek dosyasını yeniden seçin.', { tur: 'uyari' }); });
   }
-  function tumunuSil() { ['veliSonYedek', 'veliIlkOzet', 'veliYedekErtele'].forEach(function (k) { V.ic(k, null); });   // eski yedek tarihi yeni kayıtları yedekli göstermesin
+  function tumunuSil() { ['veliSonYedek', 'veliIlkOzet', 'veliYedekErtele'].forEach(function (k) { V.ic(k, null); }); if (K && K.sifirla) K.sifirla();   // eski yedek tarihi yeni kayıtları yedekli göstermesin
     return Promise.all([V.koy('veli_ogrenciler', undefined), V.koy('veli_ayar', undefined), V.koy('veli_ek', undefined)]); }
   function hepsiniSil() {
-    ui.onayla({ siz: true, baslik: 'Bütün veli kayıtları silinsin mi?', metin: 'Bu cihazdaki bütün çocuk kartları, kayıtlı özetler, hazırladığınız öneriler, kendi adımlarınız ve veli ayarları silinir. Bu işlem geri alınamaz; önce yedek indirebilirsiniz.', evet: 'Hepsini sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (evet) {
+    ui.onayla({ siz: true, baslik: 'Bütün veli kayıtları silinsin mi?', metin: 'Bu cihazdaki bütün çocuk kartları, kayıtlı özetler, hazırladığınız öneriler, kendi yollarınız ve adımlarınız, defteriniz, evin düzeni ve veli ayarları silinir. Bu işlem geri alınamaz; önce yedek indirebilirsiniz.', evet: 'Hepsini sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (evet) {
       if (!evet) return;
       gelen = null; gelenHata = null; gosterilen = null; oneriSonuc = null;
       tumunuSil().then(function () {
-        temaUygula(); adresTemizle('#/'); ciz(); window.scrollTo(0, 0); ui.bildir('Veli kayıtları silindi.');
+        temaUygula(); basaDon(); ui.bildir('Veli kayıtları silindi.');
       });
     });
   }
@@ -1304,24 +1394,25 @@
     var a = ayar(), L = cocuklar();
     var sol = el('div', { class: 'yigin genis' }), sag = el('div', { class: 'yigin genis' });
     var cocukKart = el('section', { class: 'kart' }, ui.baslik('kisi', 'Çocuk kartları'));
-    if (!L.length) { cocukKart.appendChild(el('p', 'Henüz çocuk kartı yok.')); cocukKart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Çocuk kartı oluştur', { tur: 'ikinci', simge: 'arti', tikla: function () { cocukFormu(null); } }))); }
+    if (!L.length) { cocukKart.appendChild(el('p', 'Henüz çocuk kartı yok.')); cocukKart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Çocuk ekle', { tur: 'ikinci', simge: 'arti', tikla: function () { cocukFormu(null); } }))); }
     else cocukKart.appendChild(el('div', { class: 'liste' }, L.map(function (c) {
       var n = ozetleri(c).length;
       return el('div', { class: 'satir vl-cocuk-satir' },
         el('span', { class: 'satir-simge' }, ui.simge('kisi')),
-        el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, cocukAd(c)), el('span', { class: 'satir-alt' }, (n ? n + ' haftalık özet kayıtlı' : 'özet bekleniyor') + (programAd(c.program) ? ' · ' + programAd(c.program) : '') + (c.etiket && c.takmaAd ? ' · takma adı: ' + c.takmaAd : ''))),
+        el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, cocukAd(c)), el('span', { class: 'satir-alt' }, (n ? n + ' haftalık özet kayıtlı' : 'özet bekleniyor') + (programAd(c.program) ? ' · ' + programAd(c.program) : '') + (c.etiket && c.takmaAd ? ' · takma adı: ' + c.takmaAd : '') + (arsivde(c) ? ' · arşivde' : ''))),
         el('span', { class: 'dugmeler' },
           ui.dugme(bekliyorMu(c) ? 'Düzenle' : 'Adı düzenle', { tur: 'sade', simge: 'kalem', etiket: cocukAd(c) + ' kartını düzenle', tikla: function () { if (bekliyorMu(c)) cocukFormu(c); else adDuzenle(c); } }),
-          ui.dugme('Kaldır', { tur: 'sade', simge: 'cop', etiket: cocukAd(c) + ' kaydını kaldır', tikla: function () { cocukKaldir(c); } })));
+          arsivde(c) ? ui.dugme('Listeye geri al', { tur: 'sade', simge: 'arsiv', etiket: cocukAd(c) + ' kartını listeye geri al', tikla: function () { arsivCikar(c.kimlik).then(function () { ciz(); ui.bildir(cocukAd(c) + ' yeniden listede.'); }); } }) : null,
+          ui.dugme('Sil', { tur: 'sade', simge: 'cop', etiket: cocukAd(c) + ' kartını ve özetlerini sil', tikla: function () { cocukKaldir(c); } })));
     })));
     if (L.length) cocukKart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Çocuk ekle', { tur: 'ikinci', simge: 'arti', tikla: function () { cocukFormu(null); } })));
-    if (L.length) cocukKart.appendChild(ui.neden(null, 'Kaldırmak yalnız bu cihazdaki özetleri siler. Çocuğunuz daha önce gönderdiği özetlerin silinmesini isterse bu düğmeyi kullanabilirsiniz.', { ad: '“Kaldır” ne yapar?' }));
+    if (L.length) cocukKart.appendChild(ui.neden(null, 'Yalnız bu cihazdaki kartı ve özetleri siler. Çocuğunuz daha önce gönderdiği özetlerin silinmesini isterse bu düğmeyi kullanabilirsiniz. Yalnız listeden çıkarmak için “Çocuğum”daki “Bu çocuğu kaldır” yeterlidir; kayıt silinmez.', { ad: '“Sil” ne yapar?' }));
     sol.appendChild(cocukKart);
     var kalici = el('p', { class: 'ikincil', role: 'status' });
     if (CM.kayitKoru) CM.kayitKoru.kaliciYazi(true).then(function (t) { kalici.textContent = t; });
     var hitapGirdi = ui.girdi({ en: 30, deger: a.hitap || '', yer: 'ör. Anne', autocomplete: 'off' });
     sol.appendChild(el('section', { class: 'kart' }, ui.baslik('kalp', 'Hitap'),
-      alanSatir('Size nasıl hitap edelim?', hitapGirdi, 'Sayfanın başında “Merhaba, …” diye görünür. Boş bırakabilirsiniz.',
+      alanSatir('Size nasıl hitap edelim?', hitapGirdi, 'Bugün ekranında “İyi akşamlar, …” diye görünür. Boş bırakabilirsiniz.',
         ui.dugme('Kaydet', { tur: 'ikinci', tikla: function () { ayarKoy('hitap', kirp(hitapGirdi.value, 30)).then(function () { ui.bildir('Kaydedildi.'); }); } }))));
     sol.appendChild(el('section', { class: 'kart' }, ui.baslik('gunes', 'Görünüm'),
       ui.alan('Tema', ui.cipSecim({ etiket: 'Tema', secili: a.tema || V.hizli.al('tema', 'oto'),
@@ -1330,20 +1421,19 @@
       ui.renkSecim && V.renkAl ? el('div', { class: 'alan' },
         el('span', { class: 'alan-etiket' }, 'Renk'),
         ui.renkSecim({ etiket: 'Renk', secili: a.renk || V.renkAl(), degisti: function (v) { if (v) ayarKoy('renk', v).then(temaUygula); } }),
-        el('span', { class: 'alan-ipucu' }, 'Tema ve renk yalnız veli sayfasını değiştirir.')) : null));
+        el('span', { class: 'alan-ipucu' }, 'Tema ve renk yalnız veli masasını değiştirir.')) : null));
     sag.appendChild(el('section', { class: 'kart' }, ui.baslik('indir', 'Yedek'),
-      el('p', 'Kartlar ve kayıtlı özetler yalnız bu cihazda durur; kaybolmasın diye yedek indirebilirsiniz.'),
+      el('p', 'Çocuk kartları, özetler ve kendi yazdıklarınız yalnız bu cihazda durur; kaybolmasın diye yedek indirebilirsiniz.'),
       el('p', { class: 'ikincil' }, V.ic('veliSonYedek') && T.gecerli(V.ic('veliSonYedek')) ? 'Bu cihazda son yedek: ' + T.trTarih(V.ic('veliSonYedek'), { yil: true }) + '.' : 'Bu cihazda henüz yedek alınmadı.'),
       kalici,
       el('div', { class: 'dugmeler' }, ui.dugme('Yedek dosyası indir', { tur: 'ikinci', simge: 'indir', tikla: yedekIndir }), ui.dugme('Yedekten geri yükle', { tur: 'sade', simge: 'yukle', tikla: yedekYukle })),
-      ui.neden(null, 'Yedek dosyası yalnız veli kayıtlarını içerir (çocuk kartları, kayıtlı özetler, kendi adımlarınız ve ayarlarınız); şifreli değildir. Geri yüklerken var olanlarla birleştirilir; aynı tarayıcıyı kullanan çocuğunuzun kayıtlarına dokunulmaz.', { ad: 'Yedekte ne var?' })));
+      ui.neden(null, 'Yedek dosyası yalnız veli kayıtlarını içerir (çocuk kartları, kayıtlı özetler, kendi yollarınız, defteriniz, evin düzeni ve ayarlarınız); şifreli değildir. Geri yüklerken var olanlarla birleştirilir; aynı tarayıcıyı kullanan çocuğunuzun kayıtlarına dokunulmaz.', { ad: 'Yedekte ne var?' })));
     if (kilit) sag.appendChild(kilit.kart(function () { ciz(); }));
     sag.appendChild(el('section', { class: 'kart' }, ui.baslik('cop', 'Kayıtları sil'),
       el('p', 'Bu cihazdaki bütün veli kayıtlarını siler; çocuğunuzun kendi kayıtlarına dokunulmaz.'),
       el('div', { class: 'dugmeler' }, ui.dugme('Bütün veli kayıtlarını sil', { tur: 'tehlike', simge: 'cop', tikla: hepsiniSil }))));
     sag.appendChild(gizlilikKart());
     return el('div', { class: 'yigin genis' },
-      el('div', { class: 'vl-geri' }, el('a', { class: 'dugme sade', href: '#/' }, ui.simge('oksol', { boyut: 20 }), 'Veli sayfasına dön')),
       CM.acilir.cubuk(function () { return kap; }),
       ui.sutunlu([].slice.call(sol.children).concat([].slice.call(sag.children)).map(ayarKart)));
   }
@@ -1354,7 +1444,7 @@
       'Çocuk kartları': ['cocuk', L.length ? L.length + ' çocuk' : 'Henüz kart yok'],
       'Hitap': ['hitap', function () { return ayar().hitap || 'Yazılmadı'; }],
       'Görünüm': ['gorunum', 'Tema ve renk'],
-      'Yedek': ['yedek', { metin: 'Son yedek: ' + (gecerli ? T.goreli(son) : 'henüz yok'), uyari: L.length > 0 && (!gecerli || T.gunFark(T.bugun(), son) >= 30) }],
+      'Yedek': ['yedek', { metin: 'Son yedek: ' + (gecerli ? T.goreli(son) : 'henüz yok'), uyari: (L.length > 0 || kendiKayit()) && (!gecerli || T.gunFark(T.bugun(), son) >= 30) }],
       'Ekran kilidi': ['kilit', V.kisi && V.kisi.veliKilit && V.kisi.veliKilit.var() ? 'Açık' : 'Kapalı'],
       'Kayıtları sil': ['sil', 'Yalnız bu cihazdaki veli kayıtları'],
       'Gizlilik': ['gizlilik', 'Kayıtlar yalnız bu cihazda']
@@ -1362,154 +1452,261 @@
     return CM.acilir.kart(kart, { ekran: 'veliayar', kod: O[0], ilk: i === 0, ozet: O[1] });
   }
 
-  /* ---------- sayfa ---------- */
-  function rota() { var h = window.location.hash || ''; return /^#\/ayarlar/.test(h) ? 'ayarlar' : /^#\/ornek/.test(h) ? 'ornek' : 'ana'; }
+  /* ---------- masa: yönlendirme kabukta (js/cekirdek/rolmasa.js), çizim burada ---------- */
+  function parca(fn) { if (masa) masa.parca(fn); else fn(); }
+  function odakAl() { var o = { sec: odakIste, kaydir: odakKaydir }; odakIste = null; odakKaydir = false; return o; }
+  function ciz() { var o = odakAl(); if (masa) masa.yenile(o.sec, { kaydir: o.kaydir }); }
+  function basaCiz() { var o = odakAl(); if (masa) masa.yenile(o.sec, { kaydir: o.kaydir, basa: true }); }
+  /* Kayıtlar silindi: hangi ekrandaysak Bugün'e dönülür (adres ve ekran birlikte değişir). */
+  function basaDon() { if (!masa) return; if (masa.aktif() === 'bugun' || !masa.aktif()) { adresTemizle('#/'); basaCiz(); } else masa.git('bugun'); }
+  /* Açılan özet (ya da bağlantı hatası) Bugün'ün en üstünde görünür. */
+  function bugunAc() { masa.odak('[data-vl-odak]'); masa.git('bugun'); }
+  function rota() { var a = masa ? masa.aktif() : null; return ornek ? 'ornek' : a === 'ayarlar' ? 'ayarlar' : 'ana'; }
+  function cocukSozu() { return gorunen().length > 1 ? 'Çocuklarım' : 'Çocuğum'; }
+
+  /* ---------- Bugün ----------
+     Sıra (araştırma A1): kayıt satırı › Çocuğum › Kendim için › defter satırı › (yalnız Pazar) Bu haftanız hazır; ardından yaklaşan tarihler ve bir kısa okuma.
+     Hiçbir metin günlük dönüş istemez; gün sayısı, seri, uyarı rengi yoktur. */
+  function selamKart(ilk) {
+    if (ilk) return el('div', { class: 'b-selam' }, el('h2', 'Hoş geldiniz'), el('p', 'Burada iki şey yaparsınız.'));
+    var s = new Date().getHours(), ad = kirp(ayar().hitap, 30);
+    var m = s >= 5 && s < 11 ? 'Günaydın' : s >= 11 && s < 18 ? 'İyi günler' : s >= 18 && s < 23 ? 'İyi akşamlar' : 'İyi geceler';
+    return el('div', { class: 'b-selam' }, el('h2', m + (ad ? ', ' + ad : '')), el('p', T.trTarih(T.bugun(), { yil: true, gun: true })));
+  }
+  function kayitSatiri() {
+    if (ornek || !veliKayitVar()) return null;
+    var son = V.ic('veliSonYedek'), gecerli = typeof son === 'string' && T.gecerli(son), kac = gecerli ? T.gunFark(T.bugun(), son) : null;
+    return el('div', { class: 'b-kayit', role: 'group', 'aria-label': 'Kayıtlarınızın durumu' },
+      el('p', { class: 'ikincil' }, 'Kayıtlar bu cihazda. ' + (!gecerli ? 'Henüz yedek yok.' : kac <= 0 ? 'Son yedek bugün alındı.' : kac === 1 ? 'Son yedek dün alındı.' : 'Son yedek ' + kac + ' gün önce.')),
+      !gecerli || kac >= 30 ? ui.dugme('Yedek al', { tur: 'sade', simge: 'indir', tikla: yedekIndir }) : null);
+  }
+  /* Görünüm seçimleri (kayıt değildir; yedeğe ve eşitlemeye girmez): localStorage cm2_acikkart → veli.{masa, basla} */
+  function gorunumAl(k) { var o = null; try { o = JSON.parse(window.localStorage.getItem('cm2_acikkart') || '{}'); } catch (e) { o = null; } return o && o.veli && typeof o.veli === 'object' ? o.veli[k] : undefined; }
+  function gorunumKoy(k, v) {
+    var o = null;
+    try { o = JSON.parse(window.localStorage.getItem('cm2_acikkart') || '{}'); } catch (e) { o = null; }
+    if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
+    if (!o.veli || typeof o.veli !== 'object' || Array.isArray(o.veli)) o.veli = {};
+    o.veli[k] = v;
+    try { window.localStorage.setItem('cm2_acikkart', JSON.stringify(o)); } catch (e) { /* saklanamazsa yalnız bu açılışta geçerlidir */ }
+  }
+  /* Hiç kayıt yokken iki kutu. “Şimdilik geç” yalnız bir görünüm seçimidir. */
+  var gecildi = false;
+  function ilkMi() { return !ornek && !gecildi && !cocuklar().length && !kendiKayit() && gorunumAl('basla') !== 1; }
+  function ilkKutular() {
+    function kutu(no, sim, baslik, metin, dugmeler) {
+      return el('section', { class: 'kart vl-ilk-kutu', 'aria-label': baslik }, el('div', { class: 'vl-ilk-ust' }, el('span', { class: 'daha-simge' }, ui.simge(sim, { boyut: 26 })), el('h3', no + '. ' + baslik)), el('p', metin), el('div', { class: 'dugmeler' }, dugmeler));
+    }
+    return el('section', { class: 'vl-ilk', 'aria-label': 'Hoş geldiniz' },
+      el('div', { class: 'vl-ilk-iki' },
+        kutu(1, 'kisi', 'Çocuğunuz', 'Çocuğunuzun size gönderdiği haftalık özeti okursunuz.', [ui.dugme('Çocuk ekle', { tur: 'ana', simge: 'arti', tikla: function () { cocukFormu(null); } }), el('a', { class: 'dugme sade', href: '#/cocugum' }, 'Özet bağlantım var')]),
+        K ? kutu(2, 'filiz', 'Kendiniz', 'Kendiniz için küçük adımlar atarsınız.', [ui.dugme('Bir yol seç', { tur: 'ana', simge: 'filiz', tikla: function () { masa.git('kendim', 'yeni'); } })]) : null),
+      el('p', { class: 'ikincil' }, 'Çocuğunuz ne göstereceğini kendisi seçer.'),
+      el('div', { class: 'dugmeler' },
+        el('a', { class: 'dugme ikinci', href: '#/ornek' }, ui.simge('goz', { boyut: 20 }), 'Örneğe bak'),
+        ui.dugme('Yedekten geri yükle', { tur: 'sade', simge: 'yukle', tikla: yedekYukle }),
+        ui.dugme('Şimdilik geç', { tur: 'sade', tikla: function () { gecildi = true; gorunumKoy('basla', 1); basaCiz(); } })),
+      guvenSatiri());
+  }
+  function cocukKartiBugun() {
+    var L = gorunen(), kart = el('section', { class: 'kart vb-cocuk', 'aria-label': cocukSozu() }, ui.baslik('kisi', cocukSozu()));
+    if (!L.length) {
+      kart.appendChild(el('p', 'Henüz özet yok. Çocuğunuz masasından “Paylaş › Velime”ye dokununca özeti burada görünür.'));
+      kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Çocuk ekle', { tur: 'ikinci', simge: 'arti', tikla: function () { cocukFormu(null); } }), el('a', { class: 'dugme sade', href: masa.adres('cocugum') }, 'Özet bağlantım var')));
+      return kart;
+    }
+    kart.appendChild(el('div', { class: 'liste' }, L.map(function (c) {
+      var O_ = ozetleri(c), son = O_[O_.length - 1], gun = son ? OC.utGun(son) : null, istek = !!son && !!istekSatiri(son), yeni = !!son && son.hb === T.haftaBasi();
+      return el('button', { type: 'button', class: 'satir vb-cocuk-satir', onclick: function () { gosterilen = null; oneriSonuc = null; ayarKoy('secili', c.kimlik).then(function () { masa.git('cocugum'); }); } },
+        el('span', { class: 'satir-govde' },
+          el('span', { class: 'satir-baslik' }, cocukAd(c), yeni ? [' ', ui.rozet('bu hafta')] : null),
+          el('span', { class: 'satir-alt' }, !son ? 'Henüz özet yok' : (T.gecerli(gun) ? T.trTarih(gun) + ' tarihli özet · ' : '') + durumSatiri(son)),
+          istek ? el('span', { class: 'vb-istek' }, 'Sizden bir isteği var.') : null),
+        ui.simge('oksag', { boyut: 20 }));
+    })));
+    if (!ornek) kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Özet ekle', { tur: 'sade', simge: 'baglanti', tikla: function () { masa.odak('.vl-ekle .dugme.ana', { kaydir: true }); masa.git('cocugum'); } })));
+    return kart;
+  }
+  function pazarKarti() {
+    if (!K || new Date().getDay() !== 0 || (!ornek && !veliKayitVar())) return null;
+    return el('section', { class: 'kart vurgu vb-pazar', 'aria-label': 'Bu haftam' }, ui.baslik('grafik', 'Bu haftanız hazır.'),
+      el('div', { class: 'dugmeler' }, ui.dugme('Bak', { tur: 'ana', etiket: 'Bu haftama bak', tikla: function () { masa.git('haftam'); } })));
+  }
+  /* Görünen çocukların sınav kodları (aynı sınav bir kez): Takvim ve “Yaklaşan” bunların resmî tarihlerini gösterir. */
+  function programKodlari() { var L = []; gorunen().forEach(function (c) { if (c.program && L.indexOf(c.program) < 0) L.push(c.program); }); return L; }
+  function yaklasanKart() {
+    var bugun = T.bugun(), L = N && N.yaklasan ? N.yaklasan(60).slice(0, 3) : [];
+    if (!L.length) return null;
+    return el('section', { class: 'kart vb-yaklasan', 'aria-label': 'Yaklaşan' }, ui.baslik('takvim', 'Yaklaşan'),
+      el('ul', { class: 'vb-tarihler' }, L.map(function (x) {
+        var kalan = T.gunFark(x.t < bugun ? bugun : x.t, bugun);
+        return el('li', el('b', x.ad), el('span', { class: 'ikincil' }, T.trTarih(x.t, { yil: true, gun: true }) + ' · ' + (kalan === 0 ? 'bugün' : kalan === 1 ? 'yarın' : kalan + ' gün var')));
+      })),
+      el('div', { class: 'dugmeler' }, el('a', { class: 'dugme sade', href: masa.adres('takvim') }, 'Takvimi aç')));
+  }
+  function gelenBolumu(kok) {
+    var g = gelenKart();
+    if (g) kok.appendChild(g);
+    if (!gelen || gelenHata) return;
+    // Kaydedilmeden önce de özet görülebilir: kaydet kartının altında aynı sade kart, ayrıntılar “Ayrıntılar”da (telefonda kapalı, bilgisayarda açık).
+    // Açılan özet bir haftadan eskiyse cümle ve özete göre soru seçilmez; kayıtlı daha yeni bir özet varsa kartın adı “Açılan özet” olur.
+    var gelenOzet = gelen.ozet, gKart = kartBul(cocuklar(), gelenOzet.k);
+    var yenisiVar = !!gKart && ozetleri(gKart).some(function (x) { return utMs(x) > utMs(gelenOzet); });
+    kok.appendChild(sonOzetKart(gelenOzet, { gelen: true, ilkKez: !gKart, baslik: yenisiVar ? 'Açılan özet' : 'Son özet' }));
+    kok.appendChild(daha(function () {
+      var kutu = el('div', { class: 'yigin genis' }), onizle = el('div', { class: 'vl-gelen-ozet' });
+      kutu.appendChild(onizle);
+      parca(function () { OC(onizle, gelenOzet, { kim: 'veli', ilkKez: !gKart }); });
+      parca(function () { kutu.appendChild(sohbetKart(gelenOzet, kacGunOnce(gelenOzet) >= 7, true)); });
+      return [kutu];
+    }, 'Ayrıntılar', 'gelen'));
+    if (!gelenAyni()) kok.appendChild(saklaCubugu());   // “zaten kayıtlı” özetin kendi düğmesi kartındadır
+  }
+  function bugunEkrani(k) {
+    var gVar = !ornek && (gelen || gelenHata);
+    document.body.classList.toggle('vl-okuyor', !!gVar && !!gelen && !gelenHata);      // açılan özetin altında da zor dönem rehberi durur (veli.css .vl-zor)
+    if (gVar) { var gk = el('div', { class: 'yigin genis vl-gelen-kap' }); gelenBolumu(gk); k.appendChild(gk); }
+    if (gVar && gelen && !gelenHata) return;      // özet okunurken başka kart yoktur; saklanınca ya da kapatılınca Bugün'ün tamamı döner
+    if (tasindiGoster && !ornek) k.appendChild(el('div', { class: 'vl-tasindi', role: 'status' }, el('p', 'Veli sayfası artık menülü bir masa. Çocuğunuzun özetleri “' + cocukSozu() + '” bölümünde; kayıtlarınızın hepsi yerinde.'), el('a', { class: 'dugme ikinci', href: '#/cocugum' }, cocukSozu() + ' bölümünü aç')));
+    var ilk = ilkMi(), sol = el('div', { class: 'bugun-kol' }), sag = el('div', { class: 'bugun-kol' });
+    k.appendChild(el('div', { class: 'bugun vl-bugun' + (ilk ? ' ilk' : '') }, selamKart(ilk), kayitSatiri(), ilk ? ilkKutular() : null, sol, sag));
+    function koy(kol, x) { if (x) kol.appendChild(x); }
+    var defter = !ilk && N && N.satirKarti ? el('div', { class: 'vb-defter' }, N.satirKarti()) : null;
+    if (!ilk) {
+      koy(sol, cocukKartiBugun());
+      if (K) { var kk = el('div', { class: 'vb-kendim' }); koy(sol, kk); koy(kk, K.bugunKarti()); }
+      koy(sag, defter); koy(sag, pazarKarti());
+      if (N && N.bugunKarti) { var nk = N.bugunKarti(); if (nk) { nk.classList.add('vb-soru'); koy(sag, nk); } }
+      parca(function () { koy(sag, yaklasanKart()); });
+    }
+    if (O && O.bugunKarti) parca(function () { var ok = el('div', { class: 'vb-okuma' }); koy(ilk ? sol : sag, ok); koy(ok, O.bugunKarti()); });
+    if (!ilk) parca(function () { koy(sol, veliKayitKartlari()); });
+  }
+  function cocukEkrani(k) {
+    tasindiGoster = false;
+    if (gelen && !ornek) k.appendChild(el('div', { class: 'vl-tasindi', role: 'status' }, el('p', 'Açtığınız özet henüz saklanmadı.'), el('a', { class: 'dugme ikinci', href: '#/' }, 'Özete dön')));
+    if (gorunen().length) { k.appendChild(cocukGorunumu()); return; }
+    if (cocuklar().length) k.appendChild(ui.bilgi('Çocuk kartlarınız arşivde. Ayarlar’daki “Çocuk kartları”ndan listeye geri alabilirsiniz.'));
+    k.appendChild(karsilama());
+  }
+  /* Takvim: ortak ekran rolnot.js'tedir (resmî tarihler + velinin kendi tarihleri). O dosya yüklenemezse çocukların sınav kartları burada durur. */
+  function takvimEkrani(k, p) {
+    if (N && N.takvim) { N.takvim(k, p); return; }
+    gorunen().filter(function (c) { return c.program; }).forEach(function (c) { k.appendChild(sinavKart(c)); });
+    k.appendChild(hatirlatmaKart());
+  }
+  /* “Bu haftam”daki velinin öbür satırları: çocuğuyla ilgili adımı ve evin düzeni işareti. */
+  function haftaSatirlari(hb) {
+    hb = typeof hb === 'string' ? hb : T.haftaBasi();
+    var a = adimlar().filter(function (x) { return x.hb === hb; })[0], d = EV ? EV.isaret(hb) : '', L = [];
+    if (a) L.push({ ad: 'Çocuğumla ilgili adımım', simge: 'kisi', deger: a.kod === 'ara' ? 'Ara verildi' : ADIM_SONUC[a.sonuc] || 'Sürüyor', satirlar: a.kod === 'ara' ? [] : [adimMetni(a)], git: ['cocugum'] });
+    if (d) L.push({ ad: 'Evin düzeni', simge: 'liste', deger: d, git: ['ev'] });
+    return L;
+  }
+  function yokEkrani(k) { k.appendChild(ui.bos({ simge: 'uyari', baslik: 'Bu bölüm yüklenemedi', metin: 'Sayfayı yenilemeyi deneyin. Kayıtlarınız yerinde duruyor.', eylem: { ad: 'Sayfayı yenile', tikla: sayfaYenile } })); }
+  function kimNeGorur() { ui.pencere({ baslik: 'Kim neyi görüyor?', genis: true, icerik: [el('div', { class: 'vl-kim' }, gorurGormezKart())], eylemler: [{ ad: 'Kapat', tur: 'ikinci' }] }); }
+  function bizeYaz() { if (CM.sorun) CM.sorun.ac({ ekran: 'veli', kucuk: false, rehber: zorDonemAc }); else ui.oneriAc({ rol: 'Veli', ekran: rota() === 'ayarlar' ? 'Ayarlar' : 'Özet', siz: true }); }
+
+  function bolumler() {
+    var CIHAZ = 'Yazdıklarınız yalnız bu cihazda durur; çocuğunuza, öğretmene ya da bize gönderilmez.';
+    return [
+      { kod: 'bugun', ad: 'Bugün', simge: 'ev', grup: 'ana', sira: 10, ciz: bugunEkrani,
+        rehber: { ne: 'Çocuğunuzdan gelen son özeti ve kendiniz için bugünkü tek adımı tek ekranda görürsünüz.' } },
+      { kod: 'cocugum', ad: cocukSozu, kisaAd: function () { return gorunen().length > 1 ? 'Çocuklar' : 'Çocuğum'; }, simge: 'kisi', grup: 'ana', sira: 20, yardim: 'veli', ciz: cocukEkrani },
+      { kod: 'kendim', ad: 'Kendim için', kisaAd: 'Kendim', simge: 'filiz', grup: 'ana', sira: 30, gizli: function () { return !CM.kendim; }, ciz: function (k, p) { return K ? K.ekran(k, p) : yokEkrani(k); },
+        rehber: { ne: 'Kendiniz için seçtiğiniz bir uğraşta haftada birkaç küçük adım atarsınız.', neden: CIHAZ } },
+      { kod: 'defterim', ad: 'Defterim', simge: 'not', grup: 'ana', sira: 40, gizli: function () { return !CM.rolNot; }, ciz: function (k, p) { return N && N.defter ? N.defter(k, p) : N ? N.ekran(k, p) : yokEkrani(k); },
+        rehber: { ne: 'Bugünden tek satır yazarsınız; eski satırlarınız zamanı gelince yeniden karşınıza çıkar.', neden: CIHAZ } },
+      { kod: 'ev', ad: 'Evin düzeni', simge: 'liste', grup: 'daha', bolum: 'Masam', sira: 50, gizli: function () { return !CM.veliEv; }, ciz: function (k) { return EV ? EV.ekran(k) : yokEkrani(k); },
+        rehber: { ne: 'Evde çalışma saati, sessizlik ve dinlenme günü gibi ortak kararları tek kâğıtta tutarsınız.' } },
+      { kod: 'takvim', ad: 'Takvim', simge: 'takvim', grup: 'daha', bolum: 'Masam', sira: 60, ciz: takvimEkrani,
+        rehber: { ne: 'Çocuğunuzun sınavına ve kendi günlerinize ait tarihleri bir arada görürsünüz.', neden: 'Resmî tarihler kurumun yayımladığı takvimden alınmıştır; değişirse kurumun duyurusu geçerlidir.' } },
+      { kod: 'okumalar', ad: 'Okumalar', simge: 'kitap', grup: 'daha', bolum: 'Masam', sira: 70, gizli: function () { return !CM.okuma; }, ciz: function (k, p) { return O ? O.ekran(k, p) : yokEkrani(k); },
+        rehber: { ne: 'İki dakikalık okumalar ve resmî, ücretsiz kaynakların adları burada durur.' } },
+      { kod: 'haftam', ad: 'Bu haftam', simge: 'grafik', grup: 'daha', bolum: 'Masam', sira: 80, gizli: function () { return !CM.kendim; }, ciz: function (k) { return K ? K.haftam(k) : yokEkrani(k); },
+        rehber: { ne: 'Haftanın sonunda kendi haftanıza bakarsınız; karşılaştırma ve not yoktur.' } },
+      { kod: 'sessiz', ad: 'Sessiz saat', simge: 'ay', grup: 'daha', bolum: 'Masam', sira: 90, gizli: function () { return !CM.kendim; }, ciz: function (k) { return K ? K.sessiz(k) : yokEkrani(k); },
+        rehber: { ne: 'Çocuğunuz çalışırken siz de aynı sessizlikte kendi işinizle ilgilenirsiniz.' } },
+      { kod: 'ayarlar', ad: 'Ayarlar ve yedek', simge: 'ayar', grup: 'daha', bolum: 'Yardım', sira: 900, yardim: 'veliayar', gizli: function () { return !!ornek; }, ciz: ayarEkrani },
+      { kod: 'kimgorur', ad: 'Kim neyi görüyor?', simge: 'goz', grup: 'daha', bolum: 'Yardım', sira: 905, eylem: kimNeGorur },
+      { kod: 'nasil', ad: 'Nasıl kullanılır', simge: 'soru', grup: 'daha', bolum: 'Yardım', sira: 910, dis: '../nasil/#veli' }
+    ];
+  }
+  function ayarEkrani(k) {
+    if (ornek) { k.appendChild(ui.bos({ simge: 'ayar', baslik: 'Örnekte ayar değişmez', metin: 'Yedek, ekran kilidi ve silme yalnız kendi kayıtlarınız içindir.', eylem: { ad: 'Örnekten çık, Ayarlar’ı aç', tikla: function () { window.location.hash = '#/ayarlar'; } } })); return; }
+    k.appendChild(ayarlarGorunumu());
+  }
   function altBilgi() {
     var alt = document.getElementById('vlAlt');
     if (!alt || alt.firstChild) return;
     if (alt.parentNode && !document.getElementById('vlZorDonem')) alt.parentNode.insertBefore(el('section', { class: 'vl-zor', 'aria-label': 'Çocuğunuz zor bir dönemden geçiyorsa' }, zorDonemRehberi()), alt);
-    alt.appendChild(el('div', { class: 'vl-alt-ic' },
-      el('p', 'Özet kendiliğinden güncellenmez; çocuğunuz yeni bağlantı gönderince güncellenir.'),
-      el('p', 'Mesajlaşma ve kurum paneli bilinçli olarak yok: çocukların güvenliği için iletişim sizin kendi kanallarınızda kalır.'),
-      el('nav', { class: 'vl-alt-baglar', 'aria-label': 'Diğer sayfalar' },
+    alt.appendChild(el('div', { class: 'rm-alt-ic' },
+      el('nav', { class: 'rm-alt-baglar', 'aria-label': 'Diğer sayfalar' },
         el('a', { href: '../?tanitim' }, 'Ana sayfa'),
-        el('a', { href: '../nasil/#veli' }, 'Nasıl kullanılır?'),
         CM.kilavuz ? ui.dugme('Kılavuz', { tur: 'sade', tikla: function () { CM.kilavuz.pencereAc({ ekran: rota() === 'ayarlar' ? 'veliayar' : 'veli' }); } }) : null,
         el('a', { href: '../?masa' }, 'Öğrenci misin? Masadayım'),
         el('a', { href: '../ogretmen/' }, 'Öğretmen misiniz?'),
         el('a', { href: '../yenilikler/' }, 'Yenilikler'),
-        el('a', { href: '../gizlilik/' }, 'Gizlilik ve KVKK'),
-        ui.dugme('Hakkında', { tur: 'sade', tikla: function () { if (CM.karsilama) CM.karsilama.ac({ rol: 'veli', son: 'Kapat' }); } }),
-        ui.dugme('Bize yaz', { tur: 'sade', tikla: function () { if (CM.sorun) CM.sorun.ac({ ekran: 'veli', kucuk: false, rehber: zorDonemAc }); else ui.oneriAc({ rol: 'Veli', ekran: rota() === 'ayarlar' ? 'Ayarlar' : 'Özet', siz: true }); } })),
-      el('p', { class: 'ikincil' }, 'Masadayım · Bir ', el('a', { href: 'https://kahyon.com.tr/', target: '_blank', rel: 'noopener' }, 'Kahyon'), ' projesi · reklamsız · sürüm ' + (CM.SURUM_AD || ''))));
+        el('a', { href: '../gizlilik/' }, 'Gizlilik ve KVKK')),
+      el('p', el('span', { class: 'rm-proje' }, 'Masadayım · Bir ', el('a', { href: 'https://kahyon.com.tr/', target: '_blank', rel: 'noopener' }, 'Kahyon'), ' projesi · '), el('span', { class: 'rm-surum' }, 'sürüm ' + (CM.SURUM_AD || '')))));
   }
-  /* Parçalı çizim: üst bölüm hemen, parca(fn) ile verilen bölümler ardışık kısa işlerde. Yeni çizim eskisinin kalan parçalarını atar;
-     bu sırada sayfa boyu korunur (alt bilgi zıplamaz), kaydırma yeri ve istenen odak en sonda yerine konur. */
-  var cizNo = 0, parcalar = null;
-  function parca(fn) { if (parcalar) parcalar.push(fn); else fn(); }
-  function ciz() {
-    var no = ++cizNo, y = window.scrollY, kalan;
-    kap.style.minHeight = kap.offsetHeight + 'px';
-    parcalar = [];
-    try { cizIlk(); } finally { kalan = parcalar; parcalar = null; }
-    altBilgi();
-    window.scrollTo(0, y);
-    function bitir() {
-      kap.style.minHeight = '';
-      if (odakIste) {
-        var hedef = kap.querySelector(odakIste); odakIste = null;
-        if (hedef) { try { hedef.focus({ preventScroll: true }); if (odakKaydir) hedef.scrollIntoView({ block: 'center' }); } catch (e) { /* yok say */ } }
-      }
-      odakKaydir = false;
-    }
-    (function adim() {
-      if (!kalan.length) { bitir(); return; }
-      setTimeout(function () { if (no !== cizNo) return; parcalar = kalan; try { kalan.shift()(); } finally { parcalar = null; } adim(); }, 0);   // parça içinden istenen parça da kuyruğa girer
-    })();
-  }
-  function cizIlk() {
-    var r = rota();
-    // Örnek modu yalnız #/ornek adresinde yaşar; adres değişince bellekteki örnek atılır.
-    if (r === 'ornek' && !CM.ornek) r = 'ana';
-    if (r !== 'ornek' && ornek) { ornek = null; gosterilen = null; oneriSonuc = null; }
-    ui.bosalt(kap);
-    var ayarDugme = document.getElementById('vlAyarDugme');
-    if (ayarDugme) { if (r === 'ayarlar') ayarDugme.setAttribute('aria-current', 'page'); else ayarDugme.removeAttribute('aria-current'); }
-    var hitap = r === 'ana' ? kirp(ayar().hitap, 30) : '';
-    baslikEl.textContent = r === 'ayarlar' ? 'Veli ayarları' : r === 'ornek' ? 'Veli sayfası · örnek' : hitap ? 'Merhaba, ' + hitap : 'Veli sayfası';
-    var eskiYardim = document.getElementById('vlYardim'), yeniYardim = ui.yardim ? ui.yardim(r === 'ayarlar' ? 'veliayar' : 'veli') : null;
-    if (eskiYardim && eskiYardim.parentNode) eskiYardim.parentNode.removeChild(eskiYardim);
-    if (yeniYardim && baslikEl.parentNode) { yeniYardim.id = 'vlYardim'; baslikEl.parentNode.appendChild(yeniYardim); }
-    document.title = (r === 'ayarlar' ? 'Ayarlar · ' : r === 'ornek' ? 'Örnek · ' : '') + 'Veli sayfası · Masadayım';
-    if (r === 'ayarlar') kap.appendChild(ayarlarGorunumu());
-    else if (r === 'ornek') {
-      kap.appendChild(ornekSerit());
-      if (ornek) kap.appendChild(cocukGorunumu());
-      else parca(function () {   // örnek veri ayrı bir kısa işte kurulur (ilk dokunuş takılmasın)
-        try { ornek = { cocuklar: CM.ornek.veli(), ayar: {}, ek: {} }; gosterilen = null; oneriSonuc = null; } catch (e) { ornek = null; window.location.hash = '#/'; return; }
-        parca(function () { kap.appendChild(cocukGorunumu()); });
-      });
-    }
-    else {
-      var g = gelenKart();
-      if (g) kap.appendChild(g);
-      if (gelen && !gelenHata) {
-        // Kaydedilmeden önce de özet görülebilir: kaydet kartının altında aynı sade kart, ayrıntılar “Daha”da (telefonda kapalı, bilgisayarda açık).
-        // Açılan özet bir haftadan eskiyse cümle ve özete göre soru seçilmez; kayıtlı daha yeni bir özet varsa kartın adı “Açılan özet” olur.
-        var gelenOzet = gelen.ozet, gKart = kartBul(cocuklar(), gelenOzet.k);
-        var yenisiVar = !!gKart && ozetleri(gKart).some(function (x) { return utMs(x) > utMs(gelenOzet); });
-        kap.appendChild(sonOzetKart(gelenOzet, { gelen: true, baslik: yenisiVar ? 'Açılan özet' : 'Son özet' }));
-        kap.appendChild(daha(function () {
-          var kutu = el('div', { class: 'yigin genis' }), onizle = el('div', { class: 'vl-gelen-ozet' });
-          kutu.appendChild(onizle);
-          parca(function () { OC(onizle, gelenOzet, { kim: 'veli' }); });
-          parca(function () { kutu.appendChild(sohbetKart(gelenOzet, kacGunOnce(gelenOzet) >= 7, true)); if (!cocuklar().length) kutu.appendChild(gizlilikKart()); });
-          return [kutu];
-        }, 'Daha', 'gelen'));
-        if (!gelenAyni()) kap.appendChild(saklaCubugu());   // “zaten kayıtlı” özetin kendi düğmesi kartındadır
-        parca(function () {
-          if (!cocuklar().length) return;
-          // Kayıtlı çocuklar kapalı bölümde durur; içerik ilk açılışta kurulur.
-          var kayitli = ui.akordeon('Kayıtlı çocukları göster', []), dolu = false, kbas = kayitli.querySelector('summary');
-          var kur = function () { if (!dolu) { dolu = true; kayitli.querySelector('.akordeon-ic').appendChild(cocukGorunumu()); } };
-          kbas.addEventListener('pointerdown', kur);                              // içerik dokunuş anında kurulur: kutu boş boyda açılıp sonra uzamaz (Daha ile aynı)
-          kbas.addEventListener('keydown', function (e) { if (e && (e.key === 'Enter' || e.key === ' ')) kur(); });
-          kayitli.addEventListener('toggle', function () { if (kayitli.open) kur(); });
-          kap.appendChild(kayitli);
-        });
-      } else if (cocuklar().length) kap.appendChild(cocukGorunumu());
-      else kap.appendChild(karsilama());
-    }
-  }
-  /* Bu sürümden önce özet kaydetmiş veliye bir kez söylenir: alıştığı kartlar “Daha” altında. İşaret yalnız görünüm seçimidir
-     (açılır kartların seçimleriyle aynı yerde: localStorage cm2_acikkart → veli.tasindi); kayıt değildir, yedeğe ve eşitlemeye girmez. */
+  /* Bu sürümden önce özet kaydetmiş veliye bir kez söylenir: özetler artık “Çocuğum” bölümünde (veli.masa). */
   function tasindiBak() {
-    var o = null, vardi = veliKayitVar();
-    try { o = JSON.parse(window.localStorage.getItem('cm2_acikkart') || '{}'); } catch (e) { o = null; }
-    if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
-    if (o.veli && o.veli.tasindi === 1) return false;
-    if (!o.veli || typeof o.veli !== 'object' || Array.isArray(o.veli)) o.veli = {};
-    o.veli.tasindi = 1;
-    try { window.localStorage.setItem('cm2_acikkart', JSON.stringify(o)); } catch (e) { /* saklanamazsa satır yalnız bu açılışta görünür */ }
+    var vardi = cocuklar().some(function (c) { return ozetleri(c).length > 0; });
+    if (gorunumAl('masa') === 1) return false;
+    gorunumKoy('masa', 1);
     return vardi;
   }
   function yaziliyor() { var a = document.activeElement; return (!!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!(CM.yarimYazi && CM.yarimYazi()); }
 
   function kilitliMi() { return !!kilit && kilit.kilitliMi(); }
-  CM.otoEngel = function () { return !!gelen || !!ornek || !!V.sonHata; };     // kaydedilmemiş özet ya da örnek gezisi varken sayfa kendiliğinden yenilenmez
+  CM.otoEngel = function () { return !!gelen || !!ornek || !!V.sonHata || !!(K && K.calisiyor && K.calisiyor()); };     // kaydedilmemiş özet, örnek gezisi ya da işleyen süre varken sayfa kendiliğinden yenilenmez
+  function modulKur() {
+    var s = { rol: 'veli', al: ekAl, degistir: ekDegistir, git: function (kod, param) { masa.git(kod === 'notlar' ? 'defterim' : kod, param); }, ornek: function () { return !!ornek; },
+      ekSatirlar: haftaSatirlari, programlar: programKodlari, takvimEk: function () { return [hatirlatmaKart()]; }, bizeYaz: bizeYaz };
+    try { K = CM.kendim ? CM.kendim.kur(s) : null; } catch (e) { console.error(e); }
+    try { O = CM.okuma ? CM.okuma.kur(s) : null; } catch (e) { console.error(e); }
+    try { N = CM.rolNot ? CM.rolNot.kur(s) : null; } catch (e) { console.error(e); }
+    try { EV = CM.veliEv ? CM.veliEv.kur(s) : null; } catch (e) { console.error(e); }
+    /* Ekran kilitlenince Sessiz saat katmanı kapanır (süre işlemeye devam eder). */
+    if (K && K.kapat && window.MutationObserver) new MutationObserver(function () { if (document.body.classList.contains('ek-kilitli')) K.kapat(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
   function basla() {
     CM.olay.dinle('veri-hata', function (h) {
       if (CM.kayitKoru && CM.kayitKoru.kayitDegil && CM.kayitKoru.kayitDegil(h)) return;      // yalnız "son yedek" tarihi yazılamadı
       ui.bildir((h.kota ? 'Cihazda yer kalmadı; son değişikliğiniz saklanamadı.' : 'Son değişikliğiniz saklanamadı.') + ' Sayfayı kapatmadan yedek alın' + (h.kota ? ', sonra yer açın.' : '.'), { tur: 'uyari', sure: 0, eylem: { ad: 'Yedek al', tikla: yedekIndir } });
     });
     kap = document.getElementById('vlKap'); baslikEl = document.getElementById('vlBaslik');
-    if (!kap || !baslikEl) return;
+    if (!kap || !baslikEl || !CM.rolMasa) return;
     if (CM.ekranKilit && V.kisi && V.kisi.veliKilit) {
-      kilit = CM.ekranKilit({ kimlik: '_veli', K: V.kisi.veliKilit, yer: 'Veli sayfası', kayitlar: 'bütün veli kayıtlarınız (çocuk kartları, kayıtlı özetler, hazırladığınız öneriler, kendi adımlarınız)', kayitKisa: 'veli kayıtları',
-        sil: tumunuSil, yenile: function () { gelen = null; gelenHata = null; adresTemizle('#/'); ciz(); }, yollar: [['../?masa', 'Çalışma masasına geç'], ['../ogretmen/', 'Öğretmen ekranı'], ['../?tanitim', 'Ana sayfa']] });
+      kilit = CM.ekranKilit({ kimlik: '_veli', K: V.kisi.veliKilit, yer: 'Veli masası', kayitlar: 'bütün veli kayıtlarınız (çocuk kartları, kayıtlı özetler, hazırladığınız öneriler, kendi yollarınız, defteriniz, evin düzeni)', kayitKisa: 'veli kayıtları',
+        sil: tumunuSil, yenile: function () { gelen = null; gelenHata = null; basaDon(); }, yollar: [['../?masa', 'Çalışma masasına geç'], ['../ogretmen/', 'Öğretmen masası'], ['../?tanitim', 'Ana sayfa']] });
     }
-    function acilinca(f) { if (kilit) kilit.acilinca(f); else f(); }
-    function gelenIsle() {
-      var g = gelenOku();
-      if (g) g.then(function () { odakIste = '[data-vl-odak]'; ciz(); window.scrollTo(0, 0); });
-      return g;
-    }
+    masa = CM.rolMasa.kur({
+      rol: 'veli', baslik: 'Veli masası', bolumler: bolumler(),
+      gelen: function () { var g = gelenOku(); if (!g) return false; g.then(function () { odakIste = '[data-vl-odak]'; basaCiz(); }); return true; },
+      ornek: !CM.ornek ? null : function (acik_) {      // örnek yalnız #/ornek… adresinde yaşar; adres değişince bellekteki kopya atılır
+        ornek = null; gosterilen = null; oneriSonuc = null;
+        if (acik_) { try { ornek = { cocuklar: CM.ornek.veli(), ayar: {}, ek: CM.veliOrnekEk ? CM.veliOrnekEk() : {} }; } catch (e) { console.error(e); ornek = null; adresTemizle('#/'); } }
+        temaUygula();
+      },
+      ornekSerit: ornekSerit,
+      acilinca: function (f) { if (kilit) kilit.acilinca(f); else f(); }, kilitliMi: kilitliMi,
+      temaKoy: function (t) { return ayarKoy('tema', t).then(temaUygula); },
+      bizeYaz: bizeYaz
+    });
+    altBilgi();
     Promise.all([V.hazirla(), CM.sinav && CM.sinav.yukle ? CM.sinav.yukle() : null]).then(function () {
       temaUygula();
       swKur();
       if (EK) EK.temizle();   // eski sürümlü sekme bütün veli kayıtlarını sildiyse geride kalan ek kayıt da silinir (silinen geri gelmez)
+      modulKur();
       tasindiGoster = tasindiBak();
       if (kilit) kilit.baslat();
-      // Kilitliyken gelen #p= bekler; kilit açılınca okunur (özet şifre sorulmadan gösterilmez).
-      acilinca(function () { if (!gelenIsle()) ciz(); });
+      // Kilitliyken gelen #p= bekler; kilit açılınca okunur (özet şifre sorulmadan gösterilmez). Bunu kabuk yapar: `acilinca` ve `gelen`.
+      masa.baslat();
       if (CM.bekci) CM.bekci.tamam();
       if (CM.olay) CM.olay.yay('acilis-bitti');
-      window.addEventListener('hashchange', function () {
-        acilinca(function () {
-          if (gelenIsle()) return;
-          ciz(); window.scrollTo(0, 0); try { baslikEl.focus({ preventScroll: true }); } catch (e) { /* yok say */ }
-        });
-      });
       V.dinle(function (ad, b) {
         if (!b || !b.dis) return;
         if (EK && (ad === 'veli_ayar' || ad === '*')) EK.temizle();

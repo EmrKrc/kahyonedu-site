@@ -184,15 +184,15 @@
     if (eksik) {
       ui.dosyaIndir('masadayim-yalniz-bu-sayfa-' + T.bugun() + '.json', JSON.stringify(n));
       KK.yedeklendi();
-      ui.bildir('Bu sayfada yazdıkların indirildi; eski kayıtların bu dosyada yok.' + (mektuplu ? ' Bu kez mektupların da içinde.' : '') + ' Sayfayı yenile; kayıtların açılınca bu dosyayı “Yedekten geri yükle” ile ekle.', { tur: 'uyari', sure: 0, eylem: yenileEylem });
+      ui.bildir('Bu sayfada yazdıkların indirildi; eski kayıtların bu dosyada yok.' + (mektuplu ? ' Bu kez mektupların da içinde.' : '') + ' Dosyayı kimseye gönderme. Sayfayı yenile; kayıtların açılınca bu dosyayı “Yedekten geri yükle” ile ekle.', { tur: 'uyari', sure: 0, eylem: yenileEylem });
       return;
     }
     ui.dosyaIndir('masadayim-yedek-' + T.bugun() + '.json', JSON.stringify(n));   // dosya adında kişi adı yok; hangi profilin yedeği olduğu dosyanın içinde yazar
     V.ic('sonYedek', new Date().toISOString());
     if (CM.ilkgun && !(KK && KK.risk && KK.risk())) CM.ilkgun.isaretle('yedek');      // cihaz doluyken yeni bir yazma denenmez
     if (KK && KK.yedeklendi) KK.yedeklendi();
-    ui.bildir(mektuplu ? 'Yedek dosyası indirildi. Cihaza saklanamayan kaydın kaybolmasın diye bu kez mektupların da dosyada. Dosyayı kimseyle paylaşma; kaybetmeyeceğin bir yere koy.' :
-      haric && !tam ? 'Yedek dosyası indirildi; mektupların dosyada yok. Dosyayı kaybetmeyeceğin bir yere koy.' : 'Yedek dosyası indirildi. Dosyayı kaybetmeyeceğin bir yere koy.');
+    ui.bildir(mektuplu ? 'Yedek dosyası indirildi. Cihaza saklanamayan kaydın kaybolmasın diye bu kez mektupların da dosyada. Dosyayı kimseye gönderme; kaybetmeyeceğin bir yere koy.' :
+      haric && !tam ? 'Yedek dosyası indirildi; mektupların dosyada yok. Öbür kayıtlarının hepsi var; kimseye gönderme, kaybetmeyeceğin bir yere koy.' : 'Yedek dosyası indirildi. Dosyada bütün kayıtların var; kimseye gönderme, kaybetmeyeceğin bir yere koy.');
     yenile('#yedekAlDugme');
   }
   CM.yedekAl = yedekAl;
@@ -305,7 +305,7 @@
     var ben = V.kisi && V.kisi.aktif ? V.kisi.aktif() : null, esitli = !!(V.kisi && V.kisi.esitliMi && V.kisi.esitliMi(ben ? ben.id : null));
     var p = ui.pencere({
       baslik: 'Tüm verimi sil',
-      icerik: [el('p', 'Bütün kayıtların bu cihazdan silinir; yedeğin ya da bağlı cihazın yoksa geri gelmez.'), CM.kayitKoru ? CM.kayitKoru.dosyaUyari() : null, esitli ? el('p', 'Sunucudaki kilitli kopya yerinde kalır. Onu da silmek istersen Vazgeç’e bas ve önce Ayarlar › Cihazlarım › Daha fazlası › “Bağlantıyı kapat”.') : null, ui.neden(null, el('div', el('p', 'Çalışma süreleri, testler, denemeler, konu işaretleri, notlar ve ayarlar silinir.'), esitli ? el('p', 'Eşitleme bu cihazda kapanır; bağlı diğer cihazlarındaki kayıtların yerinde kalır. Kilitli kopya 12 ay kullanılmazsa kendiliğinden silinir.') : null, el('p', 'Silinmeyenler: profil adın, şifren ve aldıysan şifre açma kodun kalır; onları silmek için Profiller kartından profili sil. Soru Panosu’na yazdıkların sunucuda kalır; kaldırılmasını istersen önce panodaki “Hak ihlali bildir”le ya da merhaba@kahyonmasa.com.tr adresinden yaz. Bu tarayıcıda veli ya da öğretmen ekranı kullanıldıysa oradaki kayıtlar da yerinde kalır; onlar kendi ekranlarından silinir.')), { ad: 'Ayrıntı' })],
+      icerik: [el('p', 'Bütün kayıtların bu cihazdan silinir; yedeğin ya da bağlı cihazın yoksa geri gelmez.'), CM.kayitKoru ? CM.kayitKoru.dosyaUyari() : null, esitli ? el('p', 'Sunucudaki kilitli kopya yerinde kalır. Onu da silmek istersen Vazgeç’e bas ve önce Ayarlar › Cihazlarım › Daha fazlası › “Bağlantıyı kapat”.') : null, ui.neden(null, el('div', el('p', 'Çalışma süreleri, testler, denemeler, konu işaretleri, notlar ve ayarlar silinir.'), esitli ? el('p', 'Eşitleme bu cihazda kapanır; bağlı diğer cihazlarındaki kayıtların yerinde kalır. Kilitli kopya 12 ay kullanılmazsa kendiliğinden silinir.') : null, el('p', 'Silinmeyenler: profil adın, şifren ve aldıysan şifre açma kodun kalır; onları silmek için Profiller kartından profili sil. Soru Panosu’na yazdıkların sunucuda kalır; kaldırılmasını istersen önce panodaki “Hak ihlali bildir”le ya da merhaba@kahyonmasa.com.tr adresinden yaz. Bu tarayıcıda veli ya da öğretmen masası kullanıldıysa oradaki kayıtlar da yerinde kalır; onlar kendi ekranlarından silinir.')), { ad: 'Ayrıntı' })],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Önce yedek al', tur: 'ikinci', tikla: function () { yedekAl(); return false; } }, { ad: 'Silmeye devam et', tur: 'tehlike', deger: 'devam' }]
     });
     p.bitti.then(function (v) {
@@ -441,19 +441,20 @@
         el('a', { class: 'dugme ikinci', href: 'ogretmen/' }, 'Öğretmen misiniz?')),
       el('p', { class: 'ikincil' }, 'Sürüm ' + CM.SURUM_AD + (S.veri() && S.veri().guncelleme ? ' · sınav bilgileri ' + T.trTarih(S.veri().guncelleme, { yil: true }) + ' tarihli' : '')));
   }
+  function kucukMu() { return CM.kucukMu ? CM.kucukMu(profil()) : profil().on8Alti !== false; }      // ortak yaş kuralı (veri.js)
   function oneriAc() {
     var p = profil(), kod = CM.ekran.aktif(), e = kod && CM.ekran.var(kod) ? kod : '';
-    ui.oneriAc({ rol: 'Öğrenci', ekran: e === 'ayarlar' ? 'Ayarlar' : (e || 'Daha'), sinav: p.program || '', kucuk: p.on8Alti !== false });
+    ui.oneriAc({ rol: 'Öğrenci', ekran: e === 'ayarlar' ? 'Ayarlar' : (e || 'Daha'), sinav: p.program || '', kucuk: kucukMu() });
   }
   CM.oneriAc = oneriAc;
-  function sorunAc() { var e = CM.ekran.aktif(); CM.sorun.ac({ ekran: e && CM.ekran.var(e) ? e : '', kucuk: profil().on8Alti !== false }); }
+  function sorunAc() { var e = CM.ekran.aktif(); CM.sorun.ac({ ekran: e && CM.ekran.var(e) ? e : '', kucuk: kucukMu() }); }
   function oneriKart() {
     return el('section', { class: 'kart', id: 'bolum-oneri', 'aria-label': 'Bize yaz' },
       ui.baslik('konus', 'Bize yaz'),
       el('p', 'Soru, öneri ya da bir sorun: buradan yaz, doğrudan bize gelir. Kayıtların eklenmez.'),
       el('div', { class: 'dugmeler' },
         ui.dugme('Bize yaz', { tur: 'ana', simge: 'konus', tikla: CM.sorun ? sorunAc : oneriAc })),
-      el('p', { class: 'ikincil' }, (CM.sorun && (profil().on8Alti === false && !CM.ornekKip ? CM.sorun.SOZ : CM.sorun.SOZ_YOK)) || ''));      // e-posta yalnız 18 yaş üstüne sorulur, örnek masada hiç sorulmaz: söz pencereyle aynı
+      el('p', { class: 'ikincil' }, (CM.sorun && (!kucukMu() && !CM.ornekKip ? CM.sorun.SOZ : CM.sorun.SOZ_YOK)) || ''));      // e-posta yalnız 18 yaş üstüne sorulur, örnek masada hiç sorulmaz: söz pencereyle aynı
   }
   /* Şifresiz (profilsiz) masa: "Masanı şifreyle koru" (kisi.js koru). Şifreli profilde görünmez. Eşitleme yalnız şifreli masada açılır. */
   function koruKart() {

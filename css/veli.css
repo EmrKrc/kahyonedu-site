@@ -1,20 +1,5 @@
 /* css/veli.css — veli sayfası (vl-). Ortak bileşenler masa.css'ten gelir; özet çizimi CM.ozetCiz yalnız masa.css kullanır. */
-body.veli{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
-body.veli main{flex:1 0 auto}
-body.veli .ekran{padding-bottom:40px}
-body.veli .serit-kap{bottom:calc(16px + var(--altg));left:50%}
-
-.vl-ust{position:sticky;top:0;z-index:20;background:var(--zemin);border-bottom:1px solid var(--cizgi);padding-top:var(--ustg)}
-.vl-ust-ic{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--ust-boy);max-width:var(--en);margin:0 auto;padding:6px max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px))}
-.vl-ust .marka{min-width:0}
-.vl-ust .marka-ad{min-width:0;font-size:1.0625rem}
-.vl-ust #vlAyarDugme{flex:none}
-.vl-ust #vlAyarDugme[aria-current="page"]{background:var(--vurgu-zemin)}
-.vl-baslik{max-width:var(--en);margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
-.vl-baslik{position:relative;display:flex;align-items:center;gap:6px}
-.vl-baslik h1{font-size:1.5rem;font-weight:650;min-width:0}
-.vl-baslik h1:focus-visible{outline-offset:4px}
-
+/* 24.12: sayfa menülü masa oldu; kabuk (menü, üst çubuk, alt çubuk) masa.css ve rolmasa.css'tedir. */
 .vl-hafta{max-width:520px}
 .vl-cocuklar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
 /* "Çocuk ekle": yazısı başlıkla aynı hizada, sağ ucu alttaki kartların kenarında biter (dokunma alanı 48 px kalır) */
@@ -36,8 +21,9 @@ body.veli .serit-kap{bottom:calc(16px + var(--altg));left:50%}
 .vl-olumlu{display:grid;gap:6px;padding:12px 14px;border-radius:var(--r2);border:1px solid var(--cizgi);background:var(--yuzey)}
 .vl-olumlu h3{font-size:.9375rem;color:var(--yazi2);font-weight:600}
 .vl-olumlu p{font-size:1.0625rem;line-height:1.45;color:var(--yazi)}
-.vl-ornek{position:sticky;top:calc(var(--ust-boy) + var(--ustg) + 8px);z-index:15;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 14px;border-radius:var(--r2);border:2px solid var(--vurgu);background:var(--yuzey);color:var(--yazi)}
-.vl-ornek p{margin:0;flex:1 1 220px;min-width:0}
+.vl-ornek{position:sticky;top:calc(var(--ust-boy) + var(--ustg) + 8px);z-index:15;display:flex;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 8px 8px 14px;border-radius:var(--r2);border:2px solid var(--vurgu);background:var(--yuzey);color:var(--yazi)}
+.vl-ornek p{margin:0;flex:1 1 0;min-width:0}
+.vl-ornek .dugme{flex:none}
 .vl-daha > .akordeon-ic{padding:4px 10px 12px}
 @media (max-width:359px){.vl-yy-kap{grid-template-columns:minmax(0,1fr)}}
 .vl-gelen .kart-baslik{font-size:1.25rem}
@@ -59,36 +45,28 @@ body.veli .serit-kap{bottom:calc(16px + var(--altg));left:50%}
 .vl-cocuk-satir .satir-govde{flex:1 1 180px}
 .vl-oneri .kart-baslik:focus-visible{outline-offset:4px}
 
-.vl-alt{border-top:1px solid var(--cizgi);background:var(--yuzey)}
-/* Kalıcı rehber (veli.js altBilgi): sayfanın öbür bölümleriyle aynı genişlik, yan boşluk ve güvenli alan.
+/* Kalıcı rehber (veli.js altBilgi): sayfanın öbür bölümleriyle aynı genişlik, yan boşluk ve güvenli alan. Çocukla ilgili ekranların altında durur.
    width:100% şart: gövde dikey esnek kutu, 'margin:0 auto' kutuyu içeriği kadar daraltır; içindeki .akordeon.ac-cok kapsayıcı (container-type:inline-size) olduğundan içerik genişliği 0 sayılır ve rehber 2 px'e çökerdi. */
-.vl-zor{width:100%;max-width:var(--en);margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.vl-zor{width:100%;max-width:calc(var(--en) + 64px);margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+body.veli:not([data-rm-ekran="cocugum"]):not(.vl-okuyor[data-rm-ekran="bugun"]) .vl-zor{display:none}
 .vl-zor p,.vl-zor li{max-width:75ch}
-.vl-alt-ic{max-width:var(--en);margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(20px + var(--altg)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:8px}
-.vl-alt-baglar{display:flex;flex-wrap:wrap;gap:4px 20px}
-.vl-alt-baglar a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
-
-@media (max-width:420px){.vl-ust #vlAyarDugme span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.vl-ust #vlAyarDugme{width:44px;padding:0}}
-@media (min-width:768px){
-  .vl-ust-ic,.vl-baslik,.vl-alt-ic,.vl-zor{padding-left:24px;padding-right:24px}
-  .vl-baslik h1{font-size:1.75rem}
+/* Telefon ve tablette alt çubuk içeriğin üstünü örtmesin: son bölüm (rehber ya da alt bilgi) çubuk kadar boşluk bırakır */
+@media (max-width:1023.98px){
+  body.veli[data-rm-ekran="cocugum"] .ekran,body.veli.vl-okuyor[data-rm-ekran="bugun"] .ekran{padding-bottom:20px}
+  .vl-zor{padding-bottom:calc(var(--alt-boy) + var(--altg) + var(--son-pay,24px))}
 }
-@media (min-width:1024px){
-  body.veli .ekran{max-width:var(--en);padding:20px 24px 48px}
-}
+@media (min-width:768px){.vl-zor{padding-left:24px;padding-right:24px}}
+@media (min-width:1024px){.vl-zor{padding-left:32px;padding-right:32px;padding-bottom:28px}}
 /* Tablet (1365'e kadar): özet tam genişlikte, içindeki kartlar ikili; yan sütun altta. Dar yan sütun sayfa boyunca boş alan bırakıyordu. */
 @media (min-width:768px) and (max-width:1365px){.izgara.iki.vl-ana{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:1366px){.izgara.iki.vl-ana{grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr)}}
 .vl-tek{white-space:nowrap}
-/* Ayar satırı, geri bağlantısı ve alt bilgi düğmeleri (19.12) */
+/* Ayar satırı (19.12) */
 .vl-satir{display:grid;gap:6px}
-.vl-geri{margin:-8px 0 -4px -20px}
-.vl-alt-baglar .dugme.sade{padding:0;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;background:none}
 /* 22.12 · ilk ekranda yalnız “Son özet” kartı ve “Özet ekle”; gerisi tek “Daha” başlığı altında (içi: .izgara.iki.vl-ana, geniş ekranda iki sütun).
    Boş sayfa: tek iş (özeti aç) ve “Başka seçenekler”. */
 .vl-daha{scroll-margin-top:calc(var(--ust-boy) + var(--ustg) + 12px)}
 .vl-daha > summary{min-height:56px;font-size:1.0625rem}
-.vl-son .kart-baslik{font-size:1.25rem}
 .vl-son-hafta{font-weight:500;color:var(--yazi2)}
 .vl-son-istek,.vl-son-durum{font-size:1.0625rem;line-height:1.45;overflow-wrap:anywhere}
 .vl-tasindi{margin:0;padding:10px 14px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2);color:var(--yazi)}
@@ -106,9 +84,7 @@ body.veli .serit-kap{bottom:calc(16px + var(--altg));left:50%}
 .vl-adim-gecmis li:last-child{border-bottom:0;padding-bottom:0}
 .vl-adim-hafta,.vl-adim-isaret{color:var(--yazi2);font-size:.9375rem}
 .vl-adim .kart-baslik:focus-visible{outline-offset:4px}
-.vl-karsilama > .vl-adim,.vl-karsilama > .yigin{max-width:760px}
 .vl-baska{gap:4px 8px}
-.vl-karsilama > .vl-basla{max-width:760px}
 /* Girdi + düğme satırı: düğme kendi genişliğinde ve tek satır; sığmazsa girdinin altına iner (boyu girdiyle aynı kalır) */
 .vl-satir .form-izgara{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
 .vl-satir .form-izgara > .alan{flex:1 1 200px;min-width:0}
@@ -118,11 +94,76 @@ body.veli .renk-ad b,body.veli .renk-ad small{text-wrap:balance}
 /* sade düğme satır başına düştüğünde yazısı kartın kenarıyla hizalı (içeriden başlamaz) */
 body.veli .kart .dugme.sade:not(.simgeli){margin-left:-4px}
 body.veli .kart .dugmeler > .dugme.sade:last-child{margin-right:0}
-.vl-alt-baglar{display:block;text-wrap:balance}
-.vl-alt-baglar > *{margin-right:20px;vertical-align:middle}
-.vl-alt-baglar > :last-child{margin-right:0}
 
-/* üst çubuk: "Rol değiştir" her ekranda görünür; dar telefonda marka yazısı kısalır */
-.vl-ust .rol-degistir{padding-left:10px;padding-right:10px}
-@media (max-width:440px){.vl-ust .marka-ad small{display:none}}
-@media (max-width:359.98px){.vl-ust .marka-ad{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.vl-ust .marka{min-width:44px;justify-content:center}}
+/* ───────── 24.12 · veli masası ───────── */
+/* Alt çubuk varken "Bu özeti sakla" ve örnek şeridi onun üstünde / üst çubuğun altında durur */
+@media (max-width:1023.98px){.vl-cubuk{bottom:calc(var(--alt-boy) + var(--altg) + 8px)}}
+@media (min-width:1024px){.vl-ornek{top:12px}}
+@media (max-width:1023.98px) and (max-height:520px) and (orientation:landscape){.vl-ornek{position:static}}
+.vl-tasindi{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.vl-tasindi p{margin:0;flex:1 1 240px;min-width:0}
+/* Bugün: telefonda sıra kayıt satırı › çocuğum › kendim › defter › pazar › yaklaşan › okuma; bilgisayarda iki sütun */
+.vl-bugun > .b-selam{order:0}
+.vl-bugun > .b-kayit{order:1}
+@media (min-width:768px){.vl-bugun > .b-selam,.vl-bugun > .b-kayit{order:-1}.vl-bugun > .b-kayit{margin-top:-8px}}
+.vl-bugun > .vl-ilk{order:2;grid-column:1/-1}
+@media (min-width:768px){.vl-bugun > .vl-ilk{order:-1}.vl-bugun.ilk > .bugun-kol{grid-column:1/-1}.vl-bugun > .bugun-kol:empty{display:none}}
+.vl-bugun .vb-cocuk{order:3}.vl-bugun .vb-kendim{order:4}.vl-bugun .vb-defter{order:5}.vl-bugun .vb-pazar{order:6}.vl-bugun .vb-soru{order:7}.vl-bugun .vb-yaklasan{order:8}.vl-bugun .vb-okuma{order:9}
+.vl-bugun .vb-kendim,.vl-bugun .vb-okuma{display:grid;gap:16px;min-width:0}
+.vl-bugun .vb-kendim:empty,.vl-bugun .vb-okuma:empty{display:none}
+.vb-cocuk-satir{width:100%;text-align:left;font:inherit;color:inherit}
+.vb-istek{display:block;margin-top:4px;font-size:.9375rem;font-weight:600;color:var(--vurgu-yazi)}
+.vb-tarihler{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.vb-tarihler li{display:grid;gap:2px;padding-left:14px;border-left:3px solid var(--vurgu);overflow-wrap:anywhere}
+.vb-tarihler b{font-weight:650}
+/* İlk açılış: iki kutu yan yana, telefonda alt alta */
+.vl-ilk{display:grid;gap:16px;min-width:0}
+.vl-ilk-iki{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.vl-ilk-kutu{align-content:start}
+.vl-ilk-ust{display:flex;align-items:center;gap:12px}
+.vl-ilk-ust h3{font-size:1.1875rem}
+.vl-ilk-kutu > p{font-size:1.0625rem;line-height:1.5}
+.vl-ilk-kutu > .dugmeler{margin-top:auto}
+/* Çocuğum: telefonda son özet › soru › adım › özet ekle; bilgisayarda iki sütun */
+.vl-cocuk .vl-son,.vl-cocuk .vl-basla{order:1}.vl-cocuk .vl-soru-kart{order:2}.vl-cocuk .vl-adim{order:3}.vl-cocuk .vl-ekle{order:4}
+.vl-kim > .kart{padding:0;border:0;background:none;box-shadow:none}
+/* Açık “Ayrıntılar”: kart içinde kart görünmesin diye zemini ve çerçevesi yoktur */
+.vl-daha.akordeon[open]{border-color:transparent;background:none}
+.vl-daha.akordeon[open] > summary{padding-left:0;padding-right:0;background:none}
+.vl-daha.akordeon[open] > .akordeon-ic{padding:12px 0 0;margin:0}
+.vl-soru{font-size:1.125rem;line-height:1.5;overflow-wrap:anywhere}
+.vl-onceki .liste button.satir{width:100%;text-align:left;font:inherit;color:inherit}
+.vl-kaldir{justify-content:flex-start}
+/* Evin düzeni */
+.vl-ev{display:grid;gap:16px;min-width:0}
+.vl-ev-yan{display:grid;gap:16px;align-content:start;min-width:0}
+@media (min-width:1024px){.vl-ev{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start}.vl-ev-yan{gap:24px}}
+.vl-ev-liste{display:grid;gap:0;margin:0}
+.vl-ev-liste > div{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:14px 0;border-top:1px solid var(--cizgi)}
+.vl-ev-liste > div:first-child{border-top:0}
+.vl-ev-liste dt{display:flex;align-items:center;gap:10px;color:var(--yazi2);font-weight:600}
+.vl-ev-liste dd{margin:0;font-size:1.1875rem;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+.vl-ev-liste dd.ikincil{font-size:1rem;font-weight:400}
+@media (min-width:560px){.vl-ev-liste > div{grid-template-columns:minmax(180px,34%) minmax(0,1fr);align-items:center;gap:16px}}
+.vl-ev-alan{display:grid;gap:8px;min-width:0}
+.vl-ev-oneriler{display:flex;flex-wrap:wrap;gap:8px}
+.vl-ev-oneriler .cip{font:inherit;font-size:.9375rem;text-align:left;white-space:normal;cursor:pointer}
+.vl-ev-onizle{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:0;padding:0;list-style:none}
+.vl-ev-onizle li{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 12px;border:1px dashed var(--kenar);border-radius:var(--r2);background:var(--yuzey);font-weight:600}
+.vl-ev-onizle .ik{flex:none;color:var(--vurgu-yazi)}
+.vl-ev-neden[hidden]{display:none}
+.vl-ev-neden button.satir{width:100%;text-align:left;font:inherit;color:inherit}
+/* Buzdolabı sayfası: yalnız kâğıtta görünür; ad, adres, karekod yok */
+.vl-ev-bas{display:none}
+@media print{
+  body.vl-ev-basiyor > *:not(.vl-ev-bas){display:none!important}
+  body.vl-ev-basiyor .vl-ev-bas{display:block!important;color:#111;font-family:var(--yazi-ailesi,inherit)}
+  .vl-ev-bas h1{margin:0 0 10mm;font-size:30pt;line-height:1.15;text-align:center}
+  .vl-ev-bas dl{margin:0;border:2pt solid #111;border-radius:6mm}
+  .vl-ev-bas dl > div{padding:8mm 9mm;break-inside:avoid}
+  .vl-ev-bas dl > div + div{border-top:1pt solid #777}
+  .vl-ev-bas dt{display:flex;align-items:center;gap:4mm;font-size:15pt;color:#333}
+  .vl-ev-bas dd{margin:3mm 0 0;font-size:23pt;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+  .vl-ev-bas dd.bos{height:13mm;border-bottom:1pt dashed #777}
+  .vl-ev-bas > p{margin:9mm 0 0;text-align:center;font-size:14pt;color:#333}
+}

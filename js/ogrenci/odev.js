@@ -207,7 +207,13 @@
   function takildiKaydet(o, bilgi, k) {      // k: pencerede notu yazılan ek çalışma (öbür sekmede silinmişse geri konur)
     return V.degistir('odevler', function (L) { V.yoksaKoy(L, k); L.forEach(function (x) { if (x && x.id === o.id) x.takildi = bilgi; }); }, []);
   }
+  /* 18 yaşından küçükte (CM.kucukMu: LGS, küçük, yaşı yazılmamış, "küçüğüm"den yeni dönen) serbest yazı alanı açılmaz: tek dokunuş yalnız işareti koyar (23.12; O3).
+     Eskiden yazılmış not kayıtta aynen durur ve yalnız bu ekranda görünür; özete girmez (paylasim.js · ozetUret). */
+  function yazisiz() { return CM.kucukMu ? CM.kucukMu(V.al('profil', {}) || {}) : true; }
   function takildim(o) {
+    if (yazisiz()) {
+      return takildiKaydet(o, { not: o.takildi && typeof o.takildi === 'object' ? notTemizle(o.takildi.not) : '', tarih: T.bugun() }, o).then(function () { yenile(); ui.bildir('Takıldığın işaretlendi. Öğretmenin görsün istersen özetini hazırlarken “Takıldım” satırını aç.'); });
+    }
     var mevcut = o.takildi && typeof o.takildi === 'object' ? notTemizle(o.takildi.not) : '';
     var not = ui.metinAlani({ satir: 3, en: NOT_EN, deger: mevcut, yer: 'ör. 4. soruda hangi formülü kullanacağımı bilemedim' });
     var say = el('p', { class: 'ikincil', 'aria-live': 'polite' }, mevcut.length + ' / ' + NOT_EN), notHata = el('p', { class: 'kk-hata', role: 'alert' }), soruldu = '';
@@ -253,18 +259,18 @@
       ayrinti(o));
     var kitabim = o.kitapAd && CM.kaynak && CM.kaynak.adIlerleme ? CM.kaynak.adIlerleme(o.kitapAd) : null;
     if (kitabim) govde.appendChild(el('p', { class: 'ikincil' }, 'Kitaplarında: ' + kitabim));
-    var tk = !biten && o.takildi && typeof o.takildi === 'object' ? o.takildi : null;
+    var tk = !biten && o.takildi && typeof o.takildi === 'object' ? o.takildi : null, ys = yazisiz();
     if (tk) {
       var tn = notTemizle(tk.not);
       govde.appendChild(el('div', { class: 'yigin sik od-takildi' }, el('div', { class: 'sira' }, ui.rozet('Takıldım', 'sari')),
-        tn ? el('p', 'Notun: ' + tn) : el('p', { class: 'ikincil' }, 'Not yazmadın.'),
-        el('p', { class: 'ikincil' }, 'Sen açmadıkça hiçbir özete girmez. Öğretmenin görsün istersen özetini hazırlarken “Takıldım” satırını aç.')));
+        tn ? el('p', 'Notun: ' + tn) : ys ? null : el('p', { class: 'ikincil' }, 'Not yazmadın.'),
+        el('p', { class: 'ikincil' }, ys && tn ? 'Notun yalnız sende kalır; “Takıldım” satırını açarsan özete yalnız bu işaret girer.' : 'Sen açmadıkça hiçbir özete girmez. Öğretmenin görsün istersen özetini hazırlarken “Takıldım” satırını aç.')));
     }
     if (biten) govde.appendChild(el('p', { class: 'ikincil' }, T.gecerli(String(o.bitti).slice(0, 10)) ? T.trTarih(String(o.bitti).slice(0, 10), { gun: true }) + ' günü bitirdin.' : 'Bitirdin.'));
     else { var k = kalan(o.sonTarih); if (k) govde.appendChild(el('p', { class: 'od-kalan' }, ui.simge('takvim', { boyut: 20 }), el('span', k))); }
     var dugmeler = el('div', { class: 'dugmeler' });
     if (!biten) dugmeler.appendChild(ui.dugme('Bitirdim', { tur: 'ana', simge: 'tik', tikla: function () { isaretle(o, true); } }));
-    if (!biten) dugmeler.appendChild(ui.dugme(tk ? 'Notu değiştir' : 'Takıldım', { tur: 'ikinci', etiket: (o.baslik || 'Ek çalışma') + (tk ? ': takıldım notunu değiştir' : ': takıldım'), tikla: function () { takildim(o); } }));
+    if (!biten && !(tk && ys)) dugmeler.appendChild(ui.dugme(tk ? 'Notu değiştir' : 'Takıldım', { tur: 'ikinci', etiket: (o.baslik || 'Ek çalışma') + (tk ? ': takıldım notunu değiştir' : ': takıldım'), tikla: function () { takildim(o); } }));
     if (tk) dugmeler.appendChild(ui.dugme('Takılmadım artık', { tur: 'sade', tikla: function () { takilmadim(o); } }));
     if (o.ders && dersKodMu(o.ders) && CM.ekran.var('test')) dugmeler.appendChild(ui.dugme('Test sonucunu gir', { tur: 'ikinci', tikla: function () { CM.ekran.git('test', { ders: o.ders, konu: o.konu && CM.sinav.konu(o.konu) ? o.konu : null }); } }));
     if (!biten && o.kitapAd && !kitabim && CM.kaynak && CM.kaynak.ekle) dugmeler.appendChild(ui.dugme('Kitaplarıma ekle', { tur: 'sade', tikla: function () { CM.kaynak.ekle({ ad: o.kitapAd, ders: dersKodMu(o.ders) ? o.ders : '', birim: o.birim }); } }));
@@ -286,7 +292,7 @@
       var P = CM.paylasim;
       (P.yapistirCoz ? P.yapistirCoz(m).then(function (x) { return x; }, function () { return null; }) : Promise.resolve(null)).then(function (x) {
         if (x && x.tur === 'oneri') { CM.gelen = { tur: 'oneri', kod: x.kod }; CM.olay.yay('gelen', CM.gelen); CM.ekran.git('bugun'); return; }
-        if (x && x.tur === 'p') { ac.disabled = false; hata.textContent = 'Bu bir özet bağlantısı; veli sayfasında ya da öğretmen ekranında açılır. Buraya ek çalışma ya da dinlenme önerisi bağlantısı yapıştırılır.'; hata.hidden = false; return; }
+        if (x && x.tur === 'p') { ac.disabled = false; hata.textContent = 'Bu bir özet bağlantısı; veli masasında ya da öğretmen masasında açılır. Buraya ek çalışma ya da dinlenme önerisi bağlantısı yapıştırılır.'; hata.hidden = false; return; }
         kodAc(m).then(function () { yenile('[data-od-odak]'); CM.ekran.basa(); });   // ek çalışma ya da okunamayan metin: bugünkü yol ve bugünkü sözler
       });
     } });

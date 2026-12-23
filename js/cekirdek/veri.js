@@ -19,8 +19,9 @@
   /* YALNIZ BU CİHAZDA duran kayıtlar (23.12): "Güvendiğim kişiler" (destekkart.js) başkasının telefon numarasını taşır. Asıl kayıt iç addadır (_guven_kisi):
      iç adlar yedeğe, eşitlemeye, taşımaya ve geri yüklemeye zaten girmez. Bu liste ikinci kattır: seçenek ne olursa olsun (haric: [] verilse de)
      yedek dosyasına yazılmaz, yedekten de alınmaz. Eski sürüm bu adı hiç yazmaz; "Kayıtlarımı sil" ve profil silme kaydı siler. */
-  var YALNIZ_CIHAZ = ['_guven_kisi', 'guven_kisi', '_cevap_kutusu', 'cevap_kutusu'];      // son ikisi: isimsiz cevap kutusunun kodları (cevapkutusu.js)
+  var YALNIZ_CIHAZ = ['_guven_kisi', 'guven_kisi', '_cevap_kutusu', 'cevap_kutusu', '_tanisma', 'tanisma'];      // isimsiz cevap kutusunun kodları (cevapkutusu.js) · öğretmen listesi (js/ogrenci/tanisma.js)
 
+  var YAS_IZ = 'yasIz', YAS_BEKLE = 30;                          // bkz. "yaş kuralı"
   var NESNE = ['profil', 'haller', 'destek', 'takvimIsaret', 'gunler', 'dinlenme', 'konular', 'plan', 'erteleme', 'rozetler', 'ilanProfil', 'ayarlar',
     'sayac', 'ilkGun', 'veli_ayar', 'ilgi', 'kaygi', 'baslangic', 'destekIstek', 'pazar10', 'videoKonum', 'ipucu', 'profilResmi', 'gorunumPaylas', 'fotoPaylas', 'cihazlar'];
   var DIZI = ['ozelKonular', 'yanlislar', 'gizliKonular', 'testler', 'denemeler', 'videolar', 'notlar', 'odevler', 'paylasimlar',
@@ -78,16 +79,29 @@
   function eskiAdresten() { return /^https:\/\/(www\.)?kahyon\.com\.tr(\/|$)/.test(document.referrer || '') || istendi ? 1 : 0; }
   /* Koleksiyon adı: harfle başlar; nesnelerin kendi adları (constructor, toString…) kayıt adı olamaz. */
   function adUygun(k) { return /^[a-zA-Z][A-Za-z0-9_]{0,40}$/.test(k) && !(k in Object.prototype); }
+  /* Paketten alınabilen kayıt bölümleri: AÇIK LİSTE (23.12; D3). Eski adreste (07.12'de kapandı) yazılmış bütün bölümler burada vardır; tanınmayan ad alınmaz.
+     Kişiye özel iç kayıtlar (YALNIZ_CIHAZ) hiçbir paketten alınmaz. */
+  var TASI_KOL = NESNE.concat(DIZI, ['dersProgrami', 'veli_ek', 'ogr_ek', 'ogr_ayar', 'ogr_sablonlar']);
+  /* Paketteki yaş bilgisi alınmaz: belirtilmemiş gelir, bu cihazdaki kalır (dışarıdan gelen bağlantı "18 yaşından küçük" korumasını açamasın). Sınav ve öbür alanlar aynen gelir. */
+  function yassiz(p) { var c = Object.assign({}, p); delete c.on8Alti; delete c.yasDegisti; return c; }
+  /* Hızlı ayardan yalnız görünüm taşınır; güvenlik ve yaş izleri her cihazın kendisinindir. */
+  function hizliTemiz(m) {
+    try { var o = JSON.parse(m); if (!nesneMi(o)) return null; ['gorulenCihaz', 'kesilenCihaz', 'guvenIz', YAS_IZ].forEach(function (k) { delete o[k]; }); return JSON.stringify(o); } catch (e) { return null; }
+  }
   /* Gelen paketten yalnız tanınan biçimdeki bölümler alınır; hiçbiri yoksa null. */
   function tasiTemizle(n) {
     if (!n || n.uygulama !== 'kahyon-cm-tasi' || !nesneMi(n.veri)) return null;
     var p = { z: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), guven: eskiAdresten(), veri: {}, ls: {} };
-    Object.keys(n.veri).forEach(function (k) { var v = n.veri[k]; if (adUygun(k) && v !== null && typeof v === 'object' && !(NESNE.indexOf(k) >= 0 && !nesneMi(v)) && !(DIZI.indexOf(k) >= 0 && !Array.isArray(v))) p.veri[k] = DIZI.indexOf(k) >= 0 ? v.filter(function (x) { return nesneMi(x) || (k === 'gizliKonular' && typeof x === 'string' && x); }) : v; });      // gizliKonular: konu kodlarının listesi (yazı)
+    Object.keys(n.veri).forEach(function (k) { var v = n.veri[k]; if (adUygun(k) && TASI_KOL.indexOf(k) >= 0 && v !== null && typeof v === 'object' && !(NESNE.indexOf(k) >= 0 && !nesneMi(v)) && !(DIZI.indexOf(k) >= 0 && !Array.isArray(v))) p.veri[k] = DIZI.indexOf(k) >= 0 ? v.filter(function (x) { return nesneMi(x) || (k === 'gizliKonular' && typeof x === 'string' && x); }) : v; });      // gizliKonular: konu kodlarının listesi (yazı)
     [['veli_ogrenciler', 'kimlik'], ['ogr_siniflar', 'id']].forEach(function (a) { if (p.veri[a[0]]) p.veri[a[0]] = p.veri[a[0]].filter(function (x) { return nesneMi(x) && typeof x[a[1]] === 'string'; }); });
+    if (p.veri.profil) p.veri.profil = yassiz(p.veri.profil);
     if (nesneMi(n.veri[IC])) p.ic = n.veri[IC];
     if (nesneMi(n.ls)) Object.keys(n.ls).forEach(function (k) {
       /* Yalnız görünüm seçimleri taşınır: şifre, kilit, profil ve eşitleme anahtarları hiçbir paketten alınmaz (başkasının kilidi konulamasın). */
-      if (/^(cm_[A-Za-z0-9_]{1,40}|cm2_(hizli|acikkart|yan_dar|duyuru_kapat|soz_takvim|tur_cihaz|karsilama_cihaz))$/.test(k) && typeof n.ls[k] === 'string' && n.ls[k].length < 400000) p.ls[k] = n.ls[k];
+      if (/^(cm_[A-Za-z0-9_]{1,40}|cm2_(hizli|acikkart|yan_dar|duyuru_kapat|soz_takvim|tur_cihaz|karsilama_cihaz))$/.test(k) && typeof n.ls[k] === 'string' && n.ls[k].length < 400000) {
+        var ham = k === 'cm2_hizli' ? hizliTemiz(n.ls[k]) : n.ls[k];
+        if (ham !== null) p.ls[k] = ham;
+      }
     });
     return Object.keys(p.veri).length || eskiGunVar(p) ? p : null;
   }
@@ -635,12 +649,12 @@
     try { if (V.dosyaBirak) V.dosyaBirak(); } catch (e) { /* yok say */ }
     return dbSilBekle(ad);
   }
-  /* İç kayıtta (_ic) veli ve öğretmene ait olanlar: adı veli/ogr ile başlayanlar (şablonlar, son yedek tarihi…) ve iPhone uyarısının onlara ait satırları.
-     Öğrencinin silmesi bunlara dokunmaz (22.12: aynı cihazdaki öğretmenin şablonları da gidiyordu). Öğrenciye ait yeni bir iç ad veli/ogr ile BAŞLAMAZ. */
+  /* İç kayıtta (_ic) veli ve öğretmene ait olanlar: adı veli/ogr ile başlayanlar (şablonlar, son yedek tarihi…), adı _veli/_ogretmen ile bitenler (yarım not, süren sayaç, takvim seçimi) ve iPhone uyarısının onlara ait satırları.
+     Öğrencinin silmesi bunlara dokunmaz (22.12: aynı cihazdaki öğretmenin şablonları da gidiyordu). Öğrenciye ait yeni bir iç ad veli/ogr ile BAŞLAMAZ, _veli/_ogretmen ile BİTMEZ. */
   function icBaskasinin(o) {
     var s = {}, u;
     if (!nesneMi(o)) return null;
-    Object.keys(o).forEach(function (k) { if (/^(veli|ogr)(?!enci)/.test(k)) s[k] = o[k]; });
+    Object.keys(o).forEach(function (k) { if (/^(veli|ogr)(?!enci)|_(veli|ogretmen)$/.test(k)) s[k] = o[k]; });
     if (nesneMi(o.iosUyari)) { u = {}; ['veli', 'ogretmen'].forEach(function (k) { if (k in o.iosUyari) u[k] = o.iosUyari[k]; }); if (Object.keys(u).length) s.iosUyari = u; }
     return Object.keys(s).length ? s : null;
   }
@@ -1066,7 +1080,7 @@
     function dizin(D) {
       var m = Object.create(null), s = [], say = Object.create(null);
       D.forEach(function (x) {
-        var k = kimligi(x), i;
+        var k = ad === 'onceki' ? null : kimligi(x), i;      // onceki: aynı haftanın önceki hâlleri (veli); haftası aynı olsa da her biri ayrı satırdır, içeriğiyle birleşir
         for (i = 0; i < 20 && k && yeni[k]; i++) k = yeni[k];
         k = k ? 'a' + k : 'i' + ozdes(x);
         say[k] = (say[k] || 0) + 1; if (say[k] > 1) k += '#' + say[k];
@@ -1282,6 +1296,43 @@
     dinleyenler.slice().forEach(function (fn) { try { fn(ad, bilgi || {}); } catch (e) { console.error(e); } });
   }
 
+  /* ---------- yaş kuralı (23.12; O2) ----------
+     CM.kucukMu(profil?) → bu kişiye "18 yaşından küçük" gibi mi davranılır? LGS'de, küçükte, yaşı belirtilmeyende ve "küçüğüm" demekten vazgeçeli 30 gün olmayanda evet.
+     Tek kural: paylaşım (paylasim.js), cihaz bağlama (esitle.js), "Takıldım" notu (odev.js), soru panosu (kabuk.js). Yanlış işaretleyen ya da bu arada 18'ini dolduran 30 gün sonra çıkar.
+     profil.yasDegisti ('YYYY-AA-GG'): "küçüğüm"den çıkılan gün ("belirtmek istemiyorum"a geçmek de çıkmaktır). Bilgi hangi yoldan değişirse değişsin (Ayarlar, kurulum, yedek yükleme, geri alma,
+     eşitleme, eski sürüm) bu cihaz gününü yazar; yazılmış gün silinmez, eskiye çekilemez. Bunun için bu cihazda ne görüldüğü 'yasIz' (cm2_hizli; yedeğe ve eşitlemeye girmez) içinde durur:
+     {k: 1 → en son "küçük" görüldü, t: öyle görüldüğü son gün, g: bilinen en geç yasDegisti}. */
+  function bugunIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function gunMu(g) { return typeof g === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(g) && isoEkle(g, 0) === g; }
+  /* Yazılacak gün. Saati geri alınmış cihazda bugün, uygulamanın yayın gününden ve kayıtlı son çalışma gününden eski olamaz (ileri yazılmış tek bir gün süreyi en çok iki ay uzatır). */
+  function yasGunu() {
+    var g = bugunIso(), m = /^cm-(\d{4})\.(\d{2})\.(\d{2})-/.exec(String(CM.SURUM || '')), s = m ? m[1] + '-' + m[2] + '-' + m[3] : '', son;
+    if (!gunMu(s)) return g;
+    if (s > g) g = s;
+    son = nesneMi(bellek.gunler) ? Object.keys(bellek.gunler).filter(function (x) { return gunMu(x) && x <= isoEkle(s, 60); }).sort().pop() : '';
+    return son > g ? son : g;
+  }
+  CM.kucukMu = function (p) {
+    if (p === undefined) p = V.al('profil', {});
+    return !nesneMi(p) || p.on8Alti !== false || p.program === 'lgs' || (gunMu(p.yasDegisti) && bugunIso() < isoEkle(p.yasDegisti, YAS_BEKLE));
+  };
+  /* esitlemeden: değişikliği öbür cihaz yapmışsa ve gününü yazmışsa (bilinenden yeni) o gün geçerlidir; süre her cihazda baştan başlamaz. */
+  function yasDenetle(esitlemeden) {
+    var p = bellek.profil, iz, g, y, hedef = '';
+    if (CM.ornekKip || V.kalici !== true || !nesneMi(p)) return;
+    iz = hizli.al(YAS_IZ, null); if (!nesneMi(iz)) iz = { k: 0, g: '' };
+    var ig = gunMu(iz.g) ? iz.g : ''; g = gunMu(p.yasDegisti) ? p.yasDegisti : '';
+    if (p.on8Alti === true) y = { k: 1, t: yasGunu(), g: g > ig ? g : ig };
+    else {
+      if (iz.k === 1 && !(g && (esitlemeden ? g > ig : g >= (gunMu(iz.t) ? iz.t : g)))) hedef = yasGunu();
+      if (ig > (hedef || g)) hedef = ig;
+      if (!hedef && !g) { if (!iz.k && !ig) return; }
+      y = { k: 0, g: hedef || g };
+    }
+    if (y.k !== iz.k || y.t !== iz.t || y.g !== iz.g) hizli.koy(YAS_IZ, y);
+    if (hedef && hedef !== g) { var s = V.degistir('profil', function (x) { x.yasDegisti = hedef; }, {}); if (s && s.catch) s.catch(function () { /* yazılamadı: sonraki açılışta yeniden denenir (iz duruyor) */ }); }
+  }
+
   /* ---------- eski demodan göç (bir kez) ---------- */
   function eskiOku(k) { try { var x = window.localStorage.getItem('cm_' + k); return x ? JSON.parse(x) : undefined; } catch (e) { return undefined; } }
   function isoEkle(iso, n) {
@@ -1440,6 +1491,7 @@
           else if (V.kalici && !goc.tut) eskiSil();
         }
         if (V.tasima) setTimeout(tasiBildir, 1800);
+        try { yasDenetle(); } catch (e) { console.error(e); }
         try {
           if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(function (v) { V.kaliciIzin = !!v; }, function () { });
         } catch (e) { /* yok say */ }
@@ -2099,5 +2151,8 @@
     adlar: function () { return fotoIslem('readonly', function (o) { return o.getAllKeys(); }).then(function (l) { return Array.isArray(l) ? l : []; }); },
     hepsiniSil: function () { return fotoIslem('readwrite', function (o) { o.clear(); return null; }); }
   };
+
+  /* Yaş bilgisi hangi yoldan değişirse değişsin (bkz. "yaş kuralı"). Başka sekmenin değişikliğini o sekme işler. */
+  V.dinle(function (ad, b) { if ((ad === 'profil' || ad === '*') && !(b && b.dis)) yasDenetle(!!(b && b.esitle)); });
 
 })();

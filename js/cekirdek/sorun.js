@@ -176,7 +176,7 @@
     var p = null;
     try { p = CM.ekran && CM.ekran.var && CM.veri && CM.veri.al ? CM.veri.al('profil', null) : null; } catch (e) { p = null; }
     if (p && p.on8Alti === true) return 'kucuk';
-    if (p && p.on8Alti === false) return 'yetiskin';
+    if (p && p.on8Alti === false) return CM.kucukMu && CM.kucukMu(p) ? 'kucuk' : 'yetiskin';      // ortak yaş kuralı (veri.js)
     return p && p.program !== 'lgs' ? 'yazilmamis' : 'belirsiz';
   }
   /* 18 yaşından büyük olduğunu yazmayanın mesajında telefon ya da e-posta var mı? → bulunanın adı | ''

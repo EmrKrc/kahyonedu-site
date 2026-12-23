@@ -23,7 +23,7 @@
     if (!CM.veri || !CM.veri.al) return false;
     var a = CM.veri.al('ayarlar', {}) || {};
     if (a.kutuphane === true || a.kutuphane === false) return a.kutuphane;
-    return (CM.veri.al('profil', {}) || {}).on8Alti === false;
+    return !(CM.kucukMu ? CM.kucukMu() : (CM.veri.al('profil', {}) || {}).on8Alti !== false);
   }
   function haber() { dinleyen.slice().forEach(function (f) { try { f(); } catch (e) { /* yok say */ } }); }
   function ayarla(y) { son = y; haber(); }

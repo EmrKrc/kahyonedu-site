@@ -68,7 +68,7 @@
         } }),
         CM.ekran.var('paylas') ? ui.dugme('Velimle paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'veli'); } }) : null),
       durum,
-      ui.neden('Cevapların, sen açmadıkça veline gitmez.', 'Velin de Pazar günü kendi sayfasında aynı üç soruyu görür. Cevapların, “Velime” özetinde “Pazar 10 dakikası cevapların” satırını açarsan paylaşılır.', { ad: 'Ayrıntı' }));
+      ui.neden('Cevapların, sen açmadıkça veline gitmez.', 'Velin de Pazar günü kendi masasında aynı üç soruyu görür. Cevapların, “Velime” özetinde “Pazar 10 dakikası cevapların” satırını açarsan paylaşılır.', { ad: 'Ayrıntı' }));
   }
 
   CM.aile = { destekKart: destekKart, pazarKart: pazarKart, destekVar: destekVar, pazarVar: pazarVar };

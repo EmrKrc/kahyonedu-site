@@ -9,12 +9,12 @@
   var GRUPLAR = [
     { kod: 'ogrenci', ad: 'Öğrenci', alt: 'Masanı kurmaktan yedek almaya kadar.', bolumler: [
       { ad: 'İlk gün: masanı kur', m: [
-        'İlk açılışta iki adımda kurulursun: sınavını seçersin, masan hazır olur; sınav tarihini ve günlük hedefini istersen sonra yazarsın. Altı adımlık kısa tur Daha › Masayı tanı’dadır.',
+        'İlk açılışta iki adımda kurulursun: sınavını seçersin, masan hazır olur; sınav tarihini ve günlük hedefini istersen sonra yazarsın. Altı adımlık kısa tur Kılavuz’un sonundaki “Ekranları tanı”dadır.',
         'Her adımı atlayabilirsin. Hepsini sonradan Ayarlar’dan değiştirirsin.',
         'Masana bir ad yazarsın; gerçek adın olması gerekmez, takma ad olur. Okulun, telefonun ve doğum tarihin sorulmaz; e-postanı yalnız 18 yaşından büyüksen, bize yazarken istersen yazarsın. Hesap açman gerekmez.',
         'Telefonda alttaki çubuktan, bilgisayarda soldaki menüden ekranlar arasında gezersin. Telefonda diğer ekranlar “Daha” altındadır.',
         'Sade menüde “Daha”nın üstünde bir arama kutusu ve “Sık kullandıkların” durur: paylaşım, temel ekranlar, sabitlediklerin ve en çok açtıkların. Çok açtığın ekran üste kısa yol olarak gelir; “Tüm ekranlar”daki yeri değişmez. Arama alt çubuktaki ekranları da bulur; “veli”, “öğretmen” ya da “özet” yazınca paylaşım kutusu çıkar. KPSS dışında bir sınava hazırlanıyorsan Kamu ilanları, Merkezi atama ve KPSS sık sorulan sorular “Tüm ekranlar”ın en altındaki kapalı kutuda durur; hiçbiri silinmez. Hangi ekranı kaç kez açtığın yalnız bu cihazda durur.',
-        'Daha › Masayı tanı: sınavına göre en çok işine yarayan ekranlar, her ekranın ne işe yaradığı ve masanın bağlandığı adresler. Tanıtımı oradan yeniden açarsın.',
+        'Kılavuz › Ekranları tanı: sınavına göre en çok işine yarayan ekranlar, her ekranın ne işe yaradığı ve masanın bağlandığı adresler. Tanıtımı oradan yeniden açarsın.',
         'Takılırsan Daha › Kılavuz ya da her ekran başlığındaki “?”: ne yapmak istediğini seçersin, masa adım adım gösterir.'
       ] },
       { ad: '“Bugün senin dersin” nasıl seçilir?', m: [
@@ -26,7 +26,7 @@
       { ad: 'Bugün ekranı: sade görünüm', m: [
         'Sade görünümde Bugün ekranı yukarıdan aşağıya şöyle durur: kayıtlarının durumu, bugünün dersi, sırası gelen tekrar ve yanlışlar, sınava kalan gün, bugün ne yaptığın.',
         'Öbür kartların hepsi en alttaki “Diğer kartlar”ın altındadır; dokununca açılır. Hiçbir kart silinmez; yalnız yedek hatırlatmasının yerini en üstteki kayıt satırı tutar.',
-        'Bütün kartları hep görmek istersen “Hepsini göster”e bas; Ayarlar › Görünüm’den de değiştirirsin. Bütün kartlar görünümünü kullanıyorsan ekranın olduğu gibi kalır.',
+        'Bütün kartları hep görmek istersen “Hepsini göster”e bas; Ayarlar › Görünüm’den de değiştirirsin. Bütün kartlar açıkken “Sade görünüme geç” ile sadeye dönersin.',
         'Sade görünümde sayacı bitirince tek bir kutu çıkar: kaç soru çözdüğünü yazarsın (boş bırakabilirsin), istersen yarının ilk işini yazarsın, “Tamam” dersin; istemezsen “Atla”. Kutu bir kez çıkar; kapanınca yalnız “kaydedildi” satırı kalır. Süren o anda yazılmıştır; soru kaydı aynı süreyi ikinci kez eklemez.',
         '“Yarının ilk işi” ertesi gün Bugün ekranında dersinin üstünde “Dünden kalan notun” diye seni karşılar.'
       ] },
@@ -113,14 +113,14 @@
       ] },
       { ad: 'Bu hafta bana nasıl destek olabilirsin?', m: [
         'Daha › Paylaş ekranında, evdekilerden bu hafta ne istediğini hazır seçeneklerden seçersin (ör. akşamları sessiz bir ortam, deneme kitabı, Cumartesi dinlenme); istersen kısa bir not yazarsın.',
-        'Seçimin yalnız senin cihazlarında durur. Velinle paylaştığın özette “Bu hafta senden isteklerim” satırını açarsan velin sayfasında “Çocuğunuz bu hafta şunu istiyor” kartı çıkar; açmazsan velin görmez. Her hafta yeniden seçersin.'
+        'Seçimin yalnız senin cihazlarında durur. Velinle paylaştığın özette “Bu hafta senden isteklerim” satırını açarsan velin masasında “Çocuğunuz bu hafta şunu istiyor” kartı çıkar; açmazsan velin görmez. Her hafta yeniden seçersin.'
       ] },
       { ad: 'Pazar 10 dakikası', m: [
         'Pazar günü Bugün ekranında üç soru çıkar: “Bu hafta neyi başardın?”, “Neyi zor buldun?”, “Gelecek hafta benden ne istersin?”. Puan ve kıyas yoktur; boş bırakabilirsin.',
-        'Cevapların sen paylaşmadıkça yalnız sende kalır; paylaşmak istersen her hafta yeniden seçersin. Bunun için Paylaş ekranında “Pazar 10 dakikası cevapların” satırını açarsın. Velin sayfasında Pazar günü aynı üç soru, konuşmaya başlamak için görünür.'
+        'Cevapların sen paylaşmadıkça yalnız sende kalır; paylaşmak istersen her hafta yeniden seçersin. Bunun için Paylaş ekranında “Pazar 10 dakikası cevapların” satırını açarsın. Velin masasında Pazar günü aynı üç soru, konuşmaya başlamak için görünür.'
       ] },
       { ad: 'Sınavdan sonra', m: [
-        'Daha › Sınavdan sonra: sonuç tarihi, resmî kılavuz bağlantısı ve (KPSS için) kamu ilanları ile ilan profilin tek kartta toplanır. Yeni bilgi eklemez; var olan ekranlara kısa yollar verir.'
+        'Sınav takvimi › Sınavdan sonra: sonuç tarihi, resmî kılavuz bağlantısı ve (KPSS için) kamu ilanları ile ilan profilin tek kartta toplanır. Yeni bilgi eklemez; var olan ekranlara kısa yollar verir.'
       ] },
       { ad: 'Kartları açıp kapatmak', m: [
         'Ayarlar’daki her kartın başlığına dokununca kart açılır, yeniden dokununca kapanır; kapalıyken kısa bir özeti görünür. “Hepsini aç” ve “Hepsini kapat” en üsttedir. Test kayıtların gibi uzun kartlar da böyle kapanır. Seçimin yalnız bu cihazda hatırlanır.'
@@ -141,9 +141,9 @@
         'Hatırlamadıysan ya da tahminle bulduysan konu yarın yeniden önüne gelir.'
       ] },
       { ad: 'Denemede yanlışların nedeni', m: [
-        'Deneme ayrıntısında, yanlışı olan her ders için nedeni işaretlersin: bilmiyordum, dikkatsizlik ya da süre yetmedi.',
-        'Dikkatsizlikte, bir dahaki sefere yapacağın tek şeyi yazarsın.',
-        '“Bilmiyordum” için konu seçersen o konu yarın Tekrar listene girer. Bu bilgiler yalnız senin cihazlarında durur.'
+        'Deneme ayrıntısında, yanlışı olan her ders için nedeni işaretlersin: bilgi eksiği, dikkat / okuma ya da süre yetmedi. Son 30 günün toplamı Analiz ekranında yazar.',
+        'Dikkat / okuma için, bir dahaki sefere yapacağın tek şeyi yazarsın.',
+        '“Bilgi eksiği” için konu seçersen o konu yarın Tekrar listene girer. Bu bilgiler yalnız senin cihazlarında durur.'
       ] },
       { ad: 'Bugün nasıl bir gün? (vaktin ve günün türü)', m: [
         'Aynı kartta günün türünü seçersin: Rahat (hedef yarıya iner), Normal, Yoğun ya da Dinlenme. Yalnız bugünü etkiler.',
@@ -215,7 +215,7 @@
       { ad: 'Rengi nasıl değiştiririm?', m: [
         'Ayarlar › Görünüm › Renk: dört seçenek var (Lavanta, Gök ve şeftali, Adaçayı ve bal, Klasik). Dokununca hemen değişir; açık ve koyu temada geçerlidir.',
         'Masanın kendi rengi Lavanta’dır: yeni masa onunla açılır. Eski renkler “Klasik” adıyla durur; kendi seçtiğin renge dokunulmaz.',
-        'Cihazlarını bağladıysan seçtiğin renk onlarda da aynı olur. Veli sayfasının ve öğretmen ekranının rengi kendi ayarlarından ayrıca seçilir.'
+        'Cihazlarını bağladıysan seçtiğin renk onlarda da aynı olur. Veli masasının ve öğretmen masasının rengi kendi ayarlarından ayrıca seçilir.'
       ] },
       { ad: 'Kayıtların nerede durur?', m: [
         'Bütün kayıtların bu cihazda, bu tarayıcının içinde durur. Aynı telefonu paylaşan kardeşler için her profil ayrı bir kayıt alanıdır.',
@@ -264,11 +264,16 @@
         'Uygulama kimseye kendiliğinden bir şey göndermez; bağlantıyı her zaman sen iletirsin.',
         'Son özetinin üstünden 7 gün geçince Bugün ekranında “Bu haftanın özeti” kartı çıkar (sade görünümde “Diğer kartlar”ın altında). Göndermek istemezsen “Bu hafta göndermeyeceğim”e bas; kart o hafta çıkmaz.'
       ] },
+      { ad: 'Öğretmenini eklemek', sirali: true, m: [
+        'Öğretmenin yanındayken “Paylaş”ta “Öğretmenimi ekle”ye bas, onun “Kartım” ekranındaki karekodu okut.',
+        '18 yaşından küçüksen velin tek soruyu yanıtlar: bu öğretmeni tanıyor mu? Yanında değilse soruyu ona yollarsın; sana 6 rakam söyler, sen yazarsın.',
+        'Öğretmenin listene eklenir. Hiçbir şey kendiliğinden gönderilmez; özetini her hafta sen gönderirsin. İstediğin an listeden kaldırırsın.'
+      ] },
       { ad: 'Karekod nedir, nasıl okutulur?', sirali: true, m: [
         'Karekod, bağlantının resim hâlidir. İçinde bağlantıdan başka bir şey yoktur.',
         'Öğrenci kendi ekranında “Karekod göster”e basar; ekranda siyah beyaz kare bir desen çıkar.',
         'Veli ya da öğretmen kendi telefonunun kamerasını açar ve bu desene tutar. Ayrı bir uygulama gerekmez.',
-        'Telefonun ekranında bir bağlantı belirir. Ona dokununca özet, veli sayfasında ya da öğretmen ekranında açılır.',
+        'Telefonun ekranında bir bağlantı belirir. Ona dokununca özet, veli masasında ya da öğretmen masasında açılır.',
         'Kamera karekodu okumazsa ya da özet karekoda sığmayacak kadar uzunsa, bağlantıyı kopyalayıp iletmek aynı işi görür: veline ailenin kullandığı yoldan, öğretmenine okulunun ya da kursunun resmî kanalından.'
       ] },
       { ad: 'Ne paylaşılır, ne hiç paylaşılmaz?', m: [
@@ -286,9 +291,9 @@
       { ad: 'Paylaşımı durdurmak ve silinmesini istemek', m: [
         'Durdurmak, yeni bağlantı göndermemek demektir. Öğrenci göndermedikçe kimse yeni bir şey göremez.',
         'Gönderilmiş bir bağlantı geri çağrılamaz; karşı cihazda kalır. Bunu göndermeden önce bilmek gerekir.',
-        'Öğrenci, karşı taraftan kayıtlı özetleri silmesini isteyebilir. Veli sayfasının Ayarlar bölümünde bunun düğmesi vardır.',
+        'Öğrenci, karşı taraftan kayıtlı özetleri silmesini isteyebilir. Veli masasının Ayarlar bölümünde bunun düğmesi vardır.',
         'Paylaş ekranında paylaşım kimliği yenilenebilir. Sonraki özetler karşı tarafta yeni bir öğrenci gibi görünür; eski kayıtlarla bağı kopar.',
-        'Veli için hazırlanan özet yalnız veli sayfasında, öğretmen için hazırlanan özet yalnız öğretmen ekranında açılır. Bu bir kilit değildir: bağlantıyı elinde bulunduran herkes özeti açabilir.'
+        'Veli için hazırlanan özet yalnız veli masasında, öğretmen için hazırlanan özet yalnız öğretmen masasında açılır. Bu bir kilit değildir: bağlantıyı elinde bulunduran herkes özeti açabilir.'
       ] },
       { ad: '18 yaşından küçükler: veliyle birlikte', m: [
         'Paylaşıp paylaşmamak öğrencinin kararıdır.',
@@ -296,24 +301,48 @@
         'Öğretmene özet gönderilmeden önce velinin de bilmesi istenir; ekranda bunu hatırlatan bir kutu çıkar.'
       ] }
     ] },
-    { kod: 'veli', ad: 'Veli', alt: 'Çocuğunuzun paylaştığı özeti nasıl görürsünüz?', bolumler: [
+    { kod: 'veli', ad: 'Veli', alt: 'Çocuğunuzun özeti ve kendi masanız.', bolumler: [
+      { ad: 'Masanızda neler var?', m: [
+        'Bugün: sayfayı açınca ilk gördüğünüz yer. Son özet, bugünkü küçük adımınız ve yaklaşan tarih burada durur.',
+        'Çocuğum: paylaşılan haftalık özetler. Birden çok çocuğunuz varsa her birinin kartı ayrıdır.',
+        'Kendim için, Defterim, Evin düzeni, Takvim, Okumalar, Bu haftam ve Sessiz saat size aittir. Çocuğunuz masa kullanmasa da bunları kullanabilirsiniz.',
+        'Telefonda alttaki “Daha”ya basınca bütün bölümler açılır; bilgisayarda soldaki menüde dururlar.'
+      ] },
+      { ad: 'Kendim için: her gün küçük bir adım', sirali: true, m: [
+        '“Kendim için”i açın, öğrenmek ya da başlamak istediğiniz bir başlık seçin. Listede yoksa “Başka: kendim yazacağım” ile kendi başlığınızı yazın.',
+        'Hazır başlıklarda her gün için küçük bir adım vardır. Yapınca işaretlersiniz; isterseniz o gün bir adım daha açarsınız.',
+        'Aynı anda en çok üç başlık açık kalır. Bıraktığınız başlık silinmez, kaldığınız yerden sürer.',
+        'Boş geçen gün için uyarı çıkmaz, sayı sıfırlanmaz.'
+      ] },
+      { ad: 'Defterim, Evin düzeni, Bu haftam', m: [
+        'Defterim’e günden aklınızda kalan tek satırı ya da sormak istediklerinizi yazarsınız. Geçen ay aynı gün yazdığınız satır kendiliğinden görünür.',
+        'Evin düzeni’nde dört satır vardır: çalışma saati, sessizlik, telefonların yeri, dinlenme günü. Birlikte doldurup yazdırabilirsiniz.',
+        'Bu haftam, haftanızı bir arada gösterir; isterseniz gelecek hafta için tek bir şey yazarsınız.',
+        'Bu bölümlere yazdıklarınız çocuğunuza, öğretmene ya da bize gönderilmez. Yedek dosyanıza girer.'
+      ] },
+      { ad: 'Çocuğunuz öğretmenini eklemek isterse', m: [
+        '18 yaşından küçük öğrenci, öğretmeninin karekodunu okutunca size tek soru sorulur: Bu öğretmeni tanıyor musunuz? Yanındaysanız kendi telefonunda, değilseniz size yolladığı bağlantıda.',
+        'Nereden tanıdığınızı seçersiniz; tanımıyorsanız “Tanımıyorum”a basarsınız. Bağlantıyla yanıtladıysanız çıkan 6 rakamı çocuğunuza söylersiniz.',
+        'Öğretmenin adını kendisi yazar; Masadayım kimliğini doğrulamaz. Emin değilseniz önce okula sorun.',
+        'Eklemek özet göndermek değildir; özeti her hafta çocuğunuz kendisi gönderir.'
+      ] },
       { ad: 'Sayfanızı kurma', sirali: true, m: [
-        'Çocuğunuzun gönderdiği özeti açın: bağlantıya dokunmanız yeter. Bağlantı başka yerde açıldıysa kopyalayıp veli sayfasında “Çocuğumun gönderdiği özeti aç”a basın.',
-        'İsterseniz önceden “Çocuk kartı oluştur” ile kart açarsınız: çocuğunuzun adı ve isterseniz hazırlandığı sınav yeter. Kart yalnız sizin cihazınızda durur; ilk özet gelince bu karta bağlarsınız.',
+        'Çocuğunuzun gönderdiği özeti açın: bağlantıya dokunmanız yeter. Bağlantı başka yerde açıldıysa kopyalayıp veli masasında “Çocuğumun gönderdiği özeti aç”a basın.',
+        'İsterseniz önceden “Çocuk ekle” ile kart açarsınız: çocuğunuzun adı ve isterseniz hazırlandığı sınav yeter. Kart yalnız sizin cihazınızda durur; ilk özet gelince bu karta bağlarsınız.',
         '“Daveti ve karekodu göster” ile Masadayım’ın adresini çocuğunuza iletirsiniz; isterse kendi masasını kurar.',
         'Önce nasıl göründüğüne bakmak isterseniz “Örneğe bak”a dokunun: uydurma bir özetle sayfa gezilir, hiçbir şey kaydedilmez.'
       ] },
       { ad: 'Bağlanma', sirali: true, m: [
         'Çocuğunuz kendi Masadayım uygulamasında “Paylaş › Velime” ile bir bağlantı ya da karekod hazırlar.',
-        'Bağlantıya dokunursunuz ya da karekodu telefonunuzun kamerasıyla okutursunuz. Özet veli sayfasında açılır.',
+        'Bağlantıya dokunursunuz ya da karekodu telefonunuzun kamerasıyla okutursunuz. Özet veli masasında açılır.',
         'Bir masadan ilk kez özet geldiğinde sayfa “Bu özet hangi çocuğunuzun?” diye sorar; kartı siz seçersiniz. Sonraki özetler kendiliğinden aynı karta gelir.',
         '“Bu özeti sakla”ya basarsanız özet sizin cihazınızda saklanır. Saklamazsanız sayfayı kapatınca gider.',
         'iPhone ve iPad’de özetler ana ekrandaki Masadayım uygulamasında saklanır. “Bu özeti sakla”ya basınca adımlar gösterilir: önce ana ekrana ekleyin (bir kez), sonra özeti uygulamada açın. Sonraki haftalarda yalnız bağlantıyı kopyalayıp uygulamada açarsınız.',
-        'Bağlantı açılmazsa kopyalayın; veli sayfasında “Çocuğumun gönderdiği özeti aç”a basın ya da açılan kutuya yapıştırın. Düğme yalnız kopyaladığınız bağlantıyı panodan alır; tarayıcınız izin sorabilir.',
+        'Bağlantı açılmazsa kopyalayın; veli masasında “Çocuğumun gönderdiği özeti aç”a basın ya da açılan kutuya yapıştırın. Düğme yalnız kopyaladığınız bağlantıyı panodan alır; tarayıcınız izin sorabilir.',
         'Ücretsiz ve reklamsız. Hesap yok.'
       ] },
       { ad: 'Neyi görürsünüz, neyi görmezsiniz?', m: [
-        'Önce “Son özet” kartına bakın; ayrıntılar “Daha” altında.',
+        'Önce “Çocuğum”daki “Son özet” kartına bakın; dökümü “Ayrıntıları aç” ile görürsünüz.',
         'Yalnız çocuğunuzun açık bıraktığı satırları görürsünüz. Kapalı satır sizde görünmez.',
         'Öğretmen de yalnız çocuğunuzun kendi seçip gönderdiğini görür.',
         'Tek tek test kayıtlarını, saat saat çalışma dökümünü ve ilan profilini görmezsiniz.',
@@ -339,16 +368,16 @@
       ] },
       { ad: 'Gizlilik', m: [
         'Özet, bağlantının # işaretinden sonraki parçasında taşınır ve sunucumuza gitmez.',
-        'Veli için hazırlanan özet yalnız veli sayfasında, öğretmen için hazırlanan özet yalnız öğretmen ekranında açılır. Bağlantıyı elinde bulunduran herkes özeti açabilir; yalnız istediğiniz kişiyle paylaşın.',
+        'Veli için hazırlanan özet yalnız veli masasında, öğretmen için hazırlanan özet yalnız öğretmen masasında açılır. Bağlantıyı elinde bulunduran herkes özeti açabilir; yalnız istediğiniz kişiyle paylaşın.',
         'Kaydettiğiniz özetler yalnız sizin cihazınızda durur.',
-        'Kayıtlı özetleri veli sayfasının Ayarlar bölümünden silebilirsiniz.',
-        'İsterseniz Ayarlar’dan veli sayfasına 4 haneli ekran kilidi koyabilirsiniz. Kilit ekranı örter; kayıtları şifrelemez. Şifreyi unutursanız açma kodunuzla hemen, kodunuz yoksa 7 gün bekleyerek yenisini koyarsınız; kayıtlarınız silinmez.',
+        'Kayıtlı özetleri veli masasının Ayarlar bölümünden silebilirsiniz.',
+        'İsterseniz Ayarlar’dan veli masasına 4 haneli ekran kilidi koyabilirsiniz. Kilit ekranı örter; kayıtları şifrelemez. Şifreyi unutursanız açma kodunuzla hemen, kodunuz yoksa 7 gün bekleyerek yenisini koyarsınız; kayıtlarınız silinmez.',
         'Cihazı paylaşıyorsanız ekran kilidini kurun; önce yedek alın ve dosyayı kendinize alın, ortak cihazda bırakmayın. Yedek dosyası şifreli değildir.',
         'Bir özette ad öncekinden farklıysa sayfa “Aynı çocuğunuz mu?” diye sorar. “Hayır, başka biri” derseniz özet kaydedilmez; iki kardeş aynı masayı kullanıyorsa her biri Masadayım’da kendi profilini açsın.',
         'Mesajlaşma bilinçli olarak yoktur; çocuğunuzla iletişim sizin kendi kanallarınızda kalır.'
       ] },
       { ad: 'Çocuğunuz zor bir dönemden geçiyorsa', m: [
-        'Veli sayfasının altında aynı adla kalıcı bir rehber durur: tehlike varsa ne yapılır, nasıl dinlenir, kimden destek alınır.',
+        'Veli masasının altında aynı adla kalıcı bir rehber durur: tehlike varsa ne yapılır, nasıl dinlenir, kimden destek alınır.',
         'Siz bize yazınca da cihazınız aynı biçimde bakar: yalnız “Gönder”, “E-posta uygulamasında aç” ya da “Metni kopyala” düğmesine bastığınız metne; kendine zarar, birinin zarar görmesi ya da çok zor bir gün geçiyorsa yardım yollarını gösterir. Her cümleyi tanıyamaz; kart çıkmaması her şeyin yolunda olduğu anlamına gelmez, 112 ve ALO 183 her zaman açıktır. Sonucu saklanmaz, bize ayrıca gönderilmez.',
         'Tanıtımdaki ya da “Nasıl kullanılır?” sayfasındaki “Bize yaz”dan yazarsanız böyle bir yazıdaki telefon numarasını ve e-posta adresini, tanıyabildiğimiz kadarıyla cihazınızda çıkarırız; oradan size cevap yazamayız. Cevap isterseniz merhaba@kahyonmasa.com.tr adresine kendi e-postanızdan yazın.',
         'Çocuğunuzun bize ya da panoya yazdığı hiçbir şey size gösterilmez, bunlar hakkında size haber gönderilmez. Buradan haber gelmemesi, her şeyin yolunda olduğu anlamına gelmez; en iyi yol ona sormaktır.',
@@ -363,9 +392,28 @@
         'Kardeşler birbirinin özetini görmez; her özet yalnız sizin cihazınızda bir araya gelir.'
       ] }
     ] },
-    { kod: 'ogretmen', ad: 'Öğretmen', alt: 'Sınıf özeti ve isteğe bağlı ek çalışma.', bolumler: [
+    { kod: 'ogretmen', ad: 'Öğretmen', alt: 'Ders programınız, ders defteriniz ve sınıf özeti.', bolumler: [
+      { ad: 'Masanızda neler var?', m: [
+        'Bugün: bugünkü dersleriniz, yarın için yazdığınız ilk iş ve bakılacak öğrenciler tek ekranda durur.',
+        'Ders programım: haftalık derslerinizi bir kez girersiniz; bugünkü dersler Bugün ekranına kendiliğinden gelir.',
+        'Ders defterim: hangi sınıfta nerede kaldığınızı tarihli kısa satırlarla yazarsınız. Yarım kalanı sonraki derse kaydırabilirsiniz.',
+        'Sınıflarım: öğrencilerinizin paylaştığı özetler ve ek çalışmalar. Özel ders veriyorsanız bu bölümün adı “Öğrencilerim” olur.',
+        'Kendim için, Haftalık bakışım, Okumalar, Odak ve Notlarım size aittir. Öğrenciniz masa kullanmasa da kullanabilirsiniz.',
+        'Yazdıklarınız yalnız bu cihazda durur; okula, öğrenciye ya da bize gönderilmez. Yedek dosyanıza girer.'
+      ] },
+      { ad: 'Kendim için: her gün küçük bir adım', sirali: true, m: [
+        '“Kendim için”i açın ve bir başlık seçin; meslekle ilgili olanlar da vardır, ev ve uğraş başlıkları da. Listede yoksa kendi başlığınızı yazın.',
+        'Hazır başlıklarda her gün için küçük bir adım vardır. Yapınca işaretlersiniz; isterseniz o gün bir adım daha açarsınız.',
+        'Aynı anda en çok üç başlık açık kalır. Bıraktığınız başlık silinmez, kaldığınız yerden sürer.',
+        'Boş geçen gün için uyarı çıkmaz, sayı sıfırlanmaz.'
+      ] },
+      { ad: 'Kartım: öğrenciniz sizi masasına eklesin', sirali: true, m: [
+        '“Kartım”ı açın, adınızı yazıp dersinizi seçin; karekodunuz çıkar. Soyadınızı kısaltabilirsiniz.',
+        'Öğrenciniz karekodu kendi masasında “Paylaş”tan okutur. 18 yaşından küçükse velisine tek soru sorulur: sizi tanıyor mu?',
+        'Karekodu yüz yüze gösterin, gruplara göndermeyin. Karekod kim olduğunuzu kanıtlamaz.'
+      ] },
       { ad: 'Öğrenciyi sınıfa ekleme', sirali: true, m: [
-        'Öğretmen ekranında bir sınıf oluşturursunuz. Önce bakmak isterseniz “Örnekle gez” uydurma bir sınıfı gösterir; hiçbir şey kaydedilmez.',
+        'Öğretmen masasında bir sınıf oluşturursunuz. Önce bakmak isterseniz “Örneğe bak” uydurma bir sınıfı gösterir; hiçbir şey kaydedilmez.',
         'Okulda Masadayım’ın karekodunu yazdırıp verirsiniz; öğrenci evde okutur. Kursta ya da özel derste karekodu gösterebilirsiniz.',
         'Öğrenci kendi masasında “Paylaş › Öğretmenime” ile bağlantı ya da karekod hazırlar.',
         'Bağlantıyı açarsınız ya da karekodu telefonunuzun kamerasıyla okutursunuz; öğrenciyi sınıfınıza eklersiniz.',
@@ -398,10 +446,10 @@
       { ad: 'Neyi görmezsiniz?', m: [
         'Öğrencinin kapalı tuttuğu satırları, tek tek test kayıtlarını ve saat saat çalışma dökümünü görmezsiniz.',
         'Çalışma notları özete girmez; öğrenci isterse “Takıldım” notunu ekleyebilir.',
-        'Veli için hazırlanan özet yalnız veli sayfasında, öğretmen için hazırlanan özet yalnız öğretmen ekranında açılır. Bağlantıyı elinde bulunduran herkes özeti açabilir; öğrencinizin bağlantısını kimseyle paylaşmayın.',
+        'Veli için hazırlanan özet yalnız veli masasında, öğretmen için hazırlanan özet yalnız öğretmen masasında açılır. Bağlantıyı elinde bulunduran herkes özeti açabilir; öğrencinizin bağlantısını kimseyle paylaşmayın.',
         'Öğrencinin okulu ve telefonu özetle gelmez; yalnız masasına yazdığı ad gelir.',
         'Özet göndermeyen öğrencinin hiçbir verisi sizde olmaz.',
-        'Veriler yalnız sizin cihazınızda durur. Cihaz değiştirecekseniz öğretmen ekranının “Daha” bölümünden yedek alın; ekran kilidi de oradadır. Kilidin şifresini unutursanız açma kodunuzla hemen, kodunuz yoksa 7 gün bekleyerek yenisini koyarsınız; kayıtlarınız silinmez.',
+        'Veriler yalnız sizin cihazınızda durur. Cihaz değiştirecekseniz öğretmen masasının “Ayarlar ve yedek” bölümünden yedek alın; ekran kilidi de oradadır. Kilidin şifresini unutursanız açma kodunuzla hemen, kodunuz yoksa 7 gün bekleyerek yenisini koyarsınız; kayıtlarınız silinmez.',
         'Bir sınıftan dört ay özet gelmezse ekran bir kez sorar: saklansın mı, yedeği alınsın mı, silinsin mi? Siz silmedikçe hiçbir kayıt silinmez.',
         'Cihazı paylaşıyorsanız ekran kilidini kurun; önce yedek alın ve dosyayı kendinize alın, ortak cihazda bırakmayın. Yedek dosyası şifreli değildir. Okulun ortak bilgisayarında kilit yerine işiniz bitince yedeği alıp kayıtları silin.',
         'Aynı öğrenciden farklı bir adla özet gelirse eklemeden önce “Aynı öğrenci mi?” diye sorulur. “Hayır, başka biri” derseniz özet eklenmez; aynı masayı iki kişi kullanıyorsa her biri kendi profilini açmalıdır.'
@@ -441,7 +489,7 @@
         'Karekod yan yana iki cihaz arasında okutulabilir; karşı cihazın sayfayı açabilmesi için internet gerekebilir.'
       ] },
       { ad: 'Ücreti var mı?', m: [
-        'Ücretsiz ve reklamsız. Hesap yok. Veli sayfası ve öğretmen ekranı da ücretsizdir.'
+        'Ücretsiz ve reklamsız. Hesap yok. Veli masası ve öğretmen masası da ücretsizdir.'
       ] },
       { ad: 'Hesap açmak gerekir mi?', m: [
         'Hayır. Hesap, e-posta ya da telefon numarası istenmez. Profiller ve eşitleme 4 haneli bir şifreyle korunur; şifre yalnız bu cihazda durur.',
@@ -500,8 +548,8 @@
         : 'Masadayım’ın nasıl çalıştığı burada kısa maddelerle anlatılır. Öğrenci, veli ve öğretmen bölümleri aynı sayfadadır.'),
       /* Tek uygulama, üç rol (22.12) */
       el('p', null, rol === 'ogrenci'
-        ? 'Masadayım tek uygulamadır. İlk açılışta kimin kullanacağını sorar; ana ekranına eklediysen sonra doğrudan oraya açılır. Rolü çalışma masasında Bugün ekranından değiştirirsin: üstteki profil simgesine dokun, “Rol değiştir” en üsttedir. Veli sayfasında ve öğretmen ekranında “Rol değiştir” üsttedir.'
-        : 'Masadayım tek uygulamadır. İlk açılışta kimin kullanacağını sorar; ana ekranınıza eklediyseniz sonra doğrudan oraya açılır. Veli sayfasında ve öğretmen ekranında “Rol değiştir” üsttedir. Çalışma masasında Bugün ekranında üstteki profil simgesine dokunun; “Rol değiştir” en üsttedir.'),
+        ? 'Masadayım tek uygulamadır. İlk açılışta kimin kullanacağını sorar; ana ekranına eklediysen sonra doğrudan oraya açılır. Rolü çalışma masasında Bugün ekranından değiştirirsin: üstteki profil simgesine dokun, “Rol değiştir” en üsttedir. Veli masasında ve öğretmen masasında “Rol değiştir” üsttedir.'
+        : 'Masadayım tek uygulamadır. İlk açılışta kimin kullanacağını sorar; ana ekranınıza eklediyseniz sonra doğrudan oraya açılır. Veli masasında ve öğretmen masasında “Rol değiştir” üsttedir. Çalışma masasında Bugün ekranında üstteki profil simgesine dokunun; “Rol değiştir” en üsttedir.'),
       el('nav', { class: 'ns-atla', 'aria-label': 'Bölümlere git' }));
     kap.appendChild(kisaOzet(rol));
     kap.appendChild(giris);

@@ -277,9 +277,9 @@
   }
 
   /* ---------- yanlışların nedeni (ders ders) ----------
-     denemeler[i].neden = {dersKod: {n:'bilgi'|'dikkat'|'sure', konu:id|null, cumle:''}}. "Bilmiyordum" + konu → konu Tekrar listesine girer.
+     denemeler[i].neden = {dersKod: {n:'bilgi'|'dikkat'|'sure', konu:id|null, cumle:''}}. "Bilgi eksiği" + konu → konu Tekrar listesine girer.
      Yalnız bu cihazda durur; paylaşıma girmez. */
-  var YNEDEN = [{ deger: 'bilgi', ad: 'Bilmiyordum' }, { deger: 'dikkat', ad: 'Dikkatsizlik' }, { deger: 'sure', ad: 'Süre yetmedi' }];
+  var YNEDEN = [{ deger: 'bilgi', ad: 'Bilgi eksiği' }, { deger: 'dikkat', ad: 'Dikkat / okuma' }, { deger: 'sure', ad: 'Süre yetmedi' }];
   function konuSecenekleri(kod) {
     var agac = null, L = [];
     try { agac = S.konuAgaci(kod); } catch (e) { agac = null; }
@@ -291,7 +291,7 @@
     var yanlis = h.birimler.filter(function (b) { return b.y > 0; });
     var kart = el('section', { class: 'kart', 'aria-label': 'Yanlışların nedeni' }, ui.baslik('soru', 'Yanlışların nedeni'));
     if (!yanlis.length) { kart.appendChild(el('p', { class: 'ikincil' }, 'Bu denemede yanlışın yok; işaretlenecek bir şey kalmadı.')); return kart; }
-    kart.appendChild(ui.neden('İsteğe bağlı: yanlışın olduğu derste nedenini seç.', 'Kayıplarının nerede olduğunu görürsün. Senin cihazlarında kalır, kimseyle paylaşılmaz.'));
+    kart.appendChild(ui.neden('İsteğe bağlı: yanlışın olduğu derste nedenini seç.', 'Son 30 günün toplamı Analiz ekranında görünür. Senin cihazlarında kalır, kimseyle paylaşılmaz.'));
     var satirlar = yanlis.map(function (b) {
       var e = eski[b.kod] || {}, konular = konuSecenekleri(b.kod);
       var sec = ui.cipSecim({ etiket: b.ad + ': yanlışların nedeni', secenekler: YNEDEN, secili: e.n || null, bosOlabilir: true, degisti: guncelle });
