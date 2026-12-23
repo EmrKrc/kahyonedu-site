@@ -185,15 +185,25 @@
         if (x.sec === undefined) x.sec = true;
         var g = gm[x.ozet.k];
         if (!g) { g = gm[x.ozet.k] = { ogeler: [], yeni: false, ekle: 0, farkli: false, ad: null }; gruplar.push(g); }
-        /* Ad değişti (P13): aynı kimlikle gelen özette ad, öğrencinin kayıtlı son adından farklıysa işaretlenir; "Ekle"de her öğrenci için bir kez sorulur. */
-        var eskiO = ogrBul(s, x.ozet.k);
-        if (OR && OR.adFarkli && OR.adSor && eskiO && x.durum !== 'var' && x.durum !== 'sigmadi' && OR.adFarkli(eskiO.takmaAd, x.ozet.a)) g.ad = { o: eskiO, onceki: eskiO.takmaAd, yeni: x.ozet.a };
+        x.adFark = false;
         g.ogeler.push(x);
         if (x.durum === 'yeni') g.yeni = true;
         if (x.durum === 'var') varSay++; else if (x.durum !== 'sigmadi') g.ekle++;
         if (x.ozet.pr && s.program && x.ozet.pr !== s.program) { g.farkli = x.ozet.pr; farkliVar = true; }
       });
       gruplar.forEach(function (g) { if (g.yeni) yeniOgr++; else yeniHafta += g.ekle; });
+      /* Ad değişti (P13): aynı kimlikle gelen özetlerde ad, ÖLÇÜ addan farklıysa işaretlenir; "Ekle"de her öğrenci için bir kez sorulur.
+         Ölçü: öğrenci kayıtlıysa kayıtlı son adı; kayıtlı değilse (ilk toplu ekleme) gelenlerin en eskisindeki ad. Böylece aynı kimlikle
+         "Ada" ve "Bora" ilk kez birlikte gelse de sorulur. "Hayır, başka biri" yalnız adı farklı olan özetleri dışarıda bırakır. */
+      if (OR && OR.adFarkli && OR.adSor) gruplar.forEach(function (g) {
+        var eskiO = ogrBul(s, g.ogeler[0].ozet.k), olcu = eskiO && eskiO.takmaAd ? eskiO.takmaAd : '', farkli = [];
+        g.ogeler.forEach(function (x) {
+          if (x.durum === 'var' || x.durum === 'sigmadi') return;
+          if (!olcu) { olcu = x.ozet.a || ''; return; }
+          if (OR.adFarkli(olcu, x.ozet.a)) { x.adFark = true; farkli.push(x); }
+        });
+        if (farkli.length) g.ad = { o: eskiO, onceki: olcu, yeni: farkli[0].ozet.a, farkli: farkli };
+      });
       var ozetSatir = el('div', { class: 'sira' });
       if (yeniOgr) ozetSatir.appendChild(ui.rozet(yeniOgr + ' yeni öğrenci', 'iyi'));
       if (yeniHafta) ozetSatir.appendChild(ui.rozet(yeniHafta + ' güncelleme', 'mavi'));
@@ -234,19 +244,22 @@
           })),
           ikincil('Öğrenciden bağlantıyı baştan kopyalayıp yeniden göndermesini isteyebilirsiniz.')));
       }
-      if (gruplar.some(function (g) { return g.ad; })) govde.appendChild(ui.bilgi('“Ad değişmiş” yazan özetlerde ad, öğrencinin önceki özetlerindekinden farklı. Eklemeden önce her biri için “Aynı öğrenci mi?” diye sorulur; yanıtlamadığınız özet eklenmez.'));
+      if (gruplar.some(function (g) { return g.ad; })) govde.appendChild(ui.bilgi('“Ad değişmiş” yazan özetlerde ad, aynı öğrencinin öbür özetlerindekinden farklı. Eklemeden önce her biri için “Aynı öğrenci mi?” diye sorulur; yanıtlamadığınız özet eklenmez.'));
       govde.appendChild(ikincil('Yalnız size kendi isteğiyle bağlantı gönderen öğrencileri ekleyin; onay vermeyen öğrenci eklenmez.'));
       sonGruplar = gruplar;
       dugmeYaz();
     }
     function secilenler() { return gecerli.filter(function (x) { return x.sec && !x.adRed && x.durum !== 'var' && x.durum !== 'sigmadi'; }); }
-    /* Adı değişen ve eklenmek üzere seçili öğrenciler: sırayla sorulur. "Evet, aynı" → eklenir, ad güncellenir. "Hayır, başka biri" ya da yanıtsız → o öğrencinin özetleri eklenmez. */
-    function adSorulacak() { return sonGruplar.filter(function (g) { return g.ad && g.ogeler.some(function (x) { return x.sec && x.durum !== 'var' && x.durum !== 'sigmadi'; }); }); }
+    /* Adı değişen ve eklenmek üzere seçili öğrenciler: sırayla sorulur. "Evet, aynı" → hepsi eklenir, ad güncellenir. "Hayır, başka biri" ya da yanıtsız →
+       yalnız adı farklı yazılan özetler eklenmez; aynı öğrencinin adı tutan haftaları eklenir. Eklenmeyen tek özetse pencerede okunur kalır (kaydedilmez). */
+    function adSorulacak() { return sonGruplar.filter(function (g) { return g.ad && g.ad.farkli.some(function (x) { return x.sec; }); }); }
     function adSirayla(G, i, bitti) {
       if (i >= G.length) { bitti(); return; }
-      var a = G[i].ad;
-      OR.adSor({ rol: 'ogretmen', onceki: a.onceki, yeni: a.yeni, cumle: adGizli() ? '“' + gorunenAd(a.o) + '” için gelen özette ad, önceki özetlerindekinden farklı yazılmış.' : '' }).then(function (ayni) {
-        if (ayni !== true) { G[i].ogeler.forEach(function (x) { x.adRed = true; }); adRed++; }
+      var a = G[i].ad, F = a.farkli.filter(function (x) { return x.sec; });
+      OR.adSor({ rol: 'ogretmen', onceki: a.onceki, yeni: a.yeni, adet: F.length,
+        cumle: adGizli() ? (a.o ? '“' + gorunenAd(a.o) + '” için gelen özette ad, önceki özetlerindekinden farklı yazılmış.' : 'Yeni bir öğrenciden gelen özetlerde ad iki ayrı biçimde yazılmış.') : '',
+        oku: F.length === 1 && CM.ozetCiz && !adGizli() ? function (kutu) { CM.ozetCiz(kutu, F[0].ozet, { kim: 'ogretmen' }); } : null }).then(function (ayni) {
+        if (ayni !== true) F.forEach(function (x) { x.adRed = true; adRed++; });
         setTimeout(function () { adSirayla(G, i + 1, bitti); }, 120);
       });
     }
@@ -254,10 +267,12 @@
       var s = sinifBul(secili), say = { yeni: 0, hafta: 0, guncel: 0, 'var': 0, sigmadi: 0 }, cikan = 0;
       if (!s) return Promise.resolve();
       secilenler().forEach(function (x) { ozetIsle.dusen = null; var d = ozetIsle(s, x.ozet); say[d]++; if (ozetIsle.dusen && d !== 'sigmadi') cikan++; });
-      var n = say.yeni + say.hafta + say.guncel, redSoz = adRed ? ' Adı değişen ' + adRed + ' öğrencinin özeti eklenmedi.' : '';
-      if (!n) { if (adRed) sonra(function () { ui.bildir('Özet eklenmedi.' + redSoz); }); return Promise.resolve(); }
-      return yaz().then(function () {
+      var n = say.yeni + say.hafta + say.guncel, redSoz = adRed ? ' Adı farklı yazılan ' + adRed + ' özet eklenmedi.' : '';
+      if (!n) { if (adRed) sonra(function () { ui.bildir(redSoz.slice(1)); }); return Promise.resolve(); }
+      return yaz().then(function (tuttu) {
         var parca = [];
+        /* Yazma tutmadıysa "eklendi" denmez, ortak cihaz sorusu da açılmaz. Yer dolduysa bildirimi ortak katman verir; depo hiç açılmadıysa (gizli pencere) nedeni burada yazar. */
+        if (tuttu === false) { sonra(function () { git(s.id); if (!V.kalici) ui.bildir('Özetler bu pencerede açık duruyor ama saklanamadı; sayfa kapanınca gider. Saklamak için bağlantıları gizli olmayan bir pencerede açın.', { tur: 'uyari', sure: 0 }); }); return; }
         if (say.yeni) parca.push(say.yeni + ' yeni öğrenci');
         if (say.hafta) parca.push(say.hafta + ' yeni hafta');
         if (say.guncel) parca.push(say.guncel + ' güncelleme');

@@ -17,8 +17,10 @@
                                                onay: az önceki kaydın onay cümlesi (ör. "Özet bu cihaza kaydedildi."); pencerenin ilk satırında yazılır, çünkü
                                                pencere açılınca arkadaki bildirim şeridi okunamaz. "Geri al" şeridi dururken bu soru AÇILMAZ (çağıran açmaz).
      adFarkli(onceki, yeni) → bool             İki ad da dolu ve gerçekten farklı mı (harf büyüklüğü ve boşluk farkı sayılmaz)?
-     adSor({rol, onceki, yeni, cumle?}) → Promise<true|false|null>   (cumle: adlar yerine yazılacak cümle; öğretmende "Adları gizle" açıkken)
+     adSor({rol, onceki, yeni, cumle?, adet?, oku?}) → Promise<true|false|null>   (cumle: adlar yerine yazılacak cümle; öğretmende "Adları gizle" açıkken)
                                                "Aynı çocuğunuz mu?" true: aynı kişi (kaydet) · false: başka biri (kaydetme; açıklama gösterildi) · null: yanıtsız kapatıldı.
+                                               Öğretmende: adet = eklenmeyecek özet sayısı (toplu yapıştırma) · oku(kutu): "Hayır"dan sonra özeti pencerenin içine çizer
+                                               (kaydedilmez, kapatana kadar okunur; öğretmenin ekranında özet arkada açık durmaz).
    iPhone'da ana ekrandaki uygulamanın kaydı Safari'dekinden AYRIDIR (kayitkoru.js). Bu yüzden özet Safari'de saklanmadan önce uygulamaya geçirme yolu gösterilir.
    Yanıt cihaz geneli küçük bir işarette durur: localStorage 'cm2_ios_kurulu' = '1'. Kayıt değildir; yedeğe, eşitlemeye ve taşımaya girmez.
    Pano ve bağlantı hiçbir yere yazılmaz. */
@@ -288,9 +290,13 @@
       icerik: [el('p', typeof s.cumle === 'string' && s.cumle ? s.cumle : 'Bu özette ad “' + String(s.yeni) + '” yazıyor; önceki özetlerde “' + String(s.onceki) + '” idi.')],
       eylemler: [{ ad: 'Hayır, başka biri', tikla: function () {
         yanit = false;
-        A.goster({ baslik: ogr ? 'Bu özet eklenmedi' : 'Bu özet kaydedilmedi',
+        var cok = ogr && s.adet > 1, kutu = null;
+        if (ogr && !cok && typeof s.oku === 'function') { kutu = el('div', { class: 'yigin' }); try { s.oku(kutu); } catch (e) { kutu = null; } }
+        A.goster({ baslik: cok ? 'Bu özetler eklenmedi' : ogr ? 'Bu özet eklenmedi' : 'Bu özet kaydedilmedi',
           icerik: [el('p', 'Bu masayı iki kişi kullanıyor olabilir. Her biri Masadayım’da kendi profilini açsın; o zaman özeti ayrı bir ' + (ogr ? 'öğrenci' : 'kart') + ' olarak gelir.'),
-            el('p', ogr ? 'Bu özet sınıfa eklenmedi; öğrencinin önceki özetleri ve adı olduğu gibi duruyor.' : 'Bu özet kaydedilmedi; kapatana kadar okuyabilirsiniz.')],
+            el('p', cok ? 'Adı farklı yazılan ' + s.adet + ' özet sınıfa eklenmedi; kayıtlı özetler ve ad olduğu gibi duruyor.'
+              : ogr ? (kutu ? 'Bu özet sınıfa eklenmedi; kapatana kadar aşağıda okuyabilirsiniz.' : 'Bu özet sınıfa eklenmedi; kayıtlı özetler ve ad olduğu gibi duruyor.') : 'Bu özet kaydedilmedi; kapatana kadar okuyabilirsiniz.'),
+            kutu],
           eylemler: [{ ad: 'Tamam', tur: 'ana', tikla: function () { A.kapat(); } }] });
       } }, { ad: 'Evet, aynı', tur: 'ana', tikla: function () { yanit = true; A.kapat(); } }] });
     return A.bitti.then(function () { return yanit; });
