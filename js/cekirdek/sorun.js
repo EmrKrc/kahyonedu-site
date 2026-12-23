@@ -454,6 +454,7 @@
             return;
           }
           var D = K && K.M ? K.M.durum : null, um = D ? (e ? (siz ? D.ulastiAdresSiz : D.ulastiAdres).join(e) : siz ? D.ulastiSiz : D.ulasti) : d('Mesajınız bize ulaştı.', 'Mesajın bize ulaştı.');
+          if (sd && !D && typeof sd.metin === 'string' && sd.metin.trim()) um += ' ' + sd.metin.trim();      // kart dosyası yüklenmediyse sunucunun cümlesi yazılır
           /* Kart ekranda değilken de numaranın ve adresin gitmediği söylenir: kişi aranmayı beklemesin. */
           if (D && K.ekMetin && !kartAcik()) um = [um].concat(K.ekMetin('ulasti', ek, siz)).join(' ');
           if (kartAcik()) { kart.durum('ulasti', ek); yolla.disabled = true; yolla.textContent = 'Gönderildi'; durum.textContent = um; return; }

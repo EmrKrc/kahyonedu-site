@@ -309,14 +309,15 @@
         ? { cihaz: k, konu: konuSec.value, baslik: baslik.value.trim(), metin: metin.value.trim(), yas_onay: true }
         : { cihaz: k, soru_id: o.soruId, metin: metin.value.trim(), yas_onay: true };
       return istek(yol, gov).then(null, function () { return { ag: true }; }).then(function (r) {
-        bekliyor = false; kalan = ''; destekYaz(null); if (taslak) taslak.bitti();
+        bekliyor = false; kalan = ''; if (!r.ag) destekYaz(null); if (taslak) taslak.bitti();
         var j = r.j || {}, belirsiz = !!r.zamanAsimi || (r.durum === 200 && !r.j);      // yanıt gelmedi ya da içeriği okunamadı: yazı ulaşmış, hatta yayınlanmış olabilir
         if (belirsiz) kalan = 'belirsiz';
         if (r.durum === 200 && !belirsiz) { eskiBitis = 0; var tv = taslak && taslak.al(anahtar); if (tv && (pencereVar() || tv.metin === metin.value)) taslak.sil(anahtar); }      // pencere kapandıysa aynı yere sonradan konan başka yazıya dokunulmaz
         /* Yeni sunucu: destek: {kademe, metin} + saklandi. Cihaz eşleşmediyse kart sunucunun kademesiyle şimdi çizilir. */
         var sd = j.destek && typeof j.destek === 'object' && /^(acik|zarar|genis)$/.test(String(j.destek.kademe)) ? j.destek : null;
         var gecKart = false;
-        if (r.durum === 200 && sd && !b) { b = { kademe: sd.kademe, acikDa: false, vuran: false }; if (pencereVar()) kartAc(b); else gecKart = true; }
+        if ((r.durum === 200 || r.durum === 422) && sd && !b && DK()) {      // kart dosyası yüklenmediyse aşağıda sunucunun cümlesi yazılır
+          b = { kademe: sd.kademe, acikDa: false, vuran: false }; if (pencereVar()) kartAc(b); else gecKart = true; }
         if (b) {
           /* Destek ifadeli gönderi: ret cümlesi ve "incelemeye alındı" gösterilmez; yalnız kart ve gerçek sonucu söyleyen durum satırı. */
           var kod = belirsiz ? 'pano-bilinmiyor' : r.ag ? 'hata' : r.durum === 200 ? (j.saklandi === false ? 'pano-saklanmadi' : j.durum === 'yayinda' ? 'pano-yayinda' : j.saklandi === true || j.durum === 'destek' ? 'pano-saklandi' : j.durum === 'inceleme' ? 'pano-inceleme' : 'hata')
@@ -358,7 +359,7 @@
         if (r.durum === 403) {
           if (j.hata === 'yas') { lsSil(YAS_AD); kilitli = true; hataYaz('Yazmak için ' + sunucuYas + ' yaşından büyük olmalısın.'); denetle(); return false; }
           if (j.hata === 'engelli') { kilitli = true; hataYaz(sunucuSozu(j, 'Şu an bu cihazdan yazamıyorsun.')); denetle(); return false; }
-          if (j.hata === 'kapali') { sonKapali = true; if (!pencereVar()) gorununce(function () { ui.bildir(MSG_KAPALI + (soru ? ' Sorun gönderilmedi.' : ' Yanıtın gönderilmedi.'), { sure: 12000 }); }); kalan = 'kapali'; hataYaz('Pano şu an kapalı. Yazdığın burada duruyor; istersen kopyala.'); denetle(); return false; }
+          if (j.hata === 'kapali') { sonKapali = true; if (!pencereVar()) gorununce(function () { ui.bildir(MSG_KAPALI + (soru ? ' Sorun gönderilmedi.' : ' Yanıtın gönderilmedi.'), { sure: 12000 }); }); kalan = 'kapali'; if (pencereVar()) hataYaz('Pano şu an kapalı. Yazdığın burada duruyor; istersen kopyala.'); denetle(); return false; }
           hataYaz('Gönderilemedi. Biraz sonra yine dene.'); denetle(); return false;
         }
         if (r.durum === 404 && !soru) { kilitli = true; hataYaz('Bu soru artık yok.'); denetle(); return false; }
