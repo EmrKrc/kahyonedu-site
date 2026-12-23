@@ -391,6 +391,11 @@
     var ad = ui.girdi({ en: 60, deger: eski ? (eski.ad || '') : '', yer: 'Yayın ya da deneme adı' });
     var kaynakSec = ui.cipSecim({ etiket: 'Kaynak', secenekler: KAYNAKLAR, secili: eski ? kaynakKodu(eski.kaynak) : null, bosOlabilir: true });
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
+    /* Kaydet'e basılınca çıkan söz, odağın gittiği yerin hemen altında durur (tarih: alanların altında · boş form: ilk dersin kutusunda).
+       Form uzundur; formun sonundaki söz ekranın dışında kalıyor, neden kaydolmadığı anlaşılmıyordu. */
+    var tarihUyari = el('p', { class: 'uyari-satir gd-db-uyari', role: 'alert' });
+    tarih.addEventListener('input', function () { tarihUyari.textContent = ''; });
+    function odakla(kutu, kap) { kutu.focus(); try { kap.scrollIntoView({ block: 'nearest' }); } catch (e) { /* yok say */ } }
     var satirKap = el('div', { class: 'gd-db' });
     var toplam = el('div', { class: 'gd-db-toplam', role: 'status', 'aria-live': 'polite' });
     var ozet = el('p', { class: 'ikincil gd-db-ozet', 'aria-hidden': 'true' });      // doğru/yanlış/boş dökümü: yapışık kutunun dışında, satırların altında (ekran okuyucu toplamla birlikte duyar)
@@ -458,11 +463,11 @@
       guncelle();
     }
     function kaydet() {
-      var iso = tarih.value; hata.textContent = '';
-      if (!T.gecerli(iso) || iso > bugun) { hata.textContent = 'Tarih bugün ya da geçmiş bir gün olmalı.'; tarih.focus(); return; }
+      var iso = tarih.value; hata.textContent = ''; tarihUyari.textContent = '';
+      if (!T.gecerli(iso) || iso > bugun) { tarihUyari.textContent = 'Tarih bugün ya da geçmiş bir gün olmalı.'; odakla(tarih, tarihUyari); return; }
       var g = guncelle();
       if (g.hata) { hata.textContent = 'Bir derste doğru, yanlış ve boş toplamı soru sayısını geçiyor. İşaretli satırı düzelt.'; var h1 = satirKap.querySelector('.gd-db-satir.hata input'); if (h1) h1.focus(); return; }
-      if (!g.n) { hata.textContent = 'En az bir ders için doğru ya da yanlış sayısı gir.'; var i1 = satirKap.querySelector('input'); if (i1) i1.focus(); return; }
+      if (!g.n) { var x1 = girisler[Object.keys(girisler)[0]]; if (x1) { x1.uyari.textContent = 'En az bir ders için doğru ya da yanlış sayısı gir.'; odakla(x1.d, x1.kok); } return; }      // bir sayı yazılınca söz kalkar (guncelle)
       var sonuc = {};
       Object.keys(girisler).forEach(function (kod) { var s = durum(kod); if (s.var) sonuc[kod] = { d: s.d, y: s.y, b: s.b }; });
       var kid = eski ? eski.id : V.kimlik();
@@ -486,7 +491,7 @@
     kap.appendChild(el('section', { class: 'kart', 'aria-label': eski ? 'Denemeyi düzelt' : 'Yeni deneme' },
       ui.baslik('test', eski ? 'Denemeyi düzelt' : 'Yeni deneme'),
       (!eski && CM.bugun && CM.bugun.geceGunSec) ? CM.bugun.geceGunSec(tarih) : null,
-      el('div', { class: 'form-izgara' }, ui.alan('Tarih', tarih), ui.alan('Deneme adı (isteğe bağlı)', ad)),
+      el('div', { class: 'form-izgara' }, ui.alan('Tarih', tarih), ui.alan('Deneme adı (isteğe bağlı)', ad)), tarihUyari,
       oturumSec ? ui.alan('Oturum', oturumSec) : null,
       ui.alan('Kaynak (isteğe bağlı)', kaynakSec, { ipucu: 'Denemeyi nereden aldın? Senin cihazlarında kalır; velinle ya da öğretmeninle paylaştığın özete girmez.' }),
       el('p', { class: 'ikincil' }, 'Yalnız doğru ve yanlışı yaz; boş kendiliğinden hesaplanır. Çözmediğin dersi boş bırak, kayda girmez.'),

@@ -120,6 +120,8 @@ body.rehberde .kabuk{display:none}
   .ust h1{font-size:1.125rem}
   .ust{gap:4px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
 }
+/* 390 px altında başlık yazısı ekranla birlikte küçülür (360'ta 16,6 px): "Mektuplarım" harften bölünmeden sığar. */
+@media (max-width:389.98px){.ust h1{font-size:clamp(14px,4.62vw,1.125rem)}.ust .zil-dugme{margin-left:0}}
 /* S1 · 360 px altında Bugün başlığı 354 px'e taşıyordu (logo + 5 düğme): dar telefonda logo, öbür ekranlardaki gibi gizlenir; 360 ve üstü aynı */
 @media (max-width:359.98px){.ust > .marka.kucuk{display:none}}
 .ust .dugme,.vl-ust .dugme,.ks-bar .dugme{min-height:44px;min-width:44px;padding:8px 16px}
@@ -145,6 +147,16 @@ body.rehberde .kabuk{display:none}
 .marka-ad small{font-weight:500;color:var(--yazi2);font-size:.875rem}
 .ust #geriDugme{margin-left:-8px}
 .ust #geriDugme:not([hidden]) + .marka.kucuk{display:none}
+/* 360 px altı: geri, "?", kilit, zil ve tema (beş kez 44 px) yan yana durunca başlığa 60 px kalıyor, sözcükler harften bölünüyordu ("Ayarla/r").
+   Düğmeler burada kenarlıksız ve bitişiktir (dokunma alanı 44 px kalır; simgelerin kendi boşluğu ayırır), çubuğun yan boşluğu kalkar: 320'de başlığa 100 px düşer. */
+@media (max-width:359.98px){
+  .ust{gap:0;padding-right:env(safe-area-inset-right,0px)}
+  .ust h1{font-size:clamp(14px,4.9vw,1.125rem)}
+  .ust #geriDugme{margin-left:-12px}
+  .ust .tema-dugme,.ust .zil-dugme{border-color:transparent;background:transparent}
+  .ust .zil-rozet{right:0}
+  .ust > #geriDugme:focus-visible,.ust > button.tema-dugme:focus-visible{outline-offset:-4px}      /* ekranın kenarındaki düğmede odak çerçevesi kesilmesin */
+}
 #icerik{outline:none}
 .ekran{width:100%;max-width:var(--en);margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(var(--alt-boy) + var(--altg) + 28px) max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px;align-content:start}
 .alt{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));background:var(--yuzey);border-top:1px solid var(--cizgi);padding:0 env(safe-area-inset-right,0px) var(--altg) env(safe-area-inset-left,0px)}
@@ -514,8 +526,6 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .b-hedef-sag{flex:1 1 180px;display:grid;gap:10px;min-width:0}
 .b-hedef-ayar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .gun7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin:0 -8px}
-/* Dar ekran: sütunlar arasında boşluk yok; kartın yan boşluğu da dokunma alanına katılır (sütun, kartın kenarından kenarına yedide bir). */
-@media (max-width:359.98px){.gun7{margin:0 -16px}}
 .gun7-gun{display:grid;grid-template-rows:22px 84px 22px;gap:4px;justify-items:center;min-width:0;min-height:44px;padding:4px 0;border:0;background:none;color:var(--yazi2);font-size:.875rem;border-radius:10px;font-variant-numeric:tabular-nums}
 .gun7-gun:hover{background:var(--yuzey2)}
 .gun7-gun span{white-space:nowrap;line-height:22px}
@@ -1445,10 +1455,11 @@ dialog.ek-kilit::backdrop{background:var(--zemin)}
 .ornek-dugmeler{display:flex;flex-wrap:wrap;gap:8px}
 @media (max-width:599.98px){.ornek-serit{gap:4px 8px;padding-top:6px;padding-bottom:6px}.ornek-serit p{font-size:.875rem;flex-basis:100%}.ornek-serit .dugme{padding-top:6px;padding-bottom:6px;min-height:44px}}
 html[data-ornek] .ust{top:var(--ornek-boy,0px)}
+html[data-ornek]{scroll-padding-top:calc(var(--ust-boy) + var(--ustg) + var(--ornek-boy,0px) + 12px)}      /* yapışık şerit de sayılır: geri Tab ile gelinen kutu şeridin ya da üst çubuğun altında kalmaz */
 @media (min-width:1024px){html[data-ornek] .ust{top:0}html[data-ornek] .yan{top:var(--ornek-boy,0px);height:calc(100vh - var(--ornek-boy,0px));height:calc(100dvh - var(--ornek-boy,0px))}}
 @media (max-width:599.98px){.ornek-soz{display:none}}
 /* Yatay telefon: üst başlık bu boyda sayfayla kayar (yapışık değil); şeridin boyu kadar aşağı itilirse içeriğin üstüne biner. Şerit de yapışmaz: 390 px yükseklikte içeriğe yer kalsın. */
-@media (max-width:1023.98px) and (max-height:520px) and (orientation:landscape){html[data-ornek] .ust{top:0}.ornek-serit{position:static}}
+@media (max-width:1023.98px) and (max-height:520px) and (orientation:landscape){html[data-ornek] .ust{top:0}html[data-ornek]{scroll-padding-top:calc(var(--ust-boy) + var(--ustg) + 12px)}.ornek-serit{position:static}}
 @media print{.ornek-serit{display:none!important}}
 
 /* ───────── açılır kart (20.12, js/cekirdek/acilir.js · CM.acilir.kart) ─────────

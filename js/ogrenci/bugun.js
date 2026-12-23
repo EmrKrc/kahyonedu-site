@@ -19,7 +19,7 @@
   function gunKaydi(iso) { return (V.al('gunler', {}) || {})[iso] || { dk: 0, oturumlar: [] }; }
   function yenile(odak) {
     CM.ekran.yenile();
-    if (odak) { var o = document.querySelector('#ekranKap ' + odak); if (o) { try { o.focus({ preventScroll: true }); } catch (e) { /* yok say */ } } }
+    if (odak) { var o = document.querySelector('#ekranKap ' + odak); if (o) { try { o.focus({ preventScroll: true }); CM.ekran.seritUstu(o); } catch (e) { /* yok say */ } } }
   }
 
   /* ---------- gün kayıtları ---------- */
@@ -692,14 +692,17 @@
   var ESIT_DURDU = ['kopuk', 'duraklat', 'buyuk', 'okunamadi', 'guvenlik', 'yeni-surum'], ESIT_SIRADA = ['bekliyor', 'cevrimdisi', 'cakisma'];
   /* "esitleniyor" geçici bir durumdur: eşitleme açık ekranda birkaç saniyede bir dener ve her denemenin başında bu kodu yayar.
      Satır o anda değişmez; son kesin kod (sonEsitKod) geçerli sayılır. Yoksa duraklatılmış cihazda satır "durdu" ile "gün önce" arasında gidip gelirdi. */
-  var sonEsitKod = null;
+  var sonEsitKod = null, esitDenendi = false;
   function esitKod(d) {
-    if (!d || !d.acik) { sonEsitKod = null; return d ? d.kod : null; }
-    /* "bekliyor" da kesin bir kod değildir: her kayıt değişikliğinde yayılır, deneme 1,5 sn sonra yapılır. Eşitleme durmuşken (ESIT_DURDU)
-       satır o arada "İnternete bağlanınca yenilenir" demez; denemenin sonucu gelince (yeniden "durdu" ya da "eşitlendi") satır ona göre değişir. */
-    if (d.kod !== 'esitleniyor' && !(d.kod === 'bekliyor' && ESIT_DURDU.indexOf(sonEsitKod) >= 0)) sonEsitKod = d.kod;
+    if (!d || !d.acik) { sonEsitKod = null; esitDenendi = false; return d ? d.kod : null; }
+    /* "bekliyor" iki ayrı anda yayılır. Kayıt değişince: deneme henüz yapılmamıştır; eşitleme durmuşken (ESIT_DURDU) satır o arada
+       "İnternete bağlanınca yenilenir" demez. Bir denemenin SONUCU olarak (sunucu yanıt vermedi ya da "bekle" dedi): kesindir, eşitleme durmuş değildir.
+       Ayıran şey araya "esitleniyor" girmesi ve denemenin bitmiş olmasıdır (deneme sürerken kayıt değişirse o "bekliyor" sonuç sayılmaz). */
+    if (d.kod === 'esitleniyor') esitDenendi = true;
+    else if (d.kod !== 'bekliyor' || ESIT_DURDU.indexOf(sonEsitKod) < 0 || (esitDenendi && !d.calisiyor)) { sonEsitKod = d.kod; esitDenendi = false; }
     return sonEsitKod || d.kod;
   }
+  if (CM.olay) CM.olay.dinle('esitle-durum', esitKod);      // Bugün kapalıyken de izlenir: "Sürdür"e Ayarlar'da basılır, satır sonra çizilir
   function kayitHal() {
     var d = null, simdi = Date.now(), kod;
     try { d = CM.esitle && CM.esitle.durum ? CM.esitle.durum() : null; } catch (e) { d = null; }

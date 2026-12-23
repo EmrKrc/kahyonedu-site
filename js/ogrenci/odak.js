@@ -356,7 +356,7 @@
         if (kutulu) govde.appendChild(odakKutu(d, false));      // mola sayacı işlerken kutular durur
       }
     } else if (d.faz === 'bekle') {
-      govde.appendChild(el('p', { class: 'odak-faz' }, 'Mola bitti'));
+      govde.appendChild(el('p', { class: 'odak-faz', tabindex: '-1' }, 'Mola bitti'));
       if (kutulu) govde.appendChild(odakKutu(d, false));        // kutular "Tamam" ya da "Atla"ya kadar durur; "Yeni tur" denirse sorulmamış sayılır
       govde.appendChild(el('p', { class: 'odak-mesaj' }, 'Bir tur daha çalışmak ister misin? ' + (d.yazilan ? 'Şimdiye kadar ' + T.dkYaz(d.yazilan) + ' yazıldı.' : '')));
       govde.appendChild(el('div', { class: 'dugmeler odak-dugme' },
@@ -394,11 +394,15 @@
     if (tik) clearInterval(tik);
     tik = (d.faz === 'calis' || d.faz === 'mola') ? setInterval(tikla, 500) : null;
     tikla();
-    /* Bitiş kutusu ilk kez çıktığında odak "Bitti…" başlığına gider (sade Bugün'deki gibi): ekran okuyucu sözü duyar, o anda basılan Enter ya da boşluk
-       okunmadan "Tamam"ı onaylamaz. Kutu durduğu sürece sonraki çizimlerde (mola bitti) eski kural geçerlidir. */
-    var kutuAd = kutulu ? d.kimlik + ':' + d.tur : null, baslik = kutuAd && kutuAd !== baslikVerilen ? kok.querySelector('.bt-baslik') : null;
-    if (baslik) baslikVerilen = kutuAd;
-    var ilk = (odakli && kok.querySelector('[data-bt="' + odakli + '"]')) || baslik || kok.querySelector('.dugme.ana') || kok.querySelector('.dugme');
+    /* Bitiş kutusu açıkken odak hiçbir çizimde kendiliğinden "Tamam"a gitmez: o anda basılan Enter ya da boşluk kutuyu okunmadan onaylardı.
+       Kutuda yazan yerinde kalır. Kutu ilk çıktığında odak "Bitti…" başlığına (sade Bugün'deki gibi; ekran okuyucu sözü duyar), mola bitince
+       "Mola bitti" sözüne gider; molada Duraklat / Sürdür'e basan o düğmede kalır. */
+    var kutuAd = kutulu ? d.kimlik + ':' + d.tur : null, yeniKutu = !!kutuAd && kutuAd !== baslikVerilen, baslik = null, ilk = null;
+    if (yeniKutu) baslikVerilen = kutuAd;
+    if (kutulu) baslik = kok.querySelector(!yeniKutu && d.faz === 'bekle' ? '.odak-faz' : '.bt-baslik');
+    if (odakli) ilk = kok.querySelector('[data-bt="' + odakli + '"]');
+    if (!ilk && kutulu) ilk = (!yeniKutu && d.faz === 'mola' && kok.querySelector('.odak-dugme .dugme')) || baslik;
+    if (!ilk) ilk = kok.querySelector('.dugme.ana') || kok.querySelector('.dugme');
     if (ilk) { try { ilk.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
     if (ilk && ilk === baslik) { try { kok.scrollTop = 0; } catch (e) { /* yok say */ } }
   }

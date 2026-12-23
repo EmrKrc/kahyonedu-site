@@ -230,6 +230,18 @@
     test: 'yanlış yanlış defteri net soru doğru', deneme: 'net', odak: 'sayaç süre kronometre zamanlayıcı mola', bugun: 'sayaç günlük hedef',
     hedef: 'puan net', analiz: 'grafik', tekrar: 'unutma', takvim: 'sınav tarihi başvuru', kaynak: 'kitap soru bankası', notlar: 'not',
     plan: 'program', karne: 'rapor', destek: 'moral stres', rozet: 'ödül', odam: 'oda eşya hediye', video: 'ders videosu' };
+  /* Bulunanların sırası (Enter ilkini açar): adı aranan sözün kendisi olan ekran · adında ayrı bir sözcük olarak geçen · adı onunla başlayan · adının içinde geçen ·
+     yalnız ek sözlerinde (DAHA_EK) geçen. Eşitlikte, sözü ek sözlerinde tam sözcük olarak taşıyan öne geçer ("oda": Odam, Odak modu'ndan önce); sonra menü sırası. */
+  function dahaBul(L, q) {
+    function sozcuk(m) { return (' ' + m.replace(/[^a-z0-9]+/g, ' ') + ' ').indexOf(' ' + q + ' ') >= 0; }
+    function puan(e) {
+      var adlar = [dahaNorm(e.ad), dahaNorm(e.kisaAd)], ek = dahaNorm(DAHA_EK[e.kod]);
+      function biri(f) { return adlar.some(f); }
+      var p = biri(function (a) { return a === q; }) ? 0 : biri(sozcuk) ? 1 : biri(function (a) { return a.indexOf(q) === 0; }) ? 2 : biri(function (a) { return a.indexOf(q) >= 0; }) ? 3 : ek.indexOf(q) >= 0 ? 4 : 9;
+      return p * 2 + (sozcuk(ek) ? 0 : 1);
+    }
+    return L.map(function (e, i) { return { e: e, p: puan(e), i: i }; }).filter(function (x) { return x.p < 18; }).sort(function (a, b) { return a.p - b.p || a.i - b.i; }).map(function (x) { return x.e; });
+  }
   function dahaSay() { var o = CM.veri && CM.veri.hizli ? CM.veri.hizli.al('dahaSay', null) : null; return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
   function dahaSayEkle(kod) {
     try { var o = {}, e = dahaSay(); Object.keys(e).forEach(function (a) { if (typeof e[a] === 'number' && ekranlar[a]) o[a] = e[a]; }); o[kod] = Math.min(9999, (o[kod] || 0) + 1); CM.veri.hizli.koy('dahaSay', o); } catch (x) { /* yok say */ }
@@ -260,7 +272,7 @@
         ui.bosalt(govde); bulunan = [];
         if (q) {
           // Bütün görünür ekranlarda aranır: alt çubuktakiler (Bugün, Konular, Testler, Denemeler) de bulunur.
-          var B = sirali().filter(function (e) { return e.kod !== 'daha' && dahaNorm(e.ad + ' ' + (e.kisaAd || '') + ' ' + (DAHA_EK[e.kod] || '')).indexOf(q) >= 0; });
+          var B = dahaBul(sirali().filter(function (e) { return e.kod !== 'daha'; }), q);
           bulunan = B;
           govde.appendChild(el('section', { class: 'daha-bolum', 'aria-label': 'Bulunan ekranlar', 'aria-live': 'polite' },
             B.length ? el('div', { class: 'daha-izgara' }, B.map(function (e) { return e.kod === 'paylas' ? dahaHucre({ kod: e.kod, simge: e.simge, ad: 'Velime / Öğretmenime paylaş' }) : dahaHucre(e); })) : el('p', { class: 'ikincil' }, 'Bu adla bir ekran yok. Başka bir sözcük dene.')));
@@ -311,7 +323,10 @@
      Ekran baştan çizilince odaktaki öğe silinir ve odak sayfanın başına (BODY) düşer: klavyeyle gezen kişi yerini kaybeder.
      odakAl(): çizimden önce odaktaki öğenin izini alır (kendisi + sekme sırasında ardından ve önünden gelenler).
      odakVer(iz): çizimden sonra odağı aynı öğeye; o yoksa (kart kalktı, düğme değişti) sırada ondan sonra gelen ilk duran öğeye, o da yoksa
-     öncekine, hiçbiri yoksa ekran başlığına verir. Ekranın kendisi odak verdiyse dokunmaz. Sayfa kaydırılmaz. */
+     öncekine, hiçbiri yoksa ekran başlığına verir. Ekranın kendisi odak verdiyse dokunmaz. Sayfa kaydırılmaz.
+     korunanKonum: yeniden çizimden sonraki karede dönülecek kaydırma yeri (ciz). Odak görünür yere getirildiyse yeni yer budur; yoksa o kare
+     sayfayı eski yerine atar ve odak yeniden ekranın dışında kalırdı (odak modu açıkken telefon yatırılınca). */
+  var korunanKonum = 0;
   var ODAK_SEC = 'a[href], button, input, select, textarea, summary, [tabindex]';
   function odakListe() {
     return [].filter.call(kap ? kap.querySelectorAll(ODAK_SEC) : [], function (x) { return !x.disabled && x.type !== 'hidden' && x.getClientRects().length > 0; });
@@ -339,7 +354,7 @@
     /* Klavyeyle gezen kişide odak ekranın dışında kaldıysa (üstüne kart geldi, liste kısaldı) görünür yere getirilir; fare ve dokunmada sayfa oynatılmaz. */
     try {
       var r = h && h !== baslikEl && document.documentElement.getAttribute('data-girdi') === 'klavye' ? h.getBoundingClientRect() : null;
-      if (r && (r.top < 64 || r.bottom > window.innerHeight - 72)) h.scrollIntoView({ block: 'center' });
+      if (r && (r.top < 64 || r.bottom > window.innerHeight - 72)) { h.scrollIntoView({ block: 'center' }); korunanKonum = window.scrollY; }
     } catch (x) { /* yok say */ }
     return h;
   }
@@ -354,7 +369,7 @@
     bekleyenParam = undefined;
     if (aktifKod && !yeniden) konum[aktifKod] = window.scrollY;
     var eskiKonum = yeniden ? window.scrollY : (ileriGidis ? 0 : (konum[e.kod] || 0));
-    ileriGidis = false; sonKonum = eskiKonum;
+    ileriGidis = false; sonKonum = korunanKonum = eskiKonum;
     var odakIz = yeniden && e.kod === aktifKod ? odakAl() : null;      // yeniden çizimde klavye odağı yerinde kalsın
     if (temizle) { try { temizle(); } catch (x) { console.error(x); } temizle = null; }
     /* Yeniden çizimde (ör. başka cihazdan güncelleme gelince) açık bölümler açık kalsın. */
@@ -382,9 +397,9 @@
     }
     if (acikBolum && acikBolum.length) acikGeriAc(kap, acikBolum);
     if (!yeniden && CM.kay) CM.kay(eskiKonum, false); else window.scrollTo(0, eskiKonum);
-    if (yeniden) requestAnimationFrame(function () { if (Math.abs(window.scrollY - eskiKonum) > 2) window.scrollTo(0, eskiKonum); });
+    if (yeniden) requestAnimationFrame(function () { if (Math.abs(window.scrollY - korunanKonum) > 2) window.scrollTo(0, korunanKonum); });
     if (!ilkCizim && !yeniden) { try { baslikEl.focus({ preventScroll: true }); } catch (x) { /* yok say */ } }
-    if (odakIz) { odakVer(odakIz); eskiKonum = window.scrollY; }      // odak görünür yere getirildiyse bir sonraki karedeki konum düzeltmesi onu geri almasın
+    if (odakIz) odakVer(odakIz);
     ilkCizim = false;
     CM.olay.yay('ekran', e.kod);
   }
@@ -414,6 +429,14 @@
     yenile: function () { if (basladi && aktifKod) ciz(true); },
     /* Katman ya da pencere açılırken odağın izini alır, kapanınca geri verir (ekran o arada baştan çizilmiş olsa da). */
     odakAl: odakAl, odakVer: odakVer,
+    /* Odak verilen öğe o anda açık duran bildirim şeridinin arkasında kalıyorsa sayfa o kadar kaydırılır (dar ekranda bitiş kutusunun üç satırlık başlığı).
+       Az önce bir pencere kapandıysa tarayıcı eski kaydırma yerini biraz sonra geri yükler (gece "Bu kayıt dünün mü?" sorusu): odak hâlâ oradaysa bir kez daha bakılır. */
+    seritUstu: function (o, ikinci) {
+      var s = document.querySelector('body > #cmSerit > .serit'); if (!o || !s) return;
+      var a = o.getBoundingClientRect(), b = s.getBoundingClientRect();
+      if (a.top < b.bottom && a.bottom > b.top) { window.scrollBy(0, a.bottom - b.top + 12); korunanKonum = window.scrollY; }
+      if (!ikinci) setTimeout(function () { if (document.activeElement === o) CM.ekran.seritUstu(o, true); }, 300);
+    },
     dahaCiz: dahaCiz,          // Daha sayfasının çizimi (denemeler doğrudan çağırır)
     baslik: function (metin) { if (baslikEl) baslikEl.textContent = metin; }
   };
