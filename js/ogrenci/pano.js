@@ -68,6 +68,14 @@
 
   /* ---------- ağ ---------- */
   /* Her zaman {ag:true} (ulaşılamadı), {ag:true, zamanAsimi:true} (istek gitti, yanıt 15 saniyede gelmedi: sunucu almış olabilir) ya da {durum, j} döner; reddetmez. Yanıt başlığı gelip gövdesi okunamazsa j boştur: 200 ise istek alınmıştır ama sonucu bilinmez. */
+  /* Sunucu gönderi numarasını SAYI yollar (1, 2, 3…); adres, liste ve şikâyet kaydı dizeyle çalışır. Çeviri tek yerde: yanıt gelir gelmez. */
+  function kimlikDuzelt(j) {
+    if (!j || typeof j !== 'object') return j;
+    [j.soru].concat(Array.isArray(j.sorular) ? j.sorular : [], Array.isArray(j.yanitlar) ? j.yanitlar : []).forEach(function (x) {
+      if (x && typeof x.id === 'number' && isFinite(x.id) && x.id > 0 && Math.floor(x.id) === x.id) x.id = String(x.id);
+    });
+    return j;
+  }
   function istek(yol, govde) {
     var asildi = false, d = window.AbortController ? new AbortController() : null, z = d ? setTimeout(function () { asildi = true; d.abort(); }, 15000) : 0;
     var oz = { credentials: 'omit', referrerPolicy: 'no-referrer', signal: d ? d.signal : undefined };
@@ -77,7 +85,7 @@
       return r.text().then(function (t) {
         clearTimeout(z);
         var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
-        return { durum: r.status, j: j };
+        return { durum: r.status, j: kimlikDuzelt(j) };
       }, function () { clearTimeout(z); return { durum: r.status, j: null }; });
     }, function () { clearTimeout(z); return asildi ? { ag: true, zamanAsimi: true } : { ag: true }; });
   }
@@ -195,7 +203,7 @@
     /* Gönderilemeyen yazı formdan ve bellekten birlikte silinir; kart açıksa yardım düğmeleri yerinde kalır. */
     function yaziSil(neden) {
       [baslik, metin].forEach(function (g) { if (g) g.value = ''; });
-      sayaclar.forEach(function (f) { f(); });
+      sayaclar.forEach(function (f) { f(); }); notlar.forEach(function (x) { x.kaldir(); });
       eskiSatir.hidden = true; eskiBitis = 0; sonHata = false; kartMetin = null;
       if (taslak) taslak.sil(anahtar); if (sinir) sinir.birak();
       hata.textContent = ''; hata.hidden = true; denetle();
@@ -206,7 +214,24 @@
     /* Süre uygulamadan çıkınca başlar (sorun.js › sureSiniri); sınır ekranda yazar. */
     function sinirKur() { eskiSatir.hidden = false; if (!sinir) return; sinir.kur(sureDk); eskiSure.textContent = 'Başka bir uygulamaya ya da sekmeye geçersen en çok ' + sureAdi() + ' durur. '; }
     if (eski) sinirKur();
-    function sayac(g, en) { var s = el('small', { class: 'pano-sayac' }); function yazSay() { s.textContent = g.value.length + ' / ' + en; } yazSay(); sayaclar.push(yazSay); g.addEventListener('input', yazSay); return s; }
+    /* "0 / 1000" bin karakter zorunlu sanılıyordu (24.12): üst sınır sözle yazılır. Eksik alanın nedeni alanın hemen altında durur, yazınca kalkar. */
+    var notlar = [];
+    function sayac(g, sinirlar, eksikSoz) {
+      var s = el('small', { class: 'pano-sayac' }), n = el('p', { class: 'pano-eksik', role: 'alert', hidden: true });
+      function dolu() { return g.value.trim().length >= sinirlar[0]; }
+      function kaldir() { if (n.hidden) return; n.hidden = true; n.textContent = ''; g.removeAttribute('aria-invalid'); }
+      function yazSay() { var u = g.value.length; s.textContent = u ? u + ' karakter · en çok ' + sinirlar[1] : 'En çok ' + sinirlar[1] + ' karakter'; if (dolu()) kaldir(); }
+      notlar.push({ g: g, dolu: dolu, kaldir: kaldir, goster: function () { n.textContent = eksikSoz; n.hidden = false; g.setAttribute('aria-invalid', 'true'); } });
+      yazSay(); sayaclar.push(yazSay); g.addEventListener('input', yazSay);
+      return el('div', { class: 'pano-say' }, n, s);
+    }
+    /* Gönder soluk durmaz: eksik varsa nedenini söyler ve o alana götürür. → eksik var mı */
+    function eksikGoster() {
+      var ilk = null;
+      notlar.forEach(function (x) { if (x.dolu()) x.kaldir(); else { x.goster(); ilk = ilk || x.g; } });
+      if (ilk) { try { ilk.focus({ preventScroll: true }); (ilk.closest('.alan') || ilk).scrollIntoView({ block: 'center' }); } catch (e) { /* yok say */ } }
+      return !!ilk;
+    }
     var govde = el('div', { class: 'yigin pano-form' },
       el('div', { class: 'pano-kural' },
         el('p', { class: 'pano-kural-baslik' }, 'Yazmadan önce'),
@@ -214,8 +239,8 @@
         kip === 'onayli' ? el('p', { class: 'ikincil' }, 'Gönderin onaydan sonra görünür.') : null),
       eskiSatir,
       soru ? ui.alan('Konu', konuSec) : null,
-      soru ? ui.alan('Başlık', el('div', { class: 'pano-alan' }, baslik, sayac(baslik, YAZMA.baslik[1]))) : null,
-      ui.alan(soru ? 'Sorun' : 'Yanıtın', el('div', { class: 'pano-alan' }, metin, sayac(metin, metinSinir[1]))),
+      soru ? ui.alan('Başlık', el('div', { class: 'pano-alan' }, baslik, sayac(baslik, YAZMA.baslik, 'Başlık en az ' + YAZMA.baslik[0] + ' harf olmalı.'))) : null,
+      ui.alan(soru ? 'Sorun' : 'Yanıtın', el('div', { class: 'pano-alan' }, metin, sayac(metin, metinSinir, soru ? 'Sorunu bir cümleyle yaz.' : 'Yanıtını yaz.'))),
       hata, destekYer);
     var p = ui.pencere({
       baslik: soru ? 'Soru sor' : 'Yanıt yaz', icerik: govde,
@@ -228,7 +253,7 @@
       var n = metin.value.trim().length;
       return n >= metinSinir[0] && n <= metinSinir[1];
     }
-    function denetle() { ana.disabled = !uygun(); }
+    function denetle() { ana.disabled = kilitli || bekliyor; }
     function pencereVar() { return p.dialog.isConnected; }
     /* Sonuç geldiğinde pencere kapanmışsa (geri tuşu, "Zor günler için ›") cümle görünmeyen pencereye değil kısa bildirime yazılır; yazı bellekte kalır. */
     function hataYaz(m) {
@@ -236,6 +261,12 @@
       if (m && !pencereVar()) { sakla(m, { cikis: kapanisCikis }); return; }
       if (m) sinirKur();
       hata.textContent = m || ''; hata.hidden = !m;
+      if (m) goster(hata);
+    }
+    /* Neden, düğmelerin arkasında kalan yerde duruyordu (24.12): yazılınca görünür yere kaydırılır. */
+    function goster(x) {
+      var git = function () { if (x.hidden || !x.isConnected) return; try { x.scrollIntoView({ block: 'nearest' }); } catch (e) { /* yok say */ } };
+      git(); if (window.requestAnimationFrame) window.requestAnimationFrame(git);
     }
     function gorununce(f) { if (CM.sorun && CM.sorun.gorununce) CM.sorun.gorununce(f); else f(); }
     function sakla(once, s) {
@@ -296,7 +327,7 @@
       return kart;
     }
     function gonder() {
-      if (!uygun()) return false;
+      if (kilitli || bekliyor || eksikGoster() || !uygun()) return false;
       var k = cihazKimlik();
       /* İlk adım cihaz denetimidir. Başkasına yazılmış kışkırtmada kart çıkmaz. */
       var K = DK(), b = null;
