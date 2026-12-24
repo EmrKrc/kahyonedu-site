@@ -1,14 +1,14 @@
-/* Masadayım · günün sözü (üç yaş grubu ve panelden yazılan takvim: 20.12).
+/* Masadayım · günün sözü (panelden yazılan takvim 20.12; beş kesim: ortaokul, lise, yetişkin, veli, öğretmen 24.12).
    Kaynak sırası: 1) panelden yazılan gün (sunucu takvimi; son kopyası bu cihazda) · 2) o güne ayrılmış söz (ozelGun) · 3) grubun dönen listesi.
-   Dosya: veri/sozler.json {sozler:[{metin, kisi, kaynak, ataturk, aciklama?, grup?:['orta','lise','yetiskin'], ozelGun?:'AA-GG'}]}; kodda gömülü söz yoktur.
-   grup yoksa söz üç grupta da döner. Dosya yoksa şerit hiç görünmez.
-   GRUP CİHAZDA seçilir, sunucuya GİTMEZ: LGS → orta · YKS, MSÜ ya da 18 altı → lise · öbürleri → yetişkin · belli değilse lise.
+   Dosya: veri/sozler.json {sozler:[{metin, kisi, kaynak, ataturk, aciklama?, grup?:['orta','lise','yetiskin','veli','ogretmen'], ozelGun?:'AA-GG'}]}; kodda gömülü söz yoktur.
+   grup yoksa söz beş kesimde de döner. Dosya yoksa şerit hiç görünmez.
+   GRUP CİHAZDA seçilir, sunucuya GİTMEZ: LGS → orta · YKS, MSÜ ya da 18 altı → lise · öbürleri → yetişkin · belli değilse lise. Veli ve öğretmen masasında kesim sayfanın kendisinden gelir (body data-ks).
    Sunucu yoksa, yanıt bozuksa ya da takvim boşsa dosyadaki sözler aynen sürer. Aynı gün, aynı gruptaki herkes aynı sözü görür. */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
   var API = 'https://api.kahyonmasa.com.tr/v1/soz', AD = 'cm2_soz_takvim', ARA = 12 * 36e5, EN = 160;
-  var GRUP = ['orta', 'lise', 'yetiskin'];
+  var GRUP = ['orta', 'lise', 'yetiskin', 'veli', 'ogretmen'];      // sıra sunucudaki kahyon_soz.py › GRUPLAR ile AYNI olmalı
   var sozler = null, soz = null, takvim = null;
 
   function gunu(kaydir) { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate() + (kaydir || 0)); }
@@ -18,7 +18,9 @@
   function gecerli(s) { return !!s && typeof s === 'object' && metinMi(s.metin, 400) && metinMi(s.kisi, 120); }
 
   /* ---------- yaş grubu ---------- */
+  function sayfa() { var d = window.document, b = d && d.body, k = b && b.getAttribute ? b.getAttribute('data-ks') : ''; return k === 'veli' || k === 'ogretmen' ? k : ''; }
   function grupBul() {
+    if (sayfa()) return sayfa();
     var p = null, h = null;
     try { p = CM.veri && CM.veri.al ? CM.veri.al('profil', null) : null; } catch (e) { p = null; }
     try { h = CM.veri && CM.veri.hizli ? CM.veri.hizli.al('sozGrup', null) : null; } catch (e) { h = null; }
@@ -86,6 +88,13 @@
       return D[(gunSira(d) + GRUP.indexOf(g) * 17) % D.length];
     },
     kaynakYaz: function (s) { return s.kisi + (s.kaynak ? ' · ' + s.kaynak : ''); },
+    /* Veli ve öğretmen masasının Bugün ekranı: liste henüz okunmadıysa kutu boş durur (CSS gizler), okununca dolar */
+    kap: function (sinif) {
+      var k = CM.ui.el('div', { class: sinif || '' });
+      function doldur() { var s = CM.soz.serit(); if (s && !k.firstChild) k.appendChild(s); }
+      if (sozler) doldur(); else CM.soz.yukle().then(function (ok) { if (ok) doldur(); });
+      return k;
+    },
     /* Bugün ekranındaki şerit; söz yoksa null */
     serit: function () {
       var s = CM.soz.gunun(0); if (!s) return null;

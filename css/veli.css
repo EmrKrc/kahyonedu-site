@@ -108,9 +108,9 @@ body.veli .kart .dugmeler > .dugme.sade:last-child{margin-right:0}
 @media (min-width:768px){.vl-bugun > .b-selam,.vl-bugun > .b-kayit{order:-1}.vl-bugun > .b-kayit{margin-top:-8px}}
 .vl-bugun > .vl-ilk{order:2;grid-column:1/-1}
 @media (min-width:768px){.vl-bugun > .vl-ilk{order:-1}.vl-bugun.ilk > .bugun-kol{grid-column:1/-1}.vl-bugun > .bugun-kol:empty{display:none}}
-.vl-bugun .vb-cocuk{order:3}.vl-bugun .vb-kendim{order:4}.vl-bugun .vb-defter{order:5}.vl-bugun .vb-pazar{order:6}.vl-bugun .vb-soru{order:7}.vl-bugun .vb-yaklasan{order:8}.vl-bugun .vb-okuma{order:9}
-.vl-bugun .vb-kendim,.vl-bugun .vb-okuma{display:grid;gap:16px;min-width:0}
-.vl-bugun .vb-kendim:empty,.vl-bugun .vb-okuma:empty{display:none}
+.vl-bugun .vb-cocuk{order:3}.vl-bugun .vb-kendim{order:4}.vl-bugun .vb-defter{order:5}.vl-bugun .vb-pazar{order:6}.vl-bugun .vb-soru{order:7}.vl-bugun .vb-yaklasan{order:8}.vl-bugun .vb-okuma{order:9}.vl-bugun .vb-soz{order:10}
+.vl-bugun .vb-kendim,.vl-bugun .vb-okuma,.vl-bugun .vb-soz{display:grid;gap:16px;min-width:0}
+.vl-bugun .vb-kendim:empty,.vl-bugun .vb-okuma:empty,.vl-bugun .vb-soz:empty{display:none}
 .vb-cocuk-satir{width:100%;text-align:left;font:inherit;color:inherit}
 .vb-istek{display:block;margin-top:4px;font-size:.9375rem;font-weight:600;color:var(--vurgu-yazi)}
 .vb-tarihler{display:grid;gap:12px;margin:0;padding:0;list-style:none}

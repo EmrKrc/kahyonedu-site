@@ -325,9 +325,9 @@ body.ogr[data-rm-ekran="daha"] .ogr-alt :is(a[href^="../nasil/"],[data-ks-hakkin
 .ogr-bugun > .b-selam{order:0}
 .ogr-bugun > .b-kayit{order:1}
 .ogr-bugun .ob-uyari{order:2}.ogr-bugun .ob-ilkis{order:3}.ogr-bugun .ob-dersler{order:4}.ogr-bugun .ob-yarin{order:5}.ogr-bugun .ob-hafta{order:6}.ogr-bugun .ob-sinif{order:7}
-.ogr-bugun .ob-kendim{order:8}.ogr-bugun .ob-deneme{order:9}.ogr-bugun .ob-soru{order:10}.ogr-bugun .ob-yaklasan{order:11}.ogr-bugun .ob-okuma{order:12}.ogr-bugun .ob-yedek{order:13}
-.ob-kendim,.ob-okuma{display:grid;gap:16px;min-width:0}
-.ob-kendim:empty,.ob-okuma:empty{display:none}
+.ogr-bugun .ob-kendim{order:8}.ogr-bugun .ob-deneme{order:9}.ogr-bugun .ob-soru{order:10}.ogr-bugun .ob-yaklasan{order:11}.ogr-bugun .ob-okuma{order:12}.ogr-bugun .ob-yedek{order:13}.ogr-bugun .ob-soz{order:14}
+.ob-kendim,.ob-okuma,.ob-soz{display:grid;gap:16px;min-width:0}
+.ob-kendim:empty,.ob-okuma:empty,.ob-soz:empty{display:none}
 .ob-karsilama{display:grid;gap:16px;width:100%}
 .ob-ilk p,.ob-ilk-yan p{margin:0}
 .ob-turler{display:grid;gap:12px}

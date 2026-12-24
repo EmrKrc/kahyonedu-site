@@ -1581,6 +1581,7 @@
     }
     if (O && O.bugunKarti) parca(function () { var ok = el('div', { class: 'vb-okuma' }); koy(ilk ? sol : sag, ok); koy(ok, O.bugunKarti()); });
     if (!ilk) parca(function () { koy(sol, veliKayitKartlari()); });
+    if (CM.soz) parca(function () { koy(sol, CM.soz.kap('vb-soz')); });      // günün sözü
   }
   function cocukEkrani(k) {
     tasindiGoster = false;

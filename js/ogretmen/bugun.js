@@ -203,6 +203,7 @@
       B.parca(function () { if (M.N && M.N.bugunKarti) koy(sag, M.N.bugunKarti(), 'ob-soru'); koy(sag, yaklasanKart(M.N)); });
       B.parca(function () { if (M.O) { var ok = el('div', { class: 'ob-okuma' }); koy(sag, ok); ok.appendChild(M.O.bugunKarti()); } });
       B.parca(function () { koy(sag, B.yedekHatirlat(), 'ob-yedek'); });
+      if (CM.soz) B.parca(function () { koy(sol, CM.soz.kap('ob-soz')); });      // günün sözü
       var z = setInterval(function () { if (!document.hidden && saatImzasi() !== imza && !B.mesgul()) B.ciz(); }, 30000);
       return function () { clearInterval(z); };
     }
