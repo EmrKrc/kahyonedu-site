@@ -220,6 +220,8 @@
     var eposta = el('input', { class: 'girdi', id: uid + 'e', type: 'email', inputmode: 'email', autocomplete: 'email', maxlength: 120, placeholder: 'ornek@eposta.com' });
     var baskaYol = null;
     var durum = el('p', { class: 'ikincil', role: 'status' });
+    /* Uyarı kaydırılan alanın içinde: yazılınca görünür yere gelir (24.12: telefonda "Şu an gönderilemedi" düğmelerin arkasında kalıyordu). */
+    if (window.MutationObserver) new MutationObserver(function () { if (durum.textContent && durum.isConnected) { try { durum.scrollIntoView({ block: 'nearest' }); } catch (e) { /* yok say */ } } }).observe(durum, { childList: true, characterData: true, subtree: true });
     var eskiSil = el('button', { type: 'button', class: 'dugme sade' }, 'Yazımı sil');
     eskiSil.addEventListener('click', function () { yaziSil(); try { metin.focus(); } catch (e) { /* yok say */ } });
     var eskiSure = el('span'), eskiSatir = el('p', { class: 'sb-not sb-eski', hidden: eskiYazi ? null : '' }, d('Gönderilmemiş yazınız burada. ', 'Gönderilmemiş yazın burada. '), eskiSure, eskiSil);
