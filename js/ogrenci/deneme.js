@@ -296,7 +296,7 @@
       var e = eski[b.kod] || {}, konular = konuSecenekleri(b.kod);
       var sec = ui.cipSecim({ etiket: b.ad + ': yanlışların nedeni', secenekler: YNEDEN, secili: e.n || null, bosOlabilir: true, degisti: guncelle });
       var konu = konular.length ? ui.secim({ etiket: b.ad + ': hangi konu', secenekler: konular, bosAd: 'Hangi konu? (isteğe bağlı)', secili: e.konu || '' }) : null;
-      var cumle = ui.girdi({ en: 140, deger: e.cumle || '', yer: 'Bir dahaki sefere şunu yapacağım: …' });
+      var cumle = ui.girdi({ en: 140, deger: e.cumle || '', yer: 'Bir dahaki sefere…' });
       var konuKap = el('div', { class: 'yigin sik' }, konu ? ui.alan('Bu konu Tekrar listene eklensin', konu, { ipucu: 'Konuyu seçersen yarın tekrar sırasına girer.' }) : el('p', { class: 'ikincil' }, 'Bu ders için konu listesi yok; nedeni yine de kaydedebilirsin.'));
       var konuGit = konu && CM.ekran.var('konu') ? ui.dugme('Konuya git', { tur: 'sade', simge: 'kitap', etiket: b.ad + ': seçili konuya git', tikla: function () { if (konu.value) CM.ekran.git('konu', konu.value); } }) : null;
       if (konu && konuGit) { konuGit.hidden = !konu.value; konu.addEventListener('change', function () { konuGit.hidden = !konu.value; }); }

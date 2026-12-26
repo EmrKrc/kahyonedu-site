@@ -11,8 +11,8 @@
   var el = ui.el, T = ui.tarih, EN = 120, HAFTA_EN = 520;
   var SATIR = [
     { k: 'calisma', ad: 'Çalışma saati', simge: 'saat', yer: 'ör. Hafta içi 19.00–20.30', oneri: ['Hafta içi 19.00–20.30', 'Yemekten bir saat sonra', 'Cumartesi sabahı'] },
-    { k: 'sessiz', ad: 'Sessizlik', simge: 'kulaklik', yer: 'ör. Çalışma saatinde televizyon kapalı', oneri: ['Çalışma saatinde televizyon kapalı', '20.00–21.00 arası evde ses az'] },
-    { k: 'telefon', ad: 'Telefonların yeri', simge: 'telefon', yer: 'ör. Çalışırken herkesinki aynı rafta', oneri: ['Çalışırken herkesinki aynı rafta', 'Yemekte masada telefon yok'] },
+    { k: 'sessiz', ad: 'Sessizlik', simge: 'kulaklik', yer: 'ör. Televizyon kapalı', oneri: ['Çalışma saatinde televizyon kapalı', '20.00–21.00 arası evde ses az'] },
+    { k: 'telefon', ad: 'Telefonların yeri', simge: 'telefon', yer: 'ör. Hepsi aynı rafta', oneri: ['Çalışırken herkesinki aynı rafta', 'Yemekte masada telefon yok'] },
     { k: 'dinlenme', ad: 'Dinlenme günü', simge: 'gunes', yer: 'ör. Pazar', oneri: ['Pazar', 'Cumartesi öğleden sonra', 'Cuma akşamı'] }
   ];
   if (!ui.SIMGE || !ui.SIMGE.kulaklik) SATIR[1].simge = 'ay';

@@ -216,8 +216,8 @@
     }
     function adim1() {
       return [
-        ui.alan('Vardiyan nasıl dönüyor?', ui.cipSecim({ etiket: 'Dönüş düzeni', secili: st.mod, secenekler: [['h', 'Haftalık (her hafta aynı vardiya)'], ['g', 'Gün gün (örnek: 2 gündüz, 2 gece, 2 izin)']], degisti: function (v) { if (v) st.mod = v; } }),
-          { ipucu: 'Hep aynı vardiyadaysan “Haftalık”ı seç; sonraki adımda tek hafta bırak.' }),
+        ui.alan('Vardiyan nasıl dönüyor?', ui.cipSecim({ etiket: 'Dönüş düzeni', secili: st.mod, secenekler: [['h', 'Haftalık'], ['g', 'Gün gün']], degisti: function (v) { if (v) st.mod = v; } }),
+          { ipucu: 'Haftalık: bütün hafta aynı vardiya. Gün gün: 2 gündüz, 2 gece, 2 izin gibi. Hep aynı vardiyadaysan “Haftalık”ı seç, sonraki adımda tek hafta bırak.' }),
         ui.akordeon('Vardiya saatleri (08–16 · 16–24 · 00–08)', [
           el('p', { class: 'ikincil' }, 'Saatlerin farklıysa değiştir. Gece yarısını aşan vardiya (örnek: 22.00–06.00) başladığı güne yazılır.'),
           el('div', { class: 'form-izgara' }, [].concat.apply([], KOD.map(function (k) { return [ui.alan(AD[k] + ' başlar', saatSec(k, 0)), ui.alan(AD[k] + ' biter', saatSec(k, 1))]; })))]),
@@ -243,7 +243,7 @@
         ui.alan('Hafta sıran (' + st.haftalar.length + ' hafta, sonra başa döner)', siraCipleri(st.haftalar, function (i) { return (i + 1) + '. hafta: '; })),
         el('div', { class: 'vr-ekle' }, ekleDugmeleri(KOD, function (k) { if (st.haftalar.length < EN_HAFTA) st.haftalar.push(k); })),
         el('div', { class: 'dugmeler' }, ui.dugme('Son haftayı çıkar', { tur: 'sade', sinif: 'kucuk', tikla: function () { st.haftalar.pop(); ciz('.vr-ekle .cip'); } })),
-        ui.alan('İzin günlerin', ui.cipSecim({ etiket: 'İzin günleri', coklu: true, secili: st.izin, secenekler: SIRA.map(function (g) { return [g, T.GUN[g]]; }), degisti: function (v) { st.izin = v; } })),
+        ui.alan('İzin günlerin', ui.cipSecim({ etiket: 'İzin günleri', coklu: true, secili: st.izin, secenekler: SIRA.map(function (g) { return [g, T.GUN_KISA[g], T.GUN[g]]; }), degisti: function (v) { st.izin = v; } })),
         st.haftalar.length ? ui.alan('Bu hafta hangisindesin?', ui.cipSecim({ etiket: 'Bu haftaki vardiya', secili: st.simdi, secenekler: st.haftalar.map(function (k, i) { return [i, (st.haftalar.length > 1 ? (i + 1) + '. hafta · ' : '') + ad(k)]; }), degisti: function (v) { if (v != null) st.simdi = v; } })) : null];
     }
     function adim3() {

@@ -132,20 +132,20 @@
     var konuSel = CM.takip && CM.takip.konuSecim ? CM.takip.konuSecim(ders.value || '', v && v.konu ? v.konu : '') : null;
     ders.addEventListener('change', function () { if (konuSel) konuSel.dersDegisti(ders.value || ''); });
     var kdl = ui.kimlik('vk');
-    var kaynak = ui.girdi({ en: 60, deger: v ? (v.kaynak || '') : '', yer: 'ör. yayınevi, hoca ya da kanal adı', list: kdl });
+    var kaynak = ui.girdi({ en: 60, deger: v ? (v.kaynak || '') : '', yer: 'ör. kanal ya da hoca adı', list: kdl });
     var kaynakDl = el('datalist', { id: kdl }, kaynaklar.map(function (x) { return el('option', { value: x }); }));
     var dlId = ui.kimlik('vl');
     var listeDl = el('datalist', { id: dlId }, listeler.map(function (x) { return el('option', { value: x }); }));
 
     /* tek video */
-    var baslik = ui.girdi({ en: 120, deger: v && !listeMi(v) ? v.baslik : '', yer: 'Boş bırakırsan kendiliğinden adlandırılır' });
+    var baslik = ui.girdi({ en: 120, deger: v && !listeMi(v) ? v.baslik : '', yer: 'Boş kalabilir' });
     var adres = ui.girdi({ tur: 'url', en: 500, deger: v && !listeMi(v) ? v.adres : '', yer: 'https://…', inputmode: 'url', autocomplete: 'off' });
     var toplam = ui.girdi({ tur: 'number', inputmode: 'numeric', min: 1, max: 6000, deger: v && v.toplamDk ? v.toplamDk : '', yer: 'ör. 45' });
     var liste = ui.girdi({ en: 60, deger: v && !listeMi(v) ? (v.liste || '') : '', yer: 'ör. Geometri kampı', list: dlId });
     var adresNot = el('p', { class: 'ikincil vd-not', hidden: '' });
 
     /* oynatma listesi */
-    var lAdres = ui.girdi({ tur: 'url', en: 500, deger: v && listeMi(v) ? v.adres : '', yer: 'https://www.youtube.com/playlist?list=…', inputmode: 'url', autocomplete: 'off' });
+    var lAdres = ui.girdi({ tur: 'url', en: 500, deger: v && listeMi(v) ? v.adres : '', yer: 'youtube.com/playlist?list=…', inputmode: 'url', autocomplete: 'off' });
     var lAd = ui.girdi({ en: 80, deger: v && listeMi(v) ? v.baslik : '', yer: 'ör. ' + S.ornekDers() + ' · kanal ya da hoca adı' });
     var lSay = ui.girdi({ tur: 'number', inputmode: 'numeric', min: 1, max: 2000, deger: v && v.videoSay ? v.videoSay : '', yer: 'ör. 100' });
     var lIzl = ui.sayiAlani({ deger: v && listeMi(v) ? (v.izlenenSay || 0) : 0, min: 0, max: 2000, adim: 1, etiket: 'İzlediğin video', birim: 'video' });
@@ -219,7 +219,7 @@
       var kd = kaynak.value.trim() || null, dr = ders.value || null, kn = dr && konuSel ? konuSel.al() : null;
       if (mod === 'liste') {
         var c = adresCoz(lAdres.value), ad = lAd.value.trim(), sy = lSay.value.trim() ? Math.round(+lSay.value) : null, iz = lIzl.al();
-        if (!c || !c.yt || !c.yt.liste) { hata.textContent = 'YouTube oynatma listesi bağlantısı içinde “list=” olmalı (ör. https://www.youtube.com/playlist?list=…).'; lAdres.focus(); return false; }
+        if (!c || !c.yt || !c.yt.liste) { hata.textContent = 'YouTube oynatma listesi bağlantısı içinde “list=” olmalı (ör. youtube.com/playlist?list=…).'; lAdres.focus(); return false; }
         if (!ad) { hata.textContent = 'Listeye bir ad ver; ör. “' + S.ornekDers() + ' · hoca adı”.'; lAd.focus(); return false; }
         if (sy != null && (!isFinite(sy) || sy < 1 || sy > 2000)) { hata.textContent = 'Video sayısı 1 ile 2000 arasında olmalı; bilmiyorsan boş bırak.'; lSay.focus(); return false; }
         if (sy && iz > sy) iz = sy;

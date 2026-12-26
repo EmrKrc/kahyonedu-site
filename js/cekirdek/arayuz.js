@@ -407,16 +407,29 @@
     var min = s.min != null ? s.min : 0, max = s.max != null ? s.max : 9999, adim = s.adim || 1;
     var g = el('input', { type: 'number', class: 'girdi', inputmode: 'numeric', min: min, max: max, step: adim, 'aria-label': s.etiket || null, value: s.deger != null ? s.deger : min });
     function kis(v) { v = Math.round(+v); if (!isFinite(v)) v = min; return Math.max(min, Math.min(max, v)); }
-    function koy(v, haber) { g.value = kis(v); if (haber && s.degisti) s.degisti(+g.value); }
+    var izleyen = [];
+    function duyur() { var v = +g.value; izleyen.forEach(function (f) { f(v); }); }
+    function koy(v, haber) { g.value = kis(v); duyur(); if (haber && s.degisti) s.degisti(+g.value); }
     var kok = el('div', { class: 'sayi' },
       el('button', { type: 'button', class: 'dugme ikinci simgeli', 'aria-label': (s.etiket || 'Değer') + ': ' + adim + ' azalt', onclick: function () { koy((+g.value || 0) - adim, true); } }, simge('eksi')),
       g,
       s.birim ? el('span', { class: 'sayi-birim' }, s.birim) : null,
       el('button', { type: 'button', class: 'dugme ikinci simgeli', 'aria-label': (s.etiket || 'Değer') + ': ' + adim + ' artır', onclick: function () { koy((+g.value || 0) + adim, true); } }, simge('arti')));
     g.addEventListener('change', function () { koy(g.value, true); });
+    g.addEventListener('input', duyur);
+    kok.izle = function (f) { izleyen.push(f); f(+g.value); };
     kok.al = function () { return kis(g.value); };
     kok.koy = function (v) { koy(v, false); };
     kok.girdi = g;
+    return kok;
+  }
+  /* hazirSure(sayiAlani, [15, 30], {once: fn}): kutunun yanındaki hazır süreler; kutudaki süreyle aynı olan seçili görünür */
+  function hazirSure(alan, sureler, s) {
+    s = s || {};
+    var kok = el('div', { class: 'cipler hazir', role: 'group', 'aria-label': 'Hazır süreler' }, sureler.map(function (m) {
+      return el('button', { type: 'button', class: 'cip', 'aria-pressed': 'false', onclick: function () { if (s.once) s.once(); alan.koy(m); } }, m + '\u00a0dk');
+    }));
+    alan.izle(function (v) { sureler.forEach(function (m, i) { kok.children[i].setAttribute('aria-pressed', v === m ? 'true' : 'false'); }); });
     return kok;
   }
   /* cipSecim({secenekler:[{deger, ad}], secili, coklu, degisti, etiket}) → .cipler; .al() değer (çokluysa dizi), .koy(v) */
@@ -427,10 +440,10 @@
     function ciz() {
       bosalt(kok);
       (s.secenekler || []).forEach(function (o) {
-        var d = Array.isArray(o) ? o[0] : o.deger, a = Array.isArray(o) ? o[1] : o.ad;
+        var d = Array.isArray(o) ? o[0] : o.deger, a = Array.isArray(o) ? o[1] : o.ad, uzun = Array.isArray(o) ? o[2] : o.uzun;      // [değer, kısa ad, ekran okuyucuya tam ad]
         var basili = s.coklu ? secili.indexOf(d) >= 0 : secili === d;
         kok.appendChild(el('button', {
-          type: 'button', class: 'cip', 'aria-pressed': basili ? 'true' : 'false',
+          type: 'button', class: 'cip', 'aria-pressed': basili ? 'true' : 'false', 'aria-label': uzun || null,
           onclick: function () {
             if (s.coklu) { var i = secili.indexOf(d); if (i >= 0) secili.splice(i, 1); else secili.push(d); }
             else secili = (secili === d && s.bosOlabilir) ? null : d;
@@ -924,7 +937,7 @@
     el: el, svgEl: svgEl, bosalt: bosalt, simge: simge, SIMGE: SIMGE, kimlik: kimlikUret, geriAdim: geriAdim,
     tarih: tarih, sayi: sayi,
     pencere: pencere, pencereKaydi: pencereKaydi, pencereAcik: pencereAcik, pencereSonrasi: pencereSonrasi, onayla: onayla, bildir: bildir,
-    alan: alan, girdi: girdi, metinAlani: metinAlani, secim: secim, sayiAlani: sayiAlani, cipSecim: cipSecim, renkSecim: renkSecim, dyb: dyb, anahtar: anahtar,
+    alan: alan, girdi: girdi, metinAlani: metinAlani, secim: secim, sayiAlani: sayiAlani, hazirSure: hazirSure, cipSecim: cipSecim, renkSecim: renkSecim, dyb: dyb, anahtar: anahtar,
     sekmeler: sekmeler, akordeon: akordeon, tablo: tablo, cubuk: cubuk, rozet: rozet, etiket: etiket,
     kart: kart, satir: satir, bos: bos, bilgi: bilgi, dugme: dugme, kutu: kutu, baslik: baslik, liste: liste, yardim: yardim, sutunlu: sutunlu, davet: davet, neden: neden,
     cubukGrafik: cubukGrafik, cizgiGrafik: cizgiGrafik, halka: halka,

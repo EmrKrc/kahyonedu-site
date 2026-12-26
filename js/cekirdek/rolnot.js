@@ -364,7 +364,7 @@
     function dosyaVer(ad, m) { if (P.ornekMi()) { ui.bildir('Örnekte takvim dosyası inmez.'); return; } ui.dosyaIndir(ad, m, 'text/calendar'); ui.bildir('Takvim dosyası indi. Dosyayı açıp takviminize ekleyin.'); }
     function kendimGunKarti() {
       var k = P.oku(), G = k.gunler || { g: { 2: [2, 4], 3: [1, 3, 5], 4: [1, 2, 4, 6], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6], 7: [1, 2, 3, 4, 5, 6, 7] }[k.gun], s: '20:00' }, acik = k.yollar.filter(function (y) { return y.durum === 'acik' || !y.durum; }), hata = el('p', { class: 'uyari-satir', role: 'alert' });
-      var gc = ui.cipSecim({ etiket: 'Kendim için günlerim', coklu: true, secili: G.g, secenekler: [1, 2, 3, 4, 5, 6, 7].map(function (n) { return [n, T.GUN_KISA[n % 7]]; }) }), st = ui.girdi({ tur: 'time', deger: G.s });
+      var gc = ui.cipSecim({ etiket: 'Kendim için günlerim', coklu: true, secili: G.g, secenekler: [1, 2, 3, 4, 5, 6, 7].map(function (n) { return [n, T.GUN_KISA[n % 7], T.GUN[n % 7]]; }) }), st = ui.girdi({ tur: 'time', deger: G.s });
       [].forEach.call(gc.children, function (b, i) { b.setAttribute('aria-label', T.GUN[(i + 1) % 7]); });
       if (!acik.length) return null;
       return O.kart('Kendim için günlerim', '', ui.baslik('filiz', 'Kendim için günlerim'), ui.alan('Hangi günler?', gc), ui.alan('Saat', st), hata, O.dugmeler(O.dgm('gunler-ekle', 'Takvimime ekle', { simge: 'takvim', etiket: 'Kendim için günlerimi takvimime ekle', tikla: function () {

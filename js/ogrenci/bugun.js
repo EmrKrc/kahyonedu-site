@@ -84,9 +84,7 @@
     var ham = null;      // kutuya yazılan ilk hâl: alan boşu ve 0'ı 1'e çevirir; kişi yazmadığı bir dakikayı kaydetmesin (337)
     dk.girdi.addEventListener('input', function () { ham = dk.girdi.value; });
     [].forEach.call(dk.querySelectorAll('button'), function (d) { d.addEventListener('click', function () { ham = null; }); });
-    var hizli = el('div', { class: 'cipler', role: 'group', 'aria-label': 'Hazır süreler' }, [15, 30, 45, 60, 90].map(function (m) {
-      return el('button', { type: 'button', class: 'cip', onclick: function () { ham = null; dk.koy(m); } }, T.dkYaz(m));
-    }));
+    var hizli = ui.hazirSure(dk, [15, 30, 45, 60, 90], { once: function () { ham = null; } });
     var tarih = ui.girdi({ tur: 'date', deger: s.iso || bugun, max: bugun, min: T.ekle(bugun, -365) });
     var saat = ui.girdi({ tur: 'time', deger: eski ? (eski.saat || '') : '' });
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });

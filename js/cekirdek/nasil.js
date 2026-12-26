@@ -154,7 +154,7 @@
       ] },
       { ad: 'Başlangıç cümlesi ve yarın notu', m: [
         'Bugün ekranının başında “Ne zaman, nerede, ne kadar?” sorusunu tek cümleyle yazarsın (örnek: “Akşam yemeğinden sonra, masada, 25 dk matematik”).',
-        'Gün sonunda “Yarın nereden devam edeceğim?” diye tek satır not bırakırsın; ertesi gün Bugün ekranının başında seni karşılar.'
+        'Gün sonunda “Yarına not bırak” ile tek satır yazarsın; ertesi gün Bugün ekranının başında seni karşılar.'
       ] },
       { ad: 'Sınav haftası, sınav günü listesi ve kaygı', m: [
         'Daha › Sınav altındaki “Sınav haftası ve uyku” sayfasında sade öneriler, kaygını yazma alanı ve sınav günü kontrol listesi vardır. Sınava 7 gün kala Bugün ekranında da bir kart çıkar.',

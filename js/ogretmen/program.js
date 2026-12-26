@@ -95,7 +95,7 @@
       var P = liste(), gun = x ? x.gun : o.gun || Math.min(KY.gunNo(T.bugun()), 7), vs = x || o.saat || varsayilanSaat(P, gun), uyarilan = '';
       if (!x && P.length >= KY.EN.program) { ui.bildir('Programa en çok ' + KY.EN.program + ' ders yazılır. Yeni ders için önce birini silin.', { tur: 'uyari' }); return; }
       var gunSec = x ? ui.secim({ secenekler: GUNLER.map(function (g, i) { return [i + 1, g]; }), secili: gun }) :
-        ui.cipSecim({ etiket: 'Günler', coklu: true, secili: [gun], secenekler: GUNLER.map(function (g, i) { return [i + 1, g]; }) });
+        ui.cipSecim({ etiket: 'Günler', coklu: true, secili: [gun], secenekler: GUNLER.map(function (g, i) { return [i + 1, T.GUN_KISA[(i + 1) % 7], g]; }) });
       var bas = ui.girdi({ tur: 'time', deger: vs.bas, required: true }), bit = ui.girdi({ tur: 'time', deger: vs.bit, required: true });
       var sure = KY.dk(vs.bit) - KY.dk(vs.bas), bitElle = false;
       bit.addEventListener('input', function () { bitElle = true; });
@@ -144,7 +144,7 @@
     }
     function gunKopyala() {
       var P = liste(), dolu = GUNLER.map(function (g, i) { return [i + 1, g]; }).filter(function (g) { return P.some(function (x) { return x.gun === g[0]; }); });
-      var kaynak = ui.secim({ secenekler: dolu, secili: dolu[0][0] }), hedef = ui.cipSecim({ etiket: 'Hangi günlere?', coklu: true, secili: [], secenekler: GUNLER.map(function (g, i) { return [i + 1, g]; }) }), uyari = el('p', { class: 'uyari-satir', role: 'alert' });
+      var kaynak = ui.secim({ secenekler: dolu, secili: dolu[0][0] }), hedef = ui.cipSecim({ etiket: 'Hangi günlere?', coklu: true, secili: [], secenekler: GUNLER.map(function (g, i) { return [i + 1, T.GUN_KISA[(i + 1) % 7], g]; }) }), uyari = el('p', { class: 'uyari-satir', role: 'alert' });
       ui.pencere({ baslik: 'Bir günü kopyala', icerik: [ui.alan('Hangi gün?', kaynak), ui.alan('Hangi günlere?', hedef), uyari],
         eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Kopyala', tur: 'ana', tikla: function () {
           var k = +kaynak.value, H = hedef.al().map(Number).filter(function (g) { return g !== k; }), yeni = [];
@@ -165,7 +165,7 @@
     function tatilForm() {
       var ilk = ui.girdi({ tur: 'date', deger: T.bugun() }), son = ui.girdi({ tur: 'date' }), adG = ui.girdi({ en: KY.BOY.tatil, yer: 'ör. Yarıyıl tatili', autocomplete: 'off' }), uyari = el('p', { class: 'uyari-satir', role: 'alert' });
       ui.pencere({ baslik: 'Tatil günü işaretle', icerik: [el('p', 'İşaretlediğiniz günlerde dersler Bugün ekranında görünmez; programınız değişmez.'),
-        el('div', { class: 'prg-saatler' }, ui.alan('İlk gün', ilk), ui.alan('Son gün (tek günse boş bırakın)', son)), ui.alan('Adı (isteğe bağlı)', adG), uyari],
+        el('div', { class: 'prg-saatler' }, ui.alan('İlk gün', ilk), ui.alan('Son gün', son)), el('p', { class: 'ikincil' }, 'Tek günse son günü boş bırakın.'), ui.alan('Adı (isteğe bağlı)', adG), uyari],
         eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'İşaretle', tur: 'ana', tikla: function () {
           var a = ilk.value, b = son.value || a, G = [], H = tatiller(), var_ = {}, m = KY.kirp(adG.value, KY.BOY.tatil), i, g;
           if (!T.gecerli(a)) { uyari.textContent = 'İlk günü seçin.'; ilk.focus(); return false; }

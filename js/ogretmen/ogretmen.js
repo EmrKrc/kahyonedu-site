@@ -1155,7 +1155,7 @@
       k.appendChild(liste);
       if (!dnmHal.yaz) k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Kendim yazayım', { tur: 'sade', simge: 'kalem', tikla: function () { dnmHal.yaz = true; yenile(); } })));
       else {
-        var hata = el('p', { class: 'uyari-satir', role: 'alert', hidden: true }), girdi = ui.girdi({ en: DNM_EN, yer: 'ör. Her derste bir öğrenciye tahtada çözdüreceğim.', autocomplete: 'off' });
+        var hata = el('p', { class: 'uyari-satir', role: 'alert', hidden: true }), girdi = ui.girdi({ en: DNM_EN, yer: 'ör. Tahtada bir örnek çözdürmek', autocomplete: 'off' });
         girdi.setAttribute('data-dnm-odak', '');
         if (dnmHal.taslak) girdi.value = dnmHal.taslak;
         girdi.addEventListener('input', function () { dnmHal.taslak = girdi.value; });

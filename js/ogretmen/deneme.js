@@ -94,7 +94,7 @@
       k.appendChild(ul);
       if (!hal.yaz) k.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Kendim yazayım', { tur: 'sade', simge: 'kalem', tikla: function () { hal.yaz = true; ciz('.dnm-kendim input'); } })));
       else {
-        var g = ui.girdi({ en: X.EN, deger: hal.taslak, yer: 'ör. Her derste bir öğrenciye tahtada çözdüreceğim.', autocomplete: 'off' }), hata = el('p', { class: 'uyari-satir', role: 'alert' });
+        var g = ui.girdi({ en: X.EN, deger: hal.taslak, yer: 'ör. Tahtada bir örnek çözdürmek', autocomplete: 'off' }), hata = el('p', { class: 'uyari-satir', role: 'alert' });
         g.addEventListener('input', function () { hal.taslak = g.value; });
         k.appendChild(el('div', { class: 'yigin sik dnm-kendim' }, ui.alan('Kendi denemeniz', g, { ipucu: 'Derste kendi yapacağınız şeyi yazın. Öğrenci adı yazmayın.' }), hata,
           el('div', { class: 'dugmeler' }, ui.dugme('Kaydet', { tur: 'ana', tikla: function () { var v = KY.kirp(g.value, X.EN); if (!v) { hata.textContent = 'Önce denemenizi yazın.'; g.focus(); return; } basla({ metin: v }); } }),

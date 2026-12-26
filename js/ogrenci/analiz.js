@@ -110,7 +110,7 @@
     (V.al('yanlislar', []) || []).forEach(function (y) { if (!y || y.neden === 'emin' || gunu(y) < esik) return; var n = y.adet > 0 ? +y.adet : 1; nd.hepsi += n; if (y.neden === 'dikkat' || y.neden === 'sure') nd.dikkat += n; });
     if (nd.hepsi >= 10 && nd.dikkat / nd.hepsi >= 0.5) {
       O.push({ baslik: 'Dikkat ve süre yanlışlarına bak', neden: 'Son 30 günde nedenini işaretlediğin ' + nd.hepsi + ' yanlışın ' + nd.dikkat + ' tanesi dikkat ya da süre kaynaklı. Konu eksiği değil; süre tutarak ve soru kökünü işaretleyerek çözmek işe yarayabilir.',
-        eylemler: [['Yanlış defterine git', 'not', function () { CM.ekran.git('test', 'yanlis'); }]] });
+        eylemler: [['Yanlışlara git', 'not', function () { CM.ekran.git('test', 'yanlis'); }]] });
     }
     if (O.length < 3 && onc.length > 1) {
       var k2 = onc[1];
@@ -287,8 +287,8 @@
     if (hepsi.length) sag.appendChild(egilimKart(hepsi));
     var yl = (V.al('yanlislar', []) || []).filter(function (k) { return k && gunu(k) >= esik; }), dag = takip.nedenDagilim ? takip.nedenDagilim(yl, 'Yanlış nedeni dağılımı') : null;
     var defter = function () { CM.ekran.git('test', 'yanlis'); }, dNeden = denemeNeden(esik);
-    sol.appendChild(ui.kart(ui.baslik('not', 'Yanlış nedenleri'),   // sol sütun kısa kalmasın: dağılım konu başarısının altında durur dag ? [dag, el('p', { class: 'ikincil' }, 'Son 30 günde nedenini işaretlediğin yanlışlar.'), el('div', ui.dugme('Yanlış defterine git', { tur: 'sade', simge: 'not', tikla: defter }))] :
-      ui.davet({ simge: 'not', metin: 'Yanlışının nedenini seç; son 30 günün dağılımı burada görünür.', eylem: { ad: 'Yanlış defterine git', tikla: defter } }), dNeden ? el('p', { class: 'ikincil' }, dNeden) : null));
+    sol.appendChild(ui.kart(ui.baslik('not', 'Yanlış nedenleri'),   // sol sütun kısa kalmasın: dağılım konu başarısının altında durur dag ? [dag, el('p', { class: 'ikincil' }, 'Son 30 günde nedenini işaretlediğin yanlışlar.'), el('div', ui.dugme('Yanlışlara git', { tur: 'sade', simge: 'not', tikla: defter }))] :
+      ui.davet({ simge: 'not', metin: 'Yanlışının nedenini seç; son 30 günün dağılımı burada görünür.', eylem: { ad: 'Yanlışlara git', tikla: defter } }), dNeden ? el('p', { class: 'ikincil' }, dNeden) : null));
     kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, sol, sag)));
     kap.appendChild(el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', 'Yalnız senin kayıtlarından hesaplanır; kıyas, sıralama ya da puan tahmini yok.')));
   }

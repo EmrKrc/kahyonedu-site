@@ -11,6 +11,7 @@
 .ogr-adim-bitti::before{background:var(--yesil-zemin,var(--vurgu-zemin))}
 .ogr-ornek{position:sticky;top:calc(var(--ust-boy) + var(--ustg) + 8px);z-index:15;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 14px;border-radius:var(--r2);border:2px solid var(--vurgu);background:var(--yuzey);color:var(--yazi)}
 .ogr-ornek p{margin:0;flex:1 1 0;min-width:0}
+@media (max-width:480px){.ogr-ornek p{font-size:.875rem;line-height:1.45}}
 .ogr-karsilama > .akordeon{grid-column:1/-1}
 .ogr-yapmaz li .ik{color:var(--yazi2)}
 .ogr-tahta{font-size:1.125rem;font-weight:650;padding:12px 14px;border-radius:var(--r2);background:var(--vurgu-zemin);color:var(--yazi);border:1px dashed var(--vurgu)}
@@ -444,7 +445,7 @@ body.ogr[data-rm-ekran="daha"] .ogr-alt :is(a[href^="../nasil/"],[data-ks-hakkin
 .dft-liste{display:grid;margin:0;padding:0;list-style:none}
 .dft-satir{display:grid;gap:8px;padding:12px 0;min-width:0}
 .dft-satir + .dft-satir{border-top:1px solid var(--cizgi)}
-.dft-ders{margin:0;font-size:1.0625rem}
+.dft-ders{margin:0;font-size:1.0625rem;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
 
 /* Derste denediğim */
 .dnm-secenekler{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:0;padding:0;list-style:none}

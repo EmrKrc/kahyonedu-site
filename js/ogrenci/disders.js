@@ -216,7 +216,7 @@
     var dersler = S.dersler().map(function (d) { return { deger: d.kod, ad: d.ad }; });
     if (x.ders && !dersler.some(function (d) { return d.deger === x.ders; })) dersler.push({ deger: x.ders, ad: dersAd(x.ders) });
     var ders = ui.secim({ secenekler: dersler, bosAd: 'Ders belirtmeden', secili: x.ders || '', etiket: 'Hangi ders' });
-    var hoca = ui.girdi({ deger: x.hoca || '', en: 40, yer: 'Hoca ya da kurum adı (isteğe bağlı)', autocomplete: 'off', 'aria-label': 'Hoca ya da kurum adı' });
+    var hoca = ui.girdi({ deger: x.hoca || '', en: 40, yer: 'Hoca ya da kurum adı', autocomplete: 'off', 'aria-label': 'Hoca ya da kurum adı' });
     var tekrar = ui.cipSecim({ etiket: 'Ne sıklıkla', secenekler: [['hafta', 'Her hafta'], ['tek', 'Tek seferlik']], secili: x.tekrar === 'tek' ? 'tek' : 'hafta', degisti: gor });
     var gun = ui.secim({ secenekler: SIRA.map(function (g) { return { deger: String(g), ad: T.GUN[g] }; }), secili: String(x.gun != null ? x.gun : 1), etiket: 'Gün' });
     var tarih = ui.girdi({ tur: 'date', deger: x.tarih && x.tarih !== '0000-00-00' ? x.tarih : bugun, min: bugun, 'aria-label': 'Tarih' });
@@ -329,7 +329,7 @@
 
     var S0 = acikSorular(null);
     kartlar.push(ui.kart(ui.baslik('konus', 'Hocaya soracaklarım (' + S0.length + ')'), S0.length ? el('div', { class: 'tk-tekrar-liste' }, S0.slice(0, 40).map(function (s) { return soruOge(s); }))
-      : ui.davet({ simge: 'soru', metin: 'Takıldığın soruyu yanlış defterinden buraya gönder.', eylem: CM.ekran.var('test') ? { ad: 'Yanlış defterine git', simge: 'oksag', tikla: function () { CM.ekran.git('test', 'yanlis'); } } : null })));
+      : ui.davet({ simge: 'soru', metin: 'Takıldığın soruyu yanlış defterinden buraya gönder.', eylem: CM.ekran.var('test') ? { ad: 'Yanlışlara git', simge: 'oksag', tikla: function () { CM.ekran.git('test', 'yanlis'); } } : null })));
     var O = D.acikOdevler();
     kartlar.push(ui.kart(ui.baslik('odev', 'Ders ödevlerim (' + O.length + ')'), O.length ? el('div', { class: 'liste' }, O.map(odevSatir))
       : ui.davet({ simge: 'tik', metin: 'Ders sonu notuna yazdığın ödev burada görünür.', eylem: CM.ekran.var('takvim') ? { ad: 'Takvime git', simge: 'oksag', tikla: function () { CM.ekran.git('takvim'); } } : null })));

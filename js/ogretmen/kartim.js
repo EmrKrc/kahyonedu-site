@@ -29,13 +29,13 @@
       ui.bosalt(ic);
       if (d.ornek) {
         kutu = el('div', { class: 'tn-kod' }); kutu.innerHTML = CM.qr.svg('https://kahyonmasa.com.tr/ogretmen/', { kenar: 3, boyut: 280, duzey: 'M', etiket: 'Örnek karekod' });
-        ic.appendChild(el('section', { class: 'kart tn-kart' }, el('p', { class: 'tn-ad' }, el('b', 'Örnek öğretmen'), el('span', 'Matematik')), kutu,
+        ic.appendChild(el('section', { class: 'kart tn-yuz' }, el('p', { class: 'tn-ad' }, el('b', 'Örnek öğretmen'), el('span', 'Matematik')), kutu,
           el('p', 'Öğrenciniz masasında “Paylaş › Öğretmenimi ekle” ile okutur.'), el('p', { class: 'ikincil' }, 'Bu örnek karekod kimseyi eklemez. Kendi masanızda adınızı ve dersinizi yazınca sizinki çıkar.')));
         return;
       }
       if (!k || duzelt) { form(ic, d, k, function () { ciz(false); }); return; }
       kutu = el('div', { class: 'tn-kod' }); kutu.innerHTML = CM.qr.svg(TN.kartYaz(k), { kenar: 3, boyut: 280, duzey: 'M', etiket: 'Öğretmen kartı karekodu' });
-      ic.appendChild(el('section', { class: 'kart tn-kart' },
+      ic.appendChild(el('section', { class: 'kart tn-yuz' },
         el('p', { class: 'tn-ad' }, el('b', k.ad), el('span', dersAd(k.ders))), kutu,
         el('p', 'Öğrenciniz masasında “Paylaş › Öğretmenimi ekle” ile okutur.'),
         el('p', { class: 'ikincil' }, 'Karekod kim olduğunuzu kanıtlamaz; öğrencinizin velisi sizi tanıyor olmalı. Kartı yüz yüze gösterin, gruplara göndermeyin.'),

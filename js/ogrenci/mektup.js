@@ -38,7 +38,7 @@
   function yazPencere(t) {
     var aileye = t === 'aileye', aile = t === 'aile' || aileye, bugun = T.bugun(), st = S.siradakiTarih ? S.siradakiTarih() : { tarih: null };
     var sinav = st && st.tarih && st.tarih >= bugun ? st.tarih : null;
-    var yazan = aile ? ui.girdi({ en: 30, yer: aileye ? 'Örnek: Anneme, Babama, Ablama' : 'Örnek: Annem, Babam, Ablam', autocomplete: 'off', 'aria-label': aileye ? 'Mektubu kime yazdığın' : 'Mektubu yazan kişi' }) : null;
+    var yazan = aile ? ui.girdi({ en: 30, yer: aileye ? 'Örnek: Anneme, Babama' : 'Örnek: Annem, Babam', autocomplete: 'off', 'aria-label': aileye ? 'Mektubu kime yazdığın' : 'Mektubu yazan kişi' }) : null;
     var metin = ui.metinAlani({ satir: 8, en: 4000, yer: aileye ? 'Ailene söylemek istediklerini yaz…' : aile ? 'Mektubu yazan kişi buraya yazar…' : 'Sınavdan önce, sınav sabahı ya da sonuçlar gelince okuyacak olan sana…' });
     var secenekler = [['tarih', 'Seçtiğim bir gün']];
     if (sinav && T.ekle(sinav, -7) > bugun) secenekler.push(['sinav7', 'Sınavdan 7 gün önce']);

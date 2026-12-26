@@ -74,7 +74,7 @@
       kosul: function () { var K = nesne('konular'); return Object.keys(K).some(function (id) { return K[id] && K[id].d >= 2; }); } },
     { kod: 'tekrar-10', g: 3, ad: 'On tekrar', simge: 'tekrar', eylem: 'Tekrar merdiveninde on basamak çık.', git: ['tekrar', null, 'Tekrara git'],
       ilerle: function () { return [tekrarSayisi(), 10]; }, kosul: function () { return tekrarSayisi() >= 10; } },
-    { kod: 'yanlis-10', g: 3, ad: 'On yanlış kapandı', simge: 'not', eylem: 'Yanlış defterinden on soruyu yeniden çöz.', git: ['test', 'yanlis', 'Yanlış defterine git'],
+    { kod: 'yanlis-10', g: 3, ad: 'On yanlış kapandı', simge: 'not', eylem: 'Yanlış defterinden on soruyu yeniden çöz.', git: ['test', 'yanlis', 'Yanlışlara git'],
       ilerle: function () { return [kapananYanlis(), 10]; }, kosul: function () { return kapananYanlis() >= 10; } },
     { kod: 'ilk-yedek', g: 1, ad: 'İlk yedek', simge: 'indir', eylem: 'Ayarlar’dan bir yedek dosyası indir.', git: ['ayarlar', 'veri', 'Yedek al'], kosul: function () { return typeof V.ic('sonYedek') === 'string'; } },
     { kod: 'dinlenme', g: 4, ad: 'Dinlenmeyi bildin', simge: 'ay', eylem: 'Dinlenme gününde gerçekten dinlen.', git: ['bugun', null, 'Bugüne git'], kosul: dinlenmeUyumu },
@@ -133,7 +133,7 @@
   }
   function gitDugme(r, tur) {
     if (!r.git || !CM.ekran.var(r.git[0])) return null;
-    return ui.dugme(r.git[2], { tur: tur || 'ikinci', sinif: 'kucuk', simge: 'oksag', etiket: r.ad + ': ' + r.git[2], tikla: function () { CM.ekran.git(r.git[0], r.git[1] || undefined); } });
+    return ui.dugme(r.git[2], { tur: tur || 'ikinci', sinif: 'kucuk', simge: tur ? 'oksag' : null, etiket: r.ad + ': ' + r.git[2], tikla: function () { CM.ekran.git(r.git[0], r.git[1] || undefined); } });
   }
   function ilerleme(r) {
     var p = null; try { p = r.ilerle ? r.ilerle() : null; } catch (e) { p = null; }
@@ -148,7 +148,7 @@
       var tarih = R[r.kod];
       return el('li', { class: 'rz rz-g' + r.g + (tarih ? ' kazanildi' : '') }, madalya(r, !!tarih),
         el('div', { class: 'rz-govde' }, el('b', { class: 'rz-ad' }, r.ad),
-          tarih ? el('span', { class: 'rz-durum' }, ui.simge('tik', { boyut: 18 }), T.gecerli(tarih) ? T.trTarih(tarih, { yil: true }) + ' · kazandın' : 'Kazandın')
+          tarih ? el('span', { class: 'rz-durum' }, ui.simge('tik', { boyut: 18 }), T.gecerli(tarih) ? [T.trTarih(tarih, { yil: true }), el('span', { class: 'gizli' }, ', kazandın')] : 'Kazandın')
             : [el('span', { class: 'gizli' }, 'Kilitli. '), el('span', { class: 'rz-eylem' }, r.eylem), gitDugme(r)]));
     }
     var kartlar = [el('section', { class: 'kart sakin', 'aria-label': 'Rozetler hakkında' },

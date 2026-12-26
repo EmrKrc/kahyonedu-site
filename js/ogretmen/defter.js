@@ -114,7 +114,7 @@
       }
       function son(t) { if (!t) uyari.textContent = 'Kaydedilemedi. Yazdıklarınız burada duruyor; yeniden deneyin.'; return t; }
       ui.pencere({ baslik: k ? 'Defter satırını düzelt' : 'Deftere yaz', icerik: [
-        sabit ? el('p', { class: 'dft-ders' }, el('b', P.baslik(sabit)), o.blok ? ikincil(' · ' + P.saatler(o.blok)) : null) : ui.alan('Hangi ders?', secG), yeniKap,
+        sabit ? el('p', { class: 'dft-ders' }, el('b', P.baslik(sabit)), o.blok ? ikincil(P.saatler(o.blok)) : null) : ui.alan('Hangi ders?', secG), yeniKap,
         ui.alan('Tarih', tarih),
         ui.alan('İşlenen konu', ne), konuYer, ui.alan('Durum', dr),
         ui.alan('Sonraki derse (isteğe bağlı)', sonra), ui.alan(hazirAd() + ' (isteğe bağlı)', hazirla),

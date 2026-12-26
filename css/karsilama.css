@@ -183,6 +183,7 @@ body.ks-acik > #cmSerit{left:50%;bottom:calc(16px + var(--altg,0px))}
 .ks-kart-dugme h3{font-size:1.1875rem}
 .ks-kart-git{margin-top:6px;font-weight:650;color:var(--vurgu-yazi)}
 .ks-adimlar{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));counter-reset:none}
+.ks-adimlar:has(> :nth-child(4)):not(:has(> :nth-child(5))){grid-template-columns:repeat(auto-fit,minmax(min(100%,max(240px,calc(50% - 12px))),1fr))}      /* dört adım: 2+2, biri yalnız kalmasın */
 .ks-adimlar li{display:flex;gap:14px;align-items:flex-start;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:var(--r);padding:16px}
 .ks-adimlar li > div{display:grid;gap:4px;font-size:1rem;line-height:1.55}
 .ks-adimlar b{font-size:1.0625rem;color:var(--vurgu-yazi)}

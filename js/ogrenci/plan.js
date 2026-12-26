@@ -161,7 +161,7 @@
       sonuc.appendChild(el('div', { class: 'gd-oneri-gunler' }, SIRA.map(function (g) {
         var L = oneri.gunler[g];
         return el('div', { class: 'gd-oneri-gun' }, el('b', T.GUN[g]),
-          L.length ? el('ul', L.map(function (b) { return el('li', dersAd(b.ders) + ' · ' + b.dk + ' dk'); })) : el('span', { class: 'ikincil' }, dinlenmeGunleri().indexOf(g) >= 0 ? 'Dinlenme günü' : 'Boş'));
+          L.length ? el('ul', L.map(function (b) { return el('li', dersAd(b.ders) + '\u00a0·\u00a0' + b.dk + '\u00a0dk'); })) : el('span', { class: 'ikincil' }, dinlenmeGunleri().indexOf(g) >= 0 ? 'Dinlenme günü' : 'Boş'));
       })));
       sonuc.appendChild(ui.akordeon('Neden bu dağılım?', [
         el('ul', { class: 'madde-liste' }, oneri.aciklama.map(function (x) { return el('li', ui.simge('oksag', { boyut: 18 }), el('span', el('b', x.ad + ' · ' + x.blok + ' blok (' + T.dkYaz(x.dk) + '): '), x.nedenler.join('; ') + '.')); })),
@@ -225,7 +225,7 @@
     } else {
       icerik = [
         ui.neden('Yapılamayan süre, kalan günlere küçük bloklar olarak eklenir.', 'Şablonun değişmez; bu bloklar yalnız bu hafta geçerlidir.', { ad: 'Şablonum değişir mi?' }),
-        el('ul', { class: 'madde-liste' }, u.ekler.map(function (e) { return el('li', ui.simge('arti', { boyut: 18 }), el('span', el('b', T.gunAd(e.iso) + ': '), dersAd(e.ders) + ' · ' + e.dk + ' dk')); })),
+        el('ul', { class: 'madde-liste' }, u.ekler.map(function (e) { return el('li', ui.simge('arti', { boyut: 18 }), el('span', el('b', T.gunAd(e.iso) + ': '), dersAd(e.ders) + '\u00a0·\u00a0' + e.dk + '\u00a0dk')); })),
         u.sigmadi >= 10 ? el('p', { class: 'ikincil' }, T.dkYaz(u.sigmadi) + ' bu haftaya sığmadı. Sorun değil; yeni hafta Pazartesi başlar.') : null];
     }
     ui.pencere({
@@ -252,9 +252,7 @@
     var ders = ui.secim({ secenekler: dersler, bosAd: 'Ders belirtmeden', secili: eski ? (eski.ders || '') : '' });
     var kitapSec = CM.kaynak && CM.kaynak.blokKitap ? CM.kaynak.blokKitap(ders, eski && eski.kitap) : null;   // isteğe bağlı kitap (kaynak.js)
     var dk = ui.sayiAlani({ deger: eski ? eski.dk : (lgs ? 30 : 45), min: 10, max: 240, adim: 5, etiket: 'Süre', birim: 'dakika' });
-    var hizli = el('div', { class: 'cipler', role: 'group', 'aria-label': 'Hazır süreler' }, (lgs ? [20, 30, 40] : [30, 45, 60, 90]).map(function (m) {
-      return el('button', { type: 'button', class: 'cip', onclick: function () { dk.koy(m); } }, m + ' dk');
-    }));
+    var hizli = ui.hazirSure(dk, lgs ? [20, 30, 40] : [30, 45, 60, 90]);
     var gunSec = ui.secim({ secenekler: SIRA.map(function (g) { return { deger: String(g), ad: T.GUN[g] }; }), secili: String(gun) });
     var siraSec = eski && p[gun].length > 1 ? ui.secim({ secenekler: p[gun].map(function (b, i) { return { deger: String(i), ad: (i + 1) + '. sırada' }; }), secili: String(indeks) }) : null;
     var eylemler = [{ ad: 'Vazgeç', tur: 'ikinci' }];

@@ -122,7 +122,7 @@
     var k = konumAl(v), simdiDk = v.izlendi ? 0 : (k && !k.bitti ? Math.floor(k.sn / 60) : Math.round(sayi(v.kalinanDk)));
     var liste = el('div', { class: 'liste' }), bos = el('p', { class: 'ikincil' }), hata = el('p', { class: 'uyari-satir', role: 'alert' });
     var dk = ui.sayiAlani({ deger: simdiDk, min: 0, max: sayi(v.toplamDk) || 6000, adim: 1, etiket: 'Notun dakikası', birim: 'dk' });
-    var metin = ui.girdi({ en: NOT_EN, yer: 'Kısa not: bu dakikada ne anlatılıyor?', 'aria-label': 'Not', autocomplete: 'off' });
+    var metin = ui.girdi({ en: NOT_EN, yer: 'Kısa not', 'aria-label': 'Not', autocomplete: 'off' });
     var form = el('form', { class: 'yigin sik', novalidate: '', on: { submit: function (ev) { ev.preventDefault(); ekleNot(); } } },
       ui.alan('Dakika', dk), ui.alan('Not', metin), hata,
       el('div', ui.dugme('Notu ekle', { tur: 'ana', simge: 'arti', tip: 'submit' })));

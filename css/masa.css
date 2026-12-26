@@ -272,12 +272,16 @@ textarea.girdi{min-height:104px;resize:vertical;line-height:1.5}
 .form-izgara{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end}
 .sayi{display:flex;align-items:center;gap:8px}
 /* Dört alanlık form 3+1 dizilmez: 2+2 */
+.form-izgara:has(> :nth-child(7)):not(:has(> :nth-child(8))){grid-template-columns:repeat(auto-fit,minmax(min(100%,max(140px,calc(50% - 12px))),1fr))}      /* haftanın yedi günü: ikişerli, Pazar tam boy */
+.form-izgara > :nth-child(7):last-child{grid-column:1/-1}
 .form-izgara:has(> :nth-child(4)):not(:has(> :nth-child(5))){grid-template-columns:repeat(auto-fit,minmax(min(100%,max(180px,calc(50% - 12px))),1fr))}
 @media (max-width:380px){.kart .dugme.sade:not(.simgeli){margin-right:0;font-size:.9375rem}}
 .sayi .girdi{width:5.5rem;text-align:center;font-weight:650;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
 .sayi .girdi::-webkit-outer-spin-button,.sayi .girdi::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .sayi-birim{color:var(--yazi2);font-size:.9375rem}
 .cipler{display:flex;flex-wrap:wrap;gap:8px}
+.cipler.hazir{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:6px;max-width:440px}      /* hazır süreler: beşi de tek sıra */
+.cipler.hazir .cip{min-width:0;padding-inline:2px}
 .cipler.yedi{display:grid;grid-template-columns:repeat(auto-fit,minmax(36px,1fr));gap:4px;max-width:388px}
 .cipler.yedi .cip{min-width:0;padding:8px 0;border-radius:12px}
 .cip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:8px 13px;border-radius:999px;border:1px solid var(--kenar);background:var(--yuzey);color:var(--yazi);font-weight:600;font-size:.9375rem}
@@ -583,7 +587,7 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .tn-ad b{font-family:var(--serif,inherit);font-size:1.375rem;line-height:1.25;overflow-wrap:anywhere}
 .tn-ad span{color:var(--yazi2)}
 .tn-soru{font-weight:600;margin:4px 0 0}
-.tn-kart{justify-items:center;text-align:center}
+.tn-yuz{justify-items:center;text-align:center}      /* öğretmen kartının ön yüzü; .tn-kart "Masayı tanı" ekranınındır */
 .tn-kod{width:min(300px,100%);padding:8px;border-radius:12px;background:#fff;border:1px solid var(--cizgi)}
 .tn-kod svg{display:block;width:100%;height:auto}
 .tn-rakam{margin:4px 0;text-align:center;font-size:2.25rem;font-weight:700;letter-spacing:.08em;font-variant-numeric:tabular-nums}
@@ -1007,7 +1011,7 @@ dialog.pencere.kur-ustu::backdrop{background:rgba(10,14,20,.3)}
 /* ───────── Görsel dil 12.12 (2. aşama · 1. grup): davet, katlanır neden, Mektuplarım, Rozetler, Dışarıdan dersler, profil kapısı, yarım video ───────── */
 .dv{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
 .dv-simge{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--vurgu-zemin);color:var(--vurgu-yazi)}
-.dv-metin{flex:1 1 200px;min-width:0;line-height:1.45}
+.dv-metin{flex:1 1 200px;min-width:0;max-width:none;line-height:1.45}
 .nd{display:grid;gap:2px;min-width:0}
 .nd > p{line-height:1.5}
 .gz-not{display:flex;align-items:flex-start;gap:8px;font-size:.875rem;line-height:1.45;color:var(--yazi2)}

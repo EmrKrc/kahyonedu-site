@@ -1095,7 +1095,7 @@
 
     /* sertifikalar */
     var sert = p.sertifika.slice(), sertKap = el('div', { class: 'cipler' }), oneriKap = el('div', { class: 'cipler', role: 'group', 'aria-label': 'Yaygın belgeler' });
-    var sertGirdi = ui.girdi({ en: 60, yer: 'Belge ya da sertifika adı', 'aria-label': 'Belge ya da sertifika adı' });
+    var sertGirdi = ui.girdi({ en: 60, yer: 'Belge adı', 'aria-label': 'Belge ya da sertifika adı' });
     function sertEkle(ad) { ad = String(ad || '').trim(); if (!ad || sert.some(function (x) { return tr(x) === tr(ad); }) || sert.length >= 30) return; sert.push(ad); sertCiz(); }
     function sertCiz() {
       ui.bosalt(sertKap); ui.bosalt(oneriKap);

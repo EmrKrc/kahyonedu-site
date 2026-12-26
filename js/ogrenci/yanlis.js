@@ -164,13 +164,13 @@
   function eylemAlani(y, d) {
     var ad = baslik(y), em = eminMi(y);
     if (d.i === 0) {
-      var benzer = ui.girdi({ deger: y.benzer || '', en: 80, yer: 'Örnek: Soru bankası, sayfa 34, soru 12', 'aria-label': 'Kitabından benzer soru: kaynak ve sayfa' });
+      var benzer = ui.girdi({ deger: y.benzer || '', en: 80, yer: 'Örnek: sayfa 34, soru 12', 'aria-label': 'Kitabından benzer soru: kaynak ve sayfa' });
       var kitapKutu = CM.kaynak ? CM.kaynak.cipler(benzer, function () { return y.ders || null; }, ', sayfa ') : null;
       if (y.benzerKitap) benzer.dataset.kitap = y.benzerKitap;
       return el('div', { class: 'yigin sik' },
         el('p', { class: 'ikincil' }, em ? 'Bugün: çözümüne bir kez daha bak; neden emin olamadığını bul.' : 'Bugün: doğru çözümü öğren, hatanın nedenini seç.'),
         ui.alan('Kitabından bu konuya benzer bir soru bul, sayfasını yaz (isteğe bağlı)', el('div', { class: 'yigin sik' }, benzer, kitapKutu), { ipucu: 'Soruyu sen seçersin; masa önermez. Sayfayı sen yaz; yarın ikisini birlikte çözersin.' }),
-        ui.dugme(em ? 'Çözümüne baktım' : 'Doğrusunu öğrendim', { tur: 'ana', simge: 'tik', etiket: ad + (em ? ': çözümüne baktım' : ': doğrusunu öğrendim'), tikla: function () {
+        ui.dugme(em ? 'Çözümüne baktım' : 'Öğrendim', { tur: 'ana', simge: 'tik', etiket: ad + (em ? ': çözümüne baktım' : ': doğrusunu öğrendim'), tikla: function () {
           var b = benzer.value.replace(/\s+/g, ' ').trim().slice(0, 80);
           isle(y, 'oku', b, CM.kaynak && CM.kaynak.kimlikOku ? CM.kaynak.kimlikOku(benzer, false) : null);
         } }));

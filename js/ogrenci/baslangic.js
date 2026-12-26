@@ -81,7 +81,7 @@
     var cantaDugme = CM.canta ? CM.canta.dugme() : null;
     if (bugunCalisti() || b.devam[bugun]) {
       if (b.devam[bugun]) kart.appendChild(el('p', { class: 'ikincil' }, 'Yarın için notun: “' + b.devam[bugun] + '”'));
-      kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme(b.devam[bugun] ? 'Notu düzelt' : 'Yarın nereden devam edeceğim?', { tur: 'sade', simge: 'kalem', tikla: devamPenceresi }), cantaDugme));
+      kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme(b.devam[bugun] ? 'Notu düzelt' : 'Yarına not bırak', { tur: 'sade', simge: 'kalem', tikla: devamPenceresi }), cantaDugme));
     } else if (cantaDugme && new Date().getHours() >= 17) kart.appendChild(el('div', { class: 'dugmeler' }, cantaDugme));
     return kart;
   }

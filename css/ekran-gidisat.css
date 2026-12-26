@@ -90,7 +90,8 @@ body:has(.gd-db-alt) > .serit-kap{bottom:calc(var(--alt-boy) + var(--altg) + 96p
 .gd-plan-blok .ikincil{grid-column:1/-1}
 .gd-plan-blok.ek{border-style:dashed}
 .gd-plan-gun > .dugme{justify-self:start}
-.gd-oneri-gunler{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+.gd-oneri-gunler{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:600px){.gd-oneri-gunler{grid-template-columns:repeat(2,minmax(0,1fr))}.gd-oneri-gunler > :nth-child(7):last-child{grid-column:1/-1}}
 .gd-oneri-gun{display:grid;gap:4px;align-content:start;padding:10px 12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2);font-size:.9375rem}
 .gd-oneri-gun ul{display:grid;gap:2px}
 
