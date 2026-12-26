@@ -243,7 +243,7 @@
     function turAd() { return TURLER.filter(function (t) { return t[0] === tur; })[0][1]; }
     function konu() { return 'Masadayım · ' + (tur === 'soru' ? 'Soru' : tur === 'oneri' ? 'Öneri' : 'Sorun bildirimi') + (sorunMu() && secili.surum ? ' · ' + (CM.SURUM || '') : ''); }
     function govde(temiz) {
-      var L = ['Konu: ' + turAd(), '', (typeof temiz === 'string' ? temiz : metin.value.trim()).slice(0, 800), ''], k = sorunMu() ? S.filter(function (x) { return secili[x.kod]; }) : [];
+      var L = ['Tür: ' + turAd(), '', (typeof temiz === 'string' ? temiz : metin.value.trim()).slice(0, 800), ''], k = sorunMu() ? S.filter(function (x) { return secili[x.kod]; }) : [];
       if (k.length) { L.push('—', 'Cihaz bilgisi:'); k.forEach(function (x) { L.push(x.et + ': ' + x.deger); }); }
       return L.join('\n');
     }

@@ -240,6 +240,7 @@ dialog.ogr-tam::backdrop{background:#fff}
 @media (max-width:560px){.ogr-takildi{justify-items:start;text-align:left}}
 /* 19.12 (denetim) */
 .ogr-tek{white-space:nowrap}
+.tablo-kap:has(.ogr-tek){container-type:inline-size}@container (max-width:330px){.tablo-kap .tablo:has(.ogr-tek) :is(th,td){padding-inline:6px}:root[data-yazi="buyuk"] .tablo-kap .tablo td.r,:root[data-yazi="buyuk"] .tablo td.r .ogr-tek{white-space:normal}}      /* dar telefonda dört sütun kesilmeden sığar */
 /* E4: tablonun son satırında öğrenci adı hücresi (th) alt çizgisini korumuyordu; çerçevenin çizgisiyle çift çizgi oluyordu */
 .ogr-tablo tr:last-child th[scope="row"],.ogr-takip tr:last-child th[scope="row"]{border-bottom:0}
 /* Telefonda dört sekme tek satıra sığar ("Daha" ekranın dışında kalmaz). Yalnız öğretmen ekranı. */

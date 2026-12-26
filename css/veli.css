@@ -151,7 +151,7 @@ body.veli .kart .dugmeler > .dugme.sade:last-child{margin-right:0}
 .vl-ev-alan{display:grid;gap:8px;min-width:0}
 .vl-ev-oneriler{display:flex;flex-wrap:wrap;gap:8px}
 .vl-ev-oneriler .cip{font:inherit;font-size:.9375rem;text-align:left;white-space:normal;cursor:pointer}
-.vl-ev-onizle{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:0;padding:0;list-style:none}
+.vl-ev-onizle{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(min(100%,160px),calc(50% - 5px)),1fr));gap:10px;margin:0;padding:0;list-style:none}
 .vl-ev-onizle li{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 12px;border:1px dashed var(--kenar);border-radius:var(--r2);background:var(--yuzey);font-weight:600}
 .vl-ev-onizle .ik{flex:none;color:var(--vurgu-yazi)}
 .vl-ev-neden[hidden]{display:none}

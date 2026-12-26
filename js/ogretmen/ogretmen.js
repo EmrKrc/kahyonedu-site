@@ -1403,7 +1403,7 @@
         veri: H.map(function (h, i) { return { ad: T.trTarih(h.hb, { kisa: true }), uzunAd: haftaAd(h.hb), deger: Math.round(h.ortanca), tur: i === H.length - 1 ? 'vurgu' : null }; }),
         ozet: haftaAd(son.hb) + ': ' + son.n + ' öğrenciden süre bilgisi geldi; ortanca ' + T.dkYaz(son.ortanca).replace(/ /g, '\u00a0') + ', toplam ' + T.dkYaz(son.toplam).replace(/ /g, '\u00a0') + '.' }));
       kSure.appendChild(ui.tablo({ baslik: 'Hafta hafta sınıf süresi', basliklar: ['Hafta', { ad: 'Özet', sayi: true }, { ad: 'Ortanca', sayi: true }, { ad: 'Toplam', sayi: true }],
-        satirlar: H.slice().reverse().map(function (h) { return [el('span', { class: 'ogr-tek' }, T.trTarih(h.hb, { kisa: true })), String(h.n), el('span', { class: 'ogr-tek' }, T.dkYaz(h.ortanca)), el('span', { class: 'ogr-tek' }, T.dkYaz(h.toplam))]; }) }));
+        satirlar: H.slice().reverse().map(function (h) { return [el('span', { class: 'ogr-tek' }, T.trTarih(h.hb, { kisa: true })), String(h.n), el('span', { class: 'ogr-tek' }, sureBol(h.ortanca)), el('span', { class: 'ogr-tek' }, sureBol(h.toplam))]; }) }));
       kSure.appendChild(nedenKutu('Ortanca nedir?', 'Ortanca: öğrenciler süreye göre dizildiğinde ortadaki değer. Her hafta yalnız o hafta özet gönderen öğrenciler sayılır; toplam, özet gelen öğrenci sayısına bağlıdır.' + (son.hb === T.haftaBasi() ? ' İçinde bulunulan hafta bitmediği için son çubuk düşük görünebilir.' : '')));
     } else kSure.appendChild(el('p', 'Süre satırını paylaşan öğrenci yok.'));
     sol.appendChild(kSure);
@@ -1618,6 +1618,7 @@
   }
 
   /* ================= ek çalışma ================= */
+  function sureBol(dk) { return T.dkYaz(dk).replace(/\u00a0(\d+\u00a0dk)/, ' $1'); }      // büyük yazıda yalnız “sa” ile “dk” arasından bölünür
   function odevAciklama(od, ekranda) {
     var p = [];
     if (od.dersAd || od.ders) p.push(od.dersAd || od.ders);
@@ -1625,7 +1626,7 @@
     if (od.kitapAd) p.push(od.kitapAd + (od.aralik ? ', ' + (od.birim === 'sayfa' ? 'sayfa ' : 'test ') + od.aralik : ''));
     if (od.soru) p.push(od.soru + '\u00a0soru');
     if (od.dk) p.push('yaklaşık ' + T.dkYaz(od.dk));
-    return ekranda ? p.map(function (x) { return x.replace(/ /g, '\u00a0'); }).join(' · ') : p.join(' · ');
+    return ekranda ? p.map(function (x) { return x.length > 22 ? x : x.replace(/ /g, '\u00a0'); }).join(' · ') : p.join(' · ');      // uzun konu adı alt satıra geçebilir (dar telefonda kart taşmaz)
   }
   function odevBaglanti(od) { return P.baglanti('odev', od.kod); }
   /* Öğrencinin ekranındaki cümle (masa aynı kuralla kurar). Öğretmenin kendi başlığı ve elle yazdığı ders/konu öğrenciye giden hiçbir yerde (duyuru, tahta, paylaşma) geçmez. */
@@ -1802,7 +1803,7 @@
     var dk = ui.girdi({ tur: 'number', min: 0, max: 1440, step: 5, inputmode: 'numeric', deger: k.dk || '', yer: 'isteğe bağlı' });
     var son = ui.girdi({ tur: 'date', deger: eski ? (k.sonTarih || '') : '', min: eski ? null : T.bugun() });
     // Kitap ödevi (isteğe bağlı): öğretmenin kendi yazdığı kitap adı; site kitap önermez.
-    var kitap = ui.girdi({ en: 60, deger: k.kitapAd || '', yer: 'ör. Sınıftaki soru bankası', autocomplete: 'off' });
+    var kitap = ui.girdi({ en: 60, deger: k.kitapAd || '', yer: 'ör. Soru bankası', autocomplete: 'off' });
     var aralik = ui.girdi({ en: 20, deger: k.aralik || '', yer: 'ör. 34–41 ya da 3, 5, 7', autocomplete: 'off' });
     var birim = ui.secim({ secenekler: [['test', 'Test'], ['sayfa', 'Sayfa']], secili: k.birim === 'sayfa' ? 'sayfa' : 'test' });
     var kitapAk = ui.akordeon('Kitaptan ver (isteğe bağlı)', el('div', { class: 'yigin sik' }, ui.alan('Kitabın adı', kitap), el('div', { class: 'form-izgara' }, ui.alan('Birim', birim), ui.alan('Aralık', aralik))), { acik: !!k.kitapAd });

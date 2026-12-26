@@ -456,8 +456,15 @@
       if (C.some(function (c) { return c.scrollWidth > c.clientWidth + 1 || c.offsetHeight > (n <= 4 ? 60 : 48) * (parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16) / 16; })) { kok.classList.remove('cip-es'); kok.style.removeProperty('--cn'); }
     }
     new ResizeObserver(function () { if (!sirada) { sirada = true; window.requestAnimationFrame(duzelt); } }).observe(kok);
+    kok._cipYeni = function () { kok.classList.remove('cip-tek'); iz = ''; duzelt(); };
     return kok;
   }
+  /* Telefon yan çevrilip geri dönünce: tek sıraya alınmış düğmeler kabı geniş tuttuğu için kendi kendine daralamaz, burada yeniden dizilir. */
+  var cipZ = 0;
+  window.addEventListener('resize', function () {
+    window.clearTimeout(cipZ);
+    cipZ = window.setTimeout(function () { [].forEach.call(document.querySelectorAll('.cipler.cip-tek'), function (k) { if (k._cipYeni) k._cipYeni(); }); }, 60);
+  });
   /* cipSecim({secenekler:[{deger, ad}], secili, coklu, degisti, etiket}) → .cipler; .al() değer (çokluysa dizi), .koy(v) */
   function cipSecim(s) {
     var secili = s.coklu ? (s.secili || []).slice() : s.secili;

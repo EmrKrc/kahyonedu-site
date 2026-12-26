@@ -79,7 +79,7 @@
       B.siniflar().forEach(function (s) { if (!B.ozelMi() && !G.some(function (x) { return x.sinif === s.id; })) G.push({ etiket: s.ad, ders: '', sinif: s.id }); });
       var tarih = ui.girdi({ tur: 'date', deger: g0, max: T.bugun() }), uyari = el('p', { class: 'uyari-satir', role: 'alert' });
       var ne = ui.girdi({ en: KY.BOY.ne, deger: k ? k.ne : '', yer: 'ör. Köklü sayılar: sadeleştirme', autocomplete: 'off' });
-      var sonra = ui.girdi({ en: KY.BOY.sonra, deger: k ? k.sonra : '', yer: 'ör. Köklü sayılarda dört işlem', autocomplete: 'off' });
+      var sonra = ui.girdi({ en: KY.BOY.sonra, deger: k ? k.sonra : '', yer: 'ör. Köklü sayılar', autocomplete: 'off' });
       var hazirla = ui.girdi({ en: KY.BOY.hazirla, deger: k ? k.hazirla : '', yer: B.ozelMi() ? 'ör. Sayfa 42, ilk on soru' : 'ör. Çalışma kâğıdını çoğalt', autocomplete: 'off' });
       var dr = ui.cipSecim({ etiket: 'Durum', secili: k ? k.bitti : o.bitti === false ? 0 : 1, secenekler: [[1, 'Bitti'], [0, 'Yarım kaldı']] });
       function grup() { if (sabit) return sabit; return secG && secG.value !== '' ? G[+secG.value] : null; }
