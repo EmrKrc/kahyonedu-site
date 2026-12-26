@@ -51,16 +51,19 @@
 @media (max-width:400px){.kn-adim-ic{padding:14px 12px;gap:12px}.kn-adim-simge{width:44px;height:44px;border-radius:14px}.kn-adim-metin{font-size:1.125rem}}
 
 /* ---------- başlık seçimi ---------- */
-.kn-karolar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,138px),1fr));gap:10px}
+.kn-karo-kap{container-type:inline-size;min-width:0}
+.kn-karolar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .kn-karolar.az{grid-template-columns:repeat(3,minmax(0,1fr))}
-/* genişte beşli sıra; sonda tek kutu kalacaksa (6, 11, 16) dörtlü */
-@media (min-width:760px){.kn-karolar:not(.az){grid-template-columns:repeat(5,minmax(0,1fr))}.kn-karolar:not(.az):has(> :last-child:nth-child(5n+1)){grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Sıra, ekranın değil KARTIN enine göre: dar kartta 2, ortada 3, genişte 5. Sonda tek kalan kutu satırı doldurur; genişte (6, 11, 16 kutu) dörtlü sıraya geçilir. */
+@container (max-width:299.98px){.kn-karolar:not(.az) > :last-child:nth-child(odd){grid-column:1/-1}}
+@container (min-width:300px) and (max-width:559.98px){.kn-karolar:not(.az){grid-template-columns:repeat(3,minmax(0,1fr))}.kn-karolar:not(.az) > .kn-karo{padding-inline:4px}.kn-karolar:not(.az) > :last-child:nth-child(3n+1){grid-column:1/-1}}
+@container (min-width:560px){.kn-karolar:not(.az){grid-template-columns:repeat(5,minmax(0,1fr))}.kn-karolar:not(.az):has(> :last-child:nth-child(5n+1)){grid-template-columns:repeat(4,minmax(0,1fr))}}
 .kn-karo{display:grid;justify-items:center;align-content:start;gap:8px;min-height:104px;padding:14px 8px 12px;border:1px solid var(--kenar);border-radius:var(--r2);background:var(--yuzey);color:var(--yazi);text-align:center;transition:transform .12s ease,border-color .15s ease,background-color .15s ease}
 .kn-karo:hover{border-color:var(--vurgu);background:var(--yuzey2)}
 .kn-karo:active{transform:scale(.98)}
 .kn-karo-simge{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--vurgu-zemin);color:var(--vurgu-yazi)}
 .kn-karo-ad{font-weight:600;line-height:1.3;font-size:.9375rem;hyphens:manual}
-@media (max-width:360px){.kn-karolar{grid-template-columns:repeat(2,minmax(0,1fr))}.kn-karolar.az{grid-template-columns:minmax(0,1fr)}.kn-karolar.az .kn-karo{grid-template-columns:auto 1fr;justify-items:start;align-items:center;align-content:center;min-height:60px;text-align:left}}
+@media (max-width:360px){.kn-karolar.az{grid-template-columns:minmax(0,1fr)}.kn-karolar.az .kn-karo{grid-template-columns:auto 1fr;justify-items:start;align-items:center;align-content:center;min-height:60px;text-align:left}}
 .kn-soru{font-size:1.0625rem;line-height:1.45}
 .kn-gunler{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:360px}      /* 2–7: altısı da tek sıra */
 .kn-gunler .cip{min-width:0;padding-inline:0;font-weight:700}

@@ -511,9 +511,9 @@
         kutu.appendChild(el('div', { class: 'liste' }, acikYollar(k).map(function (y) { return el('div', { class: 'satir' }, el('span', { class: 'satir-simge' }, simge(baslikSimge(y))), el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, y.ad)), ui.dugme('Ara ver', { tur: 'ikinci', etiket: y.ad + ': ara ver', tikla: function () { hal.hata = ''; yolDegis(y.id, function (x) { x.durum = 'ara'; }); } })); })));
         return kutu;
       }
-      if (L.length) kutu.appendChild(el('div', { class: 'kn-karolar' + (kisa ? ' az' : ''), role: 'group', 'aria-label': 'Hazır başlıklar' }, (kisa ? L.slice(0, 3) : L).map(function (b) {
+      if (L.length) kutu.appendChild(el('div', { class: 'kn-karo-kap' }, el('div', { class: 'kn-karolar' + (kisa ? ' az' : ''), role: 'group', 'aria-label': 'Hazır başlıklar' }, (kisa ? L.slice(0, 3) : L).map(function (b) {
         return el('button', { type: 'button', class: 'kn-karo', onclick: function () { baslikSec({ kod: b.kod, ad: b.ad }); } }, el('span', { class: 'kn-karo-simge' }, simge(b.simge, 26)), el('span', { class: 'kn-karo-ad' }, b.ad));
-      })));
+      }))));
       else kutu.appendChild(el('p', { class: 'ikincil', role: 'status' }, icerikHata ? 'Hazır başlıklar açılamadı. Kendi başlığınızı yazarak başlayabilirsiniz.' : 'Başlıklar hazırlanıyor…'));
       if (hal.kendiAd) kutu.appendChild(kendiAdFormu());
       kutu.appendChild(dugmeler(
