@@ -64,16 +64,17 @@
     try {
       var a = CM.sinav.aktif(profil), gor = {}, L = [];
       (a ? a.dersler : []).forEach(function (d) { if (d && d.ad && !gor[d.ad]) { gor[d.ad] = true; L.push(d.ad); } });
-      return { adlar: L, alan: a && a.alan ? a.alan.ad : null };
+      return { adlar: L, alan: a && a.alan ? a.alan.ad : null, kendi: profil === p, dil: !!(a && a.alan && a.alan.kod === 'dil') };
     } catch (e) { return { adlar: [], alan: null }; }
   }
 
   function sinavKart(yenile) {
     var s = SINAV.filter(function (x) { return x.kod === secili; })[0] || SINAV[0];
     var d = dersAdlari(s), benim = varsayilanSinav() === s.kod && !!(V.al('profil', null) || {}).program;
-    var ekranlar = s.ekranlar.map(function (x) { var e = ekranAd(x[0]); return e ? { e: e, is: x[1] } : null; }).filter(Boolean);
+    var soz = function (m) { return d.dil ? m.replace(/AYT/g, 'YDT') : m; };      // Dil alanının ikinci oturumu YDT'dir
+    var ekranlar = s.ekranlar.map(function (x) { var e = ekranAd(x[0]); return e ? { e: e, is: soz(x[1]) } : null; }).filter(Boolean);
     var govde = el('div', { class: 'yigin', 'aria-live': 'polite' },
-      el('p', { class: 'tn-cumle' }, el('b', s.ad + (benim ? ' · senin sınavın' : '')), ' ', s.cumle),
+      el('p', { class: 'tn-cumle' }, el('b', s.ad + (benim ? ' · senin sınavın' : '')), ' ', soz(s.cumle)),
       el('ul', { class: 'tn-one' }, ekranlar.map(function (x, n) {
         return el('li', el('button', { type: 'button', class: 'tn-one-oge tn-r' + (n % 4 + 1), 'aria-label': x.e.ad + ': ' + x.is + '. Ekranı aç.', onclick: function () { CM.ekran.git(x.e.kod); } },
           el('span', { class: 'tn-one-simge' }, ui.simge(x.e.simge || 'bilgi', { boyut: 22 })),
@@ -81,8 +82,8 @@
           ui.simge('oksag', { boyut: 20, sinif: 'tn-ok' })));
       })),
       d.adlar.length ? el('div', { class: 'tn-ders' },
-        el('p', el('b', 'Derslerin nerede? '), 'Konular ekranında, ders ders' + (d.alan ? ' (' + d.alan + ' alanı örneği)' : '') + ':'),
-        el('ul', { class: 'tn-ders-liste' }, d.adlar.slice(0, 14).map(function (a) { return el('li', a); }), d.adlar.length > 14 ? el('li', '+' + (d.adlar.length - 14) + '\u00a0ders') : null),
+        el('p', el('b', 'Derslerin nerede? '), 'Konular ekranında, ders ders' + (d.alan ? ' (' + d.alan + (d.kendi ? ' alanı)' : ' alanı örneği)') : '') + ':'),
+        el('ul', { class: 'tn-ders-liste' }, d.adlar.slice(0, d.adlar.length > 18 ? 16 : 18).map(function (a) { return el('li', a); }), d.adlar.length > 18 ? el('li', '+' + (d.adlar.length - 16) + '\u00a0ders') : null),
         el('div', { class: 'dugmeler' }, ui.dugme('Konuları aç', { tur: 'ikinci', sinif: 'kucuk', simge: 'kitap', tikla: function () { CM.ekran.git('konu'); } })))
         : el('p', { class: 'ikincil' }, 'Derslerin Konular ekranında ders ders durur.'));
     return el('section', { class: 'kart vurgu tn-sinav', 'aria-label': 'Sınava göre' },

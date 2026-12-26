@@ -172,7 +172,7 @@
     var alanlar = {};
     var liste = el('div', { class: 'dp-gunler' }, GUNLER.map(function (g) {
       var id = 'dp-gun-' + g[0];
-      alanlar[g[0]] = ui.girdi({ id: id, deger: (k.gunler || {})[g[0]] || '', yer: g[0] === '6' ? 'Dershane, etüt' : (V.al('profil', {}) || {}).program === 'lgs' ? 'Matematik, Fen Bilimleri' : 'Matematik, Fizik', en: 160, autocomplete: 'off' });
+      alanlar[g[0]] = ui.girdi({ id: id, deger: (k.gunler || {})[g[0]] || '', yer: g[0] === '6' ? 'Dershane, etüt' : (V.al('profil', {}) || {}).program === 'lgs' ? 'Matematik, Türkçe' : 'Matematik, Fizik', en: 160, autocomplete: 'off' });
       return el('div', { class: 'dp-gun' }, el('label', { for: id }, g[1]), alanlar[g[0]]);
     }));
     function kaydet() {
