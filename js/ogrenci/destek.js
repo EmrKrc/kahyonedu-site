@@ -343,7 +343,7 @@
       baslik: 'Birlikte çalışma daveti',
       icerik: [
         el('p', { class: 'ikincil' }, 'Düz bir metin hazırlanır; içinde adın ya da kayıtların yoktur. Mesajı sen paylaşırsın.'),
-        el('div', { class: 'form-izgara' }, ui.alan('Saat', saat), ui.alan('Süre', sure)),
+        ui.alan('Saat', saat), ui.alan('Süre', sure),
         ui.alan('Davet metni (değiştirebilirsin)', metin)],
       eylemler: eylemler
     });

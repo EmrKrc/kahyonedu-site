@@ -236,7 +236,7 @@
         ui.dugme('Tahminle buldum', { tur: 'sade', tikla: bitir(takip.tekrarTahmin) })));
     }
     ilk();
-    p = ui.pencere({ baslik: 'Önce hatırla, sonra bak', icerik: [govde], eylemler: [{ ad: 'Vazgeç', tur: 'sade' }] });
+    p = ui.pencere({ baslik: 'Önce hatırla, sonra bak', icerik: [govde], eylemler: [{ ad: 'Vazgeç' }] });
     setTimeout(function () { try { yaz.focus(); } catch (e) { /* yok say */ } }, 60);
   }
 

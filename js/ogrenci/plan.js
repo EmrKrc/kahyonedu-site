@@ -283,7 +283,8 @@
     ui.pencere({
       baslik: eski ? 'Bloğu düzelt' : T.GUN[gun] + ' gününe blok ekle',
       icerik: [ui.alan('Ders', ders), kitapSec ? kitapSec.oge : null, ui.alan('Süre', el('div', { class: 'yigin' }, dk, hizli)),
-        el('div', { class: 'form-izgara' }, ui.alan(eski ? 'Gün (başka güne taşımak için değiştir)' : 'Gün', gunSec), siraSec ? ui.alan('Gün içindeki sırası', siraSec) : null),
+        el('div', { class: 'form-izgara' }, ui.alan('Gün', gunSec), siraSec ? ui.alan('Gün içindeki sırası', siraSec) : null),
+        eski ? el('p', { class: 'ikincil' }, 'Günü değiştirirsen blok o güne taşınır.') : null,
         eski && eski.hafta ? el('p', { class: 'ikincil' }, 'Bu blok yalnız bu hafta için eklendi; hafta bitince kendiliğinden kalkar.') : null],
       eylemler: eylemler
     });

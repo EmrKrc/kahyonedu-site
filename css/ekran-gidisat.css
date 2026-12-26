@@ -156,7 +156,8 @@ body:has(.gd-db-alt) > .serit-kap{bottom:calc(var(--alt-boy) + var(--altg) + 96p
 .gs-gelisim .cubuklar{height:148px}
 .gs-gelisim .cubuk-ad,.gs-gelisim .cubuk-deger{font-size:.875rem;letter-spacing:-.01em}
 @media (max-width:379.98px){.gs-alti .cubuklar{gap:3px}.gs-alti .cubuk-sutun:nth-child(odd) .cubuk-ad{visibility:hidden}}
-@media (min-width:760px){.gs-grafikler{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 28px}}
+@media (min-width:760px){.gs-grafikler{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 28px}.gs-grafikler > :nth-child(3):last-child{grid-column:1/-1}}
+@media (min-width:1160px){.gs-grafikler:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.gs-grafikler > :nth-child(3):last-child{grid-column:auto}}
 
 /* ───────── Haftalık karne: tek A4 sayfa baskı ───────── */
 @media print{
