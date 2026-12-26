@@ -322,7 +322,7 @@
   var SOZ_NEDEN = [
     'Sınavda da hayatta da düşünen sensin. Masa ne çalışacağını görmeni ve düzenli çalışmanı kolaylaştırır; cevabı bulmak, hatanı anlamak ve karar vermek sende kalır. Kendi başına düşünme alışkanlığı, her sınavdan daha uzun yaşar.',
     'Masa ücretsiz ve reklamsızdır; veli ve okuldan para alınmaz. Uygulama içi satış yoktur: öğrencinin dikkati satılan bir şeye dönüşmez; masa, çalışmak için var.',
-    'Hesap zorunlu değildir; kayıtlar öğrencinin cihazında durur. İleride hesap açan öğrencinin bilgisi de satılmaz; reklam ya da pazarlama için kimseyle paylaşılmaz. Paylaşım, öğrencinin kendi hazırladığı bağlantıyla olur.',
+    'Hesap yoktur; kayıtlar öğrencinin cihazında durur. İleride isteğe bağlı hesap gelirse o bilgi de satılmaz; reklam ya da pazarlama için kimseyle paylaşılmaz. Paylaşım, öğrencinin kendi hazırladığı bağlantıyla olur.',
     'Kıyaslama çoğu zaman çalışma isteğini değil kaygıyı artırır. Her öğrenci yalnız kendi gidişatını görür.',
     'Masadayım, Kahyon’un eğitim projesinin ilk adımıdır. Uzun vadeli amacımız, bir vakıf kurup imkânı kısıtlı gençlere de açık vakıf okulları ve bir vakıf üniversitesi hedefine çalışmaktır.',
     'Yanlış bir tarih ya da yanlış bir bilgi, aylarca emeği boşa çıkarabilir. Bu yüzden sınav tarihlerini ÖSYM ve MEB takviminden, ilanları resmî kaynaktan alırız; günün sözünün kaynağı yazılıdır. Kesin olmayanı kesinmiş gibi göstermeyiz; başvurudan önce resmî duyuruyu okumanı her zaman hatırlatırız.'
