@@ -789,6 +789,7 @@
           el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, haftaAd(o[0].hb)), el('span', { class: 'satir-alt kn-iki-satir' }, a)),
           el('span', { class: 'kn-mini', 'aria-hidden': 'true' }, o[0].gunler.map(function (g) { return el('i', { class: g.n ? 'var' : '' }); })));
       }))));
+      if (!sag.some(Boolean) && sol.length > 1) sag = sol.splice(1);      // sağda kart yoksa ilk karttan sonrası sağa geçer; telefonda sıra aynı kalır
       sag.push(gizliNot('Bu sayfa yalnız sizin içindir; karşılaştırma ve not yoktur.'));
       kok.appendChild(ikiSutun(sol, sag));
     }

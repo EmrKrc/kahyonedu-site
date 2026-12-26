@@ -8,13 +8,14 @@
   function gecerli(k) { return k && typeof k === 'object' && TN.kartYaz(k) ? k : null; }
   function dersAd(kod) { var d = TN.DERSLER.filter(function (x) { return x.kod === kod; })[0]; return d ? d.ad : ''; }
   function form(kap, d, eski, bitti) {
-    var ad = ui.girdi({ en: 30, deger: eski ? eski.ad : '', yer: 'Ayşe K.', autocomplete: 'off' });
+    var ad = ui.girdi({ en: 30, deger: eski ? eski.ad : '', yer: 'ör. Ayşe S.', autocomplete: 'off' });
     var ders = ui.secim({ bosAd: 'Dersinizi seçin', secenekler: TN.DERSLER.map(function (x) { return [x.kod, x.ad]; }), secili: eski ? eski.ders : '' });
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
     kap.appendChild(el('section', { class: 'kart' }, ui.baslik('kisi', eski ? 'Kart bilgileriniz' : 'Kartınızı hazırlayın'),
       el('p', 'Öğrenciniz karekodunuzu bir kez okutur; sonra özetini size gönderirken adınızı hazır görür.'),
       ui.alan('Adınız ve soyadınız', ad, { ipucu: 'Soyadınızı kısaltabilirsiniz.' }), ui.alan('Dersiniz', ders), hata,
       el('div', { class: 'dugmeler' }, ui.dugme(eski ? 'Kaydet' : 'Kartımı hazırla', { tur: 'ana', tikla: function () {
+        if (!ad.value.trim()) { hata.textContent = 'Adınızı ve soyadınızı yazın.'; ad.focus(); return; }
         var a = TN.kartAd(ad.value);
         if (!a.tamam) { hata.textContent = a.ileti; ad.focus(); return; }
         if (!ders.value) { hata.textContent = 'Dersinizi seçin.'; ders.focus(); return; }
