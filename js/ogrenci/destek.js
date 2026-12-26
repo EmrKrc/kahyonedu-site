@@ -212,7 +212,7 @@
       var not = el('input', { type: 'text', class: 'girdi gd-hal-not', maxlength: 140, value: k.not || '', placeholder: 'Kısa not', 'aria-label': 'Bugün için tek satır not' });
       function yaz() { var m = not.value.trim(); if (m === (k.not || '')) return Promise.resolve(false); return halKaydet(iso, null, m).then(function () { k.not = m; return true; }); }
       not.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); yaz().then(function (d) { if (d) ui.bildir('Notun kaydedildi.'); }); } });
-      kok.appendChild(el('div', { class: 'sira' }, el('div', { class: 'esnek' }, not),
+      kok.appendChild(el('div', { class: 'sira gd-hal-satir' }, el('div', { class: 'esnek' }, not),
         ui.dugme('Notu kaydet', { tur: 'ikinci', tikla: function () { yaz().then(function () { ui.bildir('Notun kaydedildi.'); }); } }),
         ui.dugme('Sil', { tur: 'sade', etiket: 'Bugünün notunu sil', tikla: function () {
           var yedek = JSON.parse(JSON.stringify(k));

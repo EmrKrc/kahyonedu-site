@@ -121,7 +121,7 @@ body:has(.gd-db-alt) > .serit-kap{bottom:calc(var(--alt-boy) + var(--altg) + 96p
 .bugun .gd-hal{order:11}
 .bugun .gd-neden-kart{order:16}
 .gd-hal .kart-baslik{font-size:1.0625rem}
-@media (max-width:420px){.gd-hal-cipler .cip{padding:8px 10px}}
+.gd-hal-cipler{flex-wrap:nowrap;gap:6px;max-width:440px}.gd-hal-cipler .cip{flex:1 1 auto;min-width:0;padding:8px 4px}.gd-hal-satir{flex-wrap:wrap}.gd-hal-satir > .esnek{flex:1 1 200px}      /* beş seçenek her ekranda tek sıra; kart darsa not kutusu tam en */
 
 @media (prefers-reduced-motion:reduce){.gd-plan-blok,.gd-rozet{transition:none}}
 .gd-hik-baslik{margin:0;font-size:1.125rem;line-height:1.35}
