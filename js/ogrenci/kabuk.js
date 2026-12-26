@@ -71,7 +71,9 @@
   function sabitler() { var L = ayarlar().menuSabit; return Array.isArray(L) ? L.filter(function (k) { return typeof k === 'string'; }) : []; }
   function tumAcik() { return CM.veri.hizli.al('menuAcik', false) === true; }
   function imza() { return (menuTumu() ? '1' : '0') + '|' + sabitler().join(','); }
-  var sonImza = null;
+  var sonImza = null, menuSon = null;
+  /* Menüde görünen her şey bu yazıda: aynıysa aynı ekranın yeniden çiziminde menü yeniden kurulmaz (27.12: her düğmede menünün baştan kurulması yavaş telefonda takıyordu). */
+  function menuIz() { return imza() + '|' + aktifKod + '|' + (tumAcik() ? 1 : 0) + '|' + sirali().map(function (e) { return e.kod + ':' + e.grup + ':' + (e.kisaAd || '') + ':' + e.ad; }).join(','); }
   /* Sade menüde üstte görünenler: temel altı + sabitlenenler (sıraya göre) + açık ekran (başka yerdeyse, vurgulu, geçici). */
   function sadeBolum() {
     var hepsi = sirali(), sab = sabitler(), ust = [], kalan = [];
@@ -126,7 +128,7 @@
     /* Menü yeniden kurulurken kaydırma yeri korunur (13.12: bir yere basınca menü en üste atıyordu); seçilen öğe görünmüyorsa yalnız ona kadar kaydırılır. */
     var kaydir = [yanEl, yanEl.parentNode, yanEl.parentNode && yanEl.parentNode.parentNode].filter(function (x) { return x && x.nodeType === 1; }).map(function (x) { return [x, x.scrollTop]; });
     ui.bosalt(yanEl); ui.bosalt(altEl);
-    sonImza = imza();
+    sonImza = imza(); menuSon = menuIz();
     if (menuTumu()) {
       var ana = sirali('ana'), daha = sirali('daha');
       ana.forEach(function (e) { yanEl.appendChild(menuOgesi(e, 'yan-oge')); });
@@ -540,16 +542,17 @@
     if (yeniden && e.kod === aktifKod) { clearTimeout(boyZaman); kap.style.minHeight = kap.offsetHeight + 'px'; boyZaman = setTimeout(function () { kap.style.minHeight = ''; }, 1500); }
     if (!yeniden && aktifKod !== e.kod && e.grup === 'daha' && e.kod !== 'daha' && !CM.ornekKip) dahaSayEkle(e.kod);   // Daha'nın "Sık kullandıkların" bölümü için (yalnız bu cihazda)
     if (e.kod !== 'daha') dahaAra = '';
+    var ayniBaslik = yeniden && e.kod === aktifKod && (baslikEl.textContent === e.ad || (!!e.kisaAd && baslikEl.textContent === e.kisaAd));      // aynı ekranın yeniden çizimi: başlık yerinde kalır, yeniden ölçülmez
     aktifKod = e.kod; aktifParam = param;
     ui.bosalt(kap);
     kap.setAttribute('data-ekran', e.kod);
-    baslikEl.textContent = e.ad;
+    if (!ayniBaslik) baslikEl.textContent = e.ad;
     if (baslikEl.parentNode) baslikEl.parentNode.setAttribute('data-ekran', e.kod);   // dar ekranda başlığa yer açmak için (masa.css · .ust[data-ekran])
     yardimKur(e.kod);
     document.title = (e.kod === 'bugun' ? '' : e.ad + ' · ') + 'Masadayım';
     geriEl.hidden = altta(e.kod) || e.kod === 'daha' || !altListe().daha;
-    baslikSig(e);
-    menuCiz();
+    if (!ayniBaslik) baslikSig(e);
+    if (!yeniden || menuSon !== menuIz()) menuCiz();
     try {
       var r = e.ciz(kap, param, !!yeniden);
       if (typeof r === 'function') temizle = r;

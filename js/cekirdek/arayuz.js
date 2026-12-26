@@ -48,7 +48,7 @@
     for (var i = bas; i < arguments.length; i++) ekle(e, arguments[i]);
     return e;
   }
-  function bosalt(e) { while (e.firstChild) e.removeChild(e.firstChild); return e; }
+  function bosalt(e) { if (e.firstChild) e.textContent = ''; while (e.firstChild) e.removeChild(e.firstChild); return e; }      /* tek seferde boşaltılır: tek tek silmek uzun ekranda yavaş telefonu bekletiyordu (27.12) */
 
   /* ---------- simgeler (24×24, çizgi) ---------- */
   var SIMGE = {
@@ -361,7 +361,8 @@
       eylem ? el('button', { type: 'button', class: 'dugme sade', onclick: function () { kapat(); eylem.tikla(); } }, eylem.ad) : null,
       el('button', { type: 'button', class: 'dugme sade simgeli', 'aria-label': 'Bildirimi kapat', onclick: kapat }, simge('carpi', { boyut: 20 }))));
     if (s.sure !== 0) seritZaman = setTimeout(kapat, s.sure || (eylem ? 9000 : 5000));
-    try { document.documentElement.style.setProperty('--serit-boy', kap.offsetHeight + 'px'); } catch (e) { /* yok say */ }      // şeride yer açan yerler için (odak modu: masa.css)
+    /* Şeride yer açan yerler için boyu (odak modu: masa.css). Bir kare sonra ölçülür: hemen ölçülünce, ardından yeniden çizilecek ekran boşuna bir kez daha yerleştiriliyordu (27.12). */
+    window.requestAnimationFrame(function () { if (kap.firstChild) { try { document.documentElement.style.setProperty('--serit-boy', kap.offsetHeight + 'px'); } catch (e) { /* yok say */ } } });
 
     return { kapat: kapat };
   }

@@ -71,10 +71,16 @@
     L.forEach(function (x) { if (!o[x[0]] || typeof o[x[0]] !== 'object') o[x[0]] = {}; o[x[0]][x[1]] = x[2] ? 1 : 0; });
     try { window.localStorage.setItem(ANAHTAR, JSON.stringify(o)); } catch (e) { bellek = o; }      /* tarayıcı saklamaya izin vermiyorsa seçim sayfa açık kaldıkça bellekte durur */
   }
-  function elde() {   // telefon ya da tablet mi?
+  /* Telefon ya da tablet mi? Cevap saklanır: ekran çizilirken her kart için yeniden sorulunca tarayıcı sayfayı her seferinde baştan ölçüyordu (27.12).
+     Pencere boyu ya da dokunma biçimi değişince (yan çevirme, klavye takma) yeniden sorulur. */
+  var eldeSon = null, dokunma = null;
+  function eldeUnut() { eldeSon = null; }
+  try { dokunma = window.matchMedia ? window.matchMedia('(pointer: coarse)') : null; if (dokunma) { if (dokunma.addEventListener) dokunma.addEventListener('change', eldeUnut); else if (dokunma.addListener) dokunma.addListener(eldeUnut); } } catch (e) { /* yok say */ }
+  window.addEventListener('resize', eldeUnut, true);
+  function elde() {
+    if (eldeSon !== null) return eldeSon;
     var o = CM.ortam ? CM.ortam() : null;
-    if (o && o.cihaz !== 'pc') return true;
-    return window.innerWidth < 768 || !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    return (eldeSon = !!(o && o.cihaz !== 'pc') || window.innerWidth < 768 || !!(dokunma && dokunma.matches));
   }
   function ozetYaz(d) {
     var a = d._ack, o = a.ozet;

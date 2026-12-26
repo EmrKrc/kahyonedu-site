@@ -105,7 +105,11 @@
       if (b.eylem) return el('button', { type: 'button', class: sinif, onclick: b.eylem }, sim, ad);
       return el('a', { href: b.dis || adres(b.kod), class: sinif, 'aria-current': b.kod === aktif ? 'page' : null }, sim, ad);
     }
+    /* Menüde görünen her şey bu yazıda: aynıysa aynı ekranın yeniden çiziminde menü yeniden kurulmaz (27.12: her düğmede menünün baştan kurulması yavaş telefonda takıyordu). */
+    var menuSon = null;
+    function menuIz() { return [aktif, ornekte ? 1 : 0, D.getElementById('rolDegistir') ? 1 : 0].concat(['ana', 'daha'].map(function (g) { return liste(g).map(function (b) { return [b.kod, adi(b), adi(b, true), b.dis || (b.eylem ? '' : adres(b.kod)), b.bolum || '', b.simge || ''].join('~'); }).join(','); })).join('|'); }
     function menuCiz() {
+      menuSon = menuIz();
       var Y = [yanEl, yanEl.parentNode].map(function (x) { return [x, x ? x.scrollTop : 0]; }), D_ = liste('daha'), sec;
       ui.bosalt(yanEl); ui.bosalt(altEl);
       liste('ana').forEach(function (b) { yanEl.appendChild(oge(b, 'yan-oge')); });
@@ -216,7 +220,7 @@
       D.body.setAttribute('data-rm-ekran', b.kod);
       baslikYaz(b); yardimKur(b);
       if (geriEl) geriEl.hidden = b.kod === DAHA || altta(b.kod);
-      menuCiz();
+      if (!yeniden || menuSon !== menuIz()) menuCiz();
       parcalar = [];
       try {
         var s = ornekte && o.ornekSerit ? o.ornekSerit() : null, r;
