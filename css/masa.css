@@ -113,10 +113,10 @@ body.rehberde .kabuk{display:none}
 .ust h1{font-size:1.25rem;font-weight:600;min-width:0}
 .ust h1:focus-visible{outline-offset:4px}
 @media (max-width:1023.98px){.ust h1{flex:0 1 auto;min-width:3.5rem;line-height:1.15;white-space:normal;overflow-wrap:break-word}.ust{gap:6px}.ust .tema-dugme{margin-left:0}}
-/* Telefonda başlık kelime ortasından bölünmesin (19.12): Bugün dışındaki ekranlarda küçük logo ve profil düğmesi gizlenir (ikisi de Bugün'de ve Ayarlar'da durur),
+/* Telefonda başlık kelime ortasından bölünmesin (19.12): Bugün dışındaki ekranlarda küçük logo, profil ve kilit düğmesi gizlenir (Bugün'de durur; profil değiştirme Ayarlar'da da var),
    başlık bir tık küçülür. Uzun başlık yalnız boşluktan iki satıra iner. */
 @media (max-width:480px){
-  .ust[data-ekran]:not([data-ekran="bugun"]) > .marka.kucuk,.ust[data-ekran]:not([data-ekran="bugun"]) > #kisiDugme{display:none}
+  .ust[data-ekran]:not([data-ekran="bugun"]) > .marka.kucuk,.ust[data-ekran]:not([data-ekran="bugun"]) > #kisiDugme,.ust[data-ekran]:not([data-ekran="bugun"]) > #kilitDugme{display:none}
   .ust h1{font-size:1.125rem}
   .ust{gap:4px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
 }

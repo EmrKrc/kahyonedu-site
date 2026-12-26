@@ -206,9 +206,9 @@
     var adim = 1, govde = el('div', { class: 'yigin' }), hata = el('p', { class: 'uyari-satir', role: 'alert' }), p;
     function ad(k) { return etiket(k, st.saat[k]); }
     function ekleDugmeleri(kodlar, fn) {
-      return el('div', { class: 'cipler', role: 'group', 'aria-label': 'Sıraya ekle' }, kodlar.map(function (k, i) {
+      return ui.cipDuzen(el('div', { class: 'cipler', role: 'group', 'aria-label': 'Sıraya ekle' }, kodlar.map(function (k, i) {
         return el('button', { type: 'button', class: 'cip', 'aria-label': ad(k) + ' ekle', onclick: function () { fn(k); ciz('.vr-ekle .cip', i); } }, ui.simge('arti', { boyut: 18 }), ad(k));
-      }));
+      })));
     }
     function saatSec(k, i) {
       var S = []; for (var h = i ? 1 : 0; h <= (i ? 24 : 23); h++) S.push([String(h), iki(h) + '.00']);

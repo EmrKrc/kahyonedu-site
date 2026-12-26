@@ -206,6 +206,14 @@
     baslikEl.parentNode.insertBefore(y, baslikEl.nextSibling);
   }
 
+  /* Telefonda iki satıra düşen başlık kısa adıyla yazılır; ekran okuyucu tam adı okur. */
+  function baslikSig(e) {
+    baslikEl.removeAttribute('aria-label');
+    if (!e.kisaAd || window.innerWidth > 480 || !window.getComputedStyle) return;
+    if (baslikEl.offsetHeight < 1.7 * parseFloat(window.getComputedStyle(baslikEl).fontSize)) return;
+    baslikEl.textContent = e.kisaAd; baslikEl.setAttribute('aria-label', e.ad);
+  }
+
   function adresCoz() {
     var m = /^#\/([a-z0-9-]+)(?:\/(.*))?$/.exec(window.location.hash || '');
     if (!m) return { kod: 'bugun', param: null };
@@ -518,6 +526,7 @@
     yardimKur(e.kod);
     document.title = (e.kod === 'bugun' ? '' : e.ad + ' · ') + 'Masadayım';
     geriEl.hidden = altta(e.kod) || e.kod === 'daha' || !altListe().daha;
+    baslikSig(e);
     menuCiz();
     try {
       var r = e.ciz(kap, param, !!yeniden);
