@@ -32,7 +32,7 @@
   .tk-konu.tk-secili .tk-konu-sol,.tk-konu:not(.tk-secili) .tk-konu-sag{display:grid}
   .tk-geri{display:none}
 }
-.tk-geri .dugme{margin-left:-12px}
+.tk-geri .dugme,.geri-satir .dugme{margin-left:-12px;padding-left:12px;padding-right:12px}
 .tk-ders-liste{display:grid;gap:2px}
 .tk-grup{font-size:.9375rem;font-weight:650;color:var(--yazi2);margin-top:4px}
 .tk-ders{display:grid;gap:6px;width:100%;min-height:56px;padding:10px 12px;margin:0 -4px;width:calc(100% + 8px);border-radius:12px;border:1px solid transparent;background:none;color:var(--yazi);text-align:left}
@@ -44,6 +44,7 @@
 .tk-unite .kart-ust{align-items:flex-start;flex-wrap:nowrap}
 .tk-unite .kart-ust h3{min-width:0;flex:1}
 .tk-unite .kart-ust .sira{flex:none;justify-content:flex-end;flex-direction:column;align-items:flex-end;gap:4px}
+@media (max-width:599.98px){.tk-unite .kart-ust{flex-wrap:wrap}.tk-unite .kart-ust h3{flex:1 1 100%}.tk-unite .kart-ust .sira{flex:1 1 100%;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px}}
 .tk-konu-satir{display:flex;align-items:center;gap:6px;min-height:56px;padding:4px 0;min-width:0}
 .tk-hal-dugme{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:none;color:var(--yazi)}
 .tk-hal-dugme:hover,.tk-konu-govde:hover{background:var(--yuzey2)}
@@ -113,8 +114,8 @@
 .tk-gun{display:grid;gap:2px;padding-top:12px;border-top:1px solid var(--cizgi)}
 .tk-gun-ust{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}
 .tk-gun .satir-sag{white-space:nowrap}
-.tk-dagilim{display:grid;grid-template-columns:minmax(6.5rem,auto) minmax(40px,1fr) auto;align-items:center;gap:10px}
-.tk-dagilim b{white-space:nowrap}
+.tk-dagilim{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(40px,1fr) 5.75rem;align-items:center;gap:10px}
+.tk-dagilim b{white-space:nowrap;text-align:right}
 .tk-yanlis-not{white-space:pre-wrap}
 
 /* ───────── Analiz ───────── */

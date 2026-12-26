@@ -83,13 +83,13 @@
       baslik: baslikYaz(n), genis: true,
       icerik: el('div', { class: 'yigin' },
         el('p', { class: 'ikincil' }, T.trTarih(n.tarih, { yil: true, gun: true }) + (n.guncel && n.guncel !== n.tarih ? ' · düzeltme ' + T.trTarih(n.guncel) : '') + (n.ders ? ' · ' + dersAd(n.ders) : '') + (n.sabit ? ' · sabitlendi' : '')),
+        String(n.metin || '').trim() ? el('div', { class: 'nt-oku' }, n.metin) : el('p', { class: 'ikincil' }, 'Bu notun metni yok.'),
         el('div', { class: 'dugmeler' },
           ui.dugme(n.sabit ? 'Sabitlemeyi kaldır' : 'Üste sabitle', { sinif: 'kucuk', simge: 'bayrak', tikla: function () {
             guncelle(n, function (x) { x.sabit = !n.sabit; }).then(function () { p.kapat(); ui.bildir(n.sabit ? 'Sabitleme kaldırıldı.' : 'Not üste sabitlendi.'); CM.ekran.yenile(); });
           } }),
           ui.dugme('Metin dosyası indir', { sinif: 'kucuk', simge: 'indir', tikla: function () { indir(n); } }),
-          ui.dugme('Sil', { tur: 'sade', sinif: 'kucuk', simge: 'cop', tikla: function () { p.kapat(); sil(n); } })),
-        String(n.metin || '').trim() ? el('div', { class: 'nt-oku' }, n.metin) : el('p', { class: 'ikincil' }, 'Bu notun metni yok.')),
+          ui.dugme('Sil', { tur: 'sade', sinif: 'kucuk', simge: 'cop', tikla: function () { p.kapat(); sil(n); } }))),
       eylemler: [{ ad: 'Kapat' }, { ad: 'Düzelt', tur: 'ana', tikla: function () { setTimeout(function () { notPencere(n); }, 60); } }]
     });
   }

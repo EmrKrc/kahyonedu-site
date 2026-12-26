@@ -77,7 +77,7 @@
     return o;
   }
   takip.testToplam = toplam;
-  function dybYaz(t) { return (+t.d || 0) + ' D · ' + (+t.y || 0) + ' Y · ' + (+t.b || 0) + ' B'; }
+  function dybYaz(t) { return (+t.d || 0) + '\u00a0D · ' + (+t.y || 0) + '\u00a0Y · ' + (+t.b || 0) + '\u00a0B'; }
   function dybUzun(t) { return (+t.d || 0) + ' doğru, ' + (+t.y || 0) + ' yanlış, ' + (+t.b || 0) + ' boş'; }
 
   /* ════════ kayıt işlemleri ════════ */

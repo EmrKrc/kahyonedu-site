@@ -44,7 +44,7 @@
       return o ? B.gorunenAd(o) : s && !x.ogr ? s.ad : x.etiket;
     }
     function baslik(x) { return ad(x) + (x.ders ? ' · ' + x.ders : ''); }
-    function saatler(b) { return nokta(b.bas) + '–' + nokta(b.bit); }
+    function saatler(b) { return nokta(b.bas) + '\u2060–\u2060' + nokta(b.bit); }      // aralık satır sonunda bölünmez
 
     /* Hangi sınıf ya da öğrenci? (var olan sınıflar + yazılan kısa ad) → {oge, al() → {etiket, sinif, ogr} | null, odak()} */
     function kimSec(x, degisti) {

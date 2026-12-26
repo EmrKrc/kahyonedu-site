@@ -548,7 +548,7 @@
     function bitisKarti(d) {
       var k = P.oku(), t = d.t || {}, eskiGun = d.g !== T.bugun();
       if (d.yazildi && !kirp(t.ne, 9) && !kirp(t.sonra, 9) && T.gunFark(T.bugun(), d.g) > 1) { sayacKoy(null); return null; }      // süresi yazılmış, cümlesi hiç yazılmamış eski kutu kapanır
-      var ne = ui.girdi({ en: S.ne, deger: t.ne || '', yer: 'Örnek: On sayfa okudum, bir cümleyi sevdim.', 'data-kn': 'ne' });
+      var ne = ui.girdi({ en: S.ne, deger: t.ne || '', yer: 'Örnek: On sayfa okudum.', 'data-kn': 'ne' });
       var son = ui.girdi({ en: S.sonra, deger: t.sonra || '', yer: 'Örnek: 24. sayfadan devam', 'data-kn': 'sonra' });
       var dk = ui.sayiAlani({ deger: d.dk || 15, min: 1, max: S.dk, adim: 5, etiket: 'Süre', birim: 'dakika', degisti: function () { taslakYaz(); } });
       var hata = el('p', { class: 'uyari-satir', role: 'alert' }, hal.hata || ''), bekle = false;

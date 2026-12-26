@@ -412,7 +412,7 @@
       akis = { kime: param, adim: kucukMu() ? 'once' : 'satir', satirlar: baslangicSatirlari(param), ozet: null, baglanti: null, veliBiliyor: false };
     }
     if (akis) {
-      kap.appendChild(el('div', el('button', { type: 'button', class: 'dugme sade', onclick: bitir }, ui.simge('oksol', { boyut: 20 }), 'Paylaş ekranına dön')));
+      kap.appendChild(el('div', { class: 'geri-satir' }, el('button', { type: 'button', class: 'dugme sade', onclick: bitir }, ui.simge('oksol', { boyut: 20 }), 'Paylaş ekranına dön')));
       if (akis.adim === 'once') onceAdimi(kap);
       else if (akis.adim === 'satir') satirAdimi(kap);
       else if (akis.adim === 'onizleme') onizlemeAdimi(kap);

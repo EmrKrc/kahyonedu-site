@@ -13,7 +13,8 @@
 .kl-diger > summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:650;color:var(--vurgu-yazi)}
 .kl-diger .kl-liste{margin-top:8px}
 .kl-adimlar{list-style:none;margin:0;padding:0;display:grid;gap:12px;min-width:0}
-.kl-adim{display:grid;grid-template-columns:32px minmax(0,1fr);gap:4px 12px;align-items:start;padding:12px;background:var(--yuzey2);border-radius:var(--r2)}
+.kl-kart > .dugme.sade{justify-self:start;margin-left:-12px;padding-left:12px;padding-right:12px}
+.kl-adim{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px 12px;align-items:start;padding:12px;background:var(--yuzey2);border-radius:var(--r2)}
 .kl-adim .dugme{grid-column:2;justify-self:start}
 .kl-no{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--vurgu);color:var(--vurgu-ustu);font-weight:700}
 .kl-metin{margin:0;align-self:center;min-width:0;overflow-wrap:anywhere}

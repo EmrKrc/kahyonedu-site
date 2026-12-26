@@ -24,7 +24,7 @@
       tekrar: 'FREQ=WEEKLY;BYDAY=' + G.map(function (x) { return KOD[x]; }).join(','), baslik: 'Masadayım · çalışma', aciklama: cumle };
   }
   function cumlePenceresi() {
-    var g = ui.girdi({ en: 140, deger: veri().cumle || '', yer: 'Akşam yemeğinden sonra, masada, 25 dk matematik' });
+    var g = ui.girdi({ en: 140, deger: veri().cumle || '', yer: 'Akşam yemeğinden sonra, masada' });
     var saat = ui.girdi({ tur: 'time', deger: '19:00' }), durum = el('p', { class: 'ikincil', role: 'status' });
     var takvim = CM.ics && CM.ics.indir ? ui.akordeon('Takvimim hatırlatsın', el('div', { class: 'yigin sik' },
       ui.alan('Saat', saat),
@@ -46,7 +46,7 @@
     setTimeout(function () { try { g.focus(); } catch (e) { /* yok say */ } }, 60);
   }
   function devamPenceresi() {
-    var bugun = T.bugun(), g = ui.girdi({ en: 140, deger: veri().devam[bugun] || '', yer: 'Örnek: Üçgenlerde 12. sorudan devam' });
+    var bugun = T.bugun(), g = ui.girdi({ en: 140, deger: veri().devam[bugun] || '', yer: 'Örnek: 12. sorudan devam' });
     ui.pencere({ baslik: 'Yarın nereden devam edeceksin?', icerik: [
       el('p', 'Bugünü bitirirken tek satır yaz. Yarın Bugün ekranının başında bu not seni karşılar; başlamak kolaylaşır.'),
       ui.alan('Yarın devam noktan', g)],

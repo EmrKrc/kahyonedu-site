@@ -129,7 +129,7 @@
           ui.dugme('Sil', { tur: 'sade', etiket: 'Yarın ilk işimi sil', tikla: function () { B.kaydet(function (a) { a.yarin = (a.yarin || []).filter(function (x) { return !x || x.id !== bu.id; }); }, 'Silindi.', function (a) { if (!Array.isArray(a.yarin)) a.yarin = []; a.yarin.push(bu); }); } })));
         return k;
       }
-      var g = ui.girdi({ en: KY.BOY.yarin, deger: bu ? bu.metin : '', yer: B.ozelMi() ? 'ör. Test kitabını götür' : 'ör. 11-A çalışma kâğıdını çoğalt', autocomplete: 'off', 'aria-label': 'Yarın ilk işim' }), uyari = el('p', { class: 'uyari-satir', role: 'alert' });
+      var g = ui.girdi({ en: KY.BOY.yarin, deger: bu ? bu.metin : '', yer: B.ozelMi() ? 'ör. Test kitabını götür' : 'ör. Kâğıtları çoğalt', autocomplete: 'off', 'aria-label': 'Yarın ilk işim' }), uyari = el('p', { class: 'uyari-satir', role: 'alert' });
       function yaz(e) {
         var m = KY.kirp(g.value, KY.BOY.yarin);
         if (e) e.preventDefault();

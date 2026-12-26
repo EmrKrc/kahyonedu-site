@@ -23,6 +23,7 @@
 .vl-olumlu p{font-size:1.0625rem;line-height:1.45;color:var(--yazi)}
 .vl-ornek{position:sticky;top:calc(var(--ust-boy) + var(--ustg) + 8px);z-index:15;display:flex;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 8px 8px 14px;border-radius:var(--r2);border:2px solid var(--vurgu);background:var(--yuzey);color:var(--yazi)}
 .vl-ornek p{margin:0;flex:1 1 0;min-width:0}
+@media (max-width:480px){.vl-ornek p{font-size:.875rem;line-height:1.45}}
 .vl-ornek .dugme{flex:none}
 .vl-daha > .akordeon-ic{padding:4px 10px 12px}
 @media (max-width:359px){.vl-yy-kap{grid-template-columns:minmax(0,1fr)}}

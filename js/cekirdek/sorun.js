@@ -547,7 +547,7 @@
           el('div', { class: 'dugmeler' }, gonder, kopyala), onizle)),
         el('p', { class: 'sb-soz' }, sozYazi, d(' Mesajınız', ' Mesajın') + ' Türkiye’deki sunucumuzda durur; cevaplanınca 180 gün, cevap beklerken en çok 210 gün sonra silinir.'),
         acilSatir, zorSatir),
-      el('div', { class: 'pencere-alt' }, yolla, kapatDugme));
+      el('div', { class: 'pencere-alt' }, kapatDugme, yolla));
 
     function kapat(odakVer) {
       if (!pencereAcik) return;

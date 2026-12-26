@@ -176,9 +176,9 @@
     /* 75 → '1 sa 15 dk' · 45 → '45 dk' · 120 → '2 sa' */
     dkYaz: function (dk) {
       dk = Math.max(0, Math.round(+dk || 0));
-      if (dk < 60) return dk + ' dk';
+      if (dk < 60) return dk + '\u00a0dk';
       var s = Math.floor(dk / 60), k = dk % 60;
-      return s + ' sa' + (k ? ' ' + k + ' dk' : '');
+      return s + '\u00a0sa' + (k ? ' ' + k + '\u00a0dk' : '');      // sayı ile birimi ayrı satıra düşmez
     }
   };
   /* 12.5 → '12,5' · sayi(12.256, 2) → '12,26' */
@@ -233,7 +233,9 @@
         coz(deger);
       }
     };
-    (o.eylemler || []).forEach(function (e) {
+    /* "Sil" her pencerede solda, ana düğme hep sağda: çağıran hangi sırayla yazarsa yazsın yer değişmez (26.12). */
+    var ey = o.eylemler || [], silMi = function (e) { return e.ad === 'Sil'; };
+    ey.filter(silMi).concat(ey.filter(function (e) { return !silMi(e); })).forEach(function (e) {
       alt.appendChild(el('button', {
         type: 'button', class: 'dugme ' + (e.tur || 'ikinci'), disabled: !!e.kapali,
         onclick: function () {

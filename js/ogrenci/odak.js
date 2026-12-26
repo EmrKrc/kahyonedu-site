@@ -220,7 +220,7 @@
     function yarinCiz(odakla) {
       ui.bosalt(yarinKap);
       if (t.duzen) {
-        var g = ui.girdi({ en: 140, deger: t.yarin || '', yer: 'Örnek: Üçgenlerde 12. sorudan devam', 'data-bt': 'yarin' });
+        var g = ui.girdi({ en: 140, deger: t.yarin || '', yer: 'Örnek: 12. sorudan devam', 'data-bt': 'yarin' });
         g.addEventListener('input', function () { t.yarin = g.value; });
         yarinKap.appendChild(ui.alan('Yarının ilk işi', g));
         if (odakla) { try { g.focus(); } catch (e) { /* yok say */ } }

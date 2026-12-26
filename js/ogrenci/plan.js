@@ -303,7 +303,7 @@
       var tamam = d.yapilanDk >= d.planDk;
       return el('div', { class: 'satir gd-plan-ders' },
         el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, d.ad), ui.cubuk(d.planDk ? d.yapilanDk / d.planDk : 0, { etiket: d.ad + ' planının gerçekleşen bölümü' })),
-        el('span', { class: 'satir-sag' }, d.yapilanDk + ' / ' + d.planDk + ' dk', tamam ? ui.simge('tik', { boyut: 18 }) : null, tamam ? el('span', { class: 'gizli' }, ' tamam') : null));
+        el('span', { class: 'satir-sag' }, d.yapilanDk + ' / ' + d.planDk + ' dk', tamam ? ui.simge('tik', { boyut: 18 }) : el('span', { class: 'gd-tik-yer', 'aria-hidden': 'true' }), tamam ? el('span', { class: 'gizli' }, ' tamam') : null));
     }
     // Önce çalışılanlar, sonra planı büyük olanlar; uzun liste açılır bölümde kalır.
     var D = hp.dersler.slice().sort(function (a, b) { return (b.yapilanDk > 0) - (a.yapilanDk > 0) || b.planDk - a.planDk; });
@@ -313,7 +313,7 @@
     if (hp.gecmisEksik >= 15 && bugunIdx <= 6) {
       kart.appendChild(ui.kutu('ipucu', T.dkYaz(bes(hp.gecmisEksik)) + ' planda kaldı', el('div', { class: 'yigin sik' },
         el('p', 'İstersen kalanı önündeki günlere dağıtalım.'),
-        el('div', ui.dugme('Planı bu haftaya uyarla', { tur: 'ikinci', simge: 'duzen', tikla: uyarlaPencere })))));
+        el('div', ui.dugme('Planı uyarla', { tur: 'ikinci', simge: 'duzen', tikla: uyarlaPencere })))));
     } else if (hp.planDk) kart.appendChild(el('p', { class: 'ikincil' }, 'Haftanın geçen günlerinde planından geride kalan ders yok.'));
     return kart;
   }

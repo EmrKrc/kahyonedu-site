@@ -962,7 +962,7 @@
     /* dosya alanı: seç ya da sürükle-bırak → cihazda oku → metin kutusuna yaz → önerileri çıkar */
     var girdi = el('input', { type: 'file', class: 'gizli', tabindex: '-1', 'aria-hidden': 'true',
       accept: (BO && BO.KABUL) || '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain' });
-    var secDugme = ui.dugme('Dosya seç (PDF, Word, metin)', { tur: 'ikinci', simge: 'yukle', tikla: function () { girdi.value = ''; girdi.click(); } });
+    var secDugme = ui.dugme('Dosya seç', { tur: 'ikinci', simge: 'yukle', tikla: function () { girdi.value = ''; girdi.click(); } });
     secDugme.setAttribute('data-ilk-odak', '');
     var durum = el('div', { class: 'il-oz-durum', role: 'status' });
     var birak = el('div', { class: 'il-oz-birak' }, ui.simge('belge', { boyut: 28 }),

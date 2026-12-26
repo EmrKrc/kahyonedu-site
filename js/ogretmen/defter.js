@@ -139,7 +139,7 @@
       if (tk) kart.appendChild(el('p', tk));
       kart.appendChild(el('div', { class: 'dugmeler' },
         ui.dugme('Bugünkü dersi yaz', { tur: 'ana', simge: 'kalem', tikla: function () { form({ grup: grup }); } }),
-        k && kaydirilir(k) ? ui.dugme('Yarım kalanı sonraki derse kaydır', { simge: 'oksag', tikla: function () { kaydir(k); } }) : null,
+        k && kaydirilir(k) ? ui.dugme('Sonraki derse kaydır', { simge: 'oksag', etiket: 'Yarım kalanı sonraki derse kaydır', tikla: function () { kaydir(k); } }) : null,
         k ? ui.dugme('Düzelt', { tur: 'sade', etiket: 'Son satırı düzelt', tikla: function () { form({ kayit: k }); } }) : null));
       return kart;
     }

@@ -167,7 +167,7 @@
       if (!L.length) return;
       kart.appendChild(el('h3', ad));
       kart.appendChild(el('div', { class: 'liste' }, L.slice(0, 12).map(function (k) {
-        return ui.satir({ baslik: k.ad, alt: k.dersAd + ' · ' + k.soru + ' soru: ' + k.d + ' D · ' + k.y + ' Y · ' + k.b + ' B' + (k.ipucu ? ' · ' + (k.ipucu === 'bos' ? 'boş çok' : k.ipucu === 'dikkat' ? 'dikkat yanlışları' : 'yanlış çok') : ''),
+        return ui.satir({ baslik: k.ad, alt: k.dersAd + ' · ' + k.soru + ' soru: ' + k.d + '\u00a0D · ' + k.y + '\u00a0Y · ' + k.b + '\u00a0B' + (k.ipucu ? ' · ' + (k.ipucu === 'bos' ? 'boş çok' : k.ipucu === 'dikkat' ? 'dikkat yanlışları' : 'yanlış çok') : ''),
           sag: ui.rozet(yuz(k.oran), tur), etiket: k.ad + ', ' + k.dersAd + ': ' + hesapCumle(k) + ' Konuya git', tikla: konuyaGit(k) });
       })));
       if (L.length > 12) kart.appendChild(el('p', { class: 'ikincil' }, (L.length - 12) + ' konu daha bu grupta.'));

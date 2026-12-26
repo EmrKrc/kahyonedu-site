@@ -1091,7 +1091,7 @@
 
   function ornekSerit() {
     return el('div', { class: 'vl-ornek', role: 'status' },
-      el('p', el('b', 'Örnek · '), 'Bilgiler uydurmadır, kaydedilmez.'),
+      el('p', el('b', 'Örnek · '), 'Uydurma bilgiler; yazdığınız kaydedilmez.'),
       el('a', { class: 'dugme ana kucuk', href: '#/' }, 'Örnekten çık'));
   }
   function cocukGorunumu() {

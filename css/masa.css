@@ -120,6 +120,7 @@ body.rehberde .kabuk{display:none}
   .ust h1{font-size:1.125rem}
   .ust{gap:4px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
 }
+@media (min-width:360px) and (max-width:480px){.ust[data-ekran="bugun"] > .marka.kucuk,.ust[data-ekran]:not([data-ekran="bugun"]) > #geriDugme[hidden] ~ h1{margin-left:4px}}
 /* 390 px altında başlık yazısı ekranla birlikte küçülür (360'ta 16,6 px): "Mektuplarım" harften bölünmeden sığar. */
 @media (max-width:389.98px){.ust h1{font-size:clamp(14px,4.62vw,1.125rem)}.ust .zil-dugme{margin-left:0}}
 /* S1 · 360 px altında Bugün başlığı 354 px'e taşıyordu (logo + 5 düğme): dar telefonda logo, öbür ekranlardaki gibi gizlenir; 360 ve üstü aynı */
@@ -644,7 +645,7 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 @keyframes cubukGel{from{transform:scaleX(0)}}
 .kr-izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .kr-kutu{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2)}
-.kr-sayi{font-size:1.5rem;line-height:1.2}
+.kr-sayi{font-size:clamp(1.125rem,5.4vw,1.5rem);line-height:1.2;white-space:nowrap}
 .kr-oneri{border-left:4px solid var(--vurgu);padding:4px 0 4px 12px}
 .kr-oneri h3{margin:0 0 4px}
 .kr-oneri p{margin:0}
@@ -724,6 +725,7 @@ body.odak-acik .odak-kap{padding-top:max(24px,var(--ustg),calc(var(--serit-boy,0
     --kirmizi:#ff9a90; --kirmizi-zemin:#2a0000; --kirmizi-ustu:#000000;
     --mavi:#8fd8ff; --mavi-zemin:#001d30;
     --ataturk:#ff4d4d; --odak:#00ffff; --perde:rgba(0,0,0,.88);
+    --golge:rgba(0,0,0,.3); --uste:#000000;   /* cihazın temasından sızmasın */
   }
   :root[data-tema="kontrast"] .kart,:root[data-tema="kontrast"] .girdi,:root[data-tema="kontrast"] .cip,
   :root[data-tema="kontrast"] .dugme.ikinci,:root[data-tema="kontrast"] .dugme.ana,:root[data-tema="kontrast"] .dugme.tehlike,
@@ -842,7 +844,7 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
 .kt-iyi{--kt-zemin:var(--vurgu-zemin);--kt-renk:var(--vurgu-yazi)}
 .kt-resmi{--kt-zemin:var(--resmi-zemin);--kt-renk:var(--resmi)}
 .kt-simge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--yuzey);color:var(--kt-renk);box-shadow:inset 0 0 0 2px var(--kt-renk)}
-.kt-ic{display:grid;gap:6px;min-width:0}
+.kt-ic{display:grid;gap:6px;min-width:0;min-height:40px;align-content:center}
 .kt-baslik{font-size:1.0625rem;font-weight:700;line-height:1.3}
 .kt p{font-size:1rem;line-height:1.5}
 .kt-neden summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:650;color:var(--vurgu-yazi);list-style:none}
@@ -1444,6 +1446,8 @@ details.ac-kapaniyor > :not(summary){animation:acCik .24s cubic-bezier(.4,0,1,1)
 
 /* iOS Safari: tarih/saat girdileri kendi genişliğini dayatır; kartın dışına taşmasın (14.12) */
 input[type="date"],input[type="time"],input[type="datetime-local"],input[type="month"],input[type="week"]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+/* Tarih ve saat kutusu, içindeki simge yüzünden komşu kutudan 2 px uzun duruyordu: dış boy öteki kutularla aynı (46 px) */
+input[type="date"].girdi,input[type="time"].girdi,input[type="datetime-local"].girdi,input[type="month"].girdi,input[type="week"].girdi{padding-top:8px;padding-bottom:8px}
 input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date-and-time-value,input[type="datetime-local"]::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
 input[type="number"],select,textarea{max-width:100%;min-width:0;box-sizing:border-box}
 
@@ -1593,3 +1597,14 @@ dialog.pencere>.dk-kart{flex:1 1 auto;min-height:0;border:0;border-radius:0;marg
 .dk-zor-satir{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin:0}
 .dk-rehber ol{margin:0;padding-left:22px;display:grid;gap:8px}
 .dk-rehber hr{border:0;border-top:1px solid var(--cizgi);margin:6px 0;width:100%}
+
+/* Kaydırma çubuğu (Windows): ince, oksuz, temanın renginde; pencerenin yuvarlak köşesini bozmaz. Dokunmatik ekranda tarayıcının kendi çubuğu kalır. */
+@supports selector(::-webkit-scrollbar){@media (hover:hover) and (pointer:fine){
+  .yan,.sekmeler{scrollbar-width:auto;scrollbar-color:auto}
+  html::-webkit-scrollbar,body *::-webkit-scrollbar{width:12px;height:12px}
+  html::-webkit-scrollbar-track{background:var(--zemin)}
+  body *::-webkit-scrollbar-track,body *::-webkit-scrollbar-corner{background:transparent}
+  html::-webkit-scrollbar-thumb,body *::-webkit-scrollbar-thumb{background:var(--kenar);background-clip:padding-box;border:3px solid transparent;border-radius:999px}
+  html::-webkit-scrollbar-thumb:hover,body *::-webkit-scrollbar-thumb:hover{background-color:var(--yazi2)}
+  dialog.pencere::-webkit-scrollbar-track,.pencere-govde::-webkit-scrollbar-track{margin:10px 0}
+}}

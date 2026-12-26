@@ -70,7 +70,8 @@ body:has(.gd-db-alt) > .serit-kap{bottom:calc(var(--alt-boy) + var(--altg) + 96p
 
 /* ───────── haftalık plan ───────── */
 .gd-plan-ders .cubuk{margin-top:6px}
-.gd-plan-ders .satir-sag{color:var(--yazi)}
+.gd-plan-ders .satir-sag{color:var(--yazi);min-width:7.25rem;justify-content:flex-end}
+.gd-tik-yer{flex:none;width:18px}
 .gd-plan-ders .satir-sag .ik{color:var(--vurgu-yazi)}
 .gd-plan-gunler{display:grid;gap:12px;align-items:stretch;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr))}
 .gd-plan-gun{display:grid;gap:8px;align-content:start;padding:12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2);min-width:0}

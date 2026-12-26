@@ -196,7 +196,7 @@
       .sort(function (a, b) { return a.tarih < b.tarih ? 1 : -1; });
     return L.length ? { tarih: String(L[0].tarih).slice(0, 10), metin: L[0].bakis.degisim } : null;
   }
-  function geri() { return el('div', ui.dugme('Denemelere dön', { tur: 'sade', simge: 'oksol', tikla: function () { CM.ekran.git('deneme'); } })); }
+  function geri() { return el('div', { class: 'geri-satir' }, ui.dugme('Denemelere dön', { tur: 'sade', simge: 'oksol', tikla: function () { CM.ekran.git('deneme'); } })); }
 
   /* ---------- sakin bakış ---------- */
   function okuma(b) {       // yanlış ile boş ayrı okunur
@@ -229,7 +229,7 @@
           P.push(el('p', 'Farkın çoğu ' + (az.length === 1 ? 'şu dersten' : 'şu iki dersten') + ' geliyor:'));
           P.push(el('ul', { class: 'madde-liste' }, az.map(function (b) {
             var ok = okuma(b);
-            return el('li', ui.simge('oksag', { boyut: 18 }), el('span', el('b', b.ad), ' ' + farkYaz(b.fark) + ' net (' + b.d + ' D, ' + b.y + ' Y, ' + b.b + ' B)' + (ok ? ' · ' + ok : '') + '.'));
+            return el('li', ui.simge('oksag', { boyut: 18 }), el('span', el('b', b.ad), ' ' + farkYaz(b.fark) + ' net (' + b.d + '\u00a0D, ' + b.y + '\u00a0Y, ' + b.b + '\u00a0B)' + (ok ? ' · ' + ok : '') + '.'));
           })));
           // Geri kalanların hepsi "yakın ya da üstünde" olmayabilir: yarım netten çok düşenleri ayrı say (alttaki tabloyla çelişmesin).
           var dusen = kr.birimler.filter(function (b) { return b.fark <= -0.5; }).length - az.length, kalan = kr.birimler.length - az.length - dusen;
@@ -606,7 +606,7 @@
     var listeKart = el('section', { class: 'kart', 'aria-label': 'Deneme kayıtları' },
       el('div', { class: 'kart-ust' }, ui.baslik('liste', 'Deneme kayıtların'), ui.rozet(D.length + ' kayıt')),
       el('div', { class: 'liste' }, D.slice().reverse().slice(0, gosterDeneme).map(function (h) {
-        return ui.satir({ simge: 'test', baslik: h.gorunenAd, alt: T.trTarih(h.tarih, { yil: true }) + ' · ' + h.d + ' D, ' + h.y + ' Y, ' + h.b + ' B · Kaynak: ' + kaynakAd(h.kaynak), sag: netYaz(h.toplamNet),
+        return ui.satir({ simge: 'test', baslik: h.gorunenAd, alt: T.trTarih(h.tarih, { yil: true }) + ' · ' + h.d + '\u00a0D, ' + h.y + '\u00a0Y, ' + h.b + '\u00a0B · Kaynak: ' + kaynakAd(h.kaynak), sag: netYaz(h.toplamNet),
           etiket: h.gorunenAd + ', ' + T.trTarih(h.tarih, { yil: true }) + ', kaynak ' + kaynakAd(h.kaynak) + ', ' + netYaz(h.toplamNet) + ' net: ayrıntı, düzelt ya da sil', tikla: function () { CM.ekran.git('deneme', h.id); } });
       })),
       D.length > gosterDeneme ? el('div', { class: 'dugmeler' }, ui.dugme('Daha eski denemeleri göster (' + (D.length - gosterDeneme) + ')', { tur: 'ikinci', tikla: function () { gosterDeneme += 30; CM.ekran.yenile(); } })) : null,

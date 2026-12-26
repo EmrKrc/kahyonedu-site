@@ -579,7 +579,7 @@
   function sinifSozu() { return ozelMi() ? 'Öğrencilerim' : 'Sınıflarım'; }
   function ornekSerit() {
     return el('div', { class: 'ogr-ornek', role: 'status' },
-      el('p', el('b', 'Örnek · '), 'Bu sınıf ve öğrenciler uydurmadır; yaptığınız hiçbir şey kaydedilmez.'),
+      el('p', el('b', 'Örnek · '), 'Uydurma bilgiler; yazdığınız kaydedilmez.'),
       el('a', { class: 'dugme ana kucuk', href: '#/' }, 'Örnekten çık'));
   }
   /* Her ekranın başındaki ortak iş: saklama uyarıları ve sınıf gelince sorulacak bekleyen özet. */

@@ -10,7 +10,7 @@
 .ogr-adimlar li span{min-width:0}
 .ogr-adim-bitti::before{background:var(--yesil-zemin,var(--vurgu-zemin))}
 .ogr-ornek{position:sticky;top:calc(var(--ust-boy) + var(--ustg) + 8px);z-index:15;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 14px;border-radius:var(--r2);border:2px solid var(--vurgu);background:var(--yuzey);color:var(--yazi)}
-.ogr-ornek p{margin:0;flex:1 1 220px;min-width:0}
+.ogr-ornek p{margin:0;flex:1 1 0;min-width:0}
 .ogr-karsilama > .akordeon{grid-column:1/-1}
 .ogr-yapmaz li .ik{color:var(--yazi2)}
 .ogr-tahta{font-size:1.125rem;font-weight:650;padding:12px 14px;border-radius:var(--r2);background:var(--vurgu-zemin);color:var(--yazi);border:1px dashed var(--vurgu)}
@@ -420,6 +420,7 @@ body.ogr[data-rm-ekran="daha"] .ogr-alt :is(a[href^="../nasil/"],[data-ks-hakkin
 
 /* Ders defterim */
 .dft-sec{width:auto;max-width:100%;min-width:min(100%,280px);justify-self:start;font-weight:650}
+@media (max-width:599.98px){.dft-sec{width:100%}}
 @media (min-width:1200px){.izgara.iki.dft-izgara{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
 @media (min-width:1200px) and (min-height:700px){.dft-izgara > .dft-sabit{position:sticky;top:20px}}
 @media (max-width:1199.98px){.izgara.iki.dft-izgara{grid-template-columns:minmax(0,1fr)}}
@@ -435,7 +436,9 @@ body.ogr[data-rm-ekran="daha"] .ogr-alt :is(a[href^="../nasil/"],[data-ks-hakkin
 .dft-son .dft-dl dd{font-size:1.0625rem;font-weight:600}
 .dft-kalan{display:grid;gap:2px;padding:8px 0}
 .dft-kalan p{margin:0;overflow-wrap:anywhere}
-.dft-kalan-ad{display:flex;align-items:center;gap:6px;min-height:44px;padding:0;border:0;background:none;color:var(--vurgu-yazi);font:inherit;font-size:1.0625rem;text-align:left;cursor:pointer;justify-self:start}
+.dft-kalan-ad{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--vurgu-yazi);font:inherit;font-size:1.0625rem;text-align:left;cursor:pointer}
+.dft-kalan-ad .ik{flex:none}
+.dft-kalan .dugmeler{margin-top:8px}
 .dft-kalan-ad b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
 .dft-gun{font-size:1rem;font-weight:700;margin:8px 0 0;padding-bottom:6px;border-bottom:1px solid var(--cizgi)}
 .dft-liste{display:grid;margin:0;padding:0;list-style:none}
