@@ -61,9 +61,10 @@
   function seciciMi(o) { var a = o.target; return !!a && (a.tagName || '').toLowerCase() === 'input' && a.type === 'file'; }
   document.addEventListener('click', function (o) { if (seciciMi(o)) seciciSonu = Date.now() + 10 * 60000; }, true);
   ['change', 'cancel'].forEach(function (t) { document.addEventListener(t, function (o) { if (seciciMi(o)) seciciSonu = Date.now() + 60000; }, true); });
-  /* Örnek masa gezilirken yenilenmez (veli ve öğretmen örneğindeki kural): denenenler sıfırlanmasın.
+  /* Örnek masa gezilirken yenilenmez (veli ve öğretmen örneğindeki kural): denenenler sıfırlanmasın. Yalnız kodu sonradan inen ekran açılırken yenilenir (26.12):
+     yoksa yeni ekran eski çekirdekle açılıyor, düğmesi çalışmıyordu.
      Diske yazılamamış kayıt yalnız bellekteyse (cihaz dolu) hiçbir sayfa kendiliğinden yenilenmez: yenilenirse o kayıt gider. */
-  function sayfaMesgul() { try { return !!CM.ornekKip || !!(CM.veri && CM.veri.sonHata) || yalnizBellekte() || !!(CM.otoEngel && CM.otoEngel()); } catch (e) { return true; } }
+  function sayfaMesgul(yeniEkran) { try { if (CM.ornekKip) return !yeniEkran; return !!(CM.veri && CM.veri.sonHata) || yalnizBellekte() || !!(CM.otoEngel && CM.otoEngel()); } catch (e) { return true; } }
   /* Cihazın deposu hiç açılamadıysa (gizli pencere, tarayıcı engeli) yazılan her şey yalnız bu sayfadadır; yenilenirse gider. Kişi kendisi yenileyebilir ya da yedek alabilir. */
   function yalnizBellekte() { var V = CM.veri; return !!V && V.kalici === false && (V.adlar().length > 0 || (V.ic('ogrSablonlar') || []).length > 0); }
   /* Veli/öğretmen ekran kilidi açık bir penceredir ama altında iş yoksa yenilemek güvenlidir: yenilenince kilit yine gelir. */
@@ -113,7 +114,7 @@
     if (donus && su - donus <= DONUS_AN && donusOncesi >= DONUS_EN_AZ && sonDokunus < donus) return true;
     return !kilitSuresiIsler() && su - sonDokunus >= DURGUN;
   }
-  function guvenli() { return cevrimici() && !yenileniyor && !sayacCaliyor() && !pencereAcik() && !yazanAlan() && !kaydedilmemisYazi() && !secimVar() && Date.now() >= seciciSonu && !sayfaMesgul() && !esitleSuruyor() && !gonderimSuruyor(); }
+  function guvenli(yeniEkran) { return cevrimici() && !yenileniyor && !sayacCaliyor() && !pencereAcik() && !yazanAlan() && !kaydedilmemisYazi() && !secimVar() && Date.now() >= seciciSonu && !sayfaMesgul(yeniEkran === true) && !esitleSuruyor() && !gonderimSuruyor(); }
 
   var bekleyenSurum = '';
   /* Okunan yerin adı: adres + tanıtım açık mı (tanıtım ile masa aynı adrestedir). */
@@ -227,6 +228,6 @@
     var bas = Date.now(), birak = CM.olay && CM.olay.dinle ? CM.olay.dinle('acilis-bitti', function () { if (birak) birak(); if (!tamam && Date.now() - bas < 120000) koy(); }) : null;
   })();
   /* Yeni sürüm bekliyorsa ve güvenliyse hemen yeniler (true). Kabuk, kodu sonradan inen ekranı açarken çağırır: eski sayfaya yeni dosya karışmaz. */
-  function simdi() { return !!bekleyen && !!navigator.serviceWorker.controller && !izliyor() && !kilitAcik() && guvenli() && yenile(true); }
+  function simdi() { return !!bekleyen && !!navigator.serviceWorker.controller && !izliyor() && !kilitAcik() && guvenli(true) && yenile(true); }
   CM.otoGuncel = { denetle: denetle, simdi: simdi, bekliyor: function () { return !!bekleyen; }, _guvenli: guvenli, _uygunAn: uygunAn };
 })();

@@ -49,7 +49,7 @@
     metin.classList.add('nt-metin-alani');
     var ders = ui.secim({ secenekler: dersler, bosAd: 'Ders belirtmeden', secili: n ? (n.ders || '') : (suz.ders || '') });
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
-    var sablon = n ? null : ui.alan('Hızlı başlangıç', ui.cipDuzen(el('div', { class: 'cipler', role: 'group', 'aria-label': 'Not şablonları' }, SABLON.map(function (s) {
+    var sablon = n ? null : ui.alan('Hızlı başlangıç', (ui.cipDuzen || Object)(el('div', { class: 'cipler', role: 'group', 'aria-label': 'Not şablonları' }, SABLON.map(function (s) {
       return el('button', { type: 'button', class: 'cip', onclick: function () {
         if (metin.value.trim() && metin.value !== s.metin && !SABLON.some(function (x) { return x.metin === metin.value; })) { hata.textContent = 'Yazdığın metin silinmesin diye şablon uygulanmadı; önce metni boşalt.'; return; }
         hata.textContent = ''; baslik.value = s.baslik; metin.value = s.metin;
