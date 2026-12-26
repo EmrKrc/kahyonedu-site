@@ -463,7 +463,10 @@
     veri = null; onbellek = null; durum = 'bekliyor'; yukleme = null;
     var is = yukle(zorla);
     if (CM.ekran.aktif() === 'kadro') CM.ekran.yenile();
-    is.then(function () { if (ekranAcik()) CM.ekran.yenile(); });
+    is.then(function () {
+      if (ekranAcik()) CM.ekran.yenile();
+      if (zorla && CM.ekran.aktif() === 'kadro') ui.bildir(kayitliKopya || durum === 'hata' ? 'Liste güncellenemedi. İnternete bağlanınca yeniden dene.' : 'Liste güncellendi.');
+    });
   }
   function gecmisDonem(tercih) {
     if (!tercih || !/^\d{4}-\d{2}-\d{2}$/.test(tercih.bit || '')) return false;

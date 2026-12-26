@@ -300,7 +300,10 @@
     CM.ag.onayIste('ilan').then(function (e) {
       if (!e) return;
       veri = null; yukleme = null; yuklemeHata = false;
-      yukle(true).then(function () { if (CM.ekran.aktif() === 'ilan') CM.ekran.yenile(); });
+      yukle(true).then(function () {
+        if (CM.ekran.aktif() !== 'ilan') return;
+        CM.ekran.yenile(); ui.bildir(kayitliKopya || yuklemeHata ? 'Liste güncellenemedi. İnternete bağlanınca yeniden dene.' : 'Liste güncellendi.');
+      });
     });
   }
   if (CM.olay) CM.olay.dinle('ag', function () {
