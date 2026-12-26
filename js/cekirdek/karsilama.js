@@ -897,6 +897,7 @@
       SAYFALAR.forEach(function (x) {
         var d = el('button', { type: 'button', class: 'ks-nav-dugme' }, x[1]);
         d.addEventListener('click', function () { sayfaAc(x[0], true); });
+        d.addEventListener('focus', function () { var n = nav.getBoundingClientRect(), r = d.getBoundingClientRect(); if (r.right > n.right - 8) nav.scrollLeft += r.right - n.right + 8; else if (r.left < n.left + 8) nav.scrollLeft -= n.left + 8 - r.left; });   // klavyeyle gelinen sekme kenarda yarım kalmaz
         navDugme[x[0]] = d; if (x[0] !== 'ana' && x[0] !== 'yetiskin') nav.appendChild(d);   // ana sayfaya soldaki logo, çalışan adaya Öğrenci sayfasının sonu götürür
       });
       var atlaD = el('button', { type: 'button', class: 'atla ks-atla' }, 'İçeriğe geç');   // klavyede ilk durak; öbür sayfalardaki bağlantının aynısı
