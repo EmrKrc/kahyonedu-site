@@ -58,6 +58,7 @@ body.veli:not([data-rm-ekran="cocugum"]):not(.vl-okuyor[data-rm-ekran="bugun"]) 
 }
 @media (min-width:768px){.vl-zor{padding-left:24px;padding-right:24px}}
 @media (min-width:1024px){.vl-zor{padding-left:32px;padding-right:32px;padding-bottom:28px}}
+@media (min-width:1024px){.vl-zor{margin-top:-28px}}      /* üstündeki iki açılır satırla aynı aralık (20px) */
 /* Tablet (1365'e kadar): özet tam genişlikte, içindeki kartlar ikili; yan sütun altta. Dar yan sütun sayfa boyunca boş alan bırakıyordu. */
 @media (min-width:768px) and (max-width:1365px){.izgara.iki.vl-ana{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:1366px){.izgara.iki.vl-ana{grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr)}}
@@ -67,7 +68,7 @@ body.veli:not([data-rm-ekran="cocugum"]):not(.vl-okuyor[data-rm-ekran="bugun"]) 
 /* 22.12 · ilk ekranda yalnız “Son özet” kartı ve “Özet ekle”; gerisi tek “Daha” başlığı altında (içi: .izgara.iki.vl-ana, geniş ekranda iki sütun).
    Boş sayfa: tek iş (özeti aç) ve “Başka seçenekler”. */
 .vl-daha{scroll-margin-top:calc(var(--ust-boy) + var(--ustg) + 12px)}
-.vl-daha > summary{min-height:56px;font-size:1.0625rem}
+.vl-daha > summary,.vl-onceki > summary,.vl-zor > details > summary{min-height:56px;font-size:1.0625rem}
 .vl-son-hafta{font-weight:500;color:var(--yazi2)}
 .vl-son-istek,.vl-son-durum{font-size:1.0625rem;line-height:1.45;overflow-wrap:anywhere}
 .vl-tasindi{margin:0;padding:10px 14px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2);color:var(--yazi)}

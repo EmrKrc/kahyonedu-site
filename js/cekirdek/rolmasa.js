@@ -163,7 +163,7 @@
 
     /* ---------- odak izi: yeniden çizimde basılan düğmenin yenisine döner ---------- */
     function imza(x) { return x.id ? '#' + x.id : x.tagName + '|' + (x.getAttribute('href') || '') + '|' + String(x.getAttribute('aria-label') || x.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80); }
-    function odaklar() { return [].filter.call(kap.querySelectorAll(ODAK_SEC), function (x) { return !x.disabled && x.type !== 'hidden' && x.getClientRects().length > 0; }); }
+    function odaklar() { return [].filter.call(kap.querySelectorAll(ODAK_SEC), function (x) { return !x.disabled && x.type !== 'hidden' && (x.checkVisibility ? x.checkVisibility() : x.getClientRects().length > 0); }); }
     function izAl() {
       var a = D.activeElement, L, i, say = {}, I;
       if (!a || a === D.body || !kap.contains(a)) return null;

@@ -375,8 +375,10 @@
      İz, odak ekrana her girdiğinde ve düğmeye her basıldığında alınır (odakIzle). Ekran içeriği değişince tek yerde bakılır (oturt). */
   var korunanKonum = 0, sonIz = null, sonBasis = 0, istek = null, oturtBekliyor = false;
   var ODAK_SEC = 'a[href], button, input, select, textarea, summary, [tabindex]';
+  /* Görünür mü? checkVisibility yalnız stile bakar; yer ölçtürmez. (getClientRects her dokunuşta bütün düğmeleri yeniden yerleştiriyordu: uzun listede takılma, 26.12.) */
+  function gorunurMu(x) { return x.checkVisibility ? x.checkVisibility() : x.getClientRects().length > 0; }
   function odakListe() {
-    return [].filter.call(kap ? kap.querySelectorAll(ODAK_SEC) : [], function (x) { return !x.disabled && x.type !== 'hidden' && x.getClientRects().length > 0; });
+    return [].filter.call(kap ? kap.querySelectorAll(ODAK_SEC) : [], function (x) { return !x.disabled && x.type !== 'hidden' && gorunurMu(x); });
   }
   function kayitKimlik(x) { var k = x.closest ? x.closest('[data-id]') : null; return k && kap.contains(k) ? k.getAttribute('data-id') : null; }
   function odakImza(x) {
