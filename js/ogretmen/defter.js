@@ -98,7 +98,7 @@
         if (ilk === undefined) { var bu = KY.blokla(KY.gunDersleri(PR, g0)).filter(function (b) { return !KY.yazilan(D, b, g0); })[0]; if (bu) G.forEach(function (x, i) { if (ilk === undefined && KY.ayniGrup(x, bu.ders)) ilk = i; }); }
         if (ilk === undefined && G.length) ilk = 0;
         secG.value = ilk === undefined ? '' : String(ilk);
-        yeni = ui.girdi({ en: KY.BOY.etiket, yer: B.ozelMi() ? 'ör. Salı 17.00 öğrencisi' : 'ör. 11-A', autocomplete: 'off' }); yeniDers = P.dersGirdi('');
+        yeni = ui.girdi({ en: KY.BOY.etiket, yer: B.ozelMi() ? 'ör. Salı 17.00' : 'ör. 11-A', autocomplete: 'off' }); yeniDers = P.dersGirdi('');
         yeniKap = el('div', { class: 'prg-saatler' }, ui.alan(B.ozelMi() ? 'Kısa ad' : 'Sınıfın kısa adı', yeni), ui.alan('Ders (isteğe bağlı)', yeniDers.girdi), yeniDers.oneri);
         yeniKap.hidden = secG.value !== '';
         secG.addEventListener('change', function () { yeniKap.hidden = secG.value !== ''; konuKur(); });

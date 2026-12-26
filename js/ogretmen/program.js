@@ -55,7 +55,7 @@
       });
       if (x && x.sinif) { deger = x.sinif + (x.ogr ? '/' + x.ogr : ''); if (!S.some(function (y) { return y.d === deger; })) { var sx = B.sinifBul(x.sinif); if (sx) S.push({ d: deger, ad: ad(x), etiket: x.etiket, sinif: x.sinif, ogr: x.ogr }); else deger = ''; } }
       else if (!x && S.length) deger = S[0].d;
-      kisa = ui.girdi({ en: KY.BOY.etiket, deger: x && !deger ? x.etiket : '', yer: ozel ? 'ör. Salı 17.00 öğrencisi' : 'ör. 11-A', autocomplete: 'off' });
+      kisa = ui.girdi({ en: KY.BOY.etiket, deger: x && !deger ? x.etiket : '', yer: ozel ? 'ör. Salı 17.00' : 'ör. 11-A', autocomplete: 'off' });
       kisaAlan = ui.alan(ozel ? 'Kısa ad' : 'Sınıfın kısa adı', kisa, { ipucu: ozel ? 'Sizin tanıyacağınız kısa bir ad yeter. ' + B.NOT : 'Okul adı gerekmez.' });
       if (S.length) {
         sec = ui.secim({ secenekler: S.map(function (y) { return [y.d, y.ad]; }).concat([['', ozel ? 'Listede yok, kısa ad yazayım' : 'Listede yok, adını yazayım']]), secili: deger });
@@ -78,7 +78,7 @@
       return L.slice(0, 20);
     }
     function dersGirdi(deger) {
-      var id = ui.kimlik('drs'), g = ui.girdi({ en: KY.BOY.ders, deger: deger || '', yer: 'ör. Matematik', autocomplete: 'off', list: id });
+      var id = ui.kimlik('drs'), g = ui.girdi({ en: KY.BOY.ders, deger: deger || '', yer: 'ör. Fizik', autocomplete: 'off', list: id });
       return { girdi: g, oneri: el('datalist', { id: id }, dersOnerileri().map(function (d) { return el('option', { value: d }); })) };
     }
 

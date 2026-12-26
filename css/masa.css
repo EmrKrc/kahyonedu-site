@@ -177,6 +177,11 @@ body.rehberde .kabuk{display:none}
 .daha-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
 /* tablette bütün gruplar beşli sıra: kutular aynı boy, 5 ve 13 kutuluk grupta biri yalnız kalmaz */
 @media (min-width:700px) and (max-width:1199.98px){.daha-izgara{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* iki sütunlu telefonda paylaşım kutusu tam en; sonda tek kalan kutu satırı doldurur */
+@media (min-width:340px) and (max-width:499.98px){
+  .daha-izgara > [data-sabit="paylas"]{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr);align-items:center;align-content:center;gap:14px;min-height:76px}
+  .daha-izgara:has(> [data-sabit="paylas"]) > :last-child:nth-child(even):not([data-sabit="paylas"]),.daha-izgara:not(:has(> [data-sabit="paylas"])) > :last-child:nth-child(odd){grid-column:1/-1}
+}
 button.daha-oge{font:inherit;font-weight:600;text-align:left;cursor:pointer;width:100%}
 .daha-oge{display:grid;gap:10px;justify-items:start;align-content:start;padding:16px;min-height:104px;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:var(--r);color:var(--yazi);text-decoration:none;font-weight:600}
 .daha-simge{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--vurgu-zemin);color:var(--vurgu-yazi)}

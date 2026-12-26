@@ -276,6 +276,7 @@
          En çok açılan ekran üste kısa yol olarak gelir; "Tüm ekranlar"daki yerinden OYNAMAZ. Sınavla ilgisi olmayan kutu "Tüm ekranlar"ın en altında, kapalı durur.
          Hiçbir kutu silinmez. Açılış sayıları ve arama yalnız bu cihazda durur (hızlı ayar dahaSay; yedeğe ve eşitlemeye girmez). */
       var sab = sabitler(), ust = L.filter(function (e) { return TEMEL.indexOf(e.kod) >= 0 || sab.indexOf(e.kod) >= 0; }), kalan = L.filter(function (e) { return ust.indexOf(e) < 0; });
+      ust = ust.filter(function (e) { return TEMEL.indexOf(e.kod) >= 0; }).concat(ust.filter(function (e) { return TEMEL.indexOf(e.kod) < 0; }));      // “Sabitle”si olmayan temel ekranlar yan yana
       var say = dahaSay(), cok = kalan.filter(function (e) { return !sayilmaz(e.kod) && say[e.kod] >= COK_ESIK; }).sort(function (a, b) { return say[b.kod] - say[a.kod]; }).slice(0, 4);
       var paylasVar = !!ekranlar.paylas && !ekranlar.paylas.gizli;
       var ara = ui.girdi({ tur: 'search', yer: 'Ekran ara', 'aria-label': 'Ekran ara', autocomplete: 'off', deger: dahaAra }), govde = el('div', { class: 'daha-govde' });
