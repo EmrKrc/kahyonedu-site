@@ -146,7 +146,7 @@
 
     /* oynatma listesi */
     var lAdres = ui.girdi({ tur: 'url', en: 500, deger: v && listeMi(v) ? v.adres : '', yer: 'youtube.com/playlist?list=…', inputmode: 'url', autocomplete: 'off' });
-    var lAd = ui.girdi({ en: 80, deger: v && listeMi(v) ? v.baslik : '', yer: 'ör. ' + S.ornekDers() + ' · kanal ya da hoca adı' });
+    var lAd = ui.girdi({ en: 80, deger: v && listeMi(v) ? v.baslik : '', yer: 'ör. ' + S.ornekDers() + ' · hoca adı' });
     var lSay = ui.girdi({ tur: 'number', inputmode: 'numeric', min: 1, max: 2000, deger: v && v.videoSay ? v.videoSay : '', yer: 'ör. 100' });
     var lIzl = ui.sayiAlani({ deger: v && listeMi(v) ? (v.izlenenSay || 0) : 0, min: 0, max: 2000, adim: 1, etiket: 'İzlediğin video', birim: 'video' });
 

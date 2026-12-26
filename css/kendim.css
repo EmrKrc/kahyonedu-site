@@ -53,12 +53,14 @@
 /* ---------- başlık seçimi ---------- */
 .kn-karolar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,138px),1fr));gap:10px}
 .kn-karolar.az{grid-template-columns:repeat(3,minmax(0,1fr))}
-.kn-karo{display:grid;justify-items:center;align-content:center;gap:8px;min-height:104px;padding:12px 8px;border:1px solid var(--kenar);border-radius:var(--r2);background:var(--yuzey);color:var(--yazi);text-align:center;transition:transform .12s ease,border-color .15s ease,background-color .15s ease}
+/* genişte beşli sıra; sonda tek kutu kalacaksa (6, 11, 16) dörtlü */
+@media (min-width:760px){.kn-karolar:not(.az){grid-template-columns:repeat(5,minmax(0,1fr))}.kn-karolar:not(.az):has(> :last-child:nth-child(5n+1)){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kn-karo{display:grid;justify-items:center;align-content:start;gap:8px;min-height:104px;padding:14px 8px 12px;border:1px solid var(--kenar);border-radius:var(--r2);background:var(--yuzey);color:var(--yazi);text-align:center;transition:transform .12s ease,border-color .15s ease,background-color .15s ease}
 .kn-karo:hover{border-color:var(--vurgu);background:var(--yuzey2)}
 .kn-karo:active{transform:scale(.98)}
 .kn-karo-simge{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--vurgu-zemin);color:var(--vurgu-yazi)}
 .kn-karo-ad{font-weight:600;line-height:1.3;font-size:.9375rem;hyphens:manual}
-@media (max-width:360px){.kn-karolar{grid-template-columns:repeat(2,minmax(0,1fr))}.kn-karolar.az{grid-template-columns:minmax(0,1fr)}.kn-karolar.az .kn-karo{grid-template-columns:auto 1fr;justify-items:start;align-items:center;min-height:60px;text-align:left}}
+@media (max-width:360px){.kn-karolar{grid-template-columns:repeat(2,minmax(0,1fr))}.kn-karolar.az{grid-template-columns:minmax(0,1fr)}.kn-karolar.az .kn-karo{grid-template-columns:auto 1fr;justify-items:start;align-items:center;align-content:center;min-height:60px;text-align:left}}
 .kn-soru{font-size:1.0625rem;line-height:1.45}
 .kn-gunler .cip{min-width:48px;font-weight:700}
 
