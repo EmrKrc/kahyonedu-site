@@ -189,7 +189,7 @@
   function ciz(kap) {
     var k = kayit();
     var sol = el('div', { class: 'dp-kol' }, dosyaKarti(k)), sag = el('div', { class: 'dp-kol' }, CM.acilir.kart(gunKarti(k), { ekran: 'dersprogrami', kod: 'gunler', ilk: true, ozet: gunOzet(k) }));
-    sol.appendChild(ui.kart('Nerede durur?', ui.bilgi(ui.neden('Yalnız senin cihazlarında durur; biz göremeyiz.', 'Cihazların bağlıysa fotoğraf ya da PDF ve günlere yazdıkların kilitli taşınır. Büyük PDF\'in ilk sayfası resme çevrilip taşınır.'))));
+    sag.appendChild(ui.kart('Nerede durur?', ui.bilgi(ui.neden('Yalnız senin cihazlarında durur; biz göremeyiz.', 'Cihazların bağlıysa fotoğraf ya da PDF ve günlere yazdıkların kilitli taşınır. Büyük PDF\'in ilk sayfası resme çevrilip taşınır.'))));
     kap.appendChild(el('div', { class: 'izgara iki dp' }, sol, sag));
   }
 

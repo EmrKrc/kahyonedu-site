@@ -38,6 +38,8 @@ body.rolmasa .alt-oge{padding-left:0;padding-right:0}
 }
 /* iki sütunlu telefonda tek kalan son kutu satırı doldurur */
 @media (min-width:340px) and (max-width:499.98px){body.rolmasa .daha-izgara > :last-child:nth-child(odd){grid-column:1/-1}}
+/* veli ve öğretmen menüsü tablette: 5 ve 6 kutuluk gruplarda biri yalnız kalmaz */
+@media (min-width:700px) and (max-width:1199.98px){body.rolmasa .daha-izgara{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media print{.rm-alt{display:none!important}}
 .rm-surum{white-space:nowrap}
 @media (min-width:1024px){.rm-proje{display:none}}      /* bilgisayarda aynı söz yan menünün altında yazar */

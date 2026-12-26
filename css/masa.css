@@ -178,7 +178,7 @@ body.rehberde .kabuk{display:none}
 /* tablette bütün gruplar beşli sıra: kutular aynı boy, 5 ve 13 kutuluk grupta biri yalnız kalmaz */
 @media (min-width:700px) and (max-width:1199.98px){.daha-izgara{grid-template-columns:repeat(5,minmax(0,1fr))}}
 button.daha-oge{font:inherit;font-weight:600;text-align:left;cursor:pointer;width:100%}
-.daha-oge{display:grid;gap:10px;justify-items:start;padding:16px;min-height:104px;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:var(--r);color:var(--yazi);text-decoration:none;font-weight:600}
+.daha-oge{display:grid;gap:10px;justify-items:start;align-content:start;padding:16px;min-height:104px;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:var(--r);color:var(--yazi);text-decoration:none;font-weight:600}
 .daha-simge{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--vurgu-zemin);color:var(--vurgu-yazi)}
 
 @media (min-width:768px){
@@ -1289,7 +1289,7 @@ dialog.pencere.kur-ustu::backdrop{background:rgba(10,14,20,.3)}
 .dp-kucuk{display:block;width:100%;padding:0;border:1px solid var(--kenar,rgba(255,255,255,.18));border-radius:14px;overflow:hidden;background:#fff;cursor:zoom-in}
 .dp-kucuk img{display:block;width:100%;max-height:360px;object-fit:contain;background:#fff}
 .dp-gunler{display:grid;gap:12px;margin:12px 0}
-.dp-gun{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:12px}
+.dp-gun{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:12px}
 .dp-gun label{font-weight:600}
 @media (max-width:520px){.dp-gun{grid-template-columns:1fr;gap:6px}}
 .dp-resim-kap{max-height:72vh;overflow:auto;border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
