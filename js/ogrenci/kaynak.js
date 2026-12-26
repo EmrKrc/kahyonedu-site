@@ -269,7 +269,7 @@
     var son = liste().slice(-1)[0];   // son eklenen kitap: ders, birim ve toplam hazır gelir
     k = k || { ad: '', ders: son && son.ders || '', birim: son && son.birim === 'sayfa' ? 'sayfa' : 'test', toplam: son ? son.toplam : 40, elle: 0 };
     if (yeni && on) { k.ad = on.ad || ''; if (on.ders) k.ders = on.ders; if (on.birim) k.birim = on.birim === 'sayfa' ? 'sayfa' : 'test'; }
-    var ad = ui.girdi({ deger: k.ad || '', en: 60, yer: 'Örnek: ' + S.ornekDers() + ' soru bankası', autocomplete: 'off', 'aria-label': 'Kaynağın adı' });
+    var ad = ui.girdi({ deger: k.ad || '', en: 60, yer: 'ör. ' + S.ornekDers() + ' kitabı', autocomplete: 'off', 'aria-label': 'Kaynağın adı' });
     var dersler = S.dersler().map(function (d) { return { deger: d.kod, ad: d.ad }; });
     if (k.ders && !dersler.some(function (d) { return d.deger === k.ders; })) dersler.push({ deger: k.ders, ad: dersAd(k.ders) });
     var ders = ui.secim({ secenekler: dersler, bosAd: 'Ders belirtmeden', secili: k.ders || '', etiket: 'Hangi ders' });

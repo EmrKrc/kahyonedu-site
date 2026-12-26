@@ -380,6 +380,7 @@
     var hazir = el('div', { class: 'cipler', role: 'group', 'aria-label': 'Hazır adlar' }, ['Okul sınavı', 'Deneme günü', 'Kurs denemesi', 'Sözlü / mülakat'].map(function (x) {
       return el('button', { type: 'button', class: 'cip', onclick: function () { ad.value = x; tarih.focus(); } }, x);
     }));
+    ui.cipDuzen(hazir);
     function kaydet() {
       var a = ad.value.trim();
       if (!a) { hata.textContent = 'Kısa bir ad yaz.'; ad.focus(); return false; }

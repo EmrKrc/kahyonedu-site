@@ -207,6 +207,7 @@
         halKaydet(iso, h, null).then(function () { sonra('.gd-hal-not'); });
       } }, HAL[h]);
     }));
+    ui.cipDuzen(cipler);
     var kok = el('div', { class: 'yigin' }, cipler);
     if (k) {
       var not = el('input', { type: 'text', class: 'girdi gd-hal-not', maxlength: 140, value: k.not || '', placeholder: 'Kısa not', 'aria-label': 'Bugün için tek satır not' });

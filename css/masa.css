@@ -285,6 +285,8 @@ textarea.girdi{min-height:104px;resize:vertical;line-height:1.5}
 .cipler{display:flex;flex-wrap:wrap;gap:8px}
 .cipler.hazir{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:6px;max-width:440px}      /* hazır süreler: beşi de tek sıra */
 .cipler.hazir .cip{min-width:0;padding-inline:2px}
+.cipler.cip-tek{flex-wrap:nowrap;gap:6px}.cipler.cip-tek .cip{flex:1 0 auto;padding-inline:5px;white-space:nowrap}      /* cipDuzen: sonuncusu alt satırda yalnız kalmasın */
+.cipler.cip-es{display:grid;grid-template-columns:repeat(var(--cn,2),minmax(0,1fr))}.cipler.cip-es .cip{min-width:0;padding-inline:6px;border-radius:22px;line-height:1.25}
 .cipler.yedi{display:grid;grid-template-columns:repeat(auto-fit,minmax(36px,1fr));gap:4px;max-width:388px}
 .cipler.yedi .cip{min-width:0;padding:8px 0;border-radius:12px}
 .cip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:8px 13px;border-radius:999px;border:1px solid var(--kenar);background:var(--yuzey);color:var(--yazi);font-weight:600;font-size:.9375rem}
@@ -1510,6 +1512,7 @@ html[data-ornek]{scroll-padding-top:calc(var(--ust-boy) + var(--ornek-boy,0px) +
 @media (min-width:1024px){html[data-ornek] .ust{top:0}html[data-ornek] .yan{top:var(--ornek-boy,0px);height:calc(100vh - var(--ornek-boy,0px));height:calc(100dvh - var(--ornek-boy,0px))}}
 .ornek-dugmeler .dugme{gap:.28em}
 @media (max-width:599.98px){.ornek-soz{display:none}}
+@media (max-width:389.98px){.ornek-dugmeler .dugme{padding-inline:12px}}      /* küçük telefonda üç düğme tek sıra */
 /* Yatay telefon: üst başlık bu boyda sayfayla kayar (yapışık değil); şeridin boyu kadar aşağı itilirse içeriğin üstüne biner. Şerit de yapışmaz: 390 px yükseklikte içeriğe yer kalsın. */
 @media (max-width:1023.98px) and (max-height:520px) and (orientation:landscape){html[data-ornek] .ust{top:0}html[data-ornek]{scroll-padding-top:calc(var(--ust-boy) + var(--ustg) + 12px)}.ornek-serit{position:static}}
 @media print{.ornek-serit{display:none!important}}

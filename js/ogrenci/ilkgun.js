@@ -61,7 +61,7 @@
     }
     function grup(baslik, ogeler, not) {
       if (!ogeler.length) return null;
-      return el('div', { class: 'ig-alan-grup', role: 'group', 'aria-label': baslik }, el('b', { class: 'ig-alan-baslik' }, baslik), not ? el('small', { class: 'ikincil' }, not) : null, el('div', { class: 'cipler' }, ogeler));
+      return el('div', { class: 'ig-alan-grup', role: 'group', 'aria-label': baslik }, el('b', { class: 'ig-alan-baslik' }, baslik), not ? el('small', { class: 'ikincil' }, not) : null, ui.cipDuzen(el('div', { class: 'cipler' }, ogeler)));
     }
     function ciz() {
       var q = kat(ara.value), su = agsDurum(t), parca = [];

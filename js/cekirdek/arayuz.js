@@ -432,6 +432,27 @@
     alan.izle(function (v) { sureler.forEach(function (m, i) { kok.children[i].setAttribute('aria-pressed', v === m ? 'true' : 'false'); }); });
     return kok;
   }
+  /* cipDuzen(.cipler): az seçenekli sırada sonuncusu alt satıra tek başına düşmez. Önce araları sıkışıp tek sıra olur; sığmazsa eşit kutulu iki sıraya bölünür. */
+  function cipDuzen(kok) {
+    if (!window.ResizeObserver || !window.requestAnimationFrame) return kok;
+    var en = -1, n = -1, sirada = false;
+    function duzelt() {
+      sirada = false;
+      var C = [].filter.call(kok.children, function (c) { return c.offsetWidth > 0; }), w = kok.clientWidth;
+      if (w === en && C.length === n) return;
+      en = w; n = C.length;
+      kok.classList.remove('cip-tek', 'cip-es'); kok.style.removeProperty('--cn');
+      if (!w || n < 3 || n > 8) return;
+      if (C[n - 1].offsetTop === C[n - 2].offsetTop) return;                       // sonuncusu yalnız değil
+      kok.classList.add('cip-tek');
+      if (kok.scrollWidth <= w + 1) return;
+      kok.classList.remove('cip-tek');
+      kok.style.setProperty('--cn', String(n === 3 ? 3 : Math.ceil(n / 2))); kok.classList.add('cip-es');      // üç seçenek: yan yana, uzun ad iki satır
+      if (C.some(function (c) { return c.scrollWidth > c.clientWidth + 1; })) { kok.classList.remove('cip-es'); kok.style.removeProperty('--cn'); }
+    }
+    new ResizeObserver(function () { if (!sirada) { sirada = true; window.requestAnimationFrame(duzelt); } }).observe(kok);
+    return kok;
+  }
   /* cipSecim({secenekler:[{deger, ad}], secili, coklu, degisti, etiket}) → .cipler; .al() değer (çokluysa dizi), .koy(v) */
   function cipSecim(s) {
     var secili = s.coklu ? (s.secili || []).slice() : s.secili;
@@ -457,7 +478,7 @@
     ciz();
     kok.al = function () { return s.coklu ? secili.slice() : secili; };
     kok.koy = function (v) { secili = s.coklu ? (v || []).slice() : v; ciz(); };
-    return kok;
+    return yedi ? kok : cipDuzen(kok);
   }
   /* renkSecim({secili, degisti}) → .renk-sec: renk seçenekleri (CM.renk.LISTE), her biri küçük canlı örnekle (css/renk.css · .renk-ornek kendi renklerini taşır).
      Seçili olan yalnız renkle değil, kalın çerçeve + onay işaretiyle belli olur (ekran okuyucuya aria-pressed). Tablo yoksa (eski sayfa) null döner. */
@@ -937,7 +958,7 @@
     el: el, svgEl: svgEl, bosalt: bosalt, simge: simge, SIMGE: SIMGE, kimlik: kimlikUret, geriAdim: geriAdim,
     tarih: tarih, sayi: sayi,
     pencere: pencere, pencereKaydi: pencereKaydi, pencereAcik: pencereAcik, pencereSonrasi: pencereSonrasi, onayla: onayla, bildir: bildir,
-    alan: alan, girdi: girdi, metinAlani: metinAlani, secim: secim, sayiAlani: sayiAlani, hazirSure: hazirSure, cipSecim: cipSecim, renkSecim: renkSecim, dyb: dyb, anahtar: anahtar,
+    alan: alan, girdi: girdi, metinAlani: metinAlani, secim: secim, sayiAlani: sayiAlani, hazirSure: hazirSure, cipSecim: cipSecim, cipDuzen: cipDuzen, renkSecim: renkSecim, dyb: dyb, anahtar: anahtar,
     sekmeler: sekmeler, akordeon: akordeon, tablo: tablo, cubuk: cubuk, rozet: rozet, etiket: etiket,
     kart: kart, satir: satir, bos: bos, bilgi: bilgi, dugme: dugme, kutu: kutu, baslik: baslik, liste: liste, yardim: yardim, sutunlu: sutunlu, davet: davet, neden: neden,
     cubukGrafik: cubukGrafik, cizgiGrafik: cizgiGrafik, halka: halka,

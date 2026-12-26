@@ -351,7 +351,7 @@
       }
       a.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); kaydet(); } });
       return O.kart('Tarih ekle', 'vurgu', ui.baslik('arti', F0.id ? 'Tarihi düzelt' : 'Tarih ekle'), ui.alan('Tarih', t), ui.alan('Ne var?', a, { ipucu: O.AD_NOT }),
-        el('div', { class: 'cipler', role: 'group', 'aria-label': 'Hazır adlar' }, ORNEKLER.map(function (m) { return el('button', { type: 'button', class: 'cip', onclick: function () { a.value = m; F0.ad = m; a.focus(); } }, m); })), hata,
+        ui.cipDuzen(el('div', { class: 'cipler', role: 'group', 'aria-label': 'Hazır adlar' }, ORNEKLER.map(function (m) { return el('button', { type: 'button', class: 'cip', onclick: function () { a.value = m; F0.ad = m; a.focus(); } }, m); }))), hata,
         O.dugmeler(ui.dugme('Kaydet', { tur: 'ana', simge: 'tik', tikla: kaydet }), ui.dugme('Vazgeç', { tur: 'sade', tikla: function () { hal.tAcik = null; Z.yenile('[data-kn="tarih-ekle"]'); } }),
           F0.id ? ui.dugme('Sil', { tur: 'sade', simge: 'cop', etiket: 'Bu tarihi sil', tikla: function () { hal.tAcik = null; tarihSil({ id: F0.id }); } }) : null));
     }

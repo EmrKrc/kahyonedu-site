@@ -49,14 +49,14 @@
     metin.classList.add('nt-metin-alani');
     var ders = ui.secim({ secenekler: dersler, bosAd: 'Ders belirtmeden', secili: n ? (n.ders || '') : (suz.ders || '') });
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
-    var sablon = n ? null : ui.alan('Hızlı başlangıç', el('div', { class: 'cipler', role: 'group', 'aria-label': 'Not şablonları' }, SABLON.map(function (s) {
+    var sablon = n ? null : ui.alan('Hızlı başlangıç', ui.cipDuzen(el('div', { class: 'cipler', role: 'group', 'aria-label': 'Not şablonları' }, SABLON.map(function (s) {
       return el('button', { type: 'button', class: 'cip', onclick: function () {
         if (metin.value.trim() && metin.value !== s.metin && !SABLON.some(function (x) { return x.metin === metin.value; })) { hata.textContent = 'Yazdığın metin silinmesin diye şablon uygulanmadı; önce metni boşalt.'; return; }
         hata.textContent = ''; baslik.value = s.baslik; metin.value = s.metin;
         (s.baslik ? baslik : metin).focus();
         if (s.baslik) { try { baslik.setSelectionRange(s.baslik.length, s.baslik.length); } catch (e) { /* yok say */ } }
       } }, s.ad);
-    })));
+    }))));
     function kaydet() {
       var b = baslik.value.trim(), m = metin.value.replace(/\s+$/, '');
       if (!b && !m.trim()) { hata.textContent = 'Not boş; bir şeyler yaz ya da vazgeç.'; metin.focus(); return false; }
