@@ -839,7 +839,6 @@ body.okuma-satir :where(h1,h2,h3){line-height:1.4}
 .sb-kayip h3{font-size:1rem;margin:0}
 .sb-adim{margin:0;padding-left:22px;display:grid;gap:8px}
 .sb-detay[open]{display:grid;gap:12px}
-.sb-detay summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 .sb-onizle{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:10px 12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey2);font:inherit;font-size:.875rem;line-height:1.5}
 .sb-pencere [role=status]{scroll-margin:12px}
 .sb-pencere .pencere-alt .dugme{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
@@ -945,10 +944,10 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
 
 /* ağ göstergesi: iki satır + "Ayrıntıları göster" */
 .ag-ayrinti{margin-top:8px}
-.ag-ayrinti > summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:650;color:var(--vurgu-yazi);list-style:none}
-.ag-ayrinti > summary::-webkit-details-marker{display:none}
-.ag-ayrinti > summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.ag-ayrinti[open] > summary::after{margin-top:4px;transform:rotate(-135deg)}
+.ag-ayrinti > summary,.sb-detay > summary,.pano-kurallar > summary,.kl-diger > summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:650;color:var(--vurgu-yazi);list-style:none}
+.ag-ayrinti > summary::-webkit-details-marker,.sb-detay > summary::-webkit-details-marker,.pano-kurallar > summary::-webkit-details-marker,.kl-diger > summary::-webkit-details-marker{display:none}
+.ag-ayrinti > summary::after,.sb-detay > summary::after,.pano-kurallar > summary::after,.kl-diger > summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ag-ayrinti[open] > summary::after,.sb-detay[open] > summary::after,.pano-kurallar[open] > summary::after,.kl-diger[open] > summary::after{margin-top:4px;transform:rotate(-135deg)}
 .ag-ayrinti ul{display:grid;gap:8px;margin:8px 0}
 .ag-ayrinti li{list-style:none}
 
@@ -1637,7 +1636,8 @@ dialog.pencere>.dk-kart{flex:1 1 auto;min-height:0;border:0;border-radius:0;marg
 .dk-adim{display:grid;gap:10px}
 .dk-adim-baslik{font-size:1.125rem;margin:0}
 .dk-bilgi:empty{display:none}
-.sb-acil a{display:inline-block;min-width:44px;min-height:44px;line-height:44px;text-align:center;font-weight:700;color:var(--vurgu-yazi)}
+.sb-acil a{position:relative;display:inline-block;min-height:44px;line-height:44px;font-weight:700;color:var(--vurgu-yazi)}
+.sb-acil a::before{content:"";position:absolute;inset:0 -10px}      /* dokunma alanı 44 px; noktadan önce boşluk kalmaz */
 .sb-zor .dugme,.sb-eski .dugme{min-height:44px}
 .dk-kisi-liste{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .dk-kisi{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;border:1px solid var(--cizgi);border-radius:12px;padding:8px 12px;background:var(--yuzey)}

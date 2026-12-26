@@ -87,6 +87,7 @@
         var x = grup(), L, s;
         ui.bosalt(konuYer);
         if (x) { L = konuListesi(x.sinif, x.ders, ne); if (L) konuYer.appendChild(L); }
+        konuYer.hidden = !konuYer.firstChild;      // konu listesi olmayan derste boş aralık kalmaz
         if (!k && x && (!ne.value || ne.value === ne._oneri)) {      // sıradaki konu biliniyorsa hazır gelir; değiştirmek serbesttir
           s = KY.siradaki(KY.gruptan(D, x).filter(function (y) { return y.g < g0 || (y.g === g0 && (!x.id || y.pid !== x.id)); })[0]);
           ne.value = ne._oneri = s ? KY.kirp(s.metin, KY.BOY.ne) : '';

@@ -51,7 +51,6 @@
 .pano-kapi p{margin:0}
 .pano-alt{display:grid;gap:8px;margin-top:8px;min-width:0}
 .pano-alt p{margin:0}
-.pano-kurallar summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 .pano-kurallar ul,.pano-kapi ul{margin:0;padding-left:20px;display:grid;gap:4px;list-style:disc}
 .pano-hak{display:inline-flex;align-items:center;min-height:44px;color:var(--vurgu-yazi);font-weight:600;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .pano-kip{margin:0}

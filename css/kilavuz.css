@@ -10,7 +10,6 @@
 .kl-is-ad{min-width:0;overflow-wrap:anywhere}
 .kl-is .ik{flex:none;color:var(--vurgu-yazi)}
 .kl-diger{border-top:1px solid var(--cizgi);padding-top:8px}
-.kl-diger > summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:650;color:var(--vurgu-yazi)}
 .kl-diger .kl-liste{margin-top:8px}
 .kl-adimlar{list-style:none;margin:0;padding:0;display:grid;gap:12px;min-width:0}
 .kl-kart > .dugme.sade{justify-self:start;margin-left:-12px;padding-left:12px;padding-right:12px}
