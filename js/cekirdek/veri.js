@@ -1389,9 +1389,19 @@
     }
     return o;
   }
-  /* Soru panosunun bu cihazdaki üç kaydı (cihaz kimliği, 18 yaş onayı, şikâyet ettiklerim): "Tüm verimi sil"de gider. Yedeğe, eşitlemeye, taşımaya zaten girmez. */
+  /* Soru panosunun bu cihazdaki kayıtları (cihaz kimliği, 18 yaş onayı, kuralları kabul, şikâyet ettiklerim, engellediklerim): "Tüm verimi sil"de gider. Yedeğe, eşitlemeye, taşımaya zaten girmez.
+     Engel varsa sunucudaki karşılığı da silinir; kimlik silinince bir daha silinemeyeceği için önce istek gider. En çok 4 saniye beklenir, ulaşılamazsa silme yine tamamlanır (sunucudaki kayıt en geç 365 günde gider). */
   function panoYerelSil() {
-    ['cm2_pano_cihaz', 'cm2_pano_yas', 'cm2_pano_sik'].forEach(function (k) { try { window.localStorage.removeItem(k); } catch (e) { /* yok say */ } });
+    var k = null, engel = false, son = Promise.resolve();
+    try { k = window.localStorage.getItem('cm2_pano_cihaz'); engel = !!window.localStorage.getItem('cm2_pano_engel'); } catch (e) { /* yok say */ }
+    if (k && engel && window.fetch) {
+      try {
+        var gitti = window.fetch('https://api.kahyonmasa.com.tr/v1/pano/engel-kaldir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cihaz: k }), credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }).then(function () { }, function () { });
+        son = Promise.race([gitti, new Promise(function (b) { setTimeout(b, 4000); })]);
+      } catch (e) { /* yok say */ }
+    }
+    ['cm2_pano_cihaz', 'cm2_pano_yas', 'cm2_pano_sik', 'cm2_pano_engel', 'cm2_pano_kural'].forEach(function (k) { try { window.localStorage.removeItem(k); } catch (e) { /* yok say */ } });
+    return son;
   }
   function eskiSil() {
     eskiBekler = null;
@@ -1772,7 +1782,7 @@
       V.degisiklikGunlugu = [];
       if (!aktifId || aktifId === TEMEL_ID) eskiSil();      // ilk demonun günleri ilk profilindir; başka profilde silmek onlara dokunmaz
       hizliOgrenciSil(HIZLI);
-      panoYerelSil();
+      var panoSil = panoYerelSil();
       if (aktifId) V.kisi.bioSil(aktifId);                  // "Tüm verimi sil": parmak izi / yüz kaydı da silinir (şifre ve profil adı kalır)
       if (aktifId) resimKaldir(aktifId);                    // profil resmi de silinir
       if (!kayitOku().liste.some(function (x) { return x.id !== (aktifId || TEMEL_ID); })) { try { window.localStorage.removeItem('cm2_cihaz_kimlik'); } catch (e) { /* yok say */ } }   // cihazlar listesindeki rastgele kimlik
@@ -1786,19 +1796,19 @@
         q.onsuccess = function () { tabanAl(IC); uzlas(IC, q.result); var kal = icBaskasinin(bellek[IC]) || undefined; bellegeKoy(IC, kal); y[IC] = goruntu(taban[IC], kal); if (kal) depo.put(kal, IC); else depo.delete(IC); };
         if (hep) hep.onsuccess = function () { (hep.result || []).forEach(function (k) { k = String(k); if (!onun(k) || k in y) return; tabanAl(k); uzlas(k, undefined); y[k] = undefined; depo.delete(k); }); };
       });
-      return Promise.all([sil, dsil, bekleyenSil]).then(function (r) { var t = r[0]; yayinla({ tur: 'yukle' }); haber('*', { sil: true }); return t; });
+      return Promise.all([sil, dsil, bekleyenSil, panoSil]).then(function (r) { var t = r[0]; yayinla({ tur: 'yukle' }); haber('*', { sil: true }); return t; });
     },
 
     hepsiniSil: function () {
       var adlar = Object.keys(bellek); adlar.forEach(function (k) { bellegeKoy(k, undefined); }); V.degisiklikGunlugu = [];
       if (!aktifId || aktifId === TEMEL_ID) eskiSil();
       try { window.localStorage.removeItem(HIZLI); } catch (e) { /* yok say */ }
-      panoYerelSil();
+      var panoSil = panoYerelSil();
       temaUygula();
       var is = !db ? Promise.resolve(true) : yaz(adlar.map(function (k) { return [k, undefined]; }), function (depo) { depo.clear(); });
       if (V.foto) V.foto.hepsiniSil();
       var dsil = dosyaDbSil(profilAdlari(aktifId).dosya);
-      return Promise.all([is, dsil]).then(function (r) { var t = r[0]; yayinla({ tur: 'sil' }); haber('*', { sil: true }); return t; });
+      return Promise.all([is, dsil, panoSil]).then(function (r) { var t = r[0]; yayinla({ tur: 'sil' }); haber('*', { sil: true }); return t; });
     },
 
     kimlik: function () {

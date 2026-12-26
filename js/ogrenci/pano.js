@@ -5,6 +5,9 @@
    Pano yalnız profilinde "18 yaşından küçük değilim" diyene açılır (CM.panoKapali, kabuk.js; LGS'de ve yaşını yeni değiştirende kapalı); 18 altı ya da belirsiz olana menüde/aramada/kılavuzda yoktur, adresle gelene "18 yaş üstü içindir" denir.
    18 yaş onayı bu cihazda (localStorage 'cm2_pano_yas', değer = onaylanan en küçük yaş); onaysız ne okunur ne yazılır. Sunucu yanıtında ek "yas" (18–25) gelirse o sınır uygulanır, yoksa 18.
    Görünen ad hep "Bir öğrenci".
+   Kuralları kabul (cm2_pano_kural) ve yaş onayı olmadan ne okunur ne yazılır.
+   "Engelle" (26.12): engellenen kişinin bütün yazıları yalnız bu cihazda gizlenir. Kimin yazdığını masa bilmez; sunucu yalnız gizlenecek gönderi numaralarını verir (cm2_pano_engel).
+   Engeli olmayan cihaz bunun için hiçbir istek atmaz.
    Kullanıcı metinleri yalnız textContent ile basılır (innerHTML yok). Soru ayrıntısı adreste: #/pano/<id>.
    Destek kartı (23.12, destekkart.js): Gönder'in ilk adımı cihazdaki denetimdir; eşleşme varsa kart yazma penceresinin üstüne çizilir, yazı formda kalır,
    durum satırı sunucunun gerçek yanıtına göre dolar. Sunucu "destek" nesnesi dönerse (yeni sunucu) kart onun kademesiyle çizilir; bugünkü sunucu dönmez.
@@ -16,7 +19,7 @@
   var API = 'https://api.kahyonmasa.com.tr/v1/pano';
   var KONULAR = [['kpss', 'KPSS'], ['yks', 'YKS'], ['ales', 'ALES'], ['dgs', 'DGS'], ['yds', 'YDS'], ['ags', 'AGS'], ['msu', 'MSÜ'], ['genel', 'Genel']];   // sunucu PANO_KONULAR ile aynı; LGS yok (eski lgs gönderileri sunucuda "genel"de görünür)
   var HAK_ADRES = 'merhaba@kahyonmasa.com.tr', MSG_KAPALI = 'Soru panosu şu an kapalı.', MSG_YAS = 'Soru panosu 18 yaş üstü içindir.';   // kapalılık nedeni yasMsg() ile yazılır; bu yalnız yaş onayı eksikse
-  var KIMLIK_AD = 'cm2_pano_cihaz', YAS_AD = 'cm2_pano_yas', SIK_AD = 'cm2_pano_sik';
+  var KIMLIK_AD = 'cm2_pano_cihaz', YAS_AD = 'cm2_pano_yas', SIK_AD = 'cm2_pano_sik', ENGEL_AD = 'cm2_pano_engel', KURAL_AD = 'cm2_pano_kural';
   var TAZE_MS = 60000, SIK_EN_COK = 300;
   var YAZMA = { baslik: [5, 80], metin: [3, 1000], yanit: [2, 600] };
   var MSG_AG = 'İnternet yok; pano internetle çalışır.', MSG_HATA = 'Pano şu an açılamadı. Biraz sonra yine dene.';
@@ -56,6 +59,7 @@
   var sikayetli = sikOku();
   function sikayetEdildi(a) { return sikayetli.indexOf(a) >= 0; }
   function sikayetKaydet(a) { if (sikayetli.indexOf(a) < 0) sikayetli.push(a); if (sikayetli.length > SIK_EN_COK) sikayetli = sikayetli.slice(-SIK_EN_COK); lsYaz(SIK_AD, JSON.stringify(sikayetli)); }
+  function kuralOnayli() { return lsOku(KURAL_AD) === '1'; }
   function profil() { return V.al('profil', null) || {}; }
   function yazamaz() { return !yasUygun(); }
 
@@ -104,7 +108,7 @@
     return el('a', { class: 'pano-hak', href: 'mailto:' + HAK_ADRES + '?subject=' + konu + '&body=' + govde }, 'Hak ihlali bildir');
   }
   function kuralListesi() {
-    return el('ul', el('li', 'Kişisel bilgi, telefon numarası ve bağlantı paylaşma.'), el('li', 'Küfür ve hakaret yok.'), el('li', 'Kopya ve soru satışı yok.'), el('li', 'Gönderiler kontrol edilebilir; kurallara uymayanlar kaldırılır.'));
+    return el('ul', el('li', 'Kişisel bilgi, telefon numarası ve bağlantı paylaşma.'), el('li', 'Küfür, hakaret, tehdit, taciz, nefret sözü ve cinsel içerik yok.'), el('li', 'Kopya ve soru satışı yok.'), el('li', 'Gönderiler kontrol edilebilir; kurallara uymayanlar kaldırılır, yazan cihaz bir süre yazamayabilir.'));
   }
   /* Her zaman duran satır: kural bir cümleyi kaçırsa da yardım yolu ekrandadır. */
   function zorSatir() {
@@ -115,6 +119,7 @@
     return el('div', { class: 'pano-alt' },
       zorSatir(),
       el('details', { class: 'pano-kurallar' }, el('summary', 'Pano kuralları'), kuralListesi()),
+      engelKaldir(),
       el('p', { class: 'ikincil' }, 'Bir gönderi hakkını ihlal ediyorsa: ', hakBaglanti(gonderiNo)));
   }
 
@@ -154,6 +159,72 @@
   var taslak = CM.sorun && CM.sorun.bellek ? CM.sorun.bellek() : null;      // {anahtar, konu, baslik, metin, sure}; her yazının yeri ayrıdır (soru, yanit:<soru>)
 
   function kartTek(simge, metin, eylem) { return ui.kart(null, ui.davet({ simge: simge, metin: metin, eylem: eylem })); }
+
+  /* ---------- engelleme ---------- */
+  function engelOku() {
+    var o = null, s = {}, y = {}; try { o = JSON.parse(lsOku(ENGEL_AD) || 'null'); } catch (e) { o = null; }
+    if (!o || !(o.sayi > 0)) return { sayi: 0, sorular: s, yanitlar: y };
+    (Array.isArray(o.sorular) ? o.sorular : []).forEach(function (x) { s[String(x)] = true; });
+    Object.keys(o.yanitlar || {}).forEach(function (k) { if (Array.isArray(o.yanitlar[k])) y[k] = o.yanitlar[k].map(String); });
+    return { sayi: Math.floor(o.sayi), sorular: s, yanitlar: y };
+  }
+  function engelYaz(j) {
+    if (!j || !sayiMi(j.sayi) || !Array.isArray(j.sorular)) return;
+    engelZaman = Date.now();
+    if (j.sayi > 0) lsYaz(ENGEL_AD, JSON.stringify({ sayi: j.sayi, sorular: j.sorular, yanitlar: j.yanitlar || {} })); else lsSil(ENGEL_AD);
+  }
+  /* Engellenen kişi sonradan yazmış olabilir: pano okunurken gizlenecekler de sorulur. En çok 4 saniye beklenir; gelmezse son bilinen liste geçerlidir. */
+  var engelZaman = 0;
+  function engelTazele() {
+    var k = lsOku(KIMLIK_AD);
+    if (!engelOku().sayi || !k || Date.now() - engelZaman < TAZE_MS) return Promise.resolve();
+    var iste = istek('/engelli', { cihaz: k }).then(function (r) { if (r.durum === 200 && engelOku().sayi) engelYaz(r.j); });
+    return Promise.race([iste, new Promise(function (b) { setTimeout(b, 4000); })]);
+  }
+  function istekSuz(yol) { return Promise.all([istek(yol), engelTazele()]).then(function (x) { return x[0]; }); }
+  function yanitSay(s, E) { return Math.max(0, (+s.yanit_say || 0) - (E.yanitlar[s.id] || []).length); }
+
+  function engelDugmesi(anahtar, gonderiId, oldu) {
+    var b = ui.dugme('Engelle', { sinif: 'kucuk', tur: 'sade', tikla: function () {
+      ui.onayla({ baslik: 'Bu kişi engellensin mi?', metin: 'Yazdıklarını artık görmezsin, ona haber gitmez. Bu yazıya ekibimiz de bakar.', evet: 'Engelle', hayir: 'Vazgeç' }).then(function (ok) {
+        if (!ok) return;
+        var k = cihazKimlik();
+        if (!k) { ui.bildir('Engellenemedi. Biraz sonra yine dene.'); return; }
+        b.disabled = true;
+        istek('/engelle', { cihaz: k, id: gonderiId }).then(function (r) {
+          b.disabled = false;
+          var j = r.j || {};
+          if (r.ag) { ui.bildir('Engellenemedi. ' + agMsg()); return; }
+          if (r.durum === 403 && kapaliMi(r)) { sonKapali = true; if (CM.ekran.aktif() === 'pano') CM.ekran.yenile(); return; }
+          if (r.durum === 200 && j.durum === 'tamam') {
+            engelYaz(j); sikayetKaydet(anahtar);
+            ui.bildir(j.kisi === false ? 'Bu yazı gizlendi. Kişinin kendisi engellenemedi; öteki yazılarını görebilirsin.' : 'Kişi engellendi. Yazdıklarını artık görmeyeceksin.');
+            oldu(); return;
+          }
+          ui.bildir(j.hata === 'kendin' ? 'Bu yazı senin; kendini engelleyemezsin.' : j.hata === 'dolu' ? 'Engelleyebileceğin kişi sayısı doldu. Panonun altındaki “Engellerimi kaldır” ile yer açabilirsin.'
+            : r.durum === 429 ? 'Engellenemedi. ' + bekleSozu(j.bekle_sn) : r.durum === 404 ? 'Engellenemedi; yazı kaldırılmış olabilir. Panoyu yenileyip bak.' : 'Engellenemedi. Biraz sonra yine dene.');
+        });
+      });
+    } });
+    return b;
+  }
+  function engelKaldir() {
+    var n = engelOku().sayi;
+    if (!n) return null;
+    var b = ui.dugme('Engellerimi kaldır (' + n + ')', { sinif: 'kucuk', tur: 'sade', tikla: function () {
+      ui.onayla({ baslik: 'Engeller kaldırılsın mı?', metin: 'Gizlediğin bütün yazılar yeniden görünür.', evet: 'Kaldır', hayir: 'Vazgeç' }).then(function (ok) {
+        if (!ok) return;
+        b.disabled = true;
+        istek('/engel-kaldir', { cihaz: cihazKimlik() }).then(function (r) {
+          b.disabled = false;
+          if (r.durum !== 200) { ui.bildir('Engeller kaldırılamadı. ' + (r.ag ? agMsg() : 'Biraz sonra yine dene.')); return; }
+          lsSil(ENGEL_AD); ui.bildir('Engeller kaldırıldı.');
+          if (CM.ekran.aktif() === 'pano') CM.ekran.yenile();
+        });
+      });
+    } });
+    return el('div', { class: 'pano-engel' }, b);
+  }
 
   /* ---------- şikâyet ---------- */
   function sikayetAlani(anahtar, gonderiId) {
@@ -409,11 +480,11 @@
   }
 
   /* ---------- liste ---------- */
-  function soruKarti(s) {
+  function soruKarti(s, E) {
     return el('button', { type: 'button', class: 'pano-soru', onclick: function () { listedenGeldi = true; CM.ekran.git('pano', s.id); } },
       el('span', { class: 'pano-baslik' }, s.baslik),
       s.onizleme ? el('span', { class: 'pano-onizleme' }, s.onizleme) : null,
-      el('span', { class: 'pano-meta' }, el('span', yanitYazi(s.yanit_say)), el('span', goreli(s.zaman)), el('span', 'Bir öğrenci')));
+      el('span', { class: 'pano-meta' }, el('span', yanitYazi(yanitSay(s, E))), el('span', goreli(s.zaman)), el('span', 'Bir öğrenci')));
   }
   function gecerliSoru(s) { return s && guvenliId(s.id) && typeof s.baslik === 'string'; }
 
@@ -463,7 +534,7 @@
       var db = ui.dugme('Daha fazla', { tikla: function () {
         db.disabled = true; hata.hidden = true;
         var k = konu;
-        istek('?konu=' + encodeURIComponent(k) + '&sayfa=' + (m.sayfa + 1)).then(function (r) {
+        istekSuz('?konu=' + encodeURIComponent(k) + '&sayfa=' + (m.sayfa + 1)).then(function (r) {
           if (!canli() || k !== konu) return;
           db.disabled = false;
           if (kapaliMi(r)) { kapaliYap(); return; }
@@ -473,17 +544,17 @@
         });
       } });
       daha.appendChild(db);
-      var var_ = {};
+      var var_ = {}, gizliNot = el('p', { class: 'ikincil', hidden: true }, 'Bu sayfadaki sorular engellediğin kişilerin; o yüzden gizli.');
       function ekle(L) {
-        var f = document.createDocumentFragment();
-        L.forEach(function (s) { if (!gecerliSoru(s) || var_[s.id]) return; var_[s.id] = true; if (m.sorular.indexOf(s) < 0) m.sorular.push(s); f.appendChild(soruKarti(s)); });
-        ul.appendChild(f);
+        var f = document.createDocumentFragment(), E = engelOku();
+        L.forEach(function (s) { if (!gecerliSoru(s) || var_[s.id]) return; var_[s.id] = true; if (m.sorular.indexOf(s) < 0) m.sorular.push(s); if (!E.sorular[s.id]) f.appendChild(soruKarti(s, E)); });
+        ul.appendChild(f); gizliNot.hidden = !!ul.firstChild;
       }
       function durumGuncelle() { daha.hidden = !m.sonraki; }
       /* mevcut sorular ilk kez çizilir; yeni sayfa gelince yalnız eklenenler eklenir */
       var ilk = m.sorular.slice(); m.sorular.length = 0; ekle(ilk);
       durumGuncelle();
-      g.appendChild(ul); g.appendChild(hata); g.appendChild(daha);
+      g.appendChild(gizliNot); g.appendChild(ul); g.appendChild(hata); g.appendChild(daha);
     }
 
     function doldur(zorla) {
@@ -492,7 +563,7 @@
       if (m && !zorla && Date.now() - m.zaman < TAZE_MS) { listeyiYaz(); return Promise.resolve(); }
       if (iskele) { if (!m) { ui.bosalt(iskele.govde); iskele.govde.appendChild(el('p', { class: 'ikincil', role: 'status' }, 'Yükleniyor…')); } else listeyiYaz(); }
       else yukleniyor();
-      return istek('?konu=' + encodeURIComponent(k) + '&sayfa=1').then(function (r) {
+      return istekSuz('?konu=' + encodeURIComponent(k) + '&sayfa=1').then(function (r) {
         if (!canli() || k !== konu) return;
         if (kapaliMi(r)) { kapaliYap(); return; }
         if (r.ag || !r.j || r.j.acik !== true || !Array.isArray(r.j.sorular)) {
@@ -516,11 +587,11 @@
   function ayrintiEkrani(kap, id, canli) {
     var kok = el('div', { class: 'yigin pano-kok' });
     kap.appendChild(kok);
-    function geri() { return ui.dugme('Panoya dön', { sinif: 'kucuk', tur: 'sade', simge: 'oksol', tikla: function () { if (listedenGeldi && window.history.length > 1) window.history.back(); else CM.ekran.git('pano'); } }); }
+    function geri() { return ui.dugme('Panoya dön', { sinif: 'kucuk', tur: 'sade', simge: 'oksol', tikla: panoyaDon }); }
     function tek(simge, metin, eylem) { ui.bosalt(kok); kok.appendChild(el('div', { class: 'pano-geri' }, geri())); kok.appendChild(kartTek(simge, metin, eylem)); }
     function yukle() {
       ui.bosalt(kok); kok.appendChild(el('p', { class: 'ikincil', role: 'status' }, 'Yükleniyor…'));
-      istek('/soru?id=' + encodeURIComponent(id)).then(function (r) {
+      istekSuz('/soru?id=' + encodeURIComponent(id)).then(function (r) {
         if (!canli()) return;
         if (kapaliMi(r)) { sonKapali = true; ui.bosalt(kok); kok.appendChild(kartTek('konus', MSG_KAPALI)); return; }
         if (r.ag) { tek('uyari', agMsg(), { ad: 'Yeniden dene', simge: 'tekrar', tikla: yukle }); return; }
@@ -533,20 +604,26 @@
         ciz(j.soru, Array.isArray(j.yanitlar) ? j.yanitlar.filter(function (y) { return y && guvenliId(y.id) && typeof y.metin === 'string'; }) : []);
       });
     }
+    function panoyaDon() { if (listedenGeldi && window.history.length > 1) window.history.back(); else CM.ekran.git('pano'); }
     function ciz(s, Y) {
+      var E = engelOku(), gizliY = E.yanitlar[s.id] || [];
+      if (E.sorular[s.id]) { tek('konus', 'Bu soruyu yazan kişiyi engelledin; o yüzden gizli.'); kok.appendChild(altBilgi(s.id)); return; }
+      Y = Y.filter(function (y) { return gizliY.indexOf(y.id) < 0; });
       ui.bosalt(kok);
       kok.appendChild(el('div', { class: 'pano-geri' }, geri()));
       kok.appendChild(el('article', { class: 'kart pano-ayrinti' },
         el('h2', { class: 'pano-d-baslik' }, s.baslik),
         el('p', { class: 'pano-meta' }, el('span', 'Bir öğrenci'), el('span', goreli(s.zaman))),
         el('p', { class: 'pano-metin' }, s.metin),
-        el('div', { class: 'pano-eylem' }, sikayetAlani('s' + s.id, s.id))));
-      kok.appendChild(el('h3', { class: 'pano-yanit-baslik' }, Y.length ? Y.length + ' yanıt' : 'Henüz yanıt yok'));
+        el('div', { class: 'pano-eylem' }, sikayetAlani('s' + s.id, s.id), engelDugmesi('s' + s.id, s.id, function () { if (canli()) panoyaDon(); }))));
+      var yb = el('h3', { class: 'pano-yanit-baslik', tabindex: '-1' }, Y.length ? Y.length + ' yanıt' : gizliY.length ? 'Görünen yanıt yok' : 'Henüz yanıt yok');
+      kok.appendChild(yb);
       if (Y.length) {
         kok.appendChild(el('div', { class: 'pano-liste' }, Y.map(function (y) {
           return el('article', { class: 'pano-yanit' },
             el('p', { class: 'pano-metin' }, y.metin),
-            el('div', { class: 'pano-yanit-alt' }, el('p', { class: 'pano-meta' }, el('span', 'Bir öğrenci'), el('span', goreli(y.zaman))), sikayetAlani('y' + y.id, y.id)));
+            el('div', { class: 'pano-yanit-alt' }, el('p', { class: 'pano-meta' }, el('span', 'Bir öğrenci'), el('span', goreli(y.zaman))),
+              el('div', { class: 'pano-eylem' }, sikayetAlani('y' + y.id, y.id), engelDugmesi('y' + y.id, y.id, function () { if (!canli()) return; var yer = window.scrollY; ciz(s, Y); window.scrollTo(0, yer); var h = kok.querySelector('.pano-yanit-baslik'); if (h) h.focus({ preventScroll: true }); }))));
         })));
       }
       kok.appendChild(yazamaz() ? el('p', { class: 'ikincil' }, yasMsg() || MSG_YAS) : el('div', { class: 'dugmeler' }, ui.dugme('Yanıt yaz', { tur: 'ana', simge: 'kalem', tikla: function () {
@@ -564,16 +641,18 @@
 
   /* ---------- 18 yaş kapısı: okumadan önce bir kez ---------- */
   function yasKapisi(kap) {
-    var kutu = el('input', { type: 'checkbox', class: 'vd-kutu' });
-    var devam = ui.dugme('Devam et', { tur: 'ana', tikla: function () { if (!kutu.checked) return; lsYaz(YAS_AD, String(sunucuYas)); CM.ekran.yenile(); } });
-    devam.disabled = true;
-    kutu.addEventListener('change', function () { devam.disabled = !kutu.checked; });
+    var kutu = el('input', { type: 'checkbox', class: 'vd-kutu' }), kural = el('input', { type: 'checkbox', class: 'vd-kutu' });
+    kutu.checked = yasOnayli();      // yaşını daha önce onaylayan yalnız kuralları kabul eder
+    var devam = ui.dugme('Devam et', { tur: 'ana', tikla: function () { if (!kutu.checked || !kural.checked) return; lsYaz(YAS_AD, String(sunucuYas)); lsYaz(KURAL_AD, '1'); CM.ekran.yenile(); } });
+    function bak() { devam.disabled = !(kutu.checked && kural.checked); }
+    bak(); kutu.addEventListener('change', bak); kural.addEventListener('change', bak);
     kap.appendChild(el('section', { class: 'kart pano-kapi', 'aria-label': 'Soru panosuna giriş' },
       el('h2', { class: 'pano-d-baslik' }, 'Soru panosu'),
       el('p', 'Başka adayların sorduğu soruları okuyabilir, soru sorabilir ve yanıt yazabilirsin. Adın görünmez; herkes “Bir öğrenci” olarak görünür.'),
       el('div', { class: 'pano-kural' }, el('p', { class: 'pano-kural-baslik' }, 'Kurallar'), kuralListesi(),
-        el('label', { class: 'vd-onay' }, kutu, el('span', sunucuYas + ' yaşından büyüğüm'))),
-      el('p', { class: 'ikincil' }, 'Bu işaret bu cihazda durur; yazarken onayın da gider.'),
+        el('label', { class: 'vd-onay' }, kutu, el('span', sunucuYas + ' yaşından büyüğüm')),
+        el('label', { class: 'vd-onay' }, kural, el('span', 'Kuralları okudum, uyacağım'))),
+      el('p', { class: 'ikincil' }, 'Bu işaretler bu cihazda durur; yazarken yaş onayın da gider.'),
       el('div', { class: 'dugmeler' }, devam),
       el('p', { class: 'ikincil' }, 'Bir gönderi hakkını ihlal ediyorsa: ', hakBaglanti())));
   }
@@ -588,7 +667,7 @@
     if (!id) listedenGeldi = false;
     if (!yasUygun()) {
       kap.appendChild(kartTek('bilgi', yasMsg() || MSG_YAS));
-    } else if (!yasOnayli()) {
+    } else if (!yasOnayli() || !kuralOnayli()) {
       yasKapisi(kap);
     } else if (CM.ag && CM.ag.izin() !== 'evet' && !oturumIzin) {
       kap.appendChild(kartTek('bilgi', 'Veri tasarrufu açık. Pano internetten yüklenir.', { ad: 'Yükle', tur: 'ana', tikla: function () { oturumIzin = true; CM.ekran.yenile(); } }));
