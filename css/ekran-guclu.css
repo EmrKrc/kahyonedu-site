@@ -24,7 +24,7 @@
 .sh-liste{display:grid;gap:4px;margin:0}
 .sh-liste label{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:6px 0;font-size:1rem;line-height:1.5;cursor:pointer}
 .sh-liste input{flex:none;width:24px;height:24px;margin-top:2px;accent-color:var(--vurgu)}
-.gu-baglanti,.kart p a[target=_blank]{display:inline-flex;align-items:center;min-height:44px}
+.gu-baglanti,.kart p a[target=_blank]{display:inline-flex;align-items:center;min-height:44px}.kart p.ikincil a[target=_blank]{margin-block:-11px}      /* dokunma alanı 44 px kalır, satır aralığı açılmaz */
 .kart > p,.kart .yigin > p{max-width:75ch}
 .kart p,.akordeon-ic p{max-width:75ch}
 /* Bugün (telefon sırası): yeni kartlar ana akışın içinde doğru yere oturur */

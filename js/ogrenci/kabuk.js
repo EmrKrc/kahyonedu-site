@@ -682,7 +682,7 @@
     iste: function () {
       var i = CM.kur.istem; if (!i) return Promise.resolve(false);
       CM.kur.istem = null;
-      try { i.prompt(); return i.userChoice.then(function (c) { return c && c.outcome === 'accepted'; }, function () { return false; }); } catch (e) { return Promise.resolve(false); }
+      try { var ps = i.prompt(); if (ps && ps.catch) ps.catch(function () { /* yok say */ }); return i.userChoice.then(function (c) { return c && c.outcome === 'accepted'; }, function () { return false; }); } catch (e) { return Promise.resolve(false); }
     }
   };
   window.addEventListener('beforeinstallprompt', function (o) { o.preventDefault(); CM.kur.istem = o; CM.olay.yay('kur', true); });

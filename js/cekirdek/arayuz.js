@@ -160,8 +160,8 @@
     /* trTarih('2026-12-05') → '5 Aralık' · {yil:true} → '5 Aralık 2026' · {gun:true} → '5 Aralık Cumartesi' · {kisa:true} → '5 Ara' */
     trTarih: function (x, s) {
       var d = x instanceof Date ? x : tarih.cozumle(x); s = s || {};
-      var m = d.getDate() + ' ' + (s.kisa ? AY[d.getMonth()].slice(0, 3) : AY[d.getMonth()]);
-      if (s.yil) m += ' ' + d.getFullYear();
+      var m = d.getDate() + '\u00a0' + (s.kisa ? AY[d.getMonth()].slice(0, 3) : AY[d.getMonth()]);      // gün, ay ve yıl satır sonunda ayrılmaz
+      if (s.yil) m += '\u00a0' + d.getFullYear();
       if (s.gun) m += ' ' + GUN[d.getDay()];
       return m;
     },
@@ -580,12 +580,12 @@
   function akordeon(baslik, icerik, s) {
     return el('details', { class: 'akordeon' + (Array.isArray(icerik) && icerik.length >= 4 ? ' ac-cok' : ''), open: !!(s && s.acik) }, el('summary', baslik, simge('okasagi', { boyut: 20 })), el('div', { class: 'akordeon-ic' }, icerik));
   }
-  /* tablo({basliklar:['Tarih', {ad:'Net', sayi:true}], satirlar:[[…]], baslik:'erişilebilir ad'}) → .tablo-kap > table.tablo */
+  /* tablo({basliklar:['Tarih', {ad:'Doğru', kisa:'D', sayi:true}], satirlar:[[…]], baslik:'erişilebilir ad'}) → .tablo-kap > table.tablo; kisa: telefonda görünen başlık (ekran okuyucu tam adı okur) */
   function tablo(s) {
     var bas = (s.basliklar || []).map(function (b) { return typeof b === 'string' ? { ad: b } : b; });
     return el('div', { class: 'tablo-kap' }, el('table', { class: 'tablo' },
       s.baslik ? el('caption', { class: 'gizli' }, s.baslik) : null,
-      el('thead', el('tr', bas.map(function (b) { return el('th', { scope: 'col', class: b.sayi ? 'r' : null }, b.ad); }))),
+      el('thead', el('tr', bas.map(function (b) { return el('th', { scope: 'col', class: b.sayi ? 'r' : null }, b.kisa ? [el('span', { class: 'tb-uzun' }, b.ad), el('span', { class: 'tb-kisa', 'aria-hidden': 'true' }, b.kisa)] : b.ad); }))),
       el('tbody', (s.satirlar || []).map(function (r) {
         return el('tr', r.map(function (h, i) { return el('td', { class: bas[i] && bas[i].sayi ? 'r' : null, 'data-baslik': bas[i] ? bas[i].ad : null }, h); }));
       }))));

@@ -354,6 +354,9 @@ button.satir:hover,a.satir:hover{background:var(--yuzey2)}
 .tablo th{font-size:.875rem;font-weight:650;color:var(--yazi2);white-space:nowrap;background:var(--yuzey2)}
 .tablo tr:last-child td{border-bottom:0}
 .tablo .r{text-align:right}
+.tb-kisa{display:none}
+.tablo-kap:has(.tb-kisa){container-type:inline-size}
+@container (max-width:460px){.tb-kisa{display:inline}.tb-uzun{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.tablo th:has(> .tb-kisa){position:relative}.tablo:has(.tb-kisa) :is(th,td).r{padding-left:6px}}      /* dar kartta D · Y · B: Net sütunu kesilmez */
 @media (max-width:560px){
   .tablo.yigilir thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .tablo.yigilir,.tablo.yigilir tbody,.tablo.yigilir tr,.tablo.yigilir td{display:block}

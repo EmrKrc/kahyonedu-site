@@ -357,8 +357,8 @@
     }
     degCiz(yeni && !h.bakis);
     var tablo = ui.tablo({
-      baslik: 'Ders ders sonuç', basliklar: ['Ders', { ad: 'Doğru', sayi: true }, { ad: 'Yanlış', sayi: true }, { ad: 'Boş', sayi: true }, { ad: 'Net', sayi: true }],
-      satirlar: h.birimler.map(function (b) { return [b.ad + (b.soru ? ' (' + b.soru + ' soru)' : ''), String(b.d), String(b.y), String(b.b), netYaz(b.net)]; })
+      baslik: 'Ders ders sonuç', basliklar: ['Ders', { ad: 'Doğru', kisa: 'D', sayi: true }, { ad: 'Yanlış', kisa: 'Y', sayi: true }, { ad: 'Boş', kisa: 'B', sayi: true }, { ad: 'Net', sayi: true }],
+      satirlar: h.birimler.map(function (b) { return [b.ad + (b.soru ? ' (' + b.soru + '\u00a0soru)' : ''), String(b.d), String(b.y), String(b.b), netYaz(b.net)]; })
         .concat([[el('b', 'Toplam'), String(h.d), String(h.y), String(h.b), el('b', netYaz(h.toplamNet))]])
     });
     var hamKural = (kayitBul(id) || {}).kural;

@@ -549,7 +549,7 @@
         el('div', { class: 'cipler' }, isli.map(function (e) { return el('button', { type: 'button', class: 'cip', 'data-odh': 'is-' + e.k, onclick: function () { ar.dokun(e.k); } }, e.ad + ': ' + H.isAd(e).toLocaleLowerCase('tr')); }))));
       /* not: eşya neyi hatırlatsın */
       var toplanan = ESYA.filter(function (e) { return o.al[e.k]; }), secili = toplanan[0].k;
-      var girdi = ui.girdi({ en: NOT_EN, deger: o.etiket[secili] || '', autocomplete: 'off', yer: 'Örneğin ilk denemem', 'data-odh': 'not' }), hata = el('p', { class: 'uyari-satir', role: 'alert' });
+      var girdi = ui.girdi({ en: NOT_EN, deger: o.etiket[secili] || '', autocomplete: 'off', yer: 'ör. ilk denemem', 'data-odh': 'not' }), hata = el('p', { class: 'uyari-satir', role: 'alert' });
       var liste = ui.secim({ etiket: 'Not yazılacak eşya', secenekler: toplanan.map(function (e) { return [e.k, e.ad + (o.etiket[e.k] ? ' · notlu' : '')]; }), secili: secili, degisti: function (v) { secili = v; girdi.value = o.etiket[v] || ''; hata.textContent = ''; } });
       function kaydet() {
         var r = notDenetle(girdi.value);
