@@ -319,6 +319,14 @@
           return e === 'kapandi' || ui.onayla({ baslik: 'Eski kodun henüz kapanmadı', metin: el('div', { class: 'yigin sik' }, el('p', 'Kodunu yenilemiştin ama eski kod daha kapatılamadı. Şimdi silersen bir daha kapatılamaz: eski kodu bilen bir cihaz, öbür cihazlarındaki kayıtlarını görmeyi sürdürebilir.'), el('p', 'İnternetin açıkken biraz sonra yeniden dene.')), evet: 'Yine de sil', hayir: 'Vazgeç', tehlike: true });
         });
       }).then(function (evet) {
+        /* Panodaki engelleri sunucudan yalnız bu cihazdaki kod sildirebilir: ulaşılamadıysa silmeden önce söylenir. */
+        if (!evet || !V.panoEngelSil) return evet;
+        var soyle = setTimeout(function () { ui.bildir('Panodaki engellerin siliniyor…', { sure: 5000 }); }, 600);
+        return V.panoEngelSil().then(function (d) {
+          clearTimeout(soyle);
+          return d !== 'kaldi' || ui.onayla({ baslik: 'Panodaki engellerin silinemedi', metin: 'Sunucuya şu an ulaşılamadı. Şimdi silersen engel kaydın sunucuda en çok 365 gün, kim olduğun belli olmadan durur. İnternetin açıkken yeniden deneyebilirsin.', evet: 'Yine de sil', hayir: 'Vazgeç' });
+        });
+      }).then(function (evet) {
         if (!evet) return;
         (CM.esitle && CM.esitle.cihazdanKaldir ? CM.esitle.cihazdanKaldir() : Promise.resolve()).then(function () { return V.ogrenciSil(); }).then(function (t) { return CM.zil && CM.zil.izSil ? CM.zil.izSil(V.kisi.baskaBildirimli()).then(function () { return t; }) : t; }).then(function () {
           try { window.history.replaceState(null, '', window.location.pathname + window.location.search + '#/bugun'); } catch (e) { /* yok say */ }

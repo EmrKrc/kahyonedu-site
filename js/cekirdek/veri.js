@@ -1389,18 +1389,26 @@
     }
     return o;
   }
-  /* Soru panosunun bu cihazdaki kayıtları (cihaz kimliği, 18 yaş onayı, kuralları kabul, şikâyet ettiklerim, engellediklerim): "Tüm verimi sil"de gider. Yedeğe, eşitlemeye, taşımaya zaten girmez.
-     Engel varsa sunucudaki karşılığı da silinir; kimlik silinince bir daha silinemeyeceği için önce istek gider. En çok 4 saniye beklenir, ulaşılamazsa silme yine tamamlanır (sunucudaki kayıt en geç 365 günde gider). */
-  function panoYerelSil() {
-    var k = null, engel = false, son = Promise.resolve();
-    try { k = window.localStorage.getItem('cm2_pano_cihaz'); engel = !!window.localStorage.getItem('cm2_pano_engel'); } catch (e) { /* yok say */ }
-    if (k && engel && window.fetch) {
-      try {
-        var gitti = window.fetch('https://api.kahyonmasa.com.tr/v1/pano/engel-kaldir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cihaz: k }), credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }).then(function () { }, function () { });
-        son = Promise.race([gitti, new Promise(function (b) { setTimeout(b, 4000); })]);
-      } catch (e) { /* yok say */ }
-    }
-    ['cm2_pano_cihaz', 'cm2_pano_yas', 'cm2_pano_sik', 'cm2_pano_engel', 'cm2_pano_kural'].forEach(function (k) { try { window.localStorage.removeItem(k); } catch (e) { /* yok say */ } });
+  /* Soru panosunun bu cihazdaki kayıtları (rastgele kod, 18 yaş onayı, kuralları kabul, şikâyet ettiklerim, engellediklerim) PROFİLE ayrıdır: aynı cihazı kullanan iki kişi birbirinin adsız yazısını, engelini görmesin.
+     "Tüm verimi sil"de ve profil silinince gider. Yedeğe, eşitlemeye, taşımaya girmez. Kod varsa sunucudaki engeller de silinir; kod silinince bir daha silinemeyeceği için önce istek gider, en çok 4 saniye beklenir. */
+  var PANO_ADLAR = ['cm2_pano_cihaz', 'cm2_pano_yas', 'cm2_pano_sik', 'cm2_pano_engel', 'cm2_pano_kural'], panoSilinen = {};
+  function panoAd(k, id) { id = id || aktifId; return !id || id === TEMEL_ID ? k : k + '_' + id; }
+  /* → 'yok' (bu profilin engeli yok) | 'silindi' | 'kaldi' (sunucuya ulaşılamadı; ayarlar.js silmeden önce sorar) */
+  function panoEngelSil(id) {
+    var k = null, engel = false;
+    try { k = window.localStorage.getItem(panoAd('cm2_pano_cihaz', id)); engel = !!window.localStorage.getItem(panoAd('cm2_pano_engel', id)); } catch (e) { /* yok say */ }
+    if (!k || panoSilinen[k]) return Promise.resolve('yok');
+    if (!window.fetch) return Promise.resolve(engel ? 'kaldi' : 'yok');
+    var iste;
+    try {
+      iste = window.fetch('https://api.kahyonmasa.com.tr/v1/pano/engel-kaldir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cihaz: k }), credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' })
+        .then(function (r) { if (r.status === 200) panoSilinen[k] = true; return r.status === 200; }, function () { return false; });
+    } catch (e) { iste = Promise.resolve(false); }
+    return Promise.race([iste, new Promise(function (b) { setTimeout(function () { b(false); }, 4000); })]).then(function (t) { return t ? 'silindi' : engel ? 'kaldi' : 'yok'; });
+  }
+  function panoYerelSil(id) {
+    var son = panoEngelSil(id);
+    PANO_ADLAR.forEach(function (k) { try { window.localStorage.removeItem(panoAd(k, id)); } catch (e) { /* yok say */ } });
     return son;
   }
   function eskiSil() {
@@ -1774,6 +1782,7 @@
     yazildiMi: function () { return birOku(IC).then(function () { return V.kalici !== false && !V.yazilamadi; }, function () { return false; }); },
 
     /* Yalnız öğrenci kayıtlarını siler; veli_* ve ogr_* koleksiyonları yerinde kalır. */
+    panoAd: panoAd, panoEngelSil: panoEngelSil,
     ogrenciSil: function () {
       var silinen = [];
       function onun(k) { return !(V.baskasininMi(k) || k === IC || k === TASI); }
@@ -2105,7 +2114,7 @@
       try { if ('BroadcastChannel' in window) { var bc = new window.BroadcastChannel(a.kanal); bc.postMessage({ tur: 'profilsil', kimden: '-' }); setTimeout(function () { bc.close(); }, 200); } } catch (e) { /* yok say */ }
       /* Eşitleme durumu (kod, son görülen kayıtlar, yedekler) da profille birlikte silinir; sunucudaki kilitli kasa dokunulmadan kalır (12 ay kullanılmazsa kendiliğinden silinir). */
       var is = (CM.esitle && CM.esitle.eskiBirak ? CM.esitle.eskiBirak(a.esitle) : Promise.resolve()).then(function () {      // yenilenip kapatılamamış eski kod varsa sırrı silinmeden kapatılır
-        return Promise.all([id === TEMEL_ID ? temelOgrenciSil() : dbSilBekle(a.db), dbSilBekle(a.foto), dbSilBekle(a.esitle), dbSilBekle(a.dosya)]);
+        return Promise.all([id === TEMEL_ID ? temelOgrenciSil() : dbSilBekle(a.db), dbSilBekle(a.foto), dbSilBekle(a.esitle), dbSilBekle(a.dosya)]).then(function (r) { return id === TEMEL_ID && r[0] === false ? r : panoYerelSil(id).then(function () { return r; }); });
       });
       return is.then(function (r) {
         if (id === TEMEL_ID && r[0] === false) return { hata: 'Profilin kayıtları silinemedi (başka bir sekmede açık olabilir). Diğer sekmeleri kapatıp yeniden dene.' };

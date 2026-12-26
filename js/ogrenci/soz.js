@@ -7,9 +7,9 @@
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
-  var API = 'https://api.kahyonmasa.com.tr/v1/soz', AD = 'cm2_soz_takvim', ARA = 12 * 36e5, EN = 160;
+  var API = 'https://api.kahyonmasa.com.tr/v1/soz', AD = 'cm2_soz_takvim', ARA = 54 * 6e4, YOKLA = 5 * 6e4, EN = 160;      // açık masada panelden yazılan söz en geç 1 saatte görünür (54 dk + en çok 5 dk)
   var GRUP = ['orta', 'lise', 'yetiskin', 'veli', 'ogretmen'];      // sıra sunucudaki kahyon_soz.py › GRUPLAR ile AYNI olmalı
-  var sozler = null, soz = null, takvim = null;
+  var sozler = null, soz = null, takvim = null, sonIstek = 0, taze = 0;
 
   function gunu(kaydir) { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate() + (kaydir || 0)); }
   function gunSira(d) { return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
@@ -47,16 +47,40 @@
     return o;
   }
   function kopyaOku() { try { var o = JSON.parse(window.localStorage.getItem(AD) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
-  function takvimYukle() {
-    var yil = new Date().getFullYear(), k = kopyaOku();
-    takvim = takvimTemizle(k.v, yil);
+  /* degisti: takvim öncekinden farklıysa bir kez çağrılır (açık ekran yenilensin) */
+  function takvimYukle(degisti) {
+    var yil = new Date().getFullYear(), k = kopyaOku(), once = JSON.stringify(takvim);
+    function bak() { if (degisti && JSON.stringify(takvim) !== once) { once = JSON.stringify(takvim); degisti(); } }
+    if (takvim && takvim.yil !== yil) { takvim = null; taze = 0; }
+    if (!taze || (+k.zaman || 0) > taze) takvim = takvimTemizle(k.v, yil);      // başka sekme yenilemiş olabilir; cihaza yazılamadıysa bellekteki yeni söz eskisine dönmez
+    bak();
     if (CM.ornekKip || !window.fetch || (k.yil === yil && Date.now() - (+k.zaman || 0) < ARA && Date.now() >= (+k.zaman || 0))) return;
+    if (sonIstek && Date.now() >= sonIstek && Date.now() - sonIstek < ARA) return;      // cihazda yer yoksa bile sunucuya saatte birden sık sorulmaz
+    sonIstek = Date.now();
     function yaz(v) { try { window.localStorage.setItem(AD, JSON.stringify({ yil: yil, zaman: Date.now(), v: v || null })); } catch (e) { /* yer yok: bir sonraki açılışta yeniden */ } }
     fetch(API + '?yil=' + yil, { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (y) {
-      if (y.status === 404) { yaz(k.yil === yil ? k.v : null); return null; }   // sunucuda takvim yok: 12 saat sonra yeniden sorulur
+      if (y.status === 404) { yaz(k.yil === yil ? k.v : null); return null; }   // sunucuda takvim yok: bir saat sonra yeniden sorulur
       if (!y.ok) throw new Error('yok');
-      return y.json().then(function (v) { var t = takvimTemizle(v, yil); if (!t) throw new Error('bicim'); takvim = t; yaz(v); });
-    }).catch(function () { if (navigator.onLine !== false) yaz(k.yil === yil ? k.v : null); /* internet yoksa son kopya ya da dosya; sunucu yanıtsızsa 12 saat sonra yeniden sorulur */ });
+      return y.json().then(function (v) { var t = takvimTemizle(v, yil); if (!t) throw new Error('bicim'); takvim = t; taze = Date.now(); yaz(v); bak(); });
+    }).catch(function () { if (navigator.onLine !== false) yaz(k.yil === yil ? k.v : null); else sonIstek = 0; /* internet yoksa son kopya ya da dosya; sunucu yanıtsızsa bir saat sonra yeniden sorulur */ });
+  }
+
+  /* Açık ekrandaki söz kutusu yerinde yenilenir: yalnız sözün kendisi değişir, ekran yeniden çizilmez, odak ve kaydırma yerinde kalır. */
+  function ekranTazele() {
+    [].forEach.call(document.querySelectorAll('section.kart.soz'), function (eski) {
+      var y = CM.soz.serit(); if (!y || y.textContent === eski.textContent) return;
+      [].slice.call(eski.children).forEach(function (c) { if (/^(Q|CITE)$/.test(c.tagName) || c.classList.contains('soz-sozcuk')) eski.removeChild(c); });
+      var ilk = eski.firstChild; [].slice.call(y.childNodes).forEach(function (c) { eski.insertBefore(c, ilk); });
+      eski.classList.toggle('ataturk', y.classList.contains('ataturk'));
+    });
+  }
+  /* Masa açık kaldıkça: beş dakikada bir ve ekrana dönünce "zamanı geldi mi" diye bakılır; sunucuya en çok 54 dakikada bir sorulur. Gizli sekme sormaz. */
+  var yoklaniyor = false;
+  function yoklamaKur() {
+    if (yoklaniyor || CM.ornekKip || !window.setInterval) return;
+    yoklaniyor = true;
+    function bir() { if (document.hidden) return; try { takvimYukle(ekranTazele); } catch (e) { /* yok say */ } }
+    window.setInterval(bir, YOKLA); document.addEventListener('visibilitychange', bir);
   }
 
   CM.soz = {
@@ -64,7 +88,8 @@
     /* Promise<bool> — reddetmez */
     yukle: function () {
       if (soz) return soz;
-      try { takvimYukle(); } catch (e) { takvim = null; }
+      try { takvimYukle(ekranTazele); } catch (e) { takvim = null; }
+      yoklamaKur();
       soz = fetch(CM.KOK + 'veri/sozler.json', { credentials: 'same-origin' }).then(function (y) {
         if (!y.ok) throw new Error('yok');
         return y.json();

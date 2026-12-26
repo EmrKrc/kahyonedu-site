@@ -257,7 +257,7 @@
         etiket: '18 yaşından küçük müsün', secili: t.on8Alti === true ? 'e' : t.on8Alti === false ? 'h' : 'b',
         secenekler: [{ deger: 'e', ad: 'Evet' }, { deger: 'h', ad: 'Hayır' }, { deger: 'b', ad: 'Söylemek istemiyorum' }],
         degisti: function (v) { t.on8Alti = v === 'e' ? true : v === 'h' ? false : null; notYaz(); if (degisti) degisti(); }
-      }), { ipucu: 'Soru panosu, paylaşım notları ve “Bize yaz”daki e-posta alanı gibi yerler buna göre değişir. Doğum tarihi, okul, telefon sormuyoruz.' }),
+      }), { ipucu: 'Bazı yerler buna göre değişir. Doğum tarihi, okul, telefon sormuyoruz.' }),
       not);
   }
 

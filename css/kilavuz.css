@@ -22,7 +22,7 @@
 @media (prefers-reduced-motion:no-preference){.kl-isaret{animation:klNabiz 1s ease-in-out 3}}
 @keyframes klNabiz{0%,100%{box-shadow:0 0 0 9px var(--vurgu-zemin)}50%{box-shadow:0 0 0 14px var(--vurgu-zemin)}}
 /* adım çubuğu */
-.kl-serit{position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:60;box-sizing:border-box;width:min(520px,calc(100vw - 16px));display:grid;gap:6px;padding:12px 14px;background:var(--yuzey);color:var(--yazi);border:1.5px solid var(--vurgu);border-radius:var(--r);box-shadow:0 12px 32px -12px var(--golge),0 2px 8px var(--golge)}
+.kl-serit{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + var(--altg,0px));z-index:60;box-sizing:border-box;width:min(520px,calc(100vw - 16px));display:grid;gap:6px;padding:12px 14px;background:var(--yuzey);color:var(--yazi);border:1.5px solid var(--vurgu);border-radius:var(--r);box-shadow:0 12px 32px -12px var(--golge),0 2px 8px var(--golge)}
 .kl-s-ust{display:flex;align-items:center;gap:8px;min-width:0}
 .kl-s-ust b{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .kl-s-say{flex:none;color:var(--yazi2)}

@@ -32,10 +32,10 @@
    Kurallar sayfanın kendi içindedir: Masadayım’ı daha önce açmış cihazda stil dosyaları eski kopyadan gelse de sayfa düzgün görünür (yazilar/ ve kullanim/ kalıbı).
    Düz yazı: betik çalışmadan okunur; hiçbir kayıt yazmaz (tek betik renkerken.js yalnız tema ayarını okur). Renkler masa.css değişkenlerinden (site rengi; koyu, açık ve kontrast temada aynı kurallar).
    14 px altı yazı yok; bağlantı satırları 44 px. Dar ekranda tablo satırları alt alta dizilir (320 px'te taşma yok). Üç A4 basılır: ilk iki yaprak sayfanın kendisi, son yaprak yalnız veli notu. */
-.ok-ust{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;max-width:880px;margin:0 auto;padding:calc(12px + var(--ustg)) 20px 0}
+.ok-ust{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;max-width:880px;margin:0 auto;padding:calc(12px + var(--ustg)) max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px))}
 .ok-baglar{display:flex;flex-wrap:wrap;gap:0 20px}
 .ok-baglar a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
-.ok-govde{display:grid;gap:28px;max-width:880px;margin:0 auto;padding:20px 20px calc(64px + var(--altg));min-width:0}
+.ok-govde{display:grid;gap:28px;max-width:880px;margin:0 auto;padding:20px max(20px,env(safe-area-inset-right,0px)) calc(64px + var(--altg)) max(20px,env(safe-area-inset-left,0px));min-width:0}
 .ok-govde:focus{outline:0}
 .ok-bas h1{font-size:clamp(1.75rem,6vw,2.25rem);line-height:1.2}
 .ok-etiket{margin-bottom:6px;font-size:.875rem;font-weight:700;color:var(--vurgu-yazi)}

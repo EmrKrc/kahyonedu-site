@@ -5,7 +5,7 @@ body.ks-acik{overflow:visible!important;background:var(--zemin)}
 /* #cmSerit açık kalır (22.12): eski adresten taşıma gibi açılışta çıkan bildirim ve "Geri al" düğmesi tanıtımın altında kaybolmasın. */
 body.ks-acik > *:not(#karsilama):not(dialog):not(.basa-don):not(#cmSerit){display:none!important}
 body.ks-acik > #cmSerit{left:50%;bottom:calc(16px + var(--altg,0px))}
-.ks-ic{max-width:1200px;margin:0 auto;padding:calc(32px + var(--ustg)) 20px calc(48px + var(--altg))}
+.ks-ic{max-width:1200px;margin:0 auto;padding:calc(32px + var(--ustg)) max(20px,env(safe-area-inset-right,0px)) calc(48px + var(--altg)) max(20px,env(safe-area-inset-left,0px))}
 .ks-ekran{display:grid;gap:36px}
 .ks-yazdir{display:none}
 .ks-alt{display:none}
@@ -20,7 +20,7 @@ body.ks-acik > #cmSerit{left:50%;bottom:calc(16px + var(--altg,0px))}
 .ks-bolum:focus{outline:none}
 .ks-bolum > h2{font-size:1.375rem;font-weight:700}
 .ks-bar{position:-webkit-sticky;position:sticky;top:0;z-index:5;background:var(--zemin);border-bottom:1px solid var(--cizgi);padding-top:var(--ustg)}
-.ks-bar-ic{max-width:1360px;margin:0 auto;padding:8px 20px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px 20px}
+.ks-bar-ic{max-width:1360px;margin:0 auto;padding:8px max(20px,env(safe-area-inset-right,0px)) 8px max(20px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px 20px}
 .ks-bar-ad{display:inline-flex;align-items:center;gap:10px;font-weight:650;font-size:1.0625rem;min-width:0;justify-self:start}
 .ks-logo-k{display:block;width:32px;height:32px;flex:none}.ks-logo-k svg{width:100%;height:100%}
 .ks-gec-ust{min-height:44px;padding:8px 20px;white-space:nowrap}
