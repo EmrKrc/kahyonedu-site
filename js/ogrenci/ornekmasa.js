@@ -42,7 +42,7 @@
         if (i % 2 === 0 && i) {
           var L = K[d1.kod], k = L.length ? L[(i >> 1) % Math.min(L.length, 5)] : null, art = (GUN - i) / GUN, n = 20, dogru = Math.round(n * (.5 + .3 * art)) - (i % 3), y = Math.round((n - dogru) * .6);
           testler.push({ id: 'ot' + i, tarih: iso, ders: d1.kod, konu: k ? k.id : null, d: dogru, y: y, b: n - dogru - y, dk: 28, kaynak: i % 4 ? 'Örnek soru bankası' : null, neden: null });
-          if (i < 24 && i % 4 === 0) yanlislar.push({ id: 'oy' + i, tarih: iso, ders: d1.kod, konu: k ? k.id : null, neden: ['bilgi', 'dikkat', 'islem', 'sure'][(i / 4) % 4], not: ['Soruyu iki kez oku.', 'Birimi çevirmeyi unuttum.', 'Önce şıkları ele.', 'Formülün ne zaman kullanıldığına bak.'][(i / 4) % 4], cozuldu: i > 16 ? g(i - 8) : null });
+          if (i < 24 && i % 4 === 0) yanlislar.push({ id: 'oy' + i, tarih: iso, ders: d1.kod, konu: k ? k.id : null, neden: ['bilgi', 'dikkat', 'islem', 'sure'][(i / 4) % 4], not: ['Soruyu iki kez oku.', 'Cevabı yazmadan önce yeniden bak.', 'Önce şıkları ele.', 'Benzer iki soru daha çöz.'][(i / 4) % 4], cozuldu: i > 16 ? g(i - 8) : null });
         }
       }
       D.forEach(function (d, j) { K[d.kod].slice(0, 7 - (j % 3)).forEach(function (k, n) { var cal = 3 + n * 3 + j; konular[k.id] = { d: n % 3 === 2 ? 2 : 1, b: n % 4, son: g(cal), sonraki: n < 2 && j < 2 ? b : g(cal - 9 - n * 4) }; }); });

@@ -294,6 +294,7 @@
         "ogrenci"
       ],
       "ana": false,
+      "sinav": "kpss",
       "baslik": "Kadrolara ve ilanlara bakayım",
       "esAnlam": [
         "kadro",

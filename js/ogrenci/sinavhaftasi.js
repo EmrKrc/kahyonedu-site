@@ -141,7 +141,7 @@
       ui.kutu('ipucu', 'Uyku, öğrendiğini yerine oturtur',
         el('div', { class: 'yigin sik' },
           el('p', 'Yetişkinlerde en az 7 saat, gençlerde 8–10 saat önerilir; ihtiyaç kişiden kişiye değişir.'),
-          el('small', { class: 'kt-kaynak' }, 'Kaynak: genel sağlık önerileri.')),
+          el('small', { class: 'kt-kaynak' }, 'Kaynak: Amerikan Uyku Tıbbı Akademisi.')),
         { neden: 'Gece geç saatte çalışırken Masadayım seni bir kez, yargılamadan hatırlatır; karar her zaman senindir.' }));
   }
   function kaygiKart() {

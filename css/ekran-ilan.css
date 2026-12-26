@@ -18,7 +18,7 @@
 .il-liste-kap{display:grid;gap:16px;min-width:0}
 .il-not{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:.9375rem;color:var(--yazi2)}
 .il-daha{justify-content:center}
-.il-kart{background:var(--yuzey);border:1px solid var(--cizgi);border-left:4px solid var(--kenar);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0}
+.il-kart{background:var(--yuzey);border:1px solid var(--cizgi);border-left:4px solid var(--kenar);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0;content-visibility:auto;contain-intrinsic-size:auto 320px}      /* ekran dışındaki kart çizilmez: uzun listede kaydırma akıcı kalır */
 .il-kart details.il-ayrinti[open]{background:var(--alinti)}
 .il-kart.il-s-aday{border-left-color:var(--iyi,var(--vurgu))}
 .il-kart.il-s-oku,.il-kart.il-s-duzeltme,.il-kart.il-s-iptal{border-left-color:var(--sari-dolgu)}

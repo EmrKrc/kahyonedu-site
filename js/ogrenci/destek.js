@@ -555,7 +555,7 @@
   function kaynakSatiri(L) {
     var par = [];
     (L || []).forEach(function (k, i) {
-      if (i) par.push(' · ');
+      if (i) par.push((L.length > 2 || k.ad.length > 24) ? el('br') : ' · ');      // uzun kaynak adları alt alta: nokta tek başına satırda kalmaz
       par.push(k.url ? el('a', { href: k.url, target: '_blank', rel: 'noopener noreferrer', class: 'gd-kaynak' }, k.ad) : el('span', k.ad));
     });
     return el('small', { class: 'kt-kaynak gd-kaynak-satir' }, 'Kaynak: ', par);

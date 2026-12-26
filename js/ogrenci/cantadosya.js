@@ -91,7 +91,8 @@
   };
   function mbYaz(b) {
     if (b < MB) return Math.max(1, Math.round(b / 1024)) + ' KB';
-    var m = b / MB; return (m < 10 ? Math.round(m * 10) / 10 : Math.round(m)).toString().replace('.', ',') + ' MB';
+    var m = b / MB; if (m >= 1024) { m = m / 1024; return (Math.round(m * 10) / 10).toString().replace('.', ',') + '\u00a0GB'; }
+    return (m < 10 ? Math.round(m * 10) / 10 : Math.round(m)).toString().replace('.', ',') + ' MB';
   }
   D.boyutYaz = mbYaz;
   function uzanti(ad) { var m = /\.([a-z0-9]{2,5})$/i.exec(String(ad || '')); return m ? m[1].toLowerCase() : ''; }
@@ -290,7 +291,7 @@
       });
     });
     kart.appendChild(uyari); kart.appendChild(liste); kart.appendChild(el('div', { class: 'dugmeler' }, ekle)); kart.appendChild(girdi); kart.appendChild(durum); kart.appendChild(sinirYazi);
-    kart.appendChild(ui.neden('En çok 300 MB; yalnız ses ve video.', 'Toplam, cihazındaki boş yerin yarısını ve 1 GB’ı geçmez. Yer yetmezse ne kadar yer gerektiği söylenir; yarım dosya saklanmaz. Tarayıcı yer açarken bu dosyaları silebilir; önemli olanın aslını başka yerde de sakla.', { ad: 'Sınırlar neler?' }));
+    kart.appendChild(ui.neden('Yalnız ses ve video eklenir.', 'Toplam, cihazındaki boş yerin yarısını ve 1 GB’ı geçmez. Yer yetmezse ne kadar yer gerektiği söylenir; yarım dosya saklanmaz. Tarayıcı yer açarken bu dosyaları silebilir; önemli olanın aslını başka yerde de sakla.', { ad: 'Sınırlar neler?' }));
     ciz();
     return kart;
   };

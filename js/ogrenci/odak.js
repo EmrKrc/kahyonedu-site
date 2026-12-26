@@ -380,7 +380,7 @@
       } else if (kutulu) {
         govde.appendChild(odakKutu(d, true));                     // tek ekran: "Tamam" da "Atla" da oturumu kapatır
       } else {
-        govde.appendChild(el('p', { class: 'odak-mesaj' }, (d.yazilan ? T.dkYaz(d.yazilan) + ' çalışma günlük kaydına yazıldı. ' : 'Kaydedilecek süre oluşmadı. ') + 'Güzel iş.'));
+        govde.appendChild(el('p', { class: 'odak-mesaj' }, (d.yazilan ? T.dkYaz(d.yazilan) + ' çalışma günlük kaydına yazıldı. Güzel iş.' : 'Bir dakika dolmadan bitti; kaydedilecek süre yok.')));
         govde.appendChild(el('div', { class: 'dugmeler odak-dugme' }, ui.dugme('Kapat', { tur: 'ana', tikla: function () { durum = null; kaydet(); katmanKapat(); } })));
       }
     }

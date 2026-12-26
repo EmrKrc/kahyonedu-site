@@ -13,7 +13,8 @@
   function ekle(ana, c) {
     if (c == null || c === false || c === true) return;
     if (Array.isArray(c)) { c.forEach(function (x) { ekle(ana, x); }); return; }
-    ana.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+    /* Ayırıcı nokta satır başına düşmesin: önündeki boşluk bölünmez, nokta önceki parçanın yanında kalır (yalnız ekranda; veri değişmez). */
+    ana.appendChild(c.nodeType ? c : document.createTextNode(String(c).replace(/ · /g, '\u00a0· ')));
   }
   function ozellikUygula(e, oz, svg) {
     var sonra = null;
@@ -779,7 +780,7 @@
     ].filter(function (x) { return x[1]; });
     var metin = metinAlani({ en: 500, satir: 5, yer: siz ? 'Ne oldu, ne bekliyordunuz? (en çok 500 harf)' : 'Ne oldu, ne bekliyordun? (en çok 500 harf)' });
     metin.setAttribute('data-ilk-odak', '');
-    var eklerEl = el('ul', { class: 'madde-liste' }), onizle = el('pre', { class: 'ikincil', style: 'white-space:pre-wrap;margin:0' });
+    var eklerEl = el('ul', { class: 'on-ekler' }), onizle = el('pre', { class: 'ikincil', style: 'white-space:pre-wrap;margin:0' });
     var gonder = el('a', { class: 'dugme ana', href: 'mailto:' + DESTEK }, 'E-posta uygulamasında aç');
     function govdeMetni() {
       var L = [tur, '', metin.value.trim().slice(0, 500), ''];

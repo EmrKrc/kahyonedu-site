@@ -323,6 +323,7 @@
   /* ════════ test formu (yeni kayıt: sayfada · düzeltme: pencerede) ════════ */
   function sonKaynaklar() {
     var L = [], gor = {};
+    (V.al('kitaplar', []) || []).forEach(function (x) { if (x && x.ad) gor[x.ad] = true; });      // kitaplığındaki kitap aşağıda ilerlemesiyle zaten çıkar
     testler().slice().reverse().forEach(function (t) {
       var k = t && t.kaynak; if (!k || gor[k] || IC_KAYNAK.indexOf(k) >= 0) return;
       gor[k] = true; L.push(k);

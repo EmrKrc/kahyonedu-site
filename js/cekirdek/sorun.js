@@ -532,7 +532,7 @@
       el('div', { class: 'pencere-govde' },
         cevapUst, turKap, yedekPanel, eskiSatir,
         el('div', { class: 'alan' }, etiket, metin,
-          el('small', { class: 'alan-ipucu' }, d('Adınızı, okulunuzu ya da telefonunuzu yazmanız gerekmez.', 'Adını, okulunu ya da telefonunu yazman gerekmez.'))),
+          el('small', { class: 'alan-ipucu' }, d('Ad, okul ya da telefon yazmanız gerekmez.', 'Adını, okulunu ya da telefonunu yazman gerekmez.'))),
         epostaVar ? el('div', { class: 'alan' }, el('label', { class: 'alan-etiket', for: uid + 'e' }, d('Cevap almak isterseniz e-postanız (isteğe bağlı)', 'Cevap almak istersen e-postan (isteğe bağlı)')), eposta)
           : sormaNot = el('p', { class: 'sb-not' }, yas === 'kucuk' ? 'Senden e-posta istemiyoruz. Cevap istersen güvendiğin bir yetişkin kendi e-postasından ' + ADR + ' adresine yazabilir.'
             : yas === 'yazilmamis' ? 'Yaşını belirtmediğin için burada e-posta sormuyoruz. 18 yaşından büyüksen bunu Ayarlar’daki “Yaş bilgisi”nde belirt; “Bize yaz”ı yeniden açınca e-posta alanı çıkar. ' + CEVAP

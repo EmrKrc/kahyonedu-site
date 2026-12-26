@@ -44,7 +44,11 @@
     }, function (e) { vaat = null; throw e; });
     return vaat;
   }
-  function isler(kime) { return (veri ? veri.isler : []).filter(function (x) { return !x.kime || x.kime.indexOf(kime) >= 0; }); }
+  /* "sinav": yalnız o sınavın öğrencisine görünen iş (ör. kamu ilanları yalnız KPSS) */
+  function isler(kime) {
+    var p = kime === 'ogrenci' && CM.veri && CM.veri.al ? (CM.veri.al('profil', {}) || {}).program : null;
+    return (veri ? veri.isler : []).filter(function (x) { return (!x.kime || x.kime.indexOf(kime) >= 0) && (!x.sinav || !p || p.indexOf(x.sinav) === 0); });
+  }
   function isBul(kod) { var L = veri ? veri.isler : [], i; for (i = 0; i < L.length; i++) if (L[i].kod === kod) return L[i]; return null; }
   function ekranIsleri(ekran) {
     return isler(host ? host.kime : 'ogrenci').filter(function (is) { return (is.adimlar || []).some(function (a) { return a.ekran === ekran; }); });

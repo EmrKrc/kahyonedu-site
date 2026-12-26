@@ -139,7 +139,7 @@
   function sonra(fn) { setTimeout(fn, 90); }
   function fark(x) { x = Math.round(x * 100) / 100; return (x > 0 ? '+' : x < 0 ? '−' : '') + ui.sayi(Math.abs(x)); }
   function dkTek(dk) { return T.dkYaz(dk).replace(/ /g, '\u00a0'); }   // '4 sa 50 dk' satır sonunda bölünmez
-  function saatYaz(dk) { return ui.sayi(Math.round(dk / 6) / 10); }   // 330 dk → '5,5'
+  function saatYaz(dk) { var d = Math.round(dk); return Math.floor(d / 60) + ':' + ('0' + d % 60).slice(-2); }   // 293 dk → '4:53' (altındaki tabloda 4 sa 53 dk)
 
   /* ================= özet ekleme ================= */
   /* Aynı haftanın önceki hâli (23.12): yeni özet gelince eskisi silinmez, öğrencinin isteğe bağlı `onceki` listesinde durur (özet imzasızdır; sahte bir özet gerçeğini silemesin).
@@ -1399,7 +1399,7 @@
     var kSure = ui.kart(ui.baslik('saat', 'Haftalık çalışma süresi'));
     if (H.length) {
       var son = H[H.length - 1];
-      kSure.appendChild(ui.cubukGrafik({ baslik: 'Sınıf ortancası (saat)', birim: 'saat', degerYaz: saatYaz,
+      kSure.appendChild(ui.cubukGrafik({ baslik: 'Sınıf ortancası (saat:dakika)', birim: 'saat', degerYaz: saatYaz,
         veri: H.map(function (h, i) { return { ad: T.trTarih(h.hb, { kisa: true }), uzunAd: haftaAd(h.hb), deger: Math.round(h.ortanca), tur: i === H.length - 1 ? 'vurgu' : null }; }),
         ozet: haftaAd(son.hb) + ': ' + son.n + ' öğrenciden süre bilgisi geldi; ortanca ' + T.dkYaz(son.ortanca).replace(/ /g, '\u00a0') + ', toplam ' + T.dkYaz(son.toplam).replace(/ /g, '\u00a0') + '.' }));
       kSure.appendChild(ui.tablo({ baslik: 'Hafta hafta sınıf süresi', basliklar: ['Hafta', { ad: 'Özet', sayi: true }, { ad: 'Ortanca', sayi: true }, { ad: 'Toplam', sayi: true }],
@@ -1496,7 +1496,7 @@
     // süre gidişi
     var hepsi = o.ozetler.filter(function (x) { return Array.isArray(x.g); }), W = hepsi.slice(-12), kS = ui.kart(ui.baslik('saat', 'Haftalık süre'));
     if (W.length) {
-      kS.appendChild(ui.cubukGrafik({ baslik: 'Haftalar (saat)', birim: 'saat', degerYaz: saatYaz,
+      kS.appendChild(ui.cubukGrafik({ baslik: 'Haftalar (saat:dakika)', birim: 'saat', degerYaz: saatYaz,
         veri: W.map(function (x, i) { return { ad: T.trTarih(x.hb, { kisa: true }), uzunAd: haftaAd(x.hb), deger: sure(x), tur: i === W.length - 1 ? 'vurgu' : null }; }),
         ozet: W.length > 1 ? 'Son özet ' + T.dkYaz(sure(W[W.length - 1])) + ', ondan önceki ' + T.dkYaz(sure(W[W.length - 2])) + '.' : 'Tek özet var: ' + T.dkYaz(sure(W[0])) + (W[0].og != null ? '; önceki hafta ' + T.dkYaz(W[0].og) + '.' : '.') }));
       if (hepsi.length > W.length) kS.appendChild(ikincil('Son 12 hafta gösteriliyor; kayıtlı ' + hepsi.length + '\u00a0hafta var.'));
@@ -1939,7 +1939,7 @@
       baslik: eski ? 'Ek çalışmayı düzelt' : 'Ek çalışma öner', genis: true,
       icerik: [
         sablonSec ? ui.alan('Hazır şablondan başla (isteğe bağlı)', sablonSec) : null, sablonSil,
-        eski ? ui.bilgi('Düzeltme yeni bir bağlantı üretir. Eski bağlantıyı daha önce açmış öğrencinin masasındaki ek çalışma değişmez; takip aynı ek çalışma üzerinden sürer.', 'uyari') : null,
+        eski ? ui.bilgi('Düzeltince yeni bir bağlantı hazırlanır. Eski bağlantıyı daha önce açmış öğrencinin masasındaki ek çalışma değişmez; takip aynı ek çalışma üzerinden sürer.', 'uyari') : null,
         ui.alan('Başlık (yalnız sizin listenizde görünür)', baslik),
         ui.alan('Ne yapılacak?', turSec),
         el('div', { class: 'form-izgara izgara-basta' }, el('div', { class: 'yigin sik' }, ui.alan('Ders', dersSec), dersYaz), el('div', { class: 'yigin sik' }, ui.alan('Konu', konuSec), konuYaz)),
@@ -1952,7 +1952,7 @@
           : ikincil('Süreyi gerçekçi yazmanız öğrencinin haftasını planlamasına yardım eder. Öğrencinin başka derslerden de işi olabilir.'),
         uyari
       ],
-      eylemler: [{ ad: 'Vazgeç' }, { ad: 'Şablon olarak kaydet', tikla: sablonKaydet }, { ad: eski ? 'Düzelt ve yeni bağlantı üret' : 'Bağlantıyı üret', tur: 'ana', tikla: function () {
+      eylemler: [{ ad: 'Vazgeç' }, { ad: 'Şablon olarak kaydet', tikla: sablonKaydet }, { ad: eski ? 'Düzelt ve yeni bağlantı hazırla' : 'Bağlantıyı hazırla', tur: 'ana', tikla: function () {
         var v = oku(false); if (!v) return false;
         var gorunen = cumle();
         if (gorunen === 'Ek çalışma') { uyari.textContent = 'Öğrenci ne yapacağını görsün: ders, soru sayısı ya da “Ne yapılacak?” seçin.'; turSec.focus(); return false; }
@@ -2336,7 +2336,7 @@
         !s ? turKart() : ui.kart(ui.baslik('kisi', 'Bu sınıf'),
           aracSatir('Sınıf bilgileri', s.ad + ' · ' + programAd(s.program) + (s.ogretmen ? ' · ' + s.ogretmen : ''), ui.dugme('Düzenle', { simge: 'kalem', tikla: function () {
             var f = sinifFormu(s);
-            ui.pencere({ baslik: 'Sınıf bilgileri', icerik: [f.oge, ikincil('Ad ya da sınav değişirse daha önce ürettiğiniz ek çalışma bağlantıları eski bilgiyle kalır.')],
+            ui.pencere({ baslik: 'Sınıf bilgileri', icerik: [f.oge, ikincil('Ad ya da sınav değişirse daha önce hazırladığınız ek çalışma bağlantıları eski bilgiyle kalır.')],
               eylemler: [{ ad: 'Vazgeç' }, { ad: 'Kaydet', tur: 'ana', tikla: function () { var d = f.al(); if (!d) return false; s.ad = d.ad; s.program = d.program; s.ogretmen = d.ogretmen; return yaz().then(function () { ui.bildir('Sınıf bilgileri kaydedildi.'); ciz(); }); } }] });
           } })),
           aracSatir('Düz tablo', 'Sınıf özetini kopyalanabilir ve yazdırılabilir sade tablo olarak açar.', ui.dugme('Tabloyu aç', { simge: 'liste', kapali: !s.ogrenciler.length, tikla: function () { duzTablo(s); } })),
@@ -2506,7 +2506,7 @@
     });
     if (!masa) return;
     var surum = document.getElementById('ogrSurum');
-    if (surum && CM.SURUM_AD) surum.textContent = 'Masadayım · Bir Kahyon projesi · reklamsız · sürüm ' + CM.SURUM_AD;
+    if (surum && CM.SURUM_AD) surum.textContent = 'Masadayım · Bir Kahyon projesi · sürüm ' + CM.SURUM_AD;
     var oneri = document.getElementById('ogrOneri');
     if (oneri) oneri.addEventListener('click', bizeYaz);
     Promise.all([V.hazirla(), S.yukle()]).then(function () {

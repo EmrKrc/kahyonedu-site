@@ -182,7 +182,7 @@
         ui.dugme('Zorlandım', { tur: 'ikinci', etiket: ad + ': zorlandım', tikla: function () { isle(y, 2); } }),
         ui.dugme('Çözdüm', { tur: 'ikinci', etiket: ad + ': çözdüm', tikla: function () { isle(y, 3); } }),
         ui.dugme('Kolaydı', { tur: 'ikinci', etiket: ad + ': kolaydı', tikla: function () { isle(y, 4); } })),
-      ui.dugme('Tahminle buldum', { tur: 'sade', etiket: ad + ': tahminle buldum, öğrenilmiş sayılmasın', tikla: function () { isle(y, 'tahmin'); } }));
+      el('div', ui.dugme('Tahminle buldum', { tur: 'sade', etiket: ad + ': tahminle buldum, öğrenilmiş sayılmasın', tikla: function () { isle(y, 'tahmin'); } })));
   }
 
   /* "Hocaya soracağım" (dışarıdan ders varsa ders gününde hazır bekler) */

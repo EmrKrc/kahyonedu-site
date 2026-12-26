@@ -584,7 +584,7 @@
     var tarih = ui.girdi({ tur: 'date', min: bugun, 'aria-label': 'Dinlenme günü tarihi' });
     var ic = el('div', { class: 'yigin' },
       ui.alan('Her hafta', gunSec, { ipucu: 'Seçtiğin günlerde ders önerilmez, hedef beklenmez.' }),
-      ui.alan('Tek seferlik gün', el('div', { class: 'sira' }, el('div', { class: 'esnek' }, tarih),
+      ui.alan('Tek seferlik gün', el('div', { class: 'sira' }, el('div', { class: 'esnek', style: { minWidth: '11.5rem' } }, tarih),
         ui.dugme('Ekle', { tikla: function () {
           var v = tarih.value;
           if (!T.gecerli(v) || v < bugun) { tarih.focus(); return; }

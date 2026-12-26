@@ -83,6 +83,8 @@ body.ogr .kart-ust{min-width:0}
   .ogr-takip.yigilir td[data-baslik]::before{flex:none}
   .ogr-takip.yigilir td{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:4px 0}
   .ogr-tablo-arac{flex:1 1 100%;min-width:0}
+  .ogr-tablo-arac > .girdi{flex:1 1 100%;max-width:none}
+  .ob-yaklasan .ogr-satir{display:grid;gap:2px;justify-items:start}
   .ogr-sirala-kap{width:100%}
   .ogr-sirala-kap .ogr-sirala{flex:1 1 0;width:0}
 }

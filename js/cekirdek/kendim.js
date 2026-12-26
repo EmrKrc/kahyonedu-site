@@ -421,7 +421,7 @@
     function haftaKarti() {
       var k = P.oku(), h = hafta(k, T.haftaBasi());
       return kart('Bu hafta', '', ui.baslik('takvim', 'Bu hafta'), gunNokta(h), el('p', { class: 'kn-soz' }, h.dk ? haftaSoz(k, h).replace(/\.$/, '') + ' · ' + T.dkYaz(h.dk) : haftaSoz(k, h)),
-        el('div', { class: 'dugmeler kn-ikincil' }, ui.dugme(HAFTAM, { tur: 'sade', tikla: function () { git('haftam'); } }), ui.dugme('Takvimime ekle', { tur: 'sade', etiket: 'Kendim için günlerimi takvimime ekle', tikla: function () { git('takvim'); } })),
+        el('div', { class: 'dugmeler kn-ikincil' }, ui.dugme(HAFTAM, { tur: 'sade', tikla: function () { git('haftam'); } }), ui.dugme('Takvime ekle', { tur: 'sade', etiket: 'Kendim için günlerimi takvime ekle', tikla: function () { git('takvim'); } })),
         ui.akordeon('Haftada kaç gün?', [ui.cipSecim({ etiket: 'Haftada kaç gün', secili: k.gun, secenekler: [2, 3, 4, 5, 6, 7].map(function (n) { return [n, String(n)]; }), degisti: function (v) { hal.duzenAcik = true; P.yaz(function (x) { x.gun = v; }).then(function (c) { if (!c.tamam) ui.bildir(DEGISMEDI, { tur: 'uyari' }); yenile(); }); } }),
           el('p', { class: 'ikincil' }, 'Haftanız tutmazsa bir şey olmaz; kaldığınız yerden sürdürürsünüz.')], { acik: hal.duzenAcik }));
     }
@@ -815,7 +815,7 @@
       if (x) sol.push(x); else {
         var sec = acikYollar(k).map(function (y) { return ['y:' + y.id, y.ad]; }).concat(IS.map(function (m) { return ['i:' + m, m]; }));
         if (!sec.some(function (a) { return a[0] === hal.sureYol; })) hal.sureYol = sec[0][0];
-        sol.push(kart(SESSIZ, 'vurgu', sahne(), bas('ay', ogr ? 'Kapıyı kapatır gibi' : 'Evde herkes kendi işinde'), el('p', 'Süre bitince kaydı kendiliğinden düşer; uygulama bildirim göndermez.'),
+        sol.push(kart(SESSIZ, 'vurgu', sahne(), bas('ay', ogr ? 'Kapıyı kapatır gibi' : 'Evde herkes kendi işinde'), el('p', 'Süre bitince kendiliğinden kaydedilir; masa bildirim göndermez.'),
           ui.alan('Süre', ui.cipSecim({ etiket: 'Süre', secili: hal.sureDk, secenekler: [[25, '25 dk'], [45, '45 dk'], [60, '60 dk']], degisti: function (v) { hal.sureDk = v; } })),
           sec.length < 2 ? null : ui.alan('Bu süre ne için?', ui.cipSecim({ etiket: 'Bu süre ne için', secili: hal.sureYol, secenekler: sec, degisti: function (v) { hal.sureYol = v; } })),
           dgm('sessiz-basla', 'Başla', { tur: 'ana', simge: 'oynat', sinif: 'tam', tikla: function () { var yolMu = hal.sureYol.indexOf('y:') === 0, m = hal.sureYol.slice(2); baslat({ tip: 'geri', dk: hal.sureDk, yol: yolMu ? m : null, etiket: yolMu || m === 'Kendi işim' ? '' : m }); } })));

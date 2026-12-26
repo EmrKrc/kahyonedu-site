@@ -183,7 +183,7 @@
       var L = N && N.yaklasan ? N.yaklasan(21) : [];
       if (!Array.isArray(L) || !L.length) return null;
       return el('section', { class: 'kart ob-yaklasan', 'aria-label': 'Yaklaşan tarihler' }, el('div', { class: 'kart-ust' }, ui.baslik('takvim', 'Yaklaşan'), el('a', { class: 'dugme sade', href: B.adres('takvim') }, 'Takvimi aç')),
-        el('ul', { class: 'liste' }, L.slice(0, 3).map(function (x) { var f = T.gunFark(x.t, T.bugun()); return el('li', { class: 'ogr-satir' }, el('span', { class: 'ogr-satir-ad' }, x.ad), ikincil(T.trTarih(x.t, { gun: true }) + ' · ' + (f <= 0 ? 'bugün' : f === 1 ? 'yarın' : f + '\u00a0gün var'))); })));
+        el('ul', { class: 'liste' }, L.slice(0, 3).map(function (x) { var f = T.gunFark(x.t, T.bugun()); return el('li', { class: 'ogr-satir' }, el('span', { class: 'ogr-satir-ad' }, x.ad), ikincil(T.trTarih(x.t, { yil: true, gun: true }) + ' · ' + (f <= 0 ? 'bugün' : f === 1 ? 'yarın' : f + '\u00a0gün var'))); })));
     }
 
     function ekran(kap, param, b) {

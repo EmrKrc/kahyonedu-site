@@ -28,7 +28,7 @@
     var saat = ui.girdi({ tur: 'time', deger: '19:00' }), durum = el('p', { class: 'ikincil', role: 'status' });
     var takvim = CM.ics && CM.ics.indir ? ui.akordeon('Takvimim hatırlatsın', el('div', { class: 'yigin sik' },
       ui.alan('Saat', saat),
-      el('div', { class: 'dugmeler' }, ui.dugme('Takvimime ekle', { tur: 'ikinci', simge: 'takvim', tikla: function () {
+      el('div', { class: 'dugmeler' }, ui.dugme('Takvime ekle', { tur: 'ikinci', simge: 'takvim', tikla: function () {
         var m = g.value.trim().slice(0, 140), o;
         if (!m) { durum.textContent = 'Önce cümleni yaz.'; g.focus(); return; }
         o = takvimOlayi(m, /^\d{2}:\d{2}$/.test(saat.value) ? saat.value : '19:00');

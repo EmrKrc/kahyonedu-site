@@ -896,10 +896,10 @@
       var top = OC.toplamDk(o);
       if (top === null) return { ad: ad, uzunAd: uzun + ' (özette süre yok)', deger: 0, tur: 'bos', not: '–' };
       if (top === 0) return { ad: ad, uzunAd: uzun + ' (çalışma kaydı girilmemiş)', deger: 0, tur: 'bos', not: '–' };
-      return { ad: ad, uzunAd: uzun + (yarim(o) ? ' (hafta bitmeden hazırlandı)' : ''), deger: Math.round(top / 6) / 10, tur: hb === sonHb ? 'vurgu' : null };
+      return { ad: ad, uzunAd: uzun + (yarim(o) ? ' (hafta bitmeden hazırlandı)' : ''), deger: top, tur: hb === sonHb ? 'vurgu' : null };
     });
     var yarimlar = L.filter(function (o) { return haftalar.indexOf(o.hb) >= 0 && OC.toplamDk(o) !== null && yarim(o); });
-    kart.appendChild(ui.cubukGrafik({ baslik: 'Haftalık toplam çalışma (saat)', birim: 'saat', veri: veri, degerYaz: function (v) { return ui.sayi(v); },
+    kart.appendChild(ui.cubukGrafik({ baslik: 'Haftalık toplam çalışma (saat:dakika)', birim: 'saat', veri: veri, degerYaz: function (v) { return Math.floor(v / 60) + ':' + ('0' + Math.round(v) % 60).slice(-2); },
       ozet: 'Altındaki tarih haftanın Pazartesi günüdür.' + (veri.some(function (v) { return v.tur === 'bos'; }) ? ' “–” olan haftada özet gelmemiş, özette süre yok ya da çalışma kaydı girilmemiştir; bu, çalışılmadığı anlamına gelmez.' : '')
         + (yarimlar.length ? ' ' + yarimlar.map(function (o) { return OC.haftaAd(o.hb); }).join('; ') + ' haftasının özeti hafta bitmeden hazırlandı; o haftanın toplamı eksik olabilir, öbür haftalarla yan yana okunmaz.' : '') }));
     // Dar kartta (PC yan sütunu, telefon) yana taşmasın: kısa hafta adı (14–20 Ara), kısa başlıklar, bölünmeyen süre.
@@ -1644,11 +1644,11 @@
     alt.appendChild(el('div', { class: 'rm-alt-ic' },
       el('nav', { class: 'rm-alt-baglar', 'aria-label': 'Diğer sayfalar' },
         el('a', { href: '../?tanitim' }, 'Ana sayfa'),
-        CM.kilavuz ? ui.dugme('Kılavuz', { tur: 'sade', tikla: function () { CM.kilavuz.pencereAc({ ekran: rota() === 'ayarlar' ? 'veliayar' : 'veli' }); } }) : null,
         el('a', { href: '../?masa' }, 'Öğrenci misin? Masadayım'),
         el('a', { href: '../ogretmen/' }, 'Öğretmen misiniz?'),
         el('a', { href: '../yenilikler/' }, 'Yenilikler'),
-        el('a', { href: '../gizlilik/' }, 'Gizlilik ve KVKK')),
+        el('a', { href: '../gizlilik/' }, 'Gizlilik ve KVKK'),
+        CM.kilavuz ? ui.dugme('Kılavuz', { tur: 'sade', tikla: function () { CM.kilavuz.pencereAc({ ekran: rota() === 'ayarlar' ? 'veliayar' : 'veli' }); } }) : null),
       el('p', el('span', { class: 'rm-proje' }, 'Masadayım · Bir ', el('a', { href: 'https://kahyon.com.tr/', target: '_blank', rel: 'noopener' }, 'Kahyon'), ' projesi · '), el('span', { class: 'rm-surum' }, 'sürüm ' + (CM.SURUM_AD || '')))));
   }
   /* Bu sürümden önce özet kaydetmiş veliye bir kez söylenir: özetler artık “Çocuğum” bölümünde (veli.masa). */

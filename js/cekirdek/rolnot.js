@@ -296,7 +296,9 @@
       });
       if (R.length) sk.appendChild(ui.akordeon('Sorulmuş olanlar', el('ul', { class: 'kn-soru-liste' }, R.slice(0, 30).map(function (n) { return el('li', el('button', { type: 'button', class: 'kn-soru-ad', 'aria-label': 'Aç: ' + notAd(n), onclick: function () { notPencere(n); } }, el('b', notAd(n)), el('span', { class: 'ikincil' }, gunYaz(n.u))), ui.dugme('Geri koy', { tur: 'sade', etiket: 'Yeniden sorulacaklara koy: ' + notAd(n), tikla: function () { soruIsaret(n, 0); } })); }))));
       sag.push(sk, O.gizliNot(DURUR));
-      if (hal.soruOnce) { sol.splice(yeni ? 1 : 0, 0, sk); sag.shift(); }      // Bugün'deki "Sorulacaklar"dan gelindiyse telefonda da önce sorular
+      if (hal.soruOnce) {      // Bugün'deki "Sorulacaklar"dan gelindiyse telefonda da önce sorular; bilgisayarda notlar yandaki sütuna geçer (boş sütun kalmaz)
+        sag = sol.splice(yeni ? 1 : 0).concat(O.gizliNot(DURUR)); sol.push(sk);
+      }
       kok.appendChild(O.ikiSutun(sol, sag));
     }
     function notParam(p) { hal.ara = ''; hal.cok = 24; hal.soruOnce = p === 'soru'; if ((p === 'yeni' || p === 'yeni-soru') && !taslak().not) taslakKoy('not', { tur: p === 'yeni-soru' ? 'soru' : 'not', baslik: '', metin: '', kime: null }); }
@@ -367,7 +369,7 @@
       var gc = ui.cipSecim({ etiket: 'Kendim için günlerim', coklu: true, secili: G.g, secenekler: [1, 2, 3, 4, 5, 6, 7].map(function (n) { return [n, T.GUN_KISA[n % 7], T.GUN[n % 7]]; }) }), st = ui.girdi({ tur: 'time', deger: G.s });
       [].forEach.call(gc.children, function (b, i) { b.setAttribute('aria-label', T.GUN[(i + 1) % 7]); });
       if (!acik.length) return null;
-      return O.kart('Kendim için günlerim', '', ui.baslik('filiz', 'Kendim için günlerim'), ui.alan('Hangi günler?', gc), ui.alan('Saat', st), hata, O.dugmeler(O.dgm('gunler-ekle', 'Takvimime ekle', { simge: 'takvim', etiket: 'Kendim için günlerimi takvimime ekle', tikla: function () {
+      return O.kart('Kendim için günlerim', '', ui.baslik('filiz', 'Kendim için günlerim'), ui.alan('Hangi günler?', gc), ui.alan('Saat', st), hata, O.dugmeler(O.dgm('gunler-ekle', 'Takvime ekle', { simge: 'takvim', etiket: 'Kendim için günlerimi takvime ekle', tikla: function () {
         var y = F.gunlerTemiz({ g: gc.al().slice().sort(), s: st.value }); if (!y) { hata.textContent = 'En az bir gün seçin.'; return; } hata.textContent = '';
         P.yaz(function (z) { z.gunler = y; }).then(function (c) { if (!c.tamam) ui.bildir(O.DEGISMEDI, { tur: 'uyari' }); dosyaVer('masadayim-kendim-icin.ics', icsGunler(y, acik[0].dk || 15, new Date())); Z.yenile(); });
       } })), el('p', { class: 'ikincil' }, 'Telefonunuzun takviminde yalnız “Masadayım · Kendim için” yazar.'));
@@ -393,7 +395,7 @@
         if (G.some(function (x) { return x.tur === 'resmi'; })) yk.appendChild(el('p', { class: 'ikincil' }, 'Resmî tarihler kurumun yayımladığı takvimden alınmıştır; değişirse kurumun duyurusu geçerlidir.'));
       }
       var dosyalik = G.filter(function (x) { return x.uid && x.t >= bugun; });
-      if (dosyalik.length) yk.appendChild(O.dugmeler(ui.dugme('Hepsini takvimime ekle', { simge: 'takvim', etiket: 'Yaklaşan tarihlerin hepsini telefonumun takvimine ekle', tikla: function () { dosyaVer('masadayim-tarihler.ics', icsTarihler(dosyalik, new Date())); } })));
+      if (dosyalik.length) yk.appendChild(O.dugmeler(ui.dugme('Hepsini takvime ekle', { simge: 'takvim', etiket: 'Yaklaşan tarihlerin hepsini telefonumun takvimine ekle', tikla: function () { dosyaVer('masadayim-tarihler.ics', icsTarihler(dosyalik, new Date())); } })));
       sol.push(yk);
       if (eski.length) sol.push(ui.akordeon('Geçmiş tarihlerim', el('ul', { class: 'kn-tarihler' }, eski.slice(0, 60).map(function (x) { return tarihOge(x, bugun); }))));
       var secG = sec ? gununki(sec) : [], ayk = O.kart('Ay görünümü', '', ayIzgara({ ad: 'Ay görünümü', ay: ay, ileri: true, secili: sec, bilgi: function (iso) {

@@ -12,9 +12,11 @@
   /* Menüde ve aramada durmayan, adresi çalışan ekranlar (23.12): Kılavuz'dan ve Sınav takvimi'nden açılır. Öğrenci menüsüne sabitlediyse yerinde kalır. */
   var MENU_DISI = ['nasil', 'tani', 'sonra'];
   function menuDisi(e) { return MENU_DISI.indexOf(e.kod) >= 0 && sabitler().indexOf(e.kod) < 0; }
+  /* LGS'de (13–14 yaş) KPSS'ye bağlı üç ekran hiçbir menüde ve aramada durmaz; karar çizim anında verilir (dosyanın inmesi beklenmez). Adresi çalışır. */
+  function lgsDisi(e) { return KPSS_KUTU.indexOf(e.kod) >= 0 && String((CM.veri.al('profil', null) || {}).program || '') === 'lgs' && sabitler().indexOf(e.kod) < 0; }
   function sirali(grup) {
     return Object.keys(ekranlar).map(function (k) { return ekranlar[k]; })
-      .filter(function (e) { return !e.gizli && !menuDisi(e) && (!grup || e.grup === grup); })
+      .filter(function (e) { return !e.gizli && !menuDisi(e) && !lgsDisi(e) && (!grup || e.grup === grup); })
       .sort(function (a, b) { return (a.sira || 500) - (b.sira || 500); });
   }
   /* Telefon alt çubuğu: ekran sayısı azsa hepsi; çoksa ilk dört "ana" ekran + Daha. */
@@ -29,7 +31,7 @@
      listede olmayan ekran "Diğer" bölümüne düşer. Bölüm içi sıra yine `sira` iledir. */
   var BOLUMLER = [
     { ad: 'Çalışma', kodlar: ['plan', 'disders', 'tekrar', 'analiz', 'hedef', 'video', 'notlar'] },
-    { ad: 'Sınav', kodlar: ['takvim', 'sinavhaftasi', 'cikmis', 'sonra', 'ilan'] },
+    { ad: 'Sınav', kodlar: ['takvim', 'sinavhaftasi', 'cikmis', 'sonra', 'ilan', 'kadro'] },
     { ad: 'Paylaşım', kodlar: ['paylas', 'odev'] },
     { ad: 'Ben', kodlar: ['guclu', 'destek', 'rozet', 'mektup', 'ayarlar'] },
     { ad: 'Yardım', kodlar: ['nasil', 'kpssyardim', 'tani'] }

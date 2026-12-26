@@ -568,7 +568,7 @@
     }
 
     /* sekmeler */
-    var sekme = ui.sekmeler({ etiket: 'Görünüm', secili: suz.sekme, sekmeler: [{ kod: 'liste', ad: 'Açık ilanlar (' + gorunur.length + ')' }, { kod: 'izlenen', ad: 'İzlediklerim (' + izlenenler.length + ')' }], degisti: function (k) { suz.sekme = k; suz.adet = 30; CM.ekran.yenile(); } });
+    var sekme = ui.sekmeler({ etiket: 'Görünüm', secili: suz.sekme, sekmeler: [{ kod: 'liste', ad: 'Açık ilanlar (' + gorunur.length + ')' }, { kod: 'izlenen', ad: 'İzlediklerim (' + izlenenler.length + ')' }], degisti: function (k) { if (k === suz.sekme) return; suz.sekme = k; suz.adet = 30; CM.ekran.yenile(); } });
     kap.appendChild(sekme);
 
     if (suz.sekme === 'izlenen') {
@@ -632,8 +632,9 @@
     kap.appendChild(suzKart);
     kap.appendChild(listeKap);
 
+    var cizSira = 0;
     function listeyiCiz() {
-      var r = suzgec(gorunur, D, suz, p, yeniler), L = r.liste, i, n, dugum;
+      var no = ++cizSira, r = suzgec(gorunur, D, suz, p, yeniler), L = r.liste, i, n, dugum;
       sayac.textContent = L.length + '\u00a0ilan gösteriliyor' + (L.length !== gorunur.length ? ' (açık ' + gorunur.length + ' ilandan)' : '') + '.' + (suz.il === 'tercih' ? ' Görev yeri bilinmeyenler de listede.' : '');
       if (suz.il === 'tercih' && r.ilDisi) {
         ui.bosalt(notEl);
@@ -644,10 +645,22 @@
       bosEl.hidden = L.length > 0;
       /* Kart düğümleri bir kez üretilir; burada yalnız sıra düzeltilir, fazlası çıkarılır. */
       n = Math.min(L.length, suz.adet);
-      for (i = 0; i < n; i++) {
-        dugum = kartAl(L[i]);
-        if (izgara.children[i] !== dugum) izgara.insertBefore(dugum, izgara.children[i] || null);
+      function yerlestir(bas, son) {
+        for (i = bas; i < son; i++) {
+          dugum = kartAl(L[i]);
+          if (izgara.children[i] !== dugum) izgara.insertBefore(dugum, izgara.children[i] || null);
+        }
       }
+      /* Akıcılık: ekranın başındayken ilk kartlar hemen, kalanı küçük parçalarla çizilir; aşağıdayken hepsi bir kerede (kaydırma yeri oynamasın). */
+      var hemen = (window.scrollY || 0) > 400 ? n : Math.min(n, 6);
+      yerlestir(0, hemen);
+      (function sonraki(k) {
+        if (k >= n) return;
+        setTimeout(function () {
+          if (no !== cizSira || !izgara.isConnected) return;
+          var u = Math.min(n, k + 4); yerlestir(k, u); sonraki(u);
+        }, 16);
+      })(hemen);
       while (izgara.children.length > n) izgara.removeChild(izgara.lastChild);
       izgara.hidden = !n;
       if (L.length > suz.adet) { dahaDugme.textContent = 'Daha fazla göster (' + (L.length - suz.adet) + '\u00a0ilan daha)'; dahaEl.hidden = false; } else dahaEl.hidden = true;
