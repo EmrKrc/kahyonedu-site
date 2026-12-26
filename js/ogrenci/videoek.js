@@ -104,7 +104,7 @@
     });
     yaz(gunDkAl());
     return el('div', { class: 'yigin sik vd-plan', role: 'group', 'aria-label': 'Kalan süre ve tahmini bitiş' },
-      el('p', el('b', 'Kalan süre: ' + T.dkYaz(o.dk)), ' · ' + o.video + ' video' + (suzgec ? ' (seçili süzgeçte)' : '')),
+      el('p', el('b', 'Kalan süre: ' + T.dkYaz(o.dk)), ' · ' + o.video + '\u00a0video' + (suzgec ? ' (seçili süzgeçte)' : '')),
       el('div', { class: 'vd-kalinan' }, el('span', { class: 'ikincil' }, 'Günde izleyeceğin'), alan),
       sonuc,
       el('p', { class: 'ikincil' }, 'Tahmindir; dinlenme günlerin sayılmaz.' + (eksik ? ' ' + eksik : '') + (o.liste ? ' Oynatma listeleri hesaba girmez.' : '')));
@@ -149,7 +149,7 @@
       if (dolu) hata.textContent = '';
       sinir.hidden = !dolu;
     }
-    var sinir = el('p', { class: 'ikincil' }, 'Bu videoda ' + NOT_SINIR + ' not var; yenisi için birini sil.');
+    var sinir = el('p', { class: 'ikincil' }, 'Bu videoda ' + NOT_SINIR + '\u00a0not var; yenisi için birini sil.');
     function ekleNot() {
       var m = temizMetin(metin.value, NOT_EN);
       if (!m) { hata.textContent = 'Önce notunu yaz.'; metin.focus(); return; }

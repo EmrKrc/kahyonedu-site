@@ -176,7 +176,7 @@
     var t = siradaki(), gun = kalanGun();
     var ust = el('section', { class: 'kart' + (gun !== null && gun <= 7 ? ' vurgu' : '') }, ui.baslik('takvim', 'Sınavına kalan'));
     if (gun === null) ust.appendChild(el('p', 'Sınav tarihin henüz belli değil. Takvim ekranından sınavını seçince kalan gün burada görünür.'));
-    else ust.appendChild(el('p', (t.ad ? t.ad + ': ' : '') + (gun === 0 ? 'sınav bugün.' : gun + ' gün kaldı.') + (gun <= 7 ? ' Yeni şeylere girmek yerine pekiştirme zamanı.' : '')));
+    else ust.appendChild(el('p', (t.ad ? t.ad + ': ' : '') + (gun === 0 ? 'sınav bugün.' : gun + '\u00a0gün kaldı.') + (gun <= 7 ? ' Yeni şeylere girmek yerine pekiştirme zamanı.' : '')));
     kap.appendChild(el('p', { class: 'gu-giris' }, 'Sınav öncesi için sade öneriler. Yalnız sana yarayanı al.'));
     if (gun !== null && gun >= 8 && gun <= 30 && son30Gizli()) kap.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('“Son 30 gün” kartını Bugün’de göster', { tur: 'sade', tikla: function () { son30Gizle(false); ui.bildir('Kart Bugün’de görünecek.'); CM.ekran.yenile(); } })));
     kap.appendChild(ui.sutunlu([ust, gunKart(), CM.acilir.kart(dengeKart(), { ekran: 'sinavhaftasi', kod: 'denge', ilk: true, ozet: 'Önceki gece ve sabah listesi' }), CM.acilir.kart(oneriKart(gun), { ekran: 'sinavhaftasi', kod: 'oneri', ilk: true, ozet: 'Dört kısa öneri' }), uykuKart(), listeKart(), kaygiKart(),
@@ -234,7 +234,7 @@
     if (son30Var()) return son30Kart();
     if (gun !== null && gun <= 7) {
       return el('section', { class: 'kart vurgu b-sinavhaftasi', 'aria-label': 'Sınav haftası' },
-        el('h2', { class: 'kart-baslik' }, gun === 0 ? 'Sınav günü' : 'Sınav haftası · ' + gun + ' gün kaldı'),
+        el('h2', { class: 'kart-baslik' }, gun === 0 ? 'Sınav günü' : 'Sınav haftası · ' + gun + '\u00a0gün kaldı'),
         el('p', 'Yeni konu yerine tekrar, düzenli uyku, sakin bir sabah.'),
         el('div', { class: 'dugmeler' }, ui.dugme('Sınav haftası sayfası', { tur: 'ana', simge: 'ay', tikla: function () { CM.ekran.git('sinavhaftasi'); } })));
     }

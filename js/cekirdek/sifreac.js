@@ -18,7 +18,7 @@
   function an(ms) { var d = new Date(ms); return T.trTarih(d, { gun: true }) + ', saat ' + T.saat(d); }
   function kalan(ms) {
     var dk = Math.max(1, Math.ceil(ms / 60000)), g = Math.floor(dk / 1440), s = Math.floor((dk % 1440) / 60);
-    return g ? g + ' gün' + (s ? ' ' + s + ' saat' : '') : s ? s + ' saat' : dk + ' dakika';
+    return g ? g + '\u00a0gün' + (s ? ' ' + s + '\u00a0saat' : '') : s ? s + '\u00a0saat' : dk + '\u00a0dakika';
   }
   function hataEl() { return el('p', { class: 'kk-hata', role: 'alert' }); }
   function pinGirdi(etiket, hata, ilk) {

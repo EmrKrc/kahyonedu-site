@@ -100,7 +100,7 @@
       var calisilan = D.gun;
       var dn = Array.isArray(o.dn) ? o.dn : [];
       k.appendChild(el('p', top > 0
-        ? ad + (buHafta ? ' bu hafta ' : ' o hafta ') + calisilan + ' gün, toplam ' + T.dkYaz(top) + ' çalıştı.'
+        ? ad + (buHafta ? ' bu hafta ' : ' o hafta ') + calisilan + '\u00a0gün, toplam ' + T.dkYaz(top) + ' çalıştı.'
         : (buHafta ? 'Bu hafta için henüz çalışma kaydı girilmemiş.' : 'O hafta için çalışma kaydı girilmemiş.')));
       // Hiç kayıt yoksa "0 / 7" ve "0 dk" kutuları yazılmaz: kayıt girilmemiş olması, çalışılmadığı anlamına gelmez.
       if (top === 0) k.appendChild(el('p', { class: 'ikincil' }, 'Süreler uygulamaya elle girilir; kayıt olmaması o hafta çalışılmadığını göstermez.'));
@@ -149,10 +149,10 @@
     return kart('Bir süredir bakılmayan dersler',
       el('p', { class: 'ikincil' }, 'Son 7 günde çalışma ya da test kaydı olmayan dersler. Her derse her hafta bakılması gerekmez; plan böyle de olabilir.'),
       gunlu.length ? el('div', { class: 'liste' }, gunlu.map(function (x) {
-        return ui.satir({ baslik: x[0], sag: 'son kayıt ' + x[1] + ' gün önce' });
+        return ui.satir({ baslik: x[0], sag: 'son kayıt ' + x[1] + '\u00a0gün önce' });
       })) : null,
       hic.length ? el('p', el('span', { class: 'ikincil' }, 'Uygulamada henüz kaydı olmayan dersler: '),
-        hic.length > 5 ? hic.slice(0, 3).map(function (x) { return x[0]; }).join(', ') + ' ve ' + (hic.length - 3) + ' ders daha.'
+        hic.length > 5 ? hic.slice(0, 3).map(function (x) { return x[0]; }).join(', ') + ' ve ' + (hic.length - 3) + '\u00a0ders daha.'
           : hic.map(function (x) { return x[0]; }).join(', ') + '.') : null,
       hic.length ? el('p', { class: 'ikincil' }, 'Kayıt olmaması o derse hiç çalışılmadığını göstermez: kayıtlar uygulamaya elle girilir ve uygulama yeni kullanılmaya başlanmış olabilir.') : null,
       o.ih.length ? null : el('p', 'Son 7 günde bütün derslere bakılmış.'));
@@ -162,7 +162,7 @@
     return kart('Konu ilerlemesi',
       el('p', { class: 'ikincil' }, '“Çalışıldı” ya da “pekişti” diye işaretlenen konular.'),
       baslanan.length ? el('div', { class: 'yigin' }, baslanan.map(function (x) {
-        return cubukSatir(x[0], x[1] + ' / ' + x[2] + ' konu', x[2] ? x[1] / x[2] : 0, x[0] + ': ' + x[2] + ' konudan ' + x[1] + ' tanesi çalışıldı');
+        return cubukSatir(x[0], x[1] + ' / ' + x[2] + '\u00a0konu', x[2] ? x[1] / x[2] : 0, x[0] + ': ' + x[2] + ' konudan ' + x[1] + ' tanesi çalışıldı');
       })) : el('p', 'Henüz işaretlenmiş konu yok.'),
       baslanan.length && kalan ? el('p', { class: 'ikincil' }, 'Diğer ' + kalan + ' derste henüz işaretlenmiş konu yok; sırası gelince başlanır.') : null);
   }
@@ -171,7 +171,7 @@
     var p = null; try { p = kod && CM.sinav && CM.sinav.program ? CM.sinav.program(kod) : null; } catch (e) { p = null; }
     var g = p && typeof p.yanlisGoturur === 'number' ? p.yanlisGoturur : null;
     if (g === 0) return 'Net: bu sınavda yanlış cevap doğruyu götürmez; net, doğru sayısıdır.';
-    return 'Net: doğrulardan, yanlışların götürdüğü çıkınca kalan sayı.' + (g > 0 ? ' Bu sınavda ' + g + ' yanlış 1 doğruyu götürür.' : '');
+    return 'Net: doğrulardan, yanlışların götürdüğü çıkınca kalan sayı.' + (g > 0 ? ' Bu sınavda ' + g + '\u00a0yanlış 1 doğruyu götürür.' : '');
   }
   function denemeKart(o) {
     var L = o.de, k = kart('Deneme gidişi');
@@ -191,8 +191,8 @@
       veri: L.map(function (x) { return { ad: T.trTarih(x[0], { kisa: true }), deger: x[2] }; }),
       // İki deneme yön göstermez; yalnız iki sayı yazılır.
       ozet: son.length === 3
-        ? 'Son üç denemede yön ' + yon + ' (' + ui.sayi(son[0][2]) + ' → ' + ui.sayi(son[2][2]) + ' net).'
-        : 'İki deneme: ' + ui.sayi(son[0][2]) + ' ve ' + ui.sayi(son[1][2]) + ' net. İki denemeyle yön söylenmez; denemelerin zorluğu da aynı olmayabilir.'
+        ? 'Son üç denemede yön ' + yon + ' (' + ui.sayi(son[0][2]) + ' → ' + ui.sayi(son[2][2]) + '\u00a0net).'
+        : 'İki deneme: ' + ui.sayi(son[0][2]) + ' ve ' + ui.sayi(son[1][2]) + '\u00a0net. İki denemeyle yön söylenmez; denemelerin zorluğu da aynı olmayabilir.'
     }));
     k.appendChild(el('p', { class: 'ikincil' }, netNotu(o.pr)));
     k.appendChild(el('p', { class: 'ikincil' }, 'Tek bir deneme dalgalanabilir; birkaç denemenin yönü daha çok şey söyler. Netten puan hesaplanmaz.'));
@@ -203,7 +203,7 @@
     return kart('Haftanın testleri', t[0] > 0
       ? el('div', { class: 'yigin' },
         el('p', 'Toplam ', el('b', { class: 'rakam' }, String(t[0])), ' soru çözüldü.'),
-        el('div', { class: 'sira' }, ui.rozet(t[1] + ' doğru', 'iyi'), ui.rozet(t[2] + ' yanlış'), ui.rozet(t[3] + ' boş')))
+        el('div', { class: 'sira' }, ui.rozet(t[1] + '\u00a0doğru', 'iyi'), ui.rozet(t[2] + '\u00a0yanlış'), ui.rozet(t[3] + '\u00a0boş')))
       : el('p', 'Hafta içinde test kaydı yok.'));
   }
   /* Serbest yazı kutusu (23.12; O1): özet imzasızdır. İlk kez gelen masanın yazısı uygulamanın sözü gibi okunmasın diye kapalı durur; açmak okuyanın kararıdır. */

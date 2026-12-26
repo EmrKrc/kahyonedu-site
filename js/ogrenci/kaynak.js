@@ -297,7 +297,7 @@
       if (!I.liste.length) { sonuc.appendChild(el('p', { class: 'ikincil' }, 'Bu fotoğraftan başlık ve sayfa çıkmadı. Toplamı elle yazabilirsin.')); return; }
       sonuc.appendChild(el('p', { class: 'ikincil' }, I.liste.length + ' başlık okundu. Hangisini yazacağına sen karar ver:'));
       sonuc.appendChild(el('div', { class: 'dugmeler' },
-        I.enBuyuk ? ui.dugme('Toplamı ' + I.enBuyuk + ' sayfa yaz', { tur: 'ikinci', sinif: 'kucuk', tikla: function () { toplam.koy(I.enBuyuk); birim.koy('sayfa'); gor(); } }) : null,
+        I.enBuyuk ? ui.dugme('Toplamı ' + I.enBuyuk + '\u00a0sayfa yaz', { tur: 'ikinci', sinif: 'kucuk', tikla: function () { toplam.koy(I.enBuyuk); birim.koy('sayfa'); gor(); } }) : null,
         ui.dugme('İçindekiler olarak kaydet', { tur: 'ikinci', sinif: 'kucuk', tikla: function () { icindekiler = I.liste; icKaldir = false; ui.bildir('İçindekiler kayda eklenecek; “' + (yeni ? 'Ekle' : 'Kaydet') + '”e basınca yazılır.'); } })));
     }); }
     function okumaDugmesi(kap, veri, goster) {
@@ -417,7 +417,7 @@
     var L = liste(), acik = L.filter(function (k) { return !k.bitti; }), bitmis = L.filter(function (k) { return k.bitti; });
     var ust = el('section', { class: 'kart', 'aria-label': 'Kaynak kitaplarım' }, ui.baslik('kitap', 'Kaynak kitaplarım'),
       ui.neden('Çalıştığın kitabı ekle; ilerlemen kendiliğinden dolsun.', 'Test kaydı girerken kaynağı seçersen “34/80 test” gibi sayaç kendi ilerler. Liste yalnız senin cihazlarında durur.', { ad: 'Nasıl dolar?' }));
-    if (!L.length) ust.appendChild(ui.bos({ simge: 'kitap', baslik: 'Henüz kaynak yok', metin: 'Örnek: “' + S.ornekDers() + ' soru bankası, 80 test”.', eylem: { ad: 'Kaynak ekle', tikla: K.ekle } }));
+    if (!L.length) ust.appendChild(ui.bos({ simge: 'kitap', baslik: 'Henüz kaynak yok', metin: 'Örnek: “' + S.ornekDers() + '\u00a0soru bankası, 80 test”.', eylem: { ad: 'Kaynak ekle', tikla: K.ekle } }));
     else {
       if (acik.length) ust.appendChild(el('div', { class: 'yigin' }, acik.map(oge)));
       else ust.appendChild(ui.davet({ simge: 'tik', metin: 'Açık kaynağın kalmadı.', eylem: { ad: 'Kaynak ekle', simge: 'arti', tikla: K.ekle } }));

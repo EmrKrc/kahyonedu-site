@@ -63,12 +63,12 @@
     if (st.mod === 'g') {
       sira = (st.gunler || []).filter(function (k) { return AD[k]; });
       if (!sira.length) return { hata: 'Sıraya en az bir gün ekle.' };
-      if (sira.length > EN_GUN) return { hata: 'Sıra en çok ' + EN_GUN + ' gün olabilir.' };
+      if (sira.length > EN_GUN) return { hata: 'Sıra en çok ' + EN_GUN + '\u00a0gün olabilir.' };
       bas = ekle(bugun, -Math.max(0, Math.min(sira.length - 1, Math.round(+st.bugunSira || 0))));
     } else {
       var H = (st.haftalar || []).filter(function (k) { return SAAT[k]; });
       if (!H.length) return { hata: 'En az bir hafta ekle.' };
-      if (H.length > EN_HAFTA) return { hata: 'Sıra en çok ' + EN_HAFTA + ' hafta olabilir.' };
+      if (H.length > EN_HAFTA) return { hata: 'Sıra en çok ' + EN_HAFTA + '\u00a0hafta olabilir.' };
       var izin = (st.izin || []).filter(function (x, i, L) { return x >= 0 && x <= 6 && L.indexOf(x) === i; });
       if (izin.length > 6) return { hata: 'Haftada en az bir çalışma günü kalsın.' };
       sira = haftadanSira(H, izin);
@@ -141,7 +141,7 @@
     var t = tavanAl(g.iso), asim = t != null && g.planDk > t;
     return el('div', { class: 'yigin sik vr-gun' },
       el('span', { class: 'ikincil' }, gunYaz(g.iso) + (o.hafif ? ' · gece çıkışı' : '')),
-      asim ? el('span', { class: 'ikincil' }, 'Plan ' + g.planDk + ' dk; bu gün için ' + t + ' dk önerilir. Dilersen bloğu başka güne al.') : null);
+      asim ? el('span', { class: 'ikincil' }, 'Plan ' + g.planDk + '\u00a0dk; bu gün için ' + t + '\u00a0dk önerilir. Dilersen bloğu başka güne al.') : null);
   };
 
   function kapat() {
@@ -230,7 +230,7 @@
       if (st.mod === 'g') {
         if (st.bugunSira >= st.gunler.length) st.bugunSira = 0;
         return [
-          ui.alan('Gün sıran (' + st.gunler.length + ' gün, sonra başa döner)', siraCipleri(st.gunler, function (i) { return (i + 1) + '. gün: '; })),
+          ui.alan('Gün sıran (' + st.gunler.length + '\u00a0gün, sonra başa döner)', siraCipleri(st.gunler, function (i) { return (i + 1) + '. gün: '; })),
           el('div', { class: 'vr-ekle' }, ekleDugmeleri(['g', 'a', 'n', 'i'], function (k) { if (st.gunler.length < EN_GUN) st.gunler.push(k); })),
           el('div', { class: 'dugmeler' },
             ui.dugme('Son günü çıkar', { tur: 'sade', sinif: 'kucuk', tikla: function () { st.gunler.pop(); ciz('.vr-ekle .cip'); } }),
@@ -240,7 +240,7 @@
       }
       if (st.simdi >= st.haftalar.length) st.simdi = 0;
       return [
-        ui.alan('Hafta sıran (' + st.haftalar.length + ' hafta, sonra başa döner)', siraCipleri(st.haftalar, function (i) { return (i + 1) + '. hafta: '; })),
+        ui.alan('Hafta sıran (' + st.haftalar.length + '\u00a0hafta, sonra başa döner)', siraCipleri(st.haftalar, function (i) { return (i + 1) + '. hafta: '; })),
         el('div', { class: 'vr-ekle' }, ekleDugmeleri(KOD, function (k) { if (st.haftalar.length < EN_HAFTA) st.haftalar.push(k); })),
         el('div', { class: 'dugmeler' }, ui.dugme('Son haftayı çıkar', { tur: 'sade', sinif: 'kucuk', tikla: function () { st.haftalar.pop(); ciz('.vr-ekle .cip'); } })),
         ui.alan('İzin günlerin', ui.cipSecim({ etiket: 'İzin günleri', coklu: true, secili: st.izin, secenekler: SIRA.map(function (g) { return [g, T.GUN_KISA[g], T.GUN[g]]; }), degisti: function (v) { st.izin = v; } })),

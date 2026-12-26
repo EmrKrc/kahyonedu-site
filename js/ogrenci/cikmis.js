@@ -138,7 +138,7 @@
     var satirlar = adlar.map(function (ad) {
       var x = r.dersler[ad];
       secimler[ad] = takip.dersSecim({ secili: dersEsle(ad), bosAd: 'Bu dersi ekleme', etiket: ad + ' soruları hangi derse yazılsın' });
-      return ui.alan(ad + ' · ' + (x.d + x.y + x.b) + ' soru (' + x.d + ' D · ' + x.y + ' Y · ' + x.b + ' B)', secimler[ad]);
+      return ui.alan(ad + ' · ' + (x.d + x.y + x.b) + '\u00a0soru (' + x.d + ' D · ' + x.y + ' Y · ' + x.b + ' B)', secimler[ad]);
     });
     ui.pencere({
       baslik: 'Test kaydı olarak ekle',
@@ -153,7 +153,7 @@
         });
         return is.then(function () {
           oturum.eklendi = true;
-          ui.bildir(eklenen.length + ' test kaydı eklendi.', { geriAl: function () {
+          ui.bildir(eklenen.length + '\u00a0test kaydı eklendi.', { geriAl: function () {
             var g = Promise.resolve();
             eklenen.forEach(function (id) { g = g.then(function () { return takip.testSil(id, { sessiz: true }); }); });
             g.then(function () { if (oturum) oturum.eklendi = false; CM.ekran.yenile(); });
@@ -233,7 +233,7 @@
     var r = sonuc();
     if (!r.n) { oturum = null; alistirmaCiz(kutu, true); return; }
     kutu.appendChild(el('h3', { tabindex: '-1', 'data-odak': '' }, 'Oturum bitti'));
-    kutu.appendChild(el('p', { class: 'rakam' }, el('b', r.n + ' soru'), ': ' + r.d + ' doğru, ' + r.y + ' yanlış, ' + r.b + ' boş · %' + Math.round(r.d / r.n * 100)));
+    kutu.appendChild(el('p', { class: 'rakam' }, el('b', r.n + '\u00a0soru'), ': ' + r.d + '\u00a0doğru, ' + r.y + '\u00a0yanlış, ' + r.b + '\u00a0boş · %' + Math.round(r.d / r.n * 100)));
     var adlar = Object.keys(r.dersler);
     if (adlar.length > 1) kutu.appendChild(el('div', { class: 'liste' }, adlar.map(function (ad) {
       var x = r.dersler[ad];

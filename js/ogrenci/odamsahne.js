@@ -62,7 +62,7 @@
     if (d.odak) return { metin: 'Odak sürüyor.', git: ['odak'] };
     if (d.dinlenme) return { metin: 'Bugün dinlenme günün.', git: ['bugun'] };
     if (d.yanlis > 0) return { metin: 'Bugün sırası gelen ' + d.yanlis + ' yanlışın var.', git: ['tekrar'] };
-    if (d.emin > 0) return { metin: 'Emin olamadığın ' + d.emin + ' doğru bugün yeniden sırada.', git: ['tekrar'] };
+    if (d.emin > 0) return { metin: 'Emin olamadığın ' + d.emin + '\u00a0doğru bugün yeniden sırada.', git: ['tekrar'] };
     if (d.tekrar > 0) return { metin: 'Bugün tekrar zamanı gelen ' + d.tekrar + ' konun var.', git: ['tekrar'] };
     if (d.ders) return { metin: 'Bugün senin dersin: ' + d.ders.ad + '.', git: ['bugun'] };
     return { metin: 'Bugün için sırada bekleyen bir şey yok.', git: ['bugun'] };
@@ -635,13 +635,13 @@
       metin: d.sayac ? 'Sayacın açık. Bugün ekranında sürüyor.' : d.dinlenme ? 'Bugün dinlenme günün.' : d.ders ? 'Bugün senin dersin: ' + d.ders.ad + '.' : 'Bugün için ders önerisi yok.',
       eylem: d.ders ? 'Başla' : 'Bugün’e git', ac: function () { if (d.ders) dersBaslat(d.ders); else git('bugun'); }, sahne: function () { dersPencere(d); } });
     L.push({ kod: 'lamba', ad: 'Lamba', simge: 'lamba', metin: d.odak ? 'Yanıyor: odak sürüyor.' : 'Odak modu şu an kapalı.', eylem: d.odak ? 'Odağa dön' : 'Odak modunu aç', ac: function () { git('odak'); } });
-    L.push({ kod: 'kutu', ad: 'Yanlış kutusu', simge: 'arsiv', metin: (d.yanlis > 0 ? 'Bugün sırası gelen ' + d.yanlis + ' yanlışın var.' : 'Bugün sırası gelen yanlış yok.') + (d.emin > 0 ? ' Emin olamadığın ' + d.emin + ' doğru da sırada.' : ''),
+    L.push({ kod: 'kutu', ad: 'Yanlış kutusu', simge: 'arsiv', metin: (d.yanlis > 0 ? 'Bugün sırası gelen ' + d.yanlis + ' yanlışın var.' : 'Bugün sırası gelen yanlış yok.') + (d.emin > 0 ? ' Emin olamadığın ' + d.emin + '\u00a0doğru da sırada.' : ''),
       eylem: d.yanlis + d.emin > 0 ? 'Yeniden çöz' : 'Yanlış defterini aç', ac: function () { if (d.yanlis + d.emin > 0) git('tekrar'); else git('test', 'yanlis'); } });
     L.push({ kod: 'kitaplik', ad: 'Kitaplık', simge: 'kitap',
-      metin: n2 ? n2 + ' konu rafta: ' + d.kitap.pekisti + ' pekişti, ' + d.kitap.calisildi + ' çalışıldı.' : 'Raflar boş. İşaretlediğin her konu rafa bir kitap olarak gelir.',
+      metin: n2 ? n2 + '\u00a0konu rafta: ' + d.kitap.pekisti + ' pekişti, ' + d.kitap.calisildi + ' çalışıldı.' : 'Raflar boş. İşaretlediğin her konu rafa bir kitap olarak gelir.',
       eylem: 'Konuları aç', ac: function () { git('konu'); } });
     L.push({ kod: 'takvim', ad: 'Duvar takvimi', simge: 'takvim',
-      metin: d.sinav ? (d.sinav.gun === 0 ? d.sinav.ad + ': bugün.' : d.sinav.ad + ': ' + d.sinav.gun + ' gün kaldı · ' + T.trTarih(d.sinav.tarih, { yil: true })) : 'Sınav tarihi henüz belli değil.',
+      metin: d.sinav ? (d.sinav.gun === 0 ? d.sinav.ad + ': bugün.' : d.sinav.ad + ': ' + d.sinav.gun + '\u00a0gün kaldı · ' + T.trTarih(d.sinav.tarih, { yil: true })) : 'Sınav tarihi henüz belli değil.',
       eylem: 'Takvimi aç', ac: function () { git('takvim'); } });
     L.push({ kod: 'pano', ad: 'Not panosu', simge: 'not', metin: d.not.adet ? 'Son not: ' + d.not.son : 'Pano boş. Kendine bir not bırakabilirsin.', eylem: d.not.adet ? 'Notları aç' : 'Not yaz', ac: function () { git('notlar'); } });
     L.push({ kod: 'radyo', ad: 'Radyo', simge: 'ses', metin: ses.tur() ? 'Çalıyor: ' + ses.ad(ses.tur()) + '.' : 'Odak sesi kapalı.', eylem: 'Ses seç', ac: function () { radyoPencere(araclar.yenile); } });

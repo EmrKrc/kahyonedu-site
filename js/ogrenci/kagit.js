@@ -61,8 +61,8 @@
     if (d) d.dis.slice(0, DIS_SINIR).forEach(function (x) { ic.push(el('p', { class: 'kg-dis' }, el('b', 'Dışarıdan ders · '), x.saat + '–' + saatBit(x.saat, x.sure) + ' · ' + x.tur + (x.ders ? ' · ' + dersAd(x.ders) : ''))); });
     var liste = el('ul', { class: 'kg-liste' });
     if (d) {
-      d.bloklar.slice(0, BLOK_SINIR).forEach(function (b) { liste.appendChild(kutuSatir(dersAd(b.ders) + ' · ' + b.dk + ' dk')); });
-      if (d.bloklar.length > BLOK_SINIR) liste.appendChild(el('li', { class: 'kg-blok' }, '+ ' + (d.bloklar.length - BLOK_SINIR) + ' blok daha (ekranda)'));
+      d.bloklar.slice(0, BLOK_SINIR).forEach(function (b) { liste.appendChild(kutuSatir(dersAd(b.ders) + ' · ' + b.dk + '\u00a0dk')); });
+      if (d.bloklar.length > BLOK_SINIR) liste.appendChild(el('li', { class: 'kg-blok' }, '+ ' + (d.bloklar.length - BLOK_SINIR) + '\u00a0blok daha (ekranda)'));
       if (!d.bloklar.length && !d.dinlenme) liste.appendChild(el('li', { class: 'kg-blok kg-ince' }, 'Bu gün için planlı blok yok.'));
     }
     var bosSay = !d ? 4 : (d.bloklar.length ? 1 : (d.dinlenme ? 0 : 2));
@@ -90,7 +90,7 @@
         el('div', null, el('h2', { class: 'kg-baslik' }, 'Haftalık çalışma planı' + (say > 1 ? ' · sayfa ' + no + '/' + say : '')),
           el('p', { class: 'kg-hafta' }, bos ? 'Hafta: ____ / ____ / ________  –  ____ / ____ / ________' : T.trTarih(hb) + ' – ' + T.trTarih(T.ekle(hb, 6), { yil: true }))),
         el('div', { class: 'kg-kimlik' }, el('p', null, 'Adım: ______________________'),
-          !bos && st && st.tarih ? el('p', null, 'Sınava ' + st.gun + ' gün') : el('p', null, bos ? 'Sınıf: ______' : ''))),
+          !bos && st && st.tarih ? el('p', null, 'Sınava ' + st.gun + '\u00a0gün') : el('p', null, bos ? 'Sınıf: ______' : ''))),
       el('div', { class: 'kg-gunler' }, satirlar), alt);
   }
   /* Yazdırılacak sayfalar. Önce sıkı düzen (10 pt); yine sığmıyorsa günler sayfalara bölünür, her sayfada başlık ve karekod bulunur
@@ -159,10 +159,10 @@
       if (!d.bloklar.length) kart.appendChild(el('p', { class: 'ikincil' }, d.dinlenme ? 'Dinlenme günü.' : 'Bu gün için planlı blok yok.'));
       d.bloklar.forEach(function (b, i) {
         var key = anahtar(d.iso, i, b), acik = isaretli(d.iso, key); top += b.dk; if (acik) yapilan += b.dk;
-        kart.appendChild(el('div', { class: 'ayar-satir kg-isaret' }, el('div', el('span', dersAd(b.ders) + ' · ' + b.dk + ' dk'), el('small', acik ? 'Yaptım olarak yazıldı' : gelecek ? 'Henüz o gün gelmedi' : 'Kâğıtta yaptıysan işaretle')),
-          ui.anahtar({ acik: acik, etiket: d.ad + ' ' + dersAd(b.ders) + ' ' + b.dk + ' dakika: kâğıtta yaptım', degisti: function (v) {
+        kart.appendChild(el('div', { class: 'ayar-satir kg-isaret' }, el('div', el('span', dersAd(b.ders) + ' · ' + b.dk + '\u00a0dk'), el('small', acik ? 'Yaptım olarak yazıldı' : gelecek ? 'Henüz o gün gelmedi' : 'Kâğıtta yaptıysan işaretle')),
+          ui.anahtar({ acik: acik, etiket: d.ad + ' ' + dersAd(b.ders) + ' ' + b.dk + '\u00a0dakika: kâğıtta yaptım', degisti: function (v) {
             if (gelecek && v) { ui.bildir('Gelecek günün bloğu işaretlenemez.'); CM.ekran.yenile(); return; }
-            isaretle(d.iso, key, b, v).then(function () { ui.bildir(v ? (yazilamadi ? 'O gün 24 saati dolduğu için bu süre yazılamadı.' : dersAd(b.ders) + ' · ' + b.dk + ' dk çalışma sürene yazıldı.') : 'İşaret kaldırıldı; kayıt silindi.', yazilamadi ? { tur: 'uyari' } : undefined); CM.ekran.yenile(); });
+            isaretle(d.iso, key, b, v).then(function () { ui.bildir(v ? (yazilamadi ? 'O gün 24 saati dolduğu için bu süre yazılamadı.' : dersAd(b.ders) + ' · ' + b.dk + '\u00a0dk çalışma sürene yazıldı.') : 'İşaret kaldırıldı; kayıt silindi.', yazilamadi ? { tur: 'uyari' } : undefined); CM.ekran.yenile(); });
           } })));
       });
       govde.appendChild(kart);
@@ -182,7 +182,7 @@
     var kisi = ui.kart(ui.baslik('liste', 'Haftalık planım, kâğıtta'),
       ui.neden('Tek A4 bas, kâğıtta işaretle, karekodla masaya yaz.', 'Siyah-beyaz, az mürekkep. Sayfadaki karekodu okutunca aynı haftayı telefonda tek dokunuşla işaretlersin. Dışarıdan derslerin de kâğıtta görünür (hoca adı basılmaz).', { ad: 'Kâğıtta ne var?' }),
       el('div', { class: 'yigin sik' }, cip),
-      el('p', null, T.trTarih(hb) + ' – ' + T.trTarih(T.ekle(hb, 6), { yil: true }) + ' · ' + (bloklu ? bloklu + ' blok, ' + T.dkYaz(top) : 'planında blok yok') + (disVar ? ' · dışarıdan ders var' : '')),
+      el('p', null, T.trTarih(hb) + ' – ' + T.trTarih(T.ekle(hb, 6), { yil: true }) + ' · ' + (bloklu ? bloklu + '\u00a0blok, ' + T.dkYaz(top) : 'planında blok yok') + (disVar ? ' · dışarıdan ders var' : '')),
       !bloklu ? ui.davet({ simge: 'takvim', metin: 'Planın boş. Boş da basabilirsin; günlere elle yazarsın.', eylem: CM.ekran.var('plan') ? { ad: 'Plana git', tikla: function () { CM.ekran.git('plan'); } } : null }) : null,
       el('div', { class: 'dugmeler' },
         ui.dugme('Yazdır / PDF kaydet', { tur: 'ana', simge: 'indir', tikla: function () { yazdir(KG.sayfalar({ hb: hb })); } }),

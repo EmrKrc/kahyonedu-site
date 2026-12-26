@@ -200,7 +200,7 @@
     function ciz() {
       ui.bosalt(liste); ui.bosalt(elleAlan);
       resmi.forEach(function (x) {
-        liste.appendChild(secenek(T.trTarih(x.tarih, { yil: true, gun: true }), x.ad + ' · ' + T.gunFark(x.tarih, bugun) + ' gün kaldı', !elleMi && t.sinavTarihi === x.tarih, function () { elleMi = false; t.sinavTarihi = x.tarih; ciz(); if (degisti) degisti(); }));
+        liste.appendChild(secenek(T.trTarih(x.tarih, { yil: true, gun: true }), x.ad + ' · ' + T.gunFark(x.tarih, bugun) + '\u00a0gün kaldı', !elleMi && t.sinavTarihi === x.tarih, function () { elleMi = false; t.sinavTarihi = x.tarih; ciz(); if (degisti) degisti(); }));
       });
       liste.appendChild(secenek(resmi.length ? 'Sıradaki resmî tarihi say' : 'Şimdilik tarih yok', resmi.length ? 'Bir oturum geçince kendiliğinden sıradakine geçer.' : 'Tarih açıklanınca sayaç kendiliğinden başlar.', !elleMi && !t.sinavTarihi, function () { elleMi = false; t.sinavTarihi = null; ciz(); if (degisti) degisti(); }));
       liste.appendChild(secenek('Tarihi kendim gireceğim', 'Kurum sınavı, deneme ya da başka bir tarih için.', elleMi, function () { elleMi = true; if (!T.gecerli(t.sinavTarihi)) t.sinavTarihi = null; ciz(); var g = elleAlan.querySelector('input'); if (g) g.focus(); }));
@@ -233,12 +233,12 @@
       degisti: function (v) { if (v == null) return; t.gunlukHedefDk = v; sayi.koy(v); ozet(); if (degisti) degisti(); }
     });
     var ozetEl = el('p', { class: 'ikincil', 'aria-live': 'polite' });
-    function ozet() { ozetEl.textContent = 'Günde ' + T.dkYaz(t.gunlukHedefDk) + ', haftada ' + t.haftaHedefGun + ' gün: haftada yaklaşık ' + T.dkYaz(t.gunlukHedefDk * t.haftaHedefGun) + '.'; }
+    function ozet() { ozetEl.textContent = 'Günde ' + T.dkYaz(t.gunlukHedefDk) + ', haftada ' + t.haftaHedefGun + '\u00a0gün: haftada yaklaşık ' + T.dkYaz(t.gunlukHedefDk * t.haftaHedefGun) + '.'; }
     ozet();
     return el('div', { class: 'yigin genis' },
       ui.alan('Günde kaç dakika çalışmayı düşünüyorsun?', el('div', { class: 'yigin' }, sayi, hizli), { ipucu: lgs ? 'Okul ve ödev dışında kendi çalışman. Okul günlerinde kısa hedef daha kolay tutulur.' : 'Kendi başına çalıştığın süre. Tutabileceğin bir sayı seç; sonra artırırsın.' }),
       ui.alan('Haftada kaç gün?', ui.cipSecim({
-        etiket: 'Haftada kaç gün', secili: t.haftaHedefGun, secenekler: [3, 4, 5, 6, 7].map(function (g) { return { deger: g, ad: g + ' gün' }; }),
+        etiket: 'Haftada kaç gün', secili: t.haftaHedefGun, secenekler: [3, 4, 5, 6, 7].map(function (g) { return { deger: g, ad: g + '\u00a0gün' }; }),
         degisti: function (v) { if (v == null) return; t.haftaHedefGun = v; ozet(); if (degisti) degisti(); }
       }), { ipucu: 'Haftalık düzenin buna göre sayılır. Dinlenme günleri düzeni bozmaz.' }),
       ozetEl);
@@ -302,7 +302,7 @@
       var ileri = ui.dugme('İleri', { tur: 'ana', tikla: function () { if (adim >= TUR.length - 1) bitir(); else git(adim + 1); } });
       var atla = ui.dugme('Atla', { tur: 'sade', tikla: bitir });
       var sahne = el('div', { class: 'tur-sahne' }, simgeKap, sayac, baslik, metin);
-      var kok = el('div', { class: 'tur', role: 'region', 'aria-label': 'Masaya kısa bakış, ' + TUR.length + ' adım' },
+      var kok = el('div', { class: 'tur', role: 'region', 'aria-label': 'Masaya kısa bakış, ' + TUR.length + '\u00a0adım' },
         el('div', { class: 'tur-ust' }, noktalar, atla), sahne, el('div', { class: 'tur-alt' }, geri, ileri));
       function git(n) {
         adim = Math.max(0, Math.min(TUR.length - 1, n));
@@ -446,9 +446,9 @@
       ui.bosalt(kap);
       var p = CM.sinav.program(t.program), akt = p ? CM.sinav.aktif(t) : null, st = CM.sinav.siradakiTarih(t);
       kap.appendChild(el('div', { class: 'yigin sik' },
-        el('p', el('b', p ? (p.kisaAd || p.ad) + (akt && akt.alan ? ' · ' + akt.alan.ad : '') : 'Sınav seçilmedi'), p && akt ? ' · ' + akt.dersler.length + ' ders' : ''),
+        el('p', el('b', p ? (p.kisaAd || p.ad) + (akt && akt.alan ? ' · ' + akt.alan.ad : '') : 'Sınav seçilmedi'), p && akt ? ' · ' + akt.dersler.length + '\u00a0ders' : ''),
         tarihOzeti(st),
-        el('p', { class: 'ikincil' }, 'Günde ' + T.dkYaz(t.gunlukHedefDk || varsayilanHedef(t.program)) + ', haftada ' + (t.haftaHedefGun || 5) + ' gün')));
+        el('p', { class: 'ikincil' }, 'Günde ' + T.dkYaz(t.gunlukHedefDk || varsayilanHedef(t.program)) + ', haftada ' + (t.haftaHedefGun || 5) + '\u00a0gün')));
     }
     var sinavHal = {};   // KPSS sayfasından gelen kişi “Başka bir sınav seç” dedi mi? Adımlar arasında (Devam, Geri) korunur
     var ADIM = [

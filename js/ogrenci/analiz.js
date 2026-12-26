@@ -70,7 +70,7 @@
     return '';
   }
   function hesapCumle(k) {
-    var c = 'Son 30 günde ' + k.soru + ' soru: ' + k.d + ' doğru, ' + k.y + ' yanlış, ' + k.b + ' boş → ' + yuz(k.ham) + '.';
+    var c = 'Son 30 günde ' + k.soru + '\u00a0soru: ' + k.d + '\u00a0doğru, ' + k.y + '\u00a0yanlış, ' + k.b + '\u00a0boş → ' + yuz(k.ham) + '.';
     if (Math.round(k.ham * 100) !== Math.round(k.oran * 100)) c += ' Son 10 gün iki kat sayılınca ' + yuz(k.oran) + '.';
     return c;
   }
@@ -126,7 +126,7 @@
     }
     if (O.length < 3) {
       var az = konular.filter(function (k) { return k.durum === 'veriaz'; }).sort(function (a, b) { return a.eksik - b.eksik; })[0];
-      if (az) O.push({ baslik: az.ad + ' için ' + az.eksik + ' soru daha', neden: az.dersAd + ' · son 30 günde ' + az.soru + ' soru kaydın var. ' + ESIK + ' soruya ulaşınca bu konuyu değerlendirebiliriz.',
+      if (az) O.push({ baslik: az.ad + ' için ' + az.eksik + '\u00a0soru daha', neden: az.dersAd + ' · son 30 günde ' + az.soru + '\u00a0soru kaydın var. ' + ESIK + ' soruya ulaşınca bu konuyu değerlendirebiliriz.',
         eylemler: [['Test kaydı gir', 'test', testeGit(az)]] });
     }
     if (O.length < 3) { var ks = karisik(); if (ks) O.push(ks); }
@@ -145,9 +145,9 @@
   /* ---------- konu başarısı ---------- */
   function konuKart(konular) {
     var kart = el('section', { class: 'kart', 'aria-label': 'Konu başarısı' }, ui.baslik('analiz', 'Konu başarısı'));
-    kart.appendChild(ui.neden('Son 30 günde en az ' + ESIK + ' soru çözdüğün konular.', 'Başarı = doğru / (doğru + yanlış + boş). Son 10 günün kayıtları iki kat sayılır. %50 altı öncelikli, %50–70 gelişiyor, %70 ve üstü iyi.', { ad: 'Nasıl hesaplanır?' }));
+    kart.appendChild(ui.neden('Son 30 günde en az ' + ESIK + '\u00a0soru çözdüğün konular.', 'Başarı = doğru / (doğru + yanlış + boş). Son 10 günün kayıtları iki kat sayılır. %50 altı öncelikli, %50–70 gelişiyor, %70 ve üstü iyi.', { ad: 'Nasıl hesaplanır?' }));
     if (!konular.length) {
-      kart.appendChild(ui.kutu('ipucu', 'Test kaydında konuyu da seç', 'Bir konuda ' + ESIK + ' soru birikince sonucu burada görünür.'));
+      kart.appendChild(ui.kutu('ipucu', 'Test kaydında konuyu da seç', 'Bir konuda ' + ESIK + '\u00a0soru birikince sonucu burada görünür.'));
       return kart;
     }
     var onc = konular.filter(function (k) { return k.durum === 'oncelikli'; }), gel = konular.filter(function (k) { return k.durum === 'gelisiyor'; }),
@@ -161,23 +161,23 @@
           k.ipucu ? el('p', ipucuCumle(k)) : null,
           el('div', { class: 'dugmeler' }, ui.dugme('Konuya git', { tur: 'ikinci', simge: 'kitap', etiket: k.ad + ': konuya git', tikla: konuyaGit(k) }), ui.dugme('Test kaydı gir', { tur: 'sade', simge: 'test', etiket: k.ad + ': test kaydı gir', tikla: testeGit(k) })));
       })));
-      if (onc.length > 5) kart.appendChild(el('p', { class: 'ikincil' }, 'Öncelikli ' + (onc.length - 5) + ' konu daha var; önce bu beşi yeter.'));
+      if (onc.length > 5) kart.appendChild(el('p', { class: 'ikincil' }, 'Öncelikli ' + (onc.length - 5) + '\u00a0konu daha var; önce bu beşi yeter.'));
     }
     function grup(ad, L, tur) {
       if (!L.length) return;
       kart.appendChild(el('h3', ad));
       kart.appendChild(el('div', { class: 'liste' }, L.slice(0, 12).map(function (k) {
-        return ui.satir({ baslik: k.ad, alt: k.dersAd + ' · ' + k.soru + ' soru: ' + k.d + '\u00a0D · ' + k.y + '\u00a0Y · ' + k.b + '\u00a0B' + (k.ipucu ? ' · ' + (k.ipucu === 'bos' ? 'boş çok' : k.ipucu === 'dikkat' ? 'dikkat yanlışları' : 'yanlış çok') : ''),
+        return ui.satir({ baslik: k.ad, alt: k.dersAd + ' · ' + k.soru + '\u00a0soru: ' + k.d + '\u00a0D\u00a0·\u00a0' + k.y + '\u00a0Y\u00a0·\u00a0' + k.b + '\u00a0B' + (k.ipucu ? ' · ' + (k.ipucu === 'bos' ? 'boş çok' : k.ipucu === 'dikkat' ? 'dikkat yanlışları' : 'yanlış çok') : ''),
           sag: ui.rozet(yuz(k.oran), tur), etiket: k.ad + ', ' + k.dersAd + ': ' + hesapCumle(k) + ' Konuya git', tikla: konuyaGit(k) });
       })));
-      if (L.length > 12) kart.appendChild(el('p', { class: 'ikincil' }, (L.length - 12) + ' konu daha bu grupta.'));
+      if (L.length > 12) kart.appendChild(el('p', { class: 'ikincil' }, (L.length - 12) + '\u00a0konu daha bu grupta.'));
     }
     grup('Gelişiyor', gel, null); grup('İyi', iyi, 'iyi');
     if (!onc.length && !gel.length && !iyi.length) kart.appendChild(ui.kutu('ipucu', 'Henüz ' + ESIK + ' soruya ulaşan konu yok', 'Hangi konuda kaç soru kaldığı aşağıda.'));
-    if (az.length) kart.appendChild(ui.akordeon('Veri az (' + az.length + ' konu)', [
+    if (az.length) kart.appendChild(ui.akordeon('Veri az (' + az.length + '\u00a0konu)', [
       el('p', { class: 'ikincil' }, 'Az soruyla yüzde çok oynar; ' + ESIK + ' soruya ulaşmadan bu konulara etiket vermiyoruz.'),
       el('div', { class: 'liste' }, az.slice(0, 40).map(function (k) {
-        return ui.satir({ baslik: k.ad, alt: k.dersAd + ' · ' + k.soru + ' soru · ' + k.eksik + ' soru daha gerekir', etiket: k.ad + ': ' + k.soru + ' soru var, ' + k.eksik + ' soru daha gerekir. Test kaydı gir', tikla: testeGit(k) });
+        return ui.satir({ baslik: k.ad, alt: k.dersAd + ' · ' + k.soru + '\u00a0soru · ' + k.eksik + '\u00a0soru daha gerekir', etiket: k.ad + ': ' + k.soru + '\u00a0soru var, ' + k.eksik + '\u00a0soru daha gerekir. Test kaydı gir', tikla: testeGit(k) });
       }))], { acik: !onc.length && !gel.length && !iyi.length }));
     return kart;
   }
@@ -196,20 +196,20 @@
     if (!dolu.length) kart.appendChild(el('p', { class: 'ikincil' }, 'Son ' + donem + ' günde süre ya da soru kaydı yok.'));
     else {
       var enCok = Math.max.apply(null, dolu.map(function (x) { return x.v.sure; }).concat([1])), topSure = dolu.reduce(function (a, x) { return a + x.v.sure; }, 0), topSoru = dolu.reduce(function (a, x) { return a + x.v.n; }, 0);
-      kart.appendChild(el('p', { class: 'rakam' }, el('b', 'Toplam ' + T.dkYaz(topSure) + ' · ' + topSoru + ' soru')));
+      kart.appendChild(el('p', { class: 'rakam' }, el('b', 'Toplam ' + T.dkYaz(topSure) + ' · ' + topSoru + '\u00a0soru')));
       /* Deneme sonucu derslere bölünmez (testin tamamı girilir): sayı yukarıdaki "Çözdüğün soru"dan az görünürse nedeni yazar (337). */
       var dBas = T.ekle(T.bugun(), -(donem - 1)), dSoru = 0;
       (V.al('denemeler', []) || []).forEach(function (k) { var g = k && gunu(k); if (!k || !k.sonuc || g < dBas || g > T.bugun()) return; Object.keys(k.sonuc).forEach(function (kod) { var r = k.sonuc[kod] || {}; dSoru += (+r.d || 0) + (+r.y || 0) + (+r.b || 0); }); });
-      if (dSoru) kart.appendChild(el('p', { class: 'ikincil' }, 'Burada yalnız test kayıtların var; denemelerde çözdüğün ' + dSoru + ' soru bu sayıya girmez.'));
+      if (dSoru) kart.appendChild(el('p', { class: 'ikincil' }, 'Burada yalnız test kayıtların var; denemelerde çözdüğün ' + dSoru + '\u00a0soru bu sayıya girmez.'));
       kart.appendChild(el('div', { class: 'tk-ders-dagilim' }, dolu.map(function (x) {
-        var v = x.v, alt = v.n ? v.n + ' soru · ' + (v.n >= ESIK ? 'başarı ' + yuz(v.d / v.n) : 'başarı için veri az') : 'soru kaydı yok';
+        var v = x.v, alt = v.n ? v.n + '\u00a0soru · ' + (v.n >= ESIK ? 'başarı ' + yuz(v.d / v.n) : 'başarı için veri az') : 'soru kaydı yok';
         return el('div', { class: 'tk-ders-oge' },
           el('div', { class: 'sira ara' }, el('b', x.ad), el('span', { class: 'rakam' }, v.sure ? T.dkYaz(v.sure) : 'süre yok')),
           ui.cubuk(v.sure / enCok, { etiket: x.ad + ': ' + (v.sure ? T.dkYaz(v.sure) : 'süre kaydı yok') }),
           el('span', { class: 'ikincil rakam' }, alt));
       })));
     }
-    if (bos.length && !(hicSay && hicSay === bos.length)) kart.appendChild(el('p', { class: 'ikincil' }, 'Bu dönemde kayıt girilmeyen dersler: ' + bos.slice(0, 6).map(function (x) { return x.ad; }).join(', ') + (bos.length > 6 ? ' ve ' + (bos.length - 6) + ' ders daha' : '') + '.'));
+    if (bos.length && !(hicSay && hicSay === bos.length)) kart.appendChild(el('p', { class: 'ikincil' }, 'Bu dönemde kayıt girilmeyen dersler: ' + bos.slice(0, 6).map(function (x) { return x.ad; }).join(', ') + (bos.length > 6 ? ' ve ' + (bos.length - 6) + '\u00a0ders daha' : '') + '.'));
     // en çok vakit verilen / en az dokunulan (son 30 gün)
     var v30 = donem === 30 ? veri : dersVeri(30), enCokDers = null, hic = [], enEski = null;
     dersler.forEach(function (d) {
@@ -219,7 +219,7 @@
     });
     var c = [];
     if (enCokDers) c.push('Son 30 günde en çok vakit verdiğin ders: ' + enCokDers.ad + ' (' + T.dkYaz(enCokDers.sure) + ').');
-    if (hic.length && (hepsiTest.length || enCokDers)) c.push('Henüz hiç kayıt girmediğin dersler: ' + hic.slice(0, 4).join(', ') + (hic.length > 4 ? ' ve ' + (hic.length - 4) + ' ders daha' : '') + '.');
+    if (hic.length && (hepsiTest.length || enCokDers)) c.push('Henüz hiç kayıt girmediğin dersler: ' + hic.slice(0, 4).join(', ') + (hic.length > 4 ? ' ve ' + (hic.length - 4) + '\u00a0ders daha' : '') + '.');
     else if (enEski && dersler.length > 1 && T.gunFark(T.bugun(), enEski.son) >= 3) c.push('En az dokunduğun ders: ' + enEski.ad + ' (son kayıt ' + T.goreli(enEski.son) + ').');
     if (c.length) kart.appendChild(ui.kutu('ipucu', null, el('div', { class: 'yigin sik' }, c.map(function (x) { return el('p', x); }))));
     return kart;
@@ -249,7 +249,7 @@
     var s1 = dolu[dolu.length - 1], s0 = dolu[dolu.length - 2];
     kart.appendChild(ui.cizgiGrafik({
       baslik: 'Haftalık başarı (%)', birim: '%', enAz: 0, veri: veri,
-      ozet: 'Kayıtlı son hafta ' + yuz(s1.deger / 100) + ' (' + s1.n + ' soru), ondan önceki ' + yuz(s0.deger / 100) + ' (' + s0.n + ' soru). Yalnız kendi haftalarınla kıyas; 10 sorudan az kayıtlı haftalar çizilmez.'
+      ozet: 'Kayıtlı son hafta ' + yuz(s1.deger / 100) + ' (' + s1.n + '\u00a0soru), ondan önceki ' + yuz(s0.deger / 100) + ' (' + s0.n + '\u00a0soru). Yalnız kendi haftalarınla kıyas; 10 sorudan az kayıtlı haftalar çizilmez.'
     }));
     return kart;
   }
@@ -261,7 +261,7 @@
       if (!d || !d.neden || typeof d.neden !== 'object' || gunu(d) < esik) return;
       Object.keys(d.neden).forEach(function (k) { var n = d.neden[k] && d.neden[k].n; if (n) say[n] = (say[n] || 0) + 1; });
     });
-    var L = AD.filter(function (a) { return say[a[0]]; }).map(function (a) { return a[1] + ' ' + say[a[0]] + ' kez'; });
+    var L = AD.filter(function (a) { return say[a[0]]; }).map(function (a) { return a[1] + ' ' + say[a[0]] + '\u00a0kez'; });
     return L.length ? 'Son 30 günün denemelerinde: ' + L.join(' · ') + '.' : null;
   }
 
@@ -274,7 +274,7 @@
     var sureVar = Object.keys(gunler).some(function (iso) { return iso >= esik && gunler[iso] && gunler[iso].dk > 0; });
     if (!hepsi.length && !sureVar) {
       kap.appendChild(el('section', { class: 'kart' }, ui.bos({ simge: 'analiz', baslik: 'Analiz için kayıt gerekiyor',
-        metin: 'Testlerini konusuyla yaz; bir konuda ' + ESIK + ' soru birikince önceliğin burada görünür.',
+        metin: 'Testlerini konusuyla yaz; bir konuda ' + ESIK + '\u00a0soru birikince önceliğin burada görünür.',
         eylem: { ad: 'Test kaydı gir', tikla: function () { CM.ekran.git('test', { kaynak: 'analiz' }); } } })));
       return;
     }
@@ -282,7 +282,7 @@
     kap.appendChild(oneriKart(oneriler(konular)));
     function acilir(kod, kart, ozet) { return CM.acilir.kart(kart, { ekran: 'analiz', kod: kod, ilk: true, ozet: ozet }); }
     if (CM.gecmisSen && CM.gecmisSen.gelisimKart) kap.appendChild(acilir('gelisim', CM.gecmisSen.gelisimKart(), 'Önceki döneminle yan yana'));
-    var sol = el('div', { class: 'yigin genis' }, acilir('konu', konuKart(konular), konular.length ? konular.length + ' konu' : 'Henüz yeterli kayıt yok'));
+    var sol = el('div', { class: 'yigin genis' }, acilir('konu', konuKart(konular), konular.length ? konular.length + '\u00a0konu' : 'Henüz yeterli kayıt yok'));
     var sag = el('div', { class: 'yigin genis' }, acilir('ders', dersKart(hepsi), 'Süre ve soru dağılımı'));
     if (hepsi.length) sag.appendChild(egilimKart(hepsi));
     var yl = (V.al('yanlislar', []) || []).filter(function (k) { return k && gunu(k) >= esik; }), dag = takip.nedenDagilim ? takip.nedenDagilim(yl, 'Yanlış nedeni dağılımı') : null;

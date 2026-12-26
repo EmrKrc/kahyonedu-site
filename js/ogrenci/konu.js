@@ -99,7 +99,7 @@
   function yenile() { CM.ekran.yenile(); }
   function durumAd(h) { return h >= 2 ? 'Pekişti' : h === 1 ? 'Çalışıldı' : 'Başlanmadı'; }
   function halSimge(h) { return el('span', { class: 'tk-hal h' + h, 'aria-hidden': 'true' }, h >= 2 ? ui.simge('tik', { boyut: 16 }) : null); }
-  function yuzde(x) { return '%' + Math.round(x.d / x.n * 100) + ' (' + x.n + ' soru)'; }
+  function yuzde(x) { return '%' + Math.round(x.d / x.n * 100) + ' (' + x.n + '\u00a0soru)'; }
   function tekrarYazi(k, bugun) {
     if (!k || +k.d !== 1) return null;
     if (!k.sonraki) return 'sınavdan önce tekrar yok';
@@ -118,7 +118,7 @@
         (k.sonraki ? (k.sonraki <= bugun ? 'Tekrar zamanı geldi.' : 'Sıradaki tekrar: ' + T.trTarih(k.sonraki, { gun: true }) + '.') : 'Sınavdan önce başka tekrar günü yok.')));
     }
     if (h > 0 && k.son) bilgiler.push(el('p', { class: 'ikincil' }, 'Son çalışma: ' + T.trTarih(k.son, { yil: k.son.slice(0, 4) !== bugun.slice(0, 4) }) + ' (' + T.goreli(k.son) + ').'));
-    bilgiler.push(el('p', { class: 'ikincil' }, basari ? 'Son 30 günde bu konuda ' + basari.n + ' soru: ' + basari.d + ' doğru, ' + basari.y + ' yanlış, ' + basari.b + ' boş → %' + Math.round(basari.d / basari.n * 100) + '.' : 'Son 30 günde bu konuda test kaydı yok.'));
+    bilgiler.push(el('p', { class: 'ikincil' }, basari ? 'Son 30 günde bu konuda ' + basari.n + '\u00a0soru: ' + basari.d + '\u00a0doğru, ' + basari.y + '\u00a0yanlış, ' + basari.b + '\u00a0boş → %' + Math.round(basari.d / basari.n * 100) + '.' : 'Son 30 günde bu konuda test kaydı yok.'));
     var D = [];
     function dugme(ad, s) { s.sinif = 'tam'; D.push(ui.dugme(ad, s)); }
     /* Konuya bağlı geçişler: video → test → tekrar (video yalnız bu konuya bağlanmış video varsa). */
@@ -379,7 +379,7 @@
     var arama = ui.girdi({ tur: 'search', deger: aramaMetni, yer: 'Ders ya da konu ara', 'aria-label': 'Ders ya da konu ara', autocomplete: 'off' });
     arama.addEventListener('input', function () { aramaMetni = arama.value; dersListe(ozet, secili || varsayilan, listeKutu); });
     sol.appendChild(el('section', { class: 'kart', 'aria-label': 'Genel ilerleme' },
-      el('div', { class: 'kart-ust' }, ui.baslik('grafik', 'Genel ilerleme'), ui.rozet(bitti + ' / ' + ozet.toplam + ' konu')),
+      el('div', { class: 'kart-ust' }, ui.baslik('grafik', 'Genel ilerleme'), ui.rozet(bitti + ' / ' + ozet.toplam + '\u00a0konu')),
       ui.cubuk(ozet.toplam ? bitti / ozet.toplam : 0, { etiket: 'Genel ilerleme: ' + ozet.toplam + ' konudan ' + bitti + ' tanesi çalışıldı' }),
       el('p', { class: 'ikincil' }, ozet.baslanmadi + ' başlanmadı · ' + ozet.calisildi + ' çalışıldı · ' + ozet.pekisti + ' pekişti'),
       dersler.length > 8 || ozet.toplam > 60 ? arama : null,

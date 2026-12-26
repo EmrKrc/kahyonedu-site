@@ -171,7 +171,7 @@
     goreli: function (iso) {
       var f = tarih.gunFark(iso, tarih.bugun());
       if (f === 0) return 'bugün'; if (f === -1) return 'dün'; if (f === 1) return 'yarın';
-      return f < 0 ? (-f) + ' gün önce' : f + ' gün sonra';
+      return f < 0 ? (-f) + '\u00a0gün önce' : f + '\u00a0gün sonra';
     },
     /* 75 → '1 sa 15 dk' · 45 → '45 dk' · 120 → '2 sa' */
     dkYaz: function (dk) {
@@ -449,8 +449,8 @@
       kok.classList.add('cip-tek');
       if (kok.scrollWidth <= w + 1) return;
       kok.classList.remove('cip-tek');
-      kok.style.setProperty('--cn', String(n === 3 ? 3 : Math.ceil(n / 2))); kok.classList.add('cip-es');      // üç seçenek: yan yana, uzun ad iki satır; dörtten çoğunda yazı tek satıra sığmazsa kutular eşitlenmez
-      if (C.some(function (c) { return c.scrollWidth > c.clientWidth + 1 || c.offsetHeight > (n === 3 ? 60 : 48) * (parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16) / 16; })) { kok.classList.remove('cip-es'); kok.style.removeProperty('--cn'); }
+      kok.style.setProperty('--cn', String(n === 3 ? 3 : Math.ceil(n / 2))); kok.classList.add('cip-es');      // üç seçenek yan yana, dört seçenek ikişerli, uzun ad iki satır; dörtten çoğunda yazı tek satıra sığmazsa kutular eşitlenmez
+      if (C.some(function (c) { return c.scrollWidth > c.clientWidth + 1 || c.offsetHeight > (n <= 4 ? 60 : 48) * (parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16) / 16; })) { kok.classList.remove('cip-es'); kok.style.removeProperty('--cn'); }
     }
     new ResizeObserver(function () { if (!sirada) { sirada = true; window.requestAnimationFrame(duzelt); } }).observe(kok);
     return kok;

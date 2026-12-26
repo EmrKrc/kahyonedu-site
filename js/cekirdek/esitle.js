@@ -1455,8 +1455,8 @@
   /* Yedeğin kısa özeti: "124 test, 18 not, 32 gün çalışma" */
   E.yedekOzet = function (v) {
     var say = function (a) { return Array.isArray(a) ? a.length : 0; }, p = [];
-    p.push(say(v && v.testler) + ' test'); p.push(say(v && v.notlar) + ' not');
-    p.push((v && duz(v.gunler) ? Object.keys(v.gunler).length : 0) + ' gün çalışma');
+    p.push(say(v && v.testler) + '\u00a0test'); p.push(say(v && v.notlar) + '\u00a0not');
+    p.push((v && duz(v.gunler) ? Object.keys(v.gunler).length : 0) + '\u00a0gün çalışma');
     return p.join(', ');
   };
   E.yedekListe = function () {
@@ -1475,9 +1475,9 @@
     if (!ms) return 'henüz yok';
     var s = Math.max(0, Math.round((Date.now() - ms) / 1000));
     if (s < 45) return 'az önce';
-    if (s < 3600) return Math.round(s / 60) + ' dk önce';
-    if (s < 86400) return Math.round(s / 3600) + ' saat önce';
-    return Math.round(s / 86400) + ' gün önce';
+    if (s < 3600) return Math.round(s / 60) + '\u00a0dk önce';
+    if (s < 86400) return Math.round(s / 3600) + '\u00a0saat önce';
+    return Math.round(s / 86400) + '\u00a0gün önce';
   }
   var DURUM_METIN = {
     esitlendi: 'Eşitlendi', esitleniyor: 'Eşitleniyor…', bekliyor: 'Gönderim bekliyor', cevrimdisi: 'İnternet yok · kayıtların bu cihazda güvende, internet gelince gönderilecek', kapali: 'Kapalı',

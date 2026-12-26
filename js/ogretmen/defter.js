@@ -20,7 +20,7 @@
     /* ---------- yazma ---------- */
     function ekle(k, soz) {
       var dolu = liste().length >= KY.EN.defter;
-      if (dolu) { ui.bildir('Defterde yer kalmadı (' + KY.EN.defter + ' satır). Hiçbir satırınız silinmedi; yeni satır için eskilerden birkaçını silin ya da yedek alıp temizleyin.', { tur: 'uyari', sure: 0 }); return Promise.resolve(false); }
+      if (dolu) { ui.bildir('Defterde yer kalmadı (' + KY.EN.defter + '\u00a0satır). Hiçbir satırınız silinmedi; yeni satır için eskilerden birkaçını silin ya da yedek alıp temizleyin.', { tur: 'uyari', sure: 0 }); return Promise.resolve(false); }
       return B.kaydet(function (a) { if (!Array.isArray(a.defter)) a.defter = []; if (a.defter.length < KY.EN.defter) a.defter.push(k); }, soz || 'Deftere yazıldı.', function (a) { cikar(a, k.id); });
     }
     function cikar(a, id) { a.defter = (Array.isArray(a.defter) ? a.defter : []).filter(function (x) { return !x || x.id !== id; }); }
@@ -164,7 +164,7 @@
       function doldur() {
         var q = KY.katla(ara), F = L.filter(function (k) { return (!yalnizYarim || !k.bitti) && uyar(k, q); }), sonGun = null, ul = null;
         ui.bosalt(yer);
-        sonuc.textContent = q || yalnizYarim ? (F.length ? F.length + ' satır' : 'Bu aramayla satır bulunamadı.') : L.length + ' satır';
+        sonuc.textContent = q || yalnizYarim ? (F.length ? F.length + '\u00a0satır' : 'Bu aramayla satır bulunamadı.') : L.length + '\u00a0satır';
         F.slice(0, gosterilen).forEach(function (k) {
           if (k.g !== sonGun) { sonGun = k.g; yer.appendChild(el('h3', { class: 'dft-gun' }, gunYaz(k.g))); ul = el('ul', { class: 'dft-liste' }); yer.appendChild(ul); }
           ul.appendChild(el('li', { class: 'dft-satir' },

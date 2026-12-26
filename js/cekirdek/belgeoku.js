@@ -748,7 +748,7 @@
         var harf = (m.match(/[A-Za-zÇĞİÖŞÜçğıöşü0-9]/g) || []).length;
         if (harf < 12) throw hata('taranmis', okunmayan > 20 ? 'Bu PDF’in yazı tipi okunamıyor. PDF’i açıp metni kopyalayıp buraya yapıştır.' : ILETI.taranmis);
         var U = [];
-        if (S.length > EN_SAYFA || kesildi) U.push('Dosya uzun: yalnız ilk ' + (kesildi ? okunanSayfa : EN_SAYFA) + ' sayfa okundu.');
+        if (S.length > EN_SAYFA || kesildi) U.push('Dosya uzun: yalnız ilk ' + (kesildi ? okunanSayfa : EN_SAYFA) + '\u00a0sayfa okundu.');
         if (okunmayan > 20 && okunmayan > okunan / 4) U.push('Bazı yazılar okunamadı; metni gözden geçir.');
         var r = { metin: m, tur: 'pdf', sayfa: S.length };
         if (U.length) r.uyari = U.join(' ');

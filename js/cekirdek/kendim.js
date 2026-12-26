@@ -164,7 +164,7 @@
   /* "Bu hafta 3 günden 2'si." · seçilen gün sayısı geçildiyse yalnız gün sayısı · hiç yoksa yargısız tek cümle */
   function haftaSoz(k, h) {
     if (!h.gun) return k.kayit.length ? 'Kaldığınız yer burada.' : 'İlk adımınız burada.';
-    return h.gun <= k.gun ? 'Bu hafta ' + k.gun + ' günden ' + h.gun + EK[h.gun] + '.' : 'Bu hafta ' + h.gun + ' gün.';
+    return h.gun <= k.gun ? 'Bu hafta ' + k.gun + ' günden ' + h.gun + EK[h.gun] + '.' : 'Bu hafta ' + h.gun + '\u00a0gün.';
   }
   function yolKayit(k, id) { return k.kayit.filter(function (r) { return r.yol === id; }); }
   /* Dizideki sıra değil gün belirler (yedekten dönen eski kayıtlar sona eklenir); aynı günde sonra yazılan yenidir. */
@@ -315,7 +315,7 @@
         k.kayit.push(r); return 'tamam';
       }).then(function (c) { return !c.tamam ? 'olmadi' : c.v; });
     }
-    var DOLU = 'Kayıt yeriniz doldu (' + S.kayit + ' kayıt). Eskiler silinmedi; yenisini yazmak için “Yazdıklarım”dan artık istemediğiniz bir kaydı silin.';
+    var DOLU = 'Kayıt yeriniz doldu (' + S.kayit + '\u00a0kayıt). Eskiler silinmedi; yenisini yazmak için “Yazdıklarım”dan artık istemediğiniz bir kaydı silin.';
     function kayitSil(r) {
       return P.yaz(function (k) { var i = k.kayit.indexOf(kimlikle(k.kayit, r.id)); return i < 0 ? null : { r: k.kayit.splice(i, 1)[0], i: i }; }).then(function (c) {
         if (!c.tamam || !c.v) { if (!c.tamam) ui.bildir(OLMADI, { tur: 'uyari' }); yenile(); return; }
@@ -395,7 +395,7 @@
     function sayacDurum(d, ms) {
       if (d.duraklat) return 'Duraklatıldı.';
       if (d.tip === 'say' && ms >= UNUTULDU) return 'Sayaç uzun süredir açık. “Bitir”e dokununca kaç dakika yazılacağını siz seçersiniz.';
-      if (d.tip === 'say' && d.hedef && ms >= d.hedef * 60000) return d.hedef + ' dakika oldu. İstediğiniz yerde bitirebilirsiniz.';
+      if (d.tip === 'say' && d.hedef && ms >= d.hedef * 60000) return d.hedef + '\u00a0dakika oldu. İstediğiniz yerde bitirebilirsiniz.';
       return 'Ekran kapansa da süre doğru işler.';
     }
     function tikKur() { if (calisiyor()) { if (!tik) tik = setInterval(vur, 1000); } else tikDurdur(); }
@@ -488,7 +488,7 @@
       var b = hal.baslik;
       return el('div', { class: 'yigin' },
         el('p', { class: 'kn-soru', tabindex: '-1', 'data-kn-soru': '1' }, el('b', '“' + b.ad + '” '), 'için haftada kaç gün ayırmak istersiniz?'),
-        el('div', { class: 'cipler kn-gunler', role: 'group', 'aria-label': 'Haftada kaç gün' }, [2, 3, 4, 5, 6, 7].map(function (n) { return el('button', { type: 'button', class: 'cip', 'aria-label': 'Haftada ' + n + ' gün', onclick: function () { yolAc(b, n); } }, String(n)); })),
+        el('div', { class: 'cipler kn-gunler', role: 'group', 'aria-label': 'Haftada kaç gün' }, [2, 3, 4, 5, 6, 7].map(function (n) { return el('button', { type: 'button', class: 'cip', 'aria-label': 'Haftada ' + n + '\u00a0gün', onclick: function () { yolAc(b, n); } }, String(n)); })),
         el('p', { class: 'ikincil' }, 'Adımlar 15 dakikayla başlar; ikisini de sonra değiştirebilirsiniz.'),
         dugmeler(dgm('baslik-geri', 'Başka başlık seç', { tur: 'sade', simge: 'oksol', tikla: function () { hal.baslik = null; yenile('[data-kn-bas]'); } })));
     }
@@ -614,14 +614,14 @@
         kk.appendChild(govde(y.ad, 'Olur. Adımınız burada duruyor.', null));
         kk.appendChild(dugmeler(dgm('yine', 'Adımı göster', { tur: 'ikinci', tikla: function () { delete hal.olmadi[y.id]; yenile('[data-kn="basla"]'); } })));
       } else {
-        kk.appendChild(govde(y.ad + (a.tur === 'hazir' ? ' · ' + a.no + '. adım' : '') + ' · ' + y.dk + ' dakika', a.metin || (a.hazirBitti ? 'Hazır adımlar bitti. Sıradaki adımı siz yazın.' : 'Ne yapacağınız size kalmış.'), a.not ? el('p', { class: 'ikincil' }, 'Geçen sefer kendinize not: ' + a.not) : null));
+        kk.appendChild(govde(y.ad + (a.tur === 'hazir' ? ' · ' + a.no + '. adım' : '') + ' · ' + y.dk + '\u00a0dakika', a.metin || (a.hazirBitti ? 'Hazır adımlar bitti. Sıradaki adımı siz yazın.' : 'Ne yapacağınız size kalmış.'), a.not ? el('p', { class: 'ikincil' }, 'Geçen sefer kendinize not: ' + a.not) : null));
         if (a.hazirBitti && !a.metin) kk.appendChild(el('p', { class: 'ikincil' }, 'Daha fazlası için HEMBA’ya ya da yakınınızdaki Halk Eğitimi Merkezi’ne bakabilirsiniz.'));
         if (hal.adimYaz === y.id) kk.appendChild(kendiAdimFormu(y));
         else {
           var bitti = a.hazirBitti && !a.metin;
           kk.appendChild(dugmeler(
             bitti ? dgm('kendi-adim', 'Adımımı yaz', { tur: 'ana', simge: 'kalem', tikla: adimYaz }) : null,
-            dgm('basla', 'Başla', { tur: bitti ? 'ikinci' : 'ana', simge: 'oynat', etiket: 'Başla: ' + y.ad + ', ' + y.dk + ' dakika', tikla: function () { baslat({ tip: 'say', yol: y.id, adim: a.tur === 'hazir' ? a.no : null, metin: a.metin, dk: y.dk }); } }),
+            dgm('basla', 'Başla', { tur: bitti ? 'ikinci' : 'ana', simge: 'oynat', etiket: 'Başla: ' + y.ad + ', ' + y.dk + '\u00a0dakika', tikla: function () { baslat({ tip: 'say', yol: y.id, adim: a.tur === 'hazir' ? a.no : null, metin: a.metin, dk: y.dk }); } }),
             dgm('yaptim', 'Yaptım', { simge: 'tik', tikla: function () { yaptim(y, a); } })));
           kk.appendChild(el('div', { class: 'dugmeler kn-ikincil' },
             a.tur === 'hazir' ? dgm('baska', 'Başka adım', { tur: 'sade', tikla: function () { yolDegis(y.id, function (x) { if (!Array.isArray(x.gec)) x.gec = []; if (x.gec.indexOf(a.no) < 0) x.gec.push(a.no); }, null, '[data-kn="baska"],[data-kn-bas]'); } }) : null,
@@ -641,7 +641,7 @@
       var h = hafta(k, T.haftaBasi()), acik = acikYollar(k), oteki = k.yollar.filter(function (y) { return acik.indexOf(y) < 0; });
       function satir(y) {
         var hg = {}, son = yeniden(yolKayit(k, y.id)).filter(function (r) { return r.ne; })[0]; h.liste.forEach(function (r) { if (r.yol === y.id) hg[r.g] = 1; });
-        var n = Object.keys(hg).length, alt = y.durum === 'ara' ? 'Ara verildi' : y.durum === 'bitti' ? 'Kapatıldı' : n ? 'Bu hafta ' + n + ' gün' : 'Kaldığınız yer burada';
+        var n = Object.keys(hg).length, alt = y.durum === 'ara' ? 'Ara verildi' : y.durum === 'bitti' ? 'Kapatıldı' : n ? 'Bu hafta ' + n + '\u00a0gün' : 'Kaldığınız yer burada';
         return ui.satir({ simge: simge(baslikSimge(y)), baslik: y.ad, alt: el('span', { class: 'kn-iki-satir' }, alt + (son ? ' · Son yazdığınız: ' + son.ne : '')), tikla: function () { git('kendim', y.id); } });
       }
       return kart('Yollarım', '', el('div', { class: 'kart-ust' }, ui.baslik('yol', 'Yollarım'), ui.rozet(acik.length + ' açık yol')),
@@ -681,7 +681,7 @@
     }
     function yolAyar(y) {
       var dkL = [10, 15, 20, 30, 45, 60], acik = acikYollar(P.oku()), a = y.durum === 'acik' || !y.durum; if (dkL.indexOf(y.dk) < 0) dkL = dkL.concat([y.dk]).sort(function (p, q) { return p - q; });
-      return ui.akordeon('Yol ayarları', [ui.alan('Bir adım kaç dakika?', ui.cipSecim({ etiket: 'Bir adım kaç dakika', secili: y.dk, secenekler: dkL.map(function (n) { return [n, n + ' dk']; }), degisti: function (v) { yolDegis(y.id, function (x) { x.dk = v; }); } })),
+      return ui.akordeon('Yol ayarları', [ui.alan('Bir adım kaç dakika?', ui.cipSecim({ etiket: 'Bir adım kaç dakika', secili: y.dk, secenekler: dkL.map(function (n) { return [n, n + '\u00a0dk']; }), degisti: function (v) { yolDegis(y.id, function (x) { x.dk = v; }); } })),
         dugmeler(
           a && acik.length > 1 && acik[0].id !== y.id ? ui.dugme('Bugün’de önce bu çıksın', { tikla: function () { yolDegis(y.id, function (x, k) { k.yollar.forEach(function (z) { if (z !== x) z.sira = (+z.sira || 0) + 1; }); x.sira = 0; }, function () { hal.yol = y.id; }); } }) : null,
           a ? ui.dugme('Ara ver', { simge: 'duraklat', tikla: function () { yolDegis(y.id, function (x) { x.durum = 'ara'; }); } }) : null,
@@ -784,7 +784,7 @@
       sag.push(gecenAyKarti(sec));
       var once = [], i, x, y; for (i = 1; i <= 26 && once.length < 8; i++) { x = hafta(k, T.ekle(bu, -7 * i)); y = haftaKaydi(x.hb); if (x.liste.length || y) once.push([x, y]); }
       if (once.length) sag.push(kart('Önceki haftalarım', '', ui.baslik('arsiv', 'Önceki haftalarım'), el('div', { class: 'liste' }, once.map(function (o) {
-        var gn = o[0].gunler.filter(function (g) { return g.n; }).length, a = [gn ? gn + ' gün' : '', o[0].dk ? T.dkYaz(o[0].dk) : '', o[1] ? o[1].tek || o[1].degis || o[1].iyi : ''].filter(Boolean).join(' · ');
+        var gn = o[0].gunler.filter(function (g) { return g.n; }).length, a = [gn ? gn + '\u00a0gün' : '', o[0].dk ? T.dkYaz(o[0].dk) : '', o[1] ? o[1].tek || o[1].degis || o[1].iyi : ''].filter(Boolean).join(' · ');
         return el('button', { type: 'button', class: 'satir', 'aria-current': o[0].hb === sec ? 'true' : null, onclick: function () { secHafta(o[0].hb); } },
           el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, haftaAd(o[0].hb)), el('span', { class: 'satir-alt kn-iki-satir' }, a)),
           el('span', { class: 'kn-mini', 'aria-hidden': 'true' }, o[0].gunler.map(function (g) { return el('i', { class: g.n ? 'var' : '' }); })));

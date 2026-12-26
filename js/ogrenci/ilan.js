@@ -434,7 +434,7 @@
   function ilanKart(i, d, durum) {
     var izleniyor = durum.izlenen.indexOf(i.id) >= 0, gizli = durum.gizli.indexOf(i.id) >= 0;
     var s = d.sinif ? SINIF[d.sinif] : null, n = d.neden;
-    var meta = [i.tur ? buyukBas(i.tur) : null, i.kontenjan != null ? i.kontenjan + ' kişi' : null, i.iller && i.iller.length ? liste(i.iller) : null].filter(Boolean);
+    var meta = [i.tur ? buyukBas(i.tur) : null, i.kontenjan != null ? i.kontenjan + '\u00a0kişi' : null, i.iller && i.iller.length ? liste(i.iller) : null].filter(Boolean);
     var ayrinti = null;
     if (d.gerekce.length || i.ayristirma === 'metin') {
       var ic = el('div', { class: 'akordeon-ic' }), kuruldu = false;
@@ -551,7 +551,7 @@
       var tutmuyor = (say.eksik || 0) + (say.turyok || 0) + (say.kacti || 0);
       var ozet = [p.ogrenim ? OGRENIM_AD[p.ogrenim] : null, Object.keys(p.puanlar).map(function (k) { return k + ' ' + sayiYaz(p.puanlar[k]); }).join(', ') || (p.puanYok ? 'KPSS puanı yok' : null), p.dogumYili ? 'doğum ' + p.dogumYili : null, p.ehliyet.length ? 'ehliyet ' + p.ehliyet.join(', ') : null, p.iller.length ? liste(p.iller) : null].filter(Boolean).join(' · ');
       var kutucuk = function (n, ad, sinif, kod) {
-        return el('button', { type: 'button', class: 'il-sayi il-sayi-' + sinif, 'aria-pressed': suz.sinif === kod ? 'true' : 'false', 'aria-label': n + ' ilan: ' + ad + '. Listeyi buna göre süz.',
+        return el('button', { type: 'button', class: 'il-sayi il-sayi-' + sinif, 'aria-pressed': suz.sinif === kod ? 'true' : 'false', 'aria-label': n + '\u00a0ilan: ' + ad + '. Listeyi buna göre süz.',
           onclick: function () { suz.sinif = suz.sinif === kod ? '' : kod; suz.sekme = 'liste'; suz.adet = 30; CM.ekran.yenile(); } }, el('b', { class: 'rakam' }, String(n)), el('span', ad));
       };
       var enYakin = adaylar[0] ? kalanYaz(D[adaylar[0].id].kalan) : null;
@@ -634,10 +634,10 @@
 
     function listeyiCiz() {
       var r = suzgec(gorunur, D, suz, p, yeniler), L = r.liste, i, n, dugum;
-      sayac.textContent = L.length + ' ilan gösteriliyor' + (L.length !== gorunur.length ? ' (açık ' + gorunur.length + ' ilandan)' : '') + '.' + (suz.il === 'tercih' ? ' Görev yeri bilinmeyenler de listede.' : '');
+      sayac.textContent = L.length + '\u00a0ilan gösteriliyor' + (L.length !== gorunur.length ? ' (açık ' + gorunur.length + ' ilandan)' : '') + '.' + (suz.il === 'tercih' ? ' Görev yeri bilinmeyenler de listede.' : '');
       if (suz.il === 'tercih' && r.ilDisi) {
         ui.bosalt(notEl);
-        notEl.appendChild(document.createTextNode(r.ilDisi + ' ilan tercih ettiğin iller dışında olduğu için gizli. '));
+        notEl.appendChild(document.createTextNode(r.ilDisi + '\u00a0ilan tercih ettiğin iller dışında olduğu için gizli. '));
         notEl.appendChild(el('button', { type: 'button', class: 'dugme sade kucuk', onclick: function () { suz.il = ''; ilSec.value = ''; listeyiCiz(); } }, 'Bütün illeri göster'));
         notEl.hidden = false;
       } else notEl.hidden = true;
@@ -650,7 +650,7 @@
       }
       while (izgara.children.length > n) izgara.removeChild(izgara.lastChild);
       izgara.hidden = !n;
-      if (L.length > suz.adet) { dahaDugme.textContent = 'Daha fazla göster (' + (L.length - suz.adet) + ' ilan daha)'; dahaEl.hidden = false; } else dahaEl.hidden = true;
+      if (L.length > suz.adet) { dahaDugme.textContent = 'Daha fazla göster (' + (L.length - suz.adet) + '\u00a0ilan daha)'; dahaEl.hidden = false; } else dahaEl.hidden = true;
     }
     listeyiCiz();
 
@@ -977,7 +977,7 @@
       if (ne === 'okunuyor') durum.appendChild(el('div', { class: 'il-oz-okunuyor' }, el('span', { class: 'il-oz-don', 'aria-hidden': 'true' }), el('span', 'Okunuyor… ', el('span', { class: 'il-oz-okunan-ad' }, ad))));
       else if (ne === 'okundu') durum.appendChild(el('div', { class: 'il-oz-dosya' }, ui.simge('tik', { boyut: 22 }),
         el('div', { class: 'il-oz-dosya-govde' }, el('b', ad),
-          el('small', (TUR_AD[r.tur] || 'Dosya') + (r.sayfa ? ' · ' + r.sayfa + ' sayfa' : '') + ' · okundu, metin aşağıda' + (r.uyari ? ' · ' + r.uyari : ''))),
+          el('small', (TUR_AD[r.tur] || 'Dosya') + (r.sayfa ? ' · ' + r.sayfa + '\u00a0sayfa' : '') + ' · okundu, metin aşağıda' + (r.uyari ? ' · ' + r.uyari : ''))),
         ui.dugme('Kaldır', { tur: 'sade', etiket: ad + ' dosyasını kaldır', tikla: kaldir })));
     }
     function kaldir() {
@@ -1229,7 +1229,7 @@
       var n = T.gunFark(i.basvuru.bit, bugun);
       if (n < 0 || n > gun) return;
       C.push({ tur: 'ilan', ad: i.kurum, tarih: i.basvuru.bit, gun: n, kaynak: typeof i.kaynakAdres === 'string' && /^https:\/\//.test(i.kaynakAdres) ? i.kaynakAdres : KAYNAK,
-        metin: 'İzlediğin ilan: ' + i.kurum + ' başvurusunun son günü ' + (n === 0 ? 'bugün.' : (n === 1 ? 'yarın' : n + ' gün sonra') + ' (' + T.trTarih(i.basvuru.bit) + ').') });
+        metin: 'İzlediğin ilan: ' + i.kurum + ' başvurusunun son günü ' + (n === 0 ? 'bugün.' : (n === 1 ? 'yarın' : n + '\u00a0gün sonra') + ' (' + T.trTarih(i.basvuru.bit) + ').') });
     });
     return C;
   };

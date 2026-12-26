@@ -291,7 +291,7 @@ textarea.girdi{min-height:104px;resize:vertical;line-height:1.5}
 .cipler.hazir{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:6px;max-width:440px}      /* hazır süreler: beşi de tek sıra */
 .cipler.hazir .cip{min-width:0;padding-inline:2px}
 .cipler.cip-tek{flex-wrap:nowrap;gap:6px}.cipler.cip-tek .cip{flex:1 0 auto;padding-inline:5px;white-space:nowrap}      /* cipDuzen: sonuncusu alt satırda yalnız kalmasın */
-.cipler.cip-es{display:grid;grid-template-columns:repeat(var(--cn,2),minmax(0,1fr))}.cipler.cip-es .cip{min-width:0;padding-inline:6px;border-radius:22px;line-height:1.25}
+.cipler.cip-es{display:grid;grid-template-columns:repeat(var(--cn,2),minmax(0,1fr));grid-auto-rows:1fr}.cipler.cip-es .cip{min-width:0;padding-inline:6px;border-radius:22px;line-height:1.25}
 .cipler.yedi{display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp((100% - 25px)/7,(276px - 100%)*999,(100% - 13px)/4),1fr));gap:4px;width:100%;max-width:388px;contain:inline-size}      /* yedi gün tek sıra; dar kartta 4 + 3, karttan taşmaz */
 .cipler.yedi .cip{min-width:0;padding:8px 0;border-radius:12px}
 .cip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:8px 13px;border-radius:999px;border:1px solid var(--kenar);background:var(--yuzey);color:var(--yazi);font-weight:600;font-size:.9375rem}
@@ -721,7 +721,8 @@ body.odak-acik .odak-kap{padding-top:max(24px,var(--ustg),calc(var(--serit-boy,0
 .kg-alt{display:flex;gap:5mm;align-items:center;margin-top:3mm;border-top:1.5pt solid #000;padding-top:2mm}
 .kg-olc{position:absolute;left:-9999px;top:0;width:182mm}
 /* Ekrandaki önizleme 14 px altına inmesin (10 pt = 13,3 px); yalnız görünüm büyür, ölçüm (.kg-olc) ve baskı değişmez */
-.kg-onizleme .kg-sayfa:not(.kg-olc){zoom:1.06}
+.kg-onizleme .kg-sayfa:not(.kg-olc){zoom:1.06;max-width:100%}
+@media screen and (max-width:719.98px){.kg-onizleme .kg-sayfa:not(.kg-olc){width:auto}.kg-onizleme .kg-gun{grid-template-columns:19mm minmax(0,1fr);min-height:0;padding-bottom:2mm}.kg-onizleme .kg-not{grid-column:2;border-left:0;padding-left:2mm}.kg-onizleme .kg-liste{columns:1}.kg-onizleme :is(.kg-ust,.kg-alt){flex-wrap:wrap}}      /* telefonda önizleme ekrana sığar; kâğıda basılan sayfa değişmez */
 .kg-qr-kap{flex:none;width:28mm}
 .kg-qr{display:block;width:28mm;height:28mm}
 .kg-alt-yazi{min-width:0}

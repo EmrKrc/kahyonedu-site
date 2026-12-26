@@ -15,7 +15,7 @@
   var ACIL = ['Burası acil yardım yeri değildir; acil durumda ', '112', '.'];
   /* Gönderilemeden kapanan pencerenin yazısı: yalnız bellekte. Her yazı kendi anahtarıyla ayrı durur; araya giren başka bir gönderim onu silmez. Hiçbir kayda yazılmaz, denetlenmez (içinde ne olduğu bilinmediği için kural her yazıda aynıdır). */
   var BELLEK_DK = 10, bellekler = [];
-  function sureYaz(dk) { return dk < 120 ? dk + ' dakika' : Math.ceil(dk / 60) + ' saat'; }
+  function sureYaz(dk) { return dk < 120 ? dk + '\u00a0dakika' : Math.ceil(dk / 60) + '\u00a0saat'; }
   function bellek() {
     var L = [], cikis = 0, suren = 0;      // L: {a, v, bitis, z}; en yeni sonda
     function sil(a) { L = L.filter(function (x) { if (x.a !== a) return true; clearTimeout(x.z); return false; }); }

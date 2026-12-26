@@ -51,7 +51,7 @@
   function oner1(o) {
     if (o.dk <= 0) return 'Yeni haftaya küçük başla: her gün 10 dakika bile iyi bir başlangıçtır. Başladıktan sonra devamı gelir.';
     var yb = CM.takip && CM.takip.yanlisBugun ? CM.takip.yanlisBugun() : null;
-    if (yb && yb.toplam > 0) return 'Yanlış defterinde sırası gelen ' + yb.toplam + ' soru var. Yeni haftaya onlardan biriyle başla; kısa sürer, hatanın yerini sağlamlaştırır.';
+    if (yb && yb.toplam > 0) return 'Yanlış defterinde sırası gelen ' + yb.toplam + '\u00a0soru var. Yeni haftaya onlardan biriyle başla; kısa sürer, hatanın yerini sağlamlaştırır.';
     if (o.simdi && CM.gidisat && CM.gidisat.haftaPlani) {
       var hp = null; try { hp = CM.gidisat.haftaPlani(); } catch (e) { hp = null; }
       var yok = hp && hp.var ? hp.dersler.filter(function (d) { return d.planDk > 0 && !(d.yapilanDk > 0); })[0] : null;
@@ -73,11 +73,11 @@
   }
   function aralikYaz(o) { return T.trTarih(o.hb) + ' – ' + T.trTarih(o.bit, { yil: true }); }
 
-  function soruNerden(o) { return [o.test ? o.test + ' test' : '', o.deneme ? o.deneme + ' deneme' : ''].filter(Boolean).join(' · '); }
+  function soruNerden(o) { return [o.test ? o.test + '\u00a0test' : '', o.deneme ? o.deneme + '\u00a0deneme' : ''].filter(Boolean).join(' · '); }
 
   /* Paylaşılacak düz metin (yalnız sayılar ve öneri) */
   R.metin = function (o) {
-    var L = ['Haftalık karne · ' + aralikYaz(o), 'Çalışma: ' + T.dkYaz(o.dk) + ', ' + o.gun + ' gün', 'Çözülen soru: ' + o.soru + (soruNerden(o) ? ' (' + soruNerden(o) + ')' : ''), 'Çalıştığı ya da tekrar ettiği konu: ' + o.konu];
+    var L = ['Haftalık karne · ' + aralikYaz(o), 'Çalışma: ' + T.dkYaz(o.dk) + ', ' + o.gun + '\u00a0gün', 'Çözülen soru: ' + o.soru + (soruNerden(o) ? ' (' + soruNerden(o) + ')' : ''), 'Çalıştığı ya da tekrar ettiği konu: ' + o.konu];
     if (o.kapananYanlis) L.push('Yanlış defterinde kapanan soru: ' + o.kapananYanlis);
     if (o.biten.length) L.push('Biten kaynak: ' + o.biten.length);
     L.push('Gelecek hafta için: ' + (o.oneriGenel || o.oneri), '(Masadayım · kayıtlar öğrencinin kendi cihazında durur)');
@@ -112,15 +112,15 @@
     var bos = o.dk <= 0 && !o.soru && !o.konu && !o.biten.length;
     if (bos) {
       /* Boş hafta: sıfırlarla dolu tablo yerine tek cümle davet + tek düğme */
-      kart.appendChild(ui.davet({ simge: 'filiz', metin: haftaAd(o.hb) + ' kayıt yok. Yeni hafta temiz bir sayfa.', eylem: CM.ekran.var('bugun') ? { ad: 'Bugüne git', simge: 'oksag', tikla: function () { CM.ekran.git('bugun'); } } : null }));
+      kart.appendChild(ui.davet({ simge: 'filiz', metin: haftaAd(o.hb) + '\u00a0kayıt yok. Yeni hafta temiz bir sayfa.', eylem: CM.ekran.var('bugun') ? { ad: 'Bugüne git', simge: 'oksag', tikla: function () { CM.ekran.git('bugun'); } } : null }));
     } else {
-      kart.appendChild(el('p', null, haftaAd(o.hb) + ' ' + (o.gun ? o.gun + ' gün, ' : '') + T.dkYaz(o.dk) + ' çalıştın. Bu emeğin hepsi birikiyor.'));
+      kart.appendChild(el('p', null, haftaAd(o.hb) + ' ' + (o.gun ? o.gun + '\u00a0gün, ' : '') + T.dkYaz(o.dk) + ' çalıştın. Bu emeğin hepsi birikiyor.'));
     }
     if (!bos) kart.appendChild(el('div', { class: 'kr-izgara' },
-      kutu('Çalışma süresi', T.dkYaz(o.dk), o.gun + ' gün'),
+      kutu('Çalışma süresi', T.dkYaz(o.dk), o.gun + '\u00a0gün'),
       kutu('Çözülen soru', say(o.soru), soruNerden(o) || 'test kaydı yok'),
       kutu('Konu', say(o.konu), 'çalıştığın ya da tekrar ettiğin'),
-      kutu('Biten kaynak', say(o.biten.length), o.kapananYanlis ? o.kapananYanlis + ' yanlış kapandı' : null)));
+      kutu('Biten kaynak', say(o.biten.length), o.kapananYanlis ? o.kapananYanlis + '\u00a0yanlış kapandı' : null)));
     if (o.biten.length) kart.appendChild(ui.kutu('iyi', haftaAd(o.hb) + ' bitirdiğin kaynak', o.biten.map(function (k) { return '“' + k.ad + '”'; }).join(', ') + '. Emeğine sağlık.'));
     if (o.dersler.length) {
       var en = o.dersler[0].dk || 1;
@@ -136,7 +136,7 @@
   var seciliHafta = null;
   function ciz(kap) {
     var hb0 = T.haftaBasi(T.bugun()), sec = seciliHafta && T.gecerli(seciliHafta) ? seciliHafta : hb0;
-    var secenekler = [0, 1, 2, 3].map(function (i) { var h = T.ekle(hb0, -7 * i); return [h, i === 0 ? 'Bu hafta' : i === 1 ? 'Geçen hafta' : i + ' hafta önce']; });
+    var secenekler = [0, 1, 2, 3].map(function (i) { var h = T.ekle(hb0, -7 * i); return [h, i === 0 ? 'Bu hafta' : i === 1 ? 'Geçen hafta' : i + '\u00a0hafta önce']; });
     var o = R.hesap(sec);
     var sekme = ui.cipSecim({ etiket: 'Hangi hafta', secenekler: secenekler, secili: sec, degisti: function (v) { if (v) { seciliHafta = v; CM.ekran.yenile(); } } });
     var govde = el('div', { class: 'yigin genis kr-baski' }, el('div', { class: 'yigin sik' }, sekme), karneKart(o), CM.gecmisSen ? CM.gecmisSen.detay() : null,
@@ -165,7 +165,7 @@
     if (!(o.dk > 0) && !o.soru) return null;   /* o hafta hiç kayıt yoksa "karnen hazır" deme (yeni profilde yanıltıcı) */
     return el('section', { class: 'kart vurgu b-karne', 'aria-label': 'Haftalık karne' },
       ui.baslik('grafik', 'Haftalık karnen hazır'),
-      el('p', null, o.dk > 0 ? haftaAd(hb) + ' ' + T.dkYaz(o.dk) + ' çalıştın' + (o.soru ? ', ' + o.soru + ' soru çözdün' : '') + '. Tamamına bak, gelecek haftaya tek öneriyi gör.' : 'Haftanı tek bakışta görmek için karneni aç.'),
+      el('p', null, o.dk > 0 ? haftaAd(hb) + ' ' + T.dkYaz(o.dk) + ' çalıştın' + (o.soru ? ', ' + o.soru + '\u00a0soru çözdün' : '') + '. Tamamına bak, gelecek haftaya tek öneriyi gör.' : 'Haftanı tek bakışta görmek için karneni aç.'),
       el('div', { class: 'dugmeler' },
         ui.dugme('Karneyi aç', { tur: 'ana', simge: 'grafik', tikla: function () { seciliHafta = hb; CM.ekran.git('karne'); } }),
         ui.dugme('Şimdi değil', { tur: 'sade', tikla: function () { V.hizli.koy(GIZLI, hb); CM.ekran.yenile(); } })));

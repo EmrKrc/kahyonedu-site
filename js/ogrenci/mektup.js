@@ -108,7 +108,7 @@
     if (m.acildi) alt = gunYaz(m.acildi) + ' günü açıldı';
     else if (m.ac == null) alt = 'Kapalı zarf · ben istediğimde açacağım';
     else if (m.ac <= T.bugun()) alt = 'Açılmaya hazır · ' + gunYaz(m.ac);
-    else { var n = T.gunFark(m.ac, T.bugun()); alt = 'Kapalı zarf · ' + gunYaz(m.ac) + ' (' + n + ' gün sonra)'; }
+    else { var n = T.gunFark(m.ac, T.bugun()); alt = 'Kapalı zarf · ' + gunYaz(m.ac) + ' (' + n + '\u00a0gün sonra)'; }
     if (m.acildi) alt = gunYaz(m.acildi) + ' günü açıldı';
     var baslik = tur(m) + (m.yazan ? ' · ' + m.yazan : '');
     return el('div', { class: 'mk-oge' },

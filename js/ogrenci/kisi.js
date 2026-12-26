@@ -582,7 +582,7 @@
      Profil sistemi kapalıysa (tek kullanıcı) hiç çalışmaz. */
   var OTO_ANAHTAR = 'cm2_otokilit', ARKA_DK = 5, ARKA_YAZI_DK = 15, VIDEO_MS = 60000, OTO_SECENEK = [5, 10, 30, 60], sonEtki = Date.now(), arkaBas = 0, otoKur = false;
   function otoDk() { try { var n = +window.localStorage.getItem(OTO_ANAHTAR); return n === 5 || n === 30 || n === 60 ? n : 10; } catch (e) { return 10; } }
-  function otoAd(n) { return n === 60 ? '1 saat' : n + ' dk'; }
+  function otoAd(n) { return n === 60 ? '1 saat' : n + '\u00a0dk'; }
   function videoZaman() { var v = +CM.videoOynuyorZaman || 0; return v > 0 && v <= Date.now() + 1000 ? v : 0; }
   /* Saf: su = şimdi, etki = son dokunuş, arka = arka plana geçiş anı (0: önde), video = videonun son oynadığı an (0: yok).
      → {video: şu an oynuyor sayılır (kilit yok), bos: dokunmama süresi, arka: arka planda geçen süre}; ikisi de videonun son oynadığı andan önce başlamaz. */
@@ -635,7 +635,7 @@
   }
   function otoKart() {
     var sel = el('select', { class: 'girdi', id: 'otoKilitSec', 'aria-label': 'Otomatik kilit süresi' }, OTO_SECENEK.map(function (n) { return el('option', { value: String(n), selected: n === otoDk() }, otoAd(n)); }));
-    sel.addEventListener('change', function () { otoYaz(+sel.value); sonEtki = Date.now(); ui.bildir('Otomatik kilit ' + (+sel.value === 60 ? '1 saat.' : sel.value + ' dakika.')); });
+    sel.addEventListener('change', function () { otoYaz(+sel.value); sonEtki = Date.now(); ui.bildir('Otomatik kilit ' + (+sel.value === 60 ? '1 saat.' : sel.value + '\u00a0dakika.')); });
     return el('div', { class: 'kk-oto' }, ui.alan('Otomatik kilit', sel, { ipucu: 'Süre dolunca ya da 5 dakika başka uygulamada kalınca şifre sorulur. Sayaç işlerken ve video oynarken, bir de cihaza saklanamayan kaydın varken sorulmaz. Kaydetmediğin yazı varken daha uzun beklenir; yine de kalkmadan kaydet.' }));
   }
 

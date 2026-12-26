@@ -43,7 +43,7 @@
           }, 'Sayımınız kaydedildi.');
         } })),
         L.length ? el('ul', { class: 'liste' }, L.slice(0, 10).map(function (x) {
-          return el('li', { class: 'ogr-satir' }, el('span', { class: 'ogr-satir-ad' }, T.trTarih(x.g, { gun: true }), el('span', { class: 'ikincil ogr-blok' }, x.soru + ' soru sordunuz, ' + x.bekleme + ' tanesinde beklediniz.')),
+          return el('li', { class: 'ogr-satir' }, el('span', { class: 'ogr-satir-ad' }, T.trTarih(x.g, { gun: true }), el('span', { class: 'ikincil ogr-blok' }, x.soru + '\u00a0soru sordunuz, ' + x.bekleme + ' tanesinde beklediniz.')),
             ui.dugme('Sil', { tur: 'sade', etiket: T.trTarih(x.g) + ' sayımını sil', tikla: function () {
               B.kaydet(function (a) { a.sayim = (a.sayim || []).filter(function (y) { return !y || y.id !== x.id; }); }, 'Sayım silindi.', function (a) { if (!Array.isArray(a.sayim)) a.sayim = []; a.sayim.push(x); });
             } }));
@@ -64,7 +64,7 @@
       var gun = T.gunFark(T.bugun(), acik.bas), a = X.anahtar(acik), kalan = X.GUN - gun;
       var k = el('section', { class: 'kart vurgu dnm-suren' }, ui.baslik('hedef', 'Süren denemem'),
         el('p', { class: 'ogr-dnm-secili', 'data-dnm-odak': '', tabindex: '-1' }, X.tirnakli(acik)),
-        ikincil(T.trTarih(acik.bas) + ' günü seçtiniz. ' + (kalan > 1 ? 'İki haftanın dolmasına ' + kalan + ' gün var.' : kalan === 1 ? 'İki hafta yarın doluyor.' : 'İki hafta doldu.') + ' Bu cihazda kalır; okula ya da öğrenciye gönderilmez.'));
+        ikincil(T.trTarih(acik.bas) + ' günü seçtiniz. ' + (kalan > 1 ? 'İki haftanın dolmasına ' + kalan + '\u00a0gün var.' : kalan === 1 ? 'İki hafta yarın doluyor.' : 'İki hafta doldu.') + ' Bu cihazda kalır; okula ya da öğrenciye gönderilmez.'));
       if (kalan <= 0) {
         var not = ui.girdi({ en: X.NOT_EN, deger: hal.not, autocomplete: 'off' });
         not.addEventListener('input', function () { hal.not = not.value; });

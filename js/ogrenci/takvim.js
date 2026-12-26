@@ -206,7 +206,7 @@
     if (!CM.ui || !CM.veri || !CM.sinav) return [];
     gun = gun == null ? 7 : gun;
     var t = T(), bugun = t.bugun(), profil = profilAl(), L = donemler(profil), sec = seciliDonem(L, profil), C = [];
-    function kalan(n) { return n === 0 ? 'bugün' : n === 1 ? 'yarın' : n + ' gün sonra'; }
+    function kalan(n) { return n === 0 ? 'bugün' : n === 1 ? 'yarın' : n + '\u00a0gün sonra'; }
     (sec.donem ? [sec.donem] : []).forEach(function (d) {
       donemOlaylari(d).forEach(function (o) {
         if (o.tur === 'sinav' || o.tur === 'sonuc' || olayIsaretli(d, o)) return;
@@ -244,7 +244,7 @@
     if (a[0].slice(0, 7) === a[1].slice(0, 7)) return (+a[0].slice(8)) + '–' + t.trTarih(a[1], { yil: true });
     return t.trTarih(a[0], ayniYil ? {} : { yil: true }) + ' – ' + t.trTarih(a[1], { yil: true });
   }
-  function gunYaz(n) { return n === 0 ? 'bugün' : n === 1 ? 'yarın' : n + ' gün sonra'; }
+  function gunYaz(n) { return n === 0 ? 'bugün' : n === 1 ? 'yarın' : n + '\u00a0gün sonra'; }
   /* Bir satırın durumu: {metin, tur (rozet sınıfı), gecti} */
   function durumTek(tarih) {
     var n = T().gunFark(tarih, T().bugun());
@@ -254,8 +254,8 @@
   function durumAralik(a) {
     var t = T(), bugun = t.bugun(), b = t.gunFark(a[0], bugun), s = t.gunFark(a[1], bugun);
     if (s < 0) return { metin: 'geçti', tur: '', gecti: true };
-    if (b > 0) return { metin: 'başlamasına ' + b + ' gün', tur: b <= 7 ? 'sari' : 'iyi', gecti: false };
-    return { metin: s === 0 ? 'açık · bugün son gün' : 'açık · bitmesine ' + s + ' gün', tur: s <= 7 ? 'sari' : 'iyi', gecti: false };
+    if (b > 0) return { metin: 'başlamasına ' + b + '\u00a0gün', tur: b <= 7 ? 'sari' : 'iyi', gecti: false };
+    return { metin: s === 0 ? 'açık · bugün son gün' : 'açık · bitmesine ' + s + '\u00a0gün', tur: s <= 7 ? 'sari' : 'iyi', gecti: false };
   }
   function disBag(adres, ad) {
     return el('a', { href: adres, target: '_blank', rel: 'noopener noreferrer', class: 'tk-bag' }, ad, el('span', { class: 'gizli' }, ' (yeni sekmede açılır)'), ui.simge('baglanti', { boyut: 18 }));

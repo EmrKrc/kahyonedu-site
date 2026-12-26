@@ -28,7 +28,7 @@
   function hepsiniIndir(L) {
     var metin = 'Masadayım · notlarım (' + T.trTarih(T.bugun(), { yil: true }) + ')\n\n' + L.map(duzMetin).join('\n────────────────────\n\n');
     ui.dosyaIndir('notlarim-' + T.bugun() + '.txt', metin.replace(/\n/g, '\r\n'), 'text/plain');
-    ui.bildir(L.length + ' not tek metin dosyası olarak indi.');
+    ui.bildir(L.length + '\u00a0not tek metin dosyası olarak indi.');
   }
   function guncelle(n, fn) { return V.degistir('notlar', function (L) { V.yoksaKoy(L, n); L.forEach(function (x) { if (x.id === n.id) fn(x); }); }, []); }
   function sil(n) {
@@ -138,7 +138,7 @@
         return x === y ? sira[b.id] - sira[a.id] : (x > y ? -1 : 1);
       });
       ui.bosalt(listeKap);
-      sayac.textContent = G.length === L.length ? L.length + ' not' : G.length + ' not bulundu (' + L.length + ' nottan)';
+      sayac.textContent = G.length === L.length ? L.length + '\u00a0not' : G.length + '\u00a0not bulundu (' + L.length + ' nottan)';
       if (!G.length) { listeKap.appendChild(ui.kart(null, ui.davet({ simge: 'not', metin: 'Bu aramayla not çıkmadı.', eylem: { ad: 'Aramayı temizle', tikla: function () { suz.ara = ''; suz.ders = ''; CM.ekran.yenile(); } } }))); return; }
       listeKap.appendChild(el('div', { class: 'nt-izgara' }, G.slice(0, goster).map(notKart)));
       if (G.length > goster) {

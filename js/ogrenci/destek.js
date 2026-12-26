@@ -275,7 +275,7 @@
       var a = iyi.filter(function (x) { return x[f] != null; }), b = diger.filter(function (x) { return x[f] != null; });
       if (a.length < 3 || b.length < 3) return;
       var pa = a.filter(function (x) { return x[f]; }).length, pb = b.filter(function (x) { return x[f]; }).length;
-      if (pa / a.length >= 0.7 && pb / b.length <= 0.35) son = 'Son dört haftada iyi geçen ' + a.length + ' günde ' + pa + ' kez ' + AD[f] + '; diğer ' + b.length + ' günde ' + pb + ' kez. Rastlantı da olabilir; istersen bir hafta dene.';
+      if (pa / a.length >= 0.7 && pb / b.length <= 0.35) son = 'Son dört haftada iyi geçen ' + a.length + ' günde ' + pa + '\u00a0kez ' + AD[f] + '; diğer ' + b.length + ' günde ' + pb + '\u00a0kez. Rastlantı da olabilir; istersen bir hafta dene.';
     });
     return son;
   }
@@ -296,7 +296,7 @@
     if (!n) kart.appendChild(el('p', { class: 'ikincil' }, 'Bu hafta henüz not düşmedin. Aşağıdan bugünü işaretle; birkaç gün birikince haftanı burada görürsün.'));
     else {
       var ortH = top / n;
-      kart.appendChild(el('p', 'Bu hafta ' + n + ' gün not düştün.' + (n >= 3 ? ' Ortalaman 5 üzerinden ' + ui.sayi(Math.round(ortH * 10) / 10) + ' (' + HAL[Math.max(1, Math.min(5, Math.round(ortH)))].toLocaleLowerCase('tr') + ' dolayı).' : ' Ortalama için en az üç gün gerekir.')));
+      kart.appendChild(el('p', 'Bu hafta ' + n + '\u00a0gün not düştün.' + (n >= 3 ? ' Ortalaman 5 üzerinden ' + ui.sayi(Math.round(ortH * 10) / 10) + ' (' + HAL[Math.max(1, Math.min(5, Math.round(ortH)))].toLocaleLowerCase('tr') + ' dolayı).' : ' Ortalama için en az üç gün gerekir.')));
       if (en && n >= 2) kart.appendChild(el('p', 'En iyi günün ' + T.gunAd(en.iso) + ' (' + HAL[en.k.h].toLocaleLowerCase('tr') + ')' + (en.k.not ? ': “' + en.k.not + '”' : '.')));
     }
     var oy = ortakYan();
@@ -330,12 +330,12 @@
   function davetPencere() {
     var n = new Date(); n.setMinutes(n.getMinutes() < 30 ? 30 : 60, 0, 0);
     var saat = ui.girdi({ tur: 'time', deger: T.saat(n) }), dk = 40;
-    var sure = ui.cipSecim({ etiket: 'Süre', secili: dk, secenekler: [25, 40, 60, 90].map(function (m) { return { deger: m, ad: m + ' dk' }; }), degisti: function (v) { if (v) { dk = v; yaz(); } } });
+    var sure = ui.cipSecim({ etiket: 'Süre', secili: dk, secenekler: [25, 40, 60, 90].map(function (m) { return { deger: m, ad: m + '\u00a0dk' }; }), degisti: function (v) { if (v) { dk = v; yaz(); } } });
     var metin = ui.metinAlani({ satir: 4, en: 300 });
     metin.setAttribute('aria-label', 'Davet metni');
     function yaz() {
       var s = /^\d{2}:\d{2}$/.test(saat.value) ? saat.value.replace(':', '.') : null;
-      metin.value = 'Bugün ' + (s ? 'saat ' + s + ': ' : '') + dk + ' dakika çalışıyorum. Sen de kendi masanda başla; bitince birbirimize haber verelim. ' + ADRES;
+      metin.value = 'Bugün ' + (s ? 'saat ' + s + ': ' : '') + dk + '\u00a0dakika çalışıyorum. Sen de kendi masanda başla; bitince birbirimize haber verelim. ' + ADRES;
     }
     saat.addEventListener('input', yaz); yaz();
     var eylemler = [{ ad: 'Kapat', tur: 'ikinci' }, { ad: 'Kopyala', tur: navigator.share ? 'ikinci' : 'ana', tikla: function () { ui.kopyala(metin.value).then(function (t) { ui.bildir(t ? 'Davet metni kopyalandı.' : 'Kopyalanamadı; metni elle seçip kopyalayabilirsin.'); }); return false; } }];
@@ -357,7 +357,7 @@
     return el('section', { class: 'kart vurgu', 'aria-label': 'Bugün için' },
       ui.baslik('gunes', 'Bugün için'),
       el('p', durum), el('p', el('b', 'Bugün zor mu? Sorun değil.'), ' 5 dakikayla başla.'),
-      bd.length ? el('p', { class: 'ikincil' }, 'Bugün “Yalnız 5 dakika” ile ' + bd.length + ' kez başladın.') : null,
+      bd.length ? el('p', { class: 'ikincil' }, 'Bugün “Yalnız 5 dakika” ile ' + bd.length + '\u00a0kez başladın.') : null,
       el('div', { class: 'dugmeler' },
         ui.dugme('Bugün zor geçiyor', { tur: 'ana', tikla: function () { zorGun(); } }),
         din === 'tarih' || (hafif && !din) ? ui.dugme(din ? 'Dinlenmeyi kaldır' : 'Rahat günü geri al', { tur: 'ikinci', tikla: function () { gunTuruKoy('normal').then(function () { ui.bildir('Bugün yeniden olağan gün.'); yenile(); }); } }) : null));

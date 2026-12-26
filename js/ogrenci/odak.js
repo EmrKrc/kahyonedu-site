@@ -242,12 +242,12 @@
       }
       is.then(function () {
         delete kutuTaslak[sec.anahtar];
-        if (kayit) ui.bildir((dersAd(sec.ders) ? dersAd(sec.ders) + ' · ' : '') + (dS + yS) + ' soru kaydedildi.', { geriAl: function () { takip.testSil(kayit.id, { sessiz: true }).then(function () { CM.ekran.yenile(); }); } });
+        if (kayit) ui.bildir((dersAd(sec.ders) ? dersAd(sec.ders) + ' · ' : '') + (dS + yS) + '\u00a0soru kaydedildi.', { geriAl: function () { takip.testSil(kayit.id, { sessiz: true }).then(function () { CM.ekran.yenile(); }); } });
         (kaydet ? sec.tamam : sec.atla)();
       }, function () { mesgul = false; hata.textContent = 'Kaydedilemedi. Yeniden dene; yazdıkların duruyor.'; });
     }
     return el('div', { class: 'bt-kutu', role: 'group', 'aria-label': 'Çalışma bitti' },
-      el('p', { class: 'bt-baslik', tabindex: '-1' }, el('b', 'Bitti. ' + (dersAd(sec.ders) ? dersAd(sec.ders) + ': ' : '') + sec.dk + ' dakika çalıştın.'), sec.toplam > sec.dk ? ' Bu oturumda toplam ' + T.dkYaz(sec.toplam) + '.' : ''),
+      el('p', { class: 'bt-baslik', tabindex: '-1' }, el('b', 'Bitti. ' + (dersAd(sec.ders) ? dersAd(sec.ders) + ': ' : '') + sec.dk + '\u00a0dakika çalıştın.'), sec.toplam > sec.dk ? ' Bu oturumda toplam ' + T.dkYaz(sec.toplam) + '.' : ''),
       el('div', { class: 'bt-soru', role: 'group', 'aria-label': 'Kaç soru çözdün?' },
         el('p', el('b', 'Kaç soru çözdün?'), ' Boş bırakabilirsin.'),
         el('div', { class: 'bt-sayilar' }, ui.alan('Doğru', dG), ui.alan('Yanlış', yG))),
@@ -313,7 +313,7 @@
     if (z) z.textContent = sureYaz(sol);
     if (c) c.style.transform = 'scaleX(' + (durum.toplamMs ? Math.max(0, Math.min(1, 1 - sol / durum.toplamMs)) : 0) + ')';
     var dk = Math.ceil(sol / 60000), canli = kok.querySelector('.odak-canli');
-    if (canli && dk !== durum.sonDk && (durum.sonDk === -1 || dk % 5 === 0 || dk <= 1)) { durum.sonDk = dk; canli.textContent = 'Kalan süre ' + (dk <= 1 ? 'bir dakikadan az' : dk + ' dakika'); }
+    if (canli && dk !== durum.sonDk && (durum.sonDk === -1 || dk % 5 === 0 || dk <= 1)) { durum.sonDk = dk; canli.textContent = 'Kalan süre ' + (dk <= 1 ? 'bir dakikadan az' : dk + '\u00a0dakika'); }
   }
 
   function dugmeler(d) {
@@ -349,7 +349,7 @@
       govde.appendChild(el('div', { class: 'odak-sure rakam', 'aria-hidden': 'true' }, sureYaz(kalanMs(d))));
       govde.appendChild(el('div', { class: 'odak-canli gizli', role: 'status', 'aria-live': 'polite' }));
       govde.appendChild(el('div', { class: 'cubuk odak-cubuk', 'aria-hidden': 'true' }, el('i')));
-      if (d.mod === 'deneme') govde.appendChild(el('p', { class: 'ikincil' }, 'Gerçek sınav süresi: ' + Math.round(d.toplamMs / 60000) + ' dakika. Mola ve duraklatma yok.'));
+      if (d.mod === 'deneme') govde.appendChild(el('p', { class: 'ikincil' }, 'Gerçek sınav süresi: ' + Math.round(d.toplamMs / 60000) + '\u00a0dakika. Mola ve duraklatma yok.'));
       else if (d.faz === 'mola') {
         // Konu seçilmiş çalışmanın molasında cümlenin başına: kalkmadan önce aklında kalanı söyle (ayrı satır değil, aynı cümle).
         govde.appendChild(el('p', { class: 'ikincil' }, d.konu && S.konu(d.konu) ? 'Kalkmadan önce aklında kalan üç şeyi söyle. Sonra su iç, gözlerini dinlendir. Telefona bakmak mola sayılmaz.' : 'Su iç, ayağa kalk, gözlerini dinlendir. Telefona bakmak mola sayılmaz.'));
@@ -368,7 +368,7 @@
       if (den || !kutulu) govde.appendChild(el('p', { class: 'odak-faz' }, den ? (d.denemeKalan > 0 ? 'Deneme bitirildi' : 'Süre bitti') : 'Odak oturumu tamam'));
       if (den) {
         var gec = Math.max(0, Math.round((d.toplamMs - (d.denemeKalan || 0)) / 60000));
-        govde.appendChild(el('p', { class: 'odak-mesaj' }, (d.denemeKalan > 0 ? '' : 'Kalemleri bırak. ') + (gec > 0 ? gec + ' dakika çalıştın.' : '')));
+        govde.appendChild(el('p', { class: 'odak-mesaj' }, (d.denemeKalan > 0 ? '' : 'Kalemleri bırak. ') + (gec > 0 ? gec + '\u00a0dakika çalıştın.' : '')));
         var yazildi = !!d.denemeYazildi;
         var ekle = ui.dugme(yazildi ? 'Süre eklendi' : 'Bu süreyi çalışma süreme ekle', { tur: 'ikinci', kapali: yazildi || gec < 1, tikla: function () {
           if (bitiyor) return; bitiyor = true; ekle.disabled = true;
@@ -433,7 +433,7 @@
     var baslat;
     if (taslak.mod === 'deneme') {
       var akt = S.aktif(), ot = akt ? akt.oturumlar.filter(function (o) { return o.sure > 0; }) : [];
-      var secenek = ot.map(function (o) { return [o.kod, o.ad + ' · ' + o.sure + ' dk']; }).concat([['kendi', 'Kendi süremi yazacağım']]);
+      var secenek = ot.map(function (o) { return [o.kod, o.ad + ' · ' + o.sure + '\u00a0dk']; }).concat([['kendi', 'Kendi süremi yazacağım']]);
       var sec = taslak.oturum && secenek.some(function (x) { return x[0] === taslak.oturum; }) ? taslak.oturum : secenek[0][0];
       var kendi = ui.sayiAlani({ deger: taslak.kendi, min: 5, max: 360, adim: 5, etiket: 'Süre', birim: 'dakika', degisti: function (v) { taslak.kendi = v; } });
       var kendiAlan = ui.alan('Süre', kendi); kendiAlan.hidden = sec !== 'kendi';

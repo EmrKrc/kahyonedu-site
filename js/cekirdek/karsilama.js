@@ -1211,9 +1211,9 @@
           var p = ORNEK_ILK[secili], ad = sAd[secili], L = ornekIs(secili, vakit);
           kart.classList.add('dn-dolu');
           bos.hidden = true; ust.hidden = false; isAd.hidden = false; isDk.hidden = false;
-          kim.textContent = ad + ' · ' + vakit + ' dakika';
+          kim.textContent = ad + ' · ' + vakit + '\u00a0dakika';
           isAd.textContent = L[0].ad;
-          isDk.textContent = L[0].dk + ' dk';
+          isDk.textContent = L[0].dk + '\u00a0dk';
           if (L[1]) { /* U+00A0: "· 15 dk" bölünmez; satır sonunda nokta tek başına kalmaz, sayı ile birimi ayrılmaz */ isSonra.textContent = 'Sonra: ' + L[1].ad + '\u00a0·\u00a0' + L[1].dk + '\u00a0dk'; isSonra.hidden = false; }
           else { isSonra.textContent = ''; isSonra.hidden = true; }
           kur.hidden = false;
@@ -1235,7 +1235,7 @@
           sAd[x[1]] = x[0]; sDug[x[1]] = d; sinavKap.appendChild(d);
         });
         ORNEK_VAKIT.forEach(function (dk) {
-          var d = el('button', { type: 'button', class: 'ks-cip', 'aria-pressed': 'false', 'data-dk': String(dk) }, dk + ' dk');
+          var d = el('button', { type: 'button', class: 'ks-cip', 'aria-pressed': 'false', 'data-dk': String(dk) }, dk + '\u00a0dk');
           d.addEventListener('click', function () { vakit = dk; ciz(); });
           vDug[dk] = d; vakitKap.appendChild(d);
         });
@@ -1475,7 +1475,7 @@
         }
         function programCiz(p) {
           var k = el('div', { class: 'ks-program' });
-          var yg = p.yanlisGoturur ? p.yanlisGoturur + ' yanlış 1 doğruyu götürür' : 'Yanlış doğruyu götürmez';
+          var yg = p.yanlisGoturur ? p.yanlisGoturur + '\u00a0yanlış 1 doğruyu götürür' : 'Yanlış doğruyu götürmez';
           k.appendChild(el('dl', { class: 'ks-bilgi' },
             el('div', null, el('dt', null, 'Sınavın adı'), el('dd', null, p.ad)),
             el('div', null, el('dt', null, 'Düzenleyen'), el('dd', null, p.kurum)),
@@ -1485,9 +1485,9 @@
           (p.oturumlar || []).forEach(function (o2) {
             var T = o2.testler || [], fazla = T.length > 8 ? T.length - 8 : 0;
             var ul = el('ul', null);
-            T.slice(0, 8).forEach(function (t) { ul.appendChild(el('li', null, el('span', null, t.ad), el('b', null, t.soru + ' soru'))); });
+            T.slice(0, 8).forEach(function (t) { ul.appendChild(el('li', null, el('span', null, t.ad), el('b', null, t.soru + '\u00a0soru'))); });
             if (fazla) ul.appendChild(el('li', { class: 'ks-fazla' }, el('span', null, 've ' + fazla + ' branş daha (masada hepsi var)')));
-            ot.appendChild(el('div', { class: 'ks-oturum' }, el('h3', null, o2.ad), o2.sure ? el('p', { class: 'ks-kart-alt' }, o2.sure + ' dakika') : null, ul));
+            ot.appendChild(el('div', { class: 'ks-oturum' }, el('h3', null, o2.ad), o2.sure ? el('p', { class: 'ks-kart-alt' }, o2.sure + '\u00a0dakika') : null, ul));
           });
           k.appendChild(el('h3', { class: 'ks-ara-bas' }, 'Oturumlar ve soru dağılımı'));
           k.appendChild(ot);

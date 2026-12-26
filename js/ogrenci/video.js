@@ -238,7 +238,7 @@
         var bas = L.filter(function (x) { return x.liste === lad && !listeMi(x); }).length;
         return V.degistir('videolar', function (D) {
           yeni.forEach(function (x, i) { D.push({ id: V.kimlik(), baslik: lad + ' · ' + (bas + i + 1), adres: x.adres, ders: dr, konu: kn, kaynak: kd, toplamDk: null, kalinanDk: 0, izlendi: false, liste: lad, eklendi: T.bugun() }); });
-        }, []).then(function () { ui.bildir(yeni.length + ' video “' + lad + '” listesine eklendi.'); CM.ekran.yenile(); });
+        }, []).then(function () { ui.bildir(yeni.length + '\u00a0video “' + lad + '” listesine eklendi.'); CM.ekran.yenile(); });
       }
       var c2 = adresCoz(adres.value), td = toplam.value.trim() ? Math.round(+toplam.value) : null, la = liste.value.trim() || null;
       if (!c2) { hata.textContent = 'Bağlantı https ile başlayan geçerli bir adres olmalı (ör. https://www.youtube.com/watch?v=…).'; adres.focus(); return false; }
@@ -272,12 +272,12 @@
     var L = V.al('videolar', []) || [], n = L.filter(function (x) { return x.liste === ad && !listeMi(x); }).length;
     ui.pencere({
       baslik: '“' + ad + '” silinsin mi?',
-      icerik: el('p', null, 'Bu listedeki ' + n + ' video silinir. Hemen ardından “Geri al” ile geri getirebilirsin.'),
+      icerik: el('p', null, 'Bu listedeki ' + n + '\u00a0video silinir. Hemen ardından “Geri al” ile geri getirebilirsin.'),
       eylemler: [{ ad: 'Vazgeç' }, { ad: 'Listeyi sil', tur: 'ana', tikla: function () {
         var eski, sonra;
         return V.degistir('videolar', function (D) { eski = JSON.parse(JSON.stringify(D)); for (var i = D.length - 1; i >= 0; i--) if (D[i].liste === ad && !listeMi(D[i])) D.splice(i, 1); sonra = JSON.parse(JSON.stringify(D)); }, []).then(function () {
           CM.ekran.yenile();
-          ui.bildir(n + ' video silindi.', { geriAl: function () { V.farkiKoy('videolar', sonra, eski).then(function () { CM.ekran.yenile(); }); } });
+          ui.bildir(n + '\u00a0video silindi.', { geriAl: function () { V.farkiKoy('videolar', sonra, eski).then(function () { CM.ekran.yenile(); }); } });
         });
       } }]
     });
@@ -427,7 +427,7 @@
       if (!metin && !ekle) return;
       var yeniG = (V.al('videolar', []) || []).filter(function (x) { return x.id === guncel.id; })[0] || guncel;
       var bitti = !listeMi(yeniG) && yeniG.izlendi && !guncel.izlendi, te = bitti ? bitisEylem(yeniG) : null;
-      ui.bildir((metin || (dk + ' dakika izledin.')) + (te ? testCumle(yeniG) : ''), te ? { eylem: te, sure: 12000 } : (ekle ? { eylem: { ad: 'Süreyi bugüne ekle', tikla: function () { CM.bugun.sureEkle({ ders: guncel.ders || '', dk: Math.min(600, dk), bitince: function () { CM.ekran.yenile(); } }); } } } : undefined));
+      ui.bildir((metin || (dk + '\u00a0dakika izledin.')) + (te ? testCumle(yeniG) : ''), te ? { eylem: te, sure: 12000 } : (ekle ? { eylem: { ad: 'Süreyi bugüne ekle', tikla: function () { CM.bugun.sureEkle({ ders: guncel.ders || '', dk: Math.min(600, dk), bitince: function () { CM.ekran.yenile(); } }); } } } : undefined));
     });
   }
   /* Veri tasarrufu (madde 12): mobil veride ya da bağlantı türü bilinmezken oynatıcı açılmadan önce sorulur. */
@@ -472,7 +472,7 @@
   function listeKart(v) {
     var n = v.izlenenSay || 0, top = v.videoSay || 0, c = adresCoz(v.adres);
     var meta = [dersAd(v.ders), konuAdi(v.konu), kaynakAd(v)].filter(Boolean).join(' · ');
-    var durum = top ? (n >= top ? 'Listenin hepsini izledin' : n + ' / ' + top + ' video izlendi · sıradaki ' + (n + 1) + '. video') : (n ? n + ' video izlendi · sıradaki ' + (n + 1) + '. video' : 'Henüz başlamadın');
+    var durum = top ? (n >= top ? 'Listenin hepsini izledin' : n + ' / ' + top + '\u00a0video izlendi · sıradaki ' + (n + 1) + '. video') : (n ? n + '\u00a0video izlendi · sıradaki ' + (n + 1) + '. video' : 'Henüz başlamadın');
     var cubuk = top ? ui.cubuk(Math.min(1, n / top), { etiket: v.baslik + ' ilerlemesi', sinif: 'vd-ince' }) : null;
     var lk = konumAl(konumAnahtar(v)), lEtiket = lk && !v.izlendi ? K.etiket(lk) : null;
     var say = ui.sayiAlani({
@@ -504,7 +504,7 @@
     function etiketYaz() { if (v.izlendi) return 'İzlendi'; var k = konumAl(ka); return k ? K.etiket(k) : null; }
     function metaYaz() {
       var kal = etiketYaz() && !v.izlendi;                       // etiket varken dakika iki kez yazılmaz
-      return [dersAd(v.ders), konuAdi(v.konu), kaynakAd(v), v.toplamDk ? (v.izlendi || kal ? T.dkYaz(v.toplamDk) : (v.kalinanDk || 0) + ' / ' + v.toplamDk + ' dk') : (v.kalinanDk && !kal ? v.kalinanDk + '. dakikada kaldın' : null)].filter(Boolean).join(' · ');
+      return [dersAd(v.ders), konuAdi(v.konu), kaynakAd(v), v.toplamDk ? (v.izlendi || kal ? T.dkYaz(v.toplamDk) : (v.kalinanDk || 0) + ' / ' + v.toplamDk + '\u00a0dk') : (v.kalinanDk && !kal ? v.kalinanDk + '. dakikada kaldın' : null)].filter(Boolean).join(' · ');
     }
     var meta = metaYaz(), et = etiketYaz();
     var konumEl = el('p', { class: 'vd-konum rakam', hidden: !et }, et || '');
@@ -621,7 +621,7 @@
     var ust = el('section', { class: 'kart' },
       el('div', { class: 'kart-ust' },
         el('div', { class: 'yigin sik' }, ui.baslik('video', 'Videoların'),
-          el('span', { class: 'ikincil rakam' }, [tekSay ? tekSay + ' video' : null, listeSay ? listeSay + ' oynatma listesi' : null, bitenSay + ' bitti'].filter(Boolean).join(' · '))),
+          el('span', { class: 'ikincil rakam' }, [tekSay ? tekSay + '\u00a0video' : null, listeSay ? listeSay + ' oynatma listesi' : null, bitenSay + ' bitti'].filter(Boolean).join(' · '))),
         ui.dugme('Video ekle', { tur: 'ana', simge: 'arti', tikla: function () { videoPencere(null); } })),
       dersKodlari.length > 1 ? ui.alan('Ders', ui.cipSecim({ etiket: 'Ders süzgeci', secili: suz.ders, secenekler: [{ deger: '', ad: 'Hepsi' }].concat(dersKodlari.map(function (k) { return { deger: k, ad: k === '_' ? 'Ders belirtilmemiş' : dersAd(k) }; })), degisti: function (v) { suz.ders = v || ''; CM.ekran.yenile(); } })) : null,
       kaynaklar.length > 1 ? ui.alan('Kaynak', ui.cipSecim({ etiket: 'Kaynak süzgeci', secili: suz.kaynak || '', secenekler: [{ deger: '', ad: 'Hepsi' }].concat(kaynaklar.map(function (k) { return { deger: k, ad: k === '_' ? 'Kaynak belirtilmemiş' : k }; })), degisti: function (v) { suz.kaynak = v || ''; CM.ekran.yenile(); } })) : null,
@@ -650,7 +650,7 @@
       var top = 0, izl = 0, bilinen = hepsi.every(function (v) { return v.toplamDk > 0; });
       hepsi.forEach(function (v) { top += v.toplamDk || 0; izl += v.izlendi ? (v.toplamDk || 0) : Math.min(v.kalinanDk || 0, v.toplamDk || 0); });
       var baslik = k || (sira.length > 1 ? 'Listesiz videolar' : 'Videolar');
-      var ozet = biten + ' / ' + hepsi.length + ' video izlendi' + (bilinen && top ? ' · ' + T.dkYaz(izl) + ' / ' + T.dkYaz(top) : '');
+      var ozet = biten + ' / ' + hepsi.length + '\u00a0video izlendi' + (bilinen && top ? ' · ' + T.dkYaz(izl) + ' / ' + T.dkYaz(top) : '');
       gosterilen += gor.length;
       /* uzun listede (ör. 100 video) önce sıradaki 12 video; kalanlar "Hepsini göster" ile */
       var ILK = 12, acik = !!suz.acikGrup[k], kirp = !acik && gor.length > ILK;
@@ -661,7 +661,7 @@
       kap.appendChild(el('section', { class: 'kart vd-grup' },
         el('div', { class: 'kart-ust' }, el('h2', { class: 'kart-baslik' }, baslik), ui.rozet(ozet, biten === hepsi.length ? 'iyi' : '')),
         k ? ui.cubuk(bilinen && top ? izl / top : biten / hepsi.length, { etiket: baslik + ' listesi ilerlemesi' }) : null,
-        kirp ? el('p', { class: 'ikincil' }, 'Sıradaki videodan başlayarak ' + ILK + ' video gösteriliyor (' + (bas + 1) + '–' + (bas + gorunen.length) + ' / ' + gor.length + ').') : null,
+        kirp ? el('p', { class: 'ikincil' }, 'Sıradaki videodan başlayarak ' + ILK + '\u00a0video gösteriliyor (' + (bas + 1) + '–' + (bas + gorunen.length) + ' / ' + gor.length + ').') : null,
         izgara,
         (gor.length > ILK || (k && hepsi.length > 1)) ? el('div', { class: 'dugmeler vd-grup-alt' },
           gor.length > ILK ? ui.dugme(acik ? 'Daha az göster' : 'Hepsini göster (' + gor.length + ')', { tur: 'ikinci', sinif: 'kucuk', tikla: function () { suz.acikGrup[k] = !acik; CM.ekran.yenile(); } }) : null,

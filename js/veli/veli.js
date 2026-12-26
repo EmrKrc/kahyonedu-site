@@ -628,7 +628,7 @@
   /* Durum satırı: yalnız sayım. Sayılar OC.durum'dan okunur (Ayrıntılar'daki üst kartla aynı kaynak); “0 gün” hiçbir durumda yazılmaz. */
   function durumSatiri(o) {
     var D = OC.durum(o);
-    if (D.top > 0 && D.gun > 0) return D.gun + ' gün masaya oturdu.';
+    if (D.top > 0 && D.gun > 0) return D.gun + '\u00a0gün masaya oturdu.';
     if (D.top > 0) return 'Toplam ' + T.dkYaz(D.top) + ' çalıştığını paylaştı.';
     if (D.top === null && D.dersTop > 0) return 'Ders sürelerini paylaştı: toplam ' + T.dkYaz(D.dersTop) + '.';   // günlere göre süre kapalı, ders süreleri açık (özet kartı da aynı toplamı yazar)
     return 'Bu özette çalışma kaydı yok. Bu, çalışmadığı anlamına gelmez.';
@@ -651,7 +651,7 @@
     var kac = kacGunOnce(son), eski = kac >= 7, ad = s.baslik || 'Son özet';
     var kart = el('section', { class: 'kart vl-son' + (s.gelen ? '' : ' vurgu'), 'aria-label': ad },
       ui.baslik('belge', [ad, el('span', { class: 'vl-son-hafta' }, ' · ' + OC.haftaAd(son.hb))]));
-    if (eski) kart.appendChild(el('p', { class: 'ikincil' }, 'Bu özet ' + kac + ' gün önce hazırlandı.' + (s.gelen ? '' : ' Paylaşmak çocuğunuzun kararıdır.')));
+    if (eski) kart.appendChild(el('p', { class: 'ikincil' }, 'Bu özet ' + kac + '\u00a0gün önce hazırlandı.' + (s.gelen ? '' : ' Paylaşmak çocuğunuzun kararıdır.')));
     var istek = istekSatiri(son, !!s.ilkKez);
     if (istek) kart.appendChild(istek);
     if (!eski) {
@@ -1275,7 +1275,7 @@
     function al(x) { if (x && x.tamam === false) r.tamam = false; return x && x.tamam !== false ? x : {}; }
     return Promise.resolve(K && K.birlestir && gek.kendim ? K.birlestir(gek.kendim) : null).then(function (x) {
       x = al(x);
-      if (x.yol) r.sozler.push(x.yol + ' yol'); if (x.kayit) r.sozler.push(x.kayit + ' günün kaydı'); if (x.satir) r.sozler.push(x.satir + ' defter satırı'); if (x.not) r.sozler.push(x.not + ' not'); if (x.okuma) r.sozler.push(x.okuma + ' saklanan okuma');
+      if (x.yol) r.sozler.push(x.yol + ' yol'); if (x.kayit) r.sozler.push(x.kayit + ' günün kaydı'); if (x.satir) r.sozler.push(x.satir + ' defter satırı'); if (x.not) r.sozler.push(x.not + '\u00a0not'); if (x.okuma) r.sozler.push(x.okuma + ' saklanan okuma');
       if (x.sigmayan) r.tamam = false;
       return N && N.birlestir ? N.birlestir(gek) : null;
     }).then(function (x) {
@@ -1477,7 +1477,7 @@
     if (ornek || !veliKayitVar()) return null;
     var son = V.ic('veliSonYedek'), gecerli = typeof son === 'string' && T.gecerli(son), kac = gecerli ? T.gunFark(T.bugun(), son) : null;
     return el('div', { class: 'b-kayit', role: 'group', 'aria-label': 'Kayıtlarınızın durumu' },
-      el('p', { class: 'ikincil' }, 'Kayıtlar bu cihazda. ' + (!gecerli ? 'Henüz yedek yok.' : kac <= 0 ? 'Son yedek bugün alındı.' : kac === 1 ? 'Son yedek dün alındı.' : 'Son yedek ' + kac + ' gün önce.')),
+      el('p', { class: 'ikincil' }, 'Kayıtlar bu cihazda. ' + (!gecerli ? 'Henüz yedek yok.' : kac <= 0 ? 'Son yedek bugün alındı.' : kac === 1 ? 'Son yedek dün alındı.' : 'Son yedek ' + kac + '\u00a0gün önce.')),
       !gecerli || kac >= 30 ? ui.dugme('Yedek al', { tur: 'sade', simge: 'indir', tikla: yedekIndir }) : null);
   }
   /* Görünüm seçimleri (kayıt değildir; yedeğe ve eşitlemeye girmez): localStorage cm2_acikkart → veli.{masa, basla} */
@@ -1540,7 +1540,7 @@
     return el('section', { class: 'kart vb-yaklasan', 'aria-label': 'Yaklaşan' }, ui.baslik('takvim', 'Yaklaşan'),
       el('ul', { class: 'vb-tarihler' }, L.map(function (x) {
         var kalan = T.gunFark(x.t < bugun ? bugun : x.t, bugun);
-        return el('li', el('b', x.ad), el('span', { class: 'ikincil' }, T.trTarih(x.t, { yil: true, gun: true }) + ' · ' + (kalan === 0 ? 'bugün' : kalan === 1 ? 'yarın' : kalan + ' gün var')));
+        return el('li', el('b', x.ad), el('span', { class: 'ikincil' }, T.trTarih(x.t, { yil: true, gun: true }) + ' · ' + (kalan === 0 ? 'bugün' : kalan === 1 ? 'yarın' : kalan + '\u00a0gün var')));
       })),
       el('div', { class: 'dugmeler' }, el('a', { class: 'dugme sade', href: masa.adres('takvim') }, 'Takvimi aç')));
   }

@@ -49,7 +49,7 @@
       if (B.ornekMi()) return null;
       kac = son ? T.gunFark(T.bugun(), son) : null;
       return el('div', { class: 'b-kayit', role: 'group', 'aria-label': 'Kayıtlarınızın durumu' },
-        el('p', { class: 'ikincil' }, 'Kayıtlar bu cihazda. ' + (kac === null ? 'Henüz yedek yok.' : kac <= 0 ? 'Son yedek bugün alındı.' : kac === 1 ? 'Son yedek dün alındı.' : 'Son yedek ' + kac + ' gün önce.')),
+        el('p', { class: 'ikincil' }, 'Kayıtlar bu cihazda. ' + (kac === null ? 'Henüz yedek yok.' : kac <= 0 ? 'Son yedek bugün alındı.' : kac === 1 ? 'Son yedek dün alındı.' : 'Son yedek ' + kac + '\u00a0gün önce.')),
         kac === null || kac >= 30 ? ui.dugme('Yedek al', { tur: 'sade', simge: 'indir', tikla: B.yedekAl }) : null);
     }
     function ilkIsKart() {
@@ -101,7 +101,7 @@
       if (t || !L.length) {
         k.classList.add('ob-bosgun');
         k.appendChild(ui.baslik('gunes', t ? 'Bugün tatil' + (t.ad ? ': ' + t.ad : '') : 'Bugün ders yok'));
-        if (t && L.length) k.appendChild(el('p', { class: 'ikincil' }, 'İşaretlediğiniz tatil günü olduğu için ' + L.length + ' ders gösterilmiyor.'));
+        if (t && L.length) k.appendChild(el('p', { class: 'ikincil' }, 'İşaretlediğiniz tatil günü olduğu için ' + L.length + '\u00a0ders gösterilmiyor.'));
         k.appendChild(sonrakiMetin(PR, H) || el('p', 'Programınızda yaklaşan ders yok.'));
         k.appendChild(el('div', { class: 'dugmeler' }, t && L.length ? ui.dugme('Bugün ders var, işareti kaldır', { tur: 'sade', tikla: function () { P.tatilSil([t]); } }) : null,
           ui.dugme('Programı aç', { tur: 'sade', simge: 'takvim', tikla: function () { B.git('program'); } })));
@@ -109,7 +109,7 @@
       }
       kalan = L.filter(function (b) { return b.bit > s; });
       sirada = L.filter(function (b) { return b.bas > s; })[0];
-      k.appendChild(el('div', { class: 'kart-ust' }, ui.baslik('takvim', 'Bugünkü derslerim'), ikincil(L.length + ' ders' + (kalan.length && kalan.length < L.length ? ' · ' + kalan.length + ' kaldı' : ''))));
+      k.appendChild(el('div', { class: 'kart-ust' }, ui.baslik('takvim', 'Bugünkü derslerim'), ikincil(L.length + '\u00a0ders' + (kalan.length && kalan.length < L.length ? ' · ' + kalan.length + ' kaldı' : ''))));
       if (!D_.length) k.appendChild(el('p', 'Dersten çıkınca tek satır yazın; sonraki derste sıradaki konu burada görünür.'));
       k.appendChild(el('ol', { class: 'ob-liste' }, L.map(function (b) { return dersSatiri(b, D_, g, b.bas <= s && b.bit > s ? 'simdi' : b === sirada ? 'sirada' : b.bit <= s ? 'gecti' : ''); })));
       if (!kalan.length) { var n = sonrakiMetin(PR, H); if (n) k.appendChild(n); }
@@ -135,7 +135,7 @@
         if (e) e.preventDefault();
         if (!m) { uyari.textContent = 'Önce tek satır yazın.'; g.focus(); return; }
         if (!bu && L.length >= KY.EN.yarin) {      // hiçbir satır kendiliğinden silinmez; öğretmen isterse eskilerini kendisi siler
-          ui.onayla({ siz: true, baslik: 'Yer kalmadı', metin: 'En çok ' + KY.EN.yarin + ' satır saklanır. Bir aydan eski satırlar silinsin mi? Yazdığınız bu satır yerinde duruyor.', evet: 'Eskileri sil', hayir: 'Vazgeç' }).then(function (t) {
+          ui.onayla({ siz: true, baslik: 'Yer kalmadı', metin: 'En çok ' + KY.EN.yarin + '\u00a0satır saklanır. Bir aydan eski satırlar silinsin mi? Yazdığınız bu satır yerinde duruyor.', evet: 'Eskileri sil', hayir: 'Vazgeç' }).then(function (t) {
             if (t) B.degistir(function (a) { var s = T.ekle(T.bugun(), -30); a.yarin = (a.yarin || []).filter(function (x) { return x && x.g >= s; }); }).then(function () { yaz(); });
           });
           return;
@@ -183,7 +183,7 @@
       var L = N && N.yaklasan ? N.yaklasan(21) : [];
       if (!Array.isArray(L) || !L.length) return null;
       return el('section', { class: 'kart ob-yaklasan', 'aria-label': 'Yaklaşan tarihler' }, el('div', { class: 'kart-ust' }, ui.baslik('takvim', 'Yaklaşan'), el('a', { class: 'dugme sade', href: B.adres('takvim') }, 'Takvimi aç')),
-        el('ul', { class: 'liste' }, L.slice(0, 3).map(function (x) { var f = T.gunFark(x.t, T.bugun()); return el('li', { class: 'ogr-satir' }, el('span', { class: 'ogr-satir-ad' }, x.ad), ikincil(T.trTarih(x.t, { gun: true }) + ' · ' + (f <= 0 ? 'bugün' : f === 1 ? 'yarın' : f + ' gün var'))); })));
+        el('ul', { class: 'liste' }, L.slice(0, 3).map(function (x) { var f = T.gunFark(x.t, T.bugun()); return el('li', { class: 'ogr-satir' }, el('span', { class: 'ogr-satir-ad' }, x.ad), ikincil(T.trTarih(x.t, { gun: true }) + ' · ' + (f <= 0 ? 'bugün' : f === 1 ? 'yarın' : f + '\u00a0gün var'))); })));
     }
 
     function ekran(kap, param, b) {

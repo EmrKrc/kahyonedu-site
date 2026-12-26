@@ -185,7 +185,7 @@
       liste,
       el('div', { class: 'dugmeler' }, ui.dugme('Kaydet', { tur: 'ana', simge: 'tik', tikla: kaydet })));
   }
-  function gunOzet(k) { var n = Object.keys(k.gunler || {}).length; return n ? n + ' gün yazılı' : 'Henüz yazılmadı'; }
+  function gunOzet(k) { var n = Object.keys(k.gunler || {}).length; return n ? n + '\u00a0gün yazılı' : 'Henüz yazılmadı'; }
   function ciz(kap) {
     var k = kayit();
     var sol = el('div', { class: 'dp-kol' }, dosyaKarti(k)), sag = el('div', { class: 'dp-kol' }, CM.acilir.kart(gunKarti(k), { ekran: 'dersprogrami', kod: 'gunler', ilk: true, ozet: gunOzet(k) }));

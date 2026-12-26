@@ -276,7 +276,7 @@
   D.haftaSatiri = function (hb) {
     var o = D.haftaOzet(hb);
     if (!o.adet) return null;
-    return 'Dışarıdan ders: bu hafta ' + o.adet + ' ders, ' + sureYaz(o.dk) + '. Bu süre çalışma süreni etkilemez, ayrı sayılır.';
+    return 'Dışarıdan ders: bu hafta ' + o.adet + '\u00a0ders, ' + sureYaz(o.dk) + '. Bu süre çalışma süreni etkilemez, ayrı sayılır.';
   };
 
   /* Takvim ekranı için: önümüzdeki 14 günün dersleri ve ödev teslimleri (yoksa null) */

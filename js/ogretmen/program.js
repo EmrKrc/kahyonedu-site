@@ -93,7 +93,7 @@
     function form(x, o) {
       o = o || {};
       var P = liste(), gun = x ? x.gun : o.gun || Math.min(KY.gunNo(T.bugun()), 7), vs = x || o.saat || varsayilanSaat(P, gun), uyarilan = '';
-      if (!x && P.length >= KY.EN.program) { ui.bildir('Programa en çok ' + KY.EN.program + ' ders yazılır. Yeni ders için önce birini silin.', { tur: 'uyari' }); return; }
+      if (!x && P.length >= KY.EN.program) { ui.bildir('Programa en çok ' + KY.EN.program + '\u00a0ders yazılır. Yeni ders için önce birini silin.', { tur: 'uyari' }); return; }
       var gunSec = x ? ui.secim({ secenekler: GUNLER.map(function (g, i) { return [i + 1, g]; }), secili: gun }) :
         ui.cipSecim({ etiket: 'Günler', coklu: true, secili: [gun], secenekler: GUNLER.map(function (g, i) { return [i + 1, T.GUN_KISA[(i + 1) % 7], g]; }) });
       var bas = ui.girdi({ tur: 'time', deger: vs.bas, required: true }), bit = ui.girdi({ tur: 'time', deger: vs.bit, required: true });
@@ -111,7 +111,7 @@
         cakisan = P.filter(function (y) { return (!x || y.id !== x.id) && G.indexOf(y.gun) >= 0 && y.bas < bit.value && y.bit > bas.value; })[0];
         imza = G.join() + bas.value + bit.value;
         if (cakisan && uyarilan !== imza) { uyarilan = imza; uyari.textContent = GUNLER[cakisan.gun - 1] + ' ' + saatler(cakisan) + ' saatinde “' + baslik(cakisan) + '” var. Yine de kaydetmek için bir kez daha basın.'; return false; }
-        if (!x && P.length + G.length > KY.EN.program) { uyari.textContent = 'Programa en çok ' + KY.EN.program + ' ders yazılır; ' + (KY.EN.program - P.length) + ' yer kaldı.'; return false; }
+        if (!x && P.length + G.length > KY.EN.program) { uyari.textContent = 'Programa en çok ' + KY.EN.program + '\u00a0ders yazılır; ' + (KY.EN.program - P.length) + ' yer kaldı.'; return false; }
         var yeniler = G.map(function (g) {
           var y = { id: x ? x.id : V.kimlik(), gun: g, bas: bas.value, bit: bit.value, etiket: k.etiket, ders: KY.kirp(ders.girdi.value, KY.BOY.ders), sinif: k.sinif };
           if (k.ogr) y.ogr = k.ogr; return y;
@@ -122,7 +122,7 @@
             var i = -1; a.program.forEach(function (z, j) { if (z && z.id === y.id) i = j; });
             if (i >= 0) a.program[i] = y; else if (a.program.length < KY.EN.program) a.program.push(y);
           });
-        }, x ? 'Ders güncellendi.' : yeniler.length > 1 ? yeniler.length + ' ders eklendi.' : 'Ders eklendi.').then(function (t) {
+        }, x ? 'Ders güncellendi.' : yeniler.length > 1 ? yeniler.length + '\u00a0ders eklendi.' : 'Ders eklendi.').then(function (t) {
           if (!t) { uyari.textContent = 'Kaydedilemedi. Yazdıklarınız burada duruyor; yeniden deneyin.'; return false; }
           if (tekrar) B.sonra(function () { form(null, { gun: G[0], ders: yeniler[0].ders, kim: null }); });
           return true;
@@ -154,9 +154,9 @@
             var y = JSON.parse(JSON.stringify(x)); y.id = V.kimlik(); y.gun = g; yeni.push(y);
           }); });
           if (!yeni.length) { uyari.textContent = 'Bu dersler seçtiğiniz günlerde zaten var.'; return false; }
-          if (P.length + yeni.length > KY.EN.program) { uyari.textContent = 'Programa en çok ' + KY.EN.program + ' ders yazılır; ' + (KY.EN.program - P.length) + ' yer kaldı.'; return false; }
+          if (P.length + yeni.length > KY.EN.program) { uyari.textContent = 'Programa en çok ' + KY.EN.program + '\u00a0ders yazılır; ' + (KY.EN.program - P.length) + ' yer kaldı.'; return false; }
           var idler = {}; yeni.forEach(function (y) { idler[y.id] = 1; });
-          return B.kaydet(function (a) { if (!Array.isArray(a.program)) a.program = []; yeni.forEach(function (y) { a.program.push(y); }); }, yeni.length + ' ders kopyalandı.',
+          return B.kaydet(function (a) { if (!Array.isArray(a.program)) a.program = []; yeni.forEach(function (y) { a.program.push(y); }); }, yeni.length + '\u00a0ders kopyalandı.',
             function (a) { a.program = (Array.isArray(a.program) ? a.program : []).filter(function (y) { return !y || !idler[y.id]; }); });
         } }] });
     }
@@ -175,7 +175,7 @@
           for (i = 0, g = a; g <= b; i++, g = T.ekle(a, i)) if (!var_[g]) G.push(m ? { id: g, g: g, ad: m } : { id: g, g: g });
           if (!G.length) { uyari.textContent = 'Bu günler zaten işaretli.'; return false; }
           if (H.length + G.length > KY.EN.tatil) { uyari.textContent = 'En çok ' + KY.EN.tatil + ' tatil günü saklanır. Yeni gün için geçmiş günlerden silin.'; return false; }
-          return B.kaydet(function (k) { if (!Array.isArray(k.tatil)) k.tatil = []; G.forEach(function (x) { k.tatil.push(x); }); }, G.length > 1 ? G.length + ' gün tatil olarak işaretlendi.' : 'Tatil günü işaretlendi.', function (k) { tatilCikar(k, G); });
+          return B.kaydet(function (k) { if (!Array.isArray(k.tatil)) k.tatil = []; G.forEach(function (x) { k.tatil.push(x); }); }, G.length > 1 ? G.length + '\u00a0gün tatil olarak işaretlendi.' : 'Tatil günü işaretlendi.', function (k) { tatilCikar(k, G); });
         } }] });
     }
     function tatilCikar(k, G) { var s = {}; G.forEach(function (x) { s[x.g] = 1; }); k.tatil = (Array.isArray(k.tatil) ? k.tatil : []).filter(function (x) { return !x || !s[x.g]; }); }
@@ -227,10 +227,10 @@
     function ozetKart(P) {
       var G = KY.gruplar(P, []), dk = P.reduce(function (n, x) { return n + KY.dk(x.bit) - KY.dk(x.bas); }, 0);
       return el('section', { class: 'kart' }, ui.baslik('liste', 'Haftanız'),
-        el('p', el('b', P.length + ' ders'), ' · ', T.dkYaz(dk)),
+        el('p', el('b', P.length + '\u00a0ders'), ' · ', T.dkYaz(dk)),
         el('ul', { class: 'liste' }, G.map(function (g) {
           var n = P.filter(function (x) { return KY.ayniGrup(x, g); }).length;
-          return el('li', { class: 'ogr-satir' }, el('span', { class: 'ogr-satir-ad' }, baslik(g), el('span', { class: 'ikincil ogr-blok' }, 'haftada ' + n + ' ders')),
+          return el('li', { class: 'ogr-satir' }, el('span', { class: 'ogr-satir-ad' }, baslik(g), el('span', { class: 'ikincil ogr-blok' }, 'haftada ' + n + '\u00a0ders')),
             ui.dugme('Defteri aç', { tur: 'sade', etiket: baslik(g) + ' defterini aç', tikla: function () { B.git('defter', { grup: g }); } }));
         })));
     }
@@ -242,7 +242,7 @@
     function kopyala(P) { ui.kopyala(metin(P)).then(function (t) { ui.bildir(t ? 'Haftanız metin olarak kopyalandı; istediğiniz yere yapıştırabilirsiniz.' : 'Kopyalanamadı.', t ? undefined : { tur: 'uyari' }); }); }
     function takvime(P, H) {
       var son = yilSonu(T.bugun());
-      ui.onayla({ siz: true, baslik: 'Takvime ekle', metin: P.length + ' ders, ' + T.trTarih(son, { yil: true }) + ' gününe kadar her hafta yinelenecek biçimde bir takvim dosyasına yazılır; işaretli tatil günleri atlanır. Dosyayı açınca telefonunuzun ya da bilgisayarınızın takvimi sorar. Program değişirse takviminiz kendiliğinden değişmez.', evet: 'Dosyayı indir', hayir: 'Vazgeç' })
+      ui.onayla({ siz: true, baslik: 'Takvime ekle', metin: P.length + '\u00a0ders, ' + T.trTarih(son, { yil: true }) + ' gününe kadar her hafta yinelenecek biçimde bir takvim dosyasına yazılır; işaretli tatil günleri atlanır. Dosyayı açınca telefonunuzun ya da bilgisayarınızın takvimi sorar. Program değişirse takviminiz kendiliğinden değişmez.', evet: 'Dosyayı indir', hayir: 'Vazgeç' })
         .then(function (t) { if (t) { ui.dosyaIndir('ders-programim.ics', ics(P, H, T.bugun(), baslik), 'text/calendar'); ui.bildir('Takvim dosyası indirildi.'); } });
     }
     function yazdir(P) {

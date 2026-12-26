@@ -38,7 +38,7 @@
   }
   function profilKart() {
     var p = profil(), prog = S.program(p.program), akt = prog ? S.aktif() : null, st = S.siradakiTarih();
-    var sinavAlt = !S.hazir ? 'Sınav bilgileri yüklenemedi.' : prog ? [akt && akt.alan ? akt.alan.ad : null, akt && akt.branslar.length ? akt.branslar.map(function (b) { return b.ad; }).join(', ') : CM.ilkgun.alanAd(p), akt ? akt.dersler.length + ' ders' : null].filter(Boolean).join(' · ') : 'Henüz seçilmedi';
+    var sinavAlt = !S.hazir ? 'Sınav bilgileri yüklenemedi.' : prog ? [akt && akt.alan ? akt.alan.ad : null, akt && akt.branslar.length ? akt.branslar.map(function (b) { return b.ad; }).join(', ') : CM.ilkgun.alanAd(p), akt ? akt.dersler.length + '\u00a0ders' : null].filter(Boolean).join(' · ') : 'Henüz seçilmedi';
     return el('section', { class: 'kart', id: 'bolum-profil', 'aria-label': 'Profil' },
       ui.baslik('kisi', 'Profil', { tabindex: '-1' }),
       el('div', { class: 'liste' },
@@ -48,7 +48,7 @@
         ui.satir({ simge: 'takvim', baslik: 'Sınav tarihi', alt: st.tarih ? T.trTarih(st.tarih, { yil: true, gun: true }) + (st.elle ? ' · kendi girdiğin' : (p.sinavTarihi ? '' : ' · sıradaki resmî tarih')) : kisaNot(st.not), etiket: 'Sınav tarihini değiştir', tikla: function () {
           duzenle('Sınav tarihi', function (t) { return CM.ilkgun.tarihSecici(t); }, null, '#bolum-profil .satir:nth-child(2)');
         } }),
-        ui.satir({ simge: 'saat', baslik: 'Günlük hedef', alt: T.dkYaz(p.gunlukHedefDk >= 15 ? p.gunlukHedefDk : 120) + ' · haftada ' + (p.haftaHedefGun || 5) + ' gün', etiket: 'Günlük hedefi değiştir', tikla: function () {
+        ui.satir({ simge: 'saat', baslik: 'Günlük hedef', alt: T.dkYaz(p.gunlukHedefDk >= 15 ? p.gunlukHedefDk : 120) + ' · haftada ' + (p.haftaHedefGun || 5) + '\u00a0gün', etiket: 'Günlük hedefi değiştir', tikla: function () {
           duzenle('Günlük hedef', function (t) { return CM.ilkgun.hedefSecici(t); }, null, '#bolum-profil .satir:nth-child(3)');
         } }),
         ui.satir({ simge: 'kisi', baslik: 'Yaş bilgisi', alt: '18 yaş altı: ' + (p.on8Alti === true ? 'evet' : p.on8Alti === false ? 'hayır' : 'belirtilmedi') + (p.on8Alti === false && p.program !== 'lgs' && CM.panoKapali && CM.panoKapali(p) ? '. ' + CM.panoKapali(p) : ''), etiket: 'Yaş bilgisini değiştir', tikla: function () {
@@ -199,7 +199,7 @@
   function ozetSatirlari(veri) {
     var L = [], g = veri.gunler, say = function (x) { return Array.isArray(x) ? x.length : 0; };
     if (veri.profil && veri.profil.program) { var p = S.program(veri.profil.program); L.push('Sınav: ' + (p ? (p.kisaAd || p.ad) : veri.profil.program)); }
-    if (g && typeof g === 'object') L.push('Çalışma kaydı: ' + Object.keys(g).length + ' gün');
+    if (g && typeof g === 'object') L.push('Çalışma kaydı: ' + Object.keys(g).length + '\u00a0gün');
     if (say(veri.testler)) L.push('Test kaydı: ' + say(veri.testler));
     if (say(veri.denemeler)) L.push('Deneme: ' + say(veri.denemeler));
     if (veri.konular && typeof veri.konular === 'object') L.push('İşaretli konu: ' + Object.keys(veri.konular).length);

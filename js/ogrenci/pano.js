@@ -136,11 +136,11 @@
     if (!isFinite(t)) return '';
     var dk = Math.floor((Date.now() - t) / 60000);
     if (dk < 1) return 'az önce';
-    if (dk < 60) return dk + ' dakika önce';
+    if (dk < 60) return dk + '\u00a0dakika önce';
     var sa = Math.floor(dk / 60);
-    if (sa < 24) return sa + ' saat önce';
+    if (sa < 24) return sa + '\u00a0saat önce';
     var gun = Math.floor(sa / 24);
-    if (gun < 7) return gun + ' gün önce';
+    if (gun < 7) return gun + '\u00a0gün önce';
     var d = new Date(t);
     return d.getDate() + ' ' + AY[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
   }
@@ -149,7 +149,7 @@
   function sunucuSozu(j, yedek) { var m = j && typeof j.mesaj === 'string' ? j.mesaj.trim() : ''; return m && m.length <= 300 ? m : yedek; }
   function destekSozu(j) { var d = j && j.destek; if (d && typeof d === 'object') d = d.metin || d.mesaj; return typeof d === 'string' && d.trim() ? d.trim() : null; }
   /* Bekleme kişinin kendi hakkından da panonun toplam sınırından da gelebilir; yanıt hangisi olduğunu söylemez, bu yüzden "hakkın doldu" denmez. */
-  function bekleSozu(sn) { var dk = Math.max(1, Math.ceil((+sn || 60) / 60)); return dk < 120 ? 'Biraz bekle: ' + dk + ' dakika' : 'Şu an yeni yazı gönderemezsin. Yaklaşık ' + Math.ceil((dk - 5) / 60) + ' saat sonra yeniden deneyebilirsin.'; }
+  function bekleSozu(sn) { var dk = Math.max(1, Math.ceil((+sn || 60) / 60)); return dk < 120 ? 'Biraz bekle: ' + dk + '\u00a0dakika' : 'Şu an yeni yazı gönderemezsin. Yaklaşık ' + Math.ceil((dk - 5) / 60) + '\u00a0saat sonra yeniden deneyebilirsin.'; }
   function guvenliId(x) { return typeof x === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(x); }
   function sayiMi(x) { return typeof x === 'number' && isFinite(x); }
 
@@ -314,7 +314,7 @@
       if (kartAcik()) kart.durum('silindi'); else ui.bildir((neden ? neden + ' ' : '') + 'Yazın silindi.');
     }
     var sinir = CM.sorun && CM.sorun.sureSiniri ? CM.sorun.sureSiniri(function () { if (!bekliyor && pencereVar()) yaziSil('Süre doldu.'); }) : null;
-    function sureAdi() { return CM.sorun && CM.sorun.sureYaz ? CM.sorun.sureYaz(sureDk) : sureDk + ' dakika'; }
+    function sureAdi() { return CM.sorun && CM.sorun.sureYaz ? CM.sorun.sureYaz(sureDk) : sureDk + '\u00a0dakika'; }
     /* Süre uygulamadan çıkınca başlar (sorun.js › sureSiniri); sınır ekranda yazar. */
     function sinirKur() { eskiSatir.hidden = false; if (!sinir) return; sinir.kur(sureDk); eskiSure.textContent = 'Başka bir uygulamaya ya da sekmeye geçersen en çok ' + sureAdi() + ' durur. '; }
     if (eski) sinirKur();

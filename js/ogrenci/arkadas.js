@@ -36,16 +36,16 @@
      d: {dunDk, yanlis, emin, tekrar, dinlenme, ders, sayac}; v: 0|1 (aynı bilginin iki anlatımı) → {kod, metin} | null */
   function sureYaz(dk) {
     dk = Math.max(0, Math.round(+dk || 0));
-    if (dk < 60) return dk + ' dakika';
+    if (dk < 60) return dk + '\u00a0dakika';
     var s = Math.floor(dk / 60), k = dk % 60;
-    return s + ' saat' + (k ? ' ' + k + ' dakika' : '');
+    return s + '\u00a0saat' + (k ? ' ' + k + '\u00a0dakika' : '');
   }
   function dunParca(d, v) { return d.dunDk > 0 ? (v ? 'Dün masada ' + sureYaz(d.dunDk) + ' geçirdin.' : 'Dün ' + sureYaz(d.dunDk) + ' çalıştın.') : ''; }
   function bugunParca(d, v) {
     if (d.dinlenme) return v ? 'Bugün dinlenme günü.' : 'Bugün dinlenme günün.';
-    if (d.yanlis > 0) return v ? 'Yeniden bakacağın ' + d.yanlis + ' yanlış sırada.' : 'Bugün sırada ' + d.yanlis + ' yanlışın var.';
-    if (d.emin > 0) return v ? 'Yeniden bakacağın ' + d.emin + ' doğru sırada.' : 'Emin olamadığın ' + d.emin + ' doğru bugün sırada.';
-    if (d.tekrar > 0) return v ? 'Tekrarı gelen ' + d.tekrar + ' konu sırada.' : 'Bugün tekrar zamanı gelen ' + d.tekrar + ' konun var.';
+    if (d.yanlis > 0) return v ? 'Yeniden bakacağın ' + d.yanlis + '\u00a0yanlış sırada.' : 'Bugün sırada ' + d.yanlis + ' yanlışın var.';
+    if (d.emin > 0) return v ? 'Yeniden bakacağın ' + d.emin + '\u00a0doğru sırada.' : 'Emin olamadığın ' + d.emin + '\u00a0doğru bugün sırada.';
+    if (d.tekrar > 0) return v ? 'Tekrarı gelen ' + d.tekrar + '\u00a0konu sırada.' : 'Bugün tekrar zamanı gelen ' + d.tekrar + ' konun var.';
     if (d.ders) return v ? 'Günün dersi: ' + d.ders + '.' : 'Bugün senin dersin: ' + d.ders + '.';
     return '';
   }

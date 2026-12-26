@@ -184,14 +184,14 @@
     var d = o.ders, son = o.son !== undefined ? o.son : S.sonCalisma(d.kod), bugun = T.bugun(), c = [];
     if (o.neden === 'elle') c.push('Bugün için bu dersi sen seçtin.');
     if (o.neden === 'plan') c.push('Haftalık planında bugün bu ders var' + (o.planDk ? ' (' + T.dkYaz(o.planDk) + ').' : '.'));
-    if (o.neden === 'erteleme') c.push('Bu ders ' + o.sayac + ' kez başka zamana bırakıldı; bu yüzden öne aldık.');
+    if (o.neden === 'erteleme') c.push('Bu ders ' + o.sayac + '\u00a0kez başka zamana bırakıldı; bu yüzden öne aldık.');
     if (o.neden === 'pay' || o.neden === 'erteleme') {
       if (d.payBilinen) { var y = Math.round(d.pay * 100); c.push('Hazırlandığın testlerdeki payı yaklaşık %' + (y < 1 ? '1’den az' : y) + '.'); }
     }
     if (!son) c.push('Bu derse henüz çalışma kaydın yok.');
     else if (son === bugun) c.push('Bugün bu derse çalıştın.');
-    else { var g = T.gunFark(bugun, son); c.push('Son çalışman ' + (g === 1 ? 'dün.' : g + ' gün önce.')); }
-    if (o.neden === 'pay' && o.sayac > 0) c.push(o.sayac + ' kez başka zamana bırakıldı.');
+    else { var g = T.gunFark(bugun, son); c.push('Son çalışman ' + (g === 1 ? 'dün.' : g + '\u00a0gün önce.')); }
+    if (o.neden === 'pay' && o.sayac > 0) c.push(o.sayac + '\u00a0kez başka zamana bırakıldı.');
     return c.join(' ');
   }
 
@@ -448,13 +448,13 @@
       ui.baslik('hedef', 'Bugünkü hedefin'),
       el('div', { class: 'b-hedef-govde' },
         ui.halka({
-          oran: din && !dk ? 0 : dk / hedef, buyuk: din && !dk ? '—' : String(dk), kucuk: din && !dk ? 'dinlenme' : '/ ' + hedef + ' dk', tur: din && !dk ? 'dinlenme' : null,
-          etiket: din && !dk ? 'Bugün dinlenme günü' : 'Bugün ' + dk + ' dakika çalıştın; hedefin ' + hedef + ' dakika'
+          oran: din && !dk ? 0 : dk / hedef, buyuk: din && !dk ? '—' : String(dk), kucuk: din && !dk ? 'dinlenme' : '/ ' + hedef + '\u00a0dk', tur: din && !dk ? 'dinlenme' : null,
+          etiket: din && !dk ? 'Bugün dinlenme günü' : 'Bugün ' + dk + '\u00a0dakika çalıştın; hedefin ' + hedef + '\u00a0dakika'
         }),
         el('div', { class: 'b-hedef-sag' },
           durum,
-          testler.length ? el('p', { class: 'ikincil' }, 'Bugün ' + testler.length + ' test kaydı · toplam net ' + ui.sayi(netTop, 2)) : null,
-          denemeSoru ? el('p', { class: 'ikincil' }, 'Bugün denemede ' + denemeSoru + ' soru çözdün; günlük soru sayına eklendi.') : null,
+          testler.length ? el('p', { class: 'ikincil' }, 'Bugün ' + testler.length + '\u00a0test kaydı · toplam net ' + ui.sayi(netTop, 2)) : null,
+          denemeSoru ? el('p', { class: 'ikincil' }, 'Bugün denemede ' + denemeSoru + '\u00a0soru çözdün; günlük soru sayına eklendi.') : null,
           hedef !== asilHedef ? el('p', { class: 'ikincil' }, (CM.destek.ozelHedef(bugun) ? 'Bugünlük hedefin ' : tur === 'yogun' ? 'Bugün yoğun gün: hedefin bugünlük ' : 'Bugün rahat gün: hedefin bugünlük ') + T.dkYaz(hedef) + '. ',
             el('button', { type: 'button', class: 'dugme sade kucuk', onclick: function () { CM.destek.gunTuruKoy('normal').then(function () { yenile(); }); } }, 'Geri al')) : null,
           el('div', el('button', { type: 'button', class: 'dugme ana', 'data-sure-ekle': '', onclick: function () { surePencere({}); } }, ui.simge('arti', { boyut: 20 }), 'Süremi ekle')))),
@@ -499,7 +499,7 @@
       var dinBos = g.din && !g.dk;
       return el('button', {
         type: 'button', class: 'gun7-gun' + (g.dk >= g.hedef ? ' tam' : '') + (dinBos ? ' din' : '') + (g.iso === bugun ? ' simdi' : ''),
-        'aria-label': T.trTarih(g.iso, { gun: true }) + ': ' + (dinBos ? 'dinlenme günü' : g.dk + ' dakika') + '. Ayrıntı için dokun.',
+        'aria-label': T.trTarih(g.iso, { gun: true }) + ': ' + (dinBos ? 'dinlenme günü' : g.dk + '\u00a0dakika') + '. Ayrıntı için dokun.',
         onclick: function () { gunPencere(g.iso); }
       },
         el('span', g.dk ? String(g.dk) : ''),
@@ -510,8 +510,8 @@
     var noktalar = el('div', { class: 'duzen-noktalar', 'aria-hidden': 'true' });
     for (i = 0; i < 7; i++) { var gi = T.ekle(hb, i); noktalar.appendChild(el('i', { class: hafta.gunler[i] > 0 ? 'dolu' : (S.dinlenmeMi(gi) ? 'din' : null) })); }
     var cumle;
-    if (!hafta.calisilanGun) cumle = 'Bu hafta henüz kayıt yok. Hafta Pazartesi başlar; hedefin haftada ' + hedefGun + ' gün.';
-    else cumle = 'Bu hafta ' + hafta.calisilanGun + ' gün çalıştın, toplam ' + T.dkYaz(hafta.toplam) + '.' + (haftaTamam(hb, hedefGun) ? ' Haftalık hedefin (' + hedefGun + ' gün) tamam.' : ' Hedefin haftada ' + hedefGun + ' gün.');
+    if (!hafta.calisilanGun) cumle = 'Bu hafta henüz kayıt yok. Hafta Pazartesi başlar; hedefin haftada ' + hedefGun + '\u00a0gün.';
+    else cumle = 'Bu hafta ' + hafta.calisilanGun + '\u00a0gün çalıştın, toplam ' + T.dkYaz(hafta.toplam) + '.' + (haftaTamam(hb, hedefGun) ? ' Haftalık hedefin (' + hedefGun + '\u00a0gün) tamam.' : ' Hedefin haftada ' + hedefGun + '\u00a0gün.');
     var disSatir = CM.disders ? CM.disders.haftaSatiri(hb) : null;
     return el('section', { class: 'kart b-hafta', 'aria-label': 'Son 7 gün ve haftalık düzen' },
       ui.baslik('grafik', 'Son 7 gün'),
@@ -527,7 +527,7 @@
     var kart = tekrarKartKonu(), y = null;
     try { y = CM.takip && CM.takip.yanlisBugun ? CM.takip.yanlisBugun() : null; } catch (e) { y = null; }
     if (y && y.liste.length) {
-      kart.appendChild(el('div', { class: 'liste' }, ui.satir({ simge: 'not', baslik: 'Yanlış defterinden ' + y.liste.length + ' soru', alt: 'Kendi sorunu yeniden çöz', tikla: CM.ekran.var('tekrar') ? function () { CM.ekran.git('tekrar'); } : null })));
+      kart.appendChild(el('div', { class: 'liste' }, ui.satir({ simge: 'not', baslik: 'Yanlış defterinden ' + y.liste.length + '\u00a0soru', alt: 'Kendi sorunu yeniden çöz', tikla: CM.ekran.var('tekrar') ? function () { CM.ekran.git('tekrar'); } : null })));
     }
     return kart;
   }
@@ -558,7 +558,7 @@
     kart.appendChild(el('div', { class: 'liste' }, L.slice(0, sinir).map(function (x) {
       return ui.satir({ simge: 'tekrar', baslik: x.konu.ad, alt: x.konu.dersAd || '', tikla: tekrarVar ? function () { CM.ekran.git('tekrar', x.id); } : null });
     })));
-    if (L.length > sinir) kart.appendChild(el('p', { class: 'ikincil' }, (L.length - sinir) + ' konu daha sırada; önce bunlar.'));
+    if (L.length > sinir) kart.appendChild(el('p', { class: 'ikincil' }, (L.length - sinir) + '\u00a0konu daha sırada; önce bunlar.'));
     return kart;
   }
 
@@ -720,7 +720,7 @@
       if (d.son > 0 && d.son <= simdi + 60000) {
         var gun = Math.floor((simdi - d.son) / 864e5);
         if (gun < 1) return { kod: 'esit', metin: 'Son eşitleme bugün.' };
-        return { kod: 'eski', metin: 'Son eşitleme ' + gun + ' gün önce.' + (ESIT_SIRADA.indexOf(kod) >= 0 ? ' İnternete bağlanınca yenilenir.' : '') };
+        return { kod: 'eski', metin: 'Son eşitleme ' + gun + '\u00a0gün önce.' + (ESIT_SIRADA.indexOf(kod) >= 0 ? ' İnternete bağlanınca yenilenir.' : '') };
       }
     }
     if (!profil().kurulum || !kayitVarMi()) return null;
@@ -728,8 +728,8 @@
     if (sonGun) {
       var g = Math.max(0, T.gunFark(T.bugun(), sonGun));
       // 14 gün ve daha eski yedek (Bütün kartlar'daki yedek kartının ve Ayarlar'daki özetin sınırı): yenisi istenir, düğme satırdadır.
-      if (g >= 14) return { kod: 'yedek-eski', metin: 'Son yedeğin ' + g + ' gün önce. Yenisini al.', dugme: 'Yedek al', yedek: true };
-      return { kod: 'yedek', metin: 'Son yedeğin ' + (g === 0 ? 'bugün' : g === 1 ? 'dün' : g + ' gün önce') + '. Dosyayı başka bir yerde de sakla.' };
+      if (g >= 14) return { kod: 'yedek-eski', metin: 'Son yedeğin ' + g + '\u00a0gün önce. Yenisini al.', dugme: 'Yedek al', yedek: true };
+      return { kod: 'yedek', metin: 'Son yedeğin ' + (g === 0 ? 'bugün' : g === 1 ? 'dün' : g + '\u00a0gün önce') + '. Dosyayı başka bir yerde de sakla.' };
     }
     return { kod: 'yok', metin: 'Yedeğin yok. 1 dakikada al.', dugme: 'Yedek al', yedek: true };
   }
@@ -777,7 +777,7 @@
     var kim = L.length === 2 ? 'velin ve öğretmenin' : L[0][2], gun = Math.min.apply(null, L.map(function (x) { return d[x[0]].gun; })), kimler = L.map(function (x) { return x[0]; });
     return el('section', { class: 'kart b-paylas', 'aria-label': 'Bu haftanın özeti' },
       ui.baslik('paylas', 'Bu haftanın özeti'),
-      el('p', { class: 'ikincil' }, 'Son özetini ' + kim + ' için ' + gun + ' gün önce hazırladın. İstersen bu haftanınkini de hazırla; neyin gideceğini yine sen seçersin.'),
+      el('p', { class: 'ikincil' }, 'Son özetini ' + kim + ' için ' + gun + '\u00a0gün önce hazırladın. İstersen bu haftanınkini de hazırla; neyin gideceğini yine sen seçersin.'),
       el('div', { class: 'dugmeler b-paylas-dugme' }, L.map(function (x) { return ui.dugme(x[1], { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', x[0]); } }); }),
         CM.paylasAtla ? ui.dugme('Bu hafta göndermeyeceğim', { tur: 'ikinci', tikla: function () {
           CM.paylasAtla(kimler, hb).then(function () {

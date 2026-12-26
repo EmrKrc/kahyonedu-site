@@ -123,7 +123,7 @@
         d.toparla = { v: 1, son: b.son, tarih: bugun, secim: secim, tasinan: tas, bugunde: plan.bugun.length, yerinde: plan.yerinde.length, onceki: onceki, geri: false };
       }, {});
     }).then(function () {
-      ui.bildir((dk ? 'Bugün ' + dk + ' dakika.' : 'Bugün normal gün.') + (tas.length ? ' ' + tas.length + ' tekrar önümüzdeki günlere yayıldı.' : ''));
+      ui.bildir((dk ? 'Bugün ' + dk + '\u00a0dakika.' : 'Bugün normal gün.') + (tas.length ? ' ' + tas.length + '\u00a0tekrar önümüzdeki günlere yayıldı.' : ''));
       yenile();
     });
   }
@@ -151,11 +151,11 @@
       baslik: 'Ne değişti?',
       icerik: [
         dk ? el('p', 'Bugünkü hedefin ' + T.dkYaz(dk) + ' oldu. Yalnız bugün için; yarın olağan hedefine dönersin.') : null,
-        tas.length ? el('p', (k.bugunde || 0) + ' tekrar bugünde kaldı. Şunlar yeni günlerine taşındı:') : el('p', 'Taşınan tekrar yok.'),
+        tas.length ? el('p', (k.bugunde || 0) + '\u00a0tekrar bugünde kaldı. Şunlar yeni günlerine taşındı:') : el('p', 'Taşınan tekrar yok.'),
         tas.length ? el('ul', { class: 'yigin sik tp-liste' }, tas.slice(0, 30).map(function (m) {
           return el('li', el('b', (m.t === 'k' ? 'Konu tekrarı: ' : m.e ? 'Emin olamadığın doğru: ' : 'Yanlış: ') + (m.ad || '')), ' → ' + T.trTarih(m.yeni, { gun: true }));
-        }), tas.length > 30 ? el('li', 've ' + (tas.length - 30) + ' tekrar daha') : null) : null,
-        k.yerinde ? el('p', { class: 'ikincil' }, k.yerinde + ' tekrar için sınavdan önce boş gün kalmadı; onlar yerinde duruyor.') : null,
+        }), tas.length > 30 ? el('li', 've ' + (tas.length - 30) + '\u00a0tekrar daha') : null) : null,
+        k.yerinde ? el('p', { class: 'ikincil' }, k.yerinde + '\u00a0tekrar için sınavdan önce boş gün kalmadı; onlar yerinde duruyor.') : null,
         ui.neden('Hiçbir kayıt silinmedi; yalnız tekrar günleri değişti.', 'Haftalık planın aynı duruyor; geçen günlerin planı bugüne eklenmedi.', { ad: 'Ayrıntı' })],
       eylemler: [{ ad: 'Kapat', tur: 'ikinci' }, { ad: 'Geri al', tur: 'ikinci', tikla: function () { geri(); } }]
     });

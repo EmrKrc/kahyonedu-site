@@ -74,7 +74,7 @@
   function kalan(sonTarih) {
     if (!sonTarih || !T.gecerli(sonTarih)) return null;
     var f = T.gunFark(sonTarih, T.bugun()), gun = T.trTarih(sonTarih, { gun: true });
-    if (f > 1) return 'Son gün ' + gun + ' · ' + f + ' gün var';
+    if (f > 1) return 'Son gün ' + gun + ' · ' + f + '\u00a0gün var';
     if (f === 1) return 'Son gün yarın (' + gun + ')';
     if (f === 0) return 'Son gün bugün';
     return 'Son gün ' + gun + ' idi; bitirdiğinde yine işaretleyebilirsin';
@@ -86,7 +86,7 @@
     if (o.ders) r.push(ui.rozet(dersAd(o.ders), 'mavi'));
     if (o.konu) r.push(ui.rozet(konuAd(o.konu)));
     var turAd = o.tur && CM.paylasim.ODEV_TUR[o.tur]; if (turAd && String(o.baslik || '').indexOf(turAd) < 0) r.push(ui.rozet(turAd));      // öğretmenin eski başlığı duruyorsa yeni iş türü burada görünür
-    if (o.soru != null) r.push(ui.rozet(o.soru + ' soru'));
+    if (o.soru != null) r.push(ui.rozet(o.soru + '\u00a0soru'));
     if (o.dk != null) r.push(ui.rozet(T.dkYaz(o.dk)));
     return r.length ? el('div', { class: 'sira od-rozetler' }, r) : null;
   }

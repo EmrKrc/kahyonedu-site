@@ -204,7 +204,7 @@
   takip.tekrarGir = function (id) {
     var c = baglam(), bugun = T.bugun(), k = (V.al('konular', {}) || {})[id];
     if (k && +k.d >= 1) return Promise.resolve(false);
-    return konuYaz(id, function () { return { d: 1, b: 0, son: bugun, sonraki: H.tarih(bugun, 1, c) }; }, konuAd(id) + ' tekrar listene eklendi.').then(function () { return true; });
+    return konuYaz(id, function () { return { d: 1, b: 0, son: bugun, sonraki: H.tarih(bugun, 1, c) }; }, konuAd(id) + '\u00a0tekrar listene eklendi.').then(function () { return true; });
   };
 
   /* "Önce hatırla, sonra bak": kitaba bakmadan aklında kalanı yaz (atlanabilir), sonra kontrol et ve kendini değerlendir. Yazılan metin kaydedilmez. */
@@ -255,7 +255,7 @@
     function guncelle() {
       var v = dyb.al(), n = v.d + v.y + v.b, r = H.testSonucu(v.d, n);
       ozet.textContent = !n ? 'Doğru, yanlış ve boş sayılarını gir.' :
-        n + ' soruda ' + v.d + ' doğru: %' + Math.round(v.d / n * 100) + ' · ' + (r === 'gecti' ? 'geçti (İyi)' : r === 'sinirda' ? 'sınırda (Zor)' : 'kaldı (Unuttum), kısa süre sonra yeniden') + (n < 10 ? ' · Soru sayısını 10’a tamamlarsan sonuç daha güvenilir olur' : '');
+        n + ' soruda ' + v.d + '\u00a0doğru: %' + Math.round(v.d / n * 100) + ' · ' + (r === 'gecti' ? 'geçti (İyi)' : r === 'sinirda' ? 'sınırda (Zor)' : 'kaldı (Unuttum), kısa süre sonra yeniden') + (n < 10 ? ' · Soru sayısını 10’a tamamlarsan sonuç daha güvenilir olur' : '');
     }
     guncelle();
     ui.pencere({
@@ -315,7 +315,7 @@
       ui.neden('İşaretlediğin konu yarın tekrara gelir; iyi hatırladıkça aralık açılır.', 'Tekrardan sonra nasıl geçtiğini söylersin: Unuttum, Zor, İyi ya da Kolay. Unuttuysan konu yakında yeniden gelir. Aralık 60 günü geçince konu pekişir.', { ad: 'Ayrıntı' }),
       el('p', '“Tahminle buldum” dersen doğru bile olsa öğrenilmiş sayılmaz; konu yarın yeniden gelir.'),
       ui.neden('Sınava yaklaştıkça aralıklar kısalır.', 'Tekrar aralığı sınava kalan günün beşte birini geçmez; 14 günden az kala uzun aralık açılmaz, konular kısa aralıklarla döner.', { ad: 'Ayrıntı' }),
-      el('p', 'Günde en çok ' + c.sinir + ' konu öne çıkar; fazlası sırada bekler. Dinlenme gününe düşen tekrar ertesi güne kayar.'),
+      el('p', 'Günde en çok ' + c.sinir + '\u00a0konu öne çıkar; fazlası sırada bekler. Dinlenme gününe düşen tekrar ertesi güne kayar.'),
       ui.neden('Zamanlar tahmindir.', 'FSRS’nin parametreleri genel varsayılanlardır; senin verinle ayarlanmaz (verilerin senin cihazlarında kalır). En iyi tekrar, konuya yeniden bakmak değil kısa bir test çözmektir.', { ad: 'Dürüst not' })
     ];
     return ui.akordeon('Tekrar nasıl çalışır?', p);
@@ -343,7 +343,7 @@
 
     /* bugün */
     var kart = el('section', { class: 'kart', 'aria-label': 'Bugün tekrar edilecekler' },
-      el('div', { class: 'kart-ust' }, ui.baslik('tekrar', 'Bugün tekrar edilecekler'), r.liste.length ? ui.rozet(r.liste.length + ' konu', 'iyi') : null));
+      el('div', { class: 'kart-ust' }, ui.baslik('tekrar', 'Bugün tekrar edilecekler'), r.liste.length ? ui.rozet(r.liste.length + '\u00a0konu', 'iyi') : null));
     var secili = typeof param === 'string' && param ? param : null, hepsi = r.liste.concat(r.sirada);
     var seciliOge = secili ? hepsi.filter(function (x) { return x.id === secili; })[0] : null;
     if (r.dinlenme) {
@@ -368,15 +368,15 @@
     }
     var sirada = r.sirada.filter(function (x) { return x !== seciliOge || r.dinlenme; });
     if (sirada.length) {
-      kart.appendChild(ui.akordeon(r.dinlenme ? 'Yine de bakmak istersen (' + sirada.length + ' konu)' : 'Sırada ' + sirada.length + ' konu daha',
+      kart.appendChild(ui.akordeon(r.dinlenme ? 'Yine de bakmak istersen (' + sirada.length + '\u00a0konu)' : 'Sırada ' + sirada.length + '\u00a0konu daha',
         [el('p', { class: 'ikincil' }, r.dinlenme ? 'Zorunlu değil; dinlenmek de çalışmanın parçası.' : 'Önce yukarıdakiler. Bunlar sonraki günlere yayılır; vaktin varsa bugün de bakabilirsin.'),
           el('div', { class: 'tk-tekrar-liste' }, sirada.slice(0, 30).map(function (x) { return tekrarOge(x, bugun, r.dinlenme && seciliOge === x); })),
-          sirada.length > 30 ? el('p', { class: 'ikincil' }, (sirada.length - 30) + ' konu daha var; bunlar bittikçe görünür.') : null],
+          sirada.length > 30 ? el('p', { class: 'ikincil' }, (sirada.length - 30) + '\u00a0konu daha var; bunlar bittikçe görünür.') : null],
         { acik: !!(r.dinlenme && seciliOge) }));
     }
     if (c.kalan != null) {
       var a = H.aralik(SON - 1, c.kalan);
-      if (a.kisildi) kart.appendChild(el('p', { class: 'ikincil' }, 'Sınava ' + c.kalan + ' gün var: tekrar aralıkları en çok ' + a.tavan + ' gün olur.' + (a.sonDonem ? ' Son iki haftada uzun aralık açılmaz.' : '')));
+      if (a.kisildi) kart.appendChild(el('p', { class: 'ikincil' }, 'Sınava ' + c.kalan + '\u00a0gün var: tekrar aralıkları en çok ' + a.tavan + '\u00a0gün olur.' + (a.sonDonem ? ' Son iki haftada uzun aralık açılmaz.' : '')));
     }
     sol.appendChild(kart);
     if (yanlisKart) sol.appendChild(yanlisKart);
@@ -388,7 +388,7 @@
     else {
       takvimKart.appendChild(ui.cubukGrafik({
         baslik: 'Önümüzdeki 14 gün', birim: 'konu',
-        ozet: 'Şu an planlı ' + top + ' tekrar var' + (tk.tasan ? '; ' + tk.tasan + ' tanesi 14 günden sonraya kalıyor' : '') + '. Tekrar ettikçe yeni günler eklenir.',
+        ozet: 'Şu an planlı ' + top + '\u00a0tekrar var' + (tk.tasan ? '; ' + tk.tasan + ' tanesi 14 günden sonraya kalıyor' : '') + '. Tekrar ettikçe yeni günler eklenir.',
         veri: tk.gunler.map(function (g, i) {
           return { ad: String(T.cozumle(g.iso).getDate()), uzunAd: gunYaz(g.iso) + (g.dinlenme ? ' (dinlenme)' : ''), deger: g.sayi, tur: g.dinlenme ? 'bos' : i === 0 ? 'vurgu' : null, not: g.dinlenme ? '–' : null };
         })
@@ -400,9 +400,9 @@
 
     /* merdiven özeti */
     sag.appendChild(ui.kart(ui.baslik('duzen', 'Merdivendeki konular'),
-      el('p', merdivende + ' konu merdivende' + (pekisen ? ', ' + pekisen + ' konu pekişti' : '') + '.'),
+      el('p', merdivende + '\u00a0konu merdivende' + (pekisen ? ', ' + pekisen + '\u00a0konu pekişti' : '') + '.'),
       el('ul', { class: 'tk-basamak' }, MERDIVEN.map(function (g, i) {
-        return el('li', el('span', (i + 1) + '. basamak · ' + BANT[i]), el('b', { class: 'rakam' }, basamaklar[i] + ' konu'));
+        return el('li', el('span', (i + 1) + '. basamak · ' + BANT[i]), el('b', { class: 'rakam' }, basamaklar[i] + '\u00a0konu'));
       })),
       el('div', ui.dugme('Konulara git', { tur: 'ikinci', simge: 'kitap', tikla: function () { CM.ekran.git('konu'); } }))));
     sag.appendChild(nasilCalisir(c));

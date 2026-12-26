@@ -69,7 +69,7 @@
     metin: function () {
       if (!istenen || !acikMi()) return '';
       if (son === 'az') return 'Şu an seninle birlikte birkaç kişi çalışıyor.';
-      if (typeof son === 'number') return 'Şu an seninle birlikte yaklaşık ' + son + ' kişi çalışıyor.';
+      if (typeof son === 'number') return 'Şu an seninle birlikte yaklaşık ' + son + '\u00a0kişi çalışıyor.';
       return '';
     }
   };

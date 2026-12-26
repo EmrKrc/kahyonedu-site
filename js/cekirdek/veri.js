@@ -1682,8 +1682,8 @@
         var d; try { d = V.dogrula(n); } catch (e) { return no('Dosyada okunabilir kayıt yok.'); }
         var say = function (x) { return Array.isArray(x) ? x.length : 0; }, v = n.veri, p = [];
         var g = nesneMi(v.gunler) ? Object.keys(v.gunler).length : 0;
-        if (g) p.push(g + ' gün'); if (say(v.testler)) p.push(say(v.testler) + ' test'); if (say(v.denemeler)) p.push(say(v.denemeler) + ' deneme');
-        if (say(v.notlar)) p.push(say(v.notlar) + ' not'); if (say(v.mektuplar)) p.push(say(v.mektuplar) + ' mektup');
+        if (g) p.push(g + '\u00a0gün'); if (say(v.testler)) p.push(say(v.testler) + '\u00a0test'); if (say(v.denemeler)) p.push(say(v.denemeler) + '\u00a0deneme');
+        if (say(v.notlar)) p.push(say(v.notlar) + '\u00a0not'); if (say(v.mektuplar)) p.push(say(v.mektuplar) + ' mektup');
         var haric = Array.isArray(n.haric) && n.haric.indexOf('mektuplar') >= 0;
         // Sürüm sonunda harf eki olabilir (cm-…-239b); sıralama yalnız sayıyla yapılır.
         var m = /^cm-(\d{4})\.(\d{2})\.(\d{2})-(\d+)[a-z]?$/.exec(String(n.surum || '')), simdi = /^cm-(\d{4})\.(\d{2})\.(\d{2})-(\d+)[a-z]?$/.exec(String(CM.SURUM || ''));
@@ -1691,8 +1691,8 @@
         if (m && simdi && sk(m) > sk(simdi)) return no('Bu yedek masanın daha yeni bir sürümünden; masayı güncelleyince yüklenir.');
         var eski = !m || (simdi && sk(simdi) - sk(m) > 3e7), yas = '';
         var t = Date.parse(d.tarih || '');
-        if (t && t <= Date.now() + 864e5) { var gun = Math.max(0, Math.floor((Date.now() - t) / 864e5)); yas = gun === 0 ? 'bugün alınmış' : gun === 1 ? 'dün alınmış' : gun + ' gün önce alınmış'; }
-        return { tamam: true, cumle: 'Dosya sağlam' + (eski ? ' ve eski bir sürümden' : '') + ': ' + (p.length ? p.join(', ') : ogr.length + ' kayıt bölümü') + (haric ? '; mektuplar dosyada yok' : '') + (yas ? '; ' + yas : '') + '.' };
+        if (t && t <= Date.now() + 864e5) { var gun = Math.max(0, Math.floor((Date.now() - t) / 864e5)); yas = gun === 0 ? 'bugün alınmış' : gun === 1 ? 'dün alınmış' : gun + '\u00a0gün önce alınmış'; }
+        return { tamam: true, cumle: 'Dosya sağlam' + (eski ? ' ve eski bir sürümden' : '') + ': ' + (p.length ? p.join(', ') : ogr.length + '\u00a0kayıt bölümü') + (haric ? '; mektuplar dosyada yok' : '') + (yas ? '; ' + yas : '') + '.' };
       } catch (e) { return no('Bu dosya okunamadı.'); }
     },
     /* secenek.ustune: yedek kayıtların YERİNE geçer · secenek.birlesik: nesne, şimdiki kayıtlarla çoktan birleştirilmiştir; öbür sekmenin bu arada eklediği de kalır. */

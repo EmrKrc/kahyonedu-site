@@ -55,12 +55,12 @@
   K.kart = function () {
     var g = kalan(); if (g === null || g < 8 || g > 30) return null;
     var ad = sinavAd(), kart = el('section', { class: 'kart b-son30', 'aria-label': 'Son 30 gün' }, ui.baslik('takvim', 'Son 30 gün'),
-      el('p', (ad ? ad + ': ' : 'Sınavına ') + g + ' gün var. Kendi kayıtlarından üç şey:'));
+      el('p', (ad ? ad + ': ' : 'Sınavına ') + g + '\u00a0gün var. Kendi kayıtlarından üç şey:'));
     var liste = el('div', { class: 'liste' });
     var Y = K.enYanlis(), n = K.tekrarSayisi(), d = K.denemedenBeri();
     if (Y.length && CM.ekran.var('konu')) liste.appendChild(satir('kitap', 'En çok yanlış yaptığın konular', Y.map(function (k) { return k.ad + ' (' + k.n + ')'; }).join(' · '), 'Konu', 'Konu: ' + Y[0].ad + ' konusuna git', function () { CM.ekran.git('konu', Y[0].id); }));
-    if (n > 0 && CM.ekran.var('tekrar')) liste.appendChild(satir('tekrar', 'Sırası gelen tekrar', n + ' konu', 'Tekrar', 'Sırası gelen tekrarlara git', function () { CM.ekran.git('tekrar'); }));
-    if (d !== null && CM.ekran.var('deneme')) liste.appendChild(satir('test', 'Son denemeden bu yana', d === 0 ? 'Bugün deneme girdin' : d + ' gün', 'Deneme', 'Denemeler ekranına git', function () { CM.ekran.git('deneme'); }));
+    if (n > 0 && CM.ekran.var('tekrar')) liste.appendChild(satir('tekrar', 'Sırası gelen tekrar', n + '\u00a0konu', 'Tekrar', 'Sırası gelen tekrarlara git', function () { CM.ekran.git('tekrar'); }));
+    if (d !== null && CM.ekran.var('deneme')) liste.appendChild(satir('test', 'Son denemeden bu yana', d === 0 ? 'Bugün deneme girdin' : d + '\u00a0gün', 'Deneme', 'Denemeler ekranına git', function () { CM.ekran.git('deneme'); }));
     if (liste.firstChild) kart.appendChild(liste);
     else kart.appendChild(el('p', { class: 'ikincil' }, 'Test, yanlış, tekrar ve deneme kaydın oldukça burada görünür.'));
     var dg = el('div', { class: 'dugmeler' });
@@ -135,7 +135,7 @@
     });
     return o;
   };
-  function blokYaz(b) { return (b.tur === 'deneme' ? 'Deneme' : (dersAd(b.ders) ? dersAd(b.ders) + ' · ' : '') + TUR_AD[b.tur]) + ' · ' + b.dk + ' dk'; }
+  function blokYaz(b) { return (b.tur === 'deneme' ? 'Deneme' : (dersAd(b.ders) ? dersAd(b.ders) + ' · ' : '') + TUR_AD[b.tur]) + ' · ' + b.dk + '\u00a0dk'; }
   K.bol = function () {
     vardiyaYukle().then(function () {
       var h = K.hesapla(), icerik;
@@ -144,7 +144,7 @@
         ui.pencere({ baslik: 'Haftayı böl', icerik: icerik, eylemler: [{ ad: 'Tamam', tur: 'ana' }] });
         return;
       }
-      var yuzde = el('li', ui.simge('oksag', { boyut: 18 }), el('span', el('b', (h.gun !== null && h.gun !== undefined ? h.gun + ' gün kaldı: ' : h.hafta + ' hafta kaldı: ')), 'yeni konu %' + h.paylar[0] + ', tekrar %' + h.paylar[1] + ', deneme %' + h.paylar[2] + ' olacak şekilde hafifçe kaydırıldı.'));
+      var yuzde = el('li', ui.simge('oksag', { boyut: 18 }), el('span', el('b', (h.gun !== null && h.gun !== undefined ? h.gun + '\u00a0gün kaldı: ' : h.hafta + '\u00a0hafta kaldı: ')), 'yeni konu %' + h.paylar[0] + ', tekrar %' + h.paylar[1] + ', deneme %' + h.paylar[2] + ' olacak şekilde hafifçe kaydırıldı.'));
       icerik = [
         ui.neden('Bu haftaya küçük bloklar eklenir; planın değişmez.', 'Bloklar yalnız bu hafta geçerlidir, hafta bitince kendiliğinden kalkar. Dinlenme günlerin, müsait olmadığın günler, dışarıdan derslerin ve vardiyan korunur. Onaylamadan hiçbir şey yazılmaz; geri alabilirsin.', { ad: 'Planım değişir mi?' }),
         el('ul', { class: 'madde-liste' }, h.bloklar.map(function (b) { return el('li', ui.simge('arti', { boyut: 18 }), el('span', el('b', T.gunAd(b.iso) + ': '), blokYaz(b))); })),
@@ -158,7 +158,7 @@
             SIRA.forEach(function (x) { p[x] = Array.isArray(p[x]) ? p[x].filter(function (b) { return b && b.dk > 0 && !(b.bol && b.hafta === h.hb); }) : []; });
             h.bloklar.forEach(function (b) { var y = { ders: b.ders || null, dk: b.dk, bas: T.bugun(), hafta: h.hb, tur: b.tur, bol: 1 }; p[b.gun].push(y); });
           }, {}).then(function () {
-            ui.bildir('Bu haftaya ' + h.bloklar.length + ' blok yazıldı.', { geriAl: function () {
+            ui.bildir('Bu haftaya ' + h.bloklar.length + '\u00a0blok yazıldı.', { geriAl: function () {
               /* Yalnız bu bölmenin bloklarına dokunur: aradaki başka plan değişiklikleri korunur; önceki "böl" blokları geri konur. */
               var eskiBol = {}; SIRA.forEach(function (x) { eskiBol[x] = (Array.isArray(yedek[x]) ? yedek[x] : []).filter(function (b) { return b && b.bol && b.hafta === h.hb; }); });
               V.degistir('plan', function (p) {

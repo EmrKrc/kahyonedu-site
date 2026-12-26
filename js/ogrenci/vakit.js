@@ -12,7 +12,7 @@
   function turCumle(tur, hedef, ozel, n) {
     if (ozel) return 'Bugünlük hedefin ' + T.dkYaz(ozel) + '. Bir gün türü seçersen bu hedef kalkar.';
     if (tur === 'dinlenme') return 'Bugün ders önerilmez, hedef beklenmez. Haftalık düzenin bozulmaz.';
-    var ek = n > 0 ? ' En çok ' + n + ' tekrar öne çıkar.' : '';
+    var ek = n > 0 ? ' En çok ' + n + '\u00a0tekrar öne çıkar.' : '';
     if (tur === 'rahat') return 'Hedefin bugünlük ' + T.dkYaz(hedef) + '.' + ek + ' Çalıştığın gün yine sayılır.';
     if (tur === 'yogun') return 'Hedefin bugünlük ' + T.dkYaz(hedef) + '.' + ek + ' Molalarını atlama.';
     return 'Hedefin ' + T.dkYaz(hedef) + '.' + ek;
@@ -65,7 +65,7 @@
       P.forEach(function (x) {
         var ad, alt = null, eylem = null;
         if (x.tur === 'tekrar') {
-          ad = x.adet + ' konu tekrarı';
+          ad = x.adet + '\u00a0konu tekrarı';
           alt = liste.slice(0, x.adet).map(function (k) { return k.ad; }).join(' · ');
           eylem = ui.dugme('Tekrarlara git', { tur: 'sade', tikla: function () { CM.ekran.git('tekrar'); } });
         } else if (x.tur === 'ders') {
@@ -118,7 +118,7 @@
     if (u.ozet) {
       k = u.ozet; t = Array.isArray(k.tasinan) ? k.tasinan.length : 0; dk = k.secim === '10' ? 10 : k.secim === '25' ? 25 : 0;
       return el('section', oz, ust,
-        el('p', (dk ? 'Bugün ' + dk + ' dakika.' : 'Bugün normal gün.') + (t ? ' ' + (k.bugunde || 0) + ' tekrar bugünde, ' + t + ' tekrar önümüzdeki günlere yayıldı.' : '')),
+        el('p', (dk ? 'Bugün ' + dk + '\u00a0dakika.' : 'Bugün normal gün.') + (t ? ' ' + (k.bugunde || 0) + '\u00a0tekrar bugünde, ' + t + '\u00a0tekrar önümüzdeki günlere yayıldı.' : '')),
         el('div', { class: 'dugmeler' },
           ui.dugme('Ne değişti?', { tur: 'ikinci', sinif: 'kucuk', tikla: tpIs('neDegisti', k) }),
           ui.dugme('Geri al', { tur: 'sade', sinif: 'kucuk', tikla: tpIs('geri') })));
@@ -128,7 +128,7 @@
     return el('section', oz,
       el('div', { class: 'kart-ust' }, ust, el('button', { type: 'button', class: 'dugme sade simgeli', 'aria-label': 'Bu kartı kapat', onclick: tpIs('kapat', u) }, ui.simge('carpi'))),
       el('p', 'Bugün ne kadar olsun?'),
-      n > 3 ? el('p', { class: 'ikincil' }, 'Sırada ' + n + ' tekrar birikmiş. Bugüne en çok 3 tanesi kalır; gerisi önümüzdeki günlere yayılır. Hiçbir kayıt silinmez.') : null,
+      n > 3 ? el('p', { class: 'ikincil' }, 'Sırada ' + n + '\u00a0tekrar birikmiş. Bugüne en çok 3 tanesi kalır; gerisi önümüzdeki günlere yayılır. Hiçbir kayıt silinmez.') : null,
       el('div', { class: 'dugmeler' }, [['10 dakika', '10'], ['25 dakika', '25'], ['Normal gün', 'normal']].map(function (x) { return ui.dugme(x[0], { tur: 'ikinci', tikla: tpIs('sec', x[1], u) }); })));
   }
   CM.toparla = CM.toparla || {};

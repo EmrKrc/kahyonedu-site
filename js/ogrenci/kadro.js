@@ -335,7 +335,7 @@
     });
     kancalar.liste.push({ kod: String(k.kod), tazele: tazeleKart });
     tazeleKart();
-    var meta = [k.il ? k.il + (k.ilce ? ' / ' + k.ilce : '') : null, k.kontenjan != null ? k.kontenjan + ' kişi' : null, k.istihdam || null, (k.puanTuru || PUAN_TUR[k.seviye]) + ' puanı', SEVIYE_AD[k.seviye]].filter(Boolean);
+    var meta = [k.il ? k.il + (k.ilce ? ' / ' + k.ilce : '') : null, k.kontenjan != null ? k.kontenjan + '\u00a0kişi' : null, k.istihdam || null, (k.puanTuru || PUAN_TUR[k.seviye]) + ' puanı', SEVIYE_AD[k.seviye]].filter(Boolean);
     var ic = el('div', { class: 'akordeon-ic' });
     var det = el('details', { class: 'akordeon il-ayrinti' }, el('summary', 'Neden?', ui.simge('okasagi', { boyut: 20 })), ic);
     det.addEventListener('toggle', function () { if (det.open && !kuruldu) { kuruldu = true; ic.appendChild(nedenKur(s, N)); } });

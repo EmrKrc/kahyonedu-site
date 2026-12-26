@@ -20,13 +20,13 @@
       var L = V.planBloklari(g, 'sabit'), H = V.planBloklari(g, 'hafta', hb), gun = T.ekle(hb, [1, 2, 3, 4, 5, 6, 0].indexOf(g));
       if (H.length && gun >= T.bugun()) O.push({ id: 'plan-' + g + '-' + hb, tarih: gun, saat: saat, sureDk: Math.max(15, H.reduce(function (t, b) { return t + Math.round(+b.dk || 0); }, 0)), alarmDk: [10],
         baslik: 'Çalışma (bu hafta): ' + H.map(function (b) { return b.tur === 'deneme' ? 'Deneme' : b.ders ? dersAd(b.ders) + (b.tur ? ' ' + ({ konu: 'yeni konu', tekrar: 'tekrar' }[b.tur] || '') : '') : ({ konu: 'Yeni konu', tekrar: 'Tekrar' }[b.tur] || 'Çalışma'); }).slice(0, 3).join(', '),
-        aciklama: H.map(function (b) { return (b.tur === 'deneme' ? 'Deneme' : b.ders ? dersAd(b.ders) : ({ konu: 'Yeni konu', tekrar: 'Tekrar' }[b.tur] || 'Çalışma')) + ' · ' + b.dk + ' dk'; }).join('\n') + '\nYalnız bu haftanın bloğu.' });
+        aciklama: H.map(function (b) { return (b.tur === 'deneme' ? 'Deneme' : b.ders ? dersAd(b.ders) : ({ konu: 'Yeni konu', tekrar: 'Tekrar' }[b.tur] || 'Çalışma')) + ' · ' + b.dk + '\u00a0dk'; }).join('\n') + '\nYalnız bu haftanın bloğu.' });
       if (!L.length) return;
       var toplam = L.reduce(function (t, b) { return t + Math.round(+b.dk || 0); }, 0);
       O.push({
         id: 'plan-' + g, tarih: sonrakiGun(g), saat: saat, sureDk: Math.max(15, toplam), tekrar: 'FREQ=WEEKLY;BYDAY=' + GUN[g], alarmDk: [10],
         baslik: 'Çalışma: ' + L.map(function (b) { return dersAd(b.ders); }).slice(0, 3).join(', '),
-        aciklama: L.map(function (b) { return dersAd(b.ders) + ' · ' + b.dk + ' dk'; }).join('\n') + '\nHaftalık planın. Plan bir çerçevedir; tutmayan gün olursa küçültebilirsin.'
+        aciklama: L.map(function (b) { return dersAd(b.ders) + ' · ' + b.dk + '\u00a0dk'; }).join('\n') + '\nHaftalık planın. Plan bir çerçevedir; tutmayan gün olursa küçültebilirsin.'
       });
     });
     return O;
@@ -46,7 +46,7 @@
     var k = ui.kart(ui.baslik('zil', 'Takvimine hatırlatma ekle'),
       ui.neden('Planını ve Pazar özetini telefonunun takvimine ekle.', 'Hatırlatmayı takvim uygulaman yapar; Masadayım bildirim göndermez, bir şey kaydetmez.', { ad: 'Kim hatırlatır?' }),
       ui.alan('Çalışma saati', saatPlan, { ipucu: 'Plandaki her gün için haftalık tekrarlanan bir olay oluşur (10 dakika önceden hatırlatır).' }),
-      el('div', { class: 'dugmeler' }, ui.dugme('Haftalık planı indir (.ics)', { tur: 'ikinci', simge: 'indir', kapali: !plan.length, tikla: function () {
+      el('div', { class: 'dugmeler' }, ui.dugme('Haftalık planı indir', { tur: 'ikinci', simge: 'indir', kapali: !plan.length, tikla: function () {
         var O = planOlaylari(saat(saatPlan, '19:00'));
         if (!O.length) { durum.textContent = 'Önce haftalık planına en az bir ders yaz.'; return; }
         CM.ics.indir('kahyon-haftalik-plan', O, { ad: 'Masadayım · haftalık plan' });

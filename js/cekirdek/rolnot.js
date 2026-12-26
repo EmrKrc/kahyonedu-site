@@ -143,7 +143,7 @@
         if (!F.kirp(a.value, S.tekSatir)) { hata.textContent = 'Önce bir cümle yazın.'; a.focus(); return; }
         clearTimeout(zaman); taslakKoy('satir', { g: g, m: a.value });
         satirYaz(g, a.value).then(function (c) {
-          if (c !== 'tamam') { hata.textContent = c === 'dolu' ? 'Defteriniz doldu (' + S.satir + ' satır). Eskiler silinmedi; yenisi için artık istemediğiniz bir satırı silin.' : O.OLMADI; return; }
+          if (c !== 'tamam') { hata.textContent = c === 'dolu' ? 'Defteriniz doldu (' + S.satir + '\u00a0satır). Eskiler silinmedi; yenisi için artık istemediğiniz bir satırı silin.' : O.OLMADI; return; }
           taslakKoy('satir', null); hal.satirAcik = false; hal.bas++; Z.yenile(o.odak || '[data-kn-bas]'); ui.bildir('Satırınız deftere yazıldı.');
         });
       }
@@ -219,7 +219,7 @@
       if (!y) return Promise.resolve('bos');
       return P.yaz(function (k) { if (k.notlar.length >= S.not) return 'dolu'; k.notlar.unshift(y); return 'tamam'; }).then(function (c) { return c.tamam ? c.v : 'olmadi'; });
     }
-    var DOLU = 'Not yeriniz doldu (' + S.not + ' not). Eskiler silinmedi; yenisi için artık istemediğiniz bir notu silin.';
+    var DOLU = 'Not yeriniz doldu (' + S.not + '\u00a0not). Eskiler silinmedi; yenisi için artık istemediğiniz bir notu silin.';
     function notAlanlari(n, degisti) {
       var o = { tur: n.tur === 'soru' ? 'soru' : 'not', kime: n.kime || null }, b = ui.girdi({ en: S.baslik, deger: n.baslik || '', yer: 'İsteğe bağlı' }), m = ui.metinAlani({ satir: 5, en: S.metin, deger: n.metin || '', yer: o.tur === 'soru' ? 'Sormak istediğiniz…' : 'Aklınızda kalsın istediğiniz…' });
       m.setAttribute('data-kn', 'not-metin');

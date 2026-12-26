@@ -302,8 +302,8 @@
     function alt(kime) {
       var x = d[kime];
       if (x.son === null || x.gun === null) return 'Henüz bağlantı hazırlamadın.';
-      if (x.gun >= 7) return 'Son özet ' + x.gun + ' gün önce hazırlandı; bu haftanınkini gönderebilirsin.';
-      return 'Son özet ' + (x.gun === 0 ? 'bugün' : x.gun === 1 ? 'dün' : x.gun + ' gün önce') + ' hazırlandı.';
+      if (x.gun >= 7) return 'Son özet ' + x.gun + '\u00a0gün önce hazırlandı; bu haftanınkini gönderebilirsin.';
+      return 'Son özet ' + (x.gun === 0 ? 'bugün' : x.gun === 1 ? 'dün' : x.gun + '\u00a0gün önce') + ' hazırlandı.';
     }
     return el('section', { class: 'kart vurgu' }, ui.baslik('paylas', 'Bu haftanın özetini paylaş'),
       el('p', 'Neyin gideceğini sen seçersin; göndermeden önce aynısını görürsün.'),

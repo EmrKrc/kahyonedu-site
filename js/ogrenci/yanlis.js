@@ -227,10 +227,10 @@
     var r = takip.yanlisBugun();
     if (!r.toplam) return null;
     var kart = el('section', { class: 'kart', 'aria-label': 'Yanlışlarını yeniden çöz' },
-      el('div', { class: 'kart-ust' }, ui.baslik('tekrar', 'Yanlışlarını yeniden çöz'), r.liste.length ? ui.rozet(r.liste.length + ' soru', 'iyi') : null));
+      el('div', { class: 'kart-ust' }, ui.baslik('tekrar', 'Yanlışlarını yeniden çöz'), r.liste.length ? ui.rozet(r.liste.length + '\u00a0soru', 'iyi') : null));
     if (r.dinlenme) { kart.appendChild(ui.kutu('iyi', 'Bugün dinlenme günün', r.toplam + ' sorunun sırası bir sonraki çalışma gününe kaydı.')); return kart; }
     kart.appendChild(el('div', { class: 'tk-tekrar-liste' }, r.liste.map(function (x) { return oge(x.y, { eylem: true }); })));
-    if (r.sirada.length) kart.appendChild(el('p', { class: 'ikincil' }, (r.sirada.length) + ' soru daha sırada; önce bunlar.'));
+    if (r.sirada.length) kart.appendChild(el('p', { class: 'ikincil' }, (r.sirada.length) + '\u00a0soru daha sırada; önce bunlar.'));
     return kart;
   };
 
@@ -390,7 +390,7 @@
     if (!Y.length && !A.length) return null;
     var kart = ui.kart(ui.baslik('lamba', 'Kendi kuralların'));
     if (A.length) kart.appendChild(el('div', { class: 'liste' }, A.slice(0, 5).map(function (g) {
-      return ui.satir({ simge: 'lamba', baslik: kuralAd(g), alt: g.sayi + ' kez aynı neden · kuralını yaz', etiket: kuralAd(g) + ': ortak nedeni bul, kuralını yaz', tikla: function () { kuralPencere(g, null); } });
+      return ui.satir({ simge: 'lamba', baslik: kuralAd(g), alt: g.sayi + '\u00a0kez aynı neden · kuralını yaz', etiket: kuralAd(g) + ': ortak nedeni bul, kuralını yaz', tikla: function () { kuralPencere(g, null); } });
     })));
     if (Y.length) kart.appendChild(el('div', { class: 'liste' }, Y.map(function (k) {
       var g = G[k.anahtar] || { anahtar: k.anahtar, ders: k.ders, konu: k.konu, neden: k.neden, sayi: 0, kayitlar: [] };
@@ -421,7 +421,7 @@
     var r = takip.yanlisBugun(), bekleyen = acik.filter(function (y) { return !r.liste.some(function (x) { return x.y.id === y.id; }); });
     var sol = el('div', { class: 'yigin genis' }, null), sag = el('div', { class: 'yigin genis' });
     var kart = el('section', { class: 'kart', 'aria-label': 'Bugün yeniden çözülecekler' },
-      el('div', { class: 'kart-ust' }, ui.baslik('hedef', 'Bugün sırada'), ui.rozet(r.liste.length + ' soru', r.liste.length ? 'iyi' : '')));
+      el('div', { class: 'kart-ust' }, ui.baslik('hedef', 'Bugün sırada'), ui.rozet(r.liste.length + '\u00a0soru', r.liste.length ? 'iyi' : '')));
     if (r.dinlenme) kart.appendChild(ui.kutu('iyi', 'Bugün dinlenme günün', 'Yanlışların sırası bir sonraki çalışma gününe kaydı.'));
     else if (r.liste.length) kart.appendChild(el('div', { class: 'tk-tekrar-liste' }, r.liste.map(function (x) { return oge(x.y, { eylem: true }); })));
     else kart.appendChild(ui.davet({ simge: 'tik', metin: acik.length ? 'Bugün yeniden bakılacak yanlış yok.' : 'Açık kayıt kalmadı. Yeni yanlışlar test kaydından sonra buraya düşer.' }));
@@ -429,7 +429,7 @@
     sol.appendChild(kart);
     if (bekleyen.length) sol.appendChild(ui.akordeon('Sıradaki durağı bekleyenler (' + bekleyen.length + ')',
       [el('div', { class: 'tk-tekrar-liste' }, sirala(bekleyen).slice(0, 60).map(function (y) { return oge(y, { eylem: false }); })),
-        bekleyen.length > 60 ? el('p', { class: 'ikincil' }, (bekleyen.length - 60) + ' kayıt daha var; bunlar kapandıkça görünür.') : null]));
+        bekleyen.length > 60 ? el('p', { class: 'ikincil' }, (bekleyen.length - 60) + '\u00a0kayıt daha var; bunlar kapandıkça görünür.') : null]));
     var dag = takip.nedenDagilim(L, 'Yanlış nedeni dağılımı');
     sag.appendChild(ui.kart(ui.baslik('analiz', 'Yanlışların nedeni'), dag || el('p', { class: 'ikincil' }, 'Neden seçilmiş kayıt yok.'),
       ui.neden(null, 'Bilgi eksiği çoksa konuya dön; dikkat ve süre çoksa süre tutarak çözmeyi dene.', { ad: 'Buna göre ne yapmalı?' })));

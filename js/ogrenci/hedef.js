@@ -83,19 +83,19 @@
       ui.bosalt(hucre);
       if (t.simdi == null) { hucre.appendChild(el('span', { class: 'ikincil' }, 'Şu an: deneme kaydı yok')); return; }
       hucre.appendChild(el('span', 'Şu an ' + sy(t.simdi)));
-      if (t.hedef != null) hucre.appendChild(t.fark > 0 ? ui.rozet(sy(t.fark) + ' net var', 'sari') : ui.rozet('hedefte', 'iyi'));
+      if (t.hedef != null) hucre.appendChild(t.fark > 0 ? ui.rozet(sy(t.fark) + '\u00a0net var', 'sari') : ui.rozet('hedefte', 'iyi'));
     }
     function ozetYaz() {
       var d = G.hedefDurum();
       d.oturumlar.forEach(function (o) {
         var e = ozetler[o.kod]; if (!e) return;
         e.textContent = o.hedef == null ? 'Bu oturumun bütün testlerine hedef yazınca toplam görünür.'
-          : 'Toplam hedef ' + sy(o.hedef) + ' net' + (o.simdi != null ? ' · şu an ' + sy(o.simdi) + (o.fark > 0 ? ' · fark ' + sy(o.fark) : ' · hedefte') : '') + '.';
+          : 'Toplam hedef ' + sy(o.hedef) + '\u00a0net' + (o.simdi != null ? ' · şu an ' + sy(o.simdi) + (o.fark > 0 ? ' · fark ' + sy(o.fark) : ' · hedefte') : '') + '.';
       });
       ui.bosalt(genel);
       if (d.toplam.fark != null && d.toplam.fark > 0 && d.kalanGun != null) {
-        if (d.haftalikArtis != null) genel.appendChild(el('span', 'Sınava ' + d.kalanGun + ' gün (yaklaşık ' + Math.round(d.kalanGun / 7) + ' hafta) var. Hedefinle şu anki ortalaman arasındaki ' + sy(d.toplam.fark) + ' net, haftada yaklaşık ', el('b', sy(d.haftalikArtis) + ' net'), ' eder. Bu yalnız bir bölme işlemidir; ilerleme düz bir çizgi izlemez.'));
-        else genel.appendChild(el('span', 'Sınava ' + d.kalanGun + ' gün var. Bu kadar yakınken yeni hedef koymak yerine bildiklerini korumak daha çok işe yarar.'));
+        if (d.haftalikArtis != null) genel.appendChild(el('span', 'Sınava ' + d.kalanGun + '\u00a0gün (yaklaşık ' + Math.round(d.kalanGun / 7) + '\u00a0hafta) var. Hedefinle şu anki ortalaman arasındaki ' + sy(d.toplam.fark) + '\u00a0net, haftada yaklaşık ', el('b', sy(d.haftalikArtis) + '\u00a0net'), ' eder. Bu yalnız bir bölme işlemidir; ilerleme düz bir çizgi izlemez.'));
+        else genel.appendChild(el('span', 'Sınava ' + d.kalanGun + '\u00a0gün var. Bu kadar yakınken yeni hedef koymak yerine bildiklerini korumak daha çok işe yarar.'));
       } else if (d.toplam.hedef != null && d.toplam.simdi != null) genel.appendChild(el('span', 'Son denemelerinin ortalaması toplamda hedefinde ya da üstünde.'));
       else if (d.toplam.hedef != null && d.kalanGun == null) genel.appendChild(el('span', { class: 'ikincil' }, 'Sınav tarihi belli olunca haftalık artış bilgisi burada görünür.'));
     }
@@ -110,7 +110,7 @@
           var ham = g.value.replace(',', '.'), v = ham === '' ? null : Math.round(+ham * 4) / 4;
           uy.textContent = '';
           if (v != null && (!isFinite(v) || v < 0)) { v = null; g.value = ''; }
-          if (v != null && t.soru != null && v > t.soru) { v = t.soru; uy.textContent = 'Bu testte ' + t.soru + ' soru var; hedef ' + t.soru + ' yazıldı.'; }
+          if (v != null && t.soru != null && v > t.soru) { v = t.soru; uy.textContent = 'Bu testte ' + t.soru + '\u00a0soru var; hedef ' + t.soru + ' yazıldı.'; }
           if (v != null) g.value = String(v);
           V.degistir('profil', function (p) {
             if (!p.hedefNet || typeof p.hedefNet !== 'object') p.hedefNet = {};
@@ -122,7 +122,7 @@
         });
         durumYaz(hucre, t);
         kutu.appendChild(el('div', { class: 'gd-hedef-satir' },
-          el('div', { class: 'gd-hedef-ad' }, el('b', t.ad), el('span', { class: 'ikincil' }, t.soru != null ? t.soru + ' soru' : 'soru sayısı kılavuzda yok')),
+          el('div', { class: 'gd-hedef-ad' }, el('b', t.ad), el('span', { class: 'ikincil' }, t.soru != null ? t.soru + '\u00a0soru' : 'soru sayısı kılavuzda yok')),
           el('label', { class: 'gd-hedef-girdi' }, el('span', { class: 'ikincil' }, 'Hedef net'), g),
           hucre, uy));
       });
@@ -167,7 +167,7 @@
         sirali.forEach(function (r) { r.oran = r.deger / r.soru; });
         sirali.sort(function (x, y) { return y.oran - x.oran; });
         kart.appendChild(ui.akordeon('Bir net artışın en çok işe yaradığı testler', [
-          el('ol', { class: 'adimlar' }, sirali.map(function (r) { return el('li', el('span', el('b', r.ad), ' · payı %' + ui.sayi(r.deger) + ', ' + ui.sayi(r.soru) + ' soru')); })),
+          el('ol', { class: 'adimlar' }, sirali.map(function (r) { return el('li', el('span', el('b', r.ad), ' · payı %' + ui.sayi(r.deger) + ', ' + ui.sayi(r.soru) + '\u00a0soru')); })),
           ui.neden('Payı yüksek, sorusu az testte bir net puanı daha çok değiştirir. Kesin değildir.', 'Sıralama, payın soru sayısına bölümüne göredir. Standart puan nedeniyle sonuç, o yılki sınava girenlerin sonuçlarına göre değişir.', { ad: 'Neden kesin değil?' })]));
       }
       if (satirlar.some(function (r) { return r.soru == null; }) && yuzde) kart.appendChild(el('p', { class: 'ikincil' }, 'Soru sayısı bu uygulamada tutulmayan satırlar (başka sınav ya da okul başarı puanı gibi) sıralamaya girmez.'));
@@ -214,7 +214,7 @@
     var durum = G.hedefDurum(), st = S.siradakiTarih();
     var ust = el('section', { class: 'kart sakin', 'aria-label': 'Sınavın' },
       el('div', { class: 'sira ara' },
-        el('div', el('b', (a.program.kisaAd || a.program.ad) + (a.alan ? ' · ' + a.alan.ad : '')), el('div', { class: 'ikincil' }, st.tarih ? 'Sınava ' + st.gun + ' gün · ' + T.trTarih(st.tarih, { yil: true }) : (st.not || 'Sınav tarihi henüz açıklanmadı.'))),
+        el('div', el('b', (a.program.kisaAd || a.program.ad) + (a.alan ? ' · ' + a.alan.ad : '')), el('div', { class: 'ikincil' }, st.tarih ? 'Sınava ' + st.gun + '\u00a0gün · ' + T.trTarih(st.tarih, { yil: true }) : (st.not || 'Sınav tarihi henüz açıklanmadı.'))),
         ui.dugme('Sınavı değiştir', { tur: 'sade', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } })),
       durustKutu(a));
     kap.appendChild(ust);

@@ -139,13 +139,13 @@
       } })));
     if (W > 7 && o.kayit < W / 2) {   // az veride grafik çizilmez
       var kucuk = W === 90 && o.kayit >= 15 ? 30 : 7;
-      kart.appendChild(el('p', null, W + ' günlük görünüm için kaydın henüz az (' + o.kayit + ' gün). ' + kucuk + ' günlüğe bak.'));
+      kart.appendChild(el('p', null, W + ' günlük görünüm için kaydın henüz az (' + o.kayit + '\u00a0gün). ' + kucuk + ' günlüğe bak.'));
       return kart;
     }
     if (!o.son.dk && !o.son.soru) { kart.appendChild(el('p', null, 'Bu dönemde kayıt yok. Bugün kısa bir çalışmayla başlamak yeter.')); return kart; }
     function ad(x, i) { return W === 7 ? T.gunAd(x.bas, true) : T.trTarih(x.bas, { kisa: true }); }
     function uzun(x) { return W === 7 ? T.trTarih(x.bas, { gun: true }) : T.trTarih(x.bas) + ' – ' + T.trTarih(x.bit); }
-    function ozet(simdi, once) { return 'Bu dönem: ' + simdi + (once == null ? '' : ' · önceki ' + W + ' gün: ' + once); }
+    function ozet(simdi, once) { return 'Bu dönem: ' + simdi + (once == null ? '' : ' · önceki ' + W + '\u00a0gün: ' + once); }
     function grafik(baslik, birim, degerler, yaz, oz) {
       return ui.cubukGrafik({ baslik: baslik, birim: birim, degerYaz: yaz, ozet: oz, veri: o.dilimler.map(function (x, i) {
         return { ad: ad(x, i), uzunAd: uzun(x), deger: degerler[i], tur: i === o.dilimler.length - 1 ? 'vurgu' : null };
@@ -154,7 +154,7 @@
     var D = o.dilimler, kisa = W === 7, s = o.son, p = o.once, cizim = [];
     if (s.dk) {
       cizim.push(grafik(kisa ? 'Çalışma süresi (dakika)' : 'Çalışma süresi (saat)', kisa ? 'dakika' : 'saat', D.map(function (x) { return x.dk; }), kisa ? function (v) { return String(Math.round(v)); } : saat, ozet(T.dkYaz(s.dk), p && T.dkYaz(p.dk))));
-      if (!kisa) cizim.push(grafik('Çalıştığın gün', 'gün', D.map(function (x) { return x.gun; }), String, ozet(s.gun + ' gün', p && p.gun + ' gün')));
+      if (!kisa) cizim.push(grafik('Çalıştığın gün', 'gün', D.map(function (x) { return x.gun; }), String, ozet(s.gun + '\u00a0gün', p && p.gun + '\u00a0gün')));
     }
     if (s.soru) {
       cizim.push(grafik('Çözdüğün soru', 'soru', D.map(function (x) { return x.soru; }), String, ozet(ui.sayi(s.soru), p && ui.sayi(p.soru))));
@@ -185,7 +185,7 @@
     var bugun = T.bugun();
     ui.pencere({
       baslik: k ? 'Notu düzenle' : 'Gelecekteki bana not',
-      icerik: [el('p', null, 'Not ' + KAPSUL_GUN + ' gün sonra Bugün ekranında “Bir ay önceki senden not var” diye açılır. Aynı anda tek not durur.'),
+      icerik: [el('p', null, 'Not ' + KAPSUL_GUN + '\u00a0gün sonra Bugün ekranında “Bir ay önceki senden not var” diye açılır. Aynı anda tek not durur.'),
         ui.alan('Notun', metin),
         el('p', { class: 'ikincil' }, 'Yalnız bu cihazda ve kendi bağladığın cihazlarda durur; veliye, öğretmene ya da paylaşıma gitmez.'), hata],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: k ? 'Kaydet' : 'Notu sakla', tur: 'ana', tikla: function () {
@@ -254,7 +254,7 @@
   G.detay = function () {
     var h = G.hesap();
     var kart = el('section', { class: 'kart gs-kart', 'aria-label': 'Geçmiş sen' }, el('div', { class: 'kart-ust' }, ui.baslik('filiz', 'Geçmiş sen'),
-      h ? ui.rozet('son ' + h.W + ' gün · önceki ' + h.W + ' gün', 'mavi') : null));
+      h ? ui.rozet('son ' + h.W + '\u00a0gün · önceki ' + h.W + '\u00a0gün', 'mavi') : null));
     if (!h) { kart.appendChild(el('p', null, YETERSIZ)); kart.appendChild(kapsulSatir(false)); return kart; }
     kart.appendChild(el('p', { class: 'ikincil' }, 'Yalnız kendi kayıtların: sen, bir önceki dönemindeki seninle.'));
     mesajlar(h).forEach(function (x) { kart.appendChild(x); });

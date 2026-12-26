@@ -185,16 +185,16 @@
     return gyAd.m[ad] === 1 ? ad : null;
   }
   var GY_SABLON = {
-    ist: { t: 'snn', f: function (p, sen) { return { c: (p[0] ? p[0] + ' dersinde' : 'Bir derste') + ' istikrarlı' + (sen ? 'sın.' : '.'), k: 'Son ' + p[2] + ' haftada bu derse ' + p[1] + ' hafta çalıştı' + (sen ? 'n.' : '.') }; } },
+    ist: { t: 'snn', f: function (p, sen) { return { c: (p[0] ? p[0] + ' dersinde' : 'Bir derste') + ' istikrarlı' + (sen ? 'sın.' : '.'), k: 'Son ' + p[2] + ' haftada bu derse ' + p[1] + '\u00a0hafta çalıştı' + (sen ? 'n.' : '.') }; } },
     duz: { t: 'n', f: function (p, sen) { return { c: sen ? 'Düzenli çalışıyorsun.' : 'Düzenli çalışıyor.', k: 'Üst üste ' + p[0] + ' haftadır haftada en az 3 gün çalıştı' + (sen ? 'n.' : '.') }; } },
     zor: { t: 'n', f: function (p, sen) { return sen
       ? { c: 'Zor günlerde de masaya oturabiliyorsun.', k: 'Zor ya da rahat gün dediğin ' + p[0] + ' günde yine de çalıştın.' }
       : { c: 'Zor günlerde de çalışmayı sürdürüyor.', k: 'Zor ya da rahat gün olarak işaretlediği ' + p[0] + ' günde yine de çalıştı.' }; } },
     hiz: { t: 'sn', f: function (p, sen) { return { c: (p[0] ? p[0] + ' konularında' : 'Bir dersin konularında') + ' hızlı ilerli' + (sen ? 'yorsun.' : 'yor.'), k: 'Son 14 günde bu dersten ' + p[1] + ' konuyu çalıştı' + (sen ? 'n.' : '.') }; } },
     tek: { t: 'n', f: function (p, sen) { return { c: sen ? 'Tekrarı aksatmıyorsun.' : 'Tekrarı aksatmıyor.', k: p[0] + ' konunun en az 2 tekrarını tamamla' + (sen ? 'dın.' : 'dı.') }; } },
-    din: { t: 'nn', f: function (p, sen) { return { c: sen ? 'Çalışmayı dinlenmeyle dengeliyorsun.' : 'Çalışmayı dinlenmeyle dengeliyor.', k: 'Haftalık planında ' + p[0] + ' dinlenme günü var; son 14 günde ' + p[1] + ' gün çalıştı' + (sen ? 'n.' : '.') }; } },
-    den: { t: 'snnn', f: function (p, sen) { return { c: (p[0] || 'Bir derste') + (sen ? ' netin' : ' neti') + ' yükseliyor.', k: 'Son ' + p[3] + ' denemede ' + sy(p[1]) + ' → ' + sy(p[2]) + ' net.' }; } },
-    soru: { t: 'n', f: function (p, sen) { return { c: sen ? 'Soru çözmeyi alışkanlık edindin.' : 'Soru çözmeyi alışkanlık edinmiş.', k: 'Son 30 günde ' + p[0] + ' soru çözdü' + (sen ? 'n.' : '.') }; } },
+    din: { t: 'nn', f: function (p, sen) { return { c: sen ? 'Çalışmayı dinlenmeyle dengeliyorsun.' : 'Çalışmayı dinlenmeyle dengeliyor.', k: 'Haftalık planında ' + p[0] + ' dinlenme günü var; son 14 günde ' + p[1] + '\u00a0gün çalıştı' + (sen ? 'n.' : '.') }; } },
+    den: { t: 'snnn', f: function (p, sen) { return { c: (p[0] || 'Bir derste') + (sen ? ' netin' : ' neti') + ' yükseliyor.', k: 'Son ' + p[3] + ' denemede ' + sy(p[1]) + ' → ' + sy(p[2]) + '\u00a0net.' }; } },
+    soru: { t: 'n', f: function (p, sen) { return { c: sen ? 'Soru çözmeyi alışkanlık edindin.' : 'Soru çözmeyi alışkanlık edinmiş.', k: 'Son 30 günde ' + p[0] + '\u00a0soru çözdü' + (sen ? 'n.' : '.') }; } },
     hdf: { t: 'n', f: function (p, sen) { return { c: sen ? 'Günlük hedefine sık ulaşıyorsun.' : 'Günlük hedefine sık ulaşıyor.', k: 'Son 14 günün ' + p[0] + ' gününde hedefine ulaştı' + (sen ? 'n.' : '.') }; } }
   };
   /* Hâl işaretinden doğan güçlü yan (“zor”) yalnız öğrencinin kendi ekranında görünür: özete konmaz, eskiden gelmiş özetlerde de gösterilmez (“hâl notların asla paylaşılmaz”). */
@@ -329,7 +329,7 @@
   function odevCumle(k, ad) {
     ad = ad || {};
     var tur = k.tur && Object.prototype.hasOwnProperty.call(ODEV_TUR, k.tur) ? ODEV_TUR[k.tur] : '';
-    var miktar = k.soru ? k.soru + ' soru' : (k.dk ? k.dk + ' dakika' : '');
+    var miktar = k.soru ? k.soru + '\u00a0soru' : (k.dk ? k.dk + '\u00a0dakika' : '');
     function yaz(p) { return (p.filter(Boolean).join(' · ') || (k.kitapAd ? 'Kitap çalışması' : 'Ek çalışma')) + (miktar ? ': ' + miktar : ''); }
     var t = yaz([ad.ders, ad.konu, tur]);
     if (t.length > 80) t = yaz([ad.konu, tur]);
