@@ -184,10 +184,12 @@
 
   function basla() {
     var gs = d.getElementById('geriSayim'), nh = d.getElementById('netHesap'), kod = gs ? gs.getAttribute('data-sinav') : nh ? nh.getAttribute('data-sinav') : null;
-    if (!kod || !g.fetch) return;
+    /* Kutuların yeri sayfada baştan ayrılıdır (görünmeyen .yer satırları): yavaş internette yazı aşağı itilmez. Bilgi gelmezse yer de kapanır. */
+    function kapat() { [gs, nh].forEach(function (x) { if (x) x.hidden = true; }); }
+    if (!kod || !g.fetch) { kapat(); return; }
     g.fetch(kokAdres + 'veri/sinavlar.json', { credentials: 'same-origin' }).then(function (y) { if (!y.ok) throw new Error('yok'); return y.json(); }).then(function (veri) {
       var progs = programlari(veri, kod), sonGun = iso(new Date()), zaman = null;
-      if (!progs.length) return;
+      if (!progs.length) { kapat(); return; }
       if (nh) { try { netCiz(nh, progs); } catch (e) { nh.hidden = true; } }
       if (!gs) return;
       function ciz() { try { sayacCiz(gs, progs); } catch (e) { gs.hidden = true; } }
@@ -200,7 +202,7 @@
       ciz(); geceyiKur();
       d.addEventListener('visibilitychange', function () { if (!d.hidden) gunDenetle(); });
       g.addEventListener('pageshow', gunDenetle); g.addEventListener('focus', gunDenetle);
-    }).catch(function () { /* internet ya da dosya yok: kutular gizli kalır, sayfadaki düz tarih yazısı durur */ });
+    }).catch(kapat);   // internet ya da dosya yok: kutular gizlenir, sayfadaki düz tarih yazısı durur
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', basla); else basla();
 })(typeof window !== 'undefined' ? window : this);

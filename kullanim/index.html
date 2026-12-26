@@ -25,13 +25,19 @@
 <link rel="icon" type="image/svg+xml" href="/masadayim-m1.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/masadayim-m1-apple-180.png">
 <style>
+  @font-face{font-family:"Inter Y1";font-weight:400 500;src:local("Segoe UI");size-adjust:108%;ascent-override:89.7%;descent-override:22.3%;line-gap-override:0%}
+  @font-face{font-family:"Inter Y1";font-weight:600;src:local("Segoe UI Semibold"),local("Segoe UI Bold");size-adjust:107%;ascent-override:90.5%;descent-override:22.5%;line-gap-override:0%}
+  @font-face{font-family:"Inter Y2";font-weight:400 500;src:local("Arial"),local("ArialMT");size-adjust:106%;ascent-override:91.4%;descent-override:22.8%;line-gap-override:0%}
+  @font-face{font-family:"Inter Y2";font-weight:600;src:local("Arial Bold"),local("Arial-BoldMT");size-adjust:100.9%;ascent-override:96%;descent-override:23.9%;line-gap-override:0%}
+  @font-face{font-family:"Inter Y3";font-weight:400 600;src:local("Roboto");size-adjust:105%;ascent-override:92.3%;descent-override:23%;line-gap-override:0%}
+  @font-face{font-family:"Serif Y1";font-weight:500 600;src:local("Times New Roman Bold"),local("TimesNewRomanPS-BoldMT");size-adjust:94.5%;ascent-override:109.6%;descent-override:35.4%;line-gap-override:0%}
   @font-face{font-family:"Inter";font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/inter-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
   @font-face{font-family:"Inter";font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
   @font-face{font-family:"Source Serif 4";font-style:normal;font-weight:500 600;font-display:swap;src:url(/fonts/sourceserif4-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
   @font-face{font-family:"Source Serif 4";font-style:normal;font-weight:500 600;font-display:swap;src:url(/fonts/sourceserif4-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
   :root{color-scheme:dark;--zemin:#141B24;--yuzey:#1C2531;--cizgi:#2C3746;--yazi:#ECE8DF;--yazi2:#B4BCC7;--vurgu:#8FE0C2;--sari:#E2C078}
   @media (prefers-color-scheme:light){:root{color-scheme:light;--zemin:#F2F5F3;--yuzey:#fff;--cizgi:#D3DED8;--yazi:#16211F;--yazi2:#3d4b47;--vurgu:#0b6e55;--sari:#7a5200}}
-  html,body{margin:0;background:var(--zemin);color:var(--yazi);font:16px/1.6 "Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  html,body{margin:0;background:var(--zemin);color:var(--yazi);font:16px/1.6 "Inter","Inter Y1","Inter Y2","Inter Y3","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
   main{max-width:760px;margin:0 auto;padding:28px 20px 64px}
   a{color:var(--vurgu)}
   .ust .sag{display:flex;align-items:center;gap:8px;margin-left:auto}
@@ -40,7 +46,7 @@
   .tema-dugme{box-sizing:border-box;flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--yazi);cursor:pointer}
   :focus-visible{outline:3px solid var(--vurgu);outline-offset:3px;border-radius:6px}
   .tema-dugme:focus-visible{border-radius:12px}
-  h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;font-synthesis:none}
+  h1,h2,h3{font-family:"Source Serif 4","Serif Y1",Georgia,"Times New Roman",serif;font-weight:600;font-synthesis:none}
   .ust a.marka{gap:10px;color:var(--yazi)}
   .marka svg{width:34px;height:34px;flex:none;display:block}
   @media (prefers-reduced-motion:no-preference){
