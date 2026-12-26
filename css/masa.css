@@ -272,7 +272,7 @@ button.daha-oge{font:inherit;font-weight:600;text-align:left;cursor:pointer;widt
 .alan{display:grid;gap:6px;min-width:0}
 .alan-etiket{font-size:.9375rem;font-weight:600}
 .alan-ipucu{color:var(--yazi2);font-size:.875rem}
-.girdi{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--kenar);background:var(--yuzey);color:var(--yazi);font-size:1rem}
+.girdi{width:100%;min-height:max(46px,2.875rem);padding:10px 12px;border-radius:12px;border:1px solid var(--kenar);background:var(--yuzey);color:var(--yazi);font-size:1rem}
 select.girdi{padding-right:8px}
 textarea.girdi{min-height:104px;resize:vertical;line-height:1.5}
 .girdi::placeholder{color:var(--yazi2)}
@@ -292,7 +292,7 @@ textarea.girdi{min-height:104px;resize:vertical;line-height:1.5}
 .cipler.hazir .cip{min-width:0;padding-inline:2px}
 .cipler.cip-tek{flex-wrap:nowrap;gap:6px}.cipler.cip-tek .cip{flex:1 0 auto;padding-inline:5px;white-space:nowrap}      /* cipDuzen: sonuncusu alt satırda yalnız kalmasın */
 .cipler.cip-es{display:grid;grid-template-columns:repeat(var(--cn,2),minmax(0,1fr))}.cipler.cip-es .cip{min-width:0;padding-inline:6px;border-radius:22px;line-height:1.25}
-.cipler.yedi{display:grid;grid-template-columns:repeat(auto-fit,minmax(36px,1fr));gap:4px;max-width:388px}
+.cipler.yedi{display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp((100% - 25px)/7,(276px - 100%)*999,(100% - 13px)/4),1fr));gap:4px;width:100%;max-width:388px;contain:inline-size}      /* yedi gün tek sıra; dar kartta 4 + 3, karttan taşmaz */
 .cipler.yedi .cip{min-width:0;padding:8px 0;border-radius:12px}
 .cip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:8px 13px;border-radius:999px;border:1px solid var(--kenar);background:var(--yuzey);color:var(--yazi);font-weight:600;font-size:.9375rem}
 .cip[aria-pressed="true"]{background:var(--ana);border-color:var(--ana);color:var(--ana-ustu)}

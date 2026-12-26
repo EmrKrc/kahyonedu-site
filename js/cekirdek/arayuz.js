@@ -450,7 +450,7 @@
       if (kok.scrollWidth <= w + 1) return;
       kok.classList.remove('cip-tek');
       kok.style.setProperty('--cn', String(n === 3 ? 3 : Math.ceil(n / 2))); kok.classList.add('cip-es');      // üç seçenek: yan yana, uzun ad iki satır; dörtten çoğunda yazı tek satıra sığmazsa kutular eşitlenmez
-      if (C.some(function (c) { return c.scrollWidth > c.clientWidth + 1 || c.offsetHeight > (n === 3 ? 60 : 48); })) { kok.classList.remove('cip-es'); kok.style.removeProperty('--cn'); }
+      if (C.some(function (c) { return c.scrollWidth > c.clientWidth + 1 || c.offsetHeight > (n === 3 ? 60 : 48) * (parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16) / 16; })) { kok.classList.remove('cip-es'); kok.style.removeProperty('--cn'); }
     }
     new ResizeObserver(function () { if (!sirada) { sirada = true; window.requestAnimationFrame(duzelt); } }).observe(kok);
     return kok;
