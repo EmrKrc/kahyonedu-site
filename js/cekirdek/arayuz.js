@@ -435,12 +435,14 @@
   /* cipDuzen(.cipler): az seçenekli sırada sonuncusu alt satıra tek başına düşmez. Önce araları sıkışıp tek sıra olur; sığmazsa eşit kutulu iki sıraya bölünür. */
   function cipDuzen(kok) {
     if (!window.ResizeObserver || !window.requestAnimationFrame) return kok;
-    var en = -1, n = -1, sirada = false;
+    var iz = '', n, sirada = false;
     function duzelt() {
       sirada = false;
       var C = [].filter.call(kok.children, function (c) { return c.offsetWidth > 0; }), w = kok.clientWidth;
-      if (w === en && C.length === n) return;
-      en = w; n = C.length;
+      n = C.length;
+      var yeni = w + '|' + n + '|' + (n ? window.getComputedStyle(C[0]).fontSize : '');      // en, seçenek sayısı ya da yazı boyutu değişince yeniden dizilir
+      if (yeni === iz) return;
+      iz = yeni;
       kok.classList.remove('cip-tek', 'cip-es'); kok.style.removeProperty('--cn');
       if (!w || n < 3 || n > 8) return;
       if (C[n - 1].offsetTop === C[n - 2].offsetTop) return;                       // sonuncusu yalnız değil
