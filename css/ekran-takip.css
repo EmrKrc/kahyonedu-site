@@ -44,6 +44,7 @@
 .tk-unite .kart-ust{align-items:flex-start;flex-wrap:nowrap}
 .tk-unite .kart-ust h3{min-width:0;flex:1}
 .tk-unite .kart-ust .sira{flex:none;justify-content:flex-end;flex-direction:column;align-items:flex-end;gap:4px}
+@media (min-width:1100px){.tk-unite .kart-ust{align-items:center}.tk-unite .kart-ust .sira{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px}}
 @media (max-width:599.98px){.tk-unite .kart-ust{flex-wrap:wrap}.tk-unite .kart-ust h3{flex:1 1 100%}.tk-unite .kart-ust .sira{flex:1 1 100%;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px}}
 .tk-konu-satir{display:flex;align-items:center;gap:6px;min-height:56px;padding:4px 0;min-width:0}
 .tk-hal-dugme{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:none;color:var(--yazi)}
@@ -195,3 +196,4 @@
 .ct-sec{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0;min-height:44px;cursor:pointer}
 .ct-sec > span{min-width:0;overflow-wrap:anywhere}
 .ct-sec input{flex:none;width:22px;height:22px;accent-color:var(--vurgu)}
+.tk-yanlis > .dugmeler{margin-right:-12px}   /* düğmenin sağ boşluğu dışarı taşar; yazı dar sütunda da tek satır kalır */

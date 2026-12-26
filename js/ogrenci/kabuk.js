@@ -222,6 +222,16 @@
     if (baslikEl.offsetHeight < 1.7 * parseFloat(window.getComputedStyle(baslikEl).fontSize)) return;
     baslikEl.textContent = e.kisaAd; baslikEl.setAttribute('aria-label', e.ad);
   }
+  /* Telefon yan çevrilip dikleşince ya da yazı boyu değişince başlık yeniden sığdırılır. */
+  var basZ = 0;
+  window.addEventListener('resize', function () {
+    window.clearTimeout(basZ);
+    basZ = window.setTimeout(function () {
+      var e = aktifKod && ekranlar[aktifKod];
+      if (!e || !e.kisaAd || !baslikEl || (baslikEl.textContent !== e.ad && baslikEl.textContent !== e.kisaAd)) return;
+      baslikEl.textContent = e.ad; baslikSig(e);
+    }, 80);
+  });
 
   function adresCoz() {
     var m = /^#\/([a-z0-9-]+)(?:\/(.*))?$/.exec(window.location.hash || '');

@@ -178,3 +178,5 @@ body:has(.gd-db-alt) > .serit-kap{bottom:calc(var(--alt-boy) + var(--altg) + 96p
   .kr-baski .kr-sayi{font-size:1.25rem!important}
   .kr-baski .gs-kapsul,.kr-baski .cipler,.kr-baski .kr-baski-yok{display:none!important}
 }
+.gd-onceki{container-type:inline-size}
+@container (max-width:360px){.gd-onceki > .satir{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 0}.gd-onceki .satir-govde{flex:none;width:100%}}   /* dar kartta rozet adın altına iner */

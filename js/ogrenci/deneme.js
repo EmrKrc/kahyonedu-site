@@ -385,7 +385,7 @@
         ui.dugme('Sil', { tur: 'sade', simge: 'cop', tikla: function () { sil(id, function () { CM.ekran.git('deneme'); }); } })));
     var sol = el('div', { class: 'yigin genis' }, bakisKart, degKart, nedenKart(h, id)), sag = el('div', { class: 'yigin genis' }, sonucKart);
     if (sb.kr && sb.kr.birimler.length) {
-      sag.appendChild(ui.kart(ui.baslik('grafik', 'Önceki denemelerine göre'), el('div', { class: 'liste' }, sb.kr.birimler.map(function (b) {
+      sag.appendChild(ui.kart(ui.baslik('grafik', 'Önceki denemelerine göre'), el('div', { class: 'liste gd-onceki' }, sb.kr.birimler.map(function (b) {
         var tur = b.fark >= 0.5 ? 'iyi' : b.fark <= -0.5 ? 'sari' : null;
         return el('div', { class: 'satir' }, el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, b.ad),
           el('span', { class: 'satir-alt' }, 'bu deneme ' + netYaz(b.net) + ' · önceki ortalama ' + netYaz(b.ort))),
