@@ -289,6 +289,7 @@
     g.classList.add('dg-iz'); g.style.setProperty('--dg-n', String(2 * cc));
     if (r < cc) {
       if ((2 * cc) % r === 0 && 2 * r >= cc) for (i = n - r; i < n; i++) { C[i].style.gridColumn = 'span ' + (2 * cc / r); d.dokunulan.push(C[i]); }
+      else if (cc === 3 && r === 1 && n > 4) for (i = n - 4; i < n; i++) { C[i].style.gridColumn = 'span 3'; d.dokunulan.push(C[i]); }      // 13 kart: 3+3+3+2+2; son kart yalnız kalmaz
       else { C[n - r].style.gridColumn = (cc - r + 1) + ' / span 2'; d.dokunulan.push(C[n - r]); }
     }
   }
