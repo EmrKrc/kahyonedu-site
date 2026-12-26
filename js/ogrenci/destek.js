@@ -533,8 +533,7 @@
       el('p', el('b', 'Ders: '), h.ders),
       ui.kutu('ipucu', 'Bugün yapabileceğin küçük adım:', a.metin || ''),
       a.ekran && adimVar(a.ekran) ? el('div', { class: 'dugmeler' }, ui.dugme(a.dugme || 'Aç', { tur: 'ana', tikla: function () { adimGit(a.ekran); } })) : null,
-      el('p', el('b', 'Veli için: '), h.veli),
-      el('p', el('b', 'Öğretmen için: '), h.ogretmen),
+      ui.akordeon('Velin ve öğretmenin okursa', [el('p', el('b', 'Veli için: '), h.veli), el('p', el('b', 'Öğretmen için: '), h.ogretmen)]),
       el('p', { class: 'ikincil gd-guven' }, v.guvenlik));
   }
   function hikayeKarti() {

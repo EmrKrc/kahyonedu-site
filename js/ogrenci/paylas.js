@@ -354,7 +354,7 @@
       return kart;
     }
     kart.appendChild(el('div', { class: 'liste' }, L.slice(0, 12).map(function (p) {
-      var d = new Date(p.tarih), gun = isNaN(d.getTime()) ? '' : T.trTarih(T.iso(d), { yil: true }) + ' ' + T.saat(d);
+      var d = new Date(p.tarih), gun = isNaN(d.getTime()) ? '' : T.trTarih(T.iso(d), { yil: true }) + ' ' + T.saatYaz(T.saat(d));
       var adlar = (Array.isArray(p.satirlar) ? p.satirlar : []).map(satirAd).join(', ');
       return el('div', { class: 'satir py-gecmis' },
         el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, KIME[p.kime].ad + ' · ' + gun), el('span', { class: 'satir-alt' }, adlar || 'satır bilgisi yok')),

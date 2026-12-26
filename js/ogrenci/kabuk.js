@@ -233,8 +233,8 @@
   /* Arama tek harf düzeninde yapılır: "calisma" da "ÇALIŞMA" da "çalışma"yı bulur. */
   var DAHA_HARF = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' };
   function dahaNorm(m) { return String(m || '').toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, function (h) { return DAHA_HARF[h]; }).replace(/\s+/g, ' ').trim(); }
-  /* Ekranın adında geçmeyen ama aranırken yazılan sözler (üstteki "Velime / Öğretmenime paylaş" kutusu). */
-  var DAHA_EK = { paylas: 'Velime Öğretmenime paylaş veli öğretmen özet',
+  /* Ekranın adında geçmeyen ama aranırken yazılan sözler (üstteki "Velimle / Öğretmenimle paylaş" kutusu). */
+  var DAHA_EK = { paylas: 'Velime Öğretmenime Velimle Öğretmenimle paylaş veli öğretmen özet',
     /* Günlük sözle arayan da bulsun: aranan şey bir ekranın adı değil, o ekranın içindeki iştir. */
     ayarlar: 'yedek yedekle geri yükle tema karanlık koyu açık renk görünüm yazı boyutu bildirim şifre cihaz cihazlarım eşitleme profil',
     test: 'yanlış yanlış defteri net soru doğru', deneme: 'net', odak: 'sayaç süre kronometre zamanlayıcı mola', bugun: 'sayaç günlük hedef',
@@ -289,10 +289,10 @@
           var B = dahaBul(sirali().filter(function (e) { return e.kod !== 'daha'; }), q);
           bulunan = B;
           govde.appendChild(el('section', { class: 'daha-bolum', 'aria-label': 'Bulunan ekranlar', 'aria-live': 'polite' },
-            B.length ? el('div', { class: 'daha-izgara' }, B.map(function (e) { return e.kod === 'paylas' ? dahaHucre({ kod: e.kod, simge: e.simge, ad: 'Velime / Öğretmenime paylaş' }) : dahaHucre(e); })) : el('p', { class: 'ikincil' }, 'Bu adla bir ekran yok. Başka bir sözcük dene.')));
+            B.length ? el('div', { class: 'daha-izgara' }, B.map(function (e) { return e.kod === 'paylas' ? dahaHucre({ kod: e.kod, simge: e.simge, ad: 'Velimle / Öğretmenimle paylaş' }) : dahaHucre(e); })) : el('p', { class: 'ikincil' }, 'Bu adla bir ekran yok. Başka bir sözcük dene.')));
           return;
         }
-        var ustHucre = (paylasVar ? [el('a', { href: '#/paylas', class: 'daha-oge', 'data-sabit': 'paylas' }, el('span', { class: 'daha-simge' }, ui.simge('paylas')), el('span', 'Velime / Öğretmenime paylaş'))] : [])
+        var ustHucre = (paylasVar ? [el('a', { href: '#/paylas', class: 'daha-oge', 'data-sabit': 'paylas' }, el('span', { class: 'daha-simge' }, ui.simge('paylas')), el('span', 'Velimle / Öğretmenimle paylaş'))] : [])
           .concat(ust.filter(function (e) { return !(paylasVar && e.kod === 'paylas'); }).map(function (e) { return TEMEL.indexOf(e.kod) >= 0 ? dahaHucre(e) : dahaHucre(e, true); }))
           .concat(cok.map(function (e) { return dahaHucre(e, false); }));
         if (ustHucre.length) govde.appendChild(el('section', { class: 'daha-bolum', 'aria-label': 'Sık kullandıkların' },

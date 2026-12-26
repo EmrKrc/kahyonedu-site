@@ -192,7 +192,7 @@
       return {
         id: 'cm-' + d.program.kod + '-' + o.tur + '-' + o.tarih + (o.tur === 'sinav' ? '-' + o.ad : ''),
         baslik: o.ad, tarih: o.tarih, bitis: o.bitis || null,
-        aciklama: KAYNAK_NOTU + (o.tur === 'sinav' && !o.saat ? ' Sınav saati kılavuzda ya da duyuruda açıklanır.' : '') + (o.tur === 'sinav' && o.saat ? ' Saat: ' + o.saat + '.' : '') + (d.kaynak ? ' Kaynak: ' + d.kaynak : ''),
+        aciklama: KAYNAK_NOTU + (o.tur === 'sinav' && !o.saat ? ' Sınav saati kılavuzda ya da duyuruda açıklanır.' : '') + (o.tur === 'sinav' && o.saat ? ' Saat: ' + String(o.saat).replace(':', '.') + '.' : '') + (d.kaynak ? ' Kaynak: ' + d.kaynak : ''),
         adres: d.kaynak || null,
         alarmGun: o.tur === 'basvuru-bit' ? [3, 1] : o.tur === 'tercih' ? [1] : []
       };
@@ -295,7 +295,7 @@
     else bilinmeyen.push('giriş belgesi');
     d.kayitlar.forEach(function (k, i) {
       var var_ = isoGecerli(k.tarih);
-      S.push({ id: 'sinav' + i, etiket: tek ? 'Sınav' : k.ad, deger: var_ ? t.trTarih(k.tarih, { yil: true, gun: true }) + (k.saat ? ' · ' + k.saat : '') : null, gun: var_ ? k.tarih : null,
+      S.push({ id: 'sinav' + i, etiket: tek ? 'Sınav' : k.ad, deger: var_ ? t.trTarih(k.tarih, { yil: true, gun: true }) + (k.saat ? ' · ' + String(k.saat).replace(':', '.') : '') : null, gun: var_ ? k.tarih : null,
         ek: k.aciklama || null, sinav: true, saatYok: var_ && !k.saat });
     });
     if (d.sonuc) S.push({ id: 'sonuc', etiket: 'Sonuç (planlanan)', deger: t.trTarih(d.sonuc, { yil: true, gun: true }), gun: d.sonuc });

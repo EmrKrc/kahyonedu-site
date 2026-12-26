@@ -493,7 +493,7 @@
         dugmeler(dgm('baslik-geri', 'Başka başlık seç', { tur: 'sade', simge: 'oksol', tikla: function () { hal.baslik = null; yenile('[data-kn-bas]'); } })));
     }
     function kendiAdFormu() {
-      var g = ui.girdi({ en: S.ad, deger: hal.adTaslak, yer: 'Örnek: Ahşap boyama', 'data-kn': 'ad' });
+      var g = ui.girdi({ en: S.ad, deger: hal.adTaslak, yer: 'ör. Ahşap boyama', 'data-kn': 'ad' });
       g.addEventListener('input', function () { hal.adTaslak = g.value; });
       function ileri() { var ad = kirp(g.value, S.ad); if (!ad) { g.focus(); return; } hal.adTaslak = ad; baslikSec({ kod: null, ad: ad }); }
       g.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ileri(); } });
@@ -548,8 +548,8 @@
     function bitisKarti(d) {
       var k = P.oku(), t = d.t || {}, eskiGun = d.g !== T.bugun();
       if (d.yazildi && !kirp(t.ne, 9) && !kirp(t.sonra, 9) && T.gunFark(T.bugun(), d.g) > 1) { sayacKoy(null); return null; }      // süresi yazılmış, cümlesi hiç yazılmamış eski kutu kapanır
-      var ne = ui.girdi({ en: S.ne, deger: t.ne || '', yer: 'Örnek: On sayfa okudum.', 'data-kn': 'ne' });
-      var son = ui.girdi({ en: S.sonra, deger: t.sonra || '', yer: 'Örnek: 24. sayfadan devam', 'data-kn': 'sonra' });
+      var ne = ui.girdi({ en: S.ne, deger: t.ne || '', yer: 'ör. On sayfa okudum.', 'data-kn': 'ne' });
+      var son = ui.girdi({ en: S.sonra, deger: t.sonra || '', yer: 'ör. 24. sayfadan devam', 'data-kn': 'sonra' });
       var dk = ui.sayiAlani({ deger: d.dk || 15, min: 1, max: S.dk, adim: 5, etiket: 'Süre', birim: 'dakika', degisti: function () { taslakYaz(); } });
       var hata = el('p', { class: 'uyari-satir', role: 'alert' }, hal.hata || ''), bekle = false;
       function tut() { clearTimeout(taslakZaman); taslakZaman = setTimeout(taslakYaz, 350); }
@@ -575,7 +575,7 @@
       return kk;
     }
     function kendiAdimFormu(y) {
-      var g = ui.girdi({ en: S.kendi, deger: hal.adimTaslak || y.kendi || '', yer: 'Örnek: Beş sayfa daha', 'data-kn': 'adim-yaz' });
+      var g = ui.girdi({ en: S.kendi, deger: hal.adimTaslak || y.kendi || '', yer: 'ör. Beş sayfa daha', 'data-kn': 'adim-yaz' });
       g.addEventListener('input', function () { hal.adimTaslak = g.value; });
       function koy() { var m = kirp(g.value, S.kendi); if (!m) { g.focus(); return; } yolDegis(y.id, function (x) { x.kendi = m; }, function () { hal.adimYaz = null; hal.adimTaslak = ''; }); }
       g.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); koy(); } });

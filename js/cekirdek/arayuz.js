@@ -167,6 +167,8 @@
     },
     gunAd: function (iso, kisa) { var g = tarih.cozumle(iso).getDay(); return kisa ? GUNK[g] : GUN[g]; },
     saat: function (d) { d = d || new Date(); return iki(d.getHours()) + ':' + iki(d.getMinutes()); },
+    /* '19:30' → '19.30': saklanan biçim iki noktalı, ekranda görünen noktalıdır */
+    saatYaz: function (s) { return String(s || '').replace(':', '.'); },
     /* 'bugün' · 'dün' · '3 gün önce' · 'yarın' · '5 gün sonra' */
     goreli: function (iso) {
       var f = tarih.gunFark(iso, tarih.bugun());
@@ -686,7 +688,7 @@
     if (s.taban != null) hepsi.push(+s.taban);   // eksenin kapsayacağı taban değer (ör. 0); çizgi çizilmez
     var mn = hepsi.length ? Math.min.apply(null, hepsi) : 0, mx = hepsi.length ? Math.max.apply(null, hepsi) : 1;
     var pay = (mx - mn) * 0.15 || 1, hamUst = mx; mn = Math.max(s.enAz != null ? s.enAz : -Infinity, mn - pay); mx = mx + pay;
-    if (s.duz) { var ar = hamUst - mn, ad = ar <= 12 ? 1 : ar <= 30 ? 5 : ar <= 150 ? 10 : ar <= 400 ? 50 : 100; mx = Math.ceil((hamUst + ar * 0.03) / ad) * ad; if (!(mx > mn)) mx = mn + 1; }
+    if (s.duz) { var ar = hamUst - mn, ad = ar <= 12 ? 1 : ar <= 30 ? 5 : ar <= 150 ? 10 : ar <= 400 ? 50 : 100; mx = Math.ceil((hamUst + ar * 0.03) / ad) * ad; if (s.taban == null) mn = Math.max(s.enAz != null ? s.enAz : -Infinity, Math.floor(mn / ad) * ad); if (!(mx > mn)) mx = mn + 1; }
     var n = Math.max.apply(null, seriler.map(function (r) { return r.veri.length; }).concat([1]));
     function X(i) { return n > 1 ? i / (n - 1) * 100 : 50; }
     function Y(v) { return 100 - (v - mn) / (mx - mn) * 100; }

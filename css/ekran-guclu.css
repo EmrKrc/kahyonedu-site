@@ -40,8 +40,9 @@
 .sg-liste li:last-child{border-bottom:0}
 /* Bugün: Odam bağlantısı (kart değil; js/ogrenci/odam.js · bag) */
 /* S1: 320 px'te selam satırı 336 px'e taşıyordu; sığmayan düğme alta iner */
-.b-odam{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:2px 0 0}
-.b-odam a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding-right:8px;font-weight:600}
+.b-odam{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 0}
+.b-odam a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 12px;border:1px solid var(--cizgi);border-radius:999px;background:var(--yuzey);color:var(--vurgu-yazi);font-weight:600;font-size:.9375rem;text-decoration:none}
+@media (hover:hover){.b-odam a:hover{border-color:var(--vurgu)}}
 .b-odam .dugme{min-height:44px;color:var(--yazi2)}
 /* Günün hediyesi: aynı satırda yumuşak bir hap (yeni kart değil) */
 .b-hediye{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:var(--vurgu-zemin);color:var(--vurgu-yazi);font-weight:600;font-size:.9375rem;white-space:nowrap}

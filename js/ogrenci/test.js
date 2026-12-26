@@ -487,7 +487,7 @@
     var hocaDugme = null;
     if (CM.disders) {
       var hv = CM.disders.hocayaVarMi('test', t.id);
-      hocaDugme = ui.dugme(hv ? 'Sorulacaklardan çıkar' : 'Hocaya soracağım', { tur: 'sade', simge: 'kisi', tikla: function () {
+      hocaDugme = ui.dugme(hv ? 'Hocaya sormayacağım' : 'Hocaya soracağım', { tur: 'sade', simge: 'kisi', tikla: function () {
         CM.disders.hocayaIsaretle({ kaynak: 'test', ref: t.id, ders: t.ders, konu: t.konu, metin: dersAd(t.ders) + (konuAd(t.konu) ? ' · ' + konuAd(t.konu) : '') + ' testi · ' + T.trTarih(gunu(t)) + ' · ' + t.y + '\u00a0yanlış' }).then(function (s) {
           p.kapat(); ui.bildir(s === 'eklendi' ? 'Hocaya soracaklarına eklendi.' : 'Hocaya soracaklarından çıkarıldı.'); yenile();
         });

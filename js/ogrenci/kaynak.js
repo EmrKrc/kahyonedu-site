@@ -15,8 +15,8 @@
 
   var BIRIM = [['test', 'Test sayısı'], ['sayfa', 'Sayfa sayısı']];
   var RESMI = [
-    { ad: 'MEB Ölçme, Değerlendirme ve Sınav Hizmetleri (ODS)', adres: 'https://odsgm.meb.gov.tr/', not: 'Kazanım testleri ve örnek sorular için resmî sayfa.' },
-    { ad: 'EBA (MEB)', adres: 'https://www.eba.gov.tr/', not: 'Ders içerikleri ve alıştırmalar; MEB hesabıyla girilir.' },
+    { ad: 'MEB Ölçme, Değerlendirme ve Sınav Hizmetleri (ODS)', adres: 'https://odsgm.meb.gov.tr/', not: 'Kazanım testleri ve örnek sorular için resmî sayfa.', okul: true },
+    { ad: 'EBA (MEB)', adres: 'https://www.eba.gov.tr/', not: 'Ders içerikleri ve alıştırmalar; MEB hesabıyla girilir.', okul: true },
     { ad: 'ÖSYM · çıkmış sorular', adres: 'https://www.osym.gov.tr/', not: 'Sitede “Çıkmış Sorular” bölümüne bak; soru metni masaya kopyalanmaz.' }
   ];
 
@@ -215,7 +215,7 @@
       .sort(function (a, b) { return b.p.oran - a.p.oran; });
     if (!y.length) return null;
     var x = y[0], kalan = Math.round((1 - x.p.oran) * 100);
-    return 'Elindeki “' + x.k.ad + '” kaynağında henüz yüzde ' + kalan + ' duruyor; önce onu bitirmek ister misin? Karar senin.';
+    return 'Elindeki “' + x.k.ad + '” kaynağının yüzde ' + kalan + ' kadarı duruyor; önce onu bitirmek ister misin? Karar senin.';
   }
   function sikistir() { return CM.takip && CM.takip.fotoSikistir; }
   function hataYaz(e) { return e && e.message === 'tur' ? 'Bu dosya bir resim değil.' : e && e.message === 'buyuk' ? 'Bu resim çok büyük; daha küçük bir fotoğraf seç.' : 'Bu fotoğraf okunamadı; başka bir tane dene.'; }
@@ -405,12 +405,13 @@
     return kutu;
   }
   function resmiKart() {
+    var okullu = ['lgs', 'yks', 'msu'].indexOf((V.al('profil', {}) || {}).program) >= 0;      // okul kaynakları yalnız okul sınavlarında görünür
     return el('div', { class: 'yigin genis' }, ui.kutu('resmi', 'Ücretsiz resmî kaynaklar',
-      el('div', { class: 'liste' }, RESMI.map(function (r) {
+      el('div', { class: 'liste' }, RESMI.filter(function (r) { return okullu || !r.okul; }).map(function (r) {
         return el('a', { class: 'satir kk-baglanti', href: r.adres, target: '_blank', rel: 'noopener noreferrer' },
           el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, r.ad), el('span', { class: 'satir-alt' }, r.not)), ui.simge('baglanti', { boyut: 20 }));
       })), { neden: 'Bağlantılar resmî sitelere gider; masa soru metnini kopyalamaz ve bu sitelerden bir şey almaz.', nedenAd: 'Bağlantılar nereye gider?' }),
-      ui.kutu('ipucu', 'Önce kütüphaneye bak', 'Okulunun ve ilçe halk kütüphanesinin raflarında çoğu soru bankası bulunur.', { neden: 'Masa kitap alım-satımı ya da takas yapmaz; yalnız elindeki kitabın ilerlemesini tutar.' }));
+      ui.kutu('ipucu', 'Önce kütüphaneye bak', (okullu ? 'Okulunun ve ilçe halk kütüphanesinin' : 'İlçe halk kütüphanesinin') + ' raflarında çoğu soru bankası bulunur.', { neden: 'Masa kitap alım-satımı ya da takas yapmaz; yalnız elindeki kitabın ilerlemesini tutar.' }));
   }
   function ciz(kap) {
     K.denetle(false);

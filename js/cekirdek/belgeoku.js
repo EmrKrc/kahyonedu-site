@@ -17,10 +17,10 @@
     tur: 'Bu dosya türü okunamıyor. PDF, Word (.docx) ya da metin (.txt) dosyası seç.',
     eskiWord: 'Eski Word dosyası (.doc) okunamıyor. Word’de “Farklı kaydet” ile .docx ya da PDF yap; ya da metni kopyalayıp buraya yapıştır.',
     parola: 'Bu PDF parola korumalı; açıp metni kopyalayıp yapıştır.',
-    taranmis: 'Bu PDF resim gibi taranmış; metni okunamadı. PDF’i açıp metni kopyalayıp buraya yapıştır.',
+    taranmis: 'Bu PDF resim gibi taranmış; metni okunamadı. PDF’yi açıp metni kopyalayıp buraya yapıştır.',
     zaman: 'Dosya 15 saniyede okunamadı. Dosyayı açıp metni kopyalayıp buraya yapıştır.',
     destek: 'Bu tarayıcı dosyayı açamıyor. Dosyayı açıp metni kopyalayıp buraya yapıştır.',
-    bozukPdf: 'Bu PDF okunamadı. PDF’i açıp metni kopyalayıp buraya yapıştır.',
+    bozukPdf: 'Bu PDF okunamadı. PDF’yi açıp metni kopyalayıp buraya yapıştır.',
     bozukWord: 'Bu Word dosyası okunamadı. Dosyayı açıp metni kopyalayıp buraya yapıştır.',
     bos: 'Dosyada okunacak metin yok.'
   };
@@ -746,7 +746,7 @@
         if (/[ðþýÝÞÐ]/.test(m) && !/[ğşıİŞĞ]/.test(m)) m = m.replace(/[ðþýÝÞÐ]/g, function (h) { return { 'ð': 'ğ', 'þ': 'ş', 'ý': 'ı', 'Ý': 'İ', 'Þ': 'Ş', 'Ð': 'Ğ' }[h]; });
         m = metinTemizle(m);
         var harf = (m.match(/[A-Za-zÇĞİÖŞÜçğıöşü0-9]/g) || []).length;
-        if (harf < 12) throw hata('taranmis', okunmayan > 20 ? 'Bu PDF’in yazı tipi okunamıyor. PDF’i açıp metni kopyalayıp buraya yapıştır.' : ILETI.taranmis);
+        if (harf < 12) throw hata('taranmis', okunmayan > 20 ? 'Bu PDF’nin yazı tipi okunamıyor. PDF’yi açıp metni kopyalayıp buraya yapıştır.' : ILETI.taranmis);
         var U = [];
         if (S.length > EN_SAYFA || kesildi) U.push('Dosya uzun: yalnız ilk ' + (kesildi ? okunanSayfa : EN_SAYFA) + '\u00a0sayfa okundu.');
         if (okunmayan > 20 && okunmayan > okunan / 4) U.push('Bazı yazılar okunamadı; metni gözden geçir.');

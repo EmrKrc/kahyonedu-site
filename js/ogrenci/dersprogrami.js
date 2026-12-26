@@ -63,7 +63,7 @@
     });
   }
   function pdfMi(dosya) { return /pdf$/i.test(dosya.type || '') || /\.pdf$/i.test(dosya.name || ''); }
-  /* Kayıtlı veri PDF mi? (Başka cihazdan büyük PDF’in ilk sayfası resim olarak gelebilir.) */
+  /* Kayıtlı veri PDF mi? (Başka cihazdan büyük PDF’nin ilk sayfası resim olarak gelebilir.) */
   function pdfVeri(v) { return /^data:application\/pdf/.test(String(v || '')); }
   /* 4 MB üstü PDF: ilk sayfası resme çevrilir (programlar çoğunlukla tek sayfa). */
   function buyukPdfResim(dosya) {

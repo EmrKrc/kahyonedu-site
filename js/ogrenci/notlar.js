@@ -88,7 +88,7 @@
           ui.dugme(n.sabit ? 'Sabitlemeyi kaldır' : 'Üste sabitle', { sinif: 'kucuk', simge: 'bayrak', tikla: function () {
             guncelle(n, function (x) { x.sabit = !n.sabit; }).then(function () { p.kapat(); ui.bildir(n.sabit ? 'Sabitleme kaldırıldı.' : 'Not üste sabitlendi.'); CM.ekran.yenile(); });
           } }),
-          ui.dugme('Metin dosyası indir', { sinif: 'kucuk', simge: 'indir', tikla: function () { indir(n); } }),
+          ui.dugme('Metin dosyası olarak indir', { sinif: 'kucuk', simge: 'indir', tikla: function () { indir(n); } }),
           ui.dugme('Sil', { tur: 'sade', sinif: 'kucuk', simge: 'cop', tikla: function () { p.kapat(); sil(n); } }))),
       eylemler: [{ ad: 'Kapat' }, { ad: 'Düzelt', tur: 'ana', tikla: function () { setTimeout(function () { notPencere(n); }, 60); } }]
     });
@@ -148,7 +148,7 @@
       }
     }
     listeCiz();
-    kap.appendChild(el('div', { class: 'sira ara' }, gizlilik, ui.dugme('Hepsini metin dosyası indir', { sinif: 'kucuk', simge: 'indir', tikla: function () { hepsiniIndir(L); } })));
+    kap.appendChild(el('div', { class: 'sira ara' }, gizlilik, ui.dugme('Hepsini metin dosyası olarak indir', { sinif: 'kucuk', simge: 'indir', tikla: function () { hepsiniIndir(L); } })));
   }
 
   CM.ekran.kaydet({ kod: 'notlar', ad: 'Notlar', simge: 'not', sira: 100, grup: 'daha', ciz: ciz });

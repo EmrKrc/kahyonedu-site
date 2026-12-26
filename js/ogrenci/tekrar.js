@@ -230,7 +230,7 @@
       govde.appendChild(el('p', { class: 'ikincil' }, 'Dürüstçe seç. “Hatırlamadım” dersen konu yakında yeniden gelir; sorun değil.'));
       govde.appendChild(el('div', { class: 'tk-hatirla-sec' },
         ui.dugme('Kolaydı', { tur: 'ikinci', tikla: bitir(function (i) { takip.tekrarDerece(i, 4); }) }),
-        ui.dugme('İyi hatırladım', { tur: 'ana', simge: 'tik', tikla: bitir(takip.tekrarIyi) }),
+        ui.dugme('İyi hatırladım', { tur: 'ikinci', tikla: bitir(takip.tekrarIyi) }),
         ui.dugme('Kısmen hatırladım', { tur: 'ikinci', tikla: bitir(takip.tekrarAyni) }),
         ui.dugme('Hatırlamadım', { tur: 'ikinci', tikla: bitir(takip.tekrarZor) }),
         ui.dugme('Tahminle buldum', { tur: 'sade', tikla: bitir(takip.tekrarTahmin) })));
@@ -296,7 +296,7 @@
       el('div', { class: 'tk-derece', role: 'group', 'aria-label': x.ad + ': nasıl geçti?' },
         ui.dugme('Unuttum', { tur: 'ikinci', etiket: x.ad + ': unuttum', tikla: function () { takip.tekrarDerece(x.id, 1); } }),
         ui.dugme('Zor', { tur: 'ikinci', etiket: x.ad + ': zor hatırladım', tikla: function () { takip.tekrarDerece(x.id, 2); } }),
-        ui.dugme('İyi', { tur: 'ikinci', simge: 'tik', etiket: x.ad + ': iyi hatırladım', tikla: function () { takip.tekrarDerece(x.id, 3); } }),
+        ui.dugme('İyi', { tur: 'ikinci', etiket: x.ad + ': iyi hatırladım', tikla: function () { takip.tekrarDerece(x.id, 3); } }),
         ui.dugme('Kolay', { tur: 'ikinci', etiket: x.ad + ': kolaydı', tikla: function () { takip.tekrarDerece(x.id, 4); } })),
       ui.dugme('Tahminle buldum', { tur: 'sade', etiket: x.ad + ': tahminle buldum, öğrenilmiş sayılmasın', tikla: function () { takip.tekrarTahmin(x.id); } }),
       ui.dugme('Kısa test sonucu gir', { tur: 'sade', simge: 'test', etiket: x.ad + ': kısa test sonucu gir', tikla: function () { testPencere(x); } }),

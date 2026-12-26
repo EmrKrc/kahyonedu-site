@@ -108,7 +108,7 @@
     return el('a', { class: 'pano-hak', href: 'mailto:' + HAK_ADRES + '?subject=' + konu + '&body=' + govde }, 'Hak ihlali bildir');
   }
   function kuralListesi() {
-    return el('ul', el('li', 'Kişisel bilgi, telefon numarası ve bağlantı paylaşma.'), el('li', 'Küfür, hakaret, tehdit, taciz, nefret sözü ve cinsel içerik yok.'), el('li', 'Kopya ve soru satışı yok.'), el('li', 'Gönderiler kontrol edilebilir; kurallara uymayanlar kaldırılır, yazan cihaz bir süre yazamayabilir.'));
+    return el('ul', el('li', 'Kişisel bilgi, telefon numarası ve bağlantı yazma.'), el('li', 'Küfür, hakaret, tehdit, taciz, nefret sözü ve cinsel içerik yazma.'), el('li', 'Kopya ya da soru satışı yapma.'), el('li', 'Seni rahatsız eden yazıyı şikâyet edebilir, yazanı engelleyebilirsin.'), el('li', 'Gönderiler kontrol edilebilir; kurallara uymayanlar kaldırılır, yazan cihaz bir süre yazamayabilir.'));
   }
   /* Her zaman duran satır: kural bir cümleyi kaçırsa da yardım yolu ekrandadır. */
   function zorSatir() {
@@ -677,17 +677,19 @@
     var kutu = el('input', { type: 'checkbox', class: 'vd-kutu' }), kural = el('input', { type: 'checkbox', class: 'vd-kutu' });
     kutu.checked = yasOnayli();      // yaşını daha önce onaylayan yalnız kuralları kabul eder
     var devam = ui.dugme('Devam et', { tur: 'ana', tikla: function () { if (!kutu.checked || !kural.checked) return; lsYaz(YAS_AD, String(sunucuYas)); lsYaz(KURAL_AD, '1'); CM.ekran.yenile(); } });
-    function bak() { devam.disabled = !(kutu.checked && kural.checked); }
+    var ipucu = el('p', { class: 'ikincil' }, 'Devam etmek için iki kutuyu da işaretle.');
+    function bak() { devam.disabled = !(kutu.checked && kural.checked); ipucu.hidden = !devam.disabled; }
     bak(); kutu.addEventListener('change', bak); kural.addEventListener('change', bak);
     kap.appendChild(el('section', { class: 'kart pano-kapi', 'aria-label': 'Soru panosuna giriş' },
       el('h2', { class: 'pano-d-baslik' }, 'Soru panosu'),
-      el('p', 'Başka adayların sorduğu soruları okuyabilir, soru sorabilir ve yanıt yazabilirsin. Adın görünmez; herkes “Bir öğrenci” olarak görünür.'),
+      el('p', 'Başka öğrencilerin sorularını okuyabilir, soru sorabilir ve yanıt yazabilirsin. Adın görünmez; herkes “Bir öğrenci” olarak görünür.'),
+      el('p', el('b', 'Pano ' + sunucuYas + ' yaş üstü içindir; ' + sunucuYas + ' yaşından küçükler giremez.')),
       el('div', { class: 'pano-kural' }, el('p', { class: 'pano-kural-baslik' }, 'Kurallar'), kuralListesi(),
         el('label', { class: 'vd-onay' }, kutu, el('span', sunucuYas + ' yaşından büyüğüm')),
         el('label', { class: 'vd-onay' }, kural, el('span', 'Kuralları okudum, uyacağım')),
         el('p', { class: 'ikincil' }, el('a', { href: (CM.KOK || '') + 'kullanim/' }, 'Kullanım koşulları'))),
       el('p', { class: 'ikincil' }, 'Bu işaretler bu cihazda durur; yazarken yaş onayın da gider.'),
-      el('div', { class: 'dugmeler' }, devam),
+      ipucu, el('div', { class: 'dugmeler' }, devam),
       el('p', { class: 'ikincil' }, 'Bir gönderi hakkını ihlal ediyorsa: ', hakBaglanti())));
   }
 

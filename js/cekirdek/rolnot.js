@@ -339,7 +339,7 @@
       });
     }
     function tarihForm() {
-      var F0 = hal.tAcik, t = ui.girdi({ tur: 'date', deger: F0.t || '', min: '2020-01-01', max: '2099-12-31' }), a = ui.girdi({ en: S.baslik, deger: F0.ad || '', yer: 'Örnek: ' + ORNEKLER[0], 'data-kn': 'tarih-ad' }), hata = el('p', { class: 'uyari-satir', role: 'alert' });
+      var F0 = hal.tAcik, t = ui.girdi({ tur: 'date', deger: F0.t || '', min: '2020-01-01', max: '2099-12-31' }), a = ui.girdi({ en: S.baslik, deger: F0.ad || '', yer: 'ör. ' + ORNEKLER[0], 'data-kn': 'tarih-ad' }), hata = el('p', { class: 'uyari-satir', role: 'alert' });
       t.addEventListener('input', function () { F0.t = t.value; }); a.addEventListener('input', function () { F0.ad = a.value; });
       function kaydet() {
         var ad = F.kirp(a.value, S.baslik), g = t.value;

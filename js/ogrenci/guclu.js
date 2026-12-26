@@ -217,8 +217,8 @@
       ? 'Paylaş ekranında güçlü yanların ve ilgi alanların kapalı başlar; istersen açarsın. Okul rehber öğretmeninle konuşurken haftalık karneni yazdırıp yanında götürebilirsin.'
       : 'İstersen velinle ya da öğretmeninle paylaşabilirsin. Paylaş ekranında bu bölümleri açık ya da kapalı bırakırsın; varsayılan olarak açıktır. Okul rehber öğretmeninle konuşurken haftalık karneni yazdırıp yanında götürebilirsin.') + ' Özet, senin hazırladığın bağlantıyla gider; bizim sunucumuza gitmez. Çalışma notların özete girmez; “Takıldım” notu, destek notu ve Pazar cevapları yalnız sen açarsan gider.', { ad: 'Ayrıntı' }));
     k.appendChild(el('div', { class: 'dugmeler' },
-      ui.dugme('Velime paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'veli'); } }),
-      ui.dugme('Öğretmenime paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'ogretmen'); } })));
+      ui.dugme('Velimle paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'veli'); } }),
+      ui.dugme('Öğretmenimle paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', 'ogretmen'); } })));
     return k;
   }
 

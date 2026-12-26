@@ -96,7 +96,8 @@
       if (d.toplam.fark != null && d.toplam.fark > 0 && d.kalanGun != null) {
         if (d.haftalikArtis != null) genel.appendChild(el('span', 'Sınava ' + d.kalanGun + '\u00a0gün (yaklaşık ' + Math.round(d.kalanGun / 7) + '\u00a0hafta) var. Hedefinle şu anki ortalaman arasındaki ' + sy(d.toplam.fark) + '\u00a0net, haftada yaklaşık ', el('b', sy(d.haftalikArtis) + '\u00a0net'), ' eder. Bu yalnız bir bölme işlemidir; ilerleme düz bir çizgi izlemez.'));
         else genel.appendChild(el('span', 'Sınava ' + d.kalanGun + '\u00a0gün var. Bu kadar yakınken yeni hedef koymak yerine bildiklerini korumak daha çok işe yarar.'));
-      } else if (d.toplam.hedef != null && d.toplam.simdi != null) genel.appendChild(el('span', 'Son denemelerinin ortalaması toplamda hedefinde ya da üstünde.'));
+      } else if (d.toplam.fark != null && d.toplam.fark > 0) genel.appendChild(el('span', 'Hedefine ' + sy(d.toplam.fark) + '\u00a0net var. Sınav tarihi belli olunca haftada ne kadar artış gerektiği burada görünür.'));
+      else if (d.toplam.hedef != null && d.toplam.simdi != null) genel.appendChild(el('span', 'Son denemelerinin ortalaması toplamda hedefinde ya da üstünde.'));
       else if (d.toplam.hedef != null && d.kalanGun == null) genel.appendChild(el('span', { class: 'ikincil' }, 'Sınav tarihi belli olunca haftalık artış bilgisi burada görünür.'));
     }
     a.oturumlar.forEach(function (o) {
@@ -135,8 +136,11 @@
       CM.ekran.var('deneme') ? ui.dugme('Deneme gir', { tur: 'ikinci', simge: 'arti', tikla: function () { CM.ekran.git('deneme', 'yeni'); } }) : null,
       Object.keys(profil().hedefNet || {}).length ? ui.dugme('Hedefleri temizle', { tur: 'sade', tikla: function () {
         var yedek = JSON.parse(JSON.stringify(profil().hedefNet || {}));
-        V.degistir('profil', function (p) { p.hedefNet = {}; }, {}).then(function () {
-          ui.bildir('Hedef netler temizlendi.', { geriAl: function () { V.degistir('profil', function (p) { p.hedefNet = yedek; }, {}).then(yenile); } }); yenile();
+        ui.onayla({ baslik: 'Hedefler temizlensin mi?', metin: 'Yazdığın bütün hedef netler silinir. Deneme kayıtların yerinde kalır.', evet: 'Temizle', hayir: 'Vazgeç', tehlike: true }).then(function (e) {
+          if (!e) return;
+          V.degistir('profil', function (p) { p.hedefNet = {}; }, {}).then(function () {
+            ui.bildir('Hedef netler temizlendi.', { geriAl: function () { V.degistir('profil', function (p) { p.hedefNet = yedek; }, {}).then(yenile); } }); yenile();
+          });
         });
       } }) : null));
     ozetYaz();

@@ -2,7 +2,7 @@
    Saklama: AYRI IndexedDB (V.dosyaDbAd() → 'cm2_dosyalar', başka profilde 'cm2_dosyalar_<profil>'; 'kahyon-cm' ve 'kahyon-cm-foto' sürümüne ve şemasına dokunulmaz). İki depo: 'meta' (küçük kayıt) · 'blob' (dosyanın kendisi, Blob; data: metnine ÇEVRİLMEZ).
    Bir dosya meta + blob tek işlemle yazılır; yer yetmezse işlem iptal olur, yarım dosya kalmaz.
    YALNIZ BU CİHAZ: eşitlemeye, yedek dosyasına, paylaşıma, veliye, öğretmene ve sunucuya hiç gitmez. Çanta kaydında (destek.canta, eşitlenir) yalnız rastgele kimlik ve genel "Dosya" adı durur; dosya adı ve içeriği orada YOKTUR.
-   "Tüm verimi sil" ve profil silme bu veritabanını da siler (veri.js). Sınır: dosya başına 300 MB; toplam = boş yerin yarısı, en çok 1 GB. PDF yok: masada kendi PDF'ini gösteren bir görüntüleyici bulunmadığı için bu sürümde yalnız ses ve video.
+   "Tüm verimi sil" ve profil silme bu veritabanını da siler (veri.js). Sınır: dosya başına 300 MB; toplam = boş yerin yarısı, en çok 1 GB. PDF yok: masada kendi PDF'sini gösteren bir görüntüleyici bulunmadığı için bu sürümde yalnız ses ve video.
    Oynatma: <audio>/<video controls playsinline> + blob: adresi (CSP: yalnız masanın kendi sayfasında media-src 'self' blob:); kapanınca revokeObjectURL. Kaldığın yer saklanır. */
 (function () {
   'use strict';
@@ -273,7 +273,7 @@
         D.sinir().then(function (x) { sinirYazi.textContent = 'Kullanılan ' + mbYaz(x.kullanilan) + ' · en çok ' + mbYaz(x.toplam) + ' (tek dosya en çok 300 MB).'; });
       }, function () {
         ui.bosalt(liste);
-        liste.appendChild(el('li', { class: 'ikincil' }, CM.ornekKip ? 'Örnek masada dosya eklenmez.' : 'Bu tarayıcı dosya saklamaya izin vermiyor.'));
+        liste.appendChild(el('li', { class: 'ikincil' }, CM.ornekKip ? 'Kendi masanda ses ve video eklersin.' : 'Bu tarayıcı dosya saklamaya izin vermiyor.'));
       });
     }
     girdi.addEventListener('change', function () {

@@ -46,7 +46,7 @@
     setTimeout(function () { try { g.focus(); } catch (e) { /* yok say */ } }, 60);
   }
   function devamPenceresi() {
-    var bugun = T.bugun(), g = ui.girdi({ en: 140, deger: veri().devam[bugun] || '', yer: 'Örnek: 12. sorudan devam' });
+    var bugun = T.bugun(), g = ui.girdi({ en: 140, deger: veri().devam[bugun] || '', yer: 'ör. 12. sorudan devam' });
     ui.pencere({ baslik: 'Yarın nereden devam edeceksin?', icerik: [
       el('p', 'Bugünü bitirirken tek satır yaz. Yarın Bugün ekranının başında bu not seni karşılar; başlamak kolaylaşır.'),
       ui.alan('Yarın devam noktan', g)],

@@ -135,7 +135,7 @@
     var g = gunKaydi(iso), din = S.dinlenmeMi(iso), p;
     var liste = el('div', { class: 'liste' }, (g.oturumlar || []).map(function (o, i) {
       return ui.satir({
-        baslik: dersAd(o.ders), alt: (o.saat ? o.saat + ' · ' : '') + (o.kaynak === 'sayac' ? 'sayaçla' : 'elle eklendi'), sag: T.dkYaz(o.dk),
+        baslik: dersAd(o.ders), alt: (o.saat ? T.saatYaz(o.saat) + ' · ' : '') + (o.kaynak === 'sayac' ? 'sayaçla' : 'elle eklendi'), sag: T.dkYaz(o.dk),
         etiket: dersAd(o.ders) + ', ' + T.dkYaz(o.dk) + ': düzelt',
         tikla: function () { p.kapat(); surePencere({ iso: iso, indeks: i }); }
       });
@@ -416,7 +416,7 @@
       kart.classList.remove('b-sayac'); kart.classList.add('b-sayac-yok', 'sakin');
       kart.appendChild(el('span', { class: 'etiket sakin' }, ad));
       kart.appendChild(el('p', st.not || 'Sınav tarihi henüz açıklanmadı; açıklanınca eklenecek.'));
-      kart.appendChild(el('div', ui.dugme('Tarihi kendin gir', { tur: 'ikinci', tikla: function () { CM.ekran.git('ayarlar', 'profil'); } })));
+      kart.appendChild(el('div', ui.dugme('Tarihi kendin gir', { tur: 'ikinci', tikla: function () { CM.sinavTarihiAc(); } })));
     }
     if (!st.elle && prog.kaynaklar && prog.kaynaklar.takvim) {
       kart.appendChild(el('p', { class: 'tam-satir ikincil' }, st.tarih ? 'Tarih değişebilir; ' : 'Yeni tarih için ',
@@ -437,6 +437,7 @@
     var testler = (V.al('testler', []) || []).filter(function (t) { return t && String(t.tarih).slice(0, 10) === bugun; });
     var durum;
     if (din && !dk) durum = el('p', el('b', 'Bugün dinlenme günü.'), ' Hedef yok.');
+    else if (din) durum = el('p', el('b', 'Bugün dinlenme günü.'), ' Hedef yok; ' + T.dkYaz(dk) + ' çalıştın.');
     else if (dk >= hedef) durum = el('p', el('b', 'Bugünkü hedef tamam.'), ' ' + T.dkYaz(dk) + ' çalıştın.');
     else if (!dk) durum = el('p', el('b', 'Hedefin ' + T.dkYaz(hedef) + '.'), ' İlk süreni eklediğinde halka dolmaya başlar.');
     else durum = el('p', el('b', T.dkYaz(hedef - dk) + ' kaldı.'), ' Şimdiye kadar ' + T.dkYaz(dk) + '.');
@@ -448,14 +449,14 @@
       ui.baslik('hedef', 'Bugünkü hedefin'),
       el('div', { class: 'b-hedef-govde' },
         ui.halka({
-          oran: din && !dk ? 0 : dk / hedef, buyuk: din && !dk ? '—' : String(dk), kucuk: din && !dk ? 'dinlenme' : '/ ' + hedef + '\u00a0dk', tur: din && !dk ? 'dinlenme' : null,
-          etiket: din && !dk ? 'Bugün dinlenme günü' : 'Bugün ' + dk + '\u00a0dakika çalıştın; hedefin ' + hedef + '\u00a0dakika'
+          oran: din ? 0 : dk / hedef, buyuk: din && !dk ? '—' : String(dk), kucuk: din ? (dk ? 'dk' : 'dinlenme') : '/ ' + hedef + '\u00a0dk', tur: din ? 'dinlenme' : null,
+          etiket: din ? 'Bugün dinlenme günü' + (dk ? '; ' + dk + '\u00a0dakika çalıştın' : '') : 'Bugün ' + dk + '\u00a0dakika çalıştın; hedefin ' + hedef + '\u00a0dakika'
         }),
         el('div', { class: 'b-hedef-sag' },
           durum,
           testler.length ? el('p', { class: 'ikincil' }, 'Bugün ' + testler.length + '\u00a0test kaydı · toplam net ' + ui.sayi(netTop, 2)) : null,
           denemeSoru ? el('p', { class: 'ikincil' }, 'Bugün denemede ' + denemeSoru + '\u00a0soru çözdün; günlük soru sayına eklendi.') : null,
-          hedef !== asilHedef ? el('p', { class: 'ikincil' }, (CM.destek.ozelHedef(bugun) ? 'Bugünlük hedefin ' : tur === 'yogun' ? 'Bugün yoğun gün: hedefin bugünlük ' : 'Bugün rahat gün: hedefin bugünlük ') + T.dkYaz(hedef) + '. ',
+          hedef !== asilHedef && !din ? el('p', { class: 'ikincil' }, (CM.destek.ozelHedef(bugun) ? 'Bugünlük hedefin ' : tur === 'yogun' ? 'Bugün yoğun gün: hedefin bugünlük ' : 'Bugün rahat gün: hedefin bugünlük ') + T.dkYaz(hedef) + '. ',
             el('button', { type: 'button', class: 'dugme sade kucuk', onclick: function () { CM.destek.gunTuruKoy('normal').then(function () { yenile(); }); } }, 'Geri al')) : null,
           el('div', el('button', { type: 'button', class: 'dugme ana', 'data-sure-ekle': '', onclick: function () { surePencere({}); } }, ui.simge('arti', { boyut: 20 }), 'Süremi ekle')))),
       fren, gece,
@@ -463,7 +464,7 @@
         el('h3', 'Bugünkü çalışmaların'),
         el('div', { class: 'liste' }, g.oturumlar.map(function (o, i) {
           return ui.satir({
-            baslik: dersAd(o.ders), alt: (o.saat ? o.saat + ' · ' : '') + (o.kaynak === 'sayac' ? 'sayaçla' : 'elle eklendi'), sag: T.dkYaz(o.dk),
+            baslik: dersAd(o.ders), alt: (o.saat ? T.saatYaz(o.saat) + ' · ' : '') + (o.kaynak === 'sayac' ? 'sayaçla' : 'elle eklendi'), sag: T.dkYaz(o.dk),
             etiket: dersAd(o.ders) + ', ' + T.dkYaz(o.dk) + ': düzelt ya da sil',
             tikla: function () { surePencere({ iso: bugun, indeks: i }); }
           });

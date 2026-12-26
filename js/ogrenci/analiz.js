@@ -248,7 +248,7 @@
     }
     var s1 = dolu[dolu.length - 1], s0 = dolu[dolu.length - 2];
     kart.appendChild(ui.cizgiGrafik({
-      baslik: 'Haftalık başarı (%)', birim: '%', enAz: 0, veri: veri,
+      baslik: 'Haftalık başarı (%)', birim: '%', enAz: 0, duz: true, veri: veri,
       ozet: 'Kayıtlı son hafta ' + yuz(s1.deger / 100) + ' (' + s1.n + '\u00a0soru), ondan önceki ' + yuz(s0.deger / 100) + ' (' + s0.n + '\u00a0soru). Yalnız kendi haftalarınla kıyas; 10 sorudan az kayıtlı haftalar çizilmez.'
     }));
     return kart;

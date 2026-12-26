@@ -85,7 +85,7 @@
         'Daha › Odak modu: tam ekran bir sayaç ve mola. Çalışma süresini (25, 45, 60 ya da 90 dakika) ve molayı seçersin; istersen konuyu da seçersin. Tarayıcı destekliyorsa ekran açık kalır; desteklemiyorsa ekranda bunu yazar.',
         'Çalışma bitince aynı ekranda bir kutu çıkar (mola seçtiysen mola ekranının içinde): kaç soru çözdüğünü yazarsın, konu seçtiysen “yarın tekrara gelsin” satırını ve yarının ilk işi için sıradaki konuyu görürsün (“Değiştir” ile kendin yazarsın); konu seçmediysen “Yarının ilk işini yaz”a basıp yazabilirsin. Mola bitse de yazdıkların kutuda durur; “Atla” ile hiçbirini yazmadan geçersin.',
         'Odak modu bildirim göndermez ve telefonunun “rahatsız etme” modunu açamaz; onu sen açarsın.',
-        'Deneme kipinde mola ve duraklatma yoktur; sınavın gerçek süresi işler. Biten süre, sen istersen o günün çalışma süresine eklenir.'
+        'Deneme çözerken mola ve duraklatma yoktur; sınavın gerçek süresi işler. Biten süre, sen istersen o günün çalışma süresine eklenir.'
       ] },
       { ad: 'Odam', m: [
         'Daha › Odam: kendi çalışma odan. Her eşya bir ekrana açılır ve kendi kaydını gösterir (lamba odak modu, kitaplık konular, kutu yanlışlar). “Odayı düzenle” ile manzarayı, masayı, bitkiyi, oda arkadaşını seçersin; hepsi baştan açık.'
@@ -126,7 +126,7 @@
         'Ayarlar’daki her kartın başlığına dokununca kart açılır, yeniden dokununca kapanır; kapalıyken kısa bir özeti görünür. “Hepsini aç” ve “Hepsini kapat” en üsttedir. Test kayıtların gibi uzun kartlar da böyle kapanır. Seçimin yalnız bu cihazda hatırlanır.'
       ] },
       { ad: 'Okuma kolaylığı ve ağ durumu', m: [
-        'Ayarlar › Okuma kolaylığı: daha geniş harf aralığı, daha geniş satır aralığı, yüksek karşıtlık ve büyük yazı. Bağlı cihazların varsa seçimlerin onlarda da aynı olur.',
+        'Ayarlar › Okuma kolaylığı: daha geniş harf aralığı, daha geniş satır aralığı, yüksek kontrast ve büyük yazı. Bağlı cihazların varsa seçimlerin onlarda da aynı olur.',
         'Ayarlar › “Masa neye bağlanıyor?” (ve Gizlilik sayfası): masanın yaptığı ağ okumalarının listesi ve o sayfa açıldığından beri tarayıcının kaydettiği isteklerin hangi adrese gittiği.'
       ] },
       { ad: 'Güçlü yanlarım ve Kendini tanı', m: [

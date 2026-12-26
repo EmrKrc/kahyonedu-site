@@ -220,7 +220,7 @@
     function yarinCiz(odakla) {
       ui.bosalt(yarinKap);
       if (t.duzen) {
-        var g = ui.girdi({ en: 140, deger: t.yarin || '', yer: 'Örnek: 12. sorudan devam', 'data-bt': 'yarin' });
+        var g = ui.girdi({ en: 140, deger: t.yarin || '', yer: 'ör. 12. sorudan devam', 'data-bt': 'yarin' });
         g.addEventListener('input', function () { t.yarin = g.value; });
         yarinKap.appendChild(ui.alan('Yarının ilk işi', g));
         if (odakla) { try { g.focus(); } catch (e) { /* yok say */ } }
@@ -459,7 +459,7 @@
       el('div', { class: 'yigin genis' }, ui.kart(ui.baslik('lamba', 'Nasıl çalışır'), el('ul', { class: 'madde-liste' },
         el('li', ui.simge('tik', { boyut: 20 }), el('span', el('b', 'Süre kendiliğinden yazılır. '), 'Bitince günlük kaydına eklenir; kaç soru çözdüğünü aynı ekranda yazabilirsin.')),
         el('li', ui.simge('kilit', { boyut: 20 }), el('span', el('b', 'Telefonu kilitlesen de sayar. '), 'Sayaç saatle ölçülür.')),
-        el('li', ui.simge('test', { boyut: 20 }), el('span', el('b', 'Deneme kipi gerçek süredir. '), 'Mola ve duraklatma yok.')),
+        el('li', ui.simge('test', { boyut: 20 }), el('span', el('b', 'Denemede süre gerçektir. '), 'Mola ve duraklatma yok.')),
         el('li', ui.simge('telefon', { boyut: 20 }), el('span', el('b', 'Telefonu uzağa koy. '), 'Küçük bir bildirim bile dikkati dağıtır.'))))))));
   }
 

@@ -1,6 +1,6 @@
-/* Kahyon Çalışma Masası · PDF'in ilk sayfasını resme çevirir (13.12).
+/* Kahyon Çalışma Masası · PDF'nin ilk sayfasını resme çevirir (13.12).
    Okuyucu: Mozilla pdf.js 6.5.438 (Apache-2.0, js/disari/pdfjs/, npm imzası doğrulandı). Masayla birlikte İNMEZ:
-   yalnız bir PDF'i resme çevirmek gerekince (büyük PDF'i diğer cihaza taşırken, 4 MB üstü PDF seçilince) yüklenir.
+   yalnız bir PDF'yi resme çevirmek gerekince (büyük PDF'yi diğer cihaza taşırken, 4 MB üstü PDF seçilince) yüklenir.
    Dosya cihazdan çıkmaz; çeviri cihazın içinde, ayrı bir iş parçacığında yapılır. */
 (function () {
   'use strict';

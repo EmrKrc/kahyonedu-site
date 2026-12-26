@@ -123,10 +123,10 @@
   /* Ders sonu: üç satır (ne işlendi · ödev ve teslim günü · bir sonraki derse kadar) */
   D.dersSonuPencere = function (o) {
     var x = o.ders, var_ = notlar().filter(function (n) { return n.dersId === x.id && n.tarih === o.tarih; })[0];
-    var islendi = ui.metinAlani({ deger: var_ ? var_.islendi : '', satir: 2, en: 200, yer: 'Örnek: Türev tanımı, 3 örnek soru' });
-    var odev = ui.metinAlani({ deger: var_ ? var_.odev : '', satir: 2, en: 200, yer: 'Örnek: Kitap sayfa 45, 1–10. sorular (yoksa boş bırak)' });
+    var islendi = ui.metinAlani({ deger: var_ ? var_.islendi : '', satir: 2, en: 200, yer: 'ör. Türev tanımı, 3 örnek soru' });
+    var odev = ui.metinAlani({ deger: var_ ? var_.odev : '', satir: 2, en: 200, yer: 'ör. Kitap sayfa 45, 1–10. sorular (yoksa boş bırak)' });
     var teslim = ui.girdi({ tur: 'date', deger: var_ && var_.teslim ? var_.teslim : sonrakiDers(x, o.tarih), min: o.tarih });
-    var sonraki = ui.metinAlani({ deger: var_ ? var_.sonraki : '', satir: 2, en: 200, yer: 'Örnek: Ödevi bitir, yanlış defterindeki 2 soruyu yeniden çöz' });
+    var sonraki = ui.metinAlani({ deger: var_ ? var_.sonraki : '', satir: 2, en: 200, yer: 'ör. Ödevi bitir, yanlış defterindeki 2 soruyu yeniden çöz' });
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
     ui.pencere({
       baslik: 'Ders sonu · ' + gunYaz(o.tarih),
@@ -170,7 +170,7 @@
     var x = o.ders, tarih = ui.girdi({ tur: 'date', deger: o.tarih, min: T.bugun() }), saat = ui.girdi({ tur: 'time', deger: o.saat });
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
     ui.pencere({
-      baslik: 'Dersi ertele', icerik: [el('p', { class: 'ikincil' }, baslik(x) + ' · şimdiki: ' + gunYaz(o.tarih) + ', ' + o.saat), ui.alan('Yeni gün', tarih), ui.alan('Yeni saat', saat), hata],
+      baslik: 'Dersi ertele', icerik: [el('p', { class: 'ikincil' }, baslik(x) + ' · şimdiki: ' + gunYaz(o.tarih) + ', ' + T.saatYaz(o.saat)), ui.alan('Yeni gün', tarih), ui.alan('Yeni saat', saat), hata],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Ertele', tur: 'ana', tikla: function () {
         if (!T.gecerli(tarih.value) || tarih.value < T.bugun()) { hata.textContent = 'Bugün ya da sonraki bir gün seç.'; tarih.focus(); return false; }
         if (!saatOk(saat.value)) { hata.textContent = 'Saati SS:DD biçiminde seç.'; saat.focus(); return false; }
@@ -196,7 +196,7 @@
       L.forEach(function (s) { soruKap.appendChild(soruOge(s, sorulariCiz)); });
     }
     sorulariCiz();
-    var ozel = [el('p', { class: 'sira' }, ui.rozet(gunYaz(o.tarih), ''), el('b', o.saat + '–' + bitis(o.saat, o.sure)), el('span', { class: 'ikincil' }, sureYaz(o.sure))),
+    var ozel = [el('p', { class: 'sira' }, ui.rozet(gunYaz(o.tarih), ''), el('b', T.saatYaz(o.saat) + '–' + T.saatYaz(bitis(o.saat, o.sure))), el('span', { class: 'ikincil' }, sureYaz(o.sure))),
       x.hoca ? el('p', { class: 'ikincil' }, x.hoca) : null, o.tasindi ? el('p', { class: 'ikincil' }, 'Bu ders ertelendi.') : null,
       soruKap,
       el('div', { class: 'yigin sik' },
@@ -252,7 +252,7 @@
     } });
     ui.pencere({
       baslik: yeni ? 'Dışarıdan ders ekle' : 'Dersi düzelt', genis: true,
-      icerik: [ui.alan('Türü', tur), ui.alan('Ders', ders), ui.alan('Hoca ya da kurum (isteğe bağlı)', hoca, { ipucu: 'Senin cihazlarında kalır; veliye ya da öğretmene gitmez. Ücret, ödeme ve telefon yazılmaz.' }),
+      icerik: [ui.alan('Tür', tur), ui.alan('Ders', ders), ui.alan('Hoca ya da kurum (isteğe bağlı)', hoca, { ipucu: 'Senin cihazlarında kalır; veliye ya da öğretmene gitmez. Ücret, ödeme ve telefon yazılmaz.' }),
         ui.alan('Ne sıklıkla', tekrar), gunAlan, tarihAlan, ui.alan('Başlangıç saati', saat), ui.alan('Süre', sure), hata],
       eylemler: eylemler
     });
@@ -267,7 +267,7 @@
     if (L.length) kart.appendChild(el('div', { class: 'liste' }, L.map(function (o) {
       var n = acikSorular(o.ders.ders).length;
       return ui.satir({ simge: 'kisi', baslik: 'Bugün ' + (TUR_BUGUN[o.ders.tur] || 'dersin') + ' var' + (dersAd(o.ders.ders) ? ' · ' + dersAd(o.ders.ders) : '') + (n ? ' · ' + n + ' sorun hazır' : ''),
-        alt: o.saat + '–' + bitis(o.saat, o.sure) + (o.tasindi ? ' · ertelendi' : ''), etiket: baslik(o.ders) + ', bugün ' + o.saat + ': soruları gör, ders sonu notu yaz', tikla: function () { D.dersPencere(o); } });
+        alt: T.saatYaz(o.saat) + '–' + T.saatYaz(bitis(o.saat, o.sure)) + (o.tasindi ? ' · ertelendi' : ''), etiket: baslik(o.ders) + ', bugün ' + T.saatYaz(o.saat) + ': soruları gör, ders sonu notu yaz', tikla: function () { D.dersPencere(o); } });
     })));
     if (O.length) kart.appendChild(el('div', { class: 'liste' }, O.slice(0, 4).map(odevSatir)));
     return kart;
@@ -285,7 +285,7 @@
     if (!L.length && !O.length) return null;
     var kart = ui.kart(ui.baslik('kisi', 'Dışarıdan dersler ve ödevler'));
     if (L.length) kart.appendChild(el('div', { class: 'liste' }, L.slice(0, 12).map(function (o) {
-      return ui.satir({ simge: 'kisi', baslik: baslik(o.ders), alt: (o.tarih === bugun ? 'Bugün' : gunYaz(o.tarih)) + ' · ' + o.saat + '–' + bitis(o.saat, o.sure), tikla: function () { D.dersPencere(o); } });
+      return ui.satir({ simge: 'kisi', baslik: baslik(o.ders), alt: (o.tarih === bugun ? 'Bugün' : gunYaz(o.tarih)) + ' · ' + T.saatYaz(o.saat) + '–' + T.saatYaz(bitis(o.saat, o.sure)), tikla: function () { D.dersPencere(o); } });
     })));
     if (O.length) { kart.appendChild(el('h3', 'Ödevler')); kart.appendChild(el('div', { class: 'liste' }, O.slice(0, 8).map(odevSatir))); }
     return kart;
@@ -315,7 +315,7 @@
     } else {
       ust.appendChild(el('div', { class: 'liste' }, gorunen.map(function (x) {
         var alt = x.tekrar === 'tek' ? gunYaz(x.tarih) + ' · tek seferlik' : 'Her ' + T.GUN[x.gun].toLocaleLowerCase('tr');
-        return ui.satir({ simge: 'kisi', baslik: baslik(x), alt: alt + ' · ' + x.saat + '–' + bitis(x.saat, x.sure) + (x.hoca ? ' · ' + x.hoca : ''), etiket: baslik(x) + ', ' + alt + ': düzelt ya da sil', tikla: function () { dersPencere(x); } });
+        return ui.satir({ simge: 'kisi', baslik: baslik(x), alt: alt + ' · ' + T.saatYaz(x.saat) + '–' + T.saatYaz(bitis(x.saat, x.sure)) + (x.hoca ? ' · ' + x.hoca : ''), etiket: baslik(x) + ', ' + alt + ': düzelt ya da sil', tikla: function () { dersPencere(x); } });
       })));
       ust.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Ders ekle', { tur: 'ikinci', simge: 'arti', tikla: D.dersEkle })));
     }
@@ -324,7 +324,7 @@
 
     var yakin = D.olaylar(bugun, T.ekle(bugun, 13));
     if (yakin.length) kartlar.push(ui.kart(ui.baslik('takvim', 'Önümüzdeki 14 gün'), el('div', { class: 'liste' }, yakin.slice(0, 10).map(function (o) {
-      return ui.satir({ simge: 'takvim', baslik: baslik(o.ders), alt: (o.tarih === bugun ? 'Bugün' : gunYaz(o.tarih)) + ' · ' + o.saat + '–' + bitis(o.saat, o.sure) + (o.tasindi ? ' · ertelendi' : ''), etiket: baslik(o.ders) + ' ' + gunYaz(o.tarih) + ': soruları gör, not yaz, iptal ya da ertele', tikla: function () { D.dersPencere(o); } });
+      return ui.satir({ simge: 'takvim', baslik: baslik(o.ders), alt: (o.tarih === bugun ? 'Bugün' : gunYaz(o.tarih)) + ' · ' + T.saatYaz(o.saat) + '–' + T.saatYaz(bitis(o.saat, o.sure)) + (o.tasindi ? ' · ertelendi' : ''), etiket: baslik(o.ders) + ' ' + gunYaz(o.tarih) + ': soruları gör, not yaz, iptal ya da ertele', tikla: function () { D.dersPencere(o); } });
     })), ui.neden('Bir derse dokun: sorular, ders notu, iptal ve erteleme.', 'İptal ya da erteleyince o haftanın planı kendini düzeltir.')));
 
     var S0 = acikSorular(null);

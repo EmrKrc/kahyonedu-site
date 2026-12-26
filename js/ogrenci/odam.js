@@ -74,14 +74,14 @@
     if ((V.al('ayarlar', {}) || {}).odaBag === false) return null;
     if (hediyeVar()) return el('p', { class: 'b-odam' }, el('a', { href: '#/odam' }, ui.simge('oda', { boyut: 20 }), el('span', 'Odam')),
       el('button', { type: 'button', class: 'b-hediye', onclick: hediyeAc }, 'Günün hediyesi'),
-      el('button', { type: 'button', class: 'dugme sade kucuk', 'aria-label': 'Günün hediyesini bugün gösterme; paket odanda bekler', onclick: function () { V.ic('hediyeBak', ui.tarih.bugun()); CM.ekran.yenile(); } }, 'Sonra'));
+      el('button', { type: 'button', class: 'dugme sade simgeli', title: 'Bugün gösterme', 'aria-label': 'Günün hediyesini bugün gösterme; paket odanda bekler', onclick: function () { V.ic('hediyeBak', ui.tarih.bugun()); CM.ekran.yenile(); } }, ui.simge('carpi', { boyut: 18 })));
     return el('p', { class: 'b-odam' }, el('a', { href: '#/odam' }, ui.simge('oda', { boyut: 20 }), el('span', 'Odam')),
-      el('button', { type: 'button', class: 'dugme sade kucuk', 'aria-label': 'Odam bağlantısını gizle', onclick: function () {
+      el('button', { type: 'button', class: 'dugme sade simgeli', title: 'Bağlantıyı gizle', 'aria-label': 'Odam bağlantısını gizle', onclick: function () {
         V.degistir('ayarlar', function (a) { a.odaBag = false; }, {}).then(function () {
           CM.ekran.yenile();
           ui.bildir('Bağlantı kaldırıldı. Odam, Daha bölümünde.', { geriAl: function () { V.degistir('ayarlar', function (a) { delete a.odaBag; }, {}).then(CM.ekran.yenile); } });
         });
-      } }, 'Gizle'));
+      } }, ui.simge('carpi', { boyut: 18 })));
   };
 
   CM.ekran.kaydet({ kod: 'odam', ad: 'Odam', simge: 'oda', sira: 108, grup: 'daha', bolum: 'Ben', ciz: ciz });

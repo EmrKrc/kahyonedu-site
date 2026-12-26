@@ -59,7 +59,7 @@
         el('p', { class: 'ml-baslik' }, '60 saniye mola'),
         el('p', { class: 'ml-metin' }, 'Birini seç. İstediğin an çıkabilirsin.'),
         cipler, acik,
-        el('div', { class: 'dugmeler ml-dugme' }, basla, ui.dugme('Vazgeç', { tur: 'ikinci', tikla: function () { cik(false); } }))));
+        el('div', { class: 'dugmeler ml-dugme' }, ui.dugme('Vazgeç', { tur: 'ikinci', tikla: function () { cik(false); } }), basla)));
       odakla(basla);
     }
 

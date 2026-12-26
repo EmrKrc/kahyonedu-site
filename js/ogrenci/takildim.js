@@ -87,7 +87,7 @@
       bosalt();
       var ilk = !V.ic('arkadasIlkTakildim'), konu = takip.konuSecim ? takip.konuSecim(st.ders, st.konu) : null;
       var ders = takip.dersSecim({ secili: st.ders, bosAd: 'Ders seç', etiket: 'Ders', degisti: function (v) { st.ders = v; st.konu = ''; if (konu) konu.dersDegisti(v); } });
-      var yazi = ui.metinAlani({ deger: st.yazi, satir: 3, en: 200, yer: 'Örnek: Soruda iki değer verilmiş, birini yazabiliyorum.' });
+      var yazi = ui.metinAlani({ deger: st.yazi, satir: 3, en: 200, yer: 'ör. Soruda iki değer verilmiş, birini yazabiliyorum.' });
       var h = el('p', { class: 'uyari-satir', role: 'alert' }, hata || '');
       if (ilk) V.ic('arkadasIlkTakildim', 1);
       p.govde.appendChild(el('div', { class: 'ark-kap' },

@@ -134,7 +134,7 @@
     if (h > 0) dugme('Başlanmadı olarak işaretle', { tur: 'sade', tikla: yap(function () { takip.baslanmadiYap(konu.id); }) });
     if (CM.disders) {
       var hv = CM.disders.hocayaVarMi('konu', konu.id);
-      dugme(hv ? 'Sorulacaklardan çıkar' : 'Hocaya soracağım', { tur: 'sade', simge: 'kisi', tikla: yap(function () {
+      dugme(hv ? 'Hocaya sormayacağım' : 'Hocaya soracağım', { tur: 'sade', simge: 'kisi', tikla: yap(function () {
         CM.disders.hocayaIsaretle({ kaynak: 'konu', ref: konu.id, ders: ders, konu: konu.id, metin: konu.ad }).then(function (s) { ui.bildir(s === 'eklendi' ? 'Hocaya soracaklarına eklendi.' : 'Hocaya soracaklarından çıkarıldı.'); });
       }) });
     }

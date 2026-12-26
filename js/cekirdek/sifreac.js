@@ -15,7 +15,7 @@
   var el = ui.el, T = ui.tarih, S = CM.sifreAc = {}, GUN = 864e5;
 
   function dil(siz) { return function (sizli, senli) { return siz ? sizli : senli; }; }
-  function an(ms) { var d = new Date(ms); return T.trTarih(d, { gun: true }) + ', saat ' + T.saat(d); }
+  function an(ms) { var d = new Date(ms); return T.trTarih(d, { gun: true }) + ', saat ' + T.saat(d).replace(':', '.'); }
   function kalan(ms) {
     var dk = Math.max(1, Math.ceil(ms / 60000)), g = Math.floor(dk / 1440), s = Math.floor((dk % 1440) / 60);
     return g ? g + '\u00a0gün' + (s ? ' ' + s + '\u00a0saat' : '') : s ? s + '\u00a0saat' : dk + '\u00a0dakika';

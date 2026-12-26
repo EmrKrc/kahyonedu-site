@@ -36,6 +36,8 @@
       } }]
     });
   }
+  /* Bugün › "Tarihi kendin gir": pencere olduğu yerde açılır, ekran değişmez */
+  CM.sinavTarihiAc = function () { duzenle('Sınav tarihi', function (t) { return CM.ilkgun.tarihSecici(t); }); };
   function profilKart() {
     var p = profil(), prog = S.program(p.program), akt = prog ? S.aktif() : null, st = S.siradakiTarih();
     var sinavAlt = !S.hazir ? 'Sınav bilgileri yüklenemedi.' : prog ? [akt && akt.alan ? akt.alan.ad : null, akt && akt.branslar.length ? akt.branslar.map(function (b) { return b.ad; }).join(', ') : CM.ilkgun.alanAd(p), akt ? akt.dersler.length + '\u00a0ders' : null].filter(Boolean).join(' · ') : 'Henüz seçilmedi';
@@ -93,7 +95,7 @@
       el('p', { class: 'ikincil' }, 'Yazıyı okumayı kolaylaştıran seçenekler. İstediğin an kapatırsın; bağlı cihazların varsa onlarda da aynı olur.'),
       satir('Daha geniş harf aralığı', 'Harfler ve sözcükler arasındaki boşluk artar.', a.harfGenis === true, function (v) { ayarKoy('harfGenis', v); }),
       satir('Daha geniş satır aralığı', 'Satırlar arası boşluk artar.', a.satirGenis === true, function (v) { ayarKoy('satirGenis', v); }),
-      satir('Yüksek karşıtlık', 'Yazı ve zemin arasındaki fark artar (Görünüm › Tema › “Yüksek kontrast” ile aynıdır).', a.tema === 'kontrast', function (v) { ayarKoy('tema', v ? 'kontrast' : 'oto').then(function () { yenile(); }); }),
+      satir('Yüksek kontrast', 'Yazı ve zemin arasındaki fark artar. Görünüm › Tema bölümündeki seçimle aynıdır.', a.tema === 'kontrast', function (v) { ayarKoy('tema', v ? 'kontrast' : 'oto').then(function () { yenile(); }); }),
       satir('Büyük yazı', 'Bütün yazılar büyür (Görünüm › Yazı boyutu “Büyük” ile aynıdır).', a.yazi === 'buyuk', function (v) { ayarKoy('yazi', v ? 'buyuk' : 'normal').then(function () { yenile(); }); }));
   }
   /* ---------- ağ durumu: masa neye bağlanıyor? ---------- */
@@ -341,7 +343,7 @@
     var tik = function () { return ui.simge('tik', { boyut: 22 }); };
     var gun = sonGun ? T.gunFark(T.bugun(), sonGun) : null, taze = gun !== null && gun < 14;
     var s1 = saglikSatir('Son yedek', sonGun ? T.goreli(sonGun) : 'Henüz yok',
-      taze ? tik() : ui.dugme('Yedek al', { tur: 'ana', simge: 'indir', tikla: yedekAl }));
+      taze ? tik() : null);
     var k2 = el('div'), a2 = saglikSatir('Kalıcı koruma', 'Denetleniyor…', k2), alt2 = a2.querySelector('small');
     function koruma(v) {
       ui.bosalt(k2);
@@ -471,7 +473,7 @@
     return el('section', { class: 'kart', id: 'bolum-koru', 'aria-label': 'Masanı şifreyle koru' },
       ui.baslik('kilit', 'Masanı şifreyle koru'),
       el('p', '4 haneli bir şifre koyarsan masan her açılışta şifre ister; kayıtların olduğu gibi kalır.'),
-      el('div', { class: 'dugmeler' }, ui.dugme('Şifre koy', { tur: 'ana', simge: 'kilit', tikla: function () { CM.kisi.koru(); } })));
+      el('div', { class: 'dugmeler' }, ui.dugme('Şifre koy', { tur: 'ana', simge: 'kilit', tikla: function () { CM.kisi.koru({ not: '4 haneli bir şifre koy; masan her açılışta şifre ister, kayıtların olduğu gibi kalır.' }); } })));
   }
   function zorlanmaKart() {
     return el('section', { class: 'kart sakin', 'aria-label': 'Zorlandığında' },

@@ -180,7 +180,7 @@
       el('div', { class: 'tk-derece', role: 'group', 'aria-label': ad + ': yeniden çözme sonucu' },
         ui.dugme(em ? 'Yapamadım' : 'Yine yanlış', { tur: 'ikinci', etiket: ad + (em ? ': bu kez yapamadım' : ': yine yanlış yaptım'), tikla: function () { isle(y, 1); } }),
         ui.dugme('Zorlandım', { tur: 'ikinci', etiket: ad + ': zorlandım', tikla: function () { isle(y, 2); } }),
-        ui.dugme('Çözdüm', { tur: 'ikinci', simge: 'tik', etiket: ad + ': çözdüm', tikla: function () { isle(y, 3); } }),
+        ui.dugme('Çözdüm', { tur: 'ikinci', etiket: ad + ': çözdüm', tikla: function () { isle(y, 3); } }),
         ui.dugme('Kolaydı', { tur: 'ikinci', etiket: ad + ': kolaydı', tikla: function () { isle(y, 4); } })),
       ui.dugme('Tahminle buldum', { tur: 'sade', etiket: ad + ': tahminle buldum, öğrenilmiş sayılmasın', tikla: function () { isle(y, 'tahmin'); } }));
   }
@@ -188,7 +188,7 @@
   /* "Hocaya soracağım" (dışarıdan ders varsa ders gününde hazır bekler) */
   function hocayaDugme(y, ad) {
     var D = CM.disders, var_ = D.hocayaVarMi('yanlis', y.id);
-    return ui.dugme(var_ ? 'Sorulacaklardan çıkar' : 'Hocaya soracağım', { tur: 'sade', simge: 'kisi', etiket: ad + ': ' + (var_ ? 'hocaya soracaklarımdan çıkar' : 'hocaya soracaklarıma ekle'), tikla: function () {
+    return ui.dugme(var_ ? 'Hocaya sormayacağım' : 'Hocaya soracağım', { tur: 'sade', simge: 'kisi', etiket: ad + ': ' + (var_ ? 'hocaya sormayacağım, listeden çıkar' : 'hocaya soracağım, listeye ekle'), tikla: function () {
       D.hocayaIsaretle({ kaynak: 'yanlis', ref: y.id, ders: y.ders, konu: y.konu, metin: ad }).then(function (s) {
         ui.bildir(s === 'eklendi' ? 'Hocaya soracaklarına eklendi.' : 'Hocaya soracaklarından çıkarıldı.'); yenile();
       });
