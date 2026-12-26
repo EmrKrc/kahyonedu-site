@@ -125,7 +125,7 @@
       var isaretli = acik.haftalar.some(function (h) { return h.hb === bu; });
       return el('section', { class: 'kart ob-deneme' }, ui.baslik('hedef', 'Derste denediğim'), el('p', X.tirnakli(acik)),
         bitti ? el('div', { class: 'dugmeler' }, ui.dugme('İki hafta oldu: kararımı yazayım', { tur: 'ana', tikla: function () { B.git('denedigim'); } }))
-          : isaretli ? el('div', { class: 'dugmeler' }, ikincil('Bu haftanın işaretini koydunuz.'), ui.dugme('Aç', { tur: 'sade', etiket: 'Derste denediğim bölümünü aç', tikla: function () { B.git('denedigim'); } }))
+          : isaretli ? el('div', { class: 'dugmeler' }, el('span', { class: 'ikincil', 'data-dnm-odak': '', tabindex: '-1' }, 'Bu haftanın işaretini koydunuz.'), ui.dugme('Aç', { tur: 'sade', etiket: 'Derste denediğim bölümünü aç', tikla: function () { B.git('denedigim'); } }))
             : [el('p', { class: 'ikincil' }, 'Bu hafta denediniz mi?'), haftaDugmeleri(acik)]);
     }
     function haftamEk(hb) {

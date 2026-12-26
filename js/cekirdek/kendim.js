@@ -229,6 +229,9 @@
       if (sonGun !== T.bugun() && !yaziliyor()) { sonGun = T.bugun(); Z.yenile(); }
     }
     D.addEventListener('visibilitychange', function () { if (!D.hidden) gunBak(); });
+    function imza(x) { return x.tagName + '|' + String(x.getAttribute('aria-label') || x.textContent || '').replace(/\s+/g, ' ').trim(); }
+    function basilir(kok) { return [].filter.call(kok.querySelectorAll('button,a[href],summary'), function (x) { return !x.disabled; }); }
+    function ayniAd(kok, im) { return basilir(kok).filter(function (x) { return imza(x) === im; }); }
     Z = {
       bagla: function (sinif, ciz) {
         var r = { kok: el('div', { class: 'kn-kok ' + sinif }), z: Date.now(), gorundu: false, ciz: function () { ui.bosalt(r.kok); ciz(r.kok); } };
@@ -238,14 +241,20 @@
         return r.kok;
       },
       yenile: function (odak) {
-        var a = D.activeElement, iz = null, h = null; kokler = kokler.filter(canli);
-        if (!odak && a && a.getAttribute && kokler.some(function (r) { return r.kok.contains(a); })) iz = a.getAttribute('data-kn');
+        var a = D.activeElement, iz = null, h = null, ev = null, im = '', sira = -1, yer = -1, tur = '', kac = 0, L; kokler = kokler.filter(canli);
+        if (!odak && a && a.getAttribute && kokler.some(function (r) { if (r.kok.contains(a)) ev = r; return r.kok.contains(a); })) {
+          iz = a.getAttribute('data-kn');
+          if (!iz) { im = imza(a); sira = ayniAd(ev.kok, im).indexOf(a); L = basilir(ev.kok); yer = L.indexOf(a); kac = L.length; tur = a.className; }      // işaretsiz düğme (seçenek düğmeleri): adından ve sırasından bulunur
+        }
         kokler.forEach(function (r) { r.ciz(); });
         if (o.cizince) o.cizince();
-        if (odak || iz) {
-          kokler.forEach(function (r) { h = h || r.kok.querySelector(odak || '[data-kn="' + iz + '"]'); });
-          if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+        if (odak || iz) (ev ? [ev].concat(kokler) : kokler).forEach(function (r) { if (r.kok.isConnected) h = h || r.kok.querySelector(odak || '[data-kn="' + iz + '"]'); });      // ekrandan çıkıp hemen dönünce eski kart listede kalabilir: odak ona gitmez
+        else if (im) {
+          L = basilir(ev.kok); h = ayniAd(ev.kok, im)[Math.max(0, sira)] || null;
+          if (!h && L.length === kac && L[yer] && L[yer].className === tur) h = L[yer];      // basınca adı değişen düğme (sakla · saklamayı bırak)
+          if (!h) h = ev.kok.querySelector('[data-kn-bas],h2[tabindex],h3[tabindex]');          // düğme kalktıysa kartın başlığı
         }
+        if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
       },
       kokler: function () { kokler = kokler.filter(canli); return kokler; }
     };
