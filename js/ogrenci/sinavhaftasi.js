@@ -149,7 +149,7 @@
           return V.koy('kaygi', { metin: m.slice(0, 1500), tarih: T.bugun() }).then(function () { ui.bildir('Kaydedildi. Kimseyle paylaşılmaz.'); });
         } }),
         ui.dugme('Sil', { tur: 'sade', simge: 'cop', tikla: function () {
-          if (!V.al('kaygi', null) && !metin.value.trim()) return;
+          if (!V.al('kaygi', null) && !metin.value.trim()) { ui.bildir('Silinecek bir yazı yok.'); return; }
           ui.onayla({ baslik: 'Yazdıkların silinsin mi?', metin: 'Bu cihazdaki kaygı notun kalıcı olarak silinir.', evet: 'Sil', hayir: 'Vazgeç', tehlike: true }).then(function (e) {
             if (e) V.koy('kaygi', undefined).then(function () { metin.value = ''; ui.bildir('Silindi.'); });
           });
