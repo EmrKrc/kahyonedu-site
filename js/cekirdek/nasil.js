@@ -62,9 +62,9 @@
         'İstersen kaynaklı çalışma ipuçlarına bakarsın; hiçbir yöntem herkes için garanti değildir.'
       ] },
       { ad: 'Ders programım', m: [
-        'Daha › Ders programım: okulunun ya da dershanenin programının fotoğrafını çekersin ya da sınıf grubundaki fotoğrafı / PDF\'i seçersin. Bugün ekranındaki “Programı aç” ile tam ekran açılır.',
+        'Daha › Ders programım: okulunun ya da dershanenin programının fotoğrafını çekersin ya da sınıf grubundaki fotoğrafı / PDF’i seçersin. Bugün ekranındaki “Programı aç” ile tam ekran açılır.',
         'İstersen günlere kısaca yazarsın (örn. “Matematik, Fizik”); Bugün ekranı “Bugün okulda: …” der, akşam da yarının derslerini gösterir. El yazısını masa okumaya çalışmaz; yazdıklarını sen girersin.',
-        'Fotoğraf ya da PDF yalnız senin cihazlarında durur. Cihazların bağlıysa küçültülmüş kopyası kilitli taşınır, yedeğe de girer. Büyük PDF\'in (1 MB üstü) ilk sayfası resme çevrilip taşınır; tamamı eklediğin cihazda kalır.'
+        'Fotoğraf ya da PDF yalnız senin cihazlarında durur. Cihazların bağlıysa küçültülmüş kopyası kilitli taşınır, yedeğe de girer. Büyük PDF’in (1 MB üstü) ilk sayfası resme çevrilip taşınır; tamamı eklediğin cihazda kalır.'
       ] },
       { ad: 'Dışarıdan aldığım dersler', m: [
         'Daha › Dışarıdan dersler: özel ders, kurs ya da dershane, etüt, okulun destek kursu ve online canlı dersini yazarsın (haftalık ya da tek seferlik; gün, saat, süre). Ücret, ödeme ve hoca telefonu yazılmaz.',
@@ -483,7 +483,7 @@
         'Cihazların bağlıysa yedeğe gerek kalmaz: yeni cihazda “Sınava hazırlanıyorum”a, sonra “Başka cihazımdaki masamı getir”e basar, çıkan karekodu eski cihazınla okutursun. Soru fotoğraflarının küçültülmüş kopyası da gelir (yer sınırına sığanlar).'
       ] },
       { ad: 'İnternet yoksa çalışır mı?', m: [
-        'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. Masanın dosyaları sıkıştırılmış hâliyle toplam yaklaşık 1,8 MB tutar; tarayıcı bunları ilk açılışta, internetsiz açılış için cihaza kaydeder. Yeni bir sürüm yayımlanınca değişen dosyalar arka planda bir kez yeniden iner.',
+        'Bir kez açıldıktan sonra uygulama internetsiz de açılır; süre, test ve deneme kaydı yapılır. Masanın dosyaları sıkıştırılmış hâliyle toplam yaklaşık 2 MB tutar; tarayıcı bunları ilk açılışta, internetsiz açılış için cihaza kaydeder. Yeni bir sürüm yayımlanınca değişen dosyalar arka planda bir kez yeniden iner.',
         'Veri tasarrufu: video oynatıcısı ve kamu ilanlarının güncellenmesi varsayılan olarak yalnız Wi-Fi’da yapılır (Ayarlar › Veri tasarrufu). Tarayıcın bağlantı türünü söylemiyorsa: bilgisayarda sormayız, telefonda ve tablette bir kez sorarız ve “bir daha sorma” dersen hatırlarız (Ayarlar’dan değiştirirsin). Mobil veri görünüyorsa önce sana sorarız; kararı sen verirsin. Sınav, söz ve konu listeleri gibi küçük veri dosyaları ise mobil veride de arka planda güncellenebilir (birkaç yüz KB).',
         'İnternet gerektirenler: videolar, resmî sayfa bağlantıları, kamu ilanlarının güncellenmesi ve bağlantının karşı tarafa gönderilmesi.',
         'Karekod yan yana iki cihaz arasında okutulabilir; karşı cihazın sayfayı açabilmesi için internet gerekebilir.'
