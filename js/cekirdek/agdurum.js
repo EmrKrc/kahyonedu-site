@@ -15,7 +15,7 @@
     { ad: 'Günün sözü', dosya: 'veri/sozler.json', ne: 'Söz listesi okunur. Ekibin elle yazdığı günler varsa sunucumuzdan yılın takvimi iner; yaş grubun ya da veli veya öğretmen olduğun cihazında seçilir, gitmez.' },
     { ad: 'Alıştırma soruları ve ipuçları', dosya: 'veri/sorular.json, veri/ipuclari.json', ne: 'Sorular Bugün ya da soru ekranı açılınca, ipuçları soru ekranı açılınca okunur.' },
     { ad: 'Kamu ilanları', dosya: 'api.kahyonmasa.com.tr, veri/ilanlar.json', ne: 'İlan ekranı açılınca, KPSS’ye hazırlanıyorsan masa açıkken de arada bir (veri tasarrufu ayarına göre) güncel liste masanın sunucusundan okunur; ulaşılamazsa sitedeki dosya ve cihazdaki son kopya kullanılır. Senden bir şey gitmez.' },
-    { ad: 'Merkezi atama listesi', dosya: 'api.kahyonmasa.com.tr', ne: 'Merkezi atama ekranı açılınca, KPSS’ye hazırlanıyorsan masa açıkken de arada bir (veri tasarrufu ayarına göre) kadro listesi masanın sunucusundan okunur; senden bir şey gitmez. Son liste cihazında kalır.' },
+    { ad: 'Merkezî atama listesi', dosya: 'api.kahyonmasa.com.tr', ne: 'Merkezî atama ekranı açılınca, KPSS’ye hazırlanıyorsan masa açıkken de arada bir (veri tasarrufu ayarına göre) kadro listesi masanın sunucusundan okunur; senden bir şey gitmez. Son liste cihazında kalır.' },
     { ad: 'Soru panosu (yalnız ekranı açarsan)', dosya: 'api.kahyonmasa.com.tr', ne: 'Pano ekranı açılınca sorular masanın sunucusundan okunur. Yazarsan yazdığın başlık ve metin, seçtiğin konu, “18 yaşından büyüğüm” onayın ve bu cihazda üretilen rastgele bir kod gider; adın, profilin ve kayıtların gitmez. Şikâyet edersen ya da birini engellersen yalnız gönderinin kodu ve bu rastgele kod gider; engelin varsa pano açılınca gizlenecek yazıları sormak için, “Engellerimi kaldır” ya da “Tüm verimi sil” dersen sunucudaki engellerin silinsin diye aynı kod yeniden gider. Gönderiler başkalarına “Bir öğrenci” adıyla görünür.' },
     { ad: 'Telefona bildirim (yalnız açarsan)', dosya: 'api.kahyonmasa.com.tr', ne: 'Açarsan tarayıcının bildirim adresi, cihaz türü (Android, iPhone, diğer), bildirim kipi (anlık ya da günlük) ve sessiz saatlerin gider; öğrenim, puan, il, ad gitmez. Açıkken günde bir kez çalışıp çalışmadığına bakılır; adres değiştiyse yenisi gider. Kapatınca adres silinir.' },
     { ad: 'Yeni sürüm denetimi', dosya: 'js/cekirdek/surum.js', ne: 'Masa açılırken ve açık kaldığı sürede ara sıra yeni sürüm olup olmadığına bakar; yalnız bu dosya okunur. Şifreni 7 gün bekleyerek yenilersen günün tarihi de bu dosyanın yanıtından okunur; senden bir şey gitmez.' },
@@ -95,7 +95,7 @@
     });
     /* Görünür yalnız iki satır (başlık + canlı sayım cümlesi); istek listesi "Ayrıntıları göster" içindedir. */
     var ayrinti = document.createElement('details'); ayrinti.className = 'ag-ayrinti';
-    var ozet = metin('summary', 'Ayrıntıları göster'); ozet.style.cssText = 'cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600';
+    var ozet = metin('summary', 'Ayrıntıları göster');
     ayrinti.appendChild(ozet);
     ayrinti.appendChild(metin('p', 'Masanın kendi kodunun yaptığı bağlantılar (sayfa dosyalarının kendisi hariç). Sitenin dosyaları ' + benimHost() + ' adresinden okunur; karşısında ' + SAYAC + ' yazanlar masanın kendi sunucusuna gider. Kodda bulunanların tamamı:'));
     ayrinti.appendChild(liste);

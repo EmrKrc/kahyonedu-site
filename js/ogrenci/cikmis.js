@@ -122,7 +122,7 @@
     return el('section', { class: 'kart', 'aria-label': 'Resmî kaynaklar' },
       ui.baslik('bina', (p.kisaAd || p.ad) + ' · resmî kaynaklar'),
       el('div', { class: 'liste' }, satirlar),
-      ui.kutu('resmi', 'Çıkmış sorular resmî sayfada', null, { nedenAd: 'Neden burada değil?', neden: 'Çıkmış sorular ÖSYM/MEB’e aittir; burada yalnız ' + (p.kurum || 'sınavı yapan kurum') + ' sayfalarına yönlendiririz. Bağlantılar yeni sekmede açılır.' }));
+      ui.kutu('resmi', 'Çıkmış sorular resmî sayfada', null, { nedenAd: 'Neden burada değil?', neden: 'Çıkmış sorular ' + (p.kurum === 'MEB' ? 'MEB’e' : p.kurum === 'ÖSYM' ? 'ÖSYM’ye' : 'sınavı yapan kuruma') + ' aittir; burada yalnız ' + (p.kurum || 'sınavı yapan kurum') + ' sayfalarına yönlendiririz. Bağlantılar yeni sekmede açılır.' }));
   }
 
   /* ---------- (b) alıştırma ---------- */

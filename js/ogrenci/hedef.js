@@ -31,11 +31,11 @@
     var hn = profil().hedefNet || {}, simdi = G.testOrtalama ? G.testOrtalama() : {}, st = S.siradakiTarih(), pt = puanTuru(a);
     var testler = a.testler.map(function (t) {
       var h = num(hn[t.kod]) ? hn[t.kod] : null, s = simdi[t.kod] ? simdi[t.kod].net : null;
-      return { kod: t.kod, ad: t.ad, oturum: t.oturum, oturumAd: t.oturumAd, soru: t.soru, hedef: h, simdi: s, n: simdi[t.kod] ? simdi[t.kod].n : 0, fark: h != null && s != null ? yuv(h - s) : null };
+      return { kod: t.kod, ad: t.ad, oturum: t.oturum, oturumAd: t.oturumAd, soru: t.soru, hedef: h, simdi: s, ham: simdi[t.kod] ? simdi[t.kod].ham : null, n: simdi[t.kod] ? simdi[t.kod].n : 0, fark: h != null && s != null ? yuv(h - s) : null };
     });
     function topla(L) {
       var o = { hedef: 0, simdi: 0, tamH: true, tamS: true };
-      L.forEach(function (t) { if (t.hedef != null) o.hedef += t.hedef; else o.tamH = false; if (t.simdi != null) o.simdi += t.simdi; else o.tamS = false; });
+      L.forEach(function (t) { if (t.hedef != null) o.hedef += t.hedef; else o.tamH = false; if (t.simdi != null) o.simdi += t.ham != null ? t.ham : t.simdi; else o.tamS = false; });
       var h = L.length && o.tamH ? yuv(o.hedef) : null, s = L.length && o.tamS ? yuv(o.simdi) : null;
       return { hedef: h, simdi: s, fark: h != null && s != null ? yuv(h - s) : null, tam: h != null };
     }
@@ -153,7 +153,7 @@
     if (!L.length) { kart.appendChild(el('p', { class: 'ikincil' }, 'Bu sınav için ağırlık tablosu kılavuzda yok; açıklanınca eklenecek.')); return kart; }
     var pt = puanTuru(a);
     if (L.length > 1) kart.appendChild(ui.alan('Puan türü', ui.secim({ secenekler: L.map(function (p) { return { deger: p.kod, ad: p.ad || p.kod }; }), secili: pt.kod,
-      degisti: function (v) { V.degistir('profil', function (p) { p.puanTuru = v; }, {}).then(yenile); } }), { ipucu: 'Hedeflediğin bölümün ya da kadronun istediği puan türünü seç.' }));
+      degisti: function (v) { V.degistir('profil', function (p) { p.puanTuru = v; }, {}).then(yenile); } }), { ipucu: 'Hedeflediğin ' + (/^kpss/.test(a.program.kod) ? 'kadronun' : 'bölümün') + ' istediği puan türünü seç.' }));
     else kart.appendChild(el('p', el('b', pt.ad || pt.kod)));
     var ag = pt.agirliklar, adlar = pt.agirlikAdlari || {};
     if (!ag || !Object.keys(ag).length) kart.appendChild(el('p', { class: 'ikincil' }, 'Bu puan türünün ağırlıkları kılavuzda yok; açıklanınca eklenecek.'));
@@ -199,9 +199,9 @@
   function notKart(a) {
     var N = (a.program.notlar || []).filter(function (n) { return typeof n === 'string' && /baraj|taban|en az|ham puan|OBP|ÖBP|başarı sırası/i.test(n); });
     if (!N.length) return null;
-    return ui.kart(ui.baslik('bina', 'Baraj, taban ve ek puan kuralları'),
+    return ui.kart(ui.baslik('bina', a.program.kod === 'lgs' ? 'Net ve puan kuralı' : 'Baraj, taban ve ek puan kuralları'),
       el('ul', { class: 'madde-liste' + (N.length > 1 ? ' ac-iki' : '') }, N.map(function (n) { return el('li', ui.simge('bilgi', { boyut: 20 }), el('span', n)); })),
-      el('p', { class: 'ikincil' }, (a.program.kilavuzYili ? a.program.kilavuzYili + ' kılavuzundan' : 'Resmî kılavuzdan') + ' alınmıştır; başvurudan önce güncel kılavuza bak.'));
+      el('p', { class: 'ikincil' }, (a.program.kilavuzYili ? a.program.kilavuzYili + ' kılavuzundan' : 'Resmî kılavuzdan') + ' alınmıştır; ' + (a.program.kod === 'lgs' ? 'sınavdan' : 'başvurudan') + ' önce güncel kılavuza bak.'));
   }
 
   function ciz(kap) {

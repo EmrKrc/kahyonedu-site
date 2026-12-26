@@ -13,7 +13,7 @@
         'Her adımı atlayabilirsin. Hepsini sonradan Ayarlar’dan değiştirirsin.',
         'Masana bir ad yazarsın; gerçek adın olması gerekmez, takma ad olur. Okulun, telefonun ve doğum tarihin sorulmaz; e-postanı yalnız 18 yaşından büyüksen, bize yazarken istersen yazarsın. Hesap açman gerekmez.',
         'Telefonda alttaki çubuktan, bilgisayarda soldaki menüden ekranlar arasında gezersin. Telefonda diğer ekranlar “Daha” altındadır.',
-        'Sade menüde “Daha”nın üstünde bir arama kutusu ve “Sık kullandıkların” durur: paylaşım, temel ekranlar, sabitlediklerin ve en çok açtıkların. Çok açtığın ekran üste kısa yol olarak gelir; “Tüm ekranlar”daki yeri değişmez. Arama alt çubuktaki ekranları da bulur; “veli”, “öğretmen” ya da “özet” yazınca paylaşım kutusu çıkar. KPSS dışında bir sınava hazırlanıyorsan Kamu ilanları, Merkezi atama ve KPSS sık sorulan sorular “Tüm ekranlar”ın en altındaki kapalı kutuda durur; hiçbiri silinmez. Hangi ekranı kaç kez açtığın yalnız bu cihazda durur.',
+        'Sade menüde “Daha”nın üstünde bir arama kutusu ve “Sık kullandıkların” durur: paylaşım, temel ekranlar, sabitlediklerin ve en çok açtıkların. Çok açtığın ekran üste kısa yol olarak gelir; “Tüm ekranlar”daki yeri değişmez. Arama alt çubuktaki ekranları da bulur; “veli”, “öğretmen” ya da “özet” yazınca paylaşım kutusu çıkar. KPSS dışında bir sınava hazırlanıyorsan Kamu ilanları, Merkezî atama ve KPSS sık sorulan sorular “Tüm ekranlar”ın en altındaki kapalı kutuda durur; hiçbiri silinmez. Hangi ekranı kaç kez açtığın yalnız bu cihazda durur.',
         'Kılavuz › Ekranları tanı: sınavına göre en çok işine yarayan ekranlar, her ekranın ne işe yaradığı ve masanın bağlandığı adresler. Tanıtımı oradan yeniden açarsın.',
         'Takılırsan Daha › Kılavuz ya da her ekran başlığındaki “?”: ne yapmak istediğini seçersin, masa adım adım gösterir.'
       ] },
@@ -137,7 +137,7 @@
       ] },
       { ad: 'Tekrarda önce hatırla', m: [
         'Tekrar sırası gelen konuda “Önce hatırla, sonra bak”a basarsın. Kitaba bakmadan aklında kalanı yazarsın; bu adım atlanabilir ve yazdıkların kaydedilmez.',
-        'Sonra kitabına ya da notuna bakıp kontrol edersin ve “Kolaydı”, “İyi hatırladım”, “Kısmen hatırladım”, “Hatırlamadım” ya da “Tahminle buldum” dersin.',
+        'Sonra kitabına ya da notuna bakıp kontrol edersin ve “Hatırlamadım”, “Kısmen hatırladım”, “İyi hatırladım”, “Kolaydı” ya da “Tahminle buldum” dersin.',
         'Hatırlamadıysan ya da tahminle bulduysan konu yarın yeniden önüne gelir.'
       ] },
       { ad: 'Denemede yanlışların nedeni', m: [

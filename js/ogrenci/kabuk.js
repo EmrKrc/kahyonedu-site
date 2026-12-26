@@ -13,7 +13,14 @@
   var MENU_DISI = ['nasil', 'tani', 'sonra'];
   function menuDisi(e) { return MENU_DISI.indexOf(e.kod) >= 0 && sabitler().indexOf(e.kod) < 0; }
   /* LGS'de (13–14 yaş) KPSS'ye bağlı üç ekran hiçbir menüde ve aramada durmaz; karar çizim anında verilir (dosyanın inmesi beklenmez). Adresi çalışır. */
-  function lgsDisi(e) { return KPSS_KUTU.indexOf(e.kod) >= 0 && String((CM.veri.al('profil', null) || {}).program || '') === 'lgs' && sabitler().indexOf(e.kod) < 0; }
+  /* YKS ve MSÜ'de de durmaz (26.12); ama kişi bu ekranı daha önce açtıysa ya da ilan profili varsa yerinde kalır: kullandığı ekran elinden alınmaz. */
+  function lgsDisi(e) {
+    if (KPSS_KUTU.indexOf(e.kod) < 0 || sabitler().indexOf(e.kod) >= 0) return false;
+    var pr = String((CM.veri.al('profil', null) || {}).program || '');
+    if (pr === 'lgs') return true;
+    return (pr === 'yks' || pr === 'msu') && !(dahaSay()[e.kod] > 0) && !(e.kod !== 'kpssyardim' && CM.veri.al('ilanProfil', null));
+  }
+  CM.menudeMi = function (kod) { return sirali().some(function (e) { return e.kod === kod; }); };
   function sirali(grup) {
     return Object.keys(ekranlar).map(function (k) { return ekranlar[k]; })
       .filter(function (e) { return !e.gizli && !menuDisi(e) && !lgsDisi(e) && (!grup || e.grup === grup); })
@@ -261,7 +268,7 @@
     if (kod === 'destek') return;
     try { var o = {}, e = dahaSay(); Object.keys(e).forEach(function (a) { if (typeof e[a] === 'number' && ekranlar[a]) o[a] = e[a]; }); o[kod] = Math.min(9999, (o[kod] || 0) + 1); CM.veri.hizli.koy('dahaSay', o); } catch (x) { /* yok say */ }
   }
-  /* Sınavla ilgisi olmayan kutular: KPSS'ye bağlı üç ekran (Kamu ilanları, Merkezi atama, KPSS sık sorulan sorular), başka bir sınava hazırlanan kişide.
+  /* Sınavla ilgisi olmayan kutular: KPSS'ye bağlı üç ekran (Kamu ilanları, Merkezî atama, KPSS sık sorulan sorular), başka bir sınava hazırlanan kişide.
      KPSS'de yerlerinde durur. Sınav seçilmediyse hiçbir kutu ayrılmaz. Sabitlenen ya da çok açılan kutu üstte yine görünür. */
   var KPSS_KUTU = ['ilan', 'kadro', 'kpssyardim'];
   function ilgisizMi(e) { var pr = String((CM.veri.al('profil', null) || {}).program || ''); return !!pr && KPSS_KUTU.indexOf(e.kod) >= 0 && pr.indexOf('kpss') !== 0; }
@@ -602,7 +609,7 @@
     { kod: 'notlar', dosya: 'js/ogrenci/notlar.js', ad: 'Notlar', simge: 'not', sira: 100 },
     { kod: 'sonra', dosya: 'js/ogrenci/sonra.js', ad: 'Sınavdan sonra', simge: 'ilan', sira: 128 },
     { kod: 'ilan', dosya: 'js/ogrenci/ilan.js', ad: 'Kamu ilanları', kisaAd: 'İlanlar', simge: 'ilan', sira: 130, bosta: true, lgsGizli: true },
-    { kod: 'kadro', dosya: 'js/ogrenci/kadro.js', ad: 'Merkezi atama', kisaAd: 'Atama', simge: 'bina', sira: 131, bosta: true, lgsGizli: true }
+    { kod: 'kadro', dosya: 'js/ogrenci/kadro.js', ad: 'Merkezî atama', kisaAd: 'Atama', simge: 'bina', sira: 131, bosta: true, lgsGizli: true }
   ], inenler = {};
   /* Soru panosu kime açık? (22.12) LGS'de, 18 yaşından küçükte ve yaşını belirtmeyende kapalı. "Küçüğüm" deyip sonradan değiştirene 30 gün sonra açılır:
      yanlış işaretleyen ya da bu arada 18'ini dolduran dışarıda kalmaz, meraktan değiştiren çocuk hemen giremez. → null (açık) | nedeni (ekranda yazar)

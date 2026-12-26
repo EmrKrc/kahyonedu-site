@@ -458,12 +458,12 @@
       ayrinti,
       el('div', { class: 'dugmeler il-eylem' },
         disBag(/^https:\/\//.test(i.kaynakAdres || '') ? i.kaynakAdres : KAYNAK, 'Resmî ilanı aç', 'dugme ikinci kucuk'),
-        d.bitti ? null : ui.dugme(izleniyor ? 'İzlemeyi bırak' : 'İzle', { etiket: i.kurum + ' ilanını ' + (izleniyor ? 'izlemeyi bırak' : 'izlemeye al'), sinif: 'kucuk', simge: izleniyor ? 'carpi' : 'bayrak', tikla: function () {
+        d.bitti || (i.tur === 'iptal ilanı' && !izleniyor) ? null : ui.dugme(izleniyor ? 'İzlemeyi bırak' : 'İzle', { etiket: i.kurum + ' ilanını ' + (izleniyor ? 'izlemeyi bırak' : 'izlemeye al'), sinif: 'kucuk', simge: izleniyor ? 'carpi' : 'bayrak', tikla: function () {
           isaretDegistir(function (o) { var x = o.izlenen.indexOf(i.id); if (x >= 0) o.izlenen.splice(x, 1); else o.izlenen.push(i.id); }).then(function () {
             ui.bildir(izleniyor ? 'İzlemeden çıkarıldı.' : 'İzlemeye alındı. Son başvuru gününü takvimine de ekleyebilirsin.'); CM.ekran.yenile();
           });
         } }),
-        izleniyor && !d.bitti ? ui.dugme('Takvime ekle', { sinif: 'kucuk', simge: 'takvim', etiket: i.kurum + ' son başvuru gününü takvim dosyası olarak indir', tikla: function () { takvimeEkle([i], 'kahyon-ilan-' + i.id); } }) : null,
+        izleniyor && !d.bitti && i.tur !== 'iptal ilanı' ? ui.dugme('Takvime ekle', { sinif: 'kucuk', simge: 'takvim', etiket: i.kurum + ' son başvuru gününü takvim dosyası olarak indir', tikla: function () { takvimeEkle([i], 'kahyon-ilan-' + i.id); } }) : null,
         ui.dugme(gizli ? 'Geri getir' : 'Gizle', { tur: 'sade', sinif: 'kucuk', etiket: i.kurum + ' ilanını ' + (gizli ? 'geri getir' : 'gizle'), tikla: function () {
           function cevir() { return isaretDegistir(function (o) { var x = o.gizli.indexOf(i.id); if (x >= 0) o.gizli.splice(x, 1); else o.gizli.push(i.id); }).then(function () { CM.ekran.yenile(); }); }
           cevir().then(function () { ui.bildir(gizli ? 'İlan listeye geri geldi.' : 'İlan gizlendi.', gizli ? null : { geriAl: cevir }); });
@@ -1163,7 +1163,7 @@
     }
     function kaydet() {
       var y = topla(); if (!y) return;
-      var eskiKadro = (V.al('ilanProfil', null) || {}).kadro;   // Merkezi atama taslağı profil kaydıyla silinmez
+      var eskiKadro = (V.al('ilanProfil', null) || {}).kadro;   // Merkezî atama taslağı profil kaydıyla silinmez
       if (eskiKadro) y.kadro = eskiKadro;
       V.koy('ilanProfil', y).then(function () { suz.il = null; suz.sinif = ''; ui.bildir('Profilin kaydedildi; ilanlar sana göre ayrıldı.'); CM.ekran.git('ilan'); });
     }

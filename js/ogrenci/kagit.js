@@ -16,7 +16,7 @@
   /* A4 yüksekliği 297 mm; en kötü kenar boşluğu 16 mm alt + 14 mm üst → 267 mm. Başlık 13,6 mm + alt bilgi (karekod) 30,4 mm + ~5 mm boşluk (ölçüldü) + pay düşülünce gün alanı: */
   var PX_MM = 96 / 25.4, GUN_ALANI_MM = 213;
   var seciliHafta = 0;      // 0 bu hafta · 1 gelecek hafta
-  var kopyaSay = 30;
+  var kopyaSay = 1;
 
   function dersAd(kod) { return kod ? (S.dersAd(kod) || 'Ders') : 'Ders belirtilmeden'; }
   function planAl() { var p = V.al('plan', {}) || {}, o = {}; SIRA.forEach(function (g) { o[g] = Array.isArray(p[g]) ? p[g].filter(function (b) { return b && b.dk > 0; }) : []; }); return o; }
@@ -189,8 +189,8 @@
         ui.dugme('Önizle', { tur: 'ikinci', tikla: function () { onizle(KG.sayfalar({ hb: hb }), 'Kâğıt plan önizlemesi'); } }),
         ui.dugme('Telefonda işaretle', { tur: 'sade', simge: 'tik', tikla: function () { CM.ekran.git('kagit', hb); } })));
     var adetGirdi = ui.sayiAlani({ deger: kopyaSay, min: 1, max: 30, adim: 1, etiket: 'Kopya sayısı', birim: 'kopya', degisti: function (v) { kopyaSay = v; } });
-    var ogr = ui.kart(ui.baslik('belge', 'Öğretmen için: boş çizelge'),
-      ui.neden('Birden çok kişi için boş haftalık çizelge.', '1–30 kopya tek yazdırma işinde çıkar; yazdırma penceresinde “PDF olarak kaydet”i seçersen hepsi tek PDF olur. Öğrenci bilgisi içermez.', { ad: 'Nasıl basılır?' }),
+    var ogr = ui.kart(ui.baslik('belge', 'Boş çizelge'),
+      ui.neden('Kendin, arkadaşların ya da sınıfın için boş haftalık çizelge.', '1–30 kopya tek yazdırma işinde çıkar; yazdırma penceresinde “PDF olarak kaydet”i seçersen hepsi tek PDF olur. Öğrenci bilgisi içermez.', { ad: 'Nasıl basılır?' }),
       ui.alan('Kopya sayısı', adetGirdi),
       el('div', { class: 'dugmeler' },
         ui.dugme('Kopyaları yazdır', { tur: 'ana', simge: 'indir', tikla: function () { var n = Math.max(1, Math.min(30, adetGirdi.al())); kopyaSay = n; yazdir(KG.kopyalar(hb, n)); } }),

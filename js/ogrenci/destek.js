@@ -529,7 +529,7 @@
     var a = h.adim || {};
     return el('div', { class: 'yigin gd-hik' },
       el('p', { class: 'ikincil' }, h.konu),
-      el('p', h.hikaye),
+      el('p', (V.al('profil', {}) || {}).program === 'lgs' ? String(h.hikaye).replace('Örnek: Bir aday', 'Örnek: Bir öğrenci') : h.hikaye),
       el('p', el('b', 'Ders: '), h.ders),
       ui.kutu('ipucu', 'Bugün yapabileceğin küçük adım:', a.metin || ''),
       a.ekran && adimVar(a.ekran) ? el('div', { class: 'dugmeler' }, ui.dugme(a.dugme || 'Aç', { tur: 'ana', tikla: function () { adimGit(a.ekran); } })) : null,

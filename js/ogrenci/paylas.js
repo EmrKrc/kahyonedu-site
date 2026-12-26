@@ -134,7 +134,7 @@
     var k = KIME[akis.kime];
     var h = el('h2', { class: 'kart-baslik', tabindex: '-1' }, metin);
     if (odakBaslik) { odakBaslik = false; CM.ekran.goster(h); }
-    return el('div', { class: 'yigin sik' }, ui.etiket(k.ad + ' paylaşım' + (no ? ' · adım ' + no + ' / ' + toplam : ''), 'sakin'), h);
+    return el('div', { class: 'yigin sik' }, ui.etiket((k.tur === 'veli' ? 'Velimle' : 'Öğretmenimle') + ' paylaşım' + (no ? ' · adım ' + no + ' / ' + toplam : ''), 'sakin'), h);
   }
 
   function onceAdimi(kap) {
@@ -293,7 +293,7 @@
   /* ---------- ana görünüm kartları ---------- */
   function aslaKart() {
     return el('section', { class: 'kart sakin' }, ui.baslik('kilit', 'Asla paylaşılmayanlar'),
-      el('ul', { class: 'madde-liste py-asla' }, (CM.ozetCiz ? CM.ozetCiz.ASLA : []).map(function (m) { return el('li', ui.simge('kilit', { boyut: 20 }), el('span', m)); })),
+      el('ul', { class: 'madde-liste py-asla' }, (CM.ozetCiz ? CM.ozetCiz.ASLA : []).filter(function (m) { return m !== 'İlan profilin' || !CM.menudeMi || CM.menudeMi('ilan'); }).map(function (m) { return el('li', ui.simge('kilit', { boyut: 20 }), el('span', m)); })),
       el('p', { class: 'ikincil' }, 'Hangi satırı açarsan aç bağlantıya girmez.'));
   }
 

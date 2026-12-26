@@ -400,7 +400,7 @@
   }
   /* İsteğe bağlı: kaynaklı çalışma ipuçları (Dunlosky ve ark., 2013 derlemesi) */
   function ipucuKart() {
-    return ui.akordeon('Kaynaklı çalışma ipuçları', [
+    return ui.akordeon('Çalışma ipuçları ve kaynakları', [
       el('p', 'Dunlosky ve arkadaşları (2013) on çalışma yöntemini incelemiş; yararı en iyi gösterilenler:'),
       el('ul', { class: 'madde-liste' },
         el('li', ui.simge('tik', { boyut: 18 }), el('span', el('b', 'Kendini sınamak '), '(kitaba bakmadan hatırlamaya çalışmak, soru çözmek) · yüksek fayda')),

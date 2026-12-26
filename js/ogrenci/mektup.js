@@ -45,8 +45,8 @@
     if (sinav && sinav > bugun) secenekler.push(['sinav1', 'Sınav sabahı']);
     secenekler.push(['istek', 'Ben istediğimde']);
     var secim = ui.cipSecim({ etiket: 'Ne zaman açılsın', secenekler: secenekler, secili: sinav && sinav > bugun ? 'sinav1' : 'tarih', degisti: function () { gor(); } });
-    var tarih = ui.girdi({ tur: 'date', deger: T.ekle(bugun, 30), min: T.ekle(bugun, 1), 'aria-label': 'Açılma günü' });
-    var tarihAlan = ui.alan('Açılma günü', tarih);
+    var tarih = ui.girdi({ tur: 'date', deger: T.ekle(bugun, 30), min: T.ekle(bugun, 1), 'aria-label': 'Açılış günü' });
+    var tarihAlan = ui.alan('Açılış günü', tarih);
     var not = el('p', { class: 'ikincil' });
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
     function gor() {
@@ -56,14 +56,14 @@
     gor();
     ui.pencere({
       baslik: aileye ? 'Aileme mektup yaz' : aile ? 'Aile mektubu yaz' : 'Geleceğime mektup yaz', genis: true,
-      icerik: [el('p', null, aileye ? 'Ailene bir mektup bırak; açılacağı günü sen seç.' : aile ? 'Telefonu ailenden birine uzat; o yazsın, açılacağı günü sen seç.' : 'Sınav günü ya da zor bir hafta için kendine birkaç satır bırak.'),
+      icerik: [el('p', null, aileye ? 'Ailene bir mektup bırak; açılacağı günü sen seç.' : aile ? 'Ekranı ailenden birine bırak; o yazsın, açılacağı günü sen seç.' : 'Sınav günü ya da zor bir hafta için kendine birkaç satır bırak.'),
         aile ? ui.alan(aileye ? 'Kime (isteğe bağlı)' : 'Yazan kişi (isteğe bağlı)', yazan) : null, ui.alan('Mektup', metin), ui.alan('Ne zaman açılsın', secim), tarihAlan, not,
         gizlilikKutu(), hata],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Zarfı kapat ve sakla', tur: 'ana', tikla: function () {
         var m = metin.value.trim();
         if (m.length < 5) { hata.textContent = 'Mektuba birkaç cümle yaz.'; metin.focus(); return false; }
         var s = secim.al(), ac = null;
-        if (s === 'tarih') { if (!T.gecerli(tarih.value) || tarih.value <= bugun) { hata.textContent = 'Açılma günü yarın ya da daha sonrası olmalı.'; tarih.focus(); return false; } ac = tarih.value; }
+        if (s === 'tarih') { if (!T.gecerli(tarih.value) || tarih.value <= bugun) { hata.textContent = 'Açılış günü yarın ya da daha sonrası olmalı.'; tarih.focus(); return false; } ac = tarih.value; }
         else if (s === 'sinav1') ac = sinav; else if (s === 'sinav7') ac = T.ekle(sinav, -7);
         var kayit = { id: V.kimlik(), tur: aile ? 'aile' : 'gelecek', yon: aileye ? 'aileye' : (aile ? 'bana' : undefined), yazan: aile ? yazan.value.replace(/\s+/g, ' ').trim().slice(0, 30) : '', metin: m.slice(0, 4000), yazildi: bugun, ac: ac, acildi: null };
         return V.degistir('mektuplar', function (L) { L.push(kayit); }, []).then(function () { ui.bildir('Mektup kapatıldı ve saklandı.' + (ac ? ' ' + gunYaz(ac) + ' günü açılacak.' : '')); yenile(); });
@@ -137,7 +137,7 @@
   /* Üç görsel kart: her birinde tek cümle örnek ve ne zaman açılacağı. */
   var TURLER = [
     { t: 'gelecek', simge: 'zarf', ad: 'Geleceğindeki sana', ornek: '“Bugün elinden geleni yaptın.”', zaman: 'Sınav sabahı aç', dugme: 'Kendime yaz' },
-    { t: 'aile', simge: 'kalp', ad: 'Ailenden sana', ornek: 'Telefonu ailene uzat; o yazsın.', zaman: 'Açılacağı günü sen seç', dugme: 'Ailem yazsın' },
+    { t: 'aile', simge: 'kalp', ad: 'Ailenden sana', ornek: 'Ekranı ailene bırak; o yazsın.', zaman: 'Açılacağı günü sen seç', dugme: 'Ailem yazsın' },
     { t: 'aileye', simge: 'konus', ad: 'Senden ailene', ornek: '“İyi ki yanımdasınız.”', zaman: 'Açılacağı günü sen seç', dugme: 'Aileme yaz' }
   ];
   function turKart(x, i) {

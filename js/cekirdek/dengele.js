@@ -248,7 +248,8 @@
     var kayit = {}; [0, 1].forEach(function (k) { S[k].forEach(function (o, i) { o.el._dgSira = i; var a = kartAnahtar(o.el); if (a) kayit[a] = [k, i, o.el._dgAyr]; }); });
     hafiza[yerAnahtar(kap)] = kayit;
     imza = imza.join(',');
-    if (imza === d.imza) { if (ek > 0) kap.classList.add('dg-uzat'); return; }
+    var uzaVar = yaz.some(function (r) { return r[3]; });      // boyu korunan kart da görünür biçimde uzar: kart araları eşit kalır
+    if (imza === d.imza) { if (uzaVar) kap.classList.add('dg-uzat'); return; }
     d.imza = imza;
     kap.style.setProperty('--dg-u', u + 'px');
     yaz.forEach(function (r) {
@@ -259,7 +260,7 @@
       if (r[3]) el.style.setProperty('--dg-h', Math.max(0, r[4] - (r[0].sonMu ? 0 : g)) + 'px'); else el.style.removeProperty('--dg-h');
       if (r[3] && !r[0].sonMu) el.style.setProperty('--dg-g', g + 'px'); else el.style.removeProperty('--dg-g');
     });
-    if (ek > 0) kap.classList.add('dg-uzat');
+    if (uzaVar) kap.classList.add('dg-uzat');
   }
 
   /* ---------- kart ızgaraları: yarım satır ---------- */

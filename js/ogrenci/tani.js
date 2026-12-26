@@ -87,7 +87,7 @@
         : el('p', { class: 'ikincil' }, 'Derslerin Konular ekranında ders ders durur.'));
     return el('section', { class: 'kart vurgu tn-sinav', 'aria-label': 'Sınava göre' },
       ui.baslik('hedef', 'Sınavına göre'),
-      ui.cipSecim({ etiket: 'Sınav', secili: s.kod, secenekler: SINAV.map(function (x) { return { deger: x.kod, ad: x.ad }; }), degisti: function (v) { if (v) { secili = v; yenile(); } } }),
+      (V.al('profil', null) || {}).program ? null : ui.cipSecim({ etiket: 'Sınav', secili: s.kod, secenekler: SINAV.map(function (x) { return { deger: x.kod, ad: x.ad }; }), degisti: function (v) { if (v) { secili = v; yenile(); } } }),
       govde);
   }
 

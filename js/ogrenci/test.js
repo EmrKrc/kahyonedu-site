@@ -379,7 +379,7 @@
     var sureNot = el('small'), sureSatir = el('div', { class: 'ayar-satir tk-sure-ekle' }, el('div', el('span', 'Bu süreyi çalışma süreme ekle'), sureNot), anahtar);
     function netGuncelle() {
       var v = dyb.al(), n = v.d + v.y + v.b;
-      net.textContent = n ? n + '\u00a0soru · net ' + ui.sayi(S.net(v.d, v.y), 2) + ' · %' + Math.round(v.d / n * 100) + '\u00a0doğru' : 'Sayıları girince netin burada görünür.';
+      net.textContent = n ? n + '\u00a0soru · net\u00a0' + ui.sayi(S.net(v.d, v.y)) + ' · %' + Math.round(v.d / n * 100) + '\u00a0doğru' : 'Sayıları girince netin burada görünür.';
     }
     function sureGuncelle() {
       var dk = Math.round(+sure.value) || 0, iso = tarih.value, sayacDk = ders.value ? sayacVar(ders.value, iso) : 0;
@@ -454,7 +454,7 @@
         taslak.ders = t.ders || ''; taslak.konu = ''; taslak.kaynak = t.kaynak || ''; taslak.sayactan = false;
         var kn = CM.kaynak ? CM.kaynak.testSonrasi(t) : Promise.resolve(null);
         kn.then(function (kc) {
-          ui.bildir(dersAd(t.ders) + ' · ' + (t.d + t.y + t.b) + '\u00a0soru · net ' + ui.sayi(S.net(t.d, t.y), 2) + ' kaydedildi.' + (t.sureEklendi ? ' ' + T.dkYaz(t.dk) + ' çalışma sürene eklendi.' : '') + (kc ? ' ' + kc + '.' : ''),
+          ui.bildir(dersAd(t.ders) + ' · ' + (t.d + t.y + t.b) + '\u00a0soru · net\u00a0' + ui.sayi(S.net(t.d, t.y)) + ' kaydedildi.' + (t.sureEklendi ? ' ' + T.dkYaz(t.dk) + ' çalışma sürene eklendi.' : '') + (kc ? ' ' + kc + '.' : ''),
             { geriAl: function () { takip.testSil(t.id, { sessiz: true }).then(yenile); } });
           yenile(); odakla('.tk-form select');
         });
@@ -514,7 +514,7 @@
       el('span', { class: 'etiket sakin' }, ad),
       el('div', { class: 'tk-ozet-sayi' }, el('b', { class: 'rakam' }, String(o.n)), el('span', { class: 'ikincil' }, 'soru')),
       o.n ? el('p', { class: 'ikincil rakam' }, dybYaz(o)) : el('p', { class: 'ikincil' }, 'Kayıt yok'),
-      o.n ? el('p', { class: 'rakam' }, 'net ' + ui.sayi(o.net, 2) + ' · %' + Math.round(o.oran * 100)) : null);
+      o.n ? el('p', { class: 'rakam' }, 'net\u00a0' + ui.sayi(o.net) + ' · %' + Math.round(o.oran * 100)) : null);
   }
   function aralik() {
     var bugun = T.bugun();
@@ -542,7 +542,7 @@
     var a = aralik(), L = hepsi.filter(function (t) { var g = gunu(t); return g >= a[0] && g <= a[1] && (!suz.ders || !dersVar[suz.ders] || t.ders === suz.ders); });
     if (!L.length) { kart.appendChild(el('p', { class: 'ikincil' }, 'Bu süzgece uyan test kaydı yok.')); return kart; }
     var o = toplam(L);
-    kart.appendChild(el('p', { class: 'rakam' }, el('b', 'Toplam ' + o.n + '\u00a0soru'), ' · ' + dybYaz(o) + ' · net ' + ui.sayi(o.net, 2) + ' · %' + Math.round(o.oran * 100)));
+    kart.appendChild(el('p', { class: 'rakam' }, el('b', 'Toplam ' + o.n + '\u00a0soru'), ' · ' + dybYaz(o) + ' · net\u00a0' + ui.sayi(o.net) + ' · %' + Math.round(o.oran * 100)));
     var gunler = {}, sira = [];
     L.forEach(function (t, i) { var g = gunu(t); if (!gunler[g]) { gunler[g] = []; sira.push(g); } gunler[g].push({ t: t, i: i }); });
     sira.sort().reverse();
@@ -550,15 +550,15 @@
       var G = gunler[g].sort(function (x, y) { return y.i - x.i; }).map(function (x) { return x.t; }), go = toplam(G);
       kart.appendChild(el('div', { class: 'tk-gun' },
         el('div', { class: 'tk-gun-ust' }, el('h3', g === bugun ? 'Bugün' : T.trTarih(g, { gun: true, yil: g.slice(0, 4) !== bugun.slice(0, 4) })),
-          el('span', { class: 'ikincil rakam' }, go.n + '\u00a0soru · ' + dybYaz(go) + ' · net ' + ui.sayi(go.net, 2) + ' · %' + Math.round(go.oran * 100))),
+          el('span', { class: 'ikincil rakam' }, go.n + '\u00a0soru · ' + dybYaz(go) + ' · net\u00a0' + ui.sayi(go.net) + ' · %' + Math.round(go.oran * 100))),
         el('div', { class: 'liste' }, G.map(function (t) {
           var n = t.d + t.y + t.b, alt = [n + '\u00a0soru', dybYaz(t)];
           if (t.dk) alt.push(T.dkYaz(t.dk));
           if (t.kaynak) alt.push(t.kaynak);
           if (t.neden) alt.push('yanlış nedeni: ' + nedenAd(t.neden).toLocaleLowerCase('tr'));
           var satirEl = ui.satir({
-            baslik: dersAd(t.ders) + (konuAd(t.konu) ? ' · ' + konuAd(t.konu) : ''), alt: alt.join(' · '), sag: 'net ' + ui.sayi(S.net(t.d, t.y), 2),
-            etiket: dersAd(t.ders) + (konuAd(t.konu) ? ', ' + konuAd(t.konu) : '') + ': ' + n + '\u00a0soru, ' + dybUzun(t) + ', net ' + ui.sayi(S.net(t.d, t.y), 2) + '. Düzelt',
+            baslik: dersAd(t.ders) + (konuAd(t.konu) ? ' · ' + konuAd(t.konu) : ''), alt: alt.join(' · '), sag: 'net\u00a0' + ui.sayi(S.net(t.d, t.y)),
+            etiket: dersAd(t.ders) + (konuAd(t.konu) ? ', ' + konuAd(t.konu) : '') + ': ' + n + '\u00a0soru, ' + dybUzun(t) + ', net\u00a0' + ui.sayi(S.net(t.d, t.y)) + '. Düzelt',
             tikla: function () { duzenlePencere(t); }
           });
           var bak = konuyaBak(t, null);

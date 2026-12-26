@@ -21,7 +21,7 @@
       return;
     }
     var satirlar = [], son = sonucTarihi(P), kpss = pr.indexOf('kpss') === 0;
-    if (son && CM.ekran.var('takvim')) satirlar.push(ui.satir({ simge: 'takvim', baslik: 'Sonuç tarihi: ' + T.trTarih(son.sonuc, { yil: true, gun: true }), alt: son.ad + ' · planlanan tarih; resmî duyuruyu izle', tikla: function () { CM.ekran.git('takvim'); } }));
+    if (son && CM.ekran.var('takvim')) satirlar.push(ui.satir({ simge: 'takvim', baslik: 'Sonuç tarihi: ' + T.trTarih(son.sonuc, { yil: true, gun: true }), alt: String(son.ad).replace(/\s+\d+\.\s*Oturum.*$/, '') + ' · planlanan tarih; resmî duyuruyu izle', tikla: function () { CM.ekran.git('takvim'); } }));
     else if (CM.ekran.var('takvim')) satirlar.push(ui.satir({ simge: 'takvim', baslik: 'Sınav takvimi', alt: 'Sonuç tarihi açıklandıysa burada yazar', tikla: function () { CM.ekran.git('takvim'); } }));
     if (kpss && CM.ekran.var('ilan')) {
       satirlar.push(ui.satir({ simge: 'ilan', baslik: 'Kamu ilanları', alt: 'Kurumların kendi ilanları; şartlarına göre ayrılır', tikla: function () { CM.ekran.git('ilan'); } }));

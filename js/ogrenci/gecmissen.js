@@ -33,16 +33,16 @@
   }
   function denemeSoru(k, bossuz) { var n = 0; if (k && k.sonuc) Object.keys(k.sonuc).forEach(function (kod) { var r = k.sonuc[kod] || {}; n += (+r.d || 0) + (+r.y || 0) + (bossuz ? 0 : +r.b || 0); }); return n; }
   function pencereOlc(bas, bit) {
-    var o = { dk: 0, soru: 0, dogru: 0, yanlis: 0, oran: null, konu: 0, konuOran: {} };
+    var o = { dk: 0, soru: 0, tsoru: 0, dogru: 0, yanlis: 0, oran: null, konu: 0, konuOran: {} };
     var g = V.al('gunler', {}) || {};
     Object.keys(g).forEach(function (k) { if (k >= bas && k <= bit && g[k] && g[k].dk > 0) o.dk += g[k].dk; });
     liste('testler').forEach(function (t) {
       var k = t && gun10(t.tarih); if (!k || k < bas || k > bit) return;
-      var d = +t.d || 0, y = +t.y || 0; o.dogru += d; o.yanlis += y; o.soru += d + y;
+      var d = +t.d || 0, y = +t.y || 0, n = d + y + (+t.b || 0); o.dogru += d; o.yanlis += y; o.soru += d + y; o.tsoru += n;
       var anahtar = t.konu ? 'k:' + t.konu : (t.ders ? 'd:' + t.ders : null);
-      if (anahtar) { var c = o.konuOran[anahtar] || (o.konuOran[anahtar] = { d: 0, y: 0 }); c.d += d; c.y += y; }
+      if (anahtar) { var c = o.konuOran[anahtar] || (o.konuOran[anahtar] = { d: 0, n: 0 }); c.d += d; c.n += n; }
     });
-    if (o.soru >= MIN_SORU) o.oran = o.dogru / o.soru;
+    if (o.tsoru >= MIN_SORU) o.oran = o.dogru / o.tsoru;      // başarı her ekranda aynı: doğru / (doğru + yanlış + boş)
     liste('denemeler').forEach(function (k) { var g = k && gun10(k.tarih); if (g && g >= bas && g <= bit) o.soru += denemeSoru(k, true); });      // bu kartta boşlar sayılmaz; oran testlerden kalır (337)
     var K = V.al('konular', {}) || {};
     Object.keys(K).forEach(function (id) { var k = K[id]; if (k && k.d > 0 && typeof k.son === 'string' && k.son >= bas && k.son <= bit) o.konu++; });
@@ -64,7 +64,7 @@
     var en = null;
     Object.keys(son.konuOran).forEach(function (a) {
       var s = son.konuOran[a], o = once.konuOran[a]; if (!o) return;
-      var sn = s.d + s.y, on = o.d + o.y; if (sn < MIN_SORU || on < MIN_SORU) return;
+      var sn = s.n, on = o.n; if (sn < MIN_SORU || on < MIN_SORU) return;
       var fark = s.d / sn - o.d / on; if (fark < ESIK) return;
       var ad = anahtarAd(a); if (!ad) return;
       if (!en || fark > en.fark) en = { ad: ad, fark: fark, once: o.d / on, son: s.d / sn };

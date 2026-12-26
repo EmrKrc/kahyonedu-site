@@ -157,7 +157,7 @@
       ui.dugme('Vardiyamı yaz', { tur: 'ikinci', sinif: 'kucuk', tikla: function () { kurulum(); } }));
   }
   /* plan.js · "Müsait olmadığım günler" bölümünün içindeki giriş: yalnız okul sınavı profilinde ve vardiya kapalıyken (öne çıkmaz). */
-  CM.vardiya.giris = function () { return okulMu() && !acik() ? girisSatir() : null; };
+  CM.vardiya.giris = function () { return okulMu() && !acik() && !(CM.kucukMu && CM.kucukMu(V.al('profil', {}) || {})) ? girisSatir() : null; };      // 18 yaşından küçükte çıkmaz
   /* plan.js · Haftalık plan ekranındaki kart: açıkken bugünden başlayarak yedi günün vardiyaları; kapalıyken (yetişkin profilinde) tek sakin satır. */
   CM.vardiya.kart = function () {
     if (!acik()) return okulMu() ? null : el('section', { class: 'kart', 'aria-label': 'Vardiya düzeni' }, girisSatir());
@@ -244,7 +244,7 @@
         el('div', { class: 'vr-ekle' }, ekleDugmeleri(KOD, function (k) { if (st.haftalar.length < EN_HAFTA) st.haftalar.push(k); })),
         el('div', { class: 'dugmeler' }, ui.dugme('Son haftayı çıkar', { tur: 'sade', sinif: 'kucuk', tikla: function () { st.haftalar.pop(); ciz('.vr-ekle .cip'); } })),
         ui.alan('İzin günlerin', ui.cipSecim({ etiket: 'İzin günleri', coklu: true, secili: st.izin, secenekler: SIRA.map(function (g) { return [g, T.GUN_KISA[g], T.GUN[g]]; }), degisti: function (v) { st.izin = v; } })),
-        st.haftalar.length ? ui.alan('Bu hafta hangisindesin?', ui.cipSecim({ etiket: 'Bu haftaki vardiya', secili: st.simdi, secenekler: st.haftalar.map(function (k, i) { return [i, (st.haftalar.length > 1 ? (i + 1) + '. hafta · ' : '') + ad(k)]; }), degisti: function (v) { if (v != null) st.simdi = v; } })) : null];
+        st.haftalar.length ? ui.alan('Bu hafta hangisindesin?', ui.cipSecim({ etiket: 'Bu haftaki vardiya', secili: st.simdi, secenekler: st.haftalar.map(function (k, i) { return [i, (st.haftalar.length > 1 ? (i + 1) + '.\u00a0hafta · ' : '') + ad(k).replace(/ /g, '\u00a0').replace('–', '\u2060–\u2060')]; }), degisti: function (v) { if (v != null) st.simdi = v; } })) : null];
     }
     function adim3() {
       var r = kayitYap(st, bugun, T.ekle, T.haftaBasi), on = el('div', { class: 'liste', role: 'group', 'aria-label': 'Önümüzdeki günler' });

@@ -176,9 +176,11 @@
       return el('div', { class: 'dp-gun' }, el('label', { for: id }, g[1]), alanlar[g[0]]);
     }));
     function kaydet() {
-      var y = kayit(); y.gunler = {};
+      var y = kayit(), vardi = Object.keys(y.gunler || {}).length > 0; y.gunler = {};
       GUNLER.forEach(function (g) { var v = String(alanlar[g[0]].value || '').replace(/\s+/g, ' ').trim().slice(0, 160); if (v) y.gunler[g[0]] = v; });
-      yaz(y); ui.bildir('Günler kaydedildi. Bugün ekranında görünecek.'); yenile();
+      var bos = !Object.keys(y.gunler).length;
+      if (bos && !vardi) { ui.bildir('Önce en az bir güne ders yaz.', { tur: 'uyari' }); try { alanlar[GUNLER[0][0]].focus(); } catch (e) { /* yok say */ } return; }
+      yaz(y); ui.bildir(bos ? 'Günler temizlendi.' : 'Günler kaydedildi. Bugün ekranında görünecek.'); yenile();
     }
     return ui.kart('Günlere yaz (isteğe bağlı)',
       el('p', { class: 'ikincil' }, 'Yazarsan Bugün ekranı “Bugün okulda: …” der; akşam da yarının derslerini gösterir. Dersleri virgülle ayır.'),

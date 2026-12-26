@@ -1,5 +1,5 @@
 /* Kahyon Çalışma Masası · bildirim zili ve telefona bildirim (Web Push).
-   Masa içi: yeni ilan sayısı (İlanlar listesinin eski/yeni farkı), yeni merkezi atama dönemi, profile uyan sayısı. Hepsi bu cihazda hesaplanır.
+   Masa içi: yeni ilan sayısı (İlanlar listesinin eski/yeni farkı), yeni merkezî atama dönemi, profile uyan sayısı. Hepsi bu cihazda hesaplanır.
    Telefona bildirim (varsayılan KAPALI): izin yalnız kullanıcının dokunuşuyla istenir; sunucuya yalnız abonelik adresi, kip ve sessiz saatler gider
    (profil, puan, il gitmez). Sunucu itmeyi yüksüz gönderir; sw.js listeleri kendisi çekip cihazdaki küçük özetle karşılaştırır.
    Cihaz durumu: hızlı ayar `zil` = {gorulen:{ilan:[id…]|null, kadro:'dönem'|null}}, `zilAyar` = {mod, bas, bit}; sw.js için özet Cache Storage "kahyon-bildirim". */
@@ -53,7 +53,7 @@
     if (o && o.gecmis && g.kadro !== o.donem) { g.kadro = o.donem; }   // geçmiş dönem 'yeni' sayılmaz
     if (o && !o.gecmis && g.kadro !== o.donem) {
       say += 1;
-      L.push({ metin: 'Yeni merkezi atama listesi: ' + CM.kadro.donemAd(o.donem), alt: o.dolu ? (o.aday ? 'Bilgilerine göre ' + o.aday + ' kadro aday görünüyor; bunlar kesin uygunluk değildir.' : 'Bilgilerine göre aday görünen kadro yok; kararsız olanlara da bak.') : 'Bilgilerini girersen kadrolar sana göre ayrılır.', simge: 'bina', ekran: 'kadro' });
+      L.push({ metin: 'Yeni merkezî atama listesi: ' + CM.kadro.donemAd(o.donem), alt: o.dolu ? (o.aday ? 'Bilgilerine göre ' + o.aday + ' kadro aday görünüyor; bunlar kesin uygunluk değildir.' : 'Bilgilerine göre aday görünen kadro yok; kararsız olanlara da bak.') : 'Bilgilerini girersen kadrolar sana göre ayrılır.', simge: 'bina', ekran: 'kadro' });
     }
     return { liste: L, say: say };
   }
@@ -99,7 +99,7 @@
       govde.appendChild(el('div', { class: 'zil-liste' }, h.liste.map(function (x) {
         return ui.satir({ baslik: x.metin, alt: x.alt, simge: x.simge, etiket: x.metin + '. Aç.', tikla: function () { gordu('hepsi'); p.kapat(); CM.ekran.git(x.ekran); } });
       })));
-    } else govde.appendChild(el('p', { class: 'ikincil zil-bos' }, ilgili() ? 'Şimdilik yeni bir şey yok.' : 'Kamu ilanlarına ya da merkezi atamaya bakınca yenilikler burada görünür.'));
+    } else govde.appendChild(el('p', { class: 'ikincil zil-bos' }, ilgili() ? 'Şimdilik yeni bir şey yok.' : 'Kamu ilanlarına ya da merkezî atamaya bakınca yenilikler burada görünür.'));
     govde.appendChild(pushKutu());
     p = ui.pencere({ baslik: 'Bildirimler', icerik: govde, eylemler: [{ ad: 'Kapat', tur: 'ikinci' }] });
     p.bitti.then(function () { gordu('hepsi'); });

@@ -164,7 +164,8 @@
       var adSay = {}, otAd = {};
       oturumlar.forEach(function (o) { otAd[o.kod] = String(o.ad || '').split(' · ')[0].split(' – ')[0].trim(); });
       dersler.forEach(function (d) { adSay[d.ad] = (adSay[d.ad] || 0) + 1; });
-      dersler.forEach(function (d) { d.yalinAd = d.ad; if (adSay[d.ad] > 1 && otAd[d.oturum] && d.ad.indexOf(otAd[d.oturum]) !== 0) d.ad = otAd[d.oturum] + ' ' + d.ad; });
+      var adlar = dersler.map(function (d) { return d.ad; });      // “Matematik”, listede “Temel Matematik” de varken hangisi olduğunu söylemez: o da oturum adını alır
+      dersler.forEach(function (d) { d.yalinAd = d.ad; if ((adSay[d.ad] > 1 || adlar.some(function (a) { return a !== d.yalinAd && a.slice(-d.yalinAd.length - 1) === ' ' + d.yalinAd; })) && otAd[d.oturum] && d.ad.indexOf(otAd[d.oturum]) !== 0) d.ad = otAd[d.oturum] + ' ' + d.ad; });
       // pay: sınavdaki soru payı (0–1). Soru sayısı bilinen derste payBilinen=true; bilinmeyende tahmin (yukarıda) ya da ortalama.
       var bilinen = dersler.filter(function (d) { return d.soru != null && d.soru > 0; });
       var ort = bilinen.length ? bilinen.reduce(function (a, d) { return a + d.soru; }, 0) / bilinen.length : 1;
@@ -214,6 +215,19 @@
     },
 
     /* Net: kural = kaç yanlış bir doğruyu götürür (3, 4; 0/null → yanlış götürmez). Verilmezse aktif programın kuralı. */
+    /* Ücretsiz resmî kaynaklar (tek liste: Konular ve Kaynak kitaplarım aynısını gösterir) → [{ad, adres, not}]. Yalnız bağlantı; masa oradan veri almaz. */
+    resmiKaynaklar: function (kod) {
+      var P = null, L = []; try { P = kod ? S.program(kod) : null; } catch (e) { P = null; }
+      var ks = (P && P.kaynaklar) || {}, cik = typeof ks.cikmisSorular === 'string' && /^https:\/\//.test(ks.cikmisSorular) ? ks.cikmisSorular : null, okul = kod === 'lgs' || kod === 'yks' || kod === 'msu';
+      if (okul) {
+        L.push({ ad: 'MEBİ (MEB’in ücretsiz platformu)', adres: 'https://mebi.eba.gov.tr/', not: 'Ders ve konu çalışması için Millî Eğitim Bakanlığı’nın kendi sitesi.' });
+        L.push({ ad: 'MEB Ölçme, Değerlendirme ve Sınav Hizmetleri', adres: 'https://odsgm.meb.gov.tr/', not: 'Kazanım testleri ve örnek sorular.' });
+      }
+      if (cik) L.push({ ad: (kod === 'lgs' ? 'MEB' : 'ÖSYM') + ' · çıkmış sorular ve cevap anahtarları', adres: cik, not: 'Geçmiş sınav soruları kurumun kendi sayfasında yayımlanır.' });
+      if (!L.length) L.push({ ad: 'ÖSYM ana sayfası', adres: 'https://www.osym.gov.tr/', not: 'Resmî duyurular ve sınav soruları.' });
+      if (kod === 'ags') L.push({ ad: 'Millî Eğitim Bakanlığı', adres: 'https://www.meb.gov.tr/', not: 'Resmî duyurular.' });
+      return L;
+    },
     net: function (d, y, kural) {
       d = +d || 0; y = +y || 0;
       if (kural === undefined) { var a = S.aktif(); kural = a ? a.kural : null; }

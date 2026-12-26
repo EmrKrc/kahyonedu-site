@@ -1,4 +1,4 @@
-/* Kahyon Çalışma Masası · Merkezi atama (KPSS tercih kılavuzu kadroları) ekranı.
+/* Kahyon Çalışma Masası · Merkezî atama (KPSS tercih kılavuzu kadroları) ekranı.
    Veri: masa sunucusu (api.kahyonmasa.com.tr/v1/kadrolar), tarayıcı ETag ile sorar (cache:'no-cache': değişmediyse veri inmez);
    son başarılı liste Cache Storage'da ("kahyon-kadro") durur, internetsiz son liste gösterilir. Liste yayımlanmadıysa (404) sakin bir durum gösterilir; veri uydurulmaz.
    Eşleştirme temkinlidir: "uygunsun" denmez. Bölüm yalnız nitelik açıklama metninde (Türkçe katlamalı) aranır; emin değilse "Kararsız".
@@ -607,7 +607,7 @@
     return { donem: veri.donem, gecmis: gecmisDonem(veri.tercih), sonGuncelleme: veri.sonGuncelleme, toplam: S.length, aday: say.aday, kararsiz: say.kararsiz, eksik: say.eksik, dolu: P.dolu };
   }
 
-  var kayit = { kod: 'kadro', ad: 'Merkezi atama', kisaAd: 'Atama', simge: 'bina', sira: 131, grup: 'daha', ciz: ciz, gizli: false };
+  var kayit = { kod: 'kadro', ad: 'Merkezî atama', kisaAd: 'Atama', simge: 'bina', sira: 131, grup: 'daha', ciz: ciz, gizli: false };
   CM.ekran.kaydet(kayit);
   CM.olay.dinle('ekran', function () {
     var gizle = ((V.al('profil', null) || {}).program || '') === 'lgs';

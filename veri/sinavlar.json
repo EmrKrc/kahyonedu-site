@@ -15,7 +15,7 @@
    "branslar": null,
    "tarihler": [
     {
-     "ad": "2027 Merkezî Sınav (8. sınıflar, 2027/MS)",
+     "ad": "2027-LGS Merkezî Sınavı",
      "tarih": "2027-06-13",
      "saat": null,
      "basvuru": null,
@@ -81,7 +81,7 @@
       },
       {
        "kod": "lgs-ingilizce",
-       "ad": "Yabancı Dil",
+       "ad": "Yabancı Dil (İngilizce)",
        "soru": 10,
        "dersler": [
         {
@@ -131,7 +131,7 @@
    "puanTurleri": [
     {
      "kod": "MSP",
-     "ad": "Merkezî Sınav Puanı (tek puan türü)",
+     "ad": "Merkezî Sınav Puanı (MSP)",
      "agirliklar": {
       "lgs-turkce": 4,
       "lgs-matematik": 4,
@@ -146,10 +146,10 @@
       "lgs-fen": "Fen Bilimleri",
       "lgs-inkilap": "T.C. İnkılap Tarihi ve Atatürkçülük",
       "lgs-din": "Din Kültürü ve Ahlak Bilgisi",
-      "lgs-ingilizce": "Yabancı Dil"
+      "lgs-ingilizce": "Yabancı Dil (İngilizce)"
      },
      "birim": "katsayi",
-     "not": "Değerler yüzde değil, alt test standart puanlarının çarpıldığı ağırlık katsayılarıdır (Tablo-2). Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "not": "Değerler yüzde değil, alt test standart puanlarının çarpıldığı ağırlık katsayılarıdır (Tablo-2). Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; masa yalnız net gösterir; puan tahmini resmî değildir.",
      "kaynak": "https://odsgm.meb.gov.tr/meb_iys_dosyalar/2026_04/69cfb9daaf8f2557696260_LGS_Basvuru_ve_Uygulama_K%C4%B1lavuzu_2026.pdf"
     }
    ],
@@ -167,15 +167,15 @@
     "2027 başvuru tarihleri, sınav saati ve sonuç tarihi açıklanmadı: 2027 Başvuru ve Uygulama Kılavuzu henüz yayımlanmadı.",
     "Oturumlar, soru sayıları, süreler, 3 yanlış 1 doğru kuralı ve katsayılar 2026 kılavuzundan; 2027’de değişiklik olup olmadığı 2027 kılavuzu çıkmadan doğrulanamaz.",
     "2026’da oturum saatleri: birinci oturum 09.30, ikinci oturum 11.30 (2026 kılavuzu). Her soru 4 seçenekli.",
-    "Net kuralı: her alt testte ham puan = doğru − yanlış/3 (2026 kılavuzu, md. 11-b).",
+    "Net kuralı: her testte net = doğru − yanlış ÷ 3 (2026 kılavuzu, madde 11-b; kılavuz buna “ham puan” der).",
     "Muafiyet: din kültürü alt testinden muaf öğrencide birinci oturum 60 dakika (2026 kılavuzu).",
     "Örnek sorular MEBİ platformunda yayımlanıyor (ODSGM duyurusu 26.11.2026); çıkmış sorular bağlantısı 2026 sınavının ODSGM duyurusudur.",
-    "Taban puan/baraj kuralı 2026 kılavuzunda yok; MSP tek puan türüdür."
+    "2026 kılavuzunda LGS için taban puan ya da baraj kuralı yok."
    ]
   },
   {
    "kod": "yks",
-   "ad": "YKS · Yükseköğretim Kurumları Sınavı (TYT, AYT, YDT)",
+   "ad": "YKS – Yükseköğretim Kurumları Sınavı (TYT, AYT, YDT)",
    "kisaAd": "YKS",
    "kurum": "ÖSYM",
    "yanlisGoturur": 4,
@@ -669,7 +669,7 @@
       "tyt-fen": "Fen Bilimleri"
      },
      "birim": "yuzde",
-     "not": "Tablo 1C (%). A-TYT için Temel Matematik veya Türkçe testinden en az 0,5 ham puan gerekir; ağırlıklı puan 100–500 aralığına dönüştürülür. Yerleştirme puanına OBP×0,12 eklenir (OBP = diploma notu×5; 250–500). Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "not": "Tablo 1C (%). A-TYT için Temel Matematik veya Türkçe testinden en az 0,5 ham puan gerekir; ağırlıklı puan 100–500 aralığına dönüştürülür. Yerleştirme puanına OBP×0,12 eklenir (OBP = diploma notu×5; 250–500). Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; masa yalnız net gösterir; puan tahmini resmî değildir.",
      "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf"
     },
     {
@@ -690,7 +690,7 @@
       "ayt-biyoloji": "Biyoloji"
      },
      "birim": "yuzde",
-     "not": "Tablo 1E (%). TYT %40 + AYT %60. AYT Matematik veya Fen testinden en az 0,5 ham puan ve TYT puanı şart. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "not": "Tablo 1E (%). TYT %40 + AYT %60. AYT Matematik veya Fen testinden en az 0,5 ham puan ve TYT puanı şart. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; masa yalnız net gösterir; puan tahmini resmî değildir.",
      "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf"
     },
     {
@@ -753,7 +753,7 @@
       "ydt": "Yabancı Dil Testi"
      },
      "birim": "yuzde",
-     "not": "Tablo 1E (%). YDT’den en az 0,5 ham puan ve TYT puanı şart. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "not": "Tablo 1E (%). YDT’den en az 0,5 ham puan ve TYT puanı şart. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; masa yalnız net gösterir; puan tahmini resmî değildir.",
      "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf"
     }
    ],
@@ -912,7 +912,7 @@
       "kpss-gk": "Genel Kültür"
      },
      "birim": "yuzde",
-     "not": "Tablo-2 (0,50/0,50). Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "not": "Tablo-2 (0,50/0,50). Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; masa yalnız net gösterir; puan tahmini resmî değildir.",
      "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
     }
    ],
@@ -936,7 +936,7 @@
   },
   {
    "kod": "kpss-onlisans",
-   "ad": "KPSS Ön Lisans",
+   "ad": "KPSS Ön Lisans – Genel Yetenek-Genel Kültür",
    "kisaAd": "KPSS Ön Lisans",
    "kurum": "ÖSYM",
    "yanlisGoturur": 4,
@@ -1034,7 +1034,7 @@
       "kpss-gk": "Genel Kültür"
      },
      "birim": "yuzde",
-     "not": "Kılavuz: her iki testin ağırlığı 0,5. Puan için iki testin her birinden en az 1 ham puan (net) gerekir. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "not": "Kılavuz: her iki testin ağırlığı 0,5. Puan için iki testin her birinden en az 1 ham puan (net) gerekir. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; masa yalnız net gösterir; puan tahmini resmî değildir.",
      "kaynak": "https://dokuman.osym.gov.tr/web/2026/8/basvuru-kilavuzu-fqs59p-13083438.pdf"
     }
    ],
@@ -1058,7 +1058,7 @@
   },
   {
    "kod": "kpss-ortaogretim",
-   "ad": "KPSS Ortaöğretim",
+   "ad": "KPSS Ortaöğretim – Genel Yetenek-Genel Kültür",
    "kisaAd": "KPSS Ortaöğretim",
    "kurum": "ÖSYM",
    "yanlisGoturur": 4,
@@ -1156,7 +1156,7 @@
       "kpss-gk": "Genel Kültür"
      },
      "birim": "yuzde",
-     "not": "Kılavuz: her iki testin ağırlığı 0,5. Puan için iki testin her birinden en az 1 ham puan (net) gerekir. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "not": "Kılavuz: her iki testin ağırlığı 0,5. Puan için iki testin her birinden en az 1 ham puan (net) gerekir. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; masa yalnız net gösterir; puan tahmini resmî değildir.",
      "kaynak": "https://dokuman.osym.gov.tr/web/2026/8/basvuru-kilavuzu-ci4pae-27090228.pdf"
     }
    ],
@@ -1590,7 +1590,7 @@
       "kpss-gk": "Genel Kültür"
      },
      "birim": "yuzde",
-     "not": "Tablo-2 (0,50/0,50). Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "not": "Tablo-2 (0,50/0,50). Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; masa yalnız net gösterir; puan tahmini resmî değildir.",
      "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
     },
     {
@@ -2675,7 +2675,7 @@
     },
     {
      "kod": "dkab-ihl",
-     "ad": "Din Kültürü ve Ahlâk Bilgisi / İmam-Hatip Lisesi Meslek Dersleri",
+     "ad": "Din Kültürü ve Ahlak Bilgisi / İmam-Hatip Lisesi Meslek Dersleri",
      "dersKod": "oabt-dkab-ihl",
      "testKod": "oabt-dkab-ihl",
      "oturum": "oabt",
@@ -3045,13 +3045,13 @@
       },
       {
        "kod": "oabt-dkab-ihl",
-       "ad": "Din Kültürü ve Ahlâk Bilgisi / İmam-Hatip Lisesi Meslek Dersleri",
+       "ad": "Din Kültürü ve Ahlak Bilgisi / İmam-Hatip Lisesi Meslek Dersleri",
        "soru": 50,
        "sure": 70,
        "dersler": [
         {
          "kod": "oabt-dkab-ihl",
-         "ad": "Din Kültürü ve Ahlâk Bilgisi / İmam-Hatip Lisesi Meslek Dersleri",
+         "ad": "Din Kültürü ve Ahlak Bilgisi / İmam-Hatip Lisesi Meslek Dersleri",
          "soru": 50,
          "yuzde": null
         }
@@ -3081,7 +3081,7 @@
       "ags-mevzuat": "Mevzuat"
      },
      "birim": "yuzde",
-     "not": "ÖABT veya YDS/e-YDS yapılmayan öğretmenlik alanlarında esas alınır. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "not": "ÖABT veya YDS/e-YDS yapılmayan öğretmenlik alanlarında esas alınır. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; masa yalnız net gösterir; puan tahmini resmî değildir.",
      "kaynak": "https://dokuman.osym.gov.tr/web/2026/7/basvuru-kilavuzu-p9djhk-30105733.pdf"
     },
     {
@@ -3294,7 +3294,7 @@
       "ales-sozel": "Sözel Testi"
      },
      "birim": "yuzde",
-     "not": "Kılavuz 3.9 (0,75/0,25). Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "not": "Kılavuz 3.9 (0,75/0,25). Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; masa yalnız net gösterir; puan tahmini resmî değildir.",
      "kaynak": "https://dokuman.osym.gov.tr/web/2026/10/basvuru-kilavuzu-pijez5-06105839.pdf"
     },
     {
@@ -3427,7 +3427,7 @@
       "obp": "Ön Lisans Başarı Puanı (ÖBP)"
      },
      "birim": "katsayi",
-     "not": "Değerler yüzde değil KATSAYIDIR (Tablo-A): sayısal ve sözel standart puanlar ile Ön Lisans Başarı Puanı (ÖBP) bu katsayılarla çarpılıp toplanır. ÖBP = ön lisans not ortalaması (50–100) × 0,8 → 40–80. Önceki yıl DGS ile yerleşenlerde ÖBP katsayısı 0,45. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "not": "Değerler yüzde değil KATSAYIDIR (Tablo-A): sayısal ve sözel standart puanlar ile Ön Lisans Başarı Puanı (ÖBP) bu katsayılarla çarpılıp toplanır. ÖBP = ön lisans not ortalaması (50–100) × 0,8 → 40–80. Önceki yıl DGS ile yerleşenlerde ÖBP katsayısı 0,45. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; masa yalnız net gösterir; puan tahmini resmî değildir.",
      "kaynak": "https://dokuman.osym.gov.tr/web/2026/7/genel-bilgiler-temel-lke-ve-kurallar-q1jd4s-30102212.pdf"
     },
     {
@@ -4003,7 +4003,7 @@
       "msu-sosyal": "Sosyal Bilimler"
      },
      "birim": "yuzde",
-     "not": "Kılavuz tablosu (%). Türkçe veya Temel Matematik testinden en az 0,5 ham puan şart; puan 100–500. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; uygulama yalnız net gösterebilir, puan tahmini resmî değildir.",
+     "not": "Kılavuz tablosu (%). Türkçe veya Temel Matematik testinden en az 0,5 ham puan şart; puan 100–500. Puan ham netten doğrudan hesaplanamaz: kılavuza göre her testin ham puanı (net), o sınava giren adayların ortalaması ve standart sapmasıyla ortalaması 50, standart sapması 10 olan standart puana çevrilir; ağırlıklar bu standart puanlara uygulanır. Ortalama ve standart sapma ancak sınavdan sonra belli olur; masa yalnız net gösterir; puan tahmini resmî değildir.",
      "kaynak": "https://dokuman.osym.gov.tr/pdfdokuman/2026/MSU/kilavuz_msd06012026.pdf"
     },
     {

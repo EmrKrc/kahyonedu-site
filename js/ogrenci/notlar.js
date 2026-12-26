@@ -10,7 +10,7 @@
     { kod: 'bos', ad: 'Boş', baslik: '', metin: '' },
     { kod: 'formul', ad: 'Formül', baslik: 'Formül: ', metin: 'Formül:\n\nNe zaman kullanılır:\n\nKüçük bir uygulama:\n' },
     { kod: 'karisan', ad: 'Karıştırdığım şey', baslik: 'Karıştırdığım: ', metin: 'Neyi neyle karıştırıyorum:\n\nDoğrusu:\n\nAklımda tutmak için:\n' },
-    { kod: 'soru', ad: 'Öğretmene sorulacak', baslik: 'Sorulacak: ', metin: 'Soru:\n\nNerede takıldım:\n' }
+    { kod: 'soru', ad: 'Hocaya soracağım', baslik: 'Sorulacak: ', metin: 'Soru:\n\nNerede takıldım:\n' }
   ];
 
   function tr(s) { return String(s == null ? '' : s).toLocaleLowerCase('tr'); }
@@ -86,7 +86,8 @@
         String(n.metin || '').trim() ? el('div', { class: 'nt-oku' }, n.metin) : el('p', { class: 'ikincil' }, 'Bu notun metni yok.'),
         el('div', { class: 'dugmeler' },
           ui.dugme(n.sabit ? 'Sabitlemeyi kaldır' : 'Üste sabitle', { sinif: 'kucuk', simge: 'bayrak', tikla: function () {
-            guncelle(n, function (x) { x.sabit = !n.sabit; }).then(function () { p.kapat(); ui.bildir(n.sabit ? 'Sabitleme kaldırıldı.' : 'Not üste sabitlendi.'); CM.ekran.yenile(); });
+            var idi = !!n.sabit;      // n kaydın kendisidir: yazıldıktan sonra okunursa ileti tersine döner
+            guncelle(n, function (x) { x.sabit = !idi; }).then(function () { p.kapat(); ui.bildir(idi ? 'Sabitleme kaldırıldı.' : 'Not üste sabitlendi.'); CM.ekran.yenile(); });
           } }),
           ui.dugme('Metin dosyası olarak indir', { sinif: 'kucuk', simge: 'indir', tikla: function () { indir(n); } }),
           ui.dugme('Sil', { tur: 'sade', sinif: 'kucuk', simge: 'cop', tikla: function () { p.kapat(); sil(n); } }))),
@@ -148,7 +149,7 @@
       }
     }
     listeCiz();
-    kap.appendChild(el('div', { class: 'sira ara' }, gizlilik, ui.dugme('Hepsini metin dosyası olarak indir', { sinif: 'kucuk', simge: 'indir', tikla: function () { hepsiniIndir(L); } })));
+    kap.appendChild(el('div', { class: 'sira ara' }, gizlilik, ui.dugme('Hepsini indir', { sinif: 'kucuk', simge: 'indir', etiket: 'Bütün notları metin dosyası olarak indir', tikla: function () { hepsiniIndir(L); } })));
   }
 
   CM.ekran.kaydet({ kod: 'notlar', ad: 'Notlar', simge: 'not', sira: 100, grup: 'daha', ciz: ciz });

@@ -1347,7 +1347,7 @@
     if (odakGizle) odakVer(gizle);
     var gizleSatir = el('div', { class: 'ayar-satir ogr-gizle' }, el('div', el('b', 'Adları gizle'),
       el('small', 'Açıkken adlar “Öğrenci 1, Öğrenci 2…” diye görünür. Ekranı sınıfa yansıtacaksanız açın. Sınıf adı gizlenmez. ' + (kilitVar ? 'Kapatırken ekran kilidinin şifresi sorulur.' : 'Ekran kilidi kurulu değil; bu anahtarı herkes kapatabilir.'))), gizle);
-    var tablo = el('table', { class: 'tablo yigilir ogr-tablo' + (siralama === 'durum' ? ' ogr-isaret-sira' : '') },   // telefonda bu sıralamada işaretli satırın rozeti de görünür el('caption', { class: 'gizli' }, s.ad + '\u00a0öğrenci tablosu'),
+    var tablo = el('table', { class: 'tablo yigilir ogr-tablo' + (siralama === 'durum' ? ' ogr-isaret-sira' : '') }, el('caption', { class: 'gizli' }, s.ad + '\u00a0öğrenci tablosu'),
       el('thead', el('tr', ['Öğrenci', 'Son özet', 'Haftalık süre', 'Gün', 'Önceki haftaya göre', 'Son deneme', 'Konu ilerlemesi', 'Ek çalışma', 'İlgi alanları', 'Durum'].map(function (b, i) {
         return el('th', { scope: 'col', class: (i >= 2 && i <= 3 || i === 6 ? 'r' : '') + (i === 6 ? ' ogr-sar' : '') || null }, b);
       }))),

@@ -107,14 +107,16 @@
 /* 360 px altı: tarih kutusuna yılın son rakamı sığmaz (tarayıcının takvim simgesi üstüne gelir); Süre ve Gün alt alta. */
 @media (max-width:359.98px){.tk-ikili{grid-template-columns:minmax(0,1fr)}}
 .tk-sure-ekle{padding:0}
-.tk-ozet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tk-ozet{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:12px}
 .tk-ozet-kutu{display:grid;gap:2px;align-content:start;padding:12px 14px;border-radius:12px;background:var(--yuzey2);border:1px solid var(--cizgi);min-width:0}
+.tk-ozet-kutu p.rakam:not(.ikincil){font-size:.9375rem}
 .tk-ozet-sayi{display:flex;align-items:baseline;gap:6px}
 .tk-ozet-sayi b{font-size:2rem;font-weight:700;line-height:1.15;color:var(--vurgu-yazi)}
 .tk-gun{display:grid;gap:2px;padding-top:12px;border-top:1px solid var(--cizgi);container-type:inline-size}
 @container (max-width:500px){.tk-gun-ust{flex-direction:column;align-items:flex-start}}      /* dar sütunda gün özeti her günde alta iner */
 .tk-gun-ust{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}
 .tk-gun .satir-sag{white-space:nowrap}
+@container (max-width:340px){.tk-gun .satir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}.tk-gun .satir-govde{grid-column:1}.tk-gun .satir-sag{grid-area:2/1;color:var(--yazi);font-weight:600}.tk-gun .satir-ok{grid-area:1/2/span 2}}      /* dar sütunda net alta iner, konu adı bütün eni kullanır */
 .tk-dagilim{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(40px,1fr) 5.75rem;align-items:center;gap:10px}
 .tk-dagilim b{white-space:nowrap;text-align:right}
 .tk-yanlis-not{white-space:pre-wrap}

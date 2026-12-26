@@ -43,7 +43,7 @@
   var VELI_EK = '18 yaşından küçüksen masayı velinle birlikte kullanmanı isteriz.';
   var ORNEK_ILK = {
     kpss: { is: [['Matematik', 45], ['Türkçe', 30]], ornek: 'kpss', ek: 'Düzeyini (Lisans, Ön lisans, Ortaöğretim, A grubu) kurulumda seçersin.' },
-    yks: { is: [['TYT Temel Matematik', 45], ['Türkçe (paragraf)', 30]], ornek: 'yks', ek: VELI_EK },
+    yks: { is: [['Temel Matematik', 45], ['Türkçe (paragraf)', 30]], ornek: 'yks', ek: VELI_EK },
     lgs: { is: [['Matematik', 40], ['Türkçe', 30]], ornek: 'lgs', ek: VELI_EK },
     ales: { is: [['Sayısal', 45], ['Sözel', 30]], ornek: 'kpss' },
     dgs: { is: [['Sayısal', 45], ['Sözel', 30]], ornek: 'kpss' },
@@ -1513,7 +1513,8 @@
           cipD[ad] = d; cipler.appendChild(d);
         });
         s.appendChild(cipler); s.appendChild(ayrinti);
-        grupSec(SINAV_SAYFA[0][0]);
+        var pk = ''; try { pk = String((CM.veri && CM.veri.al ? CM.veri.al('profil', {}) || {} : {}).program || ''); } catch (e) { pk = ''; }      // masası kurulu olan kendi sınavını açık bulur
+        grupSec(Object.keys(GRUP).filter(function (g) { return GRUP[g].indexOf(pk) >= 0; })[0] || SINAV_SAYFA[0][0]);
         var her = el('div', { class: 'ks-her' }, el('h2', null, 'Her sınavda masa şunları yapar'));
         var hl = el('ul', { class: 'ks-her-liste' });
         HER_SINAV.forEach(function (x) { hl.appendChild(el('li', null, el('b', null, x.b), el('span', null, x.m))); });

@@ -115,7 +115,9 @@
 .il-alan dt{color:var(--yazi2);font-size:.875rem}
 .il-alan dd{margin:0;overflow-wrap:anywhere}
 .il-eylem{align-items:center}
-@media (max-width:479.98px){.il-eylem .dugme{padding-inline:12px}.il-eylem:has(> :nth-child(4)){display:grid;grid-template-columns:1fr 1fr}.il-eylem:has(> :nth-child(4)) .dugme{padding-inline:8px;gap:6px}}      /* izlenen ilan: dört düğme ikişerli */
+@media (max-width:479.98px){.il-eylem .dugme{padding-inline:12px}.il-eylem:has(> :nth-child(4)){display:grid;grid-template-columns:1fr 1fr}.il-eylem:has(> :nth-child(4)) .dugme{padding-inline:8px;gap:6px}}      
+@media (max-width:419.98px){.il-eylem .dugme .ik{display:none}}      /* telefonda düğmeler tek satır: süs simgeleri çıkar */
+/* izlenen ilan: dört düğme ikişerli */
 .il-uyari{font-size:.875rem}
 .il-profil{display:grid;gap:16px;align-items:start}
 @media (min-width:1024px){.il-profil{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
@@ -270,7 +272,7 @@ textarea.nt-metin-alani{min-height:200px;line-height:1.6}
 .tkk-sirada .tkk-etiket{color:var(--vurgu-yazi)}
 .dugme.tkk-isaret{flex:none;min-height:44px;padding:6px 14px;gap:6px;font-size:.9375rem}
 .dugme.tkk-isaret[aria-pressed="true"]{background:var(--vurgu-zemin);border-color:var(--vurgu);color:var(--vurgu-yazi)}
-.tkk-kontrol{display:block}
+.tkk-kontrol{display:block;padding:0 10px}
 .tkk-duz .tkk-metin{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
 .tkk-duz .tkk-deger{font-size:.9375rem}
 .tkk-duz .tkk-etiket{flex:none;max-width:100%}

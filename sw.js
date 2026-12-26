@@ -409,10 +409,10 @@ function bugunIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + 
 
 function pushIsle() {
   return bildirimDurumOku().then(function (d) {
-    if (d && d.tur === 'ios') return bildirimGoster('İlanlara ve merkezi atama listesine bakma zamanı.', 'ilan');
+    if (d && d.tur === 'ios') return bildirimGoster('İlanlara ve merkezî atama listesine bakma zamanı.', 'ilan');
     return Promise.all([listeAl('ilanlar'), listeAl('kadrolar/durum')]).then(function (S) {
       var il = S[0], kd = S[1];
-      if (!d || (!il && !kd)) return bildirimGoster(d ? 'Masada yeni ilanlar olabilir. Açıp bak.' : 'İlanlara ve merkezi atama listesine bakabilirsin.', 'ilan');
+      if (!d || (!il && !kd)) return bildirimGoster(d ? 'Masada yeni ilanlar olabilir. Açıp bak.' : 'İlanlara ve merkezî atama listesine bakabilirsin.', 'ilan');
       var yeni = 0, uyan = 0, kadroYeni = false, bugun = bugunIso();
       if (il && Array.isArray(il.ilanlar) && Array.isArray(d.ilanlar)) {
         var bilinen = {}; d.ilanlar.forEach(function (x) { bilinen[x] = true; });
@@ -424,12 +424,12 @@ function pushIsle() {
       if (kd && kd.donem && d.kadroDonem !== kd.donem) { kadroYeni = !(kd.tercih && /^\d{4}-\d{2}-\d{2}$/.test(kd.tercih.bit || '') && bugun > kd.tercih.bit); d.kadroDonem = kd.donem; }
       var parca = [];
       if (yeni) parca.push(yeni + ' yeni kamu ilanı' + (uyan ? ', ' + uyan + ' tanesi sana uyabilir' : ''));
-      if (kadroYeni) parca.push('Yeni merkezi atama listesi yayımlandı');
+      if (kadroYeni) parca.push('Yeni merkezî atama listesi yayımlandı');
       return bildirimDurumYaz(d).then(function () {
-        return bildirimGoster(parca.length ? parca.join(' · ') : 'İlanlara ve merkezi atama listesine bakabilirsin.', kadroYeni ? 'kadro' : 'ilan');
+        return bildirimGoster(parca.length ? parca.join(' · ') : 'İlanlara ve merkezî atama listesine bakabilirsin.', kadroYeni ? 'kadro' : 'ilan');
       });
     });
-  }).catch(function () { return bildirimGoster('İlanlara ve merkezi atama listesine bakabilirsin.', 'ilan'); });
+  }).catch(function () { return bildirimGoster('İlanlara ve merkezî atama listesine bakabilirsin.', 'ilan'); });
 }
 self.addEventListener('push', function (olay) { olay.waitUntil(pushIsle()); });
 

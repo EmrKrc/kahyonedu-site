@@ -23,7 +23,7 @@
     { k: 'kumsaati', y: 'masa', ad: 'Kum saati', c: 'Zamanı sessizce gösterir.', q: [-27.1, -50.1, 54.3, 54.3] },
     { k: 'kupa', y: 'masa', ad: 'Kupa', c: 'Dokununca buharı tüter.', is: 'buhar', q: [-21.5, -48, 51.9, 51.9] },
     { k: 'kure', y: 'masa', ad: 'Dünya küresi', c: 'Dokununca döner.', is: 'don', q: [-34, -62.2, 68, 68] },
-    { k: 'cay', y: 'lamba', ad: 'İnce belli çay', c: 'Tabağında bir bardak demli çay.', q: [-17.3, -30.6, 34.7, 34.7] },
+    { k: 'cay', y: 'lamba', ad: 'İnce belli bardakta çay', c: 'Tabağında bir bardak demli çay.', q: [-17.3, -30.6, 34.7, 34.7] },
     { k: 'kaktus', y: 'lamba', ad: 'Küçük kaktüs', c: 'Az suyla yetinir, sabırla büyür.', q: [-25.1, -47.7, 51.7, 51.7] },
     { k: 'tas', y: 'lamba', ad: 'Denge taşları', c: 'Üst üste duran dört sakin taş.', q: [-17.1, -31.4, 34.2, 34.2] },
     { k: 'origami', y: 'lamba', ad: 'Kâğıt turna', c: 'Tek kâğıttan katlanmış bir kuş.', q: [-24.9, -39.9, 50.7, 50.7] },

@@ -57,7 +57,7 @@
       kap.appendChild(el('h3', 'Ne kadar vaktin var?'));
     }
     var sonuc = el('div', { class: 'yigin sik', 'aria-live': 'polite' });
-    var cip = ui.cipSecim({ etiket: 'Bugünkü vaktin', secenekler: SECENEKLER.map(function (m) { return { deger: m, ad: T.dkYaz(m) }; }), secili: secili, bosOlabilir: true, degisti: function (v) { secili = v; ciz(); } });
+    var cip = ui.cipSecim({ etiket: 'Bugünkü vaktin', secenekler: SECENEKLER.map(function (m) { return { deger: m, ad: m <= 90 ? m + '\u00a0dk' : T.dkYaz(m) }; }), secili: secili, bosOlabilir: true, degisti: function (v) { secili = v; ciz(); } });
     function ciz() {
       while (sonuc.firstChild) sonuc.removeChild(sonuc.firstChild);
       if (!secili) { sonuc.appendChild(el('p', { class: 'ikincil' }, 'Vaktini seç; sana o süreye sığan tek bir yol önerelim. Az bir süre de hiç yoktan iyidir.')); return; }

@@ -373,11 +373,11 @@
   }
 
   function ozelPencere(kayit) {
-    var t = T(), bugun = t.bugun();
+    var t = T(), bugun = t.bugun(), pk = (CM.veri.al('profil', {}) || {}).program || '';
     var ad = ui.girdi({ en: 60, deger: kayit ? kayit.ad : '', yer: 'Okul sınavı, deneme günü…' });
     var tarih = ui.girdi({ tur: 'date', deger: kayit ? kayit.tarih : '', min: t.ekle(bugun, -30), max: t.ekle(bugun, 1100) });
     var hata = el('p', { class: 'uyari-satir', role: 'alert' });
-    var hazir = el('div', { class: 'cipler', role: 'group', 'aria-label': 'Hazır adlar' }, ['Okul sınavı', 'Deneme günü', 'Kurs denemesi', 'Sözlü / mülakat'].map(function (x) {
+    var hazir = el('div', { class: 'cipler', role: 'group', 'aria-label': 'Hazır adlar' }, ['Okul sınavı', 'Deneme günü', 'Kurs denemesi', pk === 'lgs' ? 'Sözlü sınav' : pk === 'yks' || pk === 'msu' ? 'Özel yetenek sınavı' : 'Sözlü / mülakat'].map(function (x) {
       return el('button', { type: 'button', class: 'cip', onclick: function () { ad.value = x; tarih.focus(); } }, x);
     }));
     ui.cipDuzen(hazir);
@@ -408,7 +408,7 @@
   }
 
   function ciz(kap) {
-    var t = T(), bugun = t.bugun(), profil = profilAl();
+    var t = T(), bugun = t.bugun(), profil = profilAl(), lgsMi = profil.program === 'lgs';
     var L = S.hazir ? donemler(profil) : [], sec = seciliDonem(L, profil), ozel = ozelAl().slice().sort(function (a, b) { return a.tarih < b.tarih ? -1 : a.tarih > b.tarih ? 1 : 0; });
     var program = S.hazir && profil.program ? S.program(profil.program) : null;
     var veri = S.hazir && S.veri ? S.veri() : null;
@@ -468,7 +468,7 @@
       /* Kontrol üç haftadan eskiyse tarihe güvenilmesin: sakin not, resmî takvim bağlantısı (22.12). */
       var kontrol = S.veri && S.veri() ? S.veri().guncelleme : null;
       if (isoGecerli(kontrol) && t.ekle(kontrol, 21) < bugun) govde.push(ui.kutu('dikkat', null, el('div', { class: 'yigin sik' },
-        el('p', 'Bu tarihler ' + t.trTarih(kontrol, { yil: true }) + ' günü kontrol edildi. Başvurmadan önce resmî takvime bak.'),
+        el('p', 'Bu tarihler ' + t.trTarih(kontrol, { yil: true }) + ' günü kontrol edildi. ' + (lgsMi ? 'Sınavdan' : 'Başvurmadan') + ' önce resmî takvime bak.'),
         program.kaynaklar && program.kaynaklar.takvim ? disBag(program.kaynaklar.takvim, 'Resmî sınav takvimi') : null)));
       if (!L.length && !program.durumNotu) govde.push(el('p', 'Bu sınav için takvimde kayıt yok; açıklanınca eklenecek.'));
       var ana = sec.donem, digerleri = L.filter(function (d) { return d !== ana; });
@@ -492,9 +492,9 @@
     (L.length > 1 ? (sec.donem ? [sec.donem] : []) : L).forEach(function (d) { donemIcs(d).forEach(function (o) { hepsi.push(o); }); });
     ozel.forEach(function (x) { if (x.tarih >= bugun) hepsi.push(ozelIcs(x)); });
     var notKart = ui.kart(ui.baslik('zil', 'Takvimine taşı'),
-      el('p', 'Tarihleri kendi takvimine ekle; başvurunun son gününden 3 gün ve 1 gün önce hatırlatır.'),
+      el('p', 'Tarihleri kendi takvimine ekle; ' + (lgsMi ? 'sınav gününden' : 'başvurunun son gününden') + ' 3 gün ve 1 gün önce hatırlatır.'),
       ui.kutu('resmi', 'Tarihler değişebilir', el('div', { class: 'yigin sik' },
-        el('p', 'Başvurmadan önce resmî duyuruya bak.'),
+        el('p', (lgsMi ? 'Sınavdan' : 'Başvurmadan') + ' önce resmî duyuruya bak.'),
         program && program.kaynaklar && program.kaynaklar.takvim ? disBag(program.kaynaklar.takvim, 'Resmî sınav takvimi') : null,
         veri && veri.guncelleme ? el('small', 'Buradaki veri en son ' + t.trTarih(veri.guncelleme, { yil: true }) + ' günü kontrol edildi.') : null)),
       hepsi.length ? el('div', { class: 'dugmeler' }, ui.dugme('Hepsini takvime ekle', { tur: 'ana', simge: 'indir', tikla: function () { icsIndir('kahyon-sinav-takvimi', hepsi, { ad: 'Sınav takvimi' }); indirBildir(hepsi.length); } })) : null,

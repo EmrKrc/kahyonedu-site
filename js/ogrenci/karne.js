@@ -77,10 +77,10 @@
 
   /* Paylaşılacak düz metin (yalnız sayılar ve öneri) */
   R.metin = function (o) {
-    var L = ['Haftalık karne · ' + aralikYaz(o), 'Çalışma: ' + T.dkYaz(o.dk) + ', ' + o.gun + '\u00a0gün', 'Çözülen soru: ' + o.soru + (soruNerden(o) ? ' (' + soruNerden(o) + ')' : ''), 'Çalıştığı ya da tekrar ettiği konu: ' + o.konu];
+    var L = ['Haftalık karne · ' + aralikYaz(o), 'Çalışma: ' + T.dkYaz(o.dk) + ', ' + o.gun + '\u00a0gün', 'Çözülen soru: ' + o.soru + (soruNerden(o) ? ' (' + soruNerden(o) + ')' : ''), 'Çalışılan ya da tekrar edilen konu: ' + o.konu];
     if (o.kapananYanlis) L.push('Yanlış defterinde kapanan soru: ' + o.kapananYanlis);
     if (o.biten.length) L.push('Biten kaynak: ' + o.biten.length);
-    L.push('Gelecek hafta için: ' + (o.oneriGenel || o.oneri), '(Masadayım · kayıtlar öğrencinin kendi cihazında durur)');
+    L.push('Masanın öğrenciye önerisi: ' + (o.oneriGenel || o.oneri), '(Masadayım · kayıtlar öğrencinin kendi cihazında durur)');
     return L.join('\n');
   };
   function paylas(o) {
@@ -98,7 +98,7 @@
   function goster(metin) {
     var alan = ui.metinAlani({ deger: metin, satir: 9, en: 900 });
     alan.readOnly = true;
-    ui.pencere({ baslik: 'Karne metni', icerik: [el('p', { class: 'ikincil' }, 'Metni seçip kopyala; velinle istediğin yolla paylaşabilirsin.'), alan], eylemler: [{ ad: 'Kapat', tur: 'ikinci' }] });
+    ui.pencere({ baslik: 'Karne metni', icerik: [el('p', { class: 'ikincil' }, 'Metni seçip kopyala; velinle istediğin yolla paylaşabilirsin.'), alan], eylemler: [{ ad: 'Kapat', tur: 'ikinci' }, { ad: 'Metni kopyala', tur: 'ana', tikla: function () { ui.kopyala(metin).then(function (t) { ui.bildir(t ? 'Karne metni kopyalandı.' : 'Kopyalanamadı; metni elle seçip kopyala.', t ? null : { tur: 'uyari' }); }); return false; } }] });
   }
 
   function kutu(ad, deger, alt) {
@@ -141,10 +141,10 @@
     var sekme = ui.cipSecim({ etiket: 'Hangi hafta', secenekler: secenekler, secili: sec, degisti: function (v) { if (v) { seciliHafta = v; CM.ekran.yenile(); } } });
     var govde = el('div', { class: 'yigin genis kr-baski' }, el('div', { class: 'yigin sik' }, sekme), karneKart(o), CM.gecmisSen ? CM.gecmisSen.detay() : null,
       /* kr-baski-yok: bu kutu kâğıda çıkmaz (23.12). Kâğıtta bitirilen kaynakların adı da basılır; "yalnız sayılar gider" sözü orada doğru olmaz. */
-      el('div', { class: 'kr-baski-yok' }, ui.kutu('ipucu', 'Paylaşım senin elinde', 'Yalnız sayılar ve öneri gider.' + (kucuk ? ' 18 yaşından küçüksen önce velinle birlikte bak.' : ''), { neden: 'Masa kendiliğinden hiçbir şey göndermez; paylaşımı sen başlatırsın. Karne kimseyle kıyaslanmaz.' })),
+      el('div', { class: 'kr-baski-yok' }, ui.kutu('ipucu', 'Paylaşım senin elinde', 'Yalnız sayılar ve öneri gider.' + (kucuk ? ((CM.veri.al('profil', {}) || {}).on8Alti === true ? ' Göndermeden önce velinle birlikte bak.' : ' 18 yaşından küçüksen önce velinle birlikte bak.') : ''), { neden: 'Masa kendiliğinden hiçbir şey göndermez; paylaşımı sen başlatırsın. Karne kimseyle kıyaslanmaz.' })),
       el('div', { class: 'dugmeler' },
         CM.ekran.var('paylas') ? ui.dugme(kucuk ? 'Velime özet gönder' : 'Özetimi paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', kucuk ? 'veli' : undefined); } }) : null,
-        ui.dugme('Karneyi metin olarak gönder', { tur: 'sade', tikla: function () { paylas(o); } }),
+        ui.dugme('Karneyi metin olarak paylaş', { tur: 'sade', tikla: function () { paylas(o); } }),
         ui.dugme('Yazdır', { tur: 'sade', simge: 'indir', tikla: function () { window.print(); } }),
         CM.ekran.var('analiz') ? ui.dugme('30 ve 90 günlük gelişimin', { tur: 'sade', simge: 'grafik', tikla: function () { CM.ekran.git('analiz'); } }) : null));
     kap.appendChild(el('div', { class: 'tk-kap' }, govde));

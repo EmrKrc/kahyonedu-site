@@ -35,6 +35,7 @@
 .tp-liste li{overflow-wrap:anywhere}
 .bugun .b-guclu{order:13}
 .bugun .b-sinavsatir{order:15}
+.bugun .kart.b-sinavsatir{padding:4px 16px;gap:0}
 .sg-liste small{display:block;margin-top:4px;font-size:.875rem;color:var(--yazi2)}
 .sg-liste li{border-bottom:1px solid var(--cizgi)}
 .sg-liste li:last-child{border-bottom:0}

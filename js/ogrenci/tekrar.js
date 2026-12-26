@@ -209,7 +209,7 @@
 
   /* "Önce hatırla, sonra bak": kitaba bakmadan aklında kalanı yaz (atlanabilir), sonra kontrol et ve kendini değerlendir. Yazılan metin kaydedilmez. */
   function hatirlaPencere(x) {
-    var yaz = ui.metinAlani({ satir: 4, en: 600, yer: 'Aklında kalanlar: kavramlar, kurallar, örnekler…' });
+    var yaz = ui.metinAlani({ satir: 4, en: 600, yer: 'Kavramlar, kurallar, örnekler…' });
     var govde = el('div', { class: 'yigin' });
     var p;
     function bitir(fn) { return function () { p.kapat(); fn(x.id); }; }
@@ -229,10 +229,10 @@
       if (yazilan) govde.appendChild(el('blockquote', { class: 'tk-hatirla-yazi' }, yazilan));
       govde.appendChild(el('p', { class: 'ikincil' }, 'Dürüstçe seç. “Hatırlamadım” dersen konu yakında yeniden gelir; sorun değil.'));
       govde.appendChild(el('div', { class: 'tk-hatirla-sec' },
-        ui.dugme('Kolaydı', { tur: 'ikinci', tikla: bitir(function (i) { takip.tekrarDerece(i, 4); }) }),
-        ui.dugme('İyi hatırladım', { tur: 'ikinci', tikla: bitir(takip.tekrarIyi) }),
-        ui.dugme('Kısmen hatırladım', { tur: 'ikinci', tikla: bitir(takip.tekrarAyni) }),
         ui.dugme('Hatırlamadım', { tur: 'ikinci', tikla: bitir(takip.tekrarZor) }),
+        ui.dugme('Kısmen hatırladım', { tur: 'ikinci', tikla: bitir(takip.tekrarAyni) }),
+        ui.dugme('İyi hatırladım', { tur: 'ikinci', tikla: bitir(takip.tekrarIyi) }),
+        ui.dugme('Kolaydı', { tur: 'ikinci', tikla: bitir(function (i) { takip.tekrarDerece(i, 4); }) }),
         ui.dugme('Tahminle buldum', { tur: 'sade', tikla: bitir(takip.tekrarTahmin) })));
     }
     ilk();
@@ -244,7 +244,7 @@
      → {liste:[{id, ad, ders, dersAd, b, son, sonraki}], sirada:[…aynı biçim], toplam, sinir, dinlenme} */
   takip.tekrarBugun = function () {
     var c = baglam(), r = H.bugunListe(V.al('konular', {}) || {}, T.bugun(), c);
-    function zengin(x) { var k = S.konu(x.id) || {}; return { id: x.id, ad: k.ad || 'Konu', ders: k.ders || null, dersAd: k.dersAd || '', b: x.b, son: x.son, sonraki: x.sonraki }; }
+    function zengin(x) { var k = S.konu(x.id) || {}; return { id: x.id, ad: k.ad || 'Konu', ders: k.ders || null, dersAd: (k.ders && S.dersAd(k.ders)) || k.dersAd || '', b: x.b, son: x.son, sonraki: x.sonraki }; }
     return { liste: r.liste.map(zengin), sirada: r.sirada.map(zengin), toplam: r.toplam, sinir: c.sinir, dinlenme: r.dinlenme };
   };
 
@@ -255,7 +255,7 @@
     function guncelle() {
       var v = dyb.al(), n = v.d + v.y + v.b, r = H.testSonucu(v.d, n);
       ozet.textContent = !n ? 'Doğru, yanlış ve boş sayılarını gir.' :
-        n + ' soruda ' + v.d + '\u00a0doğru: %' + Math.round(v.d / n * 100) + ' · ' + (r === 'gecti' ? 'geçti (İyi)' : r === 'sinirda' ? 'sınırda (Zor)' : 'kaldı (Unuttum), kısa süre sonra yeniden') + (n < 10 ? ' · Soru sayısını 10’a tamamlarsan sonuç daha güvenilir olur' : '');
+        n + ' soruda ' + v.d + '\u00a0doğru: %' + Math.round(v.d / n * 100) + ' · ' + (r === 'gecti' ? 'İyi' : r === 'sinirda' ? 'Zor' : 'Unuttum; konu yakında yeniden gelir') + (n < 10 ? ' · Soru sayısını 10’a tamamlarsan sonuç daha güvenilir olur' : '');
     }
     guncelle();
     ui.pencere({
@@ -281,12 +281,13 @@
 
   /* ---------- ekran parçaları ---------- */
   function noktalar(b) {
-    return el('span', { class: 'tk-merdiven', role: 'img', 'aria-label': 'Kalıcılık basamağı: ' + SON + ' basamaktan ' + b + ' tanesi tamam' },
+    return el('span', { class: 'tk-merdiven', role: 'img', 'aria-label': 'Kalıcılık basamağı: ' + b + ' / ' + SON + (b ? ' tamam' : ', henüz başlamadı') },
       MERDIVEN.map(function (g, i) { return el('i', { class: i < b ? 'dolu' : null }); }));
   }
   function ogeAlt(x, bugun) {
     var p = [];
-    if (x.dersAd) p.push(x.dersAd);
+    var da = (x.ders && S.dersAd(x.ders)) || x.dersAd;      // YKS'de aynı adlı iki ders var: “AYT Biyoloji”
+    if (da) p.push(da);
     if (x.son) p.push('son çalışma ' + T.goreli(x.son));
     return p.join(' · ');
   }
@@ -388,7 +389,7 @@
     else {
       takvimKart.appendChild(ui.cubukGrafik({
         baslik: 'Önümüzdeki 14 gün', birim: 'konu',
-        ozet: 'Şu an planlı ' + top + '\u00a0tekrar var' + (tk.tasan ? '; ' + tk.tasan + ' tanesi 14 günden sonraya kalıyor' : '') + '. Tekrar ettikçe yeni günler eklenir.',
+        ozet: 'Bu 14 günde ' + top + '\u00a0tekrar var' + (tk.tasan ? '; ' + tk.tasan + '\u00a0konu daha sonraya kalıyor' : '') + '. Tekrar ettikçe yeni günler eklenir.',
         veri: tk.gunler.map(function (g, i) {
           return { ad: String(T.cozumle(g.iso).getDate()), uzunAd: gunYaz(g.iso) + (g.dinlenme ? ' (dinlenme)' : ''), deger: g.sayi, tur: g.dinlenme ? 'bos' : i === 0 ? 'vurgu' : null, not: g.dinlenme ? '–' : null };
         })

@@ -31,12 +31,16 @@
       kurulum: g(GUN), hedefNet: {} };
     return V.koy('profil', profil).then(function () {
       var a = S.aktif(), D = a.dersler, gunler = {}, testler = [], konular = {}, yanlislar = [], denemeler = [], plan = {}, K = {};
+      /* YKS örneğinin haftası: Sayısal öğrencisi gibi TYT ile AYT birlikte; son yedi günün kaydı bu plana uyar. */
+      var IKI = yks ? [null, ['ayt-matematik', 'tyt-turkce'], ['ayt-fizik', 'tyt-matematik'], ['ayt-kimya', 'tyt-geometri'], ['ayt-biyoloji', 'tyt-turkce'], ['ayt-matematik', 'tyt-fizik'], ['ayt-geometri', 'tyt-tarih']].map(function (x) {
+        var y = x && x.map(function (kod) { return D.filter(function (d) { return d.kod === kod; })[0]; }); return y && y[0] && y[1] ? y : null; }) : [];
       a.testler.forEach(function (t, j) { if (t.soru) profil.hedefNet[t.kod] = Math.round(t.soru * (j % 2 ? .7 : .75)); });
       D.forEach(function (d) { var A = S.konuAgaci(d.kod), L = []; (A ? A.uniteler : []).forEach(function (u) { u.konular.forEach(function (k) { L.push(k); }); }); K[d.kod] = L; });
       for (i = GUN - 1; i >= 0; i--) {
         var iso = g(i), hg = T.cozumle(iso).getDay();
         if (hg === 0 || i % 11 === 5) continue;                                   // Pazar dinlenme, arada boş gün
         var d1 = D[i % D.length], d2 = D[(i + 3) % D.length], dk1 = lgs ? 25 + (i * 7) % 20 : 40 + (i * 7) % 35, dk2 = lgs ? 15 + (i * 13) % 20 : 25 + (i * 13) % 40;
+        if (i < 7 && IKI[hg]) { d1 = IKI[hg][0]; d2 = IKI[hg][1]; }
         if (i === 0) { dk1 = 25; dk2 = 0; }
         gunler[iso] = { dk: dk1 + dk2, oturumlar: [{ ders: d1.kod, dk: dk1, saat: '19:30', kaynak: 'sayac' }].concat(dk2 ? [{ ders: d2.kod, dk: dk2, saat: '20:45', kaynak: 'elle' }] : []) };
         if (i % 2 === 0 && i) {
@@ -47,15 +51,16 @@
       }
       D.forEach(function (d, j) { K[d.kod].slice(0, 7 - (j % 3)).forEach(function (k, n) { var cal = 3 + n * 3 + j; konular[k.id] = { d: n % 3 === 2 ? 2 : 1, b: n % 4, son: g(cal), sonraki: n < 2 && j < 2 ? b : g(cal - 9 - n * 4) }; }); });
       [38, 24, 10, 3].forEach(function (n, j) {
-        var sonuc = {}; denemeBirimleri(a).forEach(function (t, q) { if (!t.soru) return; var dg = Math.round(t.soru * (.48 + .06 * j + (q % 2 ? .03 : 0))), yn = Math.round((t.soru - dg) * .6); sonuc[t.kod] = { d: dg, y: yn, b: t.soru - dg - yn }; });
+        var sonuc = {}; denemeBirimleri(a).forEach(function (t, q) { if (!t.soru) return; var dg = Math.round(t.soru * (.48 + .06 * j + [0, .04, -.02, .06, .02, -.04, .05][q % 7])), yn = Math.round((t.soru - dg) * .6); sonuc[t.kod] = { d: dg, y: yn, b: t.soru - dg - yn }; });
         denemeler.push({ id: 'od' + n, tarih: g(n), ad: (j + 1) + '. deneme', oturum: a.oturumlar.length > 1 ? 'tum' : a.oturumlar[0].kod, sonuc: sonuc, not: '', program: profil.program, kural: a.kural });
       });
-      for (i = 1; i <= 6; i++) plan[i] = [{ ders: D[i % D.length].kod, dk: lgs ? 30 : 45, bas: g(GUN) }, { ders: D[(i + 2) % D.length].kod, dk: lgs ? 20 : 30, bas: g(GUN) }];
+      for (i = 1; i <= 6; i++) plan[i] = [{ ders: (IKI[i] ? IKI[i][0] : D[i % D.length]).kod, dk: lgs ? 30 : 45, bas: g(GUN) }, { ders: (IKI[i] ? IKI[i][1] : D[(i + 2) % D.length]).kod, dk: lgs ? 20 : 30, bas: g(GUN) }];
       plan[0] = [];
       var yaz = { profil: profil, gunler: gunler, testler: testler, konular: konular, yanlislar: yanlislar, denemeler: denemeler, plan: plan,
         dinlenme: { haftaGunleri: [0], tarihler: [] },
         kitaplar: [{ id: 'ok1', ad: 'Örnek soru bankası', ders: D[0].kod, birim: 'test', toplam: 60, elle: 6, eklendi: g(GUN), bitti: null }],
         notlar: [{ id: 'on1', tarih: g(6), guncel: g(6), baslik: 'Karıştırdığım iki kavram', metin: 'İkisini aynı cümlede kullanıp farkını yazdım.', ders: D[0].kod, sabit: true }],
+        rozetler: { 'ilk-kayit': g(GUN - 1), 'hedef-net': g(GUN - 2), 'ilk-plan': g(GUN - 3) },
         ilkGun: { kapandi: true }, ayarlar: { bugunKarar: 1, bugunSecim: 1, bugunTumu: true } };
       return Object.keys(yaz).reduce(function (s, ad) { return s.then(function () { return V.koy(ad, yaz[ad]); }); }, Promise.resolve());
     }).then(function () { V.ic('yedekErtele', T.ekle(T.bugun(), 30)); serit(); });

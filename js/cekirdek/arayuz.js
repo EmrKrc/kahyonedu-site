@@ -243,7 +243,10 @@
         type: 'button', class: 'dugme ' + (e.tur || 'ikinci'), disabled: !!e.kapali, 'aria-label': e.etiket || null,
         onclick: function () {
           var r = e.tikla ? e.tikla(p) : undefined;
-          if (r === false) return;
+          if (r === false) {      // uyarı pencerenin kaydırılan kısmında kaldıysa görünür yere gelir
+            [].some.call(dlg.querySelectorAll('[role="alert"]'), function (h) { if (!h.textContent.trim() || !h.getClientRects().length) return false; try { h.scrollIntoView({ block: 'nearest' }); } catch (x) { /* yok say */ } return true; });
+            return;
+          }
           if (r && typeof r.then === 'function') { r.then(function (x) { if (x !== false) p.kapat(e.deger !== undefined ? e.deger : x); }, function () { }); return; }
           p.kapat(e.deger !== undefined ? e.deger : r);
         }
@@ -441,7 +444,9 @@
     var iz = '', n, sirada = false;
     function duzelt() {
       sirada = false;
+      var tek = kok.classList.contains('cip-tek'); if (tek) kok.classList.remove('cip-tek');      // tek sıra kabı geniş tutar: gerçek en, sarılmış hâlde ölçülür
       var C = [].filter.call(kok.children, function (c) { return c.offsetWidth > 0; }), w = kok.clientWidth;
+      if (tek) kok.classList.add('cip-tek');
       n = C.length;
       var yeni = w + '|' + n + '|' + (n ? window.getComputedStyle(C[0]).fontSize : '');      // en, seçenek sayısı ya da yazı boyutu değişince yeniden dizilir
       if (yeni === iz) return;
@@ -452,8 +457,15 @@
       kok.classList.add('cip-tek');
       if (kok.scrollWidth <= w + 1) return;
       kok.classList.remove('cip-tek');
-      kok.style.setProperty('--cn', String(n === 3 ? 3 : Math.ceil(n / 2))); kok.classList.add('cip-es');      // üç seçenek yan yana, dört seçenek ikişerli, uzun ad iki satır; dörtten çoğunda yazı tek satıra sığmazsa kutular eşitlenmez
-      if (C.some(function (c) { return c.scrollWidth > c.clientWidth + 1 || c.offsetHeight > (n <= 4 ? 60 : 48) * (parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16) / 16; })) { kok.classList.remove('cip-es'); kok.style.removeProperty('--cn'); }
+      /* Üç seçenek yan yana, dört seçenek ikişerli (uzun ad iki satır); dörtten çoğunda yazı tek satıra sığmalı: sığmazsa sütun azaltılır, son sırada yine tek kutu kalacaksa kutular eşitlenmez. */
+      var px = parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16, ilk = n === 3 ? 3 : Math.ceil(n / 2), cn, oldu = false;
+      kok.classList.add('cip-es');
+      for (cn = ilk; cn >= 2 && !oldu; cn--) {
+        if (cn < ilk && (n <= 4 || n % cn === 1)) continue;
+        kok.style.setProperty('--cn', String(cn));
+        oldu = !C.some(function (c) { return c.scrollWidth > c.clientWidth + 1 || c.offsetHeight > (n <= 4 ? 60 : 48) * px / 16; });
+      }
+      if (!oldu) { kok.classList.remove('cip-es'); kok.style.removeProperty('--cn'); }
     }
     new ResizeObserver(function () { if (!sirada) { sirada = true; window.requestAnimationFrame(duzelt); } }).observe(kok);
     kok._cipYeni = function () { kok.classList.remove('cip-tek'); iz = ''; duzelt(); };

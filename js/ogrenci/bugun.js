@@ -10,6 +10,7 @@
   var elleSecim = null;     // {tarih, ders} — "Başka ders seç" ile bugün için seçilen ders
   var sonBiten = null;      // {tarih, ders, dk} — az önce biten sayaç (kısa yol kartı için)
   var seciliSure = null;    // sayaç için seçili süre (dk) ya da 0 = serbest
+  var sureDers = null;      // seçili sürenin ait olduğu ders
   var tik = null;
 
   function profil() { return V.al('profil', {}) || {}; }
@@ -355,7 +356,7 @@
       return el('section', { class: 'kart b-ders', 'aria-label': 'Bugün senin dersin' },
         el('span', { class: 'etiket' }, 'Bugün'),
         el('div', { class: 'b-ders-ad' }, 'Dinlenme günü'),
-        el('p', { class: 'b-neden' }, 'Bugün ders önerisi yok. Dinlenmek de çalışmanın parçası; yarın masan seni bekliyor.'),
+        el('p', { class: 'b-neden' }, 'Bugün ders önerisi yok. Dinlenmek de çalışmanın parçası; masan seni bekliyor.'),
         biten,
         el('div', { class: 'dugmeler' },
           din === 'tarih' ? el('button', { type: 'button', class: 'dugme ikinci', 'data-odak': '', onclick: function () { dinlenmeBugun(false); } }, 'Dinlenmeyi kaldır') : null,
@@ -373,9 +374,14 @@
     }
     var d = o.ders, ayar = V.al('ayarlar', {}) || {};
     if (seciliSure == null) { var gh = profil().gunlukHedefDk; seciliSure = typeof ayar.sonSure === 'number' ? ayar.sonSure : (gh > 0 && gh < 40 ? 25 : gh > 0 && gh < 45 ? 40 : 45); }   // günlük hedefi 30 dk olana 45 dk önerme
+    /* Ders haftalık plandan geldiyse planın süresi seçili gelir (seçeneklerde yoksa eklenir); kişi aynı derste başka süre seçerse o kalır. */
+    var planDk = o.neden === 'plan' && o.planDk >= 5 && o.planDk <= 300 ? o.planDk : null, S5 = [25, 40, 45, 60];
+    if (planDk && sureDers !== d.kod) seciliSure = planDk;
+    sureDers = d.kod;
+    if (planDk && S5.indexOf(planDk) < 0) S5 = S5.concat([planDk]).sort(function (x, y) { return x - y; });
     var sure = ui.cipSecim({
       etiket: 'Çalışma süresi', secili: seciliSure,
-      secenekler: [{ deger: 25, ad: '25 dk' }, { deger: 40, ad: '40 dk' }, { deger: 45, ad: '45 dk' }, { deger: 60, ad: '60 dk' }, { deger: 0, ad: 'Serbest' }],
+      secenekler: S5.map(function (x) { return { deger: x, ad: x <= 90 ? x + '\u00a0dk' : T.dkYaz(x) }; }).concat([{ deger: 0, ad: 'Serbest' }]),
       degisti: function (v) { if (v != null) seciliSure = v; }
     });
     return el('section', { class: 'kart vurgu b-ders', 'aria-label': 'Bugün senin dersin' },
@@ -403,12 +409,12 @@
     if (st.tarih) {
       kart.appendChild(el('div', { class: 'b-sayac-sayi' }, el('span', { class: 'buyuk-sayi' }, st.gun === 0 ? 'Bugün' : String(st.gun)), st.gun === 0 ? null : el('span', { class: 'ikincil' }, 'gün kaldı')));
       kart.appendChild(el('div', { class: 'b-sayac-ad' }, st.gun === 0 ? ad + ' sınav günü' : ad));
-      kart.appendChild(el('div', { class: 'ikincil' }, (st.elle ? 'Kendi girdiğin tarih' : st.ad) + ' · ' + T.trTarih(st.tarih, { yil: true, gun: true })));
+      kart.appendChild(el('div', { class: 'ikincil' }, (st.elle ? 'Kendi girdiğin tarih' : st.ad) + ' · ' + T.trTarih(st.tarih, { yil: true, gun: true }).replace(/ /g, '\u00a0')));
       var diger = st.digerleri.filter(function (x) { return x.tarih !== st.tarih || x.ad !== st.ad; });
       if (diger.length) {
         var goster = diger.slice(0, 3);
         kart.appendChild(el('ul', { class: 'tam-satir yigin sik ikincil', 'aria-label': 'Diğer tarihler' },
-          goster.map(function (x) { return el('li', x.ad + ' · ' + T.trTarih(x.tarih, { yil: true })); }),
+          goster.map(function (x) { return el('li', x.ad + ' · ' + T.trTarih(x.tarih, { yil: true, gun: true }).replace(/ /g, '\u00a0')); }),
           diger.length > goster.length ? el('li', 've ' + (diger.length - goster.length) + ' tarih daha') : null));
       }
       if (st.gun === 0) kart.appendChild(el('p', { class: 'tam-satir' }, 'Bugün sınav günü. Başarılar; elinden geleni yaptın.'));
@@ -441,7 +447,7 @@
     else if (dk >= hedef) durum = el('p', el('b', 'Bugünkü hedef tamam.'), ' ' + T.dkYaz(dk) + ' çalıştın.');
     else if (!dk) durum = el('p', el('b', 'Hedefin ' + T.dkYaz(hedef) + '.'), ' İlk süreni eklediğinde halka dolmaya başlar.');
     else durum = el('p', el('b', T.dkYaz(hedef - dk) + ' kaldı.'), ' Şimdiye kadar ' + T.dkYaz(dk) + '.');
-    var netTop = testler.reduce(function (a, t) { return a + S.net(t.d, t.y); }, 0);
+    var netTop = S.net(testler.reduce(function (a, t) { return a + (+t.d || 0); }, 0), testler.reduce(function (a, t) { return a + (+t.y || 0); }, 0));      // yuvarlanmış netler toplanmaz
     var fren = dk >= (lgsMi() ? 240 : 480) ? ui.kutu('ipucu', 'Bugün çok çalıştın', 'Mola ve yarın için enerji de planın parçası.') : null;
     var gece = (V.ic('geceNot') === geceAnahtar() && geceMi() && V.ic('geceNotKapandi') !== geceAnahtar())
       ? ui.kutu('ipucu', 'Geç oldu', el('div', { class: 'yigin sik' }, el('p', 'Uyku, bugün öğrendiğini yerine oturtur.'), el('div', ui.dugme('Tamam', { tur: 'sade', tikla: function () { V.ic('geceNotKapandi', geceAnahtar()); yenile(); } })))) : null;

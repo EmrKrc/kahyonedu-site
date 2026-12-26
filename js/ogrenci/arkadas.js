@@ -93,7 +93,7 @@
     return el('p', { class: 'b-arkadas', 'aria-label': 'Çalışma arkadaşın' },
       ad ? el('b', { class: 'b-ark-ad' }, ad + ' · ') : null,
       el('span', { class: 'b-ark-metin' }, c.metin),
-      ilk ? el('span', { class: 'b-ark-not ikincil' }, ' Cevap vermez; yolu gösterir.') : null,
+      ilk ? el('span', { class: 'b-ark-not ikincil' }, ' Soruyu çözmez; sıradaki işi gösterir.') : null,
       el('button', { type: 'button', class: 'b-ark-kapat', 'aria-label': 'Arkadaşının cümlesini Bugün ekranından kaldır', title: 'Kapat', onclick: function () {
         V.degistir('destek', function (x) { x.arkadas = x.arkadas && typeof x.arkadas === 'object' ? x.arkadas : {}; x.arkadas.kapali = true; }, {}).then(function () {
           CM.ekran.yenile();

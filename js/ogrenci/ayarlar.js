@@ -56,7 +56,7 @@
         ui.satir({ simge: 'kisi', baslik: 'Yaş bilgisi', alt: '18 yaş altı: ' + (p.on8Alti === true ? 'evet' : p.on8Alti === false ? 'hayır' : 'belirtilmedi') + (p.on8Alti === false && p.program !== 'lgs' && CM.panoKapali && CM.panoKapali(p) ? '. ' + CM.panoKapali(p) : ''), etiket: 'Yaş bilgisini değiştir', tikla: function () {
           duzenle('Yaş bilgisi', function (t) { return CM.ilkgun.kimlikSecici(t); }, null, '#bolum-profil .satir:nth-child(4)');
         } })),
-      S.hazir && S.veri() && S.veri().kaynakNotu ? el('p', { class: 'ikincil' }, S.veri().kaynakNotu) : null);
+      S.hazir && S.veri() && S.veri().kaynakNotu ? el('p', { class: 'ikincil' }, notYaz(S.veri().kaynakNotu, prog)) : null);
   }
 
   /* ---------- görünüm ---------- */
@@ -128,21 +128,27 @@
       el('div', { class: 'dugmeler' }, ui.dugme('Sesi dene', { tur: 'ikinci', simge: 'ses', tikla: function () { if (CM.sesli) CM.sesli.oku('Merhaba. Masadayım sesli okuma çalışıyor.'); } })),
       el('p', { class: 'ikincil' }, 'Hareket: cihazının “hareketi azalt” ayarı ' + (reduce ? 'açık; geçiş hareketleri kapalı, sahneler sakin oynuyor.' : 'kapalı. Cihazında açarsan geçiş hareketleri azalır, sahneler sakinleşir.')));
   }
+  /* LGS'yi MEB yapar: ÖSYM cümleleri 8. sınıf masasında yazmaz; kontrol günü veri/sinavlar.json'daki cümleden okunur. */
+  function notYaz(n, prog) {
+    if (!prog || prog.kurum !== 'MEB') return n;
+    var g = /(\d{1,2} [^\s\d]+ \d{4}’[a-zçğıöşü]+) yeniden/.exec(n);
+    return 'Tarihler MEB 2027 Yılı Sınav Uygulama Takviminden okunmuştur' + (g ? '; ' + g[1] + ' yeniden kontrol edildi' : '') + '. Sınav yapısı 2026 kılavuzundandır; 2027 kılavuzu yayımlanınca güncellenecek.';
+  }
   /* Tek cümle + katlanır "Neden?" (ayrıntı gerekçesi) */
   function nedenSatir(metin) {
     return el('details', { class: 'kt-neden' }, el('summary', 'Neden?', ui.simge('okasagi', { boyut: 18 })), el('div', { class: 'kt-neden-ic' }, el('p', metin)));
   }
   /* ---------- veri tasarrufu (madde 12) ---------- */
   function tasarrufKart() {
-    var a = ayar(), g = CM.ag ? CM.ag.tur() : 'bilinmiyor';
-    var simdi = { wifi: 'Şu an Wi-Fi (ya da kablolu bağlantı) görünüyor.', mobil: 'Şu an mobil veri görünüyor.', tasarruf: 'Tarayıcının veri tasarrufu modu açık görünüyor.', bilinmiyor: 'Bu tarayıcı bağlantı türünü söylemiyor; telefon ya da tablette video ve ilandan önce bir kez sorarız.' }[g];
+    var a = ayar(), g = CM.ag ? CM.ag.tur() : 'bilinmiyor', ilanli = !CM.menudeMi || CM.menudeMi('ilan');
+    var simdi = { wifi: 'Şu an Wi-Fi (ya da kablolu bağlantı) görünüyor.', mobil: 'Şu an mobil veri görünüyor.', tasarruf: 'Tarayıcının veri tasarrufu modu açık görünüyor.', bilinmiyor: 'Bu tarayıcı bağlantı türünü söylemiyor; telefon ya da tablette ' + (ilanli ? 'video ve ilandan' : 'videodan') + ' önce bir kez sorarız.' }[g];
     return el('section', { class: 'kart', id: 'bolum-tasarruf', 'aria-label': 'Veri tasarrufu' },
       ui.baslik('indir', 'Veri tasarrufu', { tabindex: '-1' }),
-      el('p', 'Video ve kamu ilanı güncellemesi çok veri harcayabilir; varsayılan olarak yalnız Wi-Fi’da yapılır.'),
+      el('p', (ilanli ? 'Video ve kamu ilanı' : 'Video') + ' güncellemesi çok veri harcayabilir; varsayılan olarak yalnız Wi-Fi’da yapılır.'),
       nedenSatir('Mobil veride önce sorulur ya da son kayıtlı kopya gösterilir. Sınav, söz ve konu listeleri gibi küçük dosyalar mobil veride de arka planda güncellenebilir. “Bir daha sorma” dersen seçenek “Her bağlantıda”ya geçer.'),
       ui.alan('Ne zaman?', ui.cipSecim({ etiket: 'Veri tasarrufu', secili: a.veriKip === 'her' ? 'her' : 'wifi', secenekler: [{ deger: 'wifi', ad: 'Yalnız Wi-Fi’da (önerilen)' }, { deger: 'her', ad: 'Her bağlantıda' }], degisti: function (v) { if (v) ayarKoy('veriKip', v); } })),
       el('p', { class: 'ikincil' }, simdi),
-      el('p', { class: 'ikincil' }, 'Kayıtların zaten internetsiz tutulur; bu ayar yalnız video ve ilana bakar.'));
+      el('p', { class: 'ikincil' }, 'Kayıtların zaten internetsiz tutulur; bu ayar yalnız ' + (ilanli ? 'video ve ilana' : 'videoya') + ' bakar.'));
   }
   /* ---------- sessiz kütüphane ---------- */
   function kutuphaneKart() {
@@ -386,7 +392,7 @@
       el('p', { class: 'ikincil' }, 'Fotoğrafların küçük kopyası yedekte.'),
       el('p', { class: 'ikincil' }, 'Çantadaki kendi ses ve video dosyaların yedeğe girmez; yalnız bu cihazda durur.'),
       nedenSatir('Soru fotoğraflarının ve ders programının küçültülmüş kopyası yedeğe girer (yer sınırına sığanlar); tam boyutlu hâli yalnız çekildiği cihazda kalır.'),
-      el('p', { class: 'ikincil' }, (sonGun ? 'Son yedek: ' + T.trTarih(sonGun, { yil: true }) + ' (' + T.goreli(sonGun) + ').' : 'Henüz yedek alınmadı.') + ' Kayıtların yaklaşık ' + (boyut < 1024 ? boyut + ' bayt' : Math.round(boyut / 1024) + ' KB') + ' yer tutuyor.'),
+      el('p', { class: 'ikincil' }, 'Kayıtların yaklaşık ' + (boyut < 1024 ? boyut + ' bayt' : Math.round(boyut / 1024) + ' KB') + ' yer tutuyor.'),
       el('div', { class: 'dugmeler' },
         el('button', { type: 'button', class: 'dugme ana', id: 'yedekAlDugme', onclick: yedekAl }, ui.simge('indir', { boyut: 20 }), 'Yedek al'),
         ui.dugme('Yedekten geri yükle', { tur: 'ikinci', simge: 'yukle', tikla: geriYukle }), denetleDugme),
@@ -440,9 +446,9 @@
       ui.baslik('kilit', 'Hakkında ve gizlilik'),
       el('ul', { class: 'madde-liste' },
         m('Ücretsiz ve reklamsız. Hesap yok.'),
-        m('Reklam ve üçüncü taraf izleme yok; öğrenciler birbirine mesaj atamaz.'),
+        m('Üçüncü taraf izleme yok; öğrenciler birbirine mesaj atamaz.'),
         m('Kayıtların bu cihazda durur. Hesap, okul, telefon, doğum tarihi gerekmez.', 'E-posta yalnız 18 yaşından büyüksen, bize yazarken cevap için sorulur; boş bırakabilirsin.'),
-        m('Kayıtların, cihazlarını bağlamadıkça hiçbir yere gitmez. Kendiliğinden yalnız isimsiz bir sayım gider; kapatabilirsin. Pano, bildirim, Bize yaz ve eşitleme yalnız sen kullanırsan çalışır.', el('div', el('p', 'Masa yalnız kendi sitemizden ve sunucumuzdan bilgi okur: sınav, soru, duyuru, ilan, tanıtım sayıları.'), el('p', 'İsimsiz bir sayım gider: günde bir “bugün açıldı”, masayı kurma, ilk kayıt ve geri dönme adımları, masa hata verirse hatanın adı ve yeri; odak sırasında sessiz kütüphane sayacı. Ayarlar’dan kapatırsın.'), el('p', 'Cihazlarını bağlarsan kayıtların yalnız kilitli olarak gider. Bunun dışında yalnız tıkladığın dış bağlantılar ve onayladığın video oynatıcı vardır.'))),
+        m('Kayıtların, cihazlarını bağlamadıkça hiçbir yere gitmez. Kendiliğinden yalnız isimsiz bir sayım gider; kapatabilirsin. ' + (CM.ekran.var('pano') && !(CM.panoKapali && CM.panoKapali(V.al('profil', {}) || {})) ? 'Pano, bildirim' : 'Bildirim') + ', Bize yaz ve eşitleme yalnız sen kullanırsan çalışır.', el('div', el('p', 'Masa yalnız kendi sitemizden ve sunucumuzdan bilgi okur: sınav, soru, duyuru, ilan, tanıtım sayıları.'), el('p', 'İsimsiz bir sayım gider: günde bir “bugün açıldı”, masayı kurma, ilk kayıt ve geri dönme adımları, masa hata verirse hatanın adı ve yeri; odak sırasında sessiz kütüphane sayacı. Ayarlar’dan kapatırsın.'), el('p', 'Cihazlarını bağlarsan kayıtların yalnız kilitli olarak gider. Bunun dışında yalnız tıkladığın dış bağlantılar ve onayladığın video oynatıcı vardır.'))),
         m('Bir kez açtıktan sonra çoğu bölüm internetsiz çalışır.'),
         m('Net hesabı sınavın kuralına göre yapılır; puan hesabı yapılmaz.', 'Puanı ÖSYM ve MEB, o sınava girenlerin sonuçlarına göre hesaplar.')),
       ui.neden('Velin ve öğretmenin yalnız senin gönderdiğini görür.', durust(), { ad: 'Nasıl çalışır?' }),
@@ -454,7 +460,8 @@
   function kucukMu() { return CM.kucukMu ? CM.kucukMu(profil()) : profil().on8Alti !== false; }      // ortak yaş kuralı (veri.js)
   function oneriAc() {
     var p = profil(), kod = CM.ekran.aktif(), e = kod && CM.ekran.var(kod) ? kod : '';
-    ui.oneriAc({ rol: 'Öğrenci', ekran: e === 'ayarlar' ? 'Ayarlar' : (e || 'Daha'), sinav: p.program || '', kucuk: kucukMu() });
+    var eAd = CM.ekran.liste().filter(function (x) { return x.kod === e; }).map(function (x) { return x.ad; })[0], P = null; try { P = S.program(p.program); } catch (x) { P = null; }
+    ui.oneriAc({ rol: 'Öğrenci', ekran: eAd || (e ? e : 'Daha'), sinav: P ? P.kisaAd || P.ad : '', kucuk: kucukMu() });
   }
   CM.oneriAc = oneriAc;
   function sorunAc() { var e = CM.ekran.aktif(); CM.sorun.ac({ ekran: e && CM.ekran.var(e) ? e : '', kucuk: kucukMu() }); }

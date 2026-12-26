@@ -76,7 +76,10 @@
     var yk = sec.yanlis && typeof sec.yanlis === 'object' ? sec.yanlis : null;
     var st = { ders: sec.ders || (yk && yk.ders) || '', konu: sec.konu || (yk && yk.konu) || '', yazi: '', gorunen: 1, yol: 0, deneme: 1 };
     var p = ui.pencere({ baslik: 'Takıldım', icerik: [], eylemler: [{ ad: 'Kapat', tur: 'ikinci' }] });
-    function bosalt() { ui.bosalt(p.govde); }
+    /* Ana düğme pencerenin altında, “Kapat”ın yanında durur: kısa bilgisayar ekranında formun sonuna kaydırmak gerekmesin (26.12). */
+    var ana = null;
+    function anaDugme(d) { if (ana && ana.parentNode) ana.parentNode.removeChild(ana); ana = d; if (d) p.alt.appendChild(d); }
+    function bosalt() { ui.bosalt(p.govde); anaDugme(null); }
     function isaretle() {
       if (!yk) return;
       V.degistir('yanlislar', function (L) { L.forEach(function (x) { if (x && x.id === yk.id && x.takildi !== 1) x.takildi = 1; }); }, []);
@@ -94,13 +97,13 @@
         el('p', { class: ilk ? 'ark-ilk' : 'ikincil' }, 'Cevap vermez; yolu gösterir.'),
         yk && yk.foto && takip.fotoKutu ? el('div', { class: 'ark-foto' }, takip.fotoKutu(yk.foto, dersAd(yk.ders) || 'Yanlış'), el('p', { class: 'ikincil' }, 'Fotoğraf yalnız gösterilir; masa onu okumaz.')) : null,
         ui.alan('Ders', ders), konu ? ui.alan('Konu (isteğe bağlı)', konu) : null,
-        ui.alan('Bildiğini bir cümleyle yaz (isteğe bağlı)', yazi, { ipucu: 'Bu cümle kaydedilmez; yalnız bu pencerede kalır.' }), h,
-        ui.dugme('Basamakları göster', { tur: 'ana', simge: 'lamba', tikla: function () {
+        ui.alan('Bildiğini bir cümleyle yaz (isteğe bağlı)', yazi, { ipucu: 'Bu cümle kaydedilmez; yalnız bu pencerede kalır.' }), h));
+      anaDugme(ui.dugme('Basamakları göster', { tur: 'ana', simge: 'lamba', tikla: function () {
           if (!ders.value) { h.textContent = 'Önce dersi seç.'; ders.focus(); return; }
           st.ders = ders.value; st.konu = konu ? (konu.al() || '') : ''; st.yazi = yazi.value.replace(/\s+/g, ' ').trim().slice(0, 200);
           st.gorunen = 1; st.yol = 0; st.deneme = 1; isaretle();
           basamakEkrani(true);
-        } })));
+        } }));
       var f = p.govde.querySelector('select, textarea'); if (f && f.focus) { try { f.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
     }
 

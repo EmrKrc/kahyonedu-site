@@ -332,7 +332,7 @@
       : ui.davet({ simge: 'soru', metin: 'Takıldığın soruyu yanlış defterinden buraya gönder.', eylem: CM.ekran.var('test') ? { ad: 'Yanlışlara git', simge: 'oksag', tikla: function () { CM.ekran.git('test', 'yanlis'); } } : null })));
     var O = D.acikOdevler();
     kartlar.push(ui.kart(ui.baslik('odev', 'Ders ödevlerim (' + O.length + ')'), O.length ? el('div', { class: 'liste' }, O.map(odevSatir))
-      : ui.davet({ simge: 'tik', metin: 'Ders sonu notuna yazdığın ödev burada görünür.', eylem: CM.ekran.var('takvim') ? { ad: 'Takvime git', simge: 'oksag', tikla: function () { CM.ekran.git('takvim'); } } : null })));
+      : ui.davet({ simge: 'tik', metin: 'Ders bitince o derse dokun ve ders sonu notuna ödevini yaz; burada görünür.', eylem: null })));
     var N = notlar().sort(function (a, b) { return a.tarih < b.tarih ? 1 : -1; }).slice(0, 8);
     if (N.length) kartlar.push(ui.akordeon('Son ders notlarım (' + N.length + ')', el('div', { class: 'yigin' }, N.map(function (n) {
       var x = L.filter(function (d) { return d.id === n.dersId; })[0];

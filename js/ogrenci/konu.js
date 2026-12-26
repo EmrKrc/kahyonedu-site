@@ -114,7 +114,7 @@
     var bilgiler = [el('p', { class: 'sira' }, halSimge(h), el('b', durumAd(h)), k && k.el && h === 2 ? el('span', { class: 'ikincil' }, '· kendin işaretledin') : null)];
     if (h === 1) {
       var b = H.basamak(k);
-      bilgiler.push(el('p', { class: 'ikincil' }, 'Kalıcılık basamağı: ' + H.SON + ' basamaktan ' + b + ' tanesi tamam. ' +
+      bilgiler.push(el('p', { class: 'ikincil' }, (b ? 'Kalıcılık basamağı: ' + b + '\u00a0/\u00a0' + H.SON + ' tamam. ' : 'Kalıcılık basamakları henüz başlamadı. ') +
         (k.sonraki ? (k.sonraki <= bugun ? 'Tekrar zamanı geldi.' : 'Sıradaki tekrar: ' + T.trTarih(k.sonraki, { gun: true }) + '.') : 'Sınavdan önce başka tekrar günü yok.')));
     }
     if (h > 0 && k.son) bilgiler.push(el('p', { class: 'ikincil' }, 'Son çalışma: ' + T.trTarih(k.son, { yil: k.son.slice(0, 4) !== bugun.slice(0, 4) }) + ' (' + T.goreli(k.son) + ').'));
@@ -196,7 +196,7 @@
   function konuSatir(konu, ders, K, basari, bugun, ek) {
     var k = K[konu.id], h = k ? Math.min(2, +k.d || 0) : 0, alt = [durumAd(h)];
     if (ek) alt.push(ek);
-    if (h > 0 && k.son) alt.push('son ' + T.goreli(k.son));
+    if (h > 0 && k.son) alt.push('son çalışma ' + T.goreli(k.son));
     var ty = tekrarYazi(k, bugun); if (ty) alt.push(ty);
     if (basari[konu.id]) alt.push('testlerde ' + yuzde(basari[konu.id]));
     var zamani = h === 1 && k.sonraki && k.sonraki <= bugun;
@@ -323,13 +323,7 @@
   /* Ücretsiz resmî kaynaklar: yalnız bağlantı. Masa MEBİ'ye bağlanmaz, oradan veri almaz; bağlantılar yeni sekmede açılır.
      MEBİ ve MEB ana sayfaları ile ÖSYM/MEB çıkmış soru sayfaları 12.12.2026'da kontrol edildi (çıkmış soru adresi veri/sinavlar.json "kaynaklar.cikmisSorular"). */
   function resmiKaynakKart() {
-    var pr = (V.al('profil', {}) || {}).program || '', P = null, L = [];
-    try { P = pr ? S.program(pr) : null; } catch (e) { P = null; }
-    var cik = P && P.kaynaklar && typeof P.kaynaklar.cikmisSorular === 'string' && /^https:\/\//.test(P.kaynaklar.cikmisSorular) ? P.kaynaklar.cikmisSorular : null;
-    if (pr === 'lgs' || pr === 'yks' || pr === 'msu') L.push({ ad: 'MEBİ (MEB’in ücretsiz platformu)', adres: 'https://mebi.eba.gov.tr/', not: 'Ders ve konu çalışması için Millî Eğitim Bakanlığı’nın kendi sitesi.' });
-    if (cik) L.push({ ad: (pr === 'lgs' ? 'MEB' : 'ÖSYM') + ' · çıkmış sorular ve cevap anahtarları', adres: cik, not: 'Geçmiş sınav soruları kurumun kendi sayfasında yayımlanır.' });
-    if (!L.length && pr) L.push({ ad: 'ÖSYM ana sayfası', adres: 'https://www.osym.gov.tr/', not: 'Resmî duyurular ve sınav soruları.' });
-    if (pr === 'lgs' || pr === 'ags') L.push({ ad: 'Millî Eğitim Bakanlığı', adres: 'https://www.meb.gov.tr/', not: 'Resmî duyurular.' });
+    var pr = (V.al('profil', {}) || {}).program || '', L = pr ? S.resmiKaynaklar(pr) : [];
     if (!L.length) return null;
     return el('section', { class: 'kart sakin', 'aria-label': 'Ücretsiz resmî kaynak' },
       ui.kutu('resmi', 'Ücretsiz resmî kaynak', el('ul', { class: 'yigin sik' }, L.map(function (x) {
@@ -337,6 +331,9 @@
       })), { neden: 'Bağlantılar sen tıklayınca kurumun kendi sitesini açar. Masa oraya bilgi göndermez, oradan bilgi almaz.' }));
   }
 
+  /* Ekranda açık duran ders: bir konuyu işaretleyince “en son nerede kaldın” değişir, açık liste başka derse atlamasın. Ekrandan çıkınca unutulur. */
+  var gosterilen = null;
+  if (CM.olay) CM.olay.dinle('ekran', function (kod) { if (kod !== 'konu') gosterilen = null; });
   function ciz(kap, param) {
     var bugun = T.bugun();
     if (!S.aktif()) {
@@ -355,7 +352,8 @@
       var kk = null; try { kk = S.konu(param); } catch (e) { kk = null; }
       if (kk && kk.ders && dersler.some(function (d) { return d.kod === kk.ders; })) { secili = kk.ders; vurguKonu = param; odakKonu = param; suzgec = 'hepsi'; }
     }
-    var varsayilan = secili || (ozet.son ? ozet.son.ders : (dersler[0] && dersler[0].kod));
+    var varsayilan = secili || (gosterilen && dersler.some(function (d) { return d.kod === gosterilen; }) ? gosterilen : ozet.son ? ozet.son.ders : (dersler[0] && dersler[0].kod));
+    gosterilen = varsayilan || null;
     var kok = el('div', { class: 'tk-konu' + (secili ? ' tk-secili' : '') }), sol = el('div', { class: 'yigin genis tk-konu-sol' });
 
     /* en son nerede kaldım */
