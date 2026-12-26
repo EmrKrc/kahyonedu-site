@@ -180,7 +180,7 @@
           el('li', 'Kod yalnız bu cihazda çalışır. Kopyası bizde yoktur; ' + d('kaybederseniz “Ekran kilidi” kartından yenisini alırsınız.', 'kaybedersen Ayarlar’dan yenisini alırsın.')),
           el('li', d('Bu cihazı başkası da kullanıyorsa e-posta yerine kâğıda yazın: gönderdiğiniz kod bu cihazdaki e-posta uygulamasında da durur.', 'Bu cihazı başkası da kullanıyorsa e-posta yerine kâğıda yaz: gönderdiğin kod bu cihazdaki e-posta uygulamasında da durur.')),
           s.siz ? null : el('li', 'Tek istisna: 18 yaşından küçüksen ve kaybetmekten korkuyorsan kodu annene, babana ya da velin olan yetişkine emanet edebilirsin. O da masanı açabilir; buna göre karar ver.'))],
-        eylemler: [{ ad: 'Vazgeç', tur: 'sade' }, { ad: 'Kodu sakladım', tur: 'ana', tikla: function () { return sakla() ? true : false; } }] });
+        eylemler: [{ ad: 'Vazgeç' }, { ad: 'Kodu sakladım', tur: 'ana', tikla: function () { return sakla() ? true : false; } }] });
       return p.bitti.then(function () {
         kodAcik = false; acikYaz(null);
         if (kayitli) { ui.bildir('Şifre açma kodu hazır.'); if (s.degisti) s.degisti(); } else saklanmadi(s.siz, eski);

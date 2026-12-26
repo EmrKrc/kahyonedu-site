@@ -199,7 +199,7 @@
 
   /* ---------- kılavuz görünümü (ekran ya da pencere içinde) ---------- */
   var SIZ = { baslik: 'Ne yapmak istiyorsunuz?', ara: 'Yazın: ör. şifre, özet, sınıf', bos: 'Bunu bulamadık. Başka bir sözcük deneyin ya da aşağıdaki işlerden birini seçin.' };
-  var SEN = { baslik: 'Ne yapmak istiyorsun?', ara: 'Yaz: ör. net, geri sayım, kitap, şifre', bos: 'Bunu bulamadım. Başka bir sözcük dene ya da aşağıdaki işlerden birini seç.' };
+  var SEN = { baslik: 'Ne yapmak istiyorsun?', ara: 'Örnek: net, kitap, şifre', bos: 'Bunu bulamadım. Başka bir sözcük dene ya da aşağıdaki işlerden birini seç.' };
   function ciz(kap, o) {
     o = o || {};
     var M = host.siz ? SIZ : SEN, kime = host.kime, tum = isler(kime), kok = el('div', { class: 'kl-kok yigin' });

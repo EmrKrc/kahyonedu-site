@@ -242,7 +242,10 @@
     else {
       var g = gelisenMetin(h);
       kart.appendChild(el('p', null, g || (h.az ? azMetin(h) : 'Kendi ritmini koruyorsun; son ' + h.W + ' günün öncekiyle yan yana görünüyor.')));
-      kart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Ayrıntı', { tur: 'ikinci', simge: 'grafik', tikla: function () { CM.ekran.git('karne'); } })));
+      var ayrinti = ui.dugme('Ayrıntı', { tur: 'ikinci', simge: 'grafik', tikla: function () { CM.ekran.git('karne'); } }), ks = kapsulSatir(true);
+      if (etkin()) kart.appendChild(el('div', { class: 'dugmeler' }, ayrinti));
+      else ks.querySelector('.dugmeler').insertBefore(ayrinti, ks.querySelector('.dugmeler').firstChild);   // not yoksa iki düğme aynı satırda
+      kart.appendChild(ks); return kart;
     }
     kart.appendChild(kapsulSatir(true));
     return kart;

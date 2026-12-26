@@ -24,7 +24,7 @@
       tekrar: 'FREQ=WEEKLY;BYDAY=' + G.map(function (x) { return KOD[x]; }).join(','), baslik: 'Masadayım · çalışma', aciklama: cumle };
   }
   function cumlePenceresi() {
-    var g = ui.girdi({ en: 140, deger: veri().cumle || '', yer: 'Akşam yemeğinden sonra, masada' });
+    var g = ui.girdi({ en: 140, deger: veri().cumle || '', yer: 'Akşam yemeğinden sonra' });
     var saat = ui.girdi({ tur: 'time', deger: '19:00' }), durum = el('p', { class: 'ikincil', role: 'status' });
     var takvim = CM.ics && CM.ics.indir ? ui.akordeon('Takvimim hatırlatsın', el('div', { class: 'yigin sik' },
       ui.alan('Saat', saat),
@@ -39,7 +39,7 @@
     ui.pencere({ baslik: 'Başlangıç cümlen', icerik: [
       ui.neden('Ne zaman, nerede ve ne kadar çalışacağını tek cümleyle yaz.', 'Böyle önceden karar vermek, başlamayı kolaylaştırır.'),
       ui.alan('Cümlen', g, { ipucu: 'Örnek: “Akşam yemeğinden sonra, masada, 25 dk matematik.” İstediğin zaman değiştirirsin.' }), takvim],
-      eylemler: [{ ad: 'Vazgeç', tur: 'sade' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
+      eylemler: [{ ad: 'Vazgeç' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
         var m = g.value.trim().slice(0, 140);
         return yaz(function (b) { b.cumle = m; }).then(function () { yenile(); });
       } }] });
@@ -50,7 +50,7 @@
     ui.pencere({ baslik: 'Yarın nereden devam edeceksin?', icerik: [
       el('p', 'Bugünü bitirirken tek satır yaz. Yarın Bugün ekranının başında bu not seni karşılar; başlamak kolaylaşır.'),
       ui.alan('Yarın devam noktan', g)],
-      eylemler: [{ ad: 'Vazgeç', tur: 'sade' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
+      eylemler: [{ ad: 'Vazgeç' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
         var m = g.value.trim().slice(0, 140);
         return yaz(function (b) { if (m) b.devam[bugun] = m; else delete b.devam[bugun]; }).then(function () { yenile(); });
       } }] });

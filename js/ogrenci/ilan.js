@@ -1016,7 +1016,7 @@
         el('div', { class: 'dugmeler' }, ui.dugme('Önerileri çıkar', { tur: 'ana', simge: 'lamba', tikla: cikar })),
         hata, sonuc],
       eylemler: [
-        { ad: 'Vazgeç', tur: 'sade' },
+        { ad: 'Vazgeç' },
         { ad: 'Seçtiklerimi forma yaz', tur: 'ana', tikla: function () {
           var L = secimler.filter(function (s) { return s.kutu.checked; }).map(function (s) { return s.o; });
           if (!L.length) { hataYaz(secimler.length ? 'En az bir öneriyi işaretle ya da Vazgeç’e bas.' : 'Önce dosyanı seç ya da metni yapıştırıp “Önerileri çıkar”a bas.'); return false; }

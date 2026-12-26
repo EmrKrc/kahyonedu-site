@@ -360,7 +360,7 @@
         el('p', { class: 'b-neden' }, 'Bugün ders önerisi yok. Dinlenmek de çalışmanın parçası; yarın masan seni bekliyor.'),
         biten,
         el('div', { class: 'dugmeler' },
-          din === 'tarih' ? el('button', { type: 'button', class: 'dugme ikinci', 'data-odak': '', onclick: function () { dinlenmeBugun(false); } }, 'Dinlenme gününü kaldır') : null,
+          din === 'tarih' ? el('button', { type: 'button', class: 'dugme ikinci', 'data-odak': '', onclick: function () { dinlenmeBugun(false); } }, 'Dinlenmeyi kaldır') : null,
           ui.dugme('Yine de süre ekle', { tur: 'sade', tikla: function () { surePencere({}); } })));
     }
     var o = oneri();
@@ -371,7 +371,7 @@
         el('p', { class: 'b-neden' }, 'Önerilenlerin hepsini bıraktın. Birini seçebilir ya da bugünü dinlenme günü yapabilirsin.'),
         el('div', { class: 'dugmeler' },
           el('button', { type: 'button', class: 'dugme ana', 'data-odak': '', onclick: dersSecPencere }, 'Ders seç'),
-          ui.dugme('Bugünü dinlenme günü yap', { tur: 'ikinci', simge: 'ay', tikla: function () { dinlenmeBugun(true); } })));
+          ui.dugme('Bugün dinlen', { tur: 'ikinci', simge: 'ay', tikla: function () { dinlenmeBugun(true); } })));
     }
     var d = o.ders, ayar = V.al('ayarlar', {}) || {};
     if (seciliSure == null) { var gh = profil().gunlukHedefDk; seciliSure = typeof ayar.sonSure === 'number' ? ayar.sonSure : (gh > 0 && gh < 40 ? 25 : gh > 0 && gh < 45 ? 40 : 45); }   // günlük hedefi 30 dk olana 45 dk önerme
@@ -459,7 +459,7 @@
           denemeSoru ? el('p', { class: 'ikincil' }, 'Bugün denemede ' + denemeSoru + ' soru çözdün; günlük soru sayına eklendi.') : null,
           hedef !== asilHedef ? el('p', { class: 'ikincil' }, (CM.destek.ozelHedef(bugun) ? 'Bugünlük hedefin ' : tur === 'yogun' ? 'Bugün yoğun gün: hedefin bugünlük ' : 'Bugün rahat gün: hedefin bugünlük ') + T.dkYaz(hedef) + '. ',
             el('button', { type: 'button', class: 'dugme sade kucuk', onclick: function () { CM.destek.gunTuruKoy('normal').then(function () { yenile(); }); } }, 'Geri al')) : null,
-          el('div', el('button', { type: 'button', class: 'dugme ana', 'data-sure-ekle': '', onclick: function () { surePencere({}); } }, ui.simge('arti', { boyut: 20 }), 'Çalıştığım süreyi ekle')))),
+          el('div', el('button', { type: 'button', class: 'dugme ana', 'data-sure-ekle': '', onclick: function () { surePencere({}); } }, ui.simge('arti', { boyut: 20 }), 'Süremi ekle')))),
       fren, gece,
       (g.oturumlar || []).length ? el('div', { class: 'yigin sik' },
         el('h3', 'Bugünkü çalışmaların'),
@@ -600,7 +600,7 @@
     return el('section', { class: 'kart b-dinlenme', 'aria-label': 'Dinlenme günleri' },
       ui.baslik('fincan', 'Dinlenme günleri'),
       el('p', { class: 'ikincil' }, din === 'hafta' ? 'Bugün haftalık dinlenme günün.' : din === 'tarih' ? 'Bugün dinlenme günü.' : 'Dinlenme günleri haftalık düzenini bozmaz.'),
-      din !== 'hafta' ? el('div', el('button', { type: 'button', class: 'dugme ikinci', 'data-odak': '', onclick: function () { dinlenmeBugun(din !== 'tarih'); } }, ui.simge('ay', { boyut: 20 }), din === 'tarih' ? 'Dinlenme gününü kaldır' : 'Bugünü dinlenme günü yap')) : null,
+      din !== 'hafta' ? el('div', el('button', { type: 'button', class: 'dugme ikinci', 'data-odak': '', onclick: function () { dinlenmeBugun(din !== 'tarih'); } }, ui.simge('ay', { boyut: 20 }), din === 'tarih' ? 'Dinlenmeyi kaldır' : 'Bugün dinlen')) : null,
       ui.akordeon('Dinlenme günlerini ayarla', ic, { acik: acik }));
   }
 
@@ -882,7 +882,7 @@
       k('dersProgrami', 'sol', function () { return CM.dersProgrami ? CM.dersProgrami.bugunKart() : null; }, false, false),
       k('ders', 'sol', dersKart, true, false),                                                                           // Bugün senin dersin + çalışma sayacı
       k('video', 'sol', videoKart, false, false),
-      k('hedef', 'sol', hedefKart, true, false),                                                                         // hedef halkası + "Çalıştığım süreyi ekle"
+      k('hedef', 'sol', hedefKart, true, false),                                                                         // hedef halkası + "Süremi ekle"
       k('cikmis', 'sol', function () { return CM.cikmis ? CM.cikmis.bugunKart() : null; }, false, false),
       k('hafta', 'sol', haftaKart, false, false),
       k('pazar', 'sag', function () { return CM.aile ? CM.aile.pazarKart() : null; }, false, false),

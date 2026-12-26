@@ -73,13 +73,17 @@ body:has(.gd-db-alt) > .serit-kap{bottom:calc(var(--alt-boy) + var(--altg) + 96p
 .gd-plan-ders .satir-sag{color:var(--yazi);min-width:7.25rem;justify-content:flex-end}
 .gd-tik-yer{flex:none;width:18px}
 .gd-plan-ders .satir-sag .ik{color:var(--vurgu-yazi)}
-.gd-plan-gunler{display:grid;gap:12px;align-items:stretch;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr))}
+.gd-plan-gunler{display:grid;gap:12px;align-items:stretch;grid-template-columns:minmax(0,1fr)}
+/* Yedi gün: 2+2+2+1 (sonuncu tam boy) ya da 4+3; tek başına kalan dar kart olmaz */
+@media (min-width:600px){.gd-plan-gunler{grid-template-columns:repeat(2,minmax(0,1fr))}.gd-plan-gunler > :nth-child(7){grid-column:1/-1}}
+@media (min-width:1160px){.gd-plan-gunler{grid-template-columns:repeat(4,minmax(0,1fr))}.gd-plan-gunler > :nth-child(7){grid-column:auto}}
 .gd-plan-gun{display:grid;gap:8px;align-content:start;padding:12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2);min-width:0}
 .gd-plan-gun.gd-simdi{border-color:var(--vurgu);border-width:1.5px}
 .gd-plan-gun-ust{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .gd-plan-gun-ust h3{margin-right:auto}
 .gd-plan-bloklar{display:grid;gap:6px}
 .gd-plan-blok{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--kenar);border-radius:12px;background:var(--yuzey);color:var(--yazi);text-align:left}
+@media (min-width:1160px) and (max-width:1599.98px){.gd-plan-blok{grid-template-columns:minmax(0,1fr)}.gd-plan-blok-dk{font-size:.9375rem}}
 .gd-plan-blok:hover{background:var(--vurgu-zemin)}
 .gd-plan-blok-ad{font-weight:600;min-width:0}
 .gd-plan-blok-dk{color:var(--yazi2);white-space:nowrap}

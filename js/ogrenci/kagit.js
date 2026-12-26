@@ -193,7 +193,7 @@
       ui.neden('Birden çok kişi için boş haftalık çizelge.', '1–30 kopya tek yazdırma işinde çıkar; yazdırma penceresinde “PDF olarak kaydet”i seçersen hepsi tek PDF olur. Öğrenci bilgisi içermez.', { ad: 'Nasıl basılır?' }),
       ui.alan('Kopya sayısı', adetGirdi),
       el('div', { class: 'dugmeler' },
-        ui.dugme('Kopyaları yazdır / tek PDF', { tur: 'ana', simge: 'indir', tikla: function () { var n = Math.max(1, Math.min(30, adetGirdi.al())); kopyaSay = n; yazdir(KG.kopyalar(hb, n)); } }),
+        ui.dugme('Kopyaları yazdır', { tur: 'ana', simge: 'indir', tikla: function () { var n = Math.max(1, Math.min(30, adetGirdi.al())); kopyaSay = n; yazdir(KG.kopyalar(hb, n)); } }),
         ui.dugme('Önizle', { tur: 'ikinci', tikla: function () { onizle(KG.sayfalar({ hb: hb, bos: true }), 'Boş çizelge önizlemesi', 'Seçtiğin kopya sayısı kadar aynı sayfa basılır.'); } })));
     kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, el('div', { class: 'yigin genis' }, kisi), el('div', { class: 'yigin genis' }, ogr))));
   }

@@ -53,7 +53,7 @@
         durum.textContent = 'Dosya indirildi. Açınca takvimine eklenir; yeniden indirirsen aynı olaylar güncellenir.';
       } })),
       ui.alan('Pazar özeti saati', saatPazar),
-      el('div', { class: 'dugmeler' }, ui.dugme('Pazar hatırlatmasını indir (.ics)', { tur: 'ikinci', simge: 'indir', tikla: function () {
+      el('div', { class: 'dugmeler' }, ui.dugme('Pazar hatırlatmasını indir', { tur: 'ikinci', simge: 'indir', tikla: function () {
         CM.ics.indir('kahyon-pazar-ozeti', karneOlayi(saat(saatPazar, '20:00')), { ad: 'Masadayım · Pazar özeti' });
         durum.textContent = 'Dosya indirildi. Her Pazar bu saatte takvimin hatırlatır.';
       } })),

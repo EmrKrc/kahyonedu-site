@@ -178,7 +178,7 @@
       dk = Math.max(0, Math.round(+dk || 0));
       if (dk < 60) return dk + '\u00a0dk';
       var s = Math.floor(dk / 60), k = dk % 60;
-      return s + '\u00a0sa' + (k ? ' ' + k + '\u00a0dk' : '');      // sayı ile birimi ayrı satıra düşmez
+      return s + '\u00a0sa' + (k ? '\u00a0' + k + '\u00a0dk' : '');      // süre bölünmez
     }
   };
   /* 12.5 → '12,5' · sayi(12.256, 2) → '12,26' */
@@ -422,7 +422,8 @@
   /* cipSecim({secenekler:[{deger, ad}], secili, coklu, degisti, etiket}) → .cipler; .al() değer (çokluysa dizi), .koy(v) */
   function cipSecim(s) {
     var secili = s.coklu ? (s.secili || []).slice() : s.secili;
-    var kok = el('div', { class: 'cipler', role: 'group', 'aria-label': s.etiket || null });
+    var yedi = (s.secenekler || []).length === 7 && s.secenekler.every(function (o) { return String(Array.isArray(o) ? o[1] : o.ad).length <= 3; });   // haftanın günleri: tek sıra
+    var kok = el('div', { class: 'cipler' + (yedi ? ' yedi' : ''), role: 'group', 'aria-label': s.etiket || null });
     function ciz() {
       bosalt(kok);
       (s.secenekler || []).forEach(function (o) {

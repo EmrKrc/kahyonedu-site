@@ -135,7 +135,7 @@
       : secenek('Rahat gün', 'Bugünkü hedefin bugünlük yarıya iner: ' + T.dkYaz(asil) + ' yerine ' + T.dkYaz(hafifHedef(asil)) + '. Çalıştığın gün yine sayılır.', function () {
         p.kapat(); gunTuruKoy('rahat').then(function () { zorNotSor('Bugün rahat gün'); });
       }));
-    if (!din) L.push(secenek('Bugünü dinlenme günü yap', 'Bugün ders önerilmez, hedef beklenmez. Haftalık düzenin bozulmaz.', function () {
+    if (!din) L.push(secenek('Bugün dinlen', 'Bugün ders önerilmez, hedef beklenmez. Haftalık düzenin bozulmaz.', function () {
       p.kapat();
       (o.dinlenme ? Promise.resolve(o.dinlenme()) : dinlenmeYap()).then(function () { zorNotSor('Bugün dinlenme günü'); });
     }));
@@ -402,7 +402,7 @@
   function yalnizlikKarti() {
     return ui.kart(ui.baslik('kisi', 'Yalnız çalışmak zor gelirse'),
       el('p', 'Odak sayacını açınca kaç kişinin seninle çalıştığını görürsün; kimse kimseyi görmez.'),
-      el('div', ui.dugme('Birlikte çalışma daveti hazırla', { tur: 'ikinci', simge: 'paylas', tikla: davetPencere })));
+      el('div', ui.dugme('Çalışma daveti hazırla', { tur: 'ikinci', simge: 'paylas', tikla: davetPencere })));
   }
   /* Güvendiğim kişiler: en çok üç kişi, yalnız bu cihazda. Hiçbir şey zorunlu değil; kurulumda sorulmaz, hatırlatma çıkmaz. */
   var silKilit = false;      // bölüm yeniden kurulsa da geçerli kalsın diye dışarıda

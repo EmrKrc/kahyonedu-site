@@ -192,7 +192,7 @@
       ui.bosalt(soruKap);
       var L = acikSorular(x.ders);
       soruKap.appendChild(el('h3', 'Hocaya soracakların (' + L.length + ')'));
-      if (!L.length) soruKap.appendChild(el('p', { class: 'ikincil' }, 'Henüz soru yok. Yanlış defterinden, testten ya da konudan “Hocaya soracaklarıma ekle” ile biriktir.'));
+      if (!L.length) soruKap.appendChild(el('p', { class: 'ikincil' }, 'Henüz soru yok. Yanlış defterinden, testten ya da konudan “Hocaya soracağım” ile biriktir.'));
       L.forEach(function (s) { soruKap.appendChild(soruOge(s, sorulariCiz)); });
     }
     sorulariCiz();
