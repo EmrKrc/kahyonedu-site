@@ -90,6 +90,7 @@ var DOSYALAR = [
   'js/cekirdek/ornekkip.js',
   'js/ogrenci/ornekmasa.js',
   'js/cekirdek/renkerken.js',
+  'js/cekirdek/yazitema.js',
   'js/cekirdek/veri.js',
   'js/ogrenci/kabuk.js',
   'js/ogrenci/kilavuz.js',

@@ -632,7 +632,9 @@
     var kap = document.getElementById('nsKap');
     if (!kap) return;
     function capa() { return (window.location.hash || '').replace('#', ''); }
-    function rol() { var h = capa(); return h === 'ogretmen' ? 'ogretmen' : h === 'ogrenci' || h === 'yukle' ? 'ogrenci' : 'veli'; }
+    function rol() { var h = capa(); if (h === 'ogretmen' || h === 'veli') return h; if (h === 'ogrenci' || h === 'yukle') return 'ogrenci'; return kayitliRol(); }
+    /* çapasız gelen: bu cihazda seçilmiş rol varsa onun bölümü, yoksa öğrenci bölümü öne gelir (sınav sayfaları ve Masa Bülteni çapasız gönderir) */
+    function kayitliRol() { var r = null; try { r = window.localStorage.getItem('cm2_rol'); } catch (e) { r = null; } return r === 'veli' || r === 'ogretmen' ? r : 'ogrenci'; }
     /* nasil/#yukle: sayfa betikle çizildiği için tarayıcı çapaya kendiliğinden inemez; çizimden sonra (ve yazı tipleri yerleşince bir kez daha) o başlığa inilir. */
     function yukleyeIn() {
       if (capa() !== 'yukle') return;

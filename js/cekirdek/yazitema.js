@@ -15,7 +15,7 @@
   function tercih() { var t = oku().tema; return t === 'koyu' || t === 'kontrast' ? 'koyu' : t === 'acik' ? 'acik' : null; }
   function koyuMu() { var t = tercih(); if (t) return t === 'koyu'; try { return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { return false; } }
   function guncelle() {
-    var t = tercih(); if (t) kok.setAttribute('data-tema', t); else kok.removeAttribute('data-tema');
+    var t = tercih(); if (t) kok.setAttribute('data-tema', oku().tema === 'kontrast' && window.CM && window.CM.renk ? 'kontrast' : t); else kok.removeAttribute('data-tema');
     var koyu = koyuMu(), ad = koyu ? 'Açık temaya geç' : 'Koyu temaya geç';
     var r = 'lavanta', z = ZEMIN[r];
     if (kok.getAttribute('data-renk') !== r) kok.setAttribute('data-renk', r);

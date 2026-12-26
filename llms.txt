@@ -1,0 +1,33 @@
+# Masadayım
+
+> Sınava hazırlananlar için ücretsiz ve reklamsız çalışma masası. Bugün hangi derse bakılacağını gösterir; konu, test ve denemeler tek yerde durur. Sekiz sınav için konu listesi hazır gelir: KPSS, YKS, LGS, ALES, DGS, YDS, AGS, MSÜ.
+
+Masadayım bir Kahyon projesidir ve internet sitesinden açılır; hesap gerekmez. Kayıtlar öğrencinin kendi cihazında durur. Veli ve öğretmen yalnız öğrencinin seçip gönderdiği özeti görür. Masa ders anlatmaz, soru çözmez, sınav sonucu ya da puan sözü vermez. Sınav tarihleri ÖSYM ve MEB takviminden alınır; son söz resmî duyurudadır.
+
+## Sınav sayfaları
+Her sayfada sınav ve başvuru tarihleri, soru sayıları, süreler, net hesabı ve örnek haftalık plan vardır.
+
+- [KPSS](https://kahyonmasa.com.tr/kpss-calisma-programi/): 2027'de yalnız A Grubu; Lisans, Ön Lisans ve Ortaöğretim için sıradaki sınavın durumu
+- [YKS](https://kahyonmasa.com.tr/yks-calisma-programi/): TYT, AYT ve YDT
+- [LGS](https://kahyonmasa.com.tr/lgs-calisma-programi/): 8. sınıf öğrencileri için
+- [ALES](https://kahyonmasa.com.tr/ales-calisma-programi/): yılda üç sınav, puan türleri
+- [DGS](https://kahyonmasa.com.tr/dgs-calisma-programi/): ön lisanstan lisansa geçiş, puanın hesabı
+- [YDS](https://kahyonmasa.com.tr/yds-calisma-programi/): YDS ve e-YDS oturumları
+- [AGS](https://kahyonmasa.com.tr/ags-calisma-programi/): MEB-AGS ve ÖABT
+- [MSÜ](https://kahyonmasa.com.tr/msu-calisma-programi/): Millî Savunma Üniversitesi sınavı, puan türleri
+
+## Kimler için
+- [Öğrenci masası](https://kahyonmasa.com.tr/)
+- [Veli masası](https://kahyonmasa.com.tr/veli/)
+- [Öğretmen masası](https://kahyonmasa.com.tr/ogretmen/)
+- [Okullar için](https://kahyonmasa.com.tr/okul/): okul yöneticisinin soracağı sorular ve cevapları
+
+## Yazılar
+- [Masa Bülteni](https://kahyonmasa.com.tr/yazilar/)
+- [Kısa okumalar](https://kahyonmasa.com.tr/yazilar/kisa-okumalar/): veliler ve öğretmenler için, kaynaklarıyla
+
+## Bilgi ve güven
+- [Nasıl kullanılır?](https://kahyonmasa.com.tr/nasil/)
+- [Gizlilik ve KVKK](https://kahyonmasa.com.tr/gizlilik/)
+- [Kullanım koşulları](https://kahyonmasa.com.tr/kullanim/)
+- [Yenilikler ve bilinen sorunlar](https://kahyonmasa.com.tr/yenilikler/)

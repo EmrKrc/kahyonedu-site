@@ -315,7 +315,7 @@
       'Öğretmen masasını açıp bir sınıf oluşturursunuz (aşağıdaki bağlantı).',
       'Öğrenci kendi masasında “Paylaş › Öğretmenime” ile bağlantı hazırlayıp size gönderir.',
       'Sınıf tablosunda gidişatı görürsünüz; güçlü yanlar ve ilgi alanları, öğrenci açtıysa görünür.',
-      'İsterseniz ek çalışma hazırlarsınız; karekodunu kâğıtta verir ya da kursta gösterirsiniz. Okutan öğrencinin Bugün ekranına düşer. Okulun resmî ödevi değildir; ayrıntısı “Ek çalışma nasıl öneririm?” sorusunda.'   // uzun MEB cümlesi öğretmen sorularında (SSS.ogretmen[1]) durur (w069)
+      'İsterseniz ek çalışma hazırlarsınız; karekodu okutan öğrencinin Bugün ekranına düşer. Okulun resmî ödevi değildir.'   // uzun MEB cümlesi öğretmen sorularında (SSS.ogretmen[1]) durur (w069)
     ] },
     yonetici: { neden: 'Öğrencileriniz ya da öğretmenleriniz Masadayım’ı kullanıyorsa ne olduğunu bilin diye.' }
   };
@@ -899,9 +899,12 @@
         d.addEventListener('click', function () { sayfaAc(x[0], true); });
         navDugme[x[0]] = d; if (x[0] !== 'ana' && x[0] !== 'yetiskin') nav.appendChild(d);   // ana sayfaya soldaki logo, çalışan adaya Öğrenci sayfasının sonu götürür
       });
+      var atlaD = el('button', { type: 'button', class: 'atla ks-atla' }, 'İçeriğe geç');   // klavyede ilk durak; öbür sayfalardaki bağlantının aynısı
+      atlaD.addEventListener('click', function () { var h = ekran.querySelector('.ks-h1'); if (h) { h.focus(); } });
+      kok.appendChild(atlaD);
       kok.appendChild(el('div', { class: 'ks-bar' }, el('div', { class: 'ks-bar-ic' },
         el('button', { type: 'button', class: 'ks-bar-ad', 'aria-label': 'Ana sayfa' }, logo('ks-logo-k'), el('span', null, 'Masadayım', el('span', { class: 'ks-bar-alt' }, ' · Kahyon'))),
-        nav, el('div', { class: 'ks-bar-sag' }, CM.veri && CM.veri.temaDugmesi ? CM.veri.temaDugmesi() : null, ZOR ? null : gec))));
+        nav, el('div', { class: 'ks-bar-sag' }, ZOR ? null : gec, CM.veri && CM.veri.temaDugmesi ? CM.veri.temaDugmesi() : null))));   // belgede de ekrandaki sıra: önce düğme, sonra tema (Tab sırası)
       kok.querySelector('.ks-bar-ad').addEventListener('click', function () { sayfaAc('ana', true); });
       kok.appendChild(ic);
       var ekran = el('div', { class: 'ks-ekran' });
@@ -1371,7 +1374,7 @@
          [M('ana.koc.7', 'Haftalık özeti gönder'), 'Paylaş ekranından bağlantı ya da karekodla gönderirsin. Koçun yalnız senin paylaştığını görür.']
         ].forEach(function (x, i) { ol.appendChild(el('li', null, el('span', { class: 'ks-koc-no', 'aria-hidden': 'true' }, String(i + 1)), el('div', null, el('b', null, x[0]), el('span', null, x[1])))); });
         b.appendChild(ol);
-        var d = el('button', { type: 'button', class: 'dugme ikinci ks-koc-git' }, M('ana.koc.8', 'Koç ve öğretmenler için ayrıntılar →'));
+        var d = el('button', { type: 'button', class: 'dugme ikinci ks-koc-git' }, M('ana.koc.8', 'Koç ve öğretmenler için ayrıntılar\u00a0→'));
         d.addEventListener('click', function () { sayfaAc('ogretmen', true); });
         b.appendChild(d);
         return b;
@@ -1549,6 +1552,7 @@
 
       CIZ.soz = function (s) {
         s.appendChild(baslik('Sözümüz', 'Bilgilerin satılmaz', 'Masadayım’ı neden böyle kurduğumuzu, her sözün arkasındaki nedenle birlikte anlatıyoruz.', 'soz'));
+        s.appendChild(el('h2', { class: 'gizli' }, 'Sözlerimiz ve nedenleri'));
         var ul = el('ul', { class: 'ks-soz-liste' });
         SOZ.forEach(function (x, i) { ul.appendChild(el('li', { class: 'ks-kart' }, el('h3', null, x), el('p', null, SOZ_NEDEN[i] || ''))); });
         s.appendChild(ul);

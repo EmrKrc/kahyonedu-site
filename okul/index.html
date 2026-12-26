@@ -30,10 +30,12 @@
 <style>
 /* ===== Okullar için sayfa (23.12) =====
    Kurallar sayfanın kendi içindedir: Masadayım’ı daha önce açmış cihazda stil dosyaları eski kopyadan gelse de sayfa düzgün görünür (yazilar/ ve kullanim/ kalıbı).
-   Düz yazı: betik çalışmadan okunur; hiçbir kayıt yazmaz (tek betik renkerken.js yalnız tema ayarını okur). Renkler masa.css değişkenlerinden (site rengi; koyu, açık ve kontrast temada aynı kurallar).
+   Düz yazı: betik çalışmadan okunur; betikler yalnız tema ayarını okur ve yazar (renkerken.js, yazitema.js). Renkler masa.css değişkenlerinden (site rengi; koyu, açık ve kontrast temada aynı kurallar).
    14 px altı yazı yok; bağlantı satırları 44 px. Dar ekranda tablo satırları alt alta dizilir (320 px'te taşma yok). Üç A4 basılır: ilk iki yaprak sayfanın kendisi, son yaprak yalnız veli notu. */
 .ok-ust{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;max-width:880px;margin:0 auto;padding:calc(12px + var(--ustg)) max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px))}
 .ok-baglar{display:flex;flex-wrap:wrap;gap:0 20px}
+.ok-ust .tema-dugme{margin-left:0}
+@media (max-width:760px){.ok-ust .marka{flex:1 1 0}.ok-ust .tema-dugme{order:0}.ok-ust .ok-baglar{order:1;flex:1 1 100%}}
 .ok-baglar a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .ok-govde{display:grid;gap:28px;max-width:880px;margin:0 auto;padding:20px max(20px,env(safe-area-inset-right,0px)) calc(64px + var(--altg)) max(20px,env(safe-area-inset-left,0px));min-width:0}
 .ok-govde:focus{outline:0}
@@ -43,6 +45,7 @@
 .ok-bolum{display:grid;gap:10px;min-width:0}
 .ok-bolum h2{font-size:1.375rem}
 .ok-bolum p,.ok-bolum li,.ok-bolum dd{max-width:72ch;line-height:1.55;color:var(--yazi2)}
+@media (max-width:480px){.ok-sinav span{display:block}.ok-sinav .ok-ara{display:none}}
 .ok-bolum .ok-sinav{font-weight:600;color:var(--yazi)}
 .ok-adim{padding-left:1.4em;display:grid;gap:6px;list-style:decimal}
 .ok-tablo{width:100%;border-collapse:collapse;border:1px solid var(--cizgi);background:var(--yuzey)}
@@ -70,7 +73,7 @@
   .ok-veli{padding:16px}
 }
 @media print{
-  .ok-baglar,.ok-ekranda{display:none!important}
+  .ok-baglar,.ok-ekranda,.ok-ust .tema-dugme{display:none!important}
   .ok-ust{max-width:none;padding:0 0 6pt}
   .ok-govde{display:block!important}
   .ok-govde > * + *{margin-top:9pt}
@@ -90,7 +93,8 @@
   .ok-veli dl{gap:5pt}
 }
 </style>
-<script src="../js/cekirdek/renkerken.js"></script><script defer src="../js/cekirdek/bakim.js"></script>
+<script src="../js/cekirdek/renkerken.js"></script><script src="../js/cekirdek/yazitema.js"></script><script defer src="../js/cekirdek/bakim.js"></script>
+<noscript><style>.tema-dugme{display:none!important}</style></noscript>
 </head>
 <body class="ok-sayfa kabuksuz">
 <a class="atla" href="#icerik">İçeriğe geç</a>
@@ -106,6 +110,7 @@
     <a href="../kullanim/">Kullanım koşulları</a>
     <a href="../nasil/">Nasıl kullanılır?</a>
   </nav>
+  <button type="button" class="tema-dugme" data-tema-dugme aria-label="Koyu temaya geç"></button>
 </header>
 
 <main id="icerik" class="ok-govde" tabindex="-1">
@@ -118,11 +123,11 @@
   <section class="ok-bolum" aria-labelledby="okNedir">
     <h2 id="okNedir">Masadayım nedir?</h2>
     <p>Sınava hazırlanan öğrencinin evde, kendi zamanında kullandığı bir çalışma masasıdır. Öğrenci çalışma süresini, konularını, test ve deneme sonuçlarını kendisi yazar; bugün hangi derse bakacağını görür. Ücretsiz ve reklamsız.</p>
-    <p class="ok-sinav">KPSS · YKS · LGS · ALES · DGS · YDS · AGS · MSÜ</p>
+    <p class="ok-sinav"><span>KPSS · YKS · LGS · ALES</span><span class="ok-ara"> · </span><span>DGS · YDS · AGS · MSÜ</span></p>
   </section>
 
   <section class="ok-bolum" aria-labelledby="okAdim">
-    <h2 id="okAdim">Üç adımda</h2>
+    <h2 id="okAdim">Kısaca</h2>
     <ol class="ok-adim">
       <li>Bu sayfayı ve <a href="../gizlilik/">gizlilik metnini</a> okuyun.</li>
       <li>Öğretmen masası öğretmenin kendi cihazında, kendi zamanında kurulur.</li>
