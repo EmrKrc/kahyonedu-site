@@ -62,6 +62,7 @@ body.veli:not([data-rm-ekran="cocugum"]):not(.vl-okuyor[data-rm-ekran="bugun"]) 
 /* Tablet (1365'e kadar): özet tam genişlikte, içindeki kartlar ikili; yan sütun altta. Dar yan sütun sayfa boyunca boş alan bırakıyordu. */
 @media (min-width:768px) and (max-width:1365px){.izgara.iki.vl-ana{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:1366px){.izgara.iki.vl-ana{grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr)}}
+[data-ekran] .izgara.iki.vl-ana > .yigin > :last-child{flex:none}      /* sol sütun çok uzun: sağın son kartı ona yetişmek için boş yere uzamaz */
 .vl-tek{white-space:nowrap}
 /* Ayar satırı (19.12) */
 .vl-satir{display:grid;gap:6px}
