@@ -1,7 +1,7 @@
 /* css/ekran-paylas.css — Paylaş (py-) ve Ödevler (od-) ekranları. Özet çizimi (CM.ozetCiz) yalnız masa.css kullanır. */
 
 /* ───────── Paylaş ───────── */
-.py-akis{max-width:760px}
+.py-akis,.py-akis ~ .kart.sakin{max-width:760px}
 .py-akis .kart-baslik{font-size:1.25rem}
 .py-akis .kart-baslik:focus-visible{outline-offset:4px}
 .py-onay{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 12px;border:1px solid var(--kenar);border-radius:var(--r2);background:var(--yuzey);cursor:pointer}

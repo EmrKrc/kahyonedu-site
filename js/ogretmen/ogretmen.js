@@ -1361,7 +1361,7 @@
           td('Önceki haftaya göre', m.sure == null ? paylasilmadi() : yonHucre(m)),
           td('Son deneme', !m.denemeVar ? paylasilmadi() : m.net == null ? ikincil('deneme yok') : [ui.sayi(m.net) + '\u00a0net', m.netOnce != null ? el('span', { class: 'ikincil ogr-blok' }, 'öncekine göre ' + fark(m.net - m.netOnce)) : null]),
           td('Konu ilerlemesi', m.konu == null ? paylasilmadi() : '%' + Math.round(m.konu * 100), 'r'),
-          td('Ek çalışma', !m.odevN ? ikincil('—') : (!m.odev.bitti && !m.odev.surer) ? paylasilmadi() : m.odev.bitti + ' bitti' + (m.odev.surer ? ' · ' + m.odev.surer + ' sürüyor' : ''), m.odevN ? null : 'ogr-bos'),   // "bilgi yok" burada yazmaz: özet göndermeyeni ayırırdı; ad ad durum takip tablosunda
+          td('Ek çalışma', !m.odevN ? ikincil('—') : (!m.odev.bitti && !m.odev.surer) ? paylasilmadi() : m.odev.bitti + '\u00a0bitti' + (m.odev.surer ? ' · ' + m.odev.surer + '\u00a0sürüyor' : ''), m.odevN ? null : 'ogr-bos'),   // "bilgi yok" burada yazmaz: özet göndermeyeni ayırırdı; ad ad durum takip tablosunda
           td('İlgi alanları', ilgiAdlari(o).length ? ilgiAdlari(o).join(', ') : ikincil('—'), 'ogr-ilgi'),
           td('Durum', durumHucre(m), durumBos(m) ? 'ogr-bos' : durumSira(m) < 3 ? 'ogr-isaret' : null));
       })));

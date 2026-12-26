@@ -129,6 +129,7 @@ body:has(.gd-db-alt) > .serit-kap{bottom:calc(var(--alt-boy) + var(--altg) + 96p
 .gd-hik .ikincil{font-size:.875rem}
 .gd-guven{border-top:1px solid var(--cizgi);padding-top:10px}
 .gd-kaynak{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
+@media (hover:hover) and (pointer:fine){.gd-kaynak{min-height:28px}}
 .gd-kaynak-satir{display:block;font-size:.875rem;line-height:1.5}
 .gd-sss .akordeon > summary{line-height:1.4}
 

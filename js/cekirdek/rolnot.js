@@ -54,10 +54,10 @@
     }
     O.dizi(prog && prog.tarihler).forEach(function (x) {
       if (!x) return;
-      if (Array.isArray(x.basvuru) && x.basvuru[0]) { ekle(x.basvuru[0], null, kisa + ' başvurusu başlıyor', 'PT9H', x.kaynak); if (x.basvuru[1] && x.basvuru[1] !== x.basvuru[0]) ekle(x.basvuru[1], null, kisa + ' başvurusunun son günü', 'PT9H', x.kaynak); }
-      if (Array.isArray(x.gecBasvuru) && x.gecBasvuru[0]) ekle(x.gecBasvuru[0], x.gecBasvuru[1] || null, kisa + ' geç başvuru', 'PT9H', x.kaynak);
+      if (Array.isArray(x.basvuru) && x.basvuru[0]) { ekle(x.basvuru[0], null, CM.sinav.tarihAdi(prog, x, 'basvuru') + ' başvurusu başlıyor', 'PT9H', x.kaynak); if (x.basvuru[1] && x.basvuru[1] !== x.basvuru[0]) ekle(x.basvuru[1], null, CM.sinav.tarihAdi(prog, x, 'basvuru') + ' başvurusunun son günü', 'PT9H', x.kaynak); }
+      if (Array.isArray(x.gecBasvuru) && x.gecBasvuru[0]) ekle(x.gecBasvuru[0], x.gecBasvuru[1] || null, CM.sinav.tarihAdi(prog, x, 'gecBasvuru') + ' geç başvuru', 'PT9H', x.kaynak);
       if (x.tarih) ekle(x.tarih, null, x.ad || kisa, '-P6DT15H', x.kaynak);
-      if (x.sonuc && x.sonuc !== x.tarih) ekle(x.sonuc, null, kisa + ' sonuçlarının açıklanması', 'PT9H', x.kaynak);
+      if (x.sonuc && x.sonuc !== x.tarih) ekle(x.sonuc, null, CM.sinav.tarihAdi(prog, x, 'sonuc') + ' sonuçlarının açıklanması', 'PT9H', x.kaynak);
     });
     L.sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; }).forEach(function (o, i) { o.uid = 'sinav-' + String(prog.kod || 'x').replace(/[^A-Za-z0-9-]/g, '') + '-' + gunIcs(o.t) + '-' + i; });
     return L;

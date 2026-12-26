@@ -790,6 +790,7 @@
           el('span', { class: 'kn-mini', 'aria-hidden': 'true' }, o[0].gunler.map(function (g) { return el('i', { class: g.n ? 'var' : '' }); })));
       }))));
       if (!sag.some(Boolean) && sol.length > 1) sag = sol.splice(1);      // sağda kart yoksa ilk karttan sonrası sağa geçer; telefonda sıra aynı kalır
+      sag = sag.filter(Boolean); while (sol.length > sag.length && sol.length > 1) sag.unshift(sol.pop());      // uzun sütunun sonu yandaki sütunun başına geçer: sütunlar dengelenir, telefonda sıra değişmez
       sag.push(gizliNot('Bu sayfa yalnız sizin içindir; karşılaştırma ve not yoktur.'));
       kok.appendChild(ikiSutun(sol, sag));
     }

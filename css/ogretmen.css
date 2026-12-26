@@ -276,6 +276,7 @@ dialog.ogr-tam::backdrop{background:#fff}
   ul.ogr-odev-ogr > li:nth-child(2){border-top:0}
 }
 @media (min-width:1600px){.ogr-tablo td.ogr-ilgi{min-width:20ch}}
+@media (min-width:1360px){.ogr-tablo th[scope="row"]{min-width:152px}.ogr-tablo td .ogr-blok{white-space:nowrap}}
 /* tabloda "takıldı" hücresi öbür hücreler gibi sola yaslı */
 .ogr-takip .ogr-takildi{justify-items:start;text-align:left}
 /* sade düğme satır başına düştüğünde yazısı kartın kenarıyla hizalı (içeriden başlamaz) */

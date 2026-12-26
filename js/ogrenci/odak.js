@@ -95,6 +95,7 @@
   function durumYaz() {
     var n = kok && kok.querySelector('.odak-not');
     if (!n) return;
+    if (kok.querySelector('.odak-faz') && !kok.querySelector('.odak-sure')) { n.textContent = ''; return; }      // sayaç bitti: ekran sözü de biter
     var uzat = ' ekran kararırsa telefonunun ekran süresini ayarlardan uzatabilirsin. Süre yine doğru işler.';
     n.textContent = kilitVar === 'yok' ? 'Bu cihaz ekranı açık tutmayı desteklemiyor;' + uzat : kilitVar === 'red' ? 'Tarayıcı ekranı açık tutma isteğini kabul etmedi;' + uzat : kilitVar === true ? 'Ekran bu sırada açık kalır.' : '';
   }

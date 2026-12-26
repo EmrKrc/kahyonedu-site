@@ -351,6 +351,15 @@
       return o;
     },
 
+    /* Takvim satırında sınavın adı. Aynı sınavın oturumları tek başvuruyu paylaşır: kısa ad (YKS). Programın ayrı başvurulu birden çok sınavı varsa
+       kendi adı (e-YDS 2027/2 İngilizce): dört satır aynı adı taşımaz. alan: 'basvuru' | 'gecBasvuru' | 'sonuc'. */
+    tarihAdi: function (prog, x, alan) {
+      var kisa = prog && (prog.kisaAd || prog.ad) || 'Sınav', say = {}, n = 0;
+      function gun(y) { var v = y && y[alan]; return Array.isArray(v) ? v[0] : v; }
+      ((prog && prog.tarihler) || []).forEach(function (y) { var g = gun(y); if (g) { if (!say[g]) { say[g] = 0; n++; } say[g]++; } });
+      return n > 1 && x.ad && say[gun(x)] === 1 ? x.ad : kisa;
+    },
+
     /* Bir gün dinlenme günü mü: 'tarih' (tek seferlik) | 'hafta' (her hafta) | '' */
     dinlenmeMi: function (iso) {
       var d = CM.veri.al('dinlenme', {}) || {};

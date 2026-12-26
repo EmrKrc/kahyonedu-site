@@ -153,6 +153,7 @@
 .kn-yazi-kutu.vurgulu h3{color:var(--vurgu-yazi)}
 .kn-kaynak{display:flex;gap:8px;align-items:flex-start;font-size:.9375rem;line-height:1.5}
 .kn-kaynak .ik{flex:none;margin-top:3px}
+.kn-kaynak:has(a){align-items:center}.kn-kaynak:has(a) .ik{margin-top:0}      /* bağlantının dokunma payı yazıyı aşağı iter: simge satırın ortasında durur */
 .kn-kaynak a{color:var(--vurgu-yazi);display:inline-block;padding:4px 0}
 .kn-soru-liste{display:grid}
 .kn-soru-liste li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;min-width:0}

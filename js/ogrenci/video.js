@@ -184,7 +184,7 @@
       }
     });
     function ortak() {
-      return el('div', { class: 'yigin' }, el('div', { class: 'form-izgara' }, ui.alan('Ders', ders), ui.alan('Kaynak', el('div', kaynak, kaynakDl), { ipucu: 'İsteğe bağlı; yayınevi, hoca ya da kanal. Videolarını kaynağa göre süzebilirsin.' })),
+      return el('div', { class: 'yigin' }, el('div', { class: 'form-izgara izgara-basta' }, ui.alan('Ders', ders), ui.alan('Kaynak', el('div', kaynak, kaynakDl), { ipucu: 'İsteğe bağlı; yayınevi, hoca ya da kanal. Videolarını kaynağa göre süzebilirsin.' })),
         konuSel ? ui.alan('Konu (isteğe bağlı)', konuSel, { ipucu: 'Önce ders seç. Konuyu yazarsan Konular ekranında bu videoya tek dokunuşla gelirsin.' }) : null);
     }
     function ciz2() {

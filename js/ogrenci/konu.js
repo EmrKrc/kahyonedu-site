@@ -389,9 +389,9 @@
     sol.appendChild(el('section', { class: 'kart', 'aria-label': 'İşaretler ne anlatır' },
       ui.baslik('bilgi', 'İşaretler ne anlatır?'),
       el('ul', { class: 'madde-liste' },
-        el('li', ui.simge('eksi', { boyut: 20 }), el('span', el('b', 'Başlanmadı: '), 'henüz çalışmadığın konu.')),
-        el('li', ui.simge('tekrar', { boyut: 20 }), el('span', el('b', 'Çalışıldı: '), 'tekrar günleri başlar; zamanı gelince Bugün ekranında görünür.')),
-        el('li', ui.simge('yildiz', { boyut: 20 }), el('span', el('b', 'Pekişti: '), 'tekrarlarını bitirdin; listeden çıkar.')))));
+        el('li', halSimge(0), el('span', el('b', 'Başlanmadı: '), 'henüz çalışmadığın konu.')),
+        el('li', halSimge(1), el('span', el('b', 'Çalışıldı: '), 'tekrar günleri başlar; zamanı gelince Bugün ekranında görünür.')),
+        el('li', halSimge(2), el('span', el('b', 'Pekişti: '), 'tekrarlarını bitirdin; listeden çıkar.')))));
     kok.appendChild(sol);
     if (varsayilan) kok.appendChild(el('div', { class: 'tk-konu-sag' }, dersGorunum(varsayilan, K, basari, bugun)));
     kap.appendChild(el('div', { class: 'tk-kap' }, kok));
