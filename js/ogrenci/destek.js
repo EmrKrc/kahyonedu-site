@@ -360,7 +360,7 @@
       bd.length ? el('p', { class: 'ikincil' }, 'Bugün “Yalnız 5 dakika” ile ' + bd.length + ' kez başladın.') : null,
       el('div', { class: 'dugmeler' },
         ui.dugme('Bugün zor geçiyor', { tur: 'ana', tikla: function () { zorGun(); } }),
-        hafif ? ui.dugme('Rahat günü geri al', { tur: 'ikinci', tikla: function () { gunTuruKoy('normal').then(function () { ui.bildir('Bugün yeniden olağan gün.'); yenile(); }); } }) : null));
+        din === 'tarih' || (hafif && !din) ? ui.dugme(din ? 'Dinlenmeyi kaldır' : 'Rahat günü geri al', { tur: 'ikinci', tikla: function () { gunTuruKoy('normal').then(function () { ui.bildir('Bugün yeniden olağan gün.'); yenile(); }); } }) : null));
   }
   function nedenEkranKarti() {
     var n = nedenAl(), acik = !n;

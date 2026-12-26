@@ -834,6 +834,9 @@ body.okuma-satir :where(h1,h2,h3){line-height:1.4}
 .kd-guven{margin:0;font-size:.9375rem;line-height:1.5;font-weight:600}
 .kd-dugmeler{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 @media (min-width:1024px){.kd-kart{left:auto;right:24px;bottom:24px;width:380px;margin:0}}
+/* Bildirim şeridi görünürken kart onun üstüne çıkar; alçak ekranda şerit gidene kadar saklanır: ikisi üst üste binmez */
+@media (max-width:1023.98px) and (min-height:640px){body:has(> .serit-kap .serit) > .kd-kart{bottom:calc(var(--alt-boy) + var(--altg) + 20px + var(--serit-boy,64px))}}
+@media (max-width:1023.98px) and (max-height:639.98px){body:has(> .serit-kap .serit) > .kd-kart{visibility:hidden}}
 
 /* ───────── Görsel dil 12.12 (1. aşama) ─────────
    Kutu (.kt: ipucu/dikkat/iyi/resmi) · simgeli liste (.ls) · ekran yardımı (.yardim) · dengeli sütun (.sutunlu) · kart başlığı simgesi (.kb)
