@@ -12,7 +12,6 @@
 .il-ozet-govde p{margin:0}
 @media (min-width:768px){.il-ozet-govde{grid-template-columns:minmax(200px,auto) 1fr;gap:24px}.il-ozet-sayi{flex-direction:column;align-items:flex-start;gap:2px}}
 .il-suzgec .alan{min-width:0}
-.il-tam{grid-column:1/-1;margin:0}
 .il-izgara{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:stretch}
 @media (min-width:900px){.il-izgara{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
 @media (min-width:1700px){.il-izgara{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -246,6 +245,13 @@ textarea.nt-metin-alani{min-height:200px;line-height:1.6}
   .il-izgara > .il-kart > .il-ust,.il-izgara > .il-kart > .il-ayrinti,.il-izgara > .il-kart > details{grid-column:1 / -1}
   .il-izgara > .il-kart > .il-eylem{grid-column:2;grid-row:2 / span 2;align-self:center;justify-content:flex-end;flex-wrap:nowrap}
 }
+/* Rozeti olmayan ilanda üstte boş satır kalmaz: kurum adı ile kalan gün aynı sırada (26.12) */
+@media (min-width:600px){
+  .il-izgara > .il-kart:has(> .il-ust > .il-rozetler:empty){grid-template-columns:minmax(0,1fr) auto;column-gap:24px}
+  .il-izgara > .il-kart:has(> .il-ust > .il-rozetler:empty) > .il-ust{grid-column:2;grid-row:1}
+  .il-izgara > .il-kart:has(> .il-ust > .il-rozetler:empty) > .il-kurum{grid-column:1;grid-row:1;align-self:center;margin:0}
+}
+@media (min-width:600px) and (max-width:899.98px){.il-izgara > .il-kart:has(> .il-ust > .il-rozetler:empty) > :not(.il-ust,.il-kurum){grid-column:1/-1}}
 @media (min-width:1700px){.il-izgara{grid-template-columns:minmax(0,1fr)}}
 /* Tek kısa tarih kartı (tkk-): geçmiş satır küçük ama okunur, sıradaki adım öne çıkar */
 .tkk-kart{gap:6px}

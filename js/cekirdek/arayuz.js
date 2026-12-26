@@ -237,7 +237,7 @@
     var ey = o.eylemler || [], silMi = function (e) { return e.ad === 'Sil'; };
     ey.filter(silMi).concat(ey.filter(function (e) { return !silMi(e); })).forEach(function (e) {
       alt.appendChild(el('button', {
-        type: 'button', class: 'dugme ' + (e.tur || 'ikinci'), disabled: !!e.kapali,
+        type: 'button', class: 'dugme ' + (e.tur || 'ikinci'), disabled: !!e.kapali, 'aria-label': e.etiket || null,
         onclick: function () {
           var r = e.tikla ? e.tikla(p) : undefined;
           if (r === false) return;

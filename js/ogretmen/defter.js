@@ -119,7 +119,7 @@
         ui.alan('İşlenen konu', ne), konuYer, ui.alan('Durum', dr),
         ui.alan('Sonraki derse (isteğe bağlı)', sonra), ui.alan(hazirAd() + ' (isteğe bağlı)', hazirla),
         el('p', { class: 'ikincil' }, B.NOT), uyari],
-        eylemler: k ? [{ ad: 'Satırı sil', tur: 'sade', tikla: function () { sil(k); } }, { ad: 'Kaydet', tur: 'ana', tikla: yaz }] : [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Kaydet', tur: 'ana', tikla: yaz }] });
+        eylemler: k ? [{ ad: 'Sil', tur: 'sade', etiket: 'Satırı sil', tikla: function () { sil(k); } }, { ad: 'Vazgeç' }, { ad: 'Kaydet', tur: 'ana', tikla: yaz }] : [{ ad: 'Vazgeç', tur: 'ikinci' }, { ad: 'Kaydet', tur: 'ana', tikla: yaz }] });
     }
 
     /* ---------- parçalar ---------- */

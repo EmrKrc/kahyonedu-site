@@ -133,8 +133,8 @@
         el('div', { class: 'prg-saatler' }, ui.alan('Başlangıç', bas), ui.alan('Bitiş', bit)),
         kim.oge, ui.alan('Ders (isteğe bağlı)', ders.girdi), ders.oneri, uyari];
       ui.pencere({ baslik: x ? 'Dersi düzelt' : 'Ders ekle', icerik: icerik,
-        eylemler: x ? [{ ad: 'Dersi sil', tur: 'sade', tikla: function () { sil(x); } }, { ad: 'Kaydet', tur: 'ana', tikla: function () { return yaz(false); } }]
-          : [{ ad: 'Kaydet, bir ders daha', tur: 'ikinci', tikla: function () { return yaz(true); } }, { ad: 'Kaydet', tur: 'ana', tikla: function () { return yaz(false); } }] });
+        eylemler: x ? [{ ad: 'Sil', tur: 'sade', etiket: 'Dersi sil', tikla: function () { sil(x); } }, { ad: 'Vazgeç' }, { ad: 'Kaydet', tur: 'ana', tikla: function () { return yaz(false); } }]
+          : [{ ad: 'Vazgeç' }, { ad: 'Kaydet, yeni ders', tur: 'ikinci', tikla: function () { return yaz(true); } }, { ad: 'Kaydet', tur: 'ana', tikla: function () { return yaz(false); } }] });
     }
     function sil(x) {
       B.kaydet(function (a) { a.program = (Array.isArray(a.program) ? a.program : []).filter(function (y) { return !y || y.id !== x.id; }); }, 'Ders programdan silindi. Defterdeki satırları duruyor.', function (a) {

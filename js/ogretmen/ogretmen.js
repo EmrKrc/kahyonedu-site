@@ -1942,7 +1942,7 @@
         eski ? ui.bilgi('Düzeltme yeni bir bağlantı üretir. Eski bağlantıyı daha önce açmış öğrencinin masasındaki ek çalışma değişmez; takip aynı ek çalışma üzerinden sürer.', 'uyari') : null,
         ui.alan('Başlık (yalnız sizin listenizde görünür)', baslik),
         ui.alan('Ne yapılacak?', turSec),
-        el('div', { class: 'form-izgara' }, el('div', { class: 'yigin sik' }, ui.alan('Ders', dersSec), dersYaz), el('div', { class: 'yigin sik' }, ui.alan('Konu', konuSec), konuYaz)),
+        el('div', { class: 'form-izgara izgara-basta' }, el('div', { class: 'yigin sik' }, ui.alan('Ders', dersSec), dersYaz), el('div', { class: 'yigin sik' }, ui.alan('Konu', konuSec), konuYaz)),
         el('div', { class: 'form-izgara' }, ui.alan('Soru sayısı', soru), ui.alan('Süre (dakika)', dk), ui.alan('Son gün', son)),
         kitapAk,
         ui.kutu('ipucu', 'Öğrencinin ekranı', gorur),

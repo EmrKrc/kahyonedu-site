@@ -164,7 +164,7 @@
   function eylemAlani(y, d) {
     var ad = baslik(y), em = eminMi(y);
     if (d.i === 0) {
-      var benzer = ui.girdi({ deger: y.benzer || '', en: 80, yer: 'Örnek: sayfa 34, soru 12', 'aria-label': 'Kitabından benzer soru: kaynak ve sayfa' });
+      var benzer = ui.girdi({ deger: y.benzer || '', en: 80, yer: 'ör. s. 34, soru 12', 'aria-label': 'Kitabından benzer soru: kaynak ve sayfa' });
       var kitapKutu = CM.kaynak ? CM.kaynak.cipler(benzer, function () { return y.ders || null; }, ', sayfa ') : null;
       if (y.benzerKitap) benzer.dataset.kitap = y.benzerKitap;
       return el('div', { class: 'yigin sik' },

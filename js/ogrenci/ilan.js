@@ -627,7 +627,7 @@
       yeniSay && oncekiZiyaret ? el('p', { class: 'ikincil' }, T.trTarih(oncekiZiyaret) + ' günkü bakışından beri ' + yeniSay + ' yeni ilan var.') : null,
       ui.akordeon('Süzgeçler ve sıralama', el('div', { class: 'yigin' },
         sinifCipler(),
-        el('div', { class: 'form-izgara' }, ui.alan('Tür', turSec), ui.alan('Öğrenim', ogrSec), ui.alan('İl', ilSec), ui.alan('Sıra', sirSec), el('p', { class: 'ikincil il-tam' }, 'İl yalnız kurum adından bilinir; çoğu ilanda görev yeri burada yoktur.'))), { acik: suzAcik }),
+        el('div', { class: 'form-izgara' }, ui.alan('Tür', turSec), ui.alan('Öğrenim', ogrSec), ui.alan('İl', ilSec), ui.alan('Sıra', sirSec)), el('p', { class: 'ikincil' }, 'İl yalnız kurum adından bilinir; çoğu ilanda görev yeri burada yoktur.')), { acik: suzAcik }),
       sayac);
     kap.appendChild(suzKart);
     kap.appendChild(listeKap);
