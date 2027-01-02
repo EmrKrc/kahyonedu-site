@@ -191,7 +191,7 @@
       else if (!b || !b.yeniden) { ara = ''; yalnizYarim = false; gosterilen = SAYFA; }
       if (secili) secili = G.filter(function (g) { return KY.ayniGrup(g, secili); })[0] || (param && param.grup) || null;
       if (!D.length) {
-        kap.appendChild(ui.bos({ simge: 'kitap', baslik: 'Henüz kayıt yok', metin: 'Dersten çıkınca tek satır yazın: ne işlendi, sıradaki ne?' + (P.liste().length ? '' : ' Ders programınızı kurarsanız bugünkü dersleriniz burada hazır gelir.'), eylem: { ad: 'İlk kaydı yaz', tikla: function () { form(secili ? { grup: secili } : {}); } } }));
+        kap.appendChild(ui.bos({ simge: 'kitap', baslik: 'İlk ders kaydınızı yazın', metin: 'Dersten çıkınca tek satır yazın: ne işlendi, sıradaki ne?' + (P.liste().length ? '' : ' Ders programınızı kurarsanız bugünkü dersleriniz burada hazır gelir.'), eylem: { ad: 'İlk kaydı yaz', tikla: function () { form(secili ? { grup: secili } : {}); } } }));
         if (!P.liste().length) kap.lastChild.appendChild(ui.dugme('Programımı kur', { tur: 'sade', simge: 'takvim', tikla: function () { B.git('program'); } }));
         return;
       }

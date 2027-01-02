@@ -681,7 +681,7 @@
     function bak() { devam.disabled = !(kutu.checked && kural.checked); ipucu.hidden = !devam.disabled; }
     bak(); kutu.addEventListener('change', bak); kural.addEventListener('change', bak);
     kap.appendChild(el('section', { class: 'kart pano-kapi', 'aria-label': 'Soru panosuna giriş' },
-      el('h2', { class: 'pano-d-baslik' }, 'Soru panosu'),
+      el('h2', { class: 'pano-d-baslik' }, 'Girmeden önce'),
       el('p', 'Başka öğrencilerin sorularını okuyabilir, soru sorabilir ve yanıt yazabilirsin. Adın görünmez; herkes “Bir öğrenci” olarak görünür.'),
       el('p', el('b', 'Pano ' + sunucuYas + ' yaş üstü içindir; ' + sunucuYas + ' yaşından küçükler giremez.')),
       el('div', { class: 'pano-kural' }, el('p', { class: 'pano-kural-baslik' }, 'Kurallar'), kuralListesi(),

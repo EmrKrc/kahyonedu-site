@@ -3,15 +3,16 @@
    --dg-s boy) yazılır. Kural: her kart kendi sütununda kalır; uzun sütunun SON kartı, farkı azaltıyorsa kısa sütunun altına
    iner (o sığmıyorsa sondan başa doğru ilk uygun kart; düz listede en dengeli dağılım). Kalan küçük fark yalnız kısa sütunun en alttaki kartına verilir (kart araları eşit kalır); boş durum kartı
    ve form uzatılmaz. Dar ekranda (tek sütun) hiçbir şey yazılmaz; ekranın kendi düzeni geçerlidir.
+   Dip kart (1.1): taşımayla kapanmayan büyük fark kalırsa uzun sütunun SON kartı iki sütunun altında tam satır olur (--dg-k: 1 / -1); yarısı boş ekran kalmaz.
    Çıkış: kaba data-dengele="hayir". Tam genişlik başlık: data-dengele="tam". Uzamasın: data-dengele-uzama="hayir".
    Düz kart listesi (.sutunlu: Ayarlar, veli ve öğretmen ayarları …) kişi ekrandayken de dengede tutulur (yenidenDagit, 20.12): görünen kartlar ve dokunulan
-   kart yerinde kalır, yalnız ekranın altında kalan kartlar kısa sütuna geçer. Veli ve öğretmen sayfalarında yalnız bu düz liste dengelenir.
+   kart yerinde kalır, yalnız ekranın altında kalan kartlar kısa sütuna geçer. Veli ve öğretmen sayfalarında bu düz liste ve ortak iki sütun (.kn-iki) dengelenir.
    Yapışkan (sticky) sütun kısa olan sütunsa kap ellenmez (form, uzun listenin yanında görünür kalır). Stil: css/masa.css "G6 · denge". */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
-  var KAP = '.bugun,.tk-iki,.izgara.iki,.sutunlu,.tk-duzen';
-  var SAR = '.yigin,.bugun-kol,.tk-kol';
+  var KAP = '.bugun,.tk-iki,.izgara.iki,.sutunlu,.tk-duzen,.kn-iki';
+  var SAR = '.yigin,.bugun-kol,.tk-kol,.dp-kol,.kn-kol';
   var TAM = '.b-selam,[data-dengele="tam"]';
   var UZAMAZ = '.bos,.tk-form,form,[data-dengele-uzama="hayir"],[data-ack="kapali"]';
   var IZ_ESNEK = '.tn-izgara,.tn-one,.rz-izgara,.mk-zarflar,.nt-izgara';
@@ -62,7 +63,7 @@
     kap.style.removeProperty('--dg-u');
     [].forEach.call(kap.children, function (c) { c.classList.remove('dg-kol'); });
     ((d && d.els) || []).forEach(function (el) {
-      el.classList.remove('dg-uza'); el.style.removeProperty('--dg-k'); el.style.removeProperty('--dg-b'); el.style.removeProperty('--dg-s');
+      el.classList.remove('dg-uza', 'dg-dip'); el.style.removeProperty('--dg-k'); el.style.removeProperty('--dg-b'); el.style.removeProperty('--dg-s');
       el.style.removeProperty('--dg-g'); el._dgK = null; el._dgBek = null; el._dgAyr = null; el._dgSira = null;
     });
     if (d) d.imza = '';
@@ -83,6 +84,7 @@
     }
     return { w: w, bosluk: px(cs.columnGap) || 20, yap: yap };
   }
+  function kolYaz(k) { return k === 2 ? '1 / -1' : String(k + 1); }
   function uzar(el) {
     if (el.matches(UZAMAZ)) return false;
     var ilk = el.firstElementChild;
@@ -141,8 +143,10 @@
       /* Bu ekranın bu kabı az önce çizildiyse eski sütunlar geri yüklenir ve kilitlenir. */
       var es = hafiza[yerAnahtar(kap)];
       if (es && yeniKap && !d.duzen.yok) {   // yalnız yeniden çizilen kap; pencere ya da yön değişince sütunlar yeni boylara göre baştan kurulur
-        var hepsi = true;
-        T.ogeler.forEach(function (o) { if (o.tam || o.el.nodeType !== 1) return; var k = kartAnahtar(o.el); if (k && es[k]) { o.el._dgK = es[k][0]; o.el._dgSira = es[k][1]; o.el._dgAyr = es[k][2]; o.el.style.setProperty('--dg-k', String(es[k][0] + 1)); } else hepsi = false; });
+        var hepsi = true, yerler = {}, yerSay = 0;
+        T.ogeler.forEach(function (o) { if (o.tam || o.el.nodeType !== 1) return; var k = kartAnahtar(o.el); if (k && es[k]) { o.el._dgK = es[k][0]; o.el._dgSira = es[k][1]; o.el._dgAyr = es[k][2]; o.el.style.setProperty('--dg-k', kolYaz(es[k][0])); yerler[es[k][0]] = 1; yerSay++; } else hepsi = false; });
+        /* Kartlardan biri bu çizimde yoksa (adım değişti) kalanların hepsi tek sütuna düşebilir: yarısı boş ekran geri yüklenmez, baştan kurulur. */
+        if (yerSay > 1 && Object.keys(yerler).length === 1) { hepsi = false; T.ogeler.forEach(function (o) { if (o.tam || o.el.nodeType !== 1) return; o.el._dgK = o.el._dgSira = o.el._dgAyr = null; o.el.style.removeProperty('--dg-k'); o.el.classList.remove('dg-dip'); }); }
         if (hepsi) d.kilit = true;
       }
     }
@@ -163,6 +167,7 @@
     });
     O.forEach(function (o, i) {
       o.ilk = o.tam ? -1 : (o.kol == null ? i % 2 : o.kol);
+      if (o.el._dgK === 2 && !d.kilit) { o.el._dgK = null; o.el.classList.remove('dg-dip'); }      // dip kart her kurulumda yarım genişlikte yeniden ölçülür
       o.simdi = o.el._dgK != null ? o.el._dgK : o.ilk;
       if (o.el._dgK == null) { o.el.style.setProperty('--dg-k', o.tam ? '1 / -1' : String(o.simdi + 1)); o.el._dgK = o.simdi; }
     });
@@ -174,7 +179,7 @@
     /* 14.12 akşam: serbest anda da diğer kartlar DOKUNMA ANINDAKİ boylarının altına inmez (yoksa uzatılmış kartlar küçülür, bütün sütun yukarı kayar). */
     if (d.kilit) O.forEach(function (o) { o.zorUza = false; var alt = serbest ? o.el._dgDok : o.el._dgAyr; if (o.h > 0 && alt > o.h && alt - o.h <= UZAT_SINIR && uzar(o.el) && !(d.dokunulan && o.el.contains(d.dokunulan))) { o.h = alt; o.zorUza = true; } });
     var G = O.filter(function (o) { return o.h > 0; }), g = D.bosluk, w = D.w, esit = Math.abs(w[0] - w[1]) < 1.5;
-    var bas = G.filter(function (o) { return o.tam; }), K = G.filter(function (o) { return !o.tam; });
+    var bas = G.filter(function (o) { return o.tam; }), K = G.filter(function (o) { return !o.tam && o.simdi !== 2; }), dip = G.filter(function (o) { return o.simdi === 2; })[0] || null;
     function boy(o, k) { return esit || o.simdi === k || o.simdi < 0 ? o.h : Math.round(o.h * w[o.simdi] / w[k]); }
     function toplam(L, k) { var t = 0; L.forEach(function (o) { t += boy(o, k) + g; }); return t; }
     /* 3) yerleşim */
@@ -194,16 +199,49 @@
         if (Math.abs(a - b) <= enIyi) { enIyi = Math.abs(a - b); kes = tur; }
       }
       if (kes > 0) S = [K.slice(0, kes), K.slice(kes)];
+      /* Fark hâlâ büyükse bütün dağılımlara bakılır (en çok 12 kart): ilk kart solda, her sütunun içi okuma sırasında kalır. */
+      if (enIyi > UZAT_SINIR && K.length > 2 && K.length <= 12) {
+        var B = K.map(function (o) { return [boy(o, 0) + g, boy(o, 1) + g]; }), enMaske = -1, m, f;
+        for (m = 0; m < 1 << (K.length - 1); m++) {
+          a = B[0][0]; b = 0;
+          for (tur = 1; tur < K.length; tur++) if (m >> (tur - 1) & 1) b += B[tur][1]; else a += B[tur][0];
+          f = Math.abs(a - b); if (f < enIyi - 20) { enIyi = f; enMaske = m; }
+        }
+        if (enMaske >= 0) S = [0, 1].map(function (k) { return K.filter(function (o, i) { return (i ? enMaske >> (i - 1) & 1 : 0) === k; }); });
+      }
     } else K.forEach(function (o) { S[o.kol].push(o); });
-    if (D.yap >= 0 && toplam(S[D.yap], D.yap) <= toplam(S[1 - D.yap], 1 - D.yap)) { soy(kap); return; }
-    for (tur = 0; tur < (d.kilit ? 0 : K.length); tur++) {
+    /* Uzun sütunun son kartı aşağıda tam satır olunca fark belirgin azalıyor mu? (Kilitliyken yeni dip kart seçilmez: kişi dokunduktan sonra kart yer değiştirmez.) */
+    function dipDene() {
+      if (d.kilit || dip) return false;
+      var f = toplam(S[0], 0) - toplam(S[1], 1), a = f > 0 ? 0 : 1, f2;
+      f = Math.abs(f); if (f <= UZAT_SINIR || S[a].length < 2) return false;
+      f2 = Math.abs(toplam(S[a].slice(0, -1), a) - toplam(S[1 - a], 1 - a));
+      if (f2 > f - 60 || f2 > f * .6) return false;
+      dip = S[a].pop(); return true;
+    }
+    /* Yapışkan sütun yanında uzun liste: sütun ekrana sığıyorsa olduğu gibi kalır; sığmıyorsa zaten görünür kalamaz, uzun liste alta iner. */
+    if (D.yap >= 0 && !dip && toplam(S[D.yap], D.yap) <= toplam(S[1 - D.yap], 1 - D.yap) && !(toplam(S[D.yap], D.yap) > window.innerHeight - 80 && dipDene())) { soy(kap); return; }
+    function tasi() { for (tur = 0; tur < (d.kilit ? 0 : K.length); tur++) {
       fark = toplam(S[0], 0) - toplam(S[1], 1); uzun = fark > 0 ? 0 : 1; kisa = 1 - uzun; fark = Math.abs(fark);
       if (S[uzun].length < 2) break;
       /* önce son kart; o büyükse sondan başa doğru, farkı azaltan ilk kart (ilk kart yerinde kalır) */
       for (son = S[uzun].length - 1; son > 0; son--) if (boy(S[uzun][son], uzun) + boy(S[uzun][son], kisa) + 2 * g < 2 * fark) break;
       if (son < 1) break;   // taşımak farkı azaltmıyor
       S[kisa].push(S[uzun].splice(son, 1)[0]);
+    } }
+    function kalan() { return Math.abs(toplam(S[0], 0) - toplam(S[1], 1)); }
+    /* Önce yalnız taşıma; fark kapanmıyorsa baştan: uzun sütunun son kartı alta iner, kalanlar yeniden dengelenir (kartlar boşuna sütun değiştirmez). */
+    var ilkYer = [S[0].slice(), S[1].slice()]; tasi();
+    if (!dip && !d.kilit && kalan() > UZAT_SINIR) {
+      var tasinmis = [S[0].slice(), S[1].slice()], kalanT = kalan();
+      S[0] = ilkYer[0]; S[1] = ilkYer[1];
+      if (dipDene()) tasi();
+      if (!dip || kalan() > kalanT) { if (dip) { dip = null; } S[0] = tasinmis[0]; S[1] = tasinmis[1]; dipDene(); }
     }
+    if (dip && dip.simdi !== 2) {
+      dip.el.style.setProperty('--dg-k', kolYaz(2)); dip.el._dgK = 2; dip.simdi = 2; dip.el.classList.add('dg-dip'); d.imza = '';
+      dip.h = Math.ceil(dip.el.getBoundingClientRect().height - 0.01);
+    } else if (dip) dip.el.classList.add('dg-dip');
     /* sütunu değişen kartlar (eşit olmayan genişlikte boyu yeniden ölç) */
     var degisen = [];
     [0, 1].forEach(function (k) { S[k].forEach(function (o) { o.yeni = k; if (o.simdi !== k) degisen.push(o); }); });
@@ -215,7 +253,7 @@
     /* 4) satırlar */
     var H = [toplam(S[0], 0) - g, toplam(S[1], 1) - g], ust = 0;
     bas.forEach(function (o) { ust += o.h + g; });
-    var u = Math.max(1, Math.ceil((ust + Math.max(H[0], H[1])) / SATIR_SINIR));
+    var u = Math.max(1, Math.ceil((ust + Math.max(H[0], H[1]) + (dip ? dip.h + g : 0)) / SATIR_SINIR));
     kisa = H[0] <= H[1] ? 0 : 1; fark = Math.abs(H[0] - H[1]);
     var uzayan = S[kisa].filter(function (o) { return uzar(o.el); }), ek = 0;
     /* Fark yalnız kısa sütunun EN ALTTAKİ kartına verilir: kart araları her zaman eşit kalır, üstteki kartlar yerinden oynamaz (19.12).
@@ -245,7 +283,8 @@
         yy = koy(o, k, yy, h + (sonMu ? 0 : g), uza);
       });
     });
-    var kayit = {}; [0, 1].forEach(function (k) { S[k].forEach(function (o, i) { o.el._dgSira = i; var a = kartAnahtar(o.el); if (a) kayit[a] = [k, i, o.el._dgAyr]; }); });
+    if (dip) { dip.bek = dip.h; dip.sonMu = true; dip.el._dgAyr = dip.h; koy(dip, 2, ust + Math.max(H[0], H[1]) + g, dip.h, !!dip.zorUza); S[2] = [dip]; }
+    var kayit = {}; S.forEach(function (L, k) { L.forEach(function (o, i) { o.el._dgSira = i; var a = kartAnahtar(o.el); if (a) kayit[a] = [k, i, o.el._dgAyr]; }); });
     hafiza[yerAnahtar(kap)] = kayit;
     imza = imza.join(',');
     var uzaVar = yaz.some(function (r) { return r[3]; });      // boyu korunan kart da görünür biçimde uzar: kart araları eşit kalır
@@ -346,9 +385,9 @@
   var kayZaman = 0;
   function kur() {
     kok = document.getElementById('ekranKap');
-    if (!kok) {   // veli ve öğretmen sayfası: yalnız düz kart listesi
+    if (!kok) {   // veli ve öğretmen sayfası: düz kart listesi, ortak iki sütun (.kn-iki) ve çocuk ekranı (.bugun)
       kok = document.getElementById('vlKap') || document.getElementById('ogrKap');
-      KAP = '.sutunlu'; IZ_ESNEK = IZ_SABIT = '.dg-yok';
+      KAP = '.sutunlu,.kn-iki,.bugun'; IZ_ESNEK = IZ_SABIT = '.dg-yok';
       if (kok) kok.classList.add('dg-kok');
     }
     if (!kok || !window.requestAnimationFrame) return;

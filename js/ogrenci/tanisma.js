@@ -43,7 +43,8 @@
     ui.onayla({ baslik: 'Velin bu kişiyi tanımadığını söylemişti', metin: 'Yine de eklemek istiyorsan velinle konuş; soru yeniden ona sorulur.', evet: 'Veline yeniden sor', hayir: 'Vazgeç' }).then(function (e) { if (e) kimSor(kart); });
   }
   function kimSor(kart) {
-    ui.pencere({ baslik: 'Bunu velin yanıtlayacak', icerik: [el('p', { class: 'tn-ad' }, el('b', kart.ad), el('span', kart.dersAd)), el('p', 'Velin yanındaysa telefonunu ona uzat; değilse soruyu sen yolla.')],
+    ui.pencere({ baslik: 'Bunu velin yanıtlayacak', icerik: [el('p', { class: 'tn-ad' }, el('b', kart.ad), el('span', kart.dersAd)), el('p', 'Velin yanındaysa telefonunu ona uzat; değilse soruyu sen yolla.'),
+      CM.yasBekler && CM.yasBekler() ? el('p', { class: 'ikincil' }, 'Yaş bilgini yeni değiştirdin; ' + T.trTarih(CM.yasBekler(), { yil: true }) + ' gününden başlayarak bu soruyu kendin yanıtlarsın.') : null],
       eylemler: [{ ad: 'Velim yanımda değil', tur: 'ikinci', deger: 'uzak' }, { ad: 'Velim yanımda', tur: 'ana', deger: 'yakin' }] })
       .bitti.then(function (v) { if (v === 'yakin') sor(kart, 'veli'); else if (v === 'uzak') uzak(kart); });
   }

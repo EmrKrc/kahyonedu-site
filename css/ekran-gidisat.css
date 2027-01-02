@@ -24,12 +24,13 @@ blockquote.gd-neden{margin:0;padding:10px 14px;border-left:4px solid var(--vurgu
 .gd-db-satir.hata{border-color:var(--sari-dolgu)}
 .gd-db-ad{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0}
 .gd-db-k{display:grid;gap:2px;font-size:.875rem;font-weight:600;min-width:0}
-.gd-db-k.d span{color:var(--vurgu-yazi)}
+.gd-db-k > span{display:inline-flex;align-items:center;gap:2px}
+.gd-db-k.d span{color:var(--dogru)}
 .gd-db-k.y span{color:var(--kirmizi)}
-.gd-db-k.b span{color:var(--yazi2)}
+.gd-db-k.b span{color:var(--bos)}
 .gd-db-k .girdi{text-align:center;font-weight:700;font-size:1.125rem;padding:8px 4px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
 .gd-db-k .girdi::-webkit-outer-spin-button,.gd-db-k .girdi::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.gd-db-k.d .girdi{border-color:var(--vurgu)}
+.gd-db-k.d .girdi{border-color:var(--dogru)}.gd-db-k.y .girdi{border-color:var(--kirmizi)}.gd-db-k.b .girdi{border-color:var(--bos)}
 .gd-db-k .girdi::placeholder{font-weight:400}
 .gd-db-netkap{display:grid;gap:2px;text-align:center;min-width:0}
 .gd-db-net{display:grid;place-items:center;min-height:46px;font-weight:700;font-size:1.125rem}
@@ -82,9 +83,9 @@ body:has(.gd-db-alt) > .serit-kap{bottom:calc(var(--alt-boy) + var(--altg) + 96p
 .liste:has(> .gd-plan-ders){container-type:inline-size}
 @container (max-width:380px){.gd-plan-ders{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0}.gd-plan-ders .satir-govde{display:contents}.gd-plan-ders .satir-baslik{grid-column:1/-1}.gd-plan-ders .cubuk{margin-top:0;align-self:center}}      /* dar kartta ders adı üstte, çubuk ve süre alt satırda */
 .gd-plan-gunler{display:grid;gap:12px;align-items:stretch;grid-template-columns:minmax(0,1fr)}
-/* Yedi gün: 2+2+2+1 (sonuncu tam boy) ya da 4+3; tek başına kalan dar kart olmaz */
+/* Yedi gün: 2+2+2+1 (sonuncu tam boy) ya da 4+3 (iki sıra da tam boy); boş kutu yeri kalmaz */
 @media (min-width:600px){.gd-plan-gunler{grid-template-columns:repeat(2,minmax(0,1fr))}.gd-plan-gunler > :nth-child(7){grid-column:1/-1}}
-@media (min-width:1160px){.gd-plan-gunler{grid-template-columns:repeat(4,minmax(0,1fr))}.gd-plan-gunler > :nth-child(7){grid-column:auto}}
+@media (min-width:1160px){.gd-plan-gunler{grid-template-columns:repeat(12,minmax(0,1fr))}.gd-plan-gunler > *{grid-column:span 3}.gd-plan-gunler > :nth-child(n+5){grid-column:span 4}}
 .gd-plan-gun{display:grid;gap:8px;align-content:start;padding:12px;border:1px solid var(--cizgi);border-radius:var(--r2);background:var(--yuzey2);min-width:0}
 .gd-plan-gun.gd-simdi{border-color:var(--vurgu);border-width:1.5px}
 .gd-plan-gun-ust{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}

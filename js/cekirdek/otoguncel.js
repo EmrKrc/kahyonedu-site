@@ -86,7 +86,7 @@
     return false;
   }
   /* Cihazlar arası eşitleme bir gönderim ya da birleştirme yaparken sayfa yenilenmez (CM.esitle.mesgul). */
-  function esitleSuruyor() { try { return !!(CM.esitle && CM.esitle.mesgul && CM.esitle.mesgul()); } catch (e) { return false; } }
+  function esitleSuruyor() { try { return !!(CM.esitle && CM.esitle.mesgul && CM.esitle.mesgul()) || !!(CM.esitleRol && CM.esitleRol.mesgul && CM.esitleRol.mesgul()); } catch (e) { return false; } }
   /* "Bize yaz" ya da pano gönderimi sürüyor, gönderilemeyen bir yazı bellekte duruyor (pencere kapalı olabilir): yenilenirse yazı ve sonuç yok olur. Yazının süresi dolunca ya da uygulamadan çıkılınca biter. */
   function gonderimSuruyor() { try { return !!(CM.sorun && CM.sorun.mesgul && CM.sorun.mesgul()); } catch (e) { return false; } }
   /* Video, ses dosyası ya da sesli okuma çalıyor; tam ekran açık: kişi dokunmasa da sayfayı kullanıyordur. (Çantanın ses kaydı: canta.js › CM.otoEngel.) */

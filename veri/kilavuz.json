@@ -203,15 +203,18 @@
           "ekran": "ayarlar"
         },
         {
-          "metin": "İlk kezse “Cihazlarım”da “Cihaz bağla”ya, sonra “Bu cihazda”ya bas; kodu kâğıda yaz.",
+          "metin": "Bu cihazda “Cihazlarım”da “Cihaz bağla”ya, sonra “Bu cihazda”ya bas (bağlıysa “Yeni cihazını bağla”ya).",
           "ekran": "ayarlar",
           "hedef": "Cihazlarım"
         },
         {
-          "metin": "Yeni cihazında “Sınava hazırlanıyorum”a, sonra “Başka cihazımdaki masamı getir”e dokun."
+          "metin": "Yeni cihazında Masadayım’ı aç, ilk ekranda “Başka cihazımda var”a dokun; bir karekod çıkar."
         },
         {
-          "metin": "Bu cihazda “Yeni cihazını bağla”ya bas; karekodu “Kamerayla okut” ile okut ya da kodu yaz.",
+          "metin": "Bu düğme yoksa masanı kur; sonra Ayarlar’daki “Cihazlarım”dan bağla."
+        },
+        {
+          "metin": "Karekodu “Kamerayla okut” ile okut ya da kodu elle yaz; ilk bağlamada çıkan kurtarma kodunu kâğıda yaz.",
           "ekran": "ayarlar",
           "hedef": "Cihazlarım"
         },
@@ -616,6 +619,34 @@
       ]
     },
     {
+      "kod": "menu-duzenle",
+      "kime": [
+        "ogrenci"
+      ],
+      "baslik": "Menümde ne duracağını ben seçeyim",
+      "esAnlam": [
+        "menü",
+        "sadeleştir",
+        "ekran",
+        "sabitle",
+        "gizle",
+        "Daha"
+      ],
+      "adimlar": [
+        {
+          "metin": "Menünün altındaki, telefonda “Daha”daki “Menümü düzenle”ye bas.",
+          "ekran": "daha",
+          "hedef": "Menümü düzenle"
+        },
+        {
+          "metin": "Duracak ekranları anahtarla aç; kapattığın ekran silinmez, “Tüm ekranlar”da kalır."
+        },
+        {
+          "metin": "“Bitti”ye bas; menün bir kerede değişir."
+        }
+      ]
+    },
+    {
       "kod": "yedek-al",
       "kime": [
         "ogrenci"
@@ -738,7 +769,7 @@
       ],
       "adimlar": [
         {
-          "metin": "Ana ekranınıza eklediyseniz Masadayım seçtiğiniz rolle açılır."
+          "metin": "Uygulamada ya da ana ekranınızdaki simgede Masadayım seçtiğiniz rolle açılır."
         },
         {
           "metin": "Üstteki “Rol değiştir”e basın, rolünüzü seçin. Kayıtlarınız olduğu gibi kalır.",
@@ -1085,7 +1116,7 @@
       ],
       "adimlar": [
         {
-          "metin": "Ana ekranınıza eklediyseniz Masadayım seçtiğiniz rolle açılır."
+          "metin": "Uygulamada ya da ana ekranınızdaki simgede Masadayım seçtiğiniz rolle açılır."
         },
         {
           "metin": "Üstteki “Rol değiştir”e basın, rolünüzü seçin. Kayıtlarınız olduğu gibi kalır.",

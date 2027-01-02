@@ -164,11 +164,11 @@
   }
 
   function tanKart() {
-    var r = CM.ilgi.sonuc(), k = el('section', { class: 'kart gu-kart' }, ui.baslik('lamba', 'Kendini tanı'));
+    var r = CM.ilgi.sonuc(), k = el('section', { class: 'kart gu-kart gc-tani' }, ui.baslik('lamba', 'Kendini tanı'));
     if (!r) {
       k.appendChild(el('p', '30 kısa maddeyle hangi işlerden hoşlandığına bak. Yaklaşık 5 dakika.'));
       k.appendChild(ui.kutu('ipucu', 'Test değil, kendini tanıma aracı', 'Doğru ya da yanlış cevap yok. ' + rehber()));
-      k.appendChild(ui.kutu('dikkat', kapali() ? 'Sen açmadıkça paylaşılmaz' : 'Paylaştığın özete girer', seffaflik()));
+      k.appendChild(ui.kutu(kapali() ? 'iyi' : 'dikkat', kapali() ? 'Sen açmadıkça paylaşılmaz' : 'Paylaştığın özete girer', seffaflik(), kapali() ? { simge: 'kilit' } : null));
       k.appendChild(el('div', { class: 'dugmeler' },
         ui.dugme('Başla', { tur: 'ana', simge: 'lamba', tikla: function () { durum = { mod: 'envanter', adim: 0, cev: [] }; yenile(); } })));
       k.appendChild(kaynakAkordeon());
@@ -192,7 +192,7 @@
       }
     }
     k.appendChild(ui.kutu('ipucu', 'Test değil, kendini tanıma aracı', 'Doğru ya da yanlış cevap yok. ' + rehber()));
-    k.appendChild(ui.kutu('dikkat', kapali() ? 'Sen açmadıkça paylaşılmaz' : 'Paylaştığın özete girer', seffaflik()));
+    k.appendChild(ui.kutu(kapali() ? 'iyi' : 'dikkat', kapali() ? 'Sen açmadıkça paylaşılmaz' : 'Paylaştığın özete girer', seffaflik(), kapali() ? { simge: 'kilit' } : null));
     k.appendChild(el('div', { class: 'dugmeler' },
       ui.dugme('Yeniden yap', { tur: 'ikinci', simge: 'tekrar', tikla: function () { durum = { mod: 'envanter', adim: 0, cev: [] }; yenile(); } }),
       ui.dugme('Sonucu sil', { tur: 'sade', simge: 'cop', tikla: function () {
@@ -253,13 +253,16 @@
     CM.ilgi.kaydet(cev, T.bugun()).then(function () {
       durum = { mod: 'ana', adim: 0, cev: [] };
       yenile();
-      ui.bildir('Sonucun hazır. Aşağıda “Kendini tanı” bölümünde.');
+      var k = document.querySelector('#ekranKap .gc-tani'); if (k && k.querySelector('.ack')) CM.acilir.ac(k.querySelector('.ack-ic'), { odak: true });      // yeni sonuç bir kez açık gelir
+      ui.bildir('Sonucun hazır: “Kendini tanı” bölümünde.');
     });
   }
 
   function ciz(kap) {
     if (durum.mod === 'envanter') { envanter(kap); return; }
-    kap.appendChild(ui.sutunlu([gucluKart(), paylasKart(), tanKart()]));   // iki sütuna yükseklik dengeli dağılır (geniş ekranda boş sütun kalmaz)
+    var son = CM.ilgi.sonuc(), alan = son && son.a && son.a.length ? son.a.map(function (a) { var t = CM.paylasim.ILGI.filter(function (x) { return x.kod === a; })[0]; return t ? t.ad : ''; }).filter(Boolean).join(' · ') : '';
+    kap.appendChild(ui.sutunlu([gucluKart(), CM.acilir.kart(paylasKart(), { ekran: 'guclu', kod: 'kim', kapali: true, ozet: 'Sen göndermedikçe kimse görmez' }),
+      son ? CM.acilir.kart(tanKart(), { ekran: 'guclu', kod: 'tani', kapali: true, ozet: alan || 'Sonucun hazır' }) : tanKart()]));   // iki sütuna yükseklik dengeli dağılır (geniş ekranda boş sütun kalmaz)
   }
 
   /* Bugün ekranı için küçük, sakin kart: yalnız güçlü yan varsa. */
@@ -274,5 +277,5 @@
 
   CM.olay.dinle('ekran', function (kod) { if (kod !== 'guclu') durum = { mod: 'ana', adim: 0, cev: [] }; });
   CM.guclu = { hesapla: hesapla, bugunKart: bugunKart };
-  CM.ekran.kaydet({ kod: 'guclu', ad: 'Güçlü yanlarım', kisaAd: 'Güçlü yanlar', simge: 'rozet', sira: 112, grup: 'daha', ciz: ciz });
+  CM.ekran.kaydet({ kod: 'guclu', ad: 'Güçlü yanlarım', kisaAd: 'Güçlü yanlar', simge: 'yildiz', sira: 112, grup: 'daha', ciz: ciz });
 })();

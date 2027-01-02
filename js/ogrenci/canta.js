@@ -299,5 +299,5 @@
     return ui.dugme(c && c.gun === g ? 'Yarının çantası hazır' : 'Yarının çantasını hazırla', { tur: 'sade', simge: 'canta', tikla: function () { CM.ekran.git('canta'); } });
   };
 
-  CM.ekran.kaydet({ kod: 'canta', ad: 'Yarının çantası', kisaAd: 'Çanta', simge: 'canta', sira: 58, grup: 'daha', bolum: 'Çalışma', ciz: ciz });
+  CM.ekran.kaydet({ kod: 'canta', ad: 'Yarının çantası', kisaAd: 'Çanta', simge: 'canta', sira: 58.5, grup: 'daha', bolum: 'Çalışma', ciz: ciz });
 })();

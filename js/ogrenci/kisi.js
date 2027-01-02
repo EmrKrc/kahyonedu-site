@@ -144,8 +144,8 @@
     return !K.var() || !!(a && !a.kilitli);
   }
   function tanitimaDon() { try { window.location.assign(window.location.pathname + '?tanitim'); } catch (e) { /* yok say */ } }
-  /* getir: yeni cihazda "Başka cihazımdaki masamı getir" (22.12). Aynı pencere, aynı iki bilgi (ad + şifre); sonra karekod penceresi gelir (esitle.js). */
-  function zorunluKur(getir) {
+  /* "Masan başka bir cihazında mı?" (1.1): ad ve şifre sorulmadan karekod penceresi açılır (esitle.js · E.ilkGetir); vazgeçilirse bu pencereye dönülür. */
+  function zorunluKur() {
     var a = K.aktif(), bagla = !!(CM.esitle && CM.esitle.bekleyenVar && CM.esitle.bekleyenVar());
     /* Bağlama bağlantısı ya da karekodu, masası olmayan bir tarayıcıda açıldı (iPhone'da Kamera uygulaması Safari'yi açar; masa ana ekrandaki uygulamadadır).
        Burada boş bir masa kurdurulmaz; ne yapacağı söylenir (esitle.js: bağlantı hiçbir işlem başlatmaz). */
@@ -156,18 +156,18 @@
     /* İlk kurulumda (henüz hiç profil yokken) Geri: tanıtım sayfasına döner; hiçbir şey kaydedilmemiştir. */
     var ilkKurulum = !K.var();
     /* Sitede seçilen tema (kapı 286, üçüncü tur): tanıtımda ya da sınav sayfasında güneş/ay düğmesiyle seçilen tema cihazın hızlı ayarında durur; masa kurulunca
-       masanın boş ayarı onun üstüne yazılıyor, kurulum cihazın temasıyla açılıyordu. Masa İLK kez ve BOŞ kurulurken (profil yok, kayıt yok, ayarda tema yok; “getir” ve
-       karekodla bağlama değil) seçim masanın ayarına yazılır (ayarlar.tema: Ayarlar › Görünüm ile aynı alan). Var olan masanın ayarına dokunulmaz. */
+       masanın boş ayarı onun üstüne yazılıyor, kurulum cihazın temasıyla açılıyordu. Masa İLK kez ve BOŞ kurulurken (profil yok, kayıt yok, ayarda tema yok; öbür
+       cihazdan getirme değil) seçim masanın ayarına yazılır (ayarlar.tema: Ayarlar › Görünüm ile aynı alan). Var olan masanın ayarına dokunulmaz. */
     var siteTema = null;
     try {
       var ht = V.hizli.al('tema', 'oto');
-      if (ilkKurulum && !getir && /^(acik|koyu|kontrast)$/.test(ht)) siteTema = ht;
+      if (ilkKurulum && /^(acik|koyu|kontrast)$/.test(ht)) siteTema = ht;
     } catch (e) { siteTema = null; }
-    return sifreBelirle({ zorunlu: true, kisa: true, ad: (a && a.ad) || '',
-      geri: ilkKurulum && !getir ? tanitimaDon : null,
-      ek: !ilkKurulum || !(CM.esitle && CM.esitle.destek) ? null : getir ? { metin: 'Masan başka bir cihazında değilse:', ad: 'Yeni masa kur', deger: 'yeni' } : { metin: 'Masan başka bir cihazında mı?', ad: 'Başka cihazımdaki masamı getir', deger: 'getir' },
-      baslik: getir ? 'Başka cihazımdaki masamı getir' : 'Masanı kur',
-      not: getir ? 'Önce bu cihaz için adını ve 4 haneli bir şifre yaz. Sonra bir karekod çıkar; onu öbür cihazınla okutursun.' : ['Adını ve 4 haneli bir şifre yaz; masan yalnız senin için açılır.', 'Kayıtların silinmez. Masan kurulunca Ayarlar’dan bir şifre açma kodu al: şifreni unutursan o kodla hemen yenisini koyarsın. Kodun yoksa 7 gün beklersin.', 'Şifremi unutursam'],
+    return sifreBelirle({ zorunlu: true, kisa: true, ad: (a && a.ad) || (V.al('profil', {}) || {}).takmaAd || '',
+      geri: ilkKurulum ? tanitimaDon : null,
+      ek: !ilkKurulum || !(CM.esitle && CM.esitle.ilkGetir && CM.esitle.destek) ? null : { metin: 'Masan başka bir cihazında mı?', ad: 'Başka cihazımda var', deger: 'getir' },
+      baslik: 'Masanı kur',
+      not: ['Adını ve 4 haneli bir şifre yaz; masan yalnız senin için açılır.', 'Kayıtların silinmez. Masan kurulunca Ayarlar’dan bir şifre açma kodu al: şifreni unutursan o kodla hemen yenisini koyarsın. Kodun yoksa 7 gün beklersin.', 'Şifremi unutursam'],
       tamam: function (s, ad) {
         var temaYaz = null;   // masa şu an boş mu: profil eklenmeden ÖNCE bakılır (kayıtlar bu ana kadar okunmuştur)
         try { if (siteTema && !V.masaVar() && !(V.al('ayarlar', {}) || {}).tema) temaYaz = siteTema; } catch (e) { temaYaz = null; }
@@ -175,13 +175,14 @@
           if (r.hata) return r;
           kuruldu = Date.now();
           if (temaYaz) { try { var ts = V.degistir('ayarlar', function (x) { if (!x.tema) x.tema = temaYaz; }, {}); if (ts && ts.catch) ts.catch(function () { /* yazılamadı: masa cihazın temasıyla açılır */ }); } catch (e) { /* yok say */ } }
-          if (getir) { try { window.sessionStorage.setItem('cm-bagla-iste', '1'); } catch (e) { /* yok say */ } }
           /* Masa GERÇEKTEN kuruldu: işaret yokken ya da kişi bu oturumda masayı bilerek seçtiyse ('cm-masa-onay') bu cihaz masayla açılır. Başka yolla seçilmiş bir rolü değiştirmez. */
           if (CM.rol && (!CM.rol.al() || CM.rol.masaOnay.var())) CM.rol.yaz('masa');
           return true;
         });
       } }).bitti.then(function (v) {
-        if (zorunluGerek()) return zorunluKur(v === 'getir');      // kurulmadan geçilemez
+        /* Cihazda adı konmamış eski bir masa varsa gelen masa onunla birleşir: önce "Bu masa benim" sorulur (ilk ekrandaki yolla aynı; karsilama.js). */
+        if (v === 'getir') return (V.masaVar() && CM.rol && CM.rol.adsizSor && !CM.rol.adsizOnay ? CM.rol.adsizSor() : Promise.resolve(true)).then(function (benim) { if (!benim) return false; if (CM.rol && V.masaVar()) CM.rol.adsizOnay = true; return CM.esitle.ilkGetir(); }).then(function (geldi) { return geldi ? new Promise(function () { /* sayfa masayla yeniden açılıyor */ }) : zorunluKur(); });
+        if (zorunluGerek()) return zorunluKur();      // kurulmadan geçilemez
         kisiDugmeKur(true); otoKilitKur();
       });
   }

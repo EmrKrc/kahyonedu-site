@@ -252,7 +252,7 @@
       return el('li', b);
     }
     p = ui.pencere({ baslik: 'Rol değiştir',
-      icerik: [el('p', { class: 'ikincil' }, 'Ana ekranınıza eklediyseniz Masadayım seçtiğiniz rolle açılır. Kayıtlarınız olduğu gibi kalır.'), el('ul', { class: 'rol-liste' }, ROLLER.map(satir))],
+      icerik: [el('p', { class: 'ikincil' }, 'Uygulamada ya da ana ekranınızdaki simgede Masadayım seçtiğiniz rolle açılır. Kayıtlarınız olduğu gibi kalır.'), el('ul', { class: 'rol-liste' }, ROLLER.map(satir))],
       eylemler: [{ ad: 'Kapat', tur: 'ikinci' }] });
     return p;
   };

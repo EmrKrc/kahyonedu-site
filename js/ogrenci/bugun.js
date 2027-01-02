@@ -579,6 +579,7 @@
       d.tarihler.sort();
     }, { haftaGunleri: [], tarihler: [], veliOnerileri: [] }).then(function () { yenile(yap ? '.b-ders [data-odak]' : '.b-dinlenme [data-odak]'); });
   }
+  var dinAcik = false;
   function dinlenmeKart() {
     var bugun = T.bugun(), d = V.al('dinlenme', {}) || {}, din = S.dinlenmeMi(bugun);
     var gelecek = (d.tarihler || []).filter(function (t) { return t > bugun; }).sort();
@@ -601,12 +602,14 @@
           V.degistir('dinlenme', function (x) { var i = x.tarihler.indexOf(t); if (i >= 0) x.tarihler.splice(i, 1); }).then(function () { yenile(); });
         } }, T.trTarih(t, { kisa: true }) + ' ' + T.gunAd(t, true), ui.simge('carpi', { boyut: 18 }));
       })) : null);
-    var acik = !!(d.haftaGunleri || []).length || gelecek.length > 0;
+    /* Ayar kapalı durur (1.1), seçili günler satırda yazar; kişi açtıysa gün seçtikçe açık kalır. */
+    var ak = ui.akordeon('Dinlenme günlerini ayarla', ic, { acik: dinAcik }), gunler = [1, 2, 3, 4, 5, 6, 0].filter(function (g) { return (d.haftaGunleri || []).indexOf(g) >= 0; }).map(function (g) { return T.GUN[g]; });
+    ak.addEventListener('toggle', function () { dinAcik = ak.open; });
     return el('section', { class: 'kart b-dinlenme', 'aria-label': 'Dinlenme günleri' },
       ui.baslik('fincan', 'Dinlenme günleri'),
-      el('p', { class: 'ikincil' }, din === 'hafta' ? 'Bugün haftalık dinlenme günün.' : din === 'tarih' ? 'Bugün dinlenme günü.' : 'Dinlenme günleri haftalık düzenini bozmaz.'),
+      el('p', { class: 'ikincil' }, din === 'hafta' ? 'Bugün haftalık dinlenme günün.' : din === 'tarih' ? 'Bugün dinlenme günü.' : (gunler.length ? 'Her hafta ' + gunler.join(', ') + '. ' : '') + 'Dinlenme günleri haftalık düzenini bozmaz.'),
       din !== 'hafta' ? el('div', el('button', { type: 'button', class: 'dugme ikinci', 'data-odak': '', onclick: function () { dinlenmeBugun(din !== 'tarih'); } }, ui.simge('ay', { boyut: 20 }), din === 'tarih' ? 'Dinlenmeyi kaldır' : 'Bugün dinlen')) : null,
-      ui.akordeon('Dinlenme günlerini ayarla', ic, { acik: acik }));
+      ak);
   }
 
   /* ---------- veli dinlenme önerisi ---------- */
@@ -907,7 +910,28 @@
     ];
     // GİDİŞAT · isteğe bağlı küçük kartlar: "Bugün nasıldı?" (akşam, ilk kayıttan sonra) · "Buna neden başladın?" (ilk hafta)
     if (CM.destek && CM.destek.bugunKartlar) T0.push(k('destek', 'sag', function () { return CM.destek.bugunKartlar(); }, false, false));
+    /* Öbek (1.1): işi, son günü, uyarısı ya da yeni haberi olan her kart "Şimdi yap"tadır ve hiç kapanmaz; öteki iki öbek açılır kapanır. */
+    var DUZEN = { vakit: 1, dersProgrami: 1, kpssIlan: 1, dinlenme: 1, paylas: 1, pazar: 1 }, ILERLEME = { hafta: 1, gecmisSen: 1, karne: 1, guclu: 1 };
+    if (!sinavYakin()) DUZEN.sinavHaftasi = 1;
+    T0.forEach(function (x) { x.obek = x.kod === 'soz' ? 'son' : DUZEN[x.kod] ? 'duzen' : ILERLEME[x.kod] ? 'ilerleme' : 'simdi'; });
     return T0;
+  }
+
+  /* ---------- üç öbek (1.1 · "Hepsi" görünümü): Şimdi yap · Günün düzeni · İlerlemen, en altta günün sözü ----------
+     Kartların hepsi durur, yalnız yeri değişir. Açık/kapalı seçimi ayarlar.bugunObek'tedir ({duzen: 0|1, ilerleme: 0|1}); öteki cihazlara da geçer.
+     Seçim yoksa bilgisayarda açık, telefon ve tablette kapalıdır (acilir.js); kapalıyken başlıkta içindekiler yazar. */
+  var OBEKLER = [['duzen', 'Günün düzeni', 'takvim'], ['ilerleme', 'İlerlemen', 'grafik']];
+  function kartAdi(e) { var b = e.querySelector ? e.querySelector('h2,h3') : null; return ((b ? b.textContent : e.getAttribute && e.getAttribute('aria-label')) || '').trim(); }
+  function obekOzet(kod, L) {
+    var ad = L.map(kartAdi).filter(Boolean), on = '';
+    if (kod === 'ilerleme') { var h = S.haftaDk(T.haftaBasi(T.bugun())); ad = ad.filter(function (x) { return x !== 'Son 7 gün'; }); on = h.calisilanGun ? 'Bu hafta ' + h.calisilanGun + '\u00a0gün, ' + T.dkYaz(h.toplam) : 'Bu hafta henüz kayıt yok'; }
+    return (on ? [on] : []).concat(ad.slice(0, 3)).join(' · ') + (ad.length > 3 ? ' · +' + (ad.length - 3) : '');
+  }
+  function obek(x, L) {
+    var ayar = ayarlar().bugunObek || {}, s = el('section', { class: 'b-obek', 'aria-label': x[1] }, ui.baslik(x[2], x[1]), el('div', { class: 'bugun b-duz' + (L.length === 1 ? ' b-tek' : '') }, L));
+    if (!CM.acilir || !CM.acilir.kart) return s;
+    return CM.acilir.kart(s, { ekran: 'bugun', kod: 'obek-' + x[0], ilk: false, acik: ayar[x[0]] === 1 ? true : ayar[x[0]] === 0 ? false : undefined, ozet: obekOzet(x[0], L),
+      secildi: function (ac) { V.degistir('ayarlar', function (a) { if (!a.bugunObek || typeof a.bugunObek !== 'object') a.bugunObek = {}; a.bugunObek[x[0]] = ac ? 1 : 0; }, {}); } });
   }
 
   /* ---------- Bugün'ün görünümü: sade ya da hepsi ----------
@@ -934,7 +958,7 @@
   /* "Diğer kartlar" (sade görünümün sonu, kapalı): sade sırada çizilmeyen kartlar. Açılınca çizilir; açık kalması oturum boyunca hatırlanır (kayda yazılmaz). */
   var digerAcik = false;
   function digerBolum(L) {
-    var ic = el('div', { class: 'b-diger-ic', id: 'bDigerIc', hidden: !digerAcik }), dg;
+    var ic = el('div', { class: 'bugun b-duz b-diger-ic', id: 'bDigerIc', hidden: !digerAcik }), dg;
     function doldur() {
       ui.bosalt(ic);
       L.forEach(function (x) { var n = x.ciz(); (Array.isArray(n) ? n : [n]).forEach(function (e) { if (e) ic.appendChild(e); }); });
@@ -954,15 +978,18 @@
     var sol = el('div', { class: 'bugun-kol' }), sag = el('div', { class: 'bugun-kol' });
     var gorunum = gorunumSatiri(tum);
     var kayit = tum ? null : kayitSatiri();        // sade görünümde yedek kartının yerini bu satır tutar
-    var kok = el('div', { class: 'bugun' + (tum ? '' : ' sade') }, selam(), gorunum, kayit, sol, sag), diger = [];
+    var kok = tum
+      ? el('div', { class: 'bugun obekli', 'data-dengele': 'hayir' }, selam(), gorunum, el('section', { class: 'b-obek b-simdi', 'aria-label': 'Şimdi yap' }, ui.baslik('hedef', 'Şimdi yap'), el('div', { class: 'bugun' }, sol, sag)))
+      : el('div', { class: 'bugun sade' }, selam(), gorunum, kayit, sol, sag), diger = [], O = { duzen: [], ilerleme: [], son: [] };
     kartlar().forEach(function (x) {
       var goster = tum || x.ilkHafta || (islevMi(x.hep) ? !!x.hep() : x.hep === true);
       if (kayit && x.kod === 'yedek') return;
       if (!goster) { diger.push(x); return; }
       var n = x.ciz();
       var hedef = x.kol === 'sol' ? sol : sag;
-      (Array.isArray(n) ? n : [n]).forEach(function (e) { if (e) hedef.appendChild(e); });
+      (Array.isArray(n) ? n : [n]).forEach(function (e) { if (!e) return; if (tum && O[x.obek]) O[x.obek].push(e); else hedef.appendChild(e); });
     });
+    if (tum) { OBEKLER.forEach(function (x) { if (O[x[0]].length) kok.appendChild(obek(x, O[x[0]])); }); O.son.forEach(function (e) { kok.appendChild(e); }); if (gorunum.classList.contains('b-gorunum-son')) kok.appendChild(gorunum); }
     if (!tum) {
       // Dünden kalan "Yarının ilk işi" notu her zaman dersin hemen üstünde karşılar ("Diğer kartlar" açık da olsa; karttaki kopya sade görünümde çizilmez).
       var dunku = CM.baslangic && CM.baslangic.devamKutu ? CM.baslangic.devamKutu() : null;

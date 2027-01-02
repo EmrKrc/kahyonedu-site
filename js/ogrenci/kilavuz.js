@@ -29,7 +29,7 @@
         eylem: { ad: 'Nasıl kullanılır?', tikla: function () { CM.ekran.git('nasil'); } } }));
     });
   }
-  CM.ekran.kaydet({ kod: 'kilavuz', ad: 'Kılavuz', kisaAd: 'Kılavuz', simge: 'soru', sira: 975, grup: 'daha', bolum: 'Yardım', ciz: ciz });
+  CM.ekran.kaydet({ kod: 'kilavuz', ad: 'Kılavuz', kisaAd: 'Kılavuz', simge: 'tabela', sira: 975, grup: 'daha', bolum: 'Yardım', ciz: ciz });
 
   /* Üç eski yardım ekranının üstüne geçiş kartı (ekranların kendi metni değişmez). */
   var KOPRU = { nasil: 'Aradığını bulamadın mı? Ne yapmak istediğini seç; adım adım götürelim.', tani: 'Bir işi adım adım yapmak istersen kılavuza geç.', kpssyardim: 'Bir işi adım adım yapmak istersen kılavuza geç.' };

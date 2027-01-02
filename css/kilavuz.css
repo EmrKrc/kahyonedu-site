@@ -7,6 +7,7 @@
 .kl-liste{list-style:none;margin:0;padding:0;display:grid;gap:8px;min-width:0}
 .kl-is{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;width:100%;box-sizing:border-box;padding:10px 14px;text-align:left;font:inherit;font-weight:650;color:var(--yazi);background:var(--yuzey);border:1px solid var(--cizgi);border-radius:var(--r2);cursor:pointer}
 .kl-is:hover{background:var(--yuzey2);border-color:var(--kenar)}
+@media (min-width:1024px){.kl-liste{grid-template-columns:repeat(2,minmax(0,1fr))}.kl-liste > li:last-child:nth-child(odd){grid-column:1/-1}}   /* 1.1: geniş ekranda sağ yarı boş kalmaz */
 .kl-is-ad{min-width:0;overflow-wrap:anywhere}
 .kl-is .ik{flex:none;color:var(--vurgu-yazi)}
 .kl-diger{border-top:1px solid var(--cizgi);padding-top:8px}

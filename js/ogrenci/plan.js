@@ -302,7 +302,7 @@
   function yeniPlanMi(hp, bugunIdx) { var p = planAl(); return hp.gunler.some(function (g, i) { return i < bugunIdx && (p[g.gun] || []).some(function (b) { return b && !b.hafta && b.bas && b.bas > g.iso; }); }); }
   function haftaKart(hp) {
     var bugun = T.bugun(), bugunIdx = T.gunFark(bugun, hp.hb);
-    var kart = el('section', { class: 'kart', 'aria-label': 'Bu hafta: plan ve gerçekleşen' }, ui.baslik('takvim', 'Bu hafta'));
+    var kart = el('section', { class: 'kart', 'aria-label': 'Bu hafta: plan ve gerçekleşen' }, ui.baslik('hafta', 'Bu hafta'));
     var planli = hp.dersler.reduce(function (a, d) { return a + Math.min(d.planDk, d.yapilanDk); }, 0);
     kart.appendChild(el('p', 'Planın ', el('b', T.dkYaz(hp.planDk)), '; şimdiye kadar ', el('b', T.dkYaz(hp.yapilanDk)), ' çalıştın.' + (bugunIdx < 6 ? ' Haftanın bitmesine ' + (6 - bugunIdx) + '\u00a0gün var.' : '')));
     kart.appendChild(ui.cubuk(hp.planDk ? planli / hp.planDk : 0, { etiket: 'Planın gerçekleşen bölümü' }));
@@ -424,5 +424,5 @@
 
   if (V && V.hazirla) { try { V.hazirla().then(temizle, function () { }); } catch (e) { /* yok say */ } }
   if (CM.olay) CM.olay.dinle('gun', temizle);
-  CM.ekran.kaydet({ kod: 'plan', ad: 'Haftalık plan', kisaAd: 'Plan', simge: 'takvim', sira: 50, grup: 'daha', ciz: ciz });
+  CM.ekran.kaydet({ kod: 'plan', ad: 'Haftalık plan', kisaAd: 'Plan', simge: 'hafta', sira: 50, grup: 'daha', ciz: ciz });
 })();

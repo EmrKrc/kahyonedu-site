@@ -36,7 +36,7 @@
         el('div', { class: 'dugmeler' }, ui.dugme(B.ozelMi() ? 'İlk öğrencimi ekle' : 'Sınıf oluştur', { simge: 'arti', tikla: function () { B.git('siniflar'); } }),
           el('a', { class: 'dugme sade', href: '#/ornek' }, ui.simge('goz', { boyut: 20 }), 'Örneğe bak'),
           ui.dugme('Yedekten geri yükle', { tur: 'sade', simge: 'yukle', tikla: B.geriYukle })),
-        ikincil('Ücretsiz ve reklamsız. Hesap yok; kayıtlarınız yalnız bu cihazda durur.')));
+        ikincil('Ücretsiz ve reklamsız. Hesap yok; ' + (CM.ROL_ESITLE === false ? '' : 'siz cihaz bağlamadıkça ') + 'kayıtlarınız yalnız bu cihazda durur.')));
     }
 
     /* ---------- üst satırlar ---------- */
@@ -49,7 +49,7 @@
       if (B.ornekMi()) return null;
       kac = son ? T.gunFark(T.bugun(), son) : null;
       return el('div', { class: 'b-kayit', role: 'group', 'aria-label': 'Kayıtlarınızın durumu' },
-        el('p', { class: 'ikincil' }, 'Kayıtlar bu cihazda. ' + (kac === null ? 'Henüz yedek yok.' : kac <= 0 ? 'Son yedek bugün alındı.' : kac === 1 ? 'Son yedek dün alındı.' : 'Son yedek ' + kac + '\u00a0gün önce.')),
+        el('p', { class: 'ikincil' }, (CM.rolCihaz && CM.rolCihaz.bagliMi() ? 'Cihazlarınız bağlı. ' : 'Kayıtlar bu cihazda. ') + (kac === null ? 'Henüz yedek yok.' : kac <= 0 ? 'Son yedek bugün alındı.' : kac === 1 ? 'Son yedek dün alındı.' : 'Son yedek ' + kac + '\u00a0gün önce.')),
         kac === null || kac >= 30 ? ui.dugme('Yedek al', { tur: 'sade', simge: 'indir', tikla: B.yedekAl }) : null);
     }
     function ilkIsKart() {

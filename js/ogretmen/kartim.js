@@ -21,7 +21,7 @@
         if (!ders.value) { hata.textContent = 'Dersinizi seçin.'; ders.focus(); return; }
         d.yaz({ id: eski ? eski.id : V.kimlik(), ad: a.ad, ders: ders.value }).then(function (t) { if (t !== false) bitti(); });
       } }), eski ? ui.dugme('Vazgeç', { tur: 'sade', tikla: bitti }) : null),
-      el('p', { class: 'ikincil' }, 'Adınız ve dersiniz yalnız bu cihazda durur; karekodu okutan öğrenci görür.')));
+      el('p', { class: 'ikincil' }, 'Adınız ve dersiniz sizin cihazınızda durur; karekodu okutan öğrenci görür.')));
   }
   function ekran(kap, d) {
     var ic = el('div', { class: 'yigin' }); kap.appendChild(ic);

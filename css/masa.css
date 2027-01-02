@@ -164,7 +164,7 @@ body.rehberde .kabuk{display:none}
 .alt-oge{display:grid;justify-items:center;align-content:center;gap:2px;min-height:var(--alt-boy);padding:6px 2px;color:var(--yazi2);text-decoration:none;font-size:.875rem;font-weight:500;line-height:1.2;min-width:0}
 .alt-oge span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:379.98px){.alt{grid-template-columns:repeat(var(--n,5),auto)}.alt-oge{padding-left:0;padding-right:0;min-width:44px}}   /* en küçük telefonda sütun, adının uzunluğuna göre: büyük yazıda da ad kesilmez */
-.alt-oge[aria-current="page"]{color:var(--vurgu-yazi);font-weight:650}
+.alt-oge[aria-current="page"]{color:var(--yazi);font-weight:650}
 .alt-oge[aria-current="page"] .ik{stroke-width:2.1}
 .alt-oge:focus-visible{outline-offset:-3px}
 /* bir kez çıkan not: sayfayı itmez, içeriğin üstünde yüzer (19.12) */
@@ -198,7 +198,7 @@ button.daha-oge{font:inherit;font-weight:600;text-align:left;cursor:pointer;widt
   .yan-menu{display:grid;gap:0}
   .yan-oge{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:var(--yazi);text-decoration:none;font-weight:500}
   .yan-oge:hover{background:var(--yuzey2)}
-  .yan-oge[aria-current="page"]{background:var(--vurgu-zemin);color:var(--vurgu-yazi);font-weight:650}
+  .yan-oge[aria-current="page"]{background:var(--mg-zemin,var(--vurgu-zemin));color:var(--yazi);font-weight:650;box-shadow:inset 3px 0 0 var(--mg,var(--vurgu))}
   .yan-ayrac{border:0;border-top:1px solid var(--cizgi);margin:8px 12px}
   .yan-grup{margin:4px 12px 0;padding-top:6px;border-top:1px solid var(--cizgi);color:var(--yazi2);font-size:.875rem;font-weight:650}
   .yan-alt{margin-top:auto;padding:0 12px;color:var(--yazi2);font-size:.875rem}
@@ -206,6 +206,7 @@ button.daha-oge{font:inherit;font-weight:600;text-align:left;cursor:pointer;widt
   .ust{position:static;border-bottom:0;background:transparent;min-height:0;padding:calc(32px + var(--ustg)) 32px 0;max-width:calc(var(--en) + 64px);width:100%;margin:0 auto}
   .ust h1{font-size:1.75rem}
   .ust .marka.kucuk,.ust #geriDugme{display:none}
+  .yan{z-index:21}      /* saat satırı şeridi (body::before) menünün üstünü boyamasın */
   .ekran{padding:20px 32px max(48px,var(--son-pay,0px));max-width:calc(var(--en) + 64px)}
 }
 /* Yan menü küçültülmez: yazı 16 px, satır 44 px. Alçak ekranda (ör. 1366×768) sığmayan menü kendi içinde kayar;
@@ -228,6 +229,9 @@ button.daha-oge{font:inherit;font-weight:600;text-align:left;cursor:pointer;widt
   .ust{position:static}
   .alt-oge{grid-auto-flow:column;justify-content:center;align-items:center;gap:8px;padding:4px 6px}
 }
+/* Saat ve pil satırı (1.1): iPad yatayda üst başlık sayfayla birlikte kayar; kayan yazı ve düğmeler saatin, pilin altına girmesin. Çentiksiz ekranda ve tarayıcıda boyu 0'dır. Bütün rollerde tek kural. */
+body::before{content:"";position:fixed;z-index:19;top:0;left:0;right:0;height:var(--ustg);background:var(--zemin);pointer-events:none}
+@media print{body::before{display:none}}
 @media (min-width:1600px){
   .kabuk{grid-template-columns:288px minmax(0,1fr)}
   .ust{padding-top:calc(40px + var(--ustg))}
@@ -301,9 +305,49 @@ textarea.girdi{min-height:104px;resize:vertical;line-height:1.5}
 .dyb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .dyb-kutu{display:grid;gap:4px;padding:8px;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey2);font-size:.875rem;font-weight:600;text-align:center}
 .dyb-kutu .girdi{text-align:center;font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;padding:6px}
-.dyb-kutu.d{border-color:var(--vurgu)}.dyb-kutu.d span{color:var(--vurgu-yazi)}
+.dyb-kutu.d{border-color:var(--dogru)}.dyb-kutu.d span{color:var(--dogru)}
 .dyb-kutu.y{border-color:var(--kirmizi)}.dyb-kutu.y span{color:var(--kirmizi)}
-.dyb-kutu.b span{color:var(--yazi2)}
+.dyb-kutu.b{border-color:var(--bos)}.dyb-kutu.b span{color:var(--bos)}
+.dyb-kutu > span{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+/* Sonuç dili (1.1): renkler temadan ve renk takımından bağımsızdır. Koyu zeminde sıra yanlış > boş > doğru; sarı bal tonuna kısılır. */
+:root{--dogru:#1B6B47;--dogru-zemin:#E4F4EB;--dogru-ustu:#FFFFFF;--bos:#8A5A00;--bos-zemin:#FBF3DF}
+@media (prefers-color-scheme:dark){:root:not([data-tema="acik"]){--dogru:#86C9A6;--dogru-zemin:#1C3529;--dogru-ustu:#0F1720;--bos:#D6B878;--bos-zemin:#2B2718}}
+:root[data-tema="koyu"]{--dogru:#86C9A6;--dogru-zemin:#1C3529;--dogru-ustu:#0F1720;--bos:#D6B878;--bos-zemin:#2B2718}
+:root[data-tema="kontrast"]{--dogru:#7DFFB0;--dogru-zemin:#00210F;--dogru-ustu:#000000;--bos:#FFD400;--bos-zemin:#1C1600}
+.dy-ozet{display:inline-flex;flex-wrap:wrap;gap:0 8px;vertical-align:bottom;font-variant-numeric:tabular-nums}
+.dy{display:inline-flex;align-items:center;gap:2px;font-weight:600;white-space:nowrap}
+.dy-d{color:var(--dogru)}.dy-y{color:var(--kirmizi)}.dy-b{color:var(--bos)}
+.dy-isaret{flex:none}
+/* Menü öbeklerinin renk ailesi (1.1): yalnız simgede, yazı kendi renginde kalır. Aile dört temada aynıdır, ton açık ve koyu zemine göre değişir.
+   Yeşil, kırmızı ve sarı burada kullanılmaz: onlar doğru, yanlış ve boş demektir. */
+:root{--mg-ana:#5650A8;--mg-calisma:#1F62A6;--mg-sinav:#86399B;--mg-paylas:#0A6C7D;--mg-ben:#AD3767;--mg-yardim:#55617A}
+@media (prefers-color-scheme:dark){:root:not([data-tema="acik"]){--mg-ana:#B9B4F3;--mg-calisma:#93BFEE;--mg-sinav:#D9A6E6;--mg-paylas:#7FCEDB;--mg-ben:#F0A6C4;--mg-yardim:#B3BED2}}
+:root[data-tema="koyu"],:root[data-tema="kontrast"]{--mg-ana:#B9B4F3;--mg-calisma:#93BFEE;--mg-sinav:#D9A6E6;--mg-paylas:#7FCEDB;--mg-ben:#F0A6C4;--mg-yardim:#B3BED2}
+.mg-ana{--mg:var(--mg-ana)}.mg-calisma{--mg:var(--mg-calisma)}.mg-sinav{--mg:var(--mg-sinav)}.mg-paylas{--mg:var(--mg-paylas)}.mg-ben{--mg:var(--mg-ben)}.mg-yardim{--mg:var(--mg-yardim)}
+.mg{--mg-zemin:color-mix(in srgb,var(--mg) 13%,var(--yuzey))}
+.yan-oge.mg > .ik,.alt-oge.mg > .ik,.md-satir.mg > .ik,.md-oge.mg > .ik{color:var(--mg)}
+.daha-oge.mg .daha-simge,.kb-simge.mg{color:var(--mg);background:var(--mg-zemin)}
+/* Renk takımı (1.1): her renk seçiminin dört kart rengi ve seçili menü satırının zemini. Menüdeki simge öbeğinin renginde kalır.
+   Yeşil, kırmızı ve sarı burada da kullanılmaz. Yüksek kontrast teması ve yazdırma eski sade hâlinde kalır. */
+:root{--kt1:#2C5A86;--kt2:#9A5A2A;--kt3:#6B4C93;--kt4:#14706F;--kt-ustu:#FFFFFF;--kt-z:11%;--kt-c:30%;--kt-s:15%}
+:root[data-renk="lavanta"]{--kt1:#5B57A6;--kt2:#A8552E;--kt3:#1F6F8B;--kt4:#9A3F78}
+:root[data-renk="gok"]{--kt1:#22708F;--kt2:#A65230;--kt3:#6A4FA3;--kt4:#3B5BA9}
+:root[data-renk="adacayi"]{--kt1:#566B2F;--kt2:#8A5A1C;--kt3:#2A6C86;--kt4:#7C4A82}
+@media (prefers-color-scheme:dark){:root:not([data-tema="acik"]){--kt1:#9DC3E8;--kt2:#EDB98C;--kt3:#CBB3EE;--kt4:#86D0CC;--kt-ustu:#16161F;--kt-z:22%;--kt-c:44%;--kt-s:26%}:root[data-renk="lavanta"]:not([data-tema="acik"]){--kt1:#B7B2F0;--kt2:#F2B48C;--kt3:#8CCBDF;--kt4:#E8A6CC}:root[data-renk="gok"]:not([data-tema="acik"]){--kt1:#8CCBE6;--kt2:#F4B899;--kt3:#C6B2F0;--kt4:#A6BEF5}:root[data-renk="adacayi"]:not([data-tema="acik"]){--kt1:#BFD08C;--kt2:#E6BE82;--kt3:#94CBE0;--kt4:#DDB0E2}}
+:root[data-tema="koyu"]{--kt1:#9DC3E8;--kt2:#EDB98C;--kt3:#CBB3EE;--kt4:#86D0CC;--kt-ustu:#16161F;--kt-z:22%;--kt-c:44%;--kt-s:26%}
+:root[data-renk="lavanta"][data-tema="koyu"]{--kt1:#B7B2F0;--kt2:#F2B48C;--kt3:#8CCBDF;--kt4:#E8A6CC}
+:root[data-renk="gok"][data-tema="koyu"]{--kt1:#8CCBE6;--kt2:#F4B899;--kt3:#C6B2F0;--kt4:#A6BEF5}
+:root[data-renk="adacayi"][data-tema="koyu"]{--kt1:#BFD08C;--kt2:#E6BE82;--kt3:#94CBE0;--kt4:#DDB0E2}
+@media screen{
+  :root:not([data-tema="kontrast"]) .mini{background:color-mix(in srgb,var(--mn-renk) var(--kt-z),var(--yuzey));border-color:color-mix(in srgb,var(--mn-renk) var(--kt-c),var(--yuzey))}
+  :root:not([data-tema="kontrast"]) .mini-1{--mn-renk:var(--kt1)}
+  :root:not([data-tema="kontrast"]) .mini-2{--mn-renk:var(--kt2)}
+  :root:not([data-tema="kontrast"]) .mini-3{--mn-renk:var(--kt3)}
+  :root:not([data-tema="kontrast"]) .mini-4{--mn-renk:var(--kt4)}
+  :root:not([data-tema="kontrast"]) .mini-simge{background:var(--mn-renk);color:var(--kt-ustu);box-shadow:none}
+  :root:not([data-tema="kontrast"]) .yan-oge[aria-current="page"]{background:color-mix(in srgb,var(--kt1) var(--kt-s),var(--yuzey));box-shadow:inset 4px 0 0 var(--kt1)}
+}
+th .dy-isaret{display:inline-block;vertical-align:-3px;margin-right:2px}
 .anahtar{position:relative;width:52px;height:32px;min-height:0;padding:0;border-radius:999px;border:1px solid var(--kenar);background:var(--yuzey2);flex:none}
 .anahtar::before{content:"";position:absolute;inset:-7px -4px}
 .anahtar::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:var(--kenar);transition:transform .15s ease}
@@ -440,6 +484,12 @@ button.satir:hover,a.satir:hover{background:var(--yuzey2)}
 dialog.pencere{width:min(540px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--cizgi);border-radius:20px;background:var(--yuzey);color:var(--yazi);overflow:hidden}
 dialog.pencere[open]{display:flex;flex-direction:column}
 dialog.pencere.genis{width:min(780px,calc(100vw - 24px))}
+/* Bilgisayarda form pencereleri (1.1): üç ya da daha çok alan varsa pencere genişler, alanlar iki yan yana gelir; alçak ekranda uzun kaydırma kalmaz. Telefon ve tablet dikeyde düzen aynıdır. */
+@media (min-width:1024px){
+  dialog.pencere:has(.pencere-govde > .yigin > .alan ~ .alan ~ .alan),dialog.pencere:has(.pencere-govde > .alan ~ .alan ~ .alan){width:min(780px,calc(100vw - 24px))}
+  .pencere-govde > .yigin:has(> .alan ~ .alan ~ .alan),.pencere-govde:has(> .alan ~ .alan ~ .alan){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;align-items:start}
+  .pencere-govde > .yigin:has(> .alan ~ .alan ~ .alan) > :not(.alan),.pencere-govde:has(> .alan ~ .alan ~ .alan) > :not(.alan),.pencere-govde .alan:has(textarea),.pencere-govde .alan:has(.cipler){grid-column:1/-1}
+}
 dialog.pencere::backdrop{background:var(--perde)}
 .pencere-ust{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 12px 10px 20px}
 .pencere-ust h2{font-size:1.1875rem;min-width:0}
@@ -465,7 +515,7 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 /* ───────── günün sözü ───────── */
 .soz{border-left:4px solid var(--vurgu);padding:14px 16px 14px 18px;gap:6px}
 .soz.ataturk{border-left-color:var(--ataturk)}
-.soz q{font-size:1.125rem;font-weight:500;line-height:1.5;quotes:"“" "”";text-wrap:pretty}
+.soz q{white-space:pre-line;font-size:1.125rem;font-weight:500;line-height:1.5;quotes:"“" "”";text-wrap:pretty}
 .soz cite{font-style:normal;color:var(--yazi2);font-size:.875rem}
 .soz cite b{color:var(--yazi);font-weight:600}
 .soz-sozcuk{margin:2px 0 0;color:var(--yazi2);font-size:.875rem;line-height:1.5}
@@ -482,7 +532,7 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .rehber-govde h2{font-size:1.625rem;outline:none}
 .rehber-govde > p{color:var(--yazi2);font-size:1.0625rem}
 .rehber-alt{display:flex;gap:10px;justify-content:space-between;position:sticky;bottom:0;padding:12px 0 4px;background:var(--zemin)}
-.rehber-alt .dugme.ana{min-width:148px}
+.rehber-alt .dugme.ana{min-width:148px;margin-left:auto}
 .rehber-madde{display:flex;gap:14px;align-items:flex-start}
 .rehber-madde .satir-simge{margin-top:2px}
 .rehber-madde b{display:block}
@@ -531,7 +581,16 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
 .bugun .b-diger{order:20;display:grid;gap:16px;min-width:0}
 .b-diger-dugme{justify-self:start}
 .b-diger-dugme .ik{transition:transform .15s ease}.b-diger-dugme[aria-expanded="true"] .ik{transform:rotate(180deg)}
-.b-diger-ic{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;align-items:start;min-width:0}
+/* Üç öbek (1.1): başlık satırı sayfanın kendi zemininde durur, kartlar altında iki dengeli sütun. Ara telefonda 16, geniş ekranda 24 px. */
+.b-obek{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;order:3}
+.bugun.obekli > .b-soz{order:4}
+.b-obek > .kart-baslik,.b-obek > .ack > summary .kart-baslik{font-size:1.25rem}
+.b-obek.ack-kart{display:block;border-top:1px solid var(--cizgi)}
+.b-obek > .ack > summary{min-height:64px;padding:8px 0}
+.b-obek > .ack > summary:hover{background:none}
+.b-obek > .ack > summary:hover .ack-ok{color:var(--vurgu-yazi)}
+.b-obek > .ack > .ack-ic{padding:4px 0 0}
+.bugun .bugun.b-duz > *{order:0;min-width:0}
 .b-diger-ic[hidden]{display:none}
 .b-diger-ic > *{min-width:0}
 /* Kısa test kaydı: yalnız ders, doğru, yanlış; "Boş" kutusu ve öbür alanlar "Ayrıntı ekle" ile açılır */
@@ -597,6 +656,7 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
   .gun7-cubuk{max-width:56px}
   .b-selam h2{font-size:1.75rem}
 }
+@media (min-width:768px){.bugun.obekli{grid-template-columns:minmax(0,1fr);gap:24px}.bugun.b-duz{grid-template-columns:repeat(2,minmax(0,1fr))}.bugun.b-duz.b-tek{grid-template-columns:minmax(0,1fr)}.obekli .bugun,.obekli .bugun-kol,.bugun.b-duz{gap:24px}.b-obek > .ack > .ack-ic{padding:8px 0 0}}
 @media (min-width:1366px){.bugun{gap:24px}.bugun-kol{gap:24px}}
 
 /* ───────── Ayarlar ───────── */
@@ -650,7 +710,7 @@ body.kabuksuz .serit-kap{left:50%;bottom:calc(16px + var(--altg))}
    kart ve kutular sayfa sonunda ikiye bölünmez. Öğretmen tablosu gibi özel baskılar kendi kurallarını korur. */
 @media print{
   @page{margin:14mm 14mm 16mm}
-  :root,:root[data-tema],:root:not([data-tema="acik"]){color-scheme:light!important;--zemin:#fff!important;--yuzey:#fff!important;--yuzey2:#fff!important;--cizgi:#cfcfcf!important;--kenar:#9a9a9a!important;--yazi:#111!important;--yazi2:#444!important;--vurgu:#0b6e55!important;--vurgu-yazi:#0b6e55!important;--vurgu-zemin:#fff!important;--vurgu-ustu:#fff!important;--ustg:0px!important;--altg:0px!important}
+  :root,:root[data-tema],:root:not([data-tema="acik"]){color-scheme:light!important;--zemin:#fff!important;--yuzey:#fff!important;--yuzey2:#fff!important;--cizgi:#cfcfcf!important;--kenar:#9a9a9a!important;--yazi:#111!important;--yazi2:#444!important;--vurgu:#0b6e55!important;--vurgu-yazi:#0b6e55!important;--vurgu-zemin:#fff!important;--vurgu-ustu:#fff!important;--dogru:#1B6B47!important;--bos:#8A5A00!important;--sari:#8A5A00!important;--kirmizi:#A8362B!important;--ustg:0px!important;--altg:0px!important}
   html,body{background:#fff!important;color:#111!important}
   /* koyu temada basınca renkli kutular ve yazılar da kâğıda göre: yazı koyu, kutu beyaz */
   .ekran *,#vlKap *,#ogrKap *{color:#111!important}
@@ -854,6 +914,7 @@ body.okuma-satir :where(h1,h2,h3){line-height:1.4}
 .kd-liste li,.kd-adim li{margin:2px 0}
 .kd-paylas{display:inline-block;vertical-align:-5px;color:var(--vurgu-yazi)}
 .kd-not{margin:0;font-size:.9375rem;line-height:1.5;color:var(--yazi2)}
+.kd-magaza{margin:0}
 .kd-guven{margin:0;font-size:.9375rem;line-height:1.5;font-weight:600}
 .kd-dugmeler{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 @media (min-width:1024px){.kd-kart{left:auto;right:24px;bottom:24px;width:380px;margin:0}}
@@ -937,10 +998,11 @@ h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible,h3[tabindex="-1"
 .yd-halka{width:28px;height:28px;border-radius:50%;border:2px solid var(--vurgu);color:var(--vurgu-yazi);display:grid;place-items:center;font-weight:700;font-size:.9375rem;line-height:1;transition:transform .15s}
 .yardim-dugme:hover .yd-halka{transform:scale(1.08)}
 .yardim-dugme[aria-expanded="true"] .yd-halka{background:var(--ana);color:var(--ana-ustu)}
-.yardim-balon{position:absolute;top:100%;left:max(12px,env(safe-area-inset-left,0px));width:min(460px,calc(100% - 24px));z-index:40;margin-top:8px;padding:16px;display:grid;gap:12px;background:var(--yuzey);border:1.5px solid var(--vurgu);border-radius:var(--r);box-shadow:0 12px 32px var(--golge)}
+.yardim-balon{max-height:calc(100dvh - var(--ust-boy) - var(--ustg) - 32px);overflow:auto;overscroll-behavior:contain;position:absolute;top:100%;left:max(12px,env(safe-area-inset-left,0px));width:min(460px,calc(100% - 24px));z-index:40;margin-top:8px;padding:16px;display:grid;gap:12px;background:var(--yuzey);border:1.5px solid var(--vurgu);border-radius:var(--r);box-shadow:0 12px 32px var(--golge)}
 .yb-satir{display:grid;gap:2px}
 .yb-satir b{color:var(--vurgu-yazi)}
 .yb-satir p{line-height:1.45}
+.yb-var ul{display:grid;gap:4px;margin:2px 0 0;padding-left:18px;line-height:1.45}
 
 /* ağ göstergesi: iki satır + "Ayrıntıları göster" */
 .ag-ayrinti{margin-top:8px}
@@ -1051,8 +1113,8 @@ dialog.pencere.kur-ustu::backdrop{background:rgba(10,14,20,.3)}
 /* ───────── Görsel dil 12.12 (2. aşama · 1. grup): davet, katlanır neden, Mektuplarım, Rozetler, Dışarıdan dersler, profil kapısı, yarım video ───────── */
 .dv{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
 .dv-simge{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--vurgu-zemin);color:var(--vurgu-yazi)}
-@media (min-width:768px){.dv > .dugme:last-child{margin-left:auto}}
-.dv-metin{flex:1 1 200px;min-width:0;max-width:none;line-height:1.45}
+@media (min-width:768px){.dv > .dv-metin{max-width:max-content}}      /* düğme cümlenin hemen yanında, solda (1.1) */
+.dv-metin{flex:1 1 min(200px,calc(100% - 52px));min-width:0;max-width:none;line-height:1.45}
 .nd{display:grid;gap:2px;min-width:0}
 .nd > p{line-height:1.5}
 .gz-not{display:flex;align-items:flex-start;gap:8px;font-size:.875rem;line-height:1.45;color:var(--yazi2)}
@@ -1077,7 +1139,14 @@ dialog.pencere.kur-ustu::backdrop{background:rgba(10,14,20,.3)}
 .rz-izgara{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
 .rz{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:14px;border-radius:var(--r2);border:1.5px dashed var(--kenar);background:var(--yuzey);min-width:0;list-style:none}
 .rz.kazanildi{border:1.5px solid var(--rz-renk);background:var(--yuzey2)}
-.rz-g1{--rz-renk:var(--vurgu-yazi)}.rz-g2{--rz-renk:var(--mavi)}.rz-g3{--rz-renk:var(--resmi)}.rz-g4{--rz-renk:var(--sari)}
+/* Her öbeğin kendi rengi, menüdeki aileden; yeşil, kırmızı ve sarı burada yoktur (doğru, yanlış, boş demektir) */
+.rz-g1{--rz-renk:var(--vurgu-yazi)}.rz-g2{--rz-renk:var(--mg-calisma)}.rz-g3{--rz-renk:var(--mg-sinav)}.rz-g4{--rz-renk:var(--mg-ben)}
+.rz-yeni{position:relative}
+.rz-yeni::after{content:"";position:absolute;left:2px;top:2px;width:80px;height:80px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--rz-renk) 55%,transparent) 0,transparent 68%);opacity:0;animation:rz-parla 1.3s ease-out var(--rz-gec,.35s) 1}
+.rz-yeni .rz-madalya{animation:rz-buyu .7s ease-out var(--rz-gec,.35s) 1}
+@keyframes rz-parla{0%{opacity:0;transform:scale(.55)}35%{opacity:1}100%{opacity:0;transform:scale(1.35)}}
+@keyframes rz-buyu{45%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.rz-yeni::after{transform:none;animation:none}.rz-yeni .rz-madalya{animation:none}}
 .rz-madalya{flex:none;display:block;width:56px;height:72px}
 .rz-kurdele{fill:none;stroke:var(--rz-renk);stroke-width:2;stroke-linejoin:round;stroke-dasharray:4 3}
 .rz-daire{fill:var(--yuzey);stroke:var(--rz-renk);stroke-width:2.5;stroke-dasharray:5 4}
@@ -1133,7 +1202,7 @@ dialog.pencere.kur-ustu::backdrop{background:rgba(10,14,20,.3)}
 .im-siklar{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .im-siklar li{display:flex;gap:10px;align-items:flex-start;line-height:1.45;min-width:0}
 .im-siklar li > span:last-child{min-width:0;padding-top:3px;overflow-wrap:anywhere}
-.im-siklar li.dogru .tk-harf{border-color:var(--ana);background:var(--ana);color:var(--ana-ustu)}
+.im-siklar li.dogru .tk-harf{border-color:var(--dogru);background:var(--dogru);color:var(--dogru-ustu)}
 .im-ozet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .im-ozet > div{display:grid;gap:2px;align-content:start;padding:12px;border-radius:var(--r2);background:var(--yuzey2);border:1px solid var(--cizgi);min-width:0}
 .im-ozet b{font-size:1.5rem;line-height:1.2;color:var(--vurgu-yazi)}
@@ -1352,12 +1421,26 @@ dialog.pencere.kur-ustu::backdrop{background:rgba(10,14,20,.3)}
 /* Cihaz bağlama pencereleri ve Bugün'deki cihaz kartı (22.12) */
 .es-adim{list-style:decimal;padding-left:1.5em;display:grid;gap:10px}
 .es-adim small{display:block;font-size:.875rem;color:var(--yazi2)}
+/* Öbür cihazda nereye basılacağının küçük resmi ve karekod (1.1): geniş pencerede yan yana, telefonda alt alta */
+.es-getir{display:grid;gap:16px}
+.es-tarif{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.es-tarif-kutu{position:relative;display:grid;gap:6px;align-content:center;justify-items:stretch;min-width:0;padding:14px 10px 10px;border:1px solid var(--kenar);border-radius:16px;background:var(--yuzey2)}
+.es-tarif-no{position:absolute;top:-9px;left:10px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ana);color:var(--ana-ustu);font-size:.875rem;line-height:1}
+.es-tarif-satir{display:flex;align-items:center;gap:6px;min-width:0;padding:4px 6px;border-radius:8px;font-size:.875rem;font-weight:600;line-height:1.3;color:var(--yazi2)}
+.es-tarif-satir.vurgulu{background:var(--yuzey);color:var(--yazi);box-shadow:inset 0 0 0 2px var(--vurgu)}
+.es-tarif-satir .ik{flex:none}
+.es-tarif-dugme{padding:6px 8px;border-radius:10px;background:var(--ana);color:var(--ana-ustu);font-size:.875rem;font-weight:700;line-height:1.3;text-align:center}
+.es-tarif-mercek{display:grid;place-items:center;min-height:62px;border:2px dashed var(--vurgu);border-radius:12px;color:var(--yazi)}
+@media (min-width:640px){.es-getir{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:16px 24px}}   /* iki sütun da daralabilir: uzun kod sol sütunu ezmez, satıra bölünür */
 .es-qr{background:#fff;padding:8px;border-radius:12px;width:max-content;max-width:100%;margin:0 auto}
 .es-qr svg{display:block;max-width:100%;height:auto}
 @media (max-height:660px){.es-qr svg{width:160px}}   /* kısa ekranda karekodun tamamı kaydırmadan görünsün */
 .es-kod{font:600 1.25rem/1.6 ui-monospace,Consolas,monospace;letter-spacing:.04em;text-align:center}
 .es-kod span{display:inline-block}
 .es-kod.gizlendi{font:inherit;letter-spacing:normal}
+.rc-satir{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 12px;border:1px solid var(--kenar);border-radius:12px;cursor:pointer}
+.rc-satir:has(.rc-sec:checked){border-color:var(--vurgu);box-shadow:inset 0 0 0 1px var(--vurgu)}
+.rc-sec{flex:none;width:22px;height:22px;margin:0;accent-color:var(--ana)}
 .es-bekle{font-weight:600;text-align:center}
 .es-sayac{text-align:center}
 .es-masa{overflow-wrap:anywhere}
@@ -1430,22 +1513,25 @@ body.bd-yer{--son-pay:78px}   /* başa dön okunun yeri (kaydir.js): 18 + 48 + 1
 body{visibility:visible}
 
 /* ───────── Sade menü (13.12): temel ekranlar + "Tüm ekranlar", sabitleme düğmeleri, konuya bağlı geçişler ───────── */
-.yan-satir{display:flex;align-items:center;gap:2px;min-width:0}
-.yan-satir .yan-oge{flex:1 1 auto;min-width:0}
-.yan-sabit,.daha-sabit{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;min-width:44px;padding:0;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--yazi2);cursor:pointer}
-.yan-sabit:hover,.daha-sabit:hover{background:var(--yuzey2);color:var(--yazi)}
+/* "Menümü düzenle": üstte tek sıra (yana kayar; seçim değişince listenin yeri oynamaz), altta öbek öbek anahtarlı satırlar */
+.md-ust{display:grid;gap:8px;min-width:0}
+.md-etiket{margin:0;font-weight:600}
+.md-serit{display:flex;gap:8px;margin:0;padding:8px;list-style:none;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--cizgi);border-radius:12px;background:var(--yuzey2)}
+.md-oge{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:40px;padding:0 12px;border:1px solid var(--cizgi);border-radius:12px;background:var(--yuzey);color:var(--yazi);white-space:nowrap}
+.md-liste{display:grid;gap:16px}
+.md-obek{display:grid;gap:4px}
+.md-obek .daha-baslik{margin:0}
+.md-izgara{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));column-gap:24px}
+.md-satir{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px;border-bottom:1px solid var(--cizgi);cursor:pointer}
+.md-satir>span{flex:1 1 auto;min-width:0}
+.md-pasif{filter:grayscale(1)}
 button.yan-tum,button.yan-oge{width:100%;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer}
 button.yan-tum:hover{background:var(--yuzey2)}
 .yan-tum-liste{display:grid;gap:0}
-.daha-hucre{display:grid;gap:4px;justify-items:stretch}
-.daha-hucre .daha-sabit{width:100%;border-color:var(--cizgi);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:.875rem;font-weight:600}
-.daha-tum{justify-self:start}
-/* 360 px altı (tek sütun): kutu tek satır olur; solda simge ve ad, sağda 44x44 sabitle düğmesi (adı aria-label'da). "Tüm ekranlar" listesi üçte birine iner. */
+.daha-tum,.daha-duzenle{justify-self:start}
+/* 360 px altı (tek sütun): kutu tek satır olur; solda simge, yanında ad. "Tüm ekranlar" listesi üçte birine iner. */
 @media (max-width:359.98px){
   .daha-oge{grid-template-columns:44px minmax(0,1fr);align-items:center;min-height:64px;padding:10px 12px;gap:12px}
-  .daha-hucre{grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:6px}
-  .daha-hucre .daha-sabit{width:44px;height:44px}
-  .daha-hucre .daha-sabit span{display:none}
 }
 .tk-vurgulu{background:var(--vurgu-zemin);border-radius:12px;box-shadow:inset 0 0 0 2px var(--vurgu)}
 .tk-satir-yan{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
@@ -1453,9 +1539,9 @@ button.yan-tum:hover{background:var(--yuzey2)}
 .tk-konuya-bak{flex:none}
 .vd-konu-suz{margin-top:4px}
 @media (min-width:1024px){
-  html[data-yan="dar"] .yan-sabit,html[data-yan="dar"] .yan-tum-liste{display:none}
-  html[data-yan="dar"] button.yan-tum span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  html[data-yan="dar"] button.yan-tum{justify-content:center;padding:0}
+  html[data-yan="dar"] .yan-tum-liste{display:none}
+  html[data-yan="dar"] button.yan-tum span,html[data-yan="dar"] button.yan-duzenle span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  html[data-yan="dar"] button.yan-tum,html[data-yan="dar"] button.yan-duzenle{justify-content:center;padding:0}
 }
 
 /* Kart hareketi, kalan kartlar (14.12): masa içi .kart, sayı kutuları, not kutuları, ana sayfa yazı bandı, nasıl kartları aynı dili alır.
@@ -1471,7 +1557,7 @@ button.yan-tum:hover{background:var(--yuzey2)}
 
 /* Menü ve bağlantı hareketi (14.12): seçili olmayan öğede yumuşak hap zemini belirir, yazı koyulaşır; klavye odağı aynı görünüm + halka.
    Metin bağlantılarında alt çizgi yumuşakça gelir. Yalnız hover:hover; azaltılmış harekette yalnız renk. */
-.yan-oge,.ks-nav-dugme,.sekme,.daha-sabit{transition:background-color .18s ease-out,color .18s ease-out,border-color .18s ease-out}
+.yan-oge,.ks-nav-dugme,.sekme{transition:background-color .18s ease-out,color .18s ease-out,border-color .18s ease-out}
 .ks-baglar a,.diger a,.ust a:not(.marka):not(.dugme),.ns-ust a:not(.dugme),.vl-ust a:not(.dugme),.ogr-ust a:not(.dugme){text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:color .18s ease-out,text-decoration-color .18s ease-out}
 @media (hover:hover){
   .yan-oge:not([aria-current="page"]):hover,.ks-nav-dugme:not([aria-current]):hover,.sekme[aria-selected="false"]:hover,.sekme:not([aria-selected]):hover{background:color-mix(in srgb,var(--vurgu) 12%,var(--yuzey));color:var(--yazi)}
@@ -1510,6 +1596,7 @@ input[type="number"],select,textarea{max-width:100%;min-width:0;box-sizing:borde
 @media (min-width:1100px){.madde-liste.ac-iki{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 36px}}
 .dp .dp-kol > .kart:last-child{flex:1 1 auto}
 .izgara.iki.dp{align-items:stretch}
+@media (max-width:767.98px){.izgara.dp > .dp-kol{display:contents}.dp-nerede{order:9}}
 
 /* Ortak ekran kilidi (js/ogretmen/kilit.js · öğretmen ekranı ve veli sayfası) */
 dialog.ek-kilit{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;background:var(--zemin);color:var(--yazi);align-items:center;justify-content:center;box-sizing:border-box;overflow:auto}
@@ -1604,6 +1691,7 @@ html[data-ornek]{scroll-padding-top:calc(var(--ust-boy) + var(--ornek-boy,0px) +
 .rol-serit .dugme{min-height:44px;padding:8px 16px}
 .rol-serit .dugme.simgeli{width:44px;height:44px;padding:0}
 @media (min-width:768px){.rol-serit-ic{padding-left:24px;padding-right:24px}}
+@media (min-width:1024px){.rol-serit{width:calc(100% - 64px);max-width:var(--en);margin:16px auto 0;border:1px solid var(--cizgi);border-radius:var(--r2)}.rol-serit-ic{padding:8px 16px}}      /* başlığa ve tema düğmesine yapışmaz */
 .rol-ust-sag{display:flex;align-items:center;gap:4px;flex:none}
 .rol-degistir{white-space:nowrap}
 .kk-rol{display:grid;gap:6px}

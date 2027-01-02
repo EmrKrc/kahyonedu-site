@@ -522,6 +522,13 @@
           return { tamam: false, bekle: bekle };
         });
       },
+      /* Kişinin kendi yeni cihazına (esitlerol.js): kilidin özeti verilir, orada kilit yoksa aynı 4 haneli şifreyle kurulur. Var olan kilidin üstüne yazılmaz. */
+      ver: function () { var k = ozelKilitOku(); return k && k.y === 'p600' ? { tuz: k.tuz, ozet: k.ozet, y: k.y } : null; },
+      al: function (k) {
+        if (ozelKilitOku() || !nesneMi(k) || k.y !== 'p600' || !/^[0-9a-f]{16,64}$/.test(String(k.tuz)) || !/^[0-9a-f]{64}$/.test(String(k.ozet))) return false;
+        acmaUnut(OZEL_HATA);
+        try { window.localStorage.setItem(OZEL_KILIT, JSON.stringify({ tuz: k.tuz, ozet: k.ozet, y: 'p600' })); return true; } catch (e) { return false; }
+      },
       kaldir: function () {
         try { window.localStorage.removeItem(OZEL_KILIT); } catch (e) { /* yok say */ }
         var h = pinHatalari(); delete h[OZEL_HATA]; pinHataYaz(h); acmaUnut(OZEL_HATA);
@@ -713,9 +720,13 @@
   /* Bu profilin rengi: kayıtlı seçim, yoksa masanın kendi rengi (lavanta). */
   function renkAl() { return RN ? RN.karar(hizli.hepsi()) : 'klasik'; }
 
+  /* Bu sayfada geçerli tema: rolün kendi seçimi varsa o (veli), yoksa masanın genel teması. */
+  var ROLG = RN && RN.rol ? RN.rol : {};      // kayıt açılana kadar rolün son görünümü (renkerken.js okur)
+  function temaSu() { return (V ? V.temaOnce : ROLG.t) || hizli.al('tema', 'oto'); }
+
   /* Tema ve yazı boyutu: sayfa boyanmadan uygulanır (bu dosya yüklenir yüklenmez). */
   function temaUygula() {
-    var kok = document.documentElement, t = hizli.al('tema', 'oto'), y = hizli.al('yazi', 'normal');
+    var kok = document.documentElement, t = temaSu(), y = (V ? V.yaziOnce : ROLG.y) || hizli.al('yazi', 'normal');
     if (t === 'acik' || t === 'koyu' || t === 'kontrast') kok.setAttribute('data-tema', t); else kok.removeAttribute('data-tema');
     if (y === 'buyuk') kok.setAttribute('data-yazi', 'buyuk'); else kok.removeAttribute('data-yazi');
     // Okuma kolaylığı (Ayarlar): daha geniş harf ve satır aralığı body'ye sınıf olarak uygulanır.
@@ -723,7 +734,7 @@
     if (gv && gv.classList) { gv.classList.toggle('okuma-harf', hizli.al('harf', false) === true); gv.classList.toggle('okuma-satir', hizli.al('satirAralik', false) === true); }
     var koyu = t === 'koyu' || (t !== 'acik' && t !== 'kontrast' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     var m = document.querySelector('meta[name="theme-color"]');
-    if (RN) RN.uygula(V && V.renkOnce ? V.renkOnce : renkAl(), t);   // data-renk + theme-color (renk seçeneğinin zemini)
+    if (RN) RN.uygula((V ? V.renkOnce : ROLG.r) || renkAl(), t);   // data-renk + theme-color (renk seçeneğinin zemini)
     else if (m) m.setAttribute('content', t === 'kontrast' ? '#000000' : (koyu ? '#141B24' : '#F7F5F0'));
     temaDugmeGuncelle();
   }
@@ -737,7 +748,7 @@
   var IK_GUNES = '<svg class="ik" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>';
   var IK_AY = '<svg class="ik" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M20 14.2A8.5 8.5 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.2z"/></svg>';
   function temaKoyuMu() {
-    var t = hizli.al('tema', 'oto');
+    var t = temaSu();
     return t === 'koyu' || t === 'kontrast' || (t !== 'acik' && !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   }
   function temaDugmeGuncelle() {
@@ -749,9 +760,28 @@
       if (d.getAttribute('data-ik') !== (koyu ? 'g' : 'a')) { d.innerHTML = koyu ? IK_GUNES : IK_AY; d.setAttribute('data-ik', koyu ? 'g' : 'a'); }
     }
   }
+  /* Güneş/ay düğmesiyle yapılan seçimin izi (1.1). Görünüm paylaşımı (ayarpaylas.js) yalnız masada yüklüdür ve açılışta eşitlenmiş eski görünümü okur; iki yerde kişinin az önceki
+     seçimini geri çeviriyor, öbür cihazlara da hiç göndermiyordu: (1) öğretmen sayfasında seçip masayı açınca, (2) masa açılır açılmaz, o okuma bitmeden basınca.
+     İz {d: seçim, t: an, p: profil} bu cihazda durur; ayarpaylas.js onu okumadan önce bir kez alır (temaSecAl). Kilitli kapıda ve tanıtımda (açık profil yok) iz yazılmaz:
+     orada seçilen tema var olan masanın ayarına dokunmaz. Veli sayfası buraya hiç girmez: velinin teması kendisinindir (V.temaRol). */
+  var TEMA_SEC = 'cm2_tema_sec';
+  function temaSecYaz(v) {
+    var p = SABIT_TEMEL ? TEMEL_ID : aktifId; if (!p) return;
+    try { window.localStorage.setItem(TEMA_SEC, JSON.stringify({ d: v, t: Date.now(), p: p })); } catch (e) { /* özel gezinme */ }
+  }
+  /* → {d, t} | null ; bu profilin izi okununca silinir, başka profilin izine dokunulmaz. */
+  function temaSecAl() {
+    var o = null;
+    if (SABIT_TEMEL) return null;
+    try { o = JSON.parse(window.localStorage.getItem(TEMA_SEC) || 'null'); if (nesneMi(o) && o.p !== (aktifId || TEMEL_ID)) return null; if (o) window.localStorage.removeItem(TEMA_SEC); } catch (e) { o = null; }
+    return nesneMi(o) && /^(acik|koyu|kontrast)$/.test(o.d) && typeof o.t === 'number' && isFinite(o.t) ? { d: o.d, t: Math.min(o.t, Date.now()) } : null;
+  }
   function temaDegistir() {
     var hedef = temaKoyuMu() ? 'acik' : 'koyu';
-    hizli.koy('tema', hedef); temaUygula();
+    if (V.temaRol) { V.temaRol(hedef); return; }      // veli: yalnız kendi sayfası değişir, çocuğun masasına dokunulmaz
+    if (V.temaSonra) V.temaOnce = null;      // öğretmen: burada seçilen, öbür cihazdan gelenin önüne geçer
+    hizli.koy('tema', hedef); temaUygula(); temaSecYaz(hedef);
+    if (V.temaSonra) V.temaSonra(hedef);
     try { var s = V.degistir('ayarlar', function (a) { a.tema = hedef; }, {}); if (s && s.catch) s.catch(function () { /* profil henüz açık değil: hızlı ayar yeter */ }); } catch (e) { /* yok say */ }
   }
   /* Renk seçeneği (lavanta · gok · adacayi · klasik). Tema ile aynı yerde durur: hızlı ayar 'renk' (boyamadan önce okunur) + profil ayarı 'renk'
@@ -1273,14 +1303,16 @@
   }
   /* Eşitlemenin birleştirdiği bölümler: önce öbür sekmenin yazdığı belleğe girer; bellek hâlâ birleştirmenin hesaplandığı hâlse (ayniMi) hepsi aynı işlemde yazılır.
      Değilse (bu sekme ya da öbürü bu arada kayıt ekledi) hiçbir şey yazılmaz, 'yaris' döner: tur baştan hesaplar (22.12). */
-  function esitleKarsilastirYaz(adlar, parcalar, ayniMi) {
+  /* Veli ve öğretmen kaydı öbür cihazdan geldiyse öbür sekmeden gelmiş gibi duyurulur: o sayfalar yazı yazılırken ekranı yeniden çizmez. */
+  function esitleHaber(adlar, rolMu) { if (!rolMu) haber('*', { esitle: true }); else adlar.forEach(function (a) { haber(a, { esitle: true, dis: true }); }); }
+  function esitleKarsilastirYaz(adlar, parcalar, ayniMi, rolMu) {
     var sonuc = true;
     return birlikteYaz(adlar, { karar: function () {
       if (adlar.some(function (a) { return kor[a] || !ayniMi(a, bellek[a]); })) { sonuc = 'yaris'; return false; }
       adlar.forEach(function (a) { var v = parcalar[a]; if (v === undefined) bellegeKoy(a, undefined); else if (v !== null && typeof v === 'object') bellegeKoy(a, yerlestir(bellek[a], kopya(v))); });
     } }).then(function (s) {
       if (!s.tamam) hata(s.neden); else if (sonuc === true) yayinla({ tur: 'yukle' });
-      s.dis.forEach(disHaber); haber('*', { esitle: true });
+      s.dis.forEach(disHaber); esitleHaber(adlar, rolMu);
       return s.tamam ? sonuc : false;
     });
   }
@@ -1315,6 +1347,12 @@
   CM.kucukMu = function (p) {
     if (p === undefined) p = V.al('profil', {});
     return !nesneMi(p) || p.on8Alti !== false || p.program === 'lgs' || (gunMu(p.yasDegisti) && bugunIso() < isoEkle(p.yasDegisti, YAS_BEKLE));
+  };
+  /* Veli sorusu yalnız 30 günlük beklemeden mi geliyor (1.1)? → bekleme bitince ilk gün 'YYYY-AA-GG' | null. Koruma aynen durur; ekran hangi güne kadar sorulacağını söyler ve kutu
+     “18 yaşından büyüğüm ya da velim biliyor” olur: bu arada 18'ini dolduran ya da yanlış işaretlemiş olan, olmayan bir şeyi işaretlemek zorunda kalmaz. */
+  CM.yasBekler = function (p) {
+    if (p === undefined) p = V.al('profil', {});
+    return nesneMi(p) && p.on8Alti === false && CM.kucukMu(p) && p.program !== 'lgs' ? isoEkle(p.yasDegisti, YAS_BEKLE) : null;
   };
   /* esitlemeden: değişikliği öbür cihaz yapmışsa ve gününü yazmışsa (bilinenden yeni) o gün geçerlidir; süre her cihazda baştan başlamaz. */
   function yasDenetle(esitlemeden) {
@@ -1477,11 +1515,25 @@
     hizli: hizli,
     temaUygula: temaUygula,
     temaDegistir: temaDegistir,
+    temaSecAl: temaSecAl,
     temaDugmesi: temaDugmesi,
     temaKoyuMu: temaKoyuMu,
     renkAl: renkAl,
     renkKoy: renkKoy,
-    renkOnce: null,         // yalnız bu sayfa için geçici renk (veli sayfasının kendi seçimi); boşsa profilin rengi
+    yaziOnce: ROLG.y || null,      // rolün kendi yazı boyu ('buyuk' | 'normal'); boşsa masanınki
+    temaSonra: null,        // function (tema): güneş/ay düğmesinden sonra çağrılır (öğretmen seçimini kendi kaydına da yazar; öbür cihazına gider)
+    /* Rol sayfasının kendi görünümü uygulanır ve bir sonraki açılışta ilk boyamada da geçerli olsun diye bu cihazda saklanır. sakla === false: örnek masa, saklanmaz. */
+    rolGorunum: function (o, sakla) {
+      V.temaOnce = o.tema || null; V.renkOnce = o.renk || null; V.yaziOnce = o.yazi || null; temaUygula();
+      if (sakla === false || !ROLG.ad) return;
+      try {
+        if (V.temaOnce || V.renkOnce || V.yaziOnce) window.localStorage.setItem('cm2_rol_gor_' + ROLG.ad, JSON.stringify({ t: V.temaOnce, r: V.renkOnce, y: V.yaziOnce }));
+        else window.localStorage.removeItem('cm2_rol_gor_' + ROLG.ad);
+      } catch (e) { /* özel gezinme: yalnız ilk boyama masanın renginde olur */ }
+    },
+    renkOnce: ROLG.r || null,         // yalnız bu sayfa için geçici renk (veli sayfasının kendi seçimi); boşsa profilin rengi
+    temaOnce: ROLG.t || null,         // aynı kural tema için: rolün kendi teması; boşsa masanın genel teması
+    temaRol: null,          // function ('acik' | 'koyu'): güneş/ay düğmesi bu sayfada rolün kendi temasını değiştirir (veli.js)
 
     hazirla: function () {
       if (hazirSoz) return hazirSoz;
@@ -1765,17 +1817,21 @@
       });
     },
     dosyaDbAd: function () { return profilAdlari(aktifId).dosya; },   // "Kendi dosyaların": profil başına ayrı veritabanı (başka profil göremez)
-    esitleUygula: function (parcalar, ayniMi) {
-      var islemler = [], adlar = Object.keys(parcalar || {}).filter(function (k) { return /^[a-zA-Z][A-Za-z0-9_]{0,40}$/.test(k) && !V.baskasininMi(k); });
-      if (ayniMi && db && adlar.length) return esitleKarsilastirYaz(adlar, parcalar, ayniMi);
+    /* on ('veli_' | 'ogr_'): yalnız o rolün kayıtları yazılır (esitlerol.js); verilmezse yalnız öğrencinin kayıtları. Biri öbürünün kaydına yazamaz. */
+    esitleUygula: function (parcalar, ayniMi, on) {
+      var islemler = [], adlar = Object.keys(parcalar || {}).filter(function (k) { return /^[a-zA-Z][A-Za-z0-9_]{0,40}$/.test(k) && (on === 'veli_' || on === 'ogr_' ? k.indexOf(on) === 0 : !V.baskasininMi(k)); });
+      if (ayniMi && db && adlar.length) return esitleKarsilastirYaz(adlar, parcalar, ayniMi, !!on);
       adlar.forEach(function (k) {
         var v = parcalar[k];
         if (v === undefined) { if (k in bellek) { bellegeKoy(k, undefined); islemler.push([k, undefined]); } }
         else if (v !== null && typeof v === 'object') { bellegeKoy(k, kopya(v)); islemler.push([k, bellek[k]]); }
       });
       if (!islemler.length) return Promise.resolve(true);
-      return yaz(islemler).then(function (t) { if (t) yayinla({ tur: 'yukle' }); haber('*', { esitle: true }); return t; });
+      return yaz(islemler).then(function (t) { if (t) yayinla({ tur: 'yukle' }); esitleHaber(adlar, !!on); return t; });
     },
+
+    /* İki sekmenin ve (veli, öğretmen kayıtlarında) iki cihazın ortak üç yönlü birleşme kuralı: (ad, son ortak hâl, bu yan, öbür yan) → birleşik hâl. Hiçbir şey yazmaz. */
+    ucYonlu: ucYonlu,
 
     /* Şu ana kadar istenen bütün yazmalar bitti ve hiçbiri başarısız olmadı mı? (aynı depodaki okuma, önceki yazmalar bitmeden başlamaz) → Promise<bool>
        Eşitleme "ortak hâl"i ancak bu cihazın diski ekrandakiyle aynıyken ilerletir (esitle.js · ortakHal). */
@@ -1906,6 +1962,20 @@
   };
 
   V.acma = ACMA;      // şifresini unutan: açma kodu + 7 gün bekleme
+  /* Veli ve öğretmen kayıtları topluca silinmeden ÖNCE cihazın bağı kesilir (esitlerolkart.js): yoksa eşitleme silinenleri geri getirir ya da silme öbür cihazlara gider. → true: bağ yok ya da kesildi · false: silinmez. */
+  V.rolBagKes = function (rol) {
+    if (CM.rolCihaz) return CM.rolCihaz.birak().then(function (t) { return t === true; }, function () { return false; });
+    /* Özellik kapatılmışsa (surum.js · ROL_ESITLE) motor hiç çalışmaz ama eski bağ cihazda durabilir: silmeden önce bağın kendisi silinir, yoksa özellik yeniden açılınca kayıtlar geri gelirdi. */
+    if (CM.ROL_ESITLE === false) return new Promise(function (coz) {
+      var ad = 'kahyon-cm-esitle-rol-' + rol, i;
+      function bitti() { try { window.localStorage.removeItem('cm2_esitle_acik_' + ad); } catch (e) { /* yok say */ } coz(true); }
+      if (!window.indexedDB) { bitti(); return; }
+      try { i = window.indexedDB.deleteDatabase(ad); i.onsuccess = bitti; i.onerror = function () { coz(false); }; setTimeout(function () { coz(false); }, 5000); } catch (e) { coz(false); }
+    });
+    var bagli = false;      // kart betiği yüklenemediyse: bağ duruyorsa silinmez
+    try { bagli = window.localStorage.getItem('cm2_esitle_acik_kahyon-cm-esitle-rol-' + rol) === '1'; } catch (e) { bagli = false; }
+    return Promise.resolve(!bagli);
+  };
   V.kisi = {
     TEMEL_ID: TEMEL_ID,
     /* Profil kaydı var mı (birden çok kişi düzeni)? false → eski tek kullanıcı düzeni, hiçbir şey değişmemiş. */
@@ -2003,6 +2073,25 @@
         var h = pinHatalari(); delete h[id]; pinHataYaz(h);
         return kayitYaz(k) ? { tamam: true } : { hata: 'Kaydedilemedi.' };
       });
+    },
+    /* YENİ CİHAZA VERME (1.1). kilitVer: açık profilin adı ve şifre özeti; yalnız uçtan uca kilitli, tek kullanımlık geçici kasayla gider (esitle.js · eslesVer), başka yere verilmez.
+       Yeni cihaz aynı 4 haneli şifreyle açılır: ad ve şifre orada yeniden sorulmaz. → {ad, kilit} | null (şifresiz ya da eski özetli profil) */
+    kilitVer: function () {
+      var p = aktifId ? kayitOku().liste.filter(function (x) { return x.id === aktifId; })[0] : null, k = p && p.kilit;
+      return k && k.y === 'p600' ? { ad: p.ad, kilit: { tuz: k.tuz, ozet: k.ozet, y: k.y } } : null;
+    },
+    /* kilitAl: yalnız hiç profil yokken; şu anki kayıtlar "p1" olur (temelKoru ile aynı kalıp, kayıt taşınmaz) ve gelen özet onun kilidi olur. Bu oturum açık kalır. → {tamam, id} | {hata} */
+    kilitAl: function (ad, kilit) {
+      var k = kayitOku(), g;
+      if (SABIT_TEMEL || k.liste.length) return { hata: 'Bu cihazda zaten bir profil var.' };
+      if (!nesneMi(kilit) || kilit.y !== 'p600' || !/^[0-9a-f]{16,64}$/.test(String(kilit.tuz)) || !/^[0-9a-f]{64}$/.test(String(kilit.ozet))) return { hata: 'Şifre bilgisi gelmedi.' };
+      g = adGecerli(String(ad || '').replace(/\s+/g, ' ').trim().slice(0, 20)); if (g.hata) g = { ad: 'Masam' };
+      k.liste.push({ id: TEMEL_ID, ad: g.ad, kilit: { tuz: kilit.tuz, ozet: kilit.ozet, y: 'p600' }, olusma: new Date().toISOString().slice(0, 10) });
+      k.son = TEMEL_ID; acmaUnut(TEMEL_ID);
+      if (!kayitYaz(k)) return { hata: 'Bu tarayıcı profil bilgisini saklayamıyor (gizli sekme olabilir).' };
+      if (!aktifId) aktifId = TEMEL_ID;
+      oturumYaz(TEMEL_ID, true);
+      return { tamam: true, id: TEMEL_ID };
     },
     /* Profilsiz (tek kişilik) masayı şifreyle korur; eşitleme gibi hassas işlemler yalnız şifreli profilde yapılır.
        Kayıt TAŞINMAZ: ekle()'deki ilk profil kalıbıyla şu anki kayıtlar "p1" (temel) profil olarak listeye yazılır, ardından

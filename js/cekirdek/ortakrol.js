@@ -88,7 +88,7 @@
         icerik: [
           el('ol', { class: 'adimlar' },
             kopyaAdim(KOPYA, KOPYA_AD),
-            adim('Ana ekrandaki Masadayım’ı açın, ' + DUGME + YAPISTIR)),
+            adim('Masadayım uygulamasını açın, ' + DUGME + YAPISTIR)),
           el('p', UYARI),
           el('div', { class: 'dugmeler' }, ui.dugme('Uygulamayı kaldırdım', { tur: 'sade', tikla: function () { lsKoy(IOS_ISARET, null); ucAdim(); } }))],
         eylemler: [{ ad: 'Şimdilik burada sakla', tikla: burada }] });
@@ -98,22 +98,22 @@
         icerik: [
           el('p', 'Tarayıcıda saklanan kayıtlar uzun süre açılmazsa silinebilir.'),
           el('ol', { class: 'adimlar' },
-            el('li', el('span', 'Paylaş düğmesine dokunun, “Ana Ekrana Ekle”yi seçin, “Ekle”ye basın. ', el('b', 'Yalnız bir kez ekleyin.'))),
+            el('li', el('div', { class: 'yigin sik' }, el('span', 'Masadayım’ı App Store’dan indirin. ', el('b', 'Yalnız bir kez.')), CM.ui.appStore && CM.APPSTORE ? el('div', CM.ui.appStore()) : null)),
             kopyaAdim(KOPYA, KOPYA_AD, function () { lsKoy(IOS_ISARET, '1'); }),   // 2. adıma gelen, 1. adımı tamamlamıştır: sonraki haftalarda soru sorulmaz
-            adim('Ana ekrandaki Masadayım’ı açın, ' + ROL + ' seçin, ' + DUGME + YAPISTIR)),
+            adim('Masadayım uygulamasını açın, ' + ROL + ' seçin, ' + DUGME + YAPISTIR)),
           el('p', UYARI)],
         eylemler: [{ ad: 'Şimdilik burada sakla', tikla: burada }] });
     }
     function soru() {
-      A.goster({ baslik: 'Masadayım ana ekranınızda var mı?',
-        icerik: [el('p', { class: 'ikincil' }, 'Daha önce “Ana Ekrana Ekle” ile eklediyseniz vardır.')],
+      A.goster({ baslik: 'Masadayım uygulaması bu cihazda var mı?',
+        icerik: [el('p', { class: 'ikincil' }, 'App Store’dan indirdiyseniz ya da ana ekrana eklediyseniz vardır.')],
         eylemler: [{ ad: 'Hayır', tikla: ucAdim }, { ad: 'Evet, var', tur: 'ana', tikla: function () { lsKoy(IOS_ISARET, '1'); ikiAdim(); } }] });
     }
     /* Bir uygulamanın kendi penceresi (Instagram, Messenger…): "Ana Ekrana Ekle" orada bulunmaz; ilk adım tarayıcıda açmaktır. */
     function icPencere() {
       A.goster({ baslik: 'Önce bu sayfayı tarayıcınızda açın',
         icerik: [
-          el('p', (o.ic && o.ic !== 'uygulama' ? o.ic + ' penceresinde' : 'Bu pencerede') + ' “Ana Ekrana Ekle” bulunmaz.'),
+          el('p', (o.ic && o.ic !== 'uygulama' ? o.ic + ' penceresinde' : 'Bu pencerede') + ' kayıtlar saklanmaz.'),
           cok ? el('ol', { class: 'adimlar' },
             kopyaAdim(KOPYA, KOPYA_AD),
             adim('Safari’de Masadayım’ın öğretmen masasını açın, ' + DUGME + ' dokunup yapıştırın. Saklama adımları orada gösterilir.'))

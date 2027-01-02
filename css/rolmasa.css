@@ -36,6 +36,8 @@ body.rolmasa .alt-oge{padding-left:0;padding-right:0}
   body.rolmasa .orta > main{flex:0 0 auto}
   body.rolmasa .ust .rol-degistir{padding:8px 16px}
 }
+/* Uygulamanın içinde uzun web altbilgisi her ekranda durmaz (1.1); bağlantıların hepsi Ayarlar'ın altındadır. */
+@media (min-width:1024px){body.rolmasa.rm-uyg:not([data-rm-ekran="ayarlar"]) .rm-alt{display:none}}
 /* veli ve öğretmen menüsü tablette: 5 ve 6 kutuluk gruplarda biri yalnız kalmaz */
 @media (min-width:700px) and (max-width:1199.98px){body.rolmasa .daha-izgara{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media print{.rm-alt{display:none!important}}

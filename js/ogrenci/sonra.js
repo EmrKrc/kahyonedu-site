@@ -37,5 +37,5 @@
     kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, kart, resmi)));
   }
 
-  CM.ekran.kaydet({ kod: 'sonra', ad: 'Sınavdan sonra', simge: 'ilan', sira: 128, grup: 'daha', ciz: ciz });
+  CM.ekran.kaydet({ kod: 'sonra', ad: 'Sınavdan sonra', simge: 'bayrak', sira: 128, grup: 'daha', ciz: ciz });
 })();

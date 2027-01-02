@@ -95,7 +95,7 @@
       }
 
       /* ---- tam açılış ---- */
-      function okuma(s) { return Math.max(5000, Math.min(7000, 5000 + (s.metin.length - 60) * 20)); }   // okuma süresi: söz uzadıkça 5 → 7 sn
+      function okuma(s) { return Math.max(5000, Math.min(9000, 5000 + (s.metin.length - 60) * 20)); }   // okuma süresi: söz uzadıkça 5 → 9 sn
       function imlec() {
         var s = document.createElementNS(SVGNS, 'svg'), p = document.createElementNS(SVGNS, 'path');
         s.setAttribute('viewBox', '0 0 12 16'); s.setAttribute('class', 'acimlec'); s.setAttribute('aria-hidden', 'true');

@@ -133,16 +133,12 @@
 
   /* ---------- tema (veliye özgü; öğrencinin ayarına dokunmaz) ---------- */
   function temaUygula() {
-    var t = (ornek && ornek.ayar.tema) || gercekAyar().tema, r = gercekAyar().renk, kok = document.documentElement, R = CM.renk;
-    // Renk (18.12): velinin kendi seçimi varsa yalnız bu sayfada geçerlidir; yoksa bu cihazdaki masanın rengi kalır.
-    if (R) { V.renkOnce = R.gecerli(r) ? r : null; if (!t) { V.temaUygula(); return; } }
-    if (!t) return;
-    if (t === 'acik' || t === 'koyu') kok.setAttribute('data-tema', t); else kok.removeAttribute('data-tema');
-    var koyu = t === 'koyu' || (t !== 'acik' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (R) R.uygula(V.renkOnce || V.renkAl(), t === 'acik' || t === 'koyu' ? t : 'oto');
-    else if (m) m.setAttribute('content', koyu ? '#141B24' : '#F7F5F0');
+    var t = (ornek && ornek.ayar.tema) || gercekAyar().tema, r = gercekAyar().renk, R = CM.renk;
+    // Velinin kendi teması ve rengi varsa yalnız bu sayfada geçerlidir; yoksa bu cihazdaki masanın görünümü kalır. Uygulayan tek yer veri.js'tir (düğmenin simgesi de oradan).
+    var y = EK ? EK.al(EK_KISI, 'yazi', null) : null;
+    V.rolGorunum({ renk: R && R.gecerli(r) ? r : null, tema: t === 'acik' || t === 'koyu' || t === 'oto' ? t : null, yazi: y === 'buyuk' || y === 'normal' ? y : null }, !ornek);
   }
+  V.temaRol = function (h) { V.temaOnce = h; V.temaUygula(); return ayarKoy('tema', h).then(temaUygula); };      // önce ekran (beklemeden), sonra kayıt
 
   /* ---------- gelen bağlantı ---------- */
   function adresTemizle(hedef) {
@@ -345,20 +341,23 @@
   }
 
   /* ---------- ortak kartlar ---------- */
+  /* Cihaz bağlıysa (esitlerolkart.js) kayıtlar yalnız bu cihazda değildir: söz her iki hâlde de doğru kalır. */
+  function bagli() { return !!(CM.rolCihaz && CM.rolCihaz.bagliMi()); }
+  function nerede(tek, cok) { return bagli() ? cok : tek; }
   /* Kısa güven satırı: ilk bakışta okunur; ayrıntısı Gizlilik kartında. */
   function guvenSatiri() {
-    return el('ul', { class: 'vl-guven', 'aria-label': 'Kısaca' }, ['Ücretsiz ve reklamsız', 'Hesap yok', 'Kayıtlar yalnız bu cihazda'].map(function (m) {
+    return el('ul', { class: 'vl-guven', 'aria-label': 'Kısaca' }, ['Ücretsiz ve reklamsız', 'Hesap yok', nerede('Kayıtlar yalnız bu cihazda', 'Kayıtlar yalnız sizin cihazlarınızda açılır')].map(function (m) {
       return el('li', ui.simge('tik', { boyut: 20 }), el('span', m));
     }));
   }
   function gizlilikKart() {
     return el('section', { class: 'kart sakin' }, ui.baslik('kilit', 'Gizlilik'),
       el('ul', { class: 'madde-liste' },
-        el('li', ui.simge('kilit', { boyut: 20 }), el('span', 'Özetler yalnız sizin cihazınızda saklanır; bize ya da başka bir sunucuya gönderilmez.')),
+        el('li', ui.simge('kilit', { boyut: 20 }), el('span', nerede(CM.ROL_ESITLE === false ? 'Kayıtlarınız yalnız bu cihazda durur; hiçbir sunucuya gönderilmez.' : 'Kayıtlarınız yalnız bu cihazda durur. Siz “Cihazlarım”dan cihaz bağlamadıkça hiçbir sunucuya gönderilmez.', 'Kayıtlarınız bağladığınız cihazlarda durur. Sunucumuzda yalnız kilitli bir kopya bulunur; içini biz de okuyamayız.'))),
         el('li', ui.simge('kilit', { boyut: 20 }), el('span', 'Ücretsiz ve reklamsız. Hesap yok; izleme de yok.')),
         el('li', ui.simge('kilit', { boyut: 20 }), el('span', 'Açtığınız bağlantıdaki bilgi adres çubuğundan hemen silinir; yine de bağlantının kendisi mesajlaşma uygulamanızda durur.')),
         el('li', ui.simge('kilit', { boyut: 20 }), el('span', PANO_SOZ)),
-        el('li', ui.simge('kilit', { boyut: 20 }), el('span', '“Bu haftaki adımım” kartına yazdıklarınız yalnız bu cihazda durur; kimseye gönderilmez.'))),
+        el('li', ui.simge('kilit', { boyut: 20 }), el('span', '“Bu haftaki adımım” kartına yazdıklarınız ' + nerede('yalnız bu cihazda durur; kimseye gönderilmez.', 'yalnız sizin cihazlarınızda açılır; kimseye gösterilmez.')))),
       ui.neden(null, DURUST, { ad: 'Bağlantı nasıl çalışır?' }));
   }
   /* “Çocuğumun gönderdiği özeti aç”: önce panoya bakılır; izin gelmezse, izin sorusu yanıtsız kalırsa ya da panoda özet yoksa yapıştırma kutusu açılır.
@@ -367,6 +366,7 @@
   var PANO_BEKLE = 2000;
   function ozetAc() {
     var girdi = ui.metinAlani({ satir: 3, en: 13000, yer: 'Bağlantıyı buraya yapıştırın' });
+    girdi.setAttribute('data-yer-yok', '');      // içinde özetin kendisi vardır: yarım yazı diye saklanmaz (yer.js)
     girdi.setAttribute('data-vl-yapistir', '');
     var hata = el('p', { class: 'uyari-satir', role: 'alert', hidden: true }), not = el('p', { role: 'status' });
     function ac(m) { return kodAc(m).then(function () { bugunAc(); }); }
@@ -545,7 +545,7 @@
         ui.alan('Çocuğunuzun adı', ad, { ipucu: 'Yalnız bu cihazda, bu sayfada görünür.' }),
         prog ? ui.alan('Hazırlandığı sınav (isteğe bağlı)', prog, { ipucu: 'Seçerseniz sınav ve başvuru tarihlerini “Takvim”de görürsünüz.' }) : null,
         hata,
-        el('p', { class: 'ikincil' }, 'Kart yalnız bu cihazda durur. Çocuğunuz Masadayım’ı henüz kullanmıyorsa da kartı açabilirsiniz; ilk özeti gelince bu karta bağlarsınız.')],
+        el('p', { class: 'ikincil' }, nerede('Kart yalnız bu cihazda durur.', 'Kart yalnız sizin cihazlarınızda durur.') + ' Çocuğunuz Masadayım’ı henüz kullanmıyorsa da kartı açabilirsiniz; ilk özeti gelince bu karta bağlarsınız.')],
       eylemler: [{ ad: 'Vazgeç' }, { ad: c ? 'Kaydet' : 'Ekle', tur: 'ana', tikla: function () {
         var a = kirp(ad.value, 30), pr = prog && D_KIMLIK.test(prog.value) ? prog.value : null, h = hitap ? kirp(hitap.value, 30) : '';
         if (!a) { hata.textContent = 'Çocuğunuzun adını yazın; takma ad da olur.'; hata.hidden = false; ad.focus(); return false; }
@@ -559,6 +559,40 @@
           return degistir('veli_ayar', function (z) { z.secili = kimlik; if (h) z.hitap = h; });
         }).then(function () { gosterilen = null; ui.bildir(c ? 'Kart güncellendi.' : a + ' için kart oluşturuldu.'); ciz(); });
       } }] });
+  }
+
+  /* ---------- ilk kurulum (1.1): 3 kısa adım, hepsi geçilebilir; kaydı olana çıkmaz (js/cekirdek/rolilk.js) ---------- */
+  function ilkKurulum() {
+    if (!CM.rolIlk || ornek || gelen || gelenHata) return;
+    function girdi(t, k, s) { var g = ui.girdi(Object.assign({ en: 30, deger: t[k] || '', autocomplete: 'off' }, s)); g.addEventListener('input', function () { t[k] = g.value; }); return g; }
+    CM.rolIlk.dene({ rol: 'veli', gerek: ilkMi, adimlar: [
+      function (t) {
+        return { baslik: 'Hoş geldiniz. Size nasıl seslenelim?', oge: [
+          CM.rolIlk.varMi(yedekYukle),
+          ui.alan('Hitap (isteğe bağlı)', girdi(t, 'hitap', { yer: 'ör. Anne' }), { ipucu: 'Bugün ekranında “İyi akşamlar, …” diye görünür. Yalnız sizin cihazınızda durur.' })] };
+      },
+      function (t) {
+        var S = CM.sinav, prog = S && S.hazir ? ui.secim({ secenekler: S.siraliProgramlar().map(function (p) { return [p.kod, p.kisaAd || p.ad]; }), bosAd: 'Henüz belli değil', secili: t.program || '' }) : null;
+        if (prog) prog.addEventListener('change', function () { t.program = prog.value; });
+        return { baslik: 'Çocuğunuz', oge: [
+          el('p', 'Özetleri onun adıyla açılan kartta toplanır. Birden çok çocuğunuz varsa ötekileri sonra eklersiniz.'),
+          ui.alan('Adı ya da takma adı (isteğe bağlı)', girdi(t, 'ad', { yer: 'ör. büyük kızım' }), { ipucu: 'Yalnız bu sayfada görünür; kimseye gönderilmez.' }),
+          prog ? ui.alan('Hazırlandığı sınav (isteğe bağlı)', prog, { ipucu: 'Seçerseniz sınav ve başvuru tarihlerini “Takvim”de görürsünüz.' }) : null] };
+      },
+      function () {
+        return { baslik: 'Çocuğunuza haber verin', oge: [
+          el('p', 'Masasından “Paylaş › Velime”ye dokununca haftalık özeti buraya gelir. Ne göstereceğini kendisi seçer.'),
+          OC.paylasKutu({ baglanti: masaAdresi(), siz: true, ne: 'bu adresi', baslik: 'Masadayım', metin: 'Masadayım: ücretsiz ve reklamsız çalışma masası. İstersen kendi masanı kur; istersen seçtiğin kadarını benimle paylaşabilirsin.' }),
+          el('p', { class: 'ikincil' }, 'Bu bağlantı yalnız Masadayım’ın adresidir; içinde size ya da çocuğunuza ait bilgi yoktur. Şimdi göndermeniz gerekmez.')] };
+      }],
+      kaydet: function (t) {
+        var h = kirp(t.hitap, 30), a = kirp(t.ad, 30), pr = D_KIMLIK.test(t.program || '') ? t.program : null, kimlik = 'y' + V.kimlik();
+        if (!a && pr) a = 'Çocuğum';
+        return Promise.resolve(a ? degistir('veli_ogrenciler', function (L) { L.push({ kimlik: kimlik, takmaAd: '', program: pr, etiket: a, ozetler: [], not: '', bekliyor: true }); }) : null)
+          .then(function () { return a || h ? degistir('veli_ayar', function (z) { if (a) z.secili = kimlik; if (h) z.hitap = h; }) : null; });
+      },
+      sonra: function () { gosterilen = null; basaCiz(); }
+    });
   }
 
   /* ---------- başlangıç (henüz çocuk kartı yok) ---------- */
@@ -1170,7 +1204,7 @@
   /* Yedek ve ekran kilidi Ayarlar'da durur; “Ayrıntılar”da yalnız yolu gösterilir. */
   function ayarYoluKart() {
     return el('section', { class: 'kart sakin' }, ui.baslik('indir', 'Yedek ve ekran kilidi'),
-      el('p', { class: 'ikincil' }, 'Kayıtlar yalnız bu cihazda durur. Yedek almak ve ekran kilidi koymak için Ayarlar’ı açın.'),
+      el('p', { class: 'ikincil' }, nerede(CM.ROL_ESITLE === false ? 'Kayıtlar yalnız bu cihazda durur. Yedek almak ve ekran kilidi koymak için Ayarlar’ı açın.' : 'Kayıtlar yalnız bu cihazda durur. Başka cihazınızı bağlamak, yedek almak ve ekran kilidi koymak için Ayarlar’ı açın.', 'Cihazlarınız bağlı. Yedek almak ve ekran kilidi koymak için Ayarlar’ı açın.')),
       el('div', { class: 'dugmeler' }, ui.dugme('Yedek dosyası indir', { tur: 'ikinci', simge: 'indir', tikla: yedekIndir }), el('a', { class: 'dugme sade', href: '#/ayarlar' }, 'Ayarlar’ı aç')));
   }
 
@@ -1243,7 +1277,7 @@
     var ilk = V.ic('veliIlkOzet'); if (typeof ilk !== 'string' || !T.gecerli(ilk)) { ilk = bugun; V.ic('veliIlkOzet', bugun); }
     var son = V.ic('veliSonYedek'), taban = typeof son === 'string' && T.gecerli(son) ? son : ilk, ertele = V.ic('veliYedekErtele');
     if (T.gunFark(bugun, taban) >= 30 && !(typeof ertele === 'string' && ertele > bugun)) {
-      kutu.appendChild(el('section', { class: 'kart sakin b-yedek', 'aria-label': 'Yedek hatırlatması' }, ui.baslik('indir', 'Kayıtlarınız yalnız bu cihazda. Yedek alın.'),
+      kutu.appendChild(el('section', { class: 'kart sakin b-yedek', 'aria-label': 'Yedek hatırlatması' }, ui.baslik('indir', nerede('Kayıtlarınız yalnız bu cihazda. Yedek alın.', 'Ara sıra yedek de alın.')),
         el('p', typeof son === 'string' && T.gecerli(son) ? 'Son yedeğiniz ' + T.trTarih(son, { yil: true }) + ' tarihli.' : 'Henüz yedek almadınız.'),
         el('div', { class: 'dugmeler' }, ui.dugme('Yedek al', { tur: 'ana', simge: 'indir', tikla: function () { yedekIndir(); ciz(); } }),
           ui.dugme('Kapat', { tur: 'sade', etiket: 'Yedek hatırlatmasını kapat; 30 gün sonra yeniden hatırlatılır', tikla: function () { V.ic('veliYedekErtele', T.ekle(bugun, 30)); ciz(); } }))));
@@ -1382,11 +1416,15 @@
   function tumunuSil() { ['veliSonYedek', 'veliIlkOzet', 'veliYedekErtele'].forEach(function (k) { V.ic(k, null); }); if (K && K.sifirla) K.sifirla();   // eski yedek tarihi yeni kayıtları yedekli göstermesin
     return Promise.all([V.koy('veli_ogrenciler', undefined), V.koy('veli_ayar', undefined), V.koy('veli_ek', undefined)]); }
   function hepsiniSil() {
-    ui.onayla({ siz: true, baslik: 'Bütün veli kayıtları silinsin mi?', metin: 'Bu cihazdaki bütün çocuk kartları, kayıtlı özetler, hazırladığınız öneriler, kendi yollarınız ve adımlarınız, defteriniz, evin düzeni ve veli ayarları silinir. Bu işlem geri alınamaz; önce yedek indirebilirsiniz.', evet: 'Hepsini sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (evet) {
+    ui.onayla({ siz: true, baslik: 'Bütün veli kayıtları silinsin mi?', metin: 'Bu cihazdaki bütün çocuk kartları, kayıtlı özetler, hazırladığınız öneriler, kendi yollarınız ve adımlarınız, defteriniz, evin düzeni ve veli ayarları silinir.' + nerede('', ' Öbür cihazlarınızdaki kayıtlar durur; bu cihazın bağı kesilir.') + ' Bu işlem geri alınamaz; önce yedek indirebilirsiniz.', evet: 'Hepsini sil', hayir: 'Vazgeç', tehlike: true, yazarak: 'SİL' }).then(function (evet) {
       if (!evet) return;
-      gelen = null; gelenHata = null; gosterilen = null; oneriSonuc = null;
-      tumunuSil().then(function () {
-        temaUygula(); basaDon(); ui.bildir('Veli kayıtları silindi.');
+      /* Cihaz bağlıysa ÖNCE bağ kesilir: bu cihazdaki silme öbür cihazların kayıtlarını silmez. Bağ kesilemediyse hiçbir şey silinmez. */
+      V.rolBagKes('veli').then(function (t) {
+        if (!t) { ui.bildir('Şu an silinemedi: bu cihazın bağı kesilemedi. İnternetiniz açıkken yeniden deneyin.', { tur: 'uyari' }); return; }
+        gelen = null; gelenHata = null; gosterilen = null; oneriSonuc = null;
+        return tumunuSil().then(function () {
+          temaUygula(); basaDon(); ui.bildir('Veli kayıtları silindi.');
+        });
       });
     });
   }
@@ -1418,19 +1456,22 @@
       ui.alan('Tema', ui.cipSecim({ etiket: 'Tema', secili: a.tema || V.hizli.al('tema', 'oto'),
         secenekler: [{ deger: 'oto', ad: 'Cihaza uy' }, { deger: 'acik', ad: 'Açık' }, { deger: 'koyu', ad: 'Koyu' }],
         degisti: function (v) { if (v) ayarKoy('tema', v).then(temaUygula); } })),
+      EK ? ui.alan('Yazı boyutu', ui.cipSecim({ etiket: 'Yazı boyutu', secili: EK.al(EK_KISI, 'yazi', null) || V.hizli.al('yazi', 'normal'), secenekler: [{ deger: 'normal', ad: 'Normal' }, { deger: 'buyuk', ad: 'Büyük' }],
+        degisti: function (v) { if (v) EK.koy(EK_KISI, 'yazi', v).then(temaUygula); } })) : null,
       ui.renkSecim && V.renkAl ? el('div', { class: 'alan' },
         el('span', { class: 'alan-etiket' }, 'Renk'),
         ui.renkSecim({ etiket: 'Renk', secili: a.renk || V.renkAl(), degisti: function (v) { if (v) ayarKoy('renk', v).then(temaUygula); } }),
-        el('span', { class: 'alan-ipucu' }, 'Tema ve renk yalnız veli masasını değiştirir.')) : null));
+        el('span', { class: 'alan-ipucu' }, 'Buradaki seçimler yalnız veli masasını değiştirir.')) : null));
     sag.appendChild(el('section', { class: 'kart' }, ui.baslik('indir', 'Yedek'),
-      el('p', 'Çocuk kartları, özetler ve kendi yazdıklarınız yalnız bu cihazda durur; kaybolmasın diye yedek indirebilirsiniz.'),
+      el('p', nerede('Çocuk kartları, özetler ve kendi yazdıklarınız yalnız bu cihazda durur; kaybolmasın diye yedek indirebilirsiniz.', 'Kayıtlarınız cihazlarınızda aynı durur. Yine de ara sıra yedek dosyası indirmenizi öneririz.')),
       el('p', { class: 'ikincil' }, V.ic('veliSonYedek') && T.gecerli(V.ic('veliSonYedek')) ? 'Bu cihazda son yedek: ' + T.trTarih(V.ic('veliSonYedek'), { yil: true }) + '.' : 'Bu cihazda henüz yedek alınmadı.'),
-      kalici,
+      kalici, CM.kayitKoru && CM.kayitKoru.gecis ? CM.kayitKoru.gecis({ siz: true, yedekAl: yedekIndir }) : null,
       el('div', { class: 'dugmeler' }, ui.dugme('Yedek dosyası indir', { tur: 'ikinci', simge: 'indir', tikla: yedekIndir }), ui.dugme('Yedekten geri yükle', { tur: 'sade', simge: 'yukle', tikla: yedekYukle })),
       ui.neden(null, 'Yedek dosyası yalnız veli kayıtlarını içerir (çocuk kartları, kayıtlı özetler, kendi yollarınız, defteriniz, evin düzeni ve ayarlarınız); şifreli değildir. Geri yüklerken var olanlarla birleştirilir; aynı tarayıcıyı kullanan çocuğunuzun kayıtlarına dokunulmaz.', { ad: 'Yedekte ne var?' })));
+    if (CM.rolCihaz) sag.insertBefore(CM.rolCihaz.kart(), sag.firstChild);
     if (kilit) sag.appendChild(kilit.kart(function () { ciz(); }));
     sag.appendChild(el('section', { class: 'kart' }, ui.baslik('cop', 'Kayıtları sil'),
-      el('p', 'Bu cihazdaki bütün veli kayıtlarını siler; çocuğunuzun kendi kayıtlarına dokunulmaz.'),
+      el('p', 'Bu cihazdaki bütün veli kayıtlarını siler; çocuğunuzun kendi kayıtlarına dokunulmaz.' + nerede('', ' Önce bu cihazın bağı kesilir; öbür cihazlarınızdaki kayıtlar durur.')),
       el('div', { class: 'dugmeler' }, ui.dugme('Bütün veli kayıtlarını sil', { tur: 'tehlike', simge: 'cop', tikla: hepsiniSil }))));
     sag.appendChild(gizlilikKart());
     return el('div', { class: 'yigin genis' },
@@ -1444,10 +1485,11 @@
       'Çocuk kartları': ['cocuk', L.length ? L.length + ' çocuk' : 'Henüz kart yok'],
       'Hitap': ['hitap', function () { return ayar().hitap || 'Yazılmadı'; }],
       'Görünüm': ['gorunum', 'Tema ve renk'],
+      'Cihazlarım': ['cihaz', function () { return CM.rolCihaz.ozet(); }],
       'Yedek': ['yedek', { metin: 'Son yedek: ' + (gecerli ? T.goreli(son) : 'henüz yok'), uyari: (L.length > 0 || kendiKayit()) && (!gecerli || T.gunFark(T.bugun(), son) >= 30) }],
       'Ekran kilidi': ['kilit', V.kisi && V.kisi.veliKilit && V.kisi.veliKilit.var() ? 'Açık' : 'Kapalı'],
       'Kayıtları sil': ['sil', 'Yalnız bu cihazdaki veli kayıtları'],
-      'Gizlilik': ['gizlilik', 'Kayıtlar yalnız bu cihazda']
+      'Gizlilik': ['gizlilik', nerede('Kayıtlar yalnız bu cihazda', 'Kayıtlar kilitli eşitlenir')]
     }[ad] || [ad, ''];
     return CM.acilir.kart(kart, { ekran: 'veliayar', kod: O[0], ilk: i === 0, ozet: O[1] });
   }
@@ -1477,7 +1519,7 @@
     if (ornek || !veliKayitVar()) return null;
     var son = V.ic('veliSonYedek'), gecerli = typeof son === 'string' && T.gecerli(son), kac = gecerli ? T.gunFark(T.bugun(), son) : null;
     return el('div', { class: 'b-kayit', role: 'group', 'aria-label': 'Kayıtlarınızın durumu' },
-      el('p', { class: 'ikincil' }, 'Kayıtlar bu cihazda. ' + (!gecerli ? 'Henüz yedek yok.' : kac <= 0 ? 'Son yedek bugün alındı.' : kac === 1 ? 'Son yedek dün alındı.' : 'Son yedek ' + kac + '\u00a0gün önce.')),
+      el('p', { class: 'ikincil' }, nerede('Kayıtlar bu cihazda. ', 'Cihazlarınız bağlı. ') + (!gecerli ? 'Henüz yedek yok.' : kac <= 0 ? 'Son yedek bugün alındı.' : kac === 1 ? 'Son yedek dün alındı.' : 'Son yedek ' + kac + '\u00a0gün önce.')),
       !gecerli || kac >= 30 ? ui.dugme('Yedek al', { tur: 'sade', simge: 'indir', tikla: yedekIndir }) : null);
   }
   /* Görünüm seçimleri (kayıt değildir; yedeğe ve eşitlemeye girmez): localStorage cm2_acikkart → veli.{masa, basla} */
@@ -1609,7 +1651,7 @@
   function bizeYaz() { if (CM.sorun) CM.sorun.ac({ ekran: 'veli', kucuk: false, rehber: zorDonemAc }); else ui.oneriAc({ rol: 'Veli', ekran: rota() === 'ayarlar' ? 'Ayarlar' : 'Özet', siz: true }); }
 
   function bolumler() {
-    var CIHAZ = 'Yazdıklarınız yalnız bu cihazda durur; çocuğunuza, öğretmene ya da bize gönderilmez.';
+    var CIHAZ = nerede('Yazdıklarınız yalnız bu cihazda durur; çocuğunuza, öğretmene ya da bize gönderilmez.', 'Yazdıklarınız yalnız sizin cihazlarınızda açılır; çocuğunuz, öğretmen ya da biz göremeyiz.');
     return [
       { kod: 'bugun', ad: 'Bugün', simge: 'ev', grup: 'ana', sira: 10, ciz: bugunEkrani,
         rehber: { ne: 'Çocuğunuzdan gelen son özeti ve kendiniz için bugünkü tek adımı tek ekranda görürsünüz.' } },
@@ -1622,7 +1664,7 @@
         rehber: { ne: 'Evde çalışma saati, sessizlik ve dinlenme günü gibi ortak kararları tek kâğıtta tutarsınız.' } },
       { kod: 'takvim', ad: 'Takvim', simge: 'takvim', grup: 'daha', bolum: 'Masam', sira: 60, ciz: takvimEkrani,
         rehber: { ne: 'Çocuğunuzun sınavına ve kendi günlerinize ait tarihleri bir arada görürsünüz.', neden: 'Resmî tarihler kurumun yayımladığı takvimden alınmıştır; değişirse kurumun duyurusu geçerlidir.' } },
-      { kod: 'okumalar', ad: 'Okumalar', simge: 'kitap', grup: 'daha', bolum: 'Masam', sira: 70, gizli: function () { return !CM.okuma; }, ciz: function (k, p) { return O ? O.ekran(k, p) : yokEkrani(k); },
+      { kod: 'okumalar', ad: 'Okumalar', simge: 'okuma', grup: 'daha', bolum: 'Masam', sira: 70, gizli: function () { return !CM.okuma; }, ciz: function (k, p) { return O ? O.ekran(k, p) : yokEkrani(k); },
         rehber: { ne: 'İki dakikalık okumalar ve resmî, ücretsiz kaynakların adları burada durur.' } },
       { kod: 'haftam', ad: 'Bu haftam', simge: 'grafik', grup: 'daha', bolum: 'Masam', sira: 80, gizli: function () { return !CM.kendim; }, ciz: function (k) { return K ? K.haftam(k) : yokEkrani(k); },
         rehber: { ne: 'Haftanın sonunda kendi haftanıza bakarsınız; karşılaştırma ve not yoktur.' } },
@@ -1656,7 +1698,7 @@
     var vardi = cocuklar().some(function (c) { return ozetleri(c).length > 0; });
     if (gorunumAl('masa') === 1) return false;
     gorunumKoy('masa', 1);
-    return vardi;
+    return vardi && !bagli();                         // kayıtları öbür cihazından yeni gelen kişi bu masayı zaten biliyor
   }
   function yaziliyor() { var a = document.activeElement; return (!!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!(CM.yarimYazi && CM.yarimYazi()); }
 
@@ -1664,7 +1706,7 @@
   CM.otoEngel = function () { return !!gelen || !!ornek || !!V.sonHata || !!(K && K.calisiyor && K.calisiyor()); };     // kaydedilmemiş özet, örnek gezisi ya da işleyen süre varken sayfa kendiliğinden yenilenmez
   function modulKur() {
     var s = { rol: 'veli', al: ekAl, degistir: ekDegistir, git: function (kod, param) { masa.git(kod === 'notlar' ? 'defterim' : kod, param); }, ornek: function () { return !!ornek; },
-      ekSatirlar: haftaSatirlari, programlar: programKodlari, takvimEk: function () { return [hatirlatmaKart()]; }, bizeYaz: bizeYaz };
+      ekSatirlar: haftaSatirlari, programlar: programKodlari, takvimEk: function () { return [CM.acilir.kart(hatirlatmaKart(), { ekran: 'takvim', kod: 'hatirlatma', ilk: false, ozet: 'Pazar ' + String(ayar().hatirlatmaSaat || '19:00').replace(':', '.') })]; }, bizeYaz: bizeYaz };
     try { K = CM.kendim ? CM.kendim.kur(s) : null; } catch (e) { console.error(e); }
     try { O = CM.okuma ? CM.okuma.kur(s) : null; } catch (e) { console.error(e); }
     try { N = CM.rolNot ? CM.rolNot.kur(s) : null; } catch (e) { console.error(e); }
@@ -1680,7 +1722,7 @@
     kap = document.getElementById('vlKap'); baslikEl = document.getElementById('vlBaslik');
     if (!kap || !baslikEl || !CM.rolMasa) return;
     if (CM.ekranKilit && V.kisi && V.kisi.veliKilit) {
-      kilit = CM.ekranKilit({ kimlik: '_veli', K: V.kisi.veliKilit, yer: 'Veli masası', kayitlar: 'bütün veli kayıtlarınız (çocuk kartları, kayıtlı özetler, hazırladığınız öneriler, kendi yollarınız, defteriniz, evin düzeni)', kayitKisa: 'veli kayıtları',
+      kilit = CM.ekranKilit({ kimlik: '_veli', K: V.kisi.veliKilit, rol: 'veli', yer: 'Veli masası', kayitlar: 'bütün veli kayıtlarınız (çocuk kartları, kayıtlı özetler, hazırladığınız öneriler, kendi yollarınız, defteriniz, evin düzeni)', kayitKisa: 'veli kayıtları',
         sil: tumunuSil, yenile: function () { gelen = null; gelenHata = null; basaDon(); }, yollar: [['../?masa', 'Çalışma masasına geç'], ['../ogretmen/', 'Öğretmen masası'], ['../?tanitim', 'Ana sayfa']] });
     }
     masa = CM.rolMasa.kur({
@@ -1706,12 +1748,13 @@
       if (kilit) kilit.baslat();
       // Kilitliyken gelen #p= bekler; kilit açılınca okunur (özet şifre sorulmadan gösterilmez). Bunu kabuk yapar: `acilinca` ve `gelen`.
       masa.baslat();
+      if (!kilitliMi()) ilkKurulum();
       if (CM.bekci) CM.bekci.tamam();
       if (CM.olay) CM.olay.yay('acilis-bitti');
       V.dinle(function (ad, b) {
         if (!b || !b.dis) return;
         if (EK && (ad === 'veli_ayar' || ad === '*')) EK.temizle();
-        if (ad === 'veli_ayar' || ad === '*') temaUygula();
+        if (ad === 'veli_ayar' || ad === 'veli_ek' || ad === '*') temaUygula();
         if (ad !== '*' && ad.indexOf('veli_') !== 0) return;
         if (!ui.pencereAcik() && !yaziliyor() && !kilitliMi()) ciz();
       });

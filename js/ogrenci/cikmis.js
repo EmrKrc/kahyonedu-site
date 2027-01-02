@@ -119,10 +119,10 @@
     ekle('Kılavuz (PDF)', k.kilavuzPdf, null);
     ekle('Sınav takvimi', k.takvim, 'Takvim adresi elimizde yok; açıklanınca eklenecek.');
     (Array.isArray(k.ek) ? k.ek : []).forEach(function (x) { if (x && x.ad && x.adres) ekle(String(x.ad), x.adres, null); });
-    return el('section', { class: 'kart', 'aria-label': 'Resmî kaynaklar' },
+    return [el('section', { class: 'kart', 'aria-label': 'Resmî kaynaklar' },
       ui.baslik('bina', (p.kisaAd || p.ad) + ' · resmî kaynaklar'),
-      el('div', { class: 'liste' }, satirlar),
-      ui.kutu('resmi', 'Çıkmış sorular resmî sayfada', null, { nedenAd: 'Neden burada değil?', neden: 'Çıkmış sorular ' + (p.kurum === 'MEB' ? 'MEB’e' : p.kurum === 'ÖSYM' ? 'ÖSYM’ye' : 'sınavı yapan kuruma') + ' aittir; burada yalnız ' + (p.kurum || 'sınavı yapan kurum') + ' sayfalarına yönlendiririz. Bağlantılar yeni sekmede açılır.' }));
+      el('div', { class: 'liste' }, satirlar)),      // not ayrı ögedir: geniş ekranda kısa sütunun altına iner (dengele.js)
+      ui.kutu('resmi', 'Çıkmış sorular resmî sayfada', null, { nedenAd: 'Neden burada değil?', neden: 'Çıkmış sorular ' + (p.kurum === 'MEB' ? 'MEB’e' : p.kurum === 'ÖSYM' ? 'ÖSYM’ye' : 'sınavı yapan kuruma') + ' aittir; burada yalnız ' + (p.kurum || 'sınavı yapan kurum') + ' sayfalarına yönlendiririz. Bağlantılar yeni sekmede açılır.' })];
   }
 
   /* ---------- (b) alıştırma ---------- */
@@ -237,7 +237,7 @@
     var adlar = Object.keys(r.dersler);
     if (adlar.length > 1) kutu.appendChild(el('div', { class: 'liste' }, adlar.map(function (ad) {
       var x = r.dersler[ad];
-      return el('div', { class: 'satir' }, el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, ad)), el('span', { class: 'satir-sag' }, x.d + ' D · ' + x.y + ' Y · ' + x.b + ' B'));
+      return el('div', { class: 'satir' }, el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, ad)), el('span', { class: 'satir-sag' }, ui.dybOzet(x)));
     })));
     var bak = oturum.sorular.filter(function (q) { return q.yanit != null && (q.yanit === 'bos' || !q.sec[q.yanit].dogru); });
     if (bak.length) kutu.appendChild(ui.akordeon('Yanlış ve boşlarına yeniden bak (' + bak.length + ')', bak.map(function (q) {

@@ -92,7 +92,7 @@
     if (ilan.tur === 'düzeltme ilanı') { ekle('oku', 'Bu bir düzeltme ilanıdır; asıl ilandaki tarih ya da şartlar değişmiş olabilir. Asıl ilanı da kontrol et.', 'Asıl ilanın tarihi ya da şartı değişmiş olabilir.'); return son('duzeltme'); }
     if (ilan.tur === 'iptal ilanı') { ekle('oku', 'Bu bir iptal ilanıdır; asıl ilan ya da bir bölümü iptal edilmiş olabilir. Asıl ilanı kontrol et.', 'Kurumun asıl ilanı ya da bir bölümü iptal edilmiş olabilir.'); return son('iptal'); }
     if (ilan.ayristirma === 'metin_yok') { ekle('bilgi', 'İlan metni okunamadı (taranmış belge). Şartlar burada değerlendirilemiyor; resmî ilanı aç.', 'İlan metni okunamadı; şartlar resmî ilanda.'); return son(profilDolu(p) ? 'bilgi' : null); }
-    if (ilan.ayristirma !== 'metin') { ekle('bilgi', 'Bu tür ilanlar (' + ilan.tur + ') yalnız başlıkla listelenir. Şartlar burada değerlendirilmez; resmî ilanı aç.', 'Yalnız başlığı okunabildi; şartlar resmî ilanda.'); return son(profilDolu(p) ? 'bilgi' : null); }
+    if (ilan.ayristirma !== 'metin') { ekle('bilgi', 'Bu tür ilanlar (' + ilan.tur + ') yalnız başlıkla listelenir. Şartlar burada değerlendirilmez; resmî ilanı aç.', 'Şartlar resmî ilanda.'); return son(profilDolu(p) ? 'bilgi' : null); }
     if (!profilDolu(p)) return son(null);
 
     /* özel grup */
@@ -210,6 +210,7 @@
     if (sinif === 'oku') { L = kisa('oku'); return { t: 'oku', ad: 'Neden kararsız?', m: L.join(' ') }; }
     L = G.filter(function (g) { return !g.bolum; });
     if (!L.length) return null;
+    if (sinif !== 'duzeltme' && sinif !== 'iptal') return { t: 'bilgi', ad: '', m: L[0].k };      // aynı uzun başlık her kartta yinelenmesin: nedenin kendisi yeter
     return { t: sinif === 'duzeltme' || sinif === 'iptal' ? 'oku' : 'bilgi', ad: sinif === 'duzeltme' || sinif === 'iptal' ? 'Dikkat' : 'Neden belli değil?', m: L[0].k };
   }
 
@@ -456,7 +457,8 @@
       el('h3', { class: 'il-kurum' }, i.kurum),
       i.baslik ? el('p', { class: 'il-baslik' }, i.baslik) : null,
       el('p', { class: 'ikincil il-meta' }, ui.simge('takvim', { boyut: 18 }), i.tur === 'iptal ilanı' ? el('span', 'İptal duyurusu; başvuru alınmaz.') : el('span', 'Son başvuru: ', el('b', { class: 'rakam' }, T.trTarih(i.basvuru.bit, { yil: true, gun: true })), meta.length ? ' · ' + meta.join(' · ') : '')),
-      n && n.m ? el('p', { class: 'il-neden il-n-' + n.t }, ui.simge(GEREKCE_SIMGE[n.t], { boyut: 20 }), el('span', el('b', n.ad + ' '), n.m)) : null,
+      n && n.m ? el('p', { class: 'il-neden il-n-' + n.t }, ui.simge(GEREKCE_SIMGE[n.t], { boyut: 20 }), el('span', n.ad && i.ayristirma === 'metin' ? el('b', n.ad + ' ') : null, n.m)) : null,      // yalnız başlıkla listelenen ilanda aynı uzun cümle her kartta yinelenmez; açıklaması Ayrıntı'dadır
+
       ayniKurum.length ? el('p', { class: 'ikincil' }, 'Aynı kurumun listedeki ilanı: ' + ayniKurum.map(function (x) { return x.baslik; }).join(' · ')) : null,
       ayrinti,
       el('div', { class: 'dugmeler il-eylem' },
@@ -474,9 +476,9 @@
   }
 
   /* ---------- liste ekranı ---------- */
-  var suz = { ara: '', sinif: '', tur: '', ogrenim: '', il: null, sirala: 'bit', sekme: 'liste', adet: 30, akademik: false, yeni: false };
+  var suz = { ara: '', sinif: '', tur: '', ogrenim: '', il: null, sirala: 'bit', sekme: 'liste', adet: 12, akademik: false, yeni: false };
   var AKADEMIK = 'akademik personel';
-  function suzTemizle() { suz.ara = ''; suz.sinif = ''; suz.tur = ''; suz.ogrenim = ''; suz.il = ''; suz.yeni = false; suz.adet = 30; }
+  function suzTemizle() { suz.ara = ''; suz.sinif = ''; suz.tur = ''; suz.ogrenim = ''; suz.il = ''; suz.yeni = false; suz.adet = 12; }
 
   function osymKutu(p) {
     var bana = p.ogrenim === 'ortaogretim' ? 'Ortaöğretim mezunusun: Tablo-1’e ve P94 puanına bakılır.' : p.ogrenim === 'onlisans' ? 'Ön lisans mezunusun: Tablo-2’ye ve P93 puanına bakılır.' : p.ogrenim === 'lisans' ? 'Lisans mezunusun: Tablo-3’e ve P3 puanına bakılır.' : null;
@@ -555,7 +557,7 @@
       var ozet = [p.ogrenim ? OGRENIM_AD[p.ogrenim] : null, Object.keys(p.puanlar).map(function (k) { return k + ' ' + sayiYaz(p.puanlar[k]); }).join(', ') || (p.puanYok ? 'KPSS puanı yok' : null), p.dogumYili ? 'doğum ' + p.dogumYili : null, p.ehliyet.length ? 'ehliyet ' + p.ehliyet.join(', ') : null, p.iller.length ? liste(p.iller) : null].filter(Boolean).join(' · ');
       var kutucuk = function (n, ad, sinif, kod) {
         return el('button', { type: 'button', class: 'il-sayi il-sayi-' + sinif, 'aria-pressed': suz.sinif === kod ? 'true' : 'false', 'aria-label': n + '\u00a0ilan: ' + ad + '. Listeyi buna göre süz.',
-          onclick: function () { suz.sinif = suz.sinif === kod ? '' : kod; suz.sekme = 'liste'; suz.adet = 30; CM.ekran.yenile(); } }, el('b', { class: 'rakam' }, String(n)), el('span', ad));
+          onclick: function () { suz.sinif = suz.sinif === kod ? '' : kod; suz.sekme = 'liste'; suz.adet = 12; CM.ekran.yenile(); } }, el('b', { class: 'rakam' }, String(n)), el('span', ad));
       };
       var enYakin = adaylar[0] ? kalanYaz(D[adaylar[0].id].kalan) : null;
       kap.appendChild(el('section', { class: 'kart vurgu il-ozet' },
@@ -571,7 +573,7 @@
     }
 
     /* sekmeler */
-    var sekme = ui.sekmeler({ etiket: 'Görünüm', secili: suz.sekme, sekmeler: [{ kod: 'liste', ad: 'Açık ilanlar (' + gorunur.length + ')' }, { kod: 'izlenen', ad: 'İzlediklerim (' + izlenenler.length + ')' }], degisti: function (k) { if (k === suz.sekme) return; suz.sekme = k; suz.adet = 30; CM.ekran.yenile(); } });
+    var sekme = ui.sekmeler({ etiket: 'Görünüm', secili: suz.sekme, sekmeler: [{ kod: 'liste', ad: 'Açık ilanlar (' + gorunur.length + ')' }, { kod: 'izlenen', ad: 'İzlediklerim (' + izlenenler.length + ')' }], degisti: function (k) { if (k === suz.sekme) return; suz.sekme = k; suz.adet = 12; CM.ekran.yenile(); } });
     kap.appendChild(sekme);
 
     if (suz.sekme === 'izlenen') {
@@ -598,7 +600,7 @@
     var notEl = el('p', { class: 'il-not', hidden: true }), izgara = el('div', { class: 'il-izgara' });
     var bosEl = ui.kart(null, ui.davet({ simge: 'ilan', metin: 'Bu süzgeçle ilan çıkmadı.', eylem: { ad: 'Süzgeçleri temizle', simge: 'tekrar', tikla: function () { suzTemizle(); CM.ekran.yenile(); } } }));
     bosEl.hidden = true;
-    var dahaDugme = ui.dugme('', { tikla: function () { suz.adet += 30; listeyiCiz(); } }), dahaEl = el('div', { class: 'dugmeler il-daha', hidden: true }, dahaDugme);
+    var dahaDugme = ui.dugme('', { tikla: function () { suz.adet += 12; listeyiCiz(); } }), dahaEl = el('div', { class: 'dugmeler il-daha', hidden: true }, dahaDugme);
     var listeKap = el('div', { class: 'il-liste-kap' }, notEl, bosEl, izgara, dahaEl);
     var kartlar = {};
     function kartAl(i) { return kartlar[i.id] || (kartlar[i.id] = ilanKart(i, D[i.id], durum)); }
@@ -608,20 +610,20 @@
       var sy = {}; gorunur.forEach(function (i) { var s = D[i.id].sinif; sy[s] = (sy[s] || 0) + 1; });
       var sec = [{ deger: '', ad: 'Hepsi' }].concat(SINIF_SIRA.filter(function (k) { return sy[k]; }).map(function (k) { return { deger: k, ad: SINIF[k].ad + ' (' + sy[k] + ')' }; }));
       if (suz.sinif === 'tutmuyor') sec.push({ deger: 'tutmuyor', ad: 'Şartı tutmayanlar' });
-      return ui.alan('Sonuç', ui.cipSecim({ etiket: 'Sonuç sınıfı', secenekler: sec, secili: suz.sinif, degisti: function (v) { suz.sinif = v || ''; suz.adet = 30; listeyiCiz(); } }));
+      return ui.alan('Sonuç', ui.cipSecim({ etiket: 'Sonuç sınıfı', secenekler: sec, secili: suz.sinif, degisti: function (v) { suz.sinif = v || ''; suz.adet = 12; listeyiCiz(); } }));
     }
     var ara = ui.girdi({ tur: 'search', deger: suz.ara, yer: 'Kurum ya da başlık ara', en: 60, 'aria-label': 'Kurum ya da başlık ara' });
     var araZaman = null;
-    ara.addEventListener('input', function () { clearTimeout(araZaman); araZaman = setTimeout(function () { suz.ara = ara.value; suz.adet = 30; listeyiCiz(); }, 150); });
-    var turSec = ui.secim({ secenekler: turler.map(function (x) { return [x, buyukBas(x)]; }), bosAd: 'Bütün türler', secili: suz.tur, degisti: function (v) { suz.tur = v; suz.adet = 30; listeyiCiz(); } });
-    var ogrSec = ui.secim({ secenekler: [['ortaogretim', 'Ortaöğretim geçenler'], ['onlisans', 'Ön lisans geçenler'], ['lisans', 'Lisans geçenler']], bosAd: 'Bütün düzeyler', secili: suz.ogrenim, degisti: function (v) { suz.ogrenim = v; suz.adet = 30; listeyiCiz(); } });
-    var ilSec = ui.secim({ secenekler: (p.iller.length ? [['tercih', 'Tercih ettiğim iller']] : []).concat(ilSecenek.map(function (x) { return [x, x]; })), bosAd: 'Bütün iller', secili: suz.il, degisti: function (v) { suz.il = v; suz.adet = 30; listeyiCiz(); } });
+    ara.addEventListener('input', function () { clearTimeout(araZaman); araZaman = setTimeout(function () { suz.ara = ara.value; suz.adet = 12; listeyiCiz(); }, 150); });
+    var turSec = ui.secim({ secenekler: turler.map(function (x) { return [x, buyukBas(x)]; }), bosAd: 'Bütün türler', secili: suz.tur, degisti: function (v) { suz.tur = v; suz.adet = 12; listeyiCiz(); } });
+    var ogrSec = ui.secim({ secenekler: [['ortaogretim', 'Ortaöğretim geçenler'], ['onlisans', 'Ön lisans geçenler'], ['lisans', 'Lisans geçenler']], bosAd: 'Bütün düzeyler', secili: suz.ogrenim, degisti: function (v) { suz.ogrenim = v; suz.adet = 12; listeyiCiz(); } });
+    var ilSec = ui.secim({ secenekler: (p.iller.length ? [['tercih', 'Tercih ettiğim iller']] : []).concat(ilSecenek.map(function (x) { return [x, x]; })), bosAd: 'Bütün iller', secili: suz.il, degisti: function (v) { suz.il = v; suz.adet = 12; listeyiCiz(); } });
     var sirSec = ui.secim({ secenekler: [['bit', 'Son başvurusu yaklaşan önce'], ['yayin', 'Yeni yayımlanan önce']], secili: suz.sirala, degisti: function (v) { suz.sirala = v; listeyiCiz(); } });
     var hizliCipler = el('div', { class: 'cipler' },
       yeniSay ? el('button', { type: 'button', class: 'cip', 'aria-pressed': suz.yeni ? 'true' : 'false',
-        onclick: function () { suz.yeni = !suz.yeni; this.setAttribute('aria-pressed', suz.yeni ? 'true' : 'false'); suz.adet = 30; listeyiCiz(); } }, 'Yalnız yeniler (' + yeniSay + ')') : null,
+        onclick: function () { suz.yeni = !suz.yeni; this.setAttribute('aria-pressed', suz.yeni ? 'true' : 'false'); suz.adet = 12; listeyiCiz(); } }, 'Yalnız yeniler (' + yeniSay + ')') : null,
       dolu && akSay ? el('button', { type: 'button', class: 'cip', 'aria-pressed': suz.akademik ? 'true' : 'false', title: 'Bu ilanların şartları buradan okunamıyor; yalnız başlıkla görünür.',
-        onclick: function () { suz.akademik = !suz.akademik; if (!suz.akademik && suz.tur === AKADEMIK) suz.tur = ''; suz.adet = 30; CM.ekran.yenile(); } },
+        onclick: function () { suz.akademik = !suz.akademik; if (!suz.akademik && suz.tur === AKADEMIK) suz.tur = ''; suz.adet = 12; CM.ekran.yenile(); } },
         'Akademik personel ilanları (' + akSay + ')') : null);
     var suzAcik = !!(suz.tur || suz.ogrenim || suz.il || suz.sirala !== 'bit' || (suz.sinif && suz.sinif !== 'tutmuyor' && suz.sinif !== 'aday' && suz.sinif !== 'oku'));
     var suzKart = el('section', { class: 'kart il-suzgec', 'aria-label': 'Süzgeçler' },

@@ -372,8 +372,39 @@
       delete y.id; return y;
     });
   }
+  /* Görünüm ayarları (gorunumPaylas: {ayar, z: {m, t: {alan: ms}}}): iki yan da dokunduysa alan alan EN SON seçilen kalır. Yalnız değere bakılırsa bu cihazda değiştirilip
+     geri alınan seçim tabana eşit görünür, öbür cihazdaki daha ESKİ seçim kazanırdı (internet yokken; 2 Ocak 2027). Bir yanın alan zamanı yoksa (eski sürüm yazmıştır) genel kural.
+     Alan zamanları da tek tek taşınır; yoksa üçüncü cihaz daha eski seçimle kazanabilir. Yalnız eşitlemede çalışır: dosyadan yüklemede bu cihazın, bağlanmada masanın görünümü kalır. */
+  function gorunumKural(b, l, r, ctx) {
+    function zt(x) { return duz(x) && duz(x.z) && duz(x.z.t) ? x.z.t : null; }
+    function var_(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+    function an(o, k) { return var_(o, k) && typeof o[k] === 'number' ? o[k] : null; }
+    var tl = zt(l), tr = zt(r), tb = zt(b) || {}, bb = duz(b) ? b : {}, out = {}, ks = {};
+    if (!tl || !tr || !duz(l.ayar) || !duz(r.ayar)) return undefined;
+    Object.keys(l).concat(Object.keys(r)).forEach(function (k) { ks[k] = 1; });
+    Object.keys(ks).forEach(function (k) { var v = m3(bb[k], l[k], r[k], 1, ctx, ['gorunumPaylas', k]); if (v !== undefined) out[k] = v; });
+    if (!duz(out.ayar) || !duz(out.z)) return undefined;
+    out = kopya(out);
+    if (!duz(out.z.t)) out.z.t = {};
+    ks = {}; Object.keys(tl).concat(Object.keys(tr)).forEach(function (k) { ks[k] = 1; });
+    Object.keys(ks).forEach(function (k) {
+      var a = an(tl, k), c = an(tr, k), t = an(tb, k), y;
+      if (a === null && c === null) return;
+      if (a === null || c === null || a === c || a === t || c === t) {      // en çok bir yan dokunmuş: değeri genel kural verir, zamanı DEĞERİN geldiği yandan gelir
+        var vl = var_(l.ayar, k) ? kanon(l.ayar[k]) : null, vr = var_(r.ayar, k) ? kanon(r.ayar[k]) : null, vo = var_(out.ayar, k) ? kanon(out.ayar[k]) : null;
+        y = vl === vr ? (a === null || c === null ? (a === null ? c : a) : a > c ? a : c) : vo === vl ? a : c;
+        if (y === null) delete out.z.t[k]; else out.z.t[k] = y;
+        return;
+      }
+      y = c > a ? r : l;
+      if (var_(y.ayar, k)) out.ayar[k] = kopya(y.ayar[k]); else delete out.ayar[k];
+      out.z.t[k] = c > a ? c : a;
+    });
+    return { v: out };
+  }
   function ozelKural(ad) {
     return function (yol, b, l, r, ctx) {
+      if (ad === 'gorunumPaylas' && yol.length === 1 && !ctx.dosya && !ctx.katil && duz(l) && duz(r)) return gorunumKural(b, l, r, ctx);
       if (ad === 'destek' && yol.length === 3 && yol[1] === 'hediye') return hediyeKural(yol[2], l, r);
       if (ad === 'videoKonum' && yol.length === 2) {
         var a = konumSayi(l), c = konumSayi(r);
@@ -462,7 +493,7 @@
      → {veri, mezar, z, celiski[], izinli, kayip[]} */
   function birlestir(gi) {
     var K = koleksiyonlar(), simdi = gi.simdi || new Date().toISOString();
-    var ctx = { katil: !!gi.katil, geri: !!gi.geri && !gi.katil, geriZ: gi.geriZ || null, yMezar: null, zY: gi.zY || {}, zU: gi.zU || {}, izinli: {}, celiski: [], simdi: simdi, ad: null, ozel: null, coz: null };
+    var ctx = { katil: !!gi.katil, geri: !!gi.geri && !gi.katil, geriZ: gi.geriZ || null, dosya: !!gi.dosya, yMezar: null, zY: gi.zY || {}, zU: gi.zU || {}, izinli: {}, celiski: [], simdi: simdi, ad: null, ozel: null, coz: null };
     var veri = {}, mezar = {}, z = {}, taban = gi.taban || null;
     K.hepsi.forEach(function (ad) {
       ctx.ad = ad;
@@ -982,7 +1013,10 @@
     if (!(bellek && (bellek.kopuk || bellek.duraklat))) yay(durumBilgi.kod === 'kapali' ? 'kapali' : 'bekliyor');   // duraklatılmış ya da bağı kopmuş cihaz "sırada bekliyor" demez (Bugün'deki kayıt satırı)
     if (g.document) planla(1500);                   // değişiklik 1,5 sn'de gider (13.12: "eşitleye basmayalım"; art arda yazımlar tek gönderimde toplanır)
   }
-  /* Sayfa gizlenirken/kapanırken: bekleyen değişiklik varsa sürüm kontrollü hızlı yazma (keepalive). Sığmazsa bir sonraki açılışa kalır. */
+  /* Sayfa gizlenirken/kapanırken: bekleyen değişiklik varsa sürüm kontrollü hızlı yazma (keepalive). Tarayıcı keepalive isteğinde en çok 64 KB taşır; kaydı büyük masada (1.1)
+     aynı yazma sıradan istekle bir kez denenir: başka uygulamaya geçen telefonda sayfa birkaç saniye daha çalışır, değişiklik gider. Sayfa gerçekten kapandıysa istek yarım
+     kalır, sunucu yarım isteği almaz ve değişiklik bir sonraki açılışta gider. */
+  var buyukGiden = '';
   function hizliYaz() {
     if (!kayitlarOkundu() || !bagDuruyor()) return;
     if (!bellek || bellek.kopuk || bellek.duraklat || calisiyor || !durumBilgi.acik || !bellek.tabanOzet) return;
@@ -993,8 +1027,10 @@
       turet(b.sir).then(function (K) {
         var d = { kaldi: b.kaldi, cid: b.cid, pcag: b.pcag };
         return sifrele(paketYap(yerel, b.mezar, b.z, d), K.anahtar).then(function (b64) {
-          if (b64.length > HIZLI_B64) return;
-          return istek('/v1/kasa/yaz', { k: K.k, t: K.t, v: b.v, veri: b64, c: b.cag || undefined }, { keepalive: true });
+          var buyuk = b64.length > HIZLI_B64, iz = b.v + ':' + veriOzet(yerel);
+          if (buyuk && (b64.length > MAX_B64 || iz === buyukGiden)) return;      // visibilitychange ile pagehide art arda gelir: büyük kayıt iki kez gönderilmez
+          if (buyuk) buyukGiden = iz;
+          return istek('/v1/kasa/yaz', { k: K.k, t: K.t, v: b.v, veri: b64, c: b.cag || undefined }, buyuk ? undefined : { keepalive: true });
         });
       }).catch(function () { /* yok say: bir sonraki açılış yeniden dener */ });
     } catch (e) { /* yok say */ }
@@ -1054,15 +1090,29 @@
      yanlış "yeni cihaz bağlandı" kartı çıkarmasın. Dönen işlev, bağlantı kurulamazsa eski listeyi geri koyar. */
   function cihazYeniBag() { return CM.cihazlar && CM.cihazlar.yeniBag ? CM.cihazlar.yeniBag() : function () { }; }
 
-  /* 18 yaş bilgisi (profil kaydından) → 'evet' | 'hayir' | 'belirsiz' (yaş da sınav da yazılmamış). */
+  /* 18 yaş bilgisi (profil kaydından) → 'evet' | 'hayir' | 'belirsiz' (yaş yazılmamış; sınav da yazılmamış ya da yetişkin sınavı: kutu çıkmaz, tek satır yazar). */
+  var YETISKIN_SINAV = /^(kpss|ags|ales|dgs|yds)/;
+  /* "Küçüğüm"den çıkalı 30 gün olmadıysa beklemenin son günü. "Belirtmek istemiyorum"a geçmek de çıkmaktır: yetişkin sınavına hazırlanan için bekleme orada da sürer (2 Ocak 2027; önceden kutu hiç çıkmıyordu). */
+  function bekleyen(p) {
+    p = duz(p) ? p : {};
+    var q = p.on8Alti === false ? p : p.on8Alti !== true && YETISKIN_SINAV.test(String(p.program || '')) ? Object.assign({}, p, { on8Alti: false }) : null;
+    return q && CM.yasBekler ? CM.yasBekler(q) : null;
+  }
   function veliGerek(p) {
     p = duz(p) ? p : {};
     if (p.on8Alti === false) return CM.kucukMu && CM.kucukMu(p) ? 'evet' : 'hayir';      // LGS ve "küçüğüm"den yeni dönen: ortak yaş kuralı (veri.js)
     if (p.on8Alti === true) return 'evet';
     var program = String(p.program || '');
     if (!program) return 'belirsiz';
-    return /^(kpss|ags|ales|dgs|yds)/.test(program) ? 'hayir' : 'evet';
+    return YETISKIN_SINAV.test(program) ? (bekleyen(p) ? 'evet' : 'belirsiz') : 'evet';
   }
+  /* "Küçüğüm"den yeni dönen: veli kutusu iki seçenekli olur, altında hangi güne kadar sorulacağı yazar (1.1). profiller: 'evet' diyenlerin hepsi böyleyse en geç gün, biri bile küçükse null. */
+  function yeniDonen(profiller) {
+    var L = profiller.filter(function (p) { return veliGerek(p) === 'evet'; }).map(bekleyen);
+    return L.length && L.every(Boolean) ? L.sort().pop() : null;
+  }
+  function kutuSoz(gun) { return (gun ? '18 yaşından büyüğüm ya da velim' : 'Velim') + ' cihazlarımı bağladığımı biliyor.'; }
+  function yasNot(gun) { return gun ? CM.ui.el('p', { class: 'ikincil' }, 'Yaş bilgini yeni değiştirdin; bu soruyu ' + CM.ui.tarih.trTarih(gun, { yil: true }) + ' gününe kadar soracağız.') : null; }
   /* Katılma ekranındaki veli satırı: iki profilin SIKI olanı geçerlidir. Yalnız pakete bakılsaydı, başkasının koduna katılan çocuğun ekranında
      satırın çıkıp çıkmayacağına kodun sahibi karar verirdi (22.12). Bu cihaz boşsa (yeni telefon) yalnız paket belirler: masasını getiren yetişkin takılmaz. */
   function katilVeli(paketProfil) {
@@ -1114,7 +1164,7 @@
     var ad = String(x.paket.profilAdi || pr.takmaAd || '').replace(/\s+/g, ' ').trim();
     sonOniz = { sir: hexYaz(kodCoz(kodMetin).sir), z: Date.now(), v: x.v };
     return {
-      durum: 'tamam', ad: ad.length > 40 ? ad.slice(0, 39) + '…' : ad, veliGerek: katilVeli(pr),
+      durum: 'tamam', ad: ad.length > 40 ? ad.slice(0, 39) + '…' : ad, veliGerek: katilVeli(pr), yasGun: yeniDonen([CM.veri.al('profil', {}), pr]),
       cihazlar: Object.keys(cz).filter(function (k) { return duz(cz[k]) && cz[k].son !== 0; }).map(function (k) { return { tur: String(cz[k].tur || '') }; })
     };
   };
@@ -1154,8 +1204,9 @@
   function uyu(ms) { return new Promise(function (c) { setTimeout(c, ms); }); }
 
   /* ALAN (yeni) cihaz: geçici kod üretir, geçici kasayı aralıklarla okur. Paket gelince kasayı siler ve gerçek sırla katılır.
-     sec: {bildir(kod), veli: bekleyen cihazda "Velim biliyor" işaretlendiyse true} ; kod: 'bekleniyor' | 'ag' | 'geliyor'.  (aralik, sure yalnız denemeler için)
-     → {kod, bitis, bitti: Promise<{durum}>, iptal()} ; durum: E.katil sonuçları | 'sure' | 'iptal' | 'okunamadi' | 'zaten' | 'destek' | 'sunucu'
+     sec: {bildir(kod), veli: bekleyen cihazda "Velim biliyor" işaretlendiyse true, paket(bilgi)} ; kod: 'bekleniyor' | 'ag' | 'geliyor'.  (aralik, sure yalnız denemeler için)
+     paket (1.1): veren onay verdikten SONRA, bu cihaza hiçbir şey yazılmadan önce bir kez çağrılır ({kod, ad, kilit, veli}); Promise<{veli}|null>, null → vazgeçildi.
+     → {kod, bitis, bitti: Promise<{durum, ad, kilit}>, iptal()} ; durum: E.katil sonuçları | 'sure' | 'iptal' | 'okunamadi' | 'zaten' | 'destek' | 'sunucu'
      Geçici sır yalnız bu kapanımda (bellekte) durur; bittiğinde/iptalde bırakılır. Kod tek kullanımlıktır: ilk paketten sonra okuma durur. */
   E.eslesBekle = function (sec) {
     sec = sec || {};
@@ -1186,12 +1237,21 @@
         bitti = true; clearTimeout(zaman); sir = null; K = null;            // kod tükendi: bundan sonra bu kodla hiçbir şey okunmaz
         await kasaSil(k);
         if (!eslesPaketGecerli(p)) { cozumle({ durum: 'okunamadi' }); return; }
+        /* Veli ve öğretmen kayıtları ayrı kasadadır (esitlerol.js). sec.rol: 'ilk' (ilk ekran: rol gelen paketten anlaşılır) | 'veli' | 'ogretmen' (o sayfa) | yok (öğrenci masası).
+           Yanlış yerde okutulan kod hiçbir kaydı değiştirmez. */
+        if (p.rol || (sec.rol && sec.rol !== 'ilk')) {
+          if (!p.rol || !sec.rol || !CM.esitleRol || !CM.esitleRol.gelen) { cozumle({ durum: 'baska-rol', rol: p.rol || 'masa' }); return; }
+          bildir('geliyor'); cozumle(await CM.esitleRol.gelen(p)); return;
+        }
         bildir('geliyor');
         /* Katılma ekranı burada bilerek yok: onayı ve şifreyi veren cihaz az önce aldı (verAkisi); veli bilgisi bu pencereden önce alındı (getirDevam). */
-        var gercek = kodYap(hexBayt(p.sir)), s = await E.katil(gercek, onay);
+        var gercek = kodYap(hexBayt(p.sir)), s, pk = { kod: gercek, ad: typeof p.ad === 'string' ? p.ad.slice(0, 40) : '', kilit: duz(p.kilit) ? p.kilit : null, veli: p.veli === true }, ek = {};
+        if (typeof sec.paket === 'function') { ek = await sec.paket(pk); if (!ek) { cozumle({ durum: 'iptal' }); return; } }
+        if (pk.veli || ek.veli === true) onay = Object.assign({}, onay, { veli: true });
+        s = await E.katil(gercek, onay);
         if (s.durum === 'ag') { await uyu(Math.min(1500, aralik)); s = await E.katil(gercek, onay); }
         p = null; gercek = null;
-        cozumle(s); return;
+        cozumle(s.durum === 'tamam' ? { durum: 'tamam', ad: pk.ad, kilit: pk.kilit } : s); return;
       }
       else if (r.d === 200 && r.j) bildir('bekleniyor');
       else if (r.d === 403) { son({ durum: 'okunamadi' }, false); return; }   // bu kasa başka bir anahtarla yazılmış: bu kod kullanılamaz
@@ -1200,7 +1260,7 @@
       zaman = setTimeout(basla, bekle);
     }
     function basla() { bak().catch(function () { son({ durum: 'sunucu' }, true); }); }
-    durumOku().then(function (d) {
+    (sec.rol && sec.rol !== 'ilk' ? Promise.resolve(null) : durumOku()).then(function (d) {      // veli ve öğretmen sayfasında öğrenci masasının bağına bakılmaz
       if (bitti) return;
       if (d) { son({ durum: 'zaten' }, false); return; }
       return turetGecici(sir).then(function (k) { if (bitti) return; K = k; basla(); });
@@ -1228,7 +1288,11 @@
       r = await istek('/v1/kasa/surum', { k: K.k, t: K.t });
       if (r.d === 403 || (r.d === 200 && r.j && !r.j.yok)) return { durum: 'kullanilmis' };   // dolu kasa: kullanılmış geçici kod ya da gerçek bir kurtarma kodu
       if (r.d !== 200 || !r.j) return { durum: r.d === 429 ? 'ag' : 'sunucu' };
-      var b64 = await sifrele({ surum: PAKET_SURUM, tur: 'esles', sir: d.sir, z: Date.now(), veri: {} }, K.anahtar);
+      /* Ad ve şifre özeti (1.1): yeni cihaz profilini aynı ad ve aynı 4 haneli şifreyle kurar. Eski sürüm bu alanları okumaz. Paket, geçici koddan türeyen anahtarla kilitlidir. */
+      var V = CM.veri, kim = V.kisi && V.kisi.kilitVer ? V.kisi.kilitVer() : null, pk = { surum: PAKET_SURUM, tur: 'esles', sir: d.sir, z: Date.now(), veri: {} };
+      if (kim) { pk.ad = kim.ad; pk.kilit = kim.kilit; }
+      if (sec && sec.veli === true) pk.veli = true;
+      var b64 = await sifrele(pk, K.anahtar);
       if (CH && CH.iz) iz = CH.iz('ver');
       y = await istek('/v1/kasa/yaz', { k: K.k, t: K.t, v: 0, veri: b64 });
     } catch (e) { if (!iz) return { durum: 'ag' }; CH.izBitir(iz, 'belki'); return { durum: 'ag', belki: true }; }
@@ -1530,7 +1594,7 @@
   /* ---------- cihaz bağlama pencereleri (22.12) ----------
      Yeni cihaz  : eslesPencere (geçici kod + karekod gösterir) · kodGir (kâğıttaki kurtarma kodu) → katilAkisi
      Bağlı cihaz : yeniCihazPencere ("Kamerayla okut" ya da "Kodu elle yaz") → verAkisi · kodGoster (kurtarma kodu, yalnız yazı) */
-  var YAS_SATIR = '18 yaşından küçüksen velinin bildiğinden emin ol.';            // yaşı da sınavı da yazılmamış profil: kutu yerine tek satır
+  var YAS_SATIR = '18 yaşından küçüksen velinin bildiğinden emin ol.';            // yaşı yazılmamış profil (sınavı da yazılmamış ya da yetişkin sınavı): kutu yerine tek satır
   var KOD_HATA = { toplam: 'Kod hatalı görünüyor. Harfleri tek tek denetle.', bicim: 'Kod eksik ya da yanlış. 28 karakter olmalı.',
     acma: '12 haneli kod şifre açma kodudur; burada 28 karakterli kurtarma kodu gerekir.' };      // yalnız tam 12 hane yazılınca (iki kâğıt karışmış)
   /* Kod, okuması ve kâğıda yazması kolay olsun diye dörtlü gruplar bölünmeden sarılır. */
@@ -1541,7 +1605,7 @@
   }
   /* 28 karakterlik kod alanı: iki satır, dar ekranda da kodun tamamı görünür. bitince(): Enter */
   function kodAlani(bitince) {
-    var t = CM.ui.el('textarea', { class: 'girdi es-girdi', rows: 2, maxlength: 60, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'ABCD-EFGH-…' });
+    var t = CM.ui.el('textarea', { class: 'girdi es-girdi', 'data-yer-yok': '', rows: 2, maxlength: 60, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'ABCD-EFGH-…' });
     t.addEventListener('input', function () { var y = kodBicimle(t.value); if (t.value !== y) t.value = y; });
     t.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (bitince) bitince(); } });
     return t;
@@ -1590,13 +1654,13 @@
     var say = oz.cihazlar.length, tur = turler(oz.cihazlar);
     var masa = [oz.ad ? '“' + oz.ad + '”' : '', say ? say + ' cihaz' + (tur ? ' (' + tur + ')' : '') : ''].filter(Boolean).join(' · ');
     var k1 = onayKutu('esKatOnay', 'Bu kod benim kendi cihazımın ekranında ya da kendi kâğıdımda yazıyor.', hata);
-    var k2 = oz.veliGerek === 'evet' && !veliTamam ? onayKutu('esKatVeli', 'Velim cihazlarımı bağladığımı biliyor.', hata) : null;
+    var k2 = oz.veliGerek === 'evet' && !veliTamam ? onayKutu('esKatVeli', kutuSoz(oz.yasGun), hata) : null;
     var p = ui.pencere({
       baslik: 'Bu kod senin kendi cihazından mı?',
       icerik: [el('p', el('b', 'Bağlanırsan iki cihazdaki kayıtlar birleşir.'), ' Kodun sahibi bütün kayıtlarını görür ve değiştirebilir: mektupların, notların ve fotoğrafların da.'),
         masa ? el('p', 'Bağlanacağın masa: ', el('b', { class: 'es-masa' }, masa)) : null,
         oz.ad ? el('p', { class: 'ikincil' }, 'Bu adı kodun sahibi yazdı. Kendi masanın adı değilse vazgeç.') : null,   // yabancı, masasına “8-B Sınıfı” adını koyabilir
-        k1.satir, k2 ? k2.satir : null,
+        k1.satir, k2 ? k2.satir : null, k2 ? yasNot(oz.yasGun) : null,
         oz.veliGerek === 'belirsiz' ? el('p', { class: 'ikincil' }, YAS_SATIR) : null,
         hata,
         ui.bilgi('Kodu sana başkası gönderdiyse vazgeç. Öğretmenin ya da kursun sana böyle bir kod vermez.', 'uyari')],
@@ -1640,7 +1704,7 @@
 
   /* Kurtarma kodunu elle yazma. Çağıran önce katilSifre() almış olmalı. veliTamam: veli kutusu az önce işaretlendi. → Promise<bool>
      Kamera burada yalnız, henüz güncellenmemiş bir cihazın gösterdiği eski karekod (#bagla=) için durur; bu sürüm öyle bir karekod üretmez. */
-  function kodGir(veliTamam) {
+  function kodGir(veliTamam, ilk) {
     var ui = CM.ui, el = ui.el, hata = el('p', { class: 'kk-hata', role: 'alert' }), p = null;
     function gonder() { var b = p && p.alt.lastChild; if (b) b.click(); }
     var girdi = kodAlani(gonder);
@@ -1657,7 +1721,16 @@
         return { kod: girdi.value };
       } }]
     });
-    return p.bitti.then(function (v) { kam.kapat(); return v && v.kod ? katilAkisi(v.kod, { sifreTamam: true, veliTamam: veliTamam === true }) : false; });
+    return p.bitti.then(function (v) {
+      kam.kapat(); if (!(v && v.kod)) return false;
+      function masaninki() { return katilAkisi(v.kod, { sifreTamam: true, veliTamam: veliTamam === true }); }
+      if (!ilk || !CM.esitleRol || !CM.esitleRol.kodlaKatil) return masaninki();
+      /* İlk ekran: kod bir öğrenci masasının değilse veli ya da öğretmen masasının olabilir; rol sorulmaz, koddan bulunur. */
+      return E.katilOnizle(v.kod).then(function (oz) {
+        if (oz.durum !== 'yok') return masaninki();
+        return CM.esitleRol.kodlaKatil(v.kod).then(function (s) { if (s.durum === 'tamam') { ilk.geldi(s); return true; } return masaninki(); }, masaninki);
+      });
+    });
   }
 
   /* Karekod okuyucu: tarayıcının kendi okuyucusu (Android Chrome) varsa o; yoksa (iPhone Safari, Windows Chrome, Firefox)
@@ -1668,7 +1741,7 @@
     if (jsqrSoz) return jsqrSoz;
     jsqrSoz = new Promise(function (coz, red) {
       var s = g.document.createElement('script');
-      s.src = 'js/disari/jsQR.js'; s.async = true;
+      s.src = (CM.KOK || '') + 'js/disari/jsQR.js'; s.async = true;
       s.onload = function () { if (typeof g.jsQR === 'function') coz(g.jsQR); else { jsqrSoz = null; red(new Error('jsqr')); } };
       s.onerror = function () { jsqrSoz = null; red(new Error('jsqr')); };
       g.document.head.appendChild(s);
@@ -1708,7 +1781,7 @@
       if (akis) { birak(akis); akis = null; }
       video.hidden = true; yazi.textContent = 'Kamerayla okut';
     }
-    function olmadi(metin) { kapat(); sec.hata.textContent = metin + (sec.coz ? '' : ' Kodu elle yaz.'); if (sec.olmadi) sec.olmadi(); }
+    function olmadi(metin) { kapat(); sec.hata.textContent = metin + (sec.coz ? '' : sec.siz ? ' Kodu elle yazın.' : ' Kodu elle yaz.'); if (sec.olmadi) sec.olmadi(); }
     var dugme = ui.dugme(yazi, { tur: sec.tur || 'ikinci', tikla: function () {
       if (akis) { kapat(); return; }
       sec.hata.textContent = '';
@@ -1734,7 +1807,7 @@
               }
               var m = sec.desen.exec(b), kod = m ? m[1] : (!kodCoz(b).hata ? b : null);
               if (!kod) { sec.hata.textContent = sec.yabanci ? sec.yabanci(b) : 'Bu karekodda kod yok.'; return; }
-              if (kodCoz(kod).hata) { sec.hata.textContent = 'Karekod tam okunamadı. Biraz yaklaştır.'; return; }
+              if (kodCoz(kod).hata) { sec.hata.textContent = 'Karekod tam okunamadı. Biraz ' + (sec.siz ? 'yaklaştırın.' : 'yaklaştır.'); return; }
               sec.hata.textContent = ''; kapat(); sec.bulundu(kod);
             }, function () { mesgul = false; });
           }, 300);
@@ -1750,13 +1823,22 @@
 
   /* ALAN (yeni) cihazın ilk penceresi: geçici kod + karekod, geri sayım; öbür cihaz verince kendiliğinden kapanır. Çağıran önce katilSifre() almış olmalı.
      Pencere kapanınca ya da 5 dakika dolunca geçici kod iptal olur. Yalnız getirDevam'dan açılır: 18 yaşından küçükte veli bilgisi önce alınır. → Promise<bool> */
-  function eslesPencere(veliTamam) {
-    var ui = CM.ui, el = ui.el, yasSatiri = veliGerek(CM.veri.al('profil', {})) === 'belirsiz';
+  /* Öbür cihazda nereye basılacağının küçük resmi (1.1): iki adım, masadaki gerçek adlar ve simgelerle. Ekran okuyucu tek cümle duyar. */
+  function yolResmi() {
+    var ui = CM.ui, el = ui.el;
+    function satir(simge, ad, sinif) { return el('span', { class: 'es-tarif-satir' + (sinif ? ' ' + sinif : '') }, simge ? ui.simge(simge, { boyut: 18 }) : null, el('span', ad)); }
+    return el('div', { class: 'es-tarif', role: 'img', 'aria-label': 'Öbür cihazında Ayarlar’ı, sonra Cihazlarım’ı aç; “Yeni cihazını bağla”ya ve “Kamerayla okut”a bas.' },
+      el('div', { class: 'es-tarif-kutu', 'aria-hidden': 'true' }, el('b', { class: 'es-tarif-no' }, '1'), satir('ayar', 'Ayarlar'), satir('telefon', 'Cihazlarım', 'vurgulu'), el('span', { class: 'es-tarif-dugme' }, 'Yeni cihazını bağla')),
+      el('div', { class: 'es-tarif-kutu', 'aria-hidden': 'true' }, el('b', { class: 'es-tarif-no' }, '2'), el('span', { class: 'es-tarif-mercek' }, ui.simge('karekod', { boyut: 34 })), el('span', { class: 'es-tarif-dugme' }, 'Kamerayla okut')));
+  }
+  /* ilk (1.1): "Başka cihazımda var" — bu tarayıcıda hiç profil yokken, profil açtırmadan önce. Ad, sınav ve şifre sorulmaz: öbür cihazdan gelir (E.ilkGetir). */
+  function eslesPencere(veliTamam, ilk) {
+    var ui = CM.ui, el = ui.el, yasSatiri = !ilk && veliGerek(CM.veri.al('profil', {})) === 'belirsiz';
     return new Promise(function (coz2) {
       var BEKLE = 'Öbür cihazın bekleniyor…';
       var durumEl = el('p', { class: 'es-bekle', role: 'status', 'aria-live': 'polite' }, BEKLE), sayacEl = el('p', { class: 'ikincil es-sayac' }, '');
       var agYok = false, bittiMi = false, kapandi = false, saat = null;
-      var h = E.eslesBekle({ veli: veliTamam === true, bildir: function (k) {
+      var h = E.eslesBekle({ veli: veliTamam === true, rol: ilk ? 'ilk' : undefined, paket: ilk ? ilk.paket : undefined, bildir: function (k) {
         if (bittiMi) return;
         if (k === 'geliyor') { durumEl.textContent = 'Öbür cihazın onay verdi. Kayıtların getiriliyor…'; sayacEl.textContent = ''; clearInterval(saat); }
         else if (k === 'ag') { agYok = true; durumEl.textContent = 'İnternete ulaşılamıyor. Bağlantı gelince kendiliğinden sürer.'; }
@@ -1767,13 +1849,14 @@
       if (svg) qr.innerHTML = svg; else qr.hidden = true;
       var kodEl = kodYazi(h.kod || '', 'Geçici bağlama kodu');
       var kurtarma = el('div', { class: 'es-ayri' }, el('p', 'Öbür cihazın yanında değilse:'), esDugmeler(ui.dugme('Kurtarma kodum var', { tur: 'ikinci', tikla: function () { p.kapat({ kurtarma: true }); } })));
-      var p = ui.pencere({ baslik: 'Öbür cihazımdan bağla', icerik: el('div', { class: 'yigin' },
-        el('ol', { class: 'es-adim' },
-          el('li', 'Öbür cihazında Masadayım’ı aç: Ayarlar › Cihazlarım › “Yeni cihazını bağla”. İlk kez bağlıyorsan “Cihaz bağla”, sonra “Bu cihazda”.'),
-          el('li', 'Oradaki “Kamerayla okut” ile bu karekodu okut ya da kodu elle yaz.')),
-        qr, kodEl, durumEl, sayacEl,
+      var p = ui.pencere({ baslik: ilk ? 'Masanı öbür cihazından getir' : 'Öbür cihazımdan bağla', genis: true, icerik: el('div', { class: 'yigin' },
+        el('p', 'Öbür cihazında Masadayım’ı aç ve bu karekodu okut:'),
+        el('div', { class: 'es-getir' },
+          el('div', { class: 'yigin sik' }, yolResmi(), ui.neden('', '“Yeni cihazını bağla” yoksa “Cihaz bağla”ya, sonra “Bu cihazda”ya bas.' + (CM.ROL_ESITLE ? ' Veli ve öğretmen masasında Cihazlarım, “Ayarlar ve yedek”in içindedir.' : '') + ' Kamerası yoksa kodu elle yaz.', { ad: 'Bulamadın mı?' })),
+          el('div', { class: 'yigin sik' }, qr, kodEl, durumEl, sayacEl)),
         ui.bilgi('Yalnız kendi cihazınla okut. Başkası okutursa bütün kayıtlarını görür. Kod 5 dakika geçerlidir ve bir kez kullanılır.', 'uyari'),
         yasSatiri ? el('p', { class: 'ikincil' }, YAS_SATIR) : null,
+        ilk && CM.ROL_ESITLE === false ? el('p', { class: 'ikincil' }, 'Bu yol öğrenci masası içindir. Veli ve öğretmen kayıtları yedek dosyasıyla taşınır.') : null,
         kurtarma), eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: null }] });
       function kalanYaz() {
         var sn = Math.max(0, Math.round((h.bitis - Date.now()) / 1000));
@@ -1782,17 +1865,17 @@
       kalanYaz(); saat = setInterval(function () { if (!kodEl.isConnected) { clearInterval(saat); return; } kalanYaz(); }, 1000);
       h.bitti.then(function (s) {
         bittiMi = true; clearInterval(saat);
-        if (s.durum === 'tamam') { p.kapat({ durum: 'tamam' }); katildiBildir(); return; }   // pencere o arada kapatılmış olsa da bağlandığı söylenir
+        if (s.durum === 'tamam') { if (ilk) ilk.geldi(s); p.kapat({ durum: 'tamam' }); if (!ilk) katildiBildir(); return; }   // pencere o arada kapatılmış olsa da bağlandığı söylenir
         if (s.durum === 'iptal' || kapandi) return;
         qr.hidden = true; kodEl.hidden = true; sayacEl.textContent = '';
-        durumEl.textContent = s.durum === 'sure' ? 'Kodun süresi doldu.' : nedenMetni(s) + ' Kayıtların bu cihazda duruyor.';
+        durumEl.textContent = s.durum === 'sure' ? 'Kodun süresi doldu.' : nedenMetni(s) + (ilk ? ' Öbür cihazındaki kayıtların yerinde duruyor.' : ' Kayıtların bu cihazda duruyor.');
         if (p.alt.firstChild) p.alt.firstChild.textContent = 'Kapat';
         if (s.durum !== 'zaten' && s.durum !== 'destek') p.alt.appendChild(ui.dugme('Yeni kod göster', { tur: 'ana', tikla: function () { p.kapat({ yeniden: true }); } }));
       });
       p.bitti.then(function (v) {
         kapandi = true; clearInterval(saat); h.iptal();
-        if (v && v.yeniden) eslesPencere(veliTamam).then(coz2);
-        else if (v && v.kurtarma) kodGir(veliTamam).then(coz2);
+        if (v && v.yeniden) eslesPencere(veliTamam, ilk).then(coz2);
+        else if (v && v.kurtarma) kodGir(veliTamam, ilk).then(coz2);
         else coz2(!!(v && v.durum === 'tamam'));
       });
     });
@@ -1802,12 +1885,41 @@
      Kapıdan yeni açılmış boş masada yaş ve sınav henüz yazılmamıştır → kutu yerine YAS_SATIR (kimse takılmaz). → Promise<bool> */
   function getirDevam() {
     if (veliGerek(CM.veri.al('profil', {})) !== 'evet') return eslesPencere(false);
-    return veliPenceresi(true).then(function (v) { return v ? eslesPencere(true) : false; });
+    return veliPenceresi(true, yeniDonen([CM.veri.al('profil', {})])).then(function (v) { return v ? eslesPencere(true) : false; });
   }
   function masamiGetir() { return katilSifre().then(function (ok) { return ok ? getirDevam() : false; }); }
 
+  /* "BAŞKA CİHAZIMDA VAR" (1.1): ilk açılışta, rol ve profil sorulmadan önce (karsilama.js) ve "Masanı kur" penceresinden (kisi.js). Bu tarayıcıda profil yoktur.
+     Karekod → öbür cihaz okutur ve verir → 18 yaşından küçükse ve veren bunu söylemediyse veli kutusu → kayıtlar gelir → profil aynı ad ve aynı şifreyle kurulur → masa açılır.
+     Veren eski sürümse ad ve şifre özeti gelmez: kayıtlar yine gelir, masa açılırken yalnız ad ve şifre sorulur (kisi.js · zorunluKur).
+     Bu cihazda adı konmamış eski bir masa varsa çağıran önce "Bu masa benim" diye sorar; kayıtlar birleşir, hiçbiri silinmez. → Promise<bool>; true → sayfa masayla yeniden açılıyor */
+  E.ilkGetir = function () {
+    var V = CM.veri, geldi = null;
+    if (V.kisi.var()) return Promise.resolve(false);
+    return eslesPencere(false, {
+      paket: function (pk) {
+        if (pk.veli) return Promise.resolve({ veli: true });
+        return E.katilOnizle(pk.kod).then(function (oz) {
+          if (oz.durum !== 'tamam' || oz.veliGerek !== 'evet') return {};      // okunamadıysa E.katil aynı nedeni söyler
+          return veliPenceresi(true, oz.yasGun).then(function (v) { return v ? { veli: true } : null; });
+        });
+      },
+      geldi: function (s) { geldi = s; }
+    }).then(function (ok) {
+      if (!ok) return false;
+      if (geldi && (geldi.rol === 'veli' || geldi.rol === 'ogretmen')) {              // gelen masa bir velinin ya da öğretmenin: o sayfa açılır
+        try { g.sessionStorage.setItem('cm-rol-geldi', geldi.rol); } catch (e) { /* yok say */ }
+        return V.yazildiMi().then(function () { return CM.rol.sec(geldi.rol, { sessiz: true, degistir: true }); }).then(function () { return true; });
+      }
+      var r = geldi && geldi.kilit ? V.kisi.kilitAl(geldi.ad, geldi.kilit) : null;
+      if (CM.rol && CM.rol.yaz) CM.rol.yaz('masa');
+      try { g.sessionStorage.setItem('cm-masa-geldi', r && r.tamam ? 'sifre' : 'ad'); g.sessionStorage.setItem('cm-tanitim-oturum', '1'); g.localStorage.setItem('cm2_karsilama_cihaz', '1'); } catch (e) { /* yok say */ }      // tanıtım bu cihazda görüldü
+      return V.yazildiMi().then(function () { g.location.replace((CM.KOK || './') + '?masa'); return true; });      // yazmalar bitmeden sayfa değişmez
+    });
+  };
+
   /* BAĞLI cihazın penceresi: yeni cihazın ekranındaki geçici kodu kamerayla ya da elle alır. Gizli bir şey göstermez; şifre, vermeden önce sorulur. → Promise<bool> */
-  function yeniCihazPencere() {
+  function yeniCihazPencere(sifreTamam) {
     var ui = CM.ui, el = ui.el, hata = el('p', { class: 'kk-hata', role: 'alert' }), p = null;
     function devam() {
       var c = kodCoz(girdi.value);
@@ -1820,11 +1932,11 @@
     var elleSor = el('div', { class: 'yigin sik' }, el('p', 'Kameran yoksa ya da açılmıyorsa:'), esDugmeler(ui.dugme('Kodu elle yaz', { tur: 'ikinci', tikla: function () { kam.kapat(); hata.textContent = ''; elleAc(); } })));
     function elleAc() { elleSor.hidden = true; elle.hidden = false; try { girdi.focus(); } catch (e) { /* yok say */ } }
     var kam = kameraEk({ tur: 'ana', desen: /#ver=([A-Za-z0-9\-]+)/, hata: hata, olmadi: elleAc, bulundu: function (k) { p.kapat({ kod: k }); },
-      yabanci: function () { return 'Bu, yeni cihazının karekodu değil. Yeni cihazında “Başka cihazımdaki masamı getir”i aç, oradaki karekodu okut.'; } });
+      yabanci: function () { return 'Bu, yeni cihazının karekodu değil. Yeni cihazında “Başka cihazımda var”a bas, oradaki karekodu okut.'; } });
     kam.dugme.setAttribute('data-ilk-odak', '');
     p = ui.pencere({ baslik: 'Yeni cihazını bağla', icerik: el('div', { class: 'yigin' },
       el('ol', { class: 'es-adim' },
-        el('li', 'Yeni cihazında Masadayım’ı aç: “Sınava hazırlanıyorum”, sonra “Başka cihazımdaki masamı getir”.', el('small', 'Orada masan zaten kuruluysa: Ayarlar › Cihazlarım › “Cihaz bağla”. “Eski bağı kaldır” yazıyorsa önce ona bas.')),
+        el('li', 'Yeni cihazında Masadayım’ı aç ve “Başka cihazımda var”a bas.', el('small', 'Görünmüyorsa “Sınava hazırlanıyorum”a, sonra “Başka cihazımdaki masamı getir”e bas.'), el('small', 'Orada masan zaten kuruluysa: Ayarlar › Cihazlarım › “Cihaz bağla”. “Eski bağı kaldır” yazıyorsa önce ona bas.')),
         el('li', 'Ekrana gelen karekodu ', el('b', 'bu penceredeki “Kamerayla okut” ile'), ' okut. Telefonun kendi Kamera uygulamasını kullanma. Kod 5 dakika geçerlidir.')),
       esDugmeler(kam.dugme), kam.video, hata, elleSor, elle,
       el('div', { class: 'es-ayri' }, el('p', 'Kurtarma kodun ayrı durur:'), esDugmeler(ui.dugme('Kurtarma kodunu göster', { tur: 'ikinci', simge: 'kilit', tikla: function () { p.kapat({ kurtarma: true }); } })),
@@ -1832,23 +1944,24 @@
       eylemler: [{ ad: 'Kapat', tur: 'ikinci', deger: null }] });
     return p.bitti.then(function (v) {
       kam.kapat();
-      if (v && v.kod) return verAkisi(v.kod);
+      if (v && v.kod) return verAkisi(v.kod, sifreTamam === true);
       if (v && v.kurtarma) return kurtarmaGoster().then(function () { return false; });
       return false;
     });
   }
 
   /* VEREN cihaz akışı: YALNIZ yeniCihazPencere'de okunan ya da yazılan kod → "aynı kod mu" + "kendi cihazın mı" + veli kutusu → profil şifresi → E.eslesVer. → Promise<bool>
+     sifreTamam: şifre bu akışta az önce yazıldı (ilk bağlama); ikinci kez sorulmaz.
      Veli kutusu (23.12): 18 yaşından küçükte katilma ekranındakinin aynısı; yaşı yazılmamış olanda büyük olan da dürüstçe işaretleyebilsin diye iki seçenekli. Kutu kilit değildir. */
-  function verAkisi(kod) {
+  function verAkisi(kod, sifreTamam) {
     var ui = CM.ui, el = ui.el, hata = el('p', { class: 'kk-hata', role: 'alert' });
     var k = onayKutu('esVerOnay', 'Bu kod şu an kendi cihazımın ekranında yazıyor.', hata);
-    var prof = CM.veri.al('profil', {}), gerek = veliGerek(prof);
-    var k2 = gerek === 'evet' ? onayKutu('esVerVeli', 'Velim cihazlarımı bağladığımı biliyor.', hata)
+    var prof = CM.veri.al('profil', {}), gerek = veliGerek(prof), yasGun = yeniDonen([prof]);
+    var k2 = gerek === 'evet' ? onayKutu('esVerVeli', kutuSoz(yasGun), hata)
       : gerek === 'belirsiz' || !CM.kucukMu || CM.kucukMu(prof) ? onayKutu('esVerVeli', '18 yaşından büyüğüm ya da velim cihazlarımı bağladığımı biliyor.', hata) : null;
     var p = ui.pencere({
       baslik: 'Masanı yeni cihazına ver',
-      icerik: [el('p', 'Bu kod, yeni cihazının ekranındaki kodla aynı mı?'), kodYazi(kodBicimle(kod), 'Yeni cihazın kodu'), k.satir, k2 ? k2.satir : null, hata,
+      icerik: [el('p', 'Bu kod, yeni cihazının ekranındaki kodla aynı mı?'), kodYazi(kodBicimle(kod), 'Yeni cihazın kodu'), k.satir, k2 ? k2.satir : null, k2 ? yasNot(yasGun) : null, hata,
         ui.bilgi('Masanı yalnız kendi cihazına ver. Kodu ya da bağlantıyı sana başkası gönderdiyse vazgeç; o kişi bütün kayıtlarını görür.', 'uyari')],
       eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: null }, { ad: 'Evet, ver', tur: 'ana', tikla: function () {
         var eksik = !k.kutu.checked ? k : (k2 && !k2.kutu.checked ? k2 : null);
@@ -1862,7 +1975,7 @@
     var gitmis = false;                                                     // ilk denemenin yanıtı gelmediyse sonraki denemede de "gönderilmedi" denmez
     function ver() {
       ui.bildir('Veriliyor…', { sure: 2000 });
-      return E.eslesVer(kod).then(function (s) {
+      return E.eslesVer(kod, { veli: !!k2 && gerek === 'evet' }).then(function (s) {
         if (s.belki) gitmis = true;
         if (s.durum === 'tamam') { ui.bildir('Verildi. Yeni cihazın birkaç saniye içinde açılır.'); return true; }
         return ui.pencere({ baslik: 'Verilemedi', icerik: [el('p', nedenMetni(s.durum === 'kod' ? { durum: 'kullanilmis' } : s)), el('p', { class: 'ikincil' }, gitmis ? 'Masan verilmiş olabilir; yeni cihazına bak. Kayıtların yerinde duruyor.' : 'Hiçbir şey gönderilmedi; kayıtların yerinde duruyor.')],
@@ -1872,6 +1985,7 @@
     }
     return p.bitti.then(function (v) {
       if (!v || !v.tamam) return false;
+      if (sifreTamam) return ver();
       return sifreSor('Yeni cihazına vermek için', 'Masan yeni cihazında da açılacak. Devam etmek için profil şifreni yaz.').then(function (ok) { return ok ? ver() : false; });
     });
   }
@@ -1881,12 +1995,14 @@
       ag: 'İnternete ulaşılamıyor. Bağlantı gelince yeniden dene.', cevrimdisi: 'İnternete ulaşılamıyor. Bağlantı gelince yeniden dene.',
       yogun: 'Kısa sürede çok fazla denendi. Bir dakika sonra yeniden dene.',
       kod: 'Kod okunamadı. Harfleri tek tek denetle.',
+      'baska-rol': 'Bu kod başka bir role ait: öğrenci, veli ve öğretmen masasının kayıtları ayrı durur. Hiçbir şey değiştirilmedi.',
       okunamadi: 'Kayıt okunamadı; hiçbir şey değiştirilmedi.', okunmadi: 'Kayıtların bu tarayıcıda şu an açılamadı. Sayfayı yenileyip yeniden dene.',
       'yeni-surum': 'Bu kayıt masanın daha yeni bir sürümüyle yazılmış. Masayı güncelleyip yeniden dene.',
+      'rol-bagli': 'Bu cihazda bir veli ya da öğretmen masası zaten bağlı. İlk ekranda “Veliyim” ya da “Öğretmenim” düğmesine bas; kayıtların orada duruyor.',
       zaten: 'Bu cihaz zaten bağlı. Başka bir masaya bağlamak için önce Ayarlar › Cihazlarım › Daha fazlası › “Bağlantıyı kapat”.',
       guvenlik: 'Birleştirme güvenlik için durduruldu; kayıtların bu cihazda aynen duruyor.',
       buyuk: 'Kayıtlar eşitlemek için çok büyük.', destek: 'Bu tarayıcı eşitlemeyi desteklemiyor.',
-      kullanilmis: 'Bu kod kullanılmış ya da geçerli değil. Yeni cihazında “Başka cihazımdaki masamı getir”i yeniden aç; yeni kod çıkar.',
+      kullanilmis: 'Bu kod kullanılmış ya da geçerli değil. Yeni cihazında “Yeni kod göster”e ya da “Başka cihazımda var”a yeniden bas; yeni kod çıkar.',
       kapali: 'Bu cihaz bağlı değil. Masan hangi cihazdaysa onunla ver.', sure: 'Kodun süresi doldu.', duraklat: 'Eşitleme duraklatıldı. Önce Ayarlar › Cihazlarım › “Sürdür”.',
       dolu: 'Bu masada 6 cihaz bağlı; daha fazlası bağlanmaz. Bağlı cihazında Ayarlar › Cihazlarım › Daha fazlası › “Kodu yenile”ye bas, sonra yalnız kullandıklarını yeniden bağla.',
       'eski-kod': 'Yenilediğin eski kod henüz kapatılamadı. İnternetin açıkken biraz sonra yeniden dene.',
@@ -1901,15 +2017,15 @@
   }
 
   /* getir: kayıtları öbür cihazdan getirme yolu ("buraya getir"); ne olacağı o yola göre söylenir. → Promise<bool> */
-  function veliPenceresi(getir) {
+  function veliPenceresi(getir, gun) {      // gun: yeniDonen (kutu iki seçenekli)
     var ui = CM.ui, el = ui.el;
     return new Promise(function (coz2) {
       var kutu = el('input', { type: 'checkbox', id: 'esVeli' });
       var p = ui.pencere({
-        baslik: getir ? 'Velinle birlikte bağla' : 'Velinle birlikte aç',
-        icerik: [getir ? null : el('p', 'Bu özelliği velinle birlikte aç.'),
+        baslik: gun ? 'Cihazlarını bağlamadan önce' : getir ? 'Velinle birlikte bağla' : 'Velinle birlikte aç',
+        icerik: [getir || gun ? null : el('p', 'Bu özelliği velinle birlikte aç.'),
           el('p', getir ? 'Bağlanınca buradaki kayıtların öbür cihazındakilerle birleşir ve kilitli olarak sunucumuza gider. Biz içini okuyamayız.' : 'Kayıtların kilitli olarak sunucumuza gider; kilidin anahtarı yalnız sende kalır.'),
-          el('label', { for: 'esVeli', class: 'es-onay' }, kutu, el('span', 'Velim cihazlarımı bağladığımı biliyor.'))],
+          el('label', { for: 'esVeli', class: 'es-onay' }, kutu, el('span', kutuSoz(gun))), yasNot(gun)],
         eylemler: [{ ad: 'Vazgeç', tur: 'ikinci', deger: false }, { ad: 'Devam', tur: 'ana', tikla: function () { if (!kutu.checked) { kutu.focus(); return false; } }, deger: true }]
       });
       var ana = p.alt.lastChild; ana.disabled = true;
@@ -1921,13 +2037,14 @@
     var ui = CM.ui, onay = { tarih: new Date().toISOString().slice(0, 10), veli: false };
     /* Yaşı da sınavı da yazılmamış masa (kurulumu atlayan yetişkin olabilir): katılma ekranındaki kural burada da geçerli, kutu yerine tek satır. */
     var gerek = veliGerek(CM.veri.al('profil', {}));
-    if (!(await sifreSor('Cihazlarını bağlamak için', 'Önce kurtarma kodunu göreceksin. Devam etmek için profil şifreni yaz.', gerek === 'belirsiz' ? YAS_SATIR : ''))) return false;
-    if (gerek === 'evet') { if (!(await veliPenceresi())) return false; onay.veli = true; }
+    if (!(await sifreSor('Cihazlarını bağlamak için', 'Şifreni yaz; sonra yeni cihazındaki karekodu okutursun.', gerek === 'belirsiz' ? YAS_SATIR : ''))) return false;
+    if (gerek === 'evet') { if (!(await veliPenceresi(false, yeniDonen([CM.veri.al('profil', {})])))) return false; onay.veli = true; }
     ui.bildir('Bağlanıyor…', { sure: 2500 });
     var s = await E.ac(onay);
     if (s.durum !== 'tamam') { ui.pencere({ baslik: 'Bağlanamadı', icerik: [CM.ui.el('p', nedenMetni(s)), CM.ui.el('p', { class: 'ikincil' }, 'Kayıtların bu cihazda duruyor.')], eylemler: [{ ad: 'Tamam', tur: 'ana' }] }); return false; }
-    await kodGoster(s.kod, { ilk: true }).bitti;                             // önce kâğıda yazılsın; sonra yeni cihazın bağlanır
-    await yeniCihazPencere();
+    /* Önce yeni cihaz (1.1): karekodu 5 dakika yaşar; 28 karakter kâğıda yazılırken süresi doluyordu. Kurtarma kodu en sonda gösterilir; yeni cihaz bağlanmasa da gösterilir, çünkü bağ açıldı. */
+    await yeniCihazPencere(true);
+    await kodGoster(s.kod, { ilk: true }).bitti;
     return true;
   }
 
@@ -2116,7 +2233,9 @@
      açıyordu: yabancı biri kendi kodunu bağlantı ya da karekod olarak yollayıp bir kutuyla bütün masayı alabilirdi. Şimdi adresteki kod OKUNMAZ, SAKLANMAZ, hiçbir alana yazılmaz;
      yalnız türü bilinir ve ne yapılacağını söyleyen tek pencere çıkar (düğmesi yalnız kapatır). Bağlama yalnız masanın içinden başlar: Ayarlar › Cihazlarım, kapıdaki "masamı getir". */
   var gelenBag = null, acilisBitti = false;                      // gelenBag: 'ver' | 'bagla' | null
+  var ROL_SAYFA = /\/(veli|ogretmen)(\/|$)/.test((g.location && g.location.pathname) || '');
   function adresOku() {
+    if (ROL_SAYFA) return false;
     var h = g.location && typeof g.location.hash === 'string' ? g.location.hash : '', m = /^#(bagla|ver)=/.exec(h);
     if (!m) return false;
     gelenBag = m[1];
@@ -2136,7 +2255,7 @@
     ver: { var: 'Kendi yeni cihazını bağlıyorsan Ayarlar › Cihazlarım › “Yeni cihazını bağla”yı aç ve oradaki “Kamerayla okut”a bas.',
       yok: 'Masan ana ekrandaki Masadayım’daysa onu aç ve Ayarlar › Cihazlarım › “Yeni cihazını bağla”dan “Kamerayla okut”a bas.' },
     bagla: { var: 'Bu cihaz zaten bağlı; bir şey yapman gerekmez.', bagsiz: 'Öbür cihazındaki masanı buraya getirmek için Ayarlar › Cihazlarım › “Cihaz bağla”ya bas.',
-      yok: 'Öbür cihazındaki masanı buraya getirmek için “Sınava hazırlanıyorum”a, sonra “Başka cihazımdaki masamı getir”e bas.' }
+      yok: 'Öbür cihazındaki masanı buraya getirmek için ana sayfadaki “Başka cihazımda var”a bas.' }
   };
   E.gelenAnlat = function (masa) {
     var t = GELEN_SOZ[gelenBag] ? gelenBag : 'ver', s = GELEN_SOZ[t];
@@ -2172,12 +2291,19 @@
   /* Masa açıkken aynı sekmede açılan bağlantı da aynı açıklamayı görür. */
   if (g.addEventListener) g.addEventListener('hashchange', function () { if (adresOku() && acilisBitti && E.destek) gelenGoster().then(null, function () { /* yok say */ }); });
   E.kodYap = kodYap; E.kodCoz = kodCoz; E.kodBicimle = kodBicimle;
+  /* Veli ve öğretmen eşitlemesinin (esitlerol.js) ortak araçları: kod biçimi, şifreleme, ağ kapısı, kamera. Öğrenci masasının sırrı, durumu ve kayıtları burada YOKTUR. */
+  E.cekirdek = { kodYap: kodYap, kodCoz: kodCoz, kodBicimle: kodBicimle, hexYaz: hexYaz, hexBayt: hexBayt, sifrele: sifrele, coz: coz, istek: istek, turetGecici: turetGecici,
+    kodYazi: kodYazi, kodAlani: kodAlani, kameraEk: kameraEk, eslesBekle: E.eslesBekle, destek: E.destek };
+  CM.esitleCekirdek = E.cekirdek;
+  /* Rol sayfasında CM.esitle bırakılmaz: orada öğrenci masasının eşitlemesine bakan ortak dosyalar (veri, otoguncel, ayarpaylas) eskisi gibi davranır. */
+  if (ROL_SAYFA) CM.esitle = undefined;
   /* Denemeler için iç işlevler (uygulama kodu kullanmaz) */
   E._saf = { kodYap: kodYap, kodCoz: kodCoz, kodBicimle: kodBicimle, turet: turet, sifrele: sifrele, coz: coz, birlestir: birlestir, kanonVeri: kanonVeri, veriOzet: veriOzet, kanon: kanon, kayipBul: kayipBul, mezarTemizle: mezarTemizle, hexYaz: hexYaz, tur: tur };
   E._sifirla = function () { dbSoz = null; calisiyor = false; bellek = null; baslatildi = false; turetOnbellek = { hex: null, soz: null }; izinZaman = 0; hataSay = 0; durumBilgi = { acik: false, kod: 'kapali', son: 0, sorun: null }; };
   E._kaldiKaydet = kaldiKaydet; E._baslat = baslat; E._acilisKoprusu = acilisKoprusu; E._eslesKullanilan = function () { return eslesKullanilan; }; E._durumBilgi = function () { return durumBilgi; };
 
-  if (g.CM && CM.olay && CM.olay.dinle) {
+  /* Veli ve öğretmen sayfasında yalnız ortak araçlar kullanılır: öğrenci masasının eşitlemesi orada HİÇ başlamaz. */
+  if (!ROL_SAYFA && g.CM && CM.olay && CM.olay.dinle) {
     CM.olay.dinle('acilis-bitti', function () { baslat().then(acilisKoprusu); });
   }
 })();

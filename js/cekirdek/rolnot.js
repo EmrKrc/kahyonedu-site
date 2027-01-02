@@ -195,7 +195,7 @@
           ui.dosyaIndir('defterim-' + bugun + '.txt', m.replace(/\n/g, '\r\n'), 'text/plain'); ui.bildir('Defteriniz metin dosyası olarak indi.');
         } })) : null);
       var ayAd = T.AY[+ay.slice(5, 7) - 1] + ' ayında yazdıklarınız', liste = A.length ? O.kart(ayAd, '', ui.baslik('not', ayAd), el('ul', { class: 'kn-kayitlar' }, A.map(function (x) { return satirOge(x, true); }))) : null;
-      kok.appendChild(O.ikiSutun([yaz, gecmisteBugun(k), liste], [ayKart, O.gizliNot(DURUR)]));
+      kok.appendChild(O.ikiSutun([yaz, gecmisteBugun(k), liste], [ayKart], O.gizliNot(DURUR)));
     }
     function satirKarti() {
       return Z.bagla('kn-bugun', function (kok) {
@@ -295,11 +295,11 @@
         }))));
       });
       if (R.length) sk.appendChild(ui.akordeon('Sorulmuş olanlar', el('ul', { class: 'kn-soru-liste' }, R.slice(0, 30).map(function (n) { return el('li', el('button', { type: 'button', class: 'kn-soru-ad', 'aria-label': 'Aç: ' + notAd(n), onclick: function () { notPencere(n); } }, el('b', notAd(n)), el('span', { class: 'ikincil' }, gunYaz(n.u))), ui.dugme('Geri koy', { tur: 'sade', etiket: 'Yeniden sorulacaklara koy: ' + notAd(n), tikla: function () { soruIsaret(n, 0); } })); }))));
-      sag.push(sk, O.gizliNot(DURUR));
+      sag.push(sk);
       if (hal.soruOnce) {      // Bugün'deki "Sorulacaklar"dan gelindiyse telefonda da önce sorular; bilgisayarda notlar yandaki sütuna geçer (boş sütun kalmaz)
-        sag = sol.splice(yeni ? 1 : 0).concat(O.gizliNot(DURUR)); sol.push(sk);
+        sag = sol.splice(yeni ? 1 : 0); sol.push(sk);
       }
-      kok.appendChild(O.ikiSutun(sol, sag));
+      kok.appendChild(O.ikiSutun(sol, sag, O.gizliNot(DURUR)));
     }
     function notParam(p) { hal.ara = ''; hal.cok = 24; hal.soruOnce = p === 'soru'; if ((p === 'yeni' || p === 'yeni-soru') && !taslak().not) taslakKoy('not', { tur: p === 'yeni-soru' ? 'soru' : 'not', baslik: '', metin: '', kime: null }); }
     function ekran(kap, param) { notParam(Array.isArray(param) ? param[0] : param); kap.appendChild(Z.bagla('kn-ekran', notlarCiz)); }
@@ -332,7 +332,14 @@
     }
     function benim() { return O.dizi(P.al('tarihler')).map(F.tarihTemiz).filter(Boolean).map(function (x) { return { id: x.id, t: x.t, ad: x.ad, tur: 'benim', uid: 'tarih-' + x.id }; }); }
     function tatiller() { try { return O.dizi(s.tatiller ? s.tatiller() : []).filter(function (x) { return O.nesne(x) && T.gecerli(x.t) && x.ad; }).map(function (x) { return { t: x.t, bitis: T.gecerli(x.bitis) && x.bitis > x.t ? x.bitis : null, ad: F.kirp(String(x.ad), S.baslik), tur: 'tatil' }; }); } catch (e) { return []; } }
-    function hepsi(bugun) { return resmiler(bugun).concat(benim(), tatiller()).sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; }); }
+    /* Günü hiç değişmeyen resmî tatiller (2429 sayılı Kanun). Dinî bayramların günü her yıl değiştiği için burada yazmaz; öğretmen kendi programına ekler. */
+    var SABIT_TATIL = [['01-01', 'Yılbaşı'], ['04-23', 'Ulusal Egemenlik ve Çocuk Bayramı'], ['05-01', 'Emek ve Dayanışma Günü'], ['05-19', 'Atatürk’ü Anma, Gençlik ve Spor Bayramı'], ['07-15', 'Demokrasi ve Millî Birlik Günü'], ['08-30', 'Zafer Bayramı'], ['10-29', 'Cumhuriyet Bayramı']];
+    function sabitTatiller(bugun, kendi) {
+      var y = +bugun.slice(0, 4), L = [];
+      [y, y + 1].forEach(function (yil) { SABIT_TATIL.forEach(function (x) { var t = yil + '-' + x[0]; if (!kendi.some(function (k) { return k.t <= t && (k.bitis || k.t) >= t; })) L.push({ t: t, bitis: null, ad: x[1], tur: 'tatil', sabit: true }); }); });
+      return L;
+    }
+    function hepsi(bugun) { var tt = tatiller(); return resmiler(bugun).concat(benim(), tt, sabitTatiller(bugun, tt)).sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; }); }
     function yaklasan(gun) { var b = T.bugun(), son = T.ekle(b, gun || 14); return hepsi(b).filter(function (x) { return (x.bitis || x.t) >= b && x.t <= son; }).map(function (x) { return { t: x.t, ad: x.ad, tur: x.tur }; }); }
     function tarihSil(x) {
       P.yaz(function (k, kisi) { var L = O.dizi(kisi.tarihler), i = L.indexOf(O.kimlikle(L, x.id)); return i < 0 ? null : { x: L.splice(i, 1)[0], i: i }; }).then(function (c) {
@@ -379,10 +386,10 @@
       if (!X.hazir) return O.kart('Sınavlar', '', ui.baslik('hedef', 'Hangi sınavlar?'), el('p', { class: 'ikincil', role: 'status' }, X.hata ? 'Sınav tarihleri yüklenemedi. Bağlantınız varken sayfayı yenileyebilirsiniz.' : 'Sınav tarihleri hazırlanıyor…'));
       var L = X.siraliProgramlar ? X.siraliProgramlar() : X.programlar(), rAd = r.map(function (kod) { var p = X.program(kod); return p ? p.kisaAd || p.ad : ''; }).filter(Boolean);
       var c = ui.cipSecim({ etiket: 'Takvimde görünecek sınavlar', coklu: true, secili: sec, secenekler: L.filter(function (p) { return r.indexOf(p.kod) < 0; }).map(function (p) { return [p.kod, p.kisaAd || p.ad]; }), degisti: function (v) { if (P.ornekMi()) ornekSinav = v; else V.ic('takvimSinav_' + rol, v.length ? v : undefined); setTimeout(function () { Z.yenile(); }, 0); } });
-      return O.kart('Sınavlar', '', ui.baslik('hedef', 'Hangi sınavlar?'), rAd.length ? el('p', (ogr ? 'Sınıflarınızdan gelen: ' : 'Çocuğunuzun sınavı: ') + rAd.join(', ') + '.') : el('p', 'Tarihlerini görmek istediğiniz sınavları seçin.'), rAd.length ? ui.akordeon('Başka sınav ekle', c, { acik: sec.length > 0 }) : c);
+      return O.kart('Sınavlar', '', ui.baslik('hedef', 'Hangi sınavlar?'), rAd.length ? el('p', (ogr ? 'Sınıflarınızdan gelen: ' : 'Çocuğunuzun sınavı: ') + rAd.join(', ') + '.') : el('p', 'Tarihlerini görmek istediğiniz sınavları seçin.'), rAd.length ? ui.akordeon('Başka sınav ekle', c, { acik: sec.length > 0 || window.innerWidth >= 1024 }) : c);
     }
     function takvimCiz(kok) {
-      var bugun = T.bugun(), H = hepsi(bugun), G = H.filter(function (x) { return (x.bitis || x.t) >= bugun; }), eski = F.yeniden(benim().filter(function (x) { return x.t < bugun; }).map(function (x) { x.g = x.t; return x; })), k = P.oku(), kg = {}, ay = hal.tAy || bugun.slice(0, 7), sec = hal.tGun, sol = [], sag = [];
+      var bugun = T.bugun(), H = hepsi(bugun), G = H.filter(function (x) { return (x.bitis || x.t) >= bugun && (!x.sabit || x.t <= T.ekle(bugun, 60)); }), eski = F.yeniden(benim().filter(function (x) { return x.t < bugun; }).map(function (x) { x.g = x.t; return x; })), k = P.oku(), kg = {}, ay = hal.tAy || bugun.slice(0, 7), sec = hal.tGun, sol = [], sag = [];
       sinavYukle();
       k.kayit.forEach(function (r) { if (r.yol) kg[r.g] = 1; });
       function gununki(iso) { return H.filter(function (x) { return x.t <= iso && (x.bitis || x.t) >= iso; }); }
@@ -396,16 +403,17 @@
       }
       var dosyalik = G.filter(function (x) { return x.uid && x.t >= bugun; });
       if (dosyalik.length) yk.appendChild(O.dugmeler(ui.dugme('Hepsini takvime ekle', { simge: 'takvim', etiket: 'Yaklaşan tarihlerin hepsini telefonumun takvimine ekle', tikla: function () { dosyaVer('masadayim-tarihler.ics', icsTarihler(dosyalik, new Date())); } })));
-      sol.push(yk);
-      if (eski.length) sol.push(ui.akordeon('Geçmiş tarihlerim', el('ul', { class: 'kn-tarihler' }, eski.slice(0, 60).map(function (x) { return tarihOge(x, bugun); }))));
+      if (eski.length) yk.appendChild(ui.akordeon('Geçmiş tarihlerim', el('ul', { class: 'kn-tarihler' }, eski.slice(0, 60).map(function (x) { return tarihOge(x, bugun); }))));
       var secG = sec ? gununki(sec) : [], ayk = O.kart('Ay görünümü', '', ayIzgara({ ad: 'Ay görünümü', ay: ay, ileri: true, secili: sec, bilgi: function (iso) {
         var L = gununki(iso), t = L.map(function (x) { return TUR[x.tur][2]; }).filter(function (x, i, A) { return A.indexOf(x) === i; }), soz = L.map(function (x) { return x.ad; }); if (kg[iso]) { t.push('k'); soz.push('Kendim için'); } return { tur: t, soz: soz.join(', ') };
       }, sec: function (iso) { hal.tGun = iso; Z.yenile('[data-kn="g' + iso + '"]'); }, ayDegis: function (v) { hal.tAy = v; hal.tGun = null; Z.yenile(); } }),
-      el('ul', { class: 'kn-ay-anahtar' }, [['r', 'Resmî tarih'], ['b', 'Sizin tarihiniz']].concat(s.tatiller ? [['t', 'Tatil']] : [], [['k', 'Kendim için']]).map(function (x) { return el('li', el('i', { class: x[0], 'aria-hidden': 'true' }), x[1]); })),
+      el('ul', { class: 'kn-ay-anahtar' }, [['r', 'Resmî tarih'], ['b', 'Sizin tarihiniz'], ['t', 'Tatil'], ['k', 'Kendim için']].map(function (x) { return el('li', el('i', { class: x[0], 'aria-hidden': 'true' }), x[1]); })),
       sec ? el('div', { class: 'kn-gun', role: 'status' }, el('h3', { class: 'kn-gun-bas' }, T.trTarih(sec, { gun: true, yil: true })), secG.length || kg[sec] ? el('ul', { class: 'kn-gun-liste' }, secG.map(function (x) { return el('li', x.ad); }), kg[sec] ? el('li', 'Kendim için adımı attınız.') : null) : el('p', { class: 'ikincil' }, 'Bu günde kayıtlı tarih yok.')) : null,
       sec && sec >= bugun ? O.dugmeler(ui.dugme('Bu güne tarih ekle', { tur: 'sade', simge: 'arti', tikla: function () { hal.tAcik = { t: sec, ad: '' }; Z.yenile('[data-kn="tarih-ad"]'); } })) : null);
-      sag.push(ayk);
-      [sinavKarti(), kendimGunKarti()].forEach(function (x) { if (x) sag.push(x); });
+      sol.push(ayk, yk);
+      var sk = sinavKarti(), gk = kendimGunKarti(), sAd = rolSinav().concat(secilenSinav()).map(function (kod) { var p = null; try { p = CM.sinav.program(kod); } catch (e) { p = null; } return p ? p.kisaAd || p.ad : ''; }).filter(function (x, i, A) { return x && A.indexOf(x) === i; });
+      if (sk) sag.push(CM.acilir.kart(sk, { ekran: 'takvim', kod: 'sinavlar', ilk: !sAd.length || window.innerWidth >= 1024, ozet: sAd.length ? sAd.join(' · ') : 'Henüz seçilmedi' }));
+      if (gk) sag.push(CM.acilir.kart(gk, { ekran: 'takvim', kod: 'gunler', ilk: false, ozet: k.gunler ? k.gunler.g.map(function (g) { return T.GUN_KISA[g % 7]; }).join(', ') + ' · ' + k.gunler.s : 'Telefonunuzun takvimine eklenir' }));
       try { O.dizi(s.takvimEk ? s.takvimEk() : []).forEach(function (x) { if (x && x.nodeType === 1) sag.push(x); }); } catch (e) { /* yok say */ }
       kok.appendChild(O.ikiSutun(sol, sag));
     }

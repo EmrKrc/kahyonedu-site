@@ -203,23 +203,25 @@
     alt.push(T.gecerli(gunu(y)) ? T.trTarih(gunu(y), { yil: gunu(y).slice(0, 4) !== bugun.slice(0, 4) }) : '');
     if (y.adet > 1) alt.push(y.adet + (eminMi(y) ? ' doğru' : ' yanlış'));
     var sira = d.sonraki ? (d.sonraki <= bugun ? 'Bugün sırada' : 'Sıradaki: ' + F.DURAK[d.i].ad + ' durağı · ' + gunYaz(d.sonraki)) : 'Sınavdan önce başka durak yok';
+    /* 1.1: kartta önce yapılacak iş durur. Çözmeden önce kişinin kendi notu (doğrusu orada yazabilir) kapalıdır; öteki işler "Diğer seçenekler"dedir, hiçbiri kalkmadı. */
+    var diger = el('div', { class: 'dugmeler' },
+      ui.dugme(y.not ? 'Düzelt' : 'Not ekle', { tur: 'sade', simge: 'kalem', etiket: ad + ': ' + (y.not ? 'düzelt' : 'not ekle'), tikla: function () { takip.yanlisPencere(y); } }),
+      CM.disders ? hocayaDugme(y, ad) : null,
+      CM.arkadas && CM.arkadas.dugme ? CM.arkadas.dugme({ yanlis: y, ders: y.ders, konu: y.konu }) : null,
+      ui.dugme('Artık gerek yok, kapat', { tur: 'sade', simge: 'tik', etiket: ad + ': kaydı kapat', tikla: function () {
+        yaz(y, function (x) { x.cozuldu = bugun; }, ad + ' kapatıldı.');
+      } }));
     return el('div', { class: 'tk-yanlis', data: { id: y.id } },
       el('div', { class: 'sira ara' }, el('h3', ad), eminMi(y) ? ui.rozet('Doğru · emin değildim', 'iyi') : ui.rozet(nedenAd(y.neden) || 'Neden yok', y.neden === 'bilgi' ? 'mavi' : 'sari')),
       el('p', { class: 'ikincil' }, alt.filter(Boolean).join(' · ')),
-      y.not ? el('p', { class: 'tk-yanlis-not' }, y.not) : null,
+      !y.not ? null : secenek.eylem && d.i >= 1 ? ui.neden('', el('p', { class: 'tk-yanlis-not' }, y.not), { ad: 'Kendi notun (çözünce bak)' }) : el('p', { class: 'tk-yanlis-not' }, y.not),
       y.foto ? fotoKutu(y.foto, ad) : null,
       y.benzer && d.i >= 1 ? el('p', { class: 'ikincil' }, 'Kitabında benzer soru: ' + y.benzer) : null,
       durakIzi(d),
-      el('p', { class: 'ikincil' }, sira),
-      secenek.eylem ? eylemAlani(y, d) : null,
-      el('div', { class: 'dugmeler' },
-        ui.dugme(y.not ? 'Düzelt' : 'Not ekle', { tur: 'sade', simge: 'kalem', etiket: ad + ': ' + (y.not ? 'düzelt' : 'not ekle'), tikla: function () { takip.yanlisPencere(y); } }),
+      secenek.eylem ? eylemAlani(y, d) : el('p', { class: 'ikincil' }, sira),
+      el('div', { class: 'tk-yanlis-alt' },
         y.konu && konuAd(y.konu) && CM.ekran.var('konu') ? ui.dugme('Bu konuya bak', { tur: 'sade', simge: 'kitap', etiket: ad + ': bu konuya bak', tikla: function () { CM.ekran.git('konu', y.konu); } }) : null,
-        CM.disders ? hocayaDugme(y, ad) : null,
-        CM.arkadas && CM.arkadas.dugme ? CM.arkadas.dugme({ yanlis: y, ders: y.ders, konu: y.konu }) : null,
-        ui.dugme('Artık gerek yok, kapat', { tur: 'sade', simge: 'tik', etiket: ad + ': kaydı kapat', tikla: function () {
-          yaz(y, function (x) { x.cozuldu = bugun; }, ad + ' kapatıldı.');
-        } })));
+        ui.neden('', diger, { ad: 'Diğer seçenekler' })));
   }
 
   /* Tekrar ekranı için: bugünkü yanlışlar kartı (yoksa null) */

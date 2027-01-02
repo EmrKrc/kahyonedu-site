@@ -239,7 +239,7 @@
           P.push(el('p', 'Farkın çoğu ' + (az.length === 1 ? 'şu dersten' : 'şu iki dersten') + ' geliyor:'));
           P.push(el('ul', { class: 'madde-liste' }, az.map(function (b) {
             var ok = okuma(b);
-            return el('li', ui.simge('oksag', { boyut: 18 }), el('span', el('b', b.ad), ' ' + farkYaz(b.fark) + '\u00a0net (' + b.d + '\u00a0D, ' + b.y + '\u00a0Y, ' + b.b + '\u00a0B)' + (ok ? ' · ' + ok : '') + '.'));
+            return el('li', ui.simge('oksag', { boyut: 18 }), el('span', el('b', b.ad), ' ' + farkYaz(b.fark) + '\u00a0net (', ui.dybOzet(b), ')' + (ok ? ' · ' + ok : '') + '.'));
           })));
           // Geri kalanların hepsi "yakın ya da üstünde" olmayabilir: yarım netten çok düşenleri ayrı say (alttaki tabloyla çelişmesin).
           var dusen = kr.birimler.filter(function (b) { return b.fark <= -0.5; }).length - az.length, kalan = kr.birimler.length - az.length - dusen;
@@ -366,14 +366,15 @@
       }
     }
     degCiz(yeni && !h.bakis);
+    function dy(k, n) { return el('span', { class: 'dy-' + k }, String(n)); }      // sütun başlığında işaret, sayıda renk
     var tablo = ui.tablo({
-      baslik: 'Ders ders sonuç', basliklar: ['Ders', { ad: 'Doğru', kisa: 'D', sayi: true }, { ad: 'Yanlış', kisa: 'Y', sayi: true }, { ad: 'Boş', kisa: 'B', sayi: true }, { ad: 'Net', sayi: true }],
+      baslik: 'Ders ders sonuç', basliklar: ['Ders', { ad: 'Doğru', kisa: 'D', sayi: true, dyb: 'd' }, { ad: 'Yanlış', kisa: 'Y', sayi: true, dyb: 'y' }, { ad: 'Boş', kisa: 'B', sayi: true, dyb: 'b' }, { ad: 'Net', sayi: true }],
       satirlar: (h.oturumlar.length > 1 ? h.oturumlar : [null]).reduce(function (A, ot) {      // birden çok oturum: her oturumun toplamı kendi derslerinin üstünde
-        if (ot) A.push([el('b', ot.ad), el('b', String(ot.d)), el('b', String(ot.y)), el('b', String(ot.b)), el('b', netYaz(ot.net))]);
+        if (ot) A.push([el('b', ot.ad), el('b', dy('d', ot.d)), el('b', dy('y', ot.y)), el('b', dy('b', ot.b)), el('b', netYaz(ot.net))]);
         return A.concat(h.birimler.filter(function (b) { return !ot || ((Y && Y.harita[b.kod]) || {}).oturum === ot.kod; })
-          .map(function (b) { return [b.ad + (b.soru ? ' (' + b.soru + '\u00a0soru)' : ''), String(b.d), String(b.y), String(b.b), netYaz(b.net)]; }));
+          .map(function (b) { return [b.ad + (b.soru ? ' (' + b.soru + '\u00a0soru)' : ''), dy('d', b.d), dy('y', b.y), dy('b', b.b), netYaz(b.net)]; }));
       }, [])
-        .concat([[el('b', 'Toplam'), el('b', String(h.d)), el('b', String(h.y)), el('b', String(h.b)), el('b', netYaz(h.toplamNet))]])
+        .concat([[el('b', 'Toplam'), el('b', dy('d', h.d)), el('b', dy('y', h.y)), el('b', dy('b', h.b)), el('b', netYaz(h.toplamNet))]])
     });
     var hamKural = (kayitBul(id) || {}).kural;
     var kaynakNot = el('p', { class: 'ikincil' }, 'Kaynak: ' + kaynakAd(h.kaynak) + (h.kaynak ? '' : ' (Düzelt ile ekleyebilirsin)') + '.');
@@ -467,7 +468,7 @@
             var g = el('input', { type: 'number', class: 'girdi', inputmode: 'numeric', min: 0, max: bi.soru != null ? bi.soru : 999, step: 1, value: val || '', placeholder: '0', 'aria-label': bi.ad + ' ' + uzun });
             g.addEventListener('input', guncelle);
             g.addEventListener('focus', function () { try { g.select(); } catch (e) { /* yok say */ } });
-            return { g: g, kok: el('label', { class: 'gd-db-k ' + sinif }, el('span', { 'aria-hidden': 'true' }, uzun), g) };
+            return { g: g, kok: el('label', { class: 'gd-db-k ' + sinif }, el('span', { 'aria-hidden': 'true' }, ui.dybIsaret(sinif), uzun), g) };
           }
           var D = kutu('D', 'Doğru', 'd', v.d), Yk = kutu('Y', 'Yanlış', 'y', v.y), B = kutu('B', 'Boş', 'b', v.b);
           var net = el('output', { class: 'gd-db-net rakam', 'aria-label': bi.ad + '\u00a0net' }, '—'), uy = el('span', { class: 'uyari-satir gd-db-uyari', role: 'alert' });
@@ -557,7 +558,7 @@
     var L = sirali(Y), baska = denemeler().filter(function (k) { return k && k.id && !buProgramMi(k, Y); });
     var yeniDugme = function (tur) { return ui.dugme('Deneme gir', { tur: tur || 'ana', simge: 'arti', tikla: function () { CM.ekran.git('deneme', 'yeni'); } }); };
     if (!L.length) {
-      kap.appendChild(ui.kart(null, ui.bos({ simge: 'test', baslik: 'Henüz deneme kaydın yok', metin: 'Sonucu ders ders gir; netin ve gidişin burada görünsün.', eylem: { ad: 'İlk denemeni gir', tikla: function () { CM.ekran.git('deneme', 'yeni'); } } })));
+      kap.appendChild(ui.kart(null, ui.bos({ simge: 'test', baslik: 'İlk denemenle başla', metin: 'Sonucu ders ders gir; netin ve gidişin burada görünsün.', eylem: { ad: 'İlk denemeni gir', tikla: function () { CM.ekran.git('deneme', 'yeni'); } } })));
       kap.appendChild(hazirlik(Y));
       baskaKart(kap, baska, Y);
       return;
@@ -623,7 +624,7 @@
     var listeKart = el('section', { class: 'kart', 'aria-label': 'Deneme kayıtları' },
       el('div', { class: 'kart-ust' }, ui.baslik('liste', 'Deneme kayıtların'), ui.rozet(D.length + '\u00a0kayıt')),
       el('div', { class: 'liste' }, D.slice().reverse().slice(0, gosterDeneme).map(function (h) {
-        return ui.satir({ simge: 'test', baslik: h.gorunenAd, alt: T.trTarih(h.tarih, { yil: true }) + ' · ' + h.d + '\u00a0D, ' + h.y + '\u00a0Y, ' + h.b + '\u00a0B · Kaynak: ' + kaynakAd(h.kaynak), sag: netYaz(h.toplamNet),
+        return ui.satir({ simge: 'test', baslik: h.gorunenAd, alt: [T.trTarih(h.tarih, { yil: true }) + ' · ', ui.dybOzet(h), ' · Kaynak: ' + kaynakAd(h.kaynak)], sag: netYaz(h.toplamNet),
           etiket: h.gorunenAd + ', ' + T.trTarih(h.tarih, { yil: true }) + ', kaynak ' + kaynakAd(h.kaynak) + ', ' + netYaz(h.toplamNet) + '\u00a0net: ayrıntı, düzelt ya da sil', tikla: function () { CM.ekran.git('deneme', h.id); } });
       })),
       D.length > gosterDeneme ? el('div', { class: 'dugmeler' }, ui.dugme('Daha eski denemeleri göster (' + (D.length - gosterDeneme) + ')', { tur: 'ikinci', tikla: function () { gosterDeneme += 30; CM.ekran.yenile(); } })) : null,

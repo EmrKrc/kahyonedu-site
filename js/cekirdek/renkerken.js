@@ -101,7 +101,13 @@
   /* Tanıtım açıldı (true) / kapandı (false): son renk ve tema yeniden uygulanır. */
   function site(acik) { siteUst = !!acik; if (sonRenk) uygula(sonRenk, sonTema); }
   CM.renk = { LISTE: LISTE, VARSAYILAN: VARSAYILAN, ESKI: ESKI, bul: bul, gecerli: gecerli, karar: karar, gecis: gecis, temaRengi: temaRengi, uygula: uygula, site: site };
-  var o = hizli(), t = o.tema;
+  /* Veli ve öğretmen sayfasının kendi görünümü (1.1): kayıt açılana kadar masanınki parlamasın diye son hâli bu cihazda küçük bir satırda durur
+     (cm2_rol_gor_<rol>: {t: tema, r: renk, y: yazı}; veri.js V.rolGorunum yazar). Asıl kayıt rolün kendi kaydındadır; bu satır silinse de bir şey kaybolmaz. */
+  var rolAd = (/\/(veli|ogretmen)\//.exec(window.location.pathname || '') || [])[1] || null, rg = {};
+  if (rolAd) { try { rg = nesne(window.localStorage.getItem('cm2_rol_gor_' + rolAd)); } catch (e) { rg = {}; } }
+  CM.renk.rol = { ad: rolAd, t: /^(acik|koyu|oto)$/.test(rg.t) ? rg.t : null, r: gecerli(rg.r) ? rg.r : null, y: /^(buyuk|normal)$/.test(rg.y) ? rg.y : null };
+  var o = hizli(), t = CM.renk.rol.t || o.tema;
   if (t === 'acik' || t === 'koyu' || t === 'kontrast') kok.setAttribute('data-tema', t);
-  uygula(karar(o), t);
+  if (CM.renk.rol.y === 'buyuk') kok.setAttribute('data-yazi', 'buyuk');
+  uygula(CM.renk.rol.r || karar(o), t);
 })();

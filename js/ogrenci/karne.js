@@ -108,7 +108,7 @@
   /* Karne kartı (ekranda ve Bugün'de açılan aynı içerik) */
   function karneKart(o) {
     var kart = el('section', { class: 'kart kr-kart', 'aria-label': 'Haftalık karne' },
-      el('div', { class: 'kart-ust' }, ui.baslik('grafik', 'Haftalık karne'), ui.rozet(aralikYaz(o), 'mavi')));
+      el('div', { class: 'kart-ust' }, ui.baslik('karne', 'Haftalık karne'), ui.rozet(aralikYaz(o), 'mavi')));
     var bos = o.dk <= 0 && !o.soru && !o.konu && !o.biten.length;
     if (bos) {
       /* Boş hafta: sıfırlarla dolu tablo yerine tek cümle davet + tek düğme */
@@ -137,16 +137,16 @@
   function ciz(kap) {
     var hb0 = T.haftaBasi(T.bugun()), sec = seciliHafta && T.gecerli(seciliHafta) ? seciliHafta : hb0;
     var secenekler = [0, 1, 2, 3].map(function (i) { var h = T.ekle(hb0, -7 * i); return [h, i === 0 ? 'Bu hafta' : i === 1 ? 'Geçen hafta' : i + '\u00a0hafta önce']; });
-    var o = R.hesap(sec), kucuk = CM.kucukMu ? CM.kucukMu(CM.veri.al('profil', {}) || {}) : true;      // yetişkin aday velisine değil, seçtiği kişiye paylaşır
+    var o = R.hesap(sec), kucuk = CM.kucukMu ? CM.kucukMu(CM.veri.al('profil', {}) || {}) : true, yasGun = CM.yasBekler ? CM.yasBekler() : null;      // yetişkin aday velisine değil, seçtiği kişiye paylaşır
     var sekme = ui.cipSecim({ etiket: 'Hangi hafta', secenekler: secenekler, secili: sec, degisti: function (v) { if (v) { seciliHafta = v; CM.ekran.yenile(); } } });
     var govde = el('div', { class: 'yigin genis kr-baski' }, el('div', { class: 'yigin sik' }, sekme), karneKart(o), CM.gecmisSen ? CM.gecmisSen.detay() : null,
       /* kr-baski-yok: bu kutu kâğıda çıkmaz (23.12). Kâğıtta bitirilen kaynakların adı da basılır; "yalnız sayılar gider" sözü orada doğru olmaz. */
-      el('div', { class: 'kr-baski-yok' }, ui.kutu('ipucu', 'Paylaşım senin elinde', 'Yalnız sayılar ve öneri gider.' + (kucuk ? ((CM.veri.al('profil', {}) || {}).on8Alti === true ? ' Göndermeden önce velinle birlikte bak.' : ' 18 yaşından küçüksen önce velinle birlikte bak.') : ''), { neden: 'Masa kendiliğinden hiçbir şey göndermez; paylaşımı sen başlatırsın. Karne kimseyle kıyaslanmaz.' })),
+      el('div', { class: 'kr-baski-yok' }, ui.kutu('ipucu', 'Paylaşım senin elinde', 'Yalnız sayılar ve öneri gider.' + (kucuk ? ((CM.veri.al('profil', {}) || {}).on8Alti === true ? ' Göndermeden önce velinle birlikte bak.' : yasGun ? ' Yaş bilgini yeni değiştirdin; ' + T.trTarih(yasGun, { yil: true }) + ' gününe kadar önce velinle birlikte bak. 18 yaşından büyüksen doğrudan devam edebilirsin.' : ' 18 yaşından küçüksen önce velinle birlikte bak.') : ''), { neden: 'Masa kendiliğinden hiçbir şey göndermez; paylaşımı sen başlatırsın. Karne kimseyle kıyaslanmaz.' })),
       el('div', { class: 'dugmeler' },
-        CM.ekran.var('paylas') ? ui.dugme(kucuk ? 'Velime özet gönder' : 'Özetimi paylaş', { tur: 'ikinci', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', kucuk ? 'veli' : undefined); } }) : null,
-        ui.dugme('Karneyi metin olarak paylaş', { tur: 'sade', tikla: function () { paylas(o); } }),
-        ui.dugme('Yazdır', { tur: 'sade', simge: 'indir', tikla: function () { window.print(); } }),
-        CM.ekran.var('analiz') ? ui.dugme('30 ve 90 günlük gelişimin', { tur: 'sade', simge: 'grafik', tikla: function () { CM.ekran.git('analiz'); } }) : null));
+        CM.ekran.var('paylas') ? ui.dugme(kucuk ? 'Velime özet gönder' : 'Özetimi paylaş', { tur: 'ana', simge: 'paylas', tikla: function () { CM.ekran.git('paylas', kucuk ? 'veli' : undefined); } }) : null,
+        ui.dugme('Karneyi metin olarak paylaş', { tur: 'ikinci', simge: 'not', tikla: function () { paylas(o); } }),
+        ui.dugme('Yazdır', { tur: 'ikinci', simge: 'indir', tikla: function () { window.print(); } }),
+        CM.ekran.var('analiz') ? ui.dugme('30 ve 90 günlük gelişimin', { tur: 'ikinci', simge: 'grafik', tikla: function () { CM.ekran.git('analiz'); } }) : null));
     kap.appendChild(el('div', { class: 'tk-kap' }, govde));
   }
 
@@ -164,12 +164,12 @@
     var o = R.hesap(hb);
     if (!(o.dk > 0) && !o.soru) return null;   /* o hafta hiç kayıt yoksa "karnen hazır" deme (yeni profilde yanıltıcı) */
     return el('section', { class: 'kart vurgu b-karne', 'aria-label': 'Haftalık karne' },
-      ui.baslik('grafik', 'Haftalık karnen hazır'),
+      ui.baslik('karne', 'Haftalık karnen hazır'),
       el('p', null, o.dk > 0 ? haftaAd(hb) + ' ' + T.dkYaz(o.dk) + ' çalıştın' + (o.soru ? ', ' + o.soru + '\u00a0soru çözdün' : '') + '. Tamamına bak, gelecek haftaya tek öneriyi gör.' : 'Haftanı tek bakışta görmek için karneni aç.'),
       el('div', { class: 'dugmeler' },
         ui.dugme('Karneyi aç', { tur: 'ana', simge: 'grafik', tikla: function () { seciliHafta = hb; CM.ekran.git('karne'); } }),
         ui.dugme('Şimdi değil', { tur: 'sade', tikla: function () { V.hizli.koy(GIZLI, hb); CM.ekran.yenile(); } })));
   };
 
-  CM.ekran.kaydet({ kod: 'karne', ad: 'Haftalık karne', kisaAd: 'Karne', simge: 'grafik', sira: 57, grup: 'daha', bolum: 'Çalışma', ciz: ciz });
+  CM.ekran.kaydet({ kod: 'karne', ad: 'Haftalık karne', kisaAd: 'Karne', simge: 'karne', sira: 57, grup: 'daha', bolum: 'Çalışma', ciz: ciz });
 })();

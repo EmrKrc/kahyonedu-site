@@ -562,6 +562,7 @@
     Object.keys(o).forEach(function (a) {
       var k = K.oku(o[a]);
       if (!k || k.bitti || (k.sira === null && k.sn < K.EN_AZ)) return;
+      if (k.sira === null && k.sure && k.sn >= k.sure * .98) return;      // çubuğu dolmuş video yarım kalmış sayılmaz (Videolar ekranında durur)
       adaylar.push({ a: a, k: k });
     });
     if (!adaylar.length) return null;
@@ -600,7 +601,7 @@
       }
     }
     if (!L.length) {
-      kap.appendChild(ui.kart(null, ui.bos({ simge: 'video', baslik: 'Henüz video eklemedin', metin: 'Ders videolarını ekle; hangisinde, kaçıncı dakikada kaldığın burada dursun.', eylem: { ad: 'İlk videonu ekle', tikla: function () { videoPencere(null); } } })));
+      kap.appendChild(ui.kart(null, ui.bos({ simge: 'video', baslik: 'İlk videonla başla', metin: 'Ders videolarını ekle; hangisinde, kaçıncı dakikada kaldığın burada dursun.', eylem: { ad: 'İlk videonu ekle', tikla: function () { videoPencere(null); } } })));
       kap.appendChild(el('div', { class: 'dugmeler' },
         ui.dugme('Oynatma listesi ekle', { tur: 'ikinci', simge: 'video', tikla: function () { videoPencere(null, 'liste'); } }),
         ui.dugme('Çok bağlantı ekle', { tur: 'ikinci', simge: 'arti', tikla: function () { videoPencere(null, 'toplu'); } })));

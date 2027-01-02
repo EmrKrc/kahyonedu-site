@@ -58,6 +58,8 @@
      gerisi <details> içine alınır. Kart içeriği taşınır, yeniden kurulmaz: yarım yazılan form kapanınca da yerinde durur.
        ekran + kod : görünüm seçiminin anahtarı. Yalnız bu cihazda (localStorage 'cm2_acikkart') durur; kayda, yedeğe, eşitlemeye girmez.
        ilk : telefon ve tablette ilk hâli açık mı. Bilgisayarda ilk hâl her zaman açıktır.
+       kapali : bir kez okunup geçilen bilgi; ilk hâli bilgisayarda da kapalıdır, kişi açarsa açık kalır.
+       acik, secildi(ac) : seçim kayıtta duruyorsa (ör. Bugün'ün öbekleri, öteki cihazlara da geçer) ilk hâl ve kişinin seçimini bildiren işlev.
        ozet : kapalıyken başlığın altındaki tek satır: 'metin' | { metin, uyari: true } | işlev (kapanınca yeniden okunur).
      CM.acilir.ozet(section, ozet) özeti sonradan değiştirir · ac(öğe, {kaydir, odak}) öğenin içinde durduğu kapalı bölümleri açar
      · hepsi(kap, açıkMı) · cubuk(kapİşlevi) "Hepsini aç / Hepsini kapat". */
@@ -94,6 +96,7 @@
   function kisiSecti(d, ac) {
     if (d._ack.acik === ac) return;
     durum(d, ac); delete gecici[d._ack.ekran + '/' + d._ack.kod]; yaz([[d._ack.ekran, d._ack.kod, ac]]);
+    if (d._ack.secildi) { try { d._ack.secildi(ac); } catch (e) { console.error(e); } }
   }
   function kart(k, s) {
     if (!k || k.querySelector('.ack')) return k;
@@ -103,9 +106,9 @@
     while (bas.nextSibling) ic.appendChild(bas.nextSibling);
     [bas].concat([].slice.call(bas.querySelectorAll('[tabindex]'))).forEach(function (x) { x.removeAttribute('tabindex'); });   // odak başlığa değil, düğme görevi gören özet satırına gider
     var ozetEl = el('span', { class: 'ack-ozet' }), hatir = (oku()[s.ekran] || {})[s.kod], ad = s.ekran + '/' + s.kod;
-    var ac = gecici[ad] ? true : hatir === 1 ? true : hatir === 0 ? false : (elde() ? !!s.ilk : true);
+    var ac = gecici[ad] ? true : typeof s.acik === 'boolean' ? s.acik : hatir === 1 ? true : hatir === 0 ? false : s.kapali ? false : (elde() ? !!s.ilk : true);
     var d = el('details', { class: 'ack', open: ac }, el('summary', el('span', { class: 'ack-bas' }, bas, ozetEl), ui.simge('okasagi', { boyut: 22, sinif: 'ack-ok' })), ic);
-    d._ack = { ekran: s.ekran, kod: s.kod, ozet: s.ozet, ozetEl: ozetEl, acik: ac };
+    d._ack = { ekran: s.ekran, kod: s.kod, ozet: s.ozet, ozetEl: ozetEl, acik: ac, secildi: s.secildi || null };
     k.appendChild(d); k.classList.add('ack-kart'); durum(d, ac); if (ac) ozetYaz(d);
     /* Hareket azaltılmışsa ya da tarayıcı kendisi açarsa (sayfada bul) seçim buradan öğrenilir. */
     d.addEventListener('toggle', function () { if (!d._acHareket) kisiSecti(d, d.open); });

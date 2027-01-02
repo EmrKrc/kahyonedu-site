@@ -152,7 +152,9 @@
       kap.appendChild(kart);
       return;
     }
-    kart.appendChild(adimBasligi(0, 0, 'Bu kararı velinle birlikte ver'));
+    var yasGun = CM.yasBekler ? CM.yasBekler(p) : null;      // "küçüğüm"den yeni dönen: hangi güne kadar sorulacağı yazar (1.1)
+    kart.appendChild(adimBasligi(0, 0, yasGun ? 'Paylaşmadan önce' : 'Bu kararı velinle birlikte ver'));
+    if (yasGun) kart.appendChild(el('p', { class: 'ikincil' }, 'Yaş bilgini yeni değiştirdin; bu adım ' + T.trTarih(yasGun, { yil: true }) + ' gününe kadar çıkar. 18 yaşından büyüksen doğrudan devam edebilirsin.'));
     if (akis.kime === 'veli') {
       kart.appendChild(el('p', (p.on8Alti === true ? '18 yaşından küçük olduğun için ö' : 'Ö') + 'zetini velinle birlikte hazırla.'));      // LGS ya da yaşını yeni değiştiren: yaşı söylenmez
       kart.appendChild(el('ul', { class: 'madde-liste' },
@@ -164,7 +166,7 @@
       var ekli = CM.ogretmenlerim ? CM.ogretmenlerim.liste() : [];
       if (ekli.length) kart.appendChild(ui.bilgi('Listendeki öğretmenlerin: ' + ekli.map(CM.ogretmenlerim.adi).join(', ') + '.'));
       var kutu = el('input', { type: 'checkbox', checked: !!akis.veliBiliyor, onchange: function () { akis.veliBiliyor = this.checked; } });
-      kart.appendChild(el('label', { class: 'py-onay' }, kutu, el('span', 'Velim, öğretmenime özet gönderdiğimi biliyor.')));
+      kart.appendChild(el('label', { class: 'py-onay' }, kutu, el('span', (yasGun ? '18 yaşından büyüğüm ya da velim' : 'Velim') + ', öğretmenime özet gönderdiğimi biliyor.')));
       kart.appendChild(el('p', { class: 'ikincil' }, 'Bu kutu bir hatırlatmadır; işaretlemeden de devam edebilirsin.'));
     }
     kart.appendChild(el('div', { class: 'dugmeler' },

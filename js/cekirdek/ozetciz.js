@@ -203,7 +203,7 @@
     return kart('Haftanın testleri', t[0] > 0
       ? el('div', { class: 'yigin' },
         el('p', 'Toplam ', el('b', { class: 'rakam' }, String(t[0])), ' soru çözüldü.'),
-        el('div', { class: 'sira' }, ui.rozet(t[1] + '\u00a0doğru', 'iyi'), ui.rozet(t[2] + '\u00a0yanlış'), ui.rozet(t[3] + '\u00a0boş')))
+        el('p', ui.dybOzet({ d: t[1], y: t[2], b: t[3] })))
       : el('p', 'Hafta içinde test kaydı yok.'));
   }
   /* Serbest yazı kutusu (23.12; O1): özet imzasızdır. İlk kez gelen masanın yazısı uygulamanın sözü gibi okunmasın diye kapalı durur; açmak okuyanın kararıdır. */

@@ -40,6 +40,7 @@
     fotograf: 'M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z',
     guzelyazi: 'M4 16c3.5 0 4.5-10 7-10s-1.5 10 1 10c2 0 2-4.500 4-4.500s.8 4 4 4M4 20h16',
     bulmaca: 'M4.5 4.5h15v15h-15zM9.500 4.500v15M14.500 4.500v15M4.500 9.500h15M4.500 14.500h15',
+    saksi: 'M7 14.5h10l-1.2 6H8.2zM12 14.5V10M12 10a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6zM12 13c1.1-1.4 2.4-1.8 4-1.6',
     alet: 'M14.500 6.500a4 4 0 0 1 4.800-1.800l-2.500 2.500.7 1.900 1.900.7 2.500-2.500A4 4 0 0 1 16 12l-7.500 7.500a2.100 2.100 0 0 1-3-3L13 9a4 4 0 0 1 1.500-2.500z',
     hatira: 'M4.500 5h15v14h-15zM7.500 16l3-4 2.500 2.500 1.500-1.500 2 3M9 8.800h.01'
   };
@@ -264,10 +265,12 @@
   function dgm(kn, ad, o) { var b = ui.dugme(ad, o); b.setAttribute('data-kn', kn); return b; }
   function bas(sim, metin) { return ui.baslik(simgeAd(sim), metin, { tabindex: '-1', 'data-kn-bas': '1' }); }
   function kart(ad, sinif) { var k = el('section', { class: 'kart' + (sinif ? ' ' + sinif : ''), 'aria-label': ad }); [].slice.call(arguments, 2).forEach(function (c) { [].concat(c).forEach(function (x) { if (x) k.appendChild(x); }); }); return k; }
-  function ikiSutun(sol, sag) { return el('div', { class: 'kn-kap' }, el('div', { class: 'kn-iki' }, el('div', { class: 'kn-kol' }, sol), el('div', { class: 'kn-kol' }, sag))); }
+  /* alt: iki sütunun altında tam satır duran sakin not (kilit notu). Yalnız bir sütunda dursaydı öbürünün altı boş kalırdı. */
+  function ikiSutun(sol, sag, alt) { sol = [].concat(sol).filter(Boolean); sag = [].concat(sag).filter(Boolean); return el('div', { class: 'kn-kap' }, !sol.length || !sag.length ? el('div', { class: 'kn-kol' }, sol, sag) : el('div', { class: 'kn-iki' }, el('div', { class: 'kn-kol' }, sol), el('div', { class: 'kn-kol' }, sag)), alt ? el('div', { class: 'kn-tam' }, alt) : null); }
   function sayiKutu(ad, deger, alt) { return el('div', { class: 'kn-sayi-kutu' }, el('span', { class: 'kn-sayi-ad' }, ad), el('span', { class: 'kn-sayi-ic' }, el('b', { class: 'rakam kn-sayi' }, deger), alt ? el('span', { class: 'ikincil' }, alt) : null)); }
   /* Satırın sağındaki tek küçük düğme (kalem): düzeltme penceresini açar; silmek de o penceredendir. */
   function kalem(etiket, tikla) { return ui.dugme('', { tur: 'sade', simge: 'kalem', sinif: 'simgeli kn-kalem', etiket: etiket, tikla: tikla }); }
+  function acilirKart(k, o) { return CM.acilir && CM.acilir.kart ? CM.acilir.kart(k, o) : k; }
   function gizliNot(metin) { return el('p', { class: 'gz-not' }, ui.simge('kilit', { boyut: 18 }), el('span', metin)); }
 
   /* ════════ hazır başlıklar (veri/yollar.json) ════════ */
@@ -509,6 +512,7 @@
       return el('div', { class: 'yigin sik' }, ui.alan('Neyle uğraşmak istersiniz?', g, { ipucu: AD_NOT }), dugmeler(ui.dugme('Devam', { tur: 'ana', tikla: ileri }), ui.dugme('Vazgeç', { tur: 'sade', tikla: function () { hal.kendiAd = false; hal.adTaslak = ''; yenile('[data-kn="kendi-ad"]'); } })));
     }
     /* kisa: Bugün kartında üç başlık ve "Hepsini gör"; ekranda hepsi */
+    var OBEKLER = [['Okumak ve yazmak', ['kitap', 'yazi', 'guzelyazi', 'hatira']], ['Ev ve bahçe', ['saksi', 'mutfak', 'evtamir']], ['El işi ve sanat', ['cizim', 'orgu', 'muzik', 'fotograf']], ['Zihin ve merak', ['bulmaca', 'satranc', 'gokyuzu', 'ingilizce', 'bilgisayar', 'meslek']]];
     function secim(kisa) {
       var L = basliklar(rol), k = P.oku(), acik = {}, kutu = el('div', { class: 'yigin' });
       acikYollar(k).forEach(function (y) { if (y.kod) acik[y.kod] = 1; });
@@ -520,9 +524,22 @@
         kutu.appendChild(el('div', { class: 'liste' }, acikYollar(k).map(function (y) { return el('div', { class: 'satir' }, el('span', { class: 'satir-simge' }, simge(baslikSimge(y))), el('span', { class: 'satir-govde' }, el('span', { class: 'satir-baslik' }, y.ad)), ui.dugme('Ara ver', { tur: 'ikinci', etiket: y.ad + ': ara ver', tikla: function () { hal.hata = ''; yolDegis(y.id, function (x) { x.durum = 'ara'; }); } })); })));
         return kutu;
       }
-      if (L.length) kutu.appendChild(el('div', { class: 'kn-karo-kap' }, el('div', { class: 'kn-karolar' + (kisa ? ' az' : ''), role: 'group', 'aria-label': 'Hazır başlıklar' }, (kisa ? L.slice(0, 3) : L).map(function (b) {
-        return el('button', { type: 'button', class: 'kn-karo', onclick: function () { baslikSec({ kod: b.kod, ad: b.ad }); } }, el('span', { class: 'kn-karo-simge' }, simge(b.simge, 26)), el('span', { class: 'kn-karo-ad' }, b.ad));
-      }))));
+      function karolar(D, sinif, ad) {
+        return el('div', { class: 'kn-karo-kap' }, el('div', { class: 'kn-karolar ' + sinif, role: 'group', 'aria-label': ad }, D.map(function (b) {
+          return el('button', { type: 'button', class: 'kn-karo', onclick: function () { baslikSec({ kod: b.kod, ad: b.ad }); } }, el('span', { class: 'kn-karo-simge' }, simge(b.simge, 26)), el('span', { class: 'kn-karo-ad' }, b.ad));
+        })));
+      }
+      if (L.length) {
+        kutu.appendChild(karolar(L.slice(0, 3), 'az', 'Önerilen başlıklar'));
+        if (!kisa) {      // bütün başlıklar ayrı kartta, dört öbekte, açılır kapanır; hiçbiri çıkmaz (listede öbeği yazmayan başlık son öbekte durur)
+          var ilk = true, O_ = {}; OBEKLER.forEach(function (o) { o[1].forEach(function (k) { O_[k] = o[0]; }); });
+          kutu.tum = kart('Bütün başlıklar', '', ui.baslik('liste', 'Bütün başlıklar'));
+          OBEKLER.forEach(function (o, i) {
+            var D = L.filter(function (b) { return O_[b.kod] === o[0] || (!O_[b.kod] && i === OBEKLER.length - 1); }); if (!D.length) return;
+            kutu.tum.appendChild(ui.akordeon(o[0] + ' · ' + D.length, karolar(D, D.length % 4 ? 'obek' : 'obek dort', o[0]), { acik: ilk })); ilk = false;
+          });
+        }
+      }
       else kutu.appendChild(el('p', { class: 'ikincil', role: 'status' }, icerikHata ? 'Hazır başlıklar açılamadı. Kendi başlığınızı yazarak başlayabilirsiniz.' : 'Başlıklar hazırlanıyor…'));
       if (hal.kendiAd) kutu.appendChild(kendiAdFormu());
       kutu.appendChild(dugmeler(
@@ -665,13 +682,13 @@
     function genel(kok) {
       var k = P.oku();
       if (!k.yollar.length && !sayac()) { ilkEkran(kok); return; }
-      kok.appendChild(ikiSutun([adimKarti({}), yollarimKarti(k), sessizDavet()], [haftaKarti(), hatirlaKarti(null), gecmisKarti(null), benimNot()]));
+      kok.appendChild(ikiSutun([adimKarti({}), yollarimKarti(k), sessizDavet()], [haftaKarti(), hatirlaKarti(null), gecmisKarti(null)], benimNot()));
     }
     function ilkEkran(kok) {
       hal.secimde = true;
-      var yeni = P.oku().yollar.length > 0, sec = kart('Başlık seçin', '', bas(yeni ? 'arti' : 'filiz', hal.baslik ? 'Haftada kaç gün?' : yeni ? 'Yeni yol' : 'Bir başlık seçin'), hal.baslik || yeni ? null : el('p', 'Burası sizin. İlk adım 5–20 dakika sürer.'), secim(false));
-      if (yeni) { kok.appendChild(sec); return; }      // nasıl işlediğini zaten biliyor: yalnız başlıklar
-      kok.appendChild(ikiSutun([sec], [kart('Nasıl işler?', '', ui.baslik('lamba', 'Nasıl işler?'), el('ol', { class: 'adimlar' }, el('li', el('span', el('b', 'Günde bir küçük adım gelir. '), 'İstemediğinizi geçersiniz.')), el('li', el('span', el('b', '“Başla” ya da “Yaptım”. '), 'Süre tutar ya da yalnız işaretlersiniz.')), el('li', el('span', el('b', 'Tek cümle bırakırsınız. '), 'Haftalar sonra yeniden karşınıza çıkar.')))), benimNot()]));
+      var yeni = P.oku().yollar.length > 0, sc = secim(false), sec = kart('Başlık seçin', '', bas(yeni ? 'arti' : 'liste', hal.baslik ? 'Haftada kaç gün?' : yeni ? 'Yeni yol' : 'Bir başlık seçin'), hal.baslik || yeni ? null : el('p', 'Burası sizin. İlk adım 5–20 dakika sürer.'), sc);
+      if (yeni) { kok.appendChild(ikiSutun([sec], [sc.tum])); return; }      // nasıl işlediğini zaten biliyor: yalnız başlıklar
+      kok.appendChild(ikiSutun([sec], [sc.tum, acilirKart(kart('Nasıl işler?', '', ui.baslik('lamba', 'Nasıl işler?'), el('ol', { class: 'adimlar' }, el('li', el('span', el('b', 'Günde bir küçük adım gelir. '), 'İstemediğinizi geçersiniz.')), el('li', el('span', el('b', '“Başla” ya da “Yaptım”. '), 'Süre tutar ya da yalnız işaretlersiniz.')), el('li', el('span', el('b', 'Tek cümle bırakırsınız. '), 'Haftalar sonra yeniden karşınıza çıkar.')))), { ekran: 'kendim', kod: 'nasil', ilk: true, ozet: 'Günde bir küçük adım; süre ya da tek işaret' })], benimNot()));
     }
     function yolEkrani(kok, y) {
       var k = P.oku(), H = hazirAdim(y), bitti = {}, gunler = {}, L = yolKayit(k, y.id);
@@ -781,7 +798,8 @@
         kutular.map(function (x) { return sayiKutu(String(x.ad || ''), String(x.deger), x.alt ? String(x.alt) : null); }),
         notSay ? sayiKutu('Not ve soru', String(notSay)) : null));
       if (gunlu > 1) ust.appendChild(ui.cubukGrafik({ baslik: 'Günlere göre süre (dakika)', birim: 'dakika', veri: h.gunler.map(function (g) { return { ad: T.gunAd(g.iso, true), uzunAd: T.gunAd(g.iso), deger: g.dk, tur: g.iso === bugun ? 'vurgu' : null }; }) }));
-      var sol = [ust], sag = [], form = haftaForm(sec);
+      var sol = [], sag = [], form = haftaForm(sec);
+      kok.appendChild(ust);      // haftanın şeridi üstte tam satır durur, kartlar altında iki sütun
       if (form) (ogr ? sol : sag)[ogr ? 'unshift' : 'push'](form);
       if (h.liste.length) sol.push(kart('Gün gün', '', ui.baslik('not', 'Kendim için, gün gün'), el('div', { class: 'kn-gunler-liste' }, h.gunler.filter(function (g) { return g.n > 0; }).map(function (g) {
         return el('div', { class: 'kn-gun' }, el('h3', { class: 'kn-gun-bas' }, T.trTarih(g.iso, { gun: true })), el('ul', { class: 'kn-gun-liste' }, h.liste.filter(function (r) { return r.g === g.iso; }).map(function (r) {
@@ -800,8 +818,7 @@
       }))));
       if (!sag.some(Boolean) && sol.length > 1) sag = sol.splice(1);      // sağda kart yoksa ilk karttan sonrası sağa geçer; telefonda sıra aynı kalır
       sag = sag.filter(Boolean); while (sol.length > sag.length && sol.length > 1) sag.unshift(sol.pop());      // uzun sütunun sonu yandaki sütunun başına geçer: sütunlar dengelenir, telefonda sıra değişmez
-      sag.push(gizliNot('Bu sayfa yalnız sizin içindir; karşılaştırma ve not yoktur.'));
-      kok.appendChild(ikiSutun(sol, sag));
+      kok.appendChild(ikiSutun(sol, sag, gizliNot('Bu sayfa yalnız sizin içindir; karşılaştırma ve not yoktur.')));
     }
     function haftam(kap) { hal.hafta = null; kap.appendChild(Z.bagla('kn-ekran', haftamCiz)); }
 
@@ -825,16 +842,16 @@
       if (x) sol.push(x); else {
         var sec = acikYollar(k).map(function (y) { return ['y:' + y.id, y.ad]; }).concat(IS.map(function (m) { return ['i:' + m, m]; }));
         if (!sec.some(function (a) { return a[0] === hal.sureYol; })) hal.sureYol = sec[0][0];
-        sol.push(kart(SESSIZ, 'vurgu', sahne(), bas('ay', ogr ? 'Kapıyı kapatır gibi' : 'Evde herkes kendi işinde'), el('p', 'Süre bitince kendiliğinden kaydedilir; masa bildirim göndermez.'),
+        sol.push(kart(SESSIZ, 'vurgu kn-sz', sahne(), el('div', { class: 'yigin' }, bas('ay', ogr ? 'Kapıyı kapatır gibi' : 'Evde herkes kendi işinde'), el('p', 'Süre bitince kendiliğinden kaydedilir; masa bildirim göndermez.'),
           ui.alan('Süre', ui.cipSecim({ etiket: 'Süre', secili: hal.sureDk, secenekler: [[25, '25 dk'], [45, '45 dk'], [60, '60 dk']], degisti: function (v) { hal.sureDk = v; } })),
           sec.length < 2 ? null : ui.alan('Bu süre ne için?', ui.cipSecim({ etiket: 'Bu süre ne için', secili: hal.sureYol, secenekler: sec, degisti: function (v) { hal.sureYol = v; } })),
-          dgm('sessiz-basla', 'Başla', { tur: 'ana', simge: 'oynat', sinif: 'tam', tikla: function () { var yolMu = hal.sureYol.indexOf('y:') === 0, m = hal.sureYol.slice(2); baslat({ tip: 'geri', dk: hal.sureDk, yol: yolMu ? m : null, etiket: yolMu || m === 'Kendi işim' ? '' : m }); } })));
+          dgm('sessiz-basla', 'Başla', { tur: 'ana', simge: 'oynat', sinif: 'tam', tikla: function () { var yolMu = hal.sureYol.indexOf('y:') === 0, m = hal.sureYol.slice(2); baslat({ tip: 'geri', dk: hal.sureDk, yol: yolMu ? m : null, etiket: yolMu || m === 'Kendi işim' ? '' : m }); } }))));
       }
       var L = yeniden(k.kayit.filter(function (r) { return r.tur === 'sessiz'; })).slice(0, 5);
       var sag = [kart('Son kayıtlar', '', ui.baslik('arsiv', ogr ? 'Son odaklarım' : 'Son sessiz saatler'), L.length ? el('ul', { class: 'kn-gun-liste' }, L.map(function (r) {
         return el('li', el('span', { class: 'kn-gun-yol' }, el('b', T.trTarih(r.g, { gun: true })), el('span', { class: 'ikincil' }, T.dkYaz(r.dk))), el('span', { class: 'kn-kayit-ne' }, (r.yol ? yolAd(k, r.yol) : '') + (r.yol && r.ne ? ': ' : '') + (r.ne || (r.yol ? '' : 'Kendi işim'))));
       })) : el('p', { class: 'ikincil' }, 'İlk kaydınız burada görünür.'))];
-      kok.appendChild(ikiSutun(sol, sag));
+      kok.appendChild(x && L.length ? ikiSutun(sol, sag) : ikiSutun(sol.concat(sag), []));      // masa çizimi geniş ekranda kendi içinde iki yana bölünür; yarısı boş satır kalmaz
     }
     function sessiz(kap) { kap.appendChild(Z.bagla('kn-ekran', sahip(sessizCiz))); }
 

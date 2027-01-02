@@ -24,7 +24,7 @@
 
   var sekme = 'test';
   var suz = { ders: '', aralik: '30', bas: '', bit: '' };
-  var gosterGun = 14;
+  var gosterGun = 5;
   var taslak = { ders: '', konu: '', kaynak: '', sayactan: false };
 
   function kopya(x) { return x == null ? x : JSON.parse(JSON.stringify(x)); }
@@ -52,7 +52,7 @@
       g.addEventListener('focus', function () { try { g.select(); } catch (e) { /* yok say */ } });
       G[kod] = g;
       return el('div', { class: 'tk-dyb-kutu ' + kod, role: 'group', 'aria-label': ad },
-        el('span', { class: 'tk-dyb-ad' }, ad),
+        el('span', { class: 'tk-dyb-ad' }, ui.dybIsaret(kod), ad),
         el('button', { type: 'button', class: 'dugme ikinci simgeli', 'aria-label': ad + ': bir azalt', onclick: function () { koy(oku(g) - 1); } }, ui.simge('eksi')),
         g,
         el('button', { type: 'button', class: 'dugme ikinci simgeli', 'aria-label': ad + ': bir artır', onclick: function () { koy(oku(g) + 1); } }, ui.simge('arti')));
@@ -77,6 +77,7 @@
     return o;
   }
   takip.testToplam = toplam;
+  function aralik_(L) { return L.reduce(function (A, x, i) { if (i) A.push(' · '); A.push(x); return A; }, []); }
   function dybYaz(t) { return (+t.d || 0) + '\u00a0D\u00a0·\u00a0' + (+t.y || 0) + '\u00a0Y\u00a0·\u00a0' + (+t.b || 0) + '\u00a0B'; }
   function dybUzun(t) { return (+t.d || 0) + '\u00a0doğru, ' + (+t.y || 0) + '\u00a0yanlış, ' + (+t.b || 0) + '\u00a0boş'; }
 
@@ -513,7 +514,7 @@
     return el('div', { class: 'tk-ozet-kutu' },
       el('span', { class: 'etiket sakin' }, ad),
       el('div', { class: 'tk-ozet-sayi' }, el('b', { class: 'rakam' }, String(o.n)), el('span', { class: 'ikincil' }, 'soru')),
-      o.n ? el('p', { class: 'ikincil rakam' }, dybYaz(o)) : el('p', { class: 'ikincil' }, 'Kayıt yok'),
+      o.n ? el('p', { class: 'ikincil rakam' }, ui.dybOzet(o)) : el('p', { class: 'ikincil' }, 'Kayıt yok'),
       o.n ? el('p', { class: 'rakam' }, 'net\u00a0' + ui.sayi(o.net) + ' · %' + Math.round(o.oran * 100)) : null);
   }
   function aralik() {
@@ -528,9 +529,9 @@
     var dersVar = {}; hepsi.forEach(function (t) { if (t.ders) dersVar[t.ders] = 1; });
     var dersSec = ui.secim({ etiket: 'Derse göre süz', bosAd: 'Bütün dersler', secili: dersVar[suz.ders] ? suz.ders : '',
       secenekler: Object.keys(dersVar).map(function (kod) { return [kod, dersAd(kod)]; }).sort(function (a, b) { return a[1].localeCompare(b[1], 'tr'); }),
-      degisti: function (v) { suz.ders = v; gosterGun = 14; yenile(); odakla('.tk-suz select'); } });
+      degisti: function (v) { suz.ders = v; gosterGun = 5; yenile(); odakla('.tk-suz select'); } });
     var cip = ui.cipSecim({ etiket: 'Tarih aralığı', secili: suz.aralik, secenekler: [['hafta', 'Bu hafta'], ['30', 'Son 30 gün'], ['hepsi', 'Hepsi'], ['ozel', 'Tarih seç']],
-      degisti: function (v) { suz.aralik = v; gosterGun = 14; yenile(); odakla('.tk-suz .cip[aria-pressed="true"]'); } });
+      degisti: function (v) { suz.aralik = v; gosterGun = 5; yenile(); odakla('.tk-suz .cip[aria-pressed="true"]'); } });
     var ozel = null;
     if (suz.aralik === 'ozel') {
       var bas = ui.girdi({ tur: 'date', deger: suz.bas, max: bugun }), bit = ui.girdi({ tur: 'date', deger: suz.bit, max: bugun });
@@ -542,7 +543,7 @@
     var a = aralik(), L = hepsi.filter(function (t) { var g = gunu(t); return g >= a[0] && g <= a[1] && (!suz.ders || !dersVar[suz.ders] || t.ders === suz.ders); });
     if (!L.length) { kart.appendChild(el('p', { class: 'ikincil' }, 'Bu süzgece uyan test kaydı yok.')); return kart; }
     var o = toplam(L);
-    kart.appendChild(el('p', { class: 'rakam' }, el('b', 'Toplam ' + o.n + '\u00a0soru'), ' · ' + dybYaz(o) + ' · net\u00a0' + ui.sayi(o.net) + ' · %' + Math.round(o.oran * 100)));
+    kart.appendChild(el('p', { class: 'rakam' }, el('b', 'Toplam ' + o.n + '\u00a0soru'), ' · ', ui.dybOzet(o), ' · net\u00a0' + ui.sayi(o.net) + ' · %' + Math.round(o.oran * 100)));
     var gunler = {}, sira = [];
     L.forEach(function (t, i) { var g = gunu(t); if (!gunler[g]) { gunler[g] = []; sira.push(g); } gunler[g].push({ t: t, i: i }); });
     sira.sort().reverse();
@@ -550,14 +551,14 @@
       var G = gunler[g].sort(function (x, y) { return y.i - x.i; }).map(function (x) { return x.t; }), go = toplam(G);
       kart.appendChild(el('div', { class: 'tk-gun' },
         el('div', { class: 'tk-gun-ust' }, el('h3', g === bugun ? 'Bugün' : T.trTarih(g, { gun: true, yil: g.slice(0, 4) !== bugun.slice(0, 4) })),
-          el('span', { class: 'ikincil rakam' }, go.n + '\u00a0soru · ' + dybYaz(go) + ' · net\u00a0' + ui.sayi(go.net) + ' · %' + Math.round(go.oran * 100))),
+          el('span', { class: 'ikincil rakam' }, go.n + '\u00a0soru · ', ui.dybOzet(go), ' · net\u00a0' + ui.sayi(go.net) + ' · %' + Math.round(go.oran * 100))),
         el('div', { class: 'liste' }, G.map(function (t) {
-          var n = t.d + t.y + t.b, alt = [n + '\u00a0soru', dybYaz(t)];
+          var n = t.d + t.y + t.b, alt = [n + '\u00a0soru', ui.dybOzet(t)];
           if (t.dk) alt.push(T.dkYaz(t.dk));
           if (t.kaynak) alt.push(t.kaynak);
           if (t.neden) alt.push('yanlış nedeni: ' + nedenAd(t.neden).toLocaleLowerCase('tr'));
           var satirEl = ui.satir({
-            baslik: dersAd(t.ders) + (konuAd(t.konu) ? ' · ' + konuAd(t.konu) : ''), alt: alt.join(' · '), sag: 'net\u00a0' + ui.sayi(S.net(t.d, t.y)),
+            baslik: dersAd(t.ders) + (konuAd(t.konu) ? ' · ' + konuAd(t.konu) : ''), alt: aralik_(alt), sag: 'net\u00a0' + ui.sayi(S.net(t.d, t.y)),
             etiket: dersAd(t.ders) + (konuAd(t.konu) ? ', ' + konuAd(t.konu) : '') + ': ' + n + '\u00a0soru, ' + dybUzun(t) + ', net\u00a0' + ui.sayi(S.net(t.d, t.y)) + '. Düzelt',
             tikla: function () { duzenlePencere(t); }
           });
@@ -574,7 +575,7 @@
     var bugun = T.bugun(), hepsi = testler().filter(function (t) { return t && T.gecerli(gunu(t)); });
     var sol = el('div', { class: 'yigin genis' }, yeniKart()), sag = el('div', { class: 'yigin genis' });
     if (!hepsi.length) {
-      sag.appendChild(el('section', { class: 'kart' }, ui.bos({ simge: 'test', baslik: 'Henüz test kaydın yok', metin: 'Çözdüğün testi yaz; netini ve dönmen gereken konuyu burada gör.', eylem: { ad: 'İlk testi yaz', tikla: function () { var g = document.querySelector('#ekranKap .tk-iki input, #ekranKap .tk-iki select'); if (g) { try { g.focus(); } catch (e) { /* yok say */ } } } } })));
+      sag.appendChild(el('section', { class: 'kart' }, ui.bos({ simge: 'test', baslik: 'İlk testinle başla', metin: 'Çözdüğün testi yaz; netini ve dönmen gereken konuyu burada gör.', eylem: { ad: 'İlk testi yaz', tikla: function () { var g = document.querySelector('#ekranKap .tk-iki input, #ekranKap .tk-iki select'); if (g) { try { g.focus(); } catch (e) { /* yok say */ } } } } })));
       /* Boş durumun altı boş kalmasın: kayıt girince ne olacağını üç satırla söyler (form sütunuyla aynı hizada biter). */
       sag.appendChild(ui.kart(ui.baslik('lamba', 'Kayıt girince'), el('ul', { class: 'madde-liste' },
         el('li', ui.simge('tik', { boyut: 20 }), el('span', el('b', 'Netin hesaplanır. '), 'Doğru, yanlış ve boş sayısını yazman yeter.')),
@@ -582,7 +583,7 @@
         el('li', ui.simge('tekrar', { boyut: 20 }), el('span', el('b', 'Dönmen gereken konu belli olur. '), 'Konu seçersen Analiz ekranı hesaba katar.')))));
     } else {
       var hb = T.haftaBasi(bugun);
-      sag.appendChild(el('section', { class: 'kart', 'aria-label': 'Günlük ve haftalık toplam' },
+      sol.appendChild(el('section', { class: 'kart', 'aria-label': 'Günlük ve haftalık toplam' },      /* 1.1: özet formun altında; kayıt listesi sağ sütunu tek başına doldurur (telefonda sıra aynı: form, özet, liste) */
         el('div', { class: 'tk-ozet' },
           ozetKutu('Bugün', toplam(hepsi.filter(function (t) { return gunu(t) === bugun; }))),
           ozetKutu('Bu hafta', toplam(hepsi.filter(function (t) { return gunu(t) >= hb && gunu(t) <= bugun; })))),

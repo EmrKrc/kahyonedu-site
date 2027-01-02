@@ -156,8 +156,7 @@
       el('div', { class: 'mk-kartlar', role: 'group', 'aria-label': 'Mektup yaz' }, TURLER.map(turKart)));
     if (!L.length) {
       govde.appendChild(ui.kart(null, el('div', { class: 'mk-bos' }, zarfCizim(),
-        el('p', 'İlk mektubunu sınav sabahına yaz.'),
-        ui.dugme('İlk mektubu yaz', { tur: 'ikinci', simge: 'kalem', tikla: function () { yazPencere('gelecek'); } }))));
+        el('p', 'Kapalı zarfların burada durur. İlk mektubunu sınav sabahına yaz: yukarıda “Kendime yaz”a bas.'))));
     } else {
       govde.appendChild(ui.kart(ui.baslik('zarf', 'Kapalı zarflar (' + kapali.length + ')'),
         kapali.length ? el('div', { class: 'mk-zarflar' }, kapali.map(oge)) : ui.davet({ simge: 'zarf', metin: 'Kapalı zarfın kalmadı.', eylem: { ad: 'Yeni mektup yaz', simge: 'kalem', tikla: function () { yazPencere('gelecek'); } } })));
@@ -167,5 +166,5 @@
     kap.appendChild(el('div', { class: 'tk-kap' }, govde));
   }
 
-  CM.ekran.kaydet({ kod: 'mektup', ad: 'Mektuplarım', kisaAd: 'Mektup', simge: 'kalp', sira: 95, grup: 'daha', bolum: 'Ben', ciz: ciz });
+  CM.ekran.kaydet({ kod: 'mektup', ad: 'Mektuplarım', kisaAd: 'Mektup', simge: 'zarf', sira: 95, grup: 'daha', bolum: 'Ben', ciz: ciz });
 })();

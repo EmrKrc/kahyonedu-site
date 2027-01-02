@@ -325,7 +325,7 @@
   function resmiKaynakKart() {
     var pr = (V.al('profil', {}) || {}).program || '', L = pr ? S.resmiKaynaklar(pr) : [];
     if (!L.length) return null;
-    return el('section', { class: 'kart sakin', 'aria-label': 'Ücretsiz resmî kaynak' },
+    return el('section', { 'aria-label': 'Ücretsiz resmî kaynak' },
       ui.kutu('resmi', 'Ücretsiz resmî kaynak', el('ul', { class: 'yigin sik' }, L.map(function (x) {
         return el('li', el('a', { href: x.adres, target: '_blank', rel: 'noopener noreferrer' }, x.ad, el('span', { class: 'gizli' }, ' (yeni sekmede açılır)')), el('span', { class: 'ikincil' }, ' · ' + x.not));
       })), { neden: 'Bağlantılar sen tıklayınca kurumun kendi sitesini açar. Masa oraya bilgi göndermez, oradan bilgi almaz.' }));

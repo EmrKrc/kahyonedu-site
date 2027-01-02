@@ -67,10 +67,14 @@
     }
     function silAc() {
       ui.onayla({ siz: true, baslik: 'Kilidi kaldırmak için kayıtlar silinsin mi?',
-        metin: 'Şifre açma kodunuz varsa ya da 7 gün bekleyebiliyorsanız silmeniz gerekmez. Silerseniz bu cihazdaki ' + sec.kayitlar + ' kalıcı silinir. Elinizde yedek dosyası varsa sonradan geri yükleyebilirsiniz.',
+        metin: 'Şifre açma kodunuz varsa ya da 7 gün bekleyebiliyorsanız silmeniz gerekmez. Silerseniz bu cihazdaki ' + sec.kayitlar + ' kalıcı silinir.' + (CM.rolCihaz && CM.rolCihaz.bagliMi() ? ' Bu cihazın bağı da kesilir; öbür cihazlarınızdaki kayıtlar durur.' : '') + ' Elinizde yedek dosyası varsa sonradan geri yükleyebilirsiniz.',
         yazarak: 'SİL', evet: 'Kayıtları sil, kilidi kaldır', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
         if (!evet) return;
-        Promise.resolve(sec.sil ? sec.sil() : null).then(function () { K.kaldir(); clearInterval(zaman); ac(); if (sec.yenile) sec.yenile(); ui.bildir('Kilit kaldırıldı, ' + sec.kayitKisa + ' silindi.'); });
+        /* ÖNCE bağ kesilir: yoksa eşitleme silinen kayıtları kilidi kalkmış cihaza geri getirir. Bağ kesilemezse ne kayıt silinir ne kilit kalkar. */
+        (V.rolBagKes ? V.rolBagKes(sec.rol) : Promise.resolve(!(CM.rolCihaz && CM.rolCihaz.bagliMi()))).then(function (t) {
+          if (!t) { hata.textContent = 'Şu an silinemedi: bu cihazın bağı kesilemedi. İnternetiniz açıkken yeniden deneyin.'; return false; }
+          return Promise.resolve(sec.sil ? sec.sil() : null).then(function () { return true; });
+        }).then(function (t) { if (!t) return; K.kaldir(); clearInterval(zaman); ac(); if (sec.yenile) sec.yenile(); ui.bildir('Kilit kaldırıldı, ' + sec.kayitKisa + ' silindi.'); }, function () { hata.textContent = 'Şu an silinemedi. Yeniden deneyin.'; });
       });
     }
     g.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); dene(); } });

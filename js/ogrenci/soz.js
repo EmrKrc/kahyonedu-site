@@ -2,12 +2,13 @@
    Kaynak sırası: 1) panelden yazılan gün (sunucu takvimi; son kopyası bu cihazda) · 2) o güne ayrılmış söz (ozelGun) · 3) grubun dönen listesi.
    Dosya: veri/sozler.json {sozler:[{metin, kisi, kaynak, ataturk, aciklama?, grup?:['orta','lise','yetiskin','veli','ogretmen'], ozelGun?:'AA-GG'}]}; kodda gömülü söz yoktur.
    grup yoksa söz beş kesimde de döner. Dosya yoksa şerit hiç görünmez.
-   GRUP CİHAZDA seçilir, sunucuya GİTMEZ: LGS → orta · YKS, MSÜ ya da 18 altı → lise · öbürleri → yetişkin · belli değilse lise. Veli ve öğretmen masasında kesim sayfanın kendisinden gelir (body data-ks).
+   BOY (2 Ocak 2027): panelden yazılan sözde yalnız harf ve rakam sayılır (en çok 160); boşluk, nokta ve satır başı sayılmaz. Satırlar korunur (en çok 6 satır, toplam en çok 400 işaret).
+   GRUP CİHAZDA seçilir, sunucuya GİTMEZ: LGS → orta · 18 yaşını doldurduğunu söyleyen → yetişkin · YKS, MSÜ ya da 18 altı → lise · öbürleri → yetişkin · belli değilse lise. Veli ve öğretmen masasında kesim sayfanın kendisinden gelir (body data-ks).
    Sunucu yoksa, yanıt bozuksa ya da takvim boşsa dosyadaki sözler aynen sürer. Aynı gün, aynı gruptaki herkes aynı sözü görür. */
 (function () {
   'use strict';
   var CM = window.CM = window.CM || {};
-  var API = 'https://api.kahyonmasa.com.tr/v1/soz', AD = 'cm2_soz_takvim', ARA = 54 * 6e4, YOKLA = 5 * 6e4, EN = 160;      // açık masada panelden yazılan söz en geç 1 saatte görünür (54 dk + en çok 5 dk)
+  var API = 'https://api.kahyonmasa.com.tr/v1/soz', AD = 'cm2_soz_takvim', ARA = 54 * 6e4, YOKLA = 5 * 6e4, EN = 160, EN_SATIR = 6, EN_HAM = 400;      // açık masada panelden yazılan söz en geç 1 saatte görünür (54 dk + en çok 5 dk)
   var GRUP = ['orta', 'lise', 'yetiskin', 'veli', 'ogretmen'];      // sıra sunucudaki kahyon_soz.py › GRUPLAR ile AYNI olmalı
   var sozler = null, soz = null, takvim = null, sonIstek = 0, taze = 0;
 
@@ -15,6 +16,12 @@
   function gunSira(d) { return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
   function ayGun(d) { return ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function metinMi(x, en) { return typeof x === 'string' && !!x.trim() && x.length <= en; }
+  /* Panelden yazılan söz: harf sınırı, satırları ayrı ayrı kırpılmış hâli → metin | null. Boyu uymayan sözün yerine hazır söz gösterilir. */
+  function panelMetni(x) {
+    if (typeof x !== 'string' || x.length > EN_HAM) return null;
+    var L = x.replace(/\r\n?/g, '\n').split('\n').map(function (s) { return s.replace(/\s+/g, ' ').trim(); }).filter(Boolean), harf = (L.join('').match(/[A-Za-z0-9\u00c0-\u024f]/g) || []).length;
+    return harf && harf <= EN && L.length <= EN_SATIR ? L.join('\n') : null;
+  }
   function gecerli(s) { return !!s && typeof s === 'object' && metinMi(s.metin, 400) && metinMi(s.kisi, 120); }
 
   /* ---------- yaş grubu ---------- */
@@ -25,7 +32,7 @@
     try { p = CM.veri && CM.veri.al ? CM.veri.al('profil', null) : null; } catch (e) { p = null; }
     try { h = CM.veri && CM.veri.hizli ? CM.veri.hizli.al('sozGrup', null) : null; } catch (e) { h = null; }
     if (!p || !p.program) return GRUP.indexOf(h) >= 0 ? h : 'lise';            // kayıtlar açılmadan (açılış sahnesi) son bilinen grup
-    var g = p.program === 'lgs' ? 'orta' : (p.program === 'yks' || p.program === 'msu' || p.on8Alti === true) ? 'lise' : 'yetiskin';
+    var g = p.program === 'lgs' ? 'orta' : p.on8Alti === false && !(CM.kucukMu && CM.kucukMu(p)) ? 'yetiskin' : (p.program === 'yks' || p.program === 'msu' || p.on8Alti === true) ? 'lise' : 'yetiskin';
     if (h !== g) { try { CM.veri.hizli.koy('sozGrup', g); } catch (e) { /* yok say */ } }
     return g;
   }
@@ -39,8 +46,8 @@
       if (!/^\d{2}-\d{2}$/.test(g)) return;
       var x = v.gunler[g], y = {};
       GRUP.forEach(function (k) {
-        var s = x && x[k]; if (!s || !metinMi(s.m, EN)) return;
-        y[k] = { metin: s.m.trim(), kisi: metinMi(s.k, 80) ? s.k.trim() : 'Masadayım', kaynak: metinMi(s.s, 160) ? s.s.trim() : '' };
+        var s = x && x[k], m = s ? panelMetni(s.m) : null; if (!m) return;
+        y[k] = { metin: m, kisi: metinMi(s.k, 80) ? s.k.trim() : 'Masadayım', kaynak: metinMi(s.s, 160) ? s.s.trim() : '' };
       });
       if (Object.keys(y).length) o.gunler[g] = y;
     });

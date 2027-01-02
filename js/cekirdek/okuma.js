@@ -61,12 +61,12 @@
       var L = liste(), i = L.indexOf(o), once = L[i - 1], sonra = L[i + 1];
       kok.appendChild(el('div', { class: 'yigin' }, el('div', { class: 'kn-geri' }, ui.dugme('Bütün okumalar', { tur: 'sade', simge: 'oksol', tikla: function () { git('okumalar'); } })),
         O.ikiSutun([el('article', { class: 'kart kn-yazi', 'aria-label': o.baslik }, el('div', { class: 'kart-ust' }, O.bas('kitap', o.baslik), saklaDugme(o)),
-          el('p', { class: 'kn-yazi-metin' }, o.metin),
+          el('div', { class: 'kn-yazi-iki' }, el('p', { class: 'kn-yazi-metin' }, o.metin), o.ornek || o.adim ? el('div', { class: 'yigin' },
           o.ornek ? el('div', { class: 'kn-yazi-kutu' }, el('h3', 'Örnek'), el('p', o.ornek)) : null,
-          o.adim ? el('div', { class: 'kn-yazi-kutu vurgulu' }, el('h3', 'Küçük bir adım'), el('p', o.adim)) : null,
+          o.adim ? el('div', { class: 'kn-yazi-kutu vurgulu' }, el('h3', 'Küçük bir adım'), el('p', o.adim)) : null) : null),
           kaynakSatir(o),
-          O.dugmeler(s.dene && s.dene.tikla ? ui.dugme(s.dene.ad || 'Derste deneyeceğim', { tur: 'ana', simge: 'bayrak', tikla: function () { s.dene.tikla(JSON.parse(JSON.stringify(o))); } }) : null))],
-        [once || sonra ? O.kart('Sıradaki okumalar', '', ui.baslik('liste', 'Sıradaki okumalar'), el('div', { class: 'liste' }, [sonra, once].filter(Boolean).map(function (x) { return satir(x); }))) : null, yanlisKarti()])));
+          O.dugmeler(s.dene && s.dene.tikla ? ui.dugme(s.dene.ad || 'Derste deneyeceğim', { tur: 'ana', simge: 'bayrak', tikla: function () { s.dene.tikla(JSON.parse(JSON.stringify(o))); } }) : null)),
+        once || sonra ? O.kart('Sıradaki okumalar', '', ui.baslik('liste', 'Sıradaki okumalar'), el('div', { class: 'liste kn-okuma-iki' }, [sonra, once].filter(Boolean).map(function (x) { return satir(x); }))) : null], [], yanlisKarti())));
     }
     function satir(o, uzun) { var b = sakli(o.kod); return ui.satir({ simge: b ? ui.simge('yildiz', { sinif: 'kn-dolu' }) : 'kitap', baslik: o.baslik, alt: uzun ? el('span', { class: 'kn-iki-satir' }, (b ? 'Sakladınız · ' : '') + o.metin) : b ? 'Sakladınız' : null, tikla: function () { git('okumalar', o.kod); } }); }
     function yanlisKarti() {
@@ -75,14 +75,14 @@
     function listeSayfasi(kok) {
       var L = liste(), Y = L.filter(function (o) { return sakli(o.kod); });
       if (!L.length) {
-        kok.appendChild(O.kart('Okumalar', '', O.bas('kitap', 'Okumalar'), el('p', { role: 'status' }, hata ? 'Okumalar açılamadı. Bağlantınız varken yeniden deneyin.' : 'Okumalar hazırlanıyor…'), hata ? O.dugmeler(O.dgm('yeniden', 'Yeniden dene', { simge: 'tekrar', tikla: function () { hata = false; Z.yenile(); } })) : null));
+        kok.appendChild(O.kart('Okumalar', '', O.bas('okuma', 'Okumalar'), el('p', { role: 'status' }, hata ? 'Okumalar açılamadı. Bağlantınız varken yeniden deneyin.' : 'Okumalar hazırlanıyor…'), hata ? O.dugmeler(O.dgm('yeniden', 'Yeniden dene', { simge: 'tekrar', tikla: function () { hata = false; Z.yenile(); } })) : null));
         cek(kok); return;
       }
       if (suz === 'sakli' && !Y.length) suz = 'hepsi';
-      kok.appendChild(O.ikiSutun([O.kart('İki dakikalık okumalar', '', O.bas('kitap', 'İki dakikalık okumalar'), el('p', 'Her biri bir fikir, bir örnek ve küçük bir adım.'),
+      kok.appendChild(O.ikiSutun([O.kart('İki dakikalık okumalar', '', O.bas('okuma', 'İki dakikalık okumalar'), el('p', 'Her biri bir fikir, bir örnek ve küçük bir adım.'),
           Y.length ? ui.cipSecim({ etiket: 'Hangi okumalar', secili: suz, secenekler: [['hepsi', 'Hepsi'], ['sakli', 'Sakladıklarım']], degisti: function (v) { suz = v; Z.yenile(); } }) : null,
-          el('div', { class: 'liste' }, (suz === 'sakli' ? Y : L).map(function (o) { return satir(o, true); })))],
-      [O.kart('Resmî kaynaklar', '', ui.baslik('bina', 'Resmî, ücretsiz kaynaklar'), el('dl', { class: 'kn-kaynaklar' }, KAYNAK[rol].map(function (x) { return el('div', el('dt', x[0]), el('dd', x[1])); })), el('p', { class: 'ikincil' }, 'Bu kurumların bizimle bir bağı yoktur; adlarını arayarak ulaşabilirsiniz.')), yanlisKarti()]));
+          el('div', { class: 'liste kn-okuma-iki' }, (suz === 'sakli' ? Y : L).map(function (o) { return satir(o, true); }))),
+      O.kart('Resmî kaynaklar', '', ui.baslik('bina', 'Resmî, ücretsiz kaynaklar'), el('dl', { class: 'kn-kaynaklar' }, KAYNAK[rol].map(function (x) { return el('div', el('dt', x[0]), el('dd', x[1])); })), el('p', { class: 'ikincil' }, 'Bu kurumların bizimle bir bağı yoktur; adlarını arayarak ulaşabilirsiniz.'))], [], yanlisKarti()));
     }
     function ekran(kap, param) {
       acik = Array.isArray(param) ? param[0] : param; suz = 'hepsi';

@@ -74,8 +74,8 @@
         el('div', el('span', 'Açılışı kısa göster'), el('small', 'Açıkken masanın kuruluşu kısa geçer. Kapalıyken her açılışta tam oynar.')),
         ui.anahtar({ acik: !!a.acilisKisa, etiket: 'Açılışı kısa göster', degisti: function (v) { ayarKoy('acilisKisa', v); } })),
       el('div', { class: 'ayar-satir' },
-        el('div', el('span', 'Bütün ekranları her zaman göster'), el('small', 'Kapalıyken menüde temel ekranlar durur; gerisi “Tüm ekranlar”da.')),
-        ui.anahtar({ acik: a.menuTumu === true, etiket: 'Bütün ekranları her zaman göster', degisti: function (v) { ayarKoy('menuTumu', !!v); } })),
+        el('div', el('span', 'Bütün ekranlar menümde dursun'), el('small', 'Kapalıyken menüde temel ekranlar ve senin seçtiklerin durur; gerisi “Tüm ekranlar”da.')),
+        ui.anahtar({ acik: a.menuTumu === true, etiket: 'Bütün ekranlar menümde dursun', degisti: function (v) { ayarKoy('menuTumu', !!v); } })),
       el('div', { class: 'ayar-satir' },
         el('div', el('span', 'Bugün’de bütün kartları göster'), el('small', 'Kapalıyken Bugün ekranında yalnız gerekenler durur. Açıkken bütün kartlar çıkar.')),
         ui.anahtar({ acik: bugunTumu(a), etiket: 'Bugün’de bütün kartları göster', degisti: function (v) { V.degistir('ayarlar', function (x) { x.bugunKarar = 1; x.bugunSecim = 1; x.bugunTumu = !!v; delete x.bugunEski; }, {}); } })),
@@ -398,45 +398,45 @@
         ui.dugme('Yedekten geri yükle', { tur: 'ikinci', simge: 'yukle', tikla: geriYukle }), denetleDugme),
       sonuc,
       el('div', { class: 'ayar-satir', id: 'mektupYedekSatir' },
-        el('div', el('span', 'Mektuplarımı yedeğe koyma'), el('small', 'Bu yedekle yeni cihaza geçersen mektupların gelmez.')),
-        ui.anahtar({ acik: V.mektupHaric(), etiket: 'Mektuplarımı yedeğe koyma', degisti: function (v) {
-          ayarKoy('mektupHaric', !!v).then(function () {
-            ui.bildir(v ? 'Mektupların yedek dosyasına girmeyecek; masanda duruyor.' : 'Mektupların yeniden yedeğe giriyor.');
+        el('div', el('span', 'Mektuplarımı da yedekle'), el('small', 'Kapalıysa bu yedekle yeni cihaza geçince mektupların gelmez.')),
+        ui.anahtar({ acik: !V.mektupHaric(), etiket: 'Mektuplarımı da yedekle', degisti: function (v) {      // kayıttaki ad (mektupHaric) ve anlamı değişmedi; yalnız ekrandaki cümle düz söylenir
+          ayarKoy('mektupHaric', !v).then(function () {
+            ui.bildir(v ? 'Mektupların yeniden yedeğe giriyor.' : 'Mektupların yedek dosyasına girmeyecek; masanda duruyor.');
           }, function () { ui.bildir('Ayar kaydedilemedi.', { tur: 'uyari' }); });
         } })),
-      nedenSatir('Yedek dosyası mektupları okunabilir metin olarak içerir. Anahtar açıkken mektupların dosyaya girmez; masandan silinmez. Tek istisna: cihaza saklanamayan bir kaydın varken aldığın yedeğe, kaybolmasın diye mektupların da girer; masa bunu söyler. Cihazlarını bağladıysan mektupların onların arasında yine kilitli olarak taşınır.'),
-      ui.akordeon('Cihaz değiştiriyorum', el('ol', { class: 'adimlar' },
+      nedenSatir('Yedek dosyası mektupları okunabilir metin olarak içerir. Anahtar kapalıyken mektupların dosyaya girmez; masandan silinmez. Tek istisna: cihaza saklanamayan bir kaydın varken aldığın yedeğe, kaybolmasın diye mektupların da girer; masa bunu söyler. Cihazlarını bağladıysan mektupların onların arasında yine kilitli olarak taşınır.'),
+      ui.akordeon('Cihaz değiştiriyorum', CM.esitle && CM.esitle.destek ? el('p', el('b', 'En kolayı: '), 'yeni cihazında Masadayım’ı aç, “Başka cihazımda var”a bas ve çıkan karekodu bu cihazla okut. Eski cihazın yanında değilse yedek dosyasıyla:') : null, el('ol', { class: 'adimlar' },
         el('li', el('span', 'Eski cihazında “Yedek al”a bas; inen dosyayı (adı masadayim-yedek- ile başlar) kendine gönder ya da bulut klasörüne koy.')),
-        el('li', el('span', 'Yeni cihazında Masadayım’ı aç, ilk kurulumu “Şimdilik geç” ile atla.')),
+        el('li', el('span', 'Yeni cihazında Masadayım’ı aç, “Sınava hazırlanıyorum”a bas; ilk kurulumu “Şimdilik geç” ile atla.')),
         el('li', el('span', 'Ayarlar › Verin › “Yedekten geri yükle”ye bas ve dosyayı seç.')),
         el('li', el('span', 'Kayıtlarını yeni cihazda gördükten sonra eski cihazdakileri silebilirsin.')))),
-      CM.kur.ios && !CM.kur.kurulu() ? ui.bilgi(ui.neden('iPhone’da kayıtlar silinebilir: masayı ana ekrana ekle, ara sıra yedek al.', 'Safari, yedi gün açılmayan sitelerin kayıtlarını silebilir. Ana ekrana eklenmiş uygulama ve düzenli yedek kayıtlarını korur.'), 'uyari') : null,
+      CM.kur.ios && !CM.kur.kurulu() ? ui.bilgi(ui.neden('Safari’de kayıtlar silinebilir: App Store’daki uygulamaya geç, ara sıra yedek al.', 'Safari, yedi gün açılmayan sitelerin kayıtlarını silebilir. Uygulama ve düzenli yedek kayıtlarını korur.'), 'uyari') : null,
       el('div', { class: 'ayar-satir' },
         el('div', el('span', 'Tüm verimi sil'), el('small', 'Bu cihazdaki öğrenci kayıtlarını kalıcı olarak siler. Veli ve öğretmen kayıtlarına dokunmaz.')),
         ui.dugme('Sil', { tur: 'tehlike', etiket: 'Tüm verimi sil', tikla: hepsiniSil })));
   }
 
   /* ---------- ana ekrana ekleme ---------- */
+  function eskiMasa() { return !!(CM.kayitKoru && CM.kayitKoru.anaEkranda && CM.kayitKoru.anaEkranda()); }      // iPhone ve iPad'de ana ekrana eklenmiş eski masa (1.1)
   function kurKart() {
     var govde;
-    if (CM.kur.kurulu()) govde = [ui.bilgi('Uygulama ana ekranından açılmış görünüyor. Bir kez açtıktan sonra çoğu bölüm internetsiz çalışır.', 'iyi'),
-      el('p', { class: 'ikincil' }, 'Telefonun “uygulama simgesi güncellensin mi?” diye sorarsa onaylayabilirsin; iPhone ve iPad’de eski simge kalabilir. Uygulamayı silme; kayıtların gidebilir.')];
+    if (CM.kur.kurulu()) govde = [ui.bilgi('Masan ana ekranından açılmış görünüyor. Bir kez açtıktan sonra çoğu bölüm internetsiz çalışır.', 'iyi'),
+      el('p', { class: 'ikincil' }, 'Telefonun “uygulama simgesi güncellensin mi?” diye sorarsa onaylayabilirsin; iPhone ve iPad’de eski simge kalabilir. Ana ekrandaki simgeyi silme; kayıtların gidebilir.'),
+      CM.kayitKoru && CM.kayitKoru.gecis ? CM.kayitKoru.gecis({ yedekAl: yedekAl }) : null];
     else if (CM.kur.istem) govde = [
       el('p', 'Ana ekrana eklersen uygulama gibi tek dokunuşla açılır, internet olmadan da çalışır.'),
       el('div', ui.dugme('Ana ekrana ekle', { tur: 'ana', simge: 'telefon', tikla: function () { CM.kur.iste().then(function (t) { if (t && CM.ilkgun) CM.ilkgun.isaretle('anaEkran'); yenile('#bolum-kur summary'); }); } }))];
     else if (CM.kur.ios) govde = [
-      el('p', 'iPhone ve iPad’de Safari ile:'),
-      el('ol', { class: 'adimlar' },
-        el('li', el('span', 'Ekranın altındaki (iPad’de üstündeki) Paylaş simgesine dokun: kare içinden yukarı çıkan ok.')),
-        el('li', el('span', '“Ana Ekrana Ekle”yi seç.')),
-        el('li', el('span', 'Sağ üstteki “Ekle”ye bas.'))),
-      ui.bilgi(ui.neden('Kayıt girdiysen önce “Yedek al”; ekledikten sonra “Yedekten geri yükle”.', 'Ana ekrandaki uygulama, Safari sekmesinden ayrı bir kayıt alanı kullanabilir.'), 'uyari')];
+      el('p', 'iPhone ve iPad’de Masadayım App Store’dan indirilir. Ücretsiz ve reklamsız.'),
+      el('div', ui.appStore()),
+      ui.bilgi(ui.neden('Kayıt girdiysen önce “Yedek al”; uygulamada “Yedekten geri yükle”.', 'Uygulamanın kayıtları Safari’dekiyle ortak değildir.'), 'uyari')];
     else govde = [
       ui.neden('Tarayıcı menüsünden (⋮ ya da ⋯) “Ana ekrana ekle” ya da “Uygulamayı yükle”ye bas.', 'Bilgisayarda adres çubuğundaki yükle simgesi de aynı işi görür.', { ad: 'Bilgisayarda?' }),
       el('p', { class: 'ikincil' }, 'Seçenek görünmüyorsa tarayıcın bu özelliği desteklemiyor olabilir; uygulama sekmede de aynı şekilde çalışır.')];
-    return el('section', { class: 'kart', id: 'bolum-kur', 'aria-label': 'Ana ekrana ekle' },
-      ui.baslik('telefon', 'Ana ekrana ekle', { tabindex: '-1' }), govde,
-      !CM.kur.kurulu() ? el('div', ui.dugme('Ekledim', { tur: 'sade', tikla: function () { if (CM.ilkgun) CM.ilkgun.isaretle('anaEkran'); ui.bildir('Güzel. Listende işaretlendi.'); } })) : null);
+    var ios = CM.kur.ios && !CM.kur.kurulu(), ad = ios ? 'App Store’dan indir' : eskiMasa() ? 'App Store uygulamasına geç' : 'Ana ekrana ekle';
+    return el('section', { class: 'kart', id: 'bolum-kur', 'aria-label': ad },
+      ui.baslik('telefon', ad, { tabindex: '-1' }), govde,
+      !CM.kur.kurulu() ? el('div', ui.dugme(ios ? 'İndirdim' : 'Ekledim', { tur: 'sade', tikla: function () { if (CM.ilkgun) CM.ilkgun.isaretle('anaEkran'); ui.bildir('Güzel. Listende işaretlendi.'); } })) : null);
   }
 
   /* ---------- hakkında ve gizlilik ---------- */
@@ -507,12 +507,12 @@
       return { metin: 'Son yedek: ' + (g ? T.goreli(g) : 'henüz yok'), uyari: !g || T.gunFark(T.bugun(), g) >= 14 };
     },
     koru: 'Şifre konmadı',
-    kur: function () { return CM.kur.kurulu() ? 'Ana ekrandan açıldı' : { metin: 'Henüz eklenmedi', uyari: !!CM.kur.ios }; },
+    kur: function () { return CM.kur.kurulu() ? 'Ana ekrandan açıldı' : { metin: CM.kur.ios ? 'Tarayıcıdan açıldı' : 'Henüz eklenmedi', uyari: !!CM.kur.ios }; },
     hakkinda: function () { return 'Sürüm ' + CM.SURUM_AD; },
     oneri: 'Soru, öneri ya da sorun',
     zorlanma: 'Yorgunsan ya da bunaldıysan'
   };
-  function acilirKart(kod, kart) { return kart && CM.acilir.kart(kart, { ekran: 'ayarlar', kod: kod, ilk: kod === 'profil', ozet: OZET[kod] }); }
+  function acilirKart(kod, kart) { return kart && CM.acilir.kart(kart, { ekran: 'ayarlar', kod: kod, ilk: kod === 'profil', kapali: ['profil', 'gorunum', 'esitle', 'veri'].indexOf(kod) < 0 && !(kod === 'kur' && eskiMasa()), ozet: OZET[kod] }); }      // bilgisayarda da yalnız en çok kullanılan dört bölüm açık gelir; ötekiler özet satırıyla kapalı durur
   /* Cihazlarım kartı kendi içini eşitleme durumu değiştikçe yeniden çizer (esitle.js); özet satırı karttaki sayıdan ve uyarıdan okunur. */
   function cihazKart() {
     var k = CM.esitle && CM.esitle.destek ? CM.esitle.kart() : null;

@@ -411,9 +411,9 @@
   function ciz(kap) {
     K.denetle(false);
     var L = liste(), acik = L.filter(function (k) { return !k.bitti; }), bitmis = L.filter(function (k) { return k.bitti; });
-    var ust = el('section', { class: 'kart', 'aria-label': 'Kaynak kitaplarım' }, ui.baslik('kitap', 'Kaynak kitaplarım'),
+    var ust = el('section', { class: 'kart', 'aria-label': 'Kaynak kitaplarım' }, ui.baslik('kitaplik', 'Kaynak kitaplarım'),
       ui.neden('Çalıştığın kitabı ekle; ilerlemen kendiliğinden dolsun.', 'Test kaydı girerken kaynağı seçersen “34/80 test” gibi sayaç kendi ilerler. Liste yalnız senin cihazlarında durur.', { ad: 'Nasıl dolar?' }));
-    if (!L.length) ust.appendChild(ui.bos({ simge: 'kitap', baslik: 'Henüz kaynak yok', metin: 'Örnek: “' + S.ornekDers() + '\u00a0soru bankası, 80 test”.', eylem: { ad: 'Kaynak ekle', tikla: K.ekle } }));
+    if (!L.length) ust.appendChild(ui.bos({ simge: 'kitap', baslik: 'İlk kitabını ekle', metin: 'Örnek: “' + S.ornekDers() + '\u00a0soru bankası, 80 test”.', eylem: { ad: 'Kaynak ekle', tikla: K.ekle } }));
     else {
       if (acik.length) ust.appendChild(el('div', { class: 'yigin' }, acik.map(oge)));
       else ust.appendChild(ui.davet({ simge: 'tik', metin: 'Açık kaynağın kalmadı.', eylem: { ad: 'Kaynak ekle', simge: 'arti', tikla: K.ekle } }));
@@ -424,5 +424,5 @@
     kap.appendChild(el('div', { class: 'tk-kap' }, el('div', { class: 'tk-iki' }, sol, resmiKart())));
   }
 
-  CM.ekran.kaydet({ kod: 'kaynak', ad: 'Kaynak kitaplarım', kisaAd: 'Kaynaklar', simge: 'kitap', sira: 56, grup: 'daha', bolum: 'Çalışma', ciz: ciz });
+  CM.ekran.kaydet({ kod: 'kaynak', ad: 'Kaynak kitaplarım', kisaAd: 'Kaynaklar', simge: 'kitaplik', sira: 56, grup: 'daha', bolum: 'Çalışma', ciz: ciz });
 })();

@@ -159,7 +159,7 @@
       if (!d.bloklar.length) kart.appendChild(el('p', { class: 'ikincil' }, d.dinlenme ? 'Dinlenme günü.' : 'Bu gün için planlı blok yok.'));
       d.bloklar.forEach(function (b, i) {
         var key = anahtar(d.iso, i, b), acik = isaretli(d.iso, key); top += b.dk; if (acik) yapilan += b.dk;
-        kart.appendChild(el('div', { class: 'ayar-satir kg-isaret' }, el('div', el('span', dersAd(b.ders) + ' · ' + b.dk + '\u00a0dk'), el('small', acik ? 'Yaptım olarak yazıldı' : gelecek ? 'Henüz o gün gelmedi' : 'Kâğıtta yaptıysan işaretle')),
+        kart.appendChild(el('div', { class: 'ayar-satir kg-isaret' }, el('div', el('span', dersAd(b.ders) + ' · ' + b.dk + '\u00a0dk'), acik || gelecek ? el('small', acik ? 'Yaptım olarak yazıldı' : 'Henüz o gün gelmedi') : null),
           ui.anahtar({ acik: acik, etiket: d.ad + ' ' + dersAd(b.ders) + ' ' + b.dk + '\u00a0dakika: kâğıtta yaptım', degisti: function (v) {
             if (gelecek && v) { ui.bildir('Gelecek günün bloğu işaretlenemez.'); CM.ekran.yenile(); return; }
             isaretle(d.iso, key, b, v).then(function () { ui.bildir(v ? (yazilamadi ? 'O gün 24 saati dolduğu için bu süre yazılamadı.' : dersAd(b.ders) + ' · ' + b.dk + '\u00a0dk çalışma sürene yazıldı.') : 'İşaret kaldırıldı; kayıt silindi.', yazilamadi ? { tur: 'uyari' } : undefined); CM.ekran.yenile(); });
@@ -187,7 +187,7 @@
       el('div', { class: 'dugmeler' },
         ui.dugme('Yazdır / PDF kaydet', { tur: 'ana', simge: 'indir', tikla: function () { yazdir(KG.sayfalar({ hb: hb })); } }),
         ui.dugme('Önizle', { tur: 'ikinci', tikla: function () { onizle(KG.sayfalar({ hb: hb }), 'Kâğıt plan önizlemesi'); } }),
-        ui.dugme('Telefonda işaretle', { tur: 'sade', simge: 'tik', tikla: function () { CM.ekran.git('kagit', hb); } })));
+        ui.dugme('Buradan işaretle', { tur: 'sade', simge: 'tik', tikla: function () { CM.ekran.git('kagit', hb); } })));
     var adetGirdi = ui.sayiAlani({ deger: kopyaSay, min: 1, max: 30, adim: 1, etiket: 'Kopya sayısı', birim: 'kopya', degisti: function (v) { kopyaSay = v; } });
     var ogr = ui.kart(ui.baslik('belge', 'Boş çizelge'),
       ui.neden('Kendin, arkadaşların ya da sınıfın için boş haftalık çizelge.', '1–30 kopya tek yazdırma işinde çıkar; yazdırma penceresinde “PDF olarak kaydet”i seçersen hepsi tek PDF olur. Öğrenci bilgisi içermez.', { ad: 'Nasıl basılır?' }),

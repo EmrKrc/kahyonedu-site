@@ -38,3 +38,5 @@
 .od-takildi{padding:10px 12px;border-left:4px solid var(--sari);background:var(--sari-zemin);border-radius:var(--r2);overflow-wrap:anywhere}
 .od-takildi p{overflow-wrap:anywhere}
 .py-kendi{margin:18px 0 0;font-size:1rem}
+/* Ek çalışmalar boşken yapıştırma kutusu geniş ekranda zaten yanındadır: aynı işi yapan düğme yalnız telefonda görünür (kutuya indirir). */
+@media (min-width:900px){.od-yapistir-git{display:none}}

@@ -82,16 +82,6 @@
   function yaziliyor() { var a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
 
   /* ---------- görünüm ---------- */
-  function paylasSimge() {
-    var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg');
-    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '22'); s.setAttribute('height', '22'); s.setAttribute('class', 'kd-paylas');
-    s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.8');
-    s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
-    ['M12 15V3.5', 'M8.5 7 12 3.5 15.5 7', 'M8 10H6.5A1.5 1.5 0 0 0 5 11.5v7A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16'].forEach(function (dd) {
-      var p = document.createElementNS(ns, 'path'); p.setAttribute('d', dd); s.appendChild(p);
-    });
-    return s;
-  }
 
   /* Tarayıcının kendi kurulum penceresi yoksa: cihaza ve tarayıcıya göre doğru tarif ("Telefonuna ekle" anlatımıyla aynı adımlar). */
   function genelTarif() {
@@ -107,16 +97,13 @@
     var yarar = ['Tek dokunuşla açılır.', 'İnternet olmadan da çalışır.'];
     if (t === 'ios') yarar.push('Kayıtların silinmeye karşı korunur.');
     var liste = el('ul', { class: 'kd-liste' }, yarar.map(function (y) { return el('li', y); }));
-    var ek = [el('p', { class: 'kd-guven' }, 'Dosya inmez. Hesap ve ödeme istemez.')];
+    var ek = [el('p', { class: 'kd-guven' }, t === 'ios' ? 'Ücretsiz ve reklamsız. Hesap istemez.' : 'Dosya inmez. Hesap ve ödeme istemez.')];
     if (t === 'ios') {
-      ek.push(el('ol', { class: 'kd-adim' },
-        el('li', 'Paylaş simgesine dokun ', paylasSimge(), ' (kare içinden yukarı çıkan ok; iPhone’da altta, iPad’de üstte).'),
-        el('li', '“Ana Ekrana Ekle”yi seç.'),
-        el('li', 'Sağ üstteki “Ekle”ye bas.')));
+      ek.push(el('p', { class: 'kd-magaza' }, ui.appStore()));
       ek.push(el('div', { class: 'kd-not' }, ui.neden(kayit
-        ? 'Kayıt girdiysen önce Ayarlar’dan “Yedek al”; ekledikten sonra “Yedekten geri yükle”.'
-        : 'Şimdi eklersen kayıtların tek yerde birikir.',
-        kayit ? 'Ana ekrandaki uygulama Safari’den ayrı kayıt alanı kullanabilir.' : 'Ana ekrandaki uygulama Safari’den ayrı kayıt alanı kullanabilir. Safari, yedi gün açılmayan sitenin kayıtlarını silebilir; ana ekrana eklemek bunu önler.', { ad: 'Neden?' })));
+        ? 'Bu tarayıcıda kaydın var: önce Ayarlar’dan “Yedek al”, uygulamada Ayarlar’dan “Yedekten geri yükle”.'
+        : 'Şimdi indirirsen kayıtların tek yerde birikir.',
+        kayit ? 'Uygulamanın kayıtları Safari’dekiyle ortak değildir.' : 'Uygulamanın kayıtları Safari’dekiyle ortak değildir. Safari, yedi gün açılmayan sitenin kayıtlarını silebilir; uygulamada bu silme yapılmaz.', { ad: 'Neden?' })));
     } else if (t === 'masaustuFirefox') {
       ek.push(el('p', { class: 'kd-not' }, 'Bu tarayıcıda uygulama olarak yükleme yok. Sayfayı yer imlerine ekle (Ctrl + D); böylece tek tıkla açarsın.'));
     } else if (t === 'genel') {
@@ -168,11 +155,11 @@
         CM.kur.iste().then(function (ok) { if (ok) kuruldu(); else if (!CM.kur.istem) sonra(); });
       } }));
     } else {
-      dugmeler.appendChild(ui.dugme('Ekledim', { tur: 'ana', tikla: function () { kuruldu(); ui.bildir('Güzel. İlk gün listende işaretlendi.'); } }));
+      dugmeler.appendChild(ui.dugme(t === 'ios' ? 'İndirdim' : 'Ekledim', { tur: t === 'ios' ? 'ikinci' : 'ana', tikla: function () { kuruldu(); ui.bildir('Güzel. İlk gün listende işaretlendi.'); } }));
     }
     dugmeler.appendChild(ui.dugme('Sonra', { tur: 'ikinci', tikla: sonra }));
     dugmeler.appendChild(ui.dugme('Bir daha gösterme', { tur: 'sade', tikla: birDahaGosterme }));
-    var baslik = el('h2', { id: baslikId, class: 'kd-baslik', tabindex: '-1' }, 'Masanı ana ekrana ekle');
+    var baslik = el('h2', { id: baslikId, class: 'kd-baslik', tabindex: '-1' }, t === 'ios' ? 'Masadayım App Store’da' : 'Masanı ana ekrana ekle');
     kart = el('section', { class: 'kd-kart', id: 'kurDavet', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': baslikId },
       el('div', { class: 'kd-ust' }, baslik,
         el('button', { type: 'button', class: 'dugme sade simgeli', 'aria-label': 'Kapat, daha sonra hatırlat', onclick: sonra }, ui.simge('carpi'))),

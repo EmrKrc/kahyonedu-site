@@ -48,7 +48,7 @@
     var yanEl = D.getElementById('yanMenu'), altEl = D.getElementById('altCubuk'), geriEl = D.getElementById('geriDugme'), temaEl = D.querySelector('[data-rm-tema]');
     if (!kap || !baslikEl || !yanEl || !altEl) return null;
     var bolumler = {}, sira = [], aktif = null, aktifParam = null, aktifYol = null, ornekte = false, basladi = false, ilk = true, temizle = null;
-    var konum = {}, sonY = 0, ileri = false, bekleyen, odakIste = null, cizNo = 0, parcalar = null;
+    var konum = {}, hal = null, sonY = 0, ileri = false, bekleyen, odakIste = null, cizNo = 0, parcalar = null;
     var M = {};
 
     /* ---------- bölümler ---------- */
@@ -102,6 +102,7 @@
     /* ---------- menü ---------- */
     function oge(b, sinif) {
       var sim = ui.simge(b.simge || 'bilgi'), ad = el('span', adi(b, sinif === 'alt-oge'));
+      sinif += ui.obekRenk(b.grup === 'ana' ? '' : b.bolum);
       if (b.eylem) return el('button', { type: 'button', class: sinif, onclick: b.eylem }, sim, ad);
       return el('a', { href: b.dis || adres(b.kod), class: sinif, 'aria-current': b.kod === aktif ? 'page' : null }, sim, ad);
     }
@@ -131,8 +132,8 @@
       bolumle(L).forEach(function (g) {
         k.appendChild(el('section', { class: 'daha-bolum', 'aria-label': g.ad }, el('h2', { class: 'daha-baslik' }, g.ad),
           el('div', { class: 'daha-izgara' }, g.ogeler.map(function (b) {
-            var ic = [el('span', { class: 'daha-simge' }, ui.simge(b.simge || 'bilgi')), el('span', adi(b))];
-            return b.eylem ? el('button', { type: 'button', class: 'daha-oge', onclick: b.eylem }, ic) : el('a', { class: 'daha-oge', href: b.dis || adres(b.kod) }, ic);
+            var ic = [el('span', { class: 'daha-simge' }, ui.simge(b.simge || 'bilgi')), el('span', adi(b))], mg = 'daha-oge' + ui.obekRenk(b.grup === 'ana' ? '' : b.bolum);
+            return b.eylem ? el('button', { type: 'button', class: mg, onclick: b.eylem }, ic) : el('a', { class: mg, href: b.dis || adres(b.kod) }, ic);
           }))));
       });
       ek = o.dahaEk ? o.dahaEk() : null;
@@ -209,27 +210,30 @@
       if (ornekte && !coz().ornek) ornekte = false;                     // örnek açılamadı, sayfa adresi değiştirdi
       ayni = b.kod === aktif;
       if (yeniden && !ayni) yeniden = false;                            // adres sayfa kodunca değiştirilmiş: bu yeni bir ekrandır
-      if (!yeniden && aktif) konum[anahtar()] = sonY;                   // çıkılan ekranın kaydırma yeri
+      if (!yeniden) { if (CM.yer) hal = CM.yer.gec(aktif ? sonY : 0, ileri || !!basa); else if (aktif) konum[anahtar()] = sonY; }      // çıkılan ekranın hâli alınır, dönülenin hâli gelir (yer.js)
       aktif = b.kod; aktifParam = bekleyen !== undefined ? bekleyen : a.param; aktifYol = a.ham; bekleyen = undefined;
-      y = basa ? 0 : yeniden || ilk ? window.scrollY : ileri ? 0 : (konum[anahtar()] || 0); ileri = false;
+      y = basa ? 0 : yeniden ? window.scrollY : CM.yer ? (hal ? hal.y : 0) : ilk ? window.scrollY : ileri ? 0 : (konum[anahtar()] || 0); ileri = false;
       iz = yeniden && ayni ? izAl() : null; acik = yeniden && ayni ? aciklar() : null;
       if (temizle) { try { temizle(); } catch (e) { console.error(e); } temizle = null; }
       kap.style.minHeight = yeniden ? kap.offsetHeight + 'px' : '';     // yeniden çizimde sayfa boyu bir an kısalıp yukarı atmasın
       ui.bosalt(kap); kap.removeAttribute('aria-busy');
       kap.setAttribute('data-ekran', b.kod); if (baslikEl.parentNode) baslikEl.parentNode.setAttribute('data-ekran', b.kod);
       D.body.setAttribute('data-rm-ekran', b.kod);
+      D.body.classList.toggle('rm-uyg', !!(CM.UYG || (CM.ortam && CM.ortam().kurulu)));      // mağaza uygulaması ya da ana ekrandan açılış: alt bilgi yalnız Ayarlar'da (ve telefonda Daha'da) durur
       baslikYaz(b); yardimKur(b);
-      if (geriEl) geriEl.hidden = b.kod === DAHA || altta(b.kod);
+      if (geriEl) { geriEl.hidden = b.kod === DAHA || altta(b.kod); geriEl.setAttribute('aria-label', CM.yer && CM.yer.oncekiVar() ? 'Geri' : 'Daha sayfasına dön'); }
       if (!yeniden || menuSon !== menuIz()) menuCiz();
       parcalar = [];
       try {
         var s = ornekte && o.ornekSerit ? o.ornekSerit() : null, r;
         if (s) kap.appendChild(s);
+        ui.ekranSimge = b.grup === 'ana' ? null : { simge: b.simge, renk: ui.obekRenk(b.bolum) };
         r = (b.ciz || o.ciz)(kap, aktifParam, { kod: b.kod, yeniden: !!yeniden, ornek: ornekte, ham: a.ham, masa: M });
         if (typeof r === 'function') temizle = r;
       } catch (e) { ui.bosalt(kap); hataEkrani(e); } finally { kalan = parcalar; parcalar = null; }
       aciklariAc(acik);
       yereKoy(y, yeniden);
+      if (!yeniden && CM.yer) CM.yer.gir(basa ? null : hal, function (v) { window.scrollTo(0, v); sonY = window.scrollY; });
       if (!ilk && !yeniden && !odakIste) { try { baslikEl.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
       ilk = false;
       (function adim() {
@@ -245,8 +249,8 @@
       function bitir() {
         var h = null, i = odakIste;
         aciklariAc(acik);
-        if (y && Math.abs(window.scrollY - y) > 2 && !kisiKaydirdi) window.scrollTo(0, y);      // parça parça gelen içerik boyu tamamladı: kaldığı yere
-        kap.style.minHeight = '';
+        if (!CM.yer && y && Math.abs(window.scrollY - y) > 2 && !kisiKaydirdi) window.scrollTo(0, y);      // parça parça gelen içerik boyu tamamladı: kaldığı yere
+        if (!CM.yer || yeniden || !hal) kap.style.minHeight = '';
         odakIste = null;
         if (i) {
           h = typeof i.sec === 'string' ? kap.querySelector(i.sec) : i.sec;
@@ -276,7 +280,7 @@
       ileri = true;
       if (a.getAttribute('href') === (window.location.hash || '#/') && basladi) { e.preventDefault(); ileri = false; M.basa(); }      // açık ekranın menü öğesine yeniden basıldı: başa döner
     });
-    if (geriEl) geriEl.addEventListener('click', function () { M.git(DAHA); });
+    if (geriEl) geriEl.addEventListener('click', function () { if (CM.yer && CM.yer.oncekiVar()) window.history.back(); else M.git(DAHA); });      // nereden gelindiyse oraya
     window.addEventListener('hashchange', function () {
       if (!basladi) return;
       calis(function () { if (o.gelen && o.gelen()) return; ciz(false); });
@@ -292,7 +296,7 @@
     D.addEventListener('visibilitychange', gunBak); window.addEventListener('pageshow', gunBak);
 
     M.kap = kap;
-    M.baslat = function () { if (basladi) return; basladi = true; calis(function () { if (o.gelen && o.gelen()) return; ciz(false); }); };
+    M.baslat = function () { if (basladi) return; basladi = true; calis(function () { if (CM.yer) CM.yer.basla(kap); if (o.gelen && o.gelen()) return; ciz(false); }); };
     M.yenile = function (odakSec, s) { if (odakSec) M.odak(odakSec, s); if (basladi) ciz(!!aktif, !!(s && s.basa)); };
     M.git = function (kod, param) {
       if (!bolumler[kod] && kod !== DAHA) return false;

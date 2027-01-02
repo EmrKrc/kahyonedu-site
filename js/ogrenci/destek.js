@@ -391,18 +391,21 @@
       ['hava', 'Hava al', 'Pencereyi aç, odayı havalandır.'],
       ['alarm', 'Molanın sonunu belirle', 'On dakika dediysen on dakika; sayaç kurmak kolaylaştırır.']
     ];
-    var uyku = gencMi() ? 'Gecede 8–10 saat uyku önerilir (13–18 yaş).' : 'Gecede en az 7 saat uyku önerilir (yetişkin).';
     var mola60 = CM.odak && CM.odak.mola60Yukle ? el('div', { class: 'yigin sik dk-mola60' }, el('p', 'Bir dakika yeter: nefes, göz ya da esneme.'),
       el('div', { class: 'dugmeler' }, ui.dugme('60 saniye mola', { tur: 'ana', simge: 'nefes', tikla: function () {
         CM.odak.mola60Yukle().then(function () { CM.mola60.ac(); }, function () { ui.bildir('Mola şu an açılamadı. Yeniden dene.', { tur: 'uyari' }); });
       } }))) : null;
-    return ui.kart(ui.baslik('nefes', 'Mola ve uyku'), mola60,
-      el('ul', { class: 'madde-liste' }, M.map(function (m) { return el('li', ui.simge(m[0], { boyut: 22 }), el('span', el('b', m[1] + ': '), m[2])); })),
-      ui.kutu('ipucu', 'Uyku', el('div', { class: 'yigin sik' }, el('p', uyku + ' Öğrendiğin şey uykuda yerine oturur.'), el('small', { class: 'kt-kaynak' }, 'Kaynak: Amerikan Uyku Tıbbı Akademisi.'))));
+    return ui.kart(ui.baslik('nefes', 'Mola'), mola60,
+      el('ul', { class: 'madde-liste' }, M.map(function (m) { return el('li', ui.simge(m[0], { boyut: 22 }), el('span', el('b', m[1] + ': '), m[2])); })));
+  }
+  /* 1.1: uyku ayrı kart; kısa sütunu doldurur, geniş ekranda yarısı boş kalmaz */
+  function uykuKarti() {
+    var uyku = gencMi() ? 'Gecede 8–10 saat uyku önerilir (13–18 yaş).' : 'Gecede en az 7 saat uyku önerilir (yetişkin).';
+    return ui.kart(ui.baslik('ay', 'Uyku'), el('p', uyku + ' Öğrendiğin şey uykuda yerine oturur.'), el('small', { class: 'kt-kaynak' }, 'Kaynak: Amerikan Uyku Tıbbı Akademisi.'));
   }
   function yalnizlikKarti() {
     return ui.kart(ui.baslik('kisi', 'Yalnız çalışmak zor gelirse'),
-      el('p', 'Odak sayacını açınca kaç kişinin seninle çalıştığını görürsün; kimse kimseyi görmez.'),
+      el('p', CM.kutuphane && !CM.kutuphane.acik() ? 'Bir arkadaşına çalışma daveti gönder; aynı saatte, herkes kendi masasında çalışın.' : 'Odak sayacını açınca kaç kişinin seninle çalıştığını görürsün; kimse kimseyi görmez.'),
       el('div', ui.dugme('Çalışma daveti hazırla', { tur: 'ikinci', simge: 'paylas', tikla: davetPencere })));
   }
   /* Güvendiğim kişiler: en çok üç kişi, yalnız bu cihazda. Hiçbir şey zorunlu değil; kurulumda sorulmaz, hatırlatma çıkmaz. */
@@ -546,8 +549,18 @@
       CM.acilir.ozet(kart, L[i].baslik);
       ic.appendChild(el('h3', { class: 'gd-hik-baslik' }, L[i].baslik));
       ic.appendChild(hikayeIc(L[i], v));
-      if (onceki.length) ic.appendChild(ui.akordeon('Önceki hikâyeler (' + onceki.length + ')',
-        el('div', { class: 'yigin' }, onceki.map(function (h) { return ui.akordeon(h.baslik, hikayeIc(h, v)); }))));
+      /* 1.1: 51 başlık tek sütunda ekranı uzatıyordu: önce sekizi, düğmeyle hepsi (hiçbiri çıkmadı). */
+      if (onceki.length) {
+        var oL = el('div', { class: 'yigin' }), koyHik = function (A) { A.forEach(function (h) { oL.appendChild(ui.akordeon(h.baslik, hikayeIc(h, v))); }); };
+        koyHik(onceki.slice(0, 8));
+        if (onceki.length > 8) {
+          var hepD = el('div', ui.dugme('Hepsini göster (' + (onceki.length - 8) + ' hikâye daha)', { tur: 'ikinci', tikla: function () {
+            var ilkYeni; hepD.parentNode.removeChild(hepD); koyHik(onceki.slice(8)); ilkYeni = oL.children[8] && oL.children[8].querySelector('summary'); if (ilkYeni) { try { ilkYeni.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+          } }));
+          oL.appendChild(hepD);
+        }
+        ic.appendChild(ui.akordeon('Önceki hikâyeler (' + onceki.length + ')', oL));
+      }
     });
     return kart;
   }
@@ -588,17 +601,17 @@
         el('div', { class: 'dugmeler' }, ui.dugme('Diğerlerini göster ›', { tur: 'ikinci', tikla: function () { CM.ekran.git('destek'); } }))));
       return;
     }
-    kap.appendChild(ui.sutunlu([bugunKarti(), konusKarti(), hikayeKarti(), nedenEkranKarti(), bakisKart(), yalnizlikKarti(), molaKarti()]));
+    kap.appendChild(ui.sutunlu([bugunKarti(), konusKarti(), hikayeKarti(), nedenEkranKarti(), bakisKart(), yalnizlikKarti(), molaKarti(), uykuKarti()]));
   }
 
   CM.destek = {
     hafifMi: hafifMi, hafifHedef: hafifHedef, hafifYap: hafifYap,
     gunTuru: gunTuru, gunTuruKoy: gunTuruKoy, gunHedefi: gunHedefi, isTavani: isTavani, ozelHedef: ozelHedef, yogunHedef: yogunHedef,
     vardiya: vardiya, vardiyaRahat: function (iso) { return vardiyaRahat(iso) && gunTuru(iso) === 'rahat' && !hafifMi(iso); },
-    zorGun: zorGun, bugunAlt: bugunAlt, besSayac: besSayac,
+    zorGun: zorGun, bugunAlt: bugunAlt, besSayac: besSayac, davet: davetPencere,
     bugunKartlar: function () { return [halKart(), nedenKart()]; },
     neden: nedenAl
   };
   CM.ekran.kaydet({ kod: 'destek', ad: 'Zor günler için', kisaAd: 'Destek', simge: 'kalp', sira: 115, grup: 'daha', ciz: ciz });
-  CM.ekran.kaydet({ kod: 'kpssyardim', ad: 'KPSS sık sorulan sorular', kisaAd: 'KPSS SSS', simge: 'soru', sira: 982, grup: 'daha', bolum: 'Yardım', ciz: kpssYardimCiz });
+  CM.ekran.kaydet({ kod: 'kpssyardim', ad: 'KPSS sık sorulan sorular', kisaAd: 'KPSS SSS', simge: 'sss', sira: 982, grup: 'daha', bolum: 'Yardım', ciz: kpssYardimCiz });
 })();

@@ -250,6 +250,11 @@
     function notYaz() {
       ui.bosalt(not);
       if (t.on8Alti === true) not.appendChild(ui.bilgi('Paylaşıp paylaşmamaya velinle birlikte karar verirsin; neyi paylaşacağını her seferinde sen seçersin.'));
+      else {
+        /* "Küçüğüm"den dönüş (1.1): 30 günlük beklemenin ne zaman biteceği, Kaydet'e basmadan önce yazar. */
+        var k = CM.veri.al('profil', {}) || {}, gun = k.on8Alti === true && k.program !== 'lgs' && t.on8Alti === false ? ui.tarih.ekle(ui.tarih.bugun(), 30) : CM.yasBekler && t.on8Alti === false ? CM.yasBekler(k) : null;
+        if (gun) not.appendChild(ui.bilgi('Yaşını değiştirince velinle ilgili soru 30 gün daha çıkar: ' + ui.tarih.trTarih(gun, { yil: true }) + ' gününe kadar. Bu herkes için aynıdır.'));
+      }
     }
     notYaz();
     return el('div', { class: 'yigin genis' },
@@ -631,7 +636,7 @@
       { kod: 'test', metin: 'İlk test kaydını gir', tamam: (CM.veri.al('testler', []) || []).length > 0, eylem: CM.ekran.var('test') ? { ad: 'Gir', git: ['test'] } : null },
       { kod: 'konu', metin: 'Konu ağacına göz at', tamam: !!ig.konu, eylem: CM.ekran.var('konu') ? { ad: 'Aç', git: ['konu'] } : null },
       { kod: 'yedek', metin: 'Yedek almayı öğren', tamam: !!ig.yedek, eylem: { ad: 'Göster', git: ['ayarlar', 'veri'] } },
-      { kod: 'anaEkran', metin: 'Ana ekrana ekle', tamam: !!ig.anaEkran || CM.kur.kurulu(), eylem: { ad: 'Nasıl?', git: ['ayarlar', 'kur'] } }
+      { kod: 'anaEkran', metin: CM.kur.ios && !CM.kur.kurulu() ? 'App Store’dan indir' : 'Ana ekrana ekle', tamam: !!ig.anaEkran || CM.kur.kurulu(), eylem: { ad: 'Nasıl?', git: ['ayarlar', 'kur'] } }
     ];
   }
   function isaretle(kod) {

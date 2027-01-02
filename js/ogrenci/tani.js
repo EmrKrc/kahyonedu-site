@@ -137,5 +137,5 @@
     kap.appendChild(CM.acilir.kart(disKart(), { ekran: 'tani', kod: 'dis', ilk: true, ozet: DIS.length + ' adres' }));
   }
 
-  CM.ekran.kaydet({ kod: 'tani', ad: 'Masayı tanı', kisaAd: 'Tanı', simge: 'soru', sira: 985, grup: 'daha', bolum: 'Yardım', ciz: ciz });
+  CM.ekran.kaydet({ kod: 'tani', ad: 'Masayı tanı', kisaAd: 'Tanı', simge: 'pusula', sira: 985, grup: 'daha', bolum: 'Yardım', ciz: ciz });
 })();

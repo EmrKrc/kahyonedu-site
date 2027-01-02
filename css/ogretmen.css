@@ -339,6 +339,7 @@ body.ogr[data-rm-ekran="daha"] .ogr-alt :is(a[href^="../nasil/"],[data-ks-hakkin
 @media (min-width:560px){.ob-turler{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ob-tur{display:grid;gap:4px;justify-items:start;text-align:left;min-height:120px;padding:16px;border:2px solid var(--cizgi);border-radius:var(--r);background:var(--yuzey);color:var(--yazi);font:inherit;cursor:pointer}
 .ob-tur b{font-size:1.125rem;margin-top:6px}
+.ob-tur[aria-pressed="true"]{border-color:var(--vurgu);background:var(--yuzey2)}
 .ob-tur:hover{border-color:var(--vurgu);background:var(--yuzey2)}
 .ob-ayrac{display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--cizgi)}
 .ob-ilkis-ic{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}

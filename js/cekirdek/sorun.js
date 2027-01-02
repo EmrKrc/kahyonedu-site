@@ -380,6 +380,7 @@
     });
     gonder.addEventListener('click', function () { var y = baskaYolMetni(); baskaYolKart(y); baskaYolSonuc(y, 'eposta', y.b ? d('E-posta uygulamanızda siz gönderene kadar bize ulaşmaz.', 'E-posta uygulamanda sen gönderene kadar bize ulaşmaz.') : ''); });
     var kapatDugme = el('button', { type: 'button', class: 'dugme ikinci' }, 'Kapat');
+    var carpi = el('button', { type: 'button', class: 'dugme sade simgeli', 'aria-label': 'Kapat', onclick: function () { kapat(); } }, CM.ui && CM.ui.simge ? CM.ui.simge('carpi') : '×');      // öteki pencerelerdeki çarpıyla aynı yerde
     /* Doğrudan gönderim (13.12): mesaj masa sunucumuza (Türkiye) gider; e-posta uygulaması gerekmez. IP kaydedilmez, 180 gün sonra silinir. */
     var gonderiliyor = false;
     function tamamGoster(baslik, alt) {
@@ -528,7 +529,7 @@
     var cevapUst = el('div', { class: 'sb-cevaplar', hidden: '' }), cevapYer = el('div', { class: 'sb-grup sb-cevap-sec', hidden: '' }), sozYazi = el('span', null, epostaVar ? SOZ : SOZ_YOK), cevapK = null, sormaNot = null;
     var bid = uid + 'b', gecmisBirak = null;
     var dlg = el('dialog', { class: 'pencere genis sb-pencere', 'aria-labelledby': bid },
-      el('div', { class: 'pencere-ust' }, el('h2', { id: bid, tabindex: '-1' }, 'Bize yaz')),
+      el('div', { class: 'pencere-ust' }, el('h2', { id: bid, tabindex: '-1' }, 'Bize yaz'), carpi),
       el('div', { class: 'pencere-govde' },
         cevapUst, turKap, yedekPanel, eskiSatir,
         el('div', { class: 'alan' }, etiket, metin,

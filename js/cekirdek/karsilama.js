@@ -95,9 +95,9 @@
   function gorselYol(takim, ekran, koyu) { return (CM.KOK || '') + EKRAN_GORSEL.yol + EKRAN_GORSEL.sinav[takim][ekran][koyu ? 1 : 0]; }
   function rolGorselYol(rol, ekran, koyu) { return (CM.KOK || '') + EKRAN_GORSEL.yol + rol + '-' + ekran + (koyu ? '-koyu' : '') + '.webp'; }
 
-  /* Mağaza cümlesi (19.12, onaylı): sitede ve sosyal medyada aynı anlam. */
-  var MAGAZA = 'Masadayım internet sitesinden açılır. Telefonunda kahyonmasa.com.tr’yi aç, ana ekranına ekle; uygulama gibi kullan.';
-  var MAGAZA_KISA = 'Masadayım internet sitesinden açılır. Telefonunda kahyonmasa.com.tr’yi aç, ana ekranına ekle; uygulama gibi kullan.';
+  /* Mağaza cümlesi (2 Ocak 2027: iPhone ve iPad App Store'da; Android Google Play'e çıkana kadar ana ekrana ekler). Sitede her yerde aynı cümle. */
+  var MAGAZA = 'Masadayım iPhone ve iPad’de App Store’dan indirilir. Android’de kahyonmasa.com.tr’yi aç, ana ekranına ekle. Bilgisayarda siteden açılır.';
+  var MAGAZA_KISA = MAGAZA;
 
   /* "Telefonuna ekle": cihaza göre üç adım. Tanıtım ana sayfası ve "Nasıl kullanılır?" (nasil/#yukle) aynı listeyi çizer (CM.karsilama.yukleCiz). */
   var YUKLE = {
@@ -107,11 +107,11 @@
         ['“Ana ekrana ekle”yi seç', 'Bazı telefonlarda “Uygulamayı yükle” yazar.'],
         ['“Yükle”ye bas', 'Mor M simgesi ana ekranına gelir; dokununca masa tam ekran açılır.']
       ], not: 'Samsung Internet’te: alttaki üç çizgi › “Sayfayı şuraya ekle” › “Ana ekran”. Menü adları telefona göre biraz değişebilir.' },
-      { kod: 'ios', ad: 'iPhone ve iPad', kisa: 'iPhone', alt: 'Safari ile', adim: [
-        ['Paylaş düğmesine dokun', 'Kare içinden yukarı çıkan ok; iPhone’da altta, iPad’de üstte. Görünmüyorsa önce ⋯ düğmesine bas.'],
-        ['“Ana Ekrana Ekle”yi seç', 'Listeyi aşağı kaydırınca çıkar.'],
-        ['Sağ üstteki “Ekle”ye bas', 'Mor M simgesi ana ekranına gelir.']
-      ], not: 'iPhone’da önce ekle, sonra kullanmaya başla. Daha önce kayıt girdiysen önce Ayarlar’dan “Yedek al”.' },
+      { kod: 'ios', ad: 'iPhone ve iPad', kisa: 'iPhone', alt: 'App Store’dan', magaza: 1, adim: [
+        ['App Store’da Masadayım’ı aç', 'Aşağıdaki düğme doğrudan oraya götürür.'],
+        ['“Al”a bas', 'Ücretsiz ve reklamsız; hesap da istemez.'],
+        ['Mor M simgesine dokun', 'İlk açılışta kimin kullanacağını sorar.']
+      ], not: 'Daha önce tarayıcıda kayıt girdiysen: önce Ayarlar’dan “Yedek al”, uygulamada Ayarlar’dan “Yedekten geri yükle”.' },
       { kod: 'pc', ad: 'Bilgisayar', alt: 'Chrome ya da Edge ile', adim: [
         ['Adres çubuğundaki yükle simgesine tıkla', 'Adres çubuğunun sağ ucunda durur.'],
         ['“Yükle”ye bas', 'Tarayıcı küçük bir pencereyle sorar.'],
@@ -154,7 +154,7 @@
   /* "Bu ne?" sorusunun tek cümlelik cevabı: denetme başlığının altında durur. Panelden gelen alt cümle (yi.alt_cumle) varsa onun yerine yazılır; tanımın tek yeri burasıdır. */
   var TANIM = 'Masadayım bugün hangi derse bakılacağını gösterir; konu, test ve denemeler tek yerde durur.';
   var GUVEN = [
-    ['Kayıt cihazda durur; biz okuyamayız', 'Çalışma kayıtları öğrencinin kendi cihazında, tarayıcının içinde durur. Cihazlarını birbirine bağlarsa bizde yalnız kilitli bir kopya durur. 18 yaşından küçükler bunu velisiyle birlikte açar.'],
+    ['Kayıt cihazda durur; biz okuyamayız', 'Çalışma kayıtları öğrencinin kendi cihazında durur: uygulamada uygulamanın, sitede tarayıcının içinde. Cihazlarını birbirine bağlarsa bizde yalnız kilitli bir kopya durur. 18 yaşından küçükler bunu velisiyle birlikte açar.'],
     ['Neyi kiminle paylaşacağına öğrenci karar verir', 'Veli ve öğretmen yalnız öğrencinin seçip gönderdiği özeti görür. Bağlantıyı elinde bulunduran herkes özeti açabilir; öğrenci yalnız göndermek istediği kişiye gönderir. Öğrenci 18 yaşından küçükse bu kararı velisiyle birlikte verir. Öğrenciler birbirinin kaydını görmez.'],
     ['Hesap yok; bir ad ve 4 haneli şifre yeter', 'Masa kurulurken bir ad (takma ad olur) ve 4 haneli bir şifre yazılır; ad, paylaşılan özette de görünür. Masayı kurarken e-\u2060posta, telefon numarası ve okul sorulmaz.']   // U+2060: "e-" ile "posta" satır sonunda ayrılmaz (görünmez, okunuşu değiştirmez)
   ];
@@ -194,7 +194,7 @@
       { t: 'Masadayım, öğrencinin evde, kendi zamanında kullandığı ücretsiz ve reklamsız bir çalışma masasıdır.' },
       { t: 'Okuldan öğrenci listesi almayız, okula hesap açmayız; kayıtlar öğrencinin kendi cihazında, gönderdiği özet de onu kaydeden kişinin cihazında durur.' },
       { t: 'Masadayım okulun resmî ödev ve duyuru yolunun, EBA’nın ve MEBİ’nin yerine geçmez.' },
-      { t: 'Sorunuz olursa bize yazın, döneriz: e-posta merhaba@kahyonmasa.com.tr, Instagram @kahyon_masa, LinkedIn Kahyon.' }
+      { t: 'Sorunuz olursa bize yazın, döneriz: e-posta merhaba@kahyonmasa.com.tr, Instagram’da ve LinkedIn’de Masadayım.' }
     ] }
   ];
 
@@ -211,7 +211,7 @@
     ],
     ogrenci: [
       { q: 'Hesap açmam gerekir mi?', a: 'Hayır. Hesap ya da e-posta gerekmez; adresi açar, masana bir ad ve 4 haneli bir şifre yazıp kullanmaya başlarsın. İstersen kayıtlarını başka cihazınla kilitli olarak eşitlersin; 18 yaşından küçüksen bunu velinle birlikte açarsın.' },
-      { q: 'Kayıtlarım nerede durur? Telefonumu değiştirirsem ne olur?', a: 'Kayıtların bu cihazda, tarayıcının içinde durur. Telefon değiştireceksen eski telefonda Ayarlar › Verin › “Yedek al” ile bir dosya indir, yenisinde “Yedekten geri yükle” de. Ya da Ayarlar › Cihazlarım ile cihazlarını bağla: kayıtların kilitli gider, biz içini okuyamayız. 18 yaşından küçüksen bunu velinle birlikte açarsın. Telefon, tablet ve bilgisayar tek karekodla bağlanır; nerede kaldıysan oradan sürer. Yedek almadıysan ve cihazlarını bağlamadıysan, telefon bozulursa kayıtlar gider.' },
+      { q: 'Kayıtlarım nerede durur? Telefonumu değiştirirsem ne olur?', a: 'Kayıtların bu cihazda durur: uygulamada uygulamanın, sitede tarayıcının içinde. Telefon değiştireceksen eski telefonda Ayarlar › Verin › “Yedek al” ile bir dosya indir, yenisinde “Yedekten geri yükle” de. Ya da Ayarlar › Cihazlarım ile cihazlarını bağla: kayıtların kilitli gider, biz içini okuyamayız. 18 yaşından küçüksen bunu velinle birlikte açarsın. Telefon, tablet ve bilgisayar tek karekodla bağlanır; nerede kaldıysan oradan sürer. Yedek almadıysan ve cihazlarını bağlamadıysan, telefon bozulursa kayıtlar gider.' },
       { q: 'İnternet olmadan çalışır mı?', a: 'Bir kez açtıktan sonra çoğu bölüm internetsiz de açılır. Masanın dosyaları sıkıştırılmış hâliyle toplam yaklaşık 2 MB tutar; tarayıcı bunları ilk açılışta, internetsiz de açılabilsin diye cihaza kaydeder ve sonraki açılışlarda yeniden indirmez. Video ve resmî sayfa bağlantıları internet ister.' },
       { q: 'Hangi sınavı seçeceğim? Sonra değiştirebilir miyim?', a: 'İlk açılışta hazırlandığın sınavı seçersin; istersen bu adımı atlarsın. Ayarlar’dan istediğin zaman değiştirirsin.' },
       { q: 'Sınav kaygısı ve uyku için bir şey var mı?', a: 'Evet. “Sınav haftası ve uyku” sayfasında sade öneriler, isteğe bağlı bir kaygı notu (senin cihazlarında kalır, kimseyle paylaşılmaz, istediğinde silersin) ve sınav sabahı listesi var. Gece geç çalışırken seni bir kez, yargılamadan hatırlatır. Bugün ekranından ya da Daha menüsünden ulaşırsın.' },
@@ -248,7 +248,7 @@
       { q: 'Çocuğuma nasıl destek olabilirim?', a: 'Özetteki hazır sorularla, sorgulamadan konuşmaya başlayabilirsiniz. Yorgun görünüyorsa dinlenme günü önerebilirsiniz; sınav yaklaşırken uyku ve sakin bir sabah, ek çalışmadan daha çok işe yarar.' },
       { q: 'Özete ne sıklıkla bakmalıyım?', a: 'Haftada bir yeterli; Pazar günü birlikte bakmanızı öneririz. Her gün kontrol etmek çocuğunuzu baskı altında hissettirebilir.' },
       { q: 'Çocuğum az çalışıyor görünüyorsa ne yapmalıyım?', a: 'Önce nedenini dinleyin: okul sınavı, yorgunluk ya da kaygı olabilir. Veli masasının altındaki “Çocuğunuz zor bir dönemden geçiyorsa” bölümü yol gösterir; gerekirse okulun rehber öğretmeniyle görüşün.' },
-      { q: 'Hesap ya da uygulama gerekir mi?', a: 'Hayır. Çocuğunuzun gönderdiği bağlantıyı açmanız yeterli; özet tarayıcıda açılır. İsterseniz özetleri bu cihazda saklarsınız.' },
+      { q: 'Hesap ya da uygulama gerekir mi?', a: 'Hayır. Çocuğunuzun gönderdiği bağlantıyı açmanız yeterli; özet tarayıcıda açılır. İsterseniz özetleri bu cihazda saklarsınız; iPhone ve iPad’de kaybolmaması için ücretsiz Masadayım uygulamasında saklamanızı öneririz.' },
       { q: 'Birden fazla çocuğum var, olur mu?', a: 'Evet. Her çocuğunuzun gönderdiği özet ayrı saklanır; veli masasında hepsini ayrı ayrı görürsünüz.' }
     ],
     ogretmen: [
@@ -257,7 +257,7 @@
       { q: 'Öğrencilerin özel bilgilerini görür müyüm?', a: 'Hayır. Yalnız öğrencinin sizinle paylaşmayı seçtiği özeti görürsünüz: çalışma süreleri, konu, test ve deneme özetleri gibi. Okulu ve telefonu özette yer almaz. Çalışma notları özete girmez; öğrenci isterse “Takıldım” notunu ekleyebilir. Öğrenciyi masasına yazdığı adla ya da sizin verdiğiniz adla görürsünüz.' },
       { q: 'Güçlü yanları ve ilgi alanlarını nerede görürüm?', a: 'Öğrenci özetini size paylaşınca, sınıf tablosunda “İlgi alanları” sütununda ve öğrencinin sayfasında “Güçlü yanlar” ile “İlgi alanları” kartlarında. 18 yaşından küçük ya da yaşını belirtmemiş öğrencide bu bölümler kapalı başlar; son özetinde açmadıysa görünmez.' },
       { q: 'Ücret var mı?', a: 'Ücretsiz. Öğretmen masası hesap ve reklam içermez.' },
-      { q: 'Sınıfım nerede durur, kaybolur mu?', a: 'Sınıfınız yalnız sizin cihazınızda, bu tarayıcıda durur. Tarayıcı verisini silerseniz silinir; öğretmen masasından yedek alıp geri yükleyebilirsiniz.' },
+      { q: 'Sınıfım nerede durur, kaybolur mu?', a: CM.ROL_ESITLE === false ? 'Sınıfınız sizin cihazınızda durur. Uygulamayı ya da tarayıcı verisini silerseniz sınıf da silinir; yedek alıp geri yükleyebilirsiniz.' : 'Sınıfınız sizin cihazınızda durur. Öğretmen masasında “Cihazlarım”dan telefonunuzu, tabletinizi ve bilgisayarınızı bağlarsanız hepsinde aynı kalır. Bağlamazsanız uygulama ya da tarayıcı verisi silinince sınıf da silinir; yedek alıp geri yükleyebilirsiniz.' },
       { q: 'Sınıf açmak için okul onayı gerekiyor mu?', a: 'Hayır. Sınıfı ya da tek öğrenciyi kendi cihazınızda hemen açarsınız; öğrenci özetini size kendisi gönderir.' },
       { q: 'Hangi öğrencinin desteğe ihtiyacı olduğunu nasıl anlarım?', a: 'Sınıf tablosu, öğrencinin kendi düzenine göre üç sinyale bakar: haftalık sürenin belirgin düşmesi, son günü geçmiş ek çalışma ve üst üste düşen denemeler. Birden çok sinyal varsa “Görüşmek iyi olabilir”, biri varsa “Göz atın” yazar. Bu bir not değil, konuşmaya başlamak için bir işarettir.' },
       { q: 'Birden fazla sınıfım var, olur mu?', a: 'Evet. İstediğiniz kadar sınıf açarsınız; her sınıfın öğrencileri ve ek çalışmaları ayrı durur.' },
@@ -268,6 +268,21 @@
   };
 
   /* Sözümüz kartı: ücretsiz, hesap ve reklam yok. Gelecekteki ücretten söz edilmez (site sahibi, 14.12). */
+  var BUNLAR = [[
+    'Çalışma daveti: arkadaşını aynı saatte çalışmaya çağırırsın; herkes kendi masasında çalışır.',
+    '60 saniyelik mola: Odak sayacı sürerken nefes, göz ya da esneme seçersin.',
+    'Planı uyarla: haftalık planda geride kalan süreyi önündeki günlere dağıtır.',
+    'Haftayı böl: sınava son 30 gün kala Bugün ekranına gelir; haftanı yeni konu, tekrar ve deneme arasında böler.',
+    'Vardiyamı yaz: vardiyalı çalışıyorsan plan, her gün sana uygun aralığı gösterir.',
+    'Bu hafta neye bakmalı: Analiz, kayıtlarından öncelikli dersi gösterir.'
+  ], [
+    'Geçmiş sen: bugünkü hâlini başkasıyla değil, geçmişteki seninle karşılaştırırsın.',
+    'Gelecekteki bana not yaz: notun bir ay sonra önüne gelir.',
+    'Radyo: Odam’da odak sesleri açarsın; ses cihazında üretilir, internet gerekmez.',
+    'Yanında olsun: Yarının çantasına kendi ses ya da video dosyanı koyarsın.',
+    'Bu haftanın hikâyesi: Zor günler için ekranında her hafta kısa bir hikâye vardır.',
+    'Yedeğimi denetle: yedeğini yüklemeden önce sağlam mı diye bakarsın.'
+  ]];
   var UCRET = {
     baslik: 'Sözümüz',
     giris: 'Ücretsiz ve reklamsız. Hesap yok.',
@@ -294,7 +309,7 @@
   /* Rol sayfaları: neden + nasıl başlanır (hepsi bugün uygulamada var). */
   var ROL_EK = {
     ogrenci: { neden: 'Sınava giden yolu, her gün atılabilecek küçük adımlara bölmek için.', adim: [
-      'Adresi aç; masana bir ad ve 4 haneli bir şifre yaz. Hesap ya da e-posta gerekmez.',
+      'Masadayım’ı aç; masana bir ad ve 4 haneli bir şifre yaz. Hesap ya da e-posta gerekmez.',
       'Hazırlandığın sınavı seç; istersen sınav tarihini ve günlük hedefini de yaz.',
       'Her gün Bugün ekranından başla: önerilen dersi çalış, bitince kaydet.',
       'Haftada bir gidişatına ve güçlü yanlarına bak; istersen özetini paylaş.'
@@ -469,6 +484,7 @@
       var ol = el('ol', { class: 'ks-yk-adim' });
       c.adim.forEach(function (a, i) { ol.appendChild(el('li', null, el('span', { class: 'ks-yk-no', 'aria-hidden': 'true' }, String(i + 1)), el('div', null, el('b', null, a[0]), el('span', null, a[1])))); });
       panel.appendChild(ol);
+      if (c.magaza && CM.APPSTORE) panel.appendChild(el('p', { class: 'ks-yk-magaza' }, el('a', { class: 'dugme ana', href: CM.APPSTORE, target: '_blank', rel: 'noopener' }, 'App Store’da aç')));
       var notAcik = notAcikMi(c);
       if (notAcik) panel.appendChild(el('p', { class: 'ks-not' }, c.not));
       notKapali.textContent = notAcik ? '' : c.not; notKapali.hidden = notAcik;
@@ -904,7 +920,7 @@
       atlaD.addEventListener('click', function () { var h = ekran.querySelector('.ks-h1'); if (h) { h.focus(); } });
       kok.appendChild(atlaD);
       kok.appendChild(el('div', { class: 'ks-bar' }, el('div', { class: 'ks-bar-ic' },
-        el('button', { type: 'button', class: 'ks-bar-ad', 'aria-label': 'Ana sayfa' }, logo('ks-logo-k'), el('span', null, 'Masadayım', el('span', { class: 'ks-bar-alt' }, ' · Kahyon'))),
+        el('button', { type: 'button', class: 'ks-bar-ad', 'aria-label': 'Ana sayfa' }, logo('ks-logo-k'), el('span', null, 'Masadayım')),
         nav, el('div', { class: 'ks-bar-sag' }, ZOR ? null : gec, CM.veri && CM.veri.temaDugmesi ? CM.veri.temaDugmesi() : null))));   // belgede de ekrandaki sıra: önce düğme, sonra tema (Tab sırası)
       kok.querySelector('.ks-bar-ad').addEventListener('click', function () { sayfaAc('ana', true); });
       kok.appendChild(ic);
@@ -1071,7 +1087,7 @@
         /* Sosyal: yalnız iki logo düğmesi (yazısız; adı aria-label ve title'da) */
         function sosyal(ad, href, etiket, svg) { var a = el('a', { class: 'ks-sosyal-dugme', href: href, target: '_blank', rel: 'noopener', 'aria-label': etiket + ', yeni sekmede açılır', title: etiket }); a.innerHTML = svg; return a; }
         son.appendChild(el('div', { class: 'ks-sosyal' }, el('span', { class: 'ks-sosyal-yazi' }, 'Bizi takip et'),
-          sosyal('ig', 'https://www.instagram.com/kahyon_masa', 'Instagram’da Masadayım', '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>'),
+          sosyal('ig', 'https://kahyonmasa.com.tr/instagram/', 'Instagram’da Masadayım', '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>'),
           sosyal('li', 'https://www.linkedin.com/showcase/masadayim', 'LinkedIn’de Masadayım', '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8.3" r="1.3" fill="currentColor"/><path d="M6.9 10.6h2.2V17H6.9z" fill="currentColor"/><path d="M11 10.6h2.1v.9c.4-.7 1.2-1.1 2.2-1.1 1.9 0 2.7 1.2 2.7 3.1V17h-2.2v-3.1c0-.9-.3-1.5-1.1-1.5-.9 0-1.5.6-1.5 1.7V17H11z" fill="currentColor"/></svg>')));
         return son;
       }
@@ -1172,7 +1188,7 @@
           try {
             var q = el('div', { class: 'ks-tur-qr' });
             q.innerHTML = CM.qr.svg('https://kahyonmasa.com.tr/', { kenar: 2, boyut: 132, duzey: 'M', etiket: 'kahyonmasa.com.tr karekodu' });
-            yan.appendChild(el('div', { class: 'ks-tur-qr-kap' }, q, el('p', null, el('b', null, 'Telefonunda aç'), el('span', null, 'Kamerayla okut; masa telefonunda açılır. Ana ekranına ekle, uygulama gibi kullan.'))));
+            yan.appendChild(el('div', { class: 'ks-tur-qr-kap' }, q, el('p', null, el('b', null, 'Telefonunda aç'), el('span', null, 'Kamerayla okut; masa telefonunda açılır.'))));
           } catch (e) { /* karekod çizilemezse yalnız açıklama kalır */ }
         }
         izgara.appendChild(telefon); izgara.appendChild(yan);
@@ -1399,6 +1415,19 @@
           b.addEventListener('click', function () { rolSec(rol); });
           return b;
         }
+        /* "Başka cihazımda var" (1.1): rolden ve profilden ÖNCE. Bu tarayıcıda profil yokken çıkar; ad, sınav ve şifre sorulmaz, masa öbür cihazdan gelir (esitle.js · ilkGetir). */
+        var E = CM.esitle, getirVar = EV === 'masa' && R && !R.profilVar() && !CM.ornekKip && !!(E && E.destek && E.ilkGetir), getirD = null;
+        function baskaCihaz() {
+          var V = CM.veri;
+          V.hazirla().then(function () {
+            if (V.kalici === false) { CM.ui.bildir('Kayıtların bu tarayıcıda şu an açılamadı. Sayfayı yenileyip yeniden dene.', { tur: 'uyari' }); return false; }
+            return V.masaVar() ? R.adsizSor() : true;                                     // adı konmamış eski masa: kayıtlar birleşecek, sahibi bilsin
+          }).then(function (t) { if (t) return E.ilkGetir(); });
+        }
+        if (getirVar) {
+          getirD = el('button', { type: 'button', class: 'ks-rol-d ks-rol-getir' }, el('b', null, 'Başka cihazımda var'), el('span', { class: 'ks-rol-ne' }, 'Masan öbür cihazından gelir; ad ve şifre yeniden sorulmaz.'));
+          getirD.addEventListener('click', baskaCihaz);
+        }
         var okul = el('button', { type: 'button', class: 'ks-rol-okul-d' }, 'Okullar için');
         okul.addEventListener('click', function () { sayfaAc('yonetici', true); });
         var rolKutu = el('div', { class: 'ks-hero-rol' },
@@ -1406,8 +1435,9 @@
             el('div', { class: 'ks-ust' }, logo('ks-logo'), el('div', { class: 'ks-ust-yazi' },
               el('h1', { class: 'ks-h1 ks-h1-buyuk', tabindex: '-1' }, 'Masadayım'),
               el('p', { class: 'ks-rol-alt' }, 'Ücretsiz ve reklamsız çalışma masası.'))),
+            getirD,
             el('div', { class: 'ks-rol', role: 'group', 'aria-labelledby': 'ksRolSoru' },
-              el('h2', { class: 'ks-rol-soru', id: 'ksRolSoru' }, 'Masadayım’ı kim kullanacak?'),
+              el('h2', { class: 'ks-rol-soru', id: 'ksRolSoru' }, getirD ? el('span', { class: 'ks-rol-ilk' }, 'İlk kez açıyorsan:') : null, ' Masadayım’ı kim kullanacak?'),
               rolDugme('masa', 'Sınava hazırlanıyorum', 'Öğrenci, mezun ya da çalışan aday: çalışmamı burada tutacağım.', true),
               rolDugme('veli', 'Veliyim', 'Çocuğumun gönderdiği özeti okuyacağım; kendi masamı da kullanacağım.'),
               rolDugme('ogretmen', 'Öğretmenim', 'Ders programım, defterim ve öğrencilerimin gönderdiği özetler tek yerde.'),
@@ -1539,6 +1569,12 @@
           var b1 = bolum('Neler yapar?'); b1.appendChild(maddeler(r.m)); iki.appendChild(b1);
           var b2 = bolum('Nasıl başlanır?'); b2.appendChild(adimlar(ek.adim || [])); iki.appendChild(b2);
           s.appendChild(iki);
+          if (kod === 'ogrenci') {      /* 1.1: masada olup sitede hiç yazmayan kolaylıklar (özellik listesi, 2 Ocak 2027); sözler ekrandaki adlarla aynıdır */
+            var iki2 = el('div', { class: 'ks-iki' });
+            var b3 = bolum('Çalışırken bunlar da var'); b3.appendChild(maddeler(BUNLAR[0])); iki2.appendChild(b3);
+            var b4 = bolum('Kendin için bunlar da var'); b4.appendChild(maddeler(BUNLAR[1])); iki2.appendChild(b4);
+            s.appendChild(iki2);
+          }
           if (kod === 'ogrenci') { s.appendChild(telefonTur()); s.appendChild(kocBolumu()); }   // kapı 276: ana sayfadan taşındı (beş ekranın uzun açıklaması, koç ve özel öğretmen)
           if (kod === 'ogretmen' || kod === 'veli') s.appendChild(telefonTur(kod));
           if (kod === 'ogretmen' || kod === 'veli') {   // önce hazır örnek (cihaza hiçbir şey kaydetmez), yanında gerçek masa

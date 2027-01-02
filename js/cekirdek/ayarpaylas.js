@@ -90,7 +90,8 @@
     Object.keys(zo.t).forEach(function (k) { tm[k] = zo.t[k]; });
     bk.forEach(function (k) {
       var e = b[k], r = k in taban ? taban[k] : null, pt = typeof e.t === 'number' ? Math.min(e.t + fark(), ust) : s;
-      var cakisma = typeof e.t === 'number' && 'ta' in e && JSON.stringify(r) !== JSON.stringify(e.ta) && JSON.stringify(r) !== JSON.stringify(e.d);
+      /* Uzak değer bekleyenin başladığı değerle aynıysa bile alan zamanı daha yeni olabilir: öbür cihazda sonradan değiştirilip geri alınmıştır; son seçim odur (1.1). */
+      var cakisma = typeof e.t === 'number' && 'ta' in e && JSON.stringify(r) !== JSON.stringify(e.d) && (JSON.stringify(r) !== JSON.stringify(e.ta) || typeof tm[k] === 'number');
       if (cakisma) {
         var rt = typeof tm[k] === 'number' ? tm[k] : rz;   // uzak değerin alan zamanı (yoksa kaydın zamanı: eski sürüm yazmıştır)
         if (typeof oz.kz === 'number' && rt > oz.kz) rt = oz.kz;   // uzak zaman, sunucunun son yazma damgasını geçemez
@@ -159,9 +160,20 @@
   /* Açılışta (sistemin kendi renk kararı gibi) cihazın kendi yaptığı ayar değişiklikleri, eşitlenmiş kaydı okumadan ÖNCE yazılmaz: eski sürümlü cihaz geç açılınca daha yeni seçimi ezmesin. */
   var acilisOkundu = false;
   V.dinle(function (ad, bilgi) {
-    if (ad === 'ayarlar' && !(bilgi && bilgi.esitle)) { if (acilisOkundu) setTimeout(yaz, 0); }
+    if (ad === 'ayarlar' && !(bilgi && bilgi.esitle)) { if (acilisOkundu) setTimeout(function () { yaz(); if (V.temaSecAl) V.temaSecAl(); }, 0); }      // seçim yazıldı: izi kalmasın
     else if (ad === ANAHTAR || ad === '*') setTimeout(oku, 0);
   });
-  if (V.hazirla) V.hazirla().then(function () { acikOgren().then(function () { setTimeout(function () { oku(); acilisOkundu = true; if (!esitleOkunmadi()) bekleyenYaz(); yaz(); }, 400); }); }, function () { acilisOkundu = true; });
+  /* Öğretmen sayfasında ya da masa açılırken basılan tema düğmesi (veri.js · temaSecAl), eşitlenmiş kayıt okunmadan ÖNCE "bekleyen" olarak alınır: oku() onu ezmez,
+     eşitleme açılınca öbür cihazlara gider. Bu masada bilinen son seçim daha yeniyse iz düşer. Hata masanın açılışını durdurmaz. */
+  function secimiAl() { try { secimiAlIc(); } catch (e) { /* yok say: tema masadaki hâliyle kalır */ } }
+  function secimiAlIc() {
+    var s = V.temaSecAl ? V.temaSecAl() : null, v = V.al(ANAHTAR, null), a = V.al('ayarlar', {}) || {}, b, zo;
+    if (!s) return;
+    if (v && v.ayar) { zo = zOku(v); if ((typeof zo.t.tema === 'number' ? zo.t.tema : zo.m) > s.t + fark()) return; }
+    if (a.tema !== s.d) V.degistir('ayarlar', function (x) { x.tema = s.d; }, {});
+    if (!v || !v.ayar || v.ayar.tema === s.d) return;            // kayıt hiç yoksa yaz() bu cihazdaki hâli zaten alır
+    b = bek(); b.tema = { d: s.d, t: s.t, ta: 'tema' in v.ayar ? v.ayar.tema : null }; bekYaz(b);
+  }
+  if (V.hazirla) V.hazirla().then(function () { secimiAl(); acikOgren().then(function () { setTimeout(function () { secimiAl(); oku(); acilisOkundu = true; if (!esitleOkunmadi()) bekleyenYaz(); yaz(); }, 400); }); }, function () { acilisOkundu = true; });
   CM.ayarPaylas = { PAY: PAY, _yaz: yaz, _oku: oku, _bekleyenYaz: bekleyenYaz, _bek: bek, _z: zOku };
 })();

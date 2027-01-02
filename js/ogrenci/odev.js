@@ -212,7 +212,8 @@
   function yazisiz() { return CM.kucukMu ? CM.kucukMu(V.al('profil', {}) || {}) : true; }
   function takildim(o) {
     if (yazisiz()) {
-      return takildiKaydet(o, { not: o.takildi && typeof o.takildi === 'object' ? notTemizle(o.takildi.not) : '', tarih: T.bugun() }, o).then(function () { yenile(); ui.bildir('Takıldığın işaretlendi. Öğretmenin görsün istersen özetini hazırlarken “Takıldım” satırını aç.'); });
+      return takildiKaydet(o, { not: o.takildi && typeof o.takildi === 'object' ? notTemizle(o.takildi.not) : '', tarih: T.bugun() }, o).then(function () { yenile(); var g = CM.yasBekler ? CM.yasBekler() : null;
+        ui.bildir('Takıldığın işaretlendi. ' + (g ? 'Yaş bilgini yeni değiştirdiğin için not yazma ' + T.trTarih(g, { yil: true }) + ' günü açılır.' : 'Öğretmenin görsün istersen özetini hazırlarken “Takıldım” satırını aç.')); });
     }
     var mevcut = o.takildi && typeof o.takildi === 'object' ? notTemizle(o.takildi.not) : '';
     var not = ui.metinAlani({ satir: 3, en: NOT_EN, deger: mevcut, yer: 'ör. 4. soruda hangi formülü kullanacağımı bilemedim' });
@@ -281,6 +282,7 @@
 
   function yapistirKart() {
     var girdi = ui.metinAlani({ satir: 3, en: 13000, yer: 'Öğretmeninin gönderdiği bağlantıyı ya da kodu buraya yapıştır' });
+    girdi.setAttribute('data-yer-yok', '');      // içinde özetin kendisi vardır: yarım yazı diye saklanmaz (yer.js)
     girdi.setAttribute('data-od-yapistir', '');
     var hata = el('p', { class: 'uyari-satir', role: 'alert', hidden: true });
     var ac = ui.dugme('Ek çalışmayı aç', { tur: 'ikinci', tikla: function () {
@@ -318,7 +320,7 @@
     if (g) sol.appendChild(g);
     if (!L.length && !g) {
       sol.appendChild(el('section', { class: 'kart' }, ui.bos({ simge: 'odev', baslik: 'Henüz ek çalışman yok', metin: 'Öğretmenin bağlantı gönderince ek çalışmaların burada toplanır.',
-        eylem: { ad: 'Bağlantı yapıştır', tikla: function () { var y = kap.querySelector('[data-od-yapistir]'); if (y) { y.focus(); y.scrollIntoView({ block: 'center' }); } } } })));
+        eylem: { ad: 'Bağlantı yapıştır', sinif: 'od-yapistir-git', tikla: function () { var y = kap.querySelector('[data-od-yapistir]'); if (y) { y.focus(); y.scrollIntoView({ block: 'center' }); } } } })));
     }
     if (acik.length) sol.appendChild(el('section', { class: 'kart' }, el('div', { class: 'kart-ust' }, ui.baslik('odev', 'Bekleyen ek çalışmalar'), ui.rozet(String(acik.length), 'sari')), el('div', { class: 'od-liste' }, acik.map(oge))));
     else if (L.length) sol.appendChild(el('section', { class: 'kart' }, ui.baslik('odev', 'Bekleyen ek çalışmalar'), ui.davet({ simge: 'tik', metin: 'Bekleyen ek çalışman yok.' })));

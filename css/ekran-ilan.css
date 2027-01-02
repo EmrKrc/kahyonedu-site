@@ -32,7 +32,7 @@
 .il-gun b{font-size:1.125rem}
 .il-gun small{font-size:.875rem;font-weight:600}
 .il-gun-orta{background:var(--sari-zemin);border-color:var(--sari-dolgu);color:var(--sari)}
-.il-gun-yakin{background:var(--kirmizi-zemin);border-color:var(--kirmizi);color:var(--kirmizi)}
+.il-gun-yakin{background:var(--sari-zemin);border:2px solid var(--sari);color:var(--sari)}      /* kırmızı yalnız yanlış cevap ve hata içindir */
 .il-gun-bitti{color:var(--yazi2)}
 .il-meta{display:flex;gap:6px;align-items:flex-start}
 .il-meta .ik{flex:none;margin-top:1px}

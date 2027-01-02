@@ -191,9 +191,9 @@
   function ciz(kap) {
     var k = kayit();
     var sol = el('div', { class: 'dp-kol' }, dosyaKarti(k)), sag = el('div', { class: 'dp-kol' }, CM.acilir.kart(gunKarti(k), { ekran: 'dersprogrami', kod: 'gunler', ilk: true, ozet: gunOzet(k) }));
-    sag.appendChild(ui.kart('Nerede durur?', ui.bilgi(ui.neden('Yalnız senin cihazlarında durur; biz göremeyiz.', 'Cihazların bağlıysa fotoğraf ya da PDF ve günlere yazdıkların kilitli taşınır. Büyük PDF\'in ilk sayfası resme çevrilip taşınır.'))));
+    var nd = ui.kart('Nerede durur?', ui.bilgi(ui.neden('Yalnız senin cihazlarında durur; biz göremeyiz.', 'Cihazların bağlıysa fotoğraf ya da PDF ve günlere yazdıkların kilitli taşınır. Büyük PDF\'in ilk sayfası resme çevrilip taşınır.'))); nd.classList.add('dp-nerede'); sol.appendChild(nd);      // kısa sütunun altı boş kalmaz; telefonda en sonda durur (css: .dp-nerede)
     kap.appendChild(el('div', { class: 'izgara iki dp' }, sol, sag));
   }
 
-  CM.ekran.kaydet({ kod: 'dersprogrami', ad: 'Ders programım', kisaAd: 'Program', simge: 'takvim', sira: 54, grup: 'daha', bolum: 'Çalışma', ciz: ciz });
+  CM.ekran.kaydet({ kod: 'dersprogrami', ad: 'Ders programım', kisaAd: 'Program', simge: 'program', sira: 54, grup: 'daha', bolum: 'Çalışma', ciz: ciz });
 })();

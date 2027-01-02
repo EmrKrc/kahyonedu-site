@@ -20,19 +20,29 @@
   K.gorunur = function (rol) { return K.uygun() && !susuyor(rol); };
   function sustur(rol) { var o = V.ic('iosUyari'); o = o && typeof o === 'object' ? JSON.parse(JSON.stringify(o)) : {}; o[rol] = T.ekle(T.bugun(), SUS_GUN); V.ic('iosUyari', o); }
 
+  /* Eskiden ana ekrana eklenmiş masa (1.1): iPhone/iPad'de App Store uygulaması çıkmadan önce eklenen simge. Çalışmayı sürdürür; kayıtları uygulamayla ortak değildir. Uygulamanın kendisinde hiç görünmez. */
+  K.anaEkranda = function () { var e = ortam(); return !!(e.ios && e.kurulu && !e.ic && !CM.UYG); };
+  /* Ayarlar'daki sakin satır: uyarı vermez, kendiliğinden açılmaz; isteyen kayıtlarını kaybetmeden uygulamaya geçer. */
+  K.gecis = function (o) {
+    if (!K.anaEkranda() || CM.ornekKip) return null;
+    return el('div', { class: 'yigin sik b-gecis' },
+      el('p', 'Masadayım artık App Store’da da var. Bu masa çalışmayı sürdürür; uygulamaya ' + (o.siz ? 'geçmek isterseniz kayıtlarınızı yedekle taşırsınız.' : 'geçmek istersen kayıtlarını yedekle taşırsın.')),
+      el('div', ui.dugme('Uygulamaya nasıl geçilir?', { tur: 'ikinci', simge: 'telefon', tikla: function () { K.nasil(o.siz, o.yedekAl); } })));
+  };
+
   /* "Nasıl eklenir?" penceresi; siz: veli/öğretmen dili */
   K.nasil = function (siz, yedekAl) {
-    var ad = function (a, b) { return siz ? a : b; };
+    var ad = function (a, b) { return siz ? a : b; }, eski = K.anaEkranda();
     return ui.pencere({
-      baslik: 'Ana ekrana nasıl eklenir?',
+      baslik: 'Uygulamaya nasıl geçilir?',
       icerik: [
         el('div', { class: 'yigin sik' },
-          el('p', el('b', '1. Önce yedek alın. '.replace('alın', ad('alın', 'al'))), 'iPhone’da ana ekrandaki uygulamanın kayıtları Safari’dekiyle ortak değildir.'),
-          el('p', el('b', '2. Paylaş düğmesine ' + ad('dokunun', 'dokun') + '. '), 'Kare içinden yukarı çıkan ok; iPhone’da altta, iPad’de üstte. Görünmüyorsa önce ⋯ düğmesine ' + ad('basın', 'bas') + '.'),
-          el('p', el('b', '3. “Ana Ekrana Ekle”yi ' + ad('seçin', 'seç') + '. '), 'Listeyi aşağı kaydırınca çıkar.'),
-          el('p', el('b', '4. Sağ üstteki “Ekle”ye ' + ad('basın', 'bas') + '. ')),
-          el('p', el('b', '5. Ana ekrandaki simgeden ' + ad('açın', 'aç') + ' ve “Yedekten geri yükle”yi ' + ad('kullanın', 'kullan') + '. '), 'Yedek dosyasını ' + ad('seçersiniz.', 'seçersin; ya da bir cihazdan öbürüne karekodla taşıyabilirsin.'))),
-        el('p', { class: 'ikincil' }, 'Yedek almadan eklerseniz eski kayıtlar Safari’de kalır; yedek dosyanız varsa yine geri yüklenir.'.replace('eklerseniz', ad('eklerseniz', 'eklersen')).replace('yedek dosyanız', ad('yedek dosyanız', 'yedek dosyan')))],
+          el('p', el('b', '1. Önce yedek alın. '.replace('alın', ad('alın', 'al'))), eski ? 'Uygulamanın kayıtları ana ' + ad('ekranınızdaki', 'ekranındaki') + ' eski simgeyle ortak değildir.' : 'Uygulamanın kayıtları Safari’dekiyle ortak değildir.'),
+          el('p', el('b', '2. Masadayım’ı App Store’dan ' + ad('indirin', 'indir') + '. '), 'Ücretsiz ve reklamsız.'),
+          el('div', ui.appStore()),
+          el('p', el('b', '3. Uygulamada “Yedekten geri yükle”yi ' + ad('kullanın', 'kullan') + '. '), ad('“Ayarlar ve yedek” bölümündedir; az önceki yedek dosyasını seçersiniz.', 'Ayarlar’dadır; az önceki yedek dosyasını seçersin.')),
+          eski ? el('p', el('b', ad('4. Kayıtlarınızı uygulamada görmeden eski simgeyi silmeyin. ', '4. Kayıtlarını uygulamada görmeden eski simgeyi silme. ')), 'Simge silinirse içindeki kayıtlar da gider.') : null),
+        eski ? null : el('p', { class: 'ikincil' }, ad('Yedek almadan geçerseniz kayıtlarınız silinmez, Safari’de kalır; yedeği sonra da alabilirsiniz.', 'Yedek almadan geçersen kayıtların silinmez, Safari’de kalır; yedeği sonra da alabilirsin.'))],
       eylemler: [{ ad: 'Kapat', tur: 'ikinci' }].concat(yedekAl ? [{ ad: 'Yedek al', tur: 'ana', tikla: function () { yedekAl(); return false; } }] : [])
     });
   };
@@ -40,11 +50,11 @@
   /* kart({rol:'ogrenci'|'veli'|'ogretmen', siz:bool, gercek:fn→bool, yedekAl:fn}) → öğe | null */
   K.kart = function (o) {
     if (!K.uygun() || !o || !o.gercek || !o.gercek() || susuyor(o.rol)) return null;
-    var siz = !!o.siz, kart = el('section', { class: 'kart vurgu b-kayitkoru', 'aria-label': 'Kayıtların silinmesin' }, ui.baslik('kilit', siz ? 'iPhone’da kayıtlarınız silinmesin' : 'iPhone’da kayıtların silinmesin'),
-      el('p', siz ? 'Masayı ana ekrana ekleyin.' : 'Masayı ana ekrana ekle.'),
-      ui.neden ? ui.neden(null, 'Safari, ana ekrana eklenmemiş sitenin kayıtlarını uzun süre açılmazsa silebilir. Ana ekrandaki uygulamanın kayıtları Safari’dekiyle ortak değildir: eklemeden önce “Yedek al”, ekledikten sonra “Yedekten geri yükle”' + (siz ? '' : ' (ya da karekodla taşı)') + ' adımını ' + (siz ? 'uygulayın' : 'uygula') + '.', { ad: 'Neden?' }) : null,
+    var siz = !!o.siz, kart = el('section', { class: 'kart vurgu b-kayitkoru', 'aria-label': 'Kayıtların silinmesin' }, ui.baslik('kilit', siz ? 'Kayıtlarınız silinmesin' : 'Kayıtların silinmesin'),
+      el('p', siz ? 'App Store’daki Masadayım uygulamasına geçin.' : 'App Store’daki Masadayım uygulamasına geç.'),
+      ui.neden ? ui.neden(null, 'Safari, uzun süre açılmayan sitenin kayıtlarını silebilir; uygulamada bu silme yapılmaz. Uygulamanın kayıtları Safari’dekiyle ortak değildir: önce burada “Yedek al”, sonra uygulamada “Yedekten geri yükle” adımını ' + (siz ? 'uygulayın' : 'uygula') + '.', { ad: 'Neden?' }) : null,
       el('div', { class: 'dugmeler' },
-        ui.dugme('Nasıl eklenir?', { tur: 'ana', tikla: function () { K.nasil(siz, o.yedekAl); } }),
+        ui.dugme('Nasıl geçilir?', { tur: 'ana', tikla: function () { K.nasil(siz, o.yedekAl); } }),
         o.yedekAl ? ui.dugme('Yedek al', { tur: 'ikinci', simge: 'indir', tikla: o.yedekAl }) : null,
         ui.dugme('Sonra', { tur: 'sade', tikla: function () { sustur(o.rol); if (kart.parentNode) kart.parentNode.removeChild(kart); } })));
     return kart;

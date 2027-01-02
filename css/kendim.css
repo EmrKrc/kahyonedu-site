@@ -10,6 +10,8 @@
 .kn-kol{display:grid;gap:16px;align-content:start;min-width:0}
 @media (min-width:768px){.kn-kok,.kn-iki,.kn-kol{gap:20px}}
 @container (min-width:700px){.kn-iki{grid-template-columns:repeat(2,minmax(0,1fr))}}      /* öğrenci masasındaki .izgara.iki ile aynı oran */
+.kn-tam{margin-top:16px}
+@media (min-width:768px){.kn-tam{margin-top:20px}}
 .kn-geri{margin:-4px 0 -4px -12px}
 .kn-geri .dugme{padding-left:12px;padding-right:12px}
 .kn-kok p,.kn-kok li,.kn-kok dd,.kn-kok blockquote{overflow-wrap:anywhere}
@@ -53,11 +55,13 @@
 /* ---------- başlık seçimi ---------- */
 .kn-karo-kap{container-type:inline-size;min-width:0}
 .kn-karolar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.kn-karolar.az{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kn-karolar.az,.kn-karolar.obek{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kn-karolar.obek.dort{grid-template-columns:repeat(2,minmax(0,1fr))}
+@container (min-width:440px){.kn-karolar.obek.dort{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* Sıra, ekranın değil KARTIN enine göre: dar kartta 2, ortada 3, genişte 5. Sonda tek kalan kutu satırı doldurur; genişte (6, 11, 16 kutu) dörtlü sıraya geçilir. */
-@container (max-width:299.98px){.kn-karolar:not(.az) > :last-child:nth-child(odd){grid-column:1/-1}}
-@container (min-width:300px) and (max-width:559.98px){.kn-karolar:not(.az){grid-template-columns:repeat(3,minmax(0,1fr))}.kn-karolar:not(.az) > .kn-karo{padding-inline:4px}.kn-karolar:not(.az) > :last-child:nth-child(3n+1){grid-column:1/-1}}
-@container (min-width:560px){.kn-karolar:not(.az){grid-template-columns:repeat(5,minmax(0,1fr))}.kn-karolar:not(.az):has(> :last-child:nth-child(5n+1)){grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (max-width:299.98px){.kn-karolar:not(.az):not(.obek) > :last-child:nth-child(odd){grid-column:1/-1}}
+@container (min-width:300px) and (max-width:559.98px){.kn-karolar:not(.az):not(.obek){grid-template-columns:repeat(3,minmax(0,1fr))}.kn-karolar:not(.az):not(.obek) > .kn-karo{padding-inline:4px}.kn-karolar:not(.az):not(.obek) > :last-child:nth-child(3n+1){grid-column:1/-1}}
+@container (min-width:560px){.kn-karolar:not(.az):not(.obek){grid-template-columns:repeat(5,minmax(0,1fr))}.kn-karolar:not(.az):not(.obek):has(> :last-child:nth-child(5n+1)){grid-template-columns:repeat(4,minmax(0,1fr))}}
 .kn-karo{display:grid;justify-items:center;align-content:start;gap:8px;min-height:104px;padding:14px 8px 12px;border:1px solid var(--kenar);border-radius:var(--r2);background:var(--yuzey);color:var(--yazi);text-align:center;transition:transform .12s ease,border-color .15s ease,background-color .15s ease}
 .kn-karo:hover{border-color:var(--vurgu);background:var(--yuzey2)}
 .kn-karo:active{transform:scale(.98)}
@@ -172,14 +176,14 @@
 @media (max-width:350px){.kn-ay table{margin:0 -14px;width:calc(100% + 28px);border-spacing:0 2px}}      /* 320 px'te gün düğmesi 40 px kalır */
 .kn-ay th{font-size:.875rem;font-weight:600;color:var(--yazi2);padding:4px 0;text-align:center}
 .kn-ay td{padding:0;text-align:center}
-.kn-ay-gun{width:100%;min-height:46px;display:grid;justify-items:center;align-content:center;gap:3px;padding:4px 0;border:1.5px solid transparent;border-radius:10px;background:none;color:var(--yazi);font-variant-numeric:tabular-nums}
+.kn-ay-gun{width:100%;min-height:46px;position:relative;display:grid;place-items:center;padding:4px 0;border:1.5px solid transparent;border-radius:10px;background:none;color:var(--yazi);font-variant-numeric:tabular-nums}
 button.kn-ay-gun:hover{background:var(--yuzey2)}
 .kn-ay-gun.kapali{color:var(--yazi2)}
 .kn-ay-gun.simdi{border-color:var(--vurgu)}
 .kn-ay-gun.simdi .kn-ay-no{font-weight:700}
 .kn-ay-gun[aria-pressed="true"]{background:var(--vurgu-zemin);border-color:var(--vurgu)}
 .kn-ay-no{font-size:.9375rem;line-height:1.2}
-.kn-ay-iz{display:flex;gap:3px;height:8px;align-items:center}
+.kn-ay-iz{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:3px;height:8px;align-items:center}      /* işaret altta durur; rakam kutunun tam ortasında kalır */
 .kn-ay-iz i,.kn-ay-anahtar i{display:block;width:8px;height:8px;flex:none;border-radius:50%;background:var(--vurgu)}
 /* Tür yalnız renkle değil biçimle de ayrılır: resmî kare, sizinki daire, tatil halka, kendim için eşkenar */
 .kn-ay-iz .r,.kn-ay-anahtar .r{border-radius:1px;background:var(--mavi)}
@@ -192,6 +196,11 @@ button.kn-ay-gun:hover{background:var(--yuzey2)}
 .kn-tarihler{display:grid}
 .kn-tarih{display:flex;gap:12px;align-items:flex-start;padding:12px 0;min-width:0}
 .kn-tarih + .kn-tarih{border-top:1px solid var(--cizgi)}
+.dg-dip > .kn-tarihler,.dg-dip > details .kn-tarihler{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}      /* Yaklaşanlar tam satırdayken iki sütun */
+.dg-dip .kn-tarih:nth-child(2){border-top:0}
+.kn-yazi-iki{display:grid;gap:12px;min-width:0}
+@container (min-width:700px){.kn-okuma-iki,.kn-kaynaklar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}.kn-yazi-iki{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px;align-items:start}}      /* liste ve yazı geniş ekranda iki yana bölünür; yarısı boş satır kalmaz */
+@container (min-width:700px){.kn-sz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;align-items:center}.kn-sz > *{margin:0}}
 .kn-tarih-gun{flex:none;width:52px;display:grid;justify-items:center;padding:6px 0;border-radius:12px;background:var(--vurgu-zemin);color:var(--vurgu-yazi);line-height:1.2}
 .kn-tarih-gun b{font-size:1.25rem;font-variant-numeric:tabular-nums}
 .kn-tarih-gun span{font-size:.875rem}
