@@ -4,11 +4,10 @@
 (function (g) {
   'use strict';
   var CM = g.CM = g.CM || {};
-  CM.SURUM = 'cm-2027.01.02-386';          // önbellek adı
+  CM.SURUM = 'cm-2027.01.02-387';          // önbellek adı
   CM.AG_ONCE = true;                     // açılış yeni sürümü BEKLEMEZ (06-10); 12.12'den beri sw.js önce kayıtlı kopyayı verir, yeni sürüm arkada kurulur ve şeritle bildirilir
-  CM.ROL_ESITLE = false;                 // veli ve öğretmen kayıtlarının cihazlar arası taşınması (esitlerol.js). false: kart, düğme ve motor hiç yüklenmez; kayıtlar olduğu gibi cihazda kalır
-  /* Gerçek telefon ve tablette denenene kadar herkese kapalıdır. Yalnız ekibin deneme bağlantısı, açıldığı cihazda açar (burada sözün özeti durur); 11 Ocak 2027'de kendiliğinden biter. */
-  if (g.document) { try { var dene = /[?&]cihaz-dene=([a-z0-9]{1,40})(&|$)/.exec(g.location.search), oz = function (s) { var a = 0xdeadbeef, b = 0x41c6ce57, i, c; for (i = 0; i < s.length; i++) { c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507); a ^= Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507); b ^= Math.imul(a ^ (a >>> 13), 3266489909); return String(4294967296 * (2097151 & b) + (a >>> 0)); }; if (dene) g.localStorage.setItem('cm2_cihaz_dene', dene[1]); if (oz(g.localStorage.getItem('cm2_cihaz_dene') || '') === '1887172723124407' && new Date() < new Date(2027, 0, 11)) CM.ROL_ESITLE = true; } catch (e) { /* yok say */ } }
+  CM.ROL_ESITLE = true;                  // veli ve öğretmen kayıtlarının cihazlar arası taşınması (esitlerol.js). false: kart, düğme ve motor hiç yüklenmez; kayıtlar olduğu gibi cihazda kalır
+  if (g.document) { try { g.localStorage.removeItem('cm2_cihaz_dene'); } catch (e) { /* yok say */ } }      // 2 Ocak 2027 deneme bağlantısının izi
   CM.APPSTORE = 'https://apps.apple.com/tr/app/id6852474680';      // iPhone ve iPad: “Ana ekrana ekle” yerine App Store (2 Ocak 2027). Android'de ana ekrana ekleme sürer
   CM.SURUM_AD = CM.SURUM.replace(/^cm-/, ''); // ekranda görünen sürüm adı
   // Açılışta gerekmeyen ekran stilleri ilk boyamayı bekletmesin (index.html: media="print" data-gec); betik çalışınca hepsi açılır.

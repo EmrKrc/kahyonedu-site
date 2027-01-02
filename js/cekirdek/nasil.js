@@ -368,7 +368,7 @@
         'Sayfa bildirim göndermez. İsterseniz telefonunuzun takvimine her Pazar tekrar eden bir hatırlatma ekleyebilirsiniz.'
       ] },
       { ad: 'Gizlilik', m: [
-        'Özet, bağlantının # işaretinden sonraki parçasında taşınır ve sunucumuza gitmez.',
+        'Özet, bağlantının # işaretinden sonraki parçasında taşınır ve sunucumuzdan geçmez. Velin ya da öğretmenin kendi cihazlarını bağladıysa, kaydettiği özetin kilitli bir kopyası sunucumuzda durur; içini okuyamayız.',
         'Veli için hazırlanan özet yalnız veli masasında, öğretmen için hazırlanan özet yalnız öğretmen masasında açılır. Bağlantıyı elinde bulunduran herkes özeti açabilir; yalnız istediğiniz kişiyle paylaşın.',
         'Kaydettiğiniz özetler yalnız ' + KENDI + '.',
         'Kayıtlı özetleri veli masasının Ayarlar bölümünden silebilirsiniz.',
@@ -499,7 +499,7 @@
       { ad: 'Veriler kimde durur?', m: [
         'Öğrencinin kayıtları öğrencinin cihazında durur.',
         'Velinin ve öğretmenin kaydettiği özetler kendi cihazlarında durur.',
-        'Paylaşılan özet bağlantının içinde taşınır; bizim sunucumuzda saklanmaz.',
+        'Paylaşılan özet bağlantının içinde taşınır; bağlantı bizim sunucumuzdan geçmez.',
         (CM.ROL_ESITLE ? 'Öğrenci, veli ya da öğretmen kendi cihazlarını bağlarsa sunucumuzda yalnız kilitli bir kopya durur; anahtarı ondadır, biz içini okuyamayız.' : 'Öğrenci eşitlemeyi açarsa sunucumuzda yalnız kilitli bir kopya durur; anahtarı öğrencidedir, biz içini okuyamayız.') + ' 12 ay kullanılmayan kopya silinir.'
       ] },
       { ad: 'Öneri ya da hata nasıl iletilir?', m: [

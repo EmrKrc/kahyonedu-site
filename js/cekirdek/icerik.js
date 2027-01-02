@@ -1,6 +1,6 @@
 /* Masadayım · panelden yayınlanan kısa tanıtım içeriği (duyuru şeridi, ana cümle, görsel bandı). Karşılama sayfası kullanır.
-   Sayfanın kendi metni VARSAYILANDIR: sunucu kapalıysa, geç kalırsa (1,5 sn), yanıt bozuksa ya da içerik boşsa hiçbir şey değişmez.
-   Zıplama olmasın diye karşılama yalnız SON KOPYAYI (localStorage) kullanır; yeni yanıt bir sonraki açılışta görünür.
+   Sayfanın kendi metni VARSAYILANDIR: sunucu kapalıysa, geç kalırsa (4 sn), yanıt bozuksa ya da içerik boşsa hiçbir şey değişmez.
+   Karşılama önce SON KOPYAYI (localStorage) kullanır ve açılır açılmaz sunucuya sorar; yanıt kopyadan farklıysa AYNI AÇILIŞTA görünür (CM.icerik.degisince, karsilama.js).
    Yalnız düz metin, https ve izinli alan adına bağlantı, kendi sunucumuzdaki görsel. Giden istekte kimlik, kayıt ya da çerez yoktur.
    Sayfa yazıları: CM.icerik.m('ana.bolum.n', 'sayfadaki metin') → panelde yazılmış metin YA DA sayfadaki metin. Özel metin yalnız kayıtlı özgün özeti sayfadakiyle aynıysa kullanılır
    (sayfanın kendi metni değişmişse eski özel metin basılmaz). Özet: boşluklar tek boşluk, FNV-1a 32 bit, UTF-16 birimleri (sunucudaki kahyon_site.ozet ile aynı).
@@ -18,10 +18,12 @@
     for (i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
     return ('00000000' + (h >>> 0).toString(16)).slice(-8);
   }
-  var kopya = { ham: null, m: null };
+  var kopya = { ham: null, m: null }, gelen, KULLANILAN = {};      /* gelen: bu açılışta sunucudan gelen ham yazı (tanımsız: henüz gelmedi; null: içerik yok). Depo kapalıyken de görünsün diye bellekte durur */
+  function hamAl() { return gelen !== undefined ? gelen : localStorage.getItem(AD); }
   function m(k, t) {
+    KULLANILAN[k] = t;
     try {
-      var ham = localStorage.getItem(AD);
+      var ham = hamAl();
       if (ham !== kopya.ham) { var d = JSON.parse(ham || 'null'); kopya = { ham: ham, m: d && d.tr && d.tr.m && typeof d.tr.m === 'object' ? d.tr.m : null }; }
       var r = kopya.m && kopya.m[k];
       if (!r || typeof r.t !== 'string' || typeof r.o !== 'string' || !r.t || r.t.length > 600 || /[<>]/.test(r.t) || r.o !== ozet(t)) return t;
@@ -51,7 +53,7 @@
   }
   function al() {
     var d, r = {}, i, x;
-    try { d = JSON.parse(localStorage.getItem(AD) || 'null'); d = d && d.tr; } catch (e) { d = null; }
+    try { d = JSON.parse(hamAl() || 'null'); d = d && d.tr; } catch (e) { d = null; }
     if (!d || typeof d !== 'object') return null;
     if (metin(d.alt_cumle, 220)) r.alt_cumle = d.alt_cumle;
     if (d.serit && typeof d.serit === 'object' && metin(d.serit.metin, 140)) r.serit = { metin: d.serit.metin, baglanti: bag(d.serit.baglanti), baglanti_metni: metin(d.serit.baglanti_metni, 40) || 'Ayrıntı' };
@@ -70,17 +72,37 @@
       var o = new FileReader(); o.onload = function () { img.src = o.result; }; o.readAsDataURL(b);
     }).catch(function () { /* görsel gelmezse yeri boş kalır */ });
   }
+  /* Yeni yanıt: karşılama açıksa değişen yazılar ona söylenir ([[eski, yeni]], üst: şerit, ana cümle ya da bant değişti mi). Aynıysa hiçbir şey yapılmaz. */
+  function geldi(yeni) {
+    var once = null, eski = {}, ust, D = [];
+    try { once = hamAl(); } catch (e) { /* depo kapalı */ }
+    if (yeni === once) return;
+    Object.keys(KULLANILAN).forEach(function (k) { eski[k] = m(k, KULLANILAN[k]); });
+    try { ust = JSON.stringify(al()); } catch (e) { ust = 'null'; }
+    gelen = yeni;
+    Object.keys(eski).forEach(function (k) { var y = m(k, KULLANILAN[k]); if (y !== eski[k]) D.push([eski[k], y]); });
+    ust = JSON.stringify(al()) !== ust;
+    if ((D.length || ust) && typeof CM.icerik.degisince === 'function') { try { CM.icerik.degisince(D, ust); } catch (e) { /* sayfa olduğu gibi kalır */ } }
+  }
+  var suruyor = false, sonSoru = 0;
   function sor() {
-    if (!window.fetch || navigator.onLine === false) return;
-    var d = window.AbortController ? new AbortController() : null, zm = d ? setTimeout(function () { d.abort(); }, 1500) : 0;
-    fetch(API + '/v1/icerik/masadayim', { credentials: 'omit', referrerPolicy: 'no-referrer', signal: d ? d.signal : undefined }).then(function (y) { if (!y.ok) throw 0; return y.text(); }).then(function (t) {
-      clearTimeout(zm);
+    if (suruyor || !window.fetch || navigator.onLine === false) return;
+    suruyor = true; sonSoru = Date.now();
+    var d = window.AbortController ? new AbortController() : null, zm = d ? setTimeout(function () { d.abort(); }, 4000) : 0;
+    /* 'no-cache': tarayıcının sakladığı eski yanıt kullanılmaz, sunucuya 'değişti mi' diye sorulur */
+    fetch(API + '/v1/icerik/masadayim', { cache: 'no-cache', credentials: 'omit', referrerPolicy: 'no-referrer', signal: d ? d.signal : undefined }).then(function (y) { if (!y.ok) throw 0; return y.text(); }).then(function (t) {
+      clearTimeout(zm); suruyor = false;
       var j = JSON.parse(t), ic = j && j.icerik;
       if (!ic || typeof ic !== 'object' || t.length > 120000) return;
-      try { if (Object.keys(ic).length) localStorage.setItem(AD, JSON.stringify(ic)); else localStorage.removeItem(AD); } catch (e) { /* depo kapalı */ }
-    }).catch(function () { clearTimeout(zm); });
+      var yeni = Object.keys(ic).length ? JSON.stringify(ic) : null;
+      geldi(yeni);
+      try { if (yeni) localStorage.setItem(AD, yeni); else localStorage.removeItem(AD); } catch (e) { /* depo kapalı */ }
+    }).catch(function () { clearTimeout(zm); suruyor = false; });
   }
-  function bosAnda() { if (window.requestIdleCallback) requestIdleCallback(sor, { timeout: 5000 }); else setTimeout(sor, 1500); }
+  /* karşılama her açılışında sorar (masa günlerce açık kalsa da “Hakkında” panelde yazılanı gösterir); peş peşe açılışta iki saniyede bir */
+  function tazele() { if (Date.now() - sonSoru > 2000) sor(); }
+  function ilkSor() { if (!sonSoru) sor(); }
+  function bosAnda() { if (window.requestIdleCallback) requestIdleCallback(ilkSor, { timeout: 5000 }); else setTimeout(ilkSor, 1500); }
   if (document.readyState === 'complete') bosAnda(); else window.addEventListener('load', bosAnda);
-  CM.icerik = { al: al, gorsel: gorsel, m: m, sayilar: sayilar };
+  CM.icerik = { al: al, gorsel: gorsel, m: m, sayilar: sayilar, tazele: tazele, degisince: null };      /* tazele: karşılama açılınca beklemeden sorulur (masanın içinde boş anda) */
 })();

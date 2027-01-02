@@ -946,7 +946,7 @@
     var son = ic('ogrSonYedek'), sonVar = typeof son === 'string' && T.gecerli(son), ertele = ic('ogrYedekErtele');
     if (T.gunFark(bugun, sonVar ? son : ilk) < 30 || (typeof ertele === 'string' && ertele > bugun)) return null;
     return el('section', { class: 'kart sakin ogr-yedek-hatir', 'aria-label': 'Yedek hatırlatması' }, ui.baslik('indir', 'Yedek alın'),
-      el('p', (sonVar ? 'Son yedeğiniz ' + T.gunFark(bugun, son) + '\u00a0gün önce.' : 'Bu cihazda yedek alınmadı.') + (liste().length ? ' Bütün sınıfın kaydı bu cihazda duruyor.' : ' Bütün kayıtlarınız bu cihazda duruyor.')),
+      el('p', (sonVar ? 'Son yedeğiniz ' + T.gunFark(bugun, son) + '\u00a0gün önce.' : 'Bu cihazda yedek alınmadı.') + (liste().length ? ' Bütün sınıfın kaydı ' : ' Bütün kayıtlarınız ') + nerede('bu cihazda duruyor.', 'yalnız sizin cihazlarınızda duruyor.')),
       el('div', { class: 'dugmeler' }, ui.dugme('Yedek al', { tur: 'ana', simge: 'indir', tikla: yedekAl }),
         ui.dugme('Kapat', { tur: 'sade', etiket: 'Yedek hatırlatmasını kapat; 30 gün sonra yeniden hatırlatılır', tikla: function () { ic('ogrYedekErtele', T.ekle(bugun, 30)); odakIste = 'acilis'; ciz(); } })),
       ikincil(YEDEK_UYARI));
@@ -955,7 +955,7 @@
   /* ================= genel bakış ================= */
   /* Sınıfı silme: önce sorulur, sonra geri alınabilir ("Daha" bölümü ve dönem kartı aynı yolu kullanır). */
   function sinifSilSor(s) {
-    ui.onayla({ siz: true, baslik: 'Sınıf silinsin mi?', metin: s.ad + ' sınıfı, ' + s.ogrenciler.length + ' öğrencinin özetleri ve notlarınızla birlikte bu cihazdan silinir.' +
+    ui.onayla({ siz: true, baslik: 'Sınıf silinsin mi?', metin: s.ad + ' sınıfı, ' + s.ogrenciler.length + ' öğrencinin özetleri ve notlarınızla birlikte ' + nerede('bu cihazdan', 'bu cihazdan, sonra bağlı öbür cihazlarınızdan') + ' silinir.' +
       (dnmListe().length ? ' Ders denemeleriniz sınıfa bağlı değildir, silinmez; onları “Tüm öğretmen verisini sil” siler.' : '') +
       (KY && KY.adet(KY.temiz({ program: ekAl('program', []), defter: ekAl('defter', []) })) ? ' Ders programınız ve defteriniz silinmez.' : ''), evet: 'Sınıfı sil', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
       if (!evet) return;
@@ -1202,7 +1202,7 @@
     function sec(alan) { return function () { dnmHal.yaz = false; dnmHal.taslak = ''; yazdi(dnmBaslat(alan)); }; }
     if (!acik) {
       var z = zayifSiklik(s), ilk = z.liste[0], liste = el('div', { class: 'ogr-dnm-liste', role: 'group', 'aria-label': 'Hazır denemeler' });
-      k.appendChild(el('p', { 'data-dnm-odak': '', tabindex: '-1' }, 'Önümüzdeki iki hafta derste tek küçük şey deneyin. Bu cihazda kalır; okula ya da öğrenciye gönderilmez.'));
+      k.appendChild(el('p', { 'data-dnm-odak': '', tabindex: '-1' }, 'Önümüzdeki iki hafta derste tek küçük şey deneyin. Yazdığınız sizde kalır; okula ya da öğrenciye gönderilmez.'));
       /* Konu satırı: konuyu en az 5 öğrenci paylaştıysa ve aynı konu en az 3 öğrencide görünüyorsa. Sayı yalnız burada yazar, saklanmaz. */
       if (ilk && z.paylasan >= 5 && ilk.n >= 3) liste.appendChild(ui.dugme(dnmMetni({ kod: 'konu', konu: kirp(ilk.ad, 80) }) + ' (' + z.paylasan + ' öğrencinin paylaştığına göre)', { sinif: 'ogr-dnm-sec', tikla: sec({ kod: 'konu', konu: kirp(ilk.ad, 80) }) }));
       DENEME.forEach(function (a) { liste.appendChild(ui.dugme(a[1], { sinif: 'ogr-dnm-sec', tikla: sec({ kod: a[0] }) })); });
@@ -1223,7 +1223,7 @@
       var isaret = acik.haftalar.filter(function (h) { return h.hb === bu; })[0] || null;
       var acikA = dnmAnahtar(acik);
       k.appendChild(el('p', { class: 'ogr-dnm-secili', 'data-dnm-odak': '', tabindex: '-1' }, dnmTirnakli(acik)));
-      k.appendChild(ikincil(T.trTarih(acik.bas) + ' günü seçtiniz. Bu cihazda kalır; okula ya da öğrenciye gönderilmez.'));
+      k.appendChild(ikincil(T.trTarih(acik.bas) + ' günü seçtiniz. Yazdığınız sizde kalır; okula ya da öğrenciye gönderilmez.'));
       if (T.gunFark(bugun, acik.bas) >= DNM_GUN) {
         var notG = ui.girdi({ en: DNM_NOT_EN, autocomplete: 'off' });
         if (dnmHal.not) notG.value = dnmHal.not;
@@ -1646,9 +1646,9 @@
 
     kap.appendChild(el('div', { class: 'ogr-ikili' }, sol, sag));
     kap.appendChild(el('section', { class: 'kart sakin' }, ui.baslik('cop', 'Bu öğrenciyi sınıftan çıkar'),
-      el('p', 'Öğrencinin bu cihazdaki bütün özetleri, verdiğiniz ad ve notunuz silinir. Öğrencinin kendi masasındaki kayıtlar etkilenmez.'),
+      el('p', 'Öğrencinin ' + nerede('bu cihazdaki', 'cihazlarınızdaki') + ' bütün özetleri, verdiğiniz ad ve notunuz silinir.' + nerede('', ' Cihazlarınızdaki “Önceki hâle dön” kopyalarında (en çok üç) kalabilir.') + ' Öğrencinin kendi masasındaki kayıtlar etkilenmez.'),
       el('div', { class: 'dugmeler' }, ui.dugme('Sınıftan çıkar', { tur: 'tehlike', simge: 'cop', tikla: function () {
-        ui.onayla({ siz: true, baslik: 'Öğrenci sınıftan çıkarılsın mı?', metin: gorunenAd(o) + ' için bu cihazda duran özetler ve notunuz silinir.', evet: 'Sınıftan çıkar', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
+        ui.onayla({ siz: true, baslik: 'Öğrenci sınıftan çıkarılsın mı?', metin: gorunenAd(o) + ' için ' + nerede('bu cihazda', 'cihazlarınızda') + ' duran özetler ve notunuz silinir.', evet: 'Sınıftan çıkar', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
           if (!evet) return;
           var yer = s.ogrenciler.indexOf(o);
           if (yer >= 0) s.ogrenciler.splice(yer, 1);      // öbür sekmede çoktan çıkarılmışsa listenin sonundaki öğrenci silinmesin
@@ -1838,7 +1838,7 @@
     { ad: 'Haftalık konu özeti çıkar', tur: 'ozet', baslik: 'Haftalık konu özeti çıkar', dk: 30 },
     { ad: 'Formül ya da kural kartı hazırla', tur: 'kart', baslik: 'Formül ya da kural kartı hazırla', dk: 20 }
   ];
-  var SABLON_KOL = 'ogrSablonlar', EN_COK_SABLON = 20;   // V.ic: eşitlemeye girmez; yedek dosyasına ogr_sablonlar adıyla girer
+  var SABLON_KOL = 'ogrSablonlar', EN_COK_SABLON = 20;   // V.ic: öğrenci eşitlemesine girmez; cihazlar bağlıysa öğretmen kutusunda, yedek dosyasında ogr_sablonlar adıyla gider
   function sablonlarim() {
     var L = ic(SABLON_KOL);
     return (Array.isArray(L) ? L : []).filter(function (x) { return x && typeof x === 'object' && kirp(x.baslik, 80); });
@@ -1926,7 +1926,7 @@
         ic(SABLON_KOL, L);
         var op = sablonSec.querySelector('option[value="' + v + '"]'); if (op && op.parentNode) { var g = op.parentNode; g.removeChild(op); if (!g.children.length && g.parentNode) g.parentNode.removeChild(g); }
         delete secimler[v]; sablonSec.value = ''; sablonSil.hidden = true;
-        ui.bildir('Şablon bu cihazdan silindi.');
+        ui.bildir('Şablon silindi.');
       } });
       sablonSil.hidden = true;
       sablonSec.addEventListener('change', function () {
@@ -2082,7 +2082,7 @@
   function bagli() { return !!(CM.rolCihaz && CM.rolCihaz.bagliMi()); }
   function nerede(tek, cok) { return bagli() ? cok : tek; }
   function gizlilikKutusu() {
-    return el('section', { class: 'kart sakin' }, ui.baslik('kilit', 'Gizlilik ve sorumluluk'),
+    return el('section', { class: 'kart sakin', 'data-dengele': 'dip' }, ui.baslik('kilit', 'Gizlilik ve sorumluluk'),
       el('ul', { class: 'madde-liste' },
         madde('kilit', 'Öğrencinin paylaştığı kadarını görürsünüz.'),
         madde('kilit', nerede('Veriler yalnız bu cihazda durur; arada yedek alın.', 'Veriler bağladığınız cihazlarda durur. Sunucumuzda yalnız kilitli bir kopya bulunur; içini biz de okuyamayız.')),
@@ -2409,7 +2409,7 @@
               eylemler: [{ ad: 'Vazgeç' }, { ad: 'Kaydet', tur: 'ana', tikla: function () { var d = f.al(); if (!d) return false; s.ad = d.ad; s.program = d.program; s.ogretmen = d.ogretmen; return yaz().then(function () { ui.bildir('Sınıf bilgileri kaydedildi.'); ciz(); }); } }] });
           } })),
           aracSatir('Düz tablo', 'Sınıf özetini kopyalanabilir ve yazdırılabilir sade tablo olarak açar.', ui.dugme('Tabloyu aç', { simge: 'liste', kapali: !s.ogrenciler.length, tikla: function () { duzTablo(s); } })),
-          aracSatir('Sınıfı sil', 'Bu sınıfın öğrencileri, özetleri, notlarınız ve ek çalışma listesi bu cihazdan silinir.', ui.dugme('Sınıfı sil', { tur: 'tehlike', simge: 'cop', tikla: function () {
+          aracSatir('Sınıfı sil', 'Bu sınıfın öğrencileri, özetleri, notlarınız ve ek çalışma listesi ' + nerede('bu cihazdan', 'bu cihazdan, sonra bağlı öbür cihazlarınızdan') + ' silinir.', ui.dugme('Sınıfı sil', { tur: 'tehlike', simge: 'cop', tikla: function () {
             sinifSilSor(s);
           } }))),
         ui.kart(ui.baslik('liste', 'Sınıflarınız'),
@@ -2417,12 +2417,11 @@
           el('div', { class: 'dugmeler' }, ui.dugme('Yeni sınıf', { simge: 'arti', tikla: yeniSinifAc }))),
         CM.rolCihaz && !s ? CM.rolCihaz.kart() : null,
         ui.kart(ui.baslik('indir', 'Yedek'),
-          el('p', nerede('Sınıf bilgileri, ders programınız, defteriniz ve kendi kayıtlarınız yalnız bu cihazda durur. Uygulama ya da tarayıcı verisi silinirse ya da cihaz değişirse geri gelmesi için ara sıra yedek alın.', 'Kayıtlarınız cihazlarınızda aynı durur. Yine de ara sıra yedek almanızı öneririz.')),
+          el('p', nerede('Sınıf bilgileri, ders programınız, defteriniz ve kendi kayıtlarınız yalnız bu cihazda durur. Uygulama silinirse, tarayıcı verisi temizlenirse ya da cihaz değişirse geri gelmesi için ara sıra yedek alın.', 'Kayıtlarınız cihazlarınızda aynı durur. Yine de ara sıra yedek almanızı öneririz.')),
           ikincil(sonYedek && T.gecerli(sonYedek) ? 'Bu cihazda son yedek: ' + T.trTarih(sonYedek, { yil: true }) + '.' : 'Bu cihazda henüz yedek alınmadı.'),
           kalici, CM.kayitKoru && CM.kayitKoru.gecis ? CM.kayitKoru.gecis({ siz: true, yedekAl: yedekAl }) : null,
           el('div', { class: 'dugmeler' }, ui.dugme('Yedek dosyası indir', { tur: 'ana', simge: 'indir', tikla: yedekAl }), ui.dugme('Yedekten geri yükle', { simge: 'yukle', tikla: geriYukle })),
           ikincil('Yedek dosyası bütün sınıflarınızı, öğrenci özetlerini, defterinizi ve notlarınızı içerir; şifreli değildir. Paylaşmayın.')),
-        gizlilikKutusu(),
         ui.renkSecim && V.renkAl ? ui.kart(ui.baslik('gunes', 'Görünüm'),
           el('div', { class: 'alan' },
             el('span', { class: 'alan-etiket' }, 'Renk'),
@@ -2434,7 +2433,8 @@
         ui.kart(ui.baslik('cop', 'Tüm öğretmen verisini sil'),
           el('p', 'Bütün sınıflarınız, öğrenci özetleri, notlarınız, ek çalışma listeleri, ders programınız, defteriniz, ders denemeleriniz ve “Kendim için” kayıtlarınız bu cihazdan silinir.' + nerede('', ' Önce bu cihazın bağı kesilir; öbür cihazlarınızdaki kayıtlar durur.') + ' Geri alınamaz; gerekiyorsa önce yedek alın.'),
           ikincil('Bu cihazda öğrenci olarak tutulan çalışma kayıtları varsa onlara dokunulmaz.'),
-          el('div', { class: 'dugmeler' }, ui.dugme('Tüm öğretmen verisini sil', { tur: 'tehlike', simge: 'cop', tikla: tumunuSilSor })))].filter(Boolean)));
+          el('div', { class: 'dugmeler' }, ui.dugme('Tüm öğretmen verisini sil', { tur: 'tehlike', simge: 'cop', tikla: tumunuSilSor }))),
+        gizlilikKutusu()].filter(Boolean)));
     /* Bu sekmenin her kartı açılır kapanır (js/cekirdek/acilir.js); kapalıyken başlığın altında tek satır özet durur. */
     var yedekVar = !!(sonYedek && T.gecerli(sonYedek)), O = {
       'Bu sınıf': ['sinif', s ? s.ad + ' · ' + programAd(s.program) : ''], 'Kullanım': ['kullanim', ozelMi() ? 'Tek tek ders' : 'Sınıf'], 'Sınıflarınız': ['siniflar', L.length + ' sınıf'],
@@ -2600,6 +2600,7 @@
       if (CM.kayitKoru && CM.kayitKoru.uyari) CM.kayitKoru.uyari({ rol: 'ogretmen', siz: true, yedekAl: yedekAl });
       if (CM.bekci) CM.bekci.tamam();
       if (CM.olay) CM.olay.yay('acilis-bitti');
+      if (CM.olay && CM.rolCihaz) CM.olay.dinle('rol-bag', function () { if (!yaziliyor() && !kilitliMi()) ciz(); });      // cihaz bağlandı ya da bağ kalktı: “yalnız bu cihazda” gibi sözler yeni hâle döner
       V.dinle(function (ad, bilgi) {
         if (EKK && V.kalici && bilgi && bilgi.dis && (ad === KOL || ad === '*')) EKK.temizle();   // öbür sekme bütün öğretmen kayıtlarını sildiyse ek kayıt da gider
         if (ad === EK && !(bilgi && bilgi.dis)) swKur();

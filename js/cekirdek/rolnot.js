@@ -6,15 +6,15 @@
        satirKarti() · bugunKarti() → öğe | null · sorular() · yaklasan(gun) · ekle(not) · temiz(kisi) · birlestir(kisi) }
    KAYIT: kendim.satir [{id, g, metin ≤280}] · kendim.notlar [{id, g, u, baslik, metin, tur, bitti, kime?}] · kendim.gunler {g:[1..7], s} · tarihler [{id, t, ad}] · hafta (kendim.js yazar)
    Yarım yazılar iç kayıtta durur (V.ic 'rolnot_<rol>'): sayfa kapansa da geri gelir, yedeğe girmez.
-   NEREDE DURUR (kod okunarak doğrulandı): kayıt bu cihazdaki kişi nesnesindedir (veli_ek / ogr_ek). Cihazlar arası eşitleme öğrenci masasınındır ve bu kayıtları taşımaz;
-   yedek DOSYASINA ise girer. Ekrandaki söz bu yüzden: "Yazdıklarınız bu cihazda durur. Yedek dosyasını yalnız siz alırsınız." */
+   NEREDE DURUR (kod okunarak doğrulandı): kayıt bu cihazdaki kişi nesnesindedir (veli_ek / ogr_ek). Öğrenci eşitlemesi bunları taşımaz; veli ya da öğretmen kendi cihazlarını
+   bağladıysa kilitli kopya öbür cihazına gider (esitlerol.js). Yedek DOSYASINA girer. Ekrandaki söz (durur) bu iki hâle göre yazılır. */
 (function () {
   'use strict';
   var w = window, CM = w.CM = w.CM || {};
   var ui = CM.ui, V = CM.veri, KN = CM.kendim;
   if (!ui || !V || !KN || CM.rolNot) return;
   var el = ui.el, T = ui.tarih, O = KN.ortak, F = KN.saf, S = KN.SINIR;
-  var DURUR = 'Yazdıklarınız bu cihazda durur. Yedek dosyasını yalnız siz alırsınız.';
+  function durur() { return 'Yazdıklarınız ' + (CM.rolCihaz && CM.rolCihaz.bagliMi() ? 'yalnız sizin cihazlarınızda' : 'bu cihazda') + ' durur. Yedek dosyasını yalnız siz alırsınız.'; }      // cihazlar bağlıysa kilitli kopya öbür cihazınıza da gider (esitlerol.js)
   var KIME = { toplanti: 'Veli toplantısında', ogretmen: 'Öğretmenine', cocuk: 'Çocuğuma', idare: 'Okul idaresine', zumre: 'Zümrede', ogrenci: 'Öğrencilere', veli: 'Veliye' };
   var BASLANGIC = ['Bugün fark ettim ki ', 'Bugün ilk kez ', 'Bugün öğrendiğim küçük şey: ', 'Bugün işime yarayan: ', 'Bugün gördüğüm güzel bir şey: ', 'Bugün yarım kalan: ', 'Bugün kendime ayırdığım zaman: '];
 
@@ -195,7 +195,7 @@
           ui.dosyaIndir('defterim-' + bugun + '.txt', m.replace(/\n/g, '\r\n'), 'text/plain'); ui.bildir('Defteriniz metin dosyası olarak indi.');
         } })) : null);
       var ayAd = T.AY[+ay.slice(5, 7) - 1] + ' ayında yazdıklarınız', liste = A.length ? O.kart(ayAd, '', ui.baslik('not', ayAd), el('ul', { class: 'kn-kayitlar' }, A.map(function (x) { return satirOge(x, true); }))) : null;
-      kok.appendChild(O.ikiSutun([yaz, gecmisteBugun(k), liste], [ayKart], O.gizliNot(DURUR)));
+      kok.appendChild(O.ikiSutun([yaz, gecmisteBugun(k), liste], [ayKart], O.gizliNot(durur())));
     }
     function satirKarti() {
       return Z.bagla('kn-bugun', function (kok) {
@@ -299,7 +299,7 @@
       if (hal.soruOnce) {      // Bugün'deki "Sorulacaklar"dan gelindiyse telefonda da önce sorular; bilgisayarda notlar yandaki sütuna geçer (boş sütun kalmaz)
         sag = sol.splice(yeni ? 1 : 0); sol.push(sk);
       }
-      kok.appendChild(O.ikiSutun(sol, sag, O.gizliNot(DURUR)));
+      kok.appendChild(O.ikiSutun(sol, sag, O.gizliNot(durur())));
     }
     function notParam(p) { hal.ara = ''; hal.cok = 24; hal.soruOnce = p === 'soru'; if ((p === 'yeni' || p === 'yeni-soru') && !taslak().not) taslakKoy('not', { tur: p === 'yeni-soru' ? 'soru' : 'not', baslik: '', metin: '', kime: null }); }
     function ekran(kap, param) { notParam(Array.isArray(param) ? param[0] : param); kap.appendChild(Z.bagla('kn-ekran', notlarCiz)); }

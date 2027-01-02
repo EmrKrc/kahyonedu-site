@@ -64,7 +64,7 @@
       var gun = T.gunFark(T.bugun(), acik.bas), a = X.anahtar(acik), kalan = X.GUN - gun;
       var k = el('section', { class: 'kart vurgu dnm-suren' }, ui.baslik('hedef', 'Süren denemem'),
         el('p', { class: 'ogr-dnm-secili', 'data-dnm-odak': '', tabindex: '-1' }, X.tirnakli(acik)),
-        ikincil(T.trTarih(acik.bas) + ' günü seçtiniz. ' + (kalan > 1 ? 'İki haftanın dolmasına ' + kalan + '\u00a0gün var.' : kalan === 1 ? 'İki hafta yarın doluyor.' : 'İki hafta doldu.') + ' Bu cihazda kalır; okula ya da öğrenciye gönderilmez.'));
+        ikincil(T.trTarih(acik.bas) + ' günü seçtiniz. ' + (kalan > 1 ? 'İki haftanın dolmasına ' + kalan + '\u00a0gün var.' : kalan === 1 ? 'İki hafta yarın doluyor.' : 'İki hafta doldu.') + ' Yazdığınız sizde kalır; okula ya da öğrenciye gönderilmez.'));
       if (kalan <= 0) {
         var not = ui.girdi({ en: X.NOT_EN, deger: hal.not, autocomplete: 'off' });
         not.addEventListener('input', function () { hal.not = not.value; });

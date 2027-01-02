@@ -276,7 +276,7 @@
     if (!sec.elle && (Date.now() < bekle || CM.bakimda)) return Promise.resolve({ durum: 'bekle' });
     if (!sec.elle && g.navigator && g.navigator.onLine === false) { yay('cevrimdisi'); return Promise.resolve({ durum: 'cevrimdisi' }); }
     return kilitli(r, function () { return tur(r, sec); }, sec).then(function (s) {
-      hataSay = 0; bekle = 0;
+      hataSay = 0; bekle = s.durum === 'buyuk' ? Date.now() + 600000 : 0;      // sığmayan kayıt 5 saniyede bir yeniden kilitlenmez; kişi bir şey değiştirince hemen denenir
       if (s.durum !== 'mesgul') yay(s.durum);
       return s;
     }, function (e) {

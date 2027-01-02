@@ -285,7 +285,7 @@
       iletimKutu(),
       CM.ozetCiz.paylasKutu({ baglanti: akis.baglanti, siz: false, alici: akis.kime, baslik: 'Masadayım · haftalık özet', metin: 'Bu haftaki çalışma özetim:' }),
       ui.neden('Bu bağlantı şu anki özetindir; kendiliğinden güncellenmez.', (veli ? '' : 'Kursta ya da özel derste karekodu gösterebilirsin. ') +
-        'Uygulama kimseye bir şey göndermez; bağlantıyı sen iletirsin. Özet, adresin # işaretinden sonraki parçasında durur ve bizim sunucumuza gitmez; bağlantıyı ilettiğin uygulama tamamını taşır. Yeni hafta için yeni bağlantı hazırlarsın.', { ad: 'Bağlantı nereye gider?' }),
+        'Uygulama kimseye bir şey göndermez; bağlantıyı sen iletirsin. Özet, adresin # işaretinden sonraki parçasında durur ve bizim sunucumuzdan geçmez; bağlantıyı ilettiğin uygulama tamamını taşır. Velin ya da öğretmenin kendi cihazlarını bağladıysa, kaydettiği özetin kilitli bir kopyası sunucumuzda durur; içini okuyamayız. Yeni hafta için yeni bağlantı hazırlarsın.', { ad: 'Bağlantı nereye gider?' }),
       el('div', { class: 'dugmeler' },
         ui.dugme('Bitti', { tur: 'ikinci', tikla: bitir }),
         ui.dugme('Önizlemeye dön', { tur: 'sade', tikla: function () { akis.baglanti = null; adimGit('onizleme'); } })));

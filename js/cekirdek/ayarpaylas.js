@@ -112,10 +112,15 @@
   function yaz() {
     var o = yerel(), v = V.al(ANAHTAR, null), bekle = esitleOkunmadi();
     if (renkSistem() && v && v.ayar && renkGecerli(v.ayar.renk)) o.renk = v.ayar.renk;   // sistem rengi başka cihazın seçimini ezmesin: kayıttaki renk aynen taşınır
-    if (bekle && v && v.ayar) {   // beklerken eski hâline döndürülen seçim artık bekleyen değildir (vazgeçilen seçim bağlanınca geri gelmesin)
-      var eb = bek(), en = Object.keys(eb).length;
-      Object.keys(eb).forEach(function (k) { if (JSON.stringify(k in o ? o[k] : null) === JSON.stringify(k in v.ayar ? v.ayar[k] : null)) delete eb[k]; });
-      if (Object.keys(eb).length !== en) bekYaz(eb);
+    if (bekle && v && v.ayar) {   // beklerken eski hâline döndürülen seçim: vazgeçilen değer bağlanınca geri gelmez; dönülen değer kişinin SON seçimidir, zamanıyla bekler (öbür cihazın daha eski seçimi onu ezmesin)
+      var eb = bek(), deg = false, an = Date.now();
+      Object.keys(eb).forEach(function (k) {
+        var d = k in v.ayar ? v.ayar[k] : null;
+        if (JSON.stringify(k in o ? o[k] : null) !== JSON.stringify(d) || JSON.stringify(eb[k].d) === JSON.stringify(d)) return;
+        if (typeof eb[k].t === 'number') eb[k] = { d: d, t: an, ta: d }; else delete eb[k];
+        deg = true;
+      });
+      if (deg) bekYaz(eb);
     }
     if (v && v.ayar && ayni(v.ayar, o)) return;
     if (v && v.ayar && !('renk' in v.ayar) && RN && o.renk === RN.ESKI && ayni(v.ayar, renksiz(o))) return;   // "klasik" = renk alanı olmayan eski kaydın anlamı: tek başına gönderilmez

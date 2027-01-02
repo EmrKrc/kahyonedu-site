@@ -442,7 +442,7 @@
   /* ---------- hakkında ve gizlilik ---------- */
   function hakkindaKart() {
     function m(metin, ayrinti) { return el('li', ui.simge('tik', { boyut: 20 }), ayrinti ? ui.neden(metin, ayrinti) : el('span', metin)); }
-    return el('section', { class: 'kart', 'aria-label': 'Hakkında ve gizlilik' },
+    return el('section', { class: 'kart', 'data-dengele': 'dip', 'aria-label': 'Hakkında ve gizlilik' },
       ui.baslik('kilit', 'Hakkında ve gizlilik'),
       el('ul', { class: 'madde-liste' },
         m('Ücretsiz ve reklamsız. Hesap yok.'),
@@ -531,7 +531,7 @@
 
   function ciz(kap, param, yeniden) {
     var sutun = ui.sutunlu([acilirKart('profil', profilKart()), CM.kisi ? acilirKart('profiller', CM.kisi.kart()) : null, acilirKart('gorunum', gorunumKart()), acilirKart('okuma', okumaKart()), acilirKart('erisim', erisKart()), acilirKart('tasarruf', tasarrufKart()),
-      CM.zil ? acilirKart('bildirim', CM.zil.ayarKart()) : null, acilirKart('kutuphane', kutuphaneKart()), acilirKart('ag', agKart()), acilirKart('veri', veriKart()), acilirKart('koru', koruKart()), cihazKart(), acilirKart('kur', kurKart()), acilirKart('hakkinda', hakkindaKart()), acilirKart('oneri', oneriKart()), acilirKart('zorlanma', zorlanmaKart())]);
+      CM.zil ? acilirKart('bildirim', CM.zil.ayarKart()) : null, acilirKart('kutuphane', kutuphaneKart()), acilirKart('ag', agKart()), acilirKart('veri', veriKart()), acilirKart('koru', koruKart()), cihazKart(), acilirKart('kur', kurKart()), acilirKart('oneri', oneriKart()), acilirKart('zorlanma', zorlanmaKart()), acilirKart('hakkinda', hakkindaKart())]);
     kap.appendChild(CM.acilir.cubuk(function () { return kap; }));
     kap.appendChild(sutun);
     if (param === 'veri' && CM.ilkgun && profil().kurulum) CM.ilkgun.isaretle('yedek');

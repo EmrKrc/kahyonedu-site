@@ -1608,7 +1608,7 @@
         s.appendChild(payYap());
       };
 
-      function sayfaAc(kod, odak) {
+      function sayfaAc(kod, odak, sessiz) {
         if (!CIZ[kod]) kod = 'ana';
         gecmisYaz(kod);
         etkin = kod;
@@ -1623,7 +1623,7 @@
         CIZ[kod](s);
         s.appendChild(sayfaSonu(kod));
         ekran.appendChild(s);
-        if (!hareketsiz()) { s.classList.add('ks-gecis'); }
+        if (!hareketsiz() && !sessiz) { s.classList.add('ks-gecis'); }      // sessiz: panelden yeni yazı geldi, giriş hareketi yeniden oynamaz
         if (CM.kay) CM.kay(0, false); else window.scrollTo(0, 0);
         if (odak) { var h = s.querySelector('.ks-h1'); if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } } }
       }
@@ -1641,6 +1641,7 @@
          Geri bugünkü gibi önceki sayfaya çıkar. Bu yüzden ölçü 'son' yazısının varlığı DEĞİL, 'Kapat' olmasıdır (ustte). Eklenirse: bağlantıyla gelen kişinin Geri'si boş sayfada kalır, her yenileme bir boş adım biriktirir.
          Açılışta zaten { ksHak } girdisinde duruluyorsa (iniş bitmeden açıldı) ikincisi eklenmez, duran girdi devralınır (hakTaban '*': altındaki girdinin durumu bilinmez, bizim olmayan ilk girdide kapanır).
          Adres değişmez, hiçbir kayıt yazılmaz. */
+      var dokundu = false, dokunduF = function () { dokundu = true; };
       var gecmisIlk = null, gecmisGeri = false, gecmisUstte = false, hak = false, hakTaban = '', geridenKapandi = false, ustte = o.son === 'Kapat';
       function durumYazi(st) { try { return JSON.stringify(st === undefined ? null : st); } catch (e) { return '?'; } }
       function gecmisYaz(kod) {
@@ -1687,6 +1688,8 @@
       function kapat() {
         if (bitti) return; bitti = true; acik = false;
         window.removeEventListener('popstate', geriGel);
+        if (CM.icerik) CM.icerik.degisince = null;
+        kok.removeEventListener('pointerdown', dokunduF, true); kok.removeEventListener('keydown', dokunduF, true);
         /* Sağ üstteki "… geç" düğmesinin altında sayfanın kendi düğmesi durur (velide Ayarlar). Parmak iki kez değerse ikinci dokunuş ona gitmesin:
            tanıtım bir işaretçi basışıyla kapandıysa, kısa süre yalnız işaretçiyle gelen tıklama yutulur; klavye (detail 0) etkilenmez.
            Esc ya da klavyeyle kapanınca yutma hiç kurulmaz: hemen ardından gelen ilk tıklama kaybolmaz. */
@@ -1815,6 +1818,18 @@
       var ilk = o.sayfa || (o.rol && o.rol !== 'ogrenci' && CIZ[o.rol] ? o.rol : 'ana');
       sayfaAc(ilk, true);
       cizOnden();
+      /* Panelde yeni yayın varsa bu açılışta görünür: yazılar yerinde değişir. Şerit, ana cümle ya da bant değiştiyse ana sayfa yeniden çizilir; kişi dokunduysa ya da kaydırdıysa çizilmez,
+         ana sayfaya yeniden gelince görünür (elindeki iş bölünmez). */
+      kok.addEventListener('pointerdown', dokunduF, true); kok.addEventListener('keydown', dokunduF, true);
+      if (CM.icerik && CM.icerik.tazele) {
+        CM.icerik.degisince = function (D, ust) {
+          if (bitti) return;
+          if (ust && etkin === 'ana' && !dokundu && (window.pageYOffset || 0) < 40) { sayfaAc('ana', true, true); return; }
+          var g = document.createTreeWalker(ekran, NodeFilter.SHOW_TEXT, null), n, i;
+          while ((n = g.nextNode())) for (i = 0; i < D.length; i++) if (n.nodeValue === D[i][0]) { n.nodeValue = D[i][1]; break; }
+        };
+        CM.icerik.tazele();
+      }
     });
   };
 

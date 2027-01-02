@@ -155,7 +155,7 @@
         bitti = true; clearInterval(z);
         if (s.durum === 'tamam') { p.kapat({ tamam: true }); geldi(); return; }
         if (s.durum === 'iptal' || kapandi) return;
-        qr.hidden = true; kodEl.hidden = true; sayac.textContent = ''; durumEl.textContent = neden(s.durum) + ' Kayıtlarınız bu cihazda duruyor.';
+        qr.hidden = true; kodEl.hidden = true; sayac.textContent = ''; durumEl.textContent = neden(s.durum) + ' Bu cihazdaki kayıtlarınız silinmedi.';
         if (p.alt.firstChild) p.alt.firstChild.textContent = 'Kapat';
         if (s.durum !== 'zaten' && s.durum !== 'destek') p.alt.appendChild(ui.dugme('Yeni kod göster', { tur: 'ana', tikla: function () { p.kapat({ yeniden: true }); } }));
       });
@@ -177,13 +177,16 @@
 
   /* ---------- bağ kesme ---------- */
   function birak() {
-    return yukle().then(function (R) { return R.ayril().then(function () { return true; }); }, function () { return !bagliMi(); });      // yüklenemedi ve bağ yoksa silmeye engel yok; bağ varsa silinmez
+    return yukle().then(function (R) { return R.ayril().then(function (s) { return !!s && s.durum === 'tamam'; }); }, function () { return !bagliMi(); });      // yüklenemedi ve bağ yoksa silmeye engel yok; bağ varsa silinmez
   }
+
+  /* Bağ kaldırma düğmesi: süren güncelleme bitmediyse (yavaş internet) bağ kalkmaz ve öyle söylenir. */
+  function bagKaldir(R) { return R.ayril().catch(function () { return null; }).then(function (s) { if (s && s.durum === 'tamam') return true; ui.bildir('Şu an kaldırılamadı: kayıtlarınız güncelleniyor. Biraz sonra yeniden deneyin.', { tur: 'uyari' }); return false; }); }
 
   /* ---------- kart ---------- */
   var SIMGE = { telefon: 'telefon', tablet: 'tablet', bilgisayar: 'bilgisayar' }, TUR = { telefon: 'Telefon', tablet: 'Tablet', bilgisayar: 'Bilgisayar' };
   function kart() {
-    var govde = el('div', { class: 'yigin sik rc-govde' }), k = el('section', { class: 'kart' }, ui.baslik('telefon', 'Cihazlarım'), govde), acikDaha = false, imza = null;
+    var govde = el('div', { class: 'yigin sik rc-govde' }), k = el('section', { class: 'kart' }, ui.baslik('telefon', 'Cihazlarım'), govde), acikDaha = false, imza = null, bag0 = bagliMi(), bagSaat = 0;
     function bagsiz() {
       imza = null; ui.bosalt(govde);
       govde.appendChild(el('p', 'Telefonunuz, tabletiniz ve bilgisayarınız aynı kayıtları göstersin. Bir kez bağlayın; sonra kendiliğinden aynı kalır.'));
@@ -201,7 +204,7 @@
       imza = im; ui.bosalt(govde);
       govde.appendChild(el('p', { 'aria-live': 'polite' }, el('b', b.kopuk ? 'Bağ kapatılmış' : 'Bağlı'), ' · son güncelleme: ', el('span', { class: 'rc-zaman' }, goreli(b.son))));
       if (UYARI[hal]) govde.appendChild(ui.bilgi(UYARI[hal], 'uyari'));
-      if (b.kopuk) { govde.appendChild(dugmeler(ui.dugme('Eski bağı kaldır', { tur: 'ana', tikla: function () { R.ayril().then(ciz); } }))); return; }
+      if (b.kopuk) { govde.appendChild(dugmeler(ui.dugme('Eski bağı kaldır', { tur: 'ana', tikla: function () { bagKaldir(R).then(ciz); } }))); return; }
       govde.appendChild(el('div', { class: 'cihaz-kutu' }, el('p', { class: 'cihaz-say' }, el('b', b.cihazlar.length + ' cihaz bağlı')), el('ul', { class: 'cihaz-liste', 'aria-label': 'Bağlı cihazlar' }, b.cihazlar.map(function (c) {
         return el('li', { class: 'cihaz' + (c.bu ? ' bu' : '') }, ui.simge(SIMGE[c.tur] || 'telefon', { boyut: 22 }), el('span', { class: 'cihaz-yazi' }, el('b', TUR[c.tur] || 'Cihaz'), el('span', { class: 'cihaz-alt' }, c.bu ? 'bu cihaz' : 'son açılış: ' + goreli(c.son)))); }))));
       govde.appendChild(el('p', { class: 'ikincil' }, 'Bütün cihazlarınız kendiliğinden aynı kalır; düğmeye basmanız gerekmez.'));
@@ -212,7 +215,7 @@
           yedek.length ? ui.dugme('Önceki hâle dön', { tur: 'ikinci', tikla: function () { geriDon(R, yedek).then(ciz); } }) : null),
         el('p', { class: 'ikincil' }, 'Cihazınızı kaybettiyseniz “Bütün cihazlarda kapat”a basın, sonra kullandıklarınızı yeniden bağlayın; kayıp cihaz yeni kayıtlarınızı alamaz.'),
         dugmeler(ui.dugme('Yalnız bu cihazın bağını kaldır', { tur: 'ikinci', tikla: function () {
-          ui.onayla({ siz: true, baslik: 'Bu cihazın bağı kaldırılsın mı?', metin: 'Kayıtlarınız bu cihazda kalır ama artık öbür cihazlarınızla eşitlenmez. Öbür cihazlarınız birbirine bağlı kalır.', evet: 'Bağı kaldır', hayir: 'Vazgeç' }).then(function (e) { if (e) R.ayril().then(function () { ui.bildir('Bu cihazın bağı kaldırıldı.'); ciz(); }); });
+          ui.onayla({ siz: true, baslik: 'Bu cihazın bağı kaldırılsın mı?', metin: 'Kayıtlarınız bu cihazda kalır ama artık öbür cihazlarınızla eşitlenmez; bu cihaza yeni kayıt gelmez. Öbür cihazlarınız birbirine bağlı kalır, listelerinde bu cihazın adı durabilir.', evet: 'Bağı kaldır', hayir: 'Vazgeç' }).then(function (e) { if (e) bagKaldir(R).then(function (t) { if (t) ui.bildir('Bu cihazın bağı kaldırıldı.'); ciz(); }); });
         } }), ui.dugme('Bütün cihazlarda kapat', { tur: 'tehlike', tikla: function () {
           ui.onayla({ siz: true, baslik: 'Bütün cihazların bağı kapatılsın mı?', metin: 'Sunucudaki kilitli kopya silinir. Her cihazdaki kayıtlar o cihazda kalır ama artık eşitlenmez.', evet: 'Hepsini kapat', hayir: 'Vazgeç', tehlike: true }).then(function (e) {
             if (!e) return; return kilitSor('Bağı kapatmak için ekran kilidinizin şifresini yazın.').then(function (ok) { if (!ok) return; return R.hepsiniKes().then(function (s) { ui.bildir(s.durum === 'tamam' ? 'Bütün cihazların bağı kapatıldı.' : 'Şu an kapatılamadı. İnternetinizi denetleyip yeniden deneyin.', s.durum === 'tamam' ? {} : { tur: 'uyari' }); ciz(); }); });
@@ -220,7 +223,19 @@
         } }))));
       daha.open = acikDaha; daha.addEventListener('toggle', function () { acikDaha = daha.open; }); govde.appendChild(daha);
     }
+    /* Bağ kurulunca ya da kalkınca sayfanın öbür kartlarındaki “yalnız bu cihazda” gibi sözler de değişsin: sayfa bir kez yeniden çizilir. Pencere açıksa kapanması beklenir. */
+    function bagSoyle() {
+      if (bagliMi() === bag0) return;
+      function bekle() { clearTimeout(bagSaat); bagSaat = setTimeout(function () { if (k.isConnected) bagSoyle(); }, 400); }
+      if (ui.pencereAcik()) { bekle(); return; }
+      ui.pencereSonrasi(function () {
+        if (!k.isConnected || bagliMi() === bag0) return;
+        if (ui.pencereAcik()) { bekle(); return; }      // bir pencere kapanırken ardından “Kurtarma kodu” açılır: onun da kapanması beklenir
+        bag0 = !bag0; try { CM.olay.yay('rol-bag', {}); } catch (e) { /* yok say */ }
+      });
+    }
     function ciz() {
+      bagSoyle();
       if (!bagliMi() && !(CM.esitleRol && CM.esitleRol.bilgi)) { bagsiz(); return Promise.resolve(); }
       return yukle().then(function (R) { return Promise.all([R.bilgi(), R.yedekListe()]).then(function (x) { if (x[0]) bagli(R, x[0], x[1]); else bagsiz(); }); })
         .catch(function () { ui.bosalt(govde); imza = null; govde.appendChild(ui.bilgi('Cihaz bilgisi şu an açılamadı. İnternet gelince sayfayı yenileyin.', 'uyari')); });

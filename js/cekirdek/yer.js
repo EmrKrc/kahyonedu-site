@@ -259,7 +259,8 @@
     if (!(st && typeof st.cmYer === 'number') && !g.location.hash && /^(\?masa)?$/.test(g.location.search || '') && s && s.s === sayfa && s.k === ben && s.g === gun() && simdi - s.t < SOGUK && s.hal && /^#\/[^=]*$/.test(s.hal.h || '')) {
       try { g.history.replaceState({ cmYer: 0 }, '', g.location.pathname + (g.location.search || '') + (s.hal.h === '#/' ? '' : s.hal.h)); hal = { 0: s.hal }; var a = CM.veri.ic(TASLAK + 'Ara'); if (a && a.h === s.hal.h && Array.isArray(a.i) && simdi - a.z < SOGUK) { s.hal.i = s.hal.i.concat(a.i); sonArama = 'x'; } } catch (e) { /* baştan */ }
     }
-    try { var L = CM.veri.ic(TASLAK); eski = Array.isArray(L) ? L.filter(function (x) { return x && typeof x.v === 'string' && typeof x.a === 'string' && simdi - x.z < GUN; }) : []; } catch (e) { eski = []; }
+    try { var L = CM.veri.ic(TASLAK); eski = Array.isArray(L) ? L.filter(function (x) { return x && typeof x.v === 'string' && typeof x.a === 'string' && simdi - x.z < GUN; }) : []; if (Array.isArray(L) && L.length !== eski.length) CM.veri.ic(TASLAK, eski.length ? eski : undefined); } catch (e) { eski = []; }
+    try { var A = CM.veri.ic(TASLAK + 'Ara'); if (A && simdi - A.z >= SOGUK) CM.veri.ic(TASLAK + 'Ara', undefined); if (s && !(simdi - s.t < SOGUK)) g.localStorage.removeItem(SON); } catch (e) { /* yok say */ }      // süresi dolan iz cihazda durmaz
   };
   Y._hal = function () { return { no: no, hal: hal, iz: iz, eski: eski, suren: !!suren }; };
 })();

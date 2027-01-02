@@ -68,6 +68,7 @@
   function ad() {
     var t = tur(), si = sistem(), ta = tarayici();
     var bas = si === 'iPhone' || si === 'iPad' ? si : (si ? si + ' ' : '') + t;
+    if (CM.UYG) return bas + (si === 'Android' ? ' · telefon uygulaması' : ' · App Store uygulaması');      // aynı cihazda site ve uygulama ayrı satırdır: adları da ayrı olur
     return bas + (anaEkran() ? ' · ana ekrandaki uygulama' : (ta ? ' · ' + ta : ''));
   }
   function kayit() { var m = V.al(ANAHTAR, {}); return m && typeof m === 'object' ? m : {}; }

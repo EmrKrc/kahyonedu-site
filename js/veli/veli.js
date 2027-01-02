@@ -351,7 +351,7 @@
     }));
   }
   function gizlilikKart() {
-    return el('section', { class: 'kart sakin' }, ui.baslik('kilit', 'Gizlilik'),
+    return el('section', { class: 'kart sakin', 'data-dengele': 'dip' }, ui.baslik('kilit', 'Gizlilik'),
       el('ul', { class: 'madde-liste' },
         el('li', ui.simge('kilit', { boyut: 20 }), el('span', nerede(CM.ROL_ESITLE === false ? 'Kayıtlarınız yalnız bu cihazda durur; hiçbir sunucuya gönderilmez.' : 'Kayıtlarınız yalnız bu cihazda durur. Siz “Cihazlarım”dan cihaz bağlamadıkça hiçbir sunucuya gönderilmez.', 'Kayıtlarınız bağladığınız cihazlarda durur. Sunucumuzda yalnız kilitli bir kopya bulunur; içini biz de okuyamayız.'))),
         el('li', ui.simge('kilit', { boyut: 20 }), el('span', 'Ücretsiz ve reklamsız. Hesap yok; izleme de yok.')),
@@ -542,7 +542,7 @@
     ui.pencere({ baslik: c ? 'Çocuk kartını düzenle' : 'Çocuk ekle',
       icerik: [
         hitap ? ui.alan('Size nasıl hitap edelim? (isteğe bağlı)', hitap, { ipucu: 'Bugün ekranında “İyi akşamlar, …” diye görünür.' }) : null,
-        ui.alan('Çocuğunuzun adı', ad, { ipucu: 'Yalnız bu cihazda, bu sayfada görünür.' }),
+        ui.alan('Çocuğunuzun adı', ad, { ipucu: nerede('Yalnız bu cihazda, bu sayfada görünür.', 'Yalnız kendi cihazlarınızda, bu sayfada görünür.') }),
         prog ? ui.alan('Hazırlandığı sınav (isteğe bağlı)', prog, { ipucu: 'Seçerseniz sınav ve başvuru tarihlerini “Takvim”de görürsünüz.' }) : null,
         hata,
         el('p', { class: 'ikincil' }, nerede('Kart yalnız bu cihazda durur.', 'Kart yalnız sizin cihazlarınızda durur.') + ' Çocuğunuz Masadayım’ı henüz kullanmıyorsa da kartı açabilirsiniz; ilk özeti gelince bu karta bağlarsınız.')],
@@ -569,7 +569,7 @@
       function (t) {
         return { baslik: 'Hoş geldiniz. Size nasıl seslenelim?', oge: [
           CM.rolIlk.varMi(yedekYukle),
-          ui.alan('Hitap (isteğe bağlı)', girdi(t, 'hitap', { yer: 'ör. Anne' }), { ipucu: 'Bugün ekranında “İyi akşamlar, …” diye görünür. Yalnız sizin cihazınızda durur.' })] };
+          ui.alan('Hitap (isteğe bağlı)', girdi(t, 'hitap', { yer: 'ör. Anne' }), { ipucu: 'Bugün ekranında “İyi akşamlar, …” diye görünür. Yalnız siz görürsünüz.' })] };
       },
       function (t) {
         var S = CM.sinav, prog = S && S.hazir ? ui.secim({ secenekler: S.siraliProgramlar().map(function (p) { return [p.kod, p.kisaAd || p.ad]; }), bosAd: 'Henüz belli değil', secili: t.program || '' }) : null;
@@ -794,7 +794,7 @@
       var sec = function (alanlar) { return function () { sifirla(); adimHal.olmadi = null; yaz(hb, alanlar); }; };
       var liste = el('div', { class: 'vl-adim-liste', role: 'group', 'aria-label': 'Hazır adımlar' }), istek = adimIstek();
       if (hb !== bu) kart.appendChild(el('h3', 'Gelecek haftanın adımı'));
-      kart.appendChild(el('p', { class: 'ikincil' }, 'Evde sizin yapacağınız küçük bir şey; bu cihazda kalır, çocuğunuza gönderilmez.'));
+      kart.appendChild(el('p', { class: 'ikincil' }, 'Evde sizin yapacağınız küçük bir şey; sizde kalır, çocuğunuza gönderilmez.'));
       if (istek) liste.appendChild(ui.dugme(adimMetni({ kod: istek }), { sinif: 'vl-adim-sec', tikla: sec({ kod: istek }) }));
       (adimHal.tum ? ADIM : ADIM.slice(0, 2)).forEach(function (a) { liste.appendChild(ui.dugme(a[1], { sinif: 'vl-adim-sec', tikla: sec({ kod: a[0] }) })); });
       kart.appendChild(liste);
@@ -1210,7 +1210,7 @@
 
   /* ---------- ayarlar ---------- */
   function cocukKaldir(c) {
-    ui.onayla({ siz: true, baslik: cocukAd(c) + ' kartı silinsin mi?', metin: (ozetleri(c).length ? 'Bu cihazda saklanan ' + ozetleri(c).length + ' haftalık özet silinir.' : 'Kart silinir.') + ' Çocuğunuzun kendi kayıtlarına dokunulmaz.', evet: 'Sil', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
+    ui.onayla({ siz: true, baslik: cocukAd(c) + ' kartı silinsin mi?', metin: (ozetleri(c).length ? nerede('Bu cihazda saklanan ', 'Saklanan ') + ozetleri(c).length + ' haftalık özet silinir.' : 'Kart silinir.') + nerede('', ' Bağlı cihazlarınızdan da silinir.') + ' Çocuğunuzun kendi kayıtlarına dokunulmaz.', evet: 'Sil', hayir: 'Vazgeç', tehlike: true }).then(function (evet) {
       if (!evet) return;
       var sira = cocuklar().indexOf(c);
       degistir('veli_ogrenciler', function (L) { var i = L.indexOf(c); if (i >= 0) L.splice(i, 1); }).then(function () {
@@ -1223,7 +1223,7 @@
   }
   function adDuzenle(c) {
     var g = ui.girdi({ deger: c.etiket || '', en: 30, yer: c.takmaAd || 'Listede görünecek ad' });
-    ui.pencere({ baslik: 'Bu cihazdaki ad', icerik: [ui.alan('Listede görünecek ad', g, { ipucu: 'Yalnız sizin cihazınızda görünür; boş bırakırsanız çocuğunuzun yazdığı takma ad kullanılır.' })],
+    ui.pencere({ baslik: 'Listenizdeki ad', icerik: [ui.alan('Listede görünecek ad', g, { ipucu: 'Yalnız siz görürsünüz; boş bırakırsanız çocuğunuzun yazdığı takma ad kullanılır.' })],
       eylemler: [{ ad: 'Vazgeç' }, { ad: 'Kaydet', tur: 'ana', tikla: function () {
         var v = g.value.replace(/\s+/g, ' ').trim().slice(0, 30);
         return degistir('veli_ogrenciler', function (L) { L.forEach(function (x) { if (x && x.kimlik === c.kimlik) x.etiket = v; }); }).then(function () { ciz(); });
@@ -1444,7 +1444,7 @@
           ui.dugme('Sil', { tur: 'sade', simge: 'cop', etiket: cocukAd(c) + ' kartını ve özetlerini sil', tikla: function () { cocukKaldir(c); } })));
     })));
     if (L.length) cocukKart.appendChild(el('div', { class: 'dugmeler' }, ui.dugme('Çocuk ekle', { tur: 'ikinci', simge: 'arti', tikla: function () { cocukFormu(null); } })));
-    if (L.length) cocukKart.appendChild(ui.neden(null, 'Yalnız bu cihazdaki kartı ve özetleri siler. Çocuğunuz daha önce gönderdiği özetlerin silinmesini isterse bu düğmeyi kullanabilirsiniz. Yalnız listeden çıkarmak için “Çocuğum”daki “Bu çocuğu kaldır” yeterlidir; kayıt silinmez.', { ad: '“Sil” ne yapar?' }));
+    if (L.length) cocukKart.appendChild(ui.neden(null, nerede('Yalnız bu cihazdaki kartı ve özetleri siler.', 'Kartı ve özetleri bu cihazdan, sonra bağlı öbür cihazlarınızdan siler; “Önceki hâle dön” kopyalarında (en çok üç) kalabilir.') + ' Çocuğunuz daha önce gönderdiği özetlerin silinmesini isterse bu düğmeyi kullanabilirsiniz. Yalnız listeden çıkarmak için “Çocuğum”daki “Bu çocuğu kaldır” yeterlidir; kayıt silinmez.', { ad: '“Sil” ne yapar?' }));
     sol.appendChild(cocukKart);
     var kalici = el('p', { class: 'ikincil', role: 'status' });
     if (CM.kayitKoru) CM.kayitKoru.kaliciYazi(true).then(function (t) { kalici.textContent = t; });
@@ -1758,6 +1758,7 @@
         if (ad !== '*' && ad.indexOf('veli_') !== 0) return;
         if (!ui.pencereAcik() && !yaziliyor() && !kilitliMi()) ciz();
       });
+      if (CM.olay && CM.rolCihaz) CM.olay.dinle('rol-bag', function () { if (!yaziliyor() && !kilitliMi()) ciz(); });      // cihaz bağlandı ya da bağ kalktı: “yalnız bu cihazda” gibi sözler yeni hâle döner
       if (window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', temaUygula); } catch (e) { /* eski tarayıcı */ } }
       if (!V.kalici && V.oncedenVar) ui.bildir('Kayıtlarınız şu an açılamadı; silinmedi. Yenilemeden yazdıklarınız saklanmaz. Düzelmezse Masadayım’ın öbür sekmelerini kapatıp yeniden deneyin.', { tur: 'uyari', sure: 0, eylem: { ad: 'Yenile', tikla: sayfaYenile } });
       else if (!V.kalici) ui.bildir('Bu tarayıcı kayıtları saklayamıyor (gizli sekme olabilir). Sayfayı kapatınca kaydettiğiniz özetler gider.', { tur: 'uyari', sure: 0 });
